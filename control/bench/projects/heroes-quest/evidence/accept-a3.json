@@ -106,10 +106,10 @@
     "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
     "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
   },
-  "verified": 6,
+  "verified": 8,
   "expectedBlocks": 0,
   "failures": 0,
-  "incomplete": 8,
+  "incomplete": 6,
   "gate": "pending",
   "freshGatePasses": 0,
   "planSha256": "6a55d9180bb0fea2ba0485874a77bdaee9adfe53acc916e260c6571a9ad85093",
@@ -3647,75 +3647,907 @@
           "stage": 1
         }
       }
+    },
+    {
+      "startedAt": "2026-12-12T01:43:29.940444+00:00",
+      "finishedAt": "2026-12-12T01:43:55.266067+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "013e0856eb566234da85eb7689987132e82a20d3a37988cdb4929b55ba7700a7",
+      "checkpointSaveSha256": "7a40d6b23d211ecfca04e90da94d42500fff134214a8751ec1ac8aab70c83174",
+      "case": {
+        "id": "gap-closed",
+        "outcome": "pass",
+        "dimensions": {
+          "gang": [
+            "black-arm"
+          ]
+        },
+        "scenarios": [
+          "D01"
+        ],
+        "fixture": {
+          "slots": 0,
+          "fault": "gap-closed",
+          "start": null,
+          "deaths": 0,
+          "injected": [
+            "D01"
+          ]
+        },
+        "checks": [
+          "acceptance"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "black-arm"
+        },
+        "seed": 127516791401729,
+        "steps": [
+          "accept"
+        ]
+      },
+      "elapsedSeconds": 25.33,
+      "scriptExits": [
+        {
+          "script": "heroes-quest.ts",
+          "exit": 0
+        },
+        {
+          "script": "logout.ts",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "final": {
+          "tick": 34,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3509,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "in-progress",
+          "modal": -1,
+          "dialog": false
+        },
+        "reloaded": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3509,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "in-progress",
+          "modal": -1,
+          "dialog": false
+        }
+      },
+      "audit": [
+        {
+          "event": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "event": "heroes-entry",
+          "tick": 7,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-preflight-result",
+          "tick": 8,
+          "step": "eligible",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-accept",
+          "tick": 8,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "talkToNpc",
+          "tick": 8,
+          "outcome": "dispatched",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "heroes-apply-talk",
+          "tick": 10,
+          "success": true,
+          "opened": true,
+          "id": 796,
+          "index": 5679
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 10,
+          "outcome": "dispatched",
+          "option": "continue",
+          "player": {
+            "x": 2904,
+            "z": 3509,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 12,
+          "outcome": "dispatched",
+          "option": "continue",
+          "player": {
+            "x": 2904,
+            "z": 3509,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 14,
+          "outcome": "dispatched",
+          "option": "apply",
+          "player": {
+            "x": 2904,
+            "z": 3509,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 16,
+          "outcome": "dispatched",
+          "option": "continue",
+          "player": {
+            "x": 2904,
+            "z": 3509,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 18,
+          "outcome": "dispatched",
+          "option": "continue",
+          "player": {
+            "x": 2904,
+            "z": 3509,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 20,
+          "outcome": "dispatched",
+          "option": "continue",
+          "player": {
+            "x": 2904,
+            "z": 3509,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 22,
+          "outcome": "dispatched",
+          "option": "leave",
+          "player": {
+            "x": 2904,
+            "z": 3509,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 24,
+          "outcome": "dispatched",
+          "option": "continue",
+          "player": {
+            "x": 2904,
+            "z": 3509,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 26,
+          "outcome": "dispatched",
+          "option": "continue",
+          "player": {
+            "x": 2904,
+            "z": 3509,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "heroes-fault",
+          "tick": 28,
+          "fault": "gap-closed",
+          "lifeId": 1,
+          "dispatched": false,
+          "before": {
+            "tick": 28,
+            "player": {
+              "x": 2904,
+              "z": 3509,
+              "plane": 0,
+              "hp": 70,
+              "inCombat": false
+            },
+            "dialog": false,
+            "waiting": false,
+            "application": false,
+            "journal": "in-progress"
+          },
+          "after": {
+            "tick": 28,
+            "player": {
+              "x": 2904,
+              "z": 3509,
+              "plane": 0,
+              "hp": 70,
+              "inCombat": false
+            },
+            "dialog": false,
+            "waiting": false,
+            "application": false,
+            "journal": "in-progress"
+          },
+          "pageChanged": false,
+          "player": {
+            "x": 2904,
+            "z": 3509,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "quest-dialogue-observation-gap",
+          "tick": null,
+          "lifeId": 1
+        },
+        {
+          "event": "heroes-gap-frame",
+          "tick": 29,
+          "lifeId": 1
+        },
+        {
+          "event": "quest-dialogue-observation-resumed",
+          "tick": 30,
+          "lifeId": 1
+        },
+        {
+          "event": "quest-journal-read",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "event": "heroes-accepted",
+          "tick": 34,
+          "lifeId": 1,
+          "player": {
+            "x": 2904,
+            "z": 3509,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        }
+      ],
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "acceptance": {
+            "questPoints": 55,
+            "journal": "in-progress",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2904,
+              3509,
+              0
+            ],
+            "objectives": {
+              "Entranan firebird feather": true,
+              "cooked lava eel": true,
+              "master thief's armband": true
+            },
+            "choices": [
+              "I'm a hero, may I apply to join?",
+              "I'll start looking for all those things then."
+            ],
+            "lifeId": 1
+          }
+        },
+        "handoffs": [
+          {
+            "step": "accept",
+            "tick": 34,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "in-progress",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2904,
+                3509,
+                0
+              ],
+              "objectives": {
+                "Entranan firebird feather": true,
+                "cooked lava eel": true,
+                "master thief's armband": true
+              },
+              "choices": [
+                "I'm a hero, may I apply to join?",
+                "I'll start looking for all those things then."
+              ],
+              "lifeId": 1
+            }
+          }
+        ],
+        "faults": {
+          "D01": {
+            "kind": "setback",
+            "fault": "gap-closed",
+            "tick": 28,
+            "before": {
+              "tick": 28,
+              "revision": 38,
+              "player": {
+                "x": 2904,
+                "z": 3509,
+                "plane": 0,
+                "hp": 70,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 1,
+              "questPoints": 55,
+              "waiting": false,
+              "application": false,
+              "journal": "in-progress"
+            },
+            "after": {
+              "tick": 28,
+              "revision": 38,
+              "player": {
+                "x": 2904,
+                "z": 3509,
+                "plane": 0,
+                "hp": 70,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 1,
+              "questPoints": 55,
+              "waiting": false,
+              "application": false,
+              "journal": "in-progress"
+            },
+            "signal": "[omitted]",
+            "page": 8,
+            "dispatched": false,
+            "lifeId": 1,
+            "observed": {
+              "kind": "check",
+              "tick": 29,
+              "lifeId": 1,
+              "hp": 70,
+              "journal": "in-progress",
+              "inGame": true
+            },
+            "resumed": {
+              "kind": "check",
+              "fromTick": 28,
+              "lifeId": 1,
+              "tick": 30
+            },
+            "clicks": 9,
+            "journalButtonTick": 30
+          }
+        },
+        "plannedStops": {}
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "in-progress",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2904,
+            3509,
+            0
+          ],
+          "stage": 1
+        }
+      }
+    },
+    {
+      "startedAt": "2026-12-12T01:43:33.380743+00:00",
+      "finishedAt": "2026-12-12T01:44:00.665055+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "f4169534a0f2fcf75690286205ca93c385389e18e1d10380b05f07af3b8c22eb",
+      "checkpointSaveSha256": "2158dbcde05d6457b83abab41a031ca9cb2060336672ddc93c18fb2a96e56ccd",
+      "case": {
+        "id": "stale-frame",
+        "outcome": "pass",
+        "fixture": {
+          "slots": 0,
+          "fault": "",
+          "start": null,
+          "deaths": 0,
+          "injected": []
+        },
+        "scenarios": [
+          "R02"
+        ],
+        "checks": [
+          "acceptance"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "dimensions": {
+          "gang": [
+            "black-arm"
+          ]
+        },
+        "values": {
+          "gang": "black-arm"
+        },
+        "seed": 135479989184305,
+        "steps": [
+          "accept"
+        ]
+      },
+      "elapsedSeconds": 27.28,
+      "scriptExits": [
+        {
+          "script": "heroes-quest.ts",
+          "exit": 0
+        },
+        {
+          "script": "logout.ts",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "player": {
+            "worldX": 2904,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "not-started",
+          "modal": -1,
+          "dialog": false
+        },
+        "final": {
+          "tick": 37,
+          "player": {
+            "worldX": 2903,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "in-progress",
+          "modal": -1,
+          "dialog": false
+        },
+        "reloaded": {
+          "tick": 3,
+          "player": {
+            "worldX": 2903,
+            "worldZ": 3510,
+            "level": 0,
+            "hp": 70,
+            "maxHp": 70,
+            "lifeId": 1,
+            "isDead": false
+          },
+          "slots": 0,
+          "worn": 0,
+          "inventory": [],
+          "equipment": [],
+          "questPoints": 55,
+          "journal": "in-progress",
+          "modal": -1,
+          "dialog": false
+        }
+      },
+      "audit": [
+        {
+          "event": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "event": "heroes-entry",
+          "tick": 9,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-stale-probe",
+          "tick": 10,
+          "ageMs": 3000
+        },
+        {
+          "event": "heroes-preflight-result",
+          "tick": 11,
+          "step": "eligible",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "heroes-accept",
+          "tick": 11,
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        },
+        {
+          "event": "talkToNpc",
+          "tick": 11,
+          "outcome": "dispatched",
+          "player": {
+            "x": 2904,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "heroes-apply-talk",
+          "tick": 13,
+          "success": true,
+          "opened": true,
+          "id": 796,
+          "index": 5679
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 13,
+          "outcome": "dispatched",
+          "option": "continue",
+          "player": {
+            "x": 2903,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 15,
+          "outcome": "dispatched",
+          "option": "continue",
+          "player": {
+            "x": 2903,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 17,
+          "outcome": "dispatched",
+          "option": "apply",
+          "player": {
+            "x": 2903,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 19,
+          "outcome": "dispatched",
+          "option": "continue",
+          "player": {
+            "x": 2903,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 21,
+          "outcome": "dispatched",
+          "option": "continue",
+          "player": {
+            "x": 2903,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 23,
+          "outcome": "dispatched",
+          "option": "continue",
+          "player": {
+            "x": 2903,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 25,
+          "outcome": "dispatched",
+          "option": "leave",
+          "player": {
+            "x": 2903,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 27,
+          "outcome": "dispatched",
+          "option": "continue",
+          "player": {
+            "x": 2903,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "clickDialogOption",
+          "tick": 29,
+          "outcome": "dispatched",
+          "option": "continue",
+          "player": {
+            "x": 2903,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          }
+        },
+        {
+          "event": "quest-journal-read",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "event": "heroes-accepted",
+          "tick": 37,
+          "lifeId": 1,
+          "player": {
+            "x": 2903,
+            "z": 3510,
+            "plane": 0,
+            "hp": 70
+          },
+          "slots": 0
+        }
+      ],
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "acceptance": {
+            "questPoints": 55,
+            "journal": "in-progress",
+            "slots": 0,
+            "prerequisites": {
+              "7345": "complete",
+              "7367": "complete",
+              "7368": "complete",
+              "7383": "complete"
+            },
+            "tile": [
+              2903,
+              3510,
+              0
+            ],
+            "objectives": {
+              "Entranan firebird feather": true,
+              "cooked lava eel": true,
+              "master thief's armband": true
+            },
+            "choices": [
+              "I'm a hero, may I apply to join?",
+              "I'll start looking for all those things then."
+            ],
+            "lifeId": 1
+          }
+        },
+        "handoffs": [
+          {
+            "step": "accept",
+            "tick": 37,
+            "evidence": {
+              "questPoints": 55,
+              "journal": "in-progress",
+              "slots": 0,
+              "prerequisites": {
+                "7345": "complete",
+                "7367": "complete",
+                "7368": "complete",
+                "7383": "complete"
+              },
+              "tile": [
+                2903,
+                3510,
+                0
+              ],
+              "objectives": {
+                "Entranan firebird feather": true,
+                "cooked lava eel": true,
+                "master thief's armband": true
+              },
+              "choices": [
+                "I'm a hero, may I apply to join?",
+                "I'll start looking for all those things then."
+              ],
+              "lifeId": 1
+            }
+          }
+        ],
+        "faults": {
+          "R02": {
+            "kind": "setback",
+            "tick": 10,
+            "ageMs": 3000
+          }
+        },
+        "plannedStops": {}
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "questPoints": 55,
+          "journal": "in-progress",
+          "slots": 0,
+          "prerequisites": {
+            "7345": "complete",
+            "7367": "complete",
+            "7368": "complete",
+            "7383": "complete"
+          },
+          "tile": [
+            2903,
+            3510,
+            0
+          ],
+          "stage": 1
+        }
+      }
     }
   ],
   "missing": [
-    {
-      "id": "gap-closed",
-      "outcome": "pass",
-      "dimensions": {
-        "gang": [
-          "black-arm"
-        ]
-      },
-      "scenarios": [
-        "D01"
-      ],
-      "fixture": {
-        "slots": 0,
-        "fault": "gap-closed",
-        "start": null,
-        "deaths": 0,
-        "injected": [
-          "D01"
-        ]
-      },
-      "checks": [
-        "acceptance"
-      ],
-      "reloadChecks": [
-        "saved-checkpoint"
-      ],
-      "values": {
-        "gang": "black-arm"
-      },
-      "seed": 127516791401729,
-      "steps": [
-        "accept"
-      ]
-    },
-    {
-      "id": "stale-frame",
-      "outcome": "pass",
-      "fixture": {
-        "slots": 0,
-        "fault": "",
-        "start": null,
-        "deaths": 0,
-        "injected": []
-      },
-      "scenarios": [
-        "R02"
-      ],
-      "checks": [
-        "acceptance"
-      ],
-      "reloadChecks": [
-        "saved-checkpoint"
-      ],
-      "dimensions": {
-        "gang": [
-          "black-arm"
-        ]
-      },
-      "values": {
-        "gang": "black-arm"
-      },
-      "seed": 135479989184305,
-      "steps": [
-        "accept"
-      ]
-    },
     {
       "id": "reacquire",
       "outcome": "pass",

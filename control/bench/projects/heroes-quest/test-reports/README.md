@@ -1,5 +1,9 @@
 # Heroes’ Quest test results
 
+## Interrupted replays
+
+[Observed gains and checksums](../evidence/ice-kit-interrupted-replays.json) · no fresh credit. Fixture 209507206275072 died at tick 115, respawned at 122, recovered a bronze pickaxe and reached 396 of 440 coins. Fixture 94243606100098 acquired the Karamja pot and reached the hopper. Its last dispatched action was at tick 194. The workspace stopped before final verification. No handoff or reload is credited. Both scenarios require new runs.
+
 ## Interrupted mine approach on 31ae200
 
 [Fixture 56543276241764 and checksums](../evidence/ice-kit-interrupted-mine.json) · I02 · 0 fresh credit · exit 130. The controller tried to reach 2770,4591 and stopped at 2789,4594 on all 23 recorded attempts. It gained no tool. The [reward door](../../../../../server/content/scripts/quests/quest_hauntedmine/scripts/hauntedmine_crystals.rs2) requires a key on entry. The isolated fixture had no key or alternative provider. The run was stopped. It has no final receipt, handoff or reload. Verify an accessible encounter on replay.
@@ -452,12 +456,13 @@ Candidate `31ae200b028e14958d741ea56a79e4c606b6e51c` · campaign seed `180486114
 <!-- campaign accept-a3 -->
 ## [Accept the quest · a3](../stage-reports/accept.md)
 
-**Provisional receipts, no fresh credit.** 6 verified, 0 expected blocks, 0 failures, 8 missing receipts. [Evidence](../evidence/accept-a3.json) · [Coverage](../suite.json)
+**Provisional receipts, no fresh credit.** 8 verified, 0 expected blocks, 0 failures, 6 missing receipts. [Evidence](../evidence/accept-a3.json) · [Coverage](../suite.json)
 
 - [A01 · Talk without effect](A01.md)
 - [D01 · Stale application choice](D01.md)
 - [I01 · Backpack capacity](I01.md)
 - [Q01 · Journal handoff](Q01.md)
 - [R01 · Restart after application](R01.md)
+- [R02 · Stale state](R02.md)
 - [clean · Clean controls](clean.md)
 <!-- end accept-a3 -->

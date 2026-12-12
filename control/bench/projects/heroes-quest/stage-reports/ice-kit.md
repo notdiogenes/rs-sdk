@@ -1,5 +1,9 @@
 # Ice kit
 
+## Interrupted replays
+
+[Observed gains and checksums](../evidence/ice-kit-interrupted-replays.json) · no fresh credit. Fixture 209507206275072 died at tick 115, respawned at 122, recovered a bronze pickaxe and reached 396 of 440 coins. Fixture 94243606100098 acquired the Karamja pot and reached the hopper. Its last dispatched action was at tick 194. The workspace stopped before final verification. No handoff or reload is credited. Both scenarios require new runs.
+
 <!-- campaign ice-kit-ice-t16a -->
 ## Ice kit · ice-t16a
 
