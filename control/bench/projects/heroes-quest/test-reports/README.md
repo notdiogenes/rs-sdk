@@ -3,7 +3,7 @@
 <!-- campaign ice-kit-ice8 -->
 ## [Ice kit · ice8](../stage-reports/ice-kit.md)
 
-**In progress, zero fresh credit.** Fresh campaign · 1 passed · 0 expected refusals · 0 failed · 480 outstanding.
+**In progress, zero fresh credit.** Fresh campaign · 5 passed · 0 expected refusals · 1 failed · 475 outstanding.
 
 [Receipts and checksums](../evidence/ice-kit-ice8.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `281430916079261` · Bun 1.3.14 · 400 ms ticks.
 <!-- end ice-kit-ice8 -->
@@ -11,10 +11,14 @@
 <!-- campaign rockslide-rs1 -->
 ## [Rockslide · rs1](../stage-reports/rockslide.md)
 
-**In progress, zero fresh credit.** 6 passed, 0 expected refusals, 0 failures, 14 outstanding.
+**In progress, zero fresh credit.** 11 passed, 1 expected refusal, 0 failures, 8 outstanding.
 
 [Receipts and checksums](../evidence/rockslide-rs1.json) · candidate `541ae11d389762d11cb4ff9f60a2c080ffb72217` · seed `75911718789007` · Bun 1.3.14 · 400 ms ticks.
 <!-- end rockslide-rs1 -->
+
+
+
+
 
 
 

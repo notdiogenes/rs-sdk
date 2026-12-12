@@ -3,7 +3,7 @@
 <!-- campaign ice-kit-ice8 -->
 ## Ice kit · ice8
 
-**In progress, zero fresh credit.** Fresh campaign · 1 passed · 0 expected refusals · 0 failed · 480 outstanding.
+**In progress, zero fresh credit.** Fresh campaign · 5 passed · 0 expected refusals · 1 failed · 475 outstanding.
 
 [Receipts and checksums](../evidence/ice-kit-ice8.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `281430916079261` · Bun 1.3.14 · 400 ms ticks.
 
@@ -18,6 +18,11 @@ python3 -B control/bench/script-project/main.py run control/bench/projects/heroe
 | Case and receipt | Seed | Seconds | Result | Checks and observed outcome |
 | --- | --- | --- | --- | --- |
 | [food-cook-2138](../evidence/ice-kit-ice8/001.json) | 52995730373073 | 58.963 | pass | cook-2138 × 1 of 2140. ice-kit at 102. Confirmed 1 × 2140. Reload in-progress, 55 QP, [2837, 3517, 0], pick 1265, 8 meals. |
+| [meal-eel-1925-shop-generalshop2](../evidence/ice-kit-ice8/001.json) | 65960257047478 | 190.542 | pass | shop-generalshop2 × 1 of 1925. ice-kit at 435. Confirmed 1 × 1925. Reload in-progress, 55 QP, [2837, 3517, 0], pick 1265, 8 meals. |
+| [i995-ground-local](../evidence/ice-kit-ice8/001.json) | 3599687595329 | 390.314 | pass | ground-local × 12 of 995. ice-kit at 929. Confirmed 14 × 995. Reload in-progress, 55 QP, [2837, 3517, 0], pick 1265, 8 meals. |
+| [2132-wydin](../evidence/ice-kit-ice8/001.json) | 251595254353902 | 191.928 | pass | wydin × 1 of 2132. ice-kit at 449. Confirmed 1 × 2132. Reload in-progress, 55 QP, [2837, 3517, 0], pick 1265, 8 meals. |
+| [377-stall-viking](../evidence/ice-kit-ice8/001.json) | 151054111998579 | 171.131 | fail | The stall supplied 377. Reached the handoff at 331 with eight meals. The last hit was tick 322. Logout did not finish in 30 seconds. No saved reload or credit. |
+| [359-fish](../evidence/ice-kit-ice8/001.json) | 122179677384466 | 65.816 | pass | fish × 1 of 359. ice-kit at 133. Confirmed 1 × 359. Reload in-progress, 55 QP, [2837, 3517, 0], pick 1265, 8 meals. |
 <!-- end ice-kit-ice8 -->
 
 <!-- campaign ice-kit-castle3 -->

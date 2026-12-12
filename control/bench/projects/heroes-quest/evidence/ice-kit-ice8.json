@@ -60,48 +60,23 @@
   "direct": false,
   "engine": "e111c59fd8cadbc1b22fa6af98da70dfe7bb415d",
   "expectedBlocks": 0,
-  "failures": 0,
+  "failures": 1,
   "freshGatePasses": 0,
   "gate": "running",
-  "incomplete": 480,
+  "incomplete": 475,
   "interrupted": false,
   "jobs": 3,
   "liteBackend": "bun",
   "mode": "fresh",
   "parts": [
     {
-      "bytes": 12872,
+      "bytes": 131395,
       "path": "ice-kit-ice8/001.json",
-      "records": 1,
-      "sha256": "10100120bbd66c4bc4eebac92d4d677bb21988a9f5b6e5a15ed19629ab179b67"
+      "records": 6,
+      "sha256": "091573b7fa4395e5a87a2111265b61ed9022f05bbc5bc3cac3670c9325473978"
     }
   ],
   "pending": [
-    {
-      "id": "meal-eel-1925-shop-generalshop2",
-      "ordinal": 2,
-      "seed": 65960257047478
-    },
-    {
-      "id": "i995-ground-local",
-      "ordinal": 3,
-      "seed": 3599687595329
-    },
-    {
-      "id": "2132-wydin",
-      "ordinal": 4,
-      "seed": 251595254353902
-    },
-    {
-      "id": "377-stall-viking",
-      "ordinal": 5,
-      "seed": 151054111998579
-    },
-    {
-      "id": "359-fish",
-      "ordinal": 6,
-      "seed": 122179677384466
-    },
     {
       "id": "1931-rellekka",
       "ordinal": 7,
@@ -2533,6 +2508,6 @@
   },
   "summaryAvailable": false,
   "tickMs": 400,
-  "verified": 1,
+  "verified": 5,
   "world": null
 }

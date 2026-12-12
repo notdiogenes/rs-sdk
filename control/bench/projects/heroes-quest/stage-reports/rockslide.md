@@ -3,7 +3,7 @@
 <!-- campaign rockslide-rs1 -->
 ## Rockslide · rs1
 
-**In progress, zero fresh credit.** 6 passed, 0 expected refusals, 0 failures, 14 outstanding.
+**In progress, zero fresh credit.** 11 passed, 1 expected refusal, 0 failures, 8 outstanding.
 
 [Receipts and checksums](../evidence/rockslide-rs1.json) · candidate `541ae11d389762d11cb4ff9f60a2c080ffb72217` · seed `75911718789007` · Bun 1.3.14 · 400 ms ticks.
 
@@ -14,11 +14,21 @@
 | mine-no-effect · phoenix | 119429429951901 | 23.42 | The first acknowledged Mine produced no movement. Rescanned the rock before retrying. Sent Mine on 2634 from (2837,3517) at tick 23. Confirmed the east tile at tick 31. Reloaded (2840,3516) P0 with pickaxe 1273, 8 meals, 43 Prayer, J1 and 55 points. |
 | mine-rejected · black-arm | 138403326304328 | 24.65 | The first Mine was rejected. Retried from the west. Sent Mine on 2634 from (2837,3517) at tick 22. Confirmed the east tile at tick 30. Reloaded (2840,3516) P0 with pickaxe 1271, 8 meals, 43 Prayer, J1 and 55 points. |
 
+### [I01](../test-reports/I01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| slide-room-1 · black-arm | 109889974513189 | 20.22 | Kept the last free slot. Sent Mine on 2634 from (2837,3517) at tick 14. Confirmed the east tile at tick 22. Reloaded (2840,3516) P0 with pickaxe 1265, 8 meals, 43 Prayer, J1 and 55 points. |
+| slide-room-2 · black-arm | 127873811647407 | 20.43 | Retained two free slots. Sent Mine on 2634 from (2837,3517) at tick 14. Confirmed the east tile at tick 22. Reloaded (2840,3516) P0 with pickaxe 1265, 8 meals, 43 Prayer, J1 and 55 points. |
+| slide-protected · phoenix | 45182279763092 | 49.33 | Expected refusal for carried quest items fill the backpack. |
+
 ### [I02](../test-reports/I02.md)
 
 | Case | Seed | Seconds | Intent and observed result |
 | --- | --- | --- | --- |
 | mine-pack · phoenix | 171298823762447 | 19.89 | Used the only pickaxe from the pack. Sent Mine on 2634 from (2837,3517) at tick 13. Confirmed the east tile at tick 21. Reloaded (2840,3516) P0 with pickaxe 1275, 8 meals, 43 Prayer, J1 and 55 points. |
+| mine-bank · phoenix | 72504410243833 | 86.57 | Withdrew the only pickaxe from the bank. Sent Mine on 2634 from (2837,3517) at tick 180. Confirmed the east tile at tick 188. Reloaded (2840,3516) P0 with pickaxe 1275, 8 meals, 43 Prayer, J1 and 55 points. |
+| mine-worn · black-arm | 116178514779277 | 21.41 | Used the worn pickaxe without removing it. Sent Mine on 2634 from (2837,3517) at tick 16. Confirmed the east tile at tick 24. Reloaded (2840,3516) P0 with pickaxe 1275, 8 meals, 43 Prayer, J1 and 55 points. |
 
 ### [N02](../test-reports/N02.md)
 
@@ -37,6 +47,12 @@
 | Case | Seed | Seconds | Intent and observed result |
 | --- | --- | --- | --- |
 | restart-on-landing · phoenix | 15400736472763 | 27.26 | Stopped after landing and resumed from the east without another mine action. Sent Mine on 2634 from (2837,3517) at tick 15. Confirmed the east tile at tick 31. Reloaded (2840,3516) P0 with pickaxe 1265, 8 meals, 43 Prayer, J1 and 55 points. |
+
+### [R02](../test-reports/R02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| slide-stale · black-arm | 57636789855302 | 22.36 | Waited for a fresh observation before mining. Sent Mine on 2634 from (2837,3517) at tick 15. Confirmed the east tile at tick 23. Reloaded (2840,3516) P0 with pickaxe 1269, 8 meals, 43 Prayer, J1 and 55 points. |
 
 ### [T01](../test-reports/T01.md)
 
