@@ -63,17 +63,23 @@
   "failures": 1,
   "freshGatePasses": 0,
   "gate": "running",
-  "incomplete": 475,
+  "incomplete": 472,
   "interrupted": false,
   "jobs": 3,
   "liteBackend": "bun",
   "mode": "fresh",
   "parts": [
     {
-      "bytes": 131395,
+      "bytes": 180773,
       "path": "ice-kit-ice8/001.json",
-      "records": 6,
-      "sha256": "091573b7fa4395e5a87a2111265b61ed9022f05bbc5bc3cac3670c9325473978"
+      "records": 8,
+      "sha256": "548d34cea6f26c380e8065001c7edcecce4dc8e7f0c064578f9050c643bc7832"
+    },
+    {
+      "bytes": 20476,
+      "path": "ice-kit-ice8/001-2.json",
+      "records": 1,
+      "sha256": "f87a9c66250208601c2285cc5eb1083e3ed6d0c09e4ac761d3a07aa1797fa434"
     }
   ],
   "pending": [
@@ -81,21 +87,6 @@
       "id": "1931-rellekka",
       "ordinal": 7,
       "seed": 30981826263388
-    },
-    {
-      "id": "meal-eel-1925-shop-generalshop3",
-      "ordinal": 8,
-      "seed": 269799809800611
-    },
-    {
-      "id": "i466-pack",
-      "ordinal": 9,
-      "seed": 257037198243797
-    },
-    {
-      "id": "1933-bank",
-      "ordinal": 10,
-      "seed": 42001457323391
     },
     {
       "id": "1947-held",
@@ -2508,6 +2499,6 @@
   },
   "summaryAvailable": false,
   "tickMs": 400,
-  "verified": 5,
+  "verified": 8,
   "world": null
 }

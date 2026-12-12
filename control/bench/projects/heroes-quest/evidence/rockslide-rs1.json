@@ -113,12 +113,12 @@
     "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
     "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
   },
-  "verified": 11,
+  "verified": 12,
   "expectedBlocks": 1,
   "failures": 0,
   "gate": "running",
   "freshGatePasses": 0,
-  "incomplete": 8,
+  "incomplete": 7,
   "planSha256": "543fc196c0a26a3ed9ea1b880785742d886c7f0801b6bcc0528ffc557caf9d11",
   "fixtures": [
     {
@@ -6409,6 +6409,1060 @@
           "kind": "milestone",
           "name": "script-finish",
           "tick": 98,
+          "outcome": "complete"
+        }
+      ],
+      "checkpointHeader": "2004000a",
+      "matchesSeedFile": false
+    },
+    {
+      "startedAt": "2026-12-12T04:29:06.456392+00:00",
+      "finishedAt": "2026-12-12T04:30:34.523354+00:00",
+      "outcome": "pass",
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "21ea2f9d8ab13fdad1d496a6cf4df0263ea818e9b7923d110de0c37c524b6c2d",
+      "checkpointSaveSha256": "77821a04cf973ca7c5e1f779df0d26f426961d34c4f577922ea5d2c1312e99b7",
+      "case": {
+        "id": "slide-room-0",
+        "outcome": "pass",
+        "dimensions": {
+          "gang": [
+            "black-arm"
+          ]
+        },
+        "fixture": {
+          "group": "slide",
+          "pick": 1265,
+          "slots": 0
+        },
+        "scenarios": [
+          "I01"
+        ],
+        "checks": [
+          "handoff-1"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "black-arm"
+        },
+        "seed": 19166102688202,
+        "steps": [
+          "rockslide"
+        ]
+      },
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "handoff-1": {
+            "next": "ice-lair",
+            "source": "mine",
+            "tick": 188,
+            "lifeId": 1,
+            "position": {
+              "x": 2840,
+              "z": 3516,
+              "level": 0
+            },
+            "itemId": 1265,
+            "pickaxe": 1265,
+            "mining": 50,
+            "meals": 8,
+            "freeSlots": 1,
+            "prayer": 43,
+            "observed": {
+              "stage": 1,
+              "journal": "in-progress",
+              "questPoints": 55,
+              "tile": [
+                2840,
+                3516,
+                0
+              ],
+              "slots": 27,
+              "meals": 8,
+              "prayer": 43,
+              "mining": 50,
+              "gloves": 0,
+              "feather": 0,
+              "pickaxe": 1265,
+              "pack": [
+                [
+                  379,
+                  8
+                ],
+                [
+                  1265,
+                  1
+                ],
+                [
+                  1584,
+                  1
+                ],
+                [
+                  1925,
+                  16
+                ],
+                [
+                  2149,
+                  1
+                ]
+              ],
+              "worn": []
+            },
+            "mine": {
+              "x": 2838,
+              "z": 3517,
+              "locId": 2634,
+              "optionIndex": 2,
+              "tick": 180,
+              "fromTile": [
+                2837,
+                3517,
+                0
+              ]
+            }
+          }
+        },
+        "faults": {
+          "I01": {
+            "before": 28,
+            "after": 27,
+            "bankedBuckets": 1
+          }
+        },
+        "handoffs": [
+          {
+            "step": "rockslide",
+            "tick": 188,
+            "evidence": {
+              "next": "ice-lair",
+              "source": "mine",
+              "tick": 188,
+              "lifeId": 1,
+              "position": {
+                "x": 2840,
+                "z": 3516,
+                "level": 0
+              },
+              "itemId": 1265,
+              "pickaxe": 1265,
+              "mining": 50,
+              "meals": 8,
+              "freeSlots": 1,
+              "prayer": 43,
+              "observed": {
+                "stage": 1,
+                "journal": "in-progress",
+                "questPoints": 55,
+                "tile": [
+                  2840,
+                  3516,
+                  0
+                ],
+                "slots": 27,
+                "meals": 8,
+                "prayer": 43,
+                "mining": 50,
+                "gloves": 0,
+                "feather": 0,
+                "pickaxe": 1265,
+                "pack": [
+                  [
+                    379,
+                    8
+                  ],
+                  [
+                    1265,
+                    1
+                  ],
+                  [
+                    1584,
+                    1
+                  ],
+                  [
+                    1925,
+                    16
+                  ],
+                  [
+                    2149,
+                    1
+                  ]
+                ],
+                "worn": []
+              },
+              "mine": {
+                "x": 2838,
+                "z": 3517,
+                "locId": 2634,
+                "optionIndex": 2,
+                "tick": 180,
+                "fromTile": [
+                  2837,
+                  3517,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            2840,
+            3516,
+            0
+          ],
+          "slots": 27,
+          "meals": 8,
+          "prayer": 43,
+          "mining": 50,
+          "gloves": 0,
+          "feather": 0,
+          "pickaxe": 1265,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1265,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              1925,
+              16
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": []
+        }
+      },
+      "elapsedSeconds": 88.07,
+      "scriptExits": [
+        {
+          "script": "control/tasks/quests/heroes-quest.ts",
+          "log": "task.log",
+          "exit": 0
+        },
+        {
+          "script": "control/bench/script-project/logout.ts",
+          "log": "logout.log",
+          "exit": 0
+        }
+      ],
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2837,
+            3517,
+            0
+          ],
+          "journal": "in-progress",
+          "points": 55,
+          "slots": 28,
+          "dialog": false,
+          "modal": -1
+        },
+        "final": {
+          "tick": 188,
+          "tile": [
+            2840,
+            3516,
+            0
+          ],
+          "journal": "in-progress",
+          "points": 55,
+          "slots": 27,
+          "dialog": false,
+          "modal": -1
+        },
+        "reloaded": {
+          "tick": 3,
+          "tile": [
+            2840,
+            3516,
+            0
+          ],
+          "journal": "in-progress",
+          "points": 55,
+          "slots": 27,
+          "dialog": false,
+          "modal": -1
+        }
+      },
+      "audit": [
+        {
+          "kind": "phase",
+          "name": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "check",
+          "name": "heroes-entry",
+          "tick": 8
+        },
+        {
+          "kind": "milestone",
+          "name": "heroes-preflight-result",
+          "tick": 9,
+          "step": "resume",
+          "questPoints": 55,
+          "journal": "in-progress"
+        },
+        {
+          "kind": "phase",
+          "name": "heroes-accept",
+          "tick": 9
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "action",
+          "name": "clickComponent",
+          "tick": 9,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "check",
+          "name": "quest-journal-read",
+          "tick": null,
+          "outcome": "complete",
+          "component": 7363
+        },
+        {
+          "kind": "action",
+          "name": "closeModal",
+          "tick": 11,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "milestone",
+          "name": "heroes-accepted",
+          "tick": 13,
+          "journal": "in-progress"
+        },
+        {
+          "kind": "phase",
+          "name": "heroes-ice-kit",
+          "tick": 13
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "milestone",
+          "name": "requirement-satisfied",
+          "tick": 13
+        },
+        {
+          "kind": "check",
+          "name": "quest-bank-loadout",
+          "tick": null,
+          "outcome": "needed"
+        },
+        {
+          "kind": "check",
+          "name": "quest-open-bank",
+          "tick": null,
+          "result": {
+            "success": false,
+            "message": "No banker NPC or bank booth found nearby",
+            "reason": "no_bank_found"
+          }
+        },
+        {
+          "kind": "setback",
+          "name": "quest-bank-unavailable",
+          "tick": null
+        },
+        {
+          "kind": "decision",
+          "name": "quest-bank-candidate",
+          "tick": null
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 13,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 13,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 15,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 21,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 25,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 27,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 30,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 33,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 33,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 37,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 37,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 41,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 43,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 43,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 44,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 49,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 49,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 50,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 50,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 53,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 53,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 56,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 56,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 59,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 61,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 64,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 64,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 67,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 67,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 69,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 69,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 76,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 76,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 88,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 88,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "check",
+          "name": "travel-route-outcome",
+          "tick": 91,
+          "outcome": "complete"
+        },
+        {
+          "kind": "check",
+          "name": "quest-travel",
+          "tick": 13,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "interactLoc",
+          "tick": 91,
+          "outcome": "dispatched",
+          "option": "Use-quickly"
+        },
+        {
+          "kind": "check",
+          "name": "quest-open-bank",
+          "tick": null,
+          "result": {
+            "success": true,
+            "message": "Bank opened (interfaceId: 5292)"
+          }
+        },
+        {
+          "kind": "action",
+          "name": "bankDeposit",
+          "tick": 94,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "closeModal",
+          "tick": 96,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "check",
+          "name": "quest-bank-loadout",
+          "tick": null,
+          "outcome": "complete"
+        },
+        {
+          "kind": "milestone",
+          "name": "requirement-satisfied",
+          "tick": 98
+        },
+        {
+          "kind": "milestone",
+          "name": "quest-meal-loadout",
+          "tick": 98
+        },
+        {
+          "kind": "phase",
+          "name": "heroes-ice-approach",
+          "tick": null
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 98,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 98,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 99,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 99,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 100,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 105,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 105,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 112,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 112,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 117,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 117,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 121,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 121,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 124,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 126,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 129,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 129,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 130,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 130,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 131,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 131,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 133,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 139,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 139,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 141,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 141,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 145,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 145,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 146,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 148,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 153,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 153,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 154,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 154,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 157,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 157,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 159,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 159,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 161,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 161,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 163,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 163,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 166,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 166,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 169,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 169,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 171,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 173,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 175,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 177,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "check",
+          "name": "travel-route-outcome",
+          "tick": 179,
+          "outcome": "complete"
+        },
+        {
+          "kind": "check",
+          "name": "quest-travel",
+          "tick": 98,
+          "outcome": "complete"
+        },
+        {
+          "kind": "check",
+          "name": "heroes-ice-position",
+          "tick": 180
+        },
+        {
+          "kind": "decision",
+          "name": "heroes-ice-kit-route",
+          "tick": 180
+        },
+        {
+          "kind": "milestone",
+          "name": "heroes-ice-kit-ready",
+          "tick": 180
+        },
+        {
+          "kind": "phase",
+          "name": "heroes-rockslide",
+          "tick": 180
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "action",
+          "name": "interactLoc",
+          "tick": 180,
+          "outcome": "dispatched",
+          "option": "Mine"
+        },
+        {
+          "kind": "check",
+          "name": "heroes-rockslide-mine",
+          "tick": 180,
+          "success": true
+        },
+        {
+          "kind": "check",
+          "name": "heroes-rockslide-landing",
+          "tick": 188
+        },
+        {
+          "kind": "decision",
+          "name": "heroes-rockslide-route",
+          "tick": 188
+        },
+        {
+          "kind": "milestone",
+          "name": "heroes-rockslide-ready",
+          "tick": 188
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 188,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickComponent",
+          "tick": 193,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 193,
           "outcome": "complete"
         }
       ],

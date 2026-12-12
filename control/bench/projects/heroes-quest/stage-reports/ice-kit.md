@@ -3,7 +3,7 @@
 <!-- campaign ice-kit-ice8 -->
 ## Ice kit · ice8
 
-**In progress, zero fresh credit.** Fresh campaign · 5 passed · 0 expected refusals · 1 failed · 475 outstanding.
+**In progress, zero fresh credit.** Fresh campaign · 8 passed · 0 expected refusals · 1 failed · 472 outstanding.
 
 [Receipts and checksums](../evidence/ice-kit-ice8.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `281430916079261` · Bun 1.3.14 · 400 ms ticks.
 
@@ -23,7 +23,26 @@ python3 -B control/bench/script-project/main.py run control/bench/projects/heroe
 | [2132-wydin](../evidence/ice-kit-ice8/001.json) | 251595254353902 | 191.928 | pass | wydin × 1 of 2132. ice-kit at 449. Confirmed 1 × 2132. Reload in-progress, 55 QP, [2837, 3517, 0], pick 1265, 8 meals. |
 | [377-stall-viking](../evidence/ice-kit-ice8/001.json) | 151054111998579 | 171.131 | fail | The stall supplied 377. Reached the handoff at 331 with eight meals. The last hit was tick 322. Logout did not finish in 30 seconds. No saved reload or credit. |
 | [359-fish](../evidence/ice-kit-ice8/001.json) | 122179677384466 | 65.816 | pass | fish × 1 of 359. ice-kit at 133. Confirmed 1 × 359. Reload in-progress, 55 QP, [2837, 3517, 0], pick 1265, 8 meals. |
+| [meal-eel-1925-shop-generalshop3](../evidence/ice-kit-ice8/001.json) | 269799809800611 | 290.878 | pass | shop-generalshop3 × 1 of 1925. ice-kit at 412. Confirmed 1 × 1925. Reload in-progress, 55 QP, [2837, 3517, 0], pick 1265, 8 meals. |
+| [i466-pack](../evidence/ice-kit-ice8/001.json) | 257037198243797 | 63.949 | pass | pack × 1 of 466. ice-kit at 128. Confirmed 1 × 466. Reload in-progress, 55 QP, [2837, 3517, 0], pick 1265, 8 meals. |
+| [1933-bank](../evidence/ice-kit-ice8/001-2.json) | 42001457323391 | 180.399 | pass | bank × 1 of 1933. ice-kit at 135. Confirmed 1 × 1933. Reload in-progress, 55 QP, [2837, 3517, 0], pick 1265, 8 meals. |
 <!-- end ice-kit-ice8 -->
+
+<!-- campaign ice-kit-viking5 -->
+## Ice kit · viking5
+
+**Gate reset to 0/10.** 0 passed, 0 expected refusals, 1 failure, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-viking5.json) · candidate `1a59ef2ae1b4bbfa319668471a34b470422e600e` · seed `281430916079261` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| 377-stall-viking · fixed setup | 151054111998579 | 21.05 | Attempted op2 on 4277 from (2637,3672). Missed the requested fish at tick 18. The next scan marked the stall inaccessible. Stopped with seven meals before checkpoint logout. No reload or credit. |
+<!-- end ice-kit-viking5 -->
+
+
 
 <!-- campaign ice-kit-castle3 -->
 ## Ice kit · castle3

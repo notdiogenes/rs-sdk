@@ -300,3 +300,7 @@ The [Viking stall receipt](evidence/ice-kit-ice8/001.json) from 99cb0ec reached 
 The [game](../../../../server/content/scripts/login_logout/logout.rs2#L27-L31) sets a 16-tick lock. [World](../../../../server/engine/src/engine/World.ts#L859-L869) clears a denied logout request. The [checkpoint helper](../../script-project/logout.ts) now waits for combat to clear and for 16 ticks since the most recent damage before sending one logout click. The existing disconnect, persisted save and reload requirements remain in force.
 
 Four [focused tests](../../script-project/logout.test.ts) with 15 assertions passed for the observed offset, renewed damage, peaceful login and rejected click. Neither edited TypeScript file had diagnostics. Runner tests passed 18 with two optional skips. A targeted local replay uses campaign 281430916079261 and fixture 151054111998579. Keep all previous failures and do not grant fresh credit for the replay.
+
+## Guarded stall replay
+
+The [same Viking fixture](evidence/ice-kit-viking5.json) on [1a59ef2](https://github.com/notdiogenes/rs-sdk/commit/1a59ef2ae1b4bbfa319668471a34b470422e600e) missed the fish after op2 on 4277 at client tick 14. Combat was active at 18. The resolver marked the isolated source inaccessible, leaving seven meals. The controller failed before the handoff. This attempt did not exercise the new logout helper. Preserve both failures for replay.
