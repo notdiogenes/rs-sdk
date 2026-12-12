@@ -600,3 +600,14 @@ Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · campaign seed `138362884
 - [I02 · Supply fallback](I02.md)
 - [T01 · Missing target](T01.md)
 <!-- end ice-kit-ice-t18b -->
+
+<!-- campaign preflight-p7 -->
+## [Preflight · p7](../stage-reports/preflight.md)
+
+**Provisional receipts, no fresh credit.** 7 verified, 1 expected block, 1 failure, 6 missing receipts. [Evidence](../evidence/preflight-p7.json) · [Coverage](../suite.json)
+
+- [I01 · Backpack capacity](I01.md)
+- [Q01 · Quest prerequisites and journal](Q01.md)
+- [R02 · Stale state](R02.md)
+- [clean · Clean controls](clean.md)
+<!-- end preflight-p7 -->

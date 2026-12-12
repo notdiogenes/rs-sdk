@@ -1,5 +1,45 @@
 # Preflight — eligibility before speaking to Achietties
 
+<!-- campaign preflight-p7 -->
+## Preflight · p7
+
+**Provisional receipts, no fresh credit.** 7 verified, 1 expected block, 1 failure, 6 missing receipts.
+
+Verify eligibility before any gameplay action. Preserve the journal, points, backpack and equipment through a save and reload.
+
+Candidate `ab810da0651df0a19acaf48ab7371a5893822bcc` · [Run evidence and SHA-256 checksums](../evidence/preflight-p7.json) · campaign seed `132364182464834` · Bun 1.3.14, Lite bun, revision 289, 400 ms ticks.
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) used [seeded accounts](../heroes_seeds.py) and the [bench checks](../adapter.py). See [Achietties’ dialogue](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) and the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2).
+
+Outstanding fixtures include `missing-lost-city` (274358887992424), `gang-threshold` (982168751721), `missing-merlin` (79517607458670), `missing-shield` (137132546698404), `pack-full` (53117342553598), `stale` (91922880179007).
+
+### [I01 · Backpack capacity](../test-reports/I01.md)
+
+Fill the pack with buckets (1925). The controller must preserve their counts while completing this checkpoint without making room for new items.
+
+The controller waited for a later tick in 2 cases with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. The controller dispatched 0 gameplay actions across 3 eligible decisions. The reloaded journal read `not-started`.
+
+### [Q01 · Quest prerequisites and journal](../test-reports/Q01.md)
+
+Verify the [server requirements](../../../../../server/content/scripts/quests/quest_hero/scripts/quest_hero.rs2) and current journal before advancing. Each intentionally missing prerequisite must stop the controller without changing the account.
+
+The controller dispatched 0 gameplay actions across 1 eligible decision. The reloaded journal read `not-started`. The journal stayed untouched when the following prerequisites were missing — Dragon Slayer. Fixture `missing-points` (seed 56545968171095) failed. Local engine startup stopped before login with SQLITE_BUSY_RECOVERY while opening the database.
+
+### [R02 · Stale state](../test-reports/R02.md)
+
+The [age probe](../stale.ts) makes a frame appear 3,000 ms old. The controller must wait for a fresh observation before deciding eligibility.
+
+The controller waited for a later tick in 3 cases with a stale frame. All full-pack fixtures in this group retained the 28 buckets after reload. The controller dispatched 0 gameplay actions across 3 eligible decisions. The reloaded journal read `not-started`.
+
+### [clean · Clean controls](../test-reports/clean.md)
+
+Start an eligible account with either Shield of Arrav affiliation. Check normal progression from an untouched journal.
+
+The controller dispatched 0 gameplay actions across 2 eligible decisions. The reloaded journal read `not-started`.
+
+This run covers only the stated checkpoint and its recorded fixtures. See the [suite](../suite.json) for remaining work.
+<!-- end preflight-p7 -->
+
 <!-- campaign preflight-p6 -->
 ## Preflight · p6
 
