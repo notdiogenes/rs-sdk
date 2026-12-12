@@ -1,5 +1,33 @@
 # Preflight → acceptance
 
+<!-- campaign preflight--accept-pa8 -->
+## Preflight through acceptance · pa8
+
+**In progress, zero fresh credit.** 3 passed, 0 expected refusals, 0 failures, 10 outstanding.
+
+[Receipts and checksums](../evidence/preflight--accept-pa8.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `199097133885749` · Bun 1.3.14 · 400 ms ticks.
+
+Start at J0 with 55 points. The [controller](../../../../tasks/quests/heroes-quest.ts) must apply to [Achietties](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) once. The [bench](../adapter.py) checks the dialogue choices, gang and objectives in the journal, closed interfaces, unchanged points and J1 on reload. In a pair, the first tick shows eligibility and the second shows acceptance in the same invocation.
+
+### [A01](../test-reports/A01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| talk-zero · black-arm | 46729787775498 | 28.64 | A successful talk opened nothing. Retried and opened the conversation. Talk ticks 10, 16. Confirmed at tick 10 → 40. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [C01](../test-reports/C01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| repeat-death · phoenix | 159096540573723 | 251.83 | Recovered twice in one invocation, returned to the guild and applied. Engine ticks death 19, respawn 26, return 307, death 307, respawn 314, return 584, accepted 596. No actions while dead on client ticks 9–17 and 297–305. Confirmed at tick 7 → 598. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+
+### [D01](../test-reports/D01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| gap-open · phoenix | 56952575351296 | 25.69 | Lost an observation with dialogue open after J1. Resumed without repeating a click. Confirmed at tick 8 → 35. Read all three objectives, closed the UI and reloaded at J1 with 55 points. |
+<!-- end preflight--accept-pa8 -->
+
 <!-- campaign preflight--accept-rp8277472082445944 -->
 ## Preflight through acceptance · rp8277472082445944
 
