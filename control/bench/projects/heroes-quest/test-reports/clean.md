@@ -4,7 +4,7 @@
 
 The [400 ms rerun campaign](../stage-reports/rerun.md) verified `clean`. Each reloaded at J15 and 56 QP. [Receipts](../evidence/rerun-fresh1.json)
 
-[Ice-kit](../stage-reports/ice-kit.md) and [rockslide](../stage-reports/rockslide.md) each passed one separate 400 ms replay at J1. Both earned zero fresh credit.
+[Ice-kit](../stage-reports/ice-kit.md), [rockslide](../stage-reports/rockslide.md) and [ice lair](../stage-reports/ice-lair.md) each passed one separate 400 ms replay at J1. All three earned zero fresh credit.
 
 ## Joint completion from J0
 

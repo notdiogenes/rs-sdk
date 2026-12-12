@@ -1,5 +1,18 @@
 # Ice lair
 
+## Main route · post-MVP
+
+The [clean 400 ms replay](../evidence/ice-lair-mvp.json) on [47828f8](https://github.com/notdiogenes/rs-sdk/commit/47828f8f3ad1a3ccc12c1363bd8f389f32add91b) passed all five ladder checks. At tick 221 the player reached (2866, 9954, 0) with protection active, 68 HP and 15 Prayer. After world restart the player reloaded there at J1 with 55 QP, 14 Prayer, eight meals and pickaxe 1265. Protection was off on reload. One verified replay, zero fresh passes. Next stage is [ice gloves](ice-gloves.md).
+
+From the repository root with a packed engine, repeat the [same fixture](../evidence/ice-lair-mvp.json).
+
+```sh
+out=$(mktemp -d ../heroes-stage.XXXXXXXX)
+python3 -B control/bench/script-project/main.py run control/bench/projects/heroes-quest/suite.json ice-lair "$out/check" --engine . --jobs 1 --seed 193 --fixture-seed 61623132357633
+```
+
+## Earlier runs
+
 **Fresh gate 0/10.** Starting east of the rockslide at J1, confirm each ladder landing, then reach (2866,9954) on plane 0 with Protect from Melee active. Reload at that tile with the same journal, 55 quest points, a usable pickaxe, eight meals, a free slot, positive Prayer and more than 70% health. The [three diagnostic passes](../test-reports/README.md#ice-lair--campaign-seed-193) on [4991e13](https://github.com/notdiogenes/rs-sdk/commit/4991e132291a8cfba242a7b1976eed24afb1d2c1) earn zero fresh credit. [Stage definition](../suite.json) · [Verification](../ice_lair.py) · [Counting rule](../../../../../docs/agents/quest-development.md#count-local-stage-and-pair-results)
 
 ## [Clean traversal](../test-reports/clean.md#ice-lair)
