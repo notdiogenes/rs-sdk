@@ -1,5 +1,20 @@
 # clean · Clean controls
 
+<!-- campaign end-to-end-full1 -->
+## Paired completion · full1
+
+**Failed.** [J0 clean pair · campaign 193 · seed `262190084633637`](../evidence/end-to-end-full1.json#L1-L9) · [stage report and next check](../stage-reports/end-to-end.md).
+
+Both earned gloves and a feather, then coated a rod. Their last confirmed handoff was `eel-entry` → `eel-jail`. Both stalled north of the double doors at (2907, 9720).
+
+| Role | Gloves | Feather | Rod | Dungeon entry | Stop |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Phoenix | [689](../evidence/end-to-end-full1.json#L501) | [1333](../evidence/end-to-end-full1.json#L1237) | [1563](../evidence/end-to-end-full1.json#L1518) | [1795](../evidence/end-to-end-full1.json#L1700) | [SIGTERM at tick 2552](../evidence/end-to-end-full1.json#L5108-L5113) |
+| Black Arm | [1202](../evidence/end-to-end-full1.json#L5598) | [1841](../evidence/end-to-end-full1.json#L6332) | [2069](../evidence/end-to-end-full1.json#L6609) | [2305](../evidence/end-to-end-full1.json#L6788) | [Protect from Melee unconfirmed at tick 2536](../evidence/end-to-end-full1.json#L7494-L7501) |
+
+Replay the seed to check both door crossings, Prayer depletion and [the jail key handoff](https://github.com/notdiogenes/rs-sdk/blob/e87f077c2ef4d10dc4217eebcaa23266c017df2f/control/tasks/quests/heroes-quest/eel-jail.ts#L70-L92).
+<!-- end end-to-end-full1 -->
+
 <!-- campaign preflight-p16 -->
 ## Preflight · p16
 
@@ -580,3 +595,9 @@ Fresh gate credit remains zero. [The 43 Prayer case](../ice_gloves_cases.py#L41)
 | Start at completion | 280468518914361 | [Rerun](../evidence/rerun-again2.json) |
 
 [Reward followed by a new invocation](../evidence/reward-earned2.json) used the separate after-reload fixture 188159823548954. These checkpoints start with individual seeded saves. Continuous play from admission remains unverified.
+
+## Black Arm candlestick transfer
+
+[Share candle](../stage-reports/share-candle.md) · [gift1](../evidence/share-candle-gift1.json) · [dcf0a65](https://github.com/notdiogenes/rs-sdk/commit/dcf0a65d6321bfe019f678d99469b027dd5c7935) · campaign 193 · `clean` seed `280468518914361` · 68.662 seconds · revision 289 · **Diagnostic pass, zero fresh credit.**
+
+Black Arm started at the chest with both candles. The [treasure and mansion exits](../evidence/share-candle-gift1.json#L43-L76) landed at ticks 37 and 60, including an extra return inside the mansion before the final exit. Black Arm [offered one candle](../evidence/share-candle-gift1.json#L88-L99) at tick 114. Both clients confirmed the trade. Black Arm’s count fell from two to one at its tick 122 and Phoenix’s rose from zero to one at its tick 108. [Both accounts reloaded](../evidence/share-candle-gift1.json#L10-L20) with one candle and 30 coins each, at J12 and J5 respectively.

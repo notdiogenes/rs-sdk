@@ -88,6 +88,65 @@ class EvidenceTests(unittest.TestCase):
         self.assertNotIn('checkpointHeader', row)
         self.assertEqual(data['freshGatePasses'], 0)
 
+    def test_failed_full_run_preserves_both_traces_without_raw_names_or_messages(self):
+        for value in (self.plan, self.summary, self.receipt):
+            value['cohort'] = 'end-to-end'
+        self.case.update(steps=['completion'], values=dict(gang='phoenix'), fixture=dict(group='full'))
+        self.summary.update(gate='fail', verified=0, failures=1)
+        self.receipt.update(outcome='fail', scriptExits=self.receipt['scriptExits'][:1])
+        self.receipt['scriptExits'][0]['exit'] = 143
+        for key in ('final', 'reloaded', 'observation', 'reloadChecks', 'checkpointSaveSha256'):
+            del self.receipt[key]
+        self.write()
+        # The primary may fail before the second controller can start.
+        row, = export(self.run)['fixtures']
+        self.assertEqual(row['partner'], dict(role='black-arm', frames={}, audit=[]))
+        peer = self.folder / 'partner'
+        peer.mkdir()
+        state = dict(self.receipt['initial'], player=dict(self.receipt['initial']['player'],name='Hpab0123001'),
+                     chat=['private'], questJournal={'7363': 'not-started'})
+        (peer / 'initial.json').write_text(json.dumps(state))
+        (peer / 'initial.sav').write_bytes(b'private seed')
+        cfg = peer / 'seed-config.json'
+        cfg.write_text(json.dumps(dict(varps={145:4,188:0})))
+        events = [
+            dict(kind='milestone', name='heroes-ice-queen-defeat', npcId=795, killTick=19, evidence='server_credit'),
+            dict(kind='milestone', name='heroes-ice-gloves-received', tick=22, before=0, after=1,
+                 itemId=1580, partner='Hpab0123001', account='Spab0123001', chat='private'),
+            dict(kind='setback', name='travel-waypoint-stalled', tick=42, position=dict(x=2907,z=9720,name='private'),
+                 waypoint=dict(x=2907,z=9696,level=0,secret=4)),
+            dict(kind='check', name='heroes-eel-walk', rod=1, bait=10, jail=0, shield=1540,
+                 before=dict(tick=42,inventory=['private']), after=dict(chat='private'), count='private',
+                 received=dict(payload='private'), npc=['private']),
+            dict(kind='failure', name='heroes-exit', message='Failure Hpab0123001 token=private',
+                 state=dict(tick=48,player=dict(x=2907,z=9720,hp=99,name='private'))),
+        ]
+        log = peer / 'task.log'
+        log.write_text('private\n' + ''.join(PREFIX + json.dumps(e) + '\n' for e in events))
+        published = publish(self.run, 'end-to-end-trial', self.run).read_text()
+        row, = json.loads(published)['fixtures']
+        self.assertEqual(row['audit'][0]['name'], 'interactLoc')
+        self.assertEqual(row['scriptExits'][0]['exit'], 143)
+        other = row['partner']
+        self.assertEqual(other['taskLogSha256'], sha256(log.read_bytes()).hexdigest())
+        self.assertEqual(other['saveSha256'], sha256(b'private seed').hexdigest())
+        self.assertEqual(other['frames']['initial']['journal'], 'not-started')
+        kill, loot, stalled, walk, failed = other['audit']
+        self.assertEqual((kill['npcId'], kill['killTick'], kill['evidence']), (795,19,'server_credit'))
+        self.assertEqual((loot['before'], loot['after']), (0,1))
+        self.assertEqual(stalled['position'], dict(x=2907,z=9720))
+        self.assertEqual(stalled['waypoint'], dict(x=2907,z=9696,level=0))
+        self.assertEqual((walk['rod'], walk['bait'], walk['jail'], walk['shield']), (1,10,0,1540))
+        self.assertEqual(failed['state']['hp'], 99)
+        self.assertNotRegex(published.lower(), 'private|ab0123|password|token|account|secret|chat')
+        cfg.write_text(json.dumps(dict(varps={146:10,188:0})))
+        with self.assertRaisesRegex(ValueError, 'Unexpected partner gang'):
+            export(self.run)
+        state['player']['name'] = 'Hpab0123999'
+        (peer / 'initial.json').write_text(json.dumps(state))
+        with self.assertRaisesRegex(ValueError, 'Partner login'):
+            export(self.run)
+
     def test_fresh_pass_with_separate_refusal(self):
         self.plan['fixtures'] = []
         for i in range(1, 12):

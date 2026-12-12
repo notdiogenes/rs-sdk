@@ -73,6 +73,20 @@ def audit(path):
                          'remaining lifeId previousLife questPoints fault component dispatched protect protected '
                          'prayer meals pickaxe freeSlots returning previous opened signal targetType targetId '
                          'npc index hp damage x z level raw cooked received loc')
+            row = {k: v for k, v in row.items() if not isinstance(v, (dict, list))}
+            # A pickup has numeric before/after balances. Other records put whole
+            # frames under those same keys. Never export the latter verbatim.
+            for key in ('npcId', 'attackTick', 'killTick', 'scanTick', 'before', 'after', 'count', 'wornSlot',
+                        'shield', 'rod', 'bait', 'jail', 'dusty', 'tolerance'):
+                if type(event.get(key)) is int:
+                    row[key] = event[key]
+            if event.get('evidence') in ('server_credit', 'zero_hitpoints'):
+                row['evidence'] = event['evidence']
+            if event['name'] == 'travel-waypoint-stalled':
+                for key in ('position', 'waypoint'):
+                    point = event.get(key)
+                    if isinstance(point, dict):
+                        row[key] = {k: point[k] for k in ('x', 'z', 'level') if type(point.get(k)) is int}
             if isinstance(event.get('journal'), str):
                 row['journal'] = event['journal']
             if event['kind'] == 'failure' and event.get('message'):
@@ -89,6 +103,30 @@ def audit(path):
                     row[field] = select(state['player'], 'x z plane hp inCombat')
                 break
             yield row
+
+
+def full_partner(directory, receipt):
+    """A second controller can fail before the adapter returns any observation."""
+    partner = directory / 'partner'
+    primary = receipt['case']['values']['gang']
+    role = {'phoenix': 'black-arm', 'black-arm': 'phoenix'}[primary]
+    result = dict(role=role, frames={}, audit=[])
+    initial, log = partner / 'initial.json', partner / 'task.log'
+    if not initial.is_file():
+        require(not log.exists(), 'Partner log without a matching login')
+        return result
+    state = json.loads(initial.read_text())
+    require(state['player']['name'].casefold() == 'hp' + receipt['account'][2:],
+            'Partner login does not match the primary fixture')
+    varps = json.loads((partner / 'seed-config.json').read_text())['varps']
+    require((varps.get('145', 0), varps.get('146', 0)) == ((4, 0) if role == 'black-arm' else (0, 10))
+            and varps.get('188') == 0, 'Unexpected partner gang or quest progress')
+    result['frames']['initial'] = frame(state)
+    result['saveSha256'] = sha256((partner / 'initial.sav').read_bytes()).hexdigest()
+    if log.is_file():
+        result['taskLogSha256'] = sha256(log.read_bytes()).hexdigest()
+        result['audit'] = list(audit(log))
+    return result
 
 
 def fixture(path, metadata, case):
@@ -117,6 +155,10 @@ def fixture(path, metadata, case):
         row['scriptExits'].append(dict(script=name, log=log, exit=script['exit']))
         if log in ('task.log', 'resume.log', 'logout.log'):
             row.setdefault('logoutAudit' if log == 'logout.log' else 'audit', []).extend(audit(path.parent / log))
+    if metadata['cohort'] == 'end-to-end' and case.get('fixture', {}).get('group') == 'full':
+        row['partner'] = full_partner(path.parent, receipt)
+        if (path.parent / 'task.log').is_file():
+            row['taskLogSha256'] = sha256((path.parent / 'task.log').read_bytes()).hexdigest()
     for file, key in [('initial.sav', 'saveSha256'), ('checkpoint.sav', 'checkpointSaveSha256')]:
         if key in row:
             data = (path.parent / file).read_bytes()
