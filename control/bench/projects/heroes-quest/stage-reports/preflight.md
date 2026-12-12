@@ -1,5 +1,64 @@
 # Preflight — eligibility before speaking to Achietties
 
+<!-- campaign preflight-p8 -->
+## Preflight · p8
+
+**Fresh gate passed.** 10 passed, 5 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight-p8.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `89696702193458` · Bun 1.3.14 · 400 ms ticks.
+
+### [I01](../test-reports/I01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| pack-full · black-arm | 279019716890060 | 18.72 | Eligible at tick 11. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+| stale-full · black-arm | 61773325961102 | 18.48 | Waited for a fresh tick. Eligible at tick 10. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+| pack-full · phoenix | 23368860263797 | 15.74 | Eligible at tick 8. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+| stale-full · phoenix | 2855752827636 | 16.7 | Waited for a fresh tick. Eligible at tick 10. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+
+### [Q01](../test-reports/Q01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| missing-shield · phoenix | 122341009761188 | 18.91 | Withhold shield. Refused before action. Reload preserved 55 points and J0. |
+| missing-merlin · phoenix | 120975116271713 | 18.33 | Withhold merlin. Refused before action. Reload preserved 55 points and J0. |
+| missing-points · black-arm | 199631917016387 | 17.79 | Withhold points. Refused before action. Reload preserved 54 points and J0. |
+| gang-threshold · black-arm | 4697916070188 | 17.6 | Eligible at tick 9. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+| missing-dragon · black-arm | 143819455945510 | 18.33 | Withhold dragon. Refused before action. Reload preserved 55 points and J0. |
+| missing-lost-city · black-arm | 163646556087502 | 17.25 | Withhold lost-city. Refused before action. Reload preserved 55 points and J0. |
+| gang-threshold · phoenix | 123528708750695 | 16.4 | Eligible at tick 9. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+
+### [R02](../test-reports/R02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| stale-full · black-arm | 61773325961102 | 18.48 | Waited for a fresh tick. Eligible at tick 10. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+| stale · black-arm | 274939383026906 | 17.13 | Waited for a fresh tick. Eligible at tick 11. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+| stale · phoenix | 53594564160527 | 16.3 | Waited for a fresh tick. Eligible at tick 9. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+| stale-full · phoenix | 2855752827636 | 16.7 | Waited for a fresh tick. Eligible at tick 10. No gameplay action. Reload preserved J0, 55 points and 28 occupied slots. |
+
+### [clean](../test-reports/clean.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · black-arm | 176505632513208 | 18.03 | Eligible at tick 10. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+| clean · phoenix | 82513191757110 | 17.71 | Eligible at tick 9. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+<!-- end preflight-p8 -->
+
+<!-- campaign preflight-r7 -->
+## Preflight · r7
+
+**Diagnostic replay, zero fresh credit.** 0 passed, 1 expected refusal, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight-r7.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `132364182464834` · Bun 1.3.14 · 400 ms ticks.
+
+### [Q01](../test-reports/Q01.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| missing-points · black-arm | 56545968171095 | 15.1 | Withhold points. Refused before action. Reload preserved 54 points and J0. |
+<!-- end preflight-r7 -->
+
 <!-- campaign preflight-p7 -->
 ## Preflight · p7
 

@@ -1,5 +1,21 @@
 # Heroes’ Quest test results
 
+<!-- campaign preflight-p8 -->
+## [Preflight · p8](../stage-reports/preflight.md)
+
+**Fresh gate passed.** 10 passed, 5 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight-p8.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `89696702193458` · Bun 1.3.14 · 400 ms ticks.
+<!-- end preflight-p8 -->
+
+<!-- campaign preflight-r7 -->
+## [Preflight · r7](../stage-reports/preflight.md)
+
+**Diagnostic replay, zero fresh credit.** 0 passed, 1 expected refusal, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight-r7.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `132364182464834` · Bun 1.3.14 · 400 ms ticks.
+<!-- end preflight-r7 -->
+
 ## Interrupted iron replay on 9275d58
 
 [Fixture 56543276241764 and checksums](../evidence/ice-kit-interrupted-iron.json) · I02 · exit 130 · no receipt or fresh credit. The rival took the first iron pickaxe at engine tick 362. The player collected the second at 567. The verifier rejected six drop checks for two defeats. Four negative checks followed the creature going dormant. The return journey then recorded three unavailable crossings at 3443,3457. The invalid drop history could no longer pass, so the run was stopped. Replay both the loss and the return after correcting the controller and gate route.

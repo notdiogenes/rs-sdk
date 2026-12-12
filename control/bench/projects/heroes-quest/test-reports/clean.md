@@ -1,5 +1,16 @@
 # clean · Clean controls
 
+<!-- campaign preflight-p8 -->
+## Preflight · p8
+
+[Receipts and checksums](../evidence/preflight-p8.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `89696702193458` · Bun 1.3.14 · 400 ms ticks.
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| clean · black-arm | 176505632513208 | 18.03 | Eligible at tick 10. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+| clean · phoenix | 82513191757110 | 17.71 | Eligible at tick 9. No gameplay action. Reload preserved J0, 55 points and 0 occupied slots. |
+<!-- end preflight-p8 -->
+
 ## Preflight
 
 Could a fresh, eligible account enter? Each [synthetic save](../heroes_seeds.py) completed one Shield branch and the three other prerequisites. At exactly 55 points the entry check returned eligible for both without dispatch. The untouched journal, points and empty pack survived reload.
