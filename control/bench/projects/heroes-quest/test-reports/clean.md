@@ -19,6 +19,17 @@ Campaign 193 on [47828f8](https://github.com/notdiogenes/rs-sdk/commit/47828f8f3
 | [eel-fish](../evidence/eel-fish-route193.json) | 172855916574386 | 140 | 1 / 0 | (2887, 9767, 0) | J1 · in-progress · 55 QP | 2148 ×0→1, 313 ×1→0 · → eel-cook |
 | [eel-cook](../evidence/eel-cook-route193.json) | 146472704908631 | 140 | 1 / 0 | (2817, 3443, 0) | J1 · in-progress · 55 QP | 2149 ×0→1 · → phoenix |
 | [phoenix](../evidence/phoenix-route193.json) | 55097760064937 | 140 | 1 / 0 | (3247, 9781, 0) | J2 · in-progress · 55 QP | 556 ×55, 558 ×55 · → phoenix-outbound |
+| [phoenix-outbound](../evidence/phoenix-outbound-route193.json) | 207718373237089 | 140 | 1 / 0 | (2793, 3188, 0) | J2 · in-progress · 55 QP | 995 ×60→30 · → alfonse |
+| [alfonse](../evidence/alfonse-route193.json) | 280468518914361 | 140 | 1 / 0 | (2791, 3188, 0) | J3 · in-progress · 55 QP | 995 ×30 · → charlie |
+| [charlie](../evidence/charlie-route193.json) | 280468518914361 | 140 | 1 / 0 | (2788, 3190, 0) | J4 · in-progress · 55 QP | 995 ×30 · → side-key |
+| [side-key](../evidence/side-key-route193.json) | 248063626327690 | 140 | 1 / 0 | (2793, 3188, 0) | J4 · in-progress · 55 QP | 1586 ×0→1, partner 1586 ×0 · → side-room |
+| [side-room](../evidence/side-room-route193.json) | 280468518914361 | 140 | 1 / 0 | (2780, 3198, 0) | J4 · in-progress · 55 QP | 1586 ×1 · → grip |
+| [grip](../evidence/grip-route193.json) | 248063626327690 | 140 | 1 / 0 | (2780, 3198, 0) | J5 · in-progress · 55 QP | 556 ×55→18, 558 ×55→18, partner 1588 ×1 · → receive-candle |
+| [receive-candle](../evidence/receive-candle-route193.json) | 248063626327690 | 140 | 1 / 0 | (2785, 3185, 0) | J5 · in-progress · 55 QP | 1577 ×0→1, partner 1577 ×1 · → phoenix-return |
+| [phoenix-return](../evidence/phoenix-return-route193.json) | 141009404381965 | 140 | 1 / 0 | (3246, 9781, 0) | J5 · in-progress · 55 QP | 1577 ×1 · → straven |
+| [straven](../evidence/straven-route193.json) | 248063626327690 | 140 | 1 / 0 | (3246, 9781, 0) | J6 · in-progress · 55 QP | 1579 ×0→1 · → reward |
+| [black-arm](../evidence/black-arm-route193.json) | 280468518914361 | 140 | 1 / 0 | (3188, 3385, 0) | J7 · in-progress · 55 QP | 995 ×120 · → disguise |
+| [disguise](../evidence/disguise-route193.json) | 241783030717843 | 140 | 1 / 0 | (3186, 3385, 0) | J7 · in-progress · 55 QP | 1165 ×1 worn, 1125 ×1 worn, 1077 ×1 worn · → black-arm-outbound |
 
 ## Completed accounts · 1/1 passed
 
