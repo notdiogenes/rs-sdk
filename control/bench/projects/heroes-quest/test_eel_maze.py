@@ -43,7 +43,7 @@ class MazeTests(unittest.TestCase):
 
         def state():
             return dict(tick=tick,questPoints=55,journal=list(quests.items()),modal=-1,dialog=False,
-                        player=dict(x=x,z=z,plane=0,hp=70),inventory=deepcopy(bag),equipment=gear)
+                        player=dict(x=x,z=z,plane=0,hp=70,inCombat=False),inventory=deepcopy(bag),equipment=gear)
 
         def event(name,**data):
             events.append(dict(name='heroes-eel-'+name,kind='check',tick=tick,lifeId=3,questPoints=55,
@@ -112,9 +112,18 @@ class MazeTests(unittest.TestCase):
         packet('clickComponent',dict(componentId=7363))
         events.append(journal.copy())
         tick += 2
+        event('maze-retreat',x=3015,z=3825)
+        packet('walkTo',dict(x=3015,z=3825))
+        tick += 20
+        x,z = 3015,3825
+        event('walk',x=x,z=z,tolerance=0,success=True)
+        since = tick
+        for tick in range(since,since+17):
+            event('maze-clear',since=since,lastDamageTick=since-3)
         event('fish-ready',next='eel-cook',source='lava-maze',itemId=2148,count=1,bait=0,spent=1,rod=1,
               page='Entranan firebird feather - I now have one! I now have a raw lava eel.')
-        live = dict(initial,tick=tick+1,inventory=deepcopy(bag))
+        live = dict(initial,tick=tick+1,inventory=deepcopy(bag),player=dict(initial['player'],worldX=x,worldZ=z,
+                    combat=dict(inCombat=False,lastDamageTick=since-3)))
         return case,initial,live,events,trace,[],[],0
 
     def test_web_and_replacement_require_complete_round_trips(self):
@@ -124,6 +133,37 @@ class MazeTests(unittest.TestCase):
                 result = bench.verify(*args)
                 verify_outcome(result,args[0])
                 self.assertEqual(len(result['checks']['handoff-1']['effect']['web']),4)
+                retreat = result['checks']['handoff-1']['retreat']
+                self.assertEqual(retreat['confirmed']-retreat['clearSince'],16)
+
+    def test_retreat_needs_real_travel_and_the_whole_quiet_interval(self):
+        for label in ('packet','landing','skipped','combat','damage','moved','life','ready','live','late-damage'):
+            with self.subTest(label=label):
+                args = self.example()
+                live,events = args[2:4]
+                sample = bench.named(events,'heroes-eel-maze-clear')[8]
+                if label=='packet':
+                    bench.named(events,'walkTo')[-1]['outcome']='failed'
+                elif label=='landing':
+                    bench.single(events,'heroes-eel-walk')['state']['player']['x']=3029
+                elif label=='skipped':
+                    events.remove(sample)
+                elif label=='combat':
+                    sample['state']['player']['inCombat']=True
+                elif label=='damage':
+                    sample['lastDamageTick']=sample['tick']
+                elif label=='moved':
+                    sample['state']['player']['z']+=1
+                elif label=='life':
+                    sample['lifeId']+=1
+                elif label=='ready':
+                    bench.single(events,'heroes-eel-fish-ready')['state']['player']['inCombat']=True
+                elif label=='live':
+                    live['player']['combat']['inCombat']=True
+                else:
+                    live['player']['combat']['lastDamageTick']=live['tick']-15
+                with self.assertRaises((AssertionError,IndexError,ValueError)):
+                    bench.verify(*args)
 
     def test_reject_forged_route_or_stock(self):
         for label in ('unscouted','weapon','crossing','landing','wrong-site','fake-loss','dispatch','stock'):

@@ -308,22 +308,64 @@ class FullTests(unittest.TestCase):
             full.reconcile(a,b)
 
     def test_reward_uses_pre_claim_xp_and_one_payment(self):
+        from heroes_reward_pairs import LEADER
+        from test_heroes_reward import event
         for role, stage in full.reward.STAGES.items():
             _, live, events, _ = award()
             for row in events:
                 if 'stage' in row:
                     row['stage'] = stage
-            self.assertEqual(full.claim(events, role, 1, live)['stage'], stage)
-            for fault in ('xp', 'late', 'paid', 'scroll'):
+            leader = next(reversed(full.BRANCH[role]))
+            npc, prior, earned = LEADER[leader]
+            def frame(tick):
+                state = deepcopy(events[1]['state'])
+                state['tick'] = tick
+                if tick < 3:
+                    next(i for i in state['inventory'] if i['id']==1579)['id'] = 1577
+                return state
+            events[:1] = [
+                event('heroes-gang-travel-ready',step=role+'-return',stage=stage-1,next=leader,tick=1,lifeId=1,state=frame(1)),
+                event('heroes-gang-route',step=leader,lifeId=1,state=frame(1)),
+                event('heroes-'+leader,lifeId=1,state=frame(1)),
+                event('heroes-gang-journal',stage=stage-1,page=prior,tick=2,lifeId=1,state=frame(2)),
+                event('talkToNpc','action',outcome='dispatched',target={'id':npc},before=frame(2)),
+                event('clickDialogOption','action',outcome='dispatched',before=frame(2)),
+                event('heroes-gang-journal',stage=stage,page=earned,tick=3,lifeId=1,state=frame(3)),
+                event('heroes-'+leader+'-ready',stage=stage,source='exchange',next='reward',tick=3,lifeId=1,state=frame(3)),
+            ]
+            result = full.claim(events, role, 1, live)
+            self.assertEqual(result['stage'],stage)
+            self.assertEqual(result['leader']['npc'],npc)
+            for fault in ('xp','late','paid','scroll','missing-candle','wrong-npc','missing-dialogue',
+                          'wrong-journal','extra-item','life','early-reward','missing-armband'):
                 bad = deepcopy(events)
                 altered = deepcopy(live)
+                issued = full.single(bad,'heroes-'+leader+'-ready')
+                entry = full.single(bad,'heroes-reward')
                 if fault == 'xp':
                     altered['skills'][0]['experience'] += 1
                     bad[-1]['state']['skills'][0]['xp'] += 1
                 elif fault == 'late':
-                    bad.append(deepcopy(full.single(bad, 'talkToNpc')))
+                    bad.append(deepcopy(full.reward.talk(bad)[0]))
                 elif fault == 'paid':
                     bad[-1]['before'][0] = 0
+                elif fault == 'missing-candle':
+                    full.single(bad,'heroes-gang-travel-ready')['state']['inventory'] = []
+                elif fault == 'wrong-npc':
+                    full.reward.actions(bad,'talkToNpc')[0]['target']['id'] = 642 if npc == 644 else 644
+                elif fault == 'missing-dialogue':
+                    bad.remove(full.reward.actions(bad,'clickDialogOption')[0])
+                elif fault == 'wrong-journal':
+                    full.reward.named(bad,'heroes-gang-journal')[1]['page'] = prior
+                elif fault == 'extra-item':
+                    issued['state']['inventory'].append(dict(id=995,count=1))
+                elif fault == 'life':
+                    entry['lifeId'] = 2
+                elif fault == 'early-reward':
+                    bad.remove(entry)
+                    bad.insert(bad.index(issued),entry)
+                elif fault == 'missing-armband':
+                    entry['state']['inventory'] = []
                 else:
                     bad[-1]['closedScroll'] = False
                 with self.subTest(role=role, fault=fault), self.assertRaises((ValueError, AssertionError)):

@@ -14,6 +14,20 @@ STEPS = tuple(key.split('--') for key in COHORTS)
 
 
 def fixture(first):
+    # A source case is selected by both the incoming edge and the ranked
+    # source. Keep unreachable later journal states out of this start.
+    if isinstance(first, tuple):
+        step, item, source = first
+        f = dict(fixture(step), itemId=item, source=source)
+        if step == 'black-arm' and item in arm.ARMOUR and source == 'held':
+            f['lookalikes'] = arm.fixture('disguise',item,source)['lookalikes']
+        elif first == ('disguise',995,'inventory'):
+            f['coins'] = 60
+        elif first not in (('grubor',1584,'trobert'), ('present-papers',1586,'grip'),
+                           ('treasure',1577,'search'), ('black-arm-return',1577,'held'),
+                           ('black-arm-return',1579,'exchange')):
+            return None
+        return f
     base = arm.fixture(first)
     return dict(base, group='arm-grip-adjacent' if first == 'keyring' else 'arm-adjacent')
 
@@ -24,19 +38,31 @@ def seed(case, *, peer=False):
         f = arm.fixture('black-arm-outbound', source='ashore')
         assert case['fixture'] == dict(f, group='arm-adjacent')
         return arm.seed(dict(case, steps=['black-arm-outbound'], fixture=f))
-    if case['steps'] not in STEPS or case['id'] != 'clean' or case['outcome'] != 'pass' or case['scenarios']:
+    if case['steps'] not in STEPS or case['outcome'] != 'pass' or case['fixture'].get('group') == 'arm-pending':
         raise ValueError('Pending Black Arm pair probe ' + case['id'])
     first, second = case['steps']
     assert case['values']['gang'] == 'black-arm' and arm.STAGES[first][2] == second
-    assert case['fixture'] == fixture(first) and 'supplyTarget' not in case
+    if 'supplyTarget' in case:
+        target = case['supplyTarget']
+        item, source = target['id'], target['source']
+        assert case['scenarios'] == ['I02'] and case['fixture'] == fixture((first,item,source))
+        assert case['id'] == ('i995-inventory' if item == 995 else f'{second}-{item}-{source}')
+        assert target['count'] == {'chest':2,'black-arm-outbound':60}.get(second,1)
+    else:
+        assert case['id'] == 'clean' and not case['scenarios'] and case['fixture'] == fixture(first)
     base = dict(case, steps=[first], fixture=arm.fixture(first))
+    # The selected acquisition belongs to the second stage.
+    base.pop('supplyTarget',None)
     if peer:
         assert first == 'keyring'
         return make_gang_seed(base, 'phoenix')
     cfg = arm.seed(base)
     if first == 'black-arm':
         # Proof of the second stage requires an observed change into each piece.
+        cfg['inventory'].extend(dict(id=item,count=1) for item in case['fixture'].get('lookalikes',[]))
         cfg['inventory'].extend(dict(id=item, count=1) for item in arm.ARMOUR)
+    elif first == 'disguise' and 'coins' in case['fixture']:
+        next(i for i in cfg['inventory'] if i['id'] == 995)['count'] = case['fixture']['coins']
     return cfg
 
 
@@ -80,8 +106,10 @@ def build(suite):
             coverage['I02'] = 'apply'
             for contract in contracts:
                 for source in contract['sources']:
-                    add(source['case'], dict(group='arm-pending', item=contract['itemId'], force=source['id']),
-                        ['I02'], ['source-'+source['id'],'required-items'])
+                    f = fixture((first,contract['itemId'],source['id']))
+                    if f is None:
+                        f = dict(group='arm-pending', item=contract['itemId'], force=source['id'])
+                    add(source['case'], f, ['I02'], ['source-'+source['id'],'required-items'])
         for code, value in coverage.items():
             if value is None or value == 'apply':
                 coverage[code] = 'apply'

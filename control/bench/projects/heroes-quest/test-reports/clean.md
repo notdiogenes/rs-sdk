@@ -685,3 +685,13 @@ Start at the guild with an empty backpack. Apply to Achietties and read all thre
 ## Joint run through the jail
 
 [Full2](../stage-reports/end-to-end.md#paired-completion--full2) started both roles at J0. They crossed the jail doors in both directions, cooked their eels and landed at Brimhaven. [Black Arm stopped outside Grubor’s door](../evidence/end-to-end-full2.json#L6629-L6652) while [Phoenix waited for the key](../evidence/end-to-end-full2.json#L3362-L3377). Campaign 193, fixture 262190084633637, failed before either trade. Zero fresh passes.
+
+## Black Arm arrival, Grubor and Trobert
+
+Three separate [campaign 193 replays](../evidence/black-arm-outbound-arrive1.json#L1-L10) passed on [39057ca](https://github.com/notdiogenes/rs-sdk/commit/39057ca3da7dbd44565272a9da137ad5eff7e3fa). [Grubor](../evidence/grubor-grubor1.json#L1-L10) and [papers](../evidence/papers-papers1.json#L1-L10) used clean starting saves. The shore restart was a Q01 case. **Zero fresh credit.**
+
+| Stage | Case seed | Seconds | Verified result |
+| --- | ---: | ---: | --- |
+| [Black Arm outbound](../stage-reports/black-arm-outbound.md) | 228487030045813 | [38.94](../evidence/black-arm-outbound-arrive1.json#L297-L300) | [J7 at tick 66](../evidence/black-arm-outbound-arrive1.json#L362-L374) outside door 2626 at (2810, 3170), with all 90 coins. |
+| [Grubor](../stage-reports/grubor.md) | 280468518914361 | [29.138](../evidence/grubor-grubor1.json#L218-L221) | [Option 2 at tick 21](../evidence/grubor-grubor1.json#L243-L251), then [entry at tick 37](../evidence/grubor-grubor1.json#L265-L275) and J8 inside at (2811, 3170). |
+| [Papers](../stage-reports/papers.md) | 248063626327690 | [32.309](../evidence/papers-papers1.json#L118-L121) | [Trobert at tick 22](../evidence/papers-papers1.json#L142-L153), then [J9 at tick 48](../evidence/papers-papers1.json#L185-L187) and one set of papers after reload. |

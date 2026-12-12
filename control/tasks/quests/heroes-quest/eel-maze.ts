@@ -86,6 +86,37 @@ export async function leaveHeroesMaze(ctx: QuestContext) {
     await crossWeb(ctx, route, false);
 }
 
+// m47_60 places aggressive Black Knight 179 on the west web landing.
+// Leave by the southwest path to m47_59 (7,49). login_logout/logout.rs2
+// holds logout for 16 ticks after combat, including attacks with zero damage.
+export async function finishHeroesMaze(ctx: QuestContext, returned: State) {
+    if (!at(returned, west, webZ) || eelCount(returned, 2148) !== 1 || !ready(returned))
+        throw new Error('Missing the Lava Maze catch at the western landing.');
+    const route = await eelDungeon(ctx, { exiting: true });
+    const x = 3015, z = 3825;
+    auditEvent('check', 'heroes-eel-maze-retreat', { x, z, ...frame(returned) });
+    await route.walk(x, z);
+    let since: number | undefined, previous: number | undefined;
+    for (;;) {
+        const s = await route.maintain();
+        if (!at(s, x, z) || !ready(s) || s.player.lifeId !== returned.player.lifeId ||
+            eelCount(s, 2148) !== 1 || eelCount(s, 1585) !== 1 || eelCount(s, 313) !== eelCount(returned, 313))
+            throw new Error('Lost the Lava Maze return tile or fishing supplies.');
+        const { inCombat, lastDamageTick } = s.player.combat;
+        if (route.blocked(s) || inCombat || previous === undefined || s.tick !== previous + 1 ||
+            lastDamageTick >= (since ?? s.tick)) since = undefined;
+        previous = s.tick;
+        if (route.blocked(s)) {
+            await route.clear(s);
+        } else if (!inCombat && lastDamageTick < s.tick) {
+            since ??= s.tick;
+            auditEvent('check', 'heroes-eel-maze-clear', { since, lastDamageTick, ...frame(s) });
+            if (s.tick - since >= 16) return s;
+        }
+        await route.observe(s.tick);
+    }
+}
+
 async function approach(ctx: QuestContext, route: EelDungeon) {
     await crossWeb(ctx, route, true);
     await route.walk(3070, 3838);

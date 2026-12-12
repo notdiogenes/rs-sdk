@@ -5,8 +5,10 @@ import { continueHeroesEelRoute } from './eel-route';
 
 function maze() {
     const d = { tick: 1, closed: true, miss: 1, replace: false, bait: 1, lost: false, wrong: false,
-        worn: false, fishing: 53, delay: false, interrupt: () => {}, knife: true };
-    const player = { worldX: 3029, worldZ: 3852, level: 0, lifeId: 1, hp: 70, maxHp: 70, animId: -1 };
+        worn: false, fishing: 53, delay: false, interrupt: () => {}, knife: true,
+        retreat: 0, returnUpdate: (_elapsed: number) => {} };
+    const player = { worldX: 3029, worldZ: 3852, level: 0, lifeId: 1, hp: 70, maxHp: 70, animId: -1,
+        combat: { inCombat: false, lastDamageTick: -1 } };
     const cuts: number[] = [], crossings: number[] = [], casts: number[] = [], attempts: number[] = [];
     const carried = [1583, 1585];
     const inventory = () => [...carried, ...(d.knife ? [946] : []), ...(d.bait ? [313] : [])]
@@ -20,6 +22,7 @@ function maze() {
     const advance = () => {
         if (++d.tick > 300) throw new Error('Observation loop');
         if (d.delay && casts.length && d.tick === casts[0]! + 3) carried.push(2148);
+        if (d.retreat) d.returnUpdate(d.tick-d.retreat);
     };
     const ok = { success: true, message: 'ok' };
     const loc = (id: number, x: number, z: number, text: string) => ({ id, x, z, reachable: true, level: 0,
@@ -28,8 +31,14 @@ function maze() {
         bot: {
             closeInterface: async () => ok,
             walkTo: async (x: number, z: number) => {
-                expect([player.worldX, player.worldZ, x, z]).toEqual(x === 3070 ?
-                    [3031,3852,3070,3838] : [3070,3838,3031,3852]);
+                if (x === 3015) {
+                    expect([player.worldX, player.worldZ, z]).toEqual([3029,3852,3825]);
+                    expect(carried).toContain(2148);
+                    d.retreat = d.tick+1;
+                } else {
+                    expect([player.worldX, player.worldZ, x, z]).toEqual(x === 3070 ?
+                        [3031,3852,3070,3838] : [3070,3838,3031,3852]);
+                }
                 Object.assign(player, { worldX: x, worldZ: z });
                 if (x === 3031) d.closed = true;
                 advance();
@@ -95,12 +104,41 @@ test('maze checks both directions, retries failed cuts, then catches once and re
     const m = maze();
     m.d.delay = true;
     expect(await continueHeroesEelRoute(m.ctx, 'eel-fish')).toMatchObject({
-        source: 'lava-maze', itemId: 2148, count: 1, spent: 1, next: 'eel-cook', position: { x: 3029, z: 3852 },
+        source: 'lava-maze', itemId: 2148, count: 1, spent: 1, next: 'eel-cook', position: { x: 3015, z: 3825 },
     });
+    expect(m.d.tick-m.d.retreat).toBe(16);
     expect(m.crossings).toEqual([3031,3029,3031,3029]);
     expect(m.cuts[1]! - m.cuts[0]!).toBeGreaterThanOrEqual(5);
     expect(m.casts).toHaveLength(1);
     expect(m.d.knife).toBe(true);
+});
+
+test('maze waits for 16 complete quiet ticks after renewed combat, late damage or a missed observation', async () => {
+    for (const fault of ['combat','damage','gap']) {
+        const m = maze();
+        m.d.returnUpdate = elapsed => {
+            m.player.combat.inCombat = elapsed < 3 || (fault === 'combat' && elapsed === 18);
+            if (fault === 'damage' && elapsed === 18) m.player.combat.lastDamageTick = m.d.tick;
+            if (fault === 'gap' && elapsed === 18) m.d.tick++;
+        };
+        await continueHeroesEelRoute(m.ctx,'eel-fish');
+        expect(m.d.tick-m.d.retreat).toBe(35);
+        expect(m.casts).toHaveLength(1);
+    }
+});
+
+test('no maze handoff after a changed life, missing knife, lost catch or movement during the quiet interval', async () => {
+    for (const fault of ['life','knife','catch','moved']) {
+        const m = maze();
+        m.d.returnUpdate = elapsed => {
+            if (elapsed !== 4) return;
+            if (fault === 'life') m.player.lifeId++;
+            if (fault === 'knife') m.d.knife = false;
+            if (fault === 'catch') m.carried.splice(m.carried.indexOf(2148),1);
+            if (fault === 'moved') m.player.worldX++;
+        };
+        await expect(continueHeroesEelRoute(m.ctx,'eel-fish')).rejects.toThrow(/Lost|changed/);
+    }
 });
 
 test('maze rechecks worn Slash before knife and restores a dropped eel on a second round trip', async () => {

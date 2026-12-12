@@ -26,6 +26,11 @@ def example(step, scenario=None):
     if scenario == 'I02':
         case.update(supplyTarget=dict(id=item, count=1, source='partner'))
         case['checks'] += ['source-partner', 'required-items']
+    if scenario == 'C01':
+        f['fault'] = 'key-reply'
+        case['id'] = 'delayed-key-reply'
+        case['checks'].append('renewed-key-reply')
+    settled = 50 if scenario == 'C01' else 40
     cfg = make_gang_seed(case)
     give = role == 'black-arm'
     name, other = ('black', 'bird') if give else ('bird', 'black')
@@ -34,7 +39,7 @@ def example(step, scenario=None):
                  equipment=cfg['equipment'], dialog={'isOpen': False}, modalInterface=-1, questPoints=55,
                  questJournal={'7363': 'in-progress'}, trade={'isOpen': False})
     live = deepcopy(state)
-    live['tick'] = 44
+    live['tick'] = settled + 4
     live['player'].update(worldX=end[0], worldZ=end[1])
     row = dict(id=item, count=1)
     if give:
@@ -49,12 +54,12 @@ def example(step, scenario=None):
                            success=True, **fields))
 
     def paired(column):
-        tick = 12 if column == 3 else 40
+        tick = 12 if column == 3 else settled
         controller('heroes-partner-verified', tick, signal=step, peer=PEER[step],
                    local=dict({field: bench.STEPS[step][column]}, x=2784 if give else 2785, z=3185,
                               level=0, lifeId=1, tick=tick),
                    remote=dict({field: bench.STEPS[PEER[step]][column]}, x=2785 if give else 2784, z=3185,
-                               level=0, lifeId=2, tick=tick+9))
+                               level=0, lifeId=1 if scenario == 'C01' else 2, tick=tick if scenario == 'C01' else tick+9))
 
     def dispatch(name, component, **fields):
         events.append(dict(kind='action', name=name, outcome='dispatched', item=row,
@@ -93,8 +98,8 @@ def example(step, scenario=None):
                    myOffer=[dict(row)] if give else [], theirOffer=[] if give else [dict(row)])
     controller('heroes-trade-balance', 38, before=before, after=after)
     paired(4)
-    journal(41)
-    controller('heroes-' + step + '-ready', 42, next=successor, source='partner', count=after,
+    journal(settled+1)
+    controller('heroes-' + step + '-ready', settled+2, next=successor, source='partner', count=after,
                balances=dict(mine=after, theirs=bench.STEPS[PEER[step]][4]),
                position=dict(zip(('x', 'z', 'level'), end, strict=True)))
     return case, (name, other, step, cfg, state, live, events)
@@ -131,12 +136,13 @@ class PartnerTests(unittest.TestCase):
 
     def test_delayed_partner_waits_at_the_first_real_handshake(self):
         for step, signal, position in (('side-key', 'side-key', [2785, 3185, 0]),
+                                       ('give-key', 'give-key', [2784, 3185, 0]),
                                        ('receive-candle', 'grip-defeated', [2780, 3198, 0])):
-            case, (name, other, _, _, state, *_) = example(step, 'I02')
+            case, (name, other, _, _, state, *_) = example(step, 'C01' if step == 'give-key' else 'I02')
             state['player'].update(worldX=position[0], worldZ=position[1])
             state['tick'] = 15
             event = dict(name='heroes-partner-wait', signal=signal, partner=other, lifeId=1, tick=11,
-                         x=position[0], z=position[1], level=0, key=int(step == 'receive-candle'), candles=0)
+                         x=position[0], z=position[1], level=0, key=int(step != 'side-key'), candles=0)
             alive = SimpleNamespace(poll=lambda: None)
             with self.subTest(step=step), TemporaryDirectory() as directory:
                 game = SimpleNamespace(case=case, account=name, directory=Path(directory), lite=alive,
@@ -147,10 +153,10 @@ class PartnerTests(unittest.TestCase):
                 self.assertEqual(delayed, dict(wait=11, released=15, itemId=bench.STEPS[step][2],
                                                signal=signal, position=position))
                 state['player']['worldX'] += 1
-                with self.assertRaisesRegex(ValueError, 'Receiver did not wait'):
+                with self.assertRaisesRegex(ValueError, 'did not wait'):
                     bench.delay_partner(game, alive, step)
                 state['player']['worldX'] -= 1
-                for change in (dict(partner='other'), dict(signal='trading'), dict(key=1, candles=1)):
+                for change in (dict(partner='other'), dict(signal='trading'), dict(key=int(step == 'side-key'), candles=1)):
                     path.write_text('[rs-activity-audit] ' + json.dumps(dict(event, **change)) + '\n')
                     with self.assertRaisesRegex(ValueError, 'Unexpected partner'):
                         bench.delay_partner(game, alive, step)
@@ -173,6 +179,68 @@ class PartnerTests(unittest.TestCase):
                     result = bench.exercise(game, case, start)
                     verify_outcome(result, case)
                     self.assertEqual(result['checks']['both-balances']['partner']['account'], other)
+
+    def test_delayed_key_reply_requires_two_actually_advancing_balances(self):
+        for step in ('side-key', 'give-key'):
+            case, (name, other, _, cfg, start, end, events) = example(step, 'C01')
+            _, peer = example(PEER[step], 'C01')
+            game = SimpleNamespace(account=name, directory=Path('primary'), state=lambda: end,
+                peer=SimpleNamespace(account=other, directory=Path('peer')), peer_config=peer[3],
+                peer_initial=peer[4], peer_live=peer[5], peer_exit=0, peer_calls=[])
+            self.assertEqual(bench.seed(case), cfg)
+            self.assertEqual(make_gang_seed(case, bench.STEPS[PEER[step]][1]), peer[3])
+            for kit in (cfg, peer[3]):
+                stock = bench.inventory(kit['inventory'])
+                self.assertEqual([stock[i] for i in (995,379,313,1585,1590,1591,1583,2149)], [90,12,9,1,1,1,1,1])
+                self.assertTrue({(5,1540),(9,1580)}.issubset({(r['slot'], r['id']) for r in kit['equipment']}))
+                self.assertEqual(kit['skills']['Magic'], 99)
+            settled = [e for e in events if e['name'] == 'heroes-partner-verified'][-1]
+            x = settled['local']['x']
+            position = [x,3185,0]
+            def reply(tick, event):
+                return dict(name='heroes-key-reply-' + event, tick=tick, lifeId=1, step=step, partner=other,
+                    remote=dict(settled['remote'], tick=tick),
+                    state=dict(tick=tick, player=dict(x=x,z=3185,plane=0,hp=99),
+                               questPoints=55, inventory=deepcopy(end['inventory'])))
+            for fault in (None,'arrival','missing','age','remote','local','stock','life','position','packet','duplicate','peer'):
+                wait = dict(wait=7, released=11, itemId=1586, signal=step, position=position)
+                main, second = deepcopy(events), deepcopy(peer[-1])
+                held, renewed = reply(40,'held'), dict(reply(50,'renewed'), renewalMs=4000)
+                index = main.index(settled)
+                main[index:index] = [held, renewed]
+                if fault == 'arrival':
+                    wait['released'] -= 1
+                elif fault == 'missing':
+                    main.remove(held)
+                elif fault == 'age':
+                    renewed['renewalMs'] = 1999
+                elif fault == 'remote':
+                    held['remote']['tick'] = 43
+                elif fault == 'local':
+                    held['tick'] = held['state']['tick'] = 43
+                elif fault == 'stock':
+                    held['state']['inventory'].pop()
+                elif fault == 'life':
+                    held['remote']['lifeId'] += 1
+                elif fault == 'position':
+                    renewed['state']['player']['x'] += 1
+                elif fault == 'packet':
+                    main.insert(index+1, dict(kind='action', name='sendTradeRequest'))
+                elif fault == 'duplicate':
+                    main.insert(index, held)
+                elif fault == 'peer':
+                    second.append(held)
+                with self.subTest(step=step, fault=fault), patch.object(bench, 'records', side_effect=[main, second]), \
+                        patch.object(bench, 'run_pair', return_value=wait) as launch, patch.object(bench, 'write'), \
+                        patch.object(bench.local, 'digest', return_value='offline'):
+                    if fault:
+                        with self.assertRaises(ValueError):
+                            bench.exercise(game, case, start)
+                    else:
+                        result = bench.exercise(game, case, start)
+                        launch.assert_called_once_with(game, step, PEER[step], delay=True)
+                        verify_outcome(result, case)
+                        self.assertEqual(result['checks']['renewed-key-reply']['peerRenewed'], 50)
 
     def test_candles_require_each_remaining_exit_before_the_trade(self):
         _, args = example('share-candle')

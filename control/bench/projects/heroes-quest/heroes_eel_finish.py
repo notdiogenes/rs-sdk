@@ -281,7 +281,35 @@ def finish(step,events,ready,receipts,gang):
         else:
             assert len(named(span,'heroes-eel-caught'))==1 and result['effect']['lifeId']==life
         if source=='lava-maze':
-            assert result['effect']['web'][-1]['tick']<=result['journal'] and tile(end)==[3029,3852,0]
+            # The west web landing is itself an aggressive NPC spawn. Require
+            # the physical return first, then an independent southwest retreat.
+            destination = [3015,3825,0]
+            retreat = single(span,'heroes-eel-maze-retreat')
+            origin = active(retreat,life)
+            assert tile(origin)==tile(click['before'])==[3029,3852,0] and pack(origin)[2148]==1
+            assert [retreat['x'],retreat['z'],0]==tile(end)==destination
+            assert result['effect']['web'][-1]['tick']<=result['journal']<retreat['tick']
+            assert span.index(journal)<span.index(retreat)
+            exit_path = span[span.index(retreat)+1:]
+            landing = [e for e in named(exit_path,'heroes-eel-walk') if [e['x'],e['z'],0]==destination][-1]
+            packet = [e for e in ferry.actions(exit_path[:exit_path.index(landing)],'walkTo')
+                      if [e['parameters']['x'],e['parameters']['z'],0]==destination][-1]
+            assert tile(active(landing,life))==destination and landing['tolerance']==0
+            assert retreat['tick']<=packet['before']['tick']<landing['tick']
+            # 17 consecutive observations span 16 whole game ticks. Every
+            # observation is after the most recent damage and on one life.
+            quiet = named(exit_path[exit_path.index(landing)+1:],'heroes-eel-maze-clear')[-17:]
+            assert len(quiet)==17 and landing['tick']<=quiet[0]['tick'] and quiet[-1]['tick']==ready['tick']
+            assert not end['player']['inCombat'] and not any(e.get('kind')=='action' and e['outcome']=='dispatched'
+                for e in exit_path[exit_path.index(quiet[0]):])
+            for i,row in enumerate(quiet):
+                observed = active(row,life)
+                assert row['lastDamageTick'] < row['since'] == quiet[0]['tick'] == row['tick']-i
+                assert not observed['player']['inCombat'] and observed['modal']==-1 and not observed['dialog']
+                assert tile(observed)==destination and pack(observed)==pack(end)
+            result['retreat'] = dict(departed=retreat['tick'],dispatch=packet['before']['tick'],
+                                     arrived=landing['tick'],destination=destination,
+                                     clearSince=quiet[0]['tick'],confirmed=quiet[-1]['tick'])
         result.update(spent=ready['spent'],bait=ready['bait'])
     else:
         assert ready['next']==gang and tile(end)[1]<4000
@@ -363,6 +391,8 @@ def verify(case,initial,live,events,trace,queen,bird,code):
     if not deaths:
         assert life==initial['player']['lifeId'] and all(pack(r)[1583]==1 for r in trace)
     if f.get('maze'):
+        combat = live['player']['combat']
+        assert not combat['inCombat'] and (combat['lastDamageTick'] < 0 or live['tick']-combat['lastDamageTick']>=16)
         assert steps==[FISH] and not any((p.get('target') or {}).get('id')==800 for p in ferry.actions(events,'interactNpc'))
         assert all(pack(r)[946]==pack(r)[1585]==items(r['equipment'])[1540]==1 and not r['bank']
                    and not any(pack(r)[i] for i in (1590,1591,2149)) for r in trace)

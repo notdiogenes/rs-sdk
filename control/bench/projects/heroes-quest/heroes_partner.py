@@ -29,8 +29,15 @@ def seed(case):
             'Expected a named partner fixture')
     require(case['values']['gang'] == STEPS[step][1] and f['itemId'] == STEPS[step][2],
             'Wrong primary account or trade item')
-    require(case['outcome'] == 'pass' and not f.get('fault') and set(case['scenarios']) <= {'Q01', 'I02'},
-            'Unimplemented partner interruption')
+    require(case['outcome'] == 'pass', 'Expected successful paired handoff')
+    if f.get('fault') == 'key-reply':
+        from gang_cases import fixture
+        require(step in ('side-key', 'give-key') and case['scenarios'] == ['C01'] and
+                case['id'] == 'delayed-key-reply' and f == dict(fixture(step), fault='key-reply') and
+                'supplyTarget' not in case, 'Invalid delayed key exchange')
+    else:
+        require(not f.get('fault') and set(case['scenarios']) <= {'Q01', 'I02'},
+                'Unimplemented partner interruption')
     return make_gang_seed(case, STEPS[step][1])
 
 
@@ -273,6 +280,7 @@ def verify_trade_events(account, partner, step, start, end, events):
 def delay_partner(game, task, step):
     """Wait for the first client's real rendezvous before launching its partner."""
     scene = game.case['fixture'].get('group') == 'grip'
+    giving = step == 'give-key' and game.case['fixture'].get('fault') == 'key-reply'
     if scene:
         require(step in ('cupboard','grip') and game.case['scenarios']==['C01'], 'Unexpected Grip wait')
         signal = 'cupboard-ready' if step == 'cupboard' else 'phoenix-ready'
@@ -280,11 +288,11 @@ def delay_partner(game, task, step):
         item, missing = 1588, 'ring'
     else:
         item = STEPS[step][2]
-        require(STEPS[step][1] == 'phoenix', 'Only Phoenix receives partner stock')
+        require(giving or STEPS[step][1] == 'phoenix', 'Unexpected delayed trade')
         # J5 still owes the keyring handshake when resuming at the window.
         window = step == 'receive-candle' and game.case['fixture']['start'] == [2780,3198,0]
         signal = 'grip-defeated' if window else step
-        position = [2780,3198,0] if window else [2785,3185,0]
+        position = [2780,3198,0] if window else [2784 if giving else 2785,3185,0]
         missing = 'key' if item == 1586 else 'candles'
     wait = None
     while True:
@@ -298,7 +306,7 @@ def delay_partner(game, task, step):
                 if wait:
                     require(wait['signal'] == signal and wait['partner'] == game.peer.account and
                             [wait[k] for k in ('x', 'z', 'level')] == position and
-                            not wait[missing], 'Unexpected partner, stock or location before delayed rendezvous')
+                            wait[missing] == int(giving), 'Unexpected partner, stock or location before delayed rendezvous')
         if wait:
             state = game.state()
             if state and state['tick'] >= wait['tick'] + 4:
@@ -306,8 +314,9 @@ def delay_partner(game, task, step):
                 require(state['inGame'] and p['name'].casefold() == game.account and
                         p['lifeId'] == wait['lifeId'] and not p['isDead'] and p['hp'] > 0 and
                         [p[k] for k in ('worldX','worldZ','level')] == position and
-                        not inventory(state['inventory'])[item] and not state.get('trade', {}).get('isOpen'),
-                        'First account did not wait at Grip' if scene else 'Receiver did not wait with an empty trade slot')
+                        inventory(state['inventory'])[item] == int(giving) and not state.get('trade', {}).get('isOpen'),
+                        'First account did not wait at Grip' if scene else
+                        'Sender did not wait with the key' if giving else 'Receiver did not wait with an empty trade slot')
                 if scene:
                     held = inventory(state['inventory'])
                     require(wait['key'] == held[1586] == int(step == 'grip') and held[1583] == held[2149] == 1,
@@ -325,6 +334,10 @@ def run_pair(game, step, other, delay=False):
     def launch(client, partner, stop):
         env = dict(RS_HEROES_STOP=stop, RS_ACTIVITY_HEROES_PARTNER=partner.account, RS_ACTIVITY_HEROES_RUN=run)
         f = game.case['fixture']
+        if client is game and f.get('group') == 'gang-pair' and f.get('fault') == 'key-reply':
+            from ice_bench import HERE
+            env['HEROES_KEY_ACTOR'] = client.account
+            return client.start_script(SCRIPT, env=env, preload=[HERE / 'key-reply.ts'])
         if f.get('group') == 'grip' and f.get('fault') and f['actor'] == stop and (client is game or stop == 'keyring'):
             from ice_bench import HERE
             env.update(HEROES_GRIP_ACTOR=client.account, HEROES_GRIP_FAULT=f['fault'])
@@ -365,11 +378,13 @@ def exercise(game, case, initial):
     config = seed(case)
     verify_state(game.account, step, config, initial, initial=True)
     verify_state(peer.account, other, game.peer_config, game.peer_initial, initial=True)
-    delayed = run_pair(game, step, other, delay='I02' in case['scenarios'])
-    main = verify_transfer(game.account, peer.account, step, config, initial, game.state(),
-                           records(game.directory / 'task.log'))
+    key_delay = case['fixture'].get('fault') == 'key-reply'
+    delayed = run_pair(game, step, other, delay=key_delay or 'I02' in case['scenarios'])
+    events = records(game.directory / 'task.log')
+    peer_events = records(peer.directory / 'task.log')
+    main = verify_transfer(game.account, peer.account, step, config, initial, game.state(), events)
     partner = verify_transfer(peer.account, game.account, other, game.peer_config, game.peer_initial,
-                              game.peer_live, records(peer.directory / 'task.log'))
+                              game.peer_live, peer_events)
     partner.update(saveSha256=local.digest(peer.directory / 'initial.sav'), exit=game.peer_exit, sdkCalls=game.peer_calls)
     require(main['before'] + partner['before'] == main['after'] + partner['after'],
             'Trade did not conserve total stock')
@@ -382,7 +397,44 @@ def exercise(game, case, initial):
                 game.peer_config['position'] == dict(x=2785 if partner['stage'] in (4,5) else 2784, z=3185, level=0),
                 'Missing outside restart positions')
         faults['Q01'] = dict(primary=main['stage'], partner=partner['stage'], live=evidence)
-    if delayed:
+    probe = ('heroes-key-reply-held', 'heroes-key-reply-renewed')
+    replies = [e for e in events if e['name'] in probe]
+    require(not any(e['name'] in probe for e in peer_events) and (key_delay or not replies),
+            'Unexpected delayed key receipt')
+    if key_delay:
+        require(delayed and delayed['released'] >= delayed['wait'] + 4 and delayed['released'] <= main['request']
+                and delayed['signal'] == step and delayed['itemId'] == 1586
+                and delayed['position'] == [2784 if step == 'give-key' else 2785,3185,0],
+                'Missing initial key rendezvous delay')
+        require(tuple(e['name'] for e in replies) == probe, 'Expected one interrupted and renewed key reply')
+        held, renewed = replies
+        balance, = [e for e in events if e['name'] == 'heroes-trade-balance']
+        settled = [e for e in events if e['name'] == 'heroes-partner-verified'][-1]
+        require(events.index(balance) < events.index(held) < events.index(renewed) < events.index(settled)
+                and main['balanced'] <= held['tick'] <= renewed['tick'] - 8
+                and partner['balanced'] <= held['remote']['tick'] <= renewed['remote']['tick'] - 8
+                and renewed['remote']['tick'] <= partner['tick'] and renewed['renewalMs'] >= 2000
+                and renewed['tick'] == settled['local']['tick'] and renewed['remote'] == settled['remote'],
+                'Missing fresh key balance after expiry')
+        require(not any(e.get('kind') == 'action' or e['name'].startswith('heroes-trade-')
+                        for e in events[events.index(balance)+1:events.index(settled)]),
+                'Unexpected action while waiting for key balance')
+        expected = inventory(config['inventory'])
+        expected[1586] = main['after']
+        for reply in replies:
+            state, remote = reply['state'], reply['remote']
+            p = state['player']
+            require(reply['step'] == step and reply['partner'] == peer.account and reply['lifeId'] == main['lifeId']
+                    and reply['tick'] == state['tick'] and p['hp'] > 0 and state['questPoints'] == 55
+                    and [p[k] for k in ('x','z','plane')] == delayed['position']
+                    and inventory(state['inventory']) == expected and remote['key'] == partner['after']
+                    and remote['lifeId'] == partner['lifeId'] and remote['z'] == 3185
+                    and remote['x'] == (2785 if step == 'give-key' else 2784) and remote['level'] == 0,
+                    'Invalid key balance or partner during interruption')
+        checks['renewed-key-reply'] = faults['C01'] = dict(arrival=delayed, held=held['tick'], tick=renewed['tick'],
+            peerHeld=held['remote']['tick'], peerRenewed=renewed['remote']['tick'], renewalMs=renewed['renewalMs'],
+            balances=[main['after'], partner['after']])
+    elif delayed:
         target = case['supplyTarget']
         require(target['source'] == 'partner' and target['id'] == main['itemId'] and
                 target['count'] == 1 and delayed['released'] <= main['request'] and

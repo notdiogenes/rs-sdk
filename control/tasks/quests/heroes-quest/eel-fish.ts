@@ -5,7 +5,7 @@ import { questPhase, type QuestContext } from '../shared';
 import { eelDungeon, eelFrame, type EelDungeon } from './eel-entry';
 import { exitHeroesEelRoute, onHeroesEelDragonSide } from './eel-gate';
 import { eelJournalItems, monitorEelRoute, resolveEelBank } from './eel-kit';
-import { canUseHeroesMaze, catchHeroesMazeEel } from './eel-maze';
+import { canUseHeroesMaze, catchHeroesMazeEel, finishHeroesMaze } from './eel-maze';
 import { eelCount, eelHandoff } from './eel-oil';
 import { freshHeroesState } from './state';
 
@@ -145,8 +145,9 @@ export async function continueHeroesEelFish(ctx: QuestContext) {
     const id = stock?.id ?? raw;
     // Reading the journal also stops the repeated bait action after one catch.
     const page = await readEelPage(ctx);
-    const after = await current();
-    if (!eelCount(after, id)) return resupplyHeroesEel(ctx, current, 'lost eel before handoff');
+    const observed = await current();
+    if (!eelCount(observed, id)) return resupplyHeroesEel(ctx, current, 'lost eel before handoff');
+    const after = source === 'lava-maze' ? await finishHeroesMaze(ctx, observed) : observed;
     const spent = before - eelCount(after, bait);
     if (eelJournalItems(page)[0] !== id || spent !== Number(!stock) ||
         (!stock && (eelCount(after, raw) !== 1 || eelCount(after, rod) !== eelCount(start, rod))))

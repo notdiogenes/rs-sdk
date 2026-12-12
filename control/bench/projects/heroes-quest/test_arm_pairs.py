@@ -40,6 +40,9 @@ class ArmPairs(unittest.TestCase):
                     self.assertEqual((first,second),('black-arm-outbound','grubor'))
                     self.assertEqual(bench.seed(row)['position'],dict(x=2772,z=3234,level=0))
                     continue
+                if 'supplyTarget' in row and row['fixture'].get('group') == 'arm-adjacent':
+                    self.assertEqual(row['scenarios'],['I02'])
+                    continue
                 if row['id'] != 'clean':
                     with self.assertRaisesRegex(ValueError,'Pending'):
                         bench.seed(row)
@@ -56,6 +59,31 @@ class ArmPairs(unittest.TestCase):
                 self.assertEqual([pack(cfg)[i] for i in ARMOUR],[1,1,1])
                 self.assertEqual(cfg['bank'],[])
                 self.assertEqual(bench.seed(row),cfg)
+
+    def test_adjacent_source_seeds_are_bound_to_the_selected_route(self):
+        active = [row for rows in self.rows.values() for row in rows
+                  if 'supplyTarget' in row and row['fixture'].get('group') == 'arm-adjacent']
+        self.assertEqual({r['id'] for r in active},{
+            'disguise-1165-held','disguise-1125-held','disguise-1077-held','i995-inventory',
+            'papers-1584-trobert','misc-key-1586-grip','chest-1577-search','katrine-1577-held','katrine-1579-exchange'})
+        for row in active:
+            cfg = bench.seed(row)
+            target = row['supplyTarget']
+            item = target['id']
+            bag = items(cfg['inventory'])
+            self.assertFalse(cfg['bank'])
+            self.assertEqual(cfg['varps'][188],STAGES[row['steps'][0]][0])
+            self.assertEqual(bag[item],target['count'] if target['source'] in ('held','inventory') else 0)
+            if item in ARMOUR:
+                self.assertFalse(cfg['equipment'])
+                self.assertEqual([bag[i] for i in row['fixture']['lookalikes']],[1,1])
+            if row['steps'][1] == 'katrine':
+                self.assertEqual((bag[1577],bag[1579]),(1,0))
+            for edit in ({'count':0},{'source':'bank'},{'id':1}):
+                changed = deepcopy(row)
+                changed['supplyTarget'].update(edit)
+                with self.assertRaises(AssertionError):
+                    bench.seed(changed)
 
     def test_ashore_arrival_and_password_use_the_same_earned_equipment(self):
         spec = bench.arm.wire_black_arm_cases(deepcopy(self.spec))
@@ -211,8 +239,10 @@ class ArmPairs(unittest.TestCase):
                 events.append(dict(name='quest-journal-read',component=7363,status='in-progress',outcome='complete',tail=PAGES[j]))
                 events.append(dict(name='heroes-gang-journal',tick=t,stage=j,lifeId=1,page=PAGES[j],state=frame(t)))
             journal(stage,tick+1)
-            events.append(dict(name='talkToNpc',kind='action',outcome='dispatched',parameters=dict(npcIndex=456)))
-            events.append(dict(name='heroes-black-arm-talk',success=True,index=456,id=792))
+            events.append(dict(name='talkToNpc',kind='action',outcome='dispatched',parameters=dict(npcIndex=456),
+                               before=frame(tick+2),target=dict(id=792)))
+            events.append(dict(name='heroes-black-arm-talk',success=True,index=456,id=792,
+                               lifeId=1,tick=tick+2,state=frame(tick+2)))
             if stage == 10:
                 held.remove(dict(id=1584,count=1))
             else:
@@ -222,6 +252,28 @@ class ArmPairs(unittest.TestCase):
                                source='grip' if stage==11 else 'journal',partner='peer',next=successor,
                                page=PAGES[goal],position=dict(x=2774,z=3188,level=0),state=frame(tick+5)))
         return case,initial,dict(initial,tick=15,inventory=held),events
+
+    def test_key_from_grip_requires_observed_dialogue_and_no_bank_substitution(self):
+        _,initial,live,events = self.receipt()
+        row = next(r for r in self.rows['present-papers--misc-key'] if r['id']=='misc-key-1586-grip')
+        proof = bench.verify(row,initial,live,events,0)
+        verify_outcome(proof,row)
+        self.assertEqual(proof['faults']['I02']['talk']['id'],792)
+        self.assertEqual(proof['checks']['required-items'],dict(id=1586,count=1,tick=14))
+        for edit in ('target','bank','life','stock'):
+            bad = deepcopy(events)
+            packet = bench.named(bad,'talkToNpc')[-1]
+            talk = bench.named(bad,'heroes-black-arm-talk')[-1]
+            if edit == 'target':
+                packet['target']['id'] = 790
+            elif edit == 'bank':
+                bad.insert(bad.index(packet),dict(packet,name='bankWithdraw'))
+            elif edit == 'life':
+                talk['lifeId'] = 2
+            else:
+                talk['state']['inventory'].append(dict(id=1586,count=1))
+            with self.assertRaises(AssertionError):
+                bench.verify(row,initial,live,bad,0)
 
     def test_contiguous_grip_handovers(self):
         case,initial,live,events = self.receipt()

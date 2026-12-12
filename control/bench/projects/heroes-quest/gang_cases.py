@@ -52,6 +52,19 @@ def make_gang_seed(case, role=None):
     cfg = make_seed(role)
     cfg['varps'][188] = stage
     cfg['position'] = dict(zip(('x', 'z', 'level'), start, strict=True))
+    if group == 'gang-pair' and f.get('fault') == 'key-reply':
+        # Preserve the stock carried off the ferry on the full route. At
+        # this handoff Black Arm has exchanged the papers for Grip's key.
+        assert step in ('side-key', 'give-key') and case['scenarios'] == ['C01']
+        bag = [(1583,1),(229,1),(1585,1),(1591,1),(313,9),(995,90)] + [(379,1)]*12 + [(1590,1),(2149,1)]
+        bag += [(556,55),(558,55)] if role == 'phoenix' else [(1586,1)]
+        worn = [(5,1540),(9,1580)]
+        if role == 'black-arm':
+            worn.extend([(0,1165),(4,1125),(7,1077)])
+        cfg['inventory'] = [dict(id=item,count=count) for item,count in bag]
+        cfg['equipment'] = [dict(slot=slot,id=item,count=1) for slot,item in sorted(worn)]
+        cfg['skills'].update(Attack=99, Strength=99, Defence=99, Hitpoints=99, Prayer=99, Magic=99)
+        return cfg
     bag = cfg['inventory']
 
     def add(item, count=1):
@@ -144,6 +157,8 @@ def dependencies(suite):
             files.update({'gang_solo.py', 'ice_dialog.py', 'ice_death.py', 'rockslide.py'})
         if step == 'phoenix':
             files.update({'phoenix-rune-stock.ts', 'phoenix-rune-bank.ts'})
+        if step in ('side-key', 'give-key'):
+            files.add('key-reply.ts')
         stages[step] = sorted(files.union(stages.get(step, [])))
         suite['adapterFiles'].extend(sorted(files.difference(suite['adapterFiles'])))
 
@@ -163,6 +178,8 @@ def wire_gang_cases(suite):
             checks = ['handoff-1']
             if pair:
                 checks.append('both-balances')
+            if f.get('fault') == 'key-reply':
+                checks.append('renewed-key-reply')
             if 'I02' in scenarios:
                 checks += ['source-' + f['source'], 'required-items']
             cases.append(dict(id=name, outcome='pass', scenarios=list(scenarios), dimensions={'gang': [role]},
@@ -206,6 +223,8 @@ def wire_gang_cases(suite):
         for code, value in coverage.items():
             if value is None or value == 'apply':
                 coverage[code] = 'apply'
-                if not any(code in row['scenarios'] for row in cases):
+                if code == 'C01' and step in ('side-key', 'give-key'):
+                    add('delayed-key-reply', dict(fixture(step), fault='key-reply'), code)
+                elif not any(code in row['scenarios'] for row in cases):
                     add('pending-' + code.lower(), dict(group='gang-pending', probe=code), code)
     return suite

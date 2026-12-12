@@ -158,11 +158,50 @@ def trade(events, step, partner, life):
 
 def claim(events, role, life, live):
     """Baseline XP at the final conversation, after combat, fishing and cooking."""
-    rows = events[events.index(single(events, 'heroes-reward')):]
+    from collections import Counter
+    from heroes_reward_pairs import LEADER
+
+    # In a full run the final ferry must bring back the one candle retained
+    # after trading. Follow that same inventory through the leader and guild.
+    leader = next(reversed(BRANCH[role]))
+    npc, prior_text, earned_text = LEADER[leader]
+    stage = reward.STAGES[role]
+    returned, = [e for e in reward.named(events, 'heroes-gang-travel-ready') if e['step'] == role + '-return']
+    route, = [e for e in reward.named(events, 'heroes-gang-route') if e['step'] == leader]
+    phase = single(events, 'heroes-' + leader)
+    issued = single(events, 'heroes-' + leader + '-ready')
+    entry = single(events, 'heroes-reward')
+    positions = [events.index(e) for e in (returned, route, phase, issued, entry)]
+    require(all(a < b for a,b in zip(positions,positions[1:])) and
+            returned['next'] == leader and returned['stage'] == stage-1 and issued['stage'] == stage and
+            issued['source'] == 'exchange' and issued['next'] == 'reward' and
+            returned['lifeId'] == route['lifeId'] == issued['lifeId'] == entry['lifeId'] == life,
+            'Missing return, leader or payment phase on the current life')
+    span = events[positions[2]:positions[3]+1]
+    pages = reward.named(span, 'heroes-gang-journal')
+    require(len(pages) >= 2 and pages[0]['stage'] == stage-1 and pages[-1]['stage'] == stage and
+            prior_text in pages[0]['page'] and earned_text in pages[-1]['page'] and
+            all(e['lifeId'] == life for e in pages), 'Missing before and after leader journals')
+    dialogue = span[span.index(pages[0])+1:span.index(pages[-1])]
+    packets = [a for a in reward.actions(dialogue,'talkToNpc') if (a.get('target') or {}).get('id') == npc]
+    require(packets and reward.actions(dialogue[dialogue.index(packets[0])+1:],'clickDialogOption') and
+            returned['tick'] <= route['state']['tick'] <= phase['state']['tick'] <= pages[0]['tick'] <=
+            packets[0]['before']['tick'] <= pages[-1]['tick'] <= issued['tick'] <= entry['tick'],
+            'Missing leader conversation before returning to the guild')
+    start = reward.bag(returned['state'])
+    earned = reward.bag(issued['state'])
+    require(start[1577] == 1 and not start[1579] and
+            start == reward.bag(route['state']) == reward.bag(phase['state']) == reward.bag(pages[0]['state']) and
+            earned == reward.bag(pages[-1]['state']) == reward.bag(entry['state']) and
+            start + Counter({1579:1}) == earned + Counter({1577:1}) and
+            all(e['state']['equipment'] == returned['state']['equipment'] for e in (phase, issued, entry)),
+            'Leader must exchange exactly one carried candle for one armband')
+    rows = events[positions[-1]:]
     request = single(rows, 'heroes-reward-talk')
     done = single(rows, 'heroes-reward-ready')
-    stage = reward.STAGES[role]
     before = request['state']
+    require(entry['tick'] <= request['tick'] and reward.bag(before) == earned and
+            before['equipment'] == entry['state']['equipment'], 'Leader stock changed on the way to the guild')
     require(request['stage'] == stage and request['lifeId'] == life == done['lifeId'] and
             reward.tile(before)[2] == 0 and max(abs(a-b) for a, b in zip(reward.tile(before), GUILD)) <= 10 and
             before['questPoints'] == 55 and dict(before['journal'])['7363'] == 'in-progress',
@@ -185,6 +224,8 @@ def claim(events, role, life, live):
                 for value, award in zip(reward.xp(before), reward.XP, strict=True)]
     require(reward.xp(live) == expected, 'Incorrect or duplicate Heroes’ Quest XP award')
     return dict(stage=stage, tick=done['tick'], submitted=request['tick'], paid=list(reward.ITEMS),
+                leader=dict(npc=npc, sent=packets[0]['before']['tick'], exchanged=issued['tick'],
+                            spent=1577, received=1579, carried=entry['tick']),
                 questPoints=done['questPoints'], xpBefore=reward.xp(before), xpAfter=expected,
                 rate=RATE, closedScroll=done['closedScroll'], tile=reward.tile(final))
 
@@ -237,7 +278,8 @@ def route(events, role, partner, life):
             require(row['stage'] == BRANCH[role][step], 'Unexpected journal stage at ' + step)
         steps[step] = row
         prior = row
-    require(prior['source'] == 'exchange' and prior['armband'] == 1 and prior['candles'] == 0 and
+    require(prior['source'] == 'exchange' and prior['partner'] == partner and
+            prior['armband'] == 1 and prior['candles'] == 0 and
             all(reward.bag(prior['state'])[i] == 1 for i in reward.ITEMS), 'Missing leader exchange')
     require(steps['rockslide']['source'] == 'mine' and
             reward.tile(steps['entrana']['state']) == [2834, 3335, 0] and

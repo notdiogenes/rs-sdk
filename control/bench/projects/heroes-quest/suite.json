@@ -408,12 +408,14 @@
       "side-key": [
         "gang_cases.py",
         "heroes_partner.py",
-        "ice_bench.py"
+        "ice_bench.py",
+        "key-reply.ts"
       ],
       "give-key": [
         "gang_cases.py",
         "heroes_partner.py",
-        "ice_bench.py"
+        "ice_bench.py",
+        "key-reply.ts"
       ],
       "receive-candle": [
         "gang_cases.py",
@@ -1075,7 +1077,8 @@
     "misc-key-loss.ts",
     "keyring-expiry.ts",
     "phoenix-rune-bank.ts",
-    "grip-faults.ts"
+    "grip-faults.ts",
+    "key-reply.ts"
   ],
   "sources": [
     "[Entry, rewards](https://github.com/notdiogenes/rs-sdk/blob/3e71c9c502148211f63162df9d198a967b346b02/server/content/scripts/quests/quest_hero/scripts/quest_hero.rs2)",
@@ -114859,7 +114862,7 @@
           ]
         },
         {
-          "id": "pending-c01",
+          "id": "delayed-key-reply",
           "outcome": "pass",
           "scenarios": [
             "C01"
@@ -114870,12 +114873,28 @@
             ]
           },
           "fixture": {
-            "group": "gang-pending",
-            "probe": "C01"
+            "group": "gang-pair",
+            "stage": 4,
+            "start": [
+              2788,
+              3190,
+              0
+            ],
+            "paired": true,
+            "peerStep": "give-key",
+            "itemId": 1586,
+            "peerStage": 11,
+            "peerStart": [
+              2774,
+              3192,
+              0
+            ],
+            "fault": "key-reply"
           },
           "checks": [
             "handoff-1",
-            "both-balances"
+            "both-balances",
+            "renewed-key-reply"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -121105,7 +121124,7 @@
           ]
         },
         {
-          "id": "pending-c01",
+          "id": "delayed-key-reply",
           "outcome": "pass",
           "scenarios": [
             "C01"
@@ -121116,12 +121135,28 @@
             ]
           },
           "fixture": {
-            "group": "gang-pending",
-            "probe": "C01"
+            "group": "gang-pair",
+            "stage": 11,
+            "start": [
+              2774,
+              3192,
+              0
+            ],
+            "paired": true,
+            "peerStep": "side-key",
+            "itemId": 1586,
+            "peerStage": 4,
+            "peerStart": [
+              2788,
+              3190,
+              0
+            ],
+            "fault": "key-reply"
           },
           "checks": [
             "handoff-1",
-            "both-balances"
+            "both-balances",
+            "renewed-key-reply"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -151526,9 +151561,19 @@
             ]
           },
           "fixture": {
-            "group": "arm-pending",
-            "item": 1165,
-            "force": "held"
+            "group": "arm-adjacent",
+            "stage": 1,
+            "start": [
+              3186,
+              3385,
+              0
+            ],
+            "itemId": 1165,
+            "source": "held",
+            "lookalikes": [
+              2587,
+              2595
+            ]
           },
           "scenarios": [
             "I02"
@@ -151708,9 +151753,19 @@
             ]
           },
           "fixture": {
-            "group": "arm-pending",
-            "item": 1125,
-            "force": "held"
+            "group": "arm-adjacent",
+            "stage": 1,
+            "start": [
+              3186,
+              3385,
+              0
+            ],
+            "itemId": 1125,
+            "source": "held",
+            "lookalikes": [
+              2583,
+              2591
+            ]
           },
           "scenarios": [
             "I02"
@@ -151916,9 +151971,19 @@
             ]
           },
           "fixture": {
-            "group": "arm-pending",
-            "item": 1077,
-            "force": "held"
+            "group": "arm-adjacent",
+            "stage": 1,
+            "start": [
+              3186,
+              3385,
+              0
+            ],
+            "itemId": 1077,
+            "source": "held",
+            "lookalikes": [
+              2585,
+              2593
+            ]
           },
           "scenarios": [
             "I02"
@@ -152808,9 +152873,16 @@
             ]
           },
           "fixture": {
-            "group": "arm-pending",
-            "item": 995,
-            "force": "inventory"
+            "group": "arm-adjacent",
+            "stage": 7,
+            "start": [
+              3186,
+              3385,
+              0
+            ],
+            "itemId": 995,
+            "source": "inventory",
+            "coins": 60
           },
           "scenarios": [
             "I02"
@@ -153821,9 +153893,15 @@
             ]
           },
           "fixture": {
-            "group": "arm-pending",
-            "item": 1584,
-            "force": "trobert"
+            "group": "arm-adjacent",
+            "stage": 7,
+            "start": [
+              2810,
+              3170,
+              0
+            ],
+            "itemId": 1584,
+            "source": "trobert"
           },
           "scenarios": [
             "I02"
@@ -154733,9 +154811,15 @@
             ]
           },
           "fixture": {
-            "group": "arm-pending",
-            "item": 1586,
-            "force": "grip"
+            "group": "arm-adjacent",
+            "stage": 10,
+            "start": [
+              2774,
+              3188,
+              0
+            ],
+            "itemId": 1586,
+            "source": "grip"
           },
           "scenarios": [
             "I02"
@@ -156276,9 +156360,15 @@
             ]
           },
           "fixture": {
-            "group": "arm-pending",
-            "item": 1577,
-            "force": "search"
+            "group": "arm-adjacent",
+            "stage": 11,
+            "start": [
+              2777,
+              3198,
+              0
+            ],
+            "itemId": 1577,
+            "source": "search"
           },
           "scenarios": [
             "I02"
@@ -157722,9 +157812,15 @@
             ]
           },
           "fixture": {
-            "group": "arm-pending",
-            "item": 1577,
-            "force": "held"
+            "group": "arm-adjacent",
+            "stage": 12,
+            "start": [
+              2793,
+              3188,
+              0
+            ],
+            "itemId": 1577,
+            "source": "held"
           },
           "scenarios": [
             "I02"
@@ -157930,9 +158026,15 @@
             ]
           },
           "fixture": {
-            "group": "arm-pending",
-            "item": 1579,
-            "force": "exchange"
+            "group": "arm-adjacent",
+            "stage": 12,
+            "start": [
+              2793,
+              3188,
+              0
+            ],
+            "itemId": 1579,
+            "source": "exchange"
           },
           "scenarios": [
             "I02"

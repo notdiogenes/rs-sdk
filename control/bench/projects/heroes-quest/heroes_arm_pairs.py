@@ -131,7 +131,8 @@ def transition(step, span, end, peer=None):
 
 
 def verify(case, initial, live, events, code, *, peer=None):
-    solo.start(seed(case),initial)
+    cfg = seed(case)
+    solo.start(cfg,initial)
     solo.account(live)
     assert code == 0 and not named(events,'heroes-exit') and not named(events,'heroes-death')
     assert initial['player']['name'] == live['player']['name'] and initial['questJournal'] == live['questJournal']
@@ -171,6 +172,55 @@ def verify(case, initial, live, events, code, *, peer=None):
                              coins=arrival['shore']['coins'], stage=arrival['stage'], next=arrival['next'])
     else:
         assert solo.worn(live) == {slot:item for item,slot in arm.ARMOUR.items()}
+    if 'supplyTarget' in case:
+        target = case['supplyTarget']
+        item, method = target['id'], target['source']
+        first, last = checks['handoff-1'], checks['handoff-2']
+        original = items(initial['inventory'])
+        carried = items(first['observed']['inventory'])
+        final = items(live['inventory'])
+        assert not cfg['bank'] and not any(solo.dispatch(events, action) for action in
+                                         ('bankWithdraw','bankDeposit','shopBuy','pickupItem'))
+        if item in arm.ARMOUR:
+            assert original[item] == carried[item] == 1 and not final[item]
+            assert all(original[i] == carried[i] == final[i] == 1 for i in case['fixture']['lookalikes'])
+            piece, = [e for e in named(span,'heroes-disguise-piece') if e['id'] == item]
+            packet, = [e for e in solo.dispatch(span,'useInventoryItem') if e.get('item',{}).get('id') == item]
+            assert piece['source'] == method == 'held' and piece['slot'] == arm.ARMOUR[item]
+            assert span.index(packet) < span.index(piece) and packet['before']['tick'] < piece['tick']
+            assert items(piece['state']['equipment'])[item] == 1 and not items(piece['state']['inventory'])[item]
+            receipt = dict(target, tick=piece['tick'], dispatch=packet, equipped=piece)
+        elif item == 995:
+            fare = last['fare']
+            assert method == 'inventory' and original[item] == carried[item] == fare['before'] == 60
+            assert final[item] == 30 and last['deck']['cost'] == 30
+            receipt = dict(target, tick=fare['tick'], fare=fare, remaining=final[item])
+        elif method == 'search':
+            gain = single(span,'heroes-chest-received')
+            packet = solo.dispatch(span,'interactLoc',x=2766,z=3199,locId=2633,optionIndex=1)[-1]
+            assert not original[item] and not carried[item] and final[item] == 2
+            assert gain['lifeId'] == life and items(gain['state']['inventory']) == final
+            assert span.index(packet) < span.index(gain) and packet['before']['tick'] < gain['tick']
+            assert last['source'] == method
+            receipt = dict(target, tick=gain['tick'], dispatch=packet, gain=gain)
+        else:
+            npc = {'papers':790,'misc-key':792,'katrine':642}[last['step']]
+            talk = [e for e in last['talks'] if e['id'] == npc and e['success']][-1]
+            packet = solo.dispatch(span,'talkToNpc',npcIndex=talk['index'])[-1]
+            assert packet['target']['id'] == npc and span.index(packet) < span.index(talk)
+            assert first['tick'] <= talk['tick'] <= packet['before']['tick'] < last['tick']
+            assert talk['lifeId'] == life and items(talk['state']['inventory']) == carried
+            if method == 'held':
+                assert item == 1577 and original[item] == carried[item] == 1 and not final[item]
+                assert not carried[1579] and final[1579] == 1 and last['source'] == 'exchange'
+                receipt = dict(target, tick=talk['tick'], dispatch=packet, exchanged=last['tick'])
+            else:
+                assert not original[item] and not carried[item] and final[item] == 1 and last['source'] == method
+                receipt = dict(target, tick=last['tick'], dispatch=packet, talk=talk)
+        assert first['tick'] <= receipt['tick'] <= last['tick']
+        checks['source-'+method] = faults['I02'] = receipt
+        checks['required-items'] = dict(id=item, count=target['count'], tick=receipt['tick'])
+    assert set(faults) == set(case['scenarios'])
     return dict(outcome='pass',checks=checks,handoffs=handoffs,faults=faults)
 
 

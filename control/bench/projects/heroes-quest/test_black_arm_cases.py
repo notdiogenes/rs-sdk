@@ -282,6 +282,41 @@ class BlackArmCases(unittest.TestCase):
         with self.assertRaises(AssertionError):
             verifier.crossed([action,effect],2621,2764,3197)
 
+    def test_grubor_requires_the_courtyard_side_and_password_before_entry(self):
+        self.assertEqual(arm.fixture('grubor')['start'],[2810,3170,0])
+        self.assertEqual(arm.fixture('papers')['start'],[2811,3170,0])
+        outside = dict(x=2810,z=3170,plane=0)
+        inside = dict(x=2811,z=3170,plane=0)
+
+        def door(tick,player=outside,dialog=False):
+            return dict(name='interactLoc',kind='action',outcome='dispatched',
+                        parameters=dict(locId=2626,x=2811,z=3170,optionIndex=1),
+                        before=dict(tick=tick,player=player,dialog=dialog))
+
+        unlock = dict(name='clickDialogOption',kind='action',outcome='dispatched',
+                      option='Four leaved clover.',parameters={})
+        crossing = dict(name='heroes-black-arm-crossed',id=2626,entering=True,tick=9,
+                        x=2811,z=3170,state=dict(player=inside))
+        live = dict(player=dict(worldX=2811,worldZ=3170,level=0),inventory=[],equipment=[])
+        end = dict(position=dict(x=2811,z=3170,level=0),source='journal',state=live,
+                   papers=0,miscKey=0,ring=0,candles=0,armband=0,coins=0)
+
+        def verify(stage,*events):
+            verifier.solo_effect('grubor',dict(stage=stage),[*events,crossing],live,live,end)
+
+        verify(7,door(1),unlock,door(8))
+        verify(8,door(8))
+        for bad in ([door(1,inside),unlock,door(8)],[door(1),unlock,door(8,dialog=True)],
+                    [unlock,door(1),door(8)],[door(1),unlock,door(9)]):
+            with self.assertRaises(AssertionError):
+                verify(7,*bad)
+        with self.assertRaises(AssertionError):
+            verify(8,door(1),unlock,door(8))
+        exit_proof = dict(crossing,entering=False,x=2810,state=dict(player=outside))
+        verifier.crossed([door(8,inside),exit_proof],2626,2810,3170,False)
+        with self.assertRaises(AssertionError):
+            verifier.crossed([door(8),exit_proof],2626,2810,3170,False)
+
     def test_source_claim_requires_banked_balance_and_packet(self):
         case = dict(fixture=dict(itemId=1584,source='bank'), steps=['papers'],
                     supplyTarget=dict(id=1584,source='bank',count=1))
