@@ -1,5 +1,9 @@
 # Heroes’ Quest test results
 
+## [Preflight through acceptance · PA9](../stage-reports/preflight--accept.md)
+
+[13 fresh passes](../evidence/preflight--accept-pa9.json) on `c211d1f`. Each account passed preflight and applied in one invocation, then reloaded at J1 with 55 points. [Repeated death](C01.md) · [Stale choice](D01.md) · [Full pack](I01.md).
+
 ## [Apply to Achietties · A9](../stage-reports/accept.md)
 
 [14 fresh passes](../evidence/accept-a9.json) on `77a34e3`. Both gangs reached J1 with 55 points. [Two deaths](C01.md), [stale dialogue](D01.md), [a full pack](I01.md) and [a restart](R01.md) all preserved the required outcome on reload. [Scope comparison](../accept-scope-impact.json).

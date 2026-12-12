@@ -2,6 +2,8 @@
 
 ## Scoped validation
 
+[PA9](stage-reports/preflight--accept.md) used [P14](evidence/preflight-p14.json) and [A9](evidence/accept-a9.json) as qualified inputs on [c211d1f](https://github.com/notdiogenes/rs-sdk/commit/c211d1f0979ad9785db799b2525c1710f37c790e). All [13 accounts](evidence/preflight--accept-pa9.json) passed the transition from J0 through eligibility to J1 in one invocation. The paired result and its two parent checksums verified together. Seed `48894799489845` includes two deaths in one run, both gang paths and a full inventory.
+
 [Acceptance A9](stage-reports/accept.md) passed all 14 fresh cases on [77a34e3](https://github.com/notdiogenes/rs-sdk/commit/77a34e3a910be37539cbfcd95befc6c3e54e927e). The [scope comparison](accept-scope-impact.json) found a missing [stale-frame fixture dependency](test_admission_scope.py) in acceptance. Both adjacent pairs changed through their acceptance input. Eight rows retained their checksums. The [14 receipts](evidence/accept-a9.json) include 14 distinct saved checkpoints with valid CRCs and 27 to 37 observed SDK methods per account. Both individual results passed verification together. The controller tests passed 73 cases with 386 assertions. All 72 project tests and 27 offline runner tests passed. The offline run skipped two live smoke tests.
 
 [Preflight P14](stage-reports/preflight.md) ran on [3600346](https://github.com/notdiogenes/rs-sdk/commit/36003467391ed620b543221658b4d7743c09f91c) with a packed local engine, Bun 1.3.14, Python 3.12.16, two jobs and 400 ms ticks. The [15 receipts](evidence/preflight-p14.json) contain 10 fresh successes, five expected refusals, zero failures and zero incomplete cases. Each save was verified on reload. All 15 controllers observed the same 14 SDK methods. The checkout verifier accepted the exported index.
@@ -24,7 +26,7 @@ Run from the repository root after [installing the dependencies](../../../../doc
 ```bash
 bench=control/bench/script-project
 h=control/bench/projects/heroes-quest
-python3 "$bench/impact.py" "$h/suite.json" --cohort preflight --cohort accept --verify "$h/evidence/preflight-p14.json" "$h/evidence/accept-a9.json"
+python3 "$bench/impact.py" "$h/suite.json" --cohort preflight --cohort accept --cohort preflight--accept --verify "$h/evidence/preflight-p14.json" "$h/evidence/accept-a9.json" "$h/evidence/preflight--accept-pa9.json"
 python3 "$bench/impact.py" "$h/suite.json" --base 99cb0ec --head 541ae11 \
   --cohort preflight --cohort accept --cohort preflight--accept --cohort ice-kit \
   --cohort rockslide --cohort ice-kit--rockslide \

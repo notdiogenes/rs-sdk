@@ -1,5 +1,22 @@
 # clean · Clean controls
 
+<!-- campaign preflight--accept-pa9 -->
+## Preflight through acceptance · pa9
+
+**Fresh pair passed.** 13 verified, 0 expected refusals, 0 failed, 0 incomplete.
+
+[PA9 receipts](../evidence/preflight--accept-pa9.json) · [controller and bench `c211d1f`](https://github.com/notdiogenes/rs-sdk/commit/c211d1f0979ad9785db799b2525c1710f37c790e) · campaign `48894799489845` · Bun 1.3.14 · 400 ms ticks.
+
+[Pair report](../stage-reports/preflight--accept.md) · [Bench checks](../adapter.py)
+
+Start both gangs at 55 points. Eligibility must precede the first action, and the journal must name the correct gang after the application.
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Recovery and saved state |
+| --- | --- | ---: | --- | --- |
+| clean · phoenix | 183375629427332 | 25.471 | 8 → 34 | The journal named the Phoenix Gang and listed all three objectives. Reloaded at (2904,3510) with J1 and 55 points. |
+| clean · black-arm | 274977689708849 | 24.726 | 9 → 35 | The journal named the Black Arm Gang and listed all three objectives. Reloaded at (2904,3510) with J1 and 55 points. |
+<!-- end preflight--accept-pa9 -->
+
 <!-- campaign accept-a9 -->
 ## Apply to Achietties · a9
 

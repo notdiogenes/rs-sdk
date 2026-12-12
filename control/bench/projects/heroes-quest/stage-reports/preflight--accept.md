@@ -1,5 +1,96 @@
 # Preflight → acceptance
 
+<!-- campaign preflight--accept-pa9 -->
+## Preflight through acceptance · pa9
+
+**Fresh pair passed.** 13 verified, 0 expected refusals, 0 failed, 0 incomplete.
+
+[PA9 receipts](../evidence/preflight--accept-pa9.json) · [controller and bench `c211d1f`](https://github.com/notdiogenes/rs-sdk/commit/c211d1f0979ad9785db799b2525c1710f37c790e) · campaign `48894799489845` · Bun 1.3.14 · 400 ms ticks.
+
+Pair checksum `58795e2babdb0391bda3cbc8ddfc56703b4478b677c33cfa7ff5756d6202cf8a`. Both parent checksums match [preflight-p14](../evidence/preflight-p14.json) and [accept-a9](../evidence/accept-a9.json).
+
+**Why repeat the pair?** The [scope comparison](../accept-scope-impact.json) flagged the change to acceptance while preflight stayed unchanged. This run checks the handoff in a single [controller](../../../../tasks/quests/heroes-quest.ts) invocation per account. The [prior result](../evidence/preflight--accept-pa8.json) remains historical.
+
+The first tick records eligibility at J0 and 55 points before any action. The second records the journal check after applying to [Achietties](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2). The [bench](../adapter.py) checks both choices in order, the gang and all three objectives. Each verified account reloaded at J1 with 55 points, unchanged inventory and closed interfaces.
+
+The tables show each account once. Shared cases also appear under each applicable test. [Fault injection](../accept-faults.ts) · [Stale frame](../stale.ts) · [Repeated death](../heroes-death.ts)
+
+### [clean](../test-reports/clean.md) — Both gangs
+
+Start both gangs at 55 points. Eligibility must precede the first action, and the journal must name the correct gang after the application.
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Recovery and saved state |
+| --- | --- | ---: | --- | --- |
+| clean · phoenix | 183375629427332 | 25.471 | 8 → 34 | The journal named the Phoenix Gang and listed all three objectives. Reloaded at (2904,3510) with J1 and 55 points. |
+| clean · black-arm | 274977689708849 | 24.726 | 9 → 35 | The journal named the Black Arm Gang and listed all three objectives. Reloaded at (2904,3510) with J1 and 55 points. |
+
+### [I01](../test-reports/I01.md) — Full backpack
+
+Start with all 28 inventory slots occupied by buckets. Check that the application and reload leave every bucket in place.
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Recovery and saved state |
+| --- | --- | ---: | --- | --- |
+| full-pack · black-arm | 37605737106967 | 24.589 | 8 → 34 | Kept all 28 buckets and completed both dialogue choices. Reloaded at (2904,3510) with J1 and 55 points. |
+
+full-pack · black-arm also covers [Q01](../test-reports/Q01.md).
+
+### [T01](../test-reports/T01.md) — Missing contact
+
+Hide Achietties for one observation after eligibility. Wait for her to reappear before starting the conversation.
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Recovery and saved state |
+| --- | --- | ---: | --- | --- |
+| reacquire · phoenix | 64778478379571 | 26.907 | 9 → 37 | Achietties was hidden at tick 9. The controller spoke to her at tick 11. Reloaded at (2904,3510) with J1 and 55 points. |
+
+### [A01](../test-reports/A01.md) — Talk attempts
+
+Suppress the first talk request and return either a false success or a rejection. Retry only after verifying the dialogue did not open.
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Recovery and saved state |
+| --- | --- | ---: | --- | --- |
+| talk-zero · black-arm | 70127184734684 | 28.414 | 10 → 40 | The first talk request at tick 10 reported success without opening dialogue. The controller dispatched a new talk request at tick 14. Reloaded at (2903,3511) with J1 and 55 points. |
+| talk-rejection · phoenix | 183141474510591 | 28.886 | 10 → 41 | The first talk request at tick 10 was rejected. The controller dispatched a new talk request at tick 14. Reloaded at (2902,3511) with J1 and 55 points. |
+
+### [D01](../test-reports/D01.md) — Interrupted dialogue
+
+Reject a stale page, delay an acknowledgement or interrupt observation after the journal advances. Check the order of the two application choices and read the three objectives once.
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Recovery and saved state |
+| --- | --- | ---: | --- | --- |
+| late-choice · phoenix | 83944935349605 | 25.006 | 8 → 36 | The dialogue advanced between ticks 14 and 16. The controller did not repeat the choice. Reloaded at (2903,3510) with J1 and 55 points. |
+| gap-open · phoenix | 257354479233165 | 24.342 | 8 → 34 | After J1, the observation failed at tick 24 with dialogue open. Resumed at tick 26 without repeating a click. Reloaded at (2904,3510) with J1 and 55 points. |
+| gap-closed · black-arm | 46170546656979 | 24.896 | 8 → 34 | After J1, the observation failed at tick 28 with dialogue closed. Resumed at tick 30 without repeating a click. Reloaded at (2903,3510) with J1 and 55 points. |
+| stale-choice · black-arm | 247572755893590 | 27.175 | 10 → 37 | Ignored the stale frame at tick 9. Recovered from a stale choice at tick 16 with 28 buckets intact. Reloaded at (2903,3510) with J1 and 55 points. |
+
+stale-choice · black-arm also covers [I01](../test-reports/I01.md) and [R02](../test-reports/R02.md).
+
+### [N01](../test-reports/N01.md) — Approach from the south
+
+Start ten tiles south of the guild and suppress the first travel request. Use the player’s tile to decide whether to keep walking.
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Recovery and saved state |
+| --- | --- | ---: | --- | --- |
+| approach · phoenix | 263179099341438 | 27.394 | 7 → 39 | The first walk at tick 7 left the player at (2904,3500). After moving again, the controller spoke to Achietties at tick 13. Reloaded at (2903,3510) with J1 and 55 points. |
+
+approach · phoenix also covers [N02](../test-reports/N02.md).
+
+### [R02](../test-reports/R02.md) — Stale entry
+
+Return a stale frame at the first advancing tick. Wait for a fresh eligibility decision before sending a gameplay action.
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Recovery and saved state |
+| --- | --- | ---: | --- | --- |
+| stale-frame · black-arm | 97325119376678 | 26.607 | 9 → 35 | Ignored a 3,000 ms frame at tick 8. No action preceded the fresh decision. Reloaded at (2903,3510) with J1 and 55 points. |
+
+### [C01](../test-reports/C01.md) — Two deaths during dialogue
+
+Trigger two deaths while Achietties is speaking. The original controller must recover after each death, return from Lumbridge and finish the application without acting while dead.
+
+| Case and gang | Fixture seed | Seconds | Eligible → accepted ticks | Recovery and saved state |
+| --- | --- | ---: | --- | --- |
+| repeat-death · phoenix | 112431940158390 | 252.424 | 8 → 597 | No actions while dead at client ticks 10–18 and 295–303. Engine ticks for death → respawn → return were 21 → 28 → 306 and 306 → 313 → 584. The journal advanced at engine tick 596. Reloaded at (2904,3510) with J1 and 55 points. |
+<!-- end preflight--accept-pa9 -->
+
 <!-- campaign preflight--accept-pa8 -->
 ## Preflight through acceptance · pa8
 
