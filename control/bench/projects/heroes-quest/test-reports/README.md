@@ -420,7 +420,7 @@ Candidate `31ae200b028e14958d741ea56a79e4c606b6e51c` · campaign seed `138362884
 <!-- campaign preflight-p5 -->
 ## [Preflight · p5](../stage-reports/preflight.md)
 
-**Provisional receipts, no fresh credit.** 7 verified, 5 expected blocks, 0 failures, 3 missing receipts. [Evidence](../evidence/preflight-p5.json) · [Coverage](../suite.json)
+**Provisional receipts, no fresh credit.** 9 verified, 5 expected blocks, 0 failures, 1 missing receipt. [Evidence](../evidence/preflight-p5.json) · [Coverage](../suite.json)
 
 - [I01 · Backpack capacity](I01.md)
 - [Q01 · Quest prerequisites and journal](Q01.md)
@@ -437,3 +437,13 @@ Candidate `31ae200b028e14958d741ea56a79e4c606b6e51c` · campaign seed `180486114
 
 - [I02 · Supply fallback](I02.md)
 <!-- end ice-kit-ice-t16a -->
+
+<!-- campaign preflight-p6 -->
+## [Preflight · p6](../stage-reports/preflight.md)
+
+**Provisional receipts, no fresh credit.** 4 verified, 2 expected blocks, 0 failures, 9 missing receipts. [Evidence](../evidence/preflight-p6.json) · [Coverage](../suite.json)
+
+- [I01 · Backpack capacity](I01.md)
+- [Q01 · Quest prerequisites and journal](Q01.md)
+- [R02 · Stale state](R02.md)
+<!-- end preflight-p6 -->
