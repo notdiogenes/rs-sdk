@@ -1,0 +1,468 @@
+{
+  "diagnostic": "brimhaven-to-reward",
+  "freshGatePasses": 0,
+  "tickMs": 400,
+  "candidate": "47828f8f3ad1a3ccc12c1363bd8f389f32add91b",
+  "engine": "f15d628f6c1bcb181e795d8acfe22ed1ed33aa83",
+  "startedAt": "2026-12-12T18:16:55.152686+00:00",
+  "outcome": "pass",
+  "roles": {
+    "phoenix": {
+      "handoffs": {
+        "phoenix-outbound": {
+          "tick": 78,
+          "stage": 2
+        },
+        "alfonse": {
+          "tick": 102,
+          "stage": 3
+        },
+        "charlie": {
+          "tick": 144,
+          "stage": 4
+        },
+        "side-key": {
+          "tick": 314,
+          "stage": 4
+        },
+        "side-room": {
+          "tick": 343,
+          "stage": 4
+        },
+        "grip": {
+          "tick": 506,
+          "stage": 5
+        },
+        "receive-candle": {
+          "tick": 600,
+          "stage": 5
+        },
+        "phoenix-return": {
+          "tick": 1092,
+          "stage": 5
+        },
+        "straven": {
+          "tick": 1120,
+          "stage": 6
+        }
+      },
+      "trades": {
+        "side-key": {
+          "itemId": 1586,
+          "partnerRole": "black-arm",
+          "before": 0,
+          "after": 1,
+          "stage": 4,
+          "screens": [
+            "offer",
+            "confirm"
+          ],
+          "confirmed": 291,
+          "tick": 314
+        },
+        "receive-candle": {
+          "itemId": 1577,
+          "partnerRole": "black-arm",
+          "before": 0,
+          "after": 1,
+          "stage": 5,
+          "screens": [
+            "offer",
+            "confirm"
+          ],
+          "confirmed": 590,
+          "tick": 600
+        }
+      },
+      "role": "phoenix",
+      "lifeId": 1,
+      "award": {
+        "stage": 6,
+        "tick": 1377,
+        "submitted": 1347,
+        "paid": [
+          1583,
+          2149,
+          1579
+        ],
+        "leader": {
+          "npc": 644,
+          "sent": 1096,
+          "exchanged": 1120,
+          "spent": 1577,
+          "received": 1579,
+          "carried": 1120
+        },
+        "questPoints": 56,
+        "xpBefore": [
+          998458,
+          998458,
+          998458,
+          999303,
+          0,
+          998458,
+          1003333,
+          40386,
+          11704,
+          0,
+          40386,
+          0,
+          7952,
+          0,
+          32619,
+          4863,
+          4863,
+          0,
+          0,
+          0,
+          0
+        ],
+        "xpAfter": [
+          1075333,
+          1075333,
+          1075333,
+          1076178,
+          51875,
+          998458,
+          1003333,
+          111011,
+          51079,
+          0,
+          108511,
+          39375,
+          7952,
+          56875,
+          96994,
+          37988,
+          4863,
+          0,
+          0,
+          0,
+          0
+        ],
+        "rate": 25,
+        "closedScroll": true,
+        "tile": [
+          2904,
+          3510,
+          0
+        ]
+      },
+      "grip": {
+        "kind": "milestone",
+        "name": "heroes-grip-defeat",
+        "index": 4547,
+        "spent": 26,
+        "damage": 1,
+        "hitTick": 488,
+        "defeat": 495,
+        "x": 2774,
+        "z": 3197,
+        "itemId": 1588,
+        "lifeId": 1
+      },
+      "initialSha256": "d11ee83cb927c07160d49efcf6e6f669900a1692bd825818cf0825f68843b906",
+      "rewardSha256": "dc8f619b98cc0f4f23667c3bf41f165674bb06bbbc2443c951d293e28aeb19da",
+      "savedStage": 15,
+      "rerunTick": 10
+    },
+    "black-arm": {
+      "handoffs": {
+        "black-arm-outbound": {
+          "tick": 68,
+          "stage": 7
+        },
+        "grubor": {
+          "tick": 96,
+          "stage": 8
+        },
+        "papers": {
+          "tick": 135,
+          "stage": 9
+        },
+        "garv": {
+          "tick": 190,
+          "stage": 10
+        },
+        "present-papers": {
+          "tick": 220,
+          "stage": 11
+        },
+        "misc-key": {
+          "tick": 252,
+          "stage": 11
+        },
+        "give-key": {
+          "tick": 288,
+          "stage": 11
+        },
+        "cupboard": {
+          "tick": 353,
+          "stage": 11
+        },
+        "keyring": {
+          "tick": 496,
+          "stage": 11
+        },
+        "treasure": {
+          "tick": 522,
+          "stage": 11
+        },
+        "chest": {
+          "tick": 539,
+          "stage": 12
+        },
+        "share-candle": {
+          "tick": 586,
+          "stage": 12
+        },
+        "black-arm-return": {
+          "tick": 1130,
+          "stage": 12
+        },
+        "katrine": {
+          "tick": 1162,
+          "stage": 13
+        }
+      },
+      "trades": {
+        "give-key": {
+          "itemId": 1586,
+          "partnerRole": "phoenix",
+          "before": 1,
+          "after": 0,
+          "stage": 11,
+          "screens": [
+            "offer",
+            "confirm"
+          ],
+          "confirmed": 278,
+          "tick": 288
+        },
+        "share-candle": {
+          "itemId": 1577,
+          "partnerRole": "phoenix",
+          "before": 2,
+          "after": 1,
+          "stage": 12,
+          "screens": [
+            "offer",
+            "confirm"
+          ],
+          "confirmed": 577,
+          "tick": 586,
+          "exits": [
+            {
+              "door": 2621,
+              "dispatched": 545,
+              "landed": 547,
+              "position": [
+                2763,
+                3197,
+                0
+              ],
+              "candles": 2,
+              "keyring": 1
+            },
+            {
+              "door": 2627,
+              "dispatched": 559,
+              "landed": 561,
+              "position": [
+                2774,
+                3187,
+                0
+              ],
+              "candles": 2,
+              "keyring": 1
+            }
+          ]
+        }
+      },
+      "role": "black-arm",
+      "lifeId": 1,
+      "award": {
+        "stage": 13,
+        "tick": 1418,
+        "submitted": 1388,
+        "paid": [
+          1583,
+          2149,
+          1579
+        ],
+        "leader": {
+          "npc": 642,
+          "sent": 1136,
+          "exchanged": 1162,
+          "spent": 1577,
+          "received": 1579,
+          "carried": 1162
+        },
+        "questPoints": 56,
+        "xpBefore": [
+          998458,
+          998458,
+          998458,
+          998458,
+          0,
+          998458,
+          998458,
+          40386,
+          11704,
+          0,
+          40386,
+          0,
+          7952,
+          0,
+          32619,
+          4863,
+          4863,
+          0,
+          0,
+          0,
+          0
+        ],
+        "xpAfter": [
+          1075333,
+          1075333,
+          1075333,
+          1075333,
+          51875,
+          998458,
+          998458,
+          111011,
+          51079,
+          0,
+          108511,
+          39375,
+          7952,
+          56875,
+          96994,
+          37988,
+          4863,
+          0,
+          0,
+          0,
+          0
+        ],
+        "rate": 25,
+        "closedScroll": true,
+        "tile": [
+          2904,
+          3510,
+          0
+        ]
+      },
+      "grip": {
+        "lure": 4547,
+        "index": 4547,
+        "x": 2774,
+        "z": 3197
+      },
+      "initialSha256": "8b4600b6366464f002459dc629893435de1ccf04764e23ee5ac57915f259dba6",
+      "rewardSha256": "b05c271a37bdc25b0f8779ed652f552fc761d5d73074621f34238bdfc88ebd26",
+      "savedStage": 15,
+      "rerunTick": 10
+    }
+  },
+  "transfers": {
+    "side-key": {
+      "phoenix": {
+        "itemId": 1586,
+        "partnerRole": "black-arm",
+        "before": 0,
+        "after": 1,
+        "stage": 4,
+        "screens": [
+          "offer",
+          "confirm"
+        ],
+        "confirmed": 291,
+        "tick": 314
+      },
+      "blackArm": {
+        "itemId": 1586,
+        "partnerRole": "phoenix",
+        "before": 1,
+        "after": 0,
+        "stage": 11,
+        "screens": [
+          "offer",
+          "confirm"
+        ],
+        "confirmed": 278,
+        "tick": 288
+      }
+    },
+    "receive-candle": {
+      "phoenix": {
+        "itemId": 1577,
+        "partnerRole": "black-arm",
+        "before": 0,
+        "after": 1,
+        "stage": 5,
+        "screens": [
+          "offer",
+          "confirm"
+        ],
+        "confirmed": 590,
+        "tick": 600
+      },
+      "blackArm": {
+        "itemId": 1577,
+        "partnerRole": "phoenix",
+        "before": 2,
+        "after": 1,
+        "stage": 12,
+        "screens": [
+          "offer",
+          "confirm"
+        ],
+        "confirmed": 577,
+        "tick": 586,
+        "exits": [
+          {
+            "door": 2621,
+            "dispatched": 545,
+            "landed": 547,
+            "position": [
+              2763,
+              3197,
+              0
+            ],
+            "candles": 2,
+            "keyring": 1
+          },
+          {
+            "door": 2627,
+            "dispatched": 559,
+            "landed": 561,
+            "position": [
+              2774,
+              3187,
+              0
+            ],
+            "candles": 2,
+            "keyring": 1
+          }
+        ]
+      }
+    }
+  },
+  "casts": 27,
+  "reported": {
+    "phoenix": {
+      "attempted": "straven",
+      "last": "reward",
+      "tick": 1377,
+      "next": "complete"
+    },
+    "black-arm": {
+      "attempted": "katrine",
+      "last": "reward",
+      "tick": 1418,
+      "next": "complete"
+    }
+  },
+  "finishedAt": "2026-12-12T18:26:52.044362+00:00"
+}

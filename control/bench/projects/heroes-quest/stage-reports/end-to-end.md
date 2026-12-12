@@ -1,5 +1,23 @@
 # End-to-end — paired completion
 
+## Brimhaven to two saved J15s
+
+**Passed from the island at 400 ms.** The [two-player result](../evidence/brimhaven-j15.json) used [47828f8](https://github.com/notdiogenes/rs-sdk/commit/47828f8f3ad1a3ccc12c1363bd8f389f32add91b) and the packed f15d628 engine. [Replay from J2 and J7](../README.md#reproduce-the-brimhaven-handoff). This starts after the outbound ferry and earns zero fresh credit.
+
+| Verified event | Phoenix | Black Arm |
+| --- | --- | --- |
+| Key transfer | 0 → 1 | 1 → 0 |
+| Candle transfer | 0 → 1 | 2 → 1 |
+| Armband exchange | Straven, tick 1120 | Katrine, tick 1162 |
+| Reward | 55 → 56 QP, tick 1377 | 55 → 56 QP, tick 1418 |
+| Separate saved login and rerun | J15, unchanged | J15, unchanged |
+
+The [exit fix](https://github.com/notdiogenes/rs-sdk/commit/ba1d51b758a8f2912896a42723f0242ff467d216) takes Phoenix up ladder 2405 after Straven. Both players submitted one feather, eel and armband, closed the reward interface and retained the same XP, items and points on rerun. The [earlier island trial](https://github.com/notdiogenes/rs-sdk/issues/193#issuecomment-7657279920) disconnected after both trades.
+
+## Paired completion · full3
+
+[Full3](../evidence/end-to-end-full3.json) used f15d628, campaign 193, fixture 262190084633637, 400 ms. Both earned gloves. Phoenix prepared for Entrana. The clients disconnected before either reward. Failed after 429.175 seconds with zero fresh passes. The cause was unconfirmed.
+
 <!-- campaign end-to-end-full2 -->
 ## Paired completion · full2
 
