@@ -1,5 +1,29 @@
 # Ice kit
 
+<!-- campaign ice-kit-ice-t10c -->
+## Ice kit · ice-t10c
+
+**Diagnostic replay with 1 failed attempt.** 0 verified, 0 expected blocks. No fresh credit.
+
+Candidate `49e6318901ab398e70d7396e98a2a06817bf1b58` · campaign seed `151090084698025` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t10c.json)
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) must preserve the active journal and points. Confirm the fire feather for eel preparation or ice gloves for Entrana. Without either, verify the pickaxe, food, health, Prayer and space at (2837, 3517) on plane 0. See the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2), [supply cases](../item-fallbacks.md) and [adapter](../adapter.py).
+
+### [I02 · Supply fallback](../test-reports/I02.md)
+
+Isolate the declared source with earlier alternatives unavailable. Verify the exact item count, source tick and next handoff in one invocation.
+
+Failed attempts total 1. First listed failure `i995-citizens`, seed 256969555223934. The verifier imported coin_proof after the bench had removed the project path. Load it when the adapter initializes and replay this fixture. No reload credit.
+
+### [T01 · Missing target](../test-reports/T01.md)
+
+Reacquire a missing target or use a verified alternative before the handoff.
+
+Failed attempts total 1. First listed failure `i995-citizens`, seed 256969555223934. The verifier imported coin_proof after the bench had removed the project path. Load it when the adapter initializes and replay this fixture. No reload credit.
+
+These results cover preparation only. The rockslide crossing, encounters and later objectives need separate checks.
+<!-- end ice-kit-ice-t10c -->
+
 <!-- campaign ice-kit-ice-t10a -->
 ## Ice kit · ice-t10a
 
