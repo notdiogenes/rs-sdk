@@ -3,20 +3,22 @@
 <!-- campaign accept-a8 -->
 ## [Apply to Achietties · a8](../stage-reports/accept.md)
 
-**In progress, zero fresh credit.** 3 passed, 0 expected refusals, 0 failures, 11 outstanding.
+**In progress, zero fresh credit.** 6 passed, 0 expected refusals, 0 failures, 8 outstanding.
 
 [Receipts and checksums](../evidence/accept-a8.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `69413635007103` · Bun 1.3.14 · 400 ms ticks.
 <!-- end accept-a8 -->
 
 <!-- campaign ice-kit-loss2 -->
-## Ice kit · loss2
+## [Ice kit · loss2](../stage-reports/ice-kit.md)
 
-**In progress. Zero fresh credit.** No verified handoff or reload.
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
 
-[Partial evidence](../evidence/ice-kit-loss2.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · campaign 171584770736408 · ice-death-total-empty · fixture 209507206275072.
-
-Death at client tick 113 and respawn at 120. The engine observed empty equipment, inventory and bank on J1. Recovered 1265 at tick 654. Earned 441 coins, then bought three cakes for 153. The baker ran short. Five meals were still missing at 2473.
+[Receipts and checksums](../evidence/ice-kit-loss2.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `171584770736408` · Bun 1.3.14 · 400 ms ticks.
 <!-- end ice-kit-loss2 -->
+
+
+
+
 
 <!-- campaign ice-kit-castle2 -->
 ## Ice kit · castle2
