@@ -16,6 +16,7 @@ from threading import Event
 
 import scopes
 from local_game import LocalGame, TICK_MS, digest
+from scopes import checked_paths, hashes
 from suite import ROOT, bootstrap, cohort_layout, issue_body, load, plan, require, validate_handoff, validate_spec, write
 
 
@@ -70,6 +71,7 @@ def run_fixture(args, spec, case, case_num, adapter, metadata, bun, scoped=None)
     receipt = {**metadata, "case": case, "account": account, "startedAt": timestamp(), "outcome": "fail"}
     try:
         if scoped:
+            receipt['caseDigest'] = scoped.case_digest(args.cohort, case)
             game.scope = dict(entry=(args.candidate / spec["script"]).resolve(), env=scoped.env,
                               stop=case["steps"][-1], traces=[],
                               preloads={path for name, path in scoped.adapters.items()
@@ -122,19 +124,6 @@ def run_fixture(args, spec, case, case_num, adapter, metadata, bun, scoped=None)
 
 def revision(directory):
     return subprocess.check_output(["git", "-C", directory, "rev-parse", "HEAD"], text=True).strip()
-
-
-def checked_paths(root, names):
-    paths = {}
-    for name in names:
-        path = (root / name).resolve()
-        require(path.is_relative_to(root) and path.is_file(), f"Missing file {name} in {root}")
-        paths[name] = path
-    return paths
-
-
-def hashes(paths):
-    return {name: digest(path) for name, path in paths.items()}
 
 
 def load_adapter(path):

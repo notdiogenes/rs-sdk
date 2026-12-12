@@ -1,4 +1,5 @@
 """Stage identities for finished campaigns. Full input locks still protect an active run."""
+import ast
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -6,7 +7,7 @@ import shutil
 import subprocess
 import sys
 
-from suite import GATE, ROOT, cohort_layout, load, plan, require, validate_spec
+from suite import GATE, cohort_layout, load, plan, require, validate_spec
 
 TOOLS = Path(__file__).resolve().parent
 RUNNER = ('main.py', 'suite.py', 'local_game.py', 'seed.ts', 'logout.ts')
@@ -67,6 +68,15 @@ def changes(before, after):
     return sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
 
 
+def python_init(path):
+    """Keep module effects, dispatch constants and decorated functions shared across imports."""
+    module = ast.parse(path.read_text())
+    for node in module.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and not node.decorator_list:
+            node.body = []
+    return fingerprint(ast.dump(module))
+
+
 def fragments(spec, key):
     """Separate fixture definitions to explain which source, fault or transition changed."""
     cohort = spec['cohorts'][key]
@@ -81,7 +91,7 @@ def fragments(spec, key):
 
 
 class Scopes:
-    def __init__(self, suite, candidate, runtime=None, keys=None, *, spec=None):
+    def __init__(self, suite, candidate, runtime=None, keys=None, *, spec=None, tools=TOOLS):
         self.suite = suite.resolve()
         self.spec = spec if spec is not None else load(suite)
         spec = self.spec
@@ -99,8 +109,21 @@ class Scopes:
         # The full graph guards source edits within a run, even for unlisted transitive modules.
         self.sources = checked_paths(self.candidate, self.graph['sources'])
         require(hashes(self.sources) == self.graph['sources'], 'Inputs changed during dependency analysis')
-        self.runners = checked_paths(TOOLS, (*RUNNER, *ANALYZER))
+        self.runners = checked_paths(tools, RUNNER)
+        if (tools / 'scopes.py').exists():
+            self.runners.update(checked_paths(tools, ANALYZER))
         self.adapters = checked_paths(self.suite.parent, ['adapter.py', *spec.get('adapterFiles', [])])
+        # New local Python imports cannot silently escape the project manifest.
+        for name, path in self.adapters.items():
+            if path.suffix != '.py':
+                continue
+            for node in ast.walk(ast.parse(path.read_text())):
+                modules = ([item.name for item in node.names] if isinstance(node, ast.Import) else
+                           [node.module] if isinstance(node, ast.ImportFrom) and node.module else [])
+                for module in modules:
+                    filename = module.replace('.', '/') + '.py'
+                    require(not (self.suite.parent / filename).is_file() or filename in self.adapters,
+                            f'Undeclared project dependency {filename} in {name}')
         self.adapter_hashes = hashes(self.adapters)
         self.common = {'compiler': self.graph['version'], 'schema': VERSION, 'stopEnv': self.env,
                        'script': spec['script'], 'manifestVersion': spec['version']}
@@ -112,6 +135,9 @@ class Scopes:
         self.common.update(hashes(self.data))
         assigned = list(stages(spec).values()) + list(self.policy.get('groups', {}).values())
         self.shared = self.adapters.keys() - set().union(*assigned)
+        for name, path in self.adapters.items():
+            if path.suffix == '.py' and name not in self.shared:
+                self.common['init/' + name] = python_init(path)
         self.layout = cohort_layout(spec)
         self.inputs = {key: self._inputs(key) for key in needed}
         for key in self.keys:
@@ -144,6 +170,21 @@ class Scopes:
         return dict(version=VERSION, cohort=key, environment=env, digest=fingerprint(inputs),
                     parents={step: inputs['parent/' + step] for step in key.split('--') if step != key})
 
+    def case_digest(self, key, case):
+        """Targeted replays bind one exact fixture. A fresh gate still binds the entire plan."""
+        if '--' in key:
+            return fingerprint([self.inputs[key], case])
+        groups = self.policy.get('groups', {})
+        selected = set(groups.get(case['fixture'].get('group'), []))
+        other = set().union(*groups.values()) - selected - set(stages(self.spec)[key])
+        excluded = {'bench/' + f for f in other}
+        relevant = {k: v for k, v in self.inputs[key].items()
+                    if not k.startswith(('order/', 'case/', 'fallback/'))
+                    and k not in excluded}
+        sources = [item for item in self.spec.get('itemFallbacks', []) if item['cohort'] == key
+                   and any(src['case'] == case['id'] for src in item['sources'])]
+        return fingerprint([relevant, case, sources])
+
     def observation(self, key, case, calls):
         unknown = sorted(set(calls) - self.inputs[key].keys())
         require(calls and not unknown, f"Missing or unpredicted SDK trace for {key}/{case['id']}: {unknown}")
@@ -165,4 +206,3 @@ class Scopes:
 
 def evidence(path):
     return load(path / 'summary.json' if path.is_dir() else path)
-

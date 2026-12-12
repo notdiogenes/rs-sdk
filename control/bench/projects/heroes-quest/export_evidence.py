@@ -103,7 +103,8 @@ def fixture(path, metadata, case):
         require(isinstance(calls, list) and (calls or receipt['outcome'] == 'fail') and
                 all(isinstance(c, str) and re.fullmatch(r'sdk/(index|actions)\.ts#(BotSDK|BotActions)\.\w+', c)
                     for c in calls), 'Invalid SDK trace')
-        row['sdkCalls'] = calls
+        require(re.fullmatch(r'[a-f0-9]{64}', receipt['caseDigest']), 'Invalid case digest')
+        row.update(sdkCalls=calls, caseDigest=receipt['caseDigest'])
     row['receiptSha256'] = sha256(raw).hexdigest()
     row['elapsedSeconds'] = round((datetime.fromisoformat(row['finishedAt']) -
                                    datetime.fromisoformat(row['startedAt'])).total_seconds(), 3)

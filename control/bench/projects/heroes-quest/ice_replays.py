@@ -11,6 +11,7 @@ BENCH = PROJECT.parents[1] / 'script-project'
 sys.path.insert(0, str(BENCH))
 try:
     from main import checked_paths, hashes
+    from scopes import Scopes, active, environment
     from suite import ROOT, plan, require
 finally:
     sys.path.pop(0)
@@ -30,11 +31,9 @@ def current_inputs(checkout=ROOT):
     return hashes(checked_paths(checkout, controller)), hashes(files)
 
 
-def completed_replay(index, inputs):
+def completed_replay(index, inputs, scoped=None, env=None):
     """Identify a single targeted replay with its saved handoff on this checkout."""
     if not isinstance(index, dict) or index.get('cohort') != 'ice-kit':
-        return None
-    if (index.get('candidateChecksums'), index.get('suiteChecksums')) != inputs:
         return None
     if (index.get('gate') != 'replay' or not index.get('unchanged') or
             index.get('verified') != 1 or index.get('incomplete') != 0 or
@@ -46,15 +45,27 @@ def completed_replay(index, inputs):
             or not row.get('checkpointSaveSha256') or row['checkpointSaveSha256'] == row.get('saveSha256')
             or not row.get('observation', {}).get('handoffs')):
         return None
+    if 'scope' in index:
+        if not scoped or index['scope'].get('environment') != env or not row.get('sdkCalls'):
+            return None
+        case = row['case']
+        if row.get('caseDigest') != scoped.case_digest('ice-kit', case):
+            return None
+        if case not in plan(scoped.spec, 'ice-kit', index['campaignSeed']):
+            return None
+        scoped.observation('ice-kit', case, row['sdkCalls'])
+    elif (index.get('candidateChecksums'), index.get('suiteChecksums')) != inputs:
+        return None
     return row['case']['id'], index['campaignSeed'], row['case']['seed']
 
 
-def replays(*, pending=False, checkout=ROOT):
+def replays(*, pending=False, checkout=ROOT, engine=None):
     # Evidence stays with this report, even when checking an older candidate.
     inputs = current_inputs(checkout) if pending else None
     passed = set()
     evidence = PROJECT / 'evidence'
     suite = json.loads((Path(checkout) / PROJECT.relative_to(ROOT) / 'suite.json').read_text())
+    scoped = env = None
     by_campaign = {}
     attempts = defaultdict(list)
 
@@ -71,7 +82,12 @@ def replays(*, pending=False, checkout=ROOT):
         if not isinstance(index, dict):
             continue
         if pending:
-            completed = completed_replay(index, inputs)
+            if 'scope' in index and scoped is None and active(suite, 'ice-kit'):
+                root = Path(checkout).resolve()
+                scoped = Scopes(root / PROJECT.relative_to(ROOT) / 'suite.json', root,
+                                keys=['ice-kit'], tools=root / BENCH.relative_to(ROOT))
+                env = environment('bun', engine or root)
+            completed = completed_replay(index, inputs, scoped, env)
             if completed:
                 passed.add(completed)
         if file.name == 'ice-kit-interrupted-iron.json':
@@ -98,6 +114,7 @@ if __name__ == '__main__':
                         help='omit targeted passes with matching controller, fixture and runner checksums')
     parser.add_argument('--checkout', type=Path, default=ROOT, metavar='PATH',
                         help='use the suite and checksums from this repository root, keeping the local evidence')
+    parser.add_argument('--engine', type=Path, help='pinned engine checkout, defaults to --checkout')
     args = parser.parse_args()
-    for (name, seed, fixture), files in sorted(replays(pending=args.pending, checkout=args.checkout).items()):
+    for (name, seed, fixture), files in sorted(replays(pending=args.pending, checkout=args.checkout, engine=args.engine).items()):
         print(name, seed, fixture, ','.join(files))
