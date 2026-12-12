@@ -1,0 +1,186 @@
+{
+  "historical": {
+    "base": "99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90",
+    "head": "541ae11d389762d11cb4ff9f60a2c080ffb72217",
+    "result": {
+      "preflight": {
+        "status": "unchanged",
+        "changed": []
+      },
+      "accept": {
+        "status": "unchanged",
+        "changed": []
+      },
+      "preflight--accept": {
+        "status": "unchanged",
+        "changed": []
+      },
+      "ice-kit": {
+        "status": "unchanged",
+        "changed": []
+      },
+      "rockslide": {
+        "status": "recheck",
+        "changed": [
+          "bench/rockslide-faults.ts",
+          "bench/rockslide.py"
+        ]
+      },
+      "ice-kit--rockslide": {
+        "status": "recheck",
+        "changed": [
+          "bench/rockslide-faults.ts",
+          "bench/rockslide.py",
+          "parent/rockslide"
+        ]
+      },
+      "historicalEvidence": {
+        "preflight-p12.json": {
+          "cohort": "preflight",
+          "gate": "pass",
+          "freshGatePasses": 10,
+          "digest": "accd7b9b8237471740bc1a21131af4e6483101e2b23ef7e7aad143062705803b"
+        },
+        "accept-a8.json": {
+          "cohort": "accept",
+          "gate": "pass",
+          "freshGatePasses": 14,
+          "digest": "0bb2770e146102b012dba4906cca25eaf445cd441a2c52c04862adbf8bd42107"
+        },
+        "preflight--accept-pa8.json": {
+          "cohort": "preflight--accept",
+          "gate": "pass",
+          "freshGatePasses": 13,
+          "digest": "d2c07942fc4863bb5612415b58d06b5b330e1ede939e7b80017753ceb6a877e5"
+        },
+        "ice-kit-purse3.json": {
+          "cohort": "ice-kit",
+          "gate": "replay",
+          "freshGatePasses": 0,
+          "digest": "5765bc4387d57bbeec5f87f09a4c28e0c9c27ec134faf0b500be63f136ffd2d6"
+        },
+        "ice-kit-bank3.json": {
+          "cohort": "ice-kit",
+          "gate": "replay",
+          "freshGatePasses": 0,
+          "digest": "5765bc4387d57bbeec5f87f09a4c28e0c9c27ec134faf0b500be63f136ffd2d6"
+        },
+        "ice-kit-citizen3.json": {
+          "cohort": "ice-kit",
+          "gate": "replay",
+          "freshGatePasses": 0,
+          "digest": "5765bc4387d57bbeec5f87f09a4c28e0c9c27ec134faf0b500be63f136ffd2d6"
+        },
+        "ice-kit-rogue3.json": {
+          "cohort": "ice-kit",
+          "gate": "replay",
+          "freshGatePasses": 0,
+          "digest": "5765bc4387d57bbeec5f87f09a4c28e0c9c27ec134faf0b500be63f136ffd2d6"
+        },
+        "ice-kit-iron4.json": {
+          "cohort": "ice-kit",
+          "gate": "replay",
+          "freshGatePasses": 0,
+          "digest": "5765bc4387d57bbeec5f87f09a4c28e0c9c27ec134faf0b500be63f136ffd2d6"
+        },
+        "ice-kit-egg3.json": {
+          "cohort": "ice-kit",
+          "gate": "replay",
+          "freshGatePasses": 0,
+          "digest": "5765bc4387d57bbeec5f87f09a4c28e0c9c27ec134faf0b500be63f136ffd2d6"
+        },
+        "ice-kit-pot3.json": {
+          "cohort": "ice-kit",
+          "gate": "replay",
+          "freshGatePasses": 0,
+          "digest": "5765bc4387d57bbeec5f87f09a4c28e0c9c27ec134faf0b500be63f136ffd2d6"
+        },
+        "ice-kit-guild3.json": {
+          "cohort": "ice-kit",
+          "gate": "replay",
+          "freshGatePasses": 0,
+          "digest": "5765bc4387d57bbeec5f87f09a4c28e0c9c27ec134faf0b500be63f136ffd2d6"
+        },
+        "ice-kit-loss3.json": {
+          "cohort": "ice-kit",
+          "gate": "replay",
+          "freshGatePasses": 0,
+          "digest": "5765bc4387d57bbeec5f87f09a4c28e0c9c27ec134faf0b500be63f136ffd2d6"
+        },
+        "ice-kit-castle3.json": {
+          "cohort": "ice-kit",
+          "gate": "replay",
+          "freshGatePasses": 0,
+          "digest": "5765bc4387d57bbeec5f87f09a4c28e0c9c27ec134faf0b500be63f136ffd2d6"
+        }
+      }
+    }
+  },
+  "isolatedSdkEdits": {
+    "revision": "69be17a33d7366156bc5f6646ed2a4a506bc41dd",
+    "scripts": 49,
+    "sendTogglePrayer": {
+      "recheck": [
+        "ice-gloves",
+        "ice-kit",
+        "ice-lair",
+        "rockslide",
+        "accept--ice-kit",
+        "ice-kit--rockslide",
+        "rockslide--ice-lair",
+        "ice-lair--ice-gloves"
+      ],
+      "unchanged": [
+        "accept",
+        "preflight",
+        "preflight--accept"
+      ],
+      "affectedScripts": [
+        "control/tasks/mine-resources.ts",
+        "control/tasks/quests/dorics-quest.ts",
+        "control/tasks/quests/dragon-maze-recovery.ts",
+        "control/tasks/quests/dragon-slayer.ts",
+        "control/tasks/quests/heroes-quest.ts",
+        "control/tasks/quests/knights-sword.ts",
+        "control/tasks/quests/lost-city.ts",
+        "control/tasks/quests/merlins-crystal.ts",
+        "control/tasks/quests/prince-ali-rescue.ts",
+        "control/tasks/quests/regicide.ts",
+        "control/tasks/quests/temple-of-ikov.ts",
+        "control/tasks/quests/tourist-trap.ts",
+        "control/tasks/quests/troll-stronghold.ts",
+        "control/tasks/quests/underground-pass.ts",
+        "control/tasks/train-artisan.ts",
+        "control/tasks/train-hill-giants.ts"
+      ]
+    },
+    "waitForStateUpdate": {
+      "recheck": [
+        "accept",
+        "ice-gloves",
+        "ice-kit",
+        "ice-lair",
+        "preflight",
+        "rockslide",
+        "preflight--accept",
+        "accept--ice-kit",
+        "ice-kit--rockslide",
+        "rockslide--ice-lair",
+        "ice-lair--ice-gloves"
+      ],
+      "unchanged": [],
+      "affectedScripts": [
+        "control/tasks/quests/heroes-quest.ts",
+        "control/tasks/quests/lost-city.ts",
+        "control/tasks/quests/temple-of-ikov.ts",
+        "control/tasks/train-artisan.ts"
+      ]
+    }
+  },
+  "evidenceOnly": {
+    "base": "36003467391ed620b543221658b4d7743c09f91c",
+    "head": "69be17a33d7366156bc5f6646ed2a4a506bc41dd",
+    "unchanged": 60,
+    "recheck": 0
+  }
+}

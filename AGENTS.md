@@ -9,6 +9,12 @@ after every assignment and merge, including blocked or interrupted work.
 Follow the [mandatory handoff requirements](docs/agents/script-project.md#mandatory-agent-handoff)
 and preserve the evidence below it.
 
+**Scope completed test results to their dependencies.** Follow
+[scoped validation](docs/agents/scoped-validation.md) for every new or resumed
+script. Declare checkpoint and fallback inputs. Run the impact comparison
+before resetting a row. Preserve qualifying evidence across unrelated edits.
+Require both individual results on the current inputs before a pair.
+
 **Specify and test every item fallback.** For quests and activities, put every
 required item, its dependencies and all feasible acquisition and replacement
 sources in the tracking issue. Reuse the [shared requirement planner](control/requirements.ts)

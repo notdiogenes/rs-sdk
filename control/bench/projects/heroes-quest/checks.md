@@ -1,5 +1,39 @@
 # Heroes’ Quest kickoff checks
 
+## Scoped validation
+
+[Preflight P14](stage-reports/preflight.md) ran on [3600346](https://github.com/notdiogenes/rs-sdk/commit/36003467391ed620b543221658b4d7743c09f91c) with a packed local engine, Bun 1.3.14, Python 3.12.16, two jobs and 400 ms ticks. The [15 receipts](evidence/preflight-p14.json) contain 10 fresh successes, five expected refusals, zero failures and zero incomplete cases. Each save was verified on reload. All 15 controllers observed the same 14 SDK methods. The checkout verifier accepted the exported index.
+
+[Comparison results](scope-regression.json) · [Rules and commands](../../../../docs/agents/scoped-validation.md) · [Runner tests](../../script-project/test_scopes.py)
+
+| Input change | Results |
+| --- | --- |
+| [99cb0ec to 541ae11](https://github.com/notdiogenes/rs-sdk/compare/99cb0ec...541ae11) | Of the six rows compared, only rockslide and ice-kit through rockslide changed. The first differences were `rockslide-faults.ts` and `rockslide.py`. Preflight 10/10 plus five refusals, acceptance 14/14 and their pair 13/13 retained their historical classifications. Ten ice-kit replays remained diagnostic with zero fresh credit. |
+| Edit only `BotSDK.sendTogglePrayer` in an isolated copy of [69be17a](https://github.com/notdiogenes/rs-sdk/commit/69be17a33d7366156bc5f6646ed2a4a506bc41dd) | 16 of 49 task entry points changed. Preflight, acceptance and their pair stayed unchanged. The four later stages and four remaining pairs changed. |
+| Edit only `BotSDK.waitForStateUpdate` in a separate copy of the same revision | All six Heroes stages and all five pairs changed. Four of 49 task entry points changed. |
+| [3600346 to 69be17a](https://github.com/notdiogenes/rs-sdk/compare/3600346...69be17a) · receipts and reports only | All 49 scripts and 11 Heroes rows stayed unchanged. |
+
+The two SDK experiments replaced the prayer action reason with `test` and the state wait with 5001 ms, respectively, in temporary source snapshots. Neither edit was applied to the live controller. Historical results describe their named revisions only. New scoped pairs require two current individual passes. A historical comparison alone does not qualify a pair.
+
+The five Bun controller test files passed 73 tests with 386 assertions. The project passed 71 Python tests. The shared runner passed 27 offline tests and both [live smoke tests](../../script-project/test_live.py) in separate runs. The Tutorial Island exit passed all ten fresh accounts and Doric’s Quest passed one end-to-end run.
+
+Run from the repository root after [installing the dependencies](../../../../docs/agents/scoped-validation.md#declare-a-checkpoint). The historical check requires both named commits locally.
+
+```bash
+bench=control/bench/script-project
+h=control/bench/projects/heroes-quest
+python3 "$bench/impact.py" "$h/suite.json" --cohort preflight --verify "$h/evidence/preflight-p14.json"
+python3 "$bench/impact.py" "$h/suite.json" --base 99cb0ec --head 541ae11 \
+  --cohort preflight --cohort accept --cohort preflight--accept --cohort ice-kit \
+  --cohort rockslide --cohort ice-kit--rockslide \
+  --legacy "$h"/evidence/{preflight-p12,accept-a8,preflight--accept-pa8,ice-kit-purse3,ice-kit-bank3,ice-kit-citizen3,ice-kit-rogue3,ice-kit-iron4,ice-kit-egg3,ice-kit-pot3,ice-kit-guild3,ice-kit-loss3,ice-kit-castle3}.json
+python3 -m unittest discover -s "$bench"
+python3 -m unittest discover -s "$h"
+bun test control/tasks/quests/heroes-quest{,-gloves}.test.ts control/tasks/quests/heroes-quest/*.test.ts
+```
+
+## Earlier kickoff checks
+
 The [candidate and SHA-256 values](evidence/preflight.json) identify the tested controller, suite and runner. These results apply to the read-only entry checkpoint. [Next assignment](ISSUE.md) · [Test reports](test-reports/README.md)
 
 | Check | Outcome |
