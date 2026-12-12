@@ -1,5 +1,47 @@
 # Ice kit
 
+<!-- campaign ice-kit-ice-t6b -->
+## Ice kit · ice-t6b
+
+**Diagnostic replay with 1 failed attempt.** 0 verified, 0 expected blocks. No fresh credit.
+
+Candidate `9e55bba0d884e5bc2473c22cd82ce0c1994f7981` · campaign seed `171584770736408` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t6b.json)
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) must preserve the active journal and points. Confirm the fire feather for eel preparation or ice gloves for Entrana. Without either, verify the pickaxe, food, health, Prayer and space at (2837, 3517) on plane 0. See the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2), [supply cases](../item-fallbacks.md) and [adapter](../adapter.py).
+
+### [C01 · Death and recovery](../test-reports/C01.md)
+
+Verify life changes, losses and replacement supplies in the original invocation before the next handoff.
+
+Failed attempts total 1. First listed failure `ice-death-total-empty`, seed 209507206275072. Two audit records share line 1600. JSON parsing failed at column 338. The tick 4030 approach has no verified reload.
+
+### [I02 · Supply fallback](../test-reports/I02.md)
+
+Isolate the declared source with earlier alternatives unavailable. Verify the exact item count, source tick and next handoff in one invocation.
+
+Failed attempts total 1. First listed failure `ice-death-total-empty`, seed 209507206275072. Two audit records share line 1600. JSON parsing failed at column 338. The tick 4030 approach has no verified reload.
+
+These results cover preparation only. The rockslide crossing, encounters and later objectives need separate checks.
+<!-- end ice-kit-ice-t6b -->
+
+<!-- campaign ice-kit-ice-t14b -->
+## Ice kit · ice-t14b
+
+**Diagnostic replay with 1 failed attempt.** 0 verified, 0 expected blocks. No fresh credit.
+
+Candidate `b224c4932ab5a9e0e5f1dc45d27a27a79338ce0f` · campaign seed `180486114475335` · [Evidence index and SHA-256 checksums](../evidence/ice-kit-ice-t14b.json)
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) must preserve the active journal and points. Confirm the fire feather for eel preparation or ice gloves for Entrana. Without either, verify the pickaxe, food, health, Prayer and space at (2837, 3517) on plane 0. See the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2), [supply cases](../item-fallbacks.md) and [adapter](../adapter.py).
+
+### [I02 · Supply fallback](../test-reports/I02.md)
+
+Isolate the declared source with earlier alternatives unavailable. Verify the exact item count, source tick and next handoff in one invocation.
+
+Failed attempts total 1. First listed failure `1944-spawn-2851-3372`, seed 62260052496281. Two audit records share line 272. JSON parsing failed at column 1656 after the cake gain. No verified reload.
+
+These results cover preparation only. The rockslide crossing, encounters and later objectives need separate checks.
+<!-- end ice-kit-ice-t14b -->
+
 <!-- campaign ice-kit-ice-t14a -->
 ## Ice kit · ice-t14a
 
