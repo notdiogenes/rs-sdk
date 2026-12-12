@@ -6,6 +6,9 @@ import { travel, type QuestContext } from './quests/shared';
 export type ShopSupply = {
     id: string;
     npc: RegExp;
+    /** Pin the exact NPC when merchants share a display name. */
+    npcId?: number;
+    level?: number;
     tile: readonly [number, number];
     itemId: number;
     /** A stack needs one slot only if the player does not already carry it. */
@@ -85,7 +88,7 @@ export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit
     while (needed()) {
         await close();
         try {
-            await travel(ctx, ...shop.tile, shop.tolerance ?? 3);
+            await travel(ctx, ...shop.tile, shop.tolerance ?? 3, shop.level ?? 0);
         } catch (error) {
             current();
             if (!(error instanceof Error) || !error.message.startsWith('Could not travel to ')) throw error;
@@ -94,7 +97,14 @@ export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit
         current();
         let cost: number;
         try {
-            const opened = await bot.openShop(shop.npc);
+            const live = current();
+            if (shop.level !== undefined && live.player?.level !== shop.level)
+                throw new ShopSupplyError('unreachable', 'Wrong floor for ' + source);
+            const vendor = shop.npcId === undefined ? shop.npc : live.nearbyNpcs?.find(n =>
+                n.id === shop.npcId && shop.npc.test(n.name) && n.reachable !== false &&
+                !n.inCombat && n.hp !== 0 && n.optionsWithIndex.some(op => /^trade$/i.test(op.text)));
+            if (!vendor) throw new ShopSupplyError('shop-unavailable', 'Requested merchant is no longer available.');
+            const opened = await bot.openShop(vendor);
             const state = current();
             if (!state.shop.isOpen) {
                 const label = auditFamily === 'food' ? 'Food' : auditFamily === 'tool' ? 'Tool' : 'Supply';

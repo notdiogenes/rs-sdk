@@ -10,21 +10,22 @@ const names: Record<number, string> = {
 const ingredients = [1887, 1933, 1944, 1927];
 const keep = /^(?:Bucket|Excalibur)$/i;
 
-function fixture(items: number[], bank: number[] = []) {
+function fixture(items: number[], bank: number[] = [], disabled: string[] = []) {
     const inventory = [...items];
     const player = { lifeId: 1, worldX: 3231, worldZ: 3197, hp: 30, level: 0, combat: { inCombat: false } };
-    const setup = { cooking: 40, hat: false, burn: false, loseEgg: false, die: false, noTin: false };
+    const setup = { coins: 90, debit: 10, stock: 1, wrongFloor: false, cooking: 40, hat: false, burn: false, loseEgg: false, die: false, noTin: false };
     const events: string[] = [];
+    const nearbyNpcs: { id: number; name: string; optionsWithIndex: { text: string }[] }[] = [];
     const shops = new Map<string, number>();
     const spawns = new Map<string, number>();
-    const slots = () => inventory.map((id, slot) => ({ id, slot, count: id === 995 ? 90 : 1, name: names[id] ?? 'Clutter' }));
+    const slots = () => inventory.map((id, slot) => ({ id, slot, count: id === 995 ? setup.coins : 1, name: names[id] ?? 'Clutter' }));
     const find = (pattern: RegExp) => slots().find(s => pattern.test(s.name));
     const tile = () => [player.worldX, player.worldZ].join(',');
     const ok = { success: true };
     let tick = 1, open = false;
     const state = () => ({
-        inGame: true, player, tick, inventory: slots(),
-        shop: { isOpen: open, shopItems: [{ id: shops.get(tile()), count: 1, buyPrice: 10 }] },
+        inGame: true, player, tick, inventory: slots(), nearbyNpcs,
+        shop: { isOpen: open, shopItems: [{ id: shops.get(tile()), count: setup.stock, buyPrice: 10 }] },
     });
     const move = (x: number, z: number, level = 0) => {
         Object.assign(player, { worldX: x, worldZ: z, level });
@@ -37,7 +38,7 @@ function fixture(items: number[], bank: number[] = []) {
             getSkill: () => ({ level: setup.cooking }), getEquipment: () => setup.hat ? [{ id: 1949 }] : [],
             isBankOpen: () => true, getBankItems: () => bank.map(id => ({ id, name: names[id], count: 1 })),
             async scanNearbyLocs() {
-                return [{ id: 2728, x: player.worldX, z: player.worldZ, level: player.level }, { name: 'Flour bin' }];
+                return [{ id: 2728, x: player.worldX, z: player.worldZ, level: setup.wrongFloor ? 0 : player.level }, { name: 'Flour bin' }];
             },
             async scanGroundItems() {
                 const id = spawns.get(tile());
@@ -84,6 +85,7 @@ function fixture(items: number[], bank: number[] = []) {
             async closeShop() { open = false; return ok; },
             async buyFromShop({ id }: { id: number }, n: number) {
                 if (!open || n !== 1 || shops.get(tile()) !== id) throw new Error('Unexpected purchase');
+                setup.coins -= n * setup.debit;
                 inventory.push(id);
                 events.push('buy-' + id);
                 return ok;
@@ -115,8 +117,9 @@ function fixture(items: number[], bank: number[] = []) {
             },
         },
     } as unknown as QuestContext;
-    const [oven, mix] = cakeSources(ctx, keep, () => new Map(bank.map(id => [id, 1])));
-    return { inventory, events, setup, shops, spawns, player, oven: oven!, mix: mix! };
+    const [oven, mix] = cakeSources(ctx, keep, () => new Map(bank.map(id => [id, 1])),
+        new Map(disabled.map(key => [key, 'Unavailable'])));
+    return { inventory, events, setup, shops, spawns, player, nearbyNpcs, oven: oven!, mix: mix! };
 }
 
 test('cake sources check Cooking 40 before collecting or mixing ingredients', () => {
@@ -218,3 +221,45 @@ test('a missing returned tin remains observable after a cake gain', async () => 
     expect(f.events).toEqual(['bake']);
     expect(f.inventory).toEqual([1891]);
 });
+
+function grocer(id: 1927 | 1933, npc: 600 | 603) {
+    const earlier = id === 1933 ? ['cake-flour-khazard', 'cake-flour-frenita', 'cake-flour-wydin']
+        : npc === 600 ? ['cake-milk', 'cake-milk-heck'] : ['cake-milk'];
+    const f = fixture([995, 2309, 379, ...ingredients.filter(item => item !== id)], [id], ['cake-bank', ...earlier]);
+    const [x, z] = npc === 600 ? [2448, 3509] : [2493, 3488];
+    f.shops.set(x + ',' + z, id);
+    f.setup.stock = 5;
+    Object.assign(f.player, { worldX: x, worldZ: z, level: 1 });
+    f.nearbyNpcs.push({ id: npc, name: npc === 600 ? 'Hudo' : 'Heckel Funch', optionsWithIndex: [{ text: 'Trade' }] });
+    return f;
+}
+
+for (const [item, npc, at, range] of [
+    [1927, 603, '2493,3488', [2482, 3479]], [1927, 600, '2448,3509', [2448, 3510]],
+    [1933, 600, '2448,3509', [2448, 3510]],
+] as const) {
+    test('grocer ' + npc + ' supplies ' + item + ' before the plane-one bake and tin return', async () => {
+        const f = grocer(item, npc);
+        await f.mix.work();
+        expect(f.events).toEqual(['shop-' + at, 'buy-' + item, 'mix', 'bake']);
+        expect(f.setup.coins).toBe(80);
+        expect(f.inventory).toEqual([995, 2309, 379, 1931, 1891, 1925, 1887]);
+        expect([f.player.worldX, f.player.worldZ]).toEqual([...range]);
+        expect(f.player.level).toBe(1);
+    });
+}
+
+for (const fault of ['out of stock', 'no payment', 'unaffordable', 'wrong merchant', 'wrong shop floor', 'wrong range floor']) {
+    test('cannot complete an upstairs purchase and bake with ' + fault, async () => {
+        const f = grocer(1927, 600);
+        if (fault === 'out of stock') f.setup.stock = 0;
+        if (fault === 'no payment') f.setup.debit = 0;
+        if (fault === 'unaffordable') f.setup.coins = 9;
+        if (fault === 'wrong merchant') f.nearbyNpcs[0]!.id = 603;
+        if (fault === 'wrong shop floor') f.player.level = 0;
+        if (fault === 'wrong range floor') f.setup.wrongFloor = true;
+        await expect(f.mix.work()).rejects.toThrow();
+        expect(f.inventory).not.toContain(1891);
+        expect(f.events).not.toContain('bake');
+    });
+}

@@ -30,8 +30,13 @@ function fixture() {
     const travel: number[][] = [], pockets: number[] = [], picked: number[][] = [], withdrawn: number[] = [];
     const state = () => ({ inGame: true, player, inventory: inventory(), questJournal, tick: data.tick });
     const ok = { success: true, message: 'ok' };
+    const crossings: number[] = [];
     const ctx = {
         sdk: {
+            scanNearbyLocs: async () => [
+                { x: 3237, z: 3458, level: 0, id: 882 }, { x: 3237, z: 9858, level: 0, id: 1755 },
+                { x: 3230, z: 3504, level: 0, id: 1754 }, { x: 3230, z: 9904, level: 0, id: 1755 },
+            ],
             getState: state, getStateAge: () => data.age, getInventory: inventory, getBankItems: bank,
             getSkill: () => ({ level: data.level }), getNearbyNpcs: () => targets, isBankOpen: () => true,
             findInventoryItem: (pattern: RegExp) => inventory().find(i => pattern.test(i.name)),
@@ -44,6 +49,12 @@ function fixture() {
                 if (!data.onTravel()) return { success: false, message: 'Route blocked' };
                 player.worldX = x;
                 player.worldZ = z;
+                return ok;
+            },
+            walkTo: async (x: number, z: number) => { Object.assign(player, { worldX: x, worldZ: z }); return ok; },
+            interactLoc: async ({ id }: { id: number }) => {
+                crossings.push(id);
+                if (id !== 881) player.worldZ += id === 1755 ? -6400 : 6400;
                 return ok;
             },
             openBank: async () => ok, closeBank: async () => ok,
@@ -68,7 +79,7 @@ function fixture() {
             },
         },
     } as unknown as QuestContext;
-    return { ctx, player, questJournal, other, data, ground, targets, travel, pockets, picked, withdrawn };
+    return { ctx, player, questJournal, other, data, ground, targets, travel, pockets, picked, withdrawn, crossings };
 }
 
 test('reprice a previously funded supply and withdraw the exact additional coin stack by ID', async () => {
@@ -199,7 +210,7 @@ test('contested local coins, a false pickup acknowledgment and partial stacks ad
     await ensureQuestCoins(f.ctx, 5, {}, [], except('ground-local', 'ground-varrock-west', 'ground-varrock-east'));
     expect(f.picked).toEqual([[2804, 3430], [2805, 3430], [3228, 3504]]);
     expect(f.data.balance).toBe(5);
-    expect(f.travel).toEqual([[3228, 3504]]);
+    expect(f.travel).toEqual([[3237, 3459], [3228, 3504]]);
 });
 
 for (const [source, x, z] of [
@@ -210,7 +221,7 @@ for (const [source, x, z] of [
         const run = () => ensureQuestCoins(f.ctx, 3, {}, [], except(source));
         f.ground.push(pile(x + 1, z), { ...pile(x, z), id: 996 }, pile(x, z));
         await run();
-        expect(f.travel).toEqual([[x, z]]);
+        expect(f.travel).toEqual([[3237, 3459], [x, z]]);
         expect(f.picked).toEqual([[x, z]]);
     });
 }
@@ -312,7 +323,7 @@ test('retry a contested final coin spawn after a dry pass in the same run', asyn
         f.ground.push(pile(3232, 3500));
     };
     await ensureQuestCoins(f.ctx, 3, {}, [], { ...except('ground-varrock-east'), revisitSources: true });
-    expect(f.travel).toEqual([[3232, 3500], [3232, 3500]]);
+    expect(f.travel).toEqual([[3237, 3459], [3232, 3500], [3232, 3500]]);
     expect(f.data.balance).toBe(3);
 });
 
@@ -321,7 +332,7 @@ test('failed travel switches routes, while stale state, death, cancellation and 
     f.data.onTravel = () => f.travel.length > 1;
     f.ground.push(pile(3232, 3500));
     await ensureQuestCoins(f.ctx, 3, {}, [], except('ground-varrock-west', 'ground-varrock-east'));
-    expect(f.travel).toEqual([[3228, 3504], [3232, 3500]]);
+    expect(f.travel).toEqual([[3237, 3459], [3237, 3459], [3232, 3500]]);
     for (const cause of ['stale', 'death', 'cancel', 'update']) {
         const g = fixture();
         const ac = new AbortController();
@@ -387,3 +398,137 @@ for (const start of ['inside', 'outside', 'blocked']) {
         expect(f.pockets).toEqual([7]);
     });
 }
+
+function tower() {
+    const f = fixture();
+    f.data.level = 65;
+    f.data.loot = 60;
+    const steps: number[] = [];
+    const config = { agility: 18, leave: true, released: true };
+    const ok = { success: true };
+    Object.assign(f.ctx.sdk, {
+        getSkill: (name: string) => ({ level: name === 'Agility' ? config.agility : f.data.level }),
+        getNearbyNpcs: () => config.released && f.player.level === 1 && f.data.tick > 1 ? [npc(34)] : [],
+        sendInteractLoc: async (x: number, z: number, id: number) => {
+            steps.push(id);
+            Object.assign(f.player, { worldX: x, worldZ: z - 2, level: 1 });
+            return ok;
+        },
+        scanNearbyLocs: async () => [{ x: 2544, z: 3111, id: 1746, name: 'Ladder',
+            optionsWithIndex: [{ text: 'Climb-down', opIndex: 1 }] }],
+        waitForCondition: async (fn: (s: unknown) => boolean) => fn(f.ctx.sdk.getState()) ? f.ctx.sdk.getState() : null,
+    });
+    Object.assign(f.ctx.bot, {
+        dismissBlockingUI: async () => {},
+        walkTo: async (x: number, z: number) => { Object.assign(f.player, { worldX: x, worldZ: z }); return ok; },
+        interactLoc: async ({ id }: { id: number }) => {
+            steps.push(id);
+            if (config.leave) f.player.level = 0;
+            return ok;
+        },
+    });
+    f.data.onPick = () => f.other.push({ id: 2309, name: 'Bread', count: 1 });
+    const run = () => ensureCoins(f.ctx, 12, { slots: 2 }, [], except('watchman'));
+    return { ...f, run, steps, config };
+}
+
+test('Watchman coins require the tower climb and a verified descent after the NPC appears', async () => {
+    const f = tower();
+    await f.run();
+    expect(f.steps).toEqual([2299, 1746]);
+    expect(f.pockets).toEqual([34]);
+    expect(f.player.level).toBe(0);
+    expect(f.data.balance).toBe(60);
+    expect(f.other.filter(i => i.id === 2309)).toHaveLength(2);
+});
+
+test('an unavailable Watchman, a failed descent and death upstairs cannot count as a safe supply', async () => {
+    const missing = tower();
+    missing.config.released = false;
+    await expect(missing.run()).rejects.toThrow('Still need');
+    expect(missing.steps).toEqual([2299, 1746]);
+    const stuck = tower();
+    stuck.config.leave = false;
+    await expect(stuck.run()).rejects.toThrow('return from the Watchtower');
+    expect(stuck.data.balance).toBe(60);
+    const died = tower();
+    died.data.onPick = () => { died.player.lifeId++; };
+    await expect(died.run()).rejects.toThrow();
+    expect(died.steps).toEqual([2299]);
+});
+
+test('coin routes respect Watchtower access, available space and local-only Rogues', async () => {
+    const f = tower();
+    f.config.agility = 17;
+    await expect(f.run()).rejects.toThrow('Agility 18');
+    f.config.agility = 18;
+    while (f.other.length < 26) f.other.push({ id: 1891, name: 'Cake', count: 1 });
+    await expect(f.run()).rejects.toThrow('secondary loot');
+    await expect(ensureCoins(f.ctx, 12, {}, [], except('rogue'))).rejects.toThrow('No eligible local target');
+    expect(f.steps).toEqual([]);
+    expect(f.travel).toEqual([]);
+});
+
+for (const [source, x, z, size] of [
+    ['ground-varrock-west', 3228, 3504, 3], ['ground-varrock-east', 3232, 3500, 4],
+] as const) {
+    test(source + ' can fund Bob through repeated natural pickups at the same tile', async () => {
+        const f = fixture();
+        const respawn = () => f.ground.push(pile(x, z, size));
+        respawn();
+        f.ground.push(pile(x + 1, z, 99));
+        let wait = 0;
+        f.data.onPickup = () => { f.ground.splice(f.ground.findIndex(p => p.x === x), 1); };
+        f.data.onWait = n => { if ((wait += n) % 100 === 0) respawn(); };
+        await ensureCoins(f.ctx, 12, {}, [], { ...except(source), revisitSources: 'ground' });
+        expect(f.data.balance).toBe(12);
+        expect(f.picked).toEqual(Array(12 / size).fill([x, z]));
+        expect(wait).toBe(100 * (12 / size - 1));
+        expect(f.crossings).toEqual([882, 1755, 1754, 1755]);
+        expect([f.player.worldX, f.player.worldZ]).toEqual([3237, 3459]);
+    });
+}
+
+test('recheck ground-local after a dry mapped visit without repolling the bank', async () => {
+    const f = fixture();
+    const spawn = () => f.ground.push(pile(3228, 3504, 3), pile(3232, 3500, 4));
+    f.data.onPickup = () => { f.ground.shift(); };
+    let wait = 0;
+    f.data.onWait = n => { if ((wait += n) % 100 === 10) spawn(); };
+    await ensureCoins(f.ctx, 12, {}, [], { ...except('bank', 'ground-local', 'ground-varrock-west'), revisitSources: 'ground' });
+    expect(f.data.balance).toBe(14);
+    expect(f.picked).toEqual([[3228, 3504], [3232, 3500], [3228, 3504], [3232, 3500]]);
+    expect(f.travel.filter(([x]) => x === 3092)).toHaveLength(1);
+});
+
+test('an unavailable, contested, or wrong-floor pile releases the planner without indefinite retries', async () => {
+    for (const mode of ['empty', 'lost', 'floor', 'death'] as const) {
+        const f = fixture();
+        if (mode === 'floor') f.player.level = 1;
+        if (mode === 'lost') {
+            f.ground.push(pile(3228, 3504));
+            f.data.onPickup = () => { f.ground.length = 0; };
+        }
+        if (mode === 'death') f.data.onWait = () => { f.player.lifeId++; };
+        await expect(ensureCoins(f.ctx, 12, {}, [], { ...except('ground-varrock-west'), revisitSources: 'ground' })).rejects.toThrow();
+        expect(f.data.balance).toBe(mode === 'lost' ? 3 : 0);
+        expect(f.travel.length).toBe(mode === 'floor' ? 1 : mode === 'death' ? 2 : 13);
+    }
+});
+
+test('open a closed manhole, and reject returned coins when the enclosure exit is blocked', async () => {
+    const f = fixture();
+    const scan = f.ctx.sdk.scanNearbyLocs;
+    f.ctx.sdk.scanNearbyLocs = async n => (await scan(n)).map(loc =>
+        loc.id === 882 && !f.crossings.length ? { ...loc, id: 881 } : loc);
+    const climb = f.ctx.bot.interactLoc;
+    f.ctx.bot.interactLoc = async (...args) => {
+        if (f.crossings.length === 3) throw new Error('blocked ladder');
+        return climb(...args);
+    };
+    f.ground.push(pile(3228, 3504));
+    await expect(ensureCoins(f.ctx, 3, {}, [], except('ground-varrock-west')))
+        .rejects.toThrow('return from the Varrock coin enclosure');
+    expect(f.crossings).toEqual([881, 882, 1755]);
+    expect(f.data.balance).toBe(3);
+});

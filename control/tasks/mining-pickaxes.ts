@@ -4,7 +4,7 @@ import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import type { BotWorldState } from '../../sdk/types';
 import { nextRequirement, type RequirementSource } from '../requirements';
 import { breadMerchants } from './bread-merchants';
-import { ensureCoins } from './coin-supply';
+import { CoinReturnError, ensureCoins } from './coin-supply';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood } from './quests/quest-combat';
 import { continueDialog, prepareQuestStep, questPhase, travel,
     type QuestContext, type QuestStepSupplies } from './quests/shared';
@@ -111,10 +111,11 @@ export async function ensureUsablePickaxe(ctx: QuestContext, options: PickaxeOpt
         await prepareQuestStep(ctx, { ...bank, slots: 1, withdrawAny: true,
             withdraw: ids.map(id => ({ id, count: 1, name: miningPickaxes.find(p => p.id === id)?.name ?? 'Pickaxe part' })) });
     }
-    async function fund(total: number) {
+    async function fund(total: number, revisitGround = false) {
         if (count(coins) >= total) return;
         if (options.fund) await options.fund(total);
         else await ensureCoins(ctx, total, { ...bank, slots: 1 + Number(!count(coins)) }, [], {
+            revisitSources: revisitGround ? 'ground' : false,
             reserveBread: true, unavailable: disabled(coins, 'bank') ? new Map([['bank', 'Bank unavailable']]) : undefined,
         });
         if (count(coins) < total) throw new Error('Insufficient coins for pickaxe');
@@ -187,7 +188,7 @@ export async function ensureUsablePickaxe(ctx: QuestContext, options: PickaxeOpt
         let balance = count(coins);
         const purchase = (tile: Tile) => buyShopSupply(ctx, { ...shop, tile, itemId }, () => Number(!held()), {
             fund: async target => {
-                await fund(shop.id === 'bob' ? Math.max(12, target) : target);
+                await fund(shop.id === 'bob' ? Math.max(12, target) : target, shop.id === 'bob');
                 balance = count(coins);
             },
             onPurchase: receipt => {
@@ -391,7 +392,7 @@ export async function ensureUsablePickaxe(ctx: QuestContext, options: PickaxeOpt
             await source.work();
         } catch (error) {
             state();
-            if (error instanceof TaskUpdateAccepted || error instanceof InvalidExchange) throw error;
+            if (error instanceof TaskUpdateAccepted || error instanceof InvalidExchange || error instanceof CoinReturnError) throw error;
             reason = error instanceof ShopSupplyError ? error.reason : String(error);
         }
         state();

@@ -6,6 +6,7 @@ import { breadMerchants, onKaramja } from './bread-merchants';
 import { bakeryCakeBlocker, collectBakeryCakes } from './bread-thieving';
 import { cakeSources } from './food-cake';
 import { cookingSources } from './food-cooking';
+import { localMealSources } from './food-merchants';
 import { buyFood } from './food-shop';
 import { questFood } from './quests/quest-combat';
 import { ensureQuestCoins } from './quests/quest-world-supplies';
@@ -115,8 +116,9 @@ export async function ensureFood(ctx: QuestContext, target = 3, options: FoodOpt
         { id: 'ground-meat-east', work: () => takeMeat(ctx, 3080, 3443) },
         ...[361, 379, 373].map(id => merchant('brimhaven-' + id, /^Alfonse the waiter$/i, [2793, 3188], id)),
         ...cookingSources(ctx, keep, () => stock),
-        ...cakeSources(ctx, keep, () => stock),
+        ...cakeSources(ctx, keep, () => stock, options.unavailable),
         ...alternateStores,
+        ...localMealSources(ctx, deficit),
     ];
     const failed = new Map<string, string>();
     const skipped = new Set<string>();

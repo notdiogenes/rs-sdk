@@ -15,7 +15,7 @@ const bakeryStalls = [
     { at: [2655, 3311], stand: [2657, 3312] },
     { at: [2667, 3310], stand: [2667, 3312] },
 ] as const;
-const inWatchRoom = (p: PlayerState) => p.level === 1 && p.worldX >= 2543 && p.worldX <= 2550 &&
+export const inWatchRoom = (p: PlayerState) => p.level === 1 && p.worldX >= 2543 && p.worldX <= 2550 &&
     p.worldZ >= 3111 && p.worldZ <= 3118;
 const count = ({ sdk }: QuestContext, id: number) => countItems(sdk.getInventory(), id);
 const level = ({ sdk }: QuestContext, name: string) => sdk.getSkill(name)?.level ?? 0;
@@ -42,8 +42,14 @@ function thievingBlocker(ctx: QuestContext, missing: number, watchman: boolean) 
     if (p.hp <= reserve) return `Requires more than ${reserve} Hitpoints.`;
     const slots = missing + Number(watchman && !count(ctx, coins));
     if (28 - ctx.sdk.getInventory().length < slots) return `Requires ${slots} free inventory slots.`;
+    if (watchman) return watchRoomBlocker(ctx);
+}
+
+export function watchRoomBlocker(ctx: QuestContext) {
+    const state = ctx.sdk.getState(), p = state?.player;
+    if (!p || p.isDead) return 'No active player for the Watchtower.';
     const quest = state.questJournal?.[7349];
-    if (watchman && !inWatchRoom(p) && level(ctx, 'Agility') < 18 && quest !== 'in-progress' && quest !== 'complete') {
+    if (!inWatchRoom(p) && level(ctx, 'Agility') < 18 && quest !== 'in-progress' && quest !== 'complete') {
         return 'The Watchtower needs Agility 18 or the Watchtower quest started.';
     }
 }
@@ -195,19 +201,32 @@ async function enterWatchRoom(ctx: QuestContext, player: () => PlayerState) {
     if (!inWatchRoom(player())) throw new Error('Could not enter the Watchtower first floor.');
 }
 
+/** Bread and coin requests share the same access check, entry, and verified return. */
+export async function withWatchmen(ctx: QuestContext, work: () => Promise<void>) {
+    const player = checkLife(ctx);
+    try {
+        const blocked = watchRoomBlocker(ctx);
+        if (blocked) throw new Error(blocked);
+        await enterWatchRoom(ctx, player);
+        // The floor change can arrive before the first upstairs NPC snapshot.
+        if (!ctx.sdk.getNearbyNpcs().some(n => n.id === 34)) await ctx.sdk.waitForTicks(2);
+        if (!inWatchRoom(player())) throw new Error('Lost the Watchtower first floor.');
+        await work();
+    } finally {
+        if (inWatchRoom(player())) await leaveWatchRoom(ctx, player);
+    }
+}
+
 /** Return to the ground floor even when the Watchmen are unavailable or a stun uses the remaining HP reserve. */
 export async function pickpocketBread(ctx: QuestContext, target: number): Promise<void> {
     if (count(ctx, bread) >= target) return;
     const { sdk, bot } = ctx;
     const player = checkLife(ctx);
-    let misses = 0;
-    let stunned = false;
-    try {
-        const blocked = thievingBreadBlocker(ctx, 'bread-watchman', target);
-        if (blocked) throw new Error(blocked);
-        await enterWatchRoom(ctx, player);
-        // The floor change can arrive before the first upstairs NPC snapshot.
-        if (!sdk.getNearbyNpcs().some(n => n.id === 34)) await sdk.waitForTicks(2);
+    const blocked = thievingBreadBlocker(ctx, 'bread-watchman', target);
+    if (blocked && !inWatchRoom(player())) throw new Error(blocked);
+    await withWatchmen(ctx, async () => {
+        let misses = 0;
+        let stunned = false;
         while (count(ctx, bread) < target) {
             if (!inWatchRoom(player())) throw new Error('Left the Watchtower before obtaining bread.');
             const reason = thievingBreadBlocker(ctx, 'bread-watchman', target);
@@ -238,7 +257,5 @@ export async function pickpocketBread(ctx: QuestContext, target: number): Promis
             if (after > before) misses = 0;
             else if (++misses >= 8) throw new Error('The Watchmen yielded no bread after eight attempts.');
         }
-    } finally {
-        if (inWatchRoom(player())) await leaveWatchRoom(ctx, player);
-    }
+    });
 }

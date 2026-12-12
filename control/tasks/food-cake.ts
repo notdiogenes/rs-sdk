@@ -6,6 +6,7 @@ import { flourShops } from './bread-baking';
 import { onKaramja } from './bread-merchants';
 import type { FoodSource } from './food';
 import { cookAtRange } from './food-cooking';
+import { buyLocalFood, localFoodBlocker, type LocalFoodShop } from './food-merchants';
 import { buyFood } from './food-shop';
 import { collectFlour } from './quests/flour';
 import { questFood } from './quests/quest-combat';
@@ -22,7 +23,7 @@ type IngredientSource = RequirementSource<number, () => Promise<void>> & { block
 
 /** Supply one cake. The meal planner recounts after each burn, interruption or successful bake. */
 export function cakeSources(ctx: QuestContext, keep: RegExp,
-    stock?: () => ReadonlyMap<number, number> | undefined): FoodSource[] {
+    stock?: () => ReadonlyMap<number, number> | undefined, unavailable?: ReadonlyMap<string, string>): FoodSource[] {
     const { bot, sdk } = ctx;
     const life = sdk.getState()?.player?.lifeId;
     function state() {
@@ -46,6 +47,18 @@ export function cakeSources(ctx: QuestContext, keep: RegExp,
         id, blocked: () => count(995) ? undefined : 'No coins for trade',
         work: () => buyFood(ctx, { id, npc, tile, itemId }, () => Number(!count(itemId))),
     });
+
+    // The Grand Tree grocers are on plane one. Only visit the specific nearby
+    // merchant and require an actual payment and ingredient gain before mixing.
+    const grocery = (key: 'heck' | 'hudo', itemId: typeof milk | typeof flour): IngredientSource => {
+        const vendor = key === 'heck'
+            ? { npcId: 603, npc: /^Heckel Funch$/i, tile: [2493, 3488] as const }
+            : { npcId: 600, npc: /^Hudo$/i, tile: [2448, 3509] as const };
+        const local: LocalFoodShop = { ...vendor, key, level: 1, itemId,
+            id: (itemId === milk ? 'cake-milk-' : 'cake-flour-') + key };
+        return { id: local.id, blocked: () => localFoodBlocker(ctx, local),
+            work: () => buyLocalFood(ctx, local, () => Number(!count(itemId))) };
+    };
 
     async function bake() {
         // Both a success and a burn return the cake tin in an additional slot.
@@ -84,7 +97,10 @@ export function cakeSources(ctx: QuestContext, keep: RegExp,
         };
         const snapshot = stock?.();
         const bankIds = snapshot && needed(id => (snapshot.get(id) ?? 0) > 0);
-        if (!met(raw) && missing().length && (!bankIds || bankIds.length)) {
+        if (!met(raw) && missing().length && unavailable?.has('cake-bank')) {
+            auditEvent('decision', 'food-cake-skip', { source: 'cake-bank', itemId: raw,
+                reason: unavailable.get('cake-bank'), state: auditFrame(state()) });
+        } else if (!met(raw) && missing().length && (!bankIds || bankIds.length)) {
             const before = auditFrame(state());
             const planned: number[] = [];
             await prepareQuestStep(ctx, {
@@ -114,6 +130,7 @@ export function cakeSources(ctx: QuestContext, keep: RegExp,
             ]],
             [flour, [
                 ...flourShops.map(({ id, npc, tile }) => shop('cake-flour-' + id, flour, npc, tile)),
+                grocery('hudo', flour),
                 { id: 'cake-flour-mill', work: () => collectFlour(ctx, reserve) },
             ]],
             [egg, [{ id: 'cake-egg', work: () => groundItem(ctx, /^Egg$/i, 3227, 3300) }]],
@@ -129,23 +146,24 @@ export function cakeSources(ctx: QuestContext, keep: RegExp,
                 const action = await bot.useItemOnNpc(/^Bucket$/i, /^Cow$/i);
                 if (!action.success) throw new Error(action.message);
                 await sdk.waitForCondition(() => met(milk), 5_000, { expectedTimeout: true });
-            } }]],
+            } }, grocery('heck', milk), grocery('hudo', milk)]],
         ]);
         const failed = new Map<string, string>();
         while (!met(raw)) {
             const step = nextRequirement<number, IngredientSource>(raw, {
                 key: String, met, sources: id => sources.get(id) ?? [],
-                unavailable: (_, source) => failed.has(source.id) || !!source.blocked?.(),
+                unavailable: (_, source) => !!unavailable?.has(source.id) || failed.has(source.id) || !!source.blocked?.(),
                 onSkip: (path, reason) => {
                     const last = path.at(-1)!;
                     const source = sources.get(last.goal)?.find(s => s.id === last.source);
                     auditEvent('decision', 'food-cake-skip', { path, source: last.source, itemId: last.goal,
-                        reason: failed.get(last.source ?? '') ?? source?.blocked?.() ?? reason, state: auditFrame(state()) });
+                        reason: unavailable?.get(last.source ?? '') ?? failed.get(last.source ?? '') ??
+                            source?.blocked?.() ?? reason, state: auditFrame(state()) });
                 },
             });
             if (!step) throw new Error('Missing cake ingredients: ' + missing().map(id => names.get(id)).join(', '));
             const { source, goal, path } = step;
-            if (goal !== raw && goal !== milk) await reserve(1);
+            if (goal !== raw && source.id !== 'cake-milk') await reserve(1);
             if (met(goal)) continue;
             const before = count(goal), coins = count(995), start = auditFrame(state());
             let reason;

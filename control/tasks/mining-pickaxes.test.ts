@@ -428,3 +428,41 @@ test('an unsuccessful casket roll does not certify a pick or consume another cas
     expect(f.kit).toEqual([2717, 123]);
     expect(f.data.modalInterface).toBe(-1);
 });
+
+test('Bob reopens and verifies the quoted row after four separate west pile pickups', async () => {
+    const f = fixture();
+    const opts = options(1265, 'bob');
+    f.rows.push({ id: 1265, count: 1, buyPrice: 11 });
+    let next = 0, tick = 0;
+    const picks: number[] = [];
+    Object.assign(f.ctx.sdk, {
+        getSkill: () => ({ level: 0 }), getNearbyNpcs: () => [],
+        scanNearbyLocs: async () => [
+            { x: 3237, z: 3458, level: 0, id: 882 }, { x: 3237, z: 9858, level: 0, id: 1755 },
+            { x: 3230, z: 3504, level: 0, id: 1754 }, { x: 3230, z: 9904, level: 0, id: 1755 },
+        ],
+        scanGroundItems: async () => f.player.worldX === 3228 && tick >= next
+            ? [{ id: 995, x: 3228, z: 3504, count: 3, distance: 1, reachable: true }] : [],
+        waitForTicks: async (n: number) => {
+            tick += n;
+            if (tick > 350) throw new Error('Unexpected repeat');
+        },
+    });
+    Object.assign(f.ctx.bot, {
+        walkTo: async (x: number, z: number) => { Object.assign(f.player, { worldX: x, worldZ: z }); return ok; },
+        interactLoc: async ({ id }: { id: number }) => { f.player.worldZ += id === 1755 ? -6400 : 6400; return ok; },
+        pickupItem: async () => {
+            expect(f.data.open).toBe(false);
+            expect(tick).toBeGreaterThanOrEqual(next);
+            picks.push(tick);
+            f.data.coins += 3;
+            next = tick + 100;
+            return ok;
+        },
+    });
+    expect((await ensureUsablePickaxe(f.ctx, opts)).source).toBe('bob');
+    expect(f.shops).toEqual(['^Bob$', '^Bob$']);
+    expect(picks).toEqual([0, 100, 200, 300]);
+    expect(f.traded).toEqual([1265]);
+    expect(f.data.coins).toBe(1);
+});

@@ -59,3 +59,13 @@ for seed in 52887566430338 277472082445944; do
     python3 control/bench/script-project/main.py run "$old" preflight--accept "../heroes-replay-$seed" --engine . --jobs 1 --seed 155616524585165 --fixture-seed "$seed"
 done
 ```
+
+## Ice-kit candidate
+
+Validation of [the plan](suite.json) produced 481 single-stage cases. Of those, 257 source cases and 21 other checks have seed configurations. The 203 remaining supply rows are explicitly pending. The adjacent pair has 19 planned cases. These counts give no fresh credit. [Meal and funding status](meal-cases.md) · [Pickaxes and gloves](pickaxe-cases.md)
+
+The first type check found a new argument passed to the old cake provider. The [provider](../../../tasks/food-cake.ts) and [caller](../../../tasks/food.ts) now agree. TypeScript passed. Python bench tests ran 18 with 2 optional examples skipped. The following regression command passed 570 tests in 37 files.
+
+```sh
+bun test control/tasks/quests/ control/tasks/{food-merchants,food,food-cake,food-cooking,quest-meals,mining-pickaxes,bread-thieving,shop-supply,supply-requirements}.test.ts control/requirements.test.ts sdk/test/{toolkit-travel,travel-route}.test.ts
+```

@@ -1,13 +1,35 @@
 """Isolated world with an optional engine-side death stimulus."""
+import json
 from pathlib import Path
 from local_game import LocalGame
 
 
 class HeroesGame(LocalGame):
     deaths = 0
+    case = None
 
     def _spawn(self, command, cwd, env, log):
-        if log == 'engine.log' and self.deaths:
+        group = self.case['fixture'].get('group') if self.case else None
+        if log == 'engine.log' and group == 'death':
+            from ice_death import ice_env
+            preload = Path(__file__).with_name('ice-death.ts')
+            command = [command[0], '--preload', preload, *command[1:]]
+            env = dict(env, **ice_env(self.case, self.account))
+        elif log == 'engine.log' and group == 'tool':
+            from pickaxe_cases import pickaxe_world
+            stimulus = pickaxe_world(self.case)
+            if stimulus:
+                preload = Path(__file__).with_name('pickaxe-stock.ts')
+                command = [command[0], '--preload', preload, *command[1:]]
+                env = dict(env, HEROES_PICKAXE_ACTOR=self.account,
+                           HEROES_PICKAXE_WORLD=json.dumps(stimulus))
+        elif log == 'engine.log' and group in ('meal', 'coins'):
+            from meal_cases import meal_world
+            preload = Path(__file__).with_name('meal-stock.ts')
+            command = [command[0], '--preload', preload, *command[1:]]
+            env = dict(env, HEROES_MEAL_ACTOR=self.account,
+                       HEROES_MEAL_WORLD=json.dumps(meal_world(self.case)))
+        elif log == 'engine.log' and self.deaths:
             preload = Path(__file__).with_name('heroes-death.ts')
             command = [command[0], '--preload', preload, *command[1:]]
             env = dict(env, HEROES_DEATH_COUNT=str(self.deaths), HEROES_DEATH_ACTOR=self.account)
@@ -16,6 +38,7 @@ class HeroesGame(LocalGame):
 
 def create_game(case, *args):
     game = HeroesGame(*args)
+    game.case = case
     game.deaths = case['fixture'].get('deaths', 0)
     return game
 

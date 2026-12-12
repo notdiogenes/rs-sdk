@@ -2,6 +2,7 @@ import { auditEvent, auditState } from '../../../sdk/audit-trace';
 import { executionContext, throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { runScript } from '../../../sdk/runner';
 import type { BotWorldState } from '../../../sdk/types';
+import { prepareHeroesIceKit } from './heroes-quest/ice-kit';
 import { continueDialog, journalText, questPhase, travel, type QuestContext } from './shared';
 
 const journal = 7363;
@@ -65,7 +66,11 @@ async function accept(ctx: QuestContext) {
         return p?.level === 0 && Math.max(Math.abs(p.worldX - guild[0]), Math.abs(p.worldZ - guild[1])) <= 6;
     };
     const started = () => sdk.getState()?.questJournal?.[journal] === 'in-progress';
-    if (sdk.getState()?.modalOpen || sdk.getDialog()?.isOpen) await bot.closeInterface();
+    if (before.dialog.isOpen || before.dialog.isWaiting) {
+        await sdk.sendCloseModal();
+        await sdk.waitForCondition(s => !s.dialog.isOpen && !s.dialog.isWaiting, 5000);
+    }
+    if (sdk.getState()?.modalOpen) await bot.closeInterface();
     while (!started()) {
         throwIfExecutionAborted();
         if (!atGuild()) {
@@ -113,6 +118,7 @@ async function accept(ctx: QuestContext) {
     }
     auditEvent('milestone', 'heroes-accepted', { tick: after.tick, state: auditState(after),
         lifeId: after.player?.lifeId, objectives: page, journal: after.questJournal?.[journal] });
+    return page;
 }
 
 async function runHeroes(ctx: QuestContext) {
@@ -144,7 +150,10 @@ async function runHeroes(ctx: QuestContext) {
         try {
             throwIfExecutionAborted();
             await executionContext.run({ ...parent, signal: attempt.signal }, async () => {
-                await accept(ctx);
+                const page = await accept(ctx);
+                throwIfExecutionAborted();
+                if (process.env.RS_HEROES_STOP === 'accept') return;
+                await prepareHeroesIceKit(ctx, page);
                 throwIfExecutionAborted();
             });
             return;

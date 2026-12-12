@@ -4,7 +4,9 @@ import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import { ovens } from './bread-baking';
 import { onKaramja } from './bread-merchants';
 import type { FoodSource } from './food';
+import { buyLocalFood, leaveFishMarket, localFoodBlocker, rawFoodShops } from './food-merchants';
 import { buyFood } from './food-shop';
+import { inGnomeStronghold } from './gnome-stronghold';
 import { questFood } from './quests/quest-combat';
 import { itemNamed, lootFromNpc, prepareQuestStep, travel, type QuestContext } from './quests/shared';
 import { TaskUpdateAccepted } from './update-checkpoint';
@@ -46,13 +48,20 @@ export async function cookAtRange(ctx: QuestContext, raw: number, cooked: number
     const count = (id: number) => countItems(sdk.getInventory(), id);
     const before = count(raw), meals = count(cooked), waste = count(burnt);
     if (!before) throw new Error(`Missing raw item ${raw}.`);
-    for (const tile of [...ovens].sort((a, b) => distance(a) - distance(b))) {
+    const inGuild = start.level === 0 && start.worldX >= 2584 && start.worldX <= 2619 &&
+        start.worldZ >= 3394 && start.worldZ <= 3426 && (sdk.getSkill('Fishing')?.level ?? 0) >= 68;
+    // The two Grand Tree ranges are on the same upper floor as the grocers.
+    const level = start.level === 1 && inGnomeStronghold(ctx) ? 1 : 0;
+    const ranges: (readonly [number, number])[] = level === 1 ? [[2448, 3510], [2482, 3479]] :
+        onKaramja(ctx) ? [[2787, 3191], [2814, 3161]] : [...ovens];
+    if (inGuild) ranges.push([2616, 3396]);
+    for (const tile of ranges.sort((a, b) => distance(a) - distance(b))) {
         let reason: string | undefined;
         try {
-            await travel(ctx, ...tile, 2);
-            player();
+            await travel(ctx, ...tile, 2, level);
+            if (player().level !== level) throw new Error('Wrong floor for range.');
             const range = (await sdk.scanNearbyLocs(8)).find(loc =>
-                loc.id === 2728 && loc.level === 0 && loc.x === tile[0] && loc.z === tile[1]);
+                loc.id === 2728 && loc.level === level && loc.x === tile[0] && loc.z === tile[1]);
             player();
             const item = sdk.getInventory().find(i => i.id === raw);
             if (!range) throw new Error('Range unavailable.');
@@ -71,7 +80,7 @@ export async function cookAtRange(ctx: QuestContext, raw: number, cooked: number
         const consumed = before - count(raw), acquired = count(cooked) - meals, burned = count(burnt) - waste;
         const success = consumed === 1 && acquired === 1;
         auditEvent(success ? 'milestone' : 'setback', 'food-cooking', {
-            raw, cooked, burnt, requested: 1, tile, consumed, acquired, burned, reason, state: auditFrame(sdk.getState()),
+            raw, cooked, burnt, requested: 1, tile, level, consumed, acquired, burned, reason, state: auditFrame(sdk.getState()),
         });
         if (success) return;
         if (burned > 0) throw new Error(`Burned ${raw} while cooking ${cooked}.`);
@@ -94,11 +103,11 @@ export function cookingSources(ctx: QuestContext, keep: RegExp,
     };
     const level = () => sdk.getSkill('Cooking')?.level ?? 0;
     function source(id: string, recipe: Recipe, unavailable: () => string | undefined,
-        getRaw: (check: ReturnType<typeof checkLife>) => Promise<void>): FoodSource {
+        getRaw: (check: ReturnType<typeof checkLife>) => Promise<void>, island = false): FoodSource {
         const { raw, cooked, burnt } = recipe;
         const blocked = () => {
             if (level() < recipe.level) return `Requires Cooking ${recipe.level}.`;
-            if (onKaramja(ctx)) return 'Mainland range unavailable.';
+            if (!island && onKaramja(ctx)) return 'Mainland range unavailable.';
             return unavailable();
         };
         return { id, blocked, work: async () => {
@@ -147,6 +156,15 @@ export function cookingSources(ctx: QuestContext, keep: RegExp,
             }
         }, () => buyFood(ctx, { id, npc, tile, itemId: raw }, () => Number(!count(raw))));
     };
+    const localShops = rawFoodShops.map(shop => {
+        const recipe = recipes.find(r => r.raw === shop.itemId)!;
+        return source(shop.id, recipe, () => count(recipe.raw) ? 'Raw ingredient already carried.' :
+            localFoodBlocker(ctx, shop), async check => {
+            await buyLocalFood(ctx, shop, () => Number(!count(recipe.raw)));
+            check();
+            if (count(recipe.raw)) await leaveFishMarket(ctx, shop);
+        }, shop.key === 'shilo');
+    });
     const farm = (id: 'cow' | 'chicken', recipe: Recipe, x: number, z: number) => {
         const { raw, name } = recipe;
         const unsafe = () => {
@@ -170,6 +188,7 @@ export function cookingSources(ctx: QuestContext, keep: RegExp,
         ...stocked,
         merchant(recipes[0], false), merchant(recipes[1], false),
         ...[335, 331, 359, 377, 371].map(raw => merchant(recipes.find(r => r.raw === raw)!, true)),
+        ...localShops,
         farm('cow', recipes[0], 3243, 3295), farm('chicken', recipes[1], 3228, 3298),
     ];
 }

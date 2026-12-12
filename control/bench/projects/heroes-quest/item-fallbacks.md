@@ -1,8 +1,8 @@
 # Item acquisition and replacement
 
-The [manifest](suite.json) is the executable specification. These are proposed tests, pending source review and gameplay proof. The [quest code](../../../tasks/quests/heroes-quest.ts) currently covers eligibility only. Reuse the [planner](../../../requirements.ts), [supplies](../../../tasks/supply-requirements.ts) and [coin routes](../../../tasks/coin-supply.ts). Extend shared sources with [regressions](../../../tasks/supply-requirements.test.ts) before enabling each consumer. Keep journal-specific interactions in the quest. See [combat](combat-sources.md), [eel](eel-sources.md) and [route notes](README.md#route-and-recovery).
+The [manifest](suite.json) is the executable specification. These are proposed tests, pending source review and gameplay proof. The [quest code](../../../tasks/quests/heroes-quest.ts) checks admission, accepts the quest and prepares the ice kit. [Tool cases](pickaxe-cases.md) and [food and funding cases](meal-cases.md) document pending routes. Reuse the [planner](../../../requirements.ts), [supplies](../../../tasks/supply-requirements.ts) and [coin routes](../../../tasks/coin-supply.ts). Extend shared sources with [regressions](../../../tasks/supply-requirements.test.ts) before enabling each consumer. Keep journal-specific interactions in the quest. See [combat](combat-sources.md), [eel](eel-sources.md) and [route notes](README.md#route-and-recovery).
 
-Read each group in priority order. A case disables every earlier candidate for that item. Alternate meal choices, tools and routes are substitutes. Check carried, worn and banked counts first. Verify a real deficit, including the remaining live price for purchases. Test empty, short, missing, contested, lost and replenished supplies. Record the exact source tick, observed count before consumption, next effect and saved state. A map or shop entry still needs eligibility and reachability checks. Apply [I02](../../../../docs/agents/script-project.md#specify-and-test-item-fallbacks) to every eligible case. Record exclusions with evidence.
+Read each group in priority order. Require each earlier candidate to be unavailable in the source test. Alternate meal choices, tools and routes are substitutes. Check carried, worn and banked counts first. Verify a real deficit, including the remaining live price for purchases. Test empty, short, missing, contested, lost and replenished supplies. Record the exact source tick, observed count before consumption, next effect and saved state. A map or shop entry still needs eligibility and reachability checks. Apply [I02](../../../../docs/agents/script-project.md#specify-and-test-item-fallbacks) to every eligible case. Record exclusions with evidence.
 
 ## ice-kit 1265
 
@@ -71,7 +71,7 @@ Verify — Verify exact tool at 2634, then test crossing in pair.
 | 13 | nurmof | 995 at quoted price, Dwarven Mine, base 140 | Earlier routes unavailable, force stock recovery | i1267-nurmof | Pending |
 | 14 | rock-crab | Eligible rock crab kill | No earlier source, contested drop | i1267-rock-crab | Pending |
 | 15 | spawn-2770-4515 | 2770,4515 Haunted Mine access | Earlier routes unavailable, contest then release | i1267-spawn-2770-4515 | Pending |
-| 16 | possessed | Haunted Mine, Possessed pickaxe drop | Other routes unavailable, wrong tier first | i1267-possessed | Pending |
+| 16 | possessed | Haunted Mine, Possessed pickaxe drop | All earlier sources unavailable. Contest or lose the first guaranteed iron drop, then verify another credited gain. | i1267-possessed | Pending |
 
 ## ice-kit 1269
 
@@ -1061,13 +1061,13 @@ Verify — Fund Bob reserve, verify the pick and approach.
 | 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
 | 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
 | 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
-| 10 | watchman | Thieving 65, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
 | 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
 | 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
 | 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
 | 14 | ground-local | Reachable pile on current landmass | No pocket target, empty bank | i995-ground-local | Pending |
-| 15 | ground-varrock-west | Varrock 3228,3504 | No closer pile or earlier source | i995-ground-varrock-west | Pending |
-| 16 | ground-varrock-east | Varrock 3232,3500 | No closer pile or earlier source | i995-ground-varrock-east | Pending |
+| 15 | ground-varrock-west | Varrock 3228,3504 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-west | Pending |
+| 16 | ground-varrock-east | Varrock 3232,3500 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-east | Pending |
 
 ## ice-gloves 1580
 
@@ -1746,13 +1746,13 @@ Verify — Use the displayed price for optional ingredients and confirm 1582.
 | 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
 | 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
 | 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
-| 10 | watchman | Thieving 65, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
 | 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
 | 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
 | 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
 | 14 | ground-local | Reachable pile on current landmass | No pocket target, empty bank | i995-ground-local | Pending |
-| 15 | ground-varrock-west | Varrock 3228,3504 | No closer pile or earlier source | i995-ground-varrock-west | Pending |
-| 16 | ground-varrock-east | Varrock 3232,3500 | No closer pile or earlier source | i995-ground-varrock-east | Pending |
+| 15 | ground-varrock-west | Varrock 3228,3504 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-west | Pending |
+| 16 | ground-varrock-east | Varrock 3232,3500 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-east | Pending |
 
 ## eel-rod 307
 
@@ -1841,13 +1841,13 @@ Verify — Fund live shortfall and obtain rod or bait.
 | 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
 | 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
 | 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
-| 10 | watchman | Thieving 65, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
 | 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
 | 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
 | 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
 | 14 | ground-local | Reachable pile on current landmass | No pocket target, empty bank | i995-ground-local | Pending |
-| 15 | ground-varrock-west | Varrock 3228,3504 | No closer pile or earlier source | i995-ground-varrock-west | Pending |
-| 16 | ground-varrock-east | Varrock 3232,3500 | No closer pile or earlier source | i995-ground-varrock-east | Pending |
+| 15 | ground-varrock-west | Varrock 3228,3504 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-west | Pending |
+| 16 | ground-varrock-east | Varrock 3232,3500 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-east | Pending |
 
 ## eel-entry 1540
 
@@ -2102,13 +2102,13 @@ Verify — Buy missing runes and verify both stacks.
 | 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
 | 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
 | 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
-| 10 | watchman | Thieving 65, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
 | 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
 | 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
 | 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
 | 14 | ground-local | Reachable pile on current landmass | No pocket target, empty bank | i995-ground-local | Pending |
-| 15 | ground-varrock-west | Varrock 3228,3504 | No closer pile or earlier source | i995-ground-varrock-west | Pending |
-| 16 | ground-varrock-east | Varrock 3232,3500 | No closer pile or earlier source | i995-ground-varrock-east | Pending |
+| 15 | ground-varrock-west | Varrock 3228,3504 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-west | Pending |
+| 16 | ground-varrock-east | Varrock 3232,3500 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-east | Pending |
 
 ## phoenix-outbound 995
 
@@ -2129,13 +2129,13 @@ Verify — Pay once, observe landing and balance.
 | 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
 | 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
 | 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
-| 10 | watchman | Thieving 65, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
 | 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
 | 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
 | 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
 | 14 | ground-local | Reachable pile on current landmass | No pocket target, empty bank | i995-ground-local | Pending |
-| 15 | ground-varrock-west | Varrock 3228,3504 | No closer pile or earlier source | i995-ground-varrock-west | Pending |
-| 16 | ground-varrock-east | Varrock 3232,3500 | No closer pile or earlier source | i995-ground-varrock-east | Pending |
+| 15 | ground-varrock-west | Varrock 3228,3504 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-west | Pending |
+| 16 | ground-varrock-east | Varrock 3232,3500 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-east | Pending |
 
 ## side-key 1586
 
@@ -2188,7 +2188,7 @@ Verify — Pay once, observe landing and balance.
 | 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
 | 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
 | 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
-| 10 | watchman | Thieving 65, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
 | 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
 | 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
 | 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
@@ -2284,13 +2284,13 @@ Verify — Check current prices. Equip all three, preserve fare.
 | 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
 | 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
 | 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
-| 10 | watchman | Thieving 65, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
 | 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
 | 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
 | 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
 | 14 | ground-local | Reachable pile on current landmass | No pocket target, empty bank | i995-ground-local | Pending |
-| 15 | ground-varrock-west | Varrock 3228,3504 | No closer pile or earlier source | i995-ground-varrock-west | Pending |
-| 16 | ground-varrock-east | Varrock 3232,3500 | No closer pile or earlier source | i995-ground-varrock-east | Pending |
+| 15 | ground-varrock-west | Varrock 3228,3504 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-west | Pending |
+| 16 | ground-varrock-east | Varrock 3232,3500 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-east | Pending |
 
 ## black-arm-outbound 995
 
@@ -2311,13 +2311,13 @@ Verify — Pay once, observe landing and balance.
 | 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
 | 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
 | 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
-| 10 | watchman | Thieving 65, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
 | 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
 | 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
 | 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
 | 14 | ground-local | Reachable pile on current landmass | No pocket target, empty bank | i995-ground-local | Pending |
-| 15 | ground-varrock-west | Varrock 3228,3504 | No closer pile or earlier source | i995-ground-varrock-west | Pending |
-| 16 | ground-varrock-east | Varrock 3232,3500 | No closer pile or earlier source | i995-ground-varrock-east | Pending |
+| 15 | ground-varrock-west | Varrock 3228,3504 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-west | Pending |
+| 16 | ground-varrock-east | Varrock 3232,3500 via the sewer and a ladder. Return by the same route after verified pickups. | No closer pile or earlier source | i995-ground-varrock-east | Pending |
 
 ## papers 1584
 
@@ -2398,7 +2398,7 @@ Verify — Pay once, observe landing and balance.
 | 7 | guard | Thieving 40, safe HP, space | Earlier routes disabled, then release NPC | i995-guard | Pending |
 | 8 | fremennik | Thieving 45, safe HP, space, Fremennik Trials | Earlier routes disabled, then release NPC | i995-fremennik | Pending |
 | 9 | knight | Thieving 55, safe HP, space | Earlier routes disabled, then release NPC | i995-knight | Pending |
-| 10 | watchman | Thieving 65, safe HP, space, local only | Earlier routes disabled, then release NPC | i995-watchman | Pending |
+| 10 | watchman | Thieving 65, safe HP, space. Local or Watchtower access using Agility 18 or started Watchtower. Verify descent. | Earlier routes disabled, then release NPC | i995-watchman | Pending |
 | 11 | paladin | Thieving 70, safe HP, space | Earlier routes disabled, then release NPC | i995-paladin | Pending |
 | 12 | gnome | Thieving 75, safe HP, space | Earlier routes disabled, then release NPC | i995-gnome | Pending |
 | 13 | hero | Thieving 80, safe HP, space | Earlier routes disabled, then release NPC | i995-hero | Pending |
@@ -2483,3 +2483,30 @@ Verify — J15, −1 each, +1 QP.
 | 2 | bank | One banked, slot free | No carried copy | i1579-bank | Pending |
 | 3 | straven | Replace via straven at saved gang stage | Lost before turn-in, no stock | i1579-straven | Pending |
 | 4 | katrine | Replace via katrine at saved gang stage | Lost before turn-in, no stock | i1579-katrine | Pending |
+
+## accept--ice-kit 1580
+
+**Ice gloves × 1** · Already-owned objective or equipment at admission. Missing-item acquisition in ice-kit.
+
+Resolver — control/tasks/quests/heroes-quest/ice-kit.ts#prepareHeroesIceKit
+
+Verify — Confirm J1, 55 points and route to entrana
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | pack | One carried Ice gloves. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | gloves-carried | Pending |
+| 2 | worn | One worn Ice gloves. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | gloves-worn | Pending |
+| 3 | bank | One banked Ice gloves. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | gloves-banked | Pending |
+
+## accept--ice-kit 1583
+
+**Fire feather × 1** · Already-owned objective or equipment at admission. Missing-item acquisition in ice-kit.
+
+Resolver — control/tasks/quests/heroes-quest/ice-kit.ts#prepareHeroesIceKit
+
+Verify — Confirm J1, 55 points and route to eel-kit
+
+| Rank | Source | Requires | Force | I02 case | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | pack | One carried Fire feather. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | feather-carried | Pending |
+| 2 | bank | One banked Fire feather. Verify after the application. | No matching item in earlier locations. Preserve the other quest items. | feather-banked | Pending |

@@ -2,7 +2,7 @@
 
 ## Agent handoff — start here
 
-Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next assignment. Resume [codex/heroes-quest](https://github.com/notdiogenes/rs-sdk/tree/codex/heroes-quest) from the [main baseline](https://github.com/notdiogenes/rs-sdk/commit/3e71c9c502148211f63162df9d198a967b346b02). The [entry point](../../../tasks/quests/heroes-quest.ts) checks admission, applies to Achietties and verifies the three objectives. The [adapter](adapter.py) supports preflight, acceptance and their adjacent pair. Keep Fleet Desk unregistered until a runnable quest is available. Follow the [handoff rules](../../../../docs/agents/script-project.md) and [quest gates](../../../../docs/agents/quest-development.md).
+Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next assignment. Resume [codex/heroes-quest](https://github.com/notdiogenes/rs-sdk/tree/codex/heroes-quest) from the [main baseline](https://github.com/notdiogenes/rs-sdk/commit/3e71c9c502148211f63162df9d198a967b346b02). The [entry point](../../../tasks/quests/heroes-quest.ts) checks admission, applies to Achietties, reads the three objectives and [prepares the ice kit](../../../tasks/quests/heroes-quest/ice-kit.ts). It stops at the kit handoff. The [adapter](adapter.py) supports these checkpoints and their adjacent pairs. Keep Fleet Desk unregistered until a runnable quest is available. Follow the [handoff rules](../../../../docs/agents/script-project.md) and [quest gates](../../../../docs/agents/quest-development.md).
 
 ## Local results
 
@@ -22,6 +22,25 @@ python3 "$bench" run "$suite" preflight ../heroes-preflight --engine . --jobs 2
 ```
 
 The [seed builder](heroes_seeds.py) supplies completed quest variables. [Login](../../../../server/content/scripts/login_logout/login.rs2) [recounts points](../../../../server/content/scripts/general/scripts/quests.rs2). Expect ten eligibility reads across both gang profiles and five isolated prerequisite refusals. Assert no gameplay actions, unchanged journal, points, kit and tile on reload. Use the receipt’s campaign and fixture seeds for diagnostic replays.
+
+## Ice-kit checks
+
+The [equipment bench](ice_bench.py) verifies the saved stage, same point total, protected kit, and one of three outcomes. A feather goes to eel preparation. Gloves go to Entrana preparation. The mountain route requires Mining 50, a usable pick, eight meals, a free slot and (2837,3517) on plane 0. Full Prayer at level 43 or higher and health above 70% are controller choices for this route. The [rockslide](../../../../server/content/scripts/areas/area_white_wolf_mountain/scripts/white_wolf_mountain.rs2) is a later checkpoint.
+
+[Tool and glove cases](pickaxe-cases.md) · [Meals and funding](meal-cases.md) · [Loss cases](ice_death.py) · [Interrupted withdrawal](ice_restart.py) · [Unexpected dialogue](ice_dialog.py)
+
+The [plan](suite.json) includes pending providers. The adapter rejects cases marked `unproven` before gameplay. Select individual diagnostics from the plan while unresolved cases remain. Each targeted replay earns zero fresh credit. Use a new directory for every run.
+
+```sh
+suite=control/bench/projects/heroes-quest/suite.json
+bench=control/bench/script-project/main.py
+python3 "$bench" plan "$suite" ice-kit --seed 123
+fixture=$(python3 -c 'import json,sys
+sys.path.insert(0,"control/bench/script-project")
+from suite import plan
+print(next(row["seed"] for row in plan(json.load(open(sys.argv[1])), "ice-kit", 123) if row["id"]=="clean"))' "$suite")
+python3 "$bench" run "$suite" ice-kit ../heroes-ice-clean --engine . --jobs 1 --seed 123 --fixture-seed "$fixture"
+```
 
 ## Route and recovery
 

@@ -4,6 +4,8 @@ import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import type { BotWorldState } from '../../sdk/types';
 import { nextRequirement, type RequirementSource } from '../requirements';
 import { onKaramja } from './bread-merchants';
+import { BreadReturnError } from './bread-loot';
+import { inWatchRoom, watchRoomBlocker, withWatchmen } from './bread-thieving';
 import { TaskUpdateAccepted } from './update-checkpoint';
 import { questFood } from './quests/quest-combat';
 import { journalText, prepareQuestStep, questPhase, readQuest, travel, walk, type QuestBankVisit, type QuestContext, type QuestStepSupplies } from './quests/shared';
@@ -12,7 +14,8 @@ type Tile = readonly [number, number];
 type Pocket = { id: string; level: number; types: number[]; spots: Tile[]; extra?: boolean };
 type Source = RequirementSource<string, () => Promise<void>> & { blocked?: () => string | undefined };
 export type CoinSupplyOptions = {
-    revisitSources?: boolean;
+    /** true repeats all sources. 'ground' only retries mapped spawns for one respawn window per actual gain. */
+    revisitSources?: boolean | 'ground';
     reserveBread?: boolean;
     unavailable?: ReadonlyMap<string, string>;
     withdrawCoins?: (target: number, slots: number, visit: QuestBankVisit) => Promise<void>;
@@ -20,7 +23,7 @@ export type CoinSupplyOptions = {
 
 const coins = 995;
 // NPC pack IDs and current-level requirements in skill_thieving/configs/pickpocking/pickpocket.dbrow.
-// Do not route into the Wilderness or up the quest-gated Watchtower for a coin shortfall.
+// Never travel to the Wilderness for a Rogue. Watchmen use the existing Watchtower access rules.
 const pockets: Pocket[] = [
     { id: 'citizens', level: 1, types: [1, 2, 3, 4, 5, 6, 16, 24, 25],
         spots: [[3217, 3226], [3278, 3187], [3017, 3238], [3237, 3398]] },
@@ -54,7 +57,7 @@ const keyring = 1588;
 const garv = { id: 2627, loc: [2774, 3187], outside: [2774, 3187], inside: [2774, 3188] } as const;
 const treasure = { id: 2621, loc: [2764, 3197], outside: [2763, 3197], inside: [2764, 3197] } as const;
 const inTreasureRoom = (x: number, z: number) => x >= 2764 && x <= 2773 && z >= 3196 && z <= 3199;
-class CoinReturnError extends Error {}
+export class CoinReturnError extends Error {}
 
 function mansionBlock(ctx: QuestContext) {
     if (!countItems(ctx.sdk.getInventory(), keyring)) return "Requires Grip's keyring in inventory";
@@ -130,6 +133,64 @@ async function mansionPickup(ctx: QuestContext, pile: typeof piles[number], stat
     }
 }
 
+// Both Varrock spawns are inside the brick enclosure on m50_54. A successful
+// walk within two tiles can stop outside it. Use the sewer manhole and the
+// second ladder on m50_154. Each climb preserves x, plane and z modulo 6400.
+function varrockCoins(ctx: QuestContext, state: () => BotWorldState) {
+    const { bot, sdk } = ctx;
+    const player = () => state().player!;
+    const at = (x: number, z: number) => player().worldX === x && player().worldZ === z && player().level === 0;
+    const inside = () => {
+        const { worldX: x, worldZ: z, level } = player();
+        const limits = [[3230, 3231], [3229, 3232], [3228, 3233], [3227, 3233],
+            [3226, 3231], [3226, 3231], [3227, 3230]][z - 3499];
+        return level === 0 && !!limits && x >= limits[0]! && x <= limits[1]!;
+    };
+    const below = () => player().level === 0 && player().worldZ >= 9856 && player().worldZ < 9920 &&
+        player().worldX >= 3200 && player().worldX < 3328;
+    let returning = false;
+    async function cross(x: number, z: number, standZ: number, toZ: number, ids: number[]) {
+        if (!at(x, standZ)) await walk(ctx, x, standZ, 0);
+        for (let attempt = 1; attempt <= 3 && at(x, standZ); attempt++) {
+            const loc = (await sdk.scanNearbyLocs(3)).find(l =>
+                l.x === x && l.z === z && l.level === 0 && ids.includes(l.id));
+            if (!at(x, standZ)) break;
+            if (!loc) { await sdk.waitForTicks(2); continue; }
+            const action = await bot.interactLoc(loc, 1);
+            for (let n = 0; n < (loc.id === 881 ? 2 : 8) && at(x, standZ); n++) await sdk.waitForTicks(1);
+            auditEvent('check', 'quest-coin-varrock-crossing', { x, z, id: loc.id, attempt,
+                standZ, toZ, arrived: at(x, toZ), message: action.message, state: auditFrame(state()) });
+        }
+        if (!at(x, toZ)) throw new Error('Unconfirmed Varrock sewer crossing at ' + [x, z]);
+    }
+    return {
+        async enter() {
+            if (!inside() && !below()) {
+                await travel(ctx, 3237, 3459, 0);
+                if (!at(3237, 3459)) throw new Error('Missing Varrock manhole approach.');
+                returning = true;
+                await cross(3237, 3458, 3459, 9859, [881, 882]);
+            }
+            returning = true;
+            if (below()) await cross(3230, 9904, 9903, 3503, [1755]);
+            if (!inside()) throw new Error('Not inside the Varrock coin enclosure.');
+        },
+        async leave() {
+            if (!returning) return;
+            try {
+                if (inside()) await cross(3230, 3504, 3503, 9903, [1754]);
+                if (below()) await cross(3237, 9858, 9859, 3459, [1755]);
+                if (!at(3237, 3459)) throw new Error('Not beside the Varrock manhole.');
+                returning = false;
+            } catch (error) {
+                state();
+                if (error instanceof TaskUpdateAccepted) throw error;
+                throw new CoinReturnError('Could not verify the return from the Varrock coin enclosure.', { cause: error });
+            }
+        },
+    };
+}
+
 export async function ensureCoins(ctx: QuestContext, target: number, bank: QuestStepSupplies = {},
     nearbySpots: readonly Tile[] = [], options: CoinSupplyOptions = {}) {
     if (!Number.isSafeInteger(target) || target < 0) throw new Error('Invalid quest coin target.');
@@ -138,7 +199,7 @@ export async function ensureCoins(ctx: QuestContext, target: number, bank: Quest
     function state() {
         throwIfExecutionAborted();
         const s = sdk.getState();
-        if (!s?.inGame || !s.player || s.player.isDead || s.player.lifeId !== life || sdk.getStateAge() > 10_000) {
+        if (!s?.inGame || !s.player || s.player.isDead || s.player.hp <= 0 || s.player.lifeId !== life || sdk.getStateAge() > 10_000) {
             throw new Error('Quest coins require fresh state from the same living player.');
         }
         return s;
@@ -255,16 +316,24 @@ export async function ensureCoins(ctx: QuestContext, target: number, bank: Quest
         }
     }
 
+    const room = varrockCoins(ctx, state);
+    const repeatable = new Set<string>();
     async function pickup(pile?: typeof piles[number]) {
         state();
         const candidates = (await sdk.scanGroundItems(12)).filter(i => i.id === coins && i.reachable !== false &&
             (pile ? i.x === pile.x && i.z === pile.z : !inTreasureRoom(i.x, i.z))).sort((a, b) => a.distance - b.distance);
+        const player = state().player!;
+        if (pile && player.level !== 0) throw new Error('Wrong floor for a mapped coin pile.');
         reached ||= !!pile || candidates.length > 0;
+        const source = pile?.id ?? 'ground-local';
+        if (pile && !inTreasureRoom(pile.x, pile.z)) repeatable.add(source);
         for (const item of candidates) {
             if (!missing()) break;
             const before = held();
             const result = await bot.pickupItem(item);
-            auditEvent('check', 'quest-coin-pickup', { ...root, x: item.x, z: item.z, before, after: held(),
+            if (held() > before && player.level === 0 && piles.some(p => p.x === item.x && p.z === item.z &&
+                !inTreasureRoom(p.x, p.z))) repeatable.add(source);
+            auditEvent('check', 'quest-coin-pickup', { ...root, source, x: item.x, z: item.z, before, after: held(),
                 remaining: missing(), result, state: auditFrame(state()) });
         }
     }
@@ -276,6 +345,10 @@ export async function ensureCoins(ctx: QuestContext, target: number, bank: Quest
                 withdraw: [{ id: coins, name: 'Coins', count: target }] }) },
         ...pockets.map(p => ({ id: p.id, work: async () => {
             try {
+                if (p.id === 'watchman' && (inWatchRoom(state().player!) || !pickable(p).length)) {
+                    if (onKaramja(ctx)) throw new Error('Requires travel by ship');
+                    return await withWatchmen(ctx, () => visit(p));
+                }
                 await visit(p);
             } finally {
                 if (p.id === 'farmer') await leaveField();
@@ -284,8 +357,11 @@ export async function ensureCoins(ctx: QuestContext, target: number, bank: Quest
             if (thieving() < p.level) return 'Requires Thieving ' + p.level;
             if (state().player!.maxHp <= 4) return 'Cannot recover the required HP reserve';
             if (p.id === 'fremennik' && readQuest(ctx, 10115) !== 'complete') return 'Requires The Fremennik Trials';
-            if ((!p.spots.length || onKaramja(ctx)) && !pickable(p).length) return 'No eligible local target';
             if (p.extra && spare() < 1) return 'No room for secondary loot';
+            if ((!p.spots.length || onKaramja(ctx)) && !pickable(p).length) {
+                if (p.id === 'watchman' && !onKaramja(ctx)) return watchRoomBlocker(ctx);
+                return 'No eligible local target';
+            }
         } })),
         { id: 'ground-local', work: () => pickup() },
         ...piles.map((p): Source => {
@@ -293,7 +369,10 @@ export async function ensureCoins(ctx: QuestContext, target: number, bank: Quest
             return { id: p.id, blocked: () => island !== onKaramja(ctx) ? 'Requires travel by ship'
                 : island ? mansionBlock(ctx) : undefined, work: async () => {
                 if (island) return mansionPickup(ctx, p, state, () => pickup(p));
-                await travel(ctx, p.x, p.z, 2);
+                await room.enter();
+                await travel(ctx, p.x, p.z, 0);
+                const pos = state().player!;
+                if (pos.level !== 0 || pos.worldX !== p.x || pos.worldZ !== p.z) throw new Error('Wrong coin tile.');
                 await pickup(p);
             } };
         }),
@@ -301,53 +380,70 @@ export async function ensureCoins(ctx: QuestContext, target: number, bank: Quest
     const failed = new Map<string, string>();
     const skipped = new Set<string>();
     let source = 'inventory';
-    while (missing()) {
-        const before = held(), requested = missing();
-        const step = nextRequirement<string, Source>('coins', {
-            key: String, met: () => !missing(), sources: () => sources,
-            unavailable: (goal, candidate) => {
-                const reason = options.unavailable?.get(candidate.id) ?? failed.get(candidate.id) ??
-                    (candidate.id !== 'bank' && spare() < 0 ? 'No space for quest coins and supplies' : candidate.blocked?.());
-                if (reason === undefined) return false;
-                const signature = candidate.id + ':' + reason;
-                if (!skipped.has(signature)) {
-                    skipped.add(signature);
-                    auditEvent('decision', 'requirement-source-skipped', { ...root, source: candidate.id, reason,
-                        path: [{ goal, source: candidate.id }], before, requested, state: auditFrame(state()) });
-                }
-                return true;
-            },
-        });
-        if (!step) {
-            if (!options.revisitSources || !reached) throw new Error(`Still need ${missing()} quest coins. ${[...skipped].join(', ')}`);
-            questPhase('quest-coins-waiting', { ...root, requested, failures: Object.fromEntries(failed) }, 'Waiting for quest coins');
-            await sdk.waitForTicks(10);
-            reached = false;
-            failed.clear();
-            skipped.clear();
-            continue;
+    let dryRetries = 0;
+    try {
+        while (missing()) {
+            const before = held(), requested = missing();
+            const step = nextRequirement<string, Source>('coins', {
+                key: String, met: () => !missing(), sources: () => sources,
+                unavailable: (goal, candidate) => {
+                    const reason = options.unavailable?.get(candidate.id) ?? failed.get(candidate.id) ??
+                        (candidate.id !== 'bank' && spare() < 0 ? 'No space for quest coins and supplies' : candidate.blocked?.());
+                    if (reason === undefined) return false;
+                    const signature = candidate.id + ':' + reason;
+                    if (!skipped.has(signature)) {
+                        skipped.add(signature);
+                        auditEvent('decision', 'requirement-source-skipped', { ...root, source: candidate.id, reason,
+                            path: [{ goal, source: candidate.id }], before, requested, state: auditFrame(state()) });
+                    }
+                    return true;
+                },
+            });
+            if (!step) {
+                // ObjOps.ts removes static objects using ObjType's default 100-tick respawn.
+                // Allow one extra poll for the next state publication. Never keep a shop
+                // waiting indefinitely when its pile is contested or the route is lost.
+                const groundOnly = options.revisitSources === 'ground';
+                if (!options.revisitSources || !reached || (groundOnly && (!repeatable.size || ++dryRetries > 11)))
+                    throw new Error(`Still need ${missing()} quest coins. ${[...skipped].join(', ')}`);
+                questPhase('quest-coins-waiting', { ...root, requested, failures: Object.fromEntries(failed) }, 'Waiting for quest coins');
+                await sdk.waitForTicks(10);
+                reached = false;
+                if (groundOnly) {
+                    // The last mapped trip may now have placed a fresh pile within reach.
+                    failed.delete('ground-local');
+                    for (const id of repeatable) failed.delete(id);
+                } else failed.clear();
+                skipped.clear();
+                continue;
+            }
+            source = step.source.id;
+            if (!source.startsWith('ground-')) await room.leave();
+            if (source !== 'bank') earning();
+            const parameters = { ...root, source, before, requested, path: step.path, state: auditFrame(state()) };
+            auditEvent('decision', 'requirement-source', parameters);
+            let reason: string | undefined;
+            try {
+                await step.source.work();
+            } catch (error) {
+                state();
+                if (error instanceof BreadReturnError) throw new CoinReturnError(error.message, { cause: error });
+                if (error instanceof TaskUpdateAccepted || error instanceof CoinReturnError) throw error;
+                reason = String(error);
+            }
+            const after = held(), acquired = after - before, remaining = missing();
+            if (acquired > 0) dryRetries = 0;
+            if (remaining) {
+                reason ??= acquired > 0 ? 'Partial coin supply' : 'No coins received';
+                failed.set(source, reason);
+            }
+            auditEvent(acquired > 0 ? 'milestone' : 'setback', 'requirement-source-outcome', {
+                ...parameters, after, acquired, remaining, reason, resultState: auditFrame(state()),
+                outcome: !remaining ? 'complete' : acquired > 0 ? 'partial' : 'failed',
+            });
         }
-        source = step.source.id;
-        if (source !== 'bank') earning();
-        const parameters = { ...root, source, before, requested, path: step.path, state: auditFrame(state()) };
-        auditEvent('decision', 'requirement-source', parameters);
-        let reason: string | undefined;
-        try {
-            await step.source.work();
-        } catch (error) {
-            state();
-            if (error instanceof TaskUpdateAccepted || error instanceof CoinReturnError) throw error;
-            reason = String(error);
-        }
-        const after = held(), acquired = after - before, remaining = missing();
-        if (remaining) {
-            reason ??= acquired > 0 ? 'Partial coin supply' : 'No coins received';
-            failed.set(source, reason);
-        }
-        auditEvent(acquired > 0 ? 'milestone' : 'setback', 'requirement-source-outcome', {
-            ...parameters, after, acquired, remaining, reason, resultState: auditFrame(state()),
-            outcome: !remaining ? 'complete' : acquired > 0 ? 'partial' : 'failed',
-        });
+    } finally {
+        await room.leave();
     }
     auditEvent('milestone', 'quest-coins-earned', { target, carried: held(), source });
     auditEvent('milestone', 'requirement-satisfied', { ...root, source, carried: held(), state: auditFrame(state()) });
