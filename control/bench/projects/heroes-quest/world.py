@@ -28,7 +28,7 @@ class HeroesGame(LocalGame):
                 if stimulus['kind'] == 'loose-head':
                     preload = Path(__file__).with_name('loose-head.ts')
                     env = dict(env, HEROES_PICKAXE_DIR=str(self.directory.resolve()))
-                if race or contested(stimulus['kind'],stimulus['itemId']):
+                if race or contested(stimulus['kind'], self.case['fixture']['itemId']):
                     env = dict(env, HEROES_PICKAXE_DIR=str((self.directory/'rival').resolve()))
                 command = [command[0], '--preload', preload, *command[1:]]
                 env = dict(env, HEROES_PICKAXE_ACTOR=self.account,

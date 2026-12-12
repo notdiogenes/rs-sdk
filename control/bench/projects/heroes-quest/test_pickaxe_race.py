@@ -4,17 +4,47 @@ import json
 import sys
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1]/'script-project'))
 from suite import ROOT, plan
+from world import HeroesGame, LocalGame
 from pickaxe_cases import PICKAXE_PRELOAD, pickaxe_cases, pickaxe_world, pickaxe_options, pickaxe_seed
 from heroes_seeds import make_seed
 from pickaxe_race import verify_engine, verify_spawn, rival_config
 
 
 class RaceTests(unittest.TestCase):
+    def test_configure_engine_before_launch(self):
+        suite = json.loads((HERE/'suite.json').read_text())
+        game = object.__new__(HeroesGame)
+        game.directory, game.account = HERE, 'sp000000000'
+        visited = set()
+        with patch.object(LocalGame, '_spawn') as spawn:
+            for case in plan(suite, 'ice-kit', 17):
+                f = case['fixture']
+                if f['group'] != 'tool':
+                    continue
+                game.case = case
+                game._spawn(['bun', 'engine'], HERE, {}, 'engine.log')
+                command, _, env, _ = spawn.call_args.args
+                expected = pickaxe_world(case)
+                if not expected:
+                    self.assertEqual(command, ['bun', 'engine'])
+                    continue
+                self.assertEqual(json.loads(env['HEROES_PICKAXE_WORLD']), expected)
+                kind = expected['kind']
+                visited.add(kind)
+                if kind == 'active-match':
+                    self.assertEqual(command[2], HERE / 'castle-watch.ts')
+                    self.assertNotIn('HEROES_PICKAXE_DIR', env)
+                if kind == 'spawn-release' or case['id'] in (
+                        'i1267-possessed', 'i1265-rock-crab', 'i1267-rock-crab'):
+                    self.assertEqual(env['HEROES_PICKAXE_DIR'], str(HERE / 'rival'))
+        self.assertTrue({'active-match','possessed','spawn-release','trail-award'} <= visited)
+
     def test_all_map_sources(self):
         suite = json.loads((HERE/'suite.json').read_text())
         generated = {c['id']: c for c in pickaxe_cases(suite)}
