@@ -108,308 +108,2862 @@
     "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
     "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
   },
-  "gate": "running",
-  "verified": 0,
+  "verified": 1,
   "expectedBlocks": 0,
   "failures": 0,
+  "incomplete": 0,
+  "unchanged": true,
+  "interrupted": false,
+  "gate": "replay",
   "freshGatePasses": 0,
-  "incomplete": 1,
-  "fixtures": [],
   "planSha256": "fff61cfb424cee3683574aa0df351fc636132360bbed5910e1b2179901aa8d8d",
-  "partial": {
-    "case": {
-      "id": "i1265-castle-wars",
+  "fixtures": [
+    {
+      "startedAt": "2026-12-12T03:39:38.064013+00:00",
+      "finishedAt": "2026-12-12T03:59:24.546917+00:00",
       "outcome": "pass",
-      "fixture": {
-        "group": "tool",
-        "item": 1265,
-        "itemId": 1265,
-        "force": "castle-wars",
-        "source": "castle-wars",
-        "disableEarlier": true,
-        "earlier": [
-          "pack",
-          "worn",
-          "bank",
-          "reattach",
-          "repair",
-          "spawn-2963-3216",
-          "spawn-3081-3429",
-          "spawn-3009-3342",
-          "spawn-3229-3215",
-          "spawn-3229-3223",
-          "bob",
-          "dwarf",
-          "arhein",
-          "drogo",
-          "aemad",
-          "kortan",
-          "khazard",
-          "bolkoy",
-          "chadwell",
-          "jiminua",
-          "obli",
-          "taxfree",
-          "nurmof",
-          "rock-crab",
-          "spawn-3288-9431",
-          "spawn-3288-9442"
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "c9c726dfb19c1918866b2b7ae8796fefd367ad1fef8ebd50a6c679be9143113d",
+      "checkpointSaveSha256": "c24635bc3f14ab7ca861e201d3ff1388ce0acd2ae485a59af93d8638b765f54c",
+      "case": {
+        "id": "i1265-castle-wars",
+        "outcome": "pass",
+        "fixture": {
+          "group": "tool",
+          "item": 1265,
+          "itemId": 1265,
+          "force": "castle-wars",
+          "source": "castle-wars",
+          "disableEarlier": true,
+          "earlier": [
+            "pack",
+            "worn",
+            "bank",
+            "reattach",
+            "repair",
+            "spawn-2963-3216",
+            "spawn-3081-3429",
+            "spawn-3009-3342",
+            "spawn-3229-3215",
+            "spawn-3229-3223",
+            "bob",
+            "dwarf",
+            "arhein",
+            "drogo",
+            "aemad",
+            "kortan",
+            "khazard",
+            "bolkoy",
+            "chadwell",
+            "jiminua",
+            "obli",
+            "taxfree",
+            "nurmof",
+            "rock-crab",
+            "spawn-3288-9431",
+            "spawn-3288-9442"
+          ],
+          "target": 1265,
+          "targetSource": "castle-wars",
+          "inventory": [
+            {
+              "id": 379,
+              "count": 1
+            },
+            {
+              "id": 1891,
+              "count": 1
+            },
+            {
+              "id": 333,
+              "count": 1
+            },
+            {
+              "id": 329,
+              "count": 1
+            },
+            {
+              "id": 361,
+              "count": 1
+            },
+            {
+              "id": 373,
+              "count": 1
+            },
+            {
+              "id": 385,
+              "count": 1
+            },
+            {
+              "id": 2142,
+              "count": 1
+            }
+          ],
+          "equipment": [],
+          "bank": [],
+          "skills": {
+            "Mining": 50,
+            "Prayer": 43
+          },
+          "position": {
+            "x": 2438,
+            "z": 3096,
+            "level": 0
+          },
+          "varps": {
+            "188": 1
+          },
+          "coins": 0,
+          "unproven": [],
+          "stimulus": {
+            "kind": "active-match",
+            "table": 4464
+          },
+          "pickaxeOptions": {
+            "itemId": 1265,
+            "unavailable": [
+              "i1265-bank",
+              "i1265-reattach",
+              "i1265-repair",
+              "i1265-spawn-2963-3216",
+              "i1265-spawn-3081-3429",
+              "i1265-spawn-3009-3342",
+              "i1265-spawn-3229-3215",
+              "i1265-spawn-3229-3223",
+              "i1265-bob",
+              "i1265-dwarf",
+              "i1265-arhein",
+              "i1265-drogo",
+              "i1265-aemad",
+              "i1265-kortan",
+              "i1265-khazard",
+              "i1265-bolkoy",
+              "i1265-chadwell",
+              "i1265-jiminua",
+              "i1265-obli",
+              "i1265-taxfree",
+              "i1265-nurmof",
+              "i1265-rock-crab",
+              "i1265-spawn-3288-9431",
+              "i1265-spawn-3288-9442",
+              "i1265-spawn-2795-4579",
+              "i1265-spawn-2811-4572",
+              "i1265-spawn-2801-4493",
+              "i1265-spawn-2801-4513"
+            ]
+          }
+        },
+        "scenarios": [
+          "I02"
         ],
-        "target": 1265,
-        "targetSource": "castle-wars",
-        "inventory": [
-          {
-            "id": 379,
-            "count": 1
+        "checks": [
+          "handoff-1",
+          "source-castle-wars",
+          "required-items"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "supplyTarget": {
+          "id": 1265,
+          "count": 1,
+          "source": "castle-wars"
+        },
+        "values": {},
+        "seed": 156701043948200,
+        "steps": [
+          "ice-kit"
+        ]
+      },
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "handoff-1": {
+            "next": "rockslide",
+            "source": "castle-wars",
+            "tick": 2929,
+            "lifeId": 1,
+            "itemId": 1265,
+            "position": {
+              "x": 2837,
+              "z": 3517,
+              "level": 0
+            },
+            "mining": 50,
+            "pickaxe": 1265,
+            "meals": 8,
+            "prayer": 43,
+            "freeSlots": 18,
+            "observed": {
+              "stage": 1,
+              "journal": "in-progress",
+              "questPoints": 55,
+              "tile": [
+                2837,
+                3517,
+                0
+              ],
+              "slots": 10,
+              "meals": 8,
+              "prayer": 43,
+              "mining": 50,
+              "gloves": 0,
+              "feather": 0,
+              "pickaxe": 1265,
+              "pack": [
+                [
+                  329,
+                  1
+                ],
+                [
+                  333,
+                  1
+                ],
+                [
+                  361,
+                  1
+                ],
+                [
+                  373,
+                  1
+                ],
+                [
+                  379,
+                  1
+                ],
+                [
+                  385,
+                  1
+                ],
+                [
+                  1265,
+                  1
+                ],
+                [
+                  1891,
+                  1
+                ],
+                [
+                  2142,
+                  1
+                ],
+                [
+                  4067,
+                  1
+                ]
+              ],
+              "worn": []
+            }
           },
-          {
-            "id": 1891,
-            "count": 1
+          "source-castle-wars": {
+            "source": "castle-wars",
+            "itemId": 1265,
+            "toolReceipt": {
+              "kind": "milestone",
+              "name": "requirement-satisfied",
+              "goal": "pickaxe",
+              "itemId": 1265,
+              "source": "castle-wars",
+              "target": 1,
+              "tick": 2530,
+              "carried": 1,
+              "equipped": false,
+              "state": {
+                "tick": 2530,
+                "revision": 2544,
+                "player": {
+                  "x": 2439,
+                  "z": 3088,
+                  "plane": 0,
+                  "hp": 70,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 55
+              }
+            },
+            "gain": {
+              "kind": "milestone",
+              "name": "requirement-source-outcome",
+              "goal": "pickaxe",
+              "itemId": 1265,
+              "source": "castle-wars",
+              "path": [
+                {
+                  "goal": "pickaxe",
+                  "source": "castle-wars"
+                }
+              ],
+              "before": 0,
+              "requested": 1,
+              "state": {
+                "tick": 556,
+                "revision": 569,
+                "player": {
+                  "x": 2425,
+                  "z": 3077,
+                  "plane": 0,
+                  "hp": 70,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 55
+              },
+              "after": 1,
+              "acquired": 1,
+              "remaining": 0,
+              "outcome": "complete",
+              "resultState": {
+                "tick": 2530,
+                "revision": 2544,
+                "player": {
+                  "x": 2439,
+                  "z": 3088,
+                  "plane": 0,
+                  "hp": 70,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": true,
+                "rejected": 0,
+                "questPoints": 55
+              }
+            },
+            "action": {
+              "kind": "action",
+              "name": "interactLoc",
+              "parameters": {
+                "x": 2426,
+                "z": 3077,
+                "locId": 4464,
+                "optionIndex": 1
+              },
+              "target": {
+                "id": 4464,
+                "name": "Table",
+                "x": 2426,
+                "z": 3077,
+                "reachable": true
+              },
+              "option": "Take-from",
+              "before": {
+                "tick": 556,
+                "revision": 569,
+                "player": {
+                  "x": 2425,
+                  "z": 3077,
+                  "plane": 0,
+                  "hp": 70,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 55
+              },
+              "elapsedMs": 12,
+              "after": {
+                "tick": 556,
+                "revision": 569,
+                "player": {
+                  "x": 2425,
+                  "z": 3077,
+                  "plane": 0,
+                  "hp": 70,
+                  "inCombat": false
+                },
+                "modal": -1,
+                "dialog": false,
+                "rejected": 0,
+                "questPoints": 55
+              },
+              "outcome": "dispatched",
+              "resultPhase": "dispatch",
+              "message": "Interacting with loc 4464"
+            },
+            "tick": 2530
           },
-          {
-            "id": 333,
-            "count": 1
-          },
-          {
-            "id": 329,
-            "count": 1
-          },
-          {
-            "id": 361,
-            "count": 1
-          },
-          {
-            "id": 373,
-            "count": 1
-          },
-          {
-            "id": 385,
-            "count": 1
-          },
-          {
-            "id": 2142,
+          "required-items": {
+            "id": 1265,
             "count": 1
           }
+        },
+        "faults": {
+          "I02": {
+            "initial": {
+              "tick": 3,
+              "tile": [
+                2438,
+                3096,
+                0
+              ],
+              "questPoints": 55,
+              "inventory": [
+                {
+                  "slot": 0,
+                  "id": 379,
+                  "name": "Lobster",
+                  "count": 1,
+                  "optionsWithIndex": [
+                    {
+                      "text": "Eat",
+                      "opIndex": 1
+                    }
+                  ]
+                },
+                {
+                  "slot": 1,
+                  "id": 1891,
+                  "name": "Cake",
+                  "count": 1,
+                  "optionsWithIndex": [
+                    {
+                      "text": "Eat",
+                      "opIndex": 1
+                    }
+                  ]
+                },
+                {
+                  "slot": 2,
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1,
+                  "optionsWithIndex": [
+                    {
+                      "text": "Eat",
+                      "opIndex": 1
+                    }
+                  ]
+                },
+                {
+                  "slot": 3,
+                  "id": 329,
+                  "name": "Salmon",
+                  "count": 1,
+                  "optionsWithIndex": [
+                    {
+                      "text": "Eat",
+                      "opIndex": 1
+                    }
+                  ]
+                },
+                {
+                  "slot": 4,
+                  "id": 361,
+                  "name": "Tuna",
+                  "count": 1,
+                  "optionsWithIndex": [
+                    {
+                      "text": "Eat",
+                      "opIndex": 1
+                    }
+                  ]
+                },
+                {
+                  "slot": 5,
+                  "id": 373,
+                  "name": "Swordfish",
+                  "count": 1,
+                  "optionsWithIndex": [
+                    {
+                      "text": "Eat",
+                      "opIndex": 1
+                    }
+                  ]
+                },
+                {
+                  "slot": 6,
+                  "id": 385,
+                  "name": "Shark",
+                  "count": 1,
+                  "optionsWithIndex": [
+                    {
+                      "text": "Eat",
+                      "opIndex": 1
+                    }
+                  ]
+                },
+                {
+                  "slot": 7,
+                  "id": 2142,
+                  "name": "Cooked meat",
+                  "count": 1,
+                  "optionsWithIndex": [
+                    {
+                      "text": "Eat",
+                      "opIndex": 1
+                    }
+                  ]
+                }
+              ],
+              "equipment": []
+            },
+            "earlier": [
+              "pack",
+              "worn",
+              "bank",
+              "reattach",
+              "repair",
+              "spawn-2963-3216",
+              "spawn-3081-3429",
+              "spawn-3009-3342",
+              "spawn-3229-3215",
+              "spawn-3229-3223",
+              "bob",
+              "dwarf",
+              "arhein",
+              "drogo",
+              "aemad",
+              "kortan",
+              "khazard",
+              "bolkoy",
+              "chadwell",
+              "jiminua",
+              "obli",
+              "taxfree",
+              "nurmof",
+              "rock-crab",
+              "spawn-3288-9431",
+              "spawn-3288-9442"
+            ],
+            "isolation": [
+              {
+                "kind": "check",
+                "name": "heroes-pickaxe-isolation",
+                "itemId": 1265,
+                "unavailable": [
+                  "i1265-bank",
+                  "i1265-reattach",
+                  "i1265-repair",
+                  "i1265-spawn-2963-3216",
+                  "i1265-spawn-3081-3429",
+                  "i1265-spawn-3009-3342",
+                  "i1265-spawn-3229-3215",
+                  "i1265-spawn-3229-3223",
+                  "i1265-bob",
+                  "i1265-dwarf",
+                  "i1265-arhein",
+                  "i1265-drogo",
+                  "i1265-aemad",
+                  "i1265-kortan",
+                  "i1265-khazard",
+                  "i1265-bolkoy",
+                  "i1265-chadwell",
+                  "i1265-jiminua",
+                  "i1265-obli",
+                  "i1265-taxfree",
+                  "i1265-nurmof",
+                  "i1265-rock-crab",
+                  "i1265-spawn-3288-9431",
+                  "i1265-spawn-3288-9442",
+                  "i1265-spawn-2795-4579",
+                  "i1265-spawn-2811-4572",
+                  "i1265-spawn-2801-4493",
+                  "i1265-spawn-2801-4513"
+                ],
+                "tick": 556
+              }
+            ],
+            "match": {
+              "clients": {
+                "name": "heroes-castle-clients",
+                "hero": {
+                  "steps": [
+                    {
+                      "step": "waiting",
+                      "tick": 25,
+                      "lifeId": 1,
+                      "tile": [
+                        2378,
+                        9485,
+                        0
+                      ],
+                      "cloak": 4041,
+                      "ticket": 0
+                    },
+                    {
+                      "step": "active",
+                      "tick": 529,
+                      "lifeId": 1,
+                      "tile": [
+                        2431,
+                        3078,
+                        1
+                      ],
+                      "cloak": 4041,
+                      "ticket": 0
+                    },
+                    {
+                      "step": "barrier",
+                      "tick": 535,
+                      "lifeId": 1,
+                      "tile": [
+                        2422,
+                        3076,
+                        1
+                      ],
+                      "cloak": 4041,
+                      "ticket": 0
+                    },
+                    {
+                      "step": "stairs",
+                      "tick": 539,
+                      "lifeId": 1,
+                      "tile": [
+                        2419,
+                        3077,
+                        0
+                      ],
+                      "cloak": 4041,
+                      "ticket": 0
+                    },
+                    {
+                      "step": "table",
+                      "tick": 547,
+                      "lifeId": 1,
+                      "tile": [
+                        2425,
+                        3077,
+                        0
+                      ],
+                      "cloak": 4041,
+                      "ticket": 0
+                    }
+                  ],
+                  "clicks": [
+                    {
+                      "kind": "action",
+                      "name": "interactLoc",
+                      "parameters": {
+                        "x": 2436,
+                        "z": 3096,
+                        "locId": 4387,
+                        "optionIndex": 1
+                      },
+                      "target": {
+                        "id": 4387,
+                        "name": "Saradomin Portal",
+                        "x": 2436,
+                        "z": 3096,
+                        "reachable": true
+                      },
+                      "option": "Enter",
+                      "before": {
+                        "tick": 23,
+                        "revision": 23,
+                        "player": {
+                          "x": 2438,
+                          "z": 3096,
+                          "plane": 0,
+                          "hp": 70,
+                          "inCombat": false
+                        },
+                        "modal": -1,
+                        "dialog": false,
+                        "rejected": 0,
+                        "questPoints": 55
+                      },
+                      "elapsedMs": 19,
+                      "after": {
+                        "tick": 23,
+                        "revision": 23,
+                        "player": {
+                          "x": 2438,
+                          "z": 3096,
+                          "plane": 0,
+                          "hp": 70,
+                          "inCombat": false
+                        },
+                        "modal": -1,
+                        "dialog": false,
+                        "rejected": 0,
+                        "questPoints": 55
+                      },
+                      "outcome": "dispatched",
+                      "resultPhase": "dispatch",
+                      "message": "Interacting with loc 4387"
+                    },
+                    {
+                      "kind": "action",
+                      "name": "interactLoc",
+                      "parameters": {
+                        "x": 2422,
+                        "z": 3076,
+                        "locId": 4469,
+                        "optionIndex": 1
+                      },
+                      "target": {
+                        "id": 4469,
+                        "name": "Energy Barrier",
+                        "x": 2422,
+                        "z": 3076,
+                        "reachable": true
+                      },
+                      "option": "Pass",
+                      "before": {
+                        "tick": 529,
+                        "revision": 531,
+                        "player": {
+                          "x": 2431,
+                          "z": 3078,
+                          "plane": 1,
+                          "hp": 70,
+                          "inCombat": false
+                        },
+                        "modal": -1,
+                        "dialog": false,
+                        "rejected": 0,
+                        "questPoints": 55
+                      },
+                      "elapsedMs": 18,
+                      "after": {
+                        "tick": 529,
+                        "revision": 531,
+                        "player": {
+                          "x": 2431,
+                          "z": 3078,
+                          "plane": 1,
+                          "hp": 70,
+                          "inCombat": false
+                        },
+                        "modal": -1,
+                        "dialog": false,
+                        "rejected": 0,
+                        "questPoints": 55
+                      },
+                      "outcome": "dispatched",
+                      "resultPhase": "dispatch",
+                      "message": "Interacting with loc 4469"
+                    },
+                    {
+                      "kind": "action",
+                      "name": "interactLoc",
+                      "parameters": {
+                        "x": 2419,
+                        "z": 3080,
+                        "locId": 4415,
+                        "optionIndex": 1
+                      },
+                      "target": {
+                        "id": 4415,
+                        "name": "Staircase",
+                        "x": 2419,
+                        "z": 3080,
+                        "reachable": true
+                      },
+                      "option": "Climb",
+                      "before": {
+                        "tick": 535,
+                        "revision": 539,
+                        "player": {
+                          "x": 2422,
+                          "z": 3076,
+                          "plane": 1,
+                          "hp": 70,
+                          "inCombat": false
+                        },
+                        "modal": -1,
+                        "dialog": false,
+                        "rejected": 0,
+                        "questPoints": 55
+                      },
+                      "elapsedMs": 22,
+                      "after": {
+                        "tick": 535,
+                        "revision": 539,
+                        "player": {
+                          "x": 2422,
+                          "z": 3076,
+                          "plane": 1,
+                          "hp": 70,
+                          "inCombat": false
+                        },
+                        "modal": -1,
+                        "dialog": false,
+                        "rejected": 0,
+                        "questPoints": 55
+                      },
+                      "outcome": "dispatched",
+                      "resultPhase": "dispatch",
+                      "message": "Interacting with loc 4415"
+                    }
+                  ]
+                },
+                "rival": {
+                  "steps": [
+                    {
+                      "step": "waiting",
+                      "tick": 11,
+                      "lifeId": 1,
+                      "tile": [
+                        2421,
+                        9529,
+                        0
+                      ],
+                      "cloak": 4042,
+                      "ticket": 0
+                    },
+                    {
+                      "step": "active",
+                      "tick": 515,
+                      "lifeId": 1,
+                      "tile": [
+                        2375,
+                        3127,
+                        1
+                      ],
+                      "cloak": 4042,
+                      "ticket": 0
+                    },
+                    {
+                      "step": "draw",
+                      "tick": 2516,
+                      "lifeId": 1,
+                      "tile": [
+                        2443,
+                        3091,
+                        0
+                      ],
+                      "cloak": 0,
+                      "ticket": 1
+                    }
+                  ],
+                  "clicks": [
+                    {
+                      "kind": "action",
+                      "name": "interactLoc",
+                      "parameters": {
+                        "x": 2436,
+                        "z": 3082,
+                        "locId": 4388,
+                        "optionIndex": 1
+                      },
+                      "target": {
+                        "id": 4388,
+                        "name": "Zamorak Portal",
+                        "x": 2436,
+                        "z": 3082,
+                        "reachable": true
+                      },
+                      "option": "Enter",
+                      "before": {
+                        "tick": 9,
+                        "revision": 9,
+                        "player": {
+                          "x": 2438,
+                          "z": 3082,
+                          "plane": 0,
+                          "hp": 70,
+                          "inCombat": false
+                        },
+                        "modal": -1,
+                        "dialog": false,
+                        "rejected": 0,
+                        "questPoints": 0
+                      },
+                      "elapsedMs": 20,
+                      "after": {
+                        "tick": 9,
+                        "revision": 9,
+                        "player": {
+                          "x": 2438,
+                          "z": 3082,
+                          "plane": 0,
+                          "hp": 70,
+                          "inCombat": false
+                        },
+                        "modal": -1,
+                        "dialog": false,
+                        "rejected": 0,
+                        "questPoints": 0
+                      },
+                      "outcome": "dispatched",
+                      "resultPhase": "dispatch",
+                      "message": "Interacting with loc 4388"
+                    }
+                  ]
+                },
+                "tableTick": 547
+              },
+              "judge": [
+                {
+                  "name": "heroes-castle-match",
+                  "event": "warmup",
+                  "tick": 40,
+                  "clock": 1,
+                  "session": 0,
+                  "hero": {
+                    "tile": [
+                      2378,
+                      9485,
+                      0
+                    ],
+                    "team": 0,
+                    "timer": 0,
+                    "sara": 1,
+                    "zam": 0,
+                    "pick": 0,
+                    "ticket": 0
+                  },
+                  "opponent": {
+                    "tile": [
+                      2421,
+                      9529,
+                      0
+                    ],
+                    "team": 1,
+                    "timer": 0,
+                    "sara": 0,
+                    "zam": 1,
+                    "pick": 0,
+                    "ticket": 0
+                  },
+                  "players": 2,
+                  "stage": 1
+                },
+                {
+                  "name": "heroes-castle-match",
+                  "event": "started",
+                  "tick": 540,
+                  "clock": 101,
+                  "session": 3039,
+                  "hero": {
+                    "tile": [
+                      2431,
+                      3078,
+                      1
+                    ],
+                    "team": 0,
+                    "timer": 25,
+                    "sara": 1,
+                    "zam": 0,
+                    "pick": 0,
+                    "ticket": 0
+                  },
+                  "opponent": {
+                    "tile": [
+                      2375,
+                      3127,
+                      1
+                    ],
+                    "team": 1,
+                    "timer": 25,
+                    "sara": 0,
+                    "zam": 1,
+                    "pick": 0,
+                    "ticket": 0
+                  },
+                  "players": 2,
+                  "stage": 1
+                },
+                {
+                  "name": "heroes-castle-match",
+                  "event": "ready",
+                  "tick": 559,
+                  "clock": 104,
+                  "session": 3039,
+                  "hero": {
+                    "tile": [
+                      2425,
+                      3077,
+                      0
+                    ],
+                    "team": 0,
+                    "timer": 20,
+                    "sara": 1,
+                    "zam": 0,
+                    "pick": 0,
+                    "ticket": 0
+                  },
+                  "opponent": {
+                    "tile": [
+                      2375,
+                      3127,
+                      1
+                    ],
+                    "team": 1,
+                    "timer": 20,
+                    "sara": 0,
+                    "zam": 1,
+                    "pick": 0,
+                    "ticket": 0
+                  },
+                  "players": 2,
+                  "stage": 1
+                },
+                {
+                  "name": "heroes-castle-match",
+                  "event": "acquired",
+                  "tick": 570,
+                  "clock": 107,
+                  "session": 3039,
+                  "hero": {
+                    "tile": [
+                      2425,
+                      3077,
+                      0
+                    ],
+                    "team": 0,
+                    "timer": 20,
+                    "sara": 1,
+                    "zam": 0,
+                    "pick": 1,
+                    "ticket": 0
+                  },
+                  "opponent": {
+                    "tile": [
+                      2375,
+                      3127,
+                      1
+                    ],
+                    "team": 1,
+                    "timer": 20,
+                    "sara": 0,
+                    "zam": 1,
+                    "pick": 0,
+                    "ticket": 0
+                  },
+                  "players": 2,
+                  "stage": 1
+                },
+                {
+                  "name": "heroes-castle-match",
+                  "event": "late",
+                  "tick": 2435,
+                  "clock": 480,
+                  "session": 3039,
+                  "hero": {
+                    "tile": [
+                      2425,
+                      3077,
+                      0
+                    ],
+                    "team": 0,
+                    "timer": 2,
+                    "sara": 1,
+                    "zam": 0,
+                    "pick": 1,
+                    "ticket": 0
+                  },
+                  "opponent": {
+                    "tile": [
+                      2375,
+                      3127,
+                      1
+                    ],
+                    "team": 1,
+                    "timer": 2,
+                    "sara": 0,
+                    "zam": 1,
+                    "pick": 0,
+                    "ticket": 0
+                  },
+                  "players": 2,
+                  "stage": 1
+                },
+                {
+                  "name": "heroes-castle-match",
+                  "event": "ended",
+                  "tick": 2540,
+                  "clock": 1,
+                  "session": 3039,
+                  "hero": {
+                    "tile": [
+                      2439,
+                      3088,
+                      0
+                    ],
+                    "team": -1,
+                    "timer": 0,
+                    "sara": 0,
+                    "zam": 0,
+                    "pick": 1,
+                    "ticket": 1
+                  },
+                  "opponent": {
+                    "tile": [
+                      2443,
+                      3091,
+                      0
+                    ],
+                    "team": -1,
+                    "timer": 0,
+                    "sara": 0,
+                    "zam": 0,
+                    "pick": 0,
+                    "ticket": 1
+                  },
+                  "players": 2,
+                  "stage": 1
+                }
+              ],
+              "table": {
+                "kind": "action",
+                "name": "interactLoc",
+                "parameters": {
+                  "x": 2426,
+                  "z": 3077,
+                  "locId": 4464,
+                  "optionIndex": 1
+                },
+                "target": {
+                  "id": 4464,
+                  "name": "Table",
+                  "x": 2426,
+                  "z": 3077,
+                  "reachable": true
+                },
+                "option": "Take-from",
+                "before": {
+                  "tick": 556,
+                  "revision": 569,
+                  "player": {
+                    "x": 2425,
+                    "z": 3077,
+                    "plane": 0,
+                    "hp": 70,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 55
+                },
+                "elapsedMs": 12,
+                "after": {
+                  "tick": 556,
+                  "revision": 569,
+                  "player": {
+                    "x": 2425,
+                    "z": 3077,
+                    "plane": 0,
+                    "hp": 70,
+                    "inCombat": false
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 0,
+                  "questPoints": 55
+                },
+                "outcome": "dispatched",
+                "resultPhase": "dispatch",
+                "message": "Interacting with loc 4464"
+              }
+            }
+          }
+        },
+        "handoffs": [
+          {
+            "step": "ice-kit",
+            "tick": 2929,
+            "evidence": {
+              "next": "rockslide",
+              "source": "castle-wars",
+              "tick": 2929,
+              "lifeId": 1,
+              "itemId": 1265,
+              "position": {
+                "x": 2837,
+                "z": 3517,
+                "level": 0
+              },
+              "mining": 50,
+              "pickaxe": 1265,
+              "meals": 8,
+              "prayer": 43,
+              "freeSlots": 18,
+              "observed": {
+                "stage": 1,
+                "journal": "in-progress",
+                "questPoints": 55,
+                "tile": [
+                  2837,
+                  3517,
+                  0
+                ],
+                "slots": 10,
+                "meals": 8,
+                "prayer": 43,
+                "mining": 50,
+                "gloves": 0,
+                "feather": 0,
+                "pickaxe": 1265,
+                "pack": [
+                  [
+                    329,
+                    1
+                  ],
+                  [
+                    333,
+                    1
+                  ],
+                  [
+                    361,
+                    1
+                  ],
+                  [
+                    373,
+                    1
+                  ],
+                  [
+                    379,
+                    1
+                  ],
+                  [
+                    385,
+                    1
+                  ],
+                  [
+                    1265,
+                    1
+                  ],
+                  [
+                    1891,
+                    1
+                  ],
+                  [
+                    2142,
+                    1
+                  ],
+                  [
+                    4067,
+                    1
+                  ]
+                ],
+                "worn": []
+              }
+            }
+          }
         ],
-        "equipment": [],
-        "bank": [],
-        "skills": {
-          "Mining": 50,
-          "Prayer": 43
-        },
-        "position": {
-          "x": 2438,
-          "z": 3096,
-          "level": 0
-        },
-        "varps": {
-          "188": 1
-        },
-        "coins": 0,
-        "unproven": [],
-        "stimulus": {
-          "kind": "active-match",
-          "table": 4464
-        },
-        "pickaxeOptions": {
-          "itemId": 1265,
-          "unavailable": [
-            "i1265-bank",
-            "i1265-reattach",
-            "i1265-repair",
-            "i1265-spawn-2963-3216",
-            "i1265-spawn-3081-3429",
-            "i1265-spawn-3009-3342",
-            "i1265-spawn-3229-3215",
-            "i1265-spawn-3229-3223",
-            "i1265-bob",
-            "i1265-dwarf",
-            "i1265-arhein",
-            "i1265-drogo",
-            "i1265-aemad",
-            "i1265-kortan",
-            "i1265-khazard",
-            "i1265-bolkoy",
-            "i1265-chadwell",
-            "i1265-jiminua",
-            "i1265-obli",
-            "i1265-taxfree",
-            "i1265-nurmof",
-            "i1265-rock-crab",
-            "i1265-spawn-3288-9431",
-            "i1265-spawn-3288-9442",
-            "i1265-spawn-2795-4579",
-            "i1265-spawn-2811-4572",
-            "i1265-spawn-2801-4493",
-            "i1265-spawn-2801-4513"
-          ]
+        "plannedStops": {}
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            2837,
+            3517,
+            0
+          ],
+          "slots": 10,
+          "meals": 8,
+          "prayer": 43,
+          "mining": 50,
+          "gloves": 0,
+          "feather": 0,
+          "pickaxe": 1265,
+          "pack": [
+            [
+              329,
+              1
+            ],
+            [
+              333,
+              1
+            ],
+            [
+              361,
+              1
+            ],
+            [
+              373,
+              1
+            ],
+            [
+              379,
+              1
+            ],
+            [
+              385,
+              1
+            ],
+            [
+              1265,
+              1
+            ],
+            [
+              1891,
+              1
+            ],
+            [
+              2142,
+              1
+            ],
+            [
+              4067,
+              1
+            ]
+          ],
+          "worn": []
         }
       },
-      "scenarios": [
-        "I02"
+      "elapsedSeconds": 1186.48,
+      "scriptExits": [
+        {
+          "script": "control/bench/projects/heroes-quest/castle-match.ts",
+          "log": "castle-entry.log",
+          "exit": 0
+        },
+        {
+          "script": "control/tasks/quests/heroes-quest.ts",
+          "log": "task.log",
+          "exit": 0
+        },
+        {
+          "script": "control/bench/script-project/logout.ts",
+          "log": "logout.log",
+          "exit": 0
+        }
       ],
-      "checks": [
-        "handoff-1",
-        "source-castle-wars",
-        "required-items"
+      "frames": {
+        "initial": {
+          "tick": 3,
+          "tile": [
+            2438,
+            3096,
+            0
+          ],
+          "journal": "in-progress",
+          "points": 55,
+          "slots": 8,
+          "dialog": false,
+          "modal": -1
+        },
+        "final": {
+          "tick": 2929,
+          "tile": [
+            2837,
+            3517,
+            0
+          ],
+          "journal": "in-progress",
+          "points": 55,
+          "slots": 10,
+          "dialog": false,
+          "modal": -1
+        },
+        "reloaded": {
+          "tick": 3,
+          "tile": [
+            2837,
+            3517,
+            0
+          ],
+          "journal": "in-progress",
+          "points": 55,
+          "slots": 10,
+          "dialog": false,
+          "modal": -1
+        }
+      },
+      "audit": [
+        {
+          "kind": "action",
+          "name": "interactLoc",
+          "tick": 23,
+          "outcome": "dispatched",
+          "option": "Enter"
+        },
+        {
+          "kind": "action",
+          "name": "interactLoc",
+          "tick": 529,
+          "outcome": "dispatched",
+          "option": "Pass"
+        },
+        {
+          "kind": "action",
+          "name": "interactLoc",
+          "tick": 535,
+          "outcome": "dispatched",
+          "option": "Climb"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 539,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 539,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 542,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 544,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 544,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 547,
+          "outcome": "complete"
+        },
+        {
+          "kind": "phase",
+          "name": "heroes-preflight",
+          "tick": null
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "check",
+          "name": "heroes-entry",
+          "tick": 551
+        },
+        {
+          "kind": "milestone",
+          "name": "heroes-preflight-result",
+          "tick": 552,
+          "step": "resume",
+          "questPoints": 55,
+          "journal": "in-progress"
+        },
+        {
+          "kind": "phase",
+          "name": "heroes-accept",
+          "tick": 552
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "action",
+          "name": "clickComponent",
+          "tick": 552,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "check",
+          "name": "quest-journal-read",
+          "tick": null,
+          "outcome": "complete",
+          "component": 7363
+        },
+        {
+          "kind": "action",
+          "name": "closeModal",
+          "tick": 554,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "milestone",
+          "name": "heroes-accepted",
+          "tick": 556,
+          "journal": "in-progress"
+        },
+        {
+          "kind": "phase",
+          "name": "heroes-ice-kit",
+          "tick": 556
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "check",
+          "name": "heroes-pickaxe-isolation",
+          "tick": 556
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source-skipped",
+          "tick": 556,
+          "reason": "Isolated I02 route"
+        },
+        {
+          "kind": "phase",
+          "name": "pickaxe-acquisition",
+          "tick": 556
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source",
+          "tick": 556
+        },
+        {
+          "kind": "action",
+          "name": "interactLoc",
+          "tick": 556,
+          "outcome": "dispatched",
+          "option": "Take-from"
+        },
+        {
+          "kind": "check",
+          "name": "state-observation",
+          "tick": 558,
+          "outcome": "timeout"
+        },
+        {
+          "kind": "phase",
+          "name": "pickaxe-waiting",
+          "tick": null
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "milestone",
+          "name": "requirement-source-outcome",
+          "tick": 556,
+          "outcome": "complete"
+        },
+        {
+          "kind": "milestone",
+          "name": "requirement-satisfied",
+          "tick": 2530
+        },
+        {
+          "kind": "milestone",
+          "name": "requirement-satisfied",
+          "tick": 2530
+        },
+        {
+          "kind": "milestone",
+          "name": "quest-meal-loadout",
+          "tick": 2530
+        },
+        {
+          "kind": "phase",
+          "name": "heroes-ice-approach",
+          "tick": null
+        },
+        {
+          "kind": "task-event",
+          "name": "fleet-activity",
+          "tick": null
+        },
+        {
+          "kind": "task-event",
+          "name": "toolkit-planner-cold-started",
+          "tick": null
+        },
+        {
+          "kind": "task-event",
+          "name": "toolkit-planner-cold-finished",
+          "tick": null,
+          "outcome": "replied"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 2538,
+          "outcome": "dispatched",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 2539,
+          "outcome": "failed",
+          "reason": "client_rejected",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "action",
+          "name": "clickDialogOption",
+          "tick": 2540,
+          "outcome": "failed",
+          "reason": "client_rejected",
+          "option": "Click here to continue"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2540,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "interactLoc",
+          "tick": 2542,
+          "outcome": "dispatched",
+          "option": "Open"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2546,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2547,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2551,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2551,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2553,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2553,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2562,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2565,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2565,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2569,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2573,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2573,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2579,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2579,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2583,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2585,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2587,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2590,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2590,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2592,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2594,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2598,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2598,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2600,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2602,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2602,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2603,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2607,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2609,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2611,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2616,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2618,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2621,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2621,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2622,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2624,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2626,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2626,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2629,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2629,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2630,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2633,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2633,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2634,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2636,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2638,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2640,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2642,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2642,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2644,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2644,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2646,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2646,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2648,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2655,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2655,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2657,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2657,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2662,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2664,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2664,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2667,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2669,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2675,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2675,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2677,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2683,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2683,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2686,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2686,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2689,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2692,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2692,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2696,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2699,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2702,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2702,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2703,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2708,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2708,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2711,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2711,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2722,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2722,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2725,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2728,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2730,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2730,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2743,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2743,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2752,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2752,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2755,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2757,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2757,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2761,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2763,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2766,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2766,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2768,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2768,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2769,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2771,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2771,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2774,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2777,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2777,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2784,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2786,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2786,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2788,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2788,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2802,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2805,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2807,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2807,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2809,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2812,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2814,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2820,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2822,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2824,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2829,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2831,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2831,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2833,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2833,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2836,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2836,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2847,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2847,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2848,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2848,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2850,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2850,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "setback",
+          "name": "travel-waypoint-stalled",
+          "tick": 2865
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2865,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2867,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2867,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2871,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2871,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2873,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2875,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2878,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2878,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2879,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2879,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2880,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2880,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2882,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2888,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2888,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2890,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2890,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2894,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2894,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2895,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2897,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2902,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2902,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2903,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2903,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2906,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2906,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2908,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2908,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2910,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2910,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2912,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2912,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2915,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2915,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2918,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2918,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2920,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2922,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2924,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "action",
+          "name": "walkTo",
+          "tick": 2926,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "check",
+          "name": "travel-route-outcome",
+          "tick": 2928,
+          "outcome": "complete"
+        },
+        {
+          "kind": "check",
+          "name": "quest-travel",
+          "tick": 2530,
+          "outcome": "complete"
+        },
+        {
+          "kind": "check",
+          "name": "heroes-ice-position",
+          "tick": 2929
+        },
+        {
+          "kind": "decision",
+          "name": "heroes-ice-kit-route",
+          "tick": 2929
+        },
+        {
+          "kind": "milestone",
+          "name": "heroes-ice-kit-ready",
+          "tick": 2929
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 2929,
+          "outcome": "complete"
+        },
+        {
+          "kind": "action",
+          "name": "clickComponent",
+          "tick": 2935,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "tick": 2935,
+          "outcome": "complete"
+        }
       ],
-      "reloadChecks": [
-        "saved-checkpoint"
-      ],
-      "supplyTarget": {
-        "id": 1265,
-        "count": 1,
-        "source": "castle-wars"
-      },
-      "values": {},
-      "seed": 156701043948200,
-      "steps": [
-        "ice-kit"
-      ]
-    },
-    "engineEvents": [
-      {
-        "name": "heroes-castle-match",
-        "event": "warmup",
-        "tick": 40,
-        "clock": 1,
-        "session": 0,
-        "hero": {
-          "tile": [
-            2378,
-            9485,
-            0
-          ],
-          "team": 0,
-          "timer": 0,
-          "sara": 1,
-          "zam": 0,
-          "pick": 0,
-          "ticket": 0
-        },
-        "opponent": {
-          "tile": [
-            2421,
-            9529,
-            0
-          ],
-          "team": 1,
-          "timer": 0,
-          "sara": 0,
-          "zam": 1,
-          "pick": 0,
-          "ticket": 0
-        },
-        "players": 2,
-        "stage": 1
-      },
-      {
-        "name": "heroes-castle-match",
-        "event": "started",
-        "tick": 540,
-        "clock": 101,
-        "session": 3039,
-        "hero": {
-          "tile": [
-            2431,
-            3078,
-            1
-          ],
-          "team": 0,
-          "timer": 25,
-          "sara": 1,
-          "zam": 0,
-          "pick": 0,
-          "ticket": 0
-        },
-        "opponent": {
-          "tile": [
-            2375,
-            3127,
-            1
-          ],
-          "team": 1,
-          "timer": 25,
-          "sara": 0,
-          "zam": 1,
-          "pick": 0,
-          "ticket": 0
-        },
-        "players": 2,
-        "stage": 1
-      },
-      {
-        "name": "heroes-castle-match",
-        "event": "ready",
-        "tick": 559,
-        "clock": 104,
-        "session": 3039,
-        "hero": {
-          "tile": [
-            2425,
-            3077,
-            0
-          ],
-          "team": 0,
-          "timer": 20,
-          "sara": 1,
-          "zam": 0,
-          "pick": 0,
-          "ticket": 0
-        },
-        "opponent": {
-          "tile": [
-            2375,
-            3127,
-            1
-          ],
-          "team": 1,
-          "timer": 20,
-          "sara": 0,
-          "zam": 1,
-          "pick": 0,
-          "ticket": 0
-        },
-        "players": 2,
-        "stage": 1
-      },
-      {
-        "name": "heroes-castle-match",
-        "event": "acquired",
-        "tick": 570,
-        "clock": 107,
-        "session": 3039,
-        "hero": {
-          "tile": [
-            2425,
-            3077,
-            0
-          ],
-          "team": 0,
-          "timer": 20,
-          "sara": 1,
-          "zam": 0,
-          "pick": 1,
-          "ticket": 0
-        },
-        "opponent": {
-          "tile": [
-            2375,
-            3127,
-            1
-          ],
-          "team": 1,
-          "timer": 20,
-          "sara": 0,
-          "zam": 1,
-          "pick": 0,
-          "ticket": 0
-        },
-        "players": 2,
-        "stage": 1
-      }
-    ],
-    "audit": [],
-    "initialSaveSha256": "c9c726dfb19c1918866b2b7ae8796fefd367ad1fef8ebd50a6c679be9143113d"
-  }
+      "checkpointHeader": "2004000a",
+      "matchesSeedFile": false
+    }
+  ]
 }

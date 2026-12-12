@@ -1,5 +1,29 @@
 # Heroes’ Quest test results
 
+<!-- campaign ice-kit-castle2 -->
+## [Ice kit · castle2](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-castle2.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `138362884145047` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-castle2 -->
+
+<!-- campaign preflight--accept-rp8277472082445944 -->
+## [Preflight through acceptance · rp8277472082445944](../stage-reports/preflight--accept.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight--accept-rp8277472082445944.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `155616524585165` · Bun 1.3.14 · 400 ms ticks.
+<!-- end preflight--accept-rp8277472082445944 -->
+
+<!-- campaign preflight--accept-rp852887566430338 -->
+## [Preflight through acceptance · rp852887566430338](../stage-reports/preflight--accept.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/preflight--accept-rp852887566430338.json) · candidate `99cb0ec1989ed956c64b5a5dc2812aa5dbd8ea90` · seed `155616524585165` · Bun 1.3.14 · 400 ms ticks.
+<!-- end preflight--accept-rp852887566430338 -->
+
 <!-- campaign accept-a8 -->
 ## [Apply to Achietties · a8](../stage-reports/accept.md)
 
@@ -38,15 +62,7 @@
 
 
 
-<!-- campaign ice-kit-castle2 -->
-## Ice kit · castle2
 
-**In progress. Zero fresh credit.** No verified handoff or reload.
-
-[Partial evidence](../evidence/ice-kit-castle2.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · campaign 138362884145047 · i1265-castle-wars · fixture 156701043948200.
-
-The match started at engine tick 540. The player reached the table without a pickaxe. By 570 only the player held bronze pickaxe 1265. Match completion, tickets and departure pending.
-<!-- end ice-kit-castle2 -->
 
 <!-- campaign ice-kit-iron4 -->
 ## Ice kit · iron4

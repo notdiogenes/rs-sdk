@@ -224,3 +224,13 @@ The [route](../../../tasks/quests/heroes-quest/ice-lair.ts) follows the [ladder 
 The [tests](../../../tasks/quests/heroes-quest/ice-lair.test.ts) cover the five transitions, interrupted observations, re-entry along the route, returns from three side tunnels, lost supplies, a change of life and protection before the chamber. All 13 passed with 101 assertions. TypeScript reported zero diagnostics for the two files. Run `RS_ACTIVITY_AUDIT=1 bun test control/tasks/quests/heroes-quest/ice-lair.test.ts`.
 
 The controller still stops after the rockslide. Integrating the lair requires resupply handling and a new round of gameplay checks. No live traversal or gate credit.
+
+## Original pair seeds on 99cb0ec
+
+Using the [original fixture order](#opening-pair-replays-on-a192f57), the [missed conversation](evidence/preflight--accept-rp852887566430338.json) recorded preflight at 9 and acceptance at 39. [Clean entry](evidence/preflight--accept-rp8277472082445944.json) recorded them at 8 and 34. Both reloaded at J1 with 55 points. Neither replay contributes to the fresh count.
+
+## Draw and complete loss on a192f57
+
+[Castle Wars](evidence/ice-kit-castle2.json) recorded a draw from engine ticks 540 to 2540. Both players received one ticket. Only the player retained 1265. The return to the mountain finished at client tick 2929. Reload retained the bronze pickaxe, ticket 4067, eight meals, J1 and 55 points.
+
+[Complete loss](evidence/ice-kit-loss2.json) recorded one controller invocation, a death at client tick 113 and an empty bank and pack on revival. The player recovered a bronze pickaxe, earned 441 coins, spent 153 on three cakes and used the bakery stall for five more. Reload retained 288 coins, eight meals, the pickaxe, J1 and 55 points. Both results predate the tool source fix.

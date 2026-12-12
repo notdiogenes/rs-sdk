@@ -1,5 +1,19 @@
 # Ice kit
 
+<!-- campaign ice-kit-castle2 -->
+## Ice kit · castle2
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-castle2.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · seed `138362884145047` · Bun 1.3.14 · 400 ms ticks.
+
+### [I02](../test-reports/I02.md)
+
+| Case | Seed | Seconds | Intent and observed result |
+| --- | --- | --- | --- |
+| i1265-castle-wars · fixed setup | 156701043948200 | 1186.48 | The judge started the match at 540. The player reached the table empty at 559 and held the only 1265 by 570. Verified both players through the draw, retained the bronze pickaxe and reached the slide at client tick 2929. Reload confirmed the handoff. |
+<!-- end ice-kit-castle2 -->
+
 <!-- campaign ice-kit-citizen3 -->
 ## Ice kit · citizen3
 
@@ -54,15 +68,7 @@
 | ice-death-total-empty · phoenix | 209507206275072 | 1362.12 | Death at 113, respawn at 120, empty bank, no gear or pack items. Picked up 1265 at 654 and earned 441 coins. The baker sold three cakes for 153. Switched to the stall for the five still missing. Reached eight meals at 3175, then the slide at 3370. One invocation. Reload confirmed J1 with 55 points and unchanged gear and pack. |
 <!-- end ice-kit-loss2 -->
 
-<!-- campaign ice-kit-castle2 -->
-## Ice kit · castle2
 
-**In progress. Zero fresh credit.** No verified handoff or reload.
-
-[Partial evidence](../evidence/ice-kit-castle2.json) · candidate `a192f5748509e0238e08b857d65416f7636b80a5` · campaign 138362884145047 · i1265-castle-wars · fixture 156701043948200.
-
-The match started at engine tick 540. The player reached the table without a pickaxe. By 570 only the player held bronze pickaxe 1265. Match completion, tickets and departure pending.
-<!-- end ice-kit-castle2 -->
 
 <!-- campaign ice-kit-iron4 -->
 ## Ice kit · iron4
