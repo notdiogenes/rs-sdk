@@ -1,5 +1,37 @@
 # Heroes’ Quest test results
 
+<!-- campaign ice-kit-purse -->
+## [Ice kit · purse](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-purse.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `151090084698025` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-purse -->
+
+<!-- campaign ice-kit-guild -->
+## [Ice kit · guild](../stage-reports/ice-kit.md)
+
+**Diagnostic replay, zero fresh credit.** 1 passed, 0 expected refusals, 0 failures, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-guild.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `180486114475335` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-guild -->
+
+<!-- campaign ice-kit-loss -->
+## [Ice kit · loss](../stage-reports/ice-kit.md)
+
+**Gate reset to 0/10.** 0 passed, 0 expected refusals, 1 failure, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-loss.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `171584770736408` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-loss -->
+
+<!-- campaign ice-kit-castle -->
+## [Ice kit · castle](../stage-reports/ice-kit.md)
+
+**Gate reset to 0/10.** 0 passed, 0 expected refusals, 1 failure, 0 outstanding.
+
+[Receipts and checksums](../evidence/ice-kit-castle.json) · candidate `e111c59fd8cadbc1b22fa6af98da70dfe7bb415d` · seed `138362884145047` · Bun 1.3.14 · 400 ms ticks.
+<!-- end ice-kit-castle -->
+
 <!-- campaign ice-kit-pot -->
 ## [Ice kit · pot](../stage-reports/ice-kit.md)
 
