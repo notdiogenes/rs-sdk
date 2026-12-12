@@ -872,7 +872,7 @@ Verify — Recount after use or loss. Verify eight mixed meals, then the ice rou
 | 2 | bank | Withdraw only the deficit. Make space first. | No carried or worn stock. Reconcile a short withdrawal. | 1944-bank | Pending |
 | 3 | spawn-3226-3301 | Plane 0, (3226, 3301), accessible unclaimed spawn and return. | Disable through bank. | 1944-spawn-3226-3301 | Pending |
 | 4 | spawn-3229-3299 | Plane 0, (3229, 3299), accessible unclaimed spawn and return. | Disable through spawn-3226-3301. | 1944-spawn-3229-3299 | Pending |
-| 5 | spawn-2851-3372 | Plane 0, (2851, 3372), accessible unclaimed spawn and return. | Disable through spawn-3229-3299. | 1944-spawn-2851-3372 | [Probe fail · 62260052496281](evidence/ice-kit-ice-t14b/001.json) |
+| 5 | spawn-2851-3372 | Plane 0, (2851, 3372), accessible unclaimed spawn and return. | Disable through spawn-3229-3299. | 1944-spawn-2851-3372 | [Probe fail · 62260052496281](evidence/ice-kit-ice-t14b/001.json) · [Replay pass · 62260052496281](evidence/ice-kit-ice-t19b/001.json) |
 | 6 | spawn-2852-3369 | Plane 0, (2852, 3369), accessible unclaimed spawn and return. | Disable through spawn-2851-3372. | 1944-spawn-2852-3369 | Pending |
 | 7 | spawn-2853-3370 | Plane 0, (2853, 3370), accessible unclaimed spawn and return. | Disable through spawn-2852-3369. | 1944-spawn-2853-3370 | Pending |
 | 8 | spawn-3016-3295 | Plane 0, (3016, 3295), accessible unclaimed spawn and return. | Disable through spawn-2853-3370. | 1944-spawn-3016-3295 | Pending |
