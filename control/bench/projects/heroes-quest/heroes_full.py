@@ -54,9 +54,11 @@ def start(client, cfg, state):
     require(inventory(state['inventory']) == inventory(cfg['inventory']) and not state['equipment'],
             'Starting kit differs from the disposable save')
     initial = client.directory / 'initial.sav'
-    # sdk/test/utils/save-generator.ts writes a dense v6 variable table.
-    # The engine rewrites this as a sparse v10 save on the first logout.
+    # save-generator.ts creates a dense v6 profile and two packed containers.
+    # Compare all of their slots before launch, including the bank hidden from Lite.
+    from zlib import crc32
     data = initial.read_bytes()
+    require(crc32(data[:-4]) == int.from_bytes(data[-4:], 'big'), 'Corrupt Heroes profile')
     offset = 28 + 21 * 5
     size = int.from_bytes(data[offset:offset + 2], 'big')
     require(data[:4] == b'\x20\x04\x00\x06' and size > 188 and len(data) >= offset + 2 + size * 4,
@@ -65,6 +67,16 @@ def start(client, cfg, state):
         at = offset + 2 + index * 4
         require(int.from_bytes(data[at:at + 4], 'big') == cfg['varps'].get(index, 0),
                 'Wrong gang or previous Heroes progress on disk')
+    expected = bytearray([2])
+    for kind, slots, key in ((93, 28, 'inventory'), (95, 496, 'bank')):
+        expected += kind.to_bytes(2, 'big') + slots.to_bytes(2, 'big')
+        for row in cfg[key]:
+            expected += (row['id'] + 1).to_bytes(2, 'big')
+            n = row['count']
+            expected += bytes([n]) if n < 255 else b'\xff' + n.to_bytes(4, 'big')
+        expected += bytes(2 * (slots - len(cfg[key])))
+    # No AFK zones, followed by last zone, chat modes, login time and CRC.
+    require(data[offset + 2 + size * 4:-16] == expected, 'Unexpected starting backpack, worn gear or bank on disk')
     return digest(initial)
 
 
@@ -163,7 +175,7 @@ def trade(events, step, partner, life):
             ready['count'] == after and ready['next'] == successor and ready['lifeId'] == life and
             ready['balances'] == dict(mine=after, theirs=pair.STEPS[PEER[step]][4]) and
             reward.tile(ready['state']) == position, 'Wrong trade handoff')
-    return dict(itemId=item, partner=partner, before=before, after=after, stage=stage,
+    return dict(itemId=item, partnerRole=OTHER[role], before=before, after=after, stage=stage,
                 screens=screens, confirmed=accepts[-1]['tick'], tick=ready['tick'])
 
 
@@ -315,21 +327,36 @@ def reconcile(phoenix, black):
 
 
 def exercise(game, case, initial):
+    from heroes_grip import verify_fight
+
     peer = game.peer
     role = case['values']['gang']
     clients = [(game, peer, role, initial, seed(case)), (peer, game, OTHER[role], game.peer_initial, game.peer_config)]
     first = {gang: start(client, cfg, state) for client, _, gang, state, cfg in clients}
     second_start = play(game)
-    reports, live = {}, {}
+    reports, live, events = {}, {}, {}
     for client, other, gang, state, _ in clients:
         live[gang] = client.state()
         require(live[gang] and live[gang].get('inGame'), 'Client left before recording the earned reward')
         write(client.directory / 'earned.json', pair.snapshot(live[gang]))
-        result = verify(client.account, other.account, gang, state, live[gang], list(audit(client.directory / 'task.log')))
+        events[gang] = list(audit(client.directory / 'task.log'))
+        result = verify(client.account, other.account, gang, state, live[gang], events[gang])
         result.update(initialSha256=first[gang], exit=client.scripts[0][1].returncode)
         reports[gang] = result
         write(client.directory / 'completion.json', result)
     trades = reconcile(reports['phoenix'], reports['black-arm'])
+    def span(gang, first, last):
+        """Exclude earlier solo fights from the shared Grip encounter."""
+        rows = events[gang]
+        start = rows.index(single(rows, 'heroes-' + first + '-ready'))
+        end = rows.index(single(rows, 'heroes-' + last + '-ready'))
+        require(start < end, 'Missing encounter boundaries')
+        return rows[start+1:end+1]
+
+    fight = verify_fight(span('black-arm', 'give-key', 'keyring'), span('phoenix', 'side-room', 'grip'),
+                         reports['black-arm']['account'], reports['phoenix']['account'])
+    scene = dict(casts=len(fight['casts']), runesPerType=fight['defeat']['spent'],
+                 cupboard=fight['lure']['cupboard'], pickupScan=fight['pickup']['scanTick'])
     earned = {}
     for client, _, gang, _, _ in clients:
         proof = reward.earned_rerun(client, live[gang])
@@ -340,7 +367,11 @@ def exercise(game, case, initial):
     game.peer_live = peer.state()
     write(peer.directory / 'final.json', pair.snapshot(game.peer_live))
     game.earned = earned
-    evidence = dict(primary=role, peerAfterGlovesTick=second_start, accounts=reports)
+    # Publish both routes without the disposable login names. The exporter removes
+    # entire fields containing "account", including a nested map keyed by role.
+    roles = {gang: {k: v for k, v in report.items() if k not in ('account', 'partner')}
+             for gang, report in reports.items()}
+    evidence = dict(primary=role, peerAfterGlovesTick=second_start, roles=roles, encounter=scene)
     checks = {'handoff-1': evidence, 'both-trades': trades, 'earned-reruns': earned,
               'both-rewards': {gang: report['award'] for gang, report in reports.items()}}
     faults = {'Q01': dict(primary=role, reruns=earned, trades=trades)} if case['scenarios'] else {}
@@ -349,13 +380,61 @@ def exercise(game, case, initial):
 
 
 def reload(game, case, live, reloaded):
+    from zlib import crc32
+
+    def saved_stock(path, cfg):
+        # PlayerLoading.ts reads v10 sparse permanent variables, slot lists and pending returns.
+        data = path.read_bytes()
+        require(crc32(data[:-4]) == int.from_bytes(data[-4:], 'big') and data[:4] == b'\x20\x04\x00\x0a',
+                'Expected complete Heroes checkpoint')
+        offset = 28 + 21 * 5
+
+        def read(size):
+            nonlocal offset
+            offset += size
+            require(offset <= len(data) - 4, 'Truncated Heroes checkpoint')
+            return int.from_bytes(data[offset-size:offset], 'big')
+
+        variables = {}
+        for _ in range(read(2)):
+            key, byte = read(2), read(1)
+            value = byte & 127
+            while byte >= 128:
+                byte = read(1)
+                value = value * 128 + (byte & 127)
+            variables[key] = value
+        require(variables.get(188) == 15 and
+                all(variables.get(i, 0) == cfg['varps'].get(i, 0) for i in (145, 146)),
+                'Wrong gang or Heroes progress on disk')
+        stock = {}
+        for _ in range(read(1)):
+            kind = read(2)
+            require(kind not in stock, 'Duplicate saved inventory')
+            stock[kind] = []
+            for slot in range(read(2)):
+                item = read(2) - 1
+                if item >= 0:
+                    count = read(1)
+                    stock[kind].append((slot, item, read(4) if count == 255 else count))
+        zones = read(1)
+        offset += 4 * zones + 2 + 1 + 8  # AFK zones, last zone, chat modes and last login
+        require(read(2) == 0, 'Unsettled recovery items after completion')
+        return {key: stock.get(kind, []) for kind, key in ((93, 'inventory'), (94, 'equipment'), (95, 'bank'))}
+
     role = case['values']['gang']
     result = {}
     for client, gang, before, after in ((game, role, live, reloaded),
             (game.peer, OTHER[role], game.peer_live, game.peer_reloaded)):
         save = client.directory / 'checkpoint.sav'
+        earned = client.directory / 'reward.sav'
+        cfg = seed(case, peer=gang != role)
         proof = reward.saved_account(save, before, after)
-        require(proof == game.earned[gang]['checkpoint'] and after['player']['name'].casefold() == client.account
-                and not after.get('trade', {}).get('isOpen'), 'Rerun changed an earned save or account')
-        result[gang] = dict(account=client.account, checkpointSaveSha256=digest(save), **proof)
+        require(digest(earned) == game.earned[gang]['sha256'] and proof == game.earned[gang]['checkpoint']
+                and all(s['player']['name'].casefold() == client.account and not s.get('trade', {}).get('isOpen')
+                        for s in (before, after)), 'Rerun changed an earned save or account')
+        stock = saved_stock(save, cfg)
+        require(stock == saved_stock(earned, cfg) and
+                all(stock[k] == proof[k] for k in ('inventory', 'equipment')),
+                'Rerun changed the bank, inventory or equipment')
+        result[gang] = dict(checkpointSaveSha256=digest(save), bank=stock['bank'], **proof)
     return {'saved-checkpoint': result}

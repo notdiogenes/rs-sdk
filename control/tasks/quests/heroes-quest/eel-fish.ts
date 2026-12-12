@@ -1,6 +1,7 @@
 import { auditEvent, auditState } from '../../../../sdk/audit-trace';
 import type { NearbyNpc } from '../../../../sdk/types';
-import { journalText, questPhase, type QuestContext } from '../shared';
+import { readResumedHeroesJournal } from '../heroes-quest';
+import { questPhase, type QuestContext } from '../shared';
 import { eelDungeon, eelFrame, type EelDungeon } from './eel-entry';
 import { exitHeroesEelRoute, onHeroesEelDragonSide } from './eel-gate';
 import { eelJournalItems, monitorEelRoute, resolveEelBank } from './eel-kit';
@@ -10,7 +11,9 @@ import { freshHeroesState } from './state';
 type State = Awaited<ReturnType<typeof freshHeroesState>>;
 type Read = () => Promise<State>;
 const raw = 2148, cooked = 2149, rod = 1585, bait = 313;
-export const readEelPage = (ctx: QuestContext) => journalText(ctx, 7363, /^Heroes' Quest$/i);
+// playerhit_n_melee closes the journal even on a zero. Retry the read on
+// the same life without casting again or repeating a committed conversion.
+export const readEelPage = readResumedHeroesJournal;
 
 // The journal reads inventory, equipment and bank in descending order of
 // progress. Do not take the long trip to a bank for a known carried eel.
@@ -74,7 +77,7 @@ async function catchEel(ctx: QuestContext, route: EelDungeon, start: State) {
         if ((s.skills.find(skill => skill.name === 'Fishing')?.level ?? 0) < 53)
             throw new Error('Need Fishing 53 for a lava eel.');
         if (route.blocked(s)) {
-            await ctx.bot.closeInterface();
+            await route.clear(s);
             if (route.blocked(await route.current())) await route.observe(s.tick);
             continue;
         }

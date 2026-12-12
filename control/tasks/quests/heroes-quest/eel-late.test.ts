@@ -17,7 +17,7 @@ function fixture() {
     const spot = { id: 800, index: 71, x: 2889, z: 9766, tileX: 2889, tileZ: 9766, distance: 1,
         reachable: true, optionsWithIndex: [{ opIndex: 1, text: 'Bait' }] };
     const d = { tick: 1, age: 0, bait: 1, visible: true, shield: true, fishing: 53, cooking: 53, open: false,
-        fire: false, range: true, journal: 'in-progress', gang: 'I worked with the Phoenix Gang',
+        fire: false, range: true, journal: 'in-progress', gang: 'I worked with the Phoenix Gang', interrupted: false,
         cast: () => {}, enter: () => {}, step: () => {}, read: () => {}, scan: () => {}, cook: () => {} };
     const inventory = () => [...pack.map(row), ...(d.bait ? [{ ...row(313, pack.length), count: d.bait }] : [])];
     const go = (x: number, z: number) => Object.assign(player, { worldX: x, worldZ: z });
@@ -48,6 +48,7 @@ function fixture() {
                 return () => {};
             },
             waitForCondition: async (fn: (s: ReturnType<typeof state>) => boolean) => {
+                if (d.interrupted) throw new Error('waitForCondition timed out');
                 if (!fn(state())) throw new Error('Missing observation');
                 return state();
             },
@@ -239,6 +240,38 @@ test('rescan on a moved spot, ignore stale render coordinates and dispatch the n
     };
     await continueHeroesEelFish(f.ctx);
     expect(f.calls).toEqual(['bait-71', 'bait-83']);
+});
+
+test('a combat interruption before or after catching the eel retries only the journal read', async () => {
+    for (const interrupted of [1, 2]) {
+        const f = fixture();
+        f.go(2889, 9767);
+        f.d.bait = 10;
+        let reads = 0;
+        f.d.read = () => {
+            f.d.interrupted = ++reads === interrupted;
+            f.player.combat.inCombat = f.d.interrupted;
+        };
+        expect(await continueHeroesEelFish(f.ctx)).toMatchObject({ next: 'eel-cook', spent: 1, bait: 9 });
+        expect(reads).toBe(3);
+        expect(f.calls).toEqual(['bait-71']);
+    }
+});
+
+test('an interrupted catch journal must not cross into a different life', async () => {
+    const f = fixture();
+    f.go(2889, 9767);
+    let reads = 0;
+    f.d.read = () => {
+        if (++reads === 2) {
+            f.player.combat.inCombat = true;
+            f.d.interrupted = true;
+            f.player.lifeId++;
+        }
+    };
+    await expect(continueHeroesEelFish(f.ctx)).rejects.toThrow('waitForCondition timed out');
+    expect(reads).toBe(2);
+    expect(f.calls).toEqual(['bait-71']);
 });
 
 test('a full pack can exchange the final bait, additional bait requires a return for space', async () => {

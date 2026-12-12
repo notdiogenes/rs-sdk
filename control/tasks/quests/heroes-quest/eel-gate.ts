@@ -29,7 +29,7 @@ async function approachWest(ctx: QuestContext, route: EelDungeon) {
         if (!onHeroesEelDragonSide(s.player)) throw new Error('Left the dragon side before opening the gate.');
         if (!distance(s.player)) return;
         if (route.blocked(s)) {
-            await ctx.bot.closeInterface();
+            await route.clear(s);
         } else if (pending === undefined || s.tick >= pending + 8) {
             pending = s.tick;
             const sent = await ctx.sdk.sendWalk(west, gate.z);

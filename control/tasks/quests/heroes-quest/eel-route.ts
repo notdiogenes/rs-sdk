@@ -1,7 +1,7 @@
 import { auditEvent, auditState } from '../../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../../sdk/execution-context';
 import type { QuestContext } from '../shared';
-import { heroesEelDungeonStage, LostDungeonKey } from './eel-entry';
+import { heroesEelDungeonStage, LostDungeonKey, LostFishingSupply } from './eel-entry';
 import { onHeroesEelDragonSide } from './eel-gate';
 import { freshHeroesState } from './state';
 
@@ -34,10 +34,19 @@ export async function continueHeroesEelRoute(ctx: QuestContext, stop?: string) {
             step = result.next;
         } catch (error) {
             throwIfExecutionAborted();
-            if (!(error instanceof LostDungeonKey)) throw error;
+            if (!(error instanceof LostDungeonKey || error instanceof LostFishingSupply)) throw error;
             const after = await freshHeroesState(ctx);
-            if (after.player.lifeId !== life || heroesEelDungeonStage(after.player) !== 'eel-jail') throw error;
+            if (after.player.lifeId !== life || after.questPoints !== start.questPoints ||
+                after.questJournal?.[7363] !== 'in-progress' || !after.inventory.some(i => i.id === 1583)) throw error;
             keySource = undefined;
+            if (error instanceof LostFishingSupply) {
+                const { resupplyHeroesEel } = await import('./eel-fish');
+                const { monitorEelRoute } = await import('./eel-kit');
+                const result = await resupplyHeroesEel(ctx, monitorEelRoute(ctx, after), error.message);
+                step = result.next;
+                continue;
+            }
+            if (heroesEelDungeonStage(after.player) !== 'eel-jail') throw error;
             step = 'eel-jail';
         }
     }

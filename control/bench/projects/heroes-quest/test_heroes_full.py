@@ -7,13 +7,16 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
+from zlib import crc32
 
 PROJECT = Path(__file__).resolve().parent
 sys.path.insert(0, str(PROJECT.parents[1] / 'script-project'))
 try:
     from suite import plan
     import heroes_full as full
+    from export_evidence import clean
     from full_cases import build
+    from test_heroes_grip import encounter
     from test_heroes_partner import example as transfer
     from test_heroes_reward import example as award
 finally:
@@ -28,6 +31,35 @@ def trade_log(step):
         state = before if e.get('tick', 0) < 38 else after
         e['state'] = dict(inventory=state['inventory'], player=dict(x=x, z=z, plane=level))
     return account, partner, events
+
+
+def profile(cfg, xp=None, recovery=0):
+    """v6 before play or v10 at J15. Include the bank that login frames omit."""
+    def word(n):
+        return n.to_bytes(2, 'big')
+
+    buf = bytearray(word(0x2004) + word(6 if xp is None else 10) + bytes(24))
+    if xp is None:
+        buf += bytes(21 * 5) + word(309)
+        buf += b''.join(cfg['varps'].get(i, 0).to_bytes(4, 'big') for i in range(309))
+        containers = [(93, 28, cfg['inventory']), (95, 496, cfg['bank'])]
+    else:
+        buf += b''.join(v.to_bytes(4, 'big') + b'\x01' for v in xp)
+        gang = 146 if 146 in cfg['varps'] else 145
+        buf += word(3) + word(gang) + bytes([cfg['varps'][gang]]) + word(188) + b'\x0f' + word(281) + b'\x87\x68'
+        containers = [(95, 496, cfg['bank'])]
+    buf.append(len(containers))
+    for kind, size, items in containers:
+        buf += word(kind) + word(size)
+        for i in items:
+            buf += word(i['id']+1)
+            n = i['count']
+            buf += bytes([n]) if n < 255 else b'\xff' + n.to_bytes(4, 'big')
+        buf += bytes(2 * (size - len(items)))
+    buf += bytes(12)
+    if xp is not None:
+        buf += word(recovery) + bytes(6 * recovery + 21 * 4 + 22 * 8)
+    return buf + crc32(buf).to_bytes(4, 'big')
 
 
 class FullTests(unittest.TestCase):
@@ -64,19 +96,94 @@ class FullTests(unittest.TestCase):
         s['questJournal']['7363'] = 'not-started'
         with TemporaryDirectory() as d:
             c = SimpleNamespace(account='bird', directory=Path(d))
-            buf = bytearray(135 + 309 * 4)
-            buf[:4] = bytes([32, 4, 0, 6])
-            buf[133:135] = (309).to_bytes(2, 'big')
-            buf[135 + 146 * 4 + 3] = 10
             save = c.directory / 'initial.sav'
-            save.write_bytes(buf)
+            save.write_bytes(profile(cfg))
             self.assertTrue(full.start(c, cfg, s))
             for index in (145, 188):
-                bad = bytearray(buf)
-                bad[135 + index * 4 + 3] = 1
-                save.write_bytes(bad)
-                with self.assertRaises(ValueError):
+                bad = deepcopy(cfg)
+                bad['varps'][index] = 1
+                save.write_bytes(profile(bad))
+                with self.assertRaisesRegex(ValueError, 'Wrong gang'):
                     full.start(c, cfg, s)
+            bad = deepcopy(cfg)
+            bad['bank'].append(dict(id=1579, count=1))
+            save.write_bytes(profile(bad))
+            with self.assertRaisesRegex(ValueError, 'bank on disk'):
+                full.start(c, cfg, s)
+            save.write_bytes(profile(cfg)[:-1])
+            with self.assertRaisesRegex(ValueError, 'Corrupt'):
+                full.start(c, cfg, s)
+
+    def test_both_reloads_preserve_gang_and_bank_with_no_unsettled_trade(self):
+        case = self.rows[0]
+        _, live, _, trace = award()
+        xp = trace[-1]['xp']
+        with TemporaryDirectory() as d:
+            game = SimpleNamespace(directory=Path(d), account='bird', earned={})
+            peer = game.peer = SimpleNamespace(directory=Path(d) / 'peer', account='arm')
+            peer.directory.mkdir()
+            live['player']['name'] = 'Bird'
+            game.peer_live = deepcopy(live)
+            game.peer_live['player']['name'] = 'Arm'
+            game.peer_reloaded = deepcopy(game.peer_live)
+            for client, role in ((game, 'phoenix'), (peer, 'black-arm')):
+                cfg = full.seed(case, peer=client is peer)
+                cfg['bank'] = [dict(id=995, count=300)]
+                earned = client.directory / 'reward.sav'
+                earned.write_bytes(profile(cfg, xp))
+                (client.directory / 'checkpoint.sav').write_bytes(earned.read_bytes())
+                game.earned[role] = dict(checkpoint=full.reward.saved_account(earned, live, live),
+                                         sha256=full.digest(earned))
+            result = full.reload(game, case, live, deepcopy(live))['saved-checkpoint']
+            self.assertEqual(set(result), {'phoenix', 'black-arm'})
+            self.assertEqual(result['black-arm']['bank'], [(0, 995, 300)])
+            for wrong in ('gang', 'bank', 'recovery'):
+                altered = deepcopy(cfg)
+                if wrong == 'gang':
+                    altered['varps'] = full.seed(case)['varps']
+                elif wrong == 'bank':
+                    altered['bank'][0]['count'] += 1
+                (peer.directory / 'checkpoint.sav').write_bytes(profile(altered, xp, int(wrong == 'recovery')))
+                with self.subTest(wrong=wrong), self.assertRaisesRegex(ValueError, wrong):
+                    full.reload(game, case, live, deepcopy(live))
+
+    def test_full_route_binds_both_grip_actions_to_the_correct_scene(self):
+        arm, bird = encounter(True)
+        streams = {
+            'black-arm': [dict(name='heroes-give-key-ready'), *arm, dict(name='heroes-keyring-ready')],
+            'phoenix': [dict(name='heroes-side-room-ready'), *bird],
+        }
+        # Earlier fights do not count toward the Grip scene.
+        streams['black-arm'].insert(0, dict(name='interactNpc', kind='action', outcome='dispatched',
+                                           parameters=dict(optionIndex=2)))
+        def run(rows):
+            def client(name):
+                return SimpleNamespace(account=name, directory=Path(name), candidate=PROJECT,
+                    state=lambda: dict(inGame=True),
+                    scripts=[((PROJECT / full.SCRIPT).resolve(), SimpleNamespace(returncode=0), '')] * 2)
+
+            game = client('phoenix')
+            game.peer = client('arm')
+            game.peer_config, game.peer_initial = {}, {}
+            proof = dict(checkpoint={}, sha256='digest', ready=dict(tick=3))
+            def verify(account, partner, role, *args):
+                return dict(account=account, partner=partner, role=role, award=dict(tick=70))
+            with patch.object(full, 'start', return_value='seed'), patch.object(full, 'play', return_value=9), \
+                    patch.object(full, 'write'), patch.object(full, 'verify', side_effect=verify), \
+                    patch.object(full, 'audit', side_effect=[rows['phoenix'], rows['black-arm']]), \
+                    patch.object(full, 'reconcile'), patch.object(full.reward, 'earned_rerun', return_value=proof):
+                return full.exercise(game, self.rows[0], {})['checks']['handoff-1']
+
+        evidence = clean(run(streams))
+        self.assertEqual(evidence['encounter']['casts'], 1)
+        self.assertEqual(set(evidence['roles']), {'phoenix', 'black-arm'})
+        self.assertNotIn('partner', evidence['roles']['phoenix'])
+        for role, action in [('phoenix', 'spellOnNpc'), ('black-arm', 'pickupItem')]:
+            bad = deepcopy(streams)
+            rows = bad[role]
+            rows.insert(0, rows.pop(rows.index(full.single(rows, action))))
+            with self.subTest(action=action), self.assertRaises(AssertionError):
+                run(bad)
 
     def test_peer_waits_for_real_glove_gain_and_shares_run_id(self):
         game, peer = Mock(), Mock()

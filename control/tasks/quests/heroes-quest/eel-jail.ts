@@ -2,7 +2,7 @@ import { countItems } from '../../../../sdk/action-quantity';
 import { auditEvent, auditState } from '../../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../../sdk/execution-context';
 import { questPhase, type QuestContext } from '../shared';
-import { crossEelDoor, eelDungeon, eelFrame, heroesEelDungeonStage, LostDungeonKey, type EelDungeon } from './eel-entry';
+import { cellDoor, crossEelDoor, eelDungeon, eelFrame, heroesEelDungeonStage, LostDungeonKey, type EelDungeon } from './eel-entry';
 import { fightHeroesTarget, heroesTarget } from './quest-credit';
 import { freshHeroesState, visibleHeroesPlayer } from './state';
 
@@ -50,7 +50,7 @@ async function recover(ctx: QuestContext, route: EelDungeon, source: string) {
             }
             if (s.inventory.length >= 28) throw new Error('Need one free slot for the jail key.');
             if (route.blocked(s)) {
-                await ctx.bot.closeInterface();
+                await route.clear(s);
             } else if (pending === undefined || s.tick >= pending + 6) {
                 if (pile) {
                     pending = s.tick;
@@ -67,7 +67,6 @@ async function recover(ctx: QuestContext, route: EelDungeon, source: string) {
     }
 }
 
-export const cellDoor = { id: 2631, x: 2931, z: 9690, option: 'open', standX: 2931, destX: 2931 };
 export async function continueHeroesEelJail(ctx: QuestContext, keySource?: string) {
     const route = await eelDungeon(ctx);
     const start = await route.current();

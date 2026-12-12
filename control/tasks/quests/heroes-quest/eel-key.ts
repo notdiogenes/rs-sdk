@@ -2,9 +2,9 @@ import { countItems } from '../../../../sdk/action-quantity';
 import { auditEvent, auditState } from '../../../../sdk/audit-trace';
 import { planRoute } from '../../../../sdk/navgrid/index';
 import { continueDialog, questPhase, type QuestContext } from '../shared';
-import { crossEelDoor, eelDungeon, eelFrame, heroesEelDungeonStage, type EelDungeon } from './eel-entry';
+import { cellDoor, crossEelDoor, eelDungeon, eelFrame, heroesEelDungeonStage, type EelDungeon } from './eel-entry';
 import { onHeroesEelDragonSide } from './eel-gate';
-import { cellDoor, continueHeroesEelJail } from './eel-jail';
+import { continueHeroesEelJail } from './eel-jail';
 import { freshHeroesState, visibleHeroesPlayer } from './state';
 
 const key = 1590;
@@ -44,7 +44,7 @@ export async function recoverHeroesDustyKey(ctx: QuestContext) {
             return true;
         }
         if (s.inventory.length >= 28) return false;
-        if (route.blocked(s)) await ctx.bot.closeInterface();
+        if (route.blocked(s)) await route.clear(s);
         else if (pile && (pending === undefined || s.tick >= pending + 6)) {
             pending = s.tick;
             const sent = await sdk.sendPickup(x, z, key);

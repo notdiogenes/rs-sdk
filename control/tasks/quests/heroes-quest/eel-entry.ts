@@ -30,6 +30,8 @@ export function heroesEelDungeonStage(p: PlayerState) {
     return 'eel-jail' as const;
 }
 
+export class LostFishingSupply extends Error {}
+
 export async function eelDungeon(ctx: QuestContext, { fishing = false, exiting = false } = {}) {
     const { sdk, bot } = ctx;
     const entry = await freshHeroesState(ctx);
@@ -37,14 +39,21 @@ export async function eelDungeon(ctx: QuestContext, { fishing = false, exiting =
     const saved = [...reserved, ...(fishing ? [] : [313])].map(id => [id, countItems(entry.inventory, id)] as const);
     const blocked = (s: State) => s.dialog.isOpen || s.dialog.isWaiting || s.modalOpen ||
         s.modalInterface !== -1 || sdk.isBankOpen();
+    // closeInterface only acts on a main interface. A dialogue can still be
+    // open after losing supplies in Velrak's cell. Leave it without choosing.
+    async function clear(s: State) {
+        if (s.dialog.isOpen || s.dialog.isWaiting) await sdk.sendCloseModal();
+        else await bot.closeInterface();
+    }
     async function current() {
         const s = await freshHeroesState(ctx);
         throwIfExecutionAborted();
         if (s.player.lifeId !== entry.player.lifeId || s.player.level !== 0 ||
             s.questJournal?.[7363] !== 'in-progress' || s.questPoints !== entry.questPoints)
             throw new Error('Player, plane or quest changed in Taverley dungeon.');
-        if (!shield(s) || (!exiting && (!countItems(s.inventory, 1585) || (!fishing && !countItems(s.inventory, 313)))))
-            throw new Error('Taverley dungeon needs a worn dragonfire shield, oily rod and bait.');
+        if (!shield(s)) throw new Error('Taverley dungeon needs a worn dragonfire shield, oily rod and bait.');
+        if (!exiting && (!countItems(s.inventory, 1585) || (!fishing && !countItems(s.inventory, 313))))
+            throw new LostFishingSupply('Taverley dungeon needs an oily rod and bait.');
         for (const [id, count] of saved) if (countItems(s.inventory, id) < count)
             throw new Error('Lost protected Heroes’ Quest item ' + id);
         return s;
@@ -55,17 +64,29 @@ export async function eelDungeon(ctx: QuestContext, { fishing = false, exiting =
         if (s.player.hp <= s.player.maxHp * 0.6) {
             const food = s.inventory.find(i => i.id !== 2149 && mealCount([i]));
             if (!food) throw new Error('No meal for low health in Taverley dungeon.');
-            const before = s.player.hp;
-            await bot.eatFood(food);
+            const before = s;
+            const eaten = await bot.eatFood(food);
             await sdk.waitForTicks(3);
             s = await current();
-            auditEvent('check', 'heroes-eel-heal', { id: food.id, before, after: s.player.hp, ...eelFrame(s) });
-            if (s.player.hp <= before) throw new Error('Unconfirmed meal in Taverley dungeon.');
+            // An incoming hit can cancel the HP gain, and regeneration can
+            // raise HP without a bite. Verify the exact food and cake stage.
+            const next = food.id === 1891 ? 1893 : food.id === 1893 ? 1895 : undefined;
+            const countBefore = countItems(before.inventory, food.id), countAfter = countItems(s.inventory, food.id);
+            const confirmed = s.tick > before.tick && countAfter === countBefore - 1 &&
+                mealCount(s.inventory) === mealCount(before.inventory) - (next ? 0 : 1) &&
+                (!next || countItems(s.inventory, next) === countItems(before.inventory, next) + 1);
+            auditEvent(confirmed ? 'check' : 'setback', 'heroes-eel-heal', { id: food.id, next, countBefore,
+                countAfter, before: before.player.hp, after: s.player.hp, success: eaten.success, confirmed, ...eelFrame(s) });
+            if (!confirmed) throw new Error('Unconfirmed meal in Taverley dungeon.');
         }
         if (s.prayers.prayerPoints > 0 && s.prayers.prayerLevel >= PRAYER_LEVELS[melee]! &&
             !s.prayers.activePrayers[melee] && !blocked(s)) {
             await bot.activatePrayer(melee);
             s = await current();
+            if (s.prayers.prayerPoints === 0 && !s.prayers.activePrayers[melee]) {
+                auditEvent('setback', 'heroes-eel-prayer-empty', eelFrame(s));
+                return s;
+            }
             if (!s.prayers.activePrayers[melee]) throw new Error('Unconfirmed Protect from Melee in Taverley dungeon.');
             auditEvent('check', 'heroes-eel-protection', eelFrame(s));
         }
@@ -75,7 +96,7 @@ export async function eelDungeon(ctx: QuestContext, { fishing = false, exiting =
         for (;;) {
             const s = await maintain();
             if (blocked(s)) {
-                await bot.closeInterface();
+                await clear(s);
                 if (blocked(await current())) await observe(s.tick);
                 continue;
             }
@@ -88,11 +109,12 @@ export async function eelDungeon(ctx: QuestContext, { fishing = false, exiting =
             if (after.player.worldX === s.player.worldX && after.player.worldZ === s.player.worldZ) await observe(after.tick);
         }
     }
-    return { current, maintain, walk, observe, blocked };
+    return { current, maintain, walk, observe, blocked, clear };
 }
 
 export type EelDungeon = Awaited<ReturnType<typeof eelDungeon>>;
 export class LostDungeonKey extends Error {}
+export const cellDoor = { id: 2631, x: 2931, z: 9690, option: 'open', standX: 2931, destX: 2931 };
 type Crossing = { id: number; x: number; z: number; option: string; standX: number; standZ: number;
     destX: number; destZ: number; use?: number };
 
@@ -134,7 +156,8 @@ export async function crossEelDoor(ctx: QuestContext, route: EelDungeon, step: C
         if ((cell || exit) && distance(now.player, standX, standZ)) {
             const before = await route.maintain();
             if (landing(before)) continue;
-            if (!route.blocked(before)) {
+            if (route.blocked(before)) await route.clear(before);
+            else {
                 const move = await sdk.sendWalk(standX, standZ);
                 auditEvent('check', cell ? 'heroes-cell-approach' : 'heroes-prison-approach', { ...eelFrame(before), x: standX, z: standZ,
                     success: move.success, state: auditState(before) });
@@ -181,7 +204,7 @@ export async function continueHeroesEelEntry(ctx: QuestContext) {
         if (s.player.lifeId !== lifeId || s.questPoints !== entry.questPoints || s.questJournal?.[7363] !== 'in-progress')
             throw new Error('Player or quest changed during Taverley dungeon preparation.');
         if (!countItems(s.inventory, 1585) || !countItems(s.inventory, 313))
-            throw new Error('Need the oily rod and fishing bait before descending.');
+            throw new LostFishingSupply('Need the oily rod and fishing bait before descending.');
         return s;
     }
     questPhase('heroes-eel-entry', { lifeId, state: auditState(entry) }, 'Entering Taverley dungeon');
@@ -221,7 +244,10 @@ export async function leaveHeroesEelDungeon(ctx: QuestContext) {
     const route = await eelDungeon(ctx, { exiting: true });
     const s = await route.current();
     const stage = heroesEelDungeonStage(s.player);
-    if (!stage || stage === 'eel-key') throw new Error('Return to the east dungeon passage before leaving.');
+    if (!stage) throw new Error('Return to the east dungeon passage before leaving.');
+    // The inside of the southern cell opens without a key. Leave it before
+    // retracing the prison passage if a supply disappeared in Velrak's room.
+    if (stage === 'eel-key') await crossEelDoor(ctx, route, { ...cellDoor, standZ: 9689, destZ: 9690 });
     if (stage !== 'eel-entry') await crossEelDoor(ctx, route, prison(false));
     const after = await crossEelDoor(ctx, route, ladder(false));
     auditEvent('milestone', 'heroes-eel-surface', { ...eelFrame(after), state: auditState(after) });

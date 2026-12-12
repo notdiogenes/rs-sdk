@@ -70,3 +70,99 @@ test('food and Prayer maintenance leave the cooked quest item untouched', async 
     expect(f.pack[0]).toBe(2149);
     expect(f.d.active).toBe(true);
 });
+
+test('damage during a dungeon meal does not erase the observed bite or spend a second meal', async () => {
+    for (const [food, next] of [[1891, 1893], [1893, 1895], [1895, 0], [379, 0]] as const) {
+        const f = dungeonFixture(2933, 9693);
+        f.player.hp = 40;
+        f.pack.unshift(2149, food);
+        let bites = 0;
+        f.ctx.bot.eatFood = async item => {
+            expect(item).toMatchObject({ id: food, slot: 1 });
+            bites++;
+            f.pack.splice(1, 1, ...next ? [next] : []);
+            f.player.hp--;
+            return { success: false, message: 'lost reply', hpGained: 0 };
+        };
+        const route = await eelDungeon(f.ctx);
+        expect((await route.maintain()).player.hp).toBe(39);
+        expect(bites).toBe(1);
+        expect(f.pack.slice(0, 2)).toEqual([2149, next || 1583]);
+    }
+});
+
+test('a health increase alone cannot confirm a meal or a missing cake portion', async () => {
+    for (const missing of [false, true]) {
+        const f = dungeonFixture(2933, 9693);
+        f.player.hp = 40;
+        f.pack.unshift(1891);
+        f.ctx.bot.eatFood = async () => {
+            if (missing) f.pack.shift();
+            f.player.hp++;
+            return { success: true, message: 'positive HP delta', hpGained: 1 };
+        };
+        const route = await eelDungeon(f.ctx);
+        await expect(route.maintain()).rejects.toThrow('Unconfirmed meal');
+    }
+});
+
+test('Prayer running out during activation does not strand the player underground', async () => {
+    const f = dungeonFixture(2885, 9797);
+    f.d.prayer = 1;
+    f.d.active = false;
+    f.ctx.bot.activatePrayer = async () => {
+        f.d.prayer = 0;
+        return { success: false, message: 'out of Prayer' };
+    };
+    expect((await leaveHeroesEelDungeon(f.ctx)).player.worldZ).toBe(3397);
+    expect(f.clicks).toEqual([[2884, 9797, 1755, 1]]);
+});
+
+test('loss in the cell or passage returns to the surface and retrieves only the missing fishing supply', async () => {
+    const { continueHeroesEelRoute } = await import('./eel-route');
+    for (const missing of [1585, 313]) {
+        const cell = missing === 1585;
+        const f = cell ? dungeonFixture(2931, 9686) : dungeonFixture(2889, 9831);
+        f.pack.push(1591);
+        f.bank.push(missing);
+        const lose = () => {
+            f.pack.splice(f.pack.indexOf(missing), 1);
+            f.d.walk = () => {};
+        };
+        let reads = 0, closed = 0;
+        if (cell) {
+            lose();
+            f.d.menu = 1;
+            f.ctx.sdk.sendCloseModal = async () => {
+                f.d.menu = -1;
+                closed++;
+                return { success: true, message: 'left Velrak dialogue' };
+            };
+        } else f.d.walk = lose;
+        Object.assign(f.ctx.sdk, {
+            sendClickComponent: async (id: number) => {
+                expect(id).toBe(7363);
+                expect(f.player.worldZ).toBe(3397);
+                reads++;
+                f.d.tick++;
+                return { success: true };
+            },
+            waitForCondition: async (condition: (s: unknown) => boolean) => {
+                const page = { ...f.ctx.sdk.getState(), openQuestJournal: { title: "Heroes' Quest",
+                    text: 'An Entranan firebird feather - I now have one! I can catch a lava eel with my oily fishing rod.' } };
+                expect(condition(page)).toBe(true);
+                return page;
+            },
+        });
+        expect(await continueHeroesEelRoute(f.ctx, 'eel-rod')).toMatchObject({ next: 'eel-entry', itemId: 1585, bait: 1 });
+        expect(f.bank).toHaveLength(0);
+        expect(f.pack.filter(id => id === missing)).toEqual([missing]);
+        expect(f.pack).toContain(1591);
+        expect(f.attacks).toHaveLength(0);
+        expect(f.talks).toHaveLength(0);
+        expect(f.selected).toEqual([]);
+        expect(closed).toBe(Number(cell));
+        expect(reads).toBe(2);
+        expect(f.clicks).toEqual([...(cell ? [[2931, 9690, 2631, 1]] : []), prison, [2884, 9797, 1755, 1]]);
+    }
+});
