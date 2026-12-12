@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { executionContext } from '../../../../sdk/execution-context';
 import { PRAYER_INDICES } from '../../../../sdk/types';
+import { runHeroesIceRoute } from '../heroes-quest';
 import type { QuestContext } from '../shared';
 import { heroesIceLairStep, traverseHeroesIceLair } from './ice-lair';
 
@@ -11,6 +12,13 @@ const legs = [
 ] as const;
 const landings = [[2849, 9913], [2825, 3507], [2828, 9910], [2858, 3517], [2860, 9919]] as const;
 const returns = [[2845, 9916, 1755, 1], [2848, 9919, 1755, 1], [2823, 9913, 1755, 1]] as const;
+const reverse = [
+    [2859, 9919, 1755, 1], [2857, 3517, 1759, 1], [2827, 9910, 1755, 1],
+    [2824, 3507, 1759, 1], [2848, 9913, 1755, 1],
+] as const;
+const mine = [2838, 3517, 2634, 2] as const;
+const west = [2837, 3517] as const;
+const page = '1) An Entranan firebird feather. I should check where I can find an Entrana firebird.';
 const row = (id: number, slot: number) => ({ id, slot, name: 'Item ' + id, count: 1 });
 const melee = PRAYER_INDICES.protect_from_melee;
 const ok = { success: true, message: 'ok' };
@@ -20,18 +28,20 @@ type Loc = { x: number; z: number; id: number; level: number; reachable: boolean
 
 function fixture([worldX, worldZ]: Tile = meadow) {
     const pack = [1265, 379, 333, 329, 2140, 1893, 1895, 2142, 361, 1579, 2149];
+    const bank: number[] = [], supplies: string[] = [], slideFrom: Tile[] = [];
     const equipment: ReturnType<typeof row>[] = [];
     const player = { worldX, worldZ, level: 0, lifeId: 1, hp: 70, maxHp: 70, isDead: false,
         animId: -1, combat: { inCombat: false } };
     const clicks: (readonly number[])[] = [], walks: Tile[] = [], arrived: Tile[] = [], prayers: boolean[] = [];
     const data = { tick: 1, age: 0, questPoints: 55, journal: 'in-progress', mining: 50, prayer: 43,
+        open: false, ground: 0, westZ: 3518, allowTravel: true,
         dialog: false, active: false, protect: true, listeners: 0, scans: 0, ack: true, skip: 0, delay: 1,
         afterWalk: () => {}, afterLanding: () => {}, advance: () => {}, scan: (loc: Loc) => [loc] };
     const state = () => ({ player: { ...player }, tick: data.tick, inGame: true, inventory: pack.map(row),
         equipment: [...equipment], nearbyNpcs: [], skills: [{ name: 'Mining', level: data.mining, baseLevel: 50 }],
-        prayers: { prayerPoints: data.prayer, prayerLevel: 43, activePrayers: { [melee]: data.active } },
+        prayers: { prayerPoints: data.prayer, prayerLevel: 43, activePrayers: [...Array(14).fill(false), data.active] },
         dialog: { isOpen: data.dialog }, modalInterface: -1, questPoints: data.questPoints,
-        questJournal: { 7363: data.journal } });
+        questJournal: { 7363: data.journal }, openQuestJournal: { title: "Heroes' Quest", text: page } });
     const tile = (): Tile => [player.worldX, player.worldZ];
     let wait = 0;
     function advance() {
@@ -45,7 +55,15 @@ function fixture([worldX, worldZ]: Tile = meadow) {
     }
     const ctx = {
         sdk: {
-            getState: state, getStateAge: () => data.age, isBankOpen: () => false,
+            getState: state, getStateAge: () => data.age, isBankOpen: () => data.open,
+            getInventory: () => pack.map(row), getBankItems: () => bank.map(row),
+            sendClickComponent: async () => { advance(); return ok; },
+            waitForCondition: async (matches: (s: ReturnType<typeof state>) => boolean) => {
+                if (!matches(state())) throw new Error('Unconfirmed observation');
+                return state();
+            },
+            waitForTicks: async (ticks: number) => { for (let i = 0; i < ticks; i++) advance(); return state(); },
+            scanGroundItems: async () => data.ground ? [{ id: data.ground, reachable: true }] : [],
             onStateUpdate: (notify: (s: ReturnType<typeof state>) => void) => {
                 data.listeners++;
                 advance();
@@ -54,7 +72,11 @@ function fixture([worldX, worldZ]: Tile = meadow) {
             },
             scanNearbyLocs: async () => {
                 data.scans++;
-                const valid = [...legs, ...returns].find(([x, z]) => player.worldX === x + 1 && player.worldZ === z);
+                if (player.worldX === 2932) return [{ id: 411, x: 2932, z: 3513, level: 0 }];
+                if ((player.worldX === 2840 || player.worldX === 2837) && player.worldZ === 3517)
+                    return data.scan({ id: 2634, x: 2838, z: 3517, level: 0, reachable: true,
+                        optionsWithIndex: [{ text: 'Mine', opIndex: 2 }] });
+                const valid = [...legs, ...returns, ...reverse].find(([x, z]) => player.worldX === x + 1 && player.worldZ === z);
                 if (!valid) throw new Error('Unexpected ladder approach');
                 const [x, z, id] = valid;
                 return data.scan({ x, z, id, level: 0, reachable: true,
@@ -62,12 +84,52 @@ function fixture([worldX, worldZ]: Tile = meadow) {
             },
             sendInteractLoc: async (...args: number[]) => {
                 clicks.push(args);
-                if (clicks.length > data.skip) wait = data.delay;
+                if (args[2] === 2634) {
+                    slideFrom.push(tile());
+                    const back = player.worldX === 2840;
+                    Object.assign(player, { worldX: back ? 2837 : 2840, worldZ: back ? data.westZ : 3516 });
+                    advance();
+                } else if (clicks.length > data.skip) wait = data.delay;
                 return { ...ok, success: data.ack };
             },
         },
         bot: {
             closeInterface: async () => { data.dialog = false; return ok; },
+            openBank: async () => { data.open = true; return ok; },
+            closeBank: async () => { data.open = false; return ok; },
+            withdrawItem: async ({ id }: { id: number }) => {
+                if (!data.open || !bank.includes(id)) throw new Error('Unavailable stock');
+                pack.push(...bank.splice(bank.indexOf(id), 1));
+                supplies.push('withdraw-' + id);
+                return ok;
+            },
+            depositItem: async ({ slot }: { slot: number }) => {
+                supplies.push('bank-' + pack[slot]);
+                bank.push(...pack.splice(slot, 1));
+                return ok;
+            },
+            eatFood: async ({ slot }: { slot: number }) => {
+                supplies.push('eat-' + pack[slot]);
+                pack.splice(slot, 1);
+                player.hp += 12;
+                return ok;
+            },
+            pickupItem: async ({ id }: { id: number }) => {
+                pack.push(id);
+                supplies.push('pickup-' + id);
+                return ok;
+            },
+            interactLoc: async ({ id }: { id: number }) => {
+                if (id !== 411) throw new Error('Unexpected interaction');
+                data.prayer = 43;
+                supplies.push('altar');
+                return ok;
+            },
+            travelTo: async ({ x, z }: { x: number; z: number }) => {
+                supplies.push('travel-' + x + ',' + z);
+                if (data.allowTravel) Object.assign(player, { worldX: x, worldZ: z });
+                return ok;
+            },
             activatePrayer: async (id: number) => {
                 if (id !== melee) throw new Error('Unexpected prayer');
                 prayers.push(true);
@@ -86,7 +148,7 @@ function fixture([worldX, worldZ]: Tile = meadow) {
             },
         },
     } as unknown as QuestContext;
-    return { ctx, player, pack, equipment, clicks, arrived, prayers, data, walks };
+    return { ctx, player, pack, equipment, bank, supplies, slideFrom, clicks, arrived, prayers, data, walks };
 }
 
 test('all five east-face ladder dispatches verify the player offset before the protected approach', async () => {
@@ -247,4 +309,99 @@ test('cancel the listener after a death during the first climb', async () => {
     await expect(executionContext.run({ signal: attempt.signal }, () => traverseHeroesIceLair(f.ctx))).rejects.toThrow('life ended');
     expect(f.clicks).toEqual([legs[0]]);
     expect(f.data.listeners).toBe(0);
+});
+
+test('controller respects the earlier kit and slide stops and resumes the lair without replaying the crossing', async () => {
+    const kit = fixture(west);
+    expect((await runHeroesIceRoute(kit.ctx, page, 'ice-kit')).next).toBe('rockslide');
+    expect(kit.clicks).toEqual([]);
+    const slide = fixture(west);
+    expect((await runHeroesIceRoute(slide.ctx, page, 'rockslide')).next).toBe('ice-lair');
+    expect(slide.clicks).toEqual([mine]);
+    const pair = fixture(west);
+    expect((await runHeroesIceRoute(pair.ctx, page, 'ice-lair')).next).toBe('ice-gloves');
+    expect(pair.clicks).toEqual([mine, ...legs]);
+    const resume = fixture(landings[2]);
+    expect((await runHeroesIceRoute(resume.ctx, page, 'ice-lair')).next).toBe('ice-gloves');
+    expect(resume.clicks).toEqual(legs.slice(3));
+});
+
+test('retreat through all five inverse ladders, heal and replace just the eaten meal, then resume', async () => {
+    const f = fixture(landings[4]);
+    f.player.hp = 45;
+    f.bank.push(379);
+    expect(await runHeroesIceRoute(f.ctx, page, 'ice-lair')).toMatchObject({ next: 'ice-gloves', meals: 8 });
+    expect(f.slideFrom).toEqual([[2840, 3517], west]);
+    expect(f.clicks).toEqual([...reverse, mine, mine, ...legs]);
+    expect(f.supplies).toEqual(['eat-379', 'withdraw-379', 'travel-2837,3517']);
+    expect(f.pack).toContain(2149);
+    expect(f.pack).toContain(1579);
+});
+
+test('observe a committed descent before reversing course for exhausted Prayer', async () => {
+    const f = fixture();
+    f.data.afterLanding = () => { if (f.arrived.length === 1) f.data.prayer = 0; };
+    expect(await runHeroesIceRoute(f.ctx, page, 'ice-lair')).toMatchObject({ next: 'ice-gloves', prayer: 43 });
+    expect(f.clicks).toEqual([legs[0], reverse[4], mine, mine, ...legs]);
+    expect(f.supplies).toEqual(['travel-2932,3513', 'altar', 'travel-2837,3517']);
+});
+
+test('a full pack goes back for one slot, and a newly acquired objective leaves the lair only once', async () => {
+    const full = fixture();
+    while (full.pack.length < 28) full.pack.push(42);
+    expect(await runHeroesIceRoute(full.ctx, page, 'ice-lair')).toMatchObject({ next: 'ice-gloves', freeSlots: 1 });
+    expect(full.supplies).toEqual(['bank-42', 'travel-2837,3517']);
+    const gloves = fixture(landings[0]);
+    gloves.pack.push(1580);
+    expect((await runHeroesIceRoute(gloves.ctx, page, 'ice-lair')).next).toBe('entrana');
+    expect(gloves.clicks).toEqual([reverse[4], mine]);
+});
+
+test('recover a local pick before leaving or use a verified teleport and the bank replacement', async () => {
+    const local = fixture();
+    local.pack.shift();
+    local.data.ground = 1267;
+    expect(await runHeroesIceRoute(local.ctx, page, 'ice-lair')).toMatchObject({ next: 'ice-gloves', pickaxe: 1267 });
+    expect(local.supplies).toContain('pickup-1267');
+    const tele = fixture(landings[2]);
+    tele.pack[0] = 2552;
+    tele.bank.push(1267);
+    expect(await runHeroesIceRoute(tele.ctx, page, 'ice-lair')).toMatchObject({ next: 'ice-gloves', pickaxe: 1267 });
+    expect(tele.supplies).toEqual(['travel-2837,3517', 'withdraw-1267']);
+    expect(tele.clicks).toEqual([mine, ...legs]);
+});
+
+test('reject no escape, an unconfirmed teleport, or an incorrect west landing before any bank use', async () => {
+    for (const fault of ['trapped', 'teleport', 'landing']) {
+        const f = fixture();
+        if (fault === 'trapped') f.pack.shift();
+        if (fault === 'teleport') {
+            f.pack[0] = 2552;
+            f.data.allowTravel = false;
+        }
+        if (fault === 'landing') {
+            f.data.prayer = 0;
+            f.data.westZ = 3517;
+        }
+        f.bank.push(1267);
+        await expect(runHeroesIceRoute(f.ctx, page, 'ice-lair')).rejects.toThrow();
+        expect(f.clicks).toEqual(fault === 'landing' ? [mine] : []);
+        expect(f.bank).toEqual([1267]);
+    }
+});
+
+test('saved east objectives go to the kit resolver even with no pickaxe and depleted skills', async () => {
+    for (const held of ['gloves', 'worn', 'feather']) {
+        const f = fixture();
+        f.pack.shift();
+        f.data.mining = 1;
+        f.data.prayer = 0;
+        if (held === 'worn') f.equipment.push(row(1580, 9));
+        else f.pack.push(held === 'feather' ? 1583 : 1580);
+        expect(await runHeroesIceRoute(f.ctx, page, 'ice-lair')).toMatchObject({
+            next: held === 'feather' ? 'eel-kit' : 'entrana', itemId: held === 'feather' ? 1583 : 1580,
+        });
+        expect(f.clicks).toEqual([]);
+        expect(f.walks).toEqual([]);
+    }
 });

@@ -304,3 +304,19 @@ Four [focused tests](../../script-project/logout.test.ts) with 15 assertions pas
 ## Guarded stall replay
 
 The [same Viking fixture](evidence/ice-kit-viking5.json) on [1a59ef2](https://github.com/notdiogenes/rs-sdk/commit/1a59ef2ae1b4bbfa319668471a34b470422e600e) missed the fish after op2 on 4277 at client tick 14. Combat was active at 18. The resolver marked the isolated source inaccessible, leaving seven meals. The controller failed before the handoff. This attempt did not exercise the new logout helper. Preserve both failures for replay.
+
+## Ice-lair controller and fixture plans
+
+The [controller](../../../tasks/quests/heroes-quest.ts) can now continue from a saved landing, recover the route after a wrong branch and take the [five ladders](../../../tasks/quests/heroes-quest/ice-lair.ts) from the east side of the slide. A short kit can trigger a reverse traversal and return to the existing supply resolver. Loss of the pickaxe inside requires a reachable dropped replacement or an available teleport and a successful return. A carried objective redirects to the kit decision. The stop at (2866,9954) P0 precedes the Queen encounter.
+
+[Case generator](ice_lair_cases.py) · [Verifier](ice_lair.py) · [Verifier tests](test_ice_lair.py) · [Manifest tests](test_ice_lair_cases.py)
+
+Seed 193 produced 33 standalone cases (29 positive and four expected refusals) and 17 paired cases starting west. The combined project suite passed 53 Python tests. The entry, ice-kit, slide, lair and logout Bun suites passed 61 tests with 321 assertions. These are offline checks only. New controller and project checksums restart current counters. Earlier receipts remain tied to their recorded candidates. Do not run the pair until both individual gates pass on the same candidate.
+
+```sh
+project=control/bench/projects/heroes-quest
+python3 -B "$project/ice_lair_cases.py"
+python3 -B -m unittest discover -s "$project"
+python3 -B control/bench/script-project/main.py plan "$project/suite.json" ice-lair --seed 193
+python3 -B control/bench/script-project/main.py plan "$project/suite.json" rockslide--ice-lair --seed 193
+```

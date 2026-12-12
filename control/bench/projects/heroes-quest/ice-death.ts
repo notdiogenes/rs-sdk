@@ -1,7 +1,8 @@
 // Disposable LocalGame engine preload. Only the skull and the engine death
 // procedure are stimuli. Travel, inventory, banking and journal stay in game.
 import { existsSync } from 'node:fs';
-const { HEROES_MINE_TRIGGER: trigger, HEROES_DEATH_ACTOR: actor, HEROES_DEATH_COUNT: count, HEROES_DEATH_SKULL: skull,
+const { HEROES_MINE_TRIGGER: mine, HEROES_LADDER_TRIGGER: ladder,
+    HEROES_DEATH_ACTOR: actor, HEROES_DEATH_COUNT: count, HEROES_DEATH_SKULL: skull,
     NODE_PROFILE: profile, LOGIN_SERVER: login } = process.env;
 if (!actor || !/^sp[0-9a-f]{9}$/.test(actor) || !/^sp[0-9a-f]{16}$/.test(profile ?? '') ||
     login !== 'false' || !/^[12]$/.test(count ?? '') || !/^[01]$/.test(skull ?? '')) {
@@ -16,8 +17,10 @@ const { default: VarPlayerType } = await import(`${src}/cache/config/VarPlayerTy
 const { default: ScriptRunner } = await import(`${src}/engine/script/ScriptRunner`);
 const { default: ScriptProvider } = await import(`${src}/engine/script/ScriptProvider`);
 
-// 2634 is at 0_44_54_22_61. The handoff is one tile west of the obstruction.
-const gap = (p: { x: number; z: number }) => Math.max(Math.abs(p.x - 2837), Math.abs(p.z - 3517));
+// Interrupt the first ladder attempt in the lair, or the existing west slide approach.
+const trigger = ladder ?? mine;
+const target = ladder ? { x: 2849, z: 3513 } : { x: 2837, z: 3517 };
+const gap = (p: { x: number; z: number }) => Math.max(Math.abs(p.x - target.x), Math.abs(p.z - target.z));
 let attempt = 0;
 let waiting = false;
 let original: unknown;
@@ -52,7 +55,7 @@ const observe = setInterval(() => {
         return;
     }
     if (p.level !== 0 || !p.levels[3] || gap(p) > 12) return;
-    // The crossing fixture interrupts the controller at the op2 boundary.
+    // Interrupt the controller at the slide or ladder dispatch boundary.
     // Require a separate attempt by the new life for every subsequent loss.
     if (trigger && gap(p) !== 0) return;
     if (gap(p) === 0 && (!trigger || attempt === Number(count))) {

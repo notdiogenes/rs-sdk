@@ -55,7 +55,10 @@
     "control/tasks/food-ingredients.ts",
     "control/tasks/food-remote.ts",
     "control/tasks/quests/heroes-quest/rockslide.ts",
-    "control/tasks/quests/heroes-quest/state.ts"
+    "control/tasks/quests/heroes-quest/state.ts",
+    "control/tasks/quests/heroes-quest/ice-lair.ts",
+    "sdk/navgrid/travel-capabilities.ts",
+    "sdk/types.ts"
   ],
   "adapterFiles": [
     "accept-faults.ts",
@@ -98,7 +101,10 @@
     "castle_match.py",
     "rockslide_cases.py",
     "rockslide.py",
-    "rockslide-faults.ts"
+    "rockslide-faults.ts",
+    "ice_lair_cases.py",
+    "ice_lair.py",
+    "lair-faults.ts"
   ],
   "sources": [
     "[Entry, rewards](https://github.com/notdiogenes/rs-sdk/blob/3e71c9c502148211f63162df9d198a967b346b02/server/content/scripts/quests/quest_hero/scripts/quest_hero.rs2)",
@@ -9173,6 +9179,76 @@
           "case": "feather-banked",
           "requires": "One banked Fire feather. Verify after the application.",
           "fault": "No matching item in earlier locations. Preserve the other quest items."
+        }
+      ]
+    },
+    {
+      "cohort": "ice-lair",
+      "itemId": 1275,
+      "item": "Rune pickaxe",
+      "count": 1,
+      "resolver": "control/tasks/quests/heroes-quest/ice-lair.ts#continueHeroesIceLair",
+      "limits": "Owned tools on entry and recovery inside the mountain. The ice-kit cohort covers acquisition before crossing.",
+      "handoff": "Retain the pickaxe and eight meals at (2866,9954) on plane 0 at J1 and on reload.",
+      "sources": [
+        {
+          "id": "pack",
+          "case": "lair-pack",
+          "requires": "One rune pickaxe in inventory.",
+          "fault": "No worn or banked pickaxe."
+        },
+        {
+          "id": "worn",
+          "case": "lair-worn",
+          "requires": "One rune pickaxe in slot 3.",
+          "fault": "No carried or banked pickaxe."
+        },
+        {
+          "id": "bank",
+          "case": "lair-bank",
+          "requires": "One banked rune pickaxe west of the slide.",
+          "fault": "No carried or worn pickaxe."
+        },
+        {
+          "id": "ground",
+          "case": "lair-ground",
+          "requires": "Drop a rune pickaxe east of the slide before starting the controller.",
+          "fault": "No held, worn or banked pickaxe. Recover the dropped tool."
+        },
+        {
+          "id": "teleport-bank",
+          "case": "lair-teleport-bank",
+          "requires": "One banked rune pickaxe and one Falador teleport with Magic 70, one water rune (555), three air runes (556) and one law rune (563).",
+          "fault": "Start underground without a held, worn or reachable pickaxe. Escape and withdraw the tool."
+        }
+      ]
+    },
+    {
+      "cohort": "rockslide--ice-lair",
+      "itemId": 1275,
+      "item": "Rune pickaxe",
+      "count": 1,
+      "resolver": "control/tasks/quests/heroes-quest/ice-lair.ts#continueHeroesIceLair",
+      "limits": "Owned tools on entry and recovery inside the mountain. The ice-kit cohort covers acquisition before crossing.",
+      "handoff": "Retain the pickaxe and eight meals at (2866,9954) on plane 0 at J1 and on reload.",
+      "sources": [
+        {
+          "id": "pack",
+          "case": "lair-pack",
+          "requires": "One rune pickaxe in inventory.",
+          "fault": "No worn or banked pickaxe."
+        },
+        {
+          "id": "worn",
+          "case": "lair-worn",
+          "requires": "One rune pickaxe in slot 3.",
+          "fault": "No carried or banked pickaxe."
+        },
+        {
+          "id": "bank",
+          "case": "lair-bank",
+          "requires": "One banked rune pickaxe west of the slide.",
+          "fault": "No carried or worn pickaxe."
         }
       ]
     },
@@ -88614,35 +88690,980 @@
         "ice-lair"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
+        "H01": {
+          "inapplicable": "No prior production task in this standalone entry fixture. Exercise inherited menus on Fleet Desk integration."
+        },
+        "H02": {
+          "inapplicable": "No pending task switch in this controller invocation. Verify ownership on Fleet Desk handover."
+        },
+        "N01": "apply",
+        "N02": "apply",
+        "T01": "apply",
+        "I01": "apply",
+        "I02": "apply",
+        "D01": {
+          "inapplicable": "Mining the slide and climbing the ladders have no dialogue choices."
+        },
+        "A01": "apply",
+        "R01": "apply",
+        "R02": "apply",
+        "C01": "apply",
         "Q01": "apply",
         "S01": {
-          "inapplicable": "A single quest read has no repeatable production cycle."
+          "inapplicable": "The ice lair traversal has no production cycle."
         },
-        "V01": null
+        "V01": {
+          "inapplicable": "No release worker or task-specific assets at this checkpoint. Test the installed release on integration."
+        }
       },
       "cases": [
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2840,
+              3516,
+              0
+            ]
+          },
           "scenarios": [],
           "checks": [
             "handoff-1"
           ],
           "reloadChecks": [
             "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-pack",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1275,
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "source": "pack"
+          },
+          "scenarios": [
+            "I02",
+            "Q01"
+          ],
+          "checks": [
+            "handoff-1",
+            "source-pack",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-worn",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1275,
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "source": "worn"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "source-worn",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1275,
+            "start": [
+              2837,
+              3517,
+              0
+            ],
+            "source": "bank"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-ground",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1275,
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "source": "ground"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "source-ground",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-teleport-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1275,
+            "start": [
+              2828,
+              9910,
+              0
+            ],
+            "source": "teleport-bank"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "source-teleport-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ladder-hidden",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "fault": "hidden"
+          },
+          "scenarios": [
+            "T01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ladder-stale",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "fault": "stale"
+          },
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ladder-no-effect",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "fault": "zero"
+          },
+          "scenarios": [
+            "A01",
+            "N02"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ladder-rejected",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "fault": "rejected"
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "late-ladder",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "fault": "late"
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-approach",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "fault": "movement"
+          },
+          "scenarios": [
+            "N01",
+            "N02"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-room-0",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "slots": 0
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-room-1",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "slots": 1
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-room-2",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "slots": 2
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "saved-2849-9913",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2849,
+              9913,
+              0
+            ]
+          },
+          "scenarios": [
+            "N01",
+            "Q01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "saved-2825-3507",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2825,
+              3507,
+              0
+            ]
+          },
+          "scenarios": [
+            "N01",
+            "Q01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "saved-2828-9910",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2828,
+              9910,
+              0
+            ]
+          },
+          "scenarios": [
+            "N01",
+            "Q01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "saved-2858-3517",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2858,
+              3517,
+              0
+            ]
+          },
+          "scenarios": [
+            "N01",
+            "Q01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "saved-2860-9919",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2860,
+              9919,
+              0
+            ]
+          },
+          "scenarios": [
+            "N01",
+            "Q01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "saved-2846-9916",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2846,
+              9916,
+              0
+            ]
+          },
+          "scenarios": [
+            "N01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "saved-2849-9919",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2849,
+              9919,
+              0
+            ]
+          },
+          "scenarios": [
+            "N01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "saved-2824-9913",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2824,
+              9913,
+              0
+            ]
+          },
+          "scenarios": [
+            "N01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "room-zero-underground",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2828,
+              9910,
+              0
+            ],
+            "slots": 0
+          },
+          "scenarios": [
+            "I01",
+            "N01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "restart-on-landing",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "fault": "restart"
+          },
+          "scenarios": [
+            "R01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-mining-49",
+          "outcome": "block",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "fault": "low"
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "blocked"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "reason": "Need Mining 50 and Prayer 43"
+        },
+        {
+          "id": "lair-prayer-42",
+          "outcome": "block",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "fault": "prayer"
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "blocked"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "reason": "Need Mining 50 and Prayer 43"
+        },
+        {
+          "id": "lair-protected",
+          "outcome": "block",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2837,
+              3517,
+              0
+            ],
+            "slots": 0,
+            "fault": "protected"
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "blocked"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "reason": "carried quest items fill the backpack"
+        },
+        {
+          "id": "lair-no-exit",
+          "outcome": "block",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": null,
+            "start": [
+              2840,
+              3516,
+              0
+            ],
+            "fault": "no-pick"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "blocked"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "reason": "No reachable pickaxe or usable teleport"
+        },
+        {
+          "id": "lair-death-partial-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "death",
+            "deaths": 1,
+            "skull": false,
+            "banked": true,
+            "worn": true,
+            "start": [
+              2840,
+              3516,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "lair-death-partial-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "death",
+            "deaths": 1,
+            "skull": false,
+            "banked": false,
+            "worn": false,
+            "start": [
+              2840,
+              3516,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "lair-death-total-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "death",
+            "deaths": 2,
+            "skull": true,
+            "banked": true,
+            "worn": true,
+            "start": [
+              2840,
+              3516,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "lair-death-total-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "death",
+            "deaths": 1,
+            "skull": true,
+            "banked": false,
+            "worn": true,
+            "start": [
+              2840,
+              3516,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
           ]
         }
       ]
@@ -104988,29 +106009,52 @@
         "ice-lair"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
+        "H01": {
+          "inapplicable": "No prior production task in this standalone entry fixture. Exercise inherited menus on Fleet Desk integration."
+        },
+        "H02": {
+          "inapplicable": "No pending task switch in this controller invocation. Verify ownership on Fleet Desk handover."
+        },
+        "N01": "apply",
+        "N02": "apply",
+        "T01": "apply",
+        "I01": "apply",
+        "I02": "apply",
+        "D01": {
+          "inapplicable": "Mining the slide and climbing the ladders have no dialogue choices."
+        },
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "The pair requires one invocation. Test a stopped ladder landing in ice-lair."
+        },
+        "R02": "apply",
+        "C01": "apply",
         "Q01": "apply",
         "S01": {
-          "inapplicable": "A single quest read has no repeatable production cycle."
+          "inapplicable": "The ice lair traversal has no production cycle."
         },
-        "V01": null
+        "V01": {
+          "inapplicable": "No release worker or task-specific assets at this checkpoint. Test the installed release on integration."
+        }
       },
       "cases": [
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2837,
+              3517,
+              0
+            ]
+          },
           "scenarios": [],
           "checks": [
             "handoff-1",
@@ -105018,6 +106062,491 @@
           ],
           "reloadChecks": [
             "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-pack",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1275,
+            "start": [
+              2837,
+              3517,
+              0
+            ],
+            "source": "pack"
+          },
+          "scenarios": [
+            "I02",
+            "Q01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-pack",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-worn",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1275,
+            "start": [
+              2837,
+              3517,
+              0
+            ],
+            "source": "worn"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-worn",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1275,
+            "start": [
+              2837,
+              3517,
+              0
+            ],
+            "source": "bank"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ladder-hidden",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2837,
+              3517,
+              0
+            ],
+            "fault": "hidden"
+          },
+          "scenarios": [
+            "T01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ladder-stale",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2837,
+              3517,
+              0
+            ],
+            "fault": "stale"
+          },
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ladder-no-effect",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2837,
+              3517,
+              0
+            ],
+            "fault": "zero"
+          },
+          "scenarios": [
+            "A01",
+            "N02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ladder-rejected",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2837,
+              3517,
+              0
+            ],
+            "fault": "rejected"
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "late-ladder",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2837,
+              3517,
+              0
+            ],
+            "fault": "late"
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-approach",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2837,
+              3517,
+              0
+            ],
+            "fault": "movement"
+          },
+          "scenarios": [
+            "N01",
+            "N02"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-room-0",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2837,
+              3517,
+              0
+            ],
+            "slots": 0
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-room-1",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2837,
+              3517,
+              0
+            ],
+            "slots": 1
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-room-2",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "lair",
+            "pick": 1265,
+            "start": [
+              2837,
+              3517,
+              0
+            ],
+            "slots": 2
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lair-death-partial-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "death",
+            "deaths": 1,
+            "skull": false,
+            "banked": true,
+            "worn": true,
+            "start": [
+              2837,
+              3517,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "lair-death-partial-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "death",
+            "deaths": 1,
+            "skull": false,
+            "banked": false,
+            "worn": false,
+            "start": [
+              2837,
+              3517,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "lair-death-total-bank",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "black-arm"
+            ]
+          },
+          "fixture": {
+            "group": "death",
+            "deaths": 2,
+            "skull": true,
+            "banked": true,
+            "worn": true,
+            "start": [
+              2837,
+              3517,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
+          ]
+        },
+        {
+          "id": "lair-death-total-empty",
+          "outcome": "pass",
+          "dimensions": {
+            "gang": [
+              "phoenix"
+            ]
+          },
+          "fixture": {
+            "group": "death",
+            "deaths": 1,
+            "skull": true,
+            "banked": false,
+            "worn": true,
+            "start": [
+              2837,
+              3517,
+              0
+            ]
+          },
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "scenarios": [
+            "C01",
+            "I02"
           ]
         }
       ]

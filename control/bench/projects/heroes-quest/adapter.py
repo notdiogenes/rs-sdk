@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-import ice_bench, rockslide
+import ice_bench, ice_lair, rockslide
 from heroes_seeds import make_seed
 from world import create_game, saved_stage
 
@@ -11,12 +11,14 @@ COMPONENTS = {'shield': '7345', 'lost-city': '7367', 'merlin': '7368', 'dragon':
 
 
 def seed_config(case):
+    if case['steps'] in ice_lair.STEPS:
+        return ice_lair.seed(case)
     if case['steps'] in rockslide.STEPS:
         return rockslide.seed(case)
     if 'ice-kit' in case['steps']:
         return ice_bench.seed(case)
     if case['steps'] not in (['preflight'], ['accept'], ['preflight', 'accept']):
-        raise ValueError('Only preflight, acceptance, ice-kit preparation and rockslide are wired. Complete the selected checkpoint before running it.')
+        raise ValueError('Only preflight, acceptance, ice-kit preparation, rockslide and ice lair are wired. Complete the selected checkpoint before running it.')
     config = make_seed(case['values']['gang'], case.get('reason'))
     pack = case['fixture']['slots']
     config['inventory'] = [{'id': 1925, 'count': 1} for _ in range(pack)]
@@ -47,6 +49,8 @@ def verify(case, state, accepted=False):
 
 
 def exercise(game, case, initial):
+    if case['steps'] in ice_lair.STEPS:
+        return ice_lair.exercise(game, case, initial)
     if case['steps'] in rockslide.STEPS:
         return rockslide.exercise(game, case, initial)
     if 'ice-kit' in case['steps']:
@@ -219,6 +223,8 @@ def test_acceptance(game, case, initial, snapshot):
 
 
 def verify_reload(game, case, live, reloaded):
+    if case['steps'] in ice_lair.STEPS:
+        return ice_lair.reload(game, case, live, reloaded)
     if case['steps'] in rockslide.STEPS or 'ice-kit' in case['steps']:
         return ice_bench.reload(game, case, live, reloaded)
     accepted = 'accept' in case['steps']

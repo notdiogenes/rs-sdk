@@ -17,6 +17,8 @@ class HeroesGame(LocalGame):
             env = dict(env, **ice_env(self.case, self.account))
             if self.case['steps'][-1] == 'rockslide':
                 env['HEROES_MINE_TRIGGER'] = str(self.directory.resolve() / 'mine')
+            elif self.case['steps'][-1] == 'ice-lair':
+                env['HEROES_LADDER_TRIGGER'] = str(self.directory.resolve() / 'ladder')
         elif log == 'engine.log' and group == 'tool':
             from pickaxe_cases import pickaxe_world, contested
             stimulus = pickaxe_world(self.case)

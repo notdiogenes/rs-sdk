@@ -75,13 +75,18 @@ def verify_ice_death(game, case, initial, events, live):
         if key != 'bank':
             assert items(initial[key]) == items(seed[key])
     ready = trace[-1]
-    assert [ready[k] for k in ('x', 'z', 'level')] == [2837, 3517, 0]
-    assert ready['hp'] > 0 and ready['mining'] >= 50 and ready['prayer'] >= 43
+    lair = case['steps'][-1] == 'ice-lair'
+    target = [2849, 3513, 0] if lair else [2837, 3517, 0]
+    assert [ready[k] for k in ('x', 'z', 'level')] == target
+    assert ready['hp'] > 0 and ready['mining'] >= 50 and ready['prayer'] >= (1 if lair else 43)
     assert pack(ready) == pack(live) and not ready['skulled']
     milestones = [e for e in events if e['name'] in ('heroes-death', 'heroes-respawn', 'heroes-ice-kit-ready')]
     crossing = case['steps'][-1] == 'rockslide'
-    if crossing:
-        assert [e['name'] for e in milestones] == ['heroes-ice-kit-ready', 'heroes-death', 'heroes-respawn'] * n + ['heroes-ice-kit-ready']
+    if crossing or lair:
+        # Standalone lair starts east with the kit already confirmed. Each
+        # revival must still restore the west kit before attempting the ladder.
+        first = [] if case['steps'] == ['ice-lair'] else ['heroes-ice-kit-ready']
+        assert [e['name'] for e in milestones] == first + ['heroes-death', 'heroes-respawn', 'heroes-ice-kit-ready'] * n
         milestones = [e for e in milestones[:-1] if e['name'] != 'heroes-ice-kit-ready'] + milestones[-1:]
     assert [e['name'] for e in milestones] == ['heroes-death', 'heroes-respawn'] * n + ['heroes-ice-kit-ready']
     final = milestones[-1]
@@ -97,8 +102,8 @@ def verify_ice_death(game, case, initial, events, live):
         assert old['attempt'] == zero['attempt'] == new['attempt'] == back['attempt'] == i + 1
         assert old['hp'] > 0 and not zero['hp'] and new['hp'] > 0 and back['hp'] > 0
         assert old['tick'] == zero['tick'] < new['tick'] < back['tick']
-        if crossing:
-            assert all([v[k] for k in ('x', 'z', 'level')] == [2837, 3517, 0] for v in (old, back))
+        if crossing or lair:
+            assert all([v[k] for k in ('x', 'z', 'level')] == target for v in (old, back))
         else:
             assert near_slide(old) and near_slide(old['destination']) and near_slide(back)
         assert new['level'] == 0 and abs(new['x'] - 3221) <= 2 and abs(new['z'] - 3218) <= 2

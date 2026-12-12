@@ -3,6 +3,7 @@ import { executionContext, throwIfExecutionAborted } from '../../../sdk/executio
 import { runScript } from '../../../sdk/runner';
 import type { BotWorldState } from '../../../sdk/types';
 import { prepareHeroesIceKit } from './heroes-quest/ice-kit';
+import { continueHeroesIceLair, heroesIceLairStep } from './heroes-quest/ice-lair';
 import { crossHeroesRockslide, heroesRockslideSide } from './heroes-quest/rockslide';
 import { freshHeroesState, visibleHeroesPlayer } from './heroes-quest/state';
 import { continueDialog, journalText, questPhase, travel, type QuestContext } from './shared';
@@ -125,6 +126,24 @@ async function accept(ctx: QuestContext) {
     return page;
 }
 
+// Choose the first unverified handoff for this life. Earlier checkpoint
+// runs still stop on their own side of the slide.
+export async function runHeroesIceRoute(ctx: QuestContext, page: string, stop = process.env.RS_HEROES_STOP) {
+    const state = await freshHeroesState(ctx);
+    if (stop === 'ice-kit') return prepareHeroesIceKit(ctx, page);
+    const side = heroesRockslideSide(state);
+    if (stop !== 'rockslide' && heroesIceLairStep(state)) return continueHeroesIceLair(ctx);
+    if (side !== 'east' && side !== 'crossing') {
+        const kit = await prepareHeroesIceKit(ctx, page);
+        throwIfExecutionAborted();
+        if (kit.next !== 'rockslide') return kit;
+    }
+    const slide = await crossHeroesRockslide(ctx);
+    throwIfExecutionAborted();
+    if (stop === 'rockslide' || slide.next !== 'ice-lair') return slide;
+    return continueHeroesIceLair(ctx);
+}
+
 async function runHeroes(ctx: QuestContext) {
     const { sdk } = ctx;
     const parent = executionContext.getStore();
@@ -158,15 +177,7 @@ async function runHeroes(ctx: QuestContext) {
                 const page = await accept(ctx);
                 throwIfExecutionAborted();
                 if (process.env.RS_HEROES_STOP === 'accept') return;
-                // A resumed crossing must never route back over the slide for a second Mine.
-                const side = heroesRockslideSide(await freshHeroesState(ctx));
-                const stopAtKit = process.env.RS_HEROES_STOP === 'ice-kit';
-                if (stopAtKit || (side !== 'east' && side !== 'crossing')) {
-                    const kit = await prepareHeroesIceKit(ctx, page);
-                    throwIfExecutionAborted();
-                    if (stopAtKit || kit.next !== 'rockslide') return;
-                }
-                await crossHeroesRockslide(ctx);
+                await runHeroesIceRoute(ctx, page);
                 throwIfExecutionAborted();
             });
             return;

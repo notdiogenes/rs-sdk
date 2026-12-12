@@ -2,10 +2,14 @@ import { countItems } from '../../../../sdk/action-quantity';
 import { auditEvent, auditState } from '../../../../sdk/audit-trace';
 import { executionWait, throwIfExecutionAborted } from '../../../../sdk/execution-context';
 import { enterable, planRoute } from '../../../../sdk/navgrid/index';
+import { usableTeleports } from '../../../../sdk/navgrid/teleports';
+import { travelCapabilities } from '../../../../sdk/navgrid/travel-capabilities';
 import { PRAYER_INDICES, PRAYER_LEVELS, type BotWorldState, type PlayerState } from '../../../../sdk/types';
 import { mealCount } from '../../food';
 import { eligibleMiningPickaxes } from '../../supply-requirements';
 import { questPhase, type QuestContext } from '../shared';
+import { prepareHeroesIceKit } from './ice-kit';
+import { crossHeroesRockslide, leaveHeroesRockslide } from './rockslide';
 import { freshHeroesState, visibleHeroesPlayer } from './state';
 
 type Tile = { x: number; z: number };
@@ -26,6 +30,13 @@ const route: Leg[] = [
     passage(1759, 2859, 3519, 5),
     { stand: { x: 2866, z: 9954 } }, // Two tiles south of the Queen's spawn in m44_155.
 ];
+// A landing on the outward route is the east-face approach to the
+// matching ladder on the return. Keep the same component indices both ways.
+const retreat: Leg[] = [
+    { stand: { x: 2840, z: 3517 } },
+    ...route.slice(0, -1).map(({ ladder }, i) => passage(ladder!.id === 1759 ? 1755 : 1759,
+        ladder!.x, ladder!.landing.z, i)),
+];
 // The other three down ladders on the first two ledges enter separate
 // tunnels. Leave by their matching up ladders before rejoining the route.
 const branches = [passage(1755, 2845, 9916, 0), passage(1755, 2848, 9919, 0), passage(1755, 2823, 9913, 2)];
@@ -34,7 +45,7 @@ const at = (p: PlayerState, t: Tile) => p.level === 0 && p.worldX === t.x && p.w
 function path(p: PlayerState, leg: Leg) {
     const { worldX: x, worldZ: z, level } = p;
     if (level !== 0 || x < 2816 || x >= 2944 ||
-        !((z >= 3456 && z < 3520) || (z >= 9856 && z < 9984)) || !enterable(0, x, z)) return;
+        !((x <= 2864 && z >= 3456 && z < 3520) || (z >= 9856 && z < 9984)) || !enterable(0, x, z)) return;
     return planRoute(x, z, leg.stand.x, leg.stand.z, { level, arrive: 0, maxExpansions: 4096 });
 }
 
@@ -50,29 +61,41 @@ export function heroesIceLairStep(s: BotWorldState | null | undefined) {
     if (leg) return { stand: leg.stand, ladder: leg.ladder, returning: branches.includes(leg) };
 }
 
-function requireKit(s: BotWorldState & { player: PlayerState }) {
-    const has = (id: number) => countItems(s.inventory, id) + countItems(s.equipment, id);
-    if (has(1580) || has(1583)) throw new Error('Check existing ice gloves or fire feather before entering the lair.');
+class Resupply extends Error {}
+
+function loadout(s: BotWorldState & { player: PlayerState }) {
+    const objective = !!(countItems(s.inventory, 1583) || countItems(s.inventory, 1580) ||
+        s.equipment.some(i => i.slot === 9 && i.id === 1580));
     const mining = s.skills.find(skill => skill.name === 'Mining')?.level ?? 0;
     const pickaxe = eligibleMiningPickaxes(s).find(p => countItems(s.inventory, p.id) ||
         s.equipment.some(i => i.id === p.id && i.slot === 3))?.id;
     const meals = mealCount(s.inventory), freeSlots = 28 - s.inventory.length;
     const { prayerLevel, prayerPoints: prayer, activePrayers } = s.prayers;
-    if (!pickaxe || mining < 50 || freeSlots < 1 || meals < 8 || s.player.hp <= s.player.maxHp * 0.7 ||
-        prayerLevel < PRAYER_LEVELS[melee]! || prayer <= 0) throw new Error('Incomplete ice kit in the Heroes’ ice lair.');
-    return { mining, pickaxe, meals, freeSlots, prayer, protected: !!activePrayers[melee] };
+    return { mining, pickaxe, meals, freeSlots, prayer, protected: !!activePrayers[melee],
+        trained: prayerLevel >= PRAYER_LEVELS[melee]! && mining >= 50, objective };
+}
+
+function ready(s: BotWorldState & { player: PlayerState }, kit: ReturnType<typeof loadout>) {
+    if (kit.objective) throw new Resupply('Check existing ice gloves or fire feather before entering the lair.');
+    if (!kit.trained) throw new Error('Need Mining 50 and Prayer 43 for the Heroes’ ice lair.');
+    if (!kit.pickaxe || kit.freeSlots < 1 || kit.meals < 8 || s.player.hp <= s.player.maxHp * 0.7 || kit.prayer <= 0)
+        throw new Resupply('Incomplete ice kit in the Heroes’ ice lair.');
 }
 
 // Run in the existing controller's life scope. It owns death recovery and
 // must reconcile the journal and supplies again after any life change.
-export async function traverseHeroesIceLair(ctx: QuestContext) {
+async function walkLair(ctx: QuestContext, returning: boolean) {
     const { sdk, bot } = ctx;
     const entry = await freshHeroesState(ctx);
     const { lifeId } = entry.player;
-    const { pickaxe } = requireKit(entry);
+    const { pickaxe } = loadout(entry);
+    const legs = returning ? retreat : route;
+    let pending: number | undefined;
     const carried = [...entry.inventory, ...entry.equipment];
     const starting = new Map(carried.map(i => [i.id, countItems(carried, i.id)]));
-    const observe = () => executionWait<void>(resolve => sdk.onStateUpdate(() => resolve()));
+    const observe = (after?: number) => executionWait<void>(resolve => sdk.onStateUpdate(s => {
+        if (after === undefined || s.tick > after) resolve();
+    }));
     const blocked = (s: BotWorldState) => s.dialog.isOpen || s.dialog.isWaiting || s.modalOpen ||
         s.modalInterface !== -1 || sdk.isBankOpen();
     async function check() {
@@ -82,20 +105,25 @@ export async function traverseHeroesIceLair(ctx: QuestContext) {
         if (s.questJournal?.[7363] !== 'in-progress' || s.questPoints !== entry.questPoints)
             throw new Error('Heroes’ Quest changed in the ice lair.');
         if (s.player.level !== 0) throw new Error('Wrong plane in the Heroes’ ice lair.');
-        const kit = requireKit(s);
-        if (kit.pickaxe !== pickaxe) throw new Error('Lost the ice lair pickaxe.');
+        const kit = loadout(s);
+        if (!returning && pending === undefined) ready(s, kit);
+        if (returning && (!kit.pickaxe || kit.mining < 50)) throw new Error('Need a usable pickaxe for the return slide.');
+        if (!returning && pending === undefined && kit.pickaxe !== pickaxe) throw new Resupply('Lost the ice lair pickaxe.');
         const current = [...s.inventory, ...s.equipment];
         for (const [id, count] of starting) {
-            if (countItems(current, id) < count) throw new Error('Lost item ' + id + ' in the Heroes’ ice lair.');
+            if (countItems(current, id) >= count) continue;
+            if (pending !== undefined && (id === pickaxe || mealCount(carried.filter(i => i.id === id)))) continue;
+            throw new Error('Lost item ' + id + ' in the Heroes’ ice lair.');
         }
         return { s, kit };
     }
     const start = await check();
     let leg = locate(start.s.player);
     if (!leg) throw new Error('Unknown Heroes’ ice lair approach or tunnel.');
-    questPhase('heroes-ice-lair', { lifeId, leg, state: auditState(start.s) }, 'Tracing the Ice Queen’s tunnels');
-    let pending: number | undefined;
-    let activated = false;
+    if (returning && route.includes(leg)) leg = retreat[route.indexOf(leg)]!;
+    questPhase(returning ? 'heroes-ice-lair-retreat' : 'heroes-ice-lair', { lifeId, leg, state: auditState(start.s) },
+        returning ? 'Retracing the Ice Queen’s tunnels' : 'Tracing the Ice Queen’s tunnels');
+    let activated = returning && start.kit.protected;
     for (;;) {
         const { s, kit } = await check();
         const p = s.player;
@@ -107,8 +135,8 @@ export async function traverseHeroesIceLair(ctx: QuestContext) {
                     await observe();
                     continue;
                 }
-                auditEvent('check', 'heroes-ice-lair-landing', { lifeId, ladder, tick: s.tick, state: auditState(s) });
-                leg = route[ladder.next]!;
+                auditEvent('check', 'heroes-ice-lair-landing', { lifeId, returning, ladder, tick: s.tick, state: auditState(s) });
+                leg = legs[ladder.next]!;
                 pending = undefined;
                 continue;
             }
@@ -120,6 +148,7 @@ export async function traverseHeroesIceLair(ctx: QuestContext) {
                 continue;
             }
         }
+        if (pending !== undefined && !returning) ready(s, kit);
         const walk = path(p, leg);
         if (!walk) throw new Error('Wrong tunnel in the Heroes’ ice lair.');
         if (sdk.getStateAge() >= 2000) continue;
@@ -130,7 +159,20 @@ export async function traverseHeroesIceLair(ctx: QuestContext) {
         }
         // Conserve points between fights on the long middle passage. Leave
         // protection active into the Queen encounter, including a saved resume.
-        const protect = !ladder || ladder.next === 5 || p.combat.inCombat;
+        if (returning && p.hp <= p.maxHp * 0.7) {
+            const food = s.inventory.find(i => mealCount([i]));
+            if (food) {
+                await bot.eatFood(food);
+                await sdk.waitForTicks(3);
+                const healed = await freshHeroesState(ctx);
+                if (healed.player.lifeId !== lifeId || healed.player.hp <= p.hp)
+                    throw new Error('Unconfirmed meal while leaving the ice lair.');
+                starting.set(food.id, countItems(healed.inventory, food.id));
+                auditEvent('check', 'heroes-ice-lair-heal', { lifeId, id: food.id, before: p.hp, after: healed.player.hp });
+                continue;
+            }
+        }
+        const protect = (!returning && (!ladder || ladder.next === 5)) || (p.combat.inCombat && kit.prayer > 0);
         if ((protect && !kit.protected) || (!protect && activated && kit.protected)) {
             if (protect) await bot.activatePrayer(melee);
             else await bot.deactivatePrayer(melee);
@@ -151,6 +193,7 @@ export async function traverseHeroesIceLair(ctx: QuestContext) {
             continue;
         }
         if (!ladder) {
+            if (returning) return { next: 'west' } as const;
             const result = { next: 'ice-gloves', tick: s.tick, lifeId, ...kit,
                 position: { x: p.worldX, z: p.worldZ, level: p.level } } as const;
             auditEvent('milestone', 'heroes-ice-lair-ready', { ...result, state: auditState(s) });
@@ -164,17 +207,122 @@ export async function traverseHeroesIceLair(ctx: QuestContext) {
         const before = await check();
         if (!at(before.s.player, stand) || blocked(before.s) ||
             (pending !== undefined && before.s.player.animId >= 0) ||
-            ((ladder.next === 5 || before.s.player.combat.inCombat) && !before.kit.protected)) continue;
+            (((!returning && ladder.next === 5) || (before.s.player.combat.inCombat && before.kit.prayer > 0)) &&
+                !before.kit.protected)) continue;
+        if (!returning) ready(before.s, before.kit);
         if (!loc) {
             auditEvent('setback', 'heroes-ice-lair-rescan', { ladder, tick: before.s.tick, lifeId });
-            await observe();
+            await observe(before.s.tick);
             continue;
         }
         if (pending !== undefined) auditEvent('setback', 'heroes-ice-lair-retry',
             { ladder, tick: before.s.tick, lifeId, previous: pending });
         pending = before.s.tick;
         const sent = await sdk.sendInteractLoc(loc.x, loc.z, loc.id, 1);
-        auditEvent('check', 'heroes-ice-lair-ladder', { lifeId, ladder, stand, optionIndex: 1,
+        auditEvent('check', 'heroes-ice-lair-ladder', { lifeId, returning, ladder, stand, optionIndex: 1,
             tick: pending, success: sent.success, state: auditState(before.s) });
+    }
+}
+
+// Keep the individual traversal observable without starting a supply trip.
+export async function traverseHeroesIceLair(ctx: QuestContext) {
+    const result = await walkLair(ctx, false);
+    if (result.next !== 'ice-gloves') throw new Error('Unexpected outbound ice lair handoff.');
+    return result;
+}
+
+// A pick lost inside the mountain cannot be replaced from the bank until
+// the player can leave. First try a reachable replacement in this tunnel.
+async function recoverExit(ctx: QuestContext, verify: () => ReturnType<typeof freshHeroesState>) {
+    const { bot, sdk } = ctx;
+    const s = await verify();
+    if (s.inventory.length < 28) {
+        const picks = eligibleMiningPickaxes(s);
+        const ground = await sdk.scanGroundItems(10);
+        const drop = ground.find(item => item.reachable === true && picks.some(p => p.id === item.id));
+        const now = await verify();
+        if (loadout(now).pickaxe) return;
+        if (drop && now.player.worldX === s.player.worldX && now.player.worldZ === s.player.worldZ) {
+            await bot.pickupItem(drop);
+            const received = loadout(await verify()).pickaxe;
+            auditEvent('check', 'heroes-ice-lair-ground', { id: drop.id, received });
+            if (received) return;
+        }
+    }
+    const now = await verify();
+    const from = { x: now.player.worldX, z: now.player.worldZ, level: now.player.level };
+    const exits = usableTeleports(travelCapabilities(now).teleports, from);
+    if (!exits.length) throw new Error('No reachable pickaxe or usable teleport to leave the ice lair.');
+    const moved = await bot.travelTo(west, { tolerance: 0 });
+    const after = await verify();
+    auditEvent('check', 'heroes-ice-lair-escape', { from, success: moved.success, state: auditState(after) });
+    if (!at(after.player, west)) throw new Error('Could not verify the ice lair escape.');
+}
+
+function sameLife(ctx: QuestContext, entry: Awaited<ReturnType<typeof freshHeroesState>>) {
+    return async () => {
+        const s = await freshHeroesState(ctx);
+        if (s.player.lifeId !== entry.player.lifeId || s.player.level !== 0 ||
+            s.questPoints !== entry.questPoints || s.questJournal?.[7363] !== 'in-progress')
+            throw new Error('Player, floor or quest changed during ice lair resupply.');
+        return s;
+    };
+}
+
+const west = { x: 2837, z: 3517, level: 0 };
+
+// Leave the mountain on this life with any already recovered objectives.
+// The caller decides whether to replenish supplies or continue the quest.
+export async function retreatHeroesIceLair(ctx: QuestContext) {
+    const entry = await freshHeroesState(ctx);
+    const verify = sameLife(ctx, entry);
+    const start = await verify();
+    if (!locate(start.player)) throw new Error('Unknown Heroes’ ice lair return position.');
+    if (!loadout(start).pickaxe) await recoverExit(ctx, verify);
+    if (!at((await verify()).player, west)) {
+        await walkLair(ctx, true);
+        await verify();
+        await leaveHeroesRockslide(ctx);
+    }
+    const after = await verify();
+    const { player: p, tick } = after;
+    if (!at(p, west) && !at(p, { x: 2837, z: 3518 })) throw new Error('Missing west rockslide landing.');
+    for (const id of [1580, 1583]) {
+        if (countItems(after.inventory, id) + countItems(after.equipment, id) <
+            countItems(entry.inventory, id) + countItems(entry.equipment, id)) throw new Error('Lost ice objective ' + id);
+    }
+    const result = { outcome: 'west', tick, lifeId: p.lifeId, position: { x: p.worldX, z: p.worldZ, level: p.level } } as const;
+    auditEvent('milestone', 'heroes-ice-lair-returned', { ...result, state: auditState(after) });
+    return result;
+}
+
+export async function continueHeroesIceLair(ctx: QuestContext) {
+    const verify = sameLife(ctx, await freshHeroesState(ctx));
+    for (;;) {
+        try {
+            return await traverseHeroesIceLair(ctx);
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (!(error instanceof Resupply)) throw error;
+            const s = await verify();
+            if (!locate(s.player)) throw error;
+            const stock = loadout(s);
+            auditEvent('setback', 'heroes-ice-lair-resupply', { reason: error.message, state: auditState(s) });
+            // A saved objective supersedes the trip, even without mountain
+            // prerequisites. Let the kit resolver confirm the item and journal.
+            if (!stock.objective && !stock.pickaxe) {
+                await recoverExit(ctx, verify);
+                if (loadout(await verify()).pickaxe) continue;
+            } else if (stock.pickaxe && stock.mining >= 50) {
+                await retreatHeroesIceLair(ctx);
+            }
+            await verify();
+            const kit = await prepareHeroesIceKit(ctx);
+            await verify();
+            if (kit.next !== 'rockslide') return kit;
+            const slide = await crossHeroesRockslide(ctx);
+            await verify();
+            if (slide.next !== 'ice-lair') return slide;
+        }
     }
 }
