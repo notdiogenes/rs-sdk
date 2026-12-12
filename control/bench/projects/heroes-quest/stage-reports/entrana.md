@@ -16,3 +16,9 @@ Campaign 193 on [87e43ac](https://github.com/notdiogenes/rs-sdk/commit/87e43ac08
 | [Full pack on shore](../evidence/entrana-full2.json) | 153908022364517 | Expected mainland bank requirement at tick 12 |
 
 [Mainland seed 141009404381965](../evidence/entrana-ferry2.json) reached the bank, then failed at tick 296 when the route planner could not confirm the glider landing. The [dock approach](../../../../tasks/quests/heroes-quest/entrana.ts) now walks on the surface and checks the actual location before contacting the monk.
+
+## Surface route replays
+
+[Build e14d70e](https://github.com/notdiogenes/rs-sdk/commit/e14d70e1c20ba586507fcfd7fffe115fad9c8786) · Campaign seed 193 · Verified replays · Zero fresh passes
+
+The same mainland seed 141009404381965 passed on the surface route. [Walk and reload](../evidence/entrana-walk5.json).

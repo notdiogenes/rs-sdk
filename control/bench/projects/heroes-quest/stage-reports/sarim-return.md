@@ -9,3 +9,9 @@ The [controller](../../../../tasks/quests/heroes-quest/sarim-return.ts) checks f
 ## Published diagnostics
 
 The [ordinary start](../evidence/sarim-return-return2.json) and [interrupted start](../evidence/sarim-return-returnrestart2.json) on [7557432](https://github.com/notdiogenes/rs-sdk/commit/7557432d3e88e6e5340cfd723d7dc756474d2da3) both passed the checkpoint and reload. The second case restarted on the return deck before disembarking. Both are seed replays before this stage was added to the dependency manifest. The [comparison with 87e43ac](../feather-impact.json) requires a new qualification.
+
+## Surface route replays
+
+[Build e14d70e](https://github.com/notdiogenes/rs-sdk/commit/e14d70e1c20ba586507fcfd7fffe115fad9c8786) · Campaign seed 193 · Verified replays · Zero fresh passes
+
+[Return](../evidence/sarim-return-return3.json) · [Restart](../evidence/sarim-return-returnrestart3.json) · [Lost feather and recovery](../evidence/sarim-return-loss3.json)

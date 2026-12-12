@@ -537,3 +537,16 @@ The five return landings were observed at client ticks 421, 426, 545, 552, 584. 
 After [reload](../ice_gloves.py#L345-L354) at (2837, 3518, 0), the player held one pair of gloves, pickaxe 1265 and 8 meals, with 55/70 HP, 0 Prayer, J1, 55 quest points and no feather. [glove02](../evidence/ice-gloves-glove02.json)
 
 Fresh gate credit remains zero. [The 43 Prayer case](../ice_gloves_cases.py#L41) still needs its own run.
+
+## Eel fishing, Black Arm and reward replays
+
+[Build a0f53ff](https://github.com/notdiogenes/rs-sdk/commit/a0f53ffbe608fdcc44c686dbed2ed648c6d7d9cc) · Campaign seed 193 · Zero fresh passes
+
+| Checkpoint | Fixture seed | Receipt |
+| --- | --- | --- |
+| Catch a lava eel | 172855916574386 | [Fishing](../evidence/eel-fish-fish1.json) |
+| Start the Black Arm assignment | 280468518914361 | [Katrine](../evidence/black-arm-arm1.json) |
+| Hand in all three items | 223667756044701 | [Reward](../evidence/reward-pay2.json) |
+| Start at completion | 280468518914361 | [Rerun](../evidence/rerun-again2.json) |
+
+[Reward followed by a new invocation](../evidence/reward-earned2.json) used the separate after-reload fixture 188159823548954. These checkpoints start with individual seeded saves. Continuous play from admission remains unverified.

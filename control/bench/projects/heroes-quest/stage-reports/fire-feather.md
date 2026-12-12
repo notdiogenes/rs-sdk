@@ -9,3 +9,9 @@ The [controller](../../../../tasks/quests/heroes-quest/fire-feather.ts) checks f
 ## Published diagnostics
 
 The [ordinary start](../evidence/fire-feather-bird2.json) and [interrupted start](../evidence/fire-feather-birdrestart2.json) on [7557432](https://github.com/notdiogenes/rs-sdk/commit/7557432d3e88e6e5340cfd723d7dc756474d2da3) both passed the checkpoint and reload. The second case restarted after the actual feather pickup. Both are seed replays before this stage was added to the dependency manifest. The [comparison with 87e43ac](../feather-impact.json) requires a new qualification.
+
+## Surface route replays
+
+[Build e14d70e](https://github.com/notdiogenes/rs-sdk/commit/e14d70e1c20ba586507fcfd7fffe115fad9c8786) · Campaign seed 193 · Verified replays · Zero fresh passes
+
+[Fire Bird](../evidence/fire-feather-bird3.json) · [Restart](../evidence/fire-feather-birdrestart3.json) · [Shore](../evidence/fire-feather-shorebird3.json)
