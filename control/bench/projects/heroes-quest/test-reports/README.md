@@ -604,7 +604,7 @@ Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · campaign seed `138362884
 <!-- campaign preflight-p7 -->
 ## [Preflight · p7](../stage-reports/preflight.md)
 
-**Provisional receipts, no fresh credit.** 7 verified, 1 expected block, 1 failure, 6 missing receipts. [Evidence](../evidence/preflight-p7.json) · [Coverage](../suite.json)
+**Gate reset to 0/10.** 10 verified, 4 expected blocks, 1 failure, 0 missing receipts. [Evidence](../evidence/preflight-p7.json) · [Coverage](../suite.json)
 
 - [I01 · Backpack capacity](I01.md)
 - [Q01 · Quest prerequisites and journal](Q01.md)
