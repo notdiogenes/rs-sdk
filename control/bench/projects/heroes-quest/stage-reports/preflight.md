@@ -1,5 +1,27 @@
 # Preflight — eligibility before speaking to Achietties
 
+<!-- campaign preflight-p5 -->
+## Preflight · p5
+
+**Provisional receipts, no fresh credit.** 1 verified, 0 expected blocks, 0 failures, 14 missing receipts.
+
+Verify eligibility before any gameplay action. Preserve the journal, points, backpack and equipment through a save and reload.
+
+Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · [Run evidence and SHA-256 checksums](../evidence/preflight-p5.json) · campaign seed `261580820526611` · Bun 1.3.14, Lite bun, revision 289, 400 ms ticks.
+
+The [controller](../../../../tasks/quests/heroes-quest.ts) used [seeded accounts](../heroes_seeds.py) and the [bench checks](../adapter.py). See [Achietties’ dialogue](../../../../../server/content/scripts/areas/areas_heroes_guild/scripts/achietties.rs2) and the [journal](../../../../../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2).
+
+Outstanding fixtures include `stale` (230396516464105), `clean` (82652575214759), `missing-merlin` (83143388442845), `missing-shield` (147609869718785), `missing-dragon` (126257015040162), `stale-full` (147980409037643), `stale-full` (50041688885820), `stale` (122986520280959), `missing-lost-city` (86071636050353), `pack-full` (35260271186181), `missing-points` (220139530727681), `gang-threshold` (190831564926429), `gang-threshold` (182783514471249), `pack-full` (27009023195011).
+
+### [clean · Clean controls](../test-reports/clean.md)
+
+Start an eligible account with either Shield of Arrav affiliation. Check normal progression from an untouched journal.
+
+The controller dispatched 0 gameplay actions across 1 eligible decision. The reloaded journal read `not-started`.
+
+This run covers only the stated checkpoint and its recorded fixtures. See the [suite](../suite.json) for remaining work.
+<!-- end preflight-p5 -->
+
 <!-- campaign preflight-p4 -->
 ## Preflight · p4
 

@@ -412,3 +412,11 @@ Candidate `31ae200b028e14958d741ea56a79e4c606b6e51c` · campaign seed `138362884
 
 - [I02 · Supply fallback](I02.md)
 <!-- end ice-kit-ice-t17a -->
+
+<!-- campaign preflight-p5 -->
+## [Preflight · p5](../stage-reports/preflight.md)
+
+**Provisional receipts, no fresh credit.** 1 verified, 0 expected blocks, 0 failures, 14 missing receipts. [Evidence](../evidence/preflight-p5.json) · [Coverage](../suite.json)
+
+- [clean · Clean controls](clean.md)
+<!-- end preflight-p5 -->
