@@ -24,7 +24,7 @@ assignees: ""
 # TODO Replace with a working local command.
 ```
 
-**Required checks** Keep structured audit logs. Use no scheduled timeout. Prove same-run death and catastrophic loss recovery without relaunch. Isolate each I02 source with higher-priority sources unavailable.
+**Required checks** Keep structured audit logs. Use no scheduled timeout. Prove same-run death and catastrophic loss recovery without relaunch. Qualify each representative I02 behavior through the normal controller. Force higher-priority sources unavailable when the case calls for it.
 
 **Update rule** Refresh the handoff and status table after every assignment and merge, including interrupted work. Preserve earlier receipts and results in Evidence and history.
 

@@ -113,7 +113,7 @@ class ScriptSuiteTest(unittest.TestCase):
         section = template.split("## Open test tasks and fallback gaps\n", 1)[1].split("## Release status", 1)[0]
         self.assertIn("Item review pending", section)
         self.assertIn("## Open test tasks and fallback gaps\n" + section, generated)
-        self.assertIn("Isolate each I02 source with higher-priority sources unavailable.", generated)
+        self.assertIn("Qualify each representative I02 behavior through the normal controller.", generated)
 
     def test_shared_item_source_lists_each_checkpoint_without_duplicate_rows(self):
         spec = specification("quest")
