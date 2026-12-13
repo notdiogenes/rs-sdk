@@ -151,6 +151,21 @@ class ProjectScopesTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.scope.require_pass(key, ok, {'serverTree': 'two'})
 
+    def test_candidate_sources_do_not_change_a_representative_case_digest(self):
+        spec = deepcopy(self.scope.spec)
+        item = spec['itemFallbacks'][0]
+        item['sourceCoverage'] = 'behavior'
+        first, second = item['sources']
+        first['behavior'] = 'shop-purchase'
+        del second['case']
+        second['candidateReason'] = 'Outside the supported route'
+        spec['cohorts']['prepare']['cases'].pop()
+        before = Scopes(self.suite, self.root, spec=deepcopy(spec))
+        case = next(row for row in plan(before.spec, 'prepare', 123) if row['id'] == 'bread-shop')
+        second['pickupEvidence'] = 'evidence/pickup.json'
+        after = Scopes(self.suite, self.root, spec=spec)
+        self.assertEqual(before.case_digest('prepare', case), after.case_digest('prepare', case))
+
     def test_targeted_replay_ignores_an_unrelated_supply_fixture_only(self):
         case = next(row for row in plan(self.scope.spec, 'prepare', 123) if row['fixture']['group'] == 'shop')
         data = self.proofs['prepare']
