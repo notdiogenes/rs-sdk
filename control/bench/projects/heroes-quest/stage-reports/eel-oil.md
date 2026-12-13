@@ -2,7 +2,20 @@
 
 The checkpoint requires one blamish oil (1582), the `eel-rod` handoff, and the verified saved state after reload. [Source selection and earlier diagnostics](201-eel-oil-source-review.md)
 
-## Campaign 239622659381195 progress
+## Final campaign status
+
+All **37 cases finished at 400 ms** on [`2d7d4ac`](https://github.com/notdiogenes/rs-sdk/commit/2d7d4acc87e6ff9231744af584403407fad41aed), with **33 passes and four failures**. The [full receipt](../evidence/eel-oil-201-campaign-239622659381195.json) retains the pinned revision, fixture seeds, outcomes and save proof. The later first-pile ferry and glider replays passed separately. Fresh qualification credit is zero.
+
+| Failed fixture | Observed outcome |
+| --- | --- |
+| `eel-229-spawn-m43-52-0-56-15` | Acquired the exact first Entrana vial. The mainland route search then exhausted its fixed-transition budget. The [ferry replay](#first-pile-ferry-replay) verified the repair through save reload. |
+| `oil-death-partial-empty` | Stopped on fresh-state validation while acquiring food after the native death. |
+| `oil-death-total-empty` | Recovered ice gloves, the Fire Feather and blamish snail slime after the native death. Twenty herb-source attempts and 16 server-credited source kills yielded no verified Harralander. The pilot interaction began at `(2847,3498,0)` at tick 10480. The unconfirmed glider departure became terminal at `(2846,3498,0)` at tick 10555. This death-recovery fixture has no passing replay on the later candidate. |
+| `eel-227-fill` | The forced unconfirmed departure stopped the original run after a one-tile shift. The [glider replay](#verified-glider-replay) walked to the fountain, brewed the oil and verified the save. |
+
+The focused Eel Oil, Port Sarim return and toolkit travel unit run on the repaired branch passed all 50 tests.
+
+## Initial campaign checkpoint
 
 The 37-case run at 400 ms started on [`2d7d4ac`](https://github.com/notdiogenes/rs-sdk/commit/2d7d4acc87e6ff9231744af584403407fad41aed). The last confirmed checkpoint has **12 passes and one failure**. Qualification is pending the full result.
 
@@ -48,3 +61,49 @@ The fixture suppressed the departure on the White Wolf Mountain approach. The co
 | Fixture | Fixture seed | Result | Observation | Seconds |
 | --- | ---: | --- | --- | ---: |
 | `eel-227-fill` | `44485835809531` | Pass | Observed 1 of item 1582 at tick 617. Reloaded at [3221, 3225, 0] with 55 quest points. | 265.986 |
+
+## Campaign 239622659381195
+
+[`2d7d4ac`](https://github.com/notdiogenes/rs-sdk/commit/2d7d4acc87e6ff9231744af584403407fad41aed) ran the 37-case plan at 400 ms. 33 passes, 0 expected refusals, 4 failures, 0 incomplete. Fresh qualification credit is 0. Gate `fail`. [Campaign receipt](../evidence/eel-oil-201-campaign-239622659381195.json)
+
+[A01](../test-reports/A01.md) · [C01](../test-reports/C01.md) · [I01](../test-reports/I01.md) · [I02](../test-reports/I02.md) · [N01](../test-reports/N01.md) · [N02](../test-reports/N02.md) · [Q01](../test-reports/Q01.md) · [R01](../test-reports/R01.md) · [R02](../test-reports/R02.md) · [T01](../test-reports/T01.md) · [clean](../test-reports/clean.md)
+
+| Fixture | Fixture seed | Result | Observation | Seconds |
+| --- | ---: | --- | --- | ---: |
+| `eel-255-identify` | `67348821103574` | Pass | Observed 1 of item 1582 at tick 94. Reloaded at [3092, 3245, 0] with 55 quest points. | 53.888 |
+| `eel-255-bank` | `50096258100951` | Pass | Observed 1 of item 1582 at tick 96. Reloaded at [3092, 3245, 0] with 55 quest points. | 55.166 |
+| `eel-227-held` | `224873622126119` | Pass | Observed 1 of item 1582 at tick 95. Reloaded at [3092, 3245, 0] with 55 quest points. | 55.615 |
+| `eel-97-bank` | `226747056535226` | Pass | Observed 1 of item 1582 at tick 99. Reloaded at [3092, 3245, 0] with 55 quest points. | 57.834 |
+| `eel-97-mix` | `11939706083125` | Pass | Observed 1 of item 1582 at tick 92. Reloaded at [3092, 3245, 0] with 55 quest points. | 53.036 |
+| `eel-1582-bank` | `247363490977296` | Pass | Observed 1 of item 1582 at tick 83. Reloaded at [3092, 3245, 0] with 55 quest points. | 48.455 |
+| `eel-229-spawn-m43-52-0-56-15` | `78473575683653` | Failed | Could not travel to 3221, 3226 on floor 0: The fixed-transition route search reached its budget. | 123.328 |
+| `eel-1582-canifis` | `65209781867445` | Pass | Observed 1 of item 1582 at tick 91. Reloaded at [3498, 3498, 0] with 55 quest points. | 53.967 |
+| `eel-97-held` | `193671537499738` | Pass | Observed 1 of item 1582 at tick 85. Reloaded at [3092, 3245, 0] with 55 quest points. | 48.627 |
+| `oil-rejected` | `4154289888674` | Pass | Observed 1 of item 1582 at tick 96. Reloaded at [3092, 3245, 0] with 55 quest points. | 51.151 |
+| `eel-227-bank` | `258629510495125` | Pass | Observed 1 of item 1582 at tick 100. Reloaded at [3092, 3245, 0] with 55 quest points. | 52.305 |
+| `oil-death-partial-empty` | `109608843926391` | Failed | Food acquisition requires fresh state from the same living player. | 1024.861 |
+| `oil-stale` | `260172169760109` | Pass | Observed 1 of item 1582 at tick 92. Reloaded at [3092, 3245, 0] with 55 quest points. | 53.003 |
+| `clean` | `94052437915055` | Pass | Observed 1 of item 1582 at tick 94. Reloaded at [3092, 3245, 0] with 55 quest points. | 54.049 |
+| `oil-death-total-bank` | `73821984823586` | Pass | Observed 1 of item 1582 at tick 1415. Reloaded at [3092, 3245, 0] with 55 quest points. | 1265.215 |
+| `oil-death-total-empty` | `177509115731145` | Failed | Could not travel to 3221, 3219 on floor 0: Could not confirm Gnome glider Sindarpos (White Wolf Mountain) -> Ta Quir Priw landed at (2465, 3501) on floor 3. | 4914.745 |
+| `eel-227-shop-adventurershop` | `185799038608031` | Pass | Observed 1 of item 1582 at tick 534. Reloaded at [2614, 3295, 0] with 55 quest points. | 653.731 |
+| `eel-229-held` | `45062860335886` | Pass | Observed 1 of item 1582 at tick 208. Reloaded at [3221, 3225, 0] with 55 quest points. | 351.255 |
+| `eel-205-drop-druid` | `219449274183974` | Pass | Observed 1 of item 1582 at tick 300. Reloaded at [2895, 3429, 0] with 55 quest points. | 135.246 |
+| `eel-229-bank` | `9938359171839` | Pass | Observed 1 of item 1582 at tick 208. Reloaded at [3221, 3225, 0] with 55 quest points. | 96.105 |
+| `eel-1582-held` | `108302116040069` | Pass | Observed 1 of item 1582 at tick 21. Reloaded at [3048, 3234, 0] with 55 quest points. | 22.887 |
+| `oil-priority` | `79936018349346` | Pass | Observed 1 of item 1582 at tick 91. Reloaded at [3092, 3245, 0] with 55 quest points. | 50.115 |
+| `eel-room-0` | `163801025444058` | Pass | Observed 1 of item 1582 at tick 92. Reloaded at [3092, 3245, 0] with 55 quest points. | 49.708 |
+| `eel-205-held` | `18116435220742` | Pass | Observed 1 of item 1582 at tick 93. Reloaded at [3092, 3245, 0] with 55 quest points. | 49.33 |
+| `eel-room-1` | `87919641040409` | Pass | Observed 1 of item 1582 at tick 90. Reloaded at [3092, 3245, 0] with 55 quest points. | 47.168 |
+| `oil-walk` | `68565766736482` | Pass | Observed 1 of item 1582 at tick 91. Reloaded at [3092, 3245, 0] with 55 quest points. | 48.579 |
+| `eel-255-held` | `186177022512544` | Pass | Observed 1 of item 1582 at tick 90. Reloaded at [3092, 3245, 0] with 55 quest points. | 49.62 |
+| `eel-room-2` | `18555578889425` | Pass | Observed 1 of item 1582 at tick 92. Reloaded at [3092, 3245, 0] with 55 quest points. | 49.649 |
+| `eel-229-shop-herbloreshop` | `165311715915554` | Pass | Observed 1 of item 1582 at tick 787. Reloaded at [3221, 3225, 0] with 55 quest points. | 328.982 |
+| `oil-zero` | `228280477398727` | Pass | Observed 1 of item 1582 at tick 96. Reloaded at [3092, 3245, 0] with 55 quest points. | 51.094 |
+| `eel-229-spawn-m43-52-0-57-14` | `95377674821433` | Pass | Observed 1 of item 1582 at tick 506. Reloaded at [3221, 3225, 0] with 55 quest points. | 216.207 |
+| `eel-1582-brew` | `137973943478101` | Pass | Observed 1 of item 1582 at tick 84. Reloaded at [3092, 3245, 0] with 55 quest points. | 50.209 |
+| `oil-restart` | `179832082108108` | Pass | Observed 1 of item 1582 at tick 113. Reloaded at [3092, 3245, 0] with 55 quest points. | 66.358 |
+| `oil-death-partial-bank` | `91742798832170` | Pass | Observed 1 of item 1582 at tick 665. Reloaded at [3092, 3245, 0] with 55 quest points. | 282.542 |
+| `eel-205-drop-man` | `253732657084205` | Pass | Observed 1 of item 1582 at tick 596. Reloaded at [3219, 3219, 0] with 55 quest points. | 252.889 |
+| `eel-205-bank` | `76080415230138` | Pass | Observed 1 of item 1582 at tick 96. Reloaded at [3092, 3245, 0] with 55 quest points. | 53.264 |
+| `eel-227-fill` | `44485835809531` | Failed | Could not travel to 3221, 3226 on floor 0: Could not confirm Gnome glider Sindarpos (White Wolf Mountain) -> Ta Quir Priw landed at (2465, 3501) on floor 3. | 125.109 |

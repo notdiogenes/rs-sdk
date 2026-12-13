@@ -768,3 +768,11 @@ Follow the normal controller from the declared starting checkpoint. Recorded 1 s
 | --- | --- | --- | ---: | --- | --- |
 | `clean` · phoenix | [32060374659358](../evidence/fire-feather-fresh-219570054184939.json#L13826) | (2846, 3386, 0) | 26.405 | Fire Bird credited at 25, feather gained at 28, journal verified at 32 | J1, 55 QP, (2851, 3387, 0), 1 feather, 1 pair of gloves |
 <!-- end fire-feather-fresh-219570054184939 -->
+
+## Campaign 239622659381195
+
+[`2d7d4ac`](https://github.com/notdiogenes/rs-sdk/commit/2d7d4acc87e6ff9231744af584403407fad41aed) ran the 37-case plan at 400 ms. 33 passes, 0 expected refusals, 4 failures, 0 incomplete. Fresh qualification credit is 0. Gate `fail`. [Campaign receipt](../evidence/eel-oil-201-campaign-239622659381195.json)
+
+| Fixture | Fixture seed | Result | Observation | Seconds |
+| --- | ---: | --- | --- | ---: |
+| `clean` | `94052437915055` | Pass | Observed 1 of item 1582 at tick 94. Reloaded at [3092, 3245, 0] with 55 quest points. | 54.049 |
