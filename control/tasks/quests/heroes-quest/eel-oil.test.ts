@@ -11,7 +11,7 @@ function fixture(...items: number[]) {
     const inv = () => pack.map(row);
     const state = () => ({ tick: data.tick, inGame: true, player: { lifeId: data.life, hp: 70, maxHp: 70, level: 0,
         worldX: 3013, worldZ: 3225, isDead: false }, inventory: inv(), equipment: [], nearbyNpcs: [],
-        skills: [{ name: 'Herblore', level: data.level }], questJournal: { 7363: data.journal }, questPoints: data.qp,
+        skills: [{ name: 'Herblore', level: data.level }, { name: 'Magic', level: 33 }], questJournal: { 7363: data.journal }, questPoints: data.qp,
         dialog: { isOpen: false }, modalInterface: -1 });
     function advance() {
         if (++data.tick > 100) throw new Error('Unexpected extra action');
@@ -85,20 +85,21 @@ test('a banked unfinished potion wins over the ingredients in the pack', async (
 });
 
 test('the second vial needs a fresh scan after rejection and one receipt before filling', async () => {
-    const f = fixture(1581, 255);
-    const vial = { id: 229, count: 1, x: 2809, z: 3342, reachable: true };
+    const f = fixture(1581, 255, 556, 563);
+    const vial = { id: 229, count: 1, x: 2809, z: 3342, reachable: false };
     const scans: number[] = [], pickupTicks: number[] = [];
     Object.assign(f.ctx.sdk, {
         scanGroundItems: async () => {
             scans.push(f.data.tick);
             return [{ ...vial, x: 2808 }, { ...vial, id: 227 }, { ...vial, version: scans.length }];
         },
-    });
-    Object.assign(f.ctx.bot, {
-        pickupItem: async (target: typeof vial & { version: number }) => {
-            expect(target).toEqual({ ...vial, version: pickupTicks.length + 2 });
+        sendSpellOnGroundItem: async (x: number, z: number, itemId: number, component: number) => {
+            expect([x,z,itemId,component]).toEqual([vial.x,vial.z,vial.id,1168]);
+            expect(scans.length).toBe(pickupTicks.length + 2);
             pickupTicks.push(f.data.tick);
             if (pickupTicks.length === 1) return { success: false, message: 'rejected' };
+            f.pack.splice(f.pack.indexOf(556), 1);
+            f.pack.splice(f.pack.indexOf(563), 1);
             f.pack.push(229);
             return ok;
         },
@@ -111,10 +112,11 @@ test('the second vial needs a fresh scan after rejection and one receipt before 
 });
 
 test('a late vial receipt cancels the second pickup', async () => {
-    const f = fixture(1581, 255);
+    const f = fixture(1581, 255, 556, 563);
     let count = 0;
-    Object.assign(f.ctx.sdk, { scanGroundItems: async () => [{ id: 229, count: 1, x: 2808, z: 3343, reachable: true }] });
-    Object.assign(f.ctx.bot, { pickupItem: async () => {
+    Object.assign(f.ctx.sdk, {
+        scanGroundItems: async () => [{ id: 229, count: 1, x: 2808, z: 3343, reachable: false }],
+        sendSpellOnGroundItem: async () => {
         count++;
         f.data.late = () => { f.pack.push(229); f.data.late = () => {}; };
         return { success: false, message: 'timeout' };

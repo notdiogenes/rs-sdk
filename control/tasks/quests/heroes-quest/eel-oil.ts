@@ -8,6 +8,7 @@ import { ensureCoins, resolveItemSupply, type ItemSupplySource } from '../../sup
 import { availableQuestTarget } from '../quest-combat';
 import { continueDialog, itemNamed, questPhase, travel, type QuestContext } from '../shared';
 import { canUseCanifisOil, prepareHeroesEelKit, resolveEelBank } from './eel-kit';
+import { continueHeroesSarimReturn, sarimReturnPosition } from './sarim-return';
 import { freshHeroesState } from './state';
 
 type State = Awaited<ReturnType<typeof freshHeroesState>>;
@@ -238,15 +239,29 @@ export async function eelSupply(ctx: QuestContext, current: Read, id: number, so
     return result.source;
 }
 
+async function returnForVialSupplies(ctx: QuestContext, current: Read) {
+    const location = sarimReturnPosition((await current()).player);
+    if (location === 'entrana' || location === 'aboard') await continueHeroesSarimReturn(ctx);
+}
+
 async function water(ctx: QuestContext, current: Read) {
     if (eelCount(await current(), 227)) return;
     await resolveEelBank(ctx, [227, 229]);
     if (eelCount(await current(), 227)) return;
-    if (!eelCount(await current(), 229)) await eelSupply(ctx, current, 229, [
-        entranaVial(ctx, current, 'spawn-m43-52-0-56-15', 2808, 3343),
-        entranaVial(ctx, current, 'spawn-m43-52-0-57-14', 2809, 3342),
-        eelShop(ctx, current, { id: 'shop-herbloreshop', itemId: 229, npcId: 587, npc: /^Jatix$/i, tile: [2899, 3427] }),
-    ]);
+    if (!eelCount(await current(), 229)) {
+        const shop = eelShop(ctx, current, {
+            id: 'shop-herbloreshop', itemId: 229, npcId: 587, npc: /^Jatix$/i, tile: [2899, 3427],
+        });
+        await eelSupply(ctx, current, 229, [
+            entranaVial(ctx, current, 'spawn-m43-52-0-56-15', 2808, 3343),
+            entranaVial(ctx, current, 'spawn-m43-52-0-57-14', 2809, 3342),
+            { ...shop, async acquire(missing) {
+                await returnForVialSupplies(ctx, current);
+                await shop.acquire(missing);
+            } },
+        ]);
+    }
+    await returnForVialSupplies(ctx, current);
     await eelSupply(ctx, current, 227, [
         { id: 'fill', unavailable: () => countItems(ctx.sdk.getInventory(), 229) ? undefined : 'No empty vial',
             async acquire() {
