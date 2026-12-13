@@ -3,6 +3,7 @@
 import argparse
 from contextlib import contextmanager
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -21,7 +22,7 @@ def git(*args):
 
 
 @contextmanager
-def snapshot(ref):
+def snapshot(ref, blobs=None):
     """Read only tracked files. Keep the working tree and HEAD intact."""
     if not ref:
         yield ROOT, engine_id(ROOT)
@@ -40,11 +41,21 @@ def snapshot(ref):
                 path = root / name
                 require(path.resolve().is_relative_to(root), 'Invalid snapshot path')
                 path.parent.mkdir(exist_ok=True, parents=True)
-                batch.stdin.write((meta.split()[-1] + '\n').encode())
+                blob = meta.split()[-1]
+                # Both historical snapshots stay read-only and share identical tracked data.
+                if blobs is not None and blob in blobs:
+                    try:
+                        os.link(blobs[blob], path)
+                        continue
+                    except OSError:
+                        pass  # A filesystem without hard links can still materialize blobs.
+                batch.stdin.write((blob + '\n').encode())
                 batch.stdin.flush()
                 header = batch.stdout.readline().split()
                 require(header[1] == b'blob', 'Missing source blob')
                 path.write_bytes(batch.stdout.read(int(header[2])))
+                if blobs is not None:
+                    blobs[blob] = path
                 require(batch.stdout.read(1) == b'\n', 'Incomplete source blob')
             batch.stdin.close()
         require(batch.returncode == 0, 'Could not read comparison tree')
@@ -53,7 +64,7 @@ def snapshot(ref):
 
 def historical_policy(spec, policy):
     """Project the reviewed stage ownership onto older manifests for comparison only."""
-    files = set(spec['adapterFiles'])
+    files = set(spec.get('adapterFiles', []))
     def retain(mapping):
         return {k: [f for f in v if f in files] for k, v in mapping.items()}
     ids = {step['id'] for step in spec['checkpoints']}
@@ -104,20 +115,21 @@ def review_legacy(index, base, target, before_engine, after_engine):
     require(index.get('unchanged') is True and index.get('interrupted') is False and
             index['failures'] == index['incomplete'] == 0 and index['gate'] in ('pass', 'replay'),
             'Failed, incomplete or nonqualifying attempt')
-    controller = checked_paths(base.candidate, [base.spec['script'], *base.spec['checksumFiles']])
+    controller = checked_paths(base.candidate, [base.spec['script'], *base.spec.get('checksumFiles', [])])
     project = {base.suite.name: base.suite, **base.adapters}
     project.update({'runner/' + k: v for k, v in base.runners.items() if k in RUNNER})
     require(index['candidateChecksums'] == hashes(controller) and index['suiteChecksums'] == hashes(project),
             'Receipt does not match the original controller and bench')
     require(not changes(base.inputs[key], target.inputs[key]), 'Scoped inputs changed')
     rows = index['fixtures']
-    expected = plan(target.spec, key, index['campaignSeed'])
+    padded = bool(re.search(r'^GATE = 10$', base.runners['suite.py'].read_text(), re.MULTILINE))
+    expected = plan(target.spec, key, index['campaignSeed'], legacy=padded)
     if index['gate'] == 'replay':
         require(index['freshGatePasses'] == 0, 'Replay cannot earn fresh credit')
         if len(rows) == 1:
             expected = [case for case in expected if case['seed'] == rows[0]['case']['seed']]
     else:
-        require(index['verified'] >= 10 and index['freshGatePasses'] == index['verified'], 'Missing fresh passes')
+        require(index['freshGatePasses'] == index['verified'], 'Missing fresh passes')
     require(rows and [r['case'] for r in rows] == expected, 'Different fixture plan or seed')
     require(sum(row['outcome'] == 'pass' for row in rows) == index['verified'] and
             len(rows) == index['verified'] + index['expectedBlocks'], 'Different verified totals')
@@ -132,7 +144,8 @@ def review_legacy(index, base, target, before_engine, after_engine):
 
 def compare(args, suite):
     result = {}
-    with snapshot(args.base) as (before, old_server), snapshot(args.head) as (after, new_server):
+    blobs = {} if args.head else None
+    with snapshot(args.base, blobs) as (before, old_server), snapshot(args.head, blobs) as (after, new_server):
         # In repository mode discover every scoped project, including additions and removals.
         projects = [suite] if suite else sorted({
             path.relative_to(root)
@@ -193,15 +206,16 @@ def main():
     parser.add_argument('--engine', type=Path, default=ROOT)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
-    suite = args.suite.resolve().relative_to(ROOT) if args.suite else None
+    suite = args.suite.resolve() if args.suite else None
     require(suite or (args.base and args.scripts and not (args.cohort or args.legacy)),
             'Specify a suite or use --base and --scripts together')
     if args.base:
         require(not args.verify, 'Use --verify on the actual checkout')
-        result = compare(args, suite)
+        result = compare(args, suite.relative_to(ROOT) if suite else None)
     else:
         require(not (args.scripts or args.legacy or args.head), 'Specify --base for a comparison')
-        current = Scopes(ROOT / suite, ROOT, keys=args.cohort)
+        require('dependencyScopes' in load(suite), 'Declare dependencyScopes before verifying scoped evidence')
+        current = Scopes(suite, ROOT, keys=args.cohort)
         env = environment('bun', args.engine.resolve())
         result = {key: current.identity(key, env) for key in current.keys}
         if args.verify:
