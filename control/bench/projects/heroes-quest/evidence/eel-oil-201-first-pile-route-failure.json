@@ -1,0 +1,297 @@
+{
+  "candidate": "2d7d4acc87e6ff9231744af584403407fad41aed",
+  "engine": "8b2b611093e855b50b8b61a58502503a84f03302",
+  "campaignSeed": 239622659381195,
+  "tickMs": 400,
+  "scope": {
+    "version": 1,
+    "cohort": "eel-oil",
+    "environment": {
+      "serverTree": "4e74c8fd4e16fcf1a749da85fbe4dc23a499d630",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "4c8e71ad19ce9b81862cf4b549d171a1ccad273201ef96173c3206cbbcc415ed",
+    "parents": {}
+  },
+  "fixture": {
+    "startedAt": "2026-12-13T16:33:50.404958+00:00",
+    "finishedAt": "2026-12-13T16:35:53.732461+00:00",
+    "outcome": "fail",
+    "gameVersion": {
+      "revision": 289
+    },
+    "saveSha256": "944362bd5b0af06fa02611f097d6d6bcac8d24d5d822f5cfb305f3894a821042",
+    "case": {
+      "id": "eel-229-spawn-m43-52-0-56-15",
+      "outcome": "pass",
+      "scenarios": [
+        "I02"
+      ],
+      "dimensions": {
+        "gang": [
+          "phoenix"
+        ]
+      },
+      "fixture": {
+        "group": "eel",
+        "start": [
+          3048,
+          3234,
+          0
+        ],
+        "itemId": 229,
+        "source": "spawn-m43-52-0-56-15",
+        "pack": [
+          1581,
+          255
+        ],
+        "fault": "oil-pile"
+      },
+      "checks": [
+        "handoff-1",
+        "source-spawn-m43-52-0-56-15",
+        "required-items"
+      ],
+      "reloadChecks": [
+        "saved-checkpoint"
+      ],
+      "supplyTarget": {
+        "id": 229,
+        "count": 1,
+        "source": "spawn-m43-52-0-56-15"
+      },
+      "values": {
+        "gang": "phoenix"
+      },
+      "seed": 78473575683653,
+      "steps": [
+        "eel-oil"
+      ]
+    },
+    "error": "Could not travel to 3221, 3226 on floor 0: The fixed-transition route search reached its budget.",
+    "sdkCalls": [],
+    "caseDigest": "d6707b6d1ecc8ab29da67aa08e967a1e52f2678b2661c3a3fda9e04ecb4dbbd7",
+    "receiptSha256": "a93b86755d916c3ade13c0504f3f52e6169b9b9a705ef1098f948d75502b04d2",
+    "elapsedSeconds": 123.328,
+    "frames": {
+      "initial": {
+        "tick": 3,
+        "tile": [
+          3048,
+          3234,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 5,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1581,
+            1
+          ],
+          [
+            255,
+            1
+          ],
+          [
+            556,
+            1
+          ],
+          [
+            563,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    "scriptExits": [
+      {
+        "script": "control/tasks/quests/heroes-quest.ts",
+        "log": "task.log",
+        "exit": 1
+      }
+    ],
+    "audit": [
+      {
+        "kind": "check",
+        "name": "quest-travel",
+        "outcome": "complete",
+        "destination": {
+          "x": 3092,
+          "z": 3243,
+          "level": 0,
+          "tolerance": 3
+        },
+        "arrival": {
+          "x": 3092,
+          "z": 3245,
+          "plane": 0
+        },
+        "tick": 72,
+        "before": {
+          "x": 3048,
+          "z": 3234,
+          "plane": 0,
+          "hp": 70,
+          "inCombat": false
+        }
+      },
+      {
+        "kind": "check",
+        "name": "quest-travel",
+        "outcome": "complete",
+        "destination": {
+          "x": 2808,
+          "z": 3343,
+          "level": 0,
+          "tolerance": 2
+        },
+        "arrival": {
+          "x": 2808,
+          "z": 3344,
+          "plane": 0
+        },
+        "tick": 238,
+        "before": {
+          "x": 3092,
+          "z": 3245,
+          "plane": 0,
+          "hp": 70,
+          "inCombat": false
+        }
+      },
+      {
+        "kind": "setback",
+        "name": "heroes-eel-fault",
+        "tick": 238,
+        "success": false,
+        "source": "spawn-m43-52-0-56-15",
+        "itemId": 229,
+        "lifeId": 1,
+        "fault": "oil-pile",
+        "dispatched": false,
+        "x": 2808,
+        "z": 3343,
+        "count": 1,
+        "state": {
+          "x": 2808,
+          "z": 3344,
+          "plane": 0,
+          "hp": 70,
+          "inCombat": false
+        }
+      },
+      {
+        "kind": "setback",
+        "name": "heroes-eel-pile",
+        "tick": 238,
+        "success": false,
+        "source": "spawn-m43-52-0-56-15",
+        "itemId": 229,
+        "acquired": 0,
+        "lifeId": 1,
+        "previous": 238,
+        "x": 2808,
+        "z": 3343,
+        "count": 1,
+        "state": {
+          "x": 2808,
+          "z": 3344,
+          "plane": 0,
+          "hp": 70,
+          "inCombat": false
+        }
+      },
+      {
+        "kind": "action",
+        "name": "spellOnGroundItem",
+        "outcome": "dispatched",
+        "parameters": {
+          "x": 2808,
+          "z": 3343,
+          "itemId": 229,
+          "spellComponent": 1168
+        },
+        "tick": 239,
+        "before": {
+          "x": 2808,
+          "z": 3344,
+          "plane": 0,
+          "hp": 70,
+          "inCombat": false
+        }
+      },
+      {
+        "kind": "check",
+        "name": "heroes-eel-pile",
+        "tick": 244,
+        "success": true,
+        "source": "spawn-m43-52-0-56-15",
+        "itemId": 229,
+        "acquired": 1,
+        "lifeId": 1,
+        "previous": 239,
+        "x": 2808,
+        "z": 3343,
+        "count": 1,
+        "state": {
+          "x": 2808,
+          "z": 3344,
+          "plane": 0,
+          "hp": 70,
+          "inCombat": false
+        }
+      },
+      {
+        "kind": "check",
+        "name": "quest-travel",
+        "outcome": "failed",
+        "reason": "search_budget_exhausted",
+        "destination": {
+          "x": 3221,
+          "z": 3226,
+          "level": 0,
+          "tolerance": 2
+        },
+        "arrival": {
+          "x": 2878,
+          "z": 3332,
+          "plane": 0
+        },
+        "tick": 287,
+        "before": {
+          "x": 2808,
+          "z": 3344,
+          "plane": 0,
+          "hp": 70,
+          "inCombat": false
+        }
+      },
+      {
+        "kind": "failure",
+        "name": "heroes-exit",
+        "message": "Could not travel to 3221, 3226 on floor 0: The fixed-transition route search reached its budget.",
+        "tick": 287,
+        "state": {
+          "x": 2878,
+          "z": 3332,
+          "plane": 0,
+          "hp": 70,
+          "inCombat": false
+        }
+      }
+    ]
+  }
+}
