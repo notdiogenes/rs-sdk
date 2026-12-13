@@ -103,7 +103,7 @@ def render():
         failures.extend(problems)
     lines = [
         '# Heroes’ Quest case coverage', '',
-        '**Historical results across revisions.** Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) '
+        '**Historical results across revisions.** Use [Issue #201](https://github.com/notdiogenes/rs-sdk/issues/201) '
         'for current qualification. A successful normal route covers one starting condition. It leaves the other '
         'cases in that stage open.', '',
         '| Scope | Matched / distinct | Pass | Expected refusal | Failed only | Untried | Item sources matched | Saves ready / planned | Missing setup |',

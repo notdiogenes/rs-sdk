@@ -1,11 +1,11 @@
 # Heroes’ Quest case coverage
 
-**Historical results across revisions.** Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for current qualification. A successful normal route covers one starting condition. It leaves the other cases in that stage open.
+**Historical results across revisions.** Use [Issue #201](https://github.com/notdiogenes/rs-sdk/issues/201) for current qualification. A successful normal route covers one starting condition. It leaves the other cases in that stage open.
 
 | Scope | Matched / distinct | Pass | Expected refusal | Failed only | Untried | Item sources matched | Saves ready / planned | Missing setup |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Individual stages (46) | 161/1,803 | 149 | 12 | 2 | 1,640 | 33/1,167 | 1,023/1,803 | 780 |
-| Adjacent pairs (53) | 13/1,052 | 13 | 0 | 0 | 1,039 | 0/470 | 472/1,054 | 582 |
+| Individual stages (46) | 211/1,803 | 199 | 12 | 4 | 1,588 | 53/1,167 | 1,023/1,803 | 780 |
+| Adjacent pairs (53) | 13/1,052 | 13 | 0 | 0 | 1,039 | 0/470 | 472/1,052 | 580 |
 | End-to-end (1) | 1/2 | 1 | 0 | 0 | 1 | — | 2/2 | 0 |
 
 **Matched** counts distinct cases that met their expected outcome at least once. **Failed only** counts distinct cases with attempts but no matching result. **Untried** means no finished receipt matched the case definition. Item sources are a subset of these cases.
@@ -15,28 +15,30 @@
 ## Latest failures
 
 - **ice-gloves** · [queen-minimum-prayer](evidence/ice-gloves-prayer2.json) · no matching result
+- **eel-oil** · [oil-death-total-empty](evidence/eel-oil-201-campaign-239622659381195.json) · no matching result
+- **eel-oil** · [oil-death-partial-empty](evidence/eel-oil-201-campaign-239622659381195.json) · no matching result
 - **eel-fish** · [eel-2148-lava-maze](evidence/eel-fish-maze1.json) · no matching result
 
 ## Individual stages
 
 | Cohort | Matched / distinct | Pass | Expected refusal | Failed only | Untried | Item sources matched | Saves ready / planned | Missing setup | Latest match |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `preflight` | 15/15 | 10 | 5 | 0 | 0 | — | 15/15 | 0 | [Receipt](evidence/preflight-p17.json) |
-| `accept` | 14/14 | 14 | 0 | 0 | 0 | — | 14/14 | 0 | [Receipt](evidence/accept-a11.json) |
+| `preflight` | 15/15 | 10 | 5 | 0 | 0 | — | 15/15 | 0 | [Receipt](evidence/preflight-201-267585029790794.json) |
+| `accept` | 14/14 | 14 | 0 | 0 | 0 | — | 14/14 | 0 | [Receipt](evidence/accept-201-193611049249502.json) |
 | `ice-kit` | 27/481 | 27 | 0 | 0 | 454 | 18/462 | 481/481 | 0 | [Receipt](evidence/ice-kit-food-baker-retry193.json) |
-| `rockslide` | 16/20 | 14 | 2 | 0 | 4 | 3/3 | 20/20 | 0 | [Receipt](evidence/rockslide-mvp.json) |
+| `rockslide` | 20/20 | 18 | 2 | 0 | 0 | 3/3 | 20/20 | 0 | [Receipt](evidence/rockslide-201-91319868891400.json) |
 | `ice-lair` | 3/33 | 3 | 0 | 0 | 30 | 0/5 | 33/33 | 0 | [Receipt](evidence/ice-lair-mvp.json) |
 | `ice-gloves` | 1/20 | 1 | 0 | 1 | 18 | 0/2 | 20/20 | 0 | [Receipt](evidence/ice-gloves-route193.json) |
 | `entrana` | 5/25 | 3 | 2 | 0 | 20 | 0/4 | 25/25 | 0 | [Receipt](evidence/entrana-route193.json) |
 | `fire-feather` | 18/18 | 15 | 3 | 0 | 0 | 2/2 | 18/18 | 0 | [Receipt](evidence/fire-feather-fresh-219570054184939.json) |
 | `sarim-return` | 3/22 | 3 | 0 | 0 | 19 | 1/3 | 22/22 | 0 | [Receipt](evidence/sarim-return-route193.json) |
 | `eel-kit` | 1/31 | 1 | 0 | 0 | 30 | 0/4 | 31/31 | 0 | [Receipt](evidence/eel-kit-route193.json) |
-| `eel-oil` | 1/361 | 1 | 0 | 0 | 360 | 0/347 | 34/361 | 327 | [Receipt](evidence/eel-oil-route193.json) |
+| `eel-oil` | 31/361 | 31 | 0 | 2 | 328 | 19/347 | 34/361 | 327 | [Receipt](evidence/eel-oil-201-campaign-239622659381195-eel-229-spawn-m43-52-0-56-15-aba6760.json) |
 | `eel-rod` | 1/65 | 1 | 0 | 0 | 64 | 0/51 | 27/65 | 38 | [Receipt](evidence/eel-rod-route193.json) |
 | `eel-entry` | 1/21 | 1 | 0 | 0 | 20 | 0/4 | 21/21 | 0 | [Receipt](evidence/eel-entry-route193.json) |
 | `eel-jail` | 2/20 | 2 | 0 | 0 | 18 | 1/4 | 20/20 | 0 | [Receipt](evidence/eel-jail-route193.json) |
 | `eel-key` | 2/21 | 2 | 0 | 0 | 19 | 1/5 | 21/21 | 0 | [Receipt](evidence/eel-key-route193.json) |
-| `eel-gate` | 1/17 | 1 | 0 | 0 | 16 | 0/1 | 17/17 | 0 | [Receipt](evidence/eel-gate-route193.json) |
+| `eel-gate` | 17/17 | 17 | 0 | 0 | 0 | 1/1 | 17/17 | 0 | [Receipt](evidence/eel-gate-201-102049406280393.json) |
 | `eel-fish` | 1/45 | 1 | 0 | 1 | 43 | 0/31 | 20/45 | 25 | [Receipt](evidence/eel-fish-route193.json) |
 | `eel-cook` | 1/20 | 1 | 0 | 0 | 19 | 0/5 | 20/20 | 0 | [Receipt](evidence/eel-cook-route193.json) |
 | `phoenix` | 1/91 | 1 | 0 | 0 | 90 | 0/80 | 11/91 | 80 | [Receipt](evidence/phoenix-route193.json) |
@@ -66,13 +68,13 @@
 | `black-arm-return` | 1/30 | 1 | 0 | 0 | 29 | 0/19 | 3/30 | 27 | [Receipt](evidence/black-arm-return-route193.json) |
 | `katrine` | 1/21 | 1 | 0 | 0 | 20 | 0/10 | 7/21 | 14 | [Receipt](evidence/katrine-route193.json) |
 | `reward` | 7/31 | 7 | 0 | 0 | 24 | 3/10 | 31/31 | 0 | [Receipt](evidence/reward-banked-full-193.json) |
-| `rerun` | 10/10 | 10 | 0 | 0 | 0 | — | 10/10 | 0 | [Receipt](evidence/rerun-fresh2.json) |
+| `rerun` | 10/10 | 10 | 0 | 0 | 0 | — | 10/10 | 0 | [Receipt](evidence/rerun-201-106539526092673.json) |
 
 ## Adjacent pairs
 
 | Cohort | Matched / distinct | Pass | Expected refusal | Failed only | Untried | Item sources matched | Saves ready / planned | Missing setup | Latest match |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `preflight--accept` | 13/13 | 13 | 0 | 0 | 0 | — | 13/13 | 0 | [Receipt](evidence/preflight--accept-pa11.json) |
+| `preflight--accept` | 13/13 | 13 | 0 | 0 | 0 | — | 13/13 | 0 | [Receipt](evidence/preflight--accept-201-275842272073528.json) |
 | `accept--ice-kit` | 0/35 | 0 | 0 | 0 | 35 | 0/21 | 35/35 | 0 | — |
 | `ice-kit--rockslide` | 0/18 | 0 | 0 | 0 | 18 | 0/3 | 18/18 | 0 | — |
 | `ice-kit--entrana` | 0/16 | 0 | 0 | 0 | 16 | 0/3 | 16/16 | 0 | — |
@@ -103,7 +105,7 @@
 | `phoenix-outbound--alfonse` | 0/26 | 0 | 0 | 0 | 26 | 0/16 | 3/26 | 23 | — |
 | `alfonse--charlie` | 0/10 | 0 | 0 | 0 | 10 | — | 2/10 | 8 | — |
 | `charlie--side-key` | 0/15 | 0 | 0 | 0 | 15 | 0/5 | 3/15 | 12 | — |
-| `side-key--side-room` | 0/9 | 0 | 0 | 0 | 9 | — | 2/10 | 8 | — |
+| `side-key--side-room` | 0/9 | 0 | 0 | 0 | 9 | — | 2/9 | 7 | — |
 | `side-room--grip` | 0/15 | 0 | 0 | 0 | 15 | — | 11/15 | 4 | — |
 | `grip--receive-candle` | 0/15 | 0 | 0 | 0 | 15 | 0/5 | 2/15 | 13 | — |
 | `receive-candle--phoenix-return` | 0/24 | 0 | 0 | 0 | 24 | 0/14 | 3/24 | 21 | — |
@@ -121,7 +123,7 @@
 | `cupboard--keyring` | 0/11 | 0 | 0 | 0 | 11 | — | 1/11 | 10 | — |
 | `keyring--treasure` | 0/10 | 0 | 0 | 0 | 10 | — | 1/10 | 9 | — |
 | `treasure--chest` | 0/14 | 0 | 0 | 0 | 14 | 0/4 | 2/14 | 12 | — |
-| `chest--share-candle` | 0/9 | 0 | 0 | 0 | 9 | — | 2/10 | 8 | — |
+| `chest--share-candle` | 0/9 | 0 | 0 | 0 | 9 | — | 2/9 | 7 | — |
 | `share-candle--black-arm-return` | 0/29 | 0 | 0 | 0 | 29 | 0/19 | 3/29 | 26 | — |
 | `black-arm-return--katrine` | 0/20 | 0 | 0 | 0 | 20 | 0/10 | 3/20 | 17 | — |
 | `katrine--reward` | 0/11 | 0 | 0 | 0 | 11 | — | 11/11 | 0 | — |
@@ -136,7 +138,7 @@
 
 The [planner](../../script-project/suite.py) expands the [manifest](suite.json) at seed 193. Deduplicate each cohort by case ID and dimension values. Compare the fixture and scenario list exactly against finished records in top-level [campaign files](evidence/) and their linked parts. Passes and expected refusals require a checkpoint hash and a valid CRC when recorded. The latest match column links one example per cohort.
 
-Excluded 66 records with other definitions and 1 unfinished records. The [setup audit](fixture-coverage.md) builds saves without playing. The [source index](item-fallbacks.md#source-index) lists the item cases. No dependency or release checks run here.
+Excluded 98 records with other definitions and 1 unfinished records. The [setup audit](fixture-coverage.md) builds saves without playing. The [source index](item-fallbacks.md#source-index) lists the item cases. No dependency or release checks run here.
 
 Check this report from the repository root. Add `--write` to refresh it after publishing evidence.
 
