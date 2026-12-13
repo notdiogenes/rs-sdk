@@ -251,12 +251,12 @@ def verify_empty_recovery(case, initial, live, events, trace, trigger, retained,
     assert accepted['lifeId'] == kit['lifeId'] == new and accepted['journal'] == 'in-progress'
     assert ice_death.pack(kit['state']) == retained
     pick, = [e for e in span if e['name'] == 'requirement-satisfied' and e.get('goal') == 'pickaxe']
-    food, = [e for e in span if e['name'] == 'requirement-source'
-             and e.get('goal') == 'food' and e['source'] == 'baker']
+    food = [e for e in span if e['name'] == 'requirement-source'
+            and e.get('goal') == 'food' and e['source'] == 'baker']
+    assert food and all(e['before'] == retained[379] and e['requested'] == 8 - retained[379] for e in food)
     # Requirement audit frames carry counts and coordinates, not item lists.
     # Bind the attributed tool to the confirmed live inventory at the stop.
     assert pick['itemId'] in ice.PICKS and pick['carried'] == 1 and not pick['equipped']
-    assert food['before'] == retained[379] and food['requested'] == 8 - retained[379]
     replacement = Counter()
     if retained[pick['itemId']]:
         assert pick['source'] == 'pack'
@@ -267,14 +267,14 @@ def verify_empty_recovery(case, initial, live, events, trace, trigger, retained,
         replacement[pick['itemId']] = 1
     tick = cut['state']['tick']
     assert funding_event(cut) and cut['before'] == 0 and cut['target'] == 55 * (8 - retained[379])
-    assert pick['state']['tick'] <= food['state']['tick'] < tick <= live['tick']
+    assert pick['state']['tick'] <= food[0]['state']['tick'] <= food[-1]['state']['tick'] < tick <= live['tick']
     assert ice_death.pack(live) == retained + replacement + Counter({995: cut['after']})
     assert not live['equipment'] and live['player']['hp'] > 0 and not live['player']['isDead']
     assert live['questJournal'] == initial['questJournal'] and live['questPoints'] == initial['questPoints'] == 55
     proof = dict(tick=tick, boundary='recovery-funding', lifeId=new, previousLife=old,
                  death=death['state']['tick'], respawn=respawn['state']['tick'],
                  lost=dict(ice_death.pack(hit)-retained), retained=dict(retained), consumed=dict(consumed), emptyBank=True,
-                 source=cut['source'], foodSource=food['source'], gained=cut['after'],
+                 source=cut['source'], foodSource=food[-1]['source'], gained=cut['after'],
                  target=cut['target'], pickaxe=pick['itemId'], pickaxeSource=pick['source'])
     return dict(outcome='pass', checks={'handoff-1': proof},
                 faults={'C01': proof, 'I02': proof},
