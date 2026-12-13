@@ -342,3 +342,11 @@ python3 -B control/bench/script-project/main.py run control/bench/projects/heroe
 | --- | --- | --- | --- |
 | clean · phoenix | 146472704908631 | 20.21 | Sent Mine on 2634 from (2837,3517) at tick 14. Confirmed the east tile at tick 22. Reloaded (2840,3516) P0 with pickaxe 1265, 8 meals, 43 Prayer, J1 and 55 points. |
 <!-- end rockslide-slideclean -->
+
+## Issue 201 · 30595283597320 restart replay
+
+**Replay.** 1 saved passes, 0 expected refusals, 0 failed, 0 outstanding. [Receipts](../evidence/rockslide-201-30595283597320-restart-replay.json) · [Candidate](https://github.com/notdiogenes/rs-sdk/commit/646612aa9347101173c157abd10e63ce2ae740f7)
+
+| Case | Fixture seed | Result | Live and saved outcome |
+| --- | ---: | --- | --- |
+| restart-on-landing | 270711022967711 | pass | rockslide at tick 30. Reloaded at [2840, 3516, 0] with 55 quest points. Planned stop and resume {'exit': 143, 'lifeId': 1, 'landing': 22, 'resumed': 26, 'repeatedMine': False}. |
