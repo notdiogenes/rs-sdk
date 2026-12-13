@@ -76,7 +76,15 @@ python3 control/bench/script-project/main.py issue control/bench/projects/tutori
 
 ## Write checkpoint test tasks from gameplay
 
-Develop stages independently. Seed a disposable local account at any legal checkpoint entry, including an intermediate journal stage. Set only the entry state needed for that stage and verify it after login. Explore to the next observed handoff, then write or revise the controller logic and cases for that stage. Compare what you observe with the game scripts, maps and SDK behavior. Run the full quest separately as an integration check. Capture the entry state, actions, observed game effects and any setbacks. Use a saved checkpoint or a reproducible fixture to explore a branch. Mark unobserved assumptions pending in the issue until gameplay or game sources establish the expected behavior.
+Develop stages independently. Seed a disposable local account at any legal checkpoint entry, including an intermediate journal stage. Set only the entry state needed for that stage and verify it after login. Explore to the next observed handoff, then write or revise the controller logic and cases for that stage. Compare what you observe with the game scripts, maps and SDK behavior. Track full-route integration separately when the repository owner requests it or the release scope calls for it. Capture the entry state, actions, observed game effects and any setbacks. Use a saved checkpoint or a reproducible fixture to explore a branch. Mark unobserved assumptions pending in the issue until gameplay or game sources establish the expected behavior.
+
+### Choose the test boundary
+
+This is the default for every quest and activity script unless the repository owner explicitly asks for a different scope. Choose the closest legal starting state upstream of the behavior being tested. Seed prerequisites that have valid evidence on matching inputs from unit tests, isolated gameplay or a verified pair. Record the seed, the evidence that covers the omitted work, the effect this case must exercise live, and the precise handoff where it can stop. Evidence supports only the behavior it exercised. A passing unit test of item selection covers the selection logic. A claim about actual pickup or travel needs the corresponding live proof.
+
+Test a step by itself when its entry and exit are already established. If the transfer of journal state, location, life, inventory, equipment or open interfaces could change the next decision, seed the preceding step and run both sides of that handoff in one invocation. Stop after the observed state meets the verified successor’s entry contract. Include a save and reload when persistence is part of the contract. Keep unresolved edges and any owner-requested longer runs visible in the issue.
+
+For chance-based acquisition, confirm the exact item and eligibility in the native loot table. Exercise a miss or delayed drop and a successful credited kill and pickup using a controlled native roll or reproducible fixture where available. Verify that the controller waits, retries or switches as declared. An ordinary run can take longer to gather the item. The focused test proves the behavior without waiting for a favorable random sequence.
 
 Turn those observations into named tasks in the issue and runnable cases in `suite.json` and the adapter. A task should tell the next agent:
 
@@ -144,10 +152,10 @@ During development, inspect the persisted run through the [Fleet Desk audit API]
 Require seeded recovery tests for each script before sign-off. Use the normal entry point on a disposable local world. Run these cases at the applicable checkpoints in the [bench suite](fleet-desk-bench-suite.md#mandatory-scenarios).
 
 1. Trigger a game death while an action is outstanding. Repeat at the same checkpoint in the same invocation. Verify that the old action is cancelled, no stale gameplay is dispatched while dead, and a fresh, living player with advancing ticks is observed before continuing.
-2. Force loss of required inventory and worn gear. Cover partial loss, loss of the whole kit with banked replacements, and an empty bank with an in-game acquisition path. Reconcile retained items and committed progress. Rebuild only what is still required and verify the next game effect.
+2. Force loss of required inventory and worn gear. Cover partial loss, loss of the whole kit with banked replacements, and an empty bank with an in-game acquisition path. Reconcile retained items and committed progress. Verify the real recovery action this case targets. Stop at the observed handoff whose state meets the next verified step’s entry contract. Seed and verify downstream recovery actions separately, or pair them when their transition is still open.
 3. Record the invocation, ticks, life IDs, positions, progress, before and after item counts, replacement sources, and next handoff. Check for duplicate charges, consumption, output or rewards. Exercise the [quest-specific cases](quest-development.md#verify-death-and-catastrophic-loss) for quests.
 
-Exiting on death, counting deaths as a terminal condition, relaunching, or restoring supplies by hand fails recovery. A restart from a post-death save is a separate replay. Reassess repeated failures using fresh game evidence. A genuine prerequisite block needs its own evidence and cannot earn recovery credit.
+Exiting on death, counting deaths as a terminal condition, relaunching, or restoring supplies by hand fails recovery. A seeded post-death checkpoint can prove a downstream step and a restart from that save is a separate replay. Keep the native death and its asserted recovery boundary in the original invocation. Reassess repeated failures using fresh game evidence. A genuine prerequisite block needs its own evidence and cannot earn recovery credit.
 
 ## Make a cohort runnable
 
