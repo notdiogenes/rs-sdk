@@ -350,3 +350,23 @@ python3 -B control/bench/script-project/main.py run control/bench/projects/heroe
 | Case | Fixture seed | Result | Live and saved outcome |
 | --- | ---: | --- | --- |
 | restart-on-landing | 270711022967711 | pass | rockslide at tick 30. Reloaded at [2840, 3516, 0] with 55 quest points. Planned stop and resume {'exit': 143, 'lifeId': 1, 'landing': 22, 'resumed': 26, 'repeatedMine': False}. |
+
+The empty-bank case reached the funded Baker handoff and reloaded alive. The live pickpocket dialogue caused the earlier verifier to reject it before counting the saved result.
+
+## Issue 201 · 176785190513070
+
+**Interrupted.** 8 saved passes, 2 expected refusals, 1 failed, 9 outstanding. [Receipts](../evidence/rockslide-201-176785190513070.json) · [Candidate](https://github.com/notdiogenes/rs-sdk/commit/646612aa9347101173c157abd10e63ce2ae740f7)
+
+| Case | Fixture seed | Result | Live and saved outcome |
+| --- | ---: | --- | --- |
+| mine-worn | 164479632598138 | pass | rockslide at tick 26. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| restart-on-landing | 154592809105894 | pass | rockslide at tick 31. Reloaded at [2840, 3516, 0] with 55 quest points. Planned stop and resume {'exit': 143, 'lifeId': 1, 'landing': 22, 'resumed': 27, 'repeatedMine': False}. |
+| late-mine | 163033205492044 | pass | rockslide at tick 21. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| saved-east | 204438516386224 | pass | rockslide at tick 14. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| clean | 75496199522731 | pass | rockslide at tick 22. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| slide-death-total-bank | 198288493430439 | pass | rockslide at tick 701. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| slide-mining-49 | 74544385012166 | block | 50 current Mining. Reloaded at [2837, 3517, 0] with 55 quest points. |
+| slide-room-0 | 265108690804996 | pass | rockslide at tick 187. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| slide-protected | 76997378049543 | block | carried quest items fill the backpack. Reloaded at [2807, 3441, 0] with 55 quest points. |
+| mine-no-effect | 174634126594193 | pass | rockslide at tick 32. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| slide-death-total-empty | 263831913751771 | fail | AssertionError |
