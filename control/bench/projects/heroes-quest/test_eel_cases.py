@@ -55,6 +55,11 @@ class EelCases(unittest.TestCase):
                              'eel_probes.py','heroes_eel.py'}.issubset(stages[key]))
             self.assertTrue(set(stages[key]).issubset(self.spec['adapterFiles']))
 
+    def test_only_solo_empty_bank_oil_death_cases_stop_at_recovery_funding(self):
+        focused = {row['id'] for rows in self.active.values() for row in rows
+                   if eel.stops_at_recovery_funding(row)}
+        self.assertEqual(focused, {'oil-death-partial-empty', 'oil-death-total-empty'})
+
     def test_actual_starts_and_pair_inputs(self):
         expected = {KIT: [], OIL: [1581,255,227], ROD: [1582,307,313], RETURN: [379]*8,
                     MIX: [255,227], SKIP: [1582,307,313], COAT: [1581,255,227,307,313]}

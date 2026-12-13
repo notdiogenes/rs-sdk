@@ -6,6 +6,7 @@ from time import sleep
 
 import heroes_entrana as ferry
 import heroes_feather as feather
+import ice_bench as ice
 from ice_death import items, pack
 from ice_dialog import single
 from ice_lair import named
@@ -26,7 +27,8 @@ def funding_event(row):
 def wait_for_recovery_funding(game, controller):
     """Stop at a real coin gain on the recovered life while the client stays attached."""
     running = [process for process in game.processes if process.poll() is None]
-    revived = False
+    resumed = False
+    funding = None
     prefix = '[rs-activity-audit] '
     with (game.directory/'task.log').open() as log:
         while controller.poll() is None:
@@ -40,8 +42,12 @@ def wait_for_recovery_funding(game, controller):
             if not line.startswith(prefix):
                 continue
             row = json.loads(line[len(prefix):])
-            revived = revived or row['name'] == 'heroes-respawn'
-            if revived and funding_event(row):
+            if row['name'] == 'heroes-respawn':
+                resumed = True
+                funding = None
+            if resumed and row['name'] == 'food-acquisition' and row.get('source') == 'baker':
+                funding = 55 * row['requested']
+            if funding and funding_event(row) and row['target'] == funding:
                 controller.send_signal(SIGTERM)
                 return row
     raise AssertionError('Controller exited before the recovery funding checkpoint')
@@ -74,17 +80,23 @@ def recovery_funding(case, initial, live, events, trace, cut, code):
     assert kit['lifeId'] == new and pack(kit['state']) == expected
     food = next(e for e in resumed if e['name'] == 'requirement-source' and e.get('goal') == 'food'
                 and e.get('source') == 'baker')
+    pickaxe, = [e for e in named(resumed, 'requirement-source-outcome') if e.get('goal') == 'pickaxe' and e['acquired']]
+    assert pickaxe['acquired'] == 1 and pickaxe['itemId'] in ice.PICKS
     tick = cut['state']['tick']
     assert funding_event(cut) and cut['before'] == 0 and cut['after'] > 0
     assert cut['target'] == 55 * (8 - expected[379])
-    assert food['state']['tick'] < tick <= live['tick'] and live['player']['hp'] > 0
-    assert any(row['life'] == 2 and pack(row) == expected + Counter({995: cut['after']}) for row in trace)
-    assert pack(live) == expected + Counter({995: cut['after']}) and not live['equipment']
+    assert pickaxe['resultState']['tick'] <= food['state']['tick'] < tick <= live['tick'] and live['player']['hp'] > 0
+    stocked = expected + Counter({pickaxe['itemId']: 1})
+    assert any(row['life'] == 2 and pack(row) == stocked for row in trace)
+    funded = stocked + Counter({995: cut['after']})
+    assert any(row['life'] == 2 and pack(row) == funded for row in trace)
+    assert pack(live) == funded and not live['equipment']
     assert live['questJournal'] == initial['questJournal'] and live['questPoints'] == initial['questPoints'] == 55
     proof = dict(tick=tick, boundary='recovery-funding', lifeId=new, previousLife=old, death=died['state']['tick'],
                  respawn=revived['state']['tick'], lost=dict(pack(hit)-expected), retained=dict(expected),
                  source=cut['source'], foodSource=food['source'], gained=cut['after'], target=cut['target'],
-                 emptyBank=True, position=tile(live))
+                 pickaxe=pickaxe['itemId'], pickaxeSource=pickaxe['source'],
+                 emptyBank=True, position=[live['player'][k] for k in ('worldX','worldZ','level')])
     return dict(outcome='pass', checks={'handoff-1':proof},
                 faults={'C01':proof, 'I02':proof},
                 handoffs=[dict(step=case['steps'][0], tick=tick, evidence=proof)],

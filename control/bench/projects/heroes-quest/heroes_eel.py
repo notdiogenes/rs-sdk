@@ -466,7 +466,8 @@ def reload(game, case, live, reloaded):
     assert saved_stage(game.directory/'checkpoint.sav') == 1
     if stops_at_recovery_funding(case):
         saved = ice.inspect(reloaded, 1)
-        assert tile(live) == saved['tile'] and pack(live) == pack(reloaded)
+        assert [live['player'][k] for k in ('worldX','worldZ','level')] == saved['tile']
+        assert pack(live) == pack(reloaded)
         assert not live['equipment'] and not saved['worn']
         assert live['questJournal'] == reloaded['questJournal'] and live['questPoints'] == saved['questPoints'] == 55
         return {'saved-checkpoint': saved}

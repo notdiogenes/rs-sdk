@@ -87,11 +87,18 @@ class EelSupplies(unittest.TestCase):
             emit('heroes-eel-fault',**site,**fault)
             emit('heroes-eel-pile',itemId=item,attempt=1,success=False,count=1,reachable=True,acquired=0,previous=tick-1,**site)
             tick += 2
-            action('pickupItem',dict(x=x,z=z,itemId=item))
+            if item == 229:
+                action('spellOnGroundItem',dict(x=x,z=z,itemId=item,spellComponent=1168))
+                bag = [row for row in bag if row['id'] not in (556,563)]
+                observe()
+            else:
+                action('pickupItem',dict(x=x,z=z,itemId=item))
             tick += 2
-            bag.append(dict(id=item,slot=len(bag),count=1))
+            bag.append(dict(id=item,slot=max(row['slot'] for row in bag)+1,count=1))
             observe(ground=dict(itemId=item,x=x,z=z,count=1,level=0,before=0,after=1,bank=0,active=False,respawn=20,tick=tick+49))
-            emit('heroes-eel-pile',itemId=item,attempt=2,success=True,count=1,reachable=True,acquired=1,previous=tick-2,**site)
+            method = {'method': 'telekinetic-grab'} if item == 229 else {}
+            emit('heroes-eel-pile',itemId=item,attempt=2,success=True,count=1,reachable=True,acquired=1,
+                 previous=tick-2,**site,**method)
         else:
             offer = dict(source=source,itemId=item,requested=1)
             for n in (0,1):
@@ -154,7 +161,8 @@ class EelSupplies(unittest.TestCase):
         for item,source,name,change in (
                 (229,SECOND,'heroes-eel-bank',dict(stock=[dict(id=229,count=1)])),
                 (229,SECOND,'heroes-eel-unavailable',dict(x=2809)),
-                (229,SECOND,'pickupItem',dict(outcome='failed')),
+                (229,SECOND,'spellOnGroundItem',dict(outcome='failed')),
+                (229,SECOND,'spellOnGroundItem',dict(parameters=dict(x=2809,z=3342,itemId=229,spellComponent=1169))),
                 (229,SECOND,'ground',dict(active=True)),
                 (307,ROD,'ground',dict(x=2861)),
                 (307,HARRY,'requirement-source-outcome',dict(acquired=1)),
@@ -166,7 +174,7 @@ class EelSupplies(unittest.TestCase):
                 (229,JATIX,'useItemOnLoc',dict(outcome='failed'))):
             with self.subTest(item=item,source=source,name=name):
                 args = self.example(item,source)
-                row = args[4][1]['ground'] if name=='ground' else bench.named(args[3],name)[0]
+                row = next(frame['ground'] for frame in args[4] if 'ground' in frame) if name=='ground' else bench.named(args[3],name)[0]
                 row.update(change)
                 with self.assertRaises((AssertionError,ValueError,IndexError)):
                     bench.verify(*args)
