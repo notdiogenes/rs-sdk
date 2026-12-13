@@ -370,3 +370,30 @@ The empty-bank case reached the funded Baker handoff and reloaded alive. The liv
 | slide-protected | 76997378049543 | block | carried quest items fill the backpack. Reloaded at [2807, 3441, 0] with 55 quest points. |
 | mine-no-effect | 174634126594193 | pass | rockslide at tick 32. Reloaded at [2840, 3516, 0] with 55 quest points. |
 | slide-death-total-empty | 263831913751771 | fail | AssertionError |
+
+## Issue 201 · 91319868891400
+
+**Pass.** 18 saved passes, 2 expected refusals, 0 failed, 0 outstanding. [Receipts](../evidence/rockslide-201-91319868891400.json) · [Candidate](https://github.com/notdiogenes/rs-sdk/commit/b8c63e1c7fbfcdf6df1633ce698ff324e3935218)
+
+| Case | Fixture seed | Result | Live and saved outcome |
+| --- | ---: | --- | --- |
+| slide-room-0 | 6579681939666 | pass | rockslide at tick 189. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| saved-east | 239582689233345 | pass | rockslide at tick 14. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| slide-room-2 | 51499922682409 | pass | rockslide at tick 21. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| slide-stale | 237331847791060 | pass | rockslide at tick 25. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| slide-room-1 | 209513765299712 | pass | rockslide at tick 22. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| mine-no-effect | 114238565320149 | pass | rockslide at tick 33. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| mine-pack | 187220843804342 | pass | rockslide at tick 22. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| restart-on-landing | 119908402981707 | pass | rockslide at tick 29. Reloaded at [2840, 3516, 0] with 55 quest points. Planned stop and resume {'exit': 143, 'lifeId': 1, 'landing': 21, 'resumed': 25, 'repeatedMine': False}. |
+| mine-worn | 182541804398023 | pass | rockslide at tick 22. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| slide-death-partial-empty | 258339689239055 | pass | rockslide at tick 275. Reloaded at [3275, 3186, 0] with 55 quest points. Native death 16, respawn 23, and 3 of 330 coins toward the Baker. |
+| mine-bank | 89264069250754 | pass | rockslide at tick 189. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| slide-death-total-bank | 175461019187689 | pass | rockslide at tick 701. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| slide-hidden | 153947430816885 | pass | rockslide at tick 23. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| clean | 129698108779919 | pass | rockslide at tick 21. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| late-mine | 183742898614796 | pass | rockslide at tick 21. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| slide-protected | 216637029617351 | block | carried quest items fill the backpack. Reloaded at [2807, 3441, 0] with 55 quest points. |
+| slide-death-total-empty | 159819382449792 | pass | rockslide at tick 726. Reloaded at [3014, 3237, 0] with 55 quest points. Native death 16, respawn 23, and 3 of 440 coins toward the Baker. |
+| mine-rejected | 54868590839140 | pass | rockslide at tick 32. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| slide-death-partial-bank | 274560007136574 | pass | rockslide at tick 359. Reloaded at [2840, 3516, 0] with 55 quest points. |
+| slide-mining-49 | 167640299272015 | block | 50 current Mining. Reloaded at [2837, 3517, 0] with 55 quest points. |
