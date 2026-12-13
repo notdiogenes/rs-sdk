@@ -38,3 +38,27 @@
 | Case | Fixture seed | Result | Live and saved outcome |
 | --- | ---: | --- | --- |
 | gate-death-partial-empty | 79254850439166 | pass | eel-gate at tick 784. Reloaded at [3011, 3236, 0] with 55 quest points. Native death 33, respawn 40, and 3 of 275 coins toward the Baker. |
+
+## Issue 201 · 102049406280393
+
+**Pass.** 17 saved passes, 0 expected refusals, 0 failed, 0 outstanding. [Receipts](../evidence/eel-gate-201-102049406280393.json) · [Candidate](https://github.com/notdiogenes/rs-sdk/commit/d417bfe9ed36cbb96aeb9743151c4a8ea182c5dc)
+
+| Case | Fixture seed | Result | Live and saved outcome |
+| --- | ---: | --- | --- |
+| gate-restart | 25618866466165 | pass | eel-gate at tick 83. Reloaded at [2923, 9803, 0] with 55 quest points. Planned stop and resume {'exit': 143, 'interrupted': 30, 'resumed': 45}. |
+| gate-side | 166510316707331 | pass | eel-gate at tick 32. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-zero | 107956820046117 | pass | eel-gate at tick 35. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-walk | 266981226399022 | pass | eel-gate at tick 26. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-west | 188491280392486 | pass | eel-gate at tick 27. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-death-partial-empty | 76147157033990 | pass | eel-gate at tick 750. Reloaded at [3014, 3238, 0] with 55 quest points. Native death 45, respawn 52, and 3 of 275 coins toward the Baker. |
+| gate-death-partial-bank | 196320317929774 | pass | eel-gate at tick 947. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-death-total-empty | 197492605736136 | pass | eel-gate at tick 754. Reloaded at [3012, 3238, 0] with 55 quest points. Native death 46, respawn 53, and 3 of 440 coins toward the Baker. |
+| gate-rejected | 251015442472137 | pass | eel-gate at tick 33. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| room-0 | 151798800156063 | pass | eel-gate at tick 26. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| clean | 102546621168895 | pass | eel-gate at tick 29. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| room-2 | 256610091823910 | pass | eel-gate at tick 22. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| room-1 | 215558447131796 | pass | eel-gate at tick 25. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| eel-1590-held | 36370432402243 | pass | eel-gate at tick 25. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-target | 261112702000875 | pass | eel-gate at tick 24. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-death-total-bank | 36913735821588 | pass | eel-gate at tick 1865. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-stale | 91975044749002 | pass | eel-gate at tick 26. Reloaded at [2923, 9803, 0] with 55 quest points. |
