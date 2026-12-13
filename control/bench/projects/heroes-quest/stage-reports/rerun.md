@@ -103,3 +103,20 @@ python3 -B control/bench/script-project/impact.py "$suite" --cohort rerun --veri
 | clean · phoenix | 178952311644963 | pass | rerun at tick 12. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
 | banked · phoenix | 160652317951383 | pass | rerun at tick 11. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
 | room-1 · black-arm | 13765910774644 | pass | rerun at tick 14. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+
+## Issue 201 campaign 106539526092673
+
+**Fresh gate passed.** 10 passes, 0 expected refusals, 0 failures, 0 incomplete. Tested [e62b384](https://github.com/notdiogenes/rs-sdk/commit/e62b384a7a0fea02c57b8cedbeacee3609341fb0) at 400 ms. Each completed account reloaded at J15 with 56 quest points, with inventory and XP preserved and no duplicate reward. [Campaign receipts](../evidence/rerun-201-106539526092673.json)
+
+| Case | Seed | Result | Verified handoff or reason |
+| --- | ---: | --- | --- |
+| banked · phoenix | 152163376037959 | pass | Rerun at tick 9. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+| away · black-arm | 152963610326199 | pass | Rerun at tick 12. Reloaded at [3048, 3234, 0] with journal complete and 56 QP. |
+| stale · phoenix | 196328937653772 | pass | Rerun at tick 11. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+| room-1 · black-arm | 225064279045643 | pass | Rerun at tick 9. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+| protected · phoenix | 92206683754570 | pass | Rerun at tick 11. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+| room-2 · black-arm | 177787308957346 | pass | Rerun at tick 10. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+| other-gang · black-arm | 208465086160113 | pass | Rerun at tick 11. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+| clean · phoenix | 208258071912924 | pass | Rerun at tick 11. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+| retained · phoenix | 266672589203000 | pass | Rerun at tick 9. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+| room-0 · black-arm | 110502217863824 | pass | Rerun at tick 11. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
