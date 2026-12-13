@@ -1,0 +1,1811 @@
+{
+  "candidate": "2d7d4acc87e6ff9231744af584403407fad41aed",
+  "engine": "8b2b611093e855b50b8b61a58502503a84f03302",
+  "scope": {
+    "version": 1,
+    "cohort": "eel-oil",
+    "environment": {
+      "serverTree": "4e74c8fd4e16fcf1a749da85fbe4dc23a499d630",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "4c8e71ad19ce9b81862cf4b549d171a1ccad273201ef96173c3206cbbcc415ed",
+    "parents": {}
+  },
+  "campaignSeed": 239622659381195,
+  "tickMs": 400,
+  "planSha256": "4d5def4634bbf9431c4fe1ef97a3ae53b99c43eff0f855e2a9ca573dcb1e4baa",
+  "campaignComplete": false,
+  "caseCount": 37,
+  "outcomes": {
+    "pass": 33,
+    "fail": 3
+  },
+  "pending": [
+    {
+      "id": "oil-death-total-empty",
+      "seed": 177509115731145
+    }
+  ],
+  "cases": [
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 53.888,
+      "receiptSha256": "78ae02a905d0f30f3b5f7cdb6807bef2e53b551a23ca1a81a935cbd67f7ba409",
+      "caseDigest": "4052a36e287cdca4fc5eceb13485e7ce3f9d8ee63a90ec641a32b6466bf1b9dc",
+      "id": "eel-255-identify",
+      "seed": 67348821103574,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 55.166,
+      "receiptSha256": "42d45aac8c3fee61834320c2c5f0324c61eb9a5adcab790d6df8e885a3d18699",
+      "caseDigest": "bbb7c30ec4caff197d1a1a998be9d5ba2360a1417743f9e18df645e18c0fb5d3",
+      "id": "eel-255-bank",
+      "seed": 50096258100951,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 55.615,
+      "receiptSha256": "9e5551ed421585e778f8d32c5290387f069107e2c28c21727f618aefe3140fce",
+      "caseDigest": "8338fbbcd3ebfcb8d2646811481bb0665d8dc063749e6ef58909736e61b9a127",
+      "id": "eel-227-held",
+      "seed": 224873622126119,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 57.834,
+      "receiptSha256": "ec2ecae9b40ac8a58de8a30ba3c7402e30ee75f851108cd14f1ebfb4068f0ef4",
+      "caseDigest": "4ff18857b0d26dc90da9829fa999279b8a10c778a33d19271f545836c63f7425",
+      "id": "eel-97-bank",
+      "seed": 226747056535226,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 53.036,
+      "receiptSha256": "7eaf20d72e4964883ad5c5750d4173b192af5d1e772113e95ea2930f9ba7b06f",
+      "caseDigest": "cb10bb61165dadc8143ebf5fda83f6419aab5aabb73a1bcfbf5120d25a0bd025",
+      "id": "eel-97-mix",
+      "seed": 11939706083125,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 48.455,
+      "receiptSha256": "252e8bd73aa8138dc3c7435fedabac2662a09997a75d80e43aef055264b32397",
+      "caseDigest": "a7e1ee51a24027b09d77b057be7eafd6a989db3f1b1f8f6587f727491951b0b7",
+      "id": "eel-1582-bank",
+      "seed": 247363490977296,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "fail",
+      "elapsedSeconds": 123.328,
+      "receiptSha256": "a93b86755d916c3ade13c0504f3f52e6169b9b9a705ef1098f948d75502b04d2",
+      "caseDigest": "d6707b6d1ecc8ab29da67aa08e967a1e52f2678b2661c3a3fda9e04ecb4dbbd7",
+      "id": "eel-229-spawn-m43-52-0-56-15",
+      "seed": 78473575683653,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "error": "Could not travel to 3221, 3226 on floor 0: The fixed-transition route search reached its budget."
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 53.967,
+      "receiptSha256": "01bceb5dcc1bef5a35ea6fb0e9c9f7900cb598998a543aa922b91e0b915127a1",
+      "caseDigest": "ff52f24324694987c2d8f2abe61e36275fb4a9c2a99f13f2e967fd8cfae88cbc",
+      "id": "eel-1582-canifis",
+      "seed": 65209781867445,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3498,
+          3498,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 10,
+        "dialog": false,
+        "modal": -1,
+        "hp": 69,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": [
+          [
+            3,
+            2952
+          ]
+        ]
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 48.627,
+      "receiptSha256": "1189b74e1bfe4a75cb4b3369b9c39bac1e2afa2a7cab328157f53bcf32f08c2f",
+      "caseDigest": "5bddf4d5546493b43af5d1cd9cfb705380cba9420e74820efd472a590b54363a",
+      "id": "eel-97-held",
+      "seed": 193671537499738,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 51.151,
+      "receiptSha256": "ee5c5a8695a48ab2ca4342a6885cbc45a7bd2081dda61e65e13f994fe69b8e4c",
+      "caseDigest": "15460b406d2bf1eb6edeae2933bff14dbfe83ecd2e608705b99e04f2d5b84ec5",
+      "id": "oil-rejected",
+      "seed": 4154289888674,
+      "scenarios": [
+        "A01"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 52.305,
+      "receiptSha256": "455e0b0f90fb113878740fed80cb9b9532e64aacaab5326d3894a626d7985bc3",
+      "caseDigest": "f5e0a38acff5be3341061baf49fea582c800982ad8d7ad62cb2bbb861331ee2c",
+      "id": "eel-227-bank",
+      "seed": 258629510495125,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "fail",
+      "elapsedSeconds": 1024.861,
+      "receiptSha256": "69ad7829b91aa21d1655451c067469b04f6775a81a4bc363019a738e878066b5",
+      "caseDigest": "821c78958aa65626d3caa4bff298e93b64b515870c6bb6758b4de2023661ca4a",
+      "id": "oil-death-partial-empty",
+      "seed": 109608843926391,
+      "scenarios": [
+        "C01",
+        "I02"
+      ],
+      "expected": "pass",
+      "error": "Food acquisition requires fresh state from the same living player."
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 53.003,
+      "receiptSha256": "b33aa3f36c873e0c072397847f0cb6f8bc6522b9817c2adb39740488b3a8b113",
+      "caseDigest": "82a990731ad709b496c5424fcdfdb583e4ce32c2a7345070d5abe95cf70e96be",
+      "id": "oil-stale",
+      "seed": 260172169760109,
+      "scenarios": [
+        "R02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 54.049,
+      "receiptSha256": "3ad166c5a51bf565fcd578a5d8bb67493fbd4902d2f8d15c647026606fcba454",
+      "caseDigest": "3a0e950482c6cfe4b61de07b786a8499312c26fcb25d51d9ad54ab4772ddb8c5",
+      "id": "clean",
+      "seed": 94052437915055,
+      "scenarios": [],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 1265.215,
+      "receiptSha256": "e89dfe093b378de34416d5c063458d8163727a63697a925ce2290429249f667e",
+      "caseDigest": "9e957feb1766a4f4435f5270a9a4d89561b790da4895fb5111b0295a05a844b8",
+      "id": "oil-death-total-bank",
+      "seed": 73821984823586,
+      "scenarios": [
+        "C01",
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 653.731,
+      "receiptSha256": "68dfa53aaf0732af7baa1beaffb07415fcbbc438b95d2bfaceca37ca314bc486",
+      "caseDigest": "a5a70b0848cb3d672540d387368c789b374788c87cda5562a3bf79d3b21f07cb",
+      "id": "eel-227-shop-adventurershop",
+      "seed": 185799038608031,
+      "scenarios": [
+        "I02",
+        "T01"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          2614,
+          3295,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 4,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            995,
+            88
+          ],
+          [
+            1582,
+            1
+          ],
+          [
+            229,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 351.255,
+      "receiptSha256": "160f0b2bad21dbdb0e7df72128d5ef182d1a5f54f6d3d670249b3f71d0331c39",
+      "caseDigest": "2fc72130697cd7cdf6bfc8125b54ac663c5f93348d19375b94eea94f36f0b0e2",
+      "id": "eel-229-held",
+      "seed": 45062860335886,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3221,
+          3225,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 135.246,
+      "receiptSha256": "d69c92c2f15adb49c7135fc6b7c798705883155faa08742bfecf1d465ae8b5c1",
+      "caseDigest": "14878b655cc11634bca7d6276d8f6aad4698856a95f434848b374e61b9cf46c1",
+      "id": "eel-205-drop-druid",
+      "seed": 219449274183974,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          2895,
+          3429,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 10,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 96.105,
+      "receiptSha256": "01c03ba0d107d9eee4b93cd43c20d76b790e2f20128c1882849320f5f8242d71",
+      "caseDigest": "59f7e56792e7b68adb2b6645aafbcdf9da647e1d896ebd3b03c7a496d9b9fdef",
+      "id": "eel-229-bank",
+      "seed": 9938359171839,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3221,
+          3225,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 22.887,
+      "receiptSha256": "9203d4ae6e9874667aeadcbb51675fd23485418ced228907b229be71f6f20847",
+      "caseDigest": "f2b96783dbb29763fe3b76c86314dcfa55af4b7928082aaf9e84b0b75e8928e0",
+      "id": "eel-1582-held",
+      "seed": 108302116040069,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3048,
+          3234,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 50.115,
+      "receiptSha256": "be0816d57dfdd16e92367655d4c59d5f40659b3cb3eef2195895ddae72e69205",
+      "caseDigest": "847867b6ad34ef7df54ee9cc862545946803af4b69db2685f9eccea2dcf7dc88",
+      "id": "oil-priority",
+      "seed": 79936018349346,
+      "scenarios": [
+        "Q01"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 4,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ],
+          [
+            255,
+            1
+          ],
+          [
+            227,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 49.708,
+      "receiptSha256": "ba3316743303e4694907e9cfb16d5394ec39504d1b7c6c3e938cd03ea8eec289",
+      "caseDigest": "e17bf323cf5bfb5b8226732302f6776880c4974a4345a3065339cc1ac7bb127a",
+      "id": "eel-room-0",
+      "seed": 163801025444058,
+      "scenarios": [
+        "I01"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 26,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            995,
+            12
+          ],
+          [
+            1582,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 49.33,
+      "receiptSha256": "fd04bdc0ab8da3e8880ce4eadd292a2f507ab5bc1b2b83e56817d8e5beb9e78d",
+      "caseDigest": "1fb3c099bb4dcb382596eb3bfc6cd0d75821b4bc7301423be9a03103e69e42c3",
+      "id": "eel-205-held",
+      "seed": 18116435220742,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 47.168,
+      "receiptSha256": "c99bf9b9dff6dfba0a37080e7e6182414bfe93d5b3c3d4d555531c8ebca03f3f",
+      "caseDigest": "0874e7e8089f22ef00b7cef54b0931c27f8151a205baa14ad6c18dd6a4559bba",
+      "id": "eel-room-1",
+      "seed": 87919641040409,
+      "scenarios": [
+        "I01"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 25,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            995,
+            12
+          ],
+          [
+            1582,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 48.579,
+      "receiptSha256": "b2863446f980e1b3d6373db7f61d86b57ac279f7e76201a33710544a1a61319f",
+      "caseDigest": "e3a80e23e4403cf7c5e819ba93553b4f8263ca3dc4613e6d2930485614d6e008",
+      "id": "oil-walk",
+      "seed": 68565766736482,
+      "scenarios": [
+        "N01",
+        "N02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 49.62,
+      "receiptSha256": "b9ee0216981fb0edd6d557d8f89e56cd57fceb2e7e69291f4f7645f927fcecf6",
+      "caseDigest": "e568dda12f66d8bcbdb4d85c0fd60d10810e6bb6900e2ede7b77be5ecb6c4917",
+      "id": "eel-255-held",
+      "seed": 186177022512544,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 49.649,
+      "receiptSha256": "ecc3d90dec0814f72966fcb929fc9736dd611cf978bcd9e2d8d37dc816cd3873",
+      "caseDigest": "66b170d3a04cdcae46581d4bbbd05b4e3aa22f10ce5e2d937e4b19ae47924b4b",
+      "id": "eel-room-2",
+      "seed": 18555578889425,
+      "scenarios": [
+        "I01"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 24,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            995,
+            12
+          ],
+          [
+            1582,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ],
+          [
+            1511,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 328.982,
+      "receiptSha256": "9825c69d2e1687307e5a4b78b52dded14279863732fbdcdadb13cc6fb268c4ca",
+      "caseDigest": "c3e35ee242296ba2243237e4c42df12c4250deceb6dc36319df7c2f6bfa622d8",
+      "id": "eel-229-shop-herbloreshop",
+      "seed": 165311715915554,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3221,
+          3225,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 5,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            995,
+            88
+          ],
+          [
+            1582,
+            1
+          ],
+          [
+            556,
+            1
+          ],
+          [
+            563,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 51.094,
+      "receiptSha256": "f6aa1dcc6bbf4c31634254b73391783409b5fc37f673bbdda9e6723c7682215b",
+      "caseDigest": "77a2f37fb3dd745fc2933ac0f39d7e4cb037e35f372ef7868fc9759fa69c4503",
+      "id": "oil-zero",
+      "seed": 228280477398727,
+      "scenarios": [
+        "A01"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 216.207,
+      "receiptSha256": "68656d5f9538eb8a57c3fc3ee6bcb3c9668e2ebd1c598878fe676eb530b22cbe",
+      "caseDigest": "b4db892a6bad41af72976081bddab36dc806dfa8176c4497af23af36653e973a",
+      "id": "eel-229-spawn-m43-52-0-57-14",
+      "seed": 95377674821433,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3221,
+          3225,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 50.209,
+      "receiptSha256": "efb2c77e68c017b41f6b1968655bca31a9b4f82e65827f78bb25746acf79266b",
+      "caseDigest": "a31e13527f8f2926a04856e249753e0d282f81f38d2a2d81e2bcbbf2ec4ac8ff",
+      "id": "eel-1582-brew",
+      "seed": 137973943478101,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 4,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 66.358,
+      "receiptSha256": "053b4cf273909d5a4c15bbafa54c2309acfa5003cb32fa87291262dad135bcf9",
+      "caseDigest": "486f2a2830c473fa9929100e555e8988fc13811cd17cf04b6593609e04f8df25",
+      "id": "oil-restart",
+      "seed": 179832082108108,
+      "scenarios": [
+        "R01"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 282.542,
+      "receiptSha256": "e4125db781dee0fb069fc64bd52a24a2ac364b6696b1665f705d569b9f1a97d9",
+      "caseDigest": "670160a5b04e05ae43a32ea0c8f7e2c900808d1831e2b19002209f5a51ebd696",
+      "id": "oil-death-partial-bank",
+      "seed": 91742798832170,
+      "scenarios": [
+        "C01",
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 5,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 252.889,
+      "receiptSha256": "892a95d472df1cfded29240b6502952cd0a9fe9c6e049b11a06c9ccfda821acb",
+      "caseDigest": "787f1031f9e78af162106a75aa5c5fbaf0af77ac1b0c84f5d04d2add4d9ce2dc",
+      "id": "eel-205-drop-man",
+      "seed": 253732657084205,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3219,
+          3219,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 10,
+        "dialog": false,
+        "modal": -1,
+        "hp": 66,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ],
+          [
+            379,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "pass",
+      "elapsedSeconds": 53.264,
+      "receiptSha256": "8948b20b85ad1100379e906ccbc24d43a10db63bfbccaa137401e9f7da6ce057",
+      "caseDigest": "94b51071e3cde47a2c05feaa29ac6f529696e94316b054163a99d048ae8e5c18",
+      "id": "eel-205-bank",
+      "seed": 76080415230138,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          3092,
+          3245,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 55,
+        "slots": 2,
+        "dialog": false,
+        "modal": -1,
+        "hp": 70,
+        "maxHp": 70,
+        "lifeId": 1,
+        "isDead": false,
+        "inventory": [
+          [
+            1583,
+            1
+          ],
+          [
+            1582,
+            1
+          ]
+        ],
+        "equipment": []
+      }
+    },
+    {
+      "outcome": "fail",
+      "elapsedSeconds": 125.109,
+      "receiptSha256": "9e76ed695f8ff0788b5327afee31365812bb522c3b3b93443797b55fc8784dab",
+      "caseDigest": "d666424b3e4a81f92019cc7545a9700250630f29e461e4ab91af6b457cc0709e",
+      "id": "eel-227-fill",
+      "seed": 44485835809531,
+      "scenarios": [
+        "I02"
+      ],
+      "expected": "pass",
+      "error": "Could not travel to 3221, 3226 on floor 0: Could not confirm Gnome glider Sindarpos (White Wolf Mountain) -> Ta Quir Priw landed at (2465, 3501) on floor 3."
+    }
+  ]
+}
