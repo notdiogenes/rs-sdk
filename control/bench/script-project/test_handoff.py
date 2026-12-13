@@ -54,11 +54,20 @@ class HandoffTest(unittest.TestCase):
                         body.replace(" list ", " plan <cohort> ", 1),
                         body.replace(" list ", " list /workspace/scratch/old-run/", 1),
                         body.replace(" list ", " list ../heroes-pair.ddKKvGUi/bird/", 1),
-                        body.replace("Planned | Prepared kit", "Maybe | Prepared kit"),
-                        body.replace("| `work` | Planned", "| `prepare` | Planned", 1),
+                        body.replace("🟡 Planned | Prepared kit", "Planned | Prepared kit"),
+                        body.replace("🟡 Planned | Prepared kit", "🔴 Planned | Prepared kit"),
+                        body.replace("| `work` | 🟡 Planned", "| `prepare` | 🟡 Planned", 1),
                         body.replace("## Release status", "## Stage and pair status")):
             with self.subTest(first_line=invalid.splitlines()[0]), self.assertRaises(ValueError):
                 validate_handoff(invalid)
+
+    def test_status_rows_cover_the_entire_suite(self):
+        spec = specification("quest")
+        body = filled(issue_body(spec))
+        validate_handoff(body, spec)
+        missing = "\n".join(line for line in body.splitlines() if not line.startswith("| `work--finish`"))
+        with self.assertRaisesRegex(ValueError, "Missing: work--finish"):
+            validate_handoff(missing, spec)
 
     def test_init_and_issue_render_the_real_project_path_and_first_checkpoint(self):
         cli = ROOT / "control/bench/script-project/main.py"
@@ -84,7 +93,7 @@ class HandoffTest(unittest.TestCase):
                 listing = subprocess.check_output([sys.executable, *args[1:]], text=True, cwd=ROOT)
                 self.assertIn("finish\tfinish", listing)
                 path = project / "ISSUE.md"
-                check = [sys.executable, cli, "check-handoff", path]
+                check = [sys.executable, cli, "check-handoff", path, "--suite", project / "suite.json"]
                 rejected = subprocess.run(check, capture_output=True, text=True)
                 self.assertNotEqual(rejected.returncode, 0)
                 self.assertIn("Baseline", rejected.stderr)

@@ -8,7 +8,7 @@ Begin the issue body with the [mandatory agent handoff](script-project.md#mandat
 
 Link the [item source index](script-project.md#specify-and-test-item-fallbacks) and name open fallback gaps. Each consuming stage or pair references the applicable source IDs and its required effects. Keep the complete case plan and per-source evidence in the project.
 
-Open a tracking issue and link it from [Quest progress](quest-progress.md). Use the [shared issue template](../../.github/ISSUE_TEMPLATE/script-project.md). Give active and verified checkpoints one row each in the dated **Stage and pair status** table. Use the **Release status** table for exploratory gameplay, local suite qualification, end-to-end verification and deployment. Keep historical results and earlier handoffs under **Evidence and history**. [Reporting workflow](script-project.md#publish-test-reports-and-update-the-issue)
+Open a tracking issue and link it from [Quest progress](quest-progress.md). Use the [shared issue template](../../.github/ISSUE_TEMPLATE/script-project.md). Preload every declared quest checkpoint and adjacent pair in the dated **Stage and pair status** table. Use green for qualified, yellow for planned, ready, running or needing recheck, and red for failed or blocked. Keep the status word beside the indicator. Use the **Release status** table for exploratory gameplay, local suite qualification, end-to-end verification and deployment. Keep historical results and earlier handoffs under **Evidence and history**. [Reporting workflow](script-project.md#publish-test-reports-and-update-the-issue)
 
 ## Count local stage and pair results
 

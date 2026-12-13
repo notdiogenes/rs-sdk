@@ -67,10 +67,11 @@ class ScriptSuiteTest(unittest.TestCase):
                 self.assertIn("## Open test tasks and fallback gaps", issue)
                 self.assertNotIn("0/10", issue)
                 status = issue.split("## Stage and pair status\n", 1)[1].split("\n## ", 1)[0]
-                self.assertIn("| `prepare` | Planned | Prepared kit |", status)
-                self.assertIn("| `work` | Planned | Observed work result |", status)
-                self.assertIn("| `prepare--work` | Planned |", status)
-                self.assertNotIn("| `work--finish` |", status)
+                self.assertIn("| `prepare` | 🟡 Planned | Prepared kit |", status)
+                self.assertIn("| `work` | 🟡 Planned | Observed work result |", status)
+                self.assertIn("| `prepare--work` | 🟡 Planned |", status)
+                ids = {line.split("`")[1] for line in status.splitlines() if line.startswith("| `")}
+                self.assertEqual(ids, set(cohort_layout(suite)) - {"end-to-end"})
                 self.assertIn("## Release status", issue)
                 with self.assertRaisesRegex(ValueError, "already exists"):
                     bootstrap(spec, Path(scratch))
