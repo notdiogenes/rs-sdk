@@ -4,7 +4,8 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from main import verify_outcome
-from suite import ROOT, bootstrap, cohort_layout, issue_body, load, plan, validate_spec
+from scopes import fragments
+from suite import ROOT, bootstrap, cohort_layout, issue_body, load, load_suite, plan, validate_spec, write
 
 
 def specification(kind):
@@ -170,6 +171,45 @@ class ScriptSuiteTest(unittest.TestCase):
                     stall["checks"].remove(invalid)
                 with self.assertRaises(ValueError):
                     plan(spec, "prepare", 7)
+
+    def test_source_behavior_plans_one_route_and_ignores_pickup_evidence(self):
+        self.ready_cohort("prepare")
+        spec = self.spec
+        item = spec["itemFallbacks"][0]
+        item["sourceCoverage"] = "behavior"
+        first, second = item["sources"]
+        first["behavior"] = "shop-purchase"
+        second.update(behavior="shop-purchase", candidateReason="Same route and action",
+                      pickupEvidence="evidence/local-pickup.json")
+        del second["case"]
+        spec["cohorts"]["prepare"]["cases"].pop()
+        self.assertEqual({case["id"] for case in plan(spec, "prepare", 7)}, {"clean", "bread-shop"})
+        scope = fragments(spec, "prepare")
+        second["pickupEvidence"] = "evidence/new-pickup.json"
+        self.assertEqual(fragments(spec, "prepare"), scope)
+        with self.assertRaisesRegex(ValueError, "one representative per distinct behavior"):
+            second["case"] = "bread-other-shop"
+            plan(spec, "prepare", 7)
+        del second["case"]
+        route = spec["cohorts"]["prepare"]["cases"][1]
+        route["diagnostic"] = True
+        with self.assertRaisesRegex(ValueError, "normal controller route"):
+            plan(spec, "prepare", 7)
+
+    def test_archived_source_policy_preserves_historical_cases_and_other_scenarios(self):
+        self.ready_cohort("prepare")
+        path = self.project / "suite.json"
+        policy = path.with_suffix(".sources.json")
+        write(policy, {"prepare": {"2309": {"representatives": {"baker": "shop-purchase"},
+                                            "candidateReason": "Outside the supported stockout route"}}})
+        write(path, self.spec)
+        self.assertEqual({case["id"] for case in plan(load_suite(path), "prepare", 7)}, {"clean", "bread-shop"})
+        self.assertEqual([case["id"] for case in load(path)["cohorts"]["prepare"]["cases"]],
+                         ["clean", "bread-shop", "bread-stall"])
+        self.spec["cohorts"]["prepare"]["cases"][-1]["scenarios"].append("T01")
+        write(path, self.spec)
+        with self.assertRaisesRegex(ValueError, "also covers another scenario"):
+            load_suite(path)
 
     def test_item_fallback_requires_fault_source_and_quantity_evidence(self):
         self.ready_cohort("prepare")

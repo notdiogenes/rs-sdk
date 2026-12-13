@@ -50,12 +50,18 @@ List the next tasks and unresolved cases. Use one case per observable condition.
 | --- | --- | --- | --- |
 | | | | |
 
-Maintain one list of [item sources and dependencies](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#specify-and-test-item-fallbacks). Use stable source IDs. Link each consuming checkpoint to its ranked sources, fixture, and required handoff in the suite. Use the table above for open supply gaps, including the source ID and the condition to force. Test every feasible source with earlier sources unavailable. Keep full eligibility, quantities, dependencies and receipts in the linked source list. Mark shared helpers **reuse**, **extend**, or **new** and link their implementations and regressions.
+Link one ranked [item source index](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#specify-and-test-item-fallbacks). Give each open supply case a stable source ID, consuming checkpoint, required quantity, forced condition and expected handoff. Select one representative route for each distinct travel, acquisition or recovery behavior. Record candidates and why they are excluded or deferred. Test switching sources once when the controller has an alternate-source branch.
+
+| Source or behavior | Offline screen | Pickup evidence | Normal controller route |
+| --- | --- | --- | --- |
+| | Legal stage entry, plane, capabilities and graph result | Optional local teleport or position seed, item ID and inventory delta | Representative case, forced condition, next handoff and reload receipt |
+
+Keep full source eligibility and dependencies in the index. Mark shared helpers **reuse**, **extend**, or **new** and link their implementations and regressions.
 
 <details>
 <summary>Item source index</summary>
 
-| Item and ID | Source ID | Shared resolver and eligibility | Checkpoints and ranks |
+| Item and ID | Source ID | Shared resolver and eligibility | Checkpoints, ranks and case selection |
 | --- | --- | --- | --- |
 | Item review pending | — | — | — |
 

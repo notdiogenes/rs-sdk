@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 
 from scopes import (RUNNER, Scopes, active, changes, checked_paths, engine_id, evidence, environment,
                     fingerprint, graph, hashes)
-from suite import ROOT, cohort_layout, load, plan, require, write
+from suite import ROOT, cohort_layout, load, load_suite, plan, require, write
 
 BENCH = Path('control/bench/script-project')
 
@@ -76,7 +76,7 @@ def profile(root, suite, ref_policy, keys):
     path = root / suite
     if not path.exists():
         return None
-    spec = load(path)
+    spec = load_suite(path)
     if 'dependencyScopes' not in spec:
         spec['dependencyScopes'] = historical_policy(spec, ref_policy)
     layout = cohort_layout(spec)
@@ -117,6 +117,9 @@ def review_legacy(index, base, target, before_engine, after_engine):
             'Failed, incomplete or nonqualifying attempt')
     controller = checked_paths(base.candidate, [base.spec['script'], *base.spec.get('checksumFiles', [])])
     project = {base.suite.name: base.suite, **base.adapters}
+    policy_path = base.suite.with_suffix(".sources.json")
+    if policy_path.is_file():
+        project[policy_path.name] = policy_path
     project.update({'runner/' + k: v for k, v in base.runners.items() if k in RUNNER})
     require(index['candidateChecksums'] == hashes(controller) and index['suiteChecksums'] == hashes(project),
             'Receipt does not match the original controller and bench')

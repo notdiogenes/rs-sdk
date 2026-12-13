@@ -15,6 +15,11 @@ to seed a legal stage entry and capture the trigger, recovery and saved handoff.
 checkpoint and pair with its clean control and all applicable suite cases.
 Use extra seeds when the task calls for evidence across timing or other game variation.
 
+**Screen item sources before writing route cases.** Follow the
+[item fallback workflow](docs/agents/script-project.md#specify-and-test-item-fallbacks).
+Record offline screens and local pickup probes separately. Qualify one normal
+controller route per distinct travel, acquisition or recovery behavior.
+
 **Scope completed test results to their dependencies.** Follow
 [scoped validation](docs/agents/scoped-validation.md) for every new or resumed
 script. Declare checkpoint and fallback inputs. Run the impact comparison

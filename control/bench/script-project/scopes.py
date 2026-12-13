@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import sys
 
-from suite import cohort_layout, load, plan, require, validate_spec
+from suite import cohort_layout, load, load_suite, plan, require, validate_spec
 
 TOOLS = Path(__file__).resolve().parent
 RUNNER = ('main.py', 'suite.py', 'local_game.py', 'seed.ts', 'logout.ts')
@@ -86,6 +86,12 @@ def fragments(spec, key):
         result['case/' + key + '/' + case['id']] = fingerprint(case)
     for item in spec.get('itemFallbacks', []):
         if item['cohort'] == key:
+            if item.get("sourceCoverage") == "behavior":
+                selected = [{k: v for k, v in source.items() if k != "pickupEvidence"}
+                            for source in item["sources"] if "case" in source]
+                if not selected:
+                    continue
+                item = dict(item, sources=selected)
             result[f"fallback/{key}/{item['itemId']}"] = fingerprint(item)
     return result
 
@@ -93,7 +99,7 @@ def fragments(spec, key):
 class Scopes:
     def __init__(self, suite, candidate, runtime=None, keys=None, *, spec=None, tools=TOOLS):
         self.suite = suite.resolve()
-        self.spec = spec if spec is not None else load(suite)
+        self.spec = spec if spec is not None else load_suite(suite)
         spec = self.spec
         validate_spec(spec)
         self.policy = spec['dependencyScopes']
