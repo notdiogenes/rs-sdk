@@ -35,3 +35,20 @@ out=$(mktemp -d ../heroes-rerun.XXXXXXXX)
 python3 -B control/bench/script-project/main.py run "$suite" rerun "$out/rerun" --engine . --jobs 2 &&
 python3 -B control/bench/script-project/impact.py "$suite" --cohort rerun --verify "$out/rerun" --engine .
 ```
+
+## Issue 201 campaign 115723966555031
+
+**Fresh gate passed.** 10 passes, 0 expected refusals, 0 failures, 0 incomplete. Tested [ed9be42](https://github.com/notdiogenes/rs-sdk/commit/ed9be42f142658c077431bae7d1c3ccee12c7528) at 400 ms. The completed-account cases verified J15, exact points and inventory, and exit without a duplicate reward. [Campaign receipts](../evidence/rerun-201-115723966555031.json)
+
+| Case | Seed | Result | Verified handoff or reason |
+| --- | ---: | --- | --- |
+| retained · phoenix | 240765960421483 | pass | rerun at tick 11. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+| room-0 · black-arm | 104918035292539 | pass | rerun at tick 12. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+| clean · phoenix | 8942705416546 | pass | rerun at tick 13. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+| protected · phoenix | 117366639588473 | pass | rerun at tick 13. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+| banked · phoenix | 270296136431397 | pass | rerun at tick 13. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+| room-2 · black-arm | 116754803366601 | pass | rerun at tick 12. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+| room-1 · black-arm | 85194677735145 | pass | rerun at tick 12. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+| stale · phoenix | 260917672596904 | pass | rerun at tick 12. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+| away · black-arm | 149184856382051 | pass | rerun at tick 12. Reloaded at [3048, 3234, 0] with journal complete and 56 QP. |
+| other-gang · black-arm | 176124910669428 | pass | rerun at tick 11. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
