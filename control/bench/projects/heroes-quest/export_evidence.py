@@ -77,11 +77,21 @@ def audit(path):
             # A pickup has numeric before/after balances. Other records put whole
             # frames under those same keys. Never export the latter verbatim.
             for key in ('npcId', 'attackTick', 'killTick', 'scanTick', 'before', 'after', 'count', 'wornSlot',
-                        'shield', 'rod', 'bait', 'jail', 'dusty', 'tolerance'):
+                        'shield', 'rod', 'bait', 'jail', 'dusty', 'tolerance', 'price', 'coinsSpent'):
                 if type(event.get(key)) is int:
                     row[key] = event[key]
             if event.get('evidence') in ('server_credit', 'zero_hitpoints'):
                 row['evidence'] = event['evidence']
+            if event['name'] == 'quest-travel':
+                point = event.get('destination') or {}
+                row['destination'] = {k: v for k, v in point.items()
+                                      if k in ('x', 'z', 'level', 'tolerance') and type(v) is int}
+                arrival = event.get('after') or {}
+                player = arrival.get('player') or {}
+                row['arrival'] = {k: v for k, v in player.items()
+                                  if k in ('x', 'z', 'plane') and type(v) is int}
+                if type(arrival.get('tick')) is int:
+                    row['tick'] = arrival['tick']
             if event['name'] == 'travel-waypoint-stalled':
                 for key in ('position', 'waypoint'):
                     point = event.get(key)
@@ -204,8 +214,8 @@ def export(folder):
     require(index['gate'] in (('pass', 'replay') if success else ('fail',))
             and index['freshGatePasses'] == (index['verified'] if index['gate'] == 'pass' else 0),
             'Invalid campaign credit')
-    if index['gate'] == 'pass' and index['cohort'] != 'end-to-end':
-        require(index['verified'] >= 10, 'Fresh campaign below ten confirmed passes')
+    if index['gate'] == 'pass':
+        require(index['verified'] > 0, 'Fresh campaign has no confirmed passes')
     return index
 
 

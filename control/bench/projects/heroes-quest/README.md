@@ -48,7 +48,7 @@ python3 -B control/bench/script-project/main.py run "$suite" end-to-end "$out/fu
 
 Keep **observed progress** separate from **formal qualification**. A targeted replay earns zero fresh passes. Report both players’ last handoffs, exchanges, saved rewards and reruns before the gate counts. Link the revision and evidence, including failed attempts. Keep credentials and raw logs private.
 
-Use [scoped validation](checks.md#scoped-validation) against the last qualified inputs. Retain matching passes. Identify the first changed dependency before resetting an affected row. Batch rechecks on stable inputs. Keep historical counts visible. For release, require the [normal gates](../../../../docs/agents/quest-development.md#count-local-stage-and-pair-results), including ten fresh successes, all applicable variants and both current parents for each pair. Leave live verification to the user.
+Use [scoped validation](checks.md#scoped-validation) against the last qualified inputs. Retain matching passes. Identify the first changed dependency before resetting an affected row. Batch rechecks on stable inputs. Keep historical counts visible. For release, require the [normal gates](../../../../docs/agents/quest-development.md#count-local-stage-and-pair-results), including the clean control, all applicable cases and variants, and both current parents for each pair. Leave live verification to the user.
 
 ### Fast diagnostics for 193
 

@@ -73,6 +73,23 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             publish(self.run, '../unsafe', self.run)
 
+    def test_completed_small_plan_can_earn_fresh_credit(self):
+        self.summary.update(gate='pass', freshGatePasses=1)
+        self.write()
+        result = export(self.run)
+        self.assertEqual(result['gate'], 'pass')
+        self.assertEqual(result['freshGatePasses'], 1)
+
+    def test_travel_evidence_keeps_requested_and_actual_tiles(self):
+        event = dict(kind='check', name='quest-travel', outcome='complete',
+                     destination=dict(x=2808, z=3343, level=0, tolerance=2),
+                     after=dict(tick=54, player=dict(x=2808, z=3344, plane=0, name='private')))
+        (self.folder / 'task.log').write_text(PREFIX + json.dumps(event) + '\n')
+        row, = export(self.run)['fixtures'][0]['audit']
+        self.assertEqual(row['destination'], dict(x=2808, z=3343, level=0, tolerance=2))
+        self.assertEqual(row['arrival'], dict(x=2808, z=3344, plane=0))
+        self.assertEqual(row['tick'], 54)
+
     def test_failed_controller_before_checkpoint(self):
         self.summary.update(gate='fail', verified=0, failures=1)
         self.receipt.update(error='AssertionError', outcome='fail', scriptExits=self.receipt['scriptExits'][:1])
