@@ -1,5 +1,8 @@
 """Interruption checks for Heroes' Quest eel preparation on one disposable account."""
 from collections import Counter
+import json
+from signal import SIGTERM
+from time import sleep
 
 import heroes_entrana as ferry
 import heroes_feather as feather
@@ -13,6 +16,79 @@ CHOICE = 'I want to find out how to catch a lava eel.'
 
 def actions(events, name):
     return ferry.actions(events, name)
+
+
+def funding_event(row):
+    return (row['name'] == 'quest-coin-pickpocket' and row.get('itemId') == 995
+            and row['after'] > row['before'])
+
+
+def wait_for_recovery_funding(game, controller):
+    """Stop at a real coin gain on the recovered life while the client stays attached."""
+    running = [process for process in game.processes if process.poll() is None]
+    revived = False
+    prefix = '[rs-activity-audit] '
+    with (game.directory/'task.log').open() as log:
+        while controller.poll() is None:
+            offset = log.tell()
+            line = log.readline()
+            if not line.endswith('\n'):
+                log.seek(offset)
+                assert all(process.poll() is None for process in running), 'Lost a local process during recovery'
+                sleep(0.05)
+                continue
+            if not line.startswith(prefix):
+                continue
+            row = json.loads(line[len(prefix):])
+            revived = revived or row['name'] == 'heroes-respawn'
+            if revived and funding_event(row):
+                controller.send_signal(SIGTERM)
+                return row
+    raise AssertionError('Controller exited before the recovery funding checkpoint')
+
+
+def recovery_funding(case, initial, live, events, trace, cut, code):
+    f = case['fixture']
+    assert f['deaths'] == 1 and not f['banked'] and code in (143, -SIGTERM)
+    hit, zero, spawn = [row for row in trace if row['event'] != 'stock']
+    assert [row['event'] for row in (hit, zero, spawn)] == ['death', 'zero-hp', 'respawn']
+    assert hit['skulled'] == f['skull'] and not spawn['skulled']
+    assert hit['hp'] > 0 == zero['hp'] and spawn['hp'] > 0
+    assert hit['tick'] == zero['tick'] < spawn['tick']
+    assert not any(row['bank'] for row in trace)
+    expected = Counter() if f['skull'] else Counter({379: 3})
+    assert pack(spawn) == expected and not spawn['equipment']
+    assert all(pack(hit)[item] == 1 for item in (1583, 1581, 97))
+    fault = single(events, 'heroes-eel-fault')
+    died = single(events, 'heroes-death')
+    revived = single(events, 'heroes-respawn')
+    old, new = initial['player']['lifeId'], live['player']['lifeId']
+    assert fault['fault'] == 'oil-death' and not fault['dispatched'] and pack(fault['state']) == pack(hit)
+    assert fault['lifeId'] == died['lifeId'] == revived['previousLife'] == old != new == revived['lifeId']
+    assert died['state']['player']['hp'] == 0 < revived['state']['player']['hp']
+    assert pack(revived['state']) == expected and tile(revived['state']) == [spawn[k] for k in ('x','z','level')]
+    assert not any(e['kind'] == 'action' and e['outcome'] == 'dispatched'
+                   and died['state']['tick'] <= e['before']['tick'] < revived['state']['tick'] for e in events)
+    resumed = events[events.index(revived)+1:events.index(cut)+1]
+    kit = single(resumed, 'heroes-ice-kit')
+    assert kit['lifeId'] == new and pack(kit['state']) == expected
+    food = next(e for e in resumed if e['name'] == 'requirement-source' and e.get('goal') == 'food'
+                and e.get('source') == 'baker')
+    tick = cut['state']['tick']
+    assert funding_event(cut) and cut['before'] == 0 and cut['after'] > 0
+    assert cut['target'] == 55 * (8 - expected[379])
+    assert food['state']['tick'] < tick <= live['tick'] and live['player']['hp'] > 0
+    assert any(row['life'] == 2 and pack(row) == expected + Counter({995: cut['after']}) for row in trace)
+    assert pack(live) == expected + Counter({995: cut['after']}) and not live['equipment']
+    assert live['questJournal'] == initial['questJournal'] and live['questPoints'] == initial['questPoints'] == 55
+    proof = dict(tick=tick, boundary='recovery-funding', lifeId=new, previousLife=old, death=died['state']['tick'],
+                 respawn=revived['state']['tick'], lost=dict(pack(hit)-expected), retained=dict(expected),
+                 source=cut['source'], foodSource=food['source'], gained=cut['after'], target=cut['target'],
+                 emptyBank=True, position=tile(live))
+    return dict(outcome='pass', checks={'handoff-1':proof},
+                faults={'C01':proof, 'I02':proof},
+                handoffs=[dict(step=case['steps'][0], tick=tick, evidence=proof)],
+                plannedStops={'1':dict(exit=code, tick=tick, boundary='recovery-funding')})
 
 
 def death_proof(case, initial, live, events, trace, queen, bird):

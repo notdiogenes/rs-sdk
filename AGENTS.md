@@ -15,6 +15,8 @@ to seed a legal stage entry and capture the trigger, recovery and saved handoff.
 checkpoint and pair with its clean control and all applicable suite cases.
 Use extra seeds when the task calls for evidence across timing or other game variation.
 
+**Start close to the behavior under test.** Across quest and script work, seed the nearest legal checkpoint and verify the new game effect or transition. Reuse independently verified steps on matching inputs. Exercise an adjacent pair when the transition still needs proof. Stop at the observed handoff into the verified chain. Follow any longer scope explicitly requested by the repository owner. [Checkpoint test scope](docs/agents/script-project.md#choose-the-test-boundary)
+
 **Screen item sources before writing route cases.** Follow the
 [item fallback workflow](docs/agents/script-project.md#specify-and-test-item-fallbacks).
 Record offline screens and local pickup probes separately. Qualify one normal
@@ -329,8 +331,8 @@ cancellation, or an independently verified unrecoverable failure.
 
 **Test death and catastrophic loss in the same run.** Exiting on death fails
 the test, including repeated deaths at the same checkpoint. Cancel stale
-actions, wait for a fresh life, reconcile progress and possessions, rebuild
-what is missing, and verify the next handoff without relaunch or assistance.
+actions, wait for a fresh life, reconcile progress and possessions,
+and verify the declared recovery handoff without relaunch or assistance. Test separately verified downstream work from its own legal seed.
 Follow the [required recovery tests](docs/agents/script-project.md#test-death-and-catastrophic-loss).
 Start small and verify each game effect before adding more steps.
 

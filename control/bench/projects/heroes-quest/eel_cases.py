@@ -44,6 +44,12 @@ def return_case(case):
                 checks=['handoff-1'], reloadChecks=['saved-checkpoint'])
 
 
+def stops_at_recovery_funding(case):
+    f = case['fixture']
+    return (case['steps'] == [OIL] and f.get('fault') == 'oil-death'
+            and f.get('deaths') == 1 and not f.get('banked'))
+
+
 def seed(case):
     f = case['fixture']
     key = '--'.join(case['steps'])

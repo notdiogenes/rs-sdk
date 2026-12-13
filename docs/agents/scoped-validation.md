@@ -44,7 +44,7 @@ python3 "$bench/main.py" run "$suite" preflight--accept ../pair-run \
 
 The report lists changed functions, fixture IDs, source declarations, test files and parent stages. `--scripts` adds whole-script comparisons for task entry points, including projects without stage declarations. Use `--head` to compare two local commits. Give `--engine` to the verifier when running a separately pinned engine. Verify a pair with both stage results and the pair result. For release, omit `--cohort` and supply one current result per declared stage and pair. Check remaining full-file gates, all I02 sources, failure replays, recovery, rerun and end-to-end evidence separately.
 
-Each fresh stage still needs ten independent successful accounts and every planned variant. A pair inherits the union of both stages and its own transition fixtures. Both current individual summaries are required before launch. The parent digests can differ from each other. A targeted replay binds its exact seed, generated case, supply requirements and applicable helpers. It never earns fresh credit.
+A fresh stage qualifies when the clean control and every applicable case and planned variant meet their declared outcomes. A pair inherits the union of both stages and its own transition fixtures. Both current individual summaries are required before launch. The parent digests can differ from each other. Use the [declared test boundary](script-project.md#choose-the-test-boundary) to seed verified prerequisites and exercise the transition that needs evidence. Preserve the scope of each receipt when reusing it. A targeted replay binds its exact seed, generated case, supply requirements and applicable helpers. It never earns fresh credit.
 
 ## Repository impact report
 

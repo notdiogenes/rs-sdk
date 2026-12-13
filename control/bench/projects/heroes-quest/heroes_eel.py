@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import eel_probes
-from eel_cases import KIT, OIL, ROD, STEPS, seed
+from eel_cases import KIT, OIL, ROD, STEPS, seed, stops_at_recovery_funding
 import heroes_entrana as ferry
 import heroes_feather as feather
 import ice_bench as ice
@@ -435,7 +435,9 @@ def exercise(game, case, initial):
         kit = (mode.startswith('kit-') and mode != 'kit-death') or mode.endswith('-walk') or mode=='gerrant-reissue'
         preloads.append(HERE/('eel-kit-faults.ts' if kit else 'eel-faults.ts'))
     lite = game.lite
-    code = game.start_script(ice.SCRIPT, env=environment(game), preload=preloads).wait()
+    controller = game.start_script(ice.SCRIPT, env=environment(game), preload=preloads)
+    cut = eel_probes.wait_for_recovery_funding(game, controller) if stops_at_recovery_funding(case) else None
+    code = controller.wait()
     events = ice.records(game.directory/'task.log')
     restart = mode.endswith('-restart')
     if restart:
@@ -451,6 +453,8 @@ def exercise(game, case, initial):
     lines = (game.directory/'engine.log').read_text().splitlines()
     def records(prefix):
         return [json.loads(line[len(prefix):]) for line in lines if line.startswith(prefix)]
+    if cut:
+        return eel_probes.recovery_funding(case,initial,game.state(),events,records('[heroes-eel] '),cut,code)
     result = verify(case,initial,game.state(),events,records('[heroes-eel] '),records('[heroes-gloves] '),
                     records('[heroes-feather] '),code)
     if restart:
@@ -460,6 +464,12 @@ def exercise(game, case, initial):
 
 def reload(game, case, live, reloaded):
     assert saved_stage(game.directory/'checkpoint.sav') == 1
+    if stops_at_recovery_funding(case):
+        saved = ice.inspect(reloaded, 1)
+        assert tile(live) == saved['tile'] and pack(live) == pack(reloaded)
+        assert not live['equipment'] and not saved['worn']
+        assert live['questJournal'] == reloaded['questJournal'] and live['questPoints'] == saved['questPoints'] == 55
+        return {'saved-checkpoint': saved}
     before, saved = state(live), state(reloaded)
     assert live['questJournal'] == reloaded['questJournal']
     assert {k:v for k,v in before.items() if k!='prayer'} == {k:v for k,v in saved.items() if k!='prayer'}
