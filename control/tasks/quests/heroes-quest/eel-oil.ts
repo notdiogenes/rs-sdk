@@ -13,7 +13,7 @@ import { freshHeroesState } from './state';
 
 type State = Awaited<ReturnType<typeof freshHeroesState>>;
 type Read = () => Promise<State>;
-export const eelCount = (s: State, id: number) => countItems(s.inventory, id);
+export const eelCount = (s: Pick<State, 'inventory'>, id: number) => countItems(s.inventory, id);
 const herbLevel = (s: State) => s.skills.find(v => v.name === 'Herblore')?.level ?? 0;
 const busy = (s: State) => s.dialog.isOpen || s.dialog.isWaiting || s.modalOpen || s.modalInterface !== -1;
 export const eelTick = (ctx: QuestContext, tick: number) => executionWait<void>(resolve =>
