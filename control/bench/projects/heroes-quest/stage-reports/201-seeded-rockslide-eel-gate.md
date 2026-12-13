@@ -6,6 +6,8 @@ The empty-bank recovery checks target the same live food-funding handoff previou
 
 Eel Gate exposed two bench problems. A dragon prevented normal logout at the west landing, and the held-key verifier expected an item field absent from the gate milestone. The candidate uses a native private-world save and verifies the held key from the dispatched gate action and preserved stock. [Candidate](https://github.com/notdiogenes/rs-sdk/commit/63d7927eb57cad046fbd00f1e16131a8030fcc52)
 
+The walk fixture reached the gate and crossed after the retry. A targeted replay checks the same stationary acknowledgement and later arrival without relying on an absent high-level movement audit row.
+
 The scoped verifier confirmed the four prior green rows on the validation branch. The recovery candidate changes their qualification inputs and remains on its own branch.
 
 ## Rockslide · campaign 37610612717576
@@ -66,3 +68,29 @@ The scoped verifier confirmed the four prior green rows on the validation branch
 | gate-side | 36292572363550 | pass | eel-gate tick 29. Reloaded at [2923, 9803, 0] with 55 quest points. |
 | eel-1590-held | 275609664152595 | fail | Observed heroes-eel-gate-ready at tick 29. 'itemId' |
 | gate-west | 160731778609045 | pass | eel-gate tick 25. Reloaded at [2923, 9803, 0] with 55 quest points. |
+
+## Eel Gate · campaign 94903531500273
+
+10 saved passes, 0 expected refusals, 1 failed, 6 without a completed receipt. [Receipts](../evidence/eel-gate-201-94903531500273-checkpoint.json) · [Candidate](https://github.com/notdiogenes/rs-sdk/commit/63d7927eb57cad046fbd00f1e16131a8030fcc52)
+
+| Case | Fixture seed | Result | Observed result |
+| --- | ---: | --- | --- |
+| gate-zero | 91359208009922 | pass | eel-gate tick 35. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-west | 19888213045711 | pass | eel-gate tick 28. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-rejected | 148259195432679 | pass | eel-gate tick 40. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| room-1 | 98336249168124 | pass | eel-gate tick 37. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| room-0 | 249064832335679 | pass | eel-gate tick 54. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| clean | 141460495633619 | pass | eel-gate tick 30. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-walk | 58139504713422 | fail | Observed heroes-eel-gate-ready at tick 29. list index out of range |
+| gate-side | 38177882559083 | pass | eel-gate tick 45. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| room-2 | 153476077441161 | pass | eel-gate tick 24. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-stale | 164597337270977 | pass | eel-gate tick 27. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| eel-1590-held | 9952518936808 | pass | eel-gate tick 26. Reloaded at [2923, 9803, 0] with 55 quest points. |
+
+## Eel Gate walk replay · campaign 94903531500273
+
+1 saved passes, 0 expected refusals, 0 failed, 0 without a completed receipt. [Receipts](../evidence/eel-gate-201-94903531500273-walk-replay-checkpoint.json) · [Candidate](https://github.com/notdiogenes/rs-sdk/commit/6b7a3d742bc6a973b3530140ec490f637d2d55f6)
+
+| Case | Fixture seed | Result | Observed result |
+| --- | ---: | --- | --- |
+| gate-walk | 58139504713422 | pass | eel-gate tick 31. Reloaded at [2923, 9803, 0] with 55 quest points. |
