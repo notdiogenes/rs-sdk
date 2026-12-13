@@ -909,3 +909,23 @@ This run covers only the stated checkpoint and its recorded fixtures. See the [s
 | talk-rejection · phoenix | 33360731631967 | pass | preflight at tick 8, accept at tick 38. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
 | approach · phoenix | 118050682953589 | pass | preflight at tick 9, accept at tick 41. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
 | clean · phoenix | 91716159368488 | pass | preflight at tick 9, accept at tick 35. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+
+## Issue 201 campaign 275842272073528
+
+**Fresh gate passed.** 13 passes, 0 expected refusals, 0 failures, 0 incomplete. Tested [e39900b](https://github.com/notdiogenes/rs-sdk/commit/d417bfe9ed36cbb96aeb9743151c4a8ea182c5dc) at 400 ms. The bench checked both individual parent results against current inputs and exercised both handoffs in one invocation. [Campaign receipts](../evidence/preflight--accept-201-275842272073528.json)
+
+| Case | Seed | Result | Verified handoff or reason |
+| --- | ---: | --- | --- |
+| clean · black-arm | 53940570472135 | pass | preflight at tick 11, accept at tick 37. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| reacquire · phoenix | 37782188490053 | pass | preflight at tick 11, accept at tick 40. Reloaded at [2902, 3511, 0] with journal in-progress and 55 QP. |
+| stale-choice · black-arm | 257411366706360 | pass | preflight at tick 9, accept at tick 36. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
+| clean · phoenix | 75825183627732 | pass | preflight at tick 9, accept at tick 35. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| approach · phoenix | 90296598448338 | pass | preflight at tick 9, accept at tick 41. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| full-pack · black-arm | 203862643173924 | pass | preflight at tick 9, accept at tick 35. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
+| talk-rejection · phoenix | 237588782105647 | pass | preflight at tick 9, accept at tick 39. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| repeat-death · phoenix | 98063949260519 | pass | preflight at tick 9, accept at tick 640. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
+| talk-zero · black-arm | 202276924495283 | pass | preflight at tick 9, accept at tick 39. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| gap-closed · black-arm | 230677119066239 | pass | preflight at tick 9, accept at tick 35. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
+| late-choice · phoenix | 156669385706297 | pass | preflight at tick 9, accept at tick 37. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
+| stale-frame · black-arm | 13328127068446 | pass | preflight at tick 9, accept at tick 35. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| gap-open · phoenix | 87482673040410 | pass | preflight at tick 9, accept at tick 35. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
