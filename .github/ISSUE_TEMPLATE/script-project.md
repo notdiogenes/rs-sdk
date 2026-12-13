@@ -8,7 +8,7 @@ assignees: ""
 
 ## Agent handoff — start here
 
-**Next assignment** TODO Name one stage and its legal entry state. Seed a disposable local account at that stage, observe the next handoff, and write the controller and suite cases as you learn how it works.
+**Next assignment** TODO Name one stage and its legal entry state. Start from the closest legal seed. Link any reusable step or pair evidence, then name the next action or transition to observe and where the test can stop.
 
 **Goal** TODO State the supported route or options and the observable finish.
 
@@ -16,7 +16,7 @@ assignees: ""
 
 **Working branch** TODO Name the branch, tested revision and any open PR.
 
-**Acceptance criteria** TODO Give the expected handoff, saved result and any user-requested stopping point. Verify the clean control and every applicable case and planned variant on matching inputs.
+**Acceptance criteria** TODO Give the live effect, observed handoff into verified work, saved result where required, and any longer scope explicitly requested by the repository owner. Verify the clean control and every applicable case and planned variant on matching inputs.
 
 **Local replay** TODO Give the repository-relative command, prerequisites, fixture or seed, and expected result. Verify it from the named checkout. At kickoff, use a working inspection command and explain what still needs wiring.
 
@@ -24,7 +24,7 @@ assignees: ""
 # TODO Replace with a working local command.
 ```
 
-**Required checks** Keep structured audit logs. Use no scheduled timeout. Prove same-run death and catastrophic loss recovery without relaunch. Qualify each representative I02 behavior through the normal controller. Force higher-priority sources unavailable when the case calls for it.
+**Required checks** Keep structured audit logs. Use no scheduled timeout. Prove same-run death and catastrophic loss recovery through the declared handoff without relaunch. Seed verified upstream work and exercise an adjacent pair when the handoff still needs proof. Qualify each representative I02 behavior through the normal controller. Force higher-priority sources unavailable when the case calls for it.
 
 **Update rule** Refresh the handoff and status table after every assignment and merge, including interrupted work. Preserve earlier receipts and results in Evidence and history.
 
@@ -77,7 +77,7 @@ Keep full source eligibility and dependencies in the index. Mark shared helpers 
 | Deployment | 🟡 Planned | Link the deployed revision |
 | Live verification | 🟡 Planned | Link the observed live outcome |
 
-The full quest run checks integration after stage development. Before release sign-off, verify required stage and pair coverage, known failure replays, the item-source gates, same-run recovery, audit evidence, and safe completion and rerun. Record user-directed release work separately.
+Track a full quest or activity run separately when the release scope or repository owner requires it. Before release sign-off, verify required stage and pair coverage, known failure replays, the item-source gates, same-run recovery, audit evidence, and safe completion and rerun. Record user-directed release work separately.
 
 ## Evidence and history
 
