@@ -46,7 +46,11 @@ class EelFinishGame(eel.EelGame):
         data = checkpoint_bytes(self.save, previous)
         require(data, 'Missing fresh gate save')
         (self.directory / 'checkpoint.sav').write_bytes(data)
-        restarted = LocalGame._spawn(self, *self.engine_start, 'reload-engine.log')
+        command, cwd, env = self.engine_start
+        # EelGame adds the fault preloads before HeroesGame records engine_start.
+        # The reload is a new world and must not replay markers from the test.
+        clean_command = [command[0], *command[command.index('src/app.ts'):]]
+        restarted = LocalGame._spawn(self, clean_command, cwd, env, 'reload-engine.log')
         version = wait_for(lambda: read_json(f'http://127.0.0.1:{self.web_port}/api/version'),
                            (restarted,), 60, 'Gate engine did not restart')
         require(version == self.version, 'Engine version changed on gate restart')

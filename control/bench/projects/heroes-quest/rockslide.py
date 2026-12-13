@@ -225,7 +225,12 @@ def verify_empty_recovery(case, initial, live, events, trace, trigger, retained,
     assert hit['skulled'] == case['fixture']['skull'] and not spawn['skulled']
     assert hit['hp'] > 0 == zero['hp'] and spawn['hp'] > 0
     assert hit['tick'] == zero['tick'] < spawn['tick'] and not any(row['bank'] for row in trace)
-    assert ice_death.pack(hit) == ice_death.pack(zero) == ice_death.pack(initial)
+    opening = ice_death.pack(initial)
+    consumed = Counter(e['id'] for e in events[:events.index(next(
+        event for event in events if event['name'] == trigger))]
+        if e['name'] == 'heroes-eel-heal' and e['confirmed'])
+    assert consumed.total() == consumed[379]
+    assert ice_death.pack(hit) == ice_death.pack(zero) == opening - consumed
     assert all(row['stage'] == 1 and row['qp'] == 55 for row in trace)
     assert spawn['level'] == 0 and max(abs(spawn['x']-3221), abs(spawn['z']-3218)) <= 2
     assert ice_death.pack(spawn) == retained and not spawn['equipment']
@@ -268,7 +273,7 @@ def verify_empty_recovery(case, initial, live, events, trace, trigger, retained,
     assert live['questJournal'] == initial['questJournal'] and live['questPoints'] == initial['questPoints'] == 55
     proof = dict(tick=tick, boundary='recovery-funding', lifeId=new, previousLife=old,
                  death=death['state']['tick'], respawn=respawn['state']['tick'],
-                 lost=dict(ice_death.pack(hit)-retained), retained=dict(retained), emptyBank=True,
+                 lost=dict(ice_death.pack(hit)-retained), retained=dict(retained), consumed=dict(consumed), emptyBank=True,
                  source=cut['source'], foodSource=food['source'], gained=cut['after'],
                  target=cut['target'], pickaxe=pick['itemId'], pickaxeSource=pick['source'])
     return dict(outcome='pass', checks={'handoff-1': proof},
