@@ -17,7 +17,7 @@ def filled(body):
     return re.sub(r"^\*\*([^*]+)\*\* TODO .*", lambda match: {
         "Baseline": "**Baseline** main at " + "a" * 40,
         "Working branch": "**Working branch** Create quest/sample from main.",
-        "Last verified": "**Last verified** Manifest listed. Gameplay still pending.",
+        "As of": "**As of** 2026-12-13 UTC.",
     }[match[1]], body, flags=re.M)
 
 
@@ -26,11 +26,11 @@ class HandoffTest(unittest.TestCase):
         manual = (ROOT / ".github/ISSUE_TEMPLATE/script-project.md").read_text().split("---\n", 2)[2].strip()
         for body in [manual, issue_body(specification("quest")), issue_body(specification("activity"))]:
             self.assertTrue(body.startswith(HANDOFF + "\n"))
-            opening, rest = body.split("## Script goal", 1)
+            opening, rest = body.split("## Stage and pair status", 1)
             self.assertEqual(re.findall(r"^\*\*([^*]+)\*\*", opening, re.M), list(HANDOFF_FIELDS))
-            self.assertIn("Validate the updated handoff with `check-handoff`", rest)
-            self.assertIn("Verify structured audit logs", rest)
-            with self.assertRaisesRegex(ValueError, "Baseline"):
+            self.assertIn("## Evidence and history", rest)
+            self.assertIn("Keep structured audit logs", opening)
+            with self.assertRaisesRegex(ValueError, "TODO|Baseline|Next assignment"):
                 validate_handoff(body)
             for name in ("Required checks", "Update rule"):
                 line = next(row for row in manual.splitlines() if row.startswith(f"**{name}**"))
@@ -51,14 +51,28 @@ class HandoffTest(unittest.TestCase):
                         body.replace("without relaunch", "after a restart", 1),
                         body.replace("assignment and merge", "assignment", 1),
                         body.replace("python3 ", "# python3 ", 1),
-                        body.replace(" list ", " plan <cohort> ", 1)):
+                        body.replace(" list ", " plan <cohort> ", 1),
+                        body.replace(" list ", " list /workspace/scratch/old-run/", 1),
+                        body.replace(" list ", " list ../heroes-pair.ddKKvGUi/bird/", 1),
+                        body.replace("🟡 Planned | Prepared kit", "Planned | Prepared kit"),
+                        body.replace("🟡 Planned | Prepared kit", "🔴 Planned | Prepared kit"),
+                        body.replace("| `work` | 🟡 Planned", "| `prepare` | 🟡 Planned", 1),
+                        body.replace("## Release status", "## Stage and pair status")):
             with self.subTest(first_line=invalid.splitlines()[0]), self.assertRaises(ValueError):
                 validate_handoff(invalid)
+
+    def test_status_rows_cover_the_entire_suite(self):
+        spec = specification("quest")
+        body = filled(issue_body(spec))
+        validate_handoff(body, spec)
+        missing = "\n".join(line for line in body.splitlines() if not line.startswith("| `work--finish`"))
+        with self.assertRaisesRegex(ValueError, "Missing: work--finish"):
+            validate_handoff(missing, spec)
 
     def test_init_and_issue_render_the_real_project_path_and_first_checkpoint(self):
         cli = ROOT / "control/bench/script-project/main.py"
         for kind in ("quest", "activity"):
-            with self.subTest(kind=kind), TemporaryDirectory(prefix="project with spaces ") as folder:
+            with self.subTest(kind=kind), TemporaryDirectory(prefix="project with spaces ", dir=ROOT) as folder:
                 spec = specification(kind)
                 spec.pop("itemFallbacks")
                 spec["checkpoints"] = [spec["checkpoints"][-1]]
@@ -66,8 +80,10 @@ class HandoffTest(unittest.TestCase):
                 draft = (project / "ISSUE.md").read_text()
                 readme = (project / "README.md").read_text()
                 self.assertIn(HANDOFF, readme)
-                self.assertIn("**Next assignment** Wire the `finish`", draft)
-                self.assertIn("Ready to finish", draft.split("## Script goal")[0])
+                self.assertIn("**Next assignment** Seed a disposable local account at `finish`", draft)
+                self.assertIn("wire them to the adapter for `control/tasks/example.ts`", draft)
+                self.assertIn("docs/agents/scoped-validation.md", readme)
+                self.assertIn("Ready to finish", draft.split("## Stage and pair status")[0])
                 rendered = subprocess.check_output([sys.executable, cli, "issue", project / "suite.json"], text=True)
                 self.assertEqual(draft, rendered)
                 replay = draft.split("```sh\n", 1)[1].split("\n```", 1)[0]
@@ -77,7 +93,7 @@ class HandoffTest(unittest.TestCase):
                 listing = subprocess.check_output([sys.executable, *args[1:]], text=True, cwd=ROOT)
                 self.assertIn("finish\tfinish", listing)
                 path = project / "ISSUE.md"
-                check = [sys.executable, cli, "check-handoff", path]
+                check = [sys.executable, cli, "check-handoff", path, "--suite", project / "suite.json"]
                 rejected = subprocess.run(check, capture_output=True, text=True)
                 self.assertNotEqual(rejected.returncode, 0)
                 self.assertIn("Baseline", rejected.stderr)

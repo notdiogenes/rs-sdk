@@ -1,0 +1,151 @@
+{
+  "sarim-return": {
+    "1583": {
+      "representatives": {
+        "held": "carry-feather-through-return",
+        "bank": "withdraw-feather-after-death",
+        "fire-bird": "return-to-bird-after-loss"
+      },
+      "candidateReason": "Additional feather locations require source review."
+    }
+  },
+  "eel-oil": {
+    "1582": {
+      "representatives": {
+        "held": "use-carried-oil",
+        "bank": "withdraw-oil",
+        "brew": "brew-oil",
+        "canifis": "canifis-wolfbane-combat-drop"
+      },
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "2952": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "97": {
+      "representatives": {
+        "held": "use-carried-potion",
+        "bank": "withdraw-potion",
+        "mix": "mix-unfinished-potion"
+      },
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "255": {
+      "representatives": {
+        "held": "use-carried-herb",
+        "bank": "withdraw-clean-herb",
+        "identify": "identify-herb"
+      },
+      "candidateReason": "The current oil controller can use a clean herb, open the bank, or identify a herb. Kingdom collection is a research candidate."
+    },
+    "205": {
+      "representatives": {
+        "held": "use-carried-unidentified-herb",
+        "bank": "withdraw-unidentified-herb",
+        "drop-druid": "combat-herb-drop",
+        "drop-man": "switch-after-druid-supply-fails"
+      },
+      "candidateReason": "The controller searches for a druid and then men. Remaining herb drop locations are research candidates."
+    },
+    "3261": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "993": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "227": {
+      "representatives": {
+        "held": "use-carried-water-vial",
+        "bank": "withdraw-water-vial",
+        "fill": "fill-empty-vial",
+        "shop-adventurershop": "buy-after-water-source-unavailable"
+      },
+      "candidateReason": "The current water resolver can use held or banked stock, fill at the fountain, or buy from the Adventurers shop."
+    },
+    "229": {
+      "representatives": {
+        "held": "use-carried-empty-vial",
+        "bank": "withdraw-empty-vial",
+        "spawn-m43-52-0-56-15": "ground-pickup",
+        "spawn-m43-52-0-57-14": "switch-after-first-pile-missing",
+        "shop-herbloreshop": "buy-after-both-piles-missing"
+      },
+      "candidateReason": "The controller uses the two Entrana piles and Jatix. The second pile exercises the forced first-pile miss. Other vial locations remain candidates."
+    },
+    "1785": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "1775": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "1783": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "1925": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "1781": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "401": {
+      "representatives": {},
+      "candidateReason": "Seaweed is an optional glassmaking dependency. The current empty-vial controller uses Entrana ground piles and Jatix."
+    },
+    "305": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "256": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "556": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "558": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "1436": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "1438": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "1448": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "3408": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "3410": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "3412": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "3414": {
+      "representatives": {},
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+    },
+    "995": {
+      "representatives": {},
+      "candidateReason": "Shared coin sources remain in the inventory. The supported shop path retains its T01 regression. Additional coin source qualification belongs in shared supplies."
+    }
+  }
+}

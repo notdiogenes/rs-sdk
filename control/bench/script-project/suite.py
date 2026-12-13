@@ -18,7 +18,8 @@ LEGACY_HANDOFF_FIELDS = ("Baseline", "Working branch", "Last verified", "Next as
 ISSUE_SECTIONS = ("Stage and pair status", "Open test tasks and fallback gaps", "Release status",
                   "Evidence and history")
 STATUS_HEADER = "| Checkpoint or pair | Status | Required handoff or blocker | Verified / planned | Report |"
-STATUSES = ("Planned", "Ready", "Running", "Qualified", "Failed", "Blocked", "Needs recheck")
+STATUSES = ("🟡 Planned", "🟡 Ready", "🟡 Running", "🟢 Qualified", "🔴 Failed",
+            "🔴 Blocked", "🟡 Needs recheck")
 
 
 
@@ -29,6 +30,45 @@ def require(condition, message):
 
 def load(path):
     return json.loads(path.read_text())
+
+
+def load_suite(path):
+    spec = load(path)
+    # A sidecar lets a running project narrow an inherited inventory while keeping its original fixtures.
+    policy_path = path.with_suffix(".sources.json")
+    if not policy_path.exists():
+        return spec
+    validate_spec(spec)
+    policies = load(policy_path)
+    require(isinstance(policies, dict) and policies, "Expected source policies keyed by cohort")
+    for key, choices in policies.items():
+        items = {str(row["itemId"]): row for row in spec.get("itemFallbacks", []) if row["cohort"] == key}
+        require(items and isinstance(choices, dict) and choices and choices.keys() <= items.keys(),
+                f"{key} has unknown or missing item source policies")
+        deferred_cases = set()
+        for item_id, choice in choices.items():
+            row = items[item_id]
+            require("sourceCoverage" not in row and isinstance(choice, dict),
+                    f"{key}/{item_id} already has a source policy or the policy is invalid")
+            representatives = choice.get("representatives")
+            reason = choice.get("candidateReason")
+            require(isinstance(representatives, dict) and text(reason)
+                    and representatives.keys() <= {source["id"] for source in row["sources"]},
+                    f"{key}/{item_id} needs known representatives and a reason for deferred candidates")
+            row["sourceCoverage"] = "behavior"
+            for source in row["sources"]:
+                if source["id"] in representatives:
+                    source["behavior"] = representatives[source["id"]]
+                else:
+                    deferred_cases.add(source.pop("case"))
+                    source["candidateReason"] = reason
+        cohort = spec["cohorts"][key]
+        for case in cohort["cases"]:
+            if case["id"] in deferred_cases:
+                require(case["scenarios"] == ["I02"], f"{key}/{case['id']} also covers another scenario")
+        cohort["cases"] = [case for case in cohort["cases"] if case["id"] not in deferred_cases]
+    validate_spec(spec)
+    return spec
 
 
 def write(path, data):
@@ -137,14 +177,29 @@ def validate_fallbacks(spec):
         items.add(item)
         sources = row.get("sources")
         require(isinstance(sources, list) and sources, f"{key} needs ranked sources for {row['item']}")
+        policy = row.get("sourceCoverage")
+        require(policy in (None, "behavior"), f"{key}/{row['itemId']} has unknown source coverage")
+        behaviors = set()
         ids = set()
         for source in sources:
             require(isinstance(source, dict), f"{key} needs a source object")
             name = source.get("id")
             require(slug(name) and name not in ids, f"{key} invalid or duplicate source ID {name}")
             ids.add(name)
-            for field in ("requires", "fault"):
-                require(text(source.get(field)), f"{key}/{name} needs {field}")
+            require(text(source.get("requires")), f"{key}/{name} needs requires")
+            if "pickupEvidence" in source:
+                require(policy == "behavior" and text(source["pickupEvidence"]),
+                        f"{key}/{name} needs a pickup-only evidence reference")
+            if policy == "behavior":
+                if "case" not in source:
+                    require(text(source.get("candidateReason")), f"{key}/{name} needs a candidate reason")
+                    continue
+                behavior = source.get("behavior")
+                require(slug(behavior) and behavior not in behaviors,
+                        f"{key}/{name} needs one representative per distinct behavior")
+                behaviors.add(behavior)
+                require("candidateReason" not in source, f"{key}/{name} cannot be both candidate and representative")
+            require(text(source.get("fault")), f"{key}/{name} needs fault")
             case = source.get("case")
             require(slug(case) and case != "clean" and (key, case) not in cases,
                     f"{key}/{name} needs a unique I02 case ID")
@@ -155,7 +210,8 @@ def fallback_sources(spec, key):
     for row in spec.get("itemFallbacks", []):
         if row["cohort"] == key:
             for source in row["sources"]:
-                yield row, source
+                if "case" in source:
+                    yield row, source
 
 
 def bootstrap(spec, projects):
@@ -215,7 +271,13 @@ def fallback_rows(spec):
         for rank, source in enumerate(item["sources"], 1):
             key = (item["itemId"], source["id"], item["resolver"], source["requires"])
             route = routes.setdefault(key, (item["item"], []))
-            route[1].append(f"`{item['cohort']}` ({rank})")
+            qualification = ""
+            if item.get("sourceCoverage") == "behavior":
+                if "case" in source:
+                    qualification = f" · representative `{source['case']}`"
+                else:
+                    qualification = " · candidate"
+            route[1].append(f"`{item['cohort']}` ({rank}){qualification}")
     rows = []
     for (item_id, source_id, resolver, eligibility), (name, uses) in routes.items():
         fields = [f"{name} (`{item_id}`)", f"`{source_id}`", f"{resolver} · {eligibility}", ", ".join(uses)]
@@ -228,7 +290,7 @@ def suite_argument(path):
     return shlex.quote(str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path))
 
 
-def validate_handoff(body):
+def validate_handoff(body, spec=None):
     """Check the live issue's opening section without running untrusted commands."""
     body = body.strip().replace("\r\n", "\n")
     require(body.startswith(HANDOFF + "\n"), f"Start the issue with {HANDOFF}")
@@ -277,6 +339,25 @@ def validate_handoff(body):
                         "Use the template columns and named checkpoint statuses")
                 rows.append(cells[0].strip("`").casefold())
         require(rows and len(rows) == len(set(rows)), "Use one status row per checkpoint or pair")
+        if spec is not None:
+            expected = set(cohort_layout(spec)) - {"end-to-end"}
+            missing = ", ".join(sorted(expected - set(rows)))
+            extra = ", ".join(sorted(set(rows) - expected))
+            require(not (missing or extra),
+                    f"Status rows must match the suite. Missing: {missing or 'none'}. Extra: {extra or 'none'}.")
+
+
+def cohort_status_rows(spec):
+    steps = {step["id"]: step for step in spec["checkpoints"]}
+    rows = {}
+    for key, (sequence, _) in cohort_layout(spec).items():
+        if key == "end-to-end":
+            continue
+        effect = steps[sequence[-1]]["effect"]
+        if len(sequence) == 2:
+            effect = "Verify both handoffs. " + effect
+        rows[key] = f"| `{key}` | 🟡 Planned | {cell(effect)} | — | — |"
+    return rows
 
 
 def issue_body(spec, suite_path=None):
@@ -285,16 +366,13 @@ def issue_body(spec, suite_path=None):
     body = template.read_text().split("\n---\n", 1)[1].lstrip()
     first = spec["checkpoints"][0]
     base = suite_argument(suite_path or ROOT / f"control/bench/projects/{spec['slug']}/suite.json")
-    layout = cohort_layout(spec)
-    steps = {step["id"]: step for step in spec["checkpoints"]}
-    visible = [first["id"], *first["next"]]
-    rows = [f"| `{key}` | Planned | {cell(steps[key]['effect'])} | — | — |"
-            for key in dict.fromkeys(visible)]
-    for target in first["next"]:
-        pair = f"{first['id']}--{target}"
-        if pair in layout:
-            rows.append(f"| `{pair}` | Planned | Carry the first checkpoint into the next | — | — |")
-    body = body.replace("| Current stage | Planned | Name the next observed effect | — | — |", "\n".join(rows))
+    rows = cohort_status_rows(spec)
+    checkpoints = len(spec["checkpoints"])
+    pairs = len(rows) - checkpoints
+    body = body.replace("TODO Give the total declared checkpoints and adjacent pairs.",
+                        f"{checkpoints} checkpoints · {pairs} adjacent pairs.")
+    body = body.replace("| Current stage | 🟡 Planned | Replace with all checkpoint and pair rows from the suite | — | — |",
+                        "\n".join(rows.values()))
     routes = fallback_rows(spec)
     if routes:
         body = body.replace("| Item review pending | — | — | — |", routes)
@@ -400,6 +478,8 @@ def plan(spec, key, seed, *, legacy=False):
             require(nonempty_strings(case.get(field)), f"{key}/{name} needs {field}")
         if name in sources:
             item, source = sources[name]
+            if item.get("sourceCoverage") == "behavior":
+                require(not case.get("diagnostic"), f"{key}/{name} needs a normal controller route")
             require(case["outcome"] == "pass" and "I02" in scenarios,
                     f"{key}/{name} needs a passing I02 case for {source['id']}")
             require({f"source-{source['id']}", "required-items"}.issubset(case["checks"]),

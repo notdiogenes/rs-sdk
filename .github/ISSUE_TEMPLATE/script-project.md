@@ -24,7 +24,7 @@ assignees: ""
 # TODO Replace with a working local command.
 ```
 
-**Required checks** Keep structured audit logs. Use no scheduled timeout. Prove same-run death and catastrophic loss recovery without relaunch. Isolate each I02 source with higher-priority sources unavailable.
+**Required checks** Keep structured audit logs. Use no scheduled timeout. Prove same-run death and catastrophic loss recovery without relaunch. Qualify each representative I02 behavior through the normal controller. Force higher-priority sources unavailable when the case calls for it.
 
 **Update rule** Refresh the handoff and status table after every assignment and merge, including interrupted work. Preserve earlier receipts and results in Evidence and history.
 
@@ -32,11 +32,13 @@ assignees: ""
 
 **As of** TODO Give the date and time zone of this snapshot.
 
-Use this table as the current status. Add checkpoints as work becomes actionable and link the full plan below. Use **Planned**, **Ready**, **Running**, **Qualified**, **Failed**, **Blocked**, or **Needs recheck**. In **Verified / planned**, count current cases with a verified outcome, including any expected safe blocks. Name outstanding failures or prerequisites in the status or report. Use a dash when a current total is unavailable. Keep exploratory and historical receipts in Evidence and history.
+**Scope** TODO Give the total declared checkpoints and adjacent pairs. Track end-to-end below.
+
+Preload one row for every checkpoint and every declared adjacent pair from the suite before publishing. Keep this table as the current status. Use 🟢 **Qualified**, 🟡 **Planned**, **Ready**, **Running**, or **Needs recheck**, and 🔴 **Failed** or **Blocked**. In **Verified / planned**, count current cases with a verified outcome, including any expected safe blocks. Name outstanding failures or prerequisites in the status or report. Use a dash when a current total is unavailable. Keep exploratory and historical receipts in Evidence and history.
 
 | Checkpoint or pair | Status | Required handoff or blocker | Verified / planned | Report |
 | --- | --- | --- | --- | --- |
-| Current stage | Planned | Name the next observed effect | — | — |
+| Current stage | 🟡 Planned | Replace with all checkpoint and pair rows from the suite | — | — |
 
 Seed a standalone stage at its own legal entry. For a pair, [verify both parents on their current inputs](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/scoped-validation.md#decide-what-to-rerun), seed the first stage, and verify both handoffs in one controller invocation. Use each pair row to describe what must carry through the transition.
 
@@ -48,12 +50,18 @@ List the next tasks and unresolved cases. Use one case per observable condition.
 | --- | --- | --- | --- |
 | | | | |
 
-Maintain one list of [item sources and dependencies](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#specify-and-test-item-fallbacks). Use stable source IDs. Link each consuming checkpoint to its ranked sources, fixture, and required handoff in the suite. Use the table above for open supply gaps, including the source ID and the condition to force. Test every feasible source with earlier sources unavailable. Keep full eligibility, quantities, dependencies and receipts in the linked source list. Mark shared helpers **reuse**, **extend**, or **new** and link their implementations and regressions.
+Link one ranked [item source index](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#specify-and-test-item-fallbacks). Give each open supply case a stable source ID, consuming checkpoint, required quantity, forced condition and expected handoff. Select one representative route for each distinct travel, acquisition or recovery behavior. Record candidates and why they are excluded or deferred. Test switching sources once when the controller has an alternate-source branch.
+
+| Source or behavior | Offline screen | Pickup evidence | Normal controller route |
+| --- | --- | --- | --- |
+| | Legal stage entry, plane, capabilities and graph result | Optional local teleport or position seed, item ID and inventory delta | Representative case, forced condition, next handoff and reload receipt |
+
+Keep full source eligibility and dependencies in the index. Mark shared helpers **reuse**, **extend**, or **new** and link their implementations and regressions.
 
 <details>
 <summary>Item source index</summary>
 
-| Item and ID | Source ID | Shared resolver and eligibility | Checkpoints and ranks |
+| Item and ID | Source ID | Shared resolver and eligibility | Checkpoints, ranks and case selection |
 | --- | --- | --- | --- |
 | Item review pending | — | — | — |
 
@@ -63,11 +71,11 @@ Maintain one list of [item sources and dependencies](https://github.com/notdioge
 
 | Check | Status | Evidence |
 | --- | --- | --- |
-| Exploratory gameplay | Planned | — |
-| Local suite qualification | Planned | See Stage and pair status |
-| End-to-end and completed-account rerun | Planned | Full quest start or full activity cycle |
-| Deployment | Planned | Link the deployed revision |
-| Live verification | Planned | Link the observed live outcome |
+| Exploratory gameplay | 🟡 Planned | — |
+| Local suite qualification | 🟡 Planned | See Stage and pair status |
+| End-to-end and completed-account rerun | 🟡 Planned | Full quest start or full activity cycle |
+| Deployment | 🟡 Planned | Link the deployed revision |
+| Live verification | 🟡 Planned | Link the observed live outcome |
 
 The full quest run checks integration after stage development. Before release sign-off, verify required stage and pair coverage, known failure replays, the item-source gates, same-run recovery, audit evidence, and safe completion and rerun. Record user-directed release work separately.
 
