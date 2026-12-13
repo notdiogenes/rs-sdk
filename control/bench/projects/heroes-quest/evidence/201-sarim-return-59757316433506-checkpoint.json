@@ -1,0 +1,357 @@
+{
+  "candidate": "8b2b611093e855b50b8b61a58502503a84f03302",
+  "engine": "8b2b611093e855b50b8b61a58502503a84f03302",
+  "tickMs": 400,
+  "liteBackend": "bun",
+  "bun": "1.3.14",
+  "python": "3.12.16",
+  "scope": {
+    "version": 1,
+    "cohort": "sarim-return",
+    "environment": {
+      "serverTree": "4e74c8fd4e16fcf1a749da85fbe4dc23a499d630",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "7e13aa1d2b3341c553445b455ef9c17b1784b3ac8ca42f2e5976d3bfabf2a2c6",
+    "parents": {}
+  },
+  "cohort": "sarim-return",
+  "campaignSeed": 59757316433506,
+  "jobs": 3,
+  "planSha256": "3db17a6d83816c5a7e7158d3f329eb352aca51b76b6593276399e71af5d6d3c2",
+  "plannedOutcomes": {
+    "pass": 21,
+    "block": 1
+  },
+  "progressKind": "interim-observation",
+  "fixtures": [
+    {
+      "startedAt": "2026-12-13T13:42:29.342823+00:00",
+      "finishedAt": "2026-12-13T13:43:04.879469+00:00",
+      "outcome": "pass",
+      "saveSha256": "e0baddca4b5b18bc85241370f60041f22feecc3c18a6549c103713858f2742e1",
+      "checkpointSaveSha256": "d9c507fa448ed9b2c70b50a93cff1f8e87c2783e40e7e41d5dc29498b5c014d7",
+      "gameVersion": {
+        "revision": 289
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "case": {
+        "id": "return-dialog",
+        "seed": 94403154650356,
+        "fixture": {
+          "group": "feather",
+          "start": [
+            2834,
+            3335,
+            0
+          ],
+          "fault": "return-dialog"
+        },
+        "outcome": "pass",
+        "scenarios": [
+          "D01"
+        ]
+      },
+      "receiptSha256": "b14b8b796bb06128476d0e4078fe434344b69c1eb524e53a50d354e6cbca6744",
+      "observedHandoffs": [
+        {
+          "step": "sarim-return",
+          "tick": 52
+        }
+      ],
+      "verifiedFaults": [
+        "D01"
+      ]
+    },
+    {
+      "startedAt": "2026-12-13T13:42:29.350196+00:00",
+      "finishedAt": "2026-12-13T13:43:09.267087+00:00",
+      "outcome": "pass",
+      "saveSha256": "811517bd1125e64c0f2815a225ce4341fcad0399ce584f0a9028744406a368f7",
+      "checkpointSaveSha256": "16765284b205b7655bbd20eccf79b4c2fa6d9dfd67346566d08fdd16522548b8",
+      "gameVersion": {
+        "revision": 289
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "case": {
+        "id": "return-restart",
+        "seed": 191432035865580,
+        "fixture": {
+          "group": "feather",
+          "start": [
+            2834,
+            3335,
+            0
+          ],
+          "fault": "return-restart"
+        },
+        "outcome": "pass",
+        "scenarios": [
+          "R01"
+        ]
+      },
+      "receiptSha256": "c37c024d9bfd7f1ee94bb9af105a202637487e325db1cf5a51a173d294edf9bf",
+      "observedHandoffs": [
+        {
+          "step": "sarim-return",
+          "tick": 63
+        }
+      ],
+      "verifiedFaults": [
+        "R01"
+      ]
+    },
+    {
+      "startedAt": "2026-12-13T13:42:29.357547+00:00",
+      "finishedAt": "2026-12-13T13:42:52.813836+00:00",
+      "outcome": "pass",
+      "saveSha256": "868171bc3fee1e0f4066cc3eea7eca6af6db44f035539b9f3b9d5a3f24bd80d4",
+      "checkpointSaveSha256": "29c662288e08a70005d7d3abd2efbe5151664fa25d05fd00486c884e43972952",
+      "gameVersion": {
+        "revision": 289
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "case": {
+        "id": "return-deck",
+        "seed": 25952790015634,
+        "fixture": {
+          "group": "feather",
+          "start": [
+            3048,
+            3231,
+            1
+          ]
+        },
+        "outcome": "pass",
+        "scenarios": [
+          "Q01"
+        ]
+      },
+      "receiptSha256": "5f4ebf0363a57fefc4fe4ec3ac21c987e53a7d7206a78a07dca7bf8c91a20856",
+      "observedHandoffs": [
+        {
+          "step": "sarim-return",
+          "tick": 23
+        }
+      ],
+      "verifiedFaults": [
+        "Q01"
+      ]
+    },
+    {
+      "startedAt": "2026-12-13T13:43:04.917014+00:00",
+      "finishedAt": "2026-12-13T13:43:37.532696+00:00",
+      "outcome": "pass",
+      "saveSha256": "af860c5720c9bc29064ab4c14d975a1c4019a62bf93fffe481fd83d3416784a2",
+      "checkpointSaveSha256": "3e385f1b79118f0edd2a2fd3c17cae11ca5ee554c2853b2b4dcd10fb1f3f6d0b",
+      "gameVersion": {
+        "revision": 289
+      },
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "case": {
+        "id": "return-stale",
+        "seed": 38382585879648,
+        "fixture": {
+          "group": "feather",
+          "start": [
+            2834,
+            3335,
+            0
+          ],
+          "fault": "return-stale"
+        },
+        "outcome": "pass",
+        "scenarios": [
+          "R02"
+        ]
+      },
+      "receiptSha256": "01b7cf3c0e6c9906a324189b4c4baaf3d9d4be6f1b8f18980ae7dcbc7cf5c5ac",
+      "observedHandoffs": [
+        {
+          "step": "sarim-return",
+          "tick": 52
+        }
+      ],
+      "verifiedFaults": [
+        "R02"
+      ]
+    }
+  ],
+  "observedOutcomes": {
+    "pass": 4
+  },
+  "freshGatePasses": 0
+}
