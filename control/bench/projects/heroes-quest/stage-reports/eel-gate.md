@@ -1,24 +1,32 @@
 # Eel Gate
 
-## Issue 201 · 202625483837401
+## Issue 201 · 202625483837401 restart replay
 
-**Interrupted.** 12 saved passes, 0 expected refusals, 4 failed, 1 outstanding. [Receipts](../evidence/eel-gate-201-202625483837401.json) · [Candidate](https://github.com/notdiogenes/rs-sdk/commit/65c092e5a24545b36851ff53d594e295af569f90)
+**Replay.** 1 saved passes, 0 expected refusals, 0 failed, 0 outstanding. [Receipts](../evidence/eel-gate-201-202625483837401-restart-replay.json) · [Candidate](https://github.com/notdiogenes/rs-sdk/commit/3f819d82dd730e81e13de023d3df7c52b7582952)
 
 | Case | Fixture seed | Result | Live and saved outcome |
 | --- | ---: | --- | --- |
-| room-1 | 250765570022644 | pass | eel-gate at tick 42. Reloaded at [2923, 9803, 0] with 55 quest points. |
-| room-0 | 255673366067175 | pass | eel-gate at tick 27. Reloaded at [2923, 9803, 0] with 55 quest points. |
-| gate-death-partial-empty | 279085696989832 | fail | The first native coin gain reached the planned boundary. The verifier read inventory from a compact food event. |
-| gate-zero | 275541928773232 | pass | eel-gate at tick 30. Reloaded at [2923, 9803, 0] with 55 quest points. |
-| gate-stale | 154148725859046 | pass | eel-gate at tick 41. Reloaded at [2923, 9803, 0] with 55 quest points. |
-| clean | 166410700349243 | pass | eel-gate at tick 29. Reloaded at [2923, 9803, 0] with 55 quest points. |
-| gate-west | 41971700040185 | pass | eel-gate at tick 23. Reloaded at [2923, 9803, 0] with 55 quest points. |
-| gate-rejected | 127530141255150 | pass | eel-gate at tick 30. Reloaded at [2923, 9803, 0] with 55 quest points. |
-| gate-death-partial-bank | 33655281179399 | fail | The recovered controller crossed and saved. The reload engine reused the old fault marker and killed the reloaded player. |
-| gate-restart | 203240804258490 | fail | The resumed controller crossed on the same life. The bench treated the restart marker as a death-recovery stop and failed before save. |
-| gate-side | 232928377474377 | pass | eel-gate at tick 30. Reloaded at [2923, 9803, 0] with 55 quest points. |
-| eel-1590-held | 220426050809301 | pass | eel-gate at tick 24. Reloaded at [2923, 9803, 0] with 55 quest points. |
-| gate-walk | 257179073190341 | pass | eel-gate at tick 41. Reloaded at [2923, 9803, 0] with 55 quest points. |
-| gate-target | 80499215848182 | pass | eel-gate at tick 28. Reloaded at [2923, 9803, 0] with 55 quest points. |
-| room-2 | 88562010436351 | pass | eel-gate at tick 36. Reloaded at [2923, 9803, 0] with 55 quest points. |
-| gate-death-total-empty | 71543197316932 | fail | The first native coin gain reached the planned boundary. A confirmed meal eaten before death changed the native pre-loss stock. |
+| gate-restart | 203240804258490 | pass | eel-gate at tick 57. Reloaded at [2923, 9803, 0] with 55 quest points. Planned stop and resume {'exit': 143, 'interrupted': 25, 'resumed': 31}. |
+
+## Issue 201 · 22478594835265
+
+**Interrupted.** 14 saved passes, 0 expected refusals, 2 failed, 1 outstanding. [Receipts](../evidence/eel-gate-201-22478594835265.json) · [Candidate](https://github.com/notdiogenes/rs-sdk/commit/1e75be26d45aa41351f5df2fc459b9cd52da6cb1)
+
+| Case | Fixture seed | Result | Live and saved outcome |
+| --- | ---: | --- | --- |
+| eel-1590-held | 84264360578302 | pass | eel-gate at tick 36. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-death-partial-bank | 269130614318006 | pass | eel-gate at tick 974. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| clean | 64660198188052 | pass | eel-gate at tick 33. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-restart | 209488891775480 | pass | eel-gate at tick 78. Reloaded at [2923, 9803, 0] with 55 quest points. Planned stop and resume {'exit': 143, 'interrupted': 28, 'resumed': 33}. |
+| gate-walk | 31004171146481 | pass | eel-gate at tick 31. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-target | 180732586953640 | pass | eel-gate at tick 33. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| room-0 | 112882496212067 | pass | eel-gate at tick 48. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-stale | 128406165175108 | pass | eel-gate at tick 55. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-west | 246377918730274 | pass | eel-gate at tick 21. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| room-2 | 101499584613366 | pass | eel-gate at tick 37. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-death-total-empty | 85445444907723 | fail | Native loss and recovery funding passed. The saved account reloaded alive with a closed dialogue. The verifier incorrectly required the transient live pickpocket dialogue to be closed. |
+| gate-death-partial-empty | 127224192198008 | fail | Native loss and recovery funding passed. The saved account reloaded alive with a closed dialogue. The verifier incorrectly required the transient live pickpocket dialogue to be closed. |
+| gate-side | 20353801338864 | pass | eel-gate at tick 40. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| room-1 | 227550447532554 | pass | eel-gate at tick 23. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-rejected | 201862891463812 | pass | eel-gate at tick 38. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-zero | 149593011056891 | pass | eel-gate at tick 49. Reloaded at [2923, 9803, 0] with 55 quest points. |
