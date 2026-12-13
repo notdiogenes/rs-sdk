@@ -18,7 +18,8 @@ LEGACY_HANDOFF_FIELDS = ("Baseline", "Working branch", "Last verified", "Next as
 ISSUE_SECTIONS = ("Stage and pair status", "Open test tasks and fallback gaps", "Release status",
                   "Evidence and history")
 STATUS_HEADER = "| Checkpoint or pair | Status | Required handoff or blocker | Verified / planned | Report |"
-STATUSES = ("Planned", "Ready", "Running", "Qualified", "Failed", "Blocked", "Needs recheck")
+STATUSES = ("🟡 Planned", "🟡 Ready", "🟡 Running", "🟢 Qualified", "🔴 Failed",
+            "🔴 Blocked", "🟡 Needs recheck")
 
 
 
@@ -228,7 +229,7 @@ def suite_argument(path):
     return shlex.quote(str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path))
 
 
-def validate_handoff(body):
+def validate_handoff(body, spec=None):
     """Check the live issue's opening section without running untrusted commands."""
     body = body.strip().replace("\r\n", "\n")
     require(body.startswith(HANDOFF + "\n"), f"Start the issue with {HANDOFF}")
@@ -277,6 +278,25 @@ def validate_handoff(body):
                         "Use the template columns and named checkpoint statuses")
                 rows.append(cells[0].strip("`").casefold())
         require(rows and len(rows) == len(set(rows)), "Use one status row per checkpoint or pair")
+        if spec is not None:
+            expected = set(cohort_layout(spec)) - {"end-to-end"}
+            missing = ", ".join(sorted(expected - set(rows)))
+            extra = ", ".join(sorted(set(rows) - expected))
+            require(not (missing or extra),
+                    f"Status rows must match the suite. Missing: {missing or 'none'}. Extra: {extra or 'none'}.")
+
+
+def cohort_status_rows(spec):
+    steps = {step["id"]: step for step in spec["checkpoints"]}
+    rows = {}
+    for key, (sequence, _) in cohort_layout(spec).items():
+        if key == "end-to-end":
+            continue
+        effect = steps[sequence[-1]]["effect"]
+        if len(sequence) == 2:
+            effect = "Verify both handoffs. " + effect
+        rows[key] = f"| `{key}` | 🟡 Planned | {cell(effect)} | — | — |"
+    return rows
 
 
 def issue_body(spec, suite_path=None):
@@ -285,16 +305,13 @@ def issue_body(spec, suite_path=None):
     body = template.read_text().split("\n---\n", 1)[1].lstrip()
     first = spec["checkpoints"][0]
     base = suite_argument(suite_path or ROOT / f"control/bench/projects/{spec['slug']}/suite.json")
-    layout = cohort_layout(spec)
-    steps = {step["id"]: step for step in spec["checkpoints"]}
-    visible = [first["id"], *first["next"]]
-    rows = [f"| `{key}` | Planned | {cell(steps[key]['effect'])} | — | — |"
-            for key in dict.fromkeys(visible)]
-    for target in first["next"]:
-        pair = f"{first['id']}--{target}"
-        if pair in layout:
-            rows.append(f"| `{pair}` | Planned | Carry the first checkpoint into the next | — | — |")
-    body = body.replace("| Current stage | Planned | Name the next observed effect | — | — |", "\n".join(rows))
+    rows = cohort_status_rows(spec)
+    checkpoints = len(spec["checkpoints"])
+    pairs = len(rows) - checkpoints
+    body = body.replace("TODO Give the total declared checkpoints and adjacent pairs.",
+                        f"{checkpoints} checkpoints · {pairs} adjacent pairs.")
+    body = body.replace("| Current stage | 🟡 Planned | Replace with all checkpoint and pair rows from the suite | — | — |",
+                        "\n".join(rows.values()))
     routes = fallback_rows(spec)
     if routes:
         body = body.replace("| Item review pending | — | — | — |", routes)

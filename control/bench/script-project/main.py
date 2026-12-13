@@ -239,6 +239,7 @@ def parser():
     init.add_argument("--projects-dir", type=Path, default=ROOT / "control/bench/projects")
     check = commands.add_parser("check-handoff", help="validate the opening section of a tracking issue")
     check.add_argument("body", type=Path, help="Markdown issue body without template front matter")
+    check.add_argument("--suite", type=Path, help="also verify that all checkpoint and pair rows match the suite")
     for command in ("issue", "list", "plan", "run"):
         current = commands.add_parser(command)
         current.add_argument("suite", type=Path)
@@ -264,7 +265,10 @@ def main():
     if args.command == "init":
         print(bootstrap(load(args.spec), args.projects_dir))
     elif args.command == "check-handoff":
-        validate_handoff(args.body.read_text())
+        spec = load(args.suite) if args.suite else None
+        if spec is not None:
+            validate_spec(spec)
+        validate_handoff(args.body.read_text(), spec)
         print("Handoff structure verified. Check the branch, evidence and replay commands separately.")
     else:
         spec = load(args.suite)

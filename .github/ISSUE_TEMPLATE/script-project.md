@@ -32,11 +32,13 @@ assignees: ""
 
 **As of** TODO Give the date and time zone of this snapshot.
 
-Use this table as the current status. Add checkpoints as work becomes actionable and link the full plan below. Use **Planned**, **Ready**, **Running**, **Qualified**, **Failed**, **Blocked**, or **Needs recheck**. In **Verified / planned**, count current cases with a verified outcome, including any expected safe blocks. Name outstanding failures or prerequisites in the status or report. Use a dash when a current total is unavailable. Keep exploratory and historical receipts in Evidence and history.
+**Scope** TODO Give the total declared checkpoints and adjacent pairs. Track end-to-end below.
+
+Preload one row for every checkpoint and every declared adjacent pair from the suite before publishing. Keep this table as the current status. Use 🟢 **Qualified**, 🟡 **Planned**, **Ready**, **Running**, or **Needs recheck**, and 🔴 **Failed** or **Blocked**. In **Verified / planned**, count current cases with a verified outcome, including any expected safe blocks. Name outstanding failures or prerequisites in the status or report. Use a dash when a current total is unavailable. Keep exploratory and historical receipts in Evidence and history.
 
 | Checkpoint or pair | Status | Required handoff or blocker | Verified / planned | Report |
 | --- | --- | --- | --- | --- |
-| Current stage | Planned | Name the next observed effect | — | — |
+| Current stage | 🟡 Planned | Replace with all checkpoint and pair rows from the suite | — | — |
 
 Seed a standalone stage at its own legal entry. For a pair, [verify both parents on their current inputs](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/scoped-validation.md#decide-what-to-rerun), seed the first stage, and verify both handoffs in one controller invocation. Use each pair row to describe what must carry through the transition.
 
@@ -63,11 +65,11 @@ Maintain one list of [item sources and dependencies](https://github.com/notdioge
 
 | Check | Status | Evidence |
 | --- | --- | --- |
-| Exploratory gameplay | Planned | — |
-| Local suite qualification | Planned | See Stage and pair status |
-| End-to-end and completed-account rerun | Planned | Full quest start or full activity cycle |
-| Deployment | Planned | Link the deployed revision |
-| Live verification | Planned | Link the observed live outcome |
+| Exploratory gameplay | 🟡 Planned | — |
+| Local suite qualification | 🟡 Planned | See Stage and pair status |
+| End-to-end and completed-account rerun | 🟡 Planned | Full quest start or full activity cycle |
+| Deployment | 🟡 Planned | Link the deployed revision |
+| Live verification | 🟡 Planned | Link the observed live outcome |
 
 The full quest run checks integration after stage development. Before release sign-off, verify required stage and pair coverage, known failure replays, the item-source gates, same-run recovery, audit evidence, and safe completion and rerun. Record user-directed release work separately.
 
