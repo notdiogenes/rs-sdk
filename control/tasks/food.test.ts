@@ -100,6 +100,33 @@ test('a stale inventory is never accepted as a full meal supply', async () => {
     expect(f.bought).toEqual([]);
 });
 
+test('an observation gap after a paid meal waits for an advancing frame and counts the existing purchase', async () => {
+    const f = fixture([379, 379]);
+    const buy = f.ctx.bot.buyFromShop.bind(f.ctx.bot);
+    f.ctx.bot.buyFromShop = async (...args) => {
+        await buy(...args);
+        f.data.age = 11_001;
+        throw new Error('waitForCondition timed out');
+    };
+    let released = false;
+    f.ctx.sdk.onStateUpdate = listener => {
+        queueMicrotask(() => {
+            f.data.age = 0;
+            listener(f.ctx.sdk.getState()!);
+            expect(released).toBe(false);
+            expect(f.bought).toEqual([['Baker', 1]]);
+            f.data.tick++;
+            listener(f.ctx.sdk.getState()!);
+        });
+        return () => { released = true; };
+    };
+    const unavailable = new Map([['bank', 'Empty bank at entry']]);
+    expect(await ensureFood(f.ctx, 3, { unavailable })).toEqual({ source: 'baker', coinsSpent: 50 });
+    expect(f.bought).toEqual([['Baker', 1]]);
+    expect(f.data.coins).toBe(450);
+    expect(released).toBe(true);
+});
+
 for (const [source, x, z] of [['ground-meat', 3077, 3441], ['ground-meat-east', 3080, 3443]] as const) {
     test(source + ' picks up only the exact meat on a blocked table tile', async () => {
         const f = fixture([1893, 1895]);

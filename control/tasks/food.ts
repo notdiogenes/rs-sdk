@@ -1,6 +1,6 @@
 import { countItems } from '../../sdk/action-quantity';
 import { auditEvent, auditFrame } from '../../sdk/audit-trace';
-import { throwIfExecutionAborted } from '../../sdk/execution-context';
+import { executionWait, throwIfExecutionAborted } from '../../sdk/execution-context';
 import { nextRequirement, type RequirementSource } from '../requirements';
 import { breadMerchants, onKaramja } from './bread-merchants';
 import { bakeryCakeBlocker, collectBakeryCakes } from './bread-thieving';
@@ -66,12 +66,18 @@ export async function ensureFood(ctx: QuestContext, target = 3, options: FoodOpt
     if (!Number.isSafeInteger(target) || target < 1 || target > 28) throw new Error('Invalid meal target.');
     const { sdk } = ctx;
     const life = sdk.getState()?.player?.lifeId;
-    function state() {
+    const maxAge = 10_000;
+    const stateError = 'Food acquisition requires fresh state from the same living player.';
+    function livingState(s = sdk.getState()) {
         throwIfExecutionAborted();
-        const s = sdk.getState();
-        if (!s?.inGame || !s.player || s.player.isDead || s.player.lifeId !== life || sdk.getStateAge() > 10_000) {
-            throw new Error('Food acquisition requires fresh state from the same living player.');
+        if (!s?.inGame || !s.player || s.player.isDead || s.player.hp <= 0 || s.player.lifeId !== life) {
+            throw new Error(stateError);
         }
+        return s;
+    }
+    function state() {
+        const s = livingState();
+        if (sdk.getStateAge() > maxAge) throw new Error(stateError);
         return s;
     }
     const held = () => mealCount(state().inventory);
@@ -164,18 +170,36 @@ export async function ensureFood(ctx: QuestContext, target = 3, options: FoodOpt
         if (source !== 'bank') await options.beforeTravel?.();
         if (!deficit()) break;
         let balance = count(995);
+        let funding = false;
         let reason: string | undefined;
         try {
             if (source === 'baker' && balance < 55 * deficit()) {
+                funding = true;
                 await ensureQuestCoins(ctx, 55 * deficit(), { ...bank, slots: deficit() + Number(!balance) },
                     options.coinSpots, { reserveBread: true });
                 // Funding the visit must not offset what the Baker actually charges.
                 balance = count(995);
+                funding = false;
             }
             await step.source.work();
         } catch (error) {
-            state();
             if (error instanceof TaskUpdateAccepted) throw error;
+            const { tick: fromTick } = livingState();
+            if (sdk.getStateAge() > maxAge) {
+                auditEvent('setback', 'food-observation-gap', { fromTick, lifeId: life, source, funding });
+                const tick = await executionWait<number>((resolve, reject) => sdk.onStateUpdate(next => {
+                    try {
+                        livingState(next);
+                        if (next.tick > fromTick && sdk.getStateAge() <= maxAge) resolve(next.tick);
+                    } catch (error) {
+                        reject(error);
+                    }
+                }));
+                state();
+                auditEvent('check', 'food-observation-resumed', { fromTick, tick, lifeId: life, source, funding });
+                // Recount any coins credited during the gap before deciding whether to fund again.
+                if (funding) continue;
+            }
             reason = String(error);
         }
         await sdk.waitForTicks(1);
