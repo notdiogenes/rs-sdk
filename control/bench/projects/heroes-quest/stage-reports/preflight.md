@@ -864,3 +864,25 @@ Do the [server conditions](../../../../../server/content/scripts/quests/quest_he
 | stale · phoenix | 150090238052733 | pass | preflight at tick 9. Reloaded at [2904, 3510, 0] with journal not-started and 55 QP. |
 | pack-full · phoenix | 176055943492667 | pass | preflight at tick 9. Reloaded at [2904, 3510, 0] with journal not-started and 55 QP. |
 | pack-full · black-arm | 114893320645652 | pass | preflight at tick 8. Reloaded at [2904, 3510, 0] with journal not-started and 55 QP. |
+
+## Issue 201 campaign 182567721840062
+
+**Fresh gate passed.** 10 passes, 5 expected refusals, 0 failures and 0 incomplete. Tested [`e62b384`](https://github.com/notdiogenes/rs-sdk/commit/e62b384a7a0fea02c57b8cedbeacee3609341fb0) at 400 ms. [Campaign receipts](../evidence/preflight-201-182567721840062.json)
+
+| Case | Fixture seed | Result | Live and saved outcome |
+| --- | ---: | --- | --- |
+| gang-threshold | 140696739638704 | pass | preflight at tick 9. Reloaded at [2904, 3510, 0] with 55 quest points. |
+| missing-lost-city | 36489451382632 | block | lost-city. Reloaded at [2904, 3510, 0] with 55 quest points. |
+| gang-threshold | 248835716998905 | pass | preflight at tick 9. Reloaded at [2904, 3510, 0] with 55 quest points. |
+| stale-full | 184657123920335 | pass | preflight at tick 9. Reloaded at [2904, 3510, 0] with 55 quest points. |
+| missing-merlin | 52166455503175 | block | merlin. Reloaded at [2904, 3510, 0] with 55 quest points. |
+| missing-shield | 56254374872877 | block | shield. Reloaded at [2904, 3510, 0] with 55 quest points. |
+| missing-dragon | 45083014304599 | block | dragon. Reloaded at [2904, 3510, 0] with 55 quest points. |
+| stale | 111047037999500 | pass | preflight at tick 9. Reloaded at [2904, 3510, 0] with 55 quest points. |
+| missing-points | 145756000030210 | block | points. Reloaded at [2904, 3510, 0] with 54 quest points. |
+| stale-full | 222766055364228 | pass | preflight at tick 10. Reloaded at [2904, 3510, 0] with 55 quest points. |
+| stale | 189533604810643 | pass | preflight at tick 9. Reloaded at [2904, 3510, 0] with 55 quest points. |
+| pack-full | 278974261362879 | pass | preflight at tick 8. Reloaded at [2904, 3510, 0] with 55 quest points. |
+| clean | 114363128171286 | pass | preflight at tick 9. Reloaded at [2904, 3510, 0] with 55 quest points. |
+| pack-full | 81406410828315 | pass | preflight at tick 9. Reloaded at [2904, 3510, 0] with 55 quest points. |
+| clean | 218620771354241 | pass | preflight at tick 9. Reloaded at [2904, 3510, 0] with 55 quest points. |
