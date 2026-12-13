@@ -30,3 +30,11 @@
 | room-1 | 227550447532554 | pass | eel-gate at tick 23. Reloaded at [2923, 9803, 0] with 55 quest points. |
 | gate-rejected | 201862891463812 | pass | eel-gate at tick 38. Reloaded at [2923, 9803, 0] with 55 quest points. |
 | gate-zero | 149593011056891 | pass | eel-gate at tick 49. Reloaded at [2923, 9803, 0] with 55 quest points. |
+
+## Issue 201 · 223781140133293 partial recovery replay
+
+**Diagnostic receipt.** The fixture passed and reloaded. The candidate checkout changed during the campaign, so this receipt carries no replay or fresh qualification credit. [Receipts](../evidence/eel-gate-201-223781140133293-partial-recovery-replay.json) · [Candidate](https://github.com/notdiogenes/rs-sdk/commit/9a674ebc3e53b25a8b8f87f927e7f393a52c4fc1)
+
+| Case | Fixture seed | Result | Live and saved outcome |
+| --- | ---: | --- | --- |
+| gate-death-partial-empty | 79254850439166 | pass | eel-gate at tick 784. Reloaded at [3011, 3236, 0] with 55 quest points. Native death 33, respawn 40, and 3 of 275 coins toward the Baker. |
