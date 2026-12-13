@@ -889,3 +889,23 @@ Start an eligible account with either Shield of Arrav affiliation. Check normal 
 
 This run covers only the stated checkpoint and its recorded fixtures. See the [suite](../suite.json) for remaining work.
 <!-- end preflight--accept-pa1 -->
+
+## Issue 201 campaign 20416727827276
+
+**Fresh gate passed.** 13 passes, 0 expected refusals, 0 failures, 0 incomplete. Tested [473978d](https://github.com/notdiogenes/rs-sdk/commit/473978d0f05a0a31f26fb9750be012f2c15470a6) at 400 ms. The bench checked both individual parent results against current inputs and exercised both handoffs in one invocation. [Campaign receipts](../evidence/preflight--accept-201-20416727827276.json)
+
+| Case | Seed | Result | Verified handoff or reason |
+| --- | ---: | --- | --- |
+| stale-frame · black-arm | 96141958839689 | pass | preflight at tick 9, accept at tick 35. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
+| clean · black-arm | 98858547005826 | pass | preflight at tick 9, accept at tick 35. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| repeat-death · phoenix | 269493999773079 | pass | preflight at tick 10, accept at tick 600. Reloaded at [2904, 3509, 0] with journal in-progress and 55 QP. |
+| reacquire · phoenix | 220824316400280 | pass | preflight at tick 12, accept at tick 40. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| talk-zero · black-arm | 123597202357262 | pass | preflight at tick 11, accept at tick 41. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| stale-choice · black-arm | 184276105095135 | pass | preflight at tick 9, accept at tick 36. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
+| gap-open · phoenix | 103961657235258 | pass | preflight at tick 9, accept at tick 35. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| late-choice · phoenix | 173689580823604 | pass | preflight at tick 10, accept at tick 38. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
+| full-pack · black-arm | 57569909805844 | pass | preflight at tick 10, accept at tick 36. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| gap-closed · black-arm | 39490293472165 | pass | preflight at tick 8, accept at tick 34. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| talk-rejection · phoenix | 33360731631967 | pass | preflight at tick 8, accept at tick 38. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| approach · phoenix | 118050682953589 | pass | preflight at tick 9, accept at tick 41. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| clean · phoenix | 91716159368488 | pass | preflight at tick 9, accept at tick 35. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
