@@ -28,9 +28,14 @@ def interruption(probe, mode, life):
 
 
 def approach(row, probe, npc):
+    # The engine polls the fixture marker after the client samples its position.
+    # An in-flight walk can advance even when the fixture suppresses the interaction.
     assert row['hp'] > 0 and row['npcId'] == npc and row['index'] == probe['index']
     assert row['worn'] == 1 and row['held'] == int(npc == 658)
-    assert pack(row) == pack(probe['state']) and tile(probe['state']) == [row['x'], row['z'], 0]
+    assert pack(row) == pack(probe['state']), 'Inventory changed between the client and native approach samples'
+    x, z, level = tile(probe['state'])
+    assert level == row['level'] == 0
+    assert max(abs(x-row['npcX']), abs(z-row['npcZ'])) <= 16, 'Client sample is outside the native target approach'
     assert max(abs(row['x']-row['npcX']), abs(row['z']-row['npcZ'])) <= 16
     assert [(i['slot'], i['id'], i['count']) for i in row['equipment']] == [(9, 1580, 1)]
 
@@ -125,6 +130,7 @@ def deaths(case, initial, live, events, trace):
         recovery = replacement(span, new['lifeId'], spawn, back, npc, stock)
         assert b['tick'] <= recovery['tick'] <= stop['tick']
         proof.append(dict(lifeId=new['lifeId'], previousLife=old['lifeId'], lost=dict(lost), kept=dict(kept),
+                          clientTile=tile(probe['state']), nativeTile=[hit['x'], hit['z'], hit['level']],
                           fault=probe['tick'], died=a['tick'], respawn=b['tick'], returned=stop['tick'], **recovery))
     assert lives[-1] == live['player']['lifeId'] and items(live['inventory'])[1583] == 1
     return dict(C01=dict(engine=rows, controllerInvocations=1, lives=lives), I02=dict(banked=bool(stock), replacements=proof))
