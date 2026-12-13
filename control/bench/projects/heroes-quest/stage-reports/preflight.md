@@ -842,3 +842,25 @@ Do the [server conditions](../../../../../server/content/scripts/quests/quest_he
 | stale · phoenix | 136954334490402 | pass | preflight at tick 11. Reloaded at [2904, 3510, 0] with journal not-started and 55 QP. |
 | missing-points · black-arm | 105245640306668 | block | Expected refusal for points. Preserved the required saved state. |
 | stale-full · black-arm | 154025280753185 | pass | preflight at tick 9. Reloaded at [2904, 3510, 0] with journal not-started and 55 QP. |
+
+## Issue 201 campaign 267585029790794
+
+**Fresh gate passed.** 10 passes, 5 expected refusals, 0 failures, 0 incomplete. Tested [e39900b](https://github.com/notdiogenes/rs-sdk/commit/d417bfe9ed36cbb96aeb9743151c4a8ea182c5dc) at 400 ms. The cases cover both gang routes, the packed-inventory and stale-frame variants, and the supported prerequisite refusals. [Campaign receipts](../evidence/preflight-201-267585029790794.json)
+
+| Case | Seed | Result | Verified handoff or reason |
+| --- | ---: | --- | --- |
+| missing-points · black-arm | 191419858059922 | block | Expected refusal for points. Preserved the required saved state. |
+| clean · phoenix | 107935194294697 | pass | preflight at tick 7. Reloaded at [2904, 3510, 0] with journal not-started and 55 QP. |
+| missing-shield · phoenix | 94154530306001 | block | Expected refusal for shield. Preserved the required saved state. |
+| stale-full · phoenix | 98183643729241 | pass | preflight at tick 10. Reloaded at [2904, 3510, 0] with journal not-started and 55 QP. |
+| missing-merlin · phoenix | 254234904342306 | block | Expected refusal for merlin. Preserved the required saved state. |
+| gang-threshold · black-arm | 147491021877888 | pass | preflight at tick 8. Reloaded at [2904, 3510, 0] with journal not-started and 55 QP. |
+| missing-lost-city · black-arm | 193825350840179 | block | Expected refusal for lost-city. Preserved the required saved state. |
+| clean · black-arm | 201949850376742 | pass | preflight at tick 11. Reloaded at [2904, 3510, 0] with journal not-started and 55 QP. |
+| stale · black-arm | 231775526555064 | pass | preflight at tick 17. Reloaded at [2904, 3510, 0] with journal not-started and 55 QP. |
+| missing-dragon · black-arm | 276890979083264 | block | Expected refusal for dragon. Preserved the required saved state. |
+| gang-threshold · phoenix | 130843382585112 | pass | preflight at tick 10. Reloaded at [2904, 3510, 0] with journal not-started and 55 QP. |
+| stale-full · black-arm | 51993872039749 | pass | preflight at tick 10. Reloaded at [2904, 3510, 0] with journal not-started and 55 QP. |
+| stale · phoenix | 150090238052733 | pass | preflight at tick 9. Reloaded at [2904, 3510, 0] with journal not-started and 55 QP. |
+| pack-full · phoenix | 176055943492667 | pass | preflight at tick 9. Reloaded at [2904, 3510, 0] with journal not-started and 55 QP. |
+| pack-full · black-arm | 114893320645652 | pass | preflight at tick 8. Reloaded at [2904, 3510, 0] with journal not-started and 55 QP. |
