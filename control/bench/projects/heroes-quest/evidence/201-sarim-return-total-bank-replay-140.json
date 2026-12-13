@@ -1,0 +1,192 @@
+{
+  "cohort": "sarim-return",
+  "candidate": "2cb8d5889f21df2013aeb6b07a9dfecf15bc0a13",
+  "engine": "8b2b611093e855b50b8b61a58502503a84f03302",
+  "campaignSeed": 59757316433506,
+  "tickMs": 140,
+  "gameVersion": {
+    "revision": 289
+  },
+  "startedAt": "2026-12-13T14:15:46.078574+00:00",
+  "finishedAt": "2026-12-13T14:18:58.157875+00:00",
+  "scope": {
+    "version": 1,
+    "cohort": "sarim-return",
+    "environment": {
+      "serverTree": "4e74c8fd4e16fcf1a749da85fbe4dc23a499d630",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "964d707c5f506ffa92ba7828e8ca3c037784064f41005cc4dee38e1b073177cb",
+    "parents": {}
+  },
+  "saveSha256": "5d679954a1bcd7b36baf6068538e2c95e491a7395a1ffa916641491246c8208a",
+  "checkpointSaveSha256": "2a3037d829aad2c4c1ccab36074390226bdd15d2863abe2bfef00817e28d4039",
+  "scriptExits": [
+    {
+      "exit": 0,
+      "log": "task.log"
+    },
+    {
+      "exit": 0,
+      "log": "logout.log"
+    }
+  ],
+  "reloadChecks": {
+    "saved-checkpoint": {
+      "stage": 1,
+      "journal": "in-progress",
+      "questPoints": 55,
+      "tile": [
+        3048,
+        3234,
+        0
+      ],
+      "slots": 1,
+      "meals": 0,
+      "prayer": 99,
+      "mining": 50,
+      "gloves": 1,
+      "feather": 1,
+      "pickaxe": null,
+      "pack": [
+        [
+          1583,
+          1
+        ]
+      ],
+      "worn": [
+        [
+          9,
+          1580
+        ]
+      ],
+      "prayerAtExit": 99
+    }
+  },
+  "case": {
+    "id": "return-death-total-bank",
+    "outcome": "pass",
+    "dimensions": {
+      "gang": [
+        "black-arm"
+      ]
+    },
+    "scenarios": [
+      "C01",
+      "I02"
+    ],
+    "fixture": {
+      "group": "feather",
+      "start": [
+        2834,
+        3335,
+        0
+      ],
+      "fault": "return-death",
+      "deaths": 2,
+      "skull": true,
+      "banked": true,
+      "bankItem": 1580
+    },
+    "checks": [
+      "handoff-1"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "values": {
+      "gang": "black-arm"
+    },
+    "seed": 102467350468477,
+    "steps": [
+      "sarim-return"
+    ]
+  },
+  "recovery": [
+    {
+      "lifeId": 2,
+      "previousLife": 1,
+      "lost": {
+        "1583": 1,
+        "379": 8,
+        "1580": 1
+      },
+      "kept": {},
+      "clientTile": [
+        2834,
+        3335,
+        0
+      ],
+      "nativeTile": [
+        2834,
+        3335,
+        0
+      ],
+      "fault": 27,
+      "died": 29,
+      "respawn": 36,
+      "returned": 661,
+      "source": "bank",
+      "itemId": 1580,
+      "acquired": 1,
+      "tick": 264,
+      "landing": 563,
+      "feather": 623
+    },
+    {
+      "lifeId": 3,
+      "previousLife": 2,
+      "lost": {
+        "1583": 1,
+        "1580": 1
+      },
+      "kept": {},
+      "clientTile": [
+        2836,
+        3335,
+        0
+      ],
+      "nativeTile": [
+        2835,
+        3335,
+        0
+      ],
+      "fault": 661,
+      "died": 663,
+      "respawn": 670,
+      "returned": 1249,
+      "source": "bank",
+      "itemId": 1580,
+      "acquired": 1,
+      "tick": 853,
+      "landing": 1156,
+      "feather": 1210
+    }
+  ],
+  "handoff": {
+    "source": "entrana",
+    "start": [
+      2851,
+      3386,
+      0
+    ],
+    "boarded": 1273,
+    "plank": 1279,
+    "landing": [
+      3048,
+      3234,
+      0
+    ],
+    "lifeId": 3,
+    "tick": 1285
+  },
+  "result": {
+    "gate": "replay",
+    "verified": 1,
+    "expectedBlocks": 0,
+    "failures": 0,
+    "incomplete": 0,
+    "freshGatePasses": 0
+  }
+}
