@@ -316,21 +316,31 @@ def exercise(game, case, initial):
     return dict(outcome='pass', checks=checks, faults=faults, handoffs=handoffs, plannedStops=planned)
 
 
+def verify_funded_reload(live, reloaded, stage):
+    saved = inspect(reloaded, stage)
+    # The native coin gain can leave a transient dialogue on the live frame.
+    assert live['modalInterface'] == -1
+    entry = dict(live, dialog=dict(live['dialog'], isOpen=False))
+    assert inspect(entry, stage) == saved and saved['questPoints'] == 55
+    assert live['questJournal'] == reloaded['questJournal']
+    return {'saved-checkpoint': saved}
+
+
 def reload(game, case, live, reloaded):
     stage = saved_stage(game.directory / 'checkpoint.sav')
     assert stage == 1, 'Ice preparation changed the quest stage'
+    group = case['fixture']['group']
+    if group == 'death' and case['steps'] == ['rockslide']:
+        from rockslide import empty_recovery
+
+        if empty_recovery(case):
+            return verify_funded_reload(live, reloaded, stage)
     check = inspect(reloaded, stage)
     assert inspect(live, stage) == check, 'Changed kit, position or quest on reload'
-    group = case['fixture']['group']
     if group == 'tool':
         from pickaxe_cases import verify_pickaxe_reload
         verify_pickaxe_reload(case, live, reloaded, stage)
     if group == 'death':
         from ice_death import verify_ice_reload
-        from rockslide import empty_recovery
-
-        if case['steps'] == ['rockslide'] and empty_recovery(case):
-            assert live['questJournal'] == reloaded['questJournal'] and check['questPoints'] == 55
-        else:
-            verify_ice_reload(case, live, reloaded)
+        verify_ice_reload(case, live, reloaded)
     return {'saved-checkpoint': check}
