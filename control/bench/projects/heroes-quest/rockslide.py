@@ -248,7 +248,10 @@ def verify_empty_recovery(case, initial, live, events, trace, trigger, retained,
     pick, = [e for e in span if e['name'] == 'requirement-satisfied' and e.get('goal') == 'pickaxe']
     food, = [e for e in span if e['name'] == 'requirement-source'
              and e.get('goal') == 'food' and e['source'] == 'baker']
-    assert pick['itemId'] in ice.PICKS and ice_death.pack(food['state'])[pick['itemId']] == 1
+    # Requirement audit frames carry counts and coordinates, not item lists.
+    # Bind the attributed tool to the confirmed live inventory at the stop.
+    assert pick['itemId'] in ice.PICKS and pick['carried'] == 1 and not pick['equipped']
+    assert food['before'] == retained[379] and food['requested'] == 8 - retained[379]
     replacement = Counter()
     if retained[pick['itemId']]:
         assert pick['source'] == 'pack'
