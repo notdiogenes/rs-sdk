@@ -27,7 +27,8 @@ def environment(game):
     stop = game.case['steps'][-1]
     return dict(RS_HEROES_STOP=stop, HEROES_EEL_STOP=stop, HEROES_EEL_ACTOR=game.account,
                 HEROES_EEL_DIR=str(game.directory.resolve()), HEROES_EEL_FAULT=f.get('fault',''),
-                HEROES_EEL_ITEM=str(f.get('itemId',0)), HEROES_DEATH_COUNT=str(f.get('deaths',0)),
+                HEROES_EEL_ITEM=str(f.get('itemId',0)), HEROES_EEL_SOURCE=f.get('source',''),
+                HEROES_DEATH_COUNT=str(f.get('deaths',0)),
                 HEROES_DEATH_SKULL=str(int(f.get('skull',False))))
 
 
@@ -222,7 +223,8 @@ def supplies(events, trace):
                                location=[b['x'],b['z'],b['level']], coinsSpent=paid['coinsSpent'])
             result.append(receipt)
         else:
-            packet = [e for e in ferry.actions(prior,'pickupItem') if e['parameters']['itemId']==item][-1]
+            take = 'spellOnGroundItem' if item == 229 and source.startswith('spawn-') else 'pickupItem'
+            packet = [e for e in ferry.actions(prior,take) if e['parameters']['itemId']==item][-1]
             p = packet['parameters']
             if source.startswith('spawn-'):
                 sites = {'spawn-m44-52-0-44-7':(307,2860,3335),'spawn-m43-52-0-56-15':(229,2808,3343),
@@ -236,7 +238,11 @@ def supplies(events, trace):
                     ground, = [r['ground'] for r in trace if 'ground' in r]
                     assert b['ground'] == ground and ground['tick'] <= b['tick']
                     assert (ground['itemId'], ground['x'], ground['z']) == sites[source]
-                    assert ground['level'] == b['level'] == 0 and max(abs(b['x']-p['x']),abs(b['z']-p['z'])) <= 1
+                    distance = max(abs(b['x']-p['x']),abs(b['z']-p['z']))
+                    assert ground['level'] == b['level'] == 0 and distance <= (2 if item == 229 else 1)
+                    if item == 229:
+                        assert p['spellComponent'] == 1168 and obtained['method'] == 'telekinetic-grab'
+                        assert all(pack(trace[0])[rune] - pack(b)[rune] == 1 for rune in (556,563))
                     assert ground['count'] == ground['after'] == row['acquired'] == pack(b)[item] == 1
                     assert ground['before'] == ground['bank'] == pack(a)[item] == items(a['bank'])[item] == 0
                     assert not ground['active'] and ground['respawn'] > 0 and a['bank'] == b['bank']

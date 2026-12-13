@@ -17,7 +17,30 @@
         "brew": "brew-oil",
         "canifis": "canifis-wolfbane-combat-drop"
       },
-      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review."
+      "candidateReason": "This dependency has no separate acquisition branch in the oil-stage controller. It remains available for future source review.",
+      "fixtures": {
+        "canifis": {
+          "group": "eel",
+          "start": [
+            3496,
+            3497,
+            0
+          ],
+          "itemId": 1582,
+          "source": "canifis",
+          "pack": [
+            379,
+            379,
+            379,
+            379,
+            379,
+            379,
+            379,
+            379
+          ],
+          "herblore": 24
+        }
+      }
     },
     "2952": {
       "representatives": {},
@@ -46,7 +69,54 @@
         "drop-druid": "combat-herb-drop",
         "drop-man": "switch-after-druid-supply-fails"
       },
-      "candidateReason": "The controller searches for a druid and then men. Remaining herb drop locations are research candidates."
+      "candidateReason": "The controller searches for a druid and then men. Remaining herb drop locations are research candidates.",
+      "fixtures": {
+        "drop-druid": {
+          "group": "eel",
+          "start": [
+            3048,
+            3234,
+            0
+          ],
+          "itemId": 205,
+          "source": "drop-druid",
+          "pack": [
+            1581,
+            227,
+            379,
+            379,
+            379,
+            379,
+            379,
+            379,
+            379,
+            379
+          ]
+        },
+        "drop-man": {
+          "group": "eel",
+          "start": [
+            3048,
+            3234,
+            0
+          ],
+          "itemId": 205,
+          "source": "drop-man",
+          "pack": [
+            1581,
+            227,
+            379,
+            379,
+            379,
+            379,
+            379,
+            379,
+            379,
+            379
+          ],
+          "fault": "oil-druid-miss"
+        }
+      }
     },
     "3261": {
       "representatives": {},
@@ -63,14 +133,32 @@
         "fill": "fill-empty-vial",
         "shop-adventurershop": "buy-after-water-source-unavailable"
       },
-      "candidateReason": "The current water resolver can use held or banked stock, fill at the fountain, or buy from the Adventurers shop."
+      "candidateReason": "The current water resolver can use held or banked stock, fill at the fountain, or buy from the Adventurers shop.",
+      "fixtures": {
+        "fill": {
+          "group": "eel",
+          "start": [
+            2896,
+            3428,
+            0
+          ],
+          "itemId": 227,
+          "source": "fill",
+          "pack": [
+            1581,
+            255,
+            229
+          ],
+          "fault": "oil-glider"
+        }
+      }
     },
     "229": {
       "representatives": {
         "held": "use-carried-empty-vial",
         "bank": "withdraw-empty-vial",
-        "spawn-m43-52-0-56-15": "ground-pickup",
-        "spawn-m43-52-0-57-14": "switch-after-first-pile-missing",
+        "spawn-m43-52-0-56-15": "telekinetic-grab",
+        "spawn-m43-52-0-57-14": "telekinetic-grab-after-first-pile-missing",
         "shop-herbloreshop": "buy-after-both-piles-missing"
       },
       "candidateReason": "The controller uses the two Entrana piles and Jatix. The second pile exercises the forced first-pile miss. Other vial locations remain candidates."

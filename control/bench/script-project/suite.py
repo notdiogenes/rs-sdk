@@ -46,6 +46,7 @@ def load_suite(path):
         require(items and isinstance(choices, dict) and choices and choices.keys() <= items.keys(),
                 f"{key} has unknown or missing item source policies")
         deferred_cases = set()
+        fixture_updates = {}
         for item_id, choice in choices.items():
             row = items[item_id]
             require("sourceCoverage" not in row and isinstance(choice, dict),
@@ -55,10 +56,15 @@ def load_suite(path):
             require(isinstance(representatives, dict) and text(reason)
                     and representatives.keys() <= {source["id"] for source in row["sources"]},
                     f"{key}/{item_id} needs known representatives and a reason for deferred candidates")
+            fixtures = choice.get("fixtures", {})
+            require(isinstance(fixtures, dict) and fixtures.keys() <= representatives.keys(),
+                    f"{key}/{item_id} only selected representatives can have fixture updates")
             row["sourceCoverage"] = "behavior"
             for source in row["sources"]:
                 if source["id"] in representatives:
                     source["behavior"] = representatives[source["id"]]
+                    if source["id"] in fixtures:
+                        fixture_updates[source["case"]] = fixtures[source["id"]]
                 else:
                     deferred_cases.add(source.pop("case"))
                     source["candidateReason"] = reason
@@ -66,6 +72,11 @@ def load_suite(path):
         for case in cohort["cases"]:
             if case["id"] in deferred_cases:
                 require(case["scenarios"] == ["I02"], f"{key}/{case['id']} also covers another scenario")
+            if case["id"] in fixture_updates:
+                fixture = fixture_updates.pop(case["id"])
+                require(isinstance(fixture, dict), f"{key}/{case['id']} needs fixture data")
+                case["fixture"] = fixture
+        require(not fixture_updates, f"{key} has fixture updates for missing cases")
         cohort["cases"] = [case for case in cohort["cases"] if case["id"] not in deferred_cases]
     validate_spec(spec)
     return spec

@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const { HEROES_EEL_ACTOR: actor, HEROES_EEL_DIR: dir, HEROES_EEL_STOP: stop, HEROES_EEL_FAULT: fault,
-    HEROES_DEATH_COUNT: deaths, HEROES_DEATH_SKULL: skull, LOGIN_SERVER, NODE_PROFILE, COMBAT_AUDIT_MESSAGES } = process.env;
+    HEROES_EEL_SOURCE: source, HEROES_DEATH_COUNT: deaths, HEROES_DEATH_SKULL: skull, LOGIN_SERVER, NODE_PROFILE, COMBAT_AUDIT_MESSAGES } = process.env;
 const dying = /^(kit|oil|rod|entry|jail|key|gate|fish|cook)-death$/.test(fault ?? '');
 const gang = /^(phoenix|black-arm)$/.test(stop ?? '') &&
     (!fault || /^(kit-bank|kit-walk|kit-stale|cook-loss)$/.test(fault));
@@ -45,6 +45,33 @@ if (fault === 'oil-pile' || fault === 'oil-pile-second' || fault === 'rod-pile')
         ground = { itemId: id, x, z, level: obj.level, count: obj.count, tick: World.currentTick,
             before, after: p.invTotal(InvType.INV, id), bank: p.invTotal(InvType.getId('bank'), id),
             active: obj.isActive, respawn: obj.lifecycleTick };
+        return result;
+    };
+}
+// Select the declared native loot rolls, after ordinary combat grants kill credit.
+const loot = source === 'canifis' ? ['[ai_queue3,_canafis_citizen]', 512, 509] as const :
+    source === 'drop-druid' ? ['[ai_queue3,druid]', 128, 13] as const :
+    source === 'drop-man' ? ['[label,man_drop_table]', 128, 35] as const : undefined;
+if (loot && stop === 'eel-oil') {
+    const { ScriptOpcode } = await import(src + '/engine/script/ScriptOpcode');
+    const handlers = ScriptRunner.HANDLERS;
+    const random = handlers[ScriptOpcode.RANDOM];
+    let selected = false;
+    handlers[ScriptOpcode.RANDOM] = (s: {script:{name:string}; _activePlayer:{username:string; getVar(id:number):number} | null;
+        intStack: number[]; isp: number; popInt(): number; pushInt(value:number): void}) => {
+        const bound = s.intStack[s.isp - 1];
+        const result = random(s);
+        const p = s._activePlayer;
+        if (!p || p.username !== actor || p !== owner || World.getTotalPlayers() !== 1 || p.getVar(188) !== 1) return result;
+        const base = s.script.name === loot[0] && bound === loot[1];
+        const herb = selected && source !== 'canifis' && s.script.name === '[proc,randomherb]' && bound === 128;
+        if (!base && !herb) return result;
+        const roll = s.popInt();
+        const value = base ? loot[2] : 74;
+        if (roll < 0 || roll >= bound || value >= bound) throw new Error('Invalid native eel loot roll.');
+        s.pushInt(value);
+        selected = base;
+        console.log('[heroes-eel-roll] ' + JSON.stringify({source, tick:World.currentTick, script:s.script.name, bound, roll, value}));
         return result;
     };
 }

@@ -84,6 +84,35 @@ test('an exhausted shortcut search retries with broader toolkit bounds and falls
     }
 });
 
+test('an unconfirmed glider shortcut walks from the unchanged approach', async () => {
+    const portal = allTransports().find(t => t.id === 'glider-sindarpos-taquirpriw')!;
+    const { bot, sdk, state } = travelFixture(portal);
+    const destination = { x: 3221, z: 3226, level: 0 };
+    state.questJournal = { 7361: 'complete' };
+    state.nearbyNpcs = [{ id: 170, index: 260,
+        optionsWithIndex: [{ opIndex: 1, text: 'Talk-to' }] } as BotWorldState['nearbyNpcs'][number]];
+    const clicks: number[] = [];
+    Object.assign(sdk, {
+        async sendInteractNpc() {
+            Object.assign(state.interface, { isOpen: true, interfaceId: 802 });
+            return { success: true };
+        },
+        async sendClickComponent(id: number) {
+            clicks.push(id);
+            return { success: false };
+        },
+    });
+    const search = spyOn(planner, 'requestToolkitRoute').mockResolvedValue({ id: 1, plan: [{ waypoints: [portal], portal }] });
+    try {
+        await expect(bot.travelTo(destination)).resolves.toMatchObject({ success: true });
+        expect(clicks).toEqual([825]);
+        expect(search).toHaveBeenCalledTimes(1);
+        expect(state.player).toMatchObject({ worldX: 3221, worldZ: 3226, level: 0 });
+    } finally {
+        search.mockRestore();
+    }
+});
+
 test('a cross-floor search uses the broader toolkit and distinguishes exhaustion from no route', async () => {
     const { bot, sdk } = travelFixture();
     Object.assign(sdk, { canRouteToTile: async () => false });

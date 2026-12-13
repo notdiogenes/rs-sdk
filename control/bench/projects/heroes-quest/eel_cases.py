@@ -56,17 +56,22 @@ def seed(case):
         assert case['supplyTarget'] == dict(id=f['itemId'], count=1, source=f['source'])
         assert case['id'] == f"eel-{f['itemId']}-{f['source']}"
         settings = source_entry(key, f['itemId'], f['source'])
-        assert settings and f == dict(group='eel', start=SHORE if key == RETURN else PORT, **settings)
+        if settings and f.get('fault') != 'oil-glider':
+            assert f == dict(group='eel', start=SHORE if key == RETURN else PORT, **settings)
     if key == RETURN:
         cfg = feather_cases.seed(return_case(case))
         # Remove unrelated objective controls. 2149 would skip preparation.
         cfg['inventory'] = [i for i in cfg['inventory'] if i['id'] not in (2149, 1584)]
     else:
-        cfg = make_seed(case['values']['gang'])
+        cfg = make_seed(case['values'].get('gang', 'phoenix'))
         cfg['varps'][188] = 1
         cfg['skills']['Prayer'] = 99
         cfg['inventory'] = [dict(id=1583, count=1)]
-    assert f['start'] == (SHORE if key == RETURN else CANIFIS if f.get('source') == 'canifis' else PORT)
+    expected_start = SHORE if key == RETURN else CANIFIS if f.get('source') == 'canifis' else PORT
+    if f.get('fault') == 'oil-glider':
+        assert key == OIL and f['source'] == 'fill' and f['pack'] == [1581, 255, 229]
+        expected_start = [2896,3428,0]
+    assert f['start'] == expected_start
     cfg['position'] = dict(zip(('x', 'z', 'level'), f['start']))
     if f.get('herblore'):
         cfg['skills']['Herblore'] = f['herblore']
@@ -90,6 +95,8 @@ def seed(case):
         cfg['inventory'].append(dict(id=995, count=f.get('coins', 12)))
     if 'slots' in f:
         bag.extend([307 if f.get('protected') else 1511] * (28 - len(cfg['inventory']) - len(bag) - f['slots']))
+    if f.get('fault') in ('oil-pile', 'oil-pile-second', 'oil-jatix'):
+        bag.extend([556, 563])
     cfg['inventory'].extend(dict(id=i, count=1) for i in bag)
     assert len(cfg['inventory']) <= 28
     if 'slots' in f:

@@ -116,6 +116,19 @@ def verify(case, initial, live, events, trace, queen, bird, end):
     assert fault['dispatched'] == (mode in ('oil-restart','rod-restart'))
     rest = events[events.index(fault)+1:]
     proof = dict(fault=fault, completed=end)
+    if mode == 'oil-glider':
+        recovery = single(rest, 'travel-shortcut-unconfirmed')
+        assert fault['component'] == 825 and fault['success'] is False
+        assert recovery['start'] == dict(x=state['player']['x'],z=state['player']['z'],level=0)
+        assert recovery['destination'] == dict(x=3221,z=3226,level=0)
+        assert tick <= recovery['tick'] < end and actions(rest, 'walkTo')
+        return {'I02': dict(proof, recovery=recovery)}
+    if mode == 'oil-druid-miss':
+        drop = single(rest, 'heroes-eel-drop')
+        assert fault['npcId'] == 14 and fault['success'] is False
+        assert drop['npc'] in (1,2,3) and drop['itemId'] == 205
+        assert tick < drop['killTick'] < drop['tick'] <= end and drop['acquired'] == 1
+        return {'I02': dict(proof, alternate=drop)}
     if mode in ('oil-pile','oil-pile-second','rod-pile','oil-jatix','rod-harry'):
         item, source = case['fixture']['itemId'], case['fixture']['source']
         first, second = 'spawn-m43-52-0-56-15','spawn-m43-52-0-57-14'
@@ -170,7 +183,8 @@ def verify(case, initial, live, events, trace, queen, bird, end):
             else:
                 near(absent['state'],src,2)
                 assert (absent['x'],absent['z']) == sites[src] and absent['radius'] == 8
-                assert absent['count'] == 1 and absent['reachable'] and row['reason']=='No item gain observed'
+                assert absent['count'] == 1 and (item == 229 or absent['reachable'])
+                assert row['reason']=='No item gain observed'
             last = row
         x,z = sites[source]
         if source.startswith('spawn-'):
@@ -178,14 +192,21 @@ def verify(case, initial, live, events, trace, queen, bird, end):
             near(state,source,2)
             assert (fault['x'],fault['z']) == (x,z) and fault['source'] == source
             missed, gain = named(events,'heroes-eel-pile')
-            retry, = actions(events,'pickupItem')
-            assert not actions(events,'shopBuy') and retry['parameters'] == dict(itemId=item,x=x,z=z)
+            retry, = actions(events, 'spellOnGroundItem' if item == 229 else 'pickupItem')
+            parameters = dict(itemId=item,x=x,z=z)
+            if item == 229:
+                parameters['spellComponent'] = 1168
+            assert not actions(events,'shopBuy') and retry['parameters'] == parameters
             assert rest.index(missed) < rest.index(retry) < rest.index(gain) < rest.index(result)
             for n,e in enumerate((missed,gain),1):
                 assert e['itemId'] == item and e['source'] == source and (e['x'],e['z']) == (x,z)
                 assert e['attempt'] == n and e['lifeId'] == fault['lifeId'] and e['tick'] == e['state']['tick']
-                assert e['count'] == 1 and e['reachable'] and e['acquired'] == n-1 and e['success'] == (n==2)
-                assert pack(e['state']) == pack(state) + Counter([item]*(n-1))
+                assert e['count'] == 1 and (item == 229 or e['reachable'])
+                assert e['acquired'] == n-1 and e['success'] == (n==2)
+                expected = pack(state) + Counter([item]*(n-1))
+                if item == 229 and n == 2:
+                    expected -= Counter([556,563])
+                assert pack(e['state']) == expected
             assert missed['previous'] <= tick <= missed['tick'] < gain['previous'] <= retry['before']['tick']
             gained = gain['tick']
         else:
@@ -194,7 +215,8 @@ def verify(case, initial, live, events, trace, queen, bird, end):
             missed, paid = named(events,'supply-shop-purchase')
             retry, = actions(events,'shopBuy')
             order = single(events,'heroes-eel-shop-order')
-            assert not actions(events,'pickupItem') and order['lifeId'] == fault['lifeId']
+            assert not actions(events,'pickupItem') and not actions(events,'spellOnGroundItem')
+            assert order['lifeId'] == fault['lifeId']
             assert pack(order['state']) == pack(state) and order['slot'] == fault['slot']
             for start,offer,attempt,purchase in ((last,first_quote,fault,missed),(missed,quote,order,paid)):
                 travel = arrival(start,offer,source)

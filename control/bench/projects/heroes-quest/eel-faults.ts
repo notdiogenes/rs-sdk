@@ -13,7 +13,7 @@ const { SERVER, GATEWAY_URL, BOT_USERNAME, RS_HEROES_STOP, HEROES_EEL_STOP: stop
 if (!/^127\.0\.0\.1:\d+$/.test(SERVER ?? '') || !/^ws:\/\/127\.0\.0\.1:\d+$/.test(GATEWAY_URL ?? '') ||
     !actor || !/^sp[0-9a-f]{9}$/.test(actor) || actor !== BOT_USERNAME || !dir ||
     !/^eel-(kit|oil|rod)$/.test(stop ?? '') || stop !== RS_HEROES_STOP ||
-    !/^((oil|rod)-(target|zero|rejected|bank|stale|restart|death|pile)|kit-death|rod-recoat|oil-pile-second|oil-jatix|rod-harry)$/.test(fault ?? '') ||
+    !/^((oil|rod)-(target|zero|rejected|bank|stale|restart|death|pile)|kit-death|rod-recoat|oil-pile-second|oil-jatix|oil-glider|oil-druid-miss|rod-harry)$/.test(fault ?? '') ||
     (fault?.endsWith('-death') && (!/^[12]$/.test(deaths ?? '') || !/^[01]$/.test(skull ?? ''))))
     throw new Error('Expected an isolated Heroes’ eel preparation fixture.');
 
@@ -58,7 +58,7 @@ if (fault === 'oil-pile' || fault === 'oil-pile-second' || fault === 'oil-jatix'
             const rows = await scan.call(this, radius);
             const site = blocked[0];
             if (radius !== 8 || !site) return rows;
-            const target = rows.find(i => i.id === id && i.x === site.x && i.z === site.z && i.reachable && i.count === 1);
+            const target = rows.find(i => i.id === id && i.x === site.x && i.z === site.z && (oil || i.reachable) && i.count === 1);
             if (!target) return rows;
             const s = this.getState();
             if (s?.player?.level !== 0 || Math.max(Math.abs(s.player.worldX - site.x), Math.abs(s.player.worldZ - site.z)) > 2)
@@ -105,15 +105,47 @@ if (fault === 'oil-pile' || fault === 'oil-pile-second' || fault === 'oil-jatix'
         };
     } else {
         const site = oil ? (fault === 'oil-pile' ? first : second) : rod;
-        const pickup = BotSDK.prototype.sendPickup;
-        BotSDK.prototype.sendPickup = async function (x, z, itemId) {
-            if (x !== site.x || z !== site.z || itemId !== id) return pickup.call(this, x, z, itemId);
-            BotSDK.prototype.sendPickup = pickup;
+        function suppress(sdk: BotSDK, x: number, z: number, itemId: number) {
+            if (x !== site.x || z !== site.z || itemId !== id) return;
             if (blocked.length) throw new Error('Skipped an earlier pile.');
-            record(this.getState(), { ...site, itemId, count: 1, success: false });
+            record(sdk.getState(), { ...site, itemId, count: 1, success: false });
             return { success: false, message: 'Suppressed initial eel supply pickup.' };
-        };
+        }
+        if (oil) {
+            const cast = BotSDK.prototype.sendSpellOnGroundItem;
+            BotSDK.prototype.sendSpellOnGroundItem = async function (x, z, itemId, component) {
+                const forced = component === 1168 && suppress(this, x, z, itemId);
+                if (forced) BotSDK.prototype.sendSpellOnGroundItem = cast;
+                return forced || cast.call(this, x, z, itemId, component);
+            };
+        } else {
+            const pickup = BotSDK.prototype.sendPickup;
+            BotSDK.prototype.sendPickup = async function (x, z, itemId) {
+                const forced = suppress(this, x, z, itemId);
+                if (forced) BotSDK.prototype.sendPickup = pickup;
+                return forced ?? pickup.call(this, x, z, itemId);
+            };
+        }
     }
+} else if (fault === 'oil-glider') {
+    const click = BotSDK.prototype.sendClickComponent;
+    BotSDK.prototype.sendClickComponent = async function (component) {
+        const s = this.getState();
+        if (component !== 825 || s?.modalInterface !== 802) return click.call(this, component);
+        BotSDK.prototype.sendClickComponent = click;
+        record(s, { component, success: false });
+        return { success: false, message: 'Suppressed the first glider departure.' };
+    };
+} else if (fault === 'oil-druid-miss') {
+    const interact = BotSDK.prototype.sendInteractNpc;
+    BotSDK.prototype.sendInteractNpc = async function (index, option) {
+        const s = this.getState();
+        if (option !== 2 || !s?.nearbyNpcs.some(n => n.index === index && n.id === 14))
+            return interact.call(this, index, option);
+        BotSDK.prototype.sendInteractNpc = interact;
+        record(s, { npcId: 14, index, success: false });
+        return { success: false, message: 'Suppressed the druid attack.' };
+    };
 } else if (fault === 'kit-death') {
     const send = BotSDK.prototype.sendTalkToNpc;
     BotSDK.prototype.sendTalkToNpc = async function (index) {

@@ -133,6 +133,44 @@ export function eelSpawn(ctx: QuestContext, current: Read, id: string, item: num
     } };
 }
 
+const airRune = 556, lawRune = 563, telekineticGrab = 1168;
+
+function vialSpellUnavailable(state: Pick<State, 'skills' | 'inventory'> | null): string | undefined {
+    if (!state || (state.skills.find(skill => skill.name === 'Magic')?.level ?? 0) < 33) return 'Need Magic 33';
+    if (!eelCount(state, airRune) || !eelCount(state, lawRune)) return 'Need air and law runes';
+}
+
+function entranaVial(ctx: QuestContext, current: Read, id: string, x: number, z: number): ItemSupplySource {
+    return {
+        id,
+        unavailable: () => vialSpellUnavailable(ctx.sdk.getState()),
+        async acquire() {
+            // The vials are visible from the floor; the client cannot walk onto either spawn.
+            await travel(ctx, x, z, 2);
+            for (let attempt = 1; attempt <= 2; attempt++) {
+                const pile = (await ctx.sdk.scanGroundItems(8)).find(g => g.id === 229 && g.x === x && g.z === z && g.count > 0);
+                const before = await current();
+                if (!pile || before.player.level !== 0 || vialSpellUnavailable(before) ||
+                    eelCount(before, 229) || before.inventory.length >= 28) return;
+                const sent = await ctx.sdk.sendSpellOnGroundItem(x, z, 229, telekineticGrab);
+                let after = await current();
+                while (sent.success && !eelCount(after, 229) && after.tick < before.tick + 8) {
+                    await eelTick(ctx, after.tick);
+                    after = await current();
+                }
+                const acquired = eelCount(after, 229);
+                auditEvent(acquired ? 'check' : 'setback', 'heroes-eel-pile', {
+                    source: id, itemId: 229, x, z, count: pile.count, reachable: pile.reachable, attempt,
+                    method: 'telekinetic-grab', previous: before.tick, tick: after.tick, lifeId: after.player.lifeId,
+                    success: sent.success, acquired, state: auditState(after),
+                });
+                if (acquired || sent.success) return;
+                await eelTick(ctx, after.tick);
+            }
+        },
+    };
+}
+
 // Require our own drop tile. An unrelated ground pile must not earn source credit.
 export async function eelDrop(ctx: QuestContext, current: Read, id: number, types: number[]) {
     const { sdk, bot } = ctx;
@@ -205,8 +243,8 @@ async function water(ctx: QuestContext, current: Read) {
     await resolveEelBank(ctx, [227, 229]);
     if (eelCount(await current(), 227)) return;
     if (!eelCount(await current(), 229)) await eelSupply(ctx, current, 229, [
-        eelSpawn(ctx, current, 'spawn-m43-52-0-56-15', 229, 2808, 3343),
-        eelSpawn(ctx, current, 'spawn-m43-52-0-57-14', 229, 2809, 3342),
+        entranaVial(ctx, current, 'spawn-m43-52-0-56-15', 2808, 3343),
+        entranaVial(ctx, current, 'spawn-m43-52-0-57-14', 2809, 3342),
         eelShop(ctx, current, { id: 'shop-herbloreshop', itemId: 229, npcId: 587, npc: /^Jatix$/i, tile: [2899, 3427] }),
     ]);
     await eelSupply(ctx, current, 227, [

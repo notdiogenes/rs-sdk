@@ -9,7 +9,7 @@ import unittest
 PROJECT = Path(__file__).resolve().parent
 sys.path.insert(0, str(PROJECT.parents[1] / 'script-project'))
 try:
-    from suite import plan
+    from suite import load_suite, plan
 finally:
     sys.path.pop(0)
 
@@ -139,7 +139,7 @@ class EelCases(unittest.TestCase):
         oil, rod = self.seeds[OIL], self.seeds[ROD]
         for name, inputs in [('97-mix',[1581,255,227]), ('255-identify',[1581,205,227]),
                              ('227-fill',[1581,255,229]), ('1582-brew',[1581,97]),
-                             ('229-spawn-m43-52-0-56-15',[1581,255])]:
+                             ('229-spawn-m43-52-0-56-15',[1581,255,556,563])]:
             self.assertEqual(pack(oil['eel-'+name]), Counter([1583,*inputs]))
         self.assertEqual(pack(rod['eel-307-spawn-m44-52-0-44-7']),Counter([1583,1582,313]))
         self.assertEqual(pack(rod['eel-1585-recoat']), Counter([1583,1582,307,1582,307]))
@@ -149,6 +149,14 @@ class EelCases(unittest.TestCase):
             cfg = self.seeds[key]['eel-307-shop-fishingshop']
             self.assertTrue(pack(cfg)[995])
             self.assertFalse(pack(cfg)[307])
+
+    def test_current_oil_plan_seeds_every_representative(self):
+        plan_rows = plan(load_suite(PROJECT / 'suite.json'), OIL, 201)
+        self.assertEqual(len(plan_rows), 37)
+        seeded = {row['id']: eel.seed(row) for row in plan_rows}
+        self.assertEqual(items(seeded['eel-1582-canifis']['equipment']), Counter({2952:1}))
+        self.assertEqual(pack(seeded['eel-205-drop-man'])[227], 1)
+        self.assertEqual(pack(seeded['eel-229-spawn-m43-52-0-57-14'])[563], 1)
 
     def test_active_scenarios_and_boundary_slots(self):
         for key, rows in self.active.items():

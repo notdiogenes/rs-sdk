@@ -316,7 +316,16 @@ class ToolkitRouteExecution {
         if (action?.kind === 'npc') {
             const options = { choices: action.choose, defaultChoice: !action.choose?.length,
                 modal: action.ifModal, button: action.ifButton, timeout: 30_000 };
-            if (action.then === 'land') return await this.drive(landed, options) ? done : unconfirmed();
+            if (action.then === 'land') {
+                if (await this.drive(landed, options)) return done;
+                const current = this.sdk.getState();
+                const position = tile(current);
+                if (glider && portal.travel && this.active(current) && position && matches(position, from)) {
+                    if (current.modalInterface === action.ifModal) await this.sdk.sendCloseModal();
+                    return fail(`Could not confirm ${label} landed at ${place(portal.dest)}.`, 'unconfirmed_shortcut');
+                }
+                return unconfirmed();
+            }
             const ready = (resolved: BotWorldState) => landed(resolved) || !!(action.doneItem && resolved.inventory.some(item => item.id === action.doneItem)) ||
                 messages(resolved, action.doneMsgs ?? []);
             const observed = await this.drive(ready, options);

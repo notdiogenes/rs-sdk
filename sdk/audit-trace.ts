@@ -47,7 +47,8 @@ export function auditFrame(state: BotWorldState | null | undefined) {
 const traced = new Set([
     'walkTo', 'interactLoc', 'interactNpc', 'talkToNpc', 'pickupItem', 'useInventoryItem', 'useEquipmentItem',
     'useItemOnItem', 'useItemOnLoc', 'useItemOnNpc', 'clickDialogOption', 'clickComponent', 'clickComponentWithOption',
-    'bankDeposit', 'bankWithdraw', 'shopBuy', 'closeModal', 'setCombatStyle', 'spellOnNpc', 'togglePrayer', 'woodcuttingSwing',
+    'bankDeposit', 'bankWithdraw', 'shopBuy', 'closeModal', 'setCombatStyle', 'spellOnNpc', 'spellOnGroundItem',
+    'togglePrayer', 'woodcuttingSwing',
 ]);
 const keys = ['x', 'z', 'locId', 'npcIndex', 'itemId', 'slot', 'itemSlot', 'sourceSlot', 'targetSlot', 'optionIndex',
     'componentId', 'spellComponent', 'amount', 'style', 'prayerIndex', 'running'] as const;

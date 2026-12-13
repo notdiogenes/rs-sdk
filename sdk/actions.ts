@@ -1221,10 +1221,17 @@ export class BotActions {
                 if ((caps.transports.coins ?? 0) >= 10 || caps.transports.quests?.length || usableTeleports(caps.teleports, start).length) {
                     const shortcut = await tryToolkit(start, state, true);
                     if (shortcut?.reason === 'replan_landing') continue;
-                    if (shortcut && shortcut.reason !== 'portal_unavailable' && shortcut.reason !== 'no_path' && shortcut.reason !== 'route_search_unavailable') return shortcut;
+                    if (shortcut && shortcut.reason !== 'unconfirmed_shortcut' && shortcut.reason !== 'portal_unavailable' &&
+                        shortcut.reason !== 'no_path' && shortcut.reason !== 'route_search_unavailable') return shortcut;
                     const afterShortcut = this.sdk.getState();
                     if (!isActive(afterShortcut)) return { success: false, message: 'Player state changed during travel.' };
                     start = position(afterShortcut.player);
+                    if (shortcut?.reason === 'unconfirmed_shortcut') {
+                        auditEvent('setback', 'travel-shortcut-unconfirmed', {
+                            start, destination, tick: afterShortcut.tick, message: shortcut.message,
+                        });
+                        report?.(`${shortcut.message} Continuing from the observed tile.`);
+                    }
                 }
             }
             if (tryDirect && sameWalkingRegion(start, destination)) {
