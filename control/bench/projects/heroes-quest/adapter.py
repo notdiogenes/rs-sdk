@@ -189,6 +189,21 @@ def records(path, prefix):
     return [json.loads(line[len(prefix):]) for line in path.read_text().splitlines() if line.startswith(prefix)]
 
 
+def acceptance_choices(events):
+    expected = ["I'm a hero, may I apply to join?", "I'll start looking for all those things then."]
+    attempts = [e for e in events if e['name'] == 'clickDialogOption' and e.get('option') != 'Click here to continue']
+    # Raw action audits include an attempted click rejected by the client guard.
+    # Count actual dispatches and only allow these specific validation failures.
+    for event in attempts:
+        if event['outcome'] == 'dispatched':
+            continue
+        assert event['outcome'] == 'failed' and event.get('resultPhase') == 'validation'
+        assert event.get('reason') == 'stale_dialog' and event.get('option') in expected
+    dispatched = [e['option'] for e in attempts if e['outcome'] == 'dispatched']
+    assert dispatched == expected, dispatched
+    return dispatched
+
+
 def test_acceptance(game, case, initial, snapshot):
     fixture = case['fixture']
     mode = fixture.get('fault', '')
@@ -237,8 +252,7 @@ def test_acceptance(game, case, initial, snapshot):
     gang = 'phoenix gang' if case['values']['gang'] == 'phoenix' else 'black arm gang'
     assert gang in text, 'Wrong gang in the journal'
     assert all(s in text for s in ['entranan firebird feather', 'cooked lava eel', "master thief's armband"])
-    choices = [e.get('option') for e in named('clickDialogOption') if e.get('option') != 'Click here to continue']
-    assert choices == ["I'm a hero, may I apply to join?", "I'll start looking for all those things then."], choices
+    choices = acceptance_choices(events)
     actual = verify(case, game.state(), True)
     assert actual['slots'] == snapshot['slots']
     faults = {}
