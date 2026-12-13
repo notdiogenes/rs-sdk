@@ -2089,5 +2089,451 @@
         "reason": "No item gain observed"
       }
     ]
+  },
+  "continuedObservation": {
+    "case": "oil-death-total-empty",
+    "terminalReceipt": false,
+    "auditPrefixSha256": "1b88d6572c74c5604617be1fa11d25e77102f6b9d76b8808b2f2e9c3c16fdabe",
+    "auditPrefixBytes": 2752377,
+    "snapshotTick": 10206,
+    "player": {
+      "x": 3280,
+      "z": 3187,
+      "plane": 0,
+      "hp": 58,
+      "inCombat": false
+    },
+    "sourceAttemptCounts": {
+      "drop-druid": 9,
+      "drop-man": 9
+    },
+    "sourceAttempts": [
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-druid",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-man",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-druid",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-man",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-druid",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-man",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-druid",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-man",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-druid",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-man",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-druid",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-man",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-druid",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-man",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-druid",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-man",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-druid",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "name": "requirement-source-outcome",
+        "itemId": 205,
+        "source": "drop-man",
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      }
+    ],
+    "sourceKills": [
+      {
+        "name": "combat-kill",
+        "tick": 5414,
+        "targetId": 14,
+        "targetName": "Druid",
+        "x": 2899,
+        "z": 3430,
+        "level": 0,
+        "evidence": "server_credit"
+      },
+      {
+        "name": "combat-kill",
+        "tick": 5627,
+        "targetId": 3,
+        "targetName": "Man",
+        "x": 3224,
+        "z": 3219,
+        "level": 0,
+        "evidence": "server_credit"
+      },
+      {
+        "name": "combat-kill",
+        "tick": 6317,
+        "targetId": 14,
+        "targetName": "Druid",
+        "x": 2897,
+        "z": 3426,
+        "level": 0,
+        "evidence": "server_credit"
+      },
+      {
+        "name": "combat-kill",
+        "tick": 7061,
+        "targetId": 14,
+        "targetName": "Druid",
+        "x": 2898,
+        "z": 3426,
+        "level": 0,
+        "evidence": "server_credit"
+      },
+      {
+        "name": "combat-kill",
+        "tick": 7253,
+        "targetId": 3,
+        "targetName": "Man",
+        "x": 3220,
+        "z": 3218,
+        "level": 0,
+        "evidence": "server_credit"
+      },
+      {
+        "name": "combat-kill",
+        "tick": 7524,
+        "targetId": 14,
+        "targetName": "Druid",
+        "x": 2897,
+        "z": 3429,
+        "level": 0,
+        "evidence": "server_credit"
+      },
+      {
+        "name": "combat-kill",
+        "tick": 7955,
+        "targetId": 3,
+        "targetName": "Man",
+        "x": 3222,
+        "z": 3221,
+        "level": 0,
+        "evidence": "server_credit"
+      },
+      {
+        "name": "combat-kill",
+        "tick": 8219,
+        "targetId": 14,
+        "targetName": "Druid",
+        "x": 2899,
+        "z": 3430,
+        "level": 0,
+        "evidence": "server_credit"
+      },
+      {
+        "name": "combat-kill",
+        "tick": 8438,
+        "targetId": 2,
+        "targetName": "Man",
+        "x": 3231,
+        "z": 3221,
+        "level": 0,
+        "evidence": "server_credit"
+      },
+      {
+        "name": "combat-kill",
+        "tick": 8697,
+        "targetId": 14,
+        "targetName": "Druid",
+        "x": 2900,
+        "z": 3428,
+        "level": 0,
+        "evidence": "server_credit"
+      },
+      {
+        "name": "combat-kill",
+        "tick": 8907,
+        "targetId": 2,
+        "targetName": "Man",
+        "x": 3232,
+        "z": 3215,
+        "level": 0,
+        "evidence": "server_credit"
+      },
+      {
+        "name": "combat-kill",
+        "tick": 9188,
+        "targetId": 14,
+        "targetName": "Druid",
+        "x": 2897,
+        "z": 3430,
+        "level": 0,
+        "evidence": "server_credit"
+      },
+      {
+        "name": "combat-kill",
+        "tick": 9397,
+        "targetId": 2,
+        "targetName": "Man",
+        "x": 3231,
+        "z": 3215,
+        "level": 0,
+        "evidence": "server_credit"
+      },
+      {
+        "name": "combat-kill",
+        "tick": 9659,
+        "targetId": 14,
+        "targetName": "Druid",
+        "x": 2894,
+        "z": 3433,
+        "level": 0,
+        "evidence": "server_credit"
+      },
+      {
+        "name": "combat-kill",
+        "tick": 10100,
+        "targetId": 3,
+        "targetName": "Man",
+        "x": 3225,
+        "z": 3214,
+        "level": 0,
+        "evidence": "server_credit"
+      }
+    ],
+    "emptyBankChecks": [
+      {
+        "name": "heroes-eel-bank",
+        "tick": 5200,
+        "ids": [
+          97,
+          255,
+          205
+        ],
+        "stock": [],
+        "taking": false
+      },
+      {
+        "name": "heroes-eel-bank",
+        "tick": 5707,
+        "ids": [
+          97,
+          255,
+          205
+        ],
+        "stock": [],
+        "taking": false
+      },
+      {
+        "name": "heroes-eel-bank",
+        "tick": 6160,
+        "ids": [
+          97,
+          255,
+          205
+        ],
+        "stock": [],
+        "taking": false
+      },
+      {
+        "name": "heroes-eel-bank",
+        "tick": 6839,
+        "ids": [
+          97,
+          255,
+          205
+        ],
+        "stock": [],
+        "taking": false
+      },
+      {
+        "name": "heroes-eel-bank",
+        "tick": 7334,
+        "ids": [
+          97,
+          255,
+          205
+        ],
+        "stock": [],
+        "taking": false
+      },
+      {
+        "name": "heroes-eel-bank",
+        "tick": 8036,
+        "ids": [
+          97,
+          255,
+          205
+        ],
+        "stock": [],
+        "taking": false
+      },
+      {
+        "name": "heroes-eel-bank",
+        "tick": 8512,
+        "ids": [
+          97,
+          255,
+          205
+        ],
+        "stock": [],
+        "taking": false
+      },
+      {
+        "name": "heroes-eel-bank",
+        "tick": 8982,
+        "ids": [
+          97,
+          255,
+          205
+        ],
+        "stock": [],
+        "taking": false
+      },
+      {
+        "name": "heroes-eel-bank",
+        "tick": 9473,
+        "ids": [
+          97,
+          255,
+          205
+        ],
+        "stock": [],
+        "taking": false
+      },
+      {
+        "name": "heroes-eel-bank",
+        "tick": 10180,
+        "ids": [
+          97,
+          255,
+          205
+        ],
+        "stock": [],
+        "taking": false
+      }
+    ]
   }
 }
