@@ -775,3 +775,24 @@ Start an eligible account with either Shield of Arrav affiliation. Check normal 
 
 This run covers only the stated checkpoint and its recorded fixtures. See the [suite](../suite.json) for remaining work.
 <!-- end accept-a1 -->
+
+## Issue 201 campaign 213632604264344
+
+**Fresh gate failed.** 12 passes, 0 expected refusals, 2 failures, 0 incomplete. Tested [ed9be42](https://github.com/notdiogenes/rs-sdk/commit/ed9be42f142658c077431bae7d1c3ccee12c7528) at 400 ms. Both gang routes exercised the active journal and objectives. The plan includes the dialogue, state and restart faults and two deaths in one invocation. [Campaign receipts](../evidence/accept-201-213632604264344.json)
+
+| Case | Seed | Result | Verified handoff or reason |
+| --- | ---: | --- | --- |
+| gap-closed · black-arm | 77709188243853 | pass | accept at tick 37. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| gap-open · phoenix | 257823052990030 | pass | accept at tick 36. Reloaded at [2904, 3511, 0] with journal in-progress and 55 QP. |
+| talk-zero · black-arm | 45678865941883 | pass | accept at tick 38. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
+| stale-frame · black-arm | 91500932428031 | pass | accept at tick 36. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
+| reacquire · phoenix | 38878554862125 | pass | accept at tick 37. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
+| restart-after-acceptance · phoenix | 120261481935936 | pass | accept at tick 45. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
+| late-choice · phoenix | 249437310855898 | pass | accept at tick 36. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| repeat-death · phoenix | 127736153296161 | pass | accept at tick 643. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
+| approach · phoenix | 257960160112962 | pass | accept at tick 42. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
+| talk-rejection · phoenix | 105446597831113 | pass | accept at tick 40. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| clean · black-arm | 54392876530620 | pass | accept at tick 35. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+| clean · phoenix | 123614082744917 | fail | ["I'm a hero, may I apply to join?", "I'll start looking for all those things then.", "I'll start looking for all those things then."] The extra attempt was rejected before dispatch. The original verifier stopped before save. |
+| full-pack · black-arm | 166660138857412 | pass | accept at tick 36. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
+| stale-choice · black-arm | 82900631146269 | fail | ["I'm a hero, may I apply to join?", "I'm a hero, may I apply to join?", "I'll start looking for all those things then."] The extra attempt was rejected before dispatch. The original verifier stopped before save. |
