@@ -504,13 +504,13 @@ def exercise(game, case, initial):
     preloads = [HERE/'stale.ts'] if mode.endswith('-stale') else [HERE/'eel-finish-faults.ts'] if mode else []
     lite = game.lite
     controller = game.start_script(ice.SCRIPT,env=eel.environment(game),preload=preloads)
-    cut = None
+    funding = None
     if mode == 'gate-death' and case['steps'] == [GATE]:
         from rockslide import empty_recovery
         from eel_probes import wait_for_recovery_funding
 
         if empty_recovery(case):
-            cut = wait_for_recovery_funding(game, controller)
+            funding = wait_for_recovery_funding(game, controller)
     code = controller.wait()
     events = ice.records(game.directory/'task.log')
     restart = mode.endswith('-restart')
@@ -529,7 +529,7 @@ def exercise(game, case, initial):
     def records(prefix):
         return [json.loads(line[len(prefix):]) for line in lines if line.startswith(prefix)]
 
-    if cut:
+    if funding:
         from rockslide import verify_empty_recovery
 
         fault = single(events, 'heroes-dungeon-fault')
@@ -537,7 +537,7 @@ def exercise(game, case, initial):
         assert (fault['id'], fault['itemId']) == (2623, 1590)
         retained = Counter() if case['fixture']['skull'] else Counter({379: 3})
         return verify_empty_recovery(case, initial, game.state(), events, records('[heroes-eel] '),
-                                     'heroes-dungeon-fault', retained, cut, code)
+                                     'heroes-dungeon-fault', retained, funding, code)
     result = verify(case,initial,game.state(),events,records('[heroes-eel] '),records('[heroes-gloves] '),
                     records('[heroes-feather] '),code)
     if restart:
