@@ -14,6 +14,7 @@ const result = await runScript(async ctx => {
     const getState = sdk.getState.bind(sdk);
     const getAge = sdk.getStateAge.bind(sdk);
     const pickpocket = bot.pickpocketNpc.bind(bot);
+    const boundary = new Error('Funded food source selected');
     let triggered = false;
     let unsubscribe: (() => void) | undefined;
     function clearGap() {
@@ -47,14 +48,22 @@ const result = await runScript(async ctx => {
         throw new Error('waitForCondition timed out');
     };
     try {
-        const food = await ensureFood(ctx, 8, {
-            unavailable: new Map([['bank', 'Empty bank checked before the seeded handoff']]),
-            coinSpots: [[3017, 3238]],
-        });
+        try {
+            await ensureFood(ctx, 8, {
+                unavailable: new Map([['bank', 'Empty bank checked before the seeded handoff']]),
+                coinSpots: [[3017, 3238]],
+                beforeTravel: async () => {
+                    if (triggered) throw boundary;
+                },
+            });
+            throw new Error('Missing funded food handoff.');
+        } catch (error) {
+            if (error !== boundary) throw error;
+        }
         const state = getState();
-        if (!triggered || !state?.player) throw new Error('Missing stale-state stimulus.');
+        if (!state?.player || getAge() > 10_000) throw new Error('Missing fresh state at the funded handoff.');
         auditEvent('milestone', 'heroes-food-stale-handoff', {
-            ...food, tick: state.tick, lifeId: state.player.lifeId, state: auditState(state),
+            tick: state.tick, lifeId: state.player.lifeId, state: auditState(state),
         });
     } finally {
         clearGap();

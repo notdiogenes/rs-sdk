@@ -94,11 +94,12 @@ def run(args):
                            for e in events[events.index(gap)+1:events.index(release)])
             assert not any(e['name'] == 'interactNpc' and e.get('option', '').lower() == 'pickpocket' and
                            e['outcome'] == 'dispatched' for e in subsequent)
-            purchase = one(events, 'supply-shop-purchase')
-            assert purchase['source'] == ready['source'] == 'baker'
-            assert purchase['itemId'] == 1891 and purchase['acquired'] == 5
-            assert purchase['coinsSpent'] == ready['coinsSpent'] > 0
-            final = ITEMS + Counter({1891: 5, 995: 275 - purchase['coinsSpent']})
+            choices = [e for e in subsequent if e['name'] == 'food-acquisition']
+            choice, = choices
+            assert events.index(resumed) < events.index(choice) < events.index(ready)
+            assert choice['source'] == 'baker' and (choice['before'], choice['requested']) == (3, 5)
+            assert not any(e['name'] == 'food-shop-purchase' for e in events)
+            final = ITEMS + Counter({995: 275})
             assert inventory(ready['state']) == inventory(live) == final
             saved = game.reload()
             checkpoint = output / 'checkpoint.sav'
@@ -106,7 +107,7 @@ def run(args):
             assert state_frame(saved)['tile'] == receipt['observed']['tile']
             assert saved['modalInterface'] == -1 and not saved['dialog']['isOpen']
             receipt.update(outcome='pass', freshTick=resumed['tick'], foodTick=ready['tick'],
-                           source=ready['source'], item=1891, quantity=5, coinsSpent=ready['coinsSpent'],
+                           source=choice['source'], missingMeals=choice['requested'],
                            checkpointSha256=digest(checkpoint), reloaded=state_frame(saved))
     (output / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
     print(json.dumps(receipt))
