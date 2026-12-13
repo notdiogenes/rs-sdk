@@ -2,6 +2,19 @@
 
 The checkpoint requires one blamish oil (1582), the `eel-rod` handoff, and the verified saved state after reload. [Source selection and earlier diagnostics](201-eel-oil-source-review.md)
 
+## Seeded empty-bank recovery handoff
+
+The two 400 ms replays passed on the funded-recovery boundary. Each case forced a native death during brewing, verified that the original invocation resumed on a fresh life with the expected losses, and confirmed that the normal controller obtained a bronze pickaxe and earned the first coins toward the Baker. The saved reload preserved the observed inventory, location, active journal and 55 quest points. These replays cover the recovery boundary and earn zero fresh full-cohort qualification credit. [Focused receipts](../evidence/eel-oil-201-focused-recovery.json)
+
+| Fixture | Seed | Death → respawn | Retained | Verified funding handoff and saved stock |
+| --- | ---: | --- | --- | --- |
+| `oil-death-partial-empty` | `109608843926391` | 81 → 88 | Three lobsters | Bronze pickaxe 1265 and 3 of 275 coins at tick 787. |
+| `oil-death-total-empty` | `177509115731145` | 83 → 90 | Empty pack and equipment | Bronze pickaxe 1265 and 3 of 440 coins at tick 791. |
+
+The first two attempts reached the coin gain. Their verifier omitted the earned pickaxe from the expected stock, so both stopped before save verification. The corrected receipt includes the pickaxe gain between the empty-bank check and food funding. The earlier full campaign remains below, including the earlier stale food-state failure. The focused replay ends at the first coin gain and leaves that later stale incident open.
+
+Use the [ice-kit acquisition replay](ice-kit.md#ice-kit--loss3) for the previously observed transition from funding to food. The original plan also verified isolated druid and man herb pickups and recipe conversions. Use the [source review](201-eel-oil-source-review.md) for the selected acquisition cases. The recovery replays seed no supplies after death.
+
 ## Final campaign status
 
 All **37 cases finished at 400 ms** on [`2d7d4ac`](https://github.com/notdiogenes/rs-sdk/commit/2d7d4acc87e6ff9231744af584403407fad41aed), with **33 passes and four failures**. The [full receipt](../evidence/eel-oil-201-campaign-239622659381195.json) retains the pinned revision, fixture seeds, outcomes and save proof. The later first-pile ferry and glider replays passed separately. Fresh qualification credit is zero.
