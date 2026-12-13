@@ -1,0 +1,88 @@
+{
+  "kind": "position-seeded-pickup-probe",
+  "candidate": "d975d0bca0a5ada7e52379c0964c4fdf779f500a",
+  "engine": "8b2b611093e855b50b8b61a58502503a84f03302",
+  "tickMs": 400,
+  "initialInventory": [
+    {
+      "id": 556,
+      "count": 2
+    },
+    {
+      "id": 563,
+      "count": 2
+    }
+  ],
+  "creditedRoutes": 0,
+  "casts": [
+    {
+      "pile": {
+        "pile": {
+          "id": 229,
+          "name": "Vial",
+          "count": 1,
+          "x": 2808,
+          "z": 3343,
+          "distance": 1,
+          "reachable": false
+        },
+        "position": [
+          2808,
+          3344
+        ]
+      },
+      "cast": {
+        "sent": {
+          "success": true,
+          "message": "Casting spell on ground item 229 at (2808, 3343)",
+          "phase": "dispatch"
+        },
+        "before": 0,
+        "after": 1,
+        "runes": [
+          {
+            "slot": 0,
+            "id": 556,
+            "name": "Air rune",
+            "count": 1,
+            "optionsWithIndex": []
+          },
+          {
+            "slot": 1,
+            "id": 563,
+            "name": "Law rune",
+            "count": 1,
+            "optionsWithIndex": []
+          }
+        ]
+      }
+    },
+    {
+      "pile": {
+        "pile": {
+          "id": 229,
+          "name": "Vial",
+          "count": 1,
+          "x": 2809,
+          "z": 3342,
+          "distance": 2,
+          "reachable": false
+        },
+        "position": [
+          2808,
+          3344
+        ]
+      },
+      "cast": {
+        "sent": {
+          "success": true,
+          "message": "Casting spell on ground item 229 at (2809, 3342)",
+          "phase": "dispatch"
+        },
+        "before": 1,
+        "after": 2,
+        "runes": []
+      }
+    }
+  ]
+}

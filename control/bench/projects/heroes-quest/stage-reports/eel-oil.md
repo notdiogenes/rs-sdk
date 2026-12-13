@@ -14,3 +14,15 @@ The 37-case run at 400 ms started on [`2d7d4ac`](https://github.com/notdiogenes/
 | Glider recovery | The SDK regression verifies walking after an unconfirmed glider departure from the unchanged approach. A separate targeted world was started for the local gameplay check. |
 
 The original campaign is pinned to its original inputs. Keep the follow-up receipts separate.
+
+## First-pile ferry replay
+
+[`aba6760`](https://github.com/notdiogenes/rs-sdk/commit/aba6760f720914f969922b7bb99dd76f5e41b71c) ran the 1-case plan at 400 ms. 1 passes, 0 expected refusals, 0 failures, 0 incomplete. Fresh qualification credit is 0. Gate `fail`. [Campaign receipt](../evidence/eel-oil-201-campaign-239622659381195-eel-229-spawn-m43-52-0-56-15-aba6760.json)
+
+[I02](../test-reports/I02.md)
+
+The controller retried Telekinetic Grab after the injected miss and acquired the original ground vial. It then completed the dedicated Port Sarim ferry return, filled the vial, brewed one oil and verified the save through reload. The separate [position-seeded spell probe](../evidence/eel-oil-201-entrana-stand-probe.json) established pickup behavior at both piles.
+
+| Fixture | Fixture seed | Result | Observation | Seconds |
+| --- | ---: | --- | --- | ---: |
+| `eel-229-spawn-m43-52-0-56-15` | `78473575683653` | Pass | Observed 1 of item 1582 at tick 454. Reloaded at [3221, 3225, 0] with 55 quest points. | 194.873 |
