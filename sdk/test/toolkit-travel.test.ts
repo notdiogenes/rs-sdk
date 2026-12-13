@@ -84,9 +84,9 @@ test('an exhausted shortcut search retries with broader toolkit bounds and falls
     }
 });
 
-test('an unconfirmed glider shortcut walks from the unchanged approach', async () => {
+test('an unconfirmed glider shortcut walks after the pilot approach moves one tile', async () => {
     const portal = allTransports().find(t => t.id === 'glider-sindarpos-taquirpriw')!;
-    const { bot, sdk, state } = travelFixture(portal);
+    const { bot, sdk, state, move } = travelFixture(portal);
     const destination = { x: 3221, z: 3226, level: 0 };
     state.questJournal = { 7361: 'complete' };
     state.nearbyNpcs = [{ id: 170, index: 260,
@@ -94,6 +94,7 @@ test('an unconfirmed glider shortcut walks from the unchanged approach', async (
     const clicks: number[] = [];
     Object.assign(sdk, {
         async sendInteractNpc() {
+            move({ x: portal.x + 1, z: portal.z, level: portal.level });
             Object.assign(state.interface, { isOpen: true, interfaceId: 802 });
             return { success: true };
         },

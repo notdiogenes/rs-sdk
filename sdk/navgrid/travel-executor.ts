@@ -320,7 +320,8 @@ class ToolkitRouteExecution {
                 if (await this.drive(landed, options)) return done;
                 const current = this.sdk.getState();
                 const position = tile(current);
-                if (glider && portal.travel && this.active(current) && position && matches(position, from)) {
+                // Talking to the pilot can walk one tile before opening the map.
+                if (glider && portal.travel && this.active(current) && position && matches(position, from, 1)) {
                     if (current.modalInterface === action.ifModal) await this.sdk.sendCloseModal();
                     return fail(`Could not confirm ${label} landed at ${place(portal.dest)}.`, 'unconfirmed_shortcut');
                 }
