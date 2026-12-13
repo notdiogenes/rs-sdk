@@ -122,13 +122,14 @@ def review_legacy(index, base, target, before_engine, after_engine):
             'Receipt does not match the original controller and bench')
     require(not changes(base.inputs[key], target.inputs[key]), 'Scoped inputs changed')
     rows = index['fixtures']
-    expected = plan(target.spec, key, index['campaignSeed'])
+    padded = bool(re.search(r'^GATE = 10$', base.runners['suite.py'].read_text(), re.MULTILINE))
+    expected = plan(target.spec, key, index['campaignSeed'], legacy=padded)
     if index['gate'] == 'replay':
         require(index['freshGatePasses'] == 0, 'Replay cannot earn fresh credit')
         if len(rows) == 1:
             expected = [case for case in expected if case['seed'] == rows[0]['case']['seed']]
     else:
-        require(index['verified'] >= 10 and index['freshGatePasses'] == index['verified'], 'Missing fresh passes')
+        require(index['freshGatePasses'] == index['verified'], 'Missing fresh passes')
     require(rows and [r['case'] for r in rows] == expected, 'Different fixture plan or seed')
     require(sum(row['outcome'] == 'pass' for row in rows) == index['verified'] and
             len(rows) == index['verified'] + index['expectedBlocks'], 'Different verified totals')

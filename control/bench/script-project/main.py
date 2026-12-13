@@ -137,8 +137,9 @@ def load_adapter(path):
 
 
 def campaign(args, spec):
+    require(not args.legacy_plan or args.seed is not None, "An archived plan requires its recorded --seed")
     seed = args.seed if args.seed is not None else secrets.randbits(48)
-    fixtures = plan(spec, args.cohort, seed)
+    fixtures = plan(spec, args.cohort, seed, legacy=args.legacy_plan)
     if args.fixture_seed is not None:
         require(args.seed is not None, "A targeted replay needs the recorded campaign --seed")
         fixtures = [case for case in fixtures if case["seed"] == args.fixture_seed]
@@ -244,6 +245,8 @@ def parser():
         if command in ("plan", "run"):
             current.add_argument("cohort")
             current.add_argument("--seed", type=int, required=command == "plan")
+            current.add_argument("--legacy-plan", action="store_true",
+                                 help="reconstruct archived ten-pass seeds for a diagnostic replay")
         if command == "run":
             current.add_argument("output", type=Path)
             current.add_argument("--qualified", nargs=2, type=Path, metavar=("LEFT", "RIGHT"))
@@ -272,7 +275,7 @@ def main():
             for key, (steps, _) in cohort_layout(spec).items():
                 print(f"{key}\t{' → '.join(steps)}")
         elif args.command == "plan":
-            print(json.dumps(plan(spec, args.cohort, args.seed), indent=2))
+            print(json.dumps(plan(spec, args.cohort, args.seed, legacy=args.legacy_plan), indent=2))
         else:
             return campaign(args, spec)
     return 0

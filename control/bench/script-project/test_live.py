@@ -128,7 +128,7 @@ class LiveScriptSuiteTest(unittest.TestCase):
         }
         self.run_smoke(spec, DORIC_ADAPTER, "end-to-end", 1)
 
-    def test_activity_checkpoint_on_ten_fresh_accounts(self):
+    def test_activity_checkpoint_runs_each_fresh_variant(self):
         spec = {
             "slug": "tutorial-smoke", "title": "Tutorial exit smoke", "kind": "activity",
             "goal": "Leave Tutorial Island and verify arrival in Lumbridge.",
@@ -139,5 +139,5 @@ class LiveScriptSuiteTest(unittest.TestCase):
                              "effect": "Arrival on the Lumbridge surface",
                              "resume": "Observe the saved Lumbridge tile", "next": []}],
         }
-        self.run_smoke(spec, TUTORIAL_ADAPTER, "leave-island", 10,
+        self.run_smoke(spec, TUTORIAL_ADAPTER, "leave-island", 3,
                        {"start": ["fresh", "designed-west", "designed-east"]})

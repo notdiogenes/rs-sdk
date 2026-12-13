@@ -28,6 +28,8 @@ next assignment and commands when taking over. Update it in place after every
 assignment and merge, preserve prior evidence and run `check-handoff`.
 
 For quest script work, follow [Quest Development](docs/agents/quest-development.md).
+For every quest or activity, [write checkpoint test tasks from observed gameplay](docs/agents/script-project.md#write-checkpoint-test-tasks-from-gameplay).
+Qualify each checkpoint and pair with its clean control and every applicable suite case.
 
 For every quest and activity, follow the [item fallback requirements](docs/agents/script-project.md#specify-and-test-item-fallbacks).
 List all feasible sources per item in the issue, extend shared resolvers and

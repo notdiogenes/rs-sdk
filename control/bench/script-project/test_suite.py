@@ -65,7 +65,8 @@ class ScriptSuiteTest(unittest.TestCase):
                 self.assertIn("Prepared kit → Observed work result", issue)
                 self.assertIn("death and catastrophic loss recovery in one invocation", issue)
                 self.assertIn("no scheduled timeout", issue)
-                self.assertIn("0/10", issue)
+                self.assertIn("## Checkpoint test tasks", issue)
+                self.assertNotIn("0/10", issue)
                 stage_heading = "Journal and scene stages" if kind == "quest" else "Activity checkpoints"
                 readiness = issue.split("## Readiness\n", 1)[1].split("\n## ", 1)[0]
                 sections = dict(section.split("\n", 1) for section in readiness.split("\n### ")[1:])
@@ -230,14 +231,17 @@ class ScriptSuiteTest(unittest.TestCase):
         fixtures = plan(self.spec, "work", 17)
         self.assertEqual(fixtures, plan(self.spec, "work", 17))
         self.assertNotEqual(fixtures, plan(self.spec, "work", 18))
-        self.assertEqual(11, len({case["seed"] for case in fixtures}))
+        self.assertEqual(6, len({case["seed"] for case in fixtures}))
         self.assertEqual(1, sum(case["outcome"] == "block" for case in fixtures))
         variants = [case["values"] for case in fixtures if case["outcome"] == "pass"]
-        self.assertEqual(10, len(variants))
+        self.assertEqual(5, len(variants))
         self.assertEqual({("full", "menu"), ("full", "clear"), ("empty", "clear")},
                          {(values["pack"], values["ui"]) for values in variants})
         self.assertEqual(4, len({(values["pack"], values["tile"]) for values in variants}))
         self.assertEqual(4, len({(values["ui"], values["tile"]) for values in variants}))
+        archived = plan(self.spec, "work", 17, legacy=True)
+        self.assertEqual(10, sum(case["outcome"] == "pass" for case in archived))
+        self.assertEqual(1, sum(case["outcome"] == "block" for case in archived))
 
     def test_cohort_cannot_change_declared_pair_order(self):
         cohort = self.ready_cohort("prepare--work")

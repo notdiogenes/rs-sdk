@@ -10,7 +10,6 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[3]
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-GATE = 10
 HANDOFF = "## Agent handoff — start here"
 HANDOFF_FIELDS = ("Baseline", "Working branch", "Last verified", "Next assignment", "Acceptance criteria",
                   "Remaining work", "Local replay", "Required checks", "Update rule")
@@ -268,7 +267,7 @@ def issue_body(spec, suite_path=None):
         else:
             kind = catalog[key]["kind"] if key in catalog else "pair"
             effects = " → ".join(catalog[step]["effect"] for step in steps)
-            passes = f"0/{GATE}"
+            passes = "0"
         heading = {
             "prep": "Preparation and supply checkpoints",
             "pair": "Overlapping checkpoint pairs",
@@ -294,9 +293,9 @@ def issue_body(spec, suite_path=None):
 
 **Last verified** TODO Record the tested revision, results, evidence and blockers. At kickoff, distinguish scaffolding from gameplay.
 
-**Next assignment** Declare `dependencyScopes` for `{first['id']}` and wire its fixture and adapter for `{spec['script']}`. Resolve the coverage matrix before running the cohort.
+**Next assignment** Observe `{first['id']}` in local gameplay, then write its checkpoint and fault cases. Declare `dependencyScopes` and wire the cases to the adapter for `{spec['script']}`.
 
-**Acceptance criteria** Require {GATE} independent passes in one fresh campaign per checkpoint and pair. Record expected blocks separately.
+**Acceptance criteria** Verify the clean control and every applicable case and planned variant in a fresh campaign on matching checkpoint inputs. Record expected blocks separately.
 
 - **Entry** {first['entry']}
 - **Effect** {first['effect']}
@@ -325,6 +324,14 @@ Use the normal entry point at `{spec['script']}`.
 {source_links}
 
 Replace this note with links pinned to the published suite, its development branch, and its local setup guide.
+
+## Checkpoint test tasks
+
+Use [observed gameplay](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#write-checkpoint-test-tasks-from-gameplay) to write the tasks below. Link each task to its fixture and scenario IDs in `suite.json`. Include the legal starting state, the exact trigger or fault order, the expected game effect and recovery, and what to prove after reload. Turn new failures into named cases. Give any timing-sensitive repeat an observable purpose.
+
+| Checkpoint or pair | Gameplay evidence | Fixture and trigger | Required effect, recovery and reload proof | Status and receipt |
+| --- | --- | --- | --- | --- |
+| | | | | 🟡 Pending |
 
 ## Item fallback specifications
 
@@ -382,7 +389,7 @@ Link one Markdown report per executed test under `test-reports/`, including the 
 - [ ] Verify there is no scheduled timeout in the script or gameplay harness. Confirm a delayed effect still advances the run.
 - [ ] Declare stage dependencies, check actual SDK calls and record the inputs responsible for each reset. Verify both parents before a pair.
 - [ ] Record the candidate commit, script and helper checksums, engine revision, and receipt links. Update the stage report and the reports for the tests that ran.
-- [ ] Verify all required individual cohorts and adjacent pairs with ten fresh accounts per independent campaign. Record expected blocks separately.
+- [ ] Verify the clean control and every applicable case and planned variant for each required checkpoint and pair. Record expected blocks separately.
 - [ ] Run the local `end-to-end` cohort and verify completion, clean stop or next work cycle, and safe rerun.
 - [ ] Record local readiness and the user-directed Fleet Desk or production verification separately.
 """
@@ -426,7 +433,7 @@ def nonempty_strings(values):
     return isinstance(values, list) and bool(values) and all(text(value) for value in values)
 
 
-def plan(spec, key, seed):
+def plan(spec, key, seed, *, legacy=False):
     validate_spec(spec)
     expected = cohort_layout(spec)
     require(spec.get("version") in (1, 2) and isinstance(spec.get("cohorts"), dict), "Invalid suite manifest")
@@ -482,12 +489,13 @@ def plan(spec, key, seed):
     require(not missing, f"{key} missing I02 cases: {', '.join(sorted(missing))}")
     require(any(row["outcome"] == "pass" and not row["scenarios"] for row in rows),
             f"{key} needs a clean control")
-    passing = [row for row in rows if row["outcome"] == "pass"]
-    target = 1 if key == "end-to-end" else GATE
-    while len(passing) < target:
-        replay = rng.choice(passing)
-        rows.append(replay)
-        passing.append(replay)
+    if legacy and key != "end-to-end":
+        # Reconstruct the original seeds when inspecting or replaying an archived ten-pass campaign.
+        passing = [row for row in rows if row["outcome"] == "pass"]
+        while len(passing) < 10:
+            replay = rng.choice(passing)
+            rows.append(replay)
+            passing.append(replay)
     rng.shuffle(rows)
     seeds = rng.sample(range(1, 2**48), len(rows))
     return [dict(row, seed=row_seed, steps=cohort["steps"]) for row, row_seed in zip(rows, seeds)]

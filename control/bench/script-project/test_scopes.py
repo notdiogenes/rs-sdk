@@ -139,12 +139,13 @@ class ProjectScopesTest(unittest.TestCase):
 
     def test_replay_failure_or_mismatched_inputs_never_qualify(self):
         key, env = 'prepare', {'serverTree': 'one'}
-        ok = dict(cohort=key, gate='pass', campaignSeed=123, verified=10, freshGatePasses=10,
+        ok = dict(cohort=key, gate='pass', campaignSeed=123, verified=3, freshGatePasses=3,
                   failures=0, incomplete=0, unchanged=True, interrupted=False, tickMs=400,
                   expectedBlocks=0, liteBackend='bun', scope=self.scope.identity(key, env))
         self.scope.require_pass(key, ok, env)
         for change in [dict(gate='replay'), dict(failures=1), dict(incomplete=1), dict(expectedBlocks=4),
-                       dict(unchanged=False), dict(interrupted=True), dict(freshGatePasses=9),
+                       dict(unchanged=False), dict(interrupted=True), dict(freshGatePasses=2),
+                       dict(verified=2, freshGatePasses=2),
                        dict(scope=self.scope.identity('work', env)), dict(scope=None)]:
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.scope.require_pass(key, {**ok, **change}, env)

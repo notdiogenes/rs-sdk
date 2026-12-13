@@ -16,7 +16,7 @@ assignees: ""
 
 **Next assignment** TODO Name one task, the affected files and the checkpoint or source to exercise.
 
-**Acceptance criteria** TODO Specify the entry state, required effects, test gate and any user-requested stopping point.
+**Acceptance criteria** TODO Specify the entry state, required effects and any user-requested stopping point. Verify the clean control and every applicable case and planned variant in a fresh campaign on matching checkpoint inputs. Record expected blocks separately.
 
 **Remaining work** TODO Rank open fallbacks and other tasks. Link dependencies, source cases and reports.
 
@@ -37,6 +37,14 @@ Describe the script, supported options, observable finish condition, and user-re
 ## Context and sources
 
 Link the normal entry point, catalog and finish rules, relevant game sources, audit replays and the published project suite. Follow the [handoff requirements](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#mandatory-agent-handoff) for both manual and generated issues.
+
+## Checkpoint test tasks
+
+Use [observed gameplay](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#write-checkpoint-test-tasks-from-gameplay) to write the tasks below. Link each task to its fixture and scenario IDs in `suite.json`. Include the legal starting state, the exact trigger or fault order, the expected game effect and recovery, and what to prove after reload. Turn new failures into named cases. Give any timing-sensitive repeat an observable purpose.
+
+| Checkpoint or pair | Gameplay evidence | Fixture and trigger | Required effect, recovery and reload proof | Status and receipt |
+| --- | --- | --- | --- | --- |
+| | | | | 🟡 Pending |
 
 ## Item fallback specifications
 
@@ -63,19 +71,19 @@ Use [scoped validation](https://github.com/notdiogenes/rs-sdk/blob/main/docs/age
 
 | Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence | Stage report |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| | 🟡 Pending | prep | | | 0/10 | 0 | 0 | — | — |
+| | 🟡 Pending | prep | | | 0 | 0 | 0 | — | — |
 
 ### Quest or activity stages
 
 | Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence | Stage report |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| | 🟡 Pending | | | | 0/10 | 0 | 0 | — | — |
+| | 🟡 Pending | | | | 0 | 0 | 0 | — | — |
 
 ### Overlapping checkpoint pairs
 
 | Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence | Stage report |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| | 🟡 Pending | pair | | | 0/10 | 0 | 0 | — | — |
+| | 🟡 Pending | pair | | | 0 | 0 | 0 | — | — |
 
 ### Completion and rerun
 
@@ -110,6 +118,6 @@ Link one Markdown report per executed test for this script, using `test-reports/
 - [ ] Verify there is no scheduled timeout in the script or gameplay harness. Confirm a delayed effect still advances the run.
 - [ ] Declare stage dependencies, check actual SDK calls and record the inputs responsible for each reset. Verify both parents before a pair.
 - [ ] Record candidate checksums and local receipts. Update the stage report and the reports for the tests that ran.
-- [ ] Verify all required individual cohorts and adjacent pairs.
+- [ ] Verify the clean control and every applicable case and planned variant for each required checkpoint and pair. Record expected blocks separately.
 - [ ] Verify end-to-end completion and a safe rerun.
 - [ ] Record local and user-directed release verification.
