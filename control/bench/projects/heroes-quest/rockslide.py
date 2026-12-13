@@ -209,6 +209,71 @@ def verify(case, initial, live, events, code):
     return dict(outcome='pass', checks=checks, faults=faults, handoffs=handoffs)
 
 
+def empty_recovery(case):
+    f = case['fixture']
+    return len(case['steps']) == 1 and f.get('deaths') == 1 and not f.get('banked')
+
+
+def verify_empty_recovery(case, initial, live, events, trace, trigger, retained, cut, code):
+    from collections import Counter
+    from signal import SIGTERM
+    from eel_probes import funding_event
+
+    assert code in (143, -SIGTERM)
+    hit, zero, spawn = [row for row in trace if row['event'] not in ('entry', 'stock')]
+    assert [row['event'] for row in (hit, zero, spawn)] == ['death', 'zero-hp', 'respawn']
+    assert hit['skulled'] == case['fixture']['skull'] and not spawn['skulled']
+    assert hit['hp'] > 0 == zero['hp'] and spawn['hp'] > 0
+    assert hit['tick'] == zero['tick'] < spawn['tick'] and not any(row['bank'] for row in trace)
+    assert ice_death.pack(hit) == ice_death.pack(zero) == ice_death.pack(initial)
+    assert all(row['stage'] == 1 and row['qp'] == 55 for row in trace)
+    assert spawn['level'] == 0 and max(abs(spawn['x']-3221), abs(spawn['z']-3218)) <= 2
+    assert ice_death.pack(spawn) == retained and not spawn['equipment']
+    fault, death, respawn = (ice_dialog.single(events, event) for event in
+                             (trigger, 'heroes-death', 'heroes-respawn'))
+    old, new = initial['player']['lifeId'], live['player']['lifeId']
+    assert fault['lifeId'] == death['lifeId'] == respawn['previousLife'] == old != new == respawn['lifeId']
+    assert not fault['dispatched'] and ice_death.pack(fault['state']) == ice_death.pack(hit)
+    assert tile(fault['state']) == [hit['x'], hit['z'], hit['level']]
+    assert death['state']['player']['hp'] == 0 < respawn['state']['player']['hp']
+    assert ice_death.pack(respawn['state']) == retained
+    assert tile(respawn['state']) == [spawn['x'], spawn['z'], spawn['level']]
+    assert not any(e['kind'] == 'action' and e['outcome'] == 'dispatched'
+                   and death['state']['tick'] <= e['before']['tick'] < respawn['state']['tick'] for e in events)
+    span = events[events.index(respawn)+1:events.index(cut)+1]
+    accepted = ice_dialog.single(span, 'heroes-accepted')
+    kit = ice_dialog.single(span, 'heroes-ice-kit')
+    assert accepted['lifeId'] == kit['lifeId'] == new and accepted['journal'] == 'in-progress'
+    assert ice_death.pack(kit['state']) == retained
+    pick, = [e for e in span if e['name'] == 'requirement-satisfied' and e.get('goal') == 'pickaxe']
+    food, = [e for e in span if e['name'] == 'requirement-source'
+             and e.get('goal') == 'food' and e['source'] == 'baker']
+    assert pick['itemId'] in ice.PICKS and ice_death.pack(food['state'])[pick['itemId']] == 1
+    replacement = Counter()
+    if retained[pick['itemId']]:
+        assert pick['source'] == 'pack'
+    else:
+        gain, = [e for e in span if e['name'] == 'requirement-source-outcome'
+                 and e.get('goal') == 'pickaxe' and e['acquired']]
+        assert gain['acquired'] == 1 and gain['itemId'] == pick['itemId']
+        replacement[pick['itemId']] = 1
+    tick = cut['state']['tick']
+    assert funding_event(cut) and cut['before'] == 0 and cut['target'] == 55 * (8 - retained[379])
+    assert pick['state']['tick'] <= food['state']['tick'] < tick <= live['tick']
+    assert ice_death.pack(live) == retained + replacement + Counter({995: cut['after']})
+    assert not live['equipment'] and live['player']['hp'] > 0 and not live['player']['isDead']
+    assert live['questJournal'] == initial['questJournal'] and live['questPoints'] == initial['questPoints'] == 55
+    proof = dict(tick=tick, boundary='recovery-funding', lifeId=new, previousLife=old,
+                 death=death['state']['tick'], respawn=respawn['state']['tick'],
+                 lost=dict(ice_death.pack(hit)-retained), retained=dict(retained), emptyBank=True,
+                 source=cut['source'], foodSource=food['source'], gained=cut['after'],
+                 target=cut['target'], pickaxe=pick['itemId'], pickaxeSource=pick['source'])
+    return dict(outcome='pass', checks={'handoff-1': proof},
+                faults={'C01': proof, 'I02': proof},
+                handoffs=[dict(step=case['steps'][0], tick=tick, evidence=proof)],
+                plannedStops={'1': dict(exit=code, tick=tick, boundary='recovery-funding')})
+
+
 def exercise(game, case, initial):
     start(case, initial)
     f = case['fixture']
@@ -228,7 +293,12 @@ def exercise(game, case, initial):
             env['RS_HEROES_SLIDE_DEATHS'] = str(f['deaths'])
         preloads.append(HERE / 'rockslide-faults.ts')
     lite = game.lite
-    code = game.start_script(ice.SCRIPT, env=env, preload=preloads).wait()
+    controller = game.start_script(ice.SCRIPT, env=env, preload=preloads)
+    cut = None
+    if empty_recovery(case):
+        from eel_probes import wait_for_recovery_funding
+        cut = wait_for_recovery_funding(game, controller)
+    code = controller.wait()
     events = ice.records(game.directory / 'task.log')
     if fault == 'restart':
         assert case['steps'] == ['rockslide'] and code == 143 and lite.poll() is None
@@ -244,6 +314,16 @@ def exercise(game, case, initial):
         events += resumed
     assert game.lite is lite and lite.poll() is None
     live = game.state()
+    if cut:
+        from collections import Counter
+        import json
+
+        prefix = '[ice-death] '
+        trace = [json.loads(row[len(prefix):]) for row in (game.directory/'engine.log').read_text().splitlines()
+                 if row.startswith(prefix)]
+        retained = Counter() if f['skull'] else Counter({1275: 1, 379: 2})
+        assert fault == 'death' and tile(ice_dialog.single(events, 'heroes-slide-fault')['state']) == WEST
+        return verify_empty_recovery(case, initial, live, events, trace, 'heroes-slide-fault', retained, cut, code)
     result = verify(case, initial, live, events, code)
     if fault == 'restart':
         assert live['inventory'] == committed['inventory'] and live['equipment'] == committed['equipment']

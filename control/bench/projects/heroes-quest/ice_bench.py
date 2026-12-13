@@ -327,5 +327,10 @@ def reload(game, case, live, reloaded):
         verify_pickaxe_reload(case, live, reloaded, stage)
     if group == 'death':
         from ice_death import verify_ice_reload
-        verify_ice_reload(case, live, reloaded)
+        from rockslide import empty_recovery
+
+        if case['steps'] == ['rockslide'] and empty_recovery(case):
+            assert live['questJournal'] == reloaded['questJournal'] and check['questPoints'] == 55
+        else:
+            verify_ice_reload(case, live, reloaded)
     return {'saved-checkpoint': check}

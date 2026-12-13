@@ -2,6 +2,8 @@
 from collections import Counter
 import json
 from pathlib import Path
+from local_game import LocalGame, checkpoint_bytes, read_json, wait_for
+from suite import require
 
 from dungeon_cases import ENTRY, KEY, TOP, BELOW, EAST as PRISON
 from eel_finish_cases import KIT, GATE, FISH, COOK, STEPS, EAST, WEST, seed
@@ -16,13 +18,45 @@ from ice_lair import named
 from rockslide import tile
 
 HERE = Path(__file__).resolve().parent
-reload = eel.reload
+def reload(game, case, live, reloaded):
+    from rockslide import empty_recovery
+    from world import saved_stage
+
+    if case['steps'] != [GATE] or not empty_recovery(case):
+        return eel.reload(game, case, live, reloaded)
+    assert saved_stage(game.directory/'checkpoint.sav') == 1
+    saved = ice.inspect(reloaded, 1)
+    assert ice.inspect(live, 1) == saved and saved['questPoints'] == 55
+    assert live['questJournal'] == reloaded['questJournal']
+    return {'saved-checkpoint': saved}
+
+
+class EelFinishGame(eel.EelGame):
+    def reload(self):
+        if self.case['steps'][-1] != GATE:
+            return super().reload()
+        # Aggressive dragons may keep the exact gate landing in combat.
+        # Save the verified tile using the disposable world's native shutdown.
+        previous = self.save.stat()
+        engine = self.checkpoint_engine
+        require(engine.poll() is None and self.lite.poll() is None, 'Gate disconnected before checkpoint')
+        engine.terminate()
+        require(engine.wait(timeout=60) == 0, 'Gate engine failed to shut down cleanly')
+        self.lite.wait(timeout=30)
+        data = checkpoint_bytes(self.save, previous)
+        require(data, 'Missing fresh gate save')
+        (self.directory / 'checkpoint.sav').write_bytes(data)
+        restarted = LocalGame._spawn(self, *self.engine_start, 'reload-engine.log')
+        version = wait_for(lambda: read_json(f'http://127.0.0.1:{self.web_port}/api/version'),
+                           (restarted,), 60, 'Gate engine did not restart')
+        require(version == self.version, 'Engine version changed on gate restart')
+        return self.attach('reload-lite.log')
 
 
 def create_game(case, *args):
     if case['steps'] not in STEPS or (case.get('fixture') or {}).get('group')!='eel-finish':
         raise ValueError('Pending unsupported eel site or handoff: '+case['id'])
-    game = eel.EelGame(*args)
+    game = EelFinishGame(*args)
     game.case = case
     return game
 
@@ -467,7 +501,15 @@ def exercise(game, case, initial):
     mode = case['fixture'].get('fault','')
     preloads = [HERE/'stale.ts'] if mode.endswith('-stale') else [HERE/'eel-finish-faults.ts'] if mode else []
     lite = game.lite
-    code = game.start_script(ice.SCRIPT,env=eel.environment(game),preload=preloads).wait()
+    controller = game.start_script(ice.SCRIPT,env=eel.environment(game),preload=preloads)
+    cut = None
+    if mode == 'gate-death' and case['steps'] == [GATE]:
+        from rockslide import empty_recovery
+        from eel_probes import wait_for_recovery_funding
+
+        if empty_recovery(case):
+            cut = wait_for_recovery_funding(game, controller)
+    code = controller.wait()
     events = ice.records(game.directory/'task.log')
     restart = mode.endswith('-restart')
     if restart:
@@ -485,6 +527,15 @@ def exercise(game, case, initial):
     def records(prefix):
         return [json.loads(line[len(prefix):]) for line in lines if line.startswith(prefix)]
 
+    if cut:
+        from rockslide import verify_empty_recovery
+
+        fault = single(events, 'heroes-dungeon-fault')
+        assert fault['fault'] == 'gate-death' and tile(fault['state']) == EAST
+        assert (fault['id'], fault['itemId']) == (2623, 1590)
+        retained = Counter() if case['fixture']['skull'] else Counter({379: 3})
+        return verify_empty_recovery(case, initial, game.state(), events, records('[heroes-eel] '),
+                                     'heroes-dungeon-fault', retained, cut, code)
     result = verify(case,initial,game.state(),events,records('[heroes-eel] '),records('[heroes-gloves] '),
                     records('[heroes-feather] '),code)
     if restart:
