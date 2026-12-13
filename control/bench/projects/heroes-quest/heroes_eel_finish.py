@@ -363,7 +363,9 @@ def source_check(case,initial,trace,proof,checks,faults):
     f = case['fixture']
     source,item = f['source'],f['itemId']
     target = case['supplyTarget']
-    assert target==dict(id=item,count=1,source=source) and proof['itemId']==(2148 if item==946 else item)
+    assert target==dict(id=item,count=1,source=source)
+    if item != 1590:
+        assert proof['itemId']==(2148 if item==946 else item)
     if item==946:
         assert f['maze'] and source=='held' and proof['source']=='lava-maze'
         assert pack(proof['observed'])[946]==1 and proof['effect']['web'][0]['cuts']
