@@ -2,7 +2,7 @@
 
 ## Agent handoff — start here
 
-Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next assignment. Resume [codex/heroes-quest](https://github.com/notdiogenes/rs-sdk/tree/codex/heroes-quest) from the [main baseline](https://github.com/notdiogenes/rs-sdk/commit/3e71c9c502148211f63162df9d198a967b346b02).
+Use [Issue #201](https://github.com/notdiogenes/rs-sdk/issues/201) for the current assignment and status. The [source review](stage-reports/201-eel-oil-source-review.md) explains the representative case plan and links the separate offline screen. [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) and its [working branch](https://github.com/notdiogenes/rs-sdk/tree/codex/heroes-quest) preserve the earlier engineering and receipts.
 
 ## Delivery order for 193
 

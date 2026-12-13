@@ -16,7 +16,7 @@ The [queries](../evidence/201-eel-oil-source-queries.json) and [toolkit results]
 | Source | What the offline screen exercised | Pickup or route credit |
 | --- | --- | --- |
 | Empty vial 229, two Entrana piles | Routes to the nearby standing tile `(2808, 3342, 0)` use the Port Sarim ferry and Entrana gangplank. Both exact spawn tiles are flagged as blocked by the toolkit. | Pending normal pickup and route verification. |
-| Seaweed 401, 56 spawn entries | Test the exact spawn tiles under the same Port Sarim transport capabilities. This checks the graph for those tiles. | Candidate inventory only. |
+| Seaweed 401, 56 spawn entries | The exact tiles yielded 38 offline routes, 9 graph misses and 9 blocked tiles. | Candidate inventory only. |
 
 Run the toolkit and inspect the selected case plan from the repository root.
 
