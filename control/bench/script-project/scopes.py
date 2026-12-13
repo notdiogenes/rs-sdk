@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import sys
 
-from suite import cohort_layout, load, plan, require, validate_spec
+from suite import cohort_layout, load, load_suite, plan, require, validate_spec
 
 TOOLS = Path(__file__).resolve().parent
 RUNNER = ('main.py', 'suite.py', 'local_game.py', 'seed.ts', 'logout.ts')
@@ -77,6 +77,14 @@ def python_init(path):
     return fingerprint(ast.dump(module))
 
 
+def qualification_inputs(item):
+    if item.get("sourceCoverage") != "behavior":
+        return item
+    sources = [{k: v for k, v in source.items() if k != "pickupEvidence"}
+               for source in item["sources"] if "case" in source]
+    return dict(item, sources=sources)
+
+
 def fragments(spec, key):
     """Separate fixture definitions to explain which source, fault or transition changed."""
     cohort = spec['cohorts'][key]
@@ -86,14 +94,16 @@ def fragments(spec, key):
         result['case/' + key + '/' + case['id']] = fingerprint(case)
     for item in spec.get('itemFallbacks', []):
         if item['cohort'] == key:
-            result[f"fallback/{key}/{item['itemId']}"] = fingerprint(item)
+            item = qualification_inputs(item)
+            if item["sources"]:
+                result[f"fallback/{key}/{item['itemId']}"] = fingerprint(item)
     return result
 
 
 class Scopes:
     def __init__(self, suite, candidate, runtime=None, keys=None, *, spec=None, tools=TOOLS):
         self.suite = suite.resolve()
-        self.spec = spec if spec is not None else load(suite)
+        self.spec = spec if spec is not None else load_suite(suite)
         spec = self.spec
         validate_spec(spec)
         self.policy = spec['dependencyScopes']
@@ -181,8 +191,8 @@ class Scopes:
         relevant = {k: v for k, v in self.inputs[key].items()
                     if not k.startswith(('order/', 'case/', 'fallback/'))
                     and k not in excluded}
-        sources = [item for item in self.spec.get('itemFallbacks', []) if item['cohort'] == key
-                   and any(src['case'] == case['id'] for src in item['sources'])]
+        sources = [qualification_inputs(item) for item in self.spec.get('itemFallbacks', [])
+                   if item['cohort'] == key and any(src.get('case') == case['id'] for src in item['sources'])]
         return fingerprint([relevant, case, sources])
 
     def observation(self, key, case, calls):

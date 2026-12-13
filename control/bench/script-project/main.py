@@ -17,7 +17,8 @@ from threading import Event
 import scopes
 from local_game import LocalGame, TICK_MS, digest
 from scopes import checked_paths, hashes
-from suite import ROOT, bootstrap, cohort_layout, issue_body, load, plan, require, validate_handoff, validate_spec, write
+from suite import (ROOT, bootstrap, cohort_layout, issue_body, load, load_suite, plan, require,
+                   validate_handoff, validate_spec, write)
 
 
 def timestamp():
@@ -158,10 +159,13 @@ def campaign(args, spec):
     paths = checked_paths(args.candidate, [spec["script"], *spec.get("checksumFiles", [])])
     suite = args.suite.resolve()
     project_files = checked_paths(suite.parent, [suite.name, "adapter.py", *spec.get("adapterFiles", [])])
+    policy_path = suite.with_suffix(".sources.json")
+    if policy_path.is_file():
+        project_files[policy_path.name] = policy_path
     adapter = load_adapter(project_files["adapter.py"])
     scoped = None
     if scopes.active(spec, args.cohort):
-        scoped = scopes.Scopes(suite, args.candidate, bun, [args.cohort])
+        scoped = scopes.Scopes(suite, args.candidate, bun, [args.cohort], spec=spec)
         env = scopes.environment(bun, args.engine)
         if '--' in args.cohort:
             require(getattr(args, 'qualified', None), 'Pass both individual results with --qualified LEFT RIGHT')
@@ -172,6 +176,7 @@ def campaign(args, spec):
     runner_inputs = scoped.runners if scoped else checked_paths(scopes.TOOLS, scopes.RUNNER)
     project_files.update({f"runner/{name}": file for name, file in runner_inputs.items()})
     project_inputs = hashes(project_files)
+    require(load_suite(suite) == spec, "Suite inputs changed during planning")
     checksums = hashes(paths)
     metadata = {
         "cohort": args.cohort, "campaignSeed": seed, "accountTag": secrets.token_hex(3),
@@ -257,6 +262,10 @@ def parser():
             current.add_argument("--world", type=int)
             current.add_argument("--jobs", type=int, default=1)
             current.add_argument("--fixture-seed", type=int)
+    screen = commands.add_parser("screen-sources", help="screen item approaches with the offline navigation graph")
+    screen.add_argument("queries", type=Path)
+    screen.add_argument("--candidate", type=Path, default=ROOT)
+    screen.add_argument("--bun", default="bun")
     return cli
 
 
@@ -264,14 +273,17 @@ def main():
     args = parser().parse_args()
     if args.command == "init":
         print(bootstrap(load(args.spec), args.projects_dir))
+    elif args.command == "screen-sources":
+        subprocess.run([args.bun, str(Path(__file__).with_name("screen-sources.ts")),
+                        str(args.candidate.resolve()), str(args.queries.resolve())], check=True)
     elif args.command == "check-handoff":
-        spec = load(args.suite) if args.suite else None
+        spec = load_suite(args.suite) if args.suite else None
         if spec is not None:
             validate_spec(spec)
         validate_handoff(args.body.read_text(), spec)
         print("Handoff structure verified. Check the branch, evidence and replay commands separately.")
     else:
-        spec = load(args.suite)
+        spec = load_suite(args.suite)
         validate_spec(spec)
         if args.command == "issue":
             print(issue_body(spec, args.suite), end="")
