@@ -99,11 +99,39 @@ def death_proof(case, initial, live, events, trace, queen, bird):
                 I02=dict(replacements=receipts, inbound=passages, gloves=gloves))
 
 
+def glider_recovery(events, end):
+    recovery = single(events, 'travel-shortcut-unconfirmed')
+    arriving = recovery['start']
+    assert arriving['level'] == 0 and max(abs(arriving['x']-2847),abs(arriving['z']-3498)) <= 1
+    assert recovery['destination'] == dict(x=3221,z=3226,level=0)
+    assert 'Sindarpos (White Wolf Mountain) -> Ta Quir Priw' in recovery['message']
+    split = events.index(recovery)
+    before, after = events[:split], events[split+1:]
+    pilot, = [e for e in actions(before,'interactNpc') if (e.get('target') or {}).get('id') == 170]
+    assert tile(pilot['before']) == [2847,3498,0] and pilot['parameters']['optionIndex'] == 1
+    assert pilot['before']['tick'] <= recovery['tick'] < end and actions(after,'walkTo')
+    assert not any(e['parameters'].get('componentId') == 825 for e in actions(events,'clickComponent'))
+    result = dict(pilot=pilot, recovery=recovery)
+    faults = named(before, 'heroes-eel-fault')
+    if faults:
+        fault, = faults
+        assert fault['fault'] == 'oil-glider' and fault['component'] == 825 and fault['success'] is False
+        assert fault['dispatched'] is False and pilot['before']['tick'] <= fault['tick'] <= recovery['tick']
+        assert tile(fault['state']) == [arriving['x'],arriving['z'],0]
+        result['fault'] = fault
+        result['trigger'] = 'injected-departure-rejection'
+    else:
+        result['trigger'] = 'observed-no-departure'
+    return {'I02': result}
+
+
 def verify(case, initial, live, events, trace, queen, bird, end):
     mode = case['fixture'].get('fault', '')
     if mode.endswith('-death'):
         return death_proof(case, initial, live, events, trace, queen, bird)
     assert not queen and not bird and all(r['event'] == 'stock' for r in trace)
+    if mode == 'oil-glider':
+        return glider_recovery(events, end)
     if not mode:
         assert not named(events, 'heroes-eel-fault')
         return {}
@@ -116,13 +144,6 @@ def verify(case, initial, live, events, trace, queen, bird, end):
     assert fault['dispatched'] == (mode in ('oil-restart','rod-restart'))
     rest = events[events.index(fault)+1:]
     proof = dict(fault=fault, completed=end)
-    if mode == 'oil-glider':
-        recovery = single(rest, 'travel-shortcut-unconfirmed')
-        assert fault['component'] == 825 and fault['success'] is False
-        assert recovery['start'] == dict(x=state['player']['x'],z=state['player']['z'],level=0)
-        assert recovery['destination'] == dict(x=3221,z=3226,level=0)
-        assert tick <= recovery['tick'] < end and actions(rest, 'walkTo')
-        return {'I02': dict(proof, recovery=recovery)}
     if mode == 'oil-druid-miss':
         drop = single(rest, 'heroes-eel-drop')
         assert fault['npcId'] == 14 and fault['success'] is False
