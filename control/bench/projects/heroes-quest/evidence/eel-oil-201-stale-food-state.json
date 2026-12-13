@@ -1,0 +1,142 @@
+{
+  "baseline": {
+    "candidate": "4bf0ae698e9b7a9f9777f7a0a4c2fffff9e0e67c",
+    "engine": "4bf0ae698e9b7a9f9777f7a0a4c2fffff9e0e67c",
+    "tickMs": 400,
+    "mode": "baseline",
+    "initial": {
+      "tick": 3,
+      "life": 1,
+      "tile": [
+        3017,
+        3237,
+        0
+      ],
+      "inventory": {
+        "995": 272,
+        "1265": 1,
+        "379": 3
+      },
+      "questPoints": 55,
+      "journal": "in-progress"
+    },
+    "stimulus": {
+      "frozenTick": 140,
+      "paidTick": 146,
+      "before": 272,
+      "after": 275,
+      "ageMs": 11001
+    },
+    "observed": {
+      "tick": 146,
+      "life": 1,
+      "tile": [
+        3018,
+        3239,
+        0
+      ],
+      "inventory": {
+        "995": 275,
+        "1265": 1,
+        "379": 3
+      },
+      "questPoints": 55,
+      "journal": "in-progress"
+    },
+    "seedSha256": "568792c9fdd323eeef48df73af95fc7f43a31fd9066ae9d44626f10eb0308ec2",
+    "auditSha256": "5839385b5530333a33fc055ee13a69b0dd12c3d975e37820409be189aead3a1b",
+    "exit": 1,
+    "outcome": "reproduced",
+    "error": "Food acquisition requires fresh state from the same living player."
+  },
+  "fixed": {
+    "candidate": "5a0a4bde698e463c118bdf6e4dfa0bcb9539cf47",
+    "engine": "5a0a4bde698e463c118bdf6e4dfa0bcb9539cf47",
+    "tickMs": 400,
+    "mode": "fixed",
+    "initial": {
+      "tick": 3,
+      "life": 1,
+      "tile": [
+        3017,
+        3237,
+        0
+      ],
+      "inventory": {
+        "995": 272,
+        "1265": 1,
+        "379": 3
+      },
+      "questPoints": 55,
+      "journal": "in-progress"
+    },
+    "stimulus": {
+      "frozenTick": 139,
+      "paidTick": 143,
+      "before": 272,
+      "after": 275,
+      "ageMs": 11001
+    },
+    "observed": {
+      "tick": 146,
+      "life": 1,
+      "tile": [
+        3010,
+        3239,
+        0
+      ],
+      "inventory": {
+        "995": 275,
+        "1265": 1,
+        "379": 3
+      },
+      "questPoints": 55,
+      "journal": "in-progress"
+    },
+    "seedSha256": "6f1ae7ef6f47ad4aa348af49c179f60318733ff3cf4e7fde5bcb71801851dd53",
+    "auditSha256": "4f50298fe988c383a0cda29432517977d60f056e78fa44b7768b987bcb949783",
+    "exit": 0,
+    "outcome": "pass",
+    "freshTick": 146,
+    "foodTick": 146,
+    "source": "baker",
+    "missingMeals": 5,
+    "checkpointSha256": "283582b5425efd4059c57430bb5e5885218640b2528b48f297f64d2d7033742a",
+    "reloaded": {
+      "tick": 3,
+      "life": 1,
+      "tile": [
+        3010,
+        3239,
+        0
+      ],
+      "inventory": {
+        "995": 275,
+        "1265": 1,
+        "379": 3
+      },
+      "questPoints": 55,
+      "journal": "in-progress"
+    }
+  },
+  "extendedPurchase": {
+    "candidate": "56570664954bdc9ebe68ba22d8e723ad180ada79",
+    "auditSha256": "3029d613b452668c4bfcc882015ad88a6735725422380dbb5ef12a29388a761e",
+    "outcome": "observed-through-bakery-fallback",
+    "freshTick": 148,
+    "purchaseTick": 528,
+    "shop": {
+      "source": "baker",
+      "itemId": 1891,
+      "requested": 5,
+      "acquired": 3,
+      "coinsSpent": 153
+    },
+    "fallback": {
+      "source": "bakery-stall",
+      "before": 6,
+      "requested": 2
+    },
+    "terminal": "stopped-after-verified-source-handoff"
+  }
+}
