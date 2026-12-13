@@ -1,0 +1,1284 @@
+{
+  "cohort": "sarim-return",
+  "candidate": "8b2b611093e855b50b8b61a58502503a84f03302",
+  "engine": "8b2b611093e855b50b8b61a58502503a84f03302",
+  "campaignSeed": 59757316433506,
+  "tickMs": 400,
+  "gate": "fail",
+  "verified": 18,
+  "expectedBlocks": 1,
+  "failures": 3,
+  "incomplete": 0,
+  "freshGatePasses": 0,
+  "scope": {
+    "version": 1,
+    "cohort": "sarim-return",
+    "environment": {
+      "serverTree": "4e74c8fd4e16fcf1a749da85fbe4dc23a499d630",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "7e13aa1d2b3341c553445b455ef9c17b1784b3ac8ca42f2e5976d3bfabf2a2c6",
+    "parents": {}
+  },
+  "fixtures": [
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T13:42:29.342823+00:00",
+      "finishedAt": "2026-12-13T13:43:04.879469+00:00",
+      "saveSha256": "e0baddca4b5b18bc85241370f60041f22feecc3c18a6549c103713858f2742e1",
+      "checkpointSaveSha256": "d9c507fa448ed9b2c70b50a93cff1f8e87c2783e40e7e41d5dc29498b5c014d7",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "return-dialog",
+        "seed": 94403154650356,
+        "outcome": "pass",
+        "scenarios": [
+          "D01"
+        ]
+      },
+      "receiptSha256": "b14b8b796bb06128476d0e4078fe434344b69c1eb524e53a50d354e6cbca6744"
+    },
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T13:42:29.350196+00:00",
+      "finishedAt": "2026-12-13T13:43:09.267087+00:00",
+      "saveSha256": "811517bd1125e64c0f2815a225ce4341fcad0399ce584f0a9028744406a368f7",
+      "checkpointSaveSha256": "16765284b205b7655bbd20eccf79b4c2fa6d9dfd67346566d08fdd16522548b8",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "return-restart",
+        "seed": 191432035865580,
+        "outcome": "pass",
+        "scenarios": [
+          "R01"
+        ]
+      },
+      "receiptSha256": "c37c024d9bfd7f1ee94bb9af105a202637487e325db1cf5a51a173d294edf9bf"
+    },
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T13:42:29.357547+00:00",
+      "finishedAt": "2026-12-13T13:42:52.813836+00:00",
+      "saveSha256": "868171bc3fee1e0f4066cc3eea7eca6af6db44f035539b9f3b9d5a3f24bd80d4",
+      "checkpointSaveSha256": "29c662288e08a70005d7d3abd2efbe5151664fa25d05fd00486c884e43972952",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "return-deck",
+        "seed": 25952790015634,
+        "outcome": "pass",
+        "scenarios": [
+          "Q01"
+        ]
+      },
+      "receiptSha256": "5f4ebf0363a57fefc4fe4ec3ac21c987e53a7d7206a78a07dca7bf8c91a20856"
+    },
+    {
+      "outcome": "fail",
+      "startedAt": "2026-12-13T13:42:52.853993+00:00",
+      "finishedAt": "2026-12-13T14:15:38.274995+00:00",
+      "saveSha256": "03898ac5a8b4e4899b18a0fe08de619e6a7a6740fc1f8d7961b4c37fa1abfed2",
+      "checkpointSaveSha256": null,
+      "reloadChecks": null,
+      "error": "AssertionError",
+      "case": {
+        "id": "return-death-total-empty",
+        "seed": 95715703583160,
+        "outcome": "pass",
+        "scenarios": [
+          "C01",
+          "I02"
+        ]
+      },
+      "receiptSha256": "52e17a8a1431d8074cb0eedb0eb471bb9d7a170188626e2f6770810781c74163",
+      "firstVerifierFailure": {
+        "check": "identical client and engine NPC approach tile",
+        "client": [
+          2836,
+          3335,
+          0
+        ],
+        "engine": [
+          2835,
+          3335,
+          0
+        ]
+      }
+    },
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T13:43:04.917014+00:00",
+      "finishedAt": "2026-12-13T13:43:37.532696+00:00",
+      "saveSha256": "af860c5720c9bc29064ab4c14d975a1c4019a62bf93fffe481fd83d3416784a2",
+      "checkpointSaveSha256": "3e385f1b79118f0edd2a2fd3c17cae11ca5ee554c2853b2b4dcd10fb1f3f6d0b",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "return-stale",
+        "seed": 38382585879648,
+        "outcome": "pass",
+        "scenarios": [
+          "R02"
+        ]
+      },
+      "receiptSha256": "01b7cf3c0e6c9906a324189b4c4baaf3d9d4be6f1b8f18980ae7dcbc7cf5c5ac"
+    },
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T13:43:09.304643+00:00",
+      "finishedAt": "2026-12-13T13:46:49.081837+00:00",
+      "saveSha256": "e7eea55631058fad28d534ff1750a6a3b1b17dae87bb4072c27cd7bb10781dec",
+      "checkpointSaveSha256": "1de3aaaad283b7c628727910562c97577f4020f58991cb7c9f61f0ba21805b4e",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 4,
+          "meals": 3,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 0,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              3
+            ],
+            [
+              1583,
+              1
+            ]
+          ],
+          "worn": [],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "return-death-partial-bank",
+        "seed": 237512107327789,
+        "outcome": "pass",
+        "scenarios": [
+          "C01",
+          "I02"
+        ]
+      },
+      "receiptSha256": "ec8cfc17e99b4fac80454e795bf3ba2377efabcaae96f3deff40d14f3b55211c"
+    },
+    {
+      "outcome": "fail",
+      "startedAt": "2026-12-13T13:43:37.589274+00:00",
+      "finishedAt": "2026-12-13T14:15:21.761602+00:00",
+      "saveSha256": "c534aa03eadf0f99352c36bf329b7533c00141239b2bedd82da21efccf956fca",
+      "checkpointSaveSha256": null,
+      "reloadChecks": null,
+      "error": "AssertionError",
+      "case": {
+        "id": "return-death-partial-empty",
+        "seed": 66387068989996,
+        "outcome": "pass",
+        "scenarios": [
+          "C01",
+          "I02"
+        ]
+      },
+      "receiptSha256": "0fada7cd683965c8937ed1a99940467ea1b47ef4caa414bcc6b501568f931a8c",
+      "firstVerifierFailure": {
+        "check": "identical client and engine NPC approach tile",
+        "client": [
+          2836,
+          3335,
+          0
+        ],
+        "engine": [
+          2835,
+          3335,
+          0
+        ]
+      }
+    },
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T13:46:49.248083+00:00",
+      "finishedAt": "2026-12-13T13:47:21.152871+00:00",
+      "saveSha256": "8e03efd5bfa5b084aeeb187349fdd4e54fc67f7b876ca53b6549a6f459723df1",
+      "checkpointSaveSha256": "b5a889ce25cb9eb91bf9abcdc937fde7f4471bbdac835fa1135b951c89bb748d",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "clean",
+        "seed": 77420331932973,
+        "outcome": "pass",
+        "scenarios": []
+      },
+      "receiptSha256": "748a31cbc0f97ff1cb4f456408cc8df90ba393e38e7000df7f6efd37d0b043d3"
+    },
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T13:47:21.250287+00:00",
+      "finishedAt": "2026-12-13T13:47:54.344287+00:00",
+      "saveSha256": "170702aa081a954f50969e3b1bc47f37f65a6afa21b90858a436d138e6d09e80",
+      "checkpointSaveSha256": "56db803e418b7b19162b1f441c94ef4d53aa156cdca5c6e2a6b5ec6d18e768eb",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "return-plank",
+        "seed": 195042764499522,
+        "outcome": "pass",
+        "scenarios": [
+          "N01",
+          "N02"
+        ]
+      },
+      "receiptSha256": "c0610a9a327beb03232b803f5226a099703d648398e4fb444bc42207f8f00f2c"
+    },
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T13:47:54.437899+00:00",
+      "finishedAt": "2026-12-13T13:48:40.953434+00:00",
+      "saveSha256": "00f53a9adc6c0a5ae5f1850275c020c4649617d1ccbbf3c9fd03afb415df8d00",
+      "checkpointSaveSha256": "7af0ce39ac36185399b28dca1c362878ceca66ac5ce2f0ceb420f7c3f0bc74c4",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "return-target",
+        "seed": 21364897685616,
+        "outcome": "pass",
+        "scenarios": [
+          "T01"
+        ]
+      },
+      "receiptSha256": "3548e0543eadced38255cb5388bbbfdd015efacfd3b2d07acb78565516739b85"
+    },
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T13:48:41.024707+00:00",
+      "finishedAt": "2026-12-13T13:49:21.387695+00:00",
+      "saveSha256": "5033a2e61877fad609b383a34961334db5a8c25d54fb68651eff1fdafcf501cf",
+      "checkpointSaveSha256": "6fdbe5001dfed3aa1fe46df246402ecbb704b91244ec98dc52a30a1d90f07220",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "return-zero",
+        "seed": 234649728703007,
+        "outcome": "pass",
+        "scenarios": [
+          "A01"
+        ]
+      },
+      "receiptSha256": "d0a0ddf76e479dbaf53e52e1214a9ef01011dbd1dd42da72a31f05f3e2dcaa40"
+    },
+    {
+      "outcome": "fail",
+      "startedAt": "2026-12-13T13:49:21.423608+00:00",
+      "finishedAt": "2026-12-13T13:58:00.418143+00:00",
+      "saveSha256": "9ca9ba98e8b2e1ba25bf4f634d9ca195e5d4b473dc763483177d567f47596cdf",
+      "checkpointSaveSha256": null,
+      "reloadChecks": null,
+      "error": "AssertionError",
+      "case": {
+        "id": "return-death-total-bank",
+        "seed": 102467350468477,
+        "outcome": "pass",
+        "scenarios": [
+          "C01",
+          "I02"
+        ]
+      },
+      "receiptSha256": "c4e02e7dd215741e0fcdbb0cca7f2b1307cf23cca3bd6e925f6547d5d133257d",
+      "firstVerifierFailure": {
+        "check": "identical client and engine NPC approach tile",
+        "client": [
+          2836,
+          3335,
+          0
+        ],
+        "engine": [
+          2835,
+          3335,
+          0
+        ]
+      }
+    },
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T13:58:00.683873+00:00",
+      "finishedAt": "2026-12-13T13:58:42.307399+00:00",
+      "saveSha256": "ac8a6c3e71b9574c35a311bb594035cdbe693da175acf6758c25486272948d74",
+      "checkpointSaveSha256": "d7e36ccc5b9f425094863504473f60b0279c28f070a2859d3e1aff1d3f560c91",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "return-rejected",
+        "seed": 73883254015493,
+        "outcome": "pass",
+        "scenarios": [
+          "A01"
+        ]
+      },
+      "receiptSha256": "199917d43cf155b8901e05ea35bf3a3c784cbcaf98066ecc24deebaa77c7f724"
+    },
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T13:58:42.356949+00:00",
+      "finishedAt": "2026-12-13T13:59:52.022257+00:00",
+      "saveSha256": "8f35f125e72bf8948ced9278f33bebb6a96013396cbecbf99e2f156530126fec",
+      "checkpointSaveSha256": "26db49f6d38db12eccce869f602d270a4500c7b9b41b7ea21a99a922594b0a90",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "i1583-return-loss",
+        "seed": 201235934140081,
+        "outcome": "pass",
+        "scenarios": [
+          "I02"
+        ]
+      },
+      "receiptSha256": "70946dfdced0debdf776e7d9ae399e405fa283b8756e19330246b15f98003376"
+    },
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T13:59:52.233297+00:00",
+      "finishedAt": "2026-12-13T14:00:17.427506+00:00",
+      "saveSha256": "f0452e90899c523fefb2893b7b55d2529fa0721095914b4df4cd8cf8e7913aae",
+      "checkpointSaveSha256": "f1c12109dca89ba55bb781506cd73dc7fc12a0da3c3e4eb8cc3e41612d4e62f9",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "return-shore",
+        "seed": 158676175579062,
+        "outcome": "pass",
+        "scenarios": [
+          "Q01"
+        ]
+      },
+      "receiptSha256": "2382ef51eaa8022cf9a91809bed3db63b34a2b50225455e9673803e427dec507"
+    },
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T14:00:17.484635+00:00",
+      "finishedAt": "2026-12-13T14:00:52.410633+00:00",
+      "saveSha256": "93c13c09977022c05c902c64fa96f9f03c4009adf677a4c0030afa41319ce3ba",
+      "checkpointSaveSha256": "bfc4d6f40e0bd6481e826557eaf7998da4e00da145b84939d16c363399666ff5",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 26,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              995,
+              12
+            ],
+            [
+              1511,
+              14
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "feather-room-2",
+        "seed": 206725796106768,
+        "outcome": "pass",
+        "scenarios": [
+          "I01"
+        ]
+      },
+      "receiptSha256": "5deba0243658e82c6ca3c87af7305b98aff57b6fd22ae363b310f4dab3d76522"
+    },
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T14:00:52.500178+00:00",
+      "finishedAt": "2026-12-13T14:01:24.344613+00:00",
+      "saveSha256": "e00f26bd384dfbc44d2f21f73f7329895c5335ca5247247d64e602c3abb0ad55",
+      "checkpointSaveSha256": "28aa92fcbed22b8a6673dd3a736699d8c270d6b879fe3ddb355c9313c784edf3",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 28,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              995,
+              12
+            ],
+            [
+              1511,
+              16
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "feather-room-0",
+        "seed": 49113358933820,
+        "outcome": "pass",
+        "scenarios": [
+          "I01"
+        ]
+      },
+      "receiptSha256": "79f908a3c768589c87bf65658db76e3821f260fbb4f0797cfae4fe5dd95e4152"
+    },
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T14:01:24.393421+00:00",
+      "finishedAt": "2026-12-13T14:01:55.715684+00:00",
+      "saveSha256": "73a9f4f60c3c246d095f75f2b34eaef7d812c43bd5d919dc81c89ab0dfef7728",
+      "checkpointSaveSha256": "2bb20127e0bfbf8cabf4e86338fba58781ade5f542730af209906409c814c04b",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 28,
+          "meals": 0,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              1583,
+              1
+            ],
+            [
+              2149,
+              27
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "return-protected",
+        "seed": 207213217168381,
+        "outcome": "pass",
+        "scenarios": [
+          "I01"
+        ]
+      },
+      "receiptSha256": "0017a16ed08ba84e467203eba06f15a78bbc4e5dfe7305a47385bd8417d5c368"
+    },
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T14:01:55.760984+00:00",
+      "finishedAt": "2026-12-13T14:02:44.743768+00:00",
+      "saveSha256": "c5dba603b6c10c4542434f7d3a148b4635da40f9f9cac112ebab0c69b240f287",
+      "checkpointSaveSha256": "f9864db797c33fbc9da3a09454f8f20f748429ccb1ec4488aa5f48e534878b78",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "return-from-bird",
+        "seed": 246454695031167,
+        "outcome": "pass",
+        "scenarios": [
+          "Q01"
+        ]
+      },
+      "receiptSha256": "2f4a3ca8e52f7c789a8060e73306c0ff309397520ee13443a4254fe0e7a43692"
+    },
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T14:02:44.866469+00:00",
+      "finishedAt": "2026-12-13T14:03:18.244631+00:00",
+      "saveSha256": "a0967586e0572ec5ba6f7e877c24c0508a343e243631b028ae517c721149f750",
+      "checkpointSaveSha256": "df45d3fccc631d039b2767393841e52eff8192f45ad64a8fa8b241474eede599",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 27,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              995,
+              12
+            ],
+            [
+              1511,
+              15
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "feather-room-1",
+        "seed": 65616146582214,
+        "outcome": "pass",
+        "scenarios": [
+          "I01"
+        ]
+      },
+      "receiptSha256": "908b6317671a5758d9861cfa22a5603ca2027fc1f02f8a1d7de41cb95a730a0b"
+    },
+    {
+      "outcome": "block",
+      "startedAt": "2026-12-13T14:03:18.323952+00:00",
+      "finishedAt": "2026-12-13T14:03:36.852383+00:00",
+      "saveSha256": "04569538323366e093119c561ec6c6ee7c50500c57f4d80a1e84e53967d835bf",
+      "checkpointSaveSha256": "907d7373dcbaa4cc1118cd2001facd1334a02b071ab4b8fe0e7145a305158148",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            2834,
+            3331,
+            1
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "return-inbound-deck",
+        "seed": 82992317817451,
+        "outcome": "block",
+        "scenarios": [
+          "Q01"
+        ]
+      },
+      "receiptSha256": "8e8df4edb40f7896b0bd8e4ef52dead872c2a034c46c09ec4405181ada5e037e"
+    },
+    {
+      "outcome": "pass",
+      "startedAt": "2026-12-13T14:03:36.899134+00:00",
+      "finishedAt": "2026-12-13T14:04:08.460534+00:00",
+      "saveSha256": "a8867151fb89187369bfc26c2e7afd4d04671494982497e2780ce14ba16ef4b8",
+      "checkpointSaveSha256": "76c6dc88a7e30e72c97d7ada8b7c0c6e3af3f988e8b9319cfbaa5f6f6fccd720",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "stage": 1,
+          "journal": "in-progress",
+          "questPoints": 55,
+          "tile": [
+            3048,
+            3234,
+            0
+          ],
+          "slots": 11,
+          "meals": 8,
+          "prayer": 99,
+          "mining": 50,
+          "gloves": 1,
+          "feather": 1,
+          "pickaxe": null,
+          "pack": [
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1584,
+              1
+            ],
+            [
+              2149,
+              1
+            ]
+          ],
+          "worn": [
+            [
+              9,
+              1580
+            ]
+          ],
+          "prayerAtExit": 99
+        }
+      },
+      "error": null,
+      "case": {
+        "id": "i1583-held",
+        "seed": 94547318736432,
+        "outcome": "pass",
+        "scenarios": [
+          "I02"
+        ]
+      },
+      "receiptSha256": "d859bb9ac594fa7b0ade001d5bacb27f0cb9048a06f06928625280f243ef6ba8"
+    }
+  ]
+}
