@@ -17,7 +17,7 @@ The original campaign is pinned to its original inputs. Keep the follow-up recei
 
 ## First-pile ferry replay
 
-[`aba6760`](https://github.com/notdiogenes/rs-sdk/commit/aba6760f720914f969922b7bb99dd76f5e41b71c) ran the 1-case plan at 400 ms. 1 passes, 0 expected refusals, 0 failures, 0 incomplete. Fresh qualification credit is 0. Gate `fail`. [Campaign receipt](../evidence/eel-oil-201-campaign-239622659381195-eel-229-spawn-m43-52-0-56-15-aba6760.json)
+[`aba6760`](https://github.com/notdiogenes/rs-sdk/commit/aba6760f720914f969922b7bb99dd76f5e41b71c) ran the 1-case plan at 400 ms. 1 pass, 0 expected refusals, 0 failures, 0 incomplete. Fresh qualification credit is 0. Gate `fail`. [Campaign receipt](../evidence/eel-oil-201-campaign-239622659381195-eel-229-spawn-m43-52-0-56-15-aba6760.json)
 
 [I02](../test-reports/I02.md)
 
@@ -26,3 +26,25 @@ The controller retried Telekinetic Grab after the injected miss and acquired the
 | Fixture | Fixture seed | Result | Observation | Seconds |
 | --- | ---: | --- | --- | ---: |
 | `eel-229-spawn-m43-52-0-56-15` | `78473575683653` | Pass | Observed 1 of item 1582 at tick 454. Reloaded at [3221, 3225, 0] with 55 quest points. | 194.873 |
+
+## Replay of eel-227-fill on 015fa3a
+
+[`015fa3a`](https://github.com/notdiogenes/rs-sdk/commit/015fa3ab6014b89252b0b4f368feb039a46fa180) ran the 1-case plan at 400 ms. 0 passes, 0 expected refusals, 1 failure, 0 incomplete. Fresh qualification credit is 0. Gate `fail`. [Campaign receipt](../evidence/eel-oil-201-campaign-239622659381195-eel-227-fill-015fa3a.json)
+
+[I02](../test-reports/I02.md)
+
+| Fixture | Fixture seed | Result | Observation | Seconds |
+| --- | ---: | --- | --- | ---: |
+| `eel-227-fill` | `44485835809531` | Failed | not enough values to unpack (expected 1, got 0) | 253.498 |
+
+## Verified glider replay
+
+[`8ddaa82`](https://github.com/notdiogenes/rs-sdk/commit/8ddaa8276246f6dba23c051b5a9b30e8d96a9bdb) ran the 1-case plan at 400 ms. 1 pass, 0 expected refusals, 0 failures, 0 incomplete. Fresh qualification credit is 0. Gate `fail`. [Campaign receipt](../evidence/eel-oil-201-campaign-239622659381195-eel-227-fill-8ddaa82.json)
+
+[I02](../test-reports/I02.md)
+
+The fixture suppressed the departure on the White Wolf Mountain approach. The controller recorded the unconfirmed landing and continued from its observed tile on foot. It filled the exact vial, brewed one oil, reached the rod handoff, and verified the saved state after reload. The earlier walking replay on `015fa3a` reached the oil handoff after a native no-departure result. The original verifier required an injected event, so that replay stopped before reload.
+
+| Fixture | Fixture seed | Result | Observation | Seconds |
+| --- | ---: | --- | --- | ---: |
+| `eel-227-fill` | `44485835809531` | Pass | Observed 1 of item 1582 at tick 617. Reloaded at [3221, 3225, 0] with 55 quest points. | 265.986 |
