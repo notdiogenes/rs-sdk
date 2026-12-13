@@ -1807,5 +1807,287 @@
       "expected": "pass",
       "error": "Could not travel to 3221, 3226 on floor 0: Could not confirm Gnome glider Sindarpos (White Wolf Mountain) -> Ta Quir Priw landed at (2465, 3501) on floor 3."
     }
-  ]
+  ],
+  "activeObservation": {
+    "case": "oil-death-total-empty",
+    "terminalReceipt": false,
+    "auditPrefixSha256": "a9236b0488a5b471981a08e1a12299e1e5b2c4d66d6345bb2abb7c2ba41605e2",
+    "auditPrefixBytes": 2063202,
+    "latestPlayer": {
+      "x": 3285,
+      "z": 3213,
+      "plane": 0,
+      "hp": 56,
+      "tick": 7383
+    },
+    "engineInventory": {
+      "tick": 7306,
+      "life": 2,
+      "items": [
+        [
+          995,
+          208
+        ],
+        [
+          1581,
+          1
+        ],
+        [
+          1583,
+          1
+        ],
+        [
+          1891,
+          7
+        ],
+        [
+          1895,
+          1
+        ]
+      ]
+    },
+    "acquisitionAudit": [
+      {
+        "kind": "milestone",
+        "name": "combat-defeat-observed",
+        "tick": 4346,
+        "targetName": "Ice Queen",
+        "targetId": 795,
+        "targetIndex": 4123,
+        "x": 2865,
+        "z": 9954,
+        "hp": 0,
+        "evidence": "zero_hitpoints"
+      },
+      {
+        "kind": "milestone",
+        "name": "combat-kill",
+        "tick": 4348,
+        "targetName": "Ice Queen",
+        "targetId": 795,
+        "targetIndex": 4123,
+        "x": 2865,
+        "z": 9954,
+        "evidence": "server_credit"
+      },
+      {
+        "kind": "milestone",
+        "name": "combat-defeat-observed",
+        "tick": 4985,
+        "targetName": "Entrana Fire Bird",
+        "targetId": 139,
+        "targetIndex": 2147,
+        "x": 2848,
+        "z": 3388,
+        "hp": 0,
+        "evidence": "zero_hitpoints"
+      },
+      {
+        "kind": "milestone",
+        "name": "combat-kill",
+        "tick": 4987,
+        "targetName": "Entrana Fire Bird",
+        "targetId": 139,
+        "targetIndex": 2147,
+        "x": 2848,
+        "z": 3388,
+        "evidence": "server_credit"
+      },
+      {
+        "kind": "milestone",
+        "name": "combat-defeat-observed",
+        "tick": 5412,
+        "targetName": "Druid",
+        "targetId": 14,
+        "targetIndex": 5629,
+        "x": 2899,
+        "z": 3430,
+        "hp": 0,
+        "evidence": "zero_hitpoints"
+      },
+      {
+        "kind": "milestone",
+        "name": "combat-kill",
+        "tick": 5414,
+        "targetName": "Druid",
+        "targetId": 14,
+        "targetIndex": 5629,
+        "x": 2899,
+        "z": 3430,
+        "evidence": "server_credit"
+      },
+      {
+        "kind": "setback",
+        "name": "requirement-source-outcome",
+        "source": "drop-druid",
+        "itemId": 205,
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "kind": "milestone",
+        "name": "combat-defeat-observed",
+        "tick": 5625,
+        "targetName": "Man",
+        "targetId": 3,
+        "targetIndex": 2836,
+        "x": 3224,
+        "z": 3219,
+        "hp": 0,
+        "evidence": "zero_hitpoints"
+      },
+      {
+        "kind": "milestone",
+        "name": "combat-kill",
+        "tick": 5627,
+        "targetName": "Man",
+        "targetId": 3,
+        "targetIndex": 2836,
+        "x": 3224,
+        "z": 3219,
+        "evidence": "server_credit"
+      },
+      {
+        "kind": "setback",
+        "name": "requirement-source-outcome",
+        "source": "drop-man",
+        "itemId": 205,
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "kind": "setback",
+        "name": "requirement-source-outcome",
+        "source": "drop-druid",
+        "itemId": 205,
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "kind": "setback",
+        "name": "requirement-source-outcome",
+        "source": "drop-man",
+        "itemId": 205,
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "kind": "milestone",
+        "name": "combat-defeat-observed",
+        "tick": 6315,
+        "targetName": "Druid",
+        "targetId": 14,
+        "targetIndex": 5629,
+        "x": 2897,
+        "z": 3426,
+        "hp": 0,
+        "evidence": "zero_hitpoints"
+      },
+      {
+        "kind": "setback",
+        "name": "requirement-source-outcome",
+        "source": "drop-druid",
+        "itemId": 205,
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "kind": "milestone",
+        "name": "combat-kill",
+        "tick": 6317,
+        "targetName": "Druid",
+        "targetId": 14,
+        "targetIndex": 5629,
+        "x": 2897,
+        "z": 3426,
+        "evidence": "server_credit"
+      },
+      {
+        "kind": "setback",
+        "name": "requirement-source-outcome",
+        "source": "drop-man",
+        "itemId": 205,
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "kind": "milestone",
+        "name": "combat-defeat-observed",
+        "tick": 7059,
+        "targetName": "Druid",
+        "targetId": 14,
+        "targetIndex": 5629,
+        "x": 2898,
+        "z": 3426,
+        "hp": 0,
+        "evidence": "zero_hitpoints"
+      },
+      {
+        "kind": "milestone",
+        "name": "combat-kill",
+        "tick": 7061,
+        "targetName": "Druid",
+        "targetId": 14,
+        "targetIndex": 5629,
+        "x": 2898,
+        "z": 3426,
+        "evidence": "server_credit"
+      },
+      {
+        "kind": "setback",
+        "name": "requirement-source-outcome",
+        "source": "drop-druid",
+        "itemId": 205,
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      },
+      {
+        "kind": "milestone",
+        "name": "combat-defeat-observed",
+        "tick": 7251,
+        "targetName": "Man",
+        "targetId": 3,
+        "targetIndex": 2836,
+        "x": 3220,
+        "z": 3218,
+        "hp": 0,
+        "evidence": "zero_hitpoints"
+      },
+      {
+        "kind": "milestone",
+        "name": "combat-kill",
+        "tick": 7253,
+        "targetName": "Man",
+        "targetId": 3,
+        "targetIndex": 2836,
+        "x": 3220,
+        "z": 3218,
+        "evidence": "server_credit"
+      },
+      {
+        "kind": "setback",
+        "name": "requirement-source-outcome",
+        "source": "drop-man",
+        "itemId": 205,
+        "before": 0,
+        "after": 0,
+        "outcome": "failed",
+        "reason": "No item gain observed"
+      }
+    ]
+  }
 }
