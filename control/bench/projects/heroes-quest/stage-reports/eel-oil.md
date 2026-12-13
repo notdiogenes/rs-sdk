@@ -17,7 +17,7 @@ The original campaign is pinned to its original inputs. Keep the follow-up recei
 
 ## First-pile ferry replay
 
-[`aba6760`](https://github.com/notdiogenes/rs-sdk/commit/aba6760f720914f969922b7bb99dd76f5e41b71c) ran the 1-case plan at 400 ms. 1 pass, 0 expected refusals, 0 failures, 0 incomplete. Fresh qualification credit is 0. Gate `fail`. [Campaign receipt](../evidence/eel-oil-201-campaign-239622659381195-eel-229-spawn-m43-52-0-56-15-aba6760.json)
+[`aba6760`](https://github.com/notdiogenes/rs-sdk/commit/aba6760f720914f969922b7bb99dd76f5e41b71c) ran the 1-case plan at 400 ms. 1 pass, 0 expected refusals, 0 failures, 0 incomplete. Fresh qualification credit is 0. Gate `replay`. [Campaign receipt](../evidence/eel-oil-201-campaign-239622659381195-eel-229-spawn-m43-52-0-56-15-aba6760.json)
 
 [I02](../test-reports/I02.md)
 
@@ -39,7 +39,7 @@ The controller retried Telekinetic Grab after the injected miss and acquired the
 
 ## Verified glider replay
 
-[`8ddaa82`](https://github.com/notdiogenes/rs-sdk/commit/8ddaa8276246f6dba23c051b5a9b30e8d96a9bdb) ran the 1-case plan at 400 ms. 1 pass, 0 expected refusals, 0 failures, 0 incomplete. Fresh qualification credit is 0. Gate `fail`. [Campaign receipt](../evidence/eel-oil-201-campaign-239622659381195-eel-227-fill-8ddaa82.json)
+[`8ddaa82`](https://github.com/notdiogenes/rs-sdk/commit/8ddaa8276246f6dba23c051b5a9b30e8d96a9bdb) ran the 1-case plan at 400 ms. 1 pass, 0 expected refusals, 0 failures, 0 incomplete. Fresh qualification credit is 0. Gate `replay`. [Campaign receipt](../evidence/eel-oil-201-campaign-239622659381195-eel-227-fill-8ddaa82.json)
 
 [I02](../test-reports/I02.md)
 
