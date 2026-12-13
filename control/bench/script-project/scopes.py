@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import sys
 
-from suite import GATE, cohort_layout, load, plan, require, validate_spec
+from suite import cohort_layout, load, plan, require, validate_spec
 
 TOOLS = Path(__file__).resolve().parent
 RUNNER = ('main.py', 'suite.py', 'local_game.py', 'seed.ts', 'logout.ts')
@@ -195,7 +195,7 @@ class Scopes:
                 and summary.get('unchanged') is True and summary.get('interrupted') is False
                 and summary.get('failures') == summary.get('incomplete') == 0
                 and summary.get('freshGatePasses') == summary.get('verified')
-                and summary.get('verified', 0) >= GATE and summary.get('tickMs') == 400
+                and summary.get('tickMs') == 400
                 and summary.get('liteBackend') == 'bun', f'Missing complete fresh {key} pass')
         rows = plan(self.spec, key, summary['campaignSeed'])
         require(summary['verified'] == sum(c['outcome'] == 'pass' for c in rows)

@@ -36,12 +36,11 @@ class PolicyTest(unittest.TestCase):
         manual = (ROOT / '.github/ISSUE_TEMPLATE/script-project.md').read_text()
         for kind in ('quest', 'activity'):
             draft = issue_body(example(kind))
-            for phrase in ('Use [scoped validation]', '- [ ] Declare stage dependencies'):
+            for phrase in ("Seed a standalone stage", "**Required checks**", "## Stage and pair status"):
                 line = next(row for row in manual.splitlines() if row.startswith(phrase))
                 self.assertIn(line, draft)
-            self.assertIn('--qualified LEFT RIGHT', draft)
-            self.assertNotIn('individual cohorts pass on the same candidate', draft)
-            self.assertIn('dependencyScopes', draft)
+            self.assertEqual(draft.count("## Stage and pair status"), 1)
+
 
     def test_unknown_stages_and_files_are_rejected(self):
         for stage, filename in [('unknown', 'prepare.ts'), ('work', 'untested.ts')]:
@@ -139,12 +138,13 @@ class ProjectScopesTest(unittest.TestCase):
 
     def test_replay_failure_or_mismatched_inputs_never_qualify(self):
         key, env = 'prepare', {'serverTree': 'one'}
-        ok = dict(cohort=key, gate='pass', campaignSeed=123, verified=10, freshGatePasses=10,
+        ok = dict(cohort=key, gate='pass', campaignSeed=123, verified=3, freshGatePasses=3,
                   failures=0, incomplete=0, unchanged=True, interrupted=False, tickMs=400,
                   expectedBlocks=0, liteBackend='bun', scope=self.scope.identity(key, env))
         self.scope.require_pass(key, ok, env)
         for change in [dict(gate='replay'), dict(failures=1), dict(incomplete=1), dict(expectedBlocks=4),
-                       dict(unchanged=False), dict(interrupted=True), dict(freshGatePasses=9),
+                       dict(unchanged=False), dict(interrupted=True), dict(freshGatePasses=2),
+                       dict(verified=2, freshGatePasses=2),
                        dict(scope=self.scope.identity('work', env)), dict(scope=None)]:
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.scope.require_pass(key, {**ok, **change}, env)

@@ -9,6 +9,12 @@ after every assignment and merge, including blocked or interrupted work.
 Follow the [mandatory handoff requirements](docs/agents/script-project.md#mandatory-agent-handoff)
 and preserve the evidence below it.
 
+**Write checkpoint tests from observed gameplay.** Use the
+[checkpoint test task workflow](docs/agents/script-project.md#write-checkpoint-test-tasks-from-gameplay)
+to seed a legal stage entry and capture the trigger, recovery and saved handoff. Qualify each
+checkpoint and pair with its clean control and all applicable suite cases.
+Use extra seeds when the task calls for evidence across timing or other game variation.
+
 **Scope completed test results to their dependencies.** Follow
 [scoped validation](docs/agents/scoped-validation.md) for every new or resumed
 script. Declare checkpoint and fallback inputs. Run the impact comparison

@@ -1,6 +1,6 @@
 ---
 name: Script project
-about: Start a quest or activity script with checkpoint and bench coverage
+about: Develop a quest or activity script stage by stage
 title: "Script project — "
 labels: ""
 assignees: ""
@@ -8,108 +8,71 @@ assignees: ""
 
 ## Agent handoff — start here
 
+**Next assignment** TODO Name one stage and its legal entry state. Seed a disposable local account at that stage, observe the next handoff, and write the controller and suite cases as you learn how it works.
+
+**Goal** TODO State the supported route or options and the observable finish.
+
 **Baseline** TODO Link the canonical branch and verified full 40-character commit SHA.
 
-**Working branch** TODO Name the branch to resume or create, its base and any open PR.
+**Working branch** TODO Name the branch, tested revision and any open PR.
 
-**Last verified** TODO Give the tested revision, outcome, evidence links and blockers. State what is pending at kickoff.
+**Acceptance criteria** TODO Give the expected handoff, saved result and any user-requested stopping point. Verify the clean control and every applicable case and planned variant on matching inputs.
 
-**Next assignment** TODO Name one task, the affected files and the checkpoint or source to exercise.
-
-**Acceptance criteria** TODO Specify the entry state, required effects, test gate and any user-requested stopping point.
-
-**Remaining work** TODO Rank open fallbacks and other tasks. Link dependencies, source cases and reports.
-
-**Local replay** TODO Identify the checkout, working directory, prerequisites, fixture or seed and expected result. Verify the commands on that checkout.
+**Local replay** TODO Give the repository-relative command, prerequisites, fixture or seed, and expected result. Verify it from the named checkout. At kickoff, use a working inspection command and explain what still needs wiring.
 
 ```sh
-# TODO Replace with a working local command and any setup steps.
+# TODO Replace with a working local command.
 ```
 
-**Required checks** Keep structured audit logs from the first checkpoint. Use no scheduled timeout. Prove same-run death and catastrophic loss recovery without relaunch. Isolate every I02 source with higher-priority sources unavailable.
+**Required checks** Keep structured audit logs. Use no scheduled timeout. Prove same-run death and catastrophic loss recovery without relaunch. Isolate each I02 source with higher-priority sources unavailable.
 
-**Update rule** Refresh this section in place after every assignment and merge, including blocked or interrupted work. Preserve prior evidence below.
+**Update rule** Refresh the handoff and status table after every assignment and merge, including interrupted work. Preserve earlier receipts and results in Evidence and history.
 
-## Script goal
+## Stage and pair status
 
-Describe the script, supported options, observable finish condition, and user-requested scope.
+**As of** TODO Give the date and time zone of this snapshot.
 
-## Context and sources
+Use this table as the current status. Add checkpoints as work becomes actionable and link the full plan below. Use **Planned**, **Ready**, **Running**, **Qualified**, **Failed**, **Blocked**, or **Needs recheck**. In **Verified / planned**, count current cases with a verified outcome, including any expected safe blocks. Name outstanding failures or prerequisites in the status or report. Use a dash when a current total is unavailable. Keep exploratory and historical receipts in Evidence and history.
 
-Link the normal entry point, catalog and finish rules, relevant game sources, audit replays and the published project suite. Follow the [handoff requirements](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#mandatory-agent-handoff) for both manual and generated issues.
+| Checkpoint or pair | Status | Required handoff or blocker | Verified / planned | Report |
+| --- | --- | --- | --- | --- |
+| Current stage | Planned | Name the next observed effect | — | — |
 
-## Item fallback specifications
+Seed a standalone stage at its own legal entry. For a pair, [verify both parents on their current inputs](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/scoped-validation.md#decide-what-to-rerun), seed the first stage, and verify both handoffs in one controller invocation. Use each pair row to describe what must carry through the transition.
 
-List every required item, replacement and dependency, including fees, tools and ingredients. Give each usable source a row in priority order. Link the game evidence for eligibility, exclusions and single-source limits. Mark each shared helper **reuse**, **extend** or **new** and link its implementation and regression tests. [Fallback workflow](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#specify-and-test-item-fallbacks) · [Requirement planner](https://github.com/notdiogenes/rs-sdk/blob/main/control/requirements.ts) · [Shared supplies](https://github.com/notdiogenes/rs-sdk/blob/main/control/tasks/supply-requirements.ts)
+## Open test tasks and fallback gaps
 
-| Cohort | Item, ID × count | Shared resolver and limits | Rank and source ID | Prerequisites and proof | Forced condition | I02 case | Required handoff | Status and receipt |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Pending item review | — | — | — | — | — | — | — | 🟡 Pending |
+List the next tasks and unresolved cases. Use one case per observable condition. State what gameplay showed, the seeded starting state, the exact trigger or fault order, and what must pass live and after reload. Link the runnable suite case and its receipt. Give additional seeds a specific timing, combat, contention, or recovery purpose. [Write test tasks from gameplay](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#write-checkpoint-test-tasks-from-gameplay)
 
-If no items are required, replace the pending row with a sourced explanation.
+| Checkpoint and case | Starting state and trigger | Required outcome and reload proof | Status or evidence |
+| --- | --- | --- | --- |
+| | | | |
 
-## Readiness
+Maintain one list of [item sources and dependencies](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#specify-and-test-item-fallbacks). Use stable source IDs. Link each consuming checkpoint to its ranked sources, fixture, and required handoff in the suite. Use the table above for open supply gaps, including the source ID and the condition to force. Test every feasible source with earlier sources unavailable. Keep full eligibility, quantities, dependencies and receipts in the linked source list. Mark shared helpers **reuse**, **extend**, or **new** and link their implementations and regressions.
 
-| Gate | Status | Evidence |
+<details>
+<summary>Item source index</summary>
+
+| Item and ID | Source ID | Shared resolver and eligibility | Checkpoints and ranks |
+| --- | --- | --- | --- |
+| Item review pending | — | — | — |
+
+</details>
+
+## Release status
+
+| Check | Status | Evidence |
 | --- | --- | --- |
-| Local verification | 🟡 Pending | — |
-| Release verification | 🟡 Pending | — |
+| Exploratory gameplay | Planned | — |
+| Local suite qualification | Planned | See Stage and pair status |
+| End-to-end and completed-account rerun | Planned | Full quest start or full activity cycle |
+| Deployment | Planned | Link the deployed revision |
+| Live verification | Planned | Link the observed live outcome |
 
-**Status** · 🟢 Passed the applicable gate · 🟡 Pending, ready, running, or waiting · 🔴 Failed, reset, or blocked
+The full quest run checks integration after stage development. Before release sign-off, verify required stage and pair coverage, known failure replays, the item-source gates, same-run recovery, audit evidence, and safe completion and rerun. Record user-directed release work separately.
 
-Use [scoped validation](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/scoped-validation.md) for every checkpoint. Compare the last passing inputs with the checkout. Keep unchanged results and show the previous count and first changed input on any row needing a rerun. Preserve failures and replays separately. Run a pair with `--qualified LEFT RIGHT` only after both individual results match their own current inputs. Verify both handoffs in one invocation.
+## Evidence and history
 
-### Preparation and supply checkpoints
+Link the pinned suite, controller, game sources, setup, and prior engineering work. Keep history and exploratory results here with their own revision and outcome. Link human-readable stage reports and the underlying test receipts from the current row. A report should say what was tested, what actually happened, and what remains open. Preserve prior receipts when the candidate or inputs change.
 
-| Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence | Stage report |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| | 🟡 Pending | prep | | | 0/10 | 0 | 0 | — | — |
-
-### Quest or activity stages
-
-| Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence | Stage report |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| | 🟡 Pending | | | | 0/10 | 0 | 0 | — | — |
-
-### Overlapping checkpoint pairs
-
-| Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence | Stage report |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| | 🟡 Pending | pair | | | 0/10 | 0 | 0 | — | — |
-
-### Completion and rerun
-
-| Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence | Stage report |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `end-to-end` | 🟡 Pending | lifecycle | | | — | 0 | 0 | — | — |
-
-Link the run JSON in **Evidence** and the Markdown postmortem in **Stage report** on the same row. Use `stage-reports/<cohort-id>.md` for the report. For each test, explain the sourced runtime condition it represents, how the fixture creates it, the expected recovery, and the exact observed outcome. Describe earlier failures, the recorded cause, and what the retest verified.
-
-## Coverage and replay
-
-Link the scenario applicability matrix, known failure fixtures, exact cohort command, and pinned runtime and engine setup.
-
-## Test reports
-
-Link one Markdown report per executed test for this script, using `test-reports/<test-id>.md`. Include the clean control and link each report to the relevant run JSON. Add runs for later checkpoints and pairs to the same report for that test. Keep planned tests marked pending until there is a recorded run.
-
-| Test | Report |
-| --- | --- |
-| Clean control | 🟡 Pending |
-| I02 · Item acquisition and replacement | 🟡 Pending · Link each source receipt in the table above |
-| `N01` or another applicable scenario ID | 🟡 Pending |
-
-## Evidence and readiness
-
-- [ ] Validate the updated handoff with `check-handoff` and verify its local commands on the named checkout.
-- [ ] Verify structured audit logs from entry through recovery, handoffs and terminal outcomes.
-- [ ] Specify every feasible source and its dependencies per item. Reuse shared requirements, add missing sources globally with regression tests and link the changes here.
-- [ ] Pass an `I02` case per source with earlier routes unavailable. Force depleted, missing and short stock, contention and single-source restock where applicable. Verify the exact remaining quantity and the next handoff in the same run. Link receipts for each row.
-- [ ] Prove any no-source block separately. A temporary shortage, a stocked success or an expected block cannot satisfy a fallback case.
-- [ ] Verify death and catastrophic loss recovery in one invocation, including repeated deaths, replacement supplies and the next handoff. Exiting on death fails this check.
-- [ ] Verify there is no scheduled timeout in the script or gameplay harness. Confirm a delayed effect still advances the run.
-- [ ] Declare stage dependencies, check actual SDK calls and record the inputs responsible for each reset. Verify both parents before a pair.
-- [ ] Record candidate checksums and local receipts. Update the stage report and the reports for the tests that ran.
-- [ ] Verify all required individual cohorts and adjacent pairs.
-- [ ] Verify end-to-end completion and a safe rerun.
-- [ ] Record local and user-directed release verification.
+- Published project and suite TODO
