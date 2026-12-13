@@ -134,13 +134,13 @@ def verify(case, initial, live, events, trace, queen, bird, end):
         return dict(I02=dict(proof,retry=packet['before']['tick'],gained=sent['tick']))
     if mode.endswith('-walk'):
         missed = named(rest,'heroes-eel-walk')[0]
-        sent = ferry.actions(rest,'walkTo')[0]
-        assert missed['success'] and tile(missed['state'])==tile(state) and rest.index(missed)<rest.index(sent)
-        assert tick<sent['before']['tick']<end
+        assert missed['success'] and tile(missed['state'])==tile(state)
+        assert (missed['x'], missed['z'], missed['tolerance']) == (fault['x'], fault['z'], fault['tolerance'])
         arrival = next(e for e in named(rest,'heroes-eel-walk')[1:] if e['x']==fault['x'] and e['z']==fault['z']
                        and max(abs(tile(e['state'])[0]-fault['x']),abs(tile(e['state'])[1]-fault['z']))<=e['tolerance'])
-        assert sent['before']['tick']<=arrival['tick']<=end
-        return dict(N01=dict(proof,retry=sent['before']['tick']),N02=dict(stationary=tick,arrival=arrival['tick']))
+        assert arrival['success'] and arrival['lifeId'] == fault['lifeId']
+        assert tick <= missed['tick'] < arrival['tick'] <= end
+        return dict(N01=dict(proof, retryArrival=arrival['tick']), N02=dict(stationary=tick,arrival=arrival['tick']))
     if mode.endswith('-dialog'):
         retry = named(rest,'quest-dialogue-click-retry')[0]
         assert retry['reason']==fault['reason']=='stale_dialog' and retry['pageId']==fault['pageId']
