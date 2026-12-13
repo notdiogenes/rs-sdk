@@ -302,10 +302,10 @@ def exercise(game, case, initial):
         preloads.append(HERE / 'rockslide-faults.ts')
     lite = game.lite
     controller = game.start_script(ice.SCRIPT, env=env, preload=preloads)
-    cut = None
+    funding = None
     if empty_recovery(case):
         from eel_probes import wait_for_recovery_funding
-        cut = wait_for_recovery_funding(game, controller)
+        funding = wait_for_recovery_funding(game, controller)
     code = controller.wait()
     events = ice.records(game.directory / 'task.log')
     if fault == 'restart':
@@ -322,7 +322,7 @@ def exercise(game, case, initial):
         events += resumed
     assert game.lite is lite and lite.poll() is None
     live = game.state()
-    if cut:
+    if funding:
         from collections import Counter
         import json
 
@@ -331,7 +331,7 @@ def exercise(game, case, initial):
                  if row.startswith(prefix)]
         retained = Counter() if f['skull'] else Counter({1275: 1, 379: 2})
         assert fault == 'death' and tile(ice_dialog.single(events, 'heroes-slide-fault')['state']) == WEST
-        return verify_empty_recovery(case, initial, live, events, trace, 'heroes-slide-fault', retained, cut, code)
+        return verify_empty_recovery(case, initial, live, events, trace, 'heroes-slide-fault', retained, funding, code)
     result = verify(case, initial, live, events, code)
     if fault == 'restart':
         assert live['inventory'] == committed['inventory'] and live['equipment'] == committed['equipment']
