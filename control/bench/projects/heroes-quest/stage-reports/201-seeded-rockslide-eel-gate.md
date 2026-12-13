@@ -10,6 +10,8 @@ The walk fixture reached the gate and crossed after the retry. A targeted replay
 
 The scoped verifier confirmed the four prior green rows on the validation branch. The recovery candidate changes their qualification inputs and remains on its own branch.
 
+Rockslide and Eel Gate remain yellow. Interrupted attempts earned no fresh gate credit. The exact walk replay independently earned one saved result.
+
 ## Rockslide · campaign 37610612717576
 
 10 saved passes, 1 expected refusals, 0 failed, 9 without a completed receipt. [Receipts](../evidence/rockslide-201-37610612717576-checkpoint.json) · [Candidate](https://github.com/notdiogenes/rs-sdk/commit/3892baa3bf995400cecd8b14b4672aedee51ac79)
@@ -86,6 +88,15 @@ The scoped verifier confirmed the four prior green rows on the validation branch
 | room-2 | 153476077441161 | pass | eel-gate tick 24. Reloaded at [2923, 9803, 0] with 55 quest points. |
 | gate-stale | 164597337270977 | pass | eel-gate tick 27. Reloaded at [2923, 9803, 0] with 55 quest points. |
 | eel-1590-held | 9952518936808 | pass | eel-gate tick 26. Reloaded at [2923, 9803, 0] with 55 quest points. |
+
+Recovery progress from logs without a verified save
+
+| Case | Native death and respawn ticks | Observed recovery milestones |
+| --- | --- | --- |
+| gate-death-total-bank | death 44, respawn 51 | heroes-sarim-ready (mainland), food-acquisition (bank) |
+| gate-death-total-empty | death 42, respawn 49 | — |
+| gate-death-partial-bank | death 36, respawn 43 | heroes-sarim-ready (mainland) |
+| gate-death-partial-empty | death 62, respawn 69 | — |
 
 ## Eel Gate walk replay · campaign 94903531500273
 
