@@ -26,7 +26,11 @@ def reload(game, case, live, reloaded):
         return eel.reload(game, case, live, reloaded)
     assert saved_stage(game.directory/'checkpoint.sav') == 1
     saved = ice.inspect(reloaded, 1)
-    assert ice.inspect(live, 1) == saved and saved['questPoints'] == 55
+    # The native coin gain can leave a transient dialogue on the live frame.
+    # The reopened save still has to be closed and retain its persistent fields.
+    assert live['modalInterface'] == -1
+    entry = dict(live, dialog=dict(live['dialog'], isOpen=False))
+    assert ice.inspect(entry, 1) == saved and saved['questPoints'] == 55
     assert live['questJournal'] == reloaded['questJournal']
     return {'saved-checkpoint': saved}
 
