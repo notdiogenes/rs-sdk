@@ -61,38 +61,44 @@ export async function eelDungeon(ctx: QuestContext, { fishing = false, exiting =
         return s;
     }
     async function maintain() {
-        let s = await current();
-        if (blocked(s)) return s;
-        if (s.player.hp <= s.player.maxHp * 0.6) {
-            const food = s.inventory.find(i => i.id !== 2149 && mealCount([i]));
-            if (!food) throw new Error('No meal for low health in Taverley dungeon.');
-            const before = s;
-            const eaten = await bot.eatFood(food);
-            await sdk.waitForTicks(3);
-            s = await current();
-            // An incoming hit can cancel the HP gain, and regeneration can
-            // raise HP without a bite. Verify the exact food and cake stage.
-            const next = food.id === 1891 ? 1893 : food.id === 1893 ? 1895 : undefined;
-            const countBefore = countItems(before.inventory, food.id), countAfter = countItems(s.inventory, food.id);
-            const confirmed = s.tick > before.tick && countAfter === countBefore - 1 &&
-                mealCount(s.inventory) === mealCount(before.inventory) - (next ? 0 : 1) &&
-                (!next || countItems(s.inventory, next) === countItems(before.inventory, next) + 1);
-            auditEvent(confirmed ? 'check' : 'setback', 'heroes-eel-heal', { id: food.id, next, countBefore,
-                countAfter, before: before.player.hp, after: s.player.hp, success: eaten.success, confirmed, ...eelFrame(s) });
-            if (!confirmed) throw new Error('Unconfirmed meal in Taverley dungeon.');
-        }
-        if (s.prayers.prayerPoints > 0 && s.prayers.prayerLevel >= PRAYER_LEVELS[melee]! &&
-            !s.prayers.activePrayers[melee] && !blocked(s)) {
-            await bot.activatePrayer(melee);
-            s = await current();
-            if (s.prayers.prayerPoints === 0 && !s.prayers.activePrayers[melee]) {
-                auditEvent('setback', 'heroes-eel-prayer-empty', eelFrame(s));
-                return s;
+        for (;;) {
+            let s = await current();
+            if (blocked(s)) return s;
+            if (s.player.hp <= s.player.maxHp * 0.6) {
+                const food = s.inventory.find(i => i.id !== 2149 && mealCount([i]));
+                if (!food) throw new Error('No meal for low health in Taverley dungeon.');
+                const before = s;
+                const eaten = await bot.eatFood(food);
+                await sdk.waitForTicks(3);
+                s = await current();
+                // An incoming hit can cancel the HP gain, and regeneration can
+                // raise HP without a bite. Verify the exact food and cake stage.
+                const next = food.id === 1891 ? 1893 : food.id === 1893 ? 1895 : undefined;
+                const countBefore = countItems(before.inventory, food.id), countAfter = countItems(s.inventory, food.id);
+                const confirmed = s.tick > before.tick && countAfter === countBefore - 1 &&
+                    mealCount(s.inventory) === mealCount(before.inventory) - (next ? 0 : 1) &&
+                    (!next || countItems(s.inventory, next) === countItems(before.inventory, next) + 1);
+                auditEvent(confirmed ? 'check' : 'setback', 'heroes-eel-heal', { id: food.id, next, countBefore,
+                    countAfter, before: before.player.hp, after: s.player.hp, success: eaten.success, confirmed, ...eelFrame(s) });
+                if (!confirmed) throw new Error('Unconfirmed meal in Taverley dungeon.');
             }
-            if (!s.prayers.activePrayers[melee]) throw new Error('Unconfirmed Protect from Melee in Taverley dungeon.');
-            auditEvent('check', 'heroes-eel-protection', eelFrame(s));
+            if (s.prayers.prayerPoints > 0 && s.prayers.prayerLevel >= PRAYER_LEVELS[melee]! &&
+                !s.prayers.activePrayers[melee] && !blocked(s)) {
+                const result = await bot.activatePrayer(melee);
+                s = await current();
+                if (s.prayers.prayerPoints === 0 && !s.prayers.activePrayers[melee]) {
+                    auditEvent('setback', 'heroes-eel-prayer-empty', eelFrame(s));
+                    return s;
+                }
+                if (!s.prayers.activePrayers[melee]) {
+                    auditEvent('setback', 'heroes-eel-prayer-unconfirmed', { result, ...eelFrame(s) });
+                    await observe(s.tick);
+                    continue;
+                }
+                auditEvent('check', 'heroes-eel-protection', eelFrame(s));
+            }
+            return s;
         }
-        return s;
     }
     async function walkLeg(x: number, z: number, tolerance = 0) {
         for (;;) {
