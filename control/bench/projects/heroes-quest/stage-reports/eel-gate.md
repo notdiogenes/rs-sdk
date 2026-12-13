@@ -62,3 +62,27 @@
 | gate-target | 261112702000875 | pass | eel-gate at tick 24. Reloaded at [2923, 9803, 0] with 55 quest points. |
 | gate-death-total-bank | 36913735821588 | pass | eel-gate at tick 1865. Reloaded at [2923, 9803, 0] with 55 quest points. |
 | gate-stale | 91975044749002 | pass | eel-gate at tick 26. Reloaded at [2923, 9803, 0] with 55 quest points. |
+
+## Issue 201 campaign 89119708663714
+
+**Fresh gate passed.** 17 passes, 0 expected refusals, 0 failures and 0 incomplete. Tested [`e62b384`](https://github.com/notdiogenes/rs-sdk/commit/e62b384a7a0fea02c57b8cedbeacee3609341fb0) at 400 ms. [Campaign receipts](../evidence/eel-gate-201-89119708663714.json)
+
+| Case | Fixture seed | Result | Live and saved outcome |
+| --- | ---: | --- | --- |
+| gate-stale | 83116851913745 | pass | eel-gate at tick 25. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| room-1 | 207054312454684 | pass | eel-gate at tick 41. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-death-total-empty | 209260823079698 | pass | eel-gate at tick 759. Reloaded at [3018, 3238, 0] with 55 quest points. Verified 1 native death and same-invocation recovery. Verified planned stop and resume. |
+| gate-death-total-bank | 4347120725638 | pass | eel-gate at tick 1861. Reloaded at [2923, 9803, 0] with 55 quest points. Verified 2 native deaths and same-invocation recovery. |
+| gate-zero | 85198930097945 | pass | eel-gate at tick 32. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-restart | 174428838527300 | pass | eel-gate at tick 36. Reloaded at [2923, 9803, 0] with 55 quest points. Verified planned stop and resume. |
+| gate-death-partial-empty | 65892601499450 | pass | eel-gate at tick 725. Reloaded at [3014, 3238, 0] with 55 quest points. Verified 1 native death and same-invocation recovery. Verified planned stop and resume. |
+| gate-west | 11997221900016 | pass | eel-gate at tick 25. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-side | 174094415876481 | pass | eel-gate at tick 24. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-rejected | 189210641907174 | pass | eel-gate at tick 29. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-death-partial-bank | 252021944072379 | pass | eel-gate at tick 947. Reloaded at [2923, 9803, 0] with 55 quest points. Verified 1 native death and same-invocation recovery. |
+| gate-walk | 229473575941372 | pass | eel-gate at tick 26. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| room-0 | 272550228901561 | pass | eel-gate at tick 22. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| gate-target | 192787677786866 | pass | eel-gate at tick 43. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| clean | 101267810255332 | pass | eel-gate at tick 23. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| room-2 | 213897124798466 | pass | eel-gate at tick 22. Reloaded at [2923, 9803, 0] with 55 quest points. |
+| eel-1590-held | 210380172478893 | pass | eel-gate at tick 22. Reloaded at [2923, 9803, 0] with 55 quest points. |

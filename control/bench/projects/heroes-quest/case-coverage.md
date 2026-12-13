@@ -23,7 +23,7 @@
 
 | Cohort | Matched / distinct | Pass | Expected refusal | Failed only | Untried | Item sources matched | Saves ready / planned | Missing setup | Latest match |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `preflight` | 15/15 | 10 | 5 | 0 | 0 | — | 15/15 | 0 | [Receipt](evidence/preflight-201-267585029790794.json) |
+| `preflight` | 15/15 | 10 | 5 | 0 | 0 | — | 15/15 | 0 | [Receipt](evidence/preflight-201-182567721840062.json) |
 | `accept` | 14/14 | 14 | 0 | 0 | 0 | — | 14/14 | 0 | [Receipt](evidence/accept-201-193611049249502.json) |
 | `ice-kit` | 27/481 | 27 | 0 | 0 | 454 | 18/462 | 481/481 | 0 | [Receipt](evidence/ice-kit-food-baker-retry193.json) |
 | `rockslide` | 20/20 | 18 | 2 | 0 | 0 | 3/3 | 20/20 | 0 | [Receipt](evidence/rockslide-201-91319868891400.json) |
@@ -38,7 +38,7 @@
 | `eel-entry` | 1/21 | 1 | 0 | 0 | 20 | 0/4 | 21/21 | 0 | [Receipt](evidence/eel-entry-route193.json) |
 | `eel-jail` | 2/20 | 2 | 0 | 0 | 18 | 1/4 | 20/20 | 0 | [Receipt](evidence/eel-jail-route193.json) |
 | `eel-key` | 2/21 | 2 | 0 | 0 | 19 | 1/5 | 21/21 | 0 | [Receipt](evidence/eel-key-route193.json) |
-| `eel-gate` | 17/17 | 17 | 0 | 0 | 0 | 1/1 | 17/17 | 0 | [Receipt](evidence/eel-gate-201-102049406280393.json) |
+| `eel-gate` | 17/17 | 17 | 0 | 0 | 0 | 1/1 | 17/17 | 0 | [Receipt](evidence/eel-gate-201-89119708663714.json) |
 | `eel-fish` | 1/45 | 1 | 0 | 1 | 43 | 0/31 | 20/45 | 25 | [Receipt](evidence/eel-fish-route193.json) |
 | `eel-cook` | 1/20 | 1 | 0 | 0 | 19 | 0/5 | 20/20 | 0 | [Receipt](evidence/eel-cook-route193.json) |
 | `phoenix` | 1/91 | 1 | 0 | 0 | 90 | 0/80 | 11/91 | 80 | [Receipt](evidence/phoenix-route193.json) |
