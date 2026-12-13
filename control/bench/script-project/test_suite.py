@@ -62,25 +62,16 @@ class ScriptSuiteTest(unittest.TestCase):
                 self.assertEqual(set(path.name for path in project.iterdir()),
                                  {"suite.json", "README.md", "ISSUE.md", "adapter.py"})
                 issue = (project / "ISSUE.md").read_text()
-                self.assertIn("Prepared kit → Observed work result", issue)
-                self.assertIn("death and catastrophic loss recovery in one invocation", issue)
+                self.assertIn("same-run death and catastrophic loss recovery", issue)
                 self.assertIn("no scheduled timeout", issue)
-                self.assertIn("## Checkpoint test tasks", issue)
+                self.assertIn("## Open test tasks and fallback gaps", issue)
                 self.assertNotIn("0/10", issue)
-                stage_heading = "Journal and scene stages" if kind == "quest" else "Activity checkpoints"
-                readiness = issue.split("## Readiness\n", 1)[1].split("\n## ", 1)[0]
-                sections = dict(section.split("\n", 1) for section in readiness.split("\n### ")[1:])
-                self.assertIn("| `prepare` | 🟡 Pending | prep |", sections["Preparation and supply checkpoints"])
-                self.assertIn(f"| `work` | 🟡 Pending | {spec['checkpoints'][1]['kind']} |", sections[stage_heading])
-                self.assertIn("| `prepare--work` | 🟡 Pending | pair |", sections["Overlapping checkpoint pairs"])
-                self.assertIn("| `end-to-end` | 🟡 Pending | lifecycle |", sections["Completion and rerun"])
-                for section in sections.values():
-                    self.assertIn("| Evidence | Stage report |", section)
-                    rows = [line for line in section.splitlines() if line.startswith("| `")]
-                    self.assertTrue(rows)
-                    self.assertTrue(all(row.endswith("| — | — |") for row in rows))
-                self.assertIn("`stage-reports/<cohort-id>.md`", issue)
-                self.assertIn("\n## Test reports\n", issue)
+                status = issue.split("## Stage and pair status\n", 1)[1].split("\n## ", 1)[0]
+                self.assertIn("| `prepare` | Planned | Prepared kit |", status)
+                self.assertIn("| `work` | Planned | Observed work result |", status)
+                self.assertIn("| `prepare--work` | Planned |", status)
+                self.assertNotIn("| `work--finish` |", status)
+                self.assertIn("## Release status", issue)
                 with self.assertRaisesRegex(ValueError, "already exists"):
                     bootstrap(spec, Path(scratch))
                 self.assertEqual((project / "ISSUE.md").read_text(), issue)
@@ -94,21 +85,16 @@ class ScriptSuiteTest(unittest.TestCase):
                 self.assertEqual(suite["version"], 2)
                 self.assertEqual(suite["itemFallbacks"], spec["itemFallbacks"])
                 issue = (project / "ISSUE.md").read_text()
-                before = issue.split("## Readiness", 1)[0]
-                self.assertIn("## Item fallback specifications\n", before)
-                section = before.split("## Item fallback specifications\n", 1)[1]
-                rows = [line for line in section.splitlines() if line.startswith("|") and "2309" in line]
+                rows = [line for line in issue.splitlines() if line.startswith("|") and "2309" in line]
                 self.assertEqual(len(rows), 2)
-                self.assertIn("Empty bank &#124; Baker<br>no stock", rows[1])
-                self.assertRegex(issue, r"(?m)^- \[ \] .*I02")
+                self.assertIn("shared-bread", rows[0])
+                self.assertIn("Thieving 5", rows[1])
                 cohort = suite["cohorts"]["prepare"]
                 self.assertEqual(cohort["coverage"]["I02"], "apply")
                 cases = {case["id"]: case for case in cohort["cases"]}
                 self.assertEqual(set(cases), {"clean", "bread-shop", "bread-stall"})
                 for rank, (row, source) in enumerate(zip(rows, spec["itemFallbacks"][0]["sources"]), 1):
-                    for value in ("Bread", "× 1", "prepare", "shared-bread", "Reserve the loaf for payment",
-                                  "Verify the prepared kit", f"{rank}. `{source['id']}`", source["requires"],
-                                  source["case"], "🟡 Pending"):
+                    for value in ("Bread", source["id"], f"`prepare` ({rank})", source["requires"]):
                         self.assertIn(value, row)
                     case = cases[source["case"]]
                     self.assertIsNone(case["fixture"])
@@ -122,13 +108,22 @@ class ScriptSuiteTest(unittest.TestCase):
         spec = specification("activity")
         del spec["itemFallbacks"]
         generated = issue_body(spec)
-        section = template.split("## Item fallback specifications\n", 1)[1].split("## Readiness", 1)[0]
-        self.assertIn("Pending item review", section)
-        self.assertIn("control/tasks/supply-requirements.ts", section)
-        self.assertIn("## Item fallback specifications\n" + section, generated)
-        for phrase in ("add missing sources globally", "I02", "no-source block"):
-            line = next(row for row in template.splitlines() if row.startswith("- [ ]") and phrase in row)
-            self.assertIn(line, generated)
+        section = template.split("## Open test tasks and fallback gaps\n", 1)[1].split("## Release status", 1)[0]
+        self.assertIn("Item review pending", section)
+        self.assertIn("## Open test tasks and fallback gaps\n" + section, generated)
+        self.assertIn("Isolate each I02 source with higher-priority sources unavailable.", generated)
+
+    def test_shared_item_source_lists_each_checkpoint_without_duplicate_rows(self):
+        spec = specification("quest")
+        reused = copy.deepcopy(spec["itemFallbacks"][0])
+        reused["cohort"] = "work"
+        reused["sources"].reverse()
+        spec["itemFallbacks"].append(reused)
+        generated = issue_body(spec)
+        rows = [line for line in generated.splitlines() if line.startswith("| Bread")]
+        self.assertEqual(len(rows), 2)
+        self.assertIn("`prepare` (1), `work` (2)", rows[0])
+        self.assertIn("`prepare` (2), `work` (1)", rows[1])
 
     def test_item_requirements_reject_invalid_quantities_and_ambiguous_sources(self):
         for field, value in (("count", 0), ("count", True), ("count", 1.5), ("itemId", -1),

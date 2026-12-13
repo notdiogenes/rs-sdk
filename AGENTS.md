@@ -11,7 +11,7 @@ and preserve the evidence below it.
 
 **Write checkpoint tests from observed gameplay.** Use the
 [checkpoint test task workflow](docs/agents/script-project.md#write-checkpoint-test-tasks-from-gameplay)
-to capture the starting state, trigger, recovery and saved handoff. Qualify each
+to seed a legal stage entry and capture the trigger, recovery and saved handoff. Qualify each
 checkpoint and pair with its clean control and all applicable suite cases.
 Use extra seeds when the task calls for evidence across timing or other game variation.
 

@@ -36,12 +36,11 @@ class PolicyTest(unittest.TestCase):
         manual = (ROOT / '.github/ISSUE_TEMPLATE/script-project.md').read_text()
         for kind in ('quest', 'activity'):
             draft = issue_body(example(kind))
-            for phrase in ('Use [scoped validation]', '- [ ] Declare stage dependencies'):
+            for phrase in ("Seed a standalone stage", "**Required checks**", "## Stage and pair status"):
                 line = next(row for row in manual.splitlines() if row.startswith(phrase))
                 self.assertIn(line, draft)
-            self.assertIn('--qualified LEFT RIGHT', draft)
-            self.assertNotIn('individual cohorts pass on the same candidate', draft)
-            self.assertIn('dependencyScopes', draft)
+            self.assertEqual(draft.count("## Stage and pair status"), 1)
+
 
     def test_unknown_stages_and_files_are_rejected(self):
         for stage, filename in [('unknown', 'prepare.ts'), ('work', 'untested.ts')]:

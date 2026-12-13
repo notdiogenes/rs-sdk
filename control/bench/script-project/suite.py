@@ -11,8 +11,15 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[3]
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 HANDOFF = "## Agent handoff — start here"
-HANDOFF_FIELDS = ("Baseline", "Working branch", "Last verified", "Next assignment", "Acceptance criteria",
-                  "Remaining work", "Local replay", "Required checks", "Update rule")
+HANDOFF_FIELDS = ("Next assignment", "Goal", "Baseline", "Working branch", "Acceptance criteria",
+                  "Local replay", "Required checks", "Update rule")
+LEGACY_HANDOFF_FIELDS = ("Baseline", "Working branch", "Last verified", "Next assignment",
+                         "Acceptance criteria", "Remaining work", "Local replay", "Required checks", "Update rule")
+ISSUE_SECTIONS = ("Stage and pair status", "Open test tasks and fallback gaps", "Release status",
+                  "Evidence and history")
+STATUS_HEADER = "| Checkpoint or pair | Status | Required handoff or blocker | Verified / planned | Report |"
+STATUSES = ("Planned", "Ready", "Running", "Qualified", "Failed", "Blocked", "Needs recheck")
+
 
 
 def require(condition, message):
@@ -203,16 +210,17 @@ def cell(value):
 
 
 def fallback_rows(spec):
-    rows = []
+    routes = {}
     for item in spec.get("itemFallbacks", []):
         for rank, source in enumerate(item["sources"], 1):
-            fields = [
-                f"`{item['cohort']}`", f"{item['item']} (`{item['itemId']}`) × {item['count']}",
-                f"{item['resolver']} · {item['limits']}", f"{rank}. `{source['id']}`",
-                source["requires"], source["fault"], f"`{source['case']}`", item["handoff"], "🟡 Pending",
-            ]
-            rows.append("| " + " | ".join(map(cell, fields)) + " |")
-    return "\n".join(rows) or "| Pending item review | — | — | — | — | — | — | — | 🟡 Pending |"
+            key = (item["itemId"], source["id"], item["resolver"], source["requires"])
+            route = routes.setdefault(key, (item["item"], []))
+            route[1].append(f"`{item['cohort']}` ({rank})")
+    rows = []
+    for (item_id, source_id, resolver, eligibility), (name, uses) in routes.items():
+        fields = [f"{name} (`{item_id}`)", f"`{source_id}`", f"{resolver} · {eligibility}", ", ".join(uses)]
+        rows.append("| " + " | ".join(map(cell, fields)) + " |")
+    return "\n".join(rows)
 
 
 def suite_argument(path):
@@ -226,10 +234,12 @@ def validate_handoff(body):
     require(body.startswith(HANDOFF + "\n"), f"Start the issue with {HANDOFF}")
     require(body.splitlines().count(HANDOFF) == 1, "Keep one agent handoff at the top of the issue")
     header = body.partition("\n## ")[0]
-    pattern = r"(?m)^\*\*(" + "|".join(HANDOFF_FIELDS) + r")\*\*"
+    modern = bool(re.search(r"(?m)^\*\*Goal\*\*", header)) or "## Stage and pair status" in body
+    labels = HANDOFF_FIELDS if modern else LEGACY_HANDOFF_FIELDS
+    pattern = r"(?m)^\*\*(" + "|".join(labels) + r")\*\*"
     parts = re.split(pattern, header)
-    require(parts[1::2] == list(HANDOFF_FIELDS),
-            "Include these handoff fields once in order: " + ", ".join(HANDOFF_FIELDS))
+    require(parts[1::2] == list(labels),
+            "Include these handoff fields once in order: " + ", ".join(labels))
     fields = dict(zip(parts[1::2], parts[2::2]))
     for name, content in fields.items():
         require(content.strip() and not re.search(r"\b(?:TODO|TBD|FIXME)\b", content, re.I),
@@ -247,152 +257,65 @@ def validate_handoff(body):
         for term in terms:
             require(term.lower() in value, f"{key} must include {term}")
 
+    if modern:
+        require(len(blocks) == 1, "Give one current replay command block")
+        scratch = r"/workspace/scratch/|(?:\.\./[\w-]+\.[A-Za-z0-9]{8}/)|(?<![\w/])/tmp/[\w.-]+"
+        require(not re.search(scratch, blocks[0]), "Use a fresh-checkout replay without hard-coded scratch paths")
+        sections = re.findall(r"(?m)^## (.+)$", body)
+        require([name for name in sections if name in ISSUE_SECTIONS] == list(ISSUE_SECTIONS),
+                "Keep one of each issue section in template order")
+        current = body.split("## Stage and pair status\n", 1)[1].split("\n## ", 1)[0]
+        require(current.splitlines().count(STATUS_HEADER) == 1, "Use one current status table")
+        stamp = re.search(r"(?m)^\*\*As of\*\* (.+)$", current)
+        require(stamp and re.match(r"\d{4}-\d{2}-\d{2}\b", stamp[1]), "Date the current status snapshot")
+        lines = current.split(STATUS_HEADER, 1)[1].splitlines()[2:]
+        rows = []
+        for line in lines:
+            if line.startswith("|"):
+                cells = [part.strip() for part in line.strip("|").split("|")]
+                require(len(cells) == 5 and cells[0] and cells[1] in STATUSES,
+                        "Use the template columns and named checkpoint statuses")
+                rows.append(cells[0].strip("`").casefold())
+        require(rows and len(rows) == len(set(rows)), "Use one status row per checkpoint or pair")
+
 
 def issue_body(spec, suite_path=None):
     validate_spec(spec)
-    catalog = {step["id"]: step for step in spec["checkpoints"]}
-    base = suite_argument(suite_path or ROOT / f"control/bench/projects/{spec['slug']}/suite.json")
-    command = "python3 control/bench/script-project/main.py"
+    template = ROOT / ".github/ISSUE_TEMPLATE/script-project.md"
+    body = template.read_text().split("\n---\n", 1)[1].lstrip()
     first = spec["checkpoints"][0]
-    stage_heading = "Journal and scene stages" if spec["kind"] == "quest" else "Activity checkpoints"
-    grouped_rows = {
-        "Preparation and supply checkpoints": [],
-        stage_heading: [],
-        "Overlapping checkpoint pairs": [],
-        "Completion and rerun": [],
+    base = suite_argument(suite_path or ROOT / f"control/bench/projects/{spec['slug']}/suite.json")
+    layout = cohort_layout(spec)
+    steps = {step["id"]: step for step in spec["checkpoints"]}
+    visible = [first["id"], *first["next"]]
+    rows = [f"| `{key}` | Planned | {cell(steps[key]['effect'])} | — | — |"
+            for key in dict.fromkeys(visible)]
+    for target in first["next"]:
+        pair = f"{first['id']}--{target}"
+        if pair in layout:
+            rows.append(f"| `{pair}` | Planned | Carry the first checkpoint into the next | — | — |")
+    body = body.replace("| Current stage | Planned | Name the next observed effect | — | — |", "\n".join(rows))
+    routes = fallback_rows(spec)
+    if routes:
+        body = body.replace("| Item review pending | — | — | — |", routes)
+    sources = "\n".join(f"- {source}" for source in spec["sources"])
+    suite_label = shlex.split(base)[0]
+    body = body.replace("- Published project and suite TODO", f"- Suite manifest at `{suite_label}`\n{sources}")
+    fields = {
+        "Next assignment": (f"Seed a disposable local account at `{first['id']}` and observe its handoff. "
+                            f"Write its cases and wire them to the adapter for `{spec['script']}`."),
+        "Goal": spec["goal"],
+        "Acceptance criteria": (f"Entry: {first['entry']}\n\n"
+                                f"Effect: {first['effect']}\n\n"
+                                f"Resume: {first['resume']}\n\n"
+                                "Verify the clean control and all applicable planned cases on matching inputs."),
+        "Local replay": (f"Use Python 3 from the repository root to inspect `{first['id']}`. "
+                         "Record the runnable seed and gameplay command after its cases are wired."),
     }
-    for key, (steps, entry) in cohort_layout(spec).items():
-        if key == "end-to-end":
-            kind, effects, passes = "lifecycle", spec["goal"], "—"
-        else:
-            kind = catalog[key]["kind"] if key in catalog else "pair"
-            effects = " → ".join(catalog[step]["effect"] for step in steps)
-            passes = "0"
-        heading = {
-            "prep": "Preparation and supply checkpoints",
-            "pair": "Overlapping checkpoint pairs",
-            "finish": "Completion and rerun",
-            "lifecycle": "Completion and rerun",
-        }.get(kind, stage_heading)
-        grouped_rows[heading].append(
-            f"| `{key}` | 🟡 Pending | {kind} | {cell(entry)} | {cell(effects)} | {passes} | 0 | 0 | — | — |"
-        )
-    table_header = (
-        "| Cohort | Status | Kind | Seeded entry | Required observations in order | Fresh passes | Expected blocks | Failures | Evidence | Stage report |\n"
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"
-    )
-    tables = "\n\n".join(
-        f"### {heading}\n\n{table_header}\n" + "\n".join(rows) for heading, rows in grouped_rows.items() if rows
-    )
-    source_links = "\n".join(f"- {source}" for source in spec["sources"])
-    return f"""{HANDOFF}
-
-**Baseline** TODO Link the canonical branch and the full published commit containing this project.
-
-**Working branch** TODO Name the branch to resume or create, its base and any open PR.
-
-**Last verified** TODO Record the tested revision, results, evidence and blockers. At kickoff, distinguish scaffolding from gameplay.
-
-**Next assignment** Observe `{first['id']}` in local gameplay, then write its checkpoint and fault cases. Declare `dependencyScopes` and wire the cases to the adapter for `{spec['script']}`.
-
-**Acceptance criteria** Verify the clean control and every applicable case and planned variant in a fresh campaign on matching checkpoint inputs. Record expected blocks separately.
-
-- **Entry** {first['entry']}
-- **Effect** {first['effect']}
-- **Resume** {first['resume']}
-
-**Remaining work** First resolve the item dependencies and ordered I02 cases below. Verify the individual checkpoints, then eligible pairs, end-to-end completion and safe rerun. Track release verification separately.
-
-**Local replay** From the repository root with Python 3, confirm the manifest lists `{first['id']}`. This inspection works before gameplay fixtures are wired. Record the tested gameplay command and seed once ready.
-
-```sh
-{command} list {base}
-```
-
-**Required checks** Keep structured audit logs from the first checkpoint. Use no scheduled timeout. Prove same-run death and catastrophic loss recovery without relaunch. Isolate every I02 source with higher-priority sources unavailable.
-
-**Update rule** Refresh this section in place after every assignment and merge, including blocked or interrupted work. Preserve prior evidence below.
-
-## Script goal
-
-{spec['goal']}
-
-Use the normal entry point at `{spec['script']}`.
-
-## Context and sources
-
-{source_links}
-
-Replace this note with links pinned to the published suite, its development branch, and its local setup guide.
-
-## Checkpoint test tasks
-
-Use [observed gameplay](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#write-checkpoint-test-tasks-from-gameplay) to write the tasks below. Link each task to its fixture and scenario IDs in `suite.json`. Include the legal starting state, the exact trigger or fault order, the expected game effect and recovery, and what to prove after reload. Turn new failures into named cases. Give any timing-sensitive repeat an observable purpose.
-
-| Checkpoint or pair | Gameplay evidence | Fixture and trigger | Required effect, recovery and reload proof | Status and receipt |
-| --- | --- | --- | --- | --- |
-| | | | | 🟡 Pending |
-
-## Item fallback specifications
-
-List every required item, replacement and dependency, including fees, tools and ingredients. Give each usable source a row in priority order. Link the game evidence for eligibility, exclusions and single-source limits. Mark each shared helper **reuse**, **extend** or **new** and link its implementation and regression tests. [Fallback workflow](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#specify-and-test-item-fallbacks) · [Requirement planner](https://github.com/notdiogenes/rs-sdk/blob/main/control/requirements.ts) · [Shared supplies](https://github.com/notdiogenes/rs-sdk/blob/main/control/tasks/supply-requirements.ts)
-
-| Cohort | Item, ID × count | Shared resolver and limits | Rank and source ID | Prerequisites and proof | Forced condition | I02 case | Required handoff | Status and receipt |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-{fallback_rows(spec)}
-
-If no items are required, replace the pending row with a sourced explanation.
-
-## Readiness
-
-| Gate | Status | Evidence |
-| --- | --- | --- |
-| Local verification | 🟡 Pending | — |
-| Release verification | 🟡 Pending | — |
-
-**Status** · 🟢 Passed the applicable gate · 🟡 Pending, ready, running, or waiting · 🔴 Failed, reset, or blocked
-
-Use [scoped validation](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/scoped-validation.md) for every checkpoint. Compare the last passing inputs with the checkout. Keep unchanged results and show the previous count and first changed input on any row needing a rerun. Preserve failures and replays separately. Run a pair with `--qualified LEFT RIGHT` only after both individual results match their own current inputs. Verify both handoffs in one invocation.
-
-{tables}
-
-Link the run JSON in **Evidence** and the Markdown postmortem in **Stage report** on the same row. Use `stage-reports/<cohort-id>.md` for the report. For each test, explain the sourced runtime condition it represents, how the fixture creates it, the expected recovery, and the exact observed outcome. Describe earlier failures, the recorded cause, and what the retest verified.
-
-## Coverage and replay
-
-Use the applicability matrix in `suite.json` to track each shared scenario. Link known failures to durable fixture seeds and record the first missing effect. Start with one selected cohort and keep failures, expected blocks, and interruptions visible.
-
-After wiring the first cohort and packing the engine in this checkout, record the actual seed and receipt directory. Use a fresh output path for each run.
-
-```sh
-{command} plan {base} {first['id']} --seed 123
-{command} run {base} {first['id']} ../{spec['slug']}-bench --seed 123 --engine .
-```
-
-## Test reports
-
-Link one Markdown report per executed test under `test-reports/`, including the clean control. Add results from later checkpoints and pairs to the same report for that test. Link the run JSON for each result.
-
-| Test | Report |
-| --- | --- |
-| Clean control | 🟡 Pending |
-| I02 · Item acquisition and replacement | 🟡 Pending · Link each source receipt in the table above |
-
-## Evidence and readiness
-
-- [ ] Validate the updated handoff with `check-handoff` and verify its local commands on the named checkout.
-- [ ] Verify structured audit logs from entry through recovery, handoffs and terminal outcomes.
-- [ ] Specify every feasible source and its dependencies per item. Reuse shared requirements, add missing sources globally with regression tests and link the changes here.
-- [ ] Pass an `I02` case per source with earlier routes unavailable. Force depleted, missing and short stock, contention and single-source restock where applicable. Verify the exact remaining quantity and the next handoff in the same run. Link receipts for each row.
-- [ ] Prove any no-source block separately. A temporary shortage, a stocked success or an expected block cannot satisfy a fallback case.
-- [ ] Verify death and catastrophic loss recovery in one invocation, including repeated deaths, replacement supplies and the next handoff. Exiting on death fails this check.
-- [ ] Verify there is no scheduled timeout in the script or gameplay harness. Confirm a delayed effect still advances the run.
-- [ ] Declare stage dependencies, check actual SDK calls and record the inputs responsible for each reset. Verify both parents before a pair.
-- [ ] Record the candidate commit, script and helper checksums, engine revision, and receipt links. Update the stage report and the reports for the tests that ran.
-- [ ] Verify the clean control and every applicable case and planned variant for each required checkpoint and pair. Record expected blocks separately.
-- [ ] Run the local `end-to-end` cohort and verify completion, clean stop or next work cycle, and safe rerun.
-- [ ] Record local readiness and the user-directed Fleet Desk or production verification separately.
-"""
+    for label, content in fields.items():
+        body = re.sub(rf"(?m)^\*\*{label}\*\* .*$", lambda _: f"**{label}** {content}", body, count=1)
+    return body.replace("# TODO Replace with a working local command.",
+                        f"python3 control/bench/script-project/main.py list {base}")
 
 
 def variant_matrix(case, rng):
