@@ -1268,8 +1268,8 @@ Verify — Confirm one feather, the journal possession line and J1 after reload.
 
 | Rank | Source | Requires | Force | I02 case | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | fire-bird | Wear 1580, obtain credit for NPC 139 and collect one fire feather. | No stored feather. Wait for the missing fire bird to respawn. | i1583-fire-bird | No matching run |
-| 2 | replace-feather | Collect one credited drop with gloves equipped. | Lose that feather and let the first replacement drop expire. Verify the next pickup. | i1583-replace-feather | No matching run |
+| 1 | fire-bird | Wear 1580, obtain credit for NPC 139 and collect one fire feather. | No stored feather. Wait for the missing fire bird to respawn. | i1583-fire-bird | [Passed · 264687646743297](evidence/fire-feather-fresh-219570054184939.json#L13630) |
+| 2 | replace-feather | Collect one credited drop with gloves equipped. | Lose that feather and let the first replacement drop expire. Verify the next pickup. | i1583-replace-feather | [Passed · 163233893973802](evidence/fire-feather-fresh-219570054184939.json#L8459) |
 
 ## sarim-return 1583
 

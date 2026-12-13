@@ -1275,3 +1275,9 @@ Candidate `1151ceeb5ad1e5bf8133a5c44a63ffa083ff2449` · campaign seed `138362884
 - [R02 · Stale state](R02.md)
 - [clean · Clean controls](clean.md)
 <!-- end preflight-p7 -->
+
+## Fire feather · 219570054184939
+
+**Fresh campaign passed.** 15 fresh passes, 3 expected refusals, 0 failures and 0 incomplete cases.
+
+[Stage report](../stage-reports/fire-feather.md#fresh-campaign-219570054184939) · [A01](A01.md#fire-feather-campaign-219570054184939) · [C01](C01.md#fire-feather-campaign-219570054184939) · [I01](I01.md#fire-feather-campaign-219570054184939) · [I02](I02.md#fire-feather-campaign-219570054184939) · [N01](N01.md#fire-feather-campaign-219570054184939) · [N02](N02.md#fire-feather-campaign-219570054184939) · [Q01](Q01.md#fire-feather-campaign-219570054184939) · [R01](R01.md#fire-feather-campaign-219570054184939) · [R02](R02.md#fire-feather-campaign-219570054184939) · [T01](T01.md#fire-feather-campaign-219570054184939) · [clean](clean.md#fire-feather-campaign-219570054184939)

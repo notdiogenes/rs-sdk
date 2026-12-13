@@ -754,3 +754,17 @@ Three separate [campaign 193 replays](../evidence/black-arm-outbound-arrive1.jso
 | [Black Arm outbound](../stage-reports/black-arm-outbound.md) | 228487030045813 | [38.94](../evidence/black-arm-outbound-arrive1.json#L297-L300) | [J7 at tick 66](../evidence/black-arm-outbound-arrive1.json#L362-L374) outside door 2626 at (2810, 3170), with all 90 coins. |
 | [Grubor](../stage-reports/grubor.md) | 280468518914361 | [29.138](../evidence/grubor-grubor1.json#L218-L221) | [Option 2 at tick 21](../evidence/grubor-grubor1.json#L243-L251), then [entry at tick 37](../evidence/grubor-grubor1.json#L265-L275) and J8 inside at (2811, 3170). |
 | [Papers](../stage-reports/papers.md) | 248063626327690 | [32.309](../evidence/papers-papers1.json#L118-L121) | [Trobert at tick 22](../evidence/papers-papers1.json#L142-L153), then [J9 at tick 48](../evidence/papers-papers1.json#L185-L187) and one set of papers after reload. |
+
+<!-- campaign fire-feather-fresh-219570054184939 -->
+## Fire feather campaign 219570054184939
+
+Follow the normal controller from the declared starting checkpoint. Recorded 1 successful case and 0 expected refusals, with 0 failures. Handoff numbers use controller ticks.
+
+[Receipts and checksums](../evidence/fire-feather-fresh-219570054184939.json) · [Candidate `af0bb25`](https://github.com/notdiogenes/rs-sdk/commit/af0bb25d27e02531ea9624b6b61424f5d4dbbe59) · [Engine checkout `af0bb25`](https://github.com/notdiogenes/rs-sdk/commit/af0bb25d27e02531ea9624b6b61424f5d4dbbe59) · Campaign `219570054184939` · Bun 1.3.14 · Python 3.12.16 · 400 ms ticks
+
+[Campaign report](../stage-reports/fire-feather.md#fresh-campaign-219570054184939) · [Handoff and reload checks](../heroes_feather.py)
+
+| Case and gang | Fixture seed | Start tile | Seconds | Observed effect | Reload |
+| --- | --- | --- | ---: | --- | --- |
+| `clean` · phoenix | [32060374659358](../evidence/fire-feather-fresh-219570054184939.json#L13826) | (2846, 3386, 0) | 26.405 | Fire Bird credited at 25, feather gained at 28, journal verified at 32 | J1, 55 QP, (2851, 3387, 0), 1 feather, 1 pair of gloves |
+<!-- end fire-feather-fresh-219570054184939 -->

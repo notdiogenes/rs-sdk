@@ -4,7 +4,7 @@
 
 | Scope | Matched / distinct | Pass | Expected refusal | Failed only | Untried | Item sources matched | Saves ready / planned | Missing setup |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Individual stages (46) | 146/1,803 | 137 | 9 | 2 | 1,655 | 31/1,167 | 1,023/1,803 | 780 |
+| Individual stages (46) | 161/1,803 | 149 | 12 | 2 | 1,640 | 33/1,167 | 1,023/1,803 | 780 |
 | Adjacent pairs (53) | 13/1,052 | 13 | 0 | 0 | 1,039 | 0/470 | 472/1,054 | 582 |
 | End-to-end (1) | 1/2 | 1 | 0 | 0 | 1 | — | 2/2 | 0 |
 
@@ -28,7 +28,7 @@
 | `ice-lair` | 3/33 | 3 | 0 | 0 | 30 | 0/5 | 33/33 | 0 | [Receipt](evidence/ice-lair-mvp.json) |
 | `ice-gloves` | 1/20 | 1 | 0 | 1 | 18 | 0/2 | 20/20 | 0 | [Receipt](evidence/ice-gloves-route193.json) |
 | `entrana` | 5/25 | 3 | 2 | 0 | 20 | 0/4 | 25/25 | 0 | [Receipt](evidence/entrana-route193.json) |
-| `fire-feather` | 3/18 | 3 | 0 | 0 | 15 | 0/2 | 18/18 | 0 | [Receipt](evidence/fire-feather-route193.json) |
+| `fire-feather` | 18/18 | 15 | 3 | 0 | 0 | 2/2 | 18/18 | 0 | [Receipt](evidence/fire-feather-fresh-219570054184939.json) |
 | `sarim-return` | 3/22 | 3 | 0 | 0 | 19 | 1/3 | 22/22 | 0 | [Receipt](evidence/sarim-return-route193.json) |
 | `eel-kit` | 1/31 | 1 | 0 | 0 | 30 | 0/4 | 31/31 | 0 | [Receipt](evidence/eel-kit-route193.json) |
 | `eel-oil` | 1/361 | 1 | 0 | 0 | 360 | 0/347 | 34/361 | 327 | [Receipt](evidence/eel-oil-route193.json) |

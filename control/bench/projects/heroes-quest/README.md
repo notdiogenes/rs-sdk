@@ -6,11 +6,11 @@ Use [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) for the next 
 
 ## Delivery order for 193
 
-**Local MVP passed. Release verification is incomplete.** Only the [completed-account rerun](stage-reports/rerun.md) qualifies on the current controller. [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) tracks the current results. [Case coverage](case-coverage.md) shows historical outcomes and missing setups.
+**Local MVP passed. Release verification is incomplete.** Verified progression, pairs, and the completed-account rerun are linked below. [Issue #193](https://github.com/notdiogenes/rs-sdk/issues/193) tracks the current results. [Case coverage](case-coverage.md) shows historical outcomes and missing setups.
 
 | Scope | Currently qualified | Evidence and next action |
 | --- | ---: | --- |
-| Quest progression | **0/45** | [43 replayed stages](test-reports/clean.md#normal-route-checks) and two [earlier opening passes](#prior-opening-campaigns). Start with Fire Feather and Port Sarim return. |
+| Quest progression | **1/45** | [Fire feather](stage-reports/fire-feather.md) · [43 replayed stages](test-reports/clean.md#normal-route-checks) and two [earlier opening passes](#prior-opening-campaigns). |
 | After completion | **1/1** | [10/10 fresh at 400 ms](stage-reports/rerun.md). |
 | Adjacent pairs | **0/53** | Qualify both stages before pairing them. |
 
