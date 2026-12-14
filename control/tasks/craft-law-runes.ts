@@ -97,8 +97,19 @@ export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpo
                 // If the guarded dialogue changed during crossing, the fresh
                 // landing still tells us whether to disembark or retry.
                 const observeArrival = () => observe(atDestination, 20_000);
+                const talkToMonk = () =>
+                    talkAt(ctx, from.monk.x, from.monk.z, /^monk of entrana$/i, [/^yes.*ready to go/i], 10_000);
                 try {
-                    await talkAt(ctx, from.monk.x, from.monk.z, /^monk of entrana$/i, [/^yes.*ready to go/i], 10_000);
+                    await talkToMonk().catch(async (error: unknown) => {
+                        if (from !== entrana || !(error instanceof Error)
+                            || !/^Cannot reach Monk of Entrana: Stuck at \(\d+, \d+\): the same route made no lasting progress\.$/.test(error.message)) {
+                            throw error;
+                        }
+                        // The short dock walk can finish after the route is reported stalled.
+                        auditEvent('setback', 'runecraft-law-ferry-approach-retry', { dock: from.name });
+                        await sdk.waitForTicks(3);
+                        await talkToMonk();
+                    });
                     const arrived = await observeArrival();
                     await continueDialog(ctx);
                     return arrived;
