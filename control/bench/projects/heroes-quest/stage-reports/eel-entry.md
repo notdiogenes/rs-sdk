@@ -7,3 +7,14 @@ The normal controller crosses ladder 1759 and prison door 2143. The restart fixt
 ### Below-ladder restart
 
 The controller began at `(2885, 9797, 0)`, reached the legal approach tile `(2888, 9831, 0)` and stopped before dispatching door 2143 at tick 42. The next invocation resumed at tick 47 and reloaded at `(2889, 9831, 0)`. Neither invocation dispatched the ladder. The save retained J1, 55 quest points, all eight meals, the worn shield and the entry supplies. The focused replay took 40.436 seconds and earned zero fresh qualification credit. [Receipt, campaign 193 and fixture seed `73079799645732`](../evidence/eel-entry-201-below-ladder-restart.json) · [Published source tree](https://github.com/notdiogenes/rs-sdk/commit/bddb2ac5f08d91069f031c17111713a9b8d16527)
+
+### Native empty-bank loss into food funding
+
+Both seeds start on the standing tile for ladder 1759 at `(2885, 3397, 0)`. The fixture binds the fault to the ordinary ladder action, observes the engine death and respawn, and follows the same controller invocation into food recovery. The shared verifier checks the real bronze-pickaxe pickup, the first three coins toward the Baker, an empty bank, and the J1 save through reload. The Eel Oil and Rockslide receipts establish the reusable funding handoff. [Recovery verifier](../rockslide.py) · [Prior recovery checks](201-seeded-rockslide-eel-gate.md)
+
+| Fixture | Seed | Death → respawn | Saved position | Saved supplies |
+| --- | ---: | --- | --- | --- |
+| `entry-death-partial-empty` | `65208592195798` | 307 → 314 | `(3016, 3237, 0)` | Three lobsters, bronze pickaxe 1265, 3 of 275 coins at tick 1006. [Receipt](../evidence/eel-entry-201-partial-loss-funding.json) |
+| `entry-death-total-empty` | `182939178565827` | 305 → 312 | `(3017, 3238, 0)` | Bronze pickaxe 1265, 3 of 440 coins at tick 1016. [Receipt](../evidence/eel-entry-201-total-loss-funding.json) |
+
+The total-loss fixture respawned with empty inventory and equipment. Both replays reloaded without equipped items at 55 quest points. Both receipts record the tested checkout `0293eb0` and the tested tree was published as [`bddb2ac`](https://github.com/notdiogenes/rs-sdk/commit/bddb2ac5f08d91069f031c17111713a9b8d16527). They each earned zero fresh cohort qualification credit. [Campaign rules](../../../../../docs/agents/script-project.md#run-and-replay-a-campaign)
