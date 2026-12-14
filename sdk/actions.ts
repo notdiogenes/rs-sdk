@@ -4,6 +4,7 @@
 
 import { BotSDK } from './index';
 import { auditEnabled, auditEvent } from './audit-trace';
+import { actionRetryTick, waitForActionRetry } from './action-retry';
 import { executionContext, throwIfExecutionAborted, withExecutionDeadline } from './execution-context';
 import type { GEActions } from './ge-actions';
 import type { GEOfferRequest, GEActionResult } from './ge-types';
@@ -4229,27 +4230,26 @@ export class BotActions {
             return this.sdk.findInventoryItem(/dagger|(?<!pick)axe|mace|helm|sword|shield|body|legs|skirt|claws|knives|bolts|arrowtips|arrowheads|arrow|dart|nails/i);
         };
 
-        // Use bar on anvil
-        const useResult = await this.sdk.sendUseItemOnLoc(bar.slot, anvil.x, anvil.z, anvil.id);
-        if (!useResult.success) {
-            // Propagate the real failure: a routing cant_reach is not a missing
-            // anvil, and conflating them sends callers hunting the wrong bug.
-            const reason: SmithResult['reason'] =
-                useResult.reason === 'cant_reach' ? 'cant_reach'
-                : useResult.reason === 'item_not_found' ? 'no_bars'
-                : useResult.reason === 'timeout' ? 'timeout'
-                : 'no_anvil';
-            return { success: false, message: useResult.message, reason };
-        }
-
-        // Wait for smithing interface to open
+        // The previous bar can award XP before the anvil's action delay clears.
+        let dispatchFailure: ActionResult | undefined;
         try {
-            await this.sdk.waitForCondition(
-                s => s.interface?.isOpen && s.interface.interfaceId === 994,
-                5000
-            );
-            
+            await this.sdk.interactUntil(async () => {
+                const currentBar = this.sdk.findInventoryItem(barPattern);
+                const currentAnvil = this.helpers.refindLocation(anvil);
+                const result = !currentBar ? { success: false, message: 'No bars in inventory', reason: 'item_not_found' }
+                    : !currentAnvil ? { success: false, message: 'Anvil no longer visible', reason: 'loc_not_found' }
+                    : await this.sdk.sendUseItemOnLoc(currentBar.slot, currentAnvil.x, currentAnvil.z, currentAnvil.id);
+                if (!result.success) dispatchFailure = result;
+                return result;
+            }, state => state.interface?.isOpen && state.interface.interfaceId === 994, 5_000);
         } catch {
+            throwIfExecutionAborted();
+            if (dispatchFailure) {
+                const reason: SmithResult['reason'] = dispatchFailure.reason === 'cant_reach' ? 'cant_reach'
+                    : dispatchFailure.reason === 'item_not_found' ? 'no_bars'
+                    : dispatchFailure.reason === 'timeout' ? 'timeout' : 'no_anvil';
+                return { success: false, message: dispatchFailure.message, reason };
+            }
             return { success: false, message: 'Smithing interface did not open', reason: 'interface_not_opened' };
         }
 
@@ -4420,6 +4420,7 @@ export class BotActions {
     private async _interactLocOnce(
         target: NearbyLoc | string | RegExp,
         option: number | string | RegExp = 1,
+        allowRetry = true,
     ): Promise<InteractLocResult> {
         await this.dismissBlockingUI();
 
@@ -4497,6 +4498,9 @@ export class BotActions {
             state?.player != null &&
             Math.max(Math.abs(state.player.x - dispatchX), Math.abs(state.player.z - dispatchZ)) > 8;
 
+        const before = this.sdk.getState();
+        const effectsObserved = (state: BotWorldState) => state.dialog.isOpen || Boolean(state.interface?.isOpen) ||
+            (state.player != null && state.player.animId !== -1) || levelChanged(state) || teleported(state);
         const result = await this.sdk.sendInteractLoc(locNow.x, locNow.z, locNow.id, opIndex);
         if (!result.success) {
             return { success: false, message: result.message, reason: 'timeout' };
@@ -4513,9 +4517,7 @@ export class BotActions {
                 }
 
                 // Success indicators
-                if (state.dialog.isOpen || state.interface?.isOpen) return true;
-                if (state.player && state.player.animId !== -1) return true;
-                if (levelChanged(state) || teleported(state)) return true;
+                if (effectsObserved(state)) return true;
 
                 // Track movement — if player moved, update last move tick
                 if (state.player && (state.player.x !== lastX || state.player.z !== lastZ)) {
@@ -4534,19 +4536,22 @@ export class BotActions {
                 return { success: false, message: `Can't reach ${locNow.name}`, reason: 'cant_reach' };
             }
 
-            if (finalState.dialog.isOpen || finalState.interface?.isOpen ||
-                (finalState.player && finalState.player.animId !== -1) ||
-                levelChanged(finalState) || teleported(finalState)) {
+            if (effectsObserved(finalState)) {
                 return { success: true, message: `Interacted with ${locNow.name}` };
+            }
+
+            const retryTick = allowRetry ? actionRetryTick(before, finalState) : undefined;
+            if (retryTick !== undefined && await waitForActionRetry(this.sdk, before, retryTick, effectsObserved)) {
+                const target = this.helpers.refindLocation(locNow);
+                if (target?.optionsWithIndex.some(option => option.opIndex === opIndex)) {
+                    return await this._interactLocOnce(target, opIndex, false);
+                }
             }
 
             // The idle window can expire a tick before the server responds.
             // Short grace for the evidence to land - see interactNpc/talkTo.
             try {
-                await this.sdk.waitForCondition(s =>
-                    s.dialog.isOpen || Boolean(s.interface?.isOpen) ||
-                    (s.player != null && s.player.animId !== -1) ||
-                    levelChanged(s) || teleported(s), 2000);
+                await this.sdk.waitForCondition(effectsObserved, 2000);
                 return { success: true, message: `Interacted with ${locNow.name}` };
             } catch {
                 return { success: false, message: `Nothing happened interacting with ${locNow.name}`, reason: 'timeout' };
@@ -4584,6 +4589,7 @@ export class BotActions {
     private async _interactNpcOnce(
         target: NearbyNpc | string | RegExp,
         option: number | string | RegExp = 1,
+        allowRetry = true,
     ): Promise<InteractNpcResult> {
         await this.dismissBlockingUI();
 
@@ -4628,6 +4634,9 @@ export class BotActions {
         let lastX = this.sdk.getState()?.player?.x ?? 0;
         let lastZ = this.sdk.getState()?.player?.z ?? 0;
 
+        const before = this.sdk.getState();
+        const effectsObserved = (state: BotWorldState) => state.dialog.isOpen || Boolean(state.interface?.isOpen) ||
+            (state.player != null && state.player.animId !== -1);
         const result = await this.sdk.sendInteractNpc(npcNow.index, opIndex);
         if (!result.success) {
             return { success: false, message: result.message, reason: 'timeout' };
@@ -4644,8 +4653,7 @@ export class BotActions {
                 }
 
                 // Success indicators
-                if (state.dialog.isOpen || state.interface?.isOpen) return true;
-                if (state.player && state.player.animId !== -1) return true;
+                if (effectsObserved(state)) return true;
 
                 // The server took the packet and discarded it
                 if (this.helpers.wasOpRejectedSince(rejectCursor, state)) return true;
@@ -4667,14 +4675,22 @@ export class BotActions {
                 return { success: false, message: `Can't reach ${npcNow.name}`, reason: 'cant_reach' };
             }
 
-            if (finalState.dialog.isOpen || finalState.interface?.isOpen ||
-                (finalState.player && finalState.player.animId !== -1)) {
+            if (effectsObserved(finalState)) {
                 return { success: true, message: `Interacted with ${npcNow.name}` };
             }
 
             // "Thrown away" vs "ran and did nothing observable" - only the
             // former is worth retrying as-is.
             if (this.helpers.wasOpRejectedSince(rejectCursor, finalState)) {
+                const retryTick = allowRetry ? actionRetryTick(before, finalState) : undefined;
+                if (retryTick !== undefined && await waitForActionRetry(this.sdk, before, retryTick, effectsObserved)) {
+                    const target = this.helpers.refindNpc(npcNow);
+                    if (target?.id === npcNow.id && target.optionsWithIndex.some(option => option.opIndex === opIndex)) {
+                        return await this._interactNpcOnce(target, opIndex, false);
+                    }
+                }
+                const now = this.sdk.getState();
+                if (now && effectsObserved(now)) return { success: true, message: `Interacted with ${npcNow.name}` };
                 return {
                     success: false,
                     message: `Server discarded the interaction with ${npcNow.name} - mid-action, stunned, or a modal is open`,
@@ -4686,9 +4702,7 @@ export class BotActions {
             // (walk-up finished, NPC still turning). Short grace for the
             // evidence to land before declaring failure - see talkTo.
             try {
-                await this.sdk.waitForCondition(s =>
-                    s.dialog.isOpen || Boolean(s.interface?.isOpen) ||
-                    (s.player != null && s.player.animId !== -1), 2000);
+                await this.sdk.waitForCondition(effectsObserved, 2000);
                 return { success: true, message: `Interacted with ${npcNow.name}` };
             } catch {
                 return { success: false, message: `Nothing happened interacting with ${npcNow.name}`, reason: 'timeout' };

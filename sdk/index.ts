@@ -38,7 +38,8 @@ import type {
 import type { TradeState } from './types';
 import { PRAYER_INDICES, PRAYER_NAMES, PLAYER_CHAT_TYPES, isPlayerChat, TRADE_REQUEST_CHAT_TYPE } from './types';
 import { ChatHistory } from './chat-history';
-import { executionContext, executionWait, throwIfExecutionAborted } from './execution-context';
+import { executionContext, executionWait, throwIfExecutionAborted, withExecutionDeadline } from './execution-context';
+import { actionRetryTick, waitForActionRetry } from './action-retry';
 import { redactCredentials } from './redact';
 import { TemporaryDoorBlocklist } from './pathfinding-doors';
 import { PathfindingServiceError, requestPathfinding } from './pathfinding-transport';
@@ -1191,6 +1192,35 @@ export class BotSDK {
     /** Interact with a location (tree, rock, door, etc). */
     async sendInteractLoc(x: number, z: number, locId: number, option: number = 1): Promise<ActionResult> {
         return this.sendAction({ type: 'interactLoc', x, z, locId, optionIndex: option, reason: 'SDK' });
+    }
+
+    /**
+     * Dispatch an interaction and wait for its game effect. A fresh probable
+     * rejection while stationary allows one retry after a short game-tick wait.
+     * Use an effect that identifies this interaction and a dispatch callback that
+     * still validates the intended target if called twice.
+     */
+    async interactUntil(dispatch: () => Promise<ActionResult>, effect: (state: BotWorldState) => boolean,
+        timeout: number = 12_000): Promise<BotWorldState> {
+        const complete = (state: BotWorldState) => state.inGame && !!state.player && !state.player.isDead && effect(state);
+        const send = async () => {
+            const result = await dispatch();
+            if (!result.success) throw new Error(result.message);
+        };
+        return withExecutionDeadline(timeout, async () => {
+            const before = this.getState();
+            if (before && complete(before)) return before;
+            await send();
+            const observed = await this.waitForCondition(state => complete(state) || actionRetryTick(before, state) !== undefined,
+                timeout, { expectedTimeout: true });
+            if (complete(observed)) return observed;
+
+            const retryTick = actionRetryTick(before, observed);
+            if (retryTick !== undefined && await waitForActionRetry(this, before, retryTick, complete, timeout)) {
+                await send();
+            }
+            return this.waitForCondition(complete, timeout, { expectedTimeout: true });
+        }, () => { throw new Error('Interaction effect was not confirmed before the timeout.'); });
     }
 
     /** Dispatch a Woodcutting swing and its Fletching setup and cancellation together in the client. */

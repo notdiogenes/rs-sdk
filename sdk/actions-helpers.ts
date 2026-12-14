@@ -2,7 +2,8 @@
 // Private helper methods extracted from BotActions for reusability
 
 import { BotSDK } from './index';
-import { executionWait } from './execution-context';
+import { executionWait, throwIfExecutionAborted } from './execution-context';
+import { actionRetryTick, waitForActionRetry } from './action-retry';
 import { shortestNameMatch } from './action-quantity';
 import { isAlKharidTollTile, resolveAlKharidToll } from './al-kharid-toll';
 import type {
@@ -398,9 +399,24 @@ export class ActionHelpers {
         tolerance: number,
         lastPos: { x: number; z: number }
     ): Promise<{ status: 'arrived' | 'progress' | 'stuck'; pos: { x: number; z: number } }> {
+        const before = this.sdk.getState();
         const dispatch = await this.sdk.sendWalk(targetX, targetZ, true);
         if (!dispatch.success) return { status: 'stuck', pos: lastPos };
-        const moveResult = await this.waitForMovementComplete(targetX, targetZ, tolerance);
+        let moveResult = await this.waitForMovementComplete(targetX, targetZ, tolerance);
+        if (moveResult.stoppedMoving && !moveResult.arrived) {
+            const retryTick = actionRetryTick(before, this.sdk.getState());
+            const arrived = (state: BotWorldState) => !!state.player && state.player.level === before?.player?.level &&
+                this.distance(state.player.worldX, state.player.worldZ, targetX, targetZ) <= tolerance;
+            if (retryTick !== undefined) {
+                const retry = await waitForActionRetry(this.sdk, before, retryTick, arrived).catch(() => {
+                    throwIfExecutionAborted();
+                    return false;
+                });
+                if (retry && (await this.sdk.sendWalk(targetX, targetZ, true)).success) {
+                    moveResult = await this.waitForMovementComplete(targetX, targetZ, tolerance);
+                }
+            }
+        }
 
         const pos = this.sdk.getState()?.player;
         if (!pos) {
