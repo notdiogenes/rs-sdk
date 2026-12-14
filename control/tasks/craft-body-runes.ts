@@ -94,10 +94,14 @@ export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckp
     async function exit(rune: Rune) {
         phase('runecraft-exit', rune);
         reportTaskActivity(`Leaving the ${rune.name} temple through the portal`);
-        const portal = await location(rune.portal, `${rune.name} exit portal`);
-        await act('use-runecraft-portal', `Use the ${rune.name} temple exit`, { id: portal.id, x: portal.x, z: portal.z },
-            () => bot.interactLoc(portal, /^use$/i));
-        await observe(`the ${rune.name} temple exit`, state => near(state, rune.outside, 12));
+        const label = `${rune.name} exit portal`;
+        await auditOperation('use-runecraft-portal', `Use the ${rune.name} temple exit`, { id: rune.portal }, () => sdk.getState(),
+            () => sdk.interactUntil(async () => {
+                const portal = await location(rune.portal, label);
+                const use = portal.optionsWithIndex.find(option => /^use$/i.test(option.text));
+                if (!use) throw new Error(`No Use option on the ${label}.`);
+                return sdk.sendInteractLoc(portal.x, portal.z, portal.id, use.opIndex);
+            }, state => near(state, rune.outside, 12)), state => ({ outcome: 'complete', state: auditFrame(state) }));
     }
 
     async function closeBank() {
@@ -230,6 +234,8 @@ export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckp
             runesCrafted: count(after.inventory, rune.rune) - beforeRunes,
             xpGained: runecraft(after).experience - beforeXp, level: runecraft(after).baseLevel,
         });
+        // Older clients need the known altar delay because they cannot report a rejected exit.
+        if (!after.opFeedback) await sdk.waitForTicks(4);
     }
 }
 

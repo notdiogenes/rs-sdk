@@ -75,11 +75,10 @@ export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpo
     async function useLoc(target: Tile & { id: number }, label: string, arrived: (state: BotWorldState) => boolean) {
         const loc = await findLoc(target, label);
         await auditOperation('runecraft-law-transition', label, { id: loc.id, x: loc.x, z: loc.z }, () => sdk.getState(),
-            async () => {
-                const sent = await sdk.sendInteractLoc(loc.x, loc.z, loc.id, 1);
-                if (!sent.success) throw new Error(`${label}: ${sent.message}`);
-                return observe(arrived);
-            }, state => ({ outcome: 'complete', state: auditFrame(state) }));
+            () => sdk.interactUntil(async () => {
+                const currentLoc = await findLoc(target, label);
+                return sdk.sendInteractLoc(currentLoc.x, currentLoc.z, currentLoc.id, 1);
+            }, arrived), state => ({ outcome: 'complete', state: auditFrame(state) }));
     }
 
     async function disembark(dock: typeof entrana) {
@@ -254,9 +253,8 @@ export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpo
             rune: 'Law', essenceUsed: held, runesCrafted: count(after.inventory, lawRuneId) - runes,
             xpGained: skill(after)!.experience - xp, level: skill(after)!.baseLevel,
         });
-        // The altar awards runes and XP before p_delay(3). Its unlock tick is
-        // the craft tick plus four, and movement and loc clicks are dropped until then.
-        await sdk.waitForTicks(4);
+        // Older clients need the known altar delay because they cannot report a rejected exit.
+        if (!after.opFeedback) await sdk.waitForTicks(4);
     }
 }
 

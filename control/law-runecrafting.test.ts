@@ -1,18 +1,22 @@
 import { expect, test } from 'bun:test';
+import { BotSDK } from '../sdk/index';
 import type { ScriptContext } from '../sdk/runner';
 import type { BotWorldState, InventoryItem } from '../sdk/types';
 import { craftLawRunes } from './tasks/craft-law-runes';
+import { craftBodyRunes } from './tasks/craft-body-runes';
 
-test.each([[false, false], [true, false], [false, true]])(
-    'banks crafted Law runes after both ferries (dialogue changed: %s, banked talisman: %s)', async (dialogueChanged, bankedTalisman) => {
+test.each([[false, false, true], [true, false, true], [false, true, true], [false, false, false]])(
+    'banks crafted Law runes after both ferries (dialogue changed: %s, banked talisman: %s, feedback: %s)',
+    async (dialogueChanged, bankedTalisman, feedback) => {
     const item = (id: number, name: string, slot = 0, count = 1) => ({ id, name, slot, count, optionsWithIndex: [] });
     const essence = item(1436, 'Rune essence');
     const talisman = item(1458, 'Law talisman', 27);
     const sword = item(1277, 'Bronze sword', 3);
     const body = item(1115, 'Iron platebody', 4);
     const law = item(563, 'Law rune');
-    const state = {
+    let state = {
         inGame: true, tick: 0, player: { worldX: 3092, worldZ: 3243, level: 0, isDead: false },
+        opFeedback: feedback ? { mapFlagUnsetCount: 0, lastMapFlagUnsetTick: -1, opRejectedCount: 0, lastOpRejectedTick: -1 } : undefined,
         skills: [{ name: 'Runecraft', baseLevel: 54, experience: 150000 }],
         inventory: [...Array.from({ length: 27 }, (_, slot) => ({ ...essence, slot })), ...(bankedTalisman ? [] : [talisman])],
         equipment: [sword, body], bank: { isOpen: false, items: bankedTalisman ? [{ ...talisman }] : [] },
@@ -23,6 +27,7 @@ test.each([[false, false], [true, false], [false, true]])(
     const success = { success: true, message: '' };
     const actions: string[] = [];
     const withdrawals: string[] = [];
+    const exitTicks: number[] = [];
     let craftingDelayEndsAt = 0;
     const move = (x: number, z: number, level = state.player!.level) => {
         Object.assign(state.player!, { worldX: x, worldZ: z, level });
@@ -74,12 +79,13 @@ test.each([[false, false], [true, false], [false, true]])(
                 return success;
             },
         },
-        sdk: {
+        sdk: Object.assign(new BotSDK({ botUsername: 'test' }), {
             getState: () => state,
             getDialog: () => ferryChoice ? { isOpen: true, options: [{ text: ferryChoice, index: 1 }] } : null,
             findNearbyNpc: () => state.nearbyNpcs[0],
             waitForTicks: async (ticks: number) => { state.tick += ticks; },
             waitForCondition: async (predicate: (state: BotWorldState) => boolean) => {
+                for (let ticks = 0; ticks < 8 && !predicate(state); ticks++) state = { ...state, tick: state.tick + 1 };
                 expect(predicate(state)).toBe(true);
                 return state;
             },
@@ -106,8 +112,14 @@ test.each([[false, false], [true, false], [false, true]])(
                 if (id === 2415) return move(2834, 3334, 0);
                 if (id === 2472) {
                     expect(state.player).toMatchObject({ worldX: 2464, worldZ: 4830, level: 0 });
+                    exitTicks.push(state.tick);
                     // The server discards movement and location actions during p_delay(3).
-                    if (state.tick < craftingDelayEndsAt) return success;
+                    if (state.tick < craftingDelayEndsAt) {
+                        const tick = state.tick + 1;
+                        state = { ...state, tick, opFeedback: { mapFlagUnsetCount: 2, lastMapFlagUnsetTick: tick,
+                            opRejectedCount: 2, lastOpRejectedTick: tick } };
+                        return success;
+                    }
                     return move(2858, 3378);
                 }
                 expect(id).toBe(2485);
@@ -117,13 +129,75 @@ test.each([[false, false], [true, false], [false, true]])(
                 actions.push('craft Law runes');
                 return move(2464, 4830);
             },
-        },
+        }),
     } as unknown as ScriptContext;
 
     await craftLawRunes(ctx);
     expect(actions).toEqual(['bank Rune essence', 'bank Bronze sword', 'bank Iron platebody',
         'sail to Entrana', 'craft Law runes', 'sail to Port Sarim', 'bank Law rune']);
     expect(withdrawals).toEqual(bankedTalisman ? ['Law talisman', 'Rune essence'] : ['Rune essence']);
+    expect(exitTicks).toEqual(feedback ? [craftingDelayEndsAt - 4, craftingDelayEndsAt + 1] : [craftingDelayEndsAt]);
     expect(state.bank.items.find(entry => entry.id === law.id)?.count).toBe(27);
+    expect(state.bank.isOpen).toBe(false);
+});
+
+test.each([
+    { name: 'Air', level: 10, altar: 2478, portal: 2465, rune: 556, temple: { worldX: 2841, worldZ: 4830 }, outside: { worldX: 2985, worldZ: 3292 } },
+    { name: 'Body', level: 54, altar: 2483, portal: 2470, rune: 559, temple: { worldX: 2523, worldZ: 4838 }, outside: { worldX: 3053, worldZ: 3445 } },
+])('banks a fresh $name rune after the same altar action lock', async ({ name, level, altar, portal, rune, temple, outside }) => {
+    const essence = { id: 1436, name: 'Rune essence', slot: 0, count: 1 };
+    const output = { id: rune, name: `${name} rune`, slot: 0, count: 1 };
+    const player: { worldX: number; worldZ: number; level: number } = { ...temple, level: 0 };
+    let state = {
+        inGame: true, tick: 50, player,
+        opFeedback: { mapFlagUnsetCount: 0, lastMapFlagUnsetTick: -1, opRejectedCount: 0, lastOpRejectedTick: -1 },
+        inventory: [essence], bank: { isOpen: false, items: [] as typeof output[] },
+        nearbyLocs: [{ id: altar }, { id: portal, optionsWithIndex: [{ text: 'Use', opIndex: 1 }] }],
+        skills: [{ name: 'Runecraft', baseLevel: level, experience: level === 10 ? 1154 : 150000 }],
+    };
+    const exitTicks: number[] = [];
+    const success = { success: true, message: 'Dispatched' };
+    const sdk = Object.assign(new BotSDK({ botUsername: 'test' }), {
+        getState: () => state as unknown as BotWorldState,
+        async waitForCondition(predicate: (world: BotWorldState) => boolean) {
+            for (let ticks = 0; ticks < 8 && !predicate(this.getState()); ticks++) state = { ...state, tick: state.tick + 1 };
+            expect(predicate(this.getState())).toBe(true);
+            return this.getState();
+        },
+        async sendInteractLoc(_x: number, _z: number, id: number) {
+            expect(id).toBe(portal);
+            exitTicks.push(state.tick);
+            if (state.tick < 54) {
+                state = { ...state, tick: 51, opFeedback: { mapFlagUnsetCount: 2, lastMapFlagUnsetTick: 51,
+                    opRejectedCount: 2, lastOpRejectedTick: 51 } };
+            } else {
+                state = { ...state, player: { ...outside, level: 0 } };
+            }
+            return success;
+        },
+    });
+    const bot = {
+        async interactLoc(target: { id: number }) {
+            expect(target.id).toBe(altar);
+            state.inventory = [output];
+            state.skills[0]!.experience += 5;
+            return success;
+        },
+        async travelTo({ x, z, level }: { x: number; z: number; level: number }) {
+            state.player = { worldX: x, worldZ: z, level };
+            return success;
+        },
+        async openBank() { state.bank.isOpen = true; return success; },
+        async closeBank() { state.bank.isOpen = false; return success; },
+        async depositItem(item: typeof output) {
+            expect(state.bank.isOpen).toBe(true);
+            state.inventory = [];
+            state.bank.items.push(item);
+            return success;
+        },
+    };
+    await craftBodyRunes({ sdk, bot } as unknown as ScriptContext);
+    expect(exitTicks).toEqual([50, 55]);
+    expect(state.bank.items).toEqual([output]);
     expect(state.bank.isOpen).toBe(false);
 });
