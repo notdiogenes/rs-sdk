@@ -111,7 +111,7 @@ export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckp
 
     const airNeeded = (state: BotWorldState) => Math.max(1, Math.ceil((level20Xp - runecraft(state).experience) / airXp));
 
-    async function restock(rune: Rune) {
+    async function openRunecraftBank(rune: Rune) {
         phase('runecraft-bank', rune);
         if (!current().bank.isOpen) {
             const useDraynor = rune === air && near(current(), air.outside, 25);
@@ -120,8 +120,24 @@ export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckp
             reportTaskActivity(`Opening ${bankName}`);
             await act('open-runecraft-bank', `Open ${bankName}`, {}, () => bot.openBank());
         }
+        if (!current().bank.isOpen) throw new Error('Bank access was not verified.');
+    }
+
+    async function bankCraftedRunes() {
+        for (const product of [air, body]) {
+            const runes = current().inventory.find(item => item.id === product.rune);
+            if (!runes) continue;
+            reportTaskActivity(`Banking ${product.name} runes`);
+            await act('deposit-crafted-runes', `Deposit ${product.name} runes`, { id: product.rune, count: runes.count },
+                () => bot.depositItem(runes, -1));
+            await observe(`${product.name} rune deposit`, next => !count(next.inventory, product.rune));
+        }
+    }
+
+    async function restock(rune: Rune) {
         try {
-            if (!current().bank.isOpen) throw new Error('Bank access was not verified.');
+            await openRunecraftBank(rune);
+            await bankCraftedRunes();
             const supplies = current();
             const hasEssence = count(supplies.inventory, essenceId) > 0 || count(supplies.bank.items, essenceId) > 0;
             if (hasEssence) {
@@ -134,13 +150,6 @@ export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckp
                     },
                 });
                 if (talisman.shortage) throw new Error(`No usable ${rune.name} talisman in the backpack or bank.`);
-            }
-            for (const product of [air, body]) {
-                const runes = current().inventory.find(item => item.id === product.rune);
-                if (!runes) continue;
-                reportTaskActivity(`Banking ${product.name} runes`);
-                await act('deposit-crafted-runes', `Deposit ${product.name} runes`, { id: product.rune, count: runes.count },
-                    () => bot.depositItem(runes, -1));
             }
             if (rune === body) {
                 const airTalisman = current().inventory.find(item => item.id === air.talisman);
@@ -184,10 +193,23 @@ export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckp
         return true;
     }
 
-    while (runecraft(current()).baseLevel < goal) {
+    for (;;) {
         const state = current();
-        const rune = runecraft(state).baseLevel < bodyLevel ? air : body;
+        const level = runecraft(state).baseLevel;
+        const rune = level < bodyLevel ? air : body;
         const temple = [air, body].find(candidate => inTemple(state, candidate));
+        if (level >= goal) {
+            if (temple) await exit(temple);
+            if ([air, body].some(product => count(current().inventory, product.rune))) {
+                try {
+                    await openRunecraftBank(rune);
+                    await bankCraftedRunes();
+                } finally {
+                    await closeBank();
+                }
+            }
+            return;
+        }
         const essence = count(state.inventory, essenceId);
         if (temple && (temple !== rune || !essence || (rune === air && essence > airNeeded(state)))) {
             await exit(temple);

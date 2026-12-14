@@ -165,18 +165,21 @@ test.each([
 });
 
 test.each([
-    { name: 'Air', level: 10, altar: 2478, portal: 2465, rune: 556, temple: { worldX: 2841, worldZ: 4830 }, outside: { worldX: 2985, worldZ: 3292 } },
-    { name: 'Body', level: 54, altar: 2483, portal: 2470, rune: 559, temple: { worldX: 2523, worldZ: 4838 }, outside: { worldX: 3053, worldZ: 3445 } },
-])('banks a fresh $name rune after the same altar action lock', async ({ name, level, altar, portal, rune, temple, outside }) => {
+    { name: 'Air', level: 10, finalLevel: 10, altar: 2478, portal: 2465, rune: 556, temple: { worldX: 2841, worldZ: 4830 }, outside: { worldX: 2985, worldZ: 3292 } },
+    { name: 'Body', level: 54, finalLevel: 54, altar: 2483, portal: 2470, rune: 559, temple: { worldX: 2523, worldZ: 4838 }, outside: { worldX: 3053, worldZ: 3445 } },
+    { name: 'Body', level: 98, finalLevel: 99, altar: 2483, portal: 2470, rune: 559, temple: { worldX: 2523, worldZ: 4838 }, outside: { worldX: 3053, worldZ: 3445 } },
+])('banks a fresh $name rune after the altar action lock at level $finalLevel', async ({ name, level, finalLevel, altar, portal, rune, temple, outside }) => {
     const essence = { id: 1436, name: 'Rune essence', slot: 0, count: 1 };
     const output = { id: rune, name: `${name} rune`, slot: 0, count: 1 };
+    const bankedEssence = finalLevel === 99 ? [{ ...essence, count: 27 }] : [];
     const player: { worldX: number; worldZ: number; level: number } = { ...temple, level: 0 };
+    const skill: BotWorldState['skills'][number] = { name: 'Runecraft', level, baseLevel: level, experience: level === 10 ? 1154 : 150000 };
     let state = {
         inGame: true, tick: 50, player,
         opFeedback: { mapFlagUnsetCount: 0, lastMapFlagUnsetTick: -1, opRejectedCount: 0, lastOpRejectedTick: -1 },
-        inventory: [essence], bank: { isOpen: false, items: [] as typeof output[] },
+        inventory: [essence], bank: { isOpen: false, items: [...bankedEssence] },
         nearbyLocs: [{ id: altar }, { id: portal, optionsWithIndex: [{ text: 'Use', opIndex: 1 }] }],
-        skills: [{ name: 'Runecraft', baseLevel: level, experience: level === 10 ? 1154 : 150000 }],
+        skills: [skill],
     };
     const exitTicks: number[] = [];
     const success = { success: true, message: 'Dispatched' };
@@ -200,14 +203,21 @@ test.each([
         async interactLoc(target: { id: number }) {
             expect(target.id).toBe(altar);
             state.inventory = [output];
-            state.skills[0]!.experience += 5;
+            skill.experience += 5;
+            skill.baseLevel = finalLevel;
+            skill.level = finalLevel;
             return success;
         },
         async travelTo({ x, z, level }: { x: number; z: number; level: number }) {
             state.player = { worldX: x, worldZ: z, level };
             return success;
         },
-        async openBank() { state.bank.isOpen = true; return success; },
+        async openBank() {
+            const useDraynor = name === 'Air';
+            expect(state.player).toMatchObject(useDraynor ? { worldX: 3092, worldZ: 3243 } : { worldX: 3185, worldZ: 3436 });
+            state.bank.isOpen = true;
+            return success;
+        },
         async closeBank() { state.bank.isOpen = false; return success; },
         async depositItem(item: typeof output) {
             expect(state.bank.isOpen).toBe(true);
@@ -218,6 +228,6 @@ test.each([
     };
     await craftBodyRunes({ sdk, bot } as unknown as ScriptContext);
     expect(exitTicks).toEqual([54]);
-    expect(state.bank.items).toEqual([output]);
+    expect(state.bank.items).toEqual([...bankedEssence, output]);
     expect(state.bank.isOpen).toBe(false);
 });

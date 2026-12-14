@@ -266,6 +266,30 @@ test('a verified level finish waits for a safe handoff and saves the observed ba
     } finally { await run.close(); }
 }, 15_000);
 
+test('a Law rune level finish keeps the task running at Draynor until the batch is deposited', async () => {
+    const run = fixture();
+    try {
+        run.game.skills = [{ name: 'Runecraft', baseLevel: 54, level: 54, experience: 150000 }];
+        run.game.inventory = [];
+        run.settings.safe = true;
+        run.manager.start(bot, parseSteps([{ task: 'craft-law-runes', finish: { type: 'level', skill: 'Runecraft', level: 55 } }]));
+        await until(() => run.started.length === 1);
+
+        run.game.skills[0]!.baseLevel = 55;
+        Object.assign(run.game.player!, { worldX: 3092, worldZ: 3243 });
+        run.game.inventory = [{ id: 563, count: 27 } as BotWorldState['inventory'][number]];
+        const reachedBank = run.game.tick;
+        await until(() => run.game.tick > reachedBank);
+        expect(run.manualStops()).toBe(0);
+        expect(run.status.task?.name).toBe('craft-law-runes');
+
+        run.game.inventory = [];
+        await until(() => run.manager.get(bot)?.status === 'complete');
+        expect(run.manualStops()).toBe(1);
+        expect(run.manager.get(bot)?.lastFinished).toMatchObject({ observed: 55, source: 'base level', runId: 'run:1' });
+    } finally { await run.close(); }
+}, 15_000);
+
 test('an older worker boolean does not finish a step, and an edited level goal still needs a safe handoff', async () => {
     const run = fixture();
     run.settings.release = { revision: 'legacy', value: {

@@ -100,9 +100,11 @@ export function atFinishPoint(work: Work, state: BotWorldState, activityFor = ac
     if (finish === 'gnome-lap-start') {
         return !!player && player.level === 0 && gnomeAgilityObstacle(player) === gnomeCourse.log;
     }
-    const bank = bankLocations[finish.bank];
-    if (!player || player.level !== 0 || Math.max(Math.abs(player.worldX - bank.x), Math.abs(player.worldZ - bank.z)) > 4) return false;
-    const outputs = finish.depositOutput ? meta.bankStockIds : undefined;
+    if (finish.bank) {
+        const bank = bankLocations[finish.bank];
+        if (!player || player.level !== 0 || Math.max(Math.abs(player.worldX - bank.x), Math.abs(player.worldZ - bank.z)) > 4) return false;
+    }
+    const outputs = 'depositItemIds' in finish ? finish.depositItemIds : finish.depositOutput ? meta.bankStockIds : undefined;
     return !outputs || Array.isArray(state.inventory) && !outputs.some(id => state.inventory.some(item => item.id === id && item.count > 0));
 }
 

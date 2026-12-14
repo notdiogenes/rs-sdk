@@ -81,7 +81,8 @@ type Activity = ActivitySettingsContract & {
     bankStockIds?: readonly number[];
     finishModes?: readonly Finish['type'][];
     defaultFinish?: Finish['type'];
-    finishAt?: 'gnome-lap-start' | { bank: keyof typeof bankLocations; depositOutput?: true };
+    finishAt?: 'gnome-lap-start' | { bank: keyof typeof bankLocations; depositOutput?: true }
+        | { bank?: keyof typeof bankLocations; depositItemIds: readonly number[] };
     requirements?: Requirement[];
     trains?: readonly TrainingSkill[];
     prerequisiteTraining?: false;
@@ -383,13 +384,14 @@ export const activityCatalog = {
     'craft-body-runes': {
         label: 'Craft Body runes', category: 'Runecraft', usage: 'repeatable', script: 'craft-body-runes.ts', trains: ['Runecraft'],
         finishModes: ['minutes', 'level', 'essence-exhausted', 'forever'],
+        finishAt: { depositItemIds: [556, 559] },
         options: [{ id: 'finishOnEssenceExhausted', type: 'checkbox', label: 'Also finish when rune essence runs out' }],
     },
     'craft-law-runes': {
         label: 'Craft Law runes on Entrana', category: 'Runecraft', usage: 'repeatable', script: 'craft-law-runes.ts',
         trains: ['Runecraft'], prerequisiteTraining: false,
         requirements: [level('Runecraft', 54)], minimumFinishLevel: 55, finishModes: ['essence-exhausted', 'minutes', 'level', 'forever'],
-        finishAt: { bank: 'draynor' },
+        finishAt: { bank: 'draynor', depositItemIds: [563] },
     },
     ...miningActivities,
     'smelt-mithril-falador': {

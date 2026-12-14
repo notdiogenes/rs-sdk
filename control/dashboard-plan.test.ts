@@ -374,12 +374,32 @@ test('new timer finishes wait for an Agility lap, a Law rune bank return, or a d
     expect(check('train-agility-gnome')).toBe(true);
     expect(check('craft-law-runes')).toBe(false);
     Object.assign(state.player!, { worldX: 3092, worldZ: 3243 });
+    state.inventory = [{ id: 563, count: 27 } as BotWorldState['inventory'][number]];
+    expect(check('craft-law-runes')).toBe(false);
+    state.inventory = [];
     expect(check('craft-law-runes')).toBe(true);
     Object.assign(state.player!, { worldX: 3012, worldZ: 3355 });
     state.inventory = [{ id: 2359, count: 1 } as BotWorldState['inventory'][number]];
     expect(check('smelt-mithril-falador')).toBe(false);
     state.inventory = [];
     expect(check('smelt-mithril-falador')).toBe(true);
+});
+
+test.each([
+    { task: 'craft-body-runes', level: 99, output: 559, bank: { worldX: 3185, worldZ: 3436 } },
+    { task: 'craft-body-runes', level: 20, output: 556, bank: { worldX: 3092, worldZ: 3243 } },
+    { task: 'craft-law-runes', level: 55, output: 563, bank: { worldX: 3092, worldZ: 3243 } },
+] as const)('$task level $level waits for its rune deposit', ({ task, level, output, bank }) => {
+    const state = world(50, 50);
+    state.skills.push({ name: 'Runecraft', baseLevel: level } as BotWorldState['skills'][number]);
+    const [step] = parseSteps([{ task, finish: { type: 'level', skill: 'Runecraft', level } }]);
+    const work = { task, finish: step!.finish, inserted: false };
+    state.inventory = [{ id: output, count: 1 } as BotWorldState['inventory'][number]];
+    expect(finished(work, state, 0)).toBe(false);
+    Object.assign(state.player!, bank);
+    expect(finished(work, state, 0)).toBe(false);
+    state.inventory = [];
+    expect(finished(work, state, 0)).toBe(true);
 });
 
 test('bank finish proof reads the existing milestone forms and requires the exact stock and target', () => {
