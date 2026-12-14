@@ -24,7 +24,7 @@
 | Cohort | Matched / distinct | Pass | Expected refusal | Failed only | Untried | Item sources matched | Saves ready / planned | Missing setup | Latest match |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | `preflight` | 15/15 | 10 | 5 | 0 | 0 | — | 15/15 | 0 | [Receipt](evidence/preflight-201-182567721840062.json) |
-| `accept` | 14/14 | 14 | 0 | 0 | 0 | — | 14/14 | 0 | [Receipt](evidence/accept-201-193611049249502.json) |
+| `accept` | 14/14 | 14 | 0 | 0 | 0 | — | 14/14 | 0 | [Receipt](evidence/accept-201-270890065512820.json) |
 | `ice-kit` | 27/481 | 27 | 0 | 0 | 454 | 18/462 | 481/481 | 0 | [Receipt](evidence/ice-kit-food-baker-retry193.json) |
 | `rockslide` | 20/20 | 18 | 2 | 0 | 0 | 3/3 | 20/20 | 0 | [Receipt](evidence/rockslide-201-91319868891400.json) |
 | `ice-lair` | 3/33 | 3 | 0 | 0 | 30 | 0/5 | 33/33 | 0 | [Receipt](evidence/ice-lair-mvp.json) |

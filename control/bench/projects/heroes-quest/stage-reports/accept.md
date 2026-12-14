@@ -838,3 +838,24 @@ This run covers only the stated checkpoint and its recorded fixtures. See the [s
 | gap-open · phoenix | 266012290686139 | pass | accept at tick 35. Reloaded at [2905, 3510, 0] with journal in-progress and 55 QP. |
 | clean · black-arm | 191311190355212 | pass | accept at tick 34. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
 | talk-rejection · phoenix | 271981388225953 | pass | accept at tick 43. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
+
+## Issue 201 campaign 270890065512820
+
+**Fresh gate passed.** 14 passes, 0 expected refusals, 0 failures and 0 incomplete. Tested [`b1d0bc4`](https://github.com/notdiogenes/rs-sdk/commit/b1d0bc40ae65c2e4c29f81e87253e74786cb7812) at 400 ms. [Campaign receipts](../evidence/accept-201-270890065512820.json)
+
+| Case | Gang | Fixture seed | Result | Live and saved outcome |
+| --- | --- | ---: | --- | --- |
+| clean | black-arm | 12185408082929 | pass | accept at tick 34. Reloaded at [2903, 3510, 0] with journal in-progress and 55 quest points. |
+| reacquire | phoenix | 150386473267369 | pass | accept at tick 36. Reloaded at [2905, 3510, 0] with journal in-progress and 55 quest points. |
+| late-choice | phoenix | 53021798589907 | pass | accept at tick 36. Reloaded at [2903, 3511, 0] with journal in-progress and 55 quest points. |
+| approach | phoenix | 21928112950629 | pass | accept at tick 41. Reloaded at [2903, 3511, 0] with journal in-progress and 55 quest points. |
+| stale-frame | black-arm | 60604136193705 | pass | accept at tick 35. Reloaded at [2904, 3510, 0] with journal in-progress and 55 quest points. |
+| gap-closed | black-arm | 121719509527721 | pass | accept at tick 36. Reloaded at [2904, 3510, 0] with journal in-progress and 55 quest points. |
+| stale-choice | black-arm | 94763891212081 | pass | accept at tick 36. Reloaded at [2904, 3510, 0] with journal in-progress and 55 quest points. |
+| repeat-death | phoenix | 181452283985668 | pass | accept at tick 642. Reloaded at [2903, 3510, 0] with journal in-progress and 55 quest points. Verified two native deaths and recovery in one invocation. |
+| talk-rejection | phoenix | 103760784028728 | pass | accept at tick 39. Reloaded at [2904, 3510, 0] with journal in-progress and 55 quest points. |
+| full-pack | black-arm | 197376872462389 | pass | accept at tick 35. Reloaded at [2904, 3510, 0] with journal in-progress and 55 quest points. |
+| talk-zero | black-arm | 181879861039553 | pass | accept at tick 38. Reloaded at [2904, 3510, 0] with journal in-progress and 55 quest points. |
+| gap-open | phoenix | 271284384139012 | pass | accept at tick 35. Reloaded at [2904, 3510, 0] with journal in-progress and 55 quest points. |
+| restart-after-acceptance | phoenix | 232379940399553 | pass | accept at tick 42. Reloaded at [2904, 3510, 0] with journal in-progress and 55 quest points. Verified the planned stop and resume. |
+| clean | phoenix | 232735965066944 | pass | accept at tick 35. Reloaded at [2904, 3510, 0] with journal in-progress and 55 quest points. |
