@@ -178,7 +178,7 @@ def build(suite):
             add(mode,code,fault=mode,gang='black-arm' if suffix=='rejected' else 'phoenix')
         add(prefix+'-walk','N01','N02',fault=prefix+'-walk',held=stage==JAIL)
         if not pair:
-            add(prefix+'-restart','R01',fault=prefix+'-restart')
+            add(prefix+'-restart','R01',fault=prefix+'-restart',start=BELOW[:] if key==ENTRY else ORIGIN[key][:])
         for free in (0,1,2):
             reason = None
             if free==0 and key in (JAIL,CELL):
@@ -213,8 +213,10 @@ def build(suite):
             f = loss['fixture']
             if pair and (f['banked'] or f['skull']):
                 continue
-            add(loss['id'].replace('ice-death',prefix+'-death'),'C01','I02',gang=loss['dimensions']['gang'][0],
+            row = add(loss['id'].replace('ice-death',prefix+'-death'),'C01','I02',gang=loss['dimensions']['gang'][0],
                 fault=prefix+'-death',deaths=f['deaths'],banked=f['banked'],skull=f['skull'])
+            if key == ENTRY and not f['banked']:
+                row['fixture']['recoveryBoundary'] = 'recovery-funding'
         coverage = cohort['coverage']
         for code in ('H01','H02','V01'):
             coverage[code] = deepcopy(suite['cohorts']['ice-kit']['coverage'][code])

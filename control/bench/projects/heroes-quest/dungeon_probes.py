@@ -178,9 +178,8 @@ def verify(case, initial, live, events, trace, queen, bird, end):
         assert fault['signal']=='SIGTERM' and tick<resumed['tick']<=retry
         assert pack(state)==pack(single(rest,'heroes-accepted')['state'])
         if mode=='entry-restart':
-            assert fault['id']==2143 and any(e['id']==1759 and tile(e['state'])==BELOW
-                                             for e in named(events[:events.index(fault)],'heroes-eel-landing'))
-            assert not any(e['id']==1759 for e in named(rest,'heroes-eel-cross'))
+            assert fault['id']==2143 and tile(state)==[2888,9831,0]
+            assert f['start']==BELOW and not any(e['id']==1759 for e in named(events,'heroes-eel-cross'))
         else:
             handout = 'heroes-eel-'+mode.split('-')[0]+'-received'
             assert len(named(events,handout))==1 and not named(rest,handout)

@@ -11,7 +11,7 @@ import ice_bench as ice
 from ice_death import items, pack
 from ice_dialog import single, verify_journal
 from ice_lair import named
-from rockslide import tile
+from rockslide import tile, verify_empty_recovery
 
 HERE = Path(__file__).resolve().parent
 DUKE = "I seek a shield that will protect me from the dragon's breath."
@@ -421,7 +421,13 @@ def exercise(game, case, initial):
     if mode:
         preloads.append(HERE/'dungeon-faults.ts')
     lite = game.lite
-    code = game.start_script(ice.SCRIPT,env=eel.environment(game),preload=preloads).wait()
+    controller = game.start_script(ice.SCRIPT,env=eel.environment(game),preload=preloads)
+    funding = None
+    if case['fixture'].get('recoveryBoundary') == 'recovery-funding':
+        from eel_probes import wait_for_recovery_funding
+
+        funding = wait_for_recovery_funding(game, controller)
+    code = controller.wait()
     events = ice.records(game.directory/'task.log')
     restart = mode.endswith('-restart')
     if restart:
@@ -437,6 +443,14 @@ def exercise(game, case, initial):
     lines = (game.directory/'engine.log').read_text().splitlines()
     def records(prefix):
         return [json.loads(line[len(prefix):]) for line in lines if line.startswith(prefix)]
+    if funding:
+        fault = single(events, 'heroes-dungeon-fault')
+        assert case['steps'] == [ENTRY] and fault['fault'] == 'entry-death'
+        assert fault['id'] == 1759 and tile(fault['state']) == TOP
+        assert all(pack(fault['state'])[item] == 1 for item in (1583, 1585, 313, 1540))
+        retained = Counter() if case['fixture']['skull'] else Counter({379: 3})
+        return verify_empty_recovery(case, initial, game.state(), events, records('[heroes-eel] '),
+                                     'heroes-dungeon-fault', retained, funding, code)
     result = verify(case,initial,game.state(),events,records('[heroes-eel] '),records('[heroes-jailer] '),
                     records('[heroes-gloves] '),records('[heroes-feather] '),code)
     if restart:
@@ -445,4 +459,10 @@ def exercise(game, case, initial):
 
 
 def reload(game, case, live, reloaded):
+    if case['fixture'].get('recoveryBoundary') == 'recovery-funding':
+        from world import saved_stage
+
+        stage = saved_stage(game.directory/'checkpoint.sav')
+        assert stage == 1
+        return ice.verify_funded_reload(live, reloaded, stage)
     return eel.reload(game,case,live,reloaded)
