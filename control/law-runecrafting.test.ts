@@ -12,7 +12,7 @@ test.each([[false, false], [true, false], [false, true]])(
     const body = item(1115, 'Iron platebody', 4);
     const law = item(563, 'Law rune');
     const state = {
-        inGame: true, player: { worldX: 3092, worldZ: 3243, level: 0, isDead: false },
+        inGame: true, tick: 0, player: { worldX: 3092, worldZ: 3243, level: 0, isDead: false },
         skills: [{ name: 'Runecraft', baseLevel: 54, experience: 150000 }],
         inventory: [...Array.from({ length: 27 }, (_, slot) => ({ ...essence, slot })), ...(bankedTalisman ? [] : [talisman])],
         equipment: [sword, body], bank: { isOpen: false, items: bankedTalisman ? [{ ...talisman }] : [] },
@@ -23,6 +23,7 @@ test.each([[false, false], [true, false], [false, true]])(
     const success = { success: true, message: '' };
     const actions: string[] = [];
     const withdrawals: string[] = [];
+    let craftingDelayEndsAt = 0;
     const move = (x: number, z: number, level = state.player!.level) => {
         Object.assign(state.player!, { worldX: x, worldZ: z, level });
         return success;
@@ -77,7 +78,7 @@ test.each([[false, false], [true, false], [false, true]])(
             getState: () => state,
             getDialog: () => ferryChoice ? { isOpen: true, options: [{ text: ferryChoice, index: 1 }] } : null,
             findNearbyNpc: () => state.nearbyNpcs[0],
-            waitForTicks: async () => {},
+            waitForTicks: async (ticks: number) => { state.tick += ticks; },
             waitForCondition: async (predicate: (state: BotWorldState) => boolean) => {
                 expect(predicate(state)).toBe(true);
                 return state;
@@ -105,11 +106,14 @@ test.each([[false, false], [true, false], [false, true]])(
                 if (id === 2415) return move(2834, 3334, 0);
                 if (id === 2472) {
                     expect(state.player).toMatchObject({ worldX: 2464, worldZ: 4830, level: 0 });
+                    // The server discards movement and location actions during p_delay(3).
+                    if (state.tick < craftingDelayEndsAt) return success;
                     return move(2858, 3378);
                 }
                 expect(id).toBe(2485);
                 state.inventory = [talisman, { ...law, count: 27 }];
                 state.skills[0]!.experience += 27 * 9.5;
+                craftingDelayEndsAt = state.tick + 4;
                 actions.push('craft Law runes');
                 return move(2464, 4830);
             },

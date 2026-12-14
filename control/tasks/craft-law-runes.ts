@@ -254,6 +254,9 @@ export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpo
             rune: 'Law', essenceUsed: held, runesCrafted: count(after.inventory, lawRuneId) - runes,
             xpGained: skill(after)!.experience - xp, level: skill(after)!.baseLevel,
         });
+        // The altar awards runes and XP before p_delay(3). Its unlock tick is
+        // the craft tick plus four, and movement and loc clicks are dropped until then.
+        await sdk.waitForTicks(4);
     }
 }
 
