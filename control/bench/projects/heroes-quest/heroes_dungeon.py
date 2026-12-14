@@ -11,7 +11,7 @@ import ice_bench as ice
 from ice_death import items, pack
 from ice_dialog import single, verify_journal
 from ice_lair import named
-from rockslide import tile, verify_empty_recovery
+from rockslide import tile
 
 HERE = Path(__file__).resolve().parent
 DUKE = "I seek a shield that will protect me from the dragon's breath."
@@ -444,6 +444,8 @@ def exercise(game, case, initial):
     def records(prefix):
         return [json.loads(line[len(prefix):]) for line in lines if line.startswith(prefix)]
     if funding:
+        from rockslide import verify_empty_recovery
+
         fault = single(events, 'heroes-dungeon-fault')
         assert case['steps'] == [ENTRY] and fault['fault'] == 'entry-death'
         assert fault['id'] == 1759 and tile(fault['state']) == TOP
