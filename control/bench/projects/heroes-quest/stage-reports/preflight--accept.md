@@ -929,3 +929,23 @@ This run covers only the stated checkpoint and its recorded fixtures. See the [s
 | late-choice · phoenix | 156669385706297 | pass | preflight at tick 9, accept at tick 37. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
 | stale-frame · black-arm | 13328127068446 | pass | preflight at tick 9, accept at tick 35. Reloaded at [2904, 3510, 0] with journal in-progress and 55 QP. |
 | gap-open · phoenix | 87482673040410 | pass | preflight at tick 9, accept at tick 35. Reloaded at [2903, 3510, 0] with journal in-progress and 55 QP. |
+
+## Issue 201 campaign 68803265512077
+
+**Fresh gate passed.** 13 passes, 0 expected refusals, 0 failures and 0 incomplete. Tested [`b1d0bc4`](https://github.com/notdiogenes/rs-sdk/commit/b1d0bc40ae65c2e4c29f81e87253e74786cb7812) at 400 ms. [Campaign receipts](../evidence/preflight--accept-201-68803265512077.json)
+
+| Case | Gang | Fixture seed | Result | Live and saved outcome |
+| --- | --- | ---: | --- | --- |
+| clean | black-arm | 186235113598798 | pass | preflight at tick 8, accept at tick 34. Reloaded at [2903, 3510, 0] with journal in-progress and 55 quest points. |
+| full-pack | black-arm | 139685568414132 | pass | preflight at tick 10, accept at tick 36. Reloaded at [2904, 3510, 0] with journal in-progress and 55 quest points. |
+| late-choice | phoenix | 123313909432051 | pass | preflight at tick 9, accept at tick 37. Reloaded at [2904, 3510, 0] with journal in-progress and 55 quest points. |
+| stale-choice | black-arm | 151593859594960 | pass | preflight at tick 11, accept at tick 38. Reloaded at [2903, 3510, 0] with journal in-progress and 55 quest points. |
+| talk-rejection | phoenix | 89080606198624 | pass | preflight at tick 9, accept at tick 39. Reloaded at [2904, 3510, 0] with journal in-progress and 55 quest points. |
+| gap-open | phoenix | 119254354937516 | pass | preflight at tick 10, accept at tick 36. Reloaded at [2904, 3510, 0] with journal in-progress and 55 quest points. |
+| repeat-death | phoenix | 57161799089793 | pass | preflight at tick 8, accept at tick 601. Reloaded at [2904, 3510, 0] with journal in-progress and 55 quest points. Verified two native deaths and recovery in one invocation. |
+| clean | phoenix | 101806323545004 | pass | preflight at tick 10, accept at tick 36. Reloaded at [2904, 3510, 0] with journal in-progress and 55 quest points. |
+| talk-zero | black-arm | 79611802795819 | pass | preflight at tick 8, accept at tick 38. Reloaded at [2903, 3510, 0] with journal in-progress and 55 quest points. |
+| approach | phoenix | 232013538372092 | pass | preflight at tick 8, accept at tick 40. Reloaded at [2903, 3510, 0] with journal in-progress and 55 quest points. |
+| reacquire | phoenix | 266305287853801 | pass | preflight at tick 9, accept at tick 37. Reloaded at [2904, 3510, 0] with journal in-progress and 55 quest points. |
+| stale-frame | black-arm | 111074821148620 | pass | preflight at tick 10, accept at tick 36. Reloaded at [2903, 3511, 0] with journal in-progress and 55 quest points. |
+| gap-closed | black-arm | 84033087157358 | pass | preflight at tick 8, accept at tick 34. Reloaded at [2903, 3510, 0] with journal in-progress and 55 quest points. |
