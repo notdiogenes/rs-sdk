@@ -120,3 +120,20 @@ python3 -B control/bench/script-project/impact.py "$suite" --cohort rerun --veri
 | clean · phoenix | 208258071912924 | pass | Rerun at tick 11. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
 | retained · phoenix | 266672589203000 | pass | Rerun at tick 9. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
 | room-0 · black-arm | 110502217863824 | pass | Rerun at tick 11. Reloaded at [2904, 3510, 0] with journal complete and 56 QP. |
+
+## Issue 201 campaign 52360546978179
+
+**Fresh gate passed.** 10 passes, 0 expected refusals, 0 failures and 0 incomplete on [`60e683d`](https://github.com/notdiogenes/rs-sdk/commit/60e683d68c3adbc1233fdb2cf672b1abb4cdadb5) at 400 ms. [Campaign receipts](../evidence/rerun-201-52360546978179.json)
+
+| Case | Fixture seed | Result | Live and saved outcome |
+| --- | ---: | --- | --- |
+| other-gang | 19826149323750 | pass | rerun at tick 13. Reloaded at [2904, 3510, 0] with 56 quest points. |
+| stale | 213846308835438 | pass | rerun at tick 11. Reloaded at [2904, 3510, 0] with 56 quest points. |
+| clean | 22618251332259 | pass | rerun at tick 12. Reloaded at [2904, 3510, 0] with 56 quest points. |
+| retained | 176619410010946 | pass | rerun at tick 11. Reloaded at [2904, 3510, 0] with 56 quest points. |
+| room-2 | 217449132264522 | pass | rerun at tick 10. Reloaded at [2904, 3510, 0] with 56 quest points. |
+| room-0 | 78085766369100 | pass | rerun at tick 10. Reloaded at [2904, 3510, 0] with 56 quest points. |
+| room-1 | 176711959258043 | pass | rerun at tick 12. Reloaded at [2904, 3510, 0] with 56 quest points. |
+| protected | 112089889571759 | pass | rerun at tick 11. Reloaded at [2904, 3510, 0] with 56 quest points. |
+| banked | 105534930803425 | pass | rerun at tick 11. Reloaded at [2904, 3510, 0] with 56 quest points. |
+| away | 109182726546600 | pass | rerun at tick 11. Reloaded at [3048, 3234, 0] with 56 quest points. |
