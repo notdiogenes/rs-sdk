@@ -94,6 +94,18 @@ test('resume underground, discard a stale door scan and recheck the remaining pa
     expect(f.listeners.size).toBe(0);
 });
 
+test('approach the prison from the west without letting the route walker open it', async () => {
+    const f = dungeonFixture(2885, 9797);
+    const walk = f.ctx.bot.walkTo;
+    f.ctx.bot.walkTo = async (x, z, tolerance) => {
+        expect([x, z]).toEqual([2885, 9829]);
+        return walk(x, z, tolerance);
+    };
+    await continueHeroesEelEntry(f.ctx);
+    expect(f.walks).toEqual([[2885, 9829, 0], [2888, 9831, 0]]);
+    expect(f.clicks).toEqual([prison]);
+});
+
 test('exit with a raw eel after the final bait, without losing protected items', async () => {
     const f = dungeonFixture(2924, 9803);
     f.pack.splice(f.pack.indexOf(313), 1, 2148);

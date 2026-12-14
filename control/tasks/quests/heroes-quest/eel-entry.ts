@@ -198,14 +198,15 @@ export async function crossEelDoor(ctx: QuestContext, route: EelDungeon, step: C
         // Walking to the inside edge of Velrak's cell with automatic door
         // opening can already take us outside. Approach within the cell only.
         const cell = id === 2631 && !step.use && heroesEelDungeonStage(now.player) === 'eel-key';
-        // The route walker can automatically open leaf 2144 and walk back
-        // through it. Use a direct walk for the final steps on the east side.
-        const exit = id === 2143 && standX === 2889;
-        if (exit && distance(now.player, standX, standZ) > 6) {
-            await route.walk(2895, 9831);
+        // Stop the route walker short of the prison leaves. The crossing
+        // must own the door interaction on both sides.
+        const prison = id === 2143;
+        if (prison && distance(now.player, standX, standZ) > 6) {
+            if (standX === 2889) await route.walk(2895, 9831);
+            else await route.walk(2885, 9829);
             continue;
         }
-        if ((cell || exit) && distance(now.player, standX, standZ)) {
+        if ((cell || prison) && distance(now.player, standX, standZ)) {
             const before = await route.maintain();
             if (landing(before)) continue;
             if (route.blocked(before)) await route.clear(before);
