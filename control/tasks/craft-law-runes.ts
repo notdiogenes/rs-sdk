@@ -253,8 +253,8 @@ export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpo
             rune: 'Law', essenceUsed: held, runesCrafted: count(after.inventory, lawRuneId) - runes,
             xpGained: skill(after)!.experience - xp, level: skill(after)!.baseLevel,
         });
-        // Older clients need the known altar delay because they cannot report a rejected exit.
-        if (!after.opFeedback) await sdk.waitForTicks(4);
+        // The altar can silently discard the exit interaction during its crafting delay.
+        await sdk.waitForTicks(4);
     }
 }
 

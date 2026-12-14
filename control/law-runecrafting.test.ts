@@ -113,13 +113,8 @@ test.each([[false, false, true], [true, false, true], [false, true, true], [fals
                 if (id === 2472) {
                     expect(state.player).toMatchObject({ worldX: 2464, worldZ: 4830, level: 0 });
                     exitTicks.push(state.tick);
-                    // The server discards movement and location actions during p_delay(3).
-                    if (state.tick < craftingDelayEndsAt) {
-                        const tick = state.tick + 1;
-                        state = { ...state, tick, opFeedback: { mapFlagUnsetCount: 2, lastMapFlagUnsetTick: tick,
-                            opRejectedCount: 2, lastOpRejectedTick: tick } };
-                        return success;
-                    }
+                    // The altar can discard a click without advancing the rejection counters.
+                    if (state.tick < craftingDelayEndsAt) return success;
                     return move(2858, 3378);
                 }
                 expect(id).toBe(2485);
@@ -136,7 +131,7 @@ test.each([[false, false, true], [true, false, true], [false, true, true], [fals
     expect(actions).toEqual(['bank Rune essence', 'bank Bronze sword', 'bank Iron platebody',
         'sail to Entrana', 'craft Law runes', 'sail to Port Sarim', 'bank Law rune']);
     expect(withdrawals).toEqual(bankedTalisman ? ['Law talisman', 'Rune essence'] : ['Rune essence']);
-    expect(exitTicks).toEqual(feedback ? [craftingDelayEndsAt - 4, craftingDelayEndsAt + 1] : [craftingDelayEndsAt]);
+    expect(exitTicks).toEqual([craftingDelayEndsAt]);
     expect(state.bank.items.find(entry => entry.id === law.id)?.count).toBe(27);
     expect(state.bank.isOpen).toBe(false);
 });
