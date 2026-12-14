@@ -17,6 +17,10 @@ finally:
 
 
 class EelTests(unittest.TestCase):
+    def test_supply_receipts_ignore_food_events_without_item_ids(self):
+        food = dict(name='requirement-source-outcome', goal='food', source='bank', acquired=5)
+        self.assertEqual(bench.supplies([food], []), [])
+
     def example(self, key=cases.COAT):
         case = dict(id='clean',steps=key.split('--'),values=dict(gang='phoenix'),outcome='pass',
                     scenarios=[],fixture=dict(group='eel',start=cases.PORT[:]),checks=['handoff-1'])

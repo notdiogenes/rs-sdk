@@ -181,9 +181,9 @@ def gerrant(events, trace):
 def supplies(events, trace):
     result = []
     for row in named(events,'requirement-source-outcome'):
-        source, item = row['source'], row['itemId']
         if not row['acquired'] or not row.get('goal','').startswith('Heroes lava eel '):
             continue
+        source, item = row['source'], row['itemId']
         assert not row['before'] and row['after'] == row['acquired'] and row['outcome'] == 'complete'
         prior = events[:events.index(row)]
         if source == 'fill':
