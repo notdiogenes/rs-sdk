@@ -7,7 +7,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
-from dungeon_cases import ENTRY, KEY, TOP, INSIDE, PORT
+from dungeon_cases import ENTRY, KEY, TOP, BELOW, INSIDE, PORT
 from heroes_seeds import make_seed
 from ice_death import cases as losses
 
@@ -41,6 +41,8 @@ def supply(key, source, item=None):
     if stage==GATE:
         if source=='bank':
             f.update(bank=1590,fault='withdraw')
+        elif key==SKIP:
+            f['start'] = BELOW[:]
     elif source in ('held','bank'):
         f[source] = ITEMS[stage]
         if stage == COOK:
@@ -149,7 +151,10 @@ def build(suite):
             cases.append(row)
             return row
 
-        add('clean')
+        if key==SKIP:
+            add('clean', start=BELOW[:])
+        else:
+            add('clean')
         for contract in items:
             if contract['cohort']!=key:
                 continue
