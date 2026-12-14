@@ -4,7 +4,7 @@
 
 | Scope | Matched / distinct | Pass | Expected refusal | Failed only | Untried | Item sources matched | Saves ready / planned | Missing setup |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Individual stages (46) | 214/1,803 | 202 | 12 | 4 | 1,585 | 54/1,167 | 1,023/1,803 | 780 |
+| Individual stages (46) | 215/1,803 | 203 | 12 | 4 | 1,584 | 54/1,167 | 1,023/1,803 | 780 |
 | Adjacent pairs (53) | 13/1,052 | 13 | 0 | 0 | 1,039 | 0/470 | 472/1,052 | 580 |
 | End-to-end (1) | 1/2 | 1 | 0 | 0 | 1 | — | 2/2 | 0 |
 
@@ -35,7 +35,7 @@
 | `eel-kit` | 1/31 | 1 | 0 | 0 | 30 | 0/4 | 31/31 | 0 | [Receipt](evidence/eel-kit-route193.json) |
 | `eel-oil` | 31/361 | 31 | 0 | 2 | 328 | 19/347 | 34/361 | 327 | [Receipt](evidence/eel-oil-201-campaign-239622659381195-eel-229-spawn-m43-52-0-56-15-aba6760.json) |
 | `eel-rod` | 1/65 | 1 | 0 | 0 | 64 | 0/51 | 27/65 | 38 | [Receipt](evidence/eel-rod-route193.json) |
-| `eel-entry` | 4/21 | 4 | 0 | 0 | 17 | 1/4 | 21/21 | 0 | [Receipt](evidence/eel-entry-201-238058349616746-checkpoint.json) |
+| `eel-entry` | 5/21 | 5 | 0 | 0 | 16 | 1/4 | 21/21 | 0 | [Receipt](evidence/eel-entry-201-238058349616746-checkpoint.json) |
 | `eel-jail` | 2/20 | 2 | 0 | 0 | 18 | 1/4 | 20/20 | 0 | [Receipt](evidence/eel-jail-route193.json) |
 | `eel-key` | 2/21 | 2 | 0 | 0 | 19 | 1/5 | 21/21 | 0 | [Receipt](evidence/eel-key-route193.json) |
 | `eel-gate` | 17/17 | 17 | 0 | 0 | 0 | 1/1 | 17/17 | 0 | [Receipt](evidence/eel-gate-201-89119708663714.json) |
