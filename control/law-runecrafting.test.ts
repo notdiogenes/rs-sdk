@@ -30,7 +30,12 @@ test.each([[false, false], [true, false], [false, true]])(
     let ferryChoice = '';
     const ctx = {
         bot: {
-            walkTo: async (x: number, z: number) => move(x, z),
+            walkTo: async (x: number, z: number) => {
+                if (x === 2464 && z === 4817) {
+                    return { success: false, message: 'The route made no lasting progress.' };
+                }
+                return move(x, z);
+            },
             travelTo: async ({ x, z, level }: { x: number; z: number; level: number }) => move(x, z, level),
             dismissBlockingUI: async () => {},
             openBank: async () => {
@@ -98,12 +103,15 @@ test.each([[false, false], [true, false], [false, true]])(
             sendInteractLoc: async (_x: number, _z: number, id: number) => {
                 if (id === 2413) return move(3048, 3233, 0);
                 if (id === 2415) return move(2834, 3334, 0);
-                if (id === 2472) return move(2858, 3378);
+                if (id === 2472) {
+                    expect(state.player).toMatchObject({ worldX: 2464, worldZ: 4830, level: 0 });
+                    return move(2858, 3378);
+                }
                 expect(id).toBe(2485);
                 state.inventory = [talisman, { ...law, count: 27 }];
                 state.skills[0]!.experience += 27 * 9.5;
                 actions.push('craft Law runes');
-                return success;
+                return move(2464, 4830);
             },
         },
     } as unknown as ScriptContext;

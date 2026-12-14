@@ -117,7 +117,7 @@ export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpo
         if (inLawTemple(current())) {
             phase('runecraft-exit', 'Leaving the Law temple through the portal');
             await bot.dismissBlockingUI();
-            await walk(ctx, portal.x, portal.z, 4);
+            // The portal interaction routes to its approach tiles before dispatching.
             await useLoc(portal, 'Use the Law temple exit', onEntrana);
         }
         if (onEntrana(current())) {
