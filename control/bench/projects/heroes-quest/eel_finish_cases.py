@@ -7,7 +7,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
-from dungeon_cases import ENTRY, KEY, TOP, BELOW, INSIDE, PORT
+from dungeon_cases import ENTRY, KEY, TOP, INSIDE, PORT
 from heroes_seeds import make_seed
 from ice_death import cases as losses
 
@@ -29,6 +29,8 @@ SUPPORTED = {GATE:('held',),FISH:('held','bank','taverley','refish','lava-maze')
 
 
 def supply(key, source, item=None):
+    from dungeon_cases import BELOW
+
     stage = key.split('--')[-1]
     if key==FISH and (source=='lava-maze' or item==946):
         knife = item==946
@@ -97,6 +99,8 @@ def seed(case):
 
 
 def build(suite):
+    from dungeon_cases import BELOW
+
     if TASK+'eel-maze.ts' not in suite['checksumFiles']:
         suite['checksumFiles'].append(TASK+'eel-maze.ts')
     scopes = suite['dependencyScopes']['stages']
