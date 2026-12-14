@@ -234,8 +234,8 @@ export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckp
             runesCrafted: count(after.inventory, rune.rune) - beforeRunes,
             xpGained: runecraft(after).experience - beforeXp, level: runecraft(after).baseLevel,
         });
-        // Older clients need the known altar delay because they cannot report a rejected exit.
-        if (!after.opFeedback) await sdk.waitForTicks(4);
+        // All rune altars award runes and XP before the four-tick action delay clears.
+        await sdk.waitForTicks(4);
     }
 }
 

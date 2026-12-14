@@ -97,18 +97,20 @@ export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpo
                 // If the guarded dialogue changed during crossing, the fresh
                 // landing still tells us whether to disembark or retry.
                 const observeArrival = () => observe(atDestination, 20_000);
+                const ferryChoices = [/^yes.*ready to go/i];
                 const talkToMonk = () =>
-                    talkAt(ctx, from.monk.x, from.monk.z, /^monk of entrana$/i, [/^yes.*ready to go/i], 10_000);
+                    talkAt(ctx, from.monk.x, from.monk.z, /^monk of entrana$/i, ferryChoices, 10_000);
                 try {
                     await talkToMonk().catch(async (error: unknown) => {
                         if (from !== entrana || !(error instanceof Error)
-                            || !/^Cannot reach Monk of Entrana: Stuck at \(\d+, \d+\): the same route made no lasting progress\.$/.test(error.message)) {
+                            || !/^Cannot reach Monk of Entrana(?:: Stuck at \(\d+, \d+\): the same route made no lasting progress\.)?$/.test(error.message)) {
                             throw error;
                         }
-                        // The short dock walk can finish after the route is reported stalled.
-                        auditEvent('setback', 'runecraft-law-ferry-approach-retry', { dock: from.name });
+                        auditEvent('setback', 'runecraft-law-ferry-approach-retry', { dock: from.name, message: error.message });
                         await sdk.waitForTicks(3);
-                        await talkToMonk();
+                        if (atDestination(current())) return;
+                        if (sdk.getDialog()?.isOpen) await continueDialog(ctx, ferryChoices);
+                        else await talkToMonk();
                     });
                     const arrived = await observeArrival();
                     await continueDialog(ctx);

@@ -5,9 +5,13 @@ import type { BotWorldState, InventoryItem } from '../sdk/types';
 import { craftLawRunes } from './tasks/craft-law-runes';
 import { craftBodyRunes } from './tasks/craft-body-runes';
 
-test.each([[false, false, true], [true, false, true], [false, true, true], [false, false, false]])(
-    'banks crafted Law runes after both ferries (dialogue changed: %s, banked talisman: %s, feedback: %s)',
-    async (dialogueChanged, bankedTalisman, feedback) => {
+test.each([
+    [false, false, true, ''], [true, false, true, ''], [false, true, true, ''], [false, false, false, ''],
+    [false, false, true, 'short-walk'], [false, false, true, 'talk'],
+    [false, false, true, 'late-talk'], [false, false, true, 'late-crossing'], [false, false, true, 'repeat-talk'],
+] as const)(
+    'Law rune ferry handoff (changed dialogue: %s, banked talisman: %s, feedback: %s, return failure: %s)',
+    async (dialogueChanged, bankedTalisman, feedback, returnFailure) => {
     const item = (id: number, name: string, slot = 0, count = 1) => ({ id, name, slot, count, optionsWithIndex: [] });
     const essence = item(1436, 'Rune essence');
     const talisman = item(1458, 'Law talisman', 27);
@@ -34,6 +38,8 @@ test.each([[false, false, true], [true, false, true], [false, true, true], [fals
         return success;
     };
     let ferryChoice = '';
+    const returnTalkTicks: number[] = [];
+    const readyToLeave = "Yes, I'm ready to go.";
     const ctx = {
         bot: {
             walkTo: async (x: number, z: number) => {
@@ -75,7 +81,14 @@ test.each([[false, false, true], [true, false, true], [false, true, true], [fals
                 return success;
             },
             talkTo: async () => {
-                ferryChoice = state.player!.worldX > 3000 ? "Yes, okay, I'm ready to go." : "Yes, I'm ready to go.";
+                if (state.player!.worldX < 3000) {
+                    returnTalkTicks.push(state.tick);
+                    if (returnFailure && (returnTalkTicks.length === 1 || returnFailure === 'repeat-talk')) {
+                        const stalled = returnFailure === 'short-walk' ? ': Stuck at (2837, 3335): the same route made no lasting progress.' : '';
+                        return { success: false, message: `Cannot reach Monk of Entrana${stalled}` };
+                    }
+                }
+                ferryChoice = state.player!.worldX > 3000 ? "Yes, okay, I'm ready to go." : readyToLeave;
                 return success;
             },
         },
@@ -83,7 +96,14 @@ test.each([[false, false, true], [true, false, true], [false, true, true], [fals
             getState: () => state,
             getDialog: () => ferryChoice ? { isOpen: true, options: [{ text: ferryChoice, index: 1 }] } : null,
             findNearbyNpc: () => state.nearbyNpcs[0],
-            waitForTicks: async (ticks: number) => { state.tick += ticks; },
+            waitForTicks: async (ticks: number) => {
+                state.tick += ticks;
+                if (returnFailure === 'late-talk' && ticks === 3 && returnTalkTicks.length === 1) ferryChoice = readyToLeave;
+                if (returnFailure === 'late-crossing' && ticks === 3 && returnTalkTicks.length === 1) {
+                    actions.push('sail to Port Sarim');
+                    move(3048, 3231, 1);
+                }
+            },
             waitForCondition: async (predicate: (state: BotWorldState) => boolean) => {
                 for (let ticks = 0; ticks < 8 && !predicate(state); ticks++) state = { ...state, tick: state.tick + 1 };
                 expect(predicate(state)).toBe(true);
@@ -127,7 +147,15 @@ test.each([[false, false, true], [true, false, true], [false, true, true], [fals
         }),
     } as unknown as ScriptContext;
 
+    if (returnFailure === 'repeat-talk') {
+        await expect(craftLawRunes(ctx)).rejects.toThrow('Cannot reach Monk of Entrana');
+        expect(returnTalkTicks).toHaveLength(2);
+        expect(returnTalkTicks[1]! - returnTalkTicks[0]!).toBe(3);
+        return;
+    }
     await craftLawRunes(ctx);
+    expect(returnTalkTicks).toHaveLength(returnFailure === 'short-walk' || returnFailure === 'talk' ? 2 : 1);
+    if (returnTalkTicks.length === 2) expect(returnTalkTicks[1]! - returnTalkTicks[0]!).toBe(3);
     expect(actions).toEqual(['bank Rune essence', 'bank Bronze sword', 'bank Iron platebody',
         'sail to Entrana', 'craft Law runes', 'sail to Port Sarim', 'bank Law rune']);
     expect(withdrawals).toEqual(bankedTalisman ? ['Law talisman', 'Rune essence'] : ['Rune essence']);
@@ -162,14 +190,11 @@ test.each([
         async sendInteractLoc(_x: number, _z: number, id: number) {
             expect(id).toBe(portal);
             exitTicks.push(state.tick);
-            if (state.tick < 54) {
-                state = { ...state, tick: 51, opFeedback: { mapFlagUnsetCount: 2, lastMapFlagUnsetTick: 51,
-                    opRejectedCount: 2, lastOpRejectedTick: 51 } };
-            } else {
-                state = { ...state, player: { ...outside, level: 0 } };
-            }
+            // The action can be discarded even on a client that publishes opFeedback.
+            if (state.tick >= 54) state = { ...state, player: { ...outside, level: 0 } };
             return success;
         },
+        async waitForTicks(ticks: number) { state = { ...state, tick: state.tick + ticks }; },
     });
     const bot = {
         async interactLoc(target: { id: number }) {
@@ -192,7 +217,7 @@ test.each([
         },
     };
     await craftBodyRunes({ sdk, bot } as unknown as ScriptContext);
-    expect(exitTicks).toEqual([50, 55]);
+    expect(exitTicks).toEqual([54]);
     expect(state.bank.items).toEqual([output]);
     expect(state.bank.isOpen).toBe(false);
 });
