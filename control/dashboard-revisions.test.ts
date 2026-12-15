@@ -1,13 +1,17 @@
 import { expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statfsSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import type { BotWorldState } from '../sdk/types';
+import { parseSteps } from './dashboard-plan';
+import { createPlanManager, type PlanBackend } from './dashboard-plan-runner';
 import { dashboardRevisions } from './dashboard-revisions';
 
-function fixture() {
+function fixture(mounts?: { runtime: string; cache: string }) {
     const root = mkdtempSync(join(process.cwd(), '.fleet-revision-test-'));
     const source = join(root, 'control');
-    const runtime = join(root, 'runtime');
+    const runtime = mounts?.runtime ?? join(root, 'runtime');
+    const cache = mounts?.cache ?? join(root, 'cache');
 
     function put(path: string, contents: string) {
         const target = join(root, path);
@@ -23,16 +27,175 @@ function fixture() {
     }
 
     mkdirSync(source);
-    mkdirSync(runtime);
-    const revisions = dashboardRevisions(source, runtime);
+    mkdirSync(runtime, { recursive: true });
+    const revisions = dashboardRevisions(source, runtime, cache);
     function commit(label: string) {
         git('add', 'control', 'sdk', 'server', 'wiki');
         git('commit', '-qm', label);
         return git('rev-parse', 'HEAD');
     }
 
-    return { root, put, git, commit, revisions, close: () => rmSync(root, { recursive: true, force: true }) };
+    return { root, runtime, cache, put, git, commit, revisions, close: () => rmSync(root, { recursive: true, force: true }) };
 }
+
+function snapshotFixture(mounts?: { runtime: string; cache: string }) {
+    const repo = fixture(mounts);
+    repo.git('init', '-q');
+    repo.put('control/tasks/work.ts', `
+        import { readFileSync } from 'node:fs';
+        import { version } from '../../sdk/input';
+        const asset = new URL('../../wiki/items/resource.md', import.meta.url);
+        const report = () => process.send!([version, readFileSync(asset).length]);
+        process.on('message', report);
+        process.on('disconnect', () => process.exit(0));
+        report();
+    `);
+    repo.put('server/vendor/rsmod-pathfinder/file.js', '');
+    repo.put('server/content/pack/loc.pack', '7=test_stairs\n');
+    repo.put('server/content/scripts/test.loc', '[test_stairs]\n');
+    repo.put('wiki/items/resource.md', 'x'.repeat(256 * 1024));
+    const commits = Array.from({ length: 5 }, (_, revision) => {
+        repo.put('sdk/input.ts', `export const version = ${revision + 1};`);
+        return repo.commit(`Revision ${revision + 1}`);
+    });
+    return { ...repo, commits };
+}
+
+function availableBytes(path: string) {
+    const { bavail, bsize } = statfsSync(path);
+    return bavail * bsize;
+}
+
+function launchSnapshotTask(path: string) {
+    const reports: unknown[] = [];
+    const child = Bun.spawn([process.execPath, '--no-env-file', path], {
+        stdout: 'ignore', stderr: 'inherit', ipc: message => reports.push(message),
+    });
+    async function reportAt(index: number) {
+        const deadline = performance.now() + 2_000;
+        while (reports.length <= index) {
+            if (child.exitCode !== null || performance.now() > deadline) throw new Error('Pinned task did not report.');
+            await Bun.sleep(10);
+        }
+        return reports[index];
+    }
+    return {
+        ready: () => reportAt(0),
+        async probe() {
+            const index = reports.length;
+            child.send('probe');
+            return reportAt(index);
+        },
+        async stop() {
+            child.kill();
+            await child.exited;
+        },
+    };
+}
+
+const constrainedMounts = process.env.RS_FLEET_TEST_MOUNTS;
+
+async function waitForPlan(condition: () => boolean) {
+    const deadline = performance.now() + 5_000;
+    while (!condition()) {
+        if (performance.now() >= deadline) throw new Error('Expected plan state did not arrive.');
+        await Bun.sleep(20);
+    }
+}
+
+test('starts a fifth revision with four running tasks on a separate cache when /run is constrained', async () => {
+    const repo = snapshotFixture(constrainedMounts ? { runtime: join(constrainedMounts, 'run'), cache: join(constrainedMounts, 'disk') } : undefined);
+    const tasks: ReturnType<typeof launchSnapshotTask>[] = [];
+    const pins: Awaited<ReturnType<typeof repo.revisions.pinTask>>[] = [];
+    try {
+        if (constrainedMounts) expect(availableBytes(repo.runtime)).toBeLessThan(256 * 1024);
+        for (const [index, revision] of repo.commits.entries()) {
+            const pin = await repo.revisions.pinTask(revision, 'work.ts');
+            pins.push(pin);
+            expect(pin.path.startsWith(repo.cache + '/')).toBe(true);
+            const task = launchSnapshotTask(pin.path);
+            tasks.push(task);
+            expect(await task.ready()).toEqual([index + 1, 256 * 1024]);
+        }
+        expect(readdirSync(repo.cache)).toHaveLength(5);
+        expect(readdirSync(repo.runtime)).toEqual([]);
+        expect(await Promise.all(tasks.slice(0, 4).map(task => task.probe()))).toEqual([
+            [1, 256 * 1024], [2, 256 * 1024], [3, 256 * 1024], [4, 256 * 1024],
+        ]);
+    } finally {
+        await Promise.all(tasks.map(task => task.stop()));
+        await Promise.all(pins.map(pin => pin.release()));
+        repo.close();
+    }
+});
+
+test.skipIf(!constrainedMounts)('reclaims only unused snapshots and permits a retry after the snapshot cache fills', async () => {
+    const repo = snapshotFixture({ runtime: join(constrainedMounts!, 'run'), cache: join(constrainedMounts!, 'limited-cache') });
+    const pins: Awaited<ReturnType<typeof repo.revisions.pinTask>>[] = [];
+    const oldSnapshot = join(repo.cache, `.fleet-tasks-${'a'.repeat(40)}-orphan`);
+    const filler = join(repo.cache, 'unrelated-filler');
+    const bot = 'Test Bot';
+    const status: ReturnType<PlanBackend['status']> = { bot, tasks: [], client: null, task: null };
+    const world = {
+        tick: 0, inGame: true, player: { worldX: 3100, worldZ: 3222, level: 0 },
+        skills: [{ name: 'Thieving', baseLevel: 10 }, { name: 'Hitpoints', baseLevel: 20 }],
+    } as BotWorldState;
+    let fifthTask: ReturnType<typeof launchSnapshotTask> | undefined;
+    const backend: PlanBackend = {
+        status: () => status,
+        async prepare() { status.client = { startedAt: new Date().toISOString(), stopping: false }; },
+        async observe() { world.tick++; return world; },
+        async start(name) {
+            const pin = await repo.revisions.pinTask(repo.commits[4]!, 'work.ts');
+            pins.push(pin);
+            fifthTask = launchSnapshotTask(pin.path);
+            await fifthTask.ready();
+            status.task = { name, startedAt: new Date().toISOString(), stopping: false };
+        },
+        async stop() {
+            await fifthTask?.stop();
+            fifthTask = undefined;
+            status.task = null;
+        },
+    };
+    const plans = createPlanManager(repo.root, async () => backend);
+    try {
+        for (const revision of repo.commits.slice(0, 4)) pins.push(await repo.revisions.pinTask(revision, 'work.ts'));
+        mkdirSync(oldSnapshot);
+        writeFileSync(join(oldSnapshot, 'asset'), Buffer.alloc(128 * 1024));
+        writeFileSync(filler, Buffer.alloc(availableBytes(repo.cache) - 64 * 1024));
+        const [first, second] = await Promise.allSettled([
+            repo.revisions.pinTask(repo.commits[4]!, 'work.ts'),
+            repo.revisions.pinTask(repo.commits[4]!, 'work.ts'),
+        ]);
+        expect(first.status).toBe('rejected');
+        expect(second).toEqual(first);
+        if (first.status !== 'rejected') throw new Error('The full cache accepted the snapshot.');
+        expect(first.reason.message).toContain(`on mount ${repo.cache} (${repo.cache})`);
+        expect(first.reason.message).toMatch(/has [\d,]+ bytes available\. [\d,]+ bytes are required/);
+        expect(existsSync(filler)).toBe(true);
+        expect(existsSync(oldSnapshot)).toBe(false);
+        expect(readdirSync(repo.cache)).toHaveLength(5);
+        expect(pins.every(pin => existsSync(pin.path))).toBe(true);
+        plans.start(bot, parseSteps([{ task: 'pickpocket-men', finish: { type: 'forever' } }]));
+        await waitForPlan(() => plans.get(bot)?.status === 'blocked' && !plans.active(bot));
+        expect(plans.get(bot)).toMatchObject({ index: 0, message: first.reason.message });
+        expect(fifthTask).toBeUndefined();
+
+        rmSync(filler);
+        plans.resume(bot);
+        await waitForPlan(() => Boolean(status.task));
+        expect(await fifthTask?.probe()).toEqual([5, 256 * 1024]);
+        expect(plans.get(bot)).toMatchObject({ index: 0, status: 'running' });
+    } finally {
+        if (plans.active(bot)) await plans.pause(bot);
+        plans.close();
+        await fifthTask?.stop();
+        rmSync(filler, { force: true });
+        await Promise.all(pins.map(pin => pin.release()));
+        repo.close();
+    }
+}, 15_000);
 
 test('reloads a committed module as a unit, retaining the last compatible policy', async () => {
     const repo = fixture();

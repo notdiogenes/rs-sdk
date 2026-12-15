@@ -3,6 +3,7 @@ import { dashboardQuestPoints } from './dashboard-quests';
 import { handleWorkerRequest, type DashboardWorkerApiRuntime } from './dashboard-worker-api';
 import { deferredDeposits } from './dashboard-deferred-deposits';
 import { readMonitorFilesystem } from './dashboard-monitor';
+import { taskSnapshotCache } from './dashboard-revisions';
 import { decodeResponse, encodeRequest, fleetRuntimeProtocol, type RuntimeCall } from './dashboard-runtime-transport';
 
 export { fleetSupervisorPolicyVersion as supervisorPolicyVersion } from './dashboard-runtime-transport';
@@ -121,13 +122,13 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
         snapshot: (after, fresh) => call('snapshot', after, fresh),
         monitor: {
             async read(seconds) {
-                // The installed runtime puts task snapshots beside its socket in this directory.
-                const [reading, runtime, state] = await Promise.all([
+                const [reading, runtime, state, cache] = await Promise.all([
                     call('monitor', seconds),
                     readMonitorFilesystem('/run/rs-sdk-fleet-runtime'),
                     stateDir ? readMonitorFilesystem(stateDir) : null,
+                    stateDir ? readMonitorFilesystem(taskSnapshotCache(stateDir)) : null,
                 ]);
-                return { ...reading, storage: { runtime, state } };
+                return { ...reading, storage: { runtime, state, cache } };
             },
         },
         managedWorkers: () => [{ monitorTimeline: since => call('monitorEvents', since) }],

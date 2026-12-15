@@ -790,6 +790,16 @@ the script and tracked dependencies from their launch revision. The next
 task launch uses the updated compatible release. An operator edit that
 changes launch arguments can still relaunch the affected task.
 
+The worker stores task snapshots in the disk-backed `task-snapshots` cache
+under `~/.config/rs-sdk-public-status`. Runtime, pathfinding, and toolkit
+sockets still use the runtime directory under `/run`. Tasks and toolkit
+planners share one pinned snapshot per revision. The last user releases the
+snapshot. Under storage pressure, the worker checks the archive's estimated
+allocated size and removes only its unused snapshot directories. If there
+is still too little space, Fleet Desk shows the affected mount, available
+space, and required space. Free space and resume the blocked plan to retry.
+The cache rollout requires one bot runtime restart on existing split hosts.
+
 The Fleet Desk **Updates** panel compares managed runs with the latest
 release and checks saved settings for unfinished steps. **Update all
 compatible runs** schedules each eligible task at its next safe checkpoint.

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rename, rm, statfs, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -13,13 +13,29 @@ type LoadOptions = {
 type PolicyBundle = { revision: string; code: string };
 
 const commitHash = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
+const snapshotDirectoryName = /^\.fleet-tasks-(?:[a-f0-9]{40}|[a-f0-9]{64})-[a-zA-Z0-9]{6}$/;
+const snapshotPaths = ['control', 'sdk', 'server/vendor/rsmod-pathfinder', 'wiki/items', 'server/content/pack/loc.pack'];
+const locationScripts = 'server/content/scripts';
+const enrollment = 'control/dashboard-enrollment.json';
 
-export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: string) {
+export function taskSnapshotCache(stateDirectory: string) {
+    return join(stateDirectory, 'task-snapshots');
+}
+
+export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: string, snapshotCache = runtimeDirectory) {
     const source = resolve(sourceDirectory);
     const root = dirname(source);
     const gitDirectory = join(root, '.git');
     const snapshots = new Map<string, Snapshot>();
     const comparisons = new Map<string, Promise<string[]>>();
+    const activeDirectories = new Set<string>();
+    let snapshotOperations = Promise.resolve();
+
+    function serializeSnapshotOperation<T>(operation: () => Promise<T>) {
+        const result = snapshotOperations.then(operation);
+        snapshotOperations = result.then(() => {}, () => {});
+        return result;
+    }
 
     async function git(...args: string[]) {
         const child = Bun.spawn(['git', ...args], { cwd: root, stdout: 'pipe', stderr: 'pipe' });
@@ -156,31 +172,87 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
         };
     }
 
-    async function extractTaskSnapshot(revision: string) {
-        const directory = await mkdtemp(join(runtimeDirectory, '.fleet-tasks-'));
+    async function snapshotBytes(revision: string, blockSize: number) {
+        const tree = await git('ls-tree', '-rlz', revision, '--', ...snapshotPaths, locationScripts);
+        const directories = new Set<string>(['.']);
+        let bytes = 0;
+        for (const entry of tree.split('\0').filter(Boolean)) {
+            const tab = entry.indexOf('\t');
+            const filename = entry.slice(tab + 1);
+            if (filename === enrollment || (filename.startsWith(locationScripts + '/') && !filename.endsWith('.loc'))) continue;
+            const size = / blob [a-f0-9]+\s+(\d+)$/.exec(entry.slice(0, tab))?.[1];
+            if (size === undefined) continue;
+            bytes += Math.ceil(Number(size) / blockSize) * blockSize;
+            for (let parent = dirname(filename); !directories.has(parent); parent = dirname(parent)) directories.add(parent);
+        }
+        // Allow one block per directory, the dependency symlink and filesystem metadata.
+        return bytes + (directories.size + 1) * blockSize + 1024 * 1024;
+    }
+
+    async function snapshotShortage(path: string, required: number) {
+        const { bavail, bsize } = await statfs(path);
+        const findmnt = Bun.which('findmnt');
+        const mount = findmnt && Bun.spawnSync([findmnt, '--noheadings', '--output', 'TARGET', '--target', path], { stderr: 'ignore' });
+        const mountPath = mount && mount.success ? mount.stdout.toString().trim() : path;
+        const available = (bavail * bsize).toLocaleString('en-US');
+        return new Error(`Fleet Desk task snapshot cache on mount ${mountPath} (${snapshotCache}) has ${available} bytes available. ${required.toLocaleString('en-US')} bytes are required. Free space and retry the launch.`);
+    }
+
+    async function ensureSnapshotSpace(revision: string) {
         try {
+            await mkdir(snapshotCache, { recursive: true, mode: 0o700 });
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== 'ENOSPC') throw error;
+            const parent = dirname(snapshotCache);
+            throw await snapshotShortage(parent, await snapshotBytes(revision, (await statfs(parent)).bsize));
+        }
+        const space = await statfs(snapshotCache);
+        const required = await snapshotBytes(revision, space.bsize);
+        if (space.bavail * space.bsize >= required) return required;
+
+        // One worker owns this cache. Untracked directories with this name
+        // belong to a previous worker that exited before releasing its pins.
+        for (const entry of await readdir(snapshotCache, { withFileTypes: true })) {
+            if (!entry.isDirectory() || !snapshotDirectoryName.test(entry.name)) continue;
+            const path = join(snapshotCache, entry.name);
+            if (!activeDirectories.has(path)) await rm(path, { recursive: true, force: true });
+        }
+        const afterCleanup = await statfs(snapshotCache);
+        if (afterCleanup.bavail * afterCleanup.bsize < required) throw await snapshotShortage(snapshotCache, required);
+        return required;
+    }
+
+    async function extractTaskSnapshot(revision: string) {
+        const required = await ensureSnapshotSpace(revision);
+        let directory: string | undefined;
+        try {
+            directory = await mkdtemp(join(snapshotCache, `.fleet-tasks-${revision}-`));
             // Include script imports and runtime assets such as gear wiki pages and the
             // local pathfinder and its location metadata. Exclude profiles, credentials, and Git metadata.
             const archive = Bun.spawn(['git', 'archive', '--format=tar', revision, '--',
-                'control', 'sdk', 'server/vendor/rsmod-pathfinder', 'wiki/items', 'server/content/pack/loc.pack',
-                ':(glob)server/content/scripts/**/*.loc', ':(exclude)control/dashboard-enrollment.json'], {
+                ...snapshotPaths, `:(glob)${locationScripts}/**/*.loc`, `:(exclude)${enrollment}`], {
                 cwd: root, stdout: 'pipe', stderr: 'pipe',
             });
             try {
-                const tar = Bun.spawn(['tar', '-xf', '-', '-C', directory], { stdin: archive.stdout, stdout: 'ignore', stderr: 'pipe' });
+                const tar = Bun.spawn(['tar', '-xf', '-', '-C', directory], {
+                    stdin: archive.stdout, stdout: 'ignore', stderr: 'pipe', env: { ...process.env, LC_ALL: 'C' },
+                });
                 const [archiveCode, tarCode, archiveError, tarError] = await Promise.all([
                     archive.exited, tar.exited, new Response(archive.stderr).text(), new Response(tar.stderr).text(),
                 ]);
                 if (archiveCode !== 0 || tarCode !== 0) {
+                    if (tarError.includes('No space left on device')) throw await snapshotShortage(snapshotCache, required);
                     throw new Error(`Could not extract Fleet Desk tasks at ${revision}: ${(archiveError || tarError).trim()}`);
                 }
             } finally {
                 if (archive.exitCode === null) archive.kill();
             }
             await symlink(join(root, 'node_modules'), join(directory, 'node_modules'), 'dir');
+            activeDirectories.add(directory);
             return directory;
         } catch (error) {
-            await rm(directory, { recursive: true, force: true });
+            if (directory) await rm(directory, { recursive: true, force: true });
+            if ((error as NodeJS.ErrnoException).code === 'ENOSPC') throw await snapshotShortage(snapshotCache, required);
             throw error;
         }
     }
@@ -194,7 +266,7 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
         const commit = revision;
         let snapshot = snapshots.get(commit);
         if (!snapshot) {
-            snapshot = { directory: extractTaskSnapshot(commit), references: 0 };
+            snapshot = { directory: serializeSnapshotOperation(() => extractTaskSnapshot(commit)), references: 0 };
             snapshots.set(commit, snapshot);
         }
         snapshot.references++;
@@ -205,8 +277,12 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
             released = true;
             if (--pinned.references !== 0) return;
             snapshots.delete(commit);
-            const directory = await pinned.directory.catch(() => undefined);
-            if (directory) await rm(directory, { recursive: true, force: true });
+            await serializeSnapshotOperation(async () => {
+                const directory = await pinned.directory.catch(() => undefined);
+                if (!directory) return;
+                try { await rm(directory, { recursive: true, force: true }); }
+                finally { activeDirectories.delete(directory); }
+            });
         }
         try {
             return { path: join(await pinned.directory, filename), release };

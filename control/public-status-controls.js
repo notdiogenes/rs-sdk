@@ -2598,7 +2598,7 @@
             setText(monitorField('host-pressure'), host ? monitorStalls(host) : '—');
             setText(monitorField('planner-workers'), monitorPlanners(host?.plannerWorkers));
         }
-        for (const key of ['runtime', 'state']) {
+        for (const key of ['runtime', 'cache', 'state']) {
             const value = monitorField(`${key}-space`);
             if (!value) continue;
             const space = monitorData?.storage?.[key];

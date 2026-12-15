@@ -38,7 +38,7 @@ export type MonitorSnapshot = {
     downsampled: boolean;
     summary?: ReturnType<typeof summarizeMonitorHistory>;
     host?: MonitorHost;
-    storage?: { runtime: MonitorFilesystem | null; state: MonitorFilesystem | null };
+    storage?: { runtime: MonitorFilesystem | null; state: MonitorFilesystem | null; cache?: MonitorFilesystem | null };
 };
 
 export async function readMonitorFilesystem(path: string): Promise<MonitorFilesystem | null> {

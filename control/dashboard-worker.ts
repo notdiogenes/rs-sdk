@@ -1,7 +1,7 @@
 import { lstatSync, unlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createDashboardRuntime } from './dashboard-runtime';
-import { dashboardRevisions } from './dashboard-revisions';
+import { dashboardRevisions, taskSnapshotCache } from './dashboard-revisions';
 import * as builtInPolicy from './dashboard-task-policy';
 import { isTaskPolicy, type DashboardTaskPolicy, type DashboardWorkerUpdates } from './dashboard-task-policy-contract';
 import type { MonitorProcess } from './dashboard-monitor';
@@ -18,7 +18,8 @@ const repo = dirname(import.meta.dir);
 const PATHFINDING_START_TIMEOUT = 60_000;
 let pathfindingReady = false;
 let monitoredPathfinder: MonitorProcess | null = null;
-const revisions = dashboardRevisions(import.meta.dir, dirname(socket));
+const stateDir = join(dirname(configDir), 'rs-sdk-public-status');
+const revisions = dashboardRevisions(import.meta.dir, dirname(socket), taskSnapshotCache(stateDir));
 const toolkit = dashboardToolkitPlanner(join(dirname(socket), 'toolkit.sock'), revisions, {
     repo, ready: waitForPathfinding,
     current: () => pathfindingReady && monitoredPathfinder?.implementation === 'native'

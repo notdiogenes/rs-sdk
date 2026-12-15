@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test';
-import { mkdtemp, rm, statfs } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, statfs } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createDashboardMonitor, downsampleMonitorHistory, summarizeMonitorHistory, parseMonitorHost, parseProcStat, readMonitorFilesystem, type MonitorProcess, type MonitorSnapshot } from './dashboard-monitor';
 import { createSupervisorHandler } from './dashboard-supervisor-policy';
+import { taskSnapshotCache } from './dashboard-revisions';
 import type { RuntimeCall } from './dashboard-runtime-transport';
 
 test('reports filesystem blocks available to the service and handles a missing path', async () => {
@@ -25,6 +26,7 @@ test('the monitor adds filesystem usage when the runtime returns an older snapsh
         throw new Error(`Unexpected runtime operation: ${operation}`);
     }) as RuntimeCall;
     try {
+        await mkdir(taskSnapshotCache(stateDir));
         const handler = createSupervisorHandler(call, {
             async load() { throw new Error('The monitor should not load an activity update.'); },
             changedPaths: async () => [],
@@ -35,6 +37,7 @@ test('the monitor adds filesystem usage when the runtime returns an older snapsh
         expect(reading).toMatchObject(snapshot);
         const stat = await statfs(stateDir);
         expect(reading.storage.state.totalBytes).toBe(stat.blocks * stat.bsize);
+        expect(reading.storage.cache.totalBytes).toBe(stat.blocks * stat.bsize);
         expect(reading.storage).toHaveProperty('runtime');
     } finally {
         await rm(stateDir, { recursive: true, force: true });
