@@ -2507,6 +2507,7 @@
         : key === 'toolkit' ? 'Shared toolkit planner' : key.slice(key.indexOf(':') + 1);
     const monitorProcessLabel = (kind, shared) => shared ? `Shared ${monitorLabels[kind]}` : monitorLabels[kind];
     const monitorRss = bytes => Number.isFinite(bytes) ? `${num.format(Math.round(bytes / 1048576))} MiB` : '—';
+    const monitorDiskSize = bytes => bytes >= 1073741824 ? `${(bytes / 1073741824).toFixed(1)} GiB` : monitorRss(bytes);
     const monitorCpu = percent => Number.isFinite(percent) ? `${percent.toFixed(1)}%` : '—';
     const plannerMarkerColor = '#df9cff';
     const monitorStalls = host => `Memory stalls ${monitorCpu(host.memoryFullAvg10)} · I/O stalls ${monitorCpu(host.ioFullAvg10)} (10s avg)`;
@@ -2596,6 +2597,15 @@
             setText(hostMemory, monitorRss(host?.availableBytes));
             setText(monitorField('host-pressure'), host ? monitorStalls(host) : '—');
             setText(monitorField('planner-workers'), monitorPlanners(host?.plannerWorkers));
+        }
+        for (const key of ['runtime', 'state']) {
+            const value = monitorField(`${key}-space`);
+            if (!value) continue;
+            const space = monitorData?.storage?.[key];
+            setText(value, space ? `${monitorDiskSize(space.availableBytes)} available` : '—');
+            setText(monitorField(`${key}-space-detail`), space
+                ? `${monitorDiskSize(space.usedBytes)} of ${monitorDiskSize(space.totalBytes)} used (${Math.round(100 * space.usedBytes / space.totalBytes)}%)`
+                : monitorData ? 'Filesystem usage unavailable' : '—');
         }
         setText(monitorField('interval'), Number.isFinite(monitorData?.sampleIntervalMs) ? `${monitorData.sampleIntervalMs} ms` : '—');
         const latest = monitorField('latest');

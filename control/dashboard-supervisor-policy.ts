@@ -2,6 +2,7 @@ import { parseInventoryCommand } from '../sdk/inventory-command';
 import { dashboardQuestPoints } from './dashboard-quests';
 import { handleWorkerRequest, type DashboardWorkerApiRuntime } from './dashboard-worker-api';
 import { deferredDeposits } from './dashboard-deferred-deposits';
+import { readMonitorFilesystem } from './dashboard-monitor';
 import { decodeResponse, encodeRequest, fleetRuntimeProtocol, type RuntimeCall } from './dashboard-runtime-transport';
 
 export { fleetSupervisorPolicyVersion as supervisorPolicyVersion } from './dashboard-runtime-transport';
@@ -118,7 +119,17 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
         invalidateSnapshot: () => call('invalidateSnapshot'),
         isPlanEditConflict: error => error instanceof Error && error.name === 'PlanEditConflict',
         snapshot: (after, fresh) => call('snapshot', after, fresh),
-        monitor: { read: seconds => call('monitor', seconds) },
+        monitor: {
+            async read(seconds) {
+                // The installed runtime puts task snapshots beside its socket in this directory.
+                const [reading, runtime, state] = await Promise.all([
+                    call('monitor', seconds),
+                    readMonitorFilesystem('/run/rs-sdk-fleet-runtime'),
+                    stateDir ? readMonitorFilesystem(stateDir) : null,
+                ]);
+                return { ...reading, storage: { runtime, state } };
+            },
+        },
         managedWorkers: () => [{ monitorTimeline: since => call('monitorEvents', since) }],
         inventory: profile => call('inventory', profile.name),
         equipment: profile => call('equipment', profile.name),

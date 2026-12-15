@@ -354,6 +354,10 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <article class="metric"><span>Fleet process MEM</span><strong id="monitor-fleet-rss">—</strong><small id="monitor-fleet-detail">—</small></article>
     <article class="metric"><span>Host available memory</span><strong id="monitor-host-memory">—</strong><small id="monitor-host-pressure">—</small><small id="monitor-planner-workers">—</small></article>
   </section>
+  <section class="monitor-summary monitor-storage" aria-label="Filesystem space">
+    <article class="metric"><span>Task snapshots · /run</span><strong id="monitor-runtime-space">—</strong><small id="monitor-runtime-space-detail">—</small></article>
+    <article class="metric"><span>Persistent Fleet Desk data</span><strong id="monitor-state-space">—</strong><small id="monitor-state-space-detail">—</small></article>
+  </section>
   <p id="monitor-rollup" class="monitor-rollup"></p>
   <div class="monitor-workspace">
     <section class="monitor-panel" aria-labelledby="monitor-history-title">

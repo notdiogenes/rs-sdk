@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, statfs } from 'node:fs/promises';
 
 export type MonitorWorker = {
     bot: string;
@@ -29,6 +29,7 @@ export type MonitorHost = {
     plannerWorkers: number;
 };
 export type MonitorSample = { at: number; processes: MonitorReading[]; host?: MonitorHost };
+type MonitorFilesystem = { totalBytes: number; usedBytes: number; availableBytes: number };
 export type MonitorSnapshot = {
     sampledAt: number | null;
     sampleIntervalMs: number;
@@ -37,7 +38,21 @@ export type MonitorSnapshot = {
     downsampled: boolean;
     summary?: ReturnType<typeof summarizeMonitorHistory>;
     host?: MonitorHost;
+    storage?: { runtime: MonitorFilesystem | null; state: MonitorFilesystem | null };
 };
+
+export async function readMonitorFilesystem(path: string): Promise<MonitorFilesystem | null> {
+    try {
+        const { bsize, blocks, bfree, bavail } = await statfs(path);
+        const totalBytes = blocks * bsize;
+        const usedBytes = (blocks - bfree) * bsize;
+        const availableBytes = bavail * bsize;
+        if (totalBytes <= 0 || usedBytes < 0 || availableBytes < 0) return null;
+        return { totalBytes, usedBytes, availableBytes };
+    } catch {
+        return null;
+    }
+}
 
 type ProcStat = { parentPid: number; startTicks: number; cpuTicks: number; rssPages: number };
 type ProcUnits = { clockTicks: number; pageBytes: number; bootAt: number | null };

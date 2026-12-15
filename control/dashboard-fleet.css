@@ -99,6 +99,7 @@ dialog{border:1px solid var(--line);border-radius:11px;padding:0;background:var(
 #monitor-status{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #monitor-status[data-notice=true]{color:var(--gold)}
 .monitor-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:13px}
+.monitor-storage{grid-template-columns:repeat(2,minmax(0,1fr))}
 .monitor-summary .metric{gap:4px;min-width:0}
 .monitor-summary .metric strong{font-variant-numeric:tabular-nums;font-size:clamp(19px,3vw,29px)}
 .monitor-bots{border-top:2px solid var(--green)}.monitor-shared{border-top:2px solid var(--blue)}

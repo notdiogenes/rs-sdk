@@ -1,5 +1,45 @@
 import { expect, test } from 'bun:test';
-import { createDashboardMonitor, downsampleMonitorHistory, summarizeMonitorHistory, parseMonitorHost, parseProcStat, type MonitorProcess, type MonitorSnapshot } from './dashboard-monitor';
+import { mkdtemp, rm, statfs } from 'node:fs/promises';
+import { join } from 'node:path';
+import { createDashboardMonitor, downsampleMonitorHistory, summarizeMonitorHistory, parseMonitorHost, parseProcStat, readMonitorFilesystem, type MonitorProcess, type MonitorSnapshot } from './dashboard-monitor';
+import { createSupervisorHandler } from './dashboard-supervisor-policy';
+import type { RuntimeCall } from './dashboard-runtime-transport';
+
+test('reports filesystem blocks available to the service and handles a missing path', async () => {
+    const stat = await statfs(process.cwd());
+    const usage = await readMonitorFilesystem(process.cwd());
+    expect(usage?.totalBytes).toBe(stat.blocks * stat.bsize);
+    expect(usage?.usedBytes).toBeGreaterThanOrEqual(0);
+    expect(usage?.availableBytes).toBeGreaterThanOrEqual(0);
+    expect(usage!.usedBytes + usage!.availableBytes).toBeLessThanOrEqual(usage!.totalBytes);
+    expect(await readMonitorFilesystem(join(process.cwd(), 'dashboard-monitor-test-missing', 'mount'))).toBeNull();
+});
+
+test('the monitor adds filesystem usage when the runtime returns an older snapshot', async () => {
+    const stateDir = await mkdtemp(join(process.cwd(), '.fleet-monitor-'));
+    const snapshot = { sampledAt: 10, sampleIntervalMs: 500, processes: [], history: [], downsampled: false };
+    const call = (async (operation: string) => {
+        if (operation === 'authenticate') return 'test-session';
+        if (operation === 'monitor') return snapshot;
+        if (operation === 'monitorEvents') return [];
+        throw new Error(`Unexpected runtime operation: ${operation}`);
+    }) as RuntimeCall;
+    try {
+        const handler = createSupervisorHandler(call, {
+            async load() { throw new Error('The monitor should not load an activity update.'); },
+            changedPaths: async () => [],
+        }, stateDir);
+        const response = await handler(new Request('https://fleet.test/bots/activity?view=monitor'));
+        expect(response.status).toBe(200);
+        const reading = await response.json();
+        expect(reading).toMatchObject(snapshot);
+        const stat = await statfs(stateDir);
+        expect(reading.storage.state.totalBytes).toBe(stat.blocks * stat.bsize);
+        expect(reading.storage).toHaveProperty('runtime');
+    } finally {
+        await rm(stateDir, { recursive: true, force: true });
+    }
+});
 
 test('parses CPU ticks, RSS, and process birth despite spaces and parentheses in comm', () => {
     const fields = Array.from({ length: 24 }, () => '0');
