@@ -99,19 +99,28 @@ export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpo
                 const observeArrival = () => observe(atDestination, 20_000);
                 const ferryChoices = [/^yes.*ready to go/i];
                 const talkToMonk = () =>
-                    talkAt(ctx, from.monk.x, from.monk.z, /^monk of entrana$/i, ferryChoices, 10_000);
+                    talkAt(ctx, from.monk.x, from.monk.z, /^monk of entrana$/i, ferryChoices, 10_000, reportTaskActivity);
                 try {
-                    await talkToMonk().catch(async (error: unknown) => {
-                        if (!(error instanceof Error)
-                            || !/^Cannot reach Monk of Entrana(?:: Stuck at \(\d+, \d+\): the same route made no lasting progress\.)?$/.test(error.message)) {
-                            throw error;
+                    let retrying = false;
+                    let waitTicks = 3;
+                    for (;;) {
+                        try {
+                            if (retrying && atDestination(current())) break;
+                            if (retrying && sdk.getDialog()?.isOpen) await continueDialog(ctx, ferryChoices);
+                            else await talkToMonk();
+                            break;
+                        } catch (error) {
+                            if (!(error instanceof Error)
+                                || !/^Cannot reach Monk of Entrana(?:: Stuck at \(\d+, \d+\): the same route made no lasting progress\.)?$/.test(error.message)) {
+                                throw error;
+                            }
+                            reportTaskActivity(`Waiting to retry the Monk of Entrana at ${from.name}`);
+                            auditEvent('setback', 'runecraft-law-ferry-approach-retry', { dock: from.name, message: error.message, waitTicks });
+                            await sdk.waitForTicks(waitTicks);
+                            waitTicks = Math.min(waitTicks * 2, 128);
+                            retrying = true;
                         }
-                        auditEvent('setback', 'runecraft-law-ferry-approach-retry', { dock: from.name, message: error.message });
-                        await sdk.waitForTicks(3);
-                        if (atDestination(current())) return;
-                        if (sdk.getDialog()?.isOpen) await continueDialog(ctx, ferryChoices);
-                        else await talkToMonk();
-                    });
+                    }
                     const arrived = await observeArrival();
                     await continueDialog(ctx);
                     return arrived;

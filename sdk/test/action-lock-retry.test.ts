@@ -61,16 +61,18 @@ test('walkTo retries a fresh lock rejection after the cooldown', async () => {
     await expect(walk).resolves.toMatchObject({ success: true });
 });
 
-test('walkTo still stops on a repeated stalled route without fresh rejection', async () => {
+test('walkTo watches for delayed arrival without replaying a stationary command', async () => {
     const { bot, update, walks } = fixture();
     const walk = bot.walkTo(2464, 4817, 4);
     await Bun.sleep(0);
     update(303);
-    await expect(walk).resolves.toMatchObject({ success: false, reason: 'no_path', message: expect.stringContaining('same route') });
+    await Bun.sleep(0);
+    update(306, { position: { worldX: 2464, worldZ: 4818 } });
+    await expect(walk).resolves.toMatchObject({ success: true });
     expect(walks).toEqual([300]);
 });
 
-test('walkTo stops after one retry if the same route still stalls', async () => {
+test('walkTo replans after the lock retry if that command still stalls', async () => {
     const { bot, update, walks } = fixture();
     const walk = bot.walkTo(2464, 4817, 4);
     await Bun.sleep(0);
@@ -81,8 +83,13 @@ test('walkTo stops after one retry if the same route still stalls', async () => 
     await Bun.sleep(0);
     update(306, { rejected: 6 });
     update(308);
-    await expect(walk).resolves.toMatchObject({ success: false, reason: 'no_path' });
+    await Bun.sleep(0);
     expect(walks).toEqual([300, 305]);
+    update(312);
+    await Bun.sleep(0);
+    expect(walks).toEqual([300, 305, 312]);
+    update(313, { position: { worldX: 2464, worldZ: 4818 } });
+    await expect(walk).resolves.toMatchObject({ success: true });
 });
 
 test.each([false, true])('interaction verifies arrival without replaying a completed action (early effect: %s)', async early => {

@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { BotActions } from '../actions';
 import { ActionHelpers } from '../actions-helpers';
+import { executionContext } from '../execution-context';
 import { BotSDK } from '../index';
 import type { ActionResult, BotWorldState } from '../types';
 
@@ -46,4 +47,91 @@ test('walks a waypoint at one tile every two ticks while game state advances', a
         observe?.(state as BotWorldState);
     }
     await expect(pending).resolves.toMatchObject({ arrived: true, x: 3206, z: 3200 });
+});
+
+function dockWalk(startX: number, z: number, targetX: number) {
+    const sdk = new BotSDK({ botUsername: 'ferry-walk-test' });
+    let state = {
+        inGame: true, tick: 10006, player: { worldX: startX, worldZ: z, level: 0, lifeId: 1 },
+        nearbyLocs: [],
+    } as unknown as BotWorldState;
+    const listeners = new Set<(value: BotWorldState) => void>();
+    const dispatchTicks: number[] = [];
+    const reports: string[] = [];
+    Object.assign(sdk, {
+        getState: () => state,
+        getStateAge: () => 0,
+        getNearbyLocs: () => [],
+        sendFindPath: async () => ({
+            success: true, reachedDestination: true, waypoints: [{ x: targetX, z, level: 0 }],
+        }),
+        async sendWalk() {
+            dispatchTicks.push(state.tick);
+            return { success: true };
+        },
+        onStateUpdate(listener: (value: BotWorldState) => void) {
+            listeners.add(listener);
+            return () => { listeners.delete(listener); };
+        },
+    });
+    const bot = new BotActions(sdk);
+    bot.dismissBlockingUI = async () => {};
+    async function advance(x: number, ticks = 1) {
+        state = { ...state, tick: state.tick + ticks, player: { ...state.player!, worldX: x } };
+        for (const listener of listeners) listener(state);
+        // Let the observed step settle before publishing its next tick.
+        for (let i = 0; i < 20; i++) await Promise.resolve();
+    }
+    return { sdk, bot, listeners, dispatchTicks, reports, advance, options: { report: (message: string) => reports.push(message) } };
+}
+
+test.each([
+    [3044, 3236, 3041],
+    [2837, 3335, 2840],
+])('lets the ferry approach from (%i, %i) finish after a reversal and delayed movement', async (x, z, target) => {
+    const dock = dockWalk(x, z, target);
+    const pending = dock.bot.walkTo(target, z, 2, dock.options);
+    await Bun.sleep(0);
+    expect(dock.dispatchTicks).toEqual([10006]);
+    await dock.advance(x - Math.sign(target - x));
+    await dock.advance(x);
+    expect(dock.reports).toEqual([]);
+    await dock.advance(x, 2);
+    expect(dock.reports).toEqual([expect.stringContaining('Watching for movement')]);
+    await dock.advance(x + Math.sign(target - x));
+    await expect(pending).resolves.toMatchObject({ success: true });
+    expect(dock.dispatchTicks).toEqual([10006]);
+    expect(dock.listeners.size).toBe(0);
+});
+
+test('keeps a blocked waypoint recoverable with paced retries until the caller cancels', async () => {
+    const dock = dockWalk(3044, 3236, 3041);
+    const controller = new AbortController();
+    const pending = executionContext.run({ signal: controller.signal }, () =>
+        dock.bot.walkTo(3041, 3236, 2, dock.options));
+    const outcome = pending.catch((error: unknown) => error);
+    try {
+        await Bun.sleep(0);
+        for (let i = 0; i < 800; i++) await dock.advance(3044);
+        expect(dock.dispatchTicks.length).toBeGreaterThan(10);
+        const gaps = dock.dispatchTicks.slice(1).map((tick, index) => tick - dock.dispatchTicks[index]!);
+        expect(gaps.slice(0, 6)).toEqual([7, 11, 19, 35, 67, 131]);
+        expect(gaps.slice(6).every(gap => gap === 131)).toBe(true);
+        expect(dock.listeners.size).toBe(1);
+    } finally {
+        controller.abort(new Error('Stop the plan'));
+    }
+    expect(await outcome).toEqual(new Error('Stop the plan'));
+    expect(dock.listeners.size).toBe(0);
+});
+
+test('honors an explicit caller deadline while observing a stalled waypoint', async () => {
+    const dock = dockWalk(3044, 3236, 3041);
+    const pending = dock.bot.walkTo(3041, 3236, 2, { ...dock.options, timeout: 75 });
+    await Bun.sleep(0);
+    await dock.advance(3044, 3);
+    expect(dock.reports).toHaveLength(1);
+    await expect(pending).resolves.toMatchObject({ success: false, reason: 'timeout' });
+    expect(dock.dispatchTicks).toEqual([10006]);
+    expect(dock.listeners.size).toBe(0);
 });

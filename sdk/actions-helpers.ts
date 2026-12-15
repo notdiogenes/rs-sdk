@@ -2,6 +2,7 @@
 // Private helper methods extracted from BotActions for reusability
 
 import { BotSDK } from './index';
+import { auditEnabled, auditEvent } from './audit-trace';
 import { executionWait, throwIfExecutionAborted } from './execution-context';
 import { actionRetryTick, waitForActionRetry } from './action-retry';
 import { shortestNameMatch } from './action-quantity';
@@ -311,7 +312,8 @@ export class ActionHelpers {
     async waitForMovementComplete(
         targetX: number,
         targetZ: number,
-        tolerance: number = 3
+        tolerance: number = 3,
+        observeRevisits = false,
     ): Promise<{ arrived: boolean; stoppedMoving: boolean; x: number; z: number }> {
         const STUCK_TICKS = 3;
         const STATE_SILENCE_MS = 15_000;
@@ -330,6 +332,7 @@ export class ActionHelpers {
         let lastX = startX;
         let lastZ = startZ;
         let lastMoveTick = startTick;
+        const positions = auditEnabled && observeRevisits ? [{ tick: startTick, x: startX, z: startZ }] : undefined;
 
         return executionWait((resolve) => {
             let resolved = false;
@@ -339,19 +342,27 @@ export class ActionHelpers {
                 resolve(result);
             };
 
-            const onSilence = () => done({ arrived: false, stoppedMoving: true, x: lastX, z: lastZ });
+            const stalled = (reason: string, x = lastX, z = lastZ) => {
+                if (positions) auditEvent('setback', 'travel-movement-observation', { reason, targetX, targetZ, positions });
+                done({ arrived: false, stoppedMoving: true, x, z });
+            };
+            const onSilence = () => stalled('no-state-updates');
             let safetyTimer = setTimeout(onSilence, STATE_SILENCE_MS);
 
             const unsub = this.sdk.onStateUpdate((state) => {
                 if (!state?.player || state.inGame === false || state.player.isDead ||
                     state.player.lifeId !== startState.player?.lifeId || state.player.level !== startState.player?.level) {
-                    done({ arrived: false, stoppedMoving: true, x: lastX, z: lastZ });
+                    stalled('player-state-changed');
                     return;
                 }
 
                 const currentX = state.player.worldX;
                 const currentZ = state.player.worldZ;
                 const currentTick = state.tick;
+                if (positions) {
+                    if (positions.length === 8) positions.shift();
+                    positions.push({ tick: currentTick, x: currentX, z: currentZ });
+                }
                 if (currentTick !== lastTick) {
                     lastTick = currentTick;
                     clearTimeout(safetyTimer);
@@ -368,19 +379,22 @@ export class ActionHelpers {
                 // Track movement by tick
                 if (currentX !== lastX || currentZ !== lastZ) {
                     const key = `${currentX},${currentZ}`;
-                    if (visited.has(key)) {
-                        done({ arrived: false, stoppedMoving: true, x: currentX, z: currentZ });
+                    const revisiting = visited.has(key);
+                    if (revisiting && !observeRevisits) {
+                        stalled('revisited-tile', currentX, currentZ);
                         return;
                     }
-                    visited.add(key);
-                    lastMoveTick = currentTick;
+                    if (!revisiting) {
+                        visited.add(key);
+                        lastMoveTick = currentTick;
+                    }
                     lastX = currentX;
                     lastZ = currentZ;
                 }
 
                 // Stuck: no movement for STUCK_TICKS
                 if (currentTick - lastMoveTick >= STUCK_TICKS) {
-                    done({ arrived: false, stoppedMoving: true, x: currentX, z: currentZ });
+                    stalled('no-new-tile', currentX, currentZ);
                 }
             });
             return () => { clearTimeout(safetyTimer); unsub(); };
@@ -402,7 +416,7 @@ export class ActionHelpers {
         const before = this.sdk.getState();
         const dispatch = await this.sdk.sendWalk(targetX, targetZ, true);
         if (!dispatch.success) return { status: 'stuck', pos: lastPos };
-        let moveResult = await this.waitForMovementComplete(targetX, targetZ, tolerance);
+        let moveResult = await this.waitForMovementComplete(targetX, targetZ, tolerance, true);
         if (moveResult.stoppedMoving && !moveResult.arrived) {
             const retryTick = actionRetryTick(before, this.sdk.getState());
             const arrived = (state: BotWorldState) => !!state.player && state.player.level === before?.player?.level &&
@@ -413,7 +427,7 @@ export class ActionHelpers {
                     return false;
                 });
                 if (retry && (await this.sdk.sendWalk(targetX, targetZ, true)).success) {
-                    moveResult = await this.waitForMovementComplete(targetX, targetZ, tolerance);
+                    moveResult = await this.waitForMovementComplete(targetX, targetZ, tolerance, true);
                 }
             }
         }

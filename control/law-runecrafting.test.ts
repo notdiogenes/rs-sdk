@@ -83,7 +83,7 @@ test.each([
             talkTo: async () => {
                 if (state.player!.worldX < 3000) {
                     returnTalkTicks.push(state.tick);
-                    if (returnFailure && (returnTalkTicks.length === 1 || returnFailure === 'repeat-talk')) {
+                    if (returnFailure && returnTalkTicks.length <= (returnFailure === 'repeat-talk' ? 4 : 1)) {
                         const stalled = returnFailure === 'short-walk' ? ': Stuck at (2837, 3335): the same route made no lasting progress.' : '';
                         return { success: false, message: `Cannot reach Monk of Entrana${stalled}` };
                     }
@@ -147,14 +147,12 @@ test.each([
         }),
     } as unknown as ScriptContext;
 
-    if (returnFailure === 'repeat-talk') {
-        await expect(craftLawRunes(ctx)).rejects.toThrow('Cannot reach Monk of Entrana');
-        expect(returnTalkTicks).toHaveLength(2);
-        expect(returnTalkTicks[1]! - returnTalkTicks[0]!).toBe(3);
-        return;
-    }
     await craftLawRunes(ctx);
-    expect(returnTalkTicks).toHaveLength(returnFailure === 'short-walk' || returnFailure === 'talk' ? 2 : 1);
+    if (returnFailure === 'repeat-talk') {
+        expect(returnTalkTicks.map((tick, index) => tick - returnTalkTicks[Math.max(0, index - 1)]!)).toEqual([0, 3, 6, 12, 24]);
+    } else {
+        expect(returnTalkTicks).toHaveLength(returnFailure === 'short-walk' || returnFailure === 'talk' ? 2 : 1);
+    }
     if (returnTalkTicks.length === 2) expect(returnTalkTicks[1]! - returnTalkTicks[0]!).toBe(3);
     expect(actions).toEqual(['bank Rune essence', 'bank Bronze sword', 'bank Iron platebody',
         'sail to Entrana', 'craft Law runes', 'sail to Port Sarim', 'bank Law rune']);

@@ -108,7 +108,8 @@ export async function changeFloor(ctx: QuestContext, direction: 'up' | 'down', x
     throw new Error(`Could not climb ${direction} near ${x}, ${z} on plane ${before.level}`);
 }
 
-export async function talk(ctx: QuestContext, npc: RegExp, choices: RegExp[], maxPages = 24, stopAt?: RegExp) {
+export async function talk(ctx: QuestContext, npc: RegExp, choices: RegExp[], maxPages = 24, stopAt?: RegExp,
+    report?: (message: string) => void) {
     const { bot, sdk } = ctx;
     auditEvent('milestone', 'quest-dialogue', { npc: npc.source });
     for (let attempt = 1; ; attempt++) {
@@ -119,7 +120,7 @@ export async function talk(ctx: QuestContext, npc: RegExp, choices: RegExp[], ma
             before: auditFrame(sdk.getState()),
         });
         if (!target) throw new Error(`Could not find ${npc}`);
-        const conversation = await bot.talkTo(target);
+        const conversation = await bot.talkTo(target, report);
         if (conversation.success || sdk.getDialog()?.isOpen) break;
         if (attempt === 3 || !/^(?:Dialog did not open|Timed out waiting for dialog)$/.test(conversation.message)) {
             throw new Error(conversation.message);
@@ -363,7 +364,8 @@ export async function journalText({ bot, sdk }: QuestContext, component: number,
 
 export const itemNamed = (name: string) => new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
 
-export async function talkAt(ctx: QuestContext, x: number, z: number, name: RegExp, choices: RegExp[] = [], targetTimeoutMs?: number) {
+export async function talkAt(ctx: QuestContext, x: number, z: number, name: RegExp, choices: RegExp[] = [], targetTimeoutMs?: number,
+    report?: (message: string) => void) {
     await walk(ctx, x, z);
     if (targetTimeoutMs !== undefined) {
         const { sdk } = ctx;
@@ -382,7 +384,7 @@ export async function talkAt(ctx: QuestContext, x: number, z: number, name: RegE
             throw new Error(`Could not find ${name}`);
         }
     }
-    await talk(ctx, name, choices);
+    await talk(ctx, name, choices, undefined, undefined, report);
 }
 
 export async function talkToReldo(ctx: QuestContext, choices: RegExp[] = []) {

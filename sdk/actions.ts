@@ -5,7 +5,7 @@
 import { BotSDK } from './index';
 import { auditEnabled, auditEvent } from './audit-trace';
 import { actionRetryTick, waitForActionRetry } from './action-retry';
-import { executionContext, throwIfExecutionAborted, withExecutionDeadline } from './execution-context';
+import { executionContext, executionWait, throwIfExecutionAborted, withExecutionDeadline } from './execution-context';
 import type { GEActions } from './ge-actions';
 import type { GEOfferRequest, GEActionResult } from './ge-types';
 import { ActionHelpers, ALREADY_FIGHTING_REFUSALS, NO_RUNES_REFUSALS } from './actions-helpers';
@@ -991,7 +991,7 @@ export class BotActions {
     }
 
     /** Talk to an NPC and wait for dialog to open. Walks to the NPC first (handling doors). */
-    async talkTo(target: NearbyNpc | string | RegExp): Promise<TalkResult> {
+    async talkTo(target: NearbyNpc | string | RegExp, report?: (message: string) => void): Promise<TalkResult> {
         await this.dismissBlockingUI();
 
         const npc = this.helpers.resolveNpc(target);
@@ -1001,7 +1001,7 @@ export class BotActions {
 
         // Walk to the NPC first (handles doors)
         if (npc.distance > 2) {
-            const walkResult = await this.walkTo(npc.x, npc.z, 2);
+            const walkResult = await this.walkTo(npc.x, npc.z, 2, { report });
             if (!walkResult.success) {
                 return { success: false, message: `Cannot reach ${npc.name}: ${walkResult.message}` };
             }
@@ -1081,8 +1081,10 @@ export class BotActions {
         }
     }
 
-    /** Walk using pathfinding and auto-opening doors. Surface walks from Zanaris use its entrance-room ladder. Stops on arrival or a stalled route. Pass a timeout to limit the whole walk. */
-    async walkTo(x: number, z: number, tolerance: number = 3, { timeout = null }: { timeout?: number | null } = {}): Promise<ActionResult> {
+    /** Walk using pathfinding and auto-opening doors, observing stalls before retrying. A caller may set a whole-walk deadline. */
+    async walkTo(x: number, z: number, tolerance: number = 3, { timeout = null, report }: {
+        timeout?: number | null; report?: (message: string) => void;
+    } = {}): Promise<ActionResult> {
         if ((timeout !== null && (!Number.isFinite(timeout) || timeout <= 0)) || !Number.isFinite(tolerance) || tolerance < 0) {
             return { success: false, message: 'walkTo requires a positive finite timeout or null, and a non-negative finite tolerance' };
         }
@@ -1090,9 +1092,9 @@ export class BotActions {
             const player = this.sdk.getState()?.player;
             if (player && Number.isInteger(x) && Number.isInteger(z) && x >= 0 && x <= 0x3fff && z >= 0 &&
                 isZanarisToSurface({ x: player.worldX, z: player.worldZ, level: player.level }, { x, z, level: player.level })) {
-                return this.runTravel({ x, z, level: player.level }, tolerance, undefined, false);
+                return this.runTravel({ x, z, level: player.level }, tolerance, report, false);
             }
-            return this._walkToRoute(x, z, tolerance);
+            return this._walkToRoute(x, z, tolerance, undefined, report);
         };
         if (timeout === null) return walk();
         return withExecutionDeadline(timeout, walk, () => {
@@ -1403,8 +1405,7 @@ export class BotActions {
         const startLifeId = state.player.lifeId;
         const walkingLevel = expectedLevel ?? state.player.level;
         const target = { x, z, level: walkingLevel };
-        const walkingInterrupted = (): ActionResult | null => {
-            const current = this.sdk.getState();
+        const walkingInterrupted = (current = this.sdk.getState()): ActionResult | null => {
             const p = current?.player;
             if (!p || current?.inGame === false) {
                 return { success: false, message: 'No active player state for this walking leg.' };
@@ -1434,6 +1435,7 @@ export class BotActions {
         const attemptedRoutes = new Set<string>();
         const recoveredRoutes = new Set<string>();
         let lastPartialEnd: { x: number; z: number } | null = null;
+        let retryDelay = 4;
 
         route: for (;;) {
             const stale = await ensureFreshState();
@@ -1599,6 +1601,7 @@ export class BotActions {
                 const moved = pos.x !== result.pos.x || pos.z !== result.pos.z;
                 pos = result.pos;
                 if (moved) {
+                    if (result.status === 'arrived') retryDelay = 4;
                     reportProgress?.(`Travel reached (${pos.x}, ${pos.z}) on floor ${walkingLevel} at tick ${this.sdk.getState()?.tick}, heading to (${x}, ${z}).`);
                 }
                 const interruptedMidStep = walkingInterrupted();
@@ -1612,8 +1615,39 @@ export class BotActions {
                     // nearby obstacle one chance before re-querying.
                     if (!recoveredRoutes.has(routeKey) && await this.helpers.tryOpenBlockingDoor(wp)) {
                         recoveredRoutes.add(routeKey);
-                        attemptedRoutes.delete(routeKey);
+                    } else {
+                        const waitTicks = retryDelay;
+                        retryDelay = Math.min(retryDelay * 2, 128);
+                        reportProgress?.(`Walk stalled at (${pos.x}, ${pos.z}). Watching for movement before retrying.`);
+                        auditEvent('setback', 'travel-waypoint-waiting', { waypoint: wp, position: pos, waitTicks });
+                        let lastTick = this.sdk.getState()?.tick ?? 0;
+                        let retryAt = lastTick + waitTicks;
+                        let closest = this.helpers.distance(pos.x, pos.z, wp.x, wp.z);
+                        const recovery = await executionWait<'interrupted' | 'arrived' | 'waypoint-reached' | 'retry'>(resolve => {
+                            const observe = (next: BotWorldState) => {
+                                if (walkingInterrupted(next)) return resolve('interrupted');
+                                const player = next.player!;
+                                const position = { x: player.worldX, z: player.worldZ };
+                                const distance = this.helpers.distance(position.x, position.z, wp.x, wp.z);
+                                if (distTo(position) <= tolerance) return resolve('arrived');
+                                if (distance <= wpTolerance) return resolve('waypoint-reached');
+                                if (distance < closest || next.tick < lastTick) {
+                                    closest = distance;
+                                    retryAt = next.tick + waitTicks;
+                                }
+                                lastTick = next.tick;
+                                if (next.tick >= retryAt) resolve('retry');
+                            };
+                            const unsubscribe = this.sdk.onStateUpdate(observe);
+                            const current = this.sdk.getState();
+                            if (current) observe(current);
+                            return unsubscribe;
+                        });
+                        auditEvent('check', 'travel-waypoint-recovery', { waypoint: wp, decision: recovery, tick: this.sdk.getState()?.tick });
                     }
+                    // The earlier command may have landed during observation. Re-read
+                    // position and path before issuing any new movement.
+                    attemptedRoutes.delete(routeKey);
                     break;
                 }
             }

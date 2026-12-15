@@ -65,7 +65,7 @@
 
 | Signature | Description |
 |---|---|
-| `async talkTo(target: NearbyNpc \| string \| RegExp): Promise<TalkResult>` | Talk to an NPC and wait for dialog to open. Walks to the NPC first (handling doors). |
+| `async talkTo(target: NearbyNpc \| string \| RegExp, report?: (message: string) => void): Promise<TalkResult>` | Talk to an NPC and wait for dialog to open. Walks to the NPC first (handling doors). |
 | `async interactLoc(target: NearbyLoc \| string \| RegExp, option: number \| string \| RegExp = 1): Promise<InteractLocResult>` | Interact with a nearby location object (rock, fishing spot, furnace, etc.). Walks to the target first (handling doors), sends the interaction, then waits for an effect (animation, dialog, interface) or detects failure when the player has been idle for 2 ticks with nothing happening. Success can mean the action started, before its product arrives; use mineRock for completed mining. |
 | `async interactNpc(target: NearbyNpc \| string \| RegExp, option: number \| string \| RegExp = 1): Promise<InteractNpcResult>` | Interact with a nearby NPC using a specified option (e.g. "Trade", "Pickpocket", "Fish"). Walks to the NPC first (handling doors), sends the interaction, then waits for an effect (animation, dialog, interface) or detects failure when the player has been idle for 2 ticks with nothing happening. |
 | `async pickpocketNpc(target: NearbyNpc \| string \| RegExp): Promise<PickpocketResult>` | Pickpocket an NPC. Handles door retrying if path is blocked. |
@@ -74,7 +74,7 @@
 
 | Signature | Description |
 |---|---|
-| `async walkTo(x: number, z: number, tolerance: number = 3, { timeout = null }: { timeout?: number \| null } = {}): Promise<ActionResult>` | Walk using pathfinding and auto-opening doors. Surface walks from Zanaris use its entrance-room ladder. Stops on arrival or a stalled route. Pass a timeout to limit the whole walk. |
+| `async walkTo(x: number, z: number, tolerance: number = 3, { timeout = null, report }: { timeout?: number \| null; report?: (message: string) => void; } = {}): Promise<ActionResult>` | Walk using pathfinding and auto-opening doors, observing stalls before retrying. A caller may set a whole-walk deadline. |
 
 ### Shopping
 
