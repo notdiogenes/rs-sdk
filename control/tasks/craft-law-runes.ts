@@ -102,7 +102,7 @@ export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpo
                     talkAt(ctx, from.monk.x, from.monk.z, /^monk of entrana$/i, ferryChoices, 10_000);
                 try {
                     await talkToMonk().catch(async (error: unknown) => {
-                        if (from !== entrana || !(error instanceof Error)
+                        if (!(error instanceof Error)
                             || !/^Cannot reach Monk of Entrana(?:: Stuck at \(\d+, \d+\): the same route made no lasting progress\.)?$/.test(error.message)) {
                             throw error;
                         }
