@@ -100,3 +100,15 @@ The candidate was `03f26e1`, with the same source and fixture checksums, server 
 | `gate-rejected` | `231170117115506` | Retried at tick 34 and reached the west handoff at 36. [Receipt](../evidence/eel-gate-201-rejected-231170117115506.json) |
 | `eel-1590-held` | `181332799704215` | Held key 1590 verified at the west handoff, tick 29, and through reload. [Receipt](../evidence/eel-gate-201-held-181332799704215.json) |
 | `room-1` | `237025093953154` | Crossed and reloaded using the one-slot fixture. [Receipt](../evidence/eel-gate-201-room-1-237025093953154.json) |
+
+### Later original-seed results on 03f26e1
+
+| Fixture | Seed | Verified outcome |
+| --- | ---: | --- |
+| `room-2` | `40699530547247` | Saved west of the gate with two free slots. [Receipt](../evidence/eel-gate-201-room-2-40699530547247.json) |
+| `gate-walk` | `242041666890123` | Retried the stationary approach and reloaded west. [Receipt](../evidence/eel-gate-201-walk-242041666890123.json) |
+| `gate-west` | `51799356064950` | Reloaded on the already-crossed west side. [Receipt](../evidence/eel-gate-201-west-51799356064950-replay.json) |
+| `gate-stale` | `259590177151154` | Reacquired a fresh frame and reloaded west. [Receipt](../evidence/eel-gate-201-stale-259590177151154.json) |
+| `gate-death-partial-bank` | `175330460494894` | Death at 62, respawn at 69, banked recovery then west-side reload with key, rod and bait. [Receipt](../evidence/eel-gate-201-partial-bank-175330460494894.json) |
+
+The first current `gate-death-total-bank` attempt stopped before the death trigger because the quest interface was still open. A later attempt observed both deaths and respawns before the executor interruption. [Initial failure](../evidence/eel-gate-201-total-bank-8398819694330-failure.json) · [Interrupted recovery](../evidence/201-20261217-executor-interruption.json)

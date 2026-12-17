@@ -24,3 +24,11 @@ The total-loss fixture respawned with empty inventory and equipment. Both replay
 Campaign `53164108671335`, fixture `entry-walk`, seed `225152794514698`. The [original run](../evidence/eel-entry-201-walk-225152794514698-failure.json) reached the handoff at tick 348 with no injected setback. The fixture intercepted the higher-level walker while the prison approach sent the move directly through the SDK.
 
 Local candidate `792d16e` seeded below ladder 1759 at `(2885,9797,0)` and suppressed the first move from `(2885,9829,0)` at tick 51. The next native dispatch left from the same tile at tick 52. Door 2143 confirmed arrival at the approach on tick 56. The controller reached Eel Jail at tick 70 and reloaded at `(2889,9831,0)` with J1, 55 quest points, eight meals and shield 1540 worn. The 55.491-second replay passed N01 and N02 and earned zero fresh campaign credit. [Receipt](../evidence/eel-entry-201-walk-225152794514698-replay.json)
+
+## Issue 201 · Surface approach reconnect and a recovered shield
+
+In the exact banked total-loss replay, the engine recorded deaths at 327 and 1084 and respawns at 334 and 1091. Life three recovered its banked supplies. The last frame at `(2887,3393,0)` was tick 1811 when SDK travel returned `stale_state`. The controller exited before verifying a crossing or reload. [Failure receipt](../evidence/eel-entry-201-two-death-48900942955441-failure.json)
+
+The [candidate fix](https://github.com/notdiogenes/rs-sdk/commit/9ccad7bf210e454a85b5ebb2e0c7f9bd85acfccd) waits for a fresh frame and rechecks the quest, life, rod and bait before retrying the ladder approach. The focused test injects `stale_state` from the observed tile and confirms both crossings on the same life. All 15 Eel Entry tests and the repository typecheck passed. The first fixed exact replay observed both native deaths and both respawns before the [executor interruption](../evidence/201-20261217-executor-interruption.json). The replacement is a new invocation.
+
+Seed `160916233645386` proved the worn shield source. It reloaded beyond the prison at `(2889,9831,0)` with the shield still worn. [Receipt](../evidence/eel-entry-201-shield-worn-160916233645386.json)
