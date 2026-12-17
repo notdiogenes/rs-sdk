@@ -12,6 +12,7 @@ export type RuntimeProcess = {
     readonly exited: Promise<number>;
     readonly groupId?: string;
     readonly backend?: LiteBackend;
+    readonly exitDetail?: string;
     send(message: unknown): void;
     kill(signal: ProcessSignal): void;
 };
@@ -36,6 +37,7 @@ type Session = MonitorWorker & {
     start: Record<string, unknown>;
     launched: boolean;
     exitCode: number | null;
+    exitDetail?: string;
     receive(message: unknown): void;
     resolveExit(code: number): void;
     stdout?: ReturnType<typeof outputStream>;
@@ -105,12 +107,13 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
         });
     }
 
-    function finish(host: Host, sessionId: string, code: number, error?: string) {
+    function finish(host: Host, sessionId: string, code: number, error?: string, exitDetail?: string) {
         const session = host.sessions.get(sessionId);
         if (!session) return;
         host.sessions.delete(sessionId);
         sessions.delete(botKey(host.kind, session.bot));
         session.exitCode = code;
+        session.exitDetail = exitDetail;
         try {
             if (error) session.stderr?.write(error + '\n');
             session.stdout?.close();
@@ -138,7 +141,7 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
 
     function receive(host: Host, payload: unknown) {
         if (!payload || typeof payload !== 'object') return;
-        const { type, sessionId, exitCode, error, chunk, message } = payload as Record<string, unknown>;
+        const { type, sessionId, exitCode, error, chunk, message, sessionEnd } = payload as Record<string, unknown>;
         if (type === 'lite-worker' && host.kind === 'lite' && host.backend === 'rust') {
             const { worker } = payload as { worker?: { pid?: unknown; startedAt?: unknown } | null };
             if (worker === null) host.nativeWorker = undefined;
@@ -183,7 +186,8 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
                 break;
             case `${host.kind}-ended`:
                 finish(host, sessionId, typeof exitCode === 'number' && Number.isSafeInteger(exitCode) ? exitCode : 1,
-                    typeof error === 'string' ? error : undefined);
+                    typeof error === 'string' ? error : undefined,
+                    host.kind === 'lite' && typeof sessionEnd === 'string' ? sessionEnd.slice(0, 256) : undefined);
                 break;
         }
     }
@@ -210,7 +214,8 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             clearTimeout(host.idle);
             host.retiring = true;
             if (pools.get(key) === host) pools.delete(key);
-            for (const id of host.sessions.keys()) finish(host, id, exitCode || 1, 'The runtime group process exited.');
+            for (const id of host.sessions.keys()) finish(host, id, exitCode || 1, 'The runtime group process exited.',
+                `Shared ${kind === 'lite' ? 'Lite adapter' : 'SDK host'} exited (code ${exitCode})`);
         }).catch(error => console.error('[fleet-runtime] Could not observe group process exit.', error));
         return host;
     }
@@ -231,6 +236,7 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             groupId: group.id,
             backend: kind === 'lite' ? group.backend ?? 'bun' : undefined,
             get exitCode() { return session.exitCode; },
+            get exitDetail() { return session.exitDetail; },
             exited: exit.promise,
             send(message: unknown) {
                 if (session.exitCode !== null || !session.launched) throw new Error('The runtime session is unavailable.');

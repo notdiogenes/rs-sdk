@@ -1,4 +1,5 @@
 import { openFleetGateway } from '../../../../control/fleet-gateway.js';
+import { redactCredentials } from '../../../../sdk/redact.js';
 import { OutdatedClientError } from './net/login-config.js';
 import { readLiteRunnerOptions, startLiteRunner, type LiteGatewayRunner, type LiteRunnerMessage } from './runner.js';
 
@@ -8,7 +9,7 @@ type Send = { type: 'lite-send'; sessionId: string; message: unknown };
 type HostMessage = { type: 'lite-ready' }
     | { type: 'lite-worker'; worker: { pid: number; startedAt: string } | null }
     | { type: 'lite-started'; sessionId: string }
-    | { type: 'lite-ended'; sessionId: string; exitCode: number; error?: string }
+    | { type: 'lite-ended'; sessionId: string; exitCode: number; error?: string; sessionEnd?: string }
     | { type: 'lite-message'; sessionId: string; message: LiteRunnerMessage };
 
 type Runner = Pick<LiteGatewayRunner, 'acceptInventoryCommand' | 'stop' | 'stopped'>;
@@ -20,12 +21,12 @@ export function createLitePool(send: (message: HostMessage) => void, launch: Lau
     let starts = Promise.resolve();
     let host: string | undefined;
 
-    function finish(id: string, session: Session, exitCode: number, error?: string) {
+    function finish(id: string, session: Session, exitCode: number, error?: string, sessionEnd?: string) {
         if (sessions.get(id) !== session) return;
         sessions.delete(id);
         session.gateway?.release();
         if (error) console.error(`[lite-pool] ${session.bot}: ${error}`);
-        send({ type: 'lite-ended', sessionId: id, exitCode, error });
+        send({ type: 'lite-ended', sessionId: id, exitCode, error, ...(sessionEnd && { sessionEnd }) });
     }
 
     async function start(command: Start, session: Session) {
@@ -61,8 +62,14 @@ export function createLitePool(send: (message: HostMessage) => void, launch: Lau
             }
             void runner.stopped.then(end => {
                 runner.stop();
-                finish(id, session, end.reason === 'stopped' ? 0 : 1,
-                    end.reason === 'stopped' ? undefined : `Lite game session ended (${end.reason})`);
+                if (end.reason === 'stopped') return finish(id, session, 0);
+                let detail = end.detail ?? '';
+                for (const credential of [options.password, options.gatewayPassword]) {
+                    if (credential) detail = detail.replaceAll(credential, '[REDACTED]');
+                }
+                detail = redactCredentials(detail).replace(/[\x00-\x1f\x7f]/g, ' ').trim().slice(0, 240);
+                const sessionEnd = detail ? `${end.reason}: ${detail}` : end.reason;
+                finish(id, session, 1, `Lite game session ended (${end.reason})`, sessionEnd);
             });
         } catch (error) {
             if (signal.aborted) finish(id, session, 0);

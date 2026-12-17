@@ -77,6 +77,8 @@ export type SessionEndReason =
 
 export interface SessionEnd {
     reason: SessionEndReason;
+    /** Diagnostic from the game transport or native worker. */
+    detail?: string;
     /** Set when reason === 'error'. */
     error?: unknown;
 }

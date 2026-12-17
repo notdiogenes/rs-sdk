@@ -46,7 +46,8 @@ export type PlanBackend = {
     readBank?(signal: AbortSignal): Promise<BotWorldState | null>;
     start(task: ActivityId, skill?: string, bankTarget?: number, options?: ActivityOptions, release?: WorkerRelease,
         meleeGoal?: MeleeGoal, sharkStockLimit?: number): Promise<string | void>;
-    stop(): Promise<void>;
+    stop(reason?: 'plan paused' | 'plan blocked'): Promise<void>;
+    recordStateLoss?(lastLiveAgeMs: number): void;
     stopForRuntimeMove?(runId: string): Promise<boolean>;
     activeUpdate?(): ActiveTaskUpdate | undefined;
     safeForUpdate?(): boolean;
@@ -706,7 +707,10 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                             }
                         }
                         previous = now;
-                        if (!status.client || now - lastLive > 25_000) throw new Error('The managed game client stopped publishing live state.');
+                        if (!status.client || now - lastLive > 25_000) {
+                            backend.recordStateLoss?.(now - lastLive);
+                            throw new Error('The managed game client stopped publishing live state.');
+                        }
                         continue;
                     }
                     state = snapshot;
@@ -874,7 +878,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             }
             cancelPending(job);
             if (!job.agentHandoff && owned && backend?.status().task) {
-                try { await backend.stop(); }
+                try { await backend.stop(signal.aborted ? 'plan paused' : 'plan blocked'); }
                 catch {
                     plan.status = 'blocked';
                     plan.message = 'The controller could not stop the active step. Check the running activity before resuming.';

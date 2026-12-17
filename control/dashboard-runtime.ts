@@ -533,6 +533,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         return {
             reading: {
                 bot: profile.name, checkedAt: new Date().toISOString(), controller,
+                runtimeRevision: revision,
                 manualControl: manualControlEnabled(profile.name), controlMode: controlModes.current(profile.name),
                 game: {
                     availability, stateAgeMs: Number.isFinite(result?.stateAge) ? result?.stateAge : null,

@@ -77,9 +77,11 @@ test('a Lite host isolates per-session inventory, end events, and game clients',
         expect(running.has('BotTwo')).toBe(true);
         expect(outputs.at(-1)).toMatchObject({ type: 'lite-ended', sessionId: 'a', exitCode: 0 });
 
-        running.get('BotTwo')?.end({ reason: 'disconnected' });
+        running.get('BotTwo')?.end({ reason: 'disconnected',
+            detail: 'game peer closed account session\nws://localhost/game?token=fixture-token' });
         await until(() => outputs.some(output => output.type === 'lite-ended' && output.sessionId === 'b'));
-        expect(outputs.at(-1)).toMatchObject({ type: 'lite-ended', sessionId: 'b', exitCode: 1 });
+        expect(outputs.at(-1)).toMatchObject({ type: 'lite-ended', sessionId: 'b', exitCode: 1,
+            sessionEnd: 'disconnected: game peer closed account session ws://localhost/game?token=[REDACTED]' });
     } finally {
         pool.stopAll();
         await rm(dir, { recursive: true, force: true });

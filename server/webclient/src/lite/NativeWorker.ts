@@ -13,7 +13,7 @@ import type { SessionEndReason } from './session.js';
 type NativeEvent =
     | { event: 'tick'; account: string; state: BotWorldState; filterChat?: number[] }
     | { event: 'bank'; account: string; items: FleetBankFrame['items'] }
-    | { event: 'end'; account: string; reason: SessionEndReason };
+    | { event: 'end'; account: string; reason: SessionEndReason; detail?: string };
 
 type Reply = { id: number; ok: boolean; result?: ActionResult; error?: string; kind?: string };
 type Pending = { resolve: (reply: Reply) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> };
@@ -90,7 +90,7 @@ export class NativeWorker {
         if (child.pid) this.onProcess?.({ pid: child.pid, startedAt: new Date().toISOString() });
         const kill = () => child.kill();
         process.once('exit', kill);
-        const finish = () => {
+        const finish = (detail: string) => {
             process.off('exit', kill);
             if (this.child !== child) return;
             this.child = undefined;
@@ -103,11 +103,12 @@ export class NativeWorker {
             const sessions = [...this.listeners];
             this.listeners.clear();
             this.previous.clear();
-            for (const [account, receive] of sessions) receive({ account, event: 'end', reason: 'disconnected' });
+            for (const [account, receive] of sessions) receive({ account, event: 'end', reason: 'disconnected', detail });
         };
-        child.once('error', finish);
-        child.once('close', finish);
-        child.stdin.on('error', () => { child.kill(); finish(); });
+        child.once('error', () => finish('Native Lite worker process error'));
+        child.once('close', (code, signal) => finish(
+            `Native Lite worker exited (${signal ?? `code ${code ?? 'unknown'}`})`));
+        child.stdin.on('error', () => { child.kill(); finish('Native Lite worker input pipe failed'); });
         // The worker protocol exclusively owns stdout. Raw child output can contain account data.
         child.stderr.resume();
         const output = createInterface({ input: child.stdout, crlfDelay: Infinity });
@@ -138,7 +139,7 @@ export class NativeWorker {
                         // A malformed account event may end that session; other sockets stay attached.
                         this.forget(message.account);
                         void this.request('close', { account: message.account }, 5000).catch(() => {});
-                        receive({ event: 'end', account: message.account, reason: 'error' });
+                        receive({ event: 'end', account: message.account, reason: 'error', detail: 'Invalid native account event' });
                     }
                 } else if (Number.isSafeInteger(message.id) && typeof message.ok === 'boolean') {
                     const request = this.pending.get(message.id);
@@ -151,7 +152,7 @@ export class NativeWorker {
                 }
             } catch {
                 child.kill();
-                finish();
+                finish('Invalid native worker protocol message');
             }
         });
         return child;

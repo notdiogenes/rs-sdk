@@ -94,7 +94,46 @@ test('queues Lite starts until readiness, drops cancelled starts, and closes onl
     expect(pools.monitoredProcesses()[0]?.bots).toEqual(['Second']);
     host.exit(9);
     expect(await second.exited).toBe(9);
+    expect(second.exitDetail).toBe('Shared Lite adapter exited (code 9)');
     expect(pools.monitoredProcesses()).toEqual([]);
+});
+
+test('reports state loss and a pooled session exit with the last local frame', async () => {
+    const f = fixture('void 0;');
+    try {
+        expect((await f.clientStart()).status).toBe(202);
+        f.online();
+        const backend = f.worker.planBackend('Scout');
+        const host = await until(() => f.hosts.find(host => host.kind === 'lite'));
+        const sessionId = (await until(() => host.packets.find(p => p.type === 'lite-start'))).sessionId;
+        host.receive({ type: 'lite-message', sessionId,
+            message: { type: 'fleet-state', at: Date.now(), state: sample(42) } });
+        await backend.start('pickpocket-men');
+        const runId = backend.activeUpdate()!.runId;
+        f.setStateAge(42_000);
+        expect(await backend.observe()).toBeNull();
+        backend.recordStateLoss(25_001);
+        const lost = f.worker.recentEvents().find(event => event.message.startsWith('Plan lost live state'));
+        expect(lost?.message).toContain('gateway: stale (42000 ms old) · gateway tick 1');
+        expect(lost?.message).toContain('local tick 42');
+        host.receive({ type: 'lite-ended', sessionId, exitCode: 1,
+            sessionEnd: 'disconnected: game peer closed account session' });
+        await until(() => f.worker.status('Scout').client ? undefined : true);
+        const messages = f.worker.recentEvents().map(event => event.message);
+        expect(messages).toContain('Task stop requested · SIGTERM · client exit');
+        expect(messages.find(message => message.startsWith('client exited')))
+            .toContain('code 1 · disconnected: game peer closed account session · local tick 42');
+        expect(host.signals).toEqual([]);
+        const db = new Database(join(f.directory, 'activity-audit.sqlite'), { readonly: true });
+        try {
+            const report = readDashboardAudit(db, Date.now(), new URLSearchParams({ run: runId, kind: 'worker' }));
+            if (!report || !('events' in report)) throw new Error('Expected audit run');
+            expect(report.events?.find(event => event.name === 'plan-state-lost')?.data)
+                .toMatchObject({ gateway: 'stale', gatewayAgeMs: 42_000, feedTick: 42 });
+            expect(report.events?.find(event => event.name === 'task-stop-requested')?.data)
+                .toMatchObject({ source: 'client exit', signal: 'SIGTERM' });
+        } finally { db.close(); }
+    } finally { await f.close(); }
 });
 
 test('preserves SDK virtual exit codes, pipelines, and bidirectional checkpoint IPC', async () => {

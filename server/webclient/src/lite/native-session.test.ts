@@ -39,6 +39,11 @@ for await (const line of createInterface({input:process.stdin})) {
         print({event:'end',account:q.account,reason:'stopped'}); ok({});
     } else if (q.op === 'exit') {
         process.exit(7);
+    } else if (q.op === 'disconnect-first') {
+        const account = accounts.keys().next().value;
+        accounts.delete(account);
+        print({event:'end',account,reason:'disconnected',detail:'game peer closed account session'});
+        ok({});
     }
 }
 `;
@@ -73,8 +78,12 @@ test('native pool multiplexes accounts and delivers early frames and worker loss
         a.stop();
         expect(await a.stopped).toEqual({reason:'stopped'});
         expect((await b.client.executeBotAction(wait)).success).toBe(true);
+        const c = await startNativeSession(options('third'), worker, prepared, testFilter);
+        await worker.request('disconnect-first', {});
+        expect(await b.stopped).toEqual({reason:'disconnected',detail:'game peer closed account session'});
+        expect((await c.client.executeBotAction(wait)).success).toBe(true);
         await expect(worker.request('exit', {})).rejects.toThrow('disconnected');
-        expect(await b.stopped).toEqual({reason:'disconnected'});
+        expect(await c.stopped).toEqual({reason:'disconnected',detail:'Native Lite worker exited (code 7)'});
     } finally { worker.shutdown(); }
 });
 

@@ -875,6 +875,14 @@ view in a browser and prompt for dashboard sign-in when needed. The last tab,
 **Diagnostics**, shows current bot status and recent events. A direct browser
 link uses `/bots?audit=1&mode=diagnostics&bot=NAME`.
 
+For a managed-plan disconnect, compare **plan lost live state** with
+**client exited** and **Task stop requested** in Recent events. The plan event
+records the gateway sample and the separate local client frame. The exit
+event includes the Lite session's reason and transport detail when available.
+The stop event records why Fleet Desk requested SIGTERM. Events tied to an
+active run also appear in its audit. A new runtime build is needed to record
+these fields. Earlier events retain their original detail.
+
 An agent with the dashboard password can POST to the same audit URL with
 `Content-Type: application/json` and a JSON body containing `password`.
 The response contains the requested report and sets the dashboard session

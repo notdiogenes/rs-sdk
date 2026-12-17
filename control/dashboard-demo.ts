@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createDashboardActivity, type ControllerStatus } from './dashboard-activity';
 import { inventoryControls } from './dashboard-inventory';
-import { dashboardClientFeed } from './dashboard-live-state';
+import { dashboardClientFeed, fleetAvailability } from './dashboard-live-state';
 import type { dashboardFleetStats } from './dashboard-fleet-stats';
 import { readFleetGateway } from './fleet-gateway';
 import { botCredentials, gatewayCredentials, hostedBotState, isFreshBotState } from './hosted-bot';
@@ -146,6 +146,23 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         if (events.length > 200) events.shift();
     }
 
+    function clientEvidence(running = client) {
+        const frame = running?.feed.state();
+        return {
+            clientPid: running?.process.pid, clientBackend: running?.process.backend,
+            runtimeGroup: running?.process.groupId, clientStopping: running?.stopping === true,
+            feedTick: frame?.state.tick, feedAgeMs: frame && Math.max(0, Date.now() - frame.at),
+        };
+    }
+
+    function workerEvent(name: string, data: Record<string, unknown>, running = task) {
+        event(name, data);
+        if (running?.auditId) {
+            try { audit?.append(running.auditId, { kind: 'worker', name, ...data }); }
+            catch { event('worker-audit-write-failed', { name }); }
+        }
+    }
+
     async function consumeTaskEvents(stream: ReadableStream<Uint8Array>, running: Task) {
         const prefix = '[pickpocket-demo] ';
         let buffer = '';
@@ -286,9 +303,12 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         return name;
     }
 
-    async function stopTask() {
+    async function stopTask(source: string) {
         const stopping = task;
         if (!stopping) return;
+        if (!stopping.stopping && stopping.process.exitCode === null) {
+            workerEvent('task-stop-requested', { source, signal: 'SIGTERM', ...clientEvidence() }, stopping);
+        }
         await stopProcess(stopping, 'SIGTERM');
         await stopping.settled;
     }
@@ -324,8 +344,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         running.settled = child.exited.then(async exitCode => {
             inventory.disconnect();
             clientExit = { exitCode, at: new Date().toISOString() };
-            event('client-exited', { exitCode });
-            try { if (client === running) await stopTask(); }
+            workerEvent('client-exited', { exitCode, detail: running.process.exitDetail, ...clientEvidence(running) });
+            try { if (client === running) await stopTask('client exit'); }
             finally { if (client === running) client = undefined; }
         }).catch(() => { event('client-observer-failed'); });
         return running;
@@ -344,7 +364,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         offlining = Promise.resolve().then(async () => {
             await actions.cancelStart();
             const stopping = client;
-            try { await stopTask(); }
+            try { await stopTask('client taken offline'); }
             finally {
                 await stopProcess(stopping, 'SIGINT');
                 await stopping?.settled;
@@ -485,6 +505,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         const readEvents = consumeTaskEvents(child.stdout, running).catch(() => { event('task-event-reader-failed'); });
         const readErrors = child.stderr && consumeTaskErrors(child.stderr).catch(() => { event('task-error-reader-failed'); });
         running.settled = child.exited.then(async exitCode => {
+            const evidence = clientEvidence();
             const errorOutput = await readErrors;
             await readEvents;
             const checkpoint = running.update.state().checkpoint;
@@ -492,10 +513,11 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             taskExit = { name, exitCode, at: new Date().toISOString(), completion: running.completion, proof: running.proof,
                 runId: running.runId, updateId, agentRun: running.agentRun };
             if (task === running) task = undefined;
-            event('task-exited', { exitCode });
+            event('task-exited', { exitCode, detail: running.process.exitDetail, ...evidence });
             if (auditId) {
                 if (exitCode !== 0 && errorOutput?.message) audit?.append(auditId, { kind: 'failure', name: 'runtime-stderr', ...errorOutput });
-                audit?.append(auditId, { kind: 'worker', name: 'task-exited', exitCode, stopped: running.stopping, updateId });
+                audit?.append(auditId, { kind: 'worker', name: 'task-exited', exitCode, stopped: running.stopping, updateId,
+                    detail: running.process.exitDetail, ...evidence });
                 audit?.finish(auditId, exitCode, !!running.stopping || !!updateId);
             }
         }).catch(() => { event('task-observer-failed'); }).finally(async () => {
@@ -544,7 +566,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         };
     }
 
-    async function handle(request: Request, route: string, forDashboard = false, agentRun = false) {
+    async function handle(request: Request, route: string, forDashboard = false, agentRun = false, stopSource = 'operator request') {
         const reading = route === 'status' || route === 'state' || route === 'events';
         if (!reading && !['client/start', 'client/stop', 'task/start', 'task/stop'].includes(route)) {
             return json({ error: 'Unknown demo route' }, 404);
@@ -614,7 +636,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 task?.update.cancel();
             }
             if (task) taskStopped = true;
-            await stopTask();
+            await stopTask(stopSource);
             return json({ ok: true });
         } catch {
             event('command-failed', { route });
@@ -624,12 +646,12 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         }
     }
 
-    async function planCommand(bot: string, route: 'client/start' | 'task/stop', allowOffline = false) {
+    async function planCommand(bot: string, route: 'client/start' | 'task/stop', allowOffline = false, stopSource = 'plan transition') {
         if (allowOffline && !client) return;
         const request = new Request('http://127.0.0.1/' + route, {
             headers: { Authorization: `Bearer ${token}` }, method: 'POST',
         });
-        const response = await handle(request, route, true);
+        const response = await handle(request, route, true, false, stopSource);
         if (!response.ok) {
             const body = await response.json().catch(() => ({}));
             throw new Error(body.error ?? `Control command for ${bot} failed.`);
@@ -765,7 +787,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                     signal.throwIfAborted();
                     if (force?.aborted) {
                         running.update.cancel();
-                        if (!running.finishedScript && !running.completion) await stopTask();
+                        if (!running.finishedScript && !running.completion) await stopTask('temporary command');
                         await running.settled;
                         interrupted = !running.finishedScript && !running.completion;
                         break;
@@ -837,7 +859,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         void (async () => {
             let attempt: string | undefined;
             if (mode === 'now') {
-                await stopTask();
+                await stopTask(stillAssigned ? 'runtime group change' : 'activity update');
                 // A task may flush its completion evidence while stopping. A
                 // SIGTERM handler is also allowed to exit cleanly, so exit code
                 // zero alone cannot distinguish the two.
@@ -884,6 +906,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
 
     function planBackend(bot: string) {
         let observation: { state: BotWorldState; at: number } | undefined;
+        let gatewayEvidence: { gateway: string; gatewayTick?: number; gatewayAgeMs?: number } = { gateway: 'not sampled' };
         return {
             status: () => status(bot),
             async prepare(signal: AbortSignal) {
@@ -898,7 +921,14 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 }
             },
             async observe() {
-                const sample = await hostedBotState(bot, workingDir, false, runtimeDir);
+                const sample = await hostedBotState(bot, workingDir, false, runtimeDir).catch(error => {
+                    gatewayEvidence = { gateway: 'request failed' };
+                    throw error;
+                });
+                gatewayEvidence = {
+                    gateway: sample ? fleetAvailability(sample) : 'no state returned',
+                    gatewayTick: sample?.state?.tick, gatewayAgeMs: Number.isFinite(sample?.stateAge) ? sample?.stateAge : undefined,
+                };
                 if (!client || client.stopping || client.process.exitCode !== null || !sample?.state?.inGame ||
                     sample.botStatus === 'dead' || sample.botStatus === 'stale' || !isFreshBotState(sample.stateAge)) {
                     observation = undefined;
@@ -957,7 +987,10 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 try { return await startTask(bot, name, { planned: true, skill, bankTarget, sharkStockLimit, meleeGoal, options, release, followAssignment: true }); }
                 finally { startingPlanTask = false; }
             },
-            stop: () => planCommand(bot, 'task/stop', true),
+            stop: (reason?: 'plan paused' | 'plan blocked') => planCommand(bot, 'task/stop', true, reason),
+            recordStateLoss(lastLiveAgeMs: number) {
+                workerEvent('plan-state-lost', { lastLiveAgeMs, ...gatewayEvidence, ...clientEvidence() });
+            },
             async stopForRuntimeMove(runId: string) {
                 const running = task;
                 if (!running || running.runId !== runId || running.standalone || taskStopped || offlining || running.stopping) {
@@ -966,7 +999,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 // An internal placement change must preserve the real exit and
                 // any final bank/essence proof flushed by this exact run. The
                 // ordinary operator Stop path intentionally masks lastTask.
-                if (!running.completion && !running.finishedScript) await stopProcess(running, 'SIGTERM');
+                if (!running.completion && !running.finishedScript) await stopTask('runtime group change');
                 await running.settled;
                 return true;
             },
@@ -1010,6 +1043,19 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 message = 'Collected ' + entry.item;
             } else if (stage.endsWith('-exited') && typeof entry.exitCode === 'number') {
                 message += ` · code ${entry.exitCode}`;
+                if (typeof entry.detail === 'string') message += ` · ${entry.detail}`;
+            } else if (stage === 'task-stop-requested' && typeof entry.source === 'string') {
+                message = `Task stop requested · SIGTERM · ${entry.source}`;
+            } else if (stage === 'plan-state-lost') {
+                message = `Plan lost live state · gateway: ${entry.gateway}`;
+                if (typeof entry.gatewayAgeMs === 'number') message += ` (${entry.gatewayAgeMs} ms old)`;
+                if (typeof entry.gatewayTick === 'number') message += ` · gateway tick ${entry.gatewayTick}`;
+                if (typeof entry.lastLiveAgeMs === 'number') message += ` · no usable state for ${entry.lastLiveAgeMs} ms`;
+            }
+            if (stage === 'plan-state-lost' || stage === 'client-exited' || stage === 'task-exited') {
+                if (typeof entry.feedTick === 'number') message += ` · local tick ${entry.feedTick}`;
+                if (typeof entry.feedAgeMs === 'number') message += ` (${entry.feedAgeMs} ms old)`;
+                if (typeof entry.clientPid === 'number') message += ` · client PID ${entry.clientPid}`;
             }
             return { at, message };
         });

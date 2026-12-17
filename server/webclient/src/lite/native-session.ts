@@ -55,7 +55,8 @@ export async function startNativeSession(
             () => finish({ reason: 'stopped' }), () => finish({ reason: 'disconnected' }));
     };
     worker.listen(account, event => {
-        if (event.event === 'end') finish({ reason: closing ? 'stopped' : event.reason });
+        if (event.event === 'end') finish(closing ? { reason: 'stopped' }
+            : { reason: event.reason, ...(typeof event.detail === 'string' && { detail: event.detail }) });
         else if (event.event === 'tick') {
             // The worker marks packed user chat only. Scripted NPC/player speech
             // and system messages may carry the same chat type and bypass filtering.
