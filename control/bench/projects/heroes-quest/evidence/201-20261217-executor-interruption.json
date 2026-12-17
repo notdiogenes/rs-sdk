@@ -1,0 +1,448 @@
+{
+  "issue": 201,
+  "date": "2026-12-17",
+  "reason": "Executor sessions ended before summary publication",
+  "freshGatePasses": 0,
+  "attempts": [
+    {
+      "cohort": "eel-entry",
+      "campaignSeed": 130456529067022,
+      "candidate": "57b131538f5ad8d4bce9c37efbdcc6d4ac1913f4",
+      "engine": "ca5bec2ce135b62e9f768729afbfc19a0a0d2392",
+      "scope": {
+        "version": 1,
+        "cohort": "eel-entry",
+        "environment": {
+          "serverTree": "4e74c8fd4e16fcf1a749da85fbe4dc23a499d630",
+          "bun": "1.3.14",
+          "python": "3.12.16"
+        },
+        "digest": "08412952eb94574a909414972a3438f2b954d8c5b2803cf90721c889664563f6",
+        "parents": {}
+      },
+      "tickMs": 400,
+      "case": {
+        "id": "entry-death-total-bank",
+        "outcome": "pass",
+        "fixture": {
+          "group": "dungeon",
+          "start": [
+            2885,
+            3397,
+            0
+          ],
+          "fault": "entry-death",
+          "deaths": 2,
+          "banked": true,
+          "skull": true
+        },
+        "scenarios": [
+          "C01",
+          "I02"
+        ],
+        "dimensions": {
+          "gang": [
+            "black-arm"
+          ]
+        },
+        "checks": [
+          "handoff-1"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "black-arm"
+        },
+        "seed": 48900942955441,
+        "steps": [
+          "eel-entry"
+        ]
+      },
+      "status": "interrupted",
+      "nativeEvents": [
+        {
+          "event": "death",
+          "tick": 343,
+          "life": 1,
+          "x": 2885,
+          "z": 3397,
+          "level": 0,
+          "hp": 70,
+          "skulled": true
+        },
+        {
+          "event": "zero-hp",
+          "tick": 343,
+          "life": 1,
+          "x": 2885,
+          "z": 3397,
+          "level": 0,
+          "hp": 0,
+          "skulled": true
+        },
+        {
+          "event": "respawn",
+          "tick": 350,
+          "life": 1,
+          "x": 3223,
+          "z": 3218,
+          "level": 0,
+          "hp": 70,
+          "skulled": false
+        },
+        {
+          "event": "death",
+          "tick": 1093,
+          "life": 2,
+          "x": 2885,
+          "z": 3397,
+          "level": 0,
+          "hp": 70,
+          "skulled": true
+        },
+        {
+          "event": "zero-hp",
+          "tick": 1093,
+          "life": 2,
+          "x": 2885,
+          "z": 3397,
+          "level": 0,
+          "hp": 0,
+          "skulled": true
+        },
+        {
+          "event": "respawn",
+          "tick": 1100,
+          "life": 2,
+          "x": 3221,
+          "z": 3217,
+          "level": 0,
+          "hp": 70,
+          "skulled": false
+        }
+      ],
+      "lastAudit": {
+        "name": "walkTo",
+        "tick": 1587,
+        "player": {
+          "x": 3061,
+          "z": 3261,
+          "plane": 0,
+          "hp": 70,
+          "inCombat": false
+        },
+        "lifeId": null
+      },
+      "checkpointFilePresent": false,
+      "completedReceiptPresent": false
+    },
+    {
+      "cohort": "eel-gate",
+      "campaignSeed": 152030522442583,
+      "candidate": "03f26e186fbb515ebebe793ca284f9558a8fda56",
+      "engine": "ca5bec2ce135b62e9f768729afbfc19a0a0d2392",
+      "scope": {
+        "version": 1,
+        "cohort": "eel-gate",
+        "environment": {
+          "serverTree": "4e74c8fd4e16fcf1a749da85fbe4dc23a499d630",
+          "bun": "1.3.14",
+          "python": "3.12.16"
+        },
+        "digest": "25f6fde762f222c75283e51c235f17f26809e56ab77a60aa38c4f847053ac86a",
+        "parents": {}
+      },
+      "tickMs": 400,
+      "case": {
+        "id": "gate-death-total-bank",
+        "outcome": "pass",
+        "fixture": {
+          "group": "eel-finish",
+          "start": [
+            2924,
+            9803,
+            0
+          ],
+          "fault": "gate-death",
+          "deaths": 2,
+          "banked": true,
+          "skull": true
+        },
+        "scenarios": [
+          "C01",
+          "I02"
+        ],
+        "dimensions": {
+          "gang": [
+            "black-arm"
+          ]
+        },
+        "checks": [
+          "handoff-1"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "black-arm"
+        },
+        "seed": 8398819694330,
+        "steps": [
+          "eel-gate"
+        ]
+      },
+      "status": "interrupted",
+      "nativeEvents": [
+        {
+          "event": "death",
+          "tick": 47,
+          "life": 1,
+          "x": 2924,
+          "z": 9803,
+          "level": 0,
+          "hp": 70,
+          "skulled": true
+        },
+        {
+          "event": "zero-hp",
+          "tick": 47,
+          "life": 1,
+          "x": 2924,
+          "z": 9803,
+          "level": 0,
+          "hp": 0,
+          "skulled": true
+        },
+        {
+          "event": "respawn",
+          "tick": 54,
+          "life": 1,
+          "x": 3219,
+          "z": 3219,
+          "level": 0,
+          "hp": 70,
+          "skulled": false
+        },
+        {
+          "event": "death",
+          "tick": 957,
+          "life": 2,
+          "x": 2924,
+          "z": 9803,
+          "level": 0,
+          "hp": 70,
+          "skulled": true
+        },
+        {
+          "event": "zero-hp",
+          "tick": 957,
+          "life": 2,
+          "x": 2924,
+          "z": 9803,
+          "level": 0,
+          "hp": 0,
+          "skulled": true
+        },
+        {
+          "event": "respawn",
+          "tick": 964,
+          "life": 2,
+          "x": 3220,
+          "z": 3218,
+          "level": 0,
+          "hp": 70,
+          "skulled": false
+        }
+      ],
+      "lastAudit": {
+        "name": "walkTo",
+        "tick": 1543,
+        "player": {
+          "x": 3076,
+          "z": 3263,
+          "plane": 0,
+          "hp": 70,
+          "inCombat": false
+        },
+        "lifeId": null
+      },
+      "checkpointFilePresent": false,
+      "completedReceiptPresent": false
+    },
+    {
+      "cohort": "eel-entry",
+      "campaignSeed": 53164108671335,
+      "candidate": "57b131538f5ad8d4bce9c37efbdcc6d4ac1913f4",
+      "engine": "ca5bec2ce135b62e9f768729afbfc19a0a0d2392",
+      "scope": {
+        "version": 1,
+        "cohort": "eel-entry",
+        "environment": {
+          "serverTree": "4e74c8fd4e16fcf1a749da85fbe4dc23a499d630",
+          "bun": "1.3.14",
+          "python": "3.12.16"
+        },
+        "digest": "08412952eb94574a909414972a3438f2b954d8c5b2803cf90721c889664563f6",
+        "parents": {}
+      },
+      "tickMs": 400,
+      "case": {
+        "id": "entry-death-partial-bank",
+        "outcome": "pass",
+        "fixture": {
+          "group": "dungeon",
+          "start": [
+            2885,
+            3397,
+            0
+          ],
+          "fault": "entry-death",
+          "deaths": 1,
+          "banked": true,
+          "skull": false
+        },
+        "scenarios": [
+          "C01",
+          "I02"
+        ],
+        "dimensions": {
+          "gang": [
+            "phoenix"
+          ]
+        },
+        "checks": [
+          "handoff-1"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {
+          "gang": "phoenix"
+        },
+        "seed": 206780780317224,
+        "steps": [
+          "eel-entry"
+        ]
+      },
+      "status": "interrupted",
+      "nativeEvents": [
+        {
+          "event": "death",
+          "tick": 331,
+          "life": 1,
+          "x": 2885,
+          "z": 3397,
+          "level": 0,
+          "hp": 70,
+          "skulled": false
+        },
+        {
+          "event": "zero-hp",
+          "tick": 331,
+          "life": 1,
+          "x": 2885,
+          "z": 3397,
+          "level": 0,
+          "hp": 0,
+          "skulled": false
+        },
+        {
+          "event": "respawn",
+          "tick": 338,
+          "life": 1,
+          "x": 3223,
+          "z": 3218,
+          "level": 0,
+          "hp": 70,
+          "skulled": false
+        }
+      ],
+      "lastAudit": {
+        "name": "game-snapshot",
+        "tick": 365,
+        "player": null,
+        "lifeId": null
+      },
+      "checkpointFilePresent": false,
+      "completedReceiptPresent": false
+    },
+    {
+      "cohort": "eel-entry",
+      "campaignSeed": 53164108671335,
+      "candidate": "57b131538f5ad8d4bce9c37efbdcc6d4ac1913f4",
+      "engine": "ca5bec2ce135b62e9f768729afbfc19a0a0d2392",
+      "scope": {
+        "version": 1,
+        "cohort": "eel-entry",
+        "environment": {
+          "serverTree": "4e74c8fd4e16fcf1a749da85fbe4dc23a499d630",
+          "bun": "1.3.14",
+          "python": "3.12.16"
+        },
+        "digest": "08412952eb94574a909414972a3438f2b954d8c5b2803cf90721c889664563f6",
+        "parents": {}
+      },
+      "tickMs": 400,
+      "case": {
+        "id": "eel-1540-worn",
+        "outcome": "pass",
+        "fixture": {
+          "group": "dungeon",
+          "start": [
+            2885,
+            3397,
+            0
+          ],
+          "itemId": 1540,
+          "source": "worn",
+          "shield": "worn"
+        },
+        "scenarios": [
+          "I02"
+        ],
+        "dimensions": {
+          "gang": [
+            "phoenix"
+          ]
+        },
+        "checks": [
+          "handoff-1",
+          "source-worn",
+          "required-items"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "supplyTarget": {
+          "id": 1540,
+          "count": 1,
+          "source": "worn"
+        },
+        "values": {
+          "gang": "phoenix"
+        },
+        "seed": 160916233645386,
+        "steps": [
+          "eel-entry"
+        ]
+      },
+      "status": "interrupted",
+      "nativeEvents": [],
+      "lastAudit": {
+        "name": "script-finish",
+        "tick": 344,
+        "player": {
+          "x": 2889,
+          "z": 9831,
+          "plane": 0,
+          "hp": 70,
+          "inCombat": true
+        },
+        "lifeId": null
+      },
+      "checkpointFilePresent": true,
+      "completedReceiptPresent": false
+    }
+  ]
+}

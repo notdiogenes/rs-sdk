@@ -137,3 +137,7 @@ python3 -B control/bench/script-project/impact.py "$suite" --cohort rerun --veri
 | protected | 112089889571759 | pass | rerun at tick 11. Reloaded at [2904, 3510, 0] with 56 quest points. |
 | banked | 105534930803425 | pass | rerun at tick 11. Reloaded at [2904, 3510, 0] with 56 quest points. |
 | away | 109182726546600 | pass | rerun at tick 11. Reloaded at [3048, 3234, 0] with 56 quest points. |
+
+## Issue 201 · Requalified after the stale approach fix
+
+Campaign `34097221046192` passed all ten fixtures at 400 ms with Bun 1.3.14 and Python 3.12.16. All ten accounts reloaded at J15 with 56 quest points and no duplicate reward. The scoped verifier accepted `423f27e4767f86fd5218f8f09dcbd550a74c480812a0a871aa47a4042a8266ba` on local candidate `57b1315`. [Receipt](../evidence/rerun-201-34097221046192.json)
