@@ -84,6 +84,27 @@ test('withdraw a higher-priority dusty key before travel and skip the jailer', a
     expect(f.clicks).toEqual([ladder, prison]);
 });
 
+test('resume a stale surface approach after a fresh frame on the same life', async () => {
+    const f = dungeonFixture(2887, 3393);
+    const travel = f.ctx.bot.travelTo;
+    let attempts = 0;
+    f.d.advance = () => { f.d.age = 0; };
+    f.ctx.bot.travelTo = async (...args) => {
+        expect(f.d.age).toBe(0);
+        if (++attempts === 1) {
+            f.d.age = 11_000;
+            return { success: false, reason: 'stale_state', message: 'no fresh world state' };
+        }
+        return travel(...args);
+    };
+    expect(await continueHeroesEelEntry(f.ctx)).toMatchObject({
+        lifeId: 1, next: 'eel-jail', position: { x: 2889, z: 9831, level: 0 },
+    });
+    expect(attempts).toBe(2);
+    expect(f.clicks).toEqual([ladder, prison]);
+    expect(f.listeners.size).toBe(0);
+});
+
 test('resume underground, discard a stale door scan and recheck the remaining path', async () => {
     const f = dungeonFixture(2885, 9797);
     f.d.scan = () => { if (f.d.scans === 1) f.d.age = 3000; };

@@ -1,10 +1,10 @@
 import { countItems } from '../../../../sdk/action-quantity';
-import { auditEvent, auditState } from '../../../../sdk/audit-trace';
+import { auditEvent, auditFrame, auditState } from '../../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../../sdk/execution-context';
 import { PRAYER_INDICES, PRAYER_LEVELS, type PlayerState } from '../../../../sdk/types';
 import { mealCount } from '../../food';
 import { ensureQuestMeals } from '../../quest-meals';
-import { questPhase, travel, type QuestContext } from '../shared';
+import { questPhase, type QuestContext } from '../shared';
 import { resolveEelBank } from './eel-kit';
 import { ensureHeroesEelShield } from './eel-shield';
 import { observeHeroesTick } from './quest-credit';
@@ -274,9 +274,22 @@ export async function continueHeroesEelEntry(ctx: QuestContext) {
         const slots = countItems(s.inventory, 1590) ? 1 : countItems(s.inventory, 1591) ? 2 : 3;
         if (mealCount(s.inventory) < 8 || 28 - s.inventory.length < slots)
             await ensureQuestMeals(ctx, 8, { protectIds: [...reserved, 313, 1540, 1590, 1591], freeSlots: slots });
-        const stocked = await verify();
-        if (distance(stocked.player, 2885, 3397) > 3) await travel(ctx, 2885, 3397, 1);
-        const atLadder = await verify();
+        const approach = { x: 2885, z: 3397, level: 0 };
+        let atLadder = await verify();
+        while (distance(atLadder.player, approach.x, approach.z) > 3) {
+            const before = auditFrame(atLadder);
+            const began = performance.now();
+            const moved = await ctx.bot.travelTo(approach, { tolerance: 1 });
+            auditEvent('check', 'quest-travel', {
+                outcome: moved.success ? 'complete' : 'failed', elapsedMs: Math.round(performance.now() - began),
+                destination: { ...approach, tolerance: 1 }, before, after: auditFrame(ctx.sdk.getState()),
+                message: moved.message, reason: moved.reason,
+            });
+            if (!moved.success && moved.reason !== 'stale_state')
+                throw new Error(`Could not travel to ${approach.x}, ${approach.z} on floor ${approach.level}: ${moved.message}`);
+            atLadder = await verify();
+            if (moved.success) break;
+        }
         if (atLadder.player.level !== 0 || distance(atLadder.player, 2885, 3397) > 3)
             throw new Error('Could not confirm the Taverley dungeon approach.');
     }
