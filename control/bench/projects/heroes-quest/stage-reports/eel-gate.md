@@ -112,3 +112,9 @@ The candidate was `03f26e1`, with the same source and fixture checksums, server 
 | `gate-death-partial-bank` | `175330460494894` | Death at 62, respawn at 69, banked recovery then west-side reload with key, rod and bait. [Receipt](../evidence/eel-gate-201-partial-bank-175330460494894.json) |
 
 The first current `gate-death-total-bank` attempt stopped before the death trigger because the quest interface was still open. A later attempt observed both deaths and respawns before the executor interruption. [Initial failure](../evidence/eel-gate-201-total-bank-8398819694330-failure.json) · [Interrupted recovery](../evidence/201-20261217-executor-interruption.json)
+
+### Banked total loss on 03f26e1
+
+Original campaign seed `152030522442583`, fixture seed `8398819694330`. One controller invocation observed deaths at 54 and 964 and respawns at 61 and 971. Life three crossed west and reloaded at `(2923,9803,0)` with J1, 55 quest points, eight lobsters, Dragonfire shield worn, feather, oily rod, bait and dusty key 1590. [Verified receipt](../evidence/eel-gate-201-total-bank-8398819694330-replay.json)
+
+The four initial passes and 13 original-seed replays now cover all 17 Gate case outcomes on `03f26e1`. The replays earn zero fresh qualification credit. The current controller revision still requires a fresh Gate result for use as a pair parent.

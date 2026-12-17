@@ -32,3 +32,9 @@ In the exact banked total-loss replay, the engine recorded deaths at 327 and 108
 The [candidate fix](https://github.com/notdiogenes/rs-sdk/commit/9ccad7bf210e454a85b5ebb2e0c7f9bd85acfccd) waits for a fresh frame and rechecks the quest, life, rod and bait before retrying the ladder approach. The focused test injects `stale_state` from the observed tile and confirms both crossings on the same life. All 15 Eel Entry tests and the repository typecheck passed. The first fixed exact replay observed both native deaths and both respawns before the [executor interruption](../evidence/201-20261217-executor-interruption.json). The replacement is a new invocation.
 
 Seed `160916233645386` proved the worn shield source. It reloaded beyond the prison at `(2889,9831,0)` with the shield still worn. [Receipt](../evidence/eel-entry-201-shield-worn-160916233645386.json)
+
+### Saved banked death recoveries
+
+Partial-loss seed `206780780317224` observed death 326 and respawn 333. Life two returned to the surface ladder and reloaded at `(2889,9831,0)` with the replacement kit. [Receipt](../evidence/eel-entry-201-partial-bank-206780780317224.json)
+
+Exact total-loss seed `48900942955441` on local candidate `57b1315` observed deaths at 335 and 1091 and respawns at 342 and 1098. One invocation rebuilt supplies twice and crossed beyond the prison doors on life three. The save reloaded at `(2889,9831,0)` with J1, 55 quest points, eight lobsters, Dragonfire shield 1540 worn, feather, rod and bait. This replay earned zero fresh campaign credit. [Verified receipt](../evidence/eel-entry-201-two-death-48900942955441-replay.json)
