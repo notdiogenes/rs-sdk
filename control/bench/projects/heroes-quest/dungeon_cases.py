@@ -176,7 +176,9 @@ def build(suite):
         for suffix,code in [('zero','A01'),('rejected','A01'),('target','T01'),('stale','R02')]:
             mode = prefix+'-'+suffix
             add(mode,code,fault=mode,gang='black-arm' if suffix=='rejected' else 'phoenix')
-        add(prefix+'-walk','N01','N02',fault=prefix+'-walk',held=stage==JAIL)
+        walk = add(prefix+'-walk','N01','N02',fault=prefix+'-walk',held=stage==JAIL)
+        if key==ENTRY:
+            walk['fixture']['start'] = BELOW[:]
         if not pair:
             add(prefix+'-restart','R01',fault=prefix+'-restart',start=BELOW[:] if key==ENTRY else ORIGIN[key][:])
         for free in (0,1,2):

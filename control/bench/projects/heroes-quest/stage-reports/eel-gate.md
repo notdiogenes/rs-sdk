@@ -86,3 +86,17 @@
 | clean | 101267810255332 | pass | eel-gate at tick 23. Reloaded at [2923, 9803, 0] with 55 quest points. |
 | room-2 | 213897124798466 | pass | eel-gate at tick 22. Reloaded at [2923, 9803, 0] with 55 quest points. |
 | eel-1590-held | 210380172478893 | pass | eel-gate at tick 22. Reloaded at [2923, 9803, 0] with 55 quest points. |
+
+## Issue 201 · Pinned continuation of campaign 152030522442583
+
+The candidate was `03f26e1`, with the same source and fixture checksums, server tree and cohort scope as the four archived campaign passes. Each row used its original fixture seed and earned zero fresh campaign credit.
+
+| Fixture | Seed | Verified outcome |
+| --- | ---: | --- |
+| `gate-target` | `63639696764585` | Target returned and the controller reloaded west at (2923,9803,0). [Receipt](../evidence/eel-gate-201-target-63639696764585.json) |
+| `room-0` | `217007131391675` | Reloaded west with all 28 slots occupied. [Receipt](../evidence/eel-gate-201-room-0-217007131391675.json) |
+| `gate-zero` | `101636390831213` | Retried the crossing after the first acknowledged attempt had zero effect. [Receipt](../evidence/eel-gate-201-zero-101636390831213.json) |
+| `gate-death-partial-empty` | `85366719842903` | Death 62, respawn 69, and reload at (3013,3237,0) with three retained lobsters, bronze pickaxe and three funding coins. [Receipt](../evidence/eel-gate-201-partial-loss-85366719842903.json) |
+| `gate-rejected` | `231170117115506` | Retried at tick 34 and reached the west handoff at 36. [Receipt](../evidence/eel-gate-201-rejected-231170117115506.json) |
+| `eel-1590-held` | `181332799704215` | Held key 1590 verified at the west handoff, tick 29, and through reload. [Receipt](../evidence/eel-gate-201-held-181332799704215.json) |
+| `room-1` | `237025093953154` | Crossed and reloaded using the one-slot fixture. [Receipt](../evidence/eel-gate-201-room-1-237025093953154.json) |

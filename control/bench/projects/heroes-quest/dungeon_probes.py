@@ -132,6 +132,22 @@ def verify(case, initial, live, events, trace, queen, bird, end):
         assert tick<missed['tick']<=packet['before']['tick']<sent['tick']<=end
         assert rest.index(missed)<rest.index(packet)<rest.index(sent)
         return dict(I02=dict(proof,retry=packet['before']['tick'],gained=sent['tick']))
+    if mode=='entry-walk':
+        destination = [fault['x'],fault['z'],0]
+        approaches = named(rest,'heroes-prison-approach')
+        missed = approaches[0]
+        assert fault['success'] and missed['success'] and missed['tick']==tick
+        assert [missed['x'],missed['z'],0]==destination==[2888,9831,0]
+        assert missed['lifeId']==fault['lifeId'] and tile(missed['state'])==tile(state)
+        walks = [e for e in ferry.actions(rest,'walkTo')
+                 if [e['parameters']['x'],e['parameters']['z'],0]==destination]
+        retry = walks[0]
+        assert rest.index(missed)<rest.index(retry) and tick<retry['before']['tick']
+        assert tile(retry['before'])==tile(state)
+        arrival = next(e for e in named(rest,'heroes-eel-cross')
+                       if e['id']==2143 and tile(e['state'])==destination)
+        assert arrival['lifeId']==fault['lifeId'] and retry['before']['tick']<arrival['tick']<=end
+        return dict(N01=dict(proof,retryArrival=arrival['tick']), N02=dict(stationary=tick,arrival=arrival['tick']))
     if mode.endswith('-walk'):
         missed = named(rest,'heroes-eel-walk')[0]
         assert missed['success'] and tile(missed['state'])==tile(state)

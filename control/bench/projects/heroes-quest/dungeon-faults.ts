@@ -99,10 +99,18 @@ if (fault === 'key-spawn') {
         record(this['sdk'].getState(), { itemId: target.id, count, success: true });
         return { success: true, message: 'Suppressed dungeon withdrawal', amountWithdrawn: 0 };
     };
+} else if (fault === 'entry-walk') {
+    const sendWalk = BotSDK.prototype.sendWalk;
+    BotSDK.prototype.sendWalk = async function (x,z,running) {
+        if (x !== 2888 || z !== 9831) return sendWalk.call(this,x,z,running);
+        BotSDK.prototype.sendWalk = sendWalk;
+        record(this.getState(), { x,z,success:true });
+        return { success:true, message:'Suppressed the first prison approach walk' };
+    };
 } else if (fault?.endsWith('-walk')) {
     const walk = BotActions.prototype.walkTo;
     BotActions.prototype.walkTo = async function (x,z,tolerance,options) {
-        const wanted = entry ? x === 2888 && z === 9831 : x === 2931 && z === (jail ? 9690 : 9685);
+        const wanted = x === 2931 && z === (jail ? 9690 : 9685);
         if (!wanted) return walk.call(this,x,z,tolerance,options);
         BotActions.prototype.walkTo = walk;
         record(this['sdk'].getState(), { x,z,tolerance,success:true });

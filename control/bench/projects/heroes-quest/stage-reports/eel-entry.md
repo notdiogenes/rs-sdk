@@ -18,3 +18,9 @@ Both seeds start on the standing tile for ladder 1759 at `(2885, 3397, 0)`. The 
 | `entry-death-total-empty` | `182939178565827` | 305 → 312 | `(3017, 3238, 0)` | Bronze pickaxe 1265, 3 of 440 coins at tick 1016. [Receipt](../evidence/eel-entry-201-total-loss-funding.json) |
 
 The total-loss fixture respawned with empty inventory and equipment. Both replays reloaded without equipped items at 55 quest points. Both receipts record the tested checkout `0293eb0` and the tested tree was published as [`bddb2ac`](https://github.com/notdiogenes/rs-sdk/commit/bddb2ac5f08d91069f031c17111713a9b8d16527). They each earned zero fresh cohort qualification credit. [Campaign rules](../../../../../docs/agents/script-project.md#run-and-replay-a-campaign)
+
+## Issue 201 · Prison approach walking replay
+
+Campaign `53164108671335`, fixture `entry-walk`, seed `225152794514698`. The [original run](../evidence/eel-entry-201-walk-225152794514698-failure.json) reached the handoff at tick 348 with no injected setback. The fixture intercepted the higher-level walker while the prison approach sent the move directly through the SDK.
+
+Local candidate `792d16e` seeded below ladder 1759 at `(2885,9797,0)` and suppressed the first move from `(2885,9829,0)` at tick 51. The next native dispatch left from the same tile at tick 52. Door 2143 confirmed arrival at the approach on tick 56. The controller reached Eel Jail at tick 70 and reloaded at `(2889,9831,0)` with J1, 55 quest points, eight meals and shield 1540 worn. The 55.491-second replay passed N01 and N02 and earned zero fresh campaign credit. [Receipt](../evidence/eel-entry-201-walk-225152794514698-replay.json)
