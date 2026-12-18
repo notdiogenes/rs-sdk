@@ -1,0 +1,460 @@
+{
+  "cohort": "eel-gate",
+  "campaignSeed": 277514457542564,
+  "candidate": "43a7e9e3999adaad1ae0da8549e8a7c4dcf2ef97",
+  "engine": "43a7e9e3999adaad1ae0da8549e8a7c4dcf2ef97",
+  "scope": {
+    "version": 1,
+    "cohort": "eel-gate",
+    "environment": {
+      "serverTree": "4e74c8fd4e16fcf1a749da85fbe4dc23a499d630",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "8842ea6accf93b5e31408a787a0279fe8bf84e1e46867b25aec95f205d4167ab",
+    "parents": {}
+  },
+  "tickMs": 400,
+  "case": {
+    "id": "room-2",
+    "outcome": "pass",
+    "fixture": {
+      "group": "eel-finish",
+      "start": [
+        2924,
+        9803,
+        0
+      ],
+      "slots": 2
+    },
+    "scenarios": [
+      "I01"
+    ],
+    "dimensions": {
+      "gang": [
+        "black-arm"
+      ]
+    },
+    "checks": [
+      "handoff-1"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "values": {
+      "gang": "black-arm"
+    },
+    "seed": 66690295743563,
+    "steps": [
+      "eel-gate"
+    ]
+  },
+  "status": "in-progress",
+  "freshGatePasses": 0,
+  "seed": {
+    "position": {
+      "x": 2924,
+      "z": 9803,
+      "level": 0
+    },
+    "hitpoints": 70,
+    "inventorySlots": 26,
+    "equipment": [
+      {
+        "id": 1540,
+        "slot": 5,
+        "count": 1
+      }
+    ]
+  },
+  "nativeEngine": [
+    {
+      "event": "stock",
+      "tick": 90,
+      "life": 1,
+      "hp": 70,
+      "x": 2924,
+      "z": 9803,
+      "level": 0,
+      "stage": 1,
+      "qp": 55,
+      "lobsters": 8
+    },
+    {
+      "event": "stock",
+      "tick": 195,
+      "life": 1,
+      "hp": 70,
+      "x": 3221,
+      "z": 3218,
+      "level": 0,
+      "stage": 1,
+      "qp": 55,
+      "lobsters": 3
+    }
+  ],
+  "clientAudit": [
+    {
+      "event": "heroes-entry",
+      "tick": 37,
+      "hp": 31,
+      "tile": [
+        2924,
+        9803,
+        0
+      ],
+      "inCombat": true,
+      "lobsters": 8
+    },
+    {
+      "event": "heroes-preflight-result",
+      "tick": 38,
+      "hp": 31,
+      "tile": [
+        2924,
+        9803,
+        0
+      ],
+      "inCombat": true,
+      "lobsters": 8
+    },
+    {
+      "event": "heroes-accept",
+      "tick": 38,
+      "hp": 31,
+      "tile": [
+        2924,
+        9803,
+        0
+      ],
+      "inCombat": true,
+      "lobsters": 8
+    },
+    {
+      "event": "clickComponent",
+      "tick": 38,
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Clicked component 7363",
+      "parameters": {
+        "componentId": 7363
+      },
+      "hp": 31,
+      "tile": [
+        2924,
+        9803,
+        0
+      ],
+      "inCombat": true
+    },
+    {
+      "event": "combat-hit-observed",
+      "tick": 52,
+      "damage": 6,
+      "targetId": 82
+    },
+    {
+      "event": "combat-hit-observed",
+      "tick": 56,
+      "damage": 4,
+      "targetId": 82
+    },
+    {
+      "event": "state-observation",
+      "tick": 38,
+      "outcome": "timeout",
+      "message": "waitForCondition timed out",
+      "hp": 31,
+      "tile": [
+        2924,
+        9803,
+        0
+      ],
+      "inCombat": true
+    },
+    {
+      "event": "heroes-journal-retry",
+      "tick": 56,
+      "lifeId": 1,
+      "reason": "waitForCondition timed out",
+      "hp": 22,
+      "tile": [
+        2924,
+        9803,
+        0
+      ],
+      "inCombat": true,
+      "lobsters": 8
+    },
+    {
+      "event": "clickComponent",
+      "tick": 56,
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Clicked component 7363",
+      "parameters": {
+        "componentId": 7363
+      },
+      "hp": 22,
+      "tile": [
+        2924,
+        9803,
+        0
+      ],
+      "inCombat": true
+    },
+    {
+      "event": "closeModal",
+      "tick": 58,
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Closed modal",
+      "parameters": {},
+      "hp": 22,
+      "tile": [
+        2924,
+        9803,
+        0
+      ],
+      "inCombat": true
+    },
+    {
+      "event": "heroes-accepted",
+      "tick": 60,
+      "lifeId": 1,
+      "hp": 22,
+      "tile": [
+        2924,
+        9803,
+        0
+      ],
+      "inCombat": true,
+      "lobsters": 8
+    },
+    {
+      "event": "combat-hit-observed",
+      "tick": 61,
+      "damage": 3,
+      "targetId": 82
+    },
+    {
+      "event": "combat-hit-observed",
+      "tick": 81,
+      "damage": 5,
+      "targetId": 82
+    },
+    {
+      "event": "combat-hit-observed",
+      "tick": 85,
+      "damage": 1,
+      "targetId": 82
+    },
+    {
+      "event": "combat-hit-observed",
+      "tick": 93,
+      "damage": 6,
+      "targetId": 82
+    },
+    {
+      "event": "heroes-eel-resume",
+      "tick": 95,
+      "lifeId": 1,
+      "hp": 5,
+      "tile": [
+        2924,
+        9803,
+        0
+      ],
+      "inCombat": true,
+      "lobsters": 8
+    },
+    {
+      "event": "heroes-eel-gate",
+      "tick": 95,
+      "lifeId": 1,
+      "hp": 5,
+      "tile": [
+        2924,
+        9803,
+        0
+      ],
+      "inCombat": true,
+      "lobsters": 8
+    },
+    {
+      "event": "useInventoryItem",
+      "tick": 95,
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Using inventory slot 3",
+      "parameters": {
+        "slot": 3,
+        "optionIndex": 1
+      },
+      "item": {
+        "id": 379,
+        "name": "Lobster",
+        "count": 1
+      },
+      "hp": 5,
+      "tile": [
+        2924,
+        9803,
+        0
+      ],
+      "inCombat": true
+    },
+    {
+      "event": "heroes-death",
+      "tick": 101,
+      "lifeId": 1,
+      "hp": 0,
+      "tile": [
+        2924,
+        9803,
+        0
+      ],
+      "inCombat": true,
+      "lobsters": 8
+    },
+    {
+      "event": "state-observation",
+      "tick": 99,
+      "outcome": "failed",
+      "message": "Life changed during Heroes’ Quest",
+      "hp": 4,
+      "tile": [
+        2924,
+        9803,
+        0
+      ],
+      "inCombat": true
+    },
+    {
+      "event": "state-observation",
+      "tick": 101,
+      "outcome": "failed",
+      "message": "Life changed during Heroes’ Quest",
+      "hp": 0,
+      "tile": [
+        2924,
+        9803,
+        0
+      ],
+      "inCombat": true
+    },
+    {
+      "event": "heroes-entry",
+      "tick": 101,
+      "hp": 0,
+      "tile": [
+        2924,
+        9803,
+        0
+      ],
+      "inCombat": true,
+      "lobsters": 8
+    },
+    {
+      "event": "heroes-preflight-result",
+      "tick": 108,
+      "hp": 70,
+      "tile": [
+        3221,
+        3218,
+        0
+      ],
+      "inCombat": true,
+      "lobsters": 3
+    },
+    {
+      "event": "heroes-respawn",
+      "tick": 108,
+      "lifeId": 2,
+      "previousLife": 1,
+      "hp": 70,
+      "tile": [
+        3221,
+        3218,
+        0
+      ],
+      "inCombat": true,
+      "lobsters": 3
+    },
+    {
+      "event": "heroes-accept",
+      "tick": 108,
+      "hp": 70,
+      "tile": [
+        3221,
+        3218,
+        0
+      ],
+      "inCombat": true,
+      "lobsters": 3
+    },
+    {
+      "event": "clickComponent",
+      "tick": 108,
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Clicked component 7363",
+      "parameters": {
+        "componentId": 7363
+      },
+      "hp": 70,
+      "tile": [
+        3221,
+        3218,
+        0
+      ],
+      "inCombat": true
+    },
+    {
+      "event": "closeModal",
+      "tick": 111,
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Closed modal",
+      "parameters": {},
+      "hp": 70,
+      "tile": [
+        3221,
+        3218,
+        0
+      ],
+      "inCombat": true
+    },
+    {
+      "event": "heroes-accepted",
+      "tick": 113,
+      "lifeId": 2,
+      "hp": 70,
+      "tile": [
+        3221,
+        3218,
+        0
+      ],
+      "inCombat": true,
+      "lobsters": 3
+    }
+  ],
+  "raw": {
+    "plan": {
+      "sha256": "723b1811fbaf74f61c8dfbc7e64a361d195080c65911b7f61eb9b9ad81c4212e",
+      "bytes": 38619
+    },
+    "seed": {
+      "sha256": "42ea348e47b894bac790c8e8df23e9c276d78c124f1696b895bcae88e5329c4a",
+      "bytes": 1982
+    },
+    "engineLogPrefix": {
+      "sha256": "cda5d24f9e62092bfa9b750c333341ed60be24d333c9e76be1cfb96bd67a22c3",
+      "bytes": 1509
+    },
+    "taskLogPrefix": {
+      "sha256": "ffd97110295f431988ee340bf3fb5e900462ca5a186fbd07a8568f9ddcd2d429",
+      "bytes": 131167
+    }
+  }
+}
