@@ -27,7 +27,7 @@ for (const id of activityIds) {
     taskActivityFallbacks.set(label, category === 'Fishing' ? 'Waiting for fishing activity details'
         : category === 'Runecraft' ? 'Waiting for runecrafting activity details' : waitingForDetails);
 }
-// Row order from the game's stats tab. Runecraft shares the last row with the total.
+// Row order from the game's stats tab. Runecraft and Slayer share the last row with the total.
 const skillTabOrder = [
     'Attack', 'Hitpoints', 'Mining',
     'Strength', 'Agility', 'Smithing',
@@ -35,7 +35,7 @@ const skillTabOrder = [
     'Ranged', 'Thieving', 'Cooking',
     'Prayer', 'Crafting', 'Firemaking',
     'Magic', 'Fletching', 'Woodcutting',
-    'Runecraft',
+    'Runecraft', 'Slayer',
 ] satisfies (typeof fleetSkills[number][0])[];
 type Group = keyof typeof groups;
 const displayTimeZone = 'America/New_York';

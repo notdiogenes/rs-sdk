@@ -18,6 +18,7 @@ const skillGlyphs: Record<string, string> = {
     Crafting: '<path fill="#c9946e" stroke="#87593d" stroke-linejoin="round" d="m4.5 2.2 3.2 1.5 3.8-1.4-.3 3.4 2.7 2.6-2.7 2.2-.2 3.3-3.3-1.3-3.4 1.1-.2-3.1-2-2.2 2.2-2.6z"/><path stroke="#f3d1ad" stroke-dasharray="1 1" d="M6.4 5.5h3.4v5.2H6.4z"/>',
     Fletching: '<path stroke="#c89663" stroke-width="1.6" stroke-linecap="round" d="m3.5 12.4 9-9"/><path fill="#b8d0de" d="m9.5 2.7 4.5-.7-.7 4.5-1.3-1.3z"/><path fill="#9ac28b" d="M2 9.1 5.7 8l2.1 2.1-1.1 3.7-1.6-1.6-2.8 1.5.9-2.8z"/>',
     Runecraft: '<path fill="#b9a5d0" stroke="#756289" stroke-linejoin="round" d="m4.6 2.5 6.2-.7 2.7 3.6-1 6.1-4.4 2.4-4.9-1.8-1-5.5z"/><path fill="none" stroke="#f0e1fb" stroke-linecap="round" stroke-linejoin="round" d="M6.1 10.9V5.3h3.6v2.4H6.1l3.8 3.2"/>',
+    Slayer: '<path fill="#b9d0de" stroke="#6e8d9c" stroke-linejoin="round" d="m13.7 2-.8 4.2-5.6 5.6-2.6-2.6L10.3 3z"/><path fill="none" stroke="#eab96a" stroke-width="1.6" stroke-linecap="round" d="m3.8 8.8 3.4 3.4m-1.7-1.7L2.4 13.6"/>',
 };
 
 const actionGlyphs = {

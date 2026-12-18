@@ -114,7 +114,8 @@
       <table><thead><tr>${headers.map(header => `<th scope="col">${header}</th>`).join('')}</tr></thead>
       <tbody>${rows.map(row => '<tr>' + `<th scope="row">${row[0]}</th>` +
         row.slice(1).map(cell => `<td>${cell}</td>`).join('') + '</tr>').join('')}</tbody></table></div>`;
-    const skillTotal = snapshot => snapshot && skills.every(([name]) => Number.isFinite(snapshot.levels[name]))
+    const skillTotal = snapshot => snapshot && skills.every(([name]) => Number.isFinite(snapshot.levels[name]) ||
+        (name === 'Slayer' && !Object.hasOwn(snapshot.levels, name)))
         ? Object.values(snapshot.levels).reduce((total, level) => total + level, 0) : null;
     let stats = new Map();
     let quests = {};

@@ -168,9 +168,8 @@ button:disabled{opacity:.6;cursor:default}
 .skill-stat .skill-icon{width:26px;height:26px}
 .skill-stat dd{position:absolute;inset-block-start:8px;inset-inline-end:9px;margin:0;color:#ffe4a2;
   font-size:20px;font-weight:750;line-height:1.2;font-variant-numeric:tabular-nums}
-.skill-stat-total{grid-column:span 2;display:flex;align-items:center;justify-content:space-between;gap:7px;
-  padding-inline:13px;background:#30251c;border-color:#8e6a45}
-.skill-stat-total dt{font-size:12px}
+.skill-stat-total{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;
+  background:#30251c;border-color:#8e6a45}
 .skill-stat-total dd{position:static;font-size:23px}
 @media(max-width:380px){
   #skill-stats-dialog .dialog-body{padding:12px}

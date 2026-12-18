@@ -7,7 +7,7 @@ export const fleetSkills = [
     ['Attack', 'Atk'], ['Strength', 'Str'], ['Defence', 'Def'], ['Hitpoints', 'HP'], ['Ranged', 'Rng'],
     ['Prayer', 'Pray'], ['Magic', 'Mag'], ['Cooking', 'Cook'], ['Woodcutting', 'WC'], ['Fletching', 'Fletch'],
     ['Fishing', 'Fish'], ['Firemaking', 'FM'], ['Crafting', 'Craft'], ['Smithing', 'Smith'], ['Mining', 'Mine'],
-    ['Herblore', 'Herb'], ['Agility', 'Agi'], ['Thieving', 'Thief'], ['Runecraft', 'RC'],
+    ['Herblore', 'Herb'], ['Agility', 'Agi'], ['Thieving', 'Thief'], ['Runecraft', 'RC'], ['Slayer', 'Slay'],
 ] as const;
 
 const minute = 60_000;
@@ -108,7 +108,10 @@ export function dashboardFleetStats(directory: string) {
                 .run(bot, Math.floor(at / minute), at, JSON.stringify(experience));
             if (!baseline) return;
             const previous: Record<string, number> = JSON.parse(baseline.experience);
-            const changes = Object.entries(experience).map(([name, xp]) => xp - (previous[name] ?? NaN));
+            // Older samples have no Slayer XP. Compare the skills recorded at both ends of that window.
+            const changes = Object.entries(experience)
+                .filter(([name]) => name !== 'Slayer' || Object.hasOwn(previous, name))
+                .map(([name, xp]) => xp - (previous[name] ?? NaN));
             if (changes.length === Object.keys(previous).length && changes.every(change => change >= 0)) {
                 xpGained = changes.reduce((sum, change) => sum + change, 0);
             }

@@ -100,6 +100,17 @@ test('renders one bot activity control and hosts diagnostics inside the audit di
     expect(html).not.toMatch(/data-detail=|data-diagnostics=|id="(?:fleet-details|dashboard-diagnostics)"/);
 });
 
+test('includes Slayer in the fleet skill columns and the per-bot skill dialog', () => {
+    const html = fleetPage({
+        nonce: 'fixture', questCatalog: [], fleetStyle: '', controls: '', refreshSeconds: 15, displayTimeZone: 'America/New_York',
+        data: { checkedAt: new Date().toISOString(), bots: [] },
+    });
+    expect(html).toContain('["Slayer","Slay"]');
+    const slayerTile = html.indexOf('data-skill-stat="Slayer"');
+    expect(slayerTile).toBeGreaterThan(html.indexOf('data-skill-stat="Runecraft"'));
+    expect(html.indexOf('id="skill-stats-total"')).toBeGreaterThan(slayerTile);
+});
+
 test('withholds the fleet snapshot and roster until a dashboard session is authenticated', async () => {
     const directory = mkdtempSync(join(process.cwd(), '.fleet-sign-in-'));
     const origin = 'https://127-0-0-1.sslip.io';
