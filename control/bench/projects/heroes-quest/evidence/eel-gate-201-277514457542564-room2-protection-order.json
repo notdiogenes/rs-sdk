@@ -1,0 +1,146 @@
+{
+  "cohort": "eel-gate",
+  "case": "room-2",
+  "campaignSeed": 277514457542564,
+  "fixtureSeed": 66690295743563,
+  "candidate": "6bc29aced03ef4887e2be35ecf8ddcf811dd4ce0",
+  "scope": {
+    "version": 1,
+    "cohort": "eel-gate",
+    "environment": {
+      "serverTree": "4e74c8fd4e16fcf1a749da85fbe4dc23a499d630",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "7d47e6b6ee3df63e9c9952c77da72d9ac63cff21cade46884a115bd93978bb20",
+    "parents": {}
+  },
+  "tickMs": 400,
+  "nativeCombatEntry": {
+    "tick": 5,
+    "tile": [
+      2924,
+      9803,
+      0
+    ],
+    "hp": 68,
+    "lifeId": 1,
+    "inCombat": true,
+    "questPoints": 55,
+    "questJournal": "in-progress",
+    "prayerPoints": 99
+  },
+  "orderedAudit": [
+    {
+      "name": "heroes-preflight-result",
+      "tick": 29,
+      "hp": 53,
+      "inCombat": true
+    },
+    {
+      "name": "togglePrayer",
+      "tick": 29,
+      "hp": 53,
+      "inCombat": true,
+      "parameters": {
+        "prayerIndex": 14
+      }
+    },
+    {
+      "name": "heroes-eel-resume-protection",
+      "tick": 31,
+      "hp": 53,
+      "inCombat": true,
+      "lifeId": 1,
+      "protected": true,
+      "freeSlots": 2
+    },
+    {
+      "name": "clickComponent",
+      "tick": 31,
+      "hp": 53,
+      "inCombat": true,
+      "parameters": {
+        "componentId": 7363
+      }
+    },
+    {
+      "name": "heroes-accepted",
+      "tick": 34,
+      "hp": 53,
+      "inCombat": true,
+      "lifeId": 1
+    },
+    {
+      "name": "heroes-eel-gate-ready",
+      "tick": 105,
+      "hp": 54,
+      "inCombat": true,
+      "lifeId": 1,
+      "protected": true,
+      "freeSlots": 2
+    }
+  ],
+  "reload": {
+    "stage": 1,
+    "journal": "in-progress",
+    "questPoints": 55,
+    "tile": [
+      2923,
+      9803,
+      0
+    ],
+    "slots": 26,
+    "meals": 8,
+    "prayer": 84,
+    "mining": 50,
+    "gloves": 0,
+    "feather": 1,
+    "pickaxe": null,
+    "pack": [
+      [
+        313,
+        1
+      ],
+      [
+        379,
+        8
+      ],
+      [
+        1511,
+        14
+      ],
+      [
+        1583,
+        1
+      ],
+      [
+        1585,
+        1
+      ],
+      [
+        1590,
+        1
+      ]
+    ],
+    "worn": [
+      [
+        5,
+        1540
+      ]
+    ],
+    "herblore": 25,
+    "prayerAtExit": 85
+  },
+  "checkpointHeader": "2004000a",
+  "checkpointCrcValid": true,
+  "checkpointSaveSha256": "5ace6e34468862e099c7cfa09d5e7bfbd4d8341a5e0d40cfd688395c708e04c4",
+  "receiptSha256": "33c247f9f4db450038712c4e55a5c89157845d5c334212800d2acf490949eb8f",
+  "taskLogSha256": "3888a601d0d90c40f76a84b5c07537f1b7d6defd5c2102564ed1b2e661fd106e",
+  "freshGatePasses": 0,
+  "engine": "43a7e9e3999adaad1ae0da8549e8a7c4dcf2ef97",
+  "controllerInvocations": 1,
+  "unplannedDeaths": 0,
+  "verified": 1,
+  "gate": "replay"
+}

@@ -32,6 +32,25 @@ export function heroesEelDungeonStage(p: PlayerState) {
     return 'eel-jail' as const;
 }
 
+export async function protectHeroesEelResume(ctx: QuestContext, lifeId: number) {
+    const before = await freshHeroesState(ctx);
+    if (before.player.lifeId !== lifeId || before.questJournal?.[7363] !== 'in-progress' ||
+        !heroesEelDungeonStage(before.player) || !before.player.combat.inCombat || !shield(before) ||
+        before.prayers.activePrayers[melee] || before.prayers.prayerPoints <= 0 ||
+        before.prayers.prayerLevel < PRAYER_LEVELS[melee]!) return;
+
+    const result = await ctx.bot.activatePrayer(melee);
+    const after = await freshHeroesState(ctx);
+    if (after.player.lifeId !== lifeId || after.questJournal?.[7363] !== 'in-progress' ||
+        after.questPoints !== before.questPoints)
+        throw new Error('Life or quest changed during Taverley dungeon protection.');
+    const frame = eelFrame(after);
+    auditEvent(frame.protected ? 'check' : 'setback', 'heroes-eel-resume-protection',
+        { ...frame, success: result.success, state: auditState(after) });
+    if (!frame.protected && frame.prayer > 0)
+        throw new Error('Unconfirmed Protect from Melee before the Taverley dungeon journal.');
+}
+
 export class LostFishingSupply extends Error {}
 
 export async function eelDungeon(ctx: QuestContext, { fishing = false, exiting = false } = {}) {

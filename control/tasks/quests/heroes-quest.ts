@@ -341,12 +341,16 @@ export async function completeHeroesObjectives(ctx: QuestContext, page: string, 
     });
 }
 
-// Resume inside the hostile chamber only after checking the enforced stop.
-// Earlier cohorts never need to load the lair or dispatch a prayer action.
+// Protect an exposed returning player before opening the quest journal.
 async function protectBeforeJournal(ctx: QuestContext, lifeId: number) {
     if (process.env.RS_HEROES_STOP === 'accept') return;
     if (process.env.RS_HEROES_STOP === 'ice-kit') return;
     if (process.env.RS_HEROES_STOP === 'rockslide') return;
+    const state = ctx.sdk.getState();
+    if (visibleHeroesPlayer(state) && state.player.combat.inCombat &&
+        state.equipment.some(item => item.slot === 5 && item.id === 1540)) {
+        await (await import('./heroes-quest/eel-entry')).protectHeroesEelResume(ctx, lifeId);
+    }
     await (await import('./heroes-quest/ice-lair')).protectHeroesCavernResume(ctx, lifeId);
 }
 

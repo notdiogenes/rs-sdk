@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { dungeonFixture } from './eel-dungeon-fixture';
-import { continueHeroesEelEntry, eelDungeon, heroesEelDungeonStage, leaveHeroesEelDungeon } from './eel-entry';
+import { continueHeroesEelEntry, eelDungeon, heroesEelDungeonStage, leaveHeroesEelDungeon, protectHeroesEelResume } from './eel-entry';
 
 const ladder = [2884, 3397, 1759, 1], prison = [2889, 9831, 2143, 1];
 
@@ -9,6 +9,24 @@ test('resume the eastern bend on the jail route and leave adjacent rooms alone',
     for (const [x,z] of [[2945,9798], [2951,9793], [2951,9777], [2952,9782], [2948,9774]] as const)
         expect(stage(x,z)).toBe('eel-jail');
     for (const [x,z] of [[2958,9780], [2947,9784], [2951,9805]] as const) expect(stage(x,z)).toBeUndefined();
+});
+
+test('protect a shielded Taverley resume in combat without spending a meal', async () => {
+    for (const exposed of [true, false]) {
+        const f = dungeonFixture(2924, exposed ? 9803 : 3403);
+        f.d.active = false;
+        f.player.combat.inCombat = true;
+        f.player.hp = 22;
+        const stock = [...f.pack];
+
+        await protectHeroesEelResume(f.ctx, f.player.lifeId);
+
+        expect(f.d.active).toBe(exposed);
+        expect(f.pack).toEqual(stock);
+        expect(f.d.scans).toBe(0);
+        expect(f.clicks).toEqual([]);
+        expect(f.walks).toEqual([]);
+    }
 });
 
 test('break the long jail approach at the double doors and confirm both directions even after missed clicks', async () => {

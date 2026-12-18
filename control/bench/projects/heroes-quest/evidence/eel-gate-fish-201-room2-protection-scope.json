@@ -1,0 +1,20 @@
+{
+  "eel-gate": {
+    "previous": "8842ea6accf93b5e31408a787a0279fe8bf84e1e46867b25aec95f205d4167ab",
+    "candidate": "7d47e6b6ee3df63e9c9952c77da72d9ac63cff21cade46884a115bd93978bb20",
+    "match": false,
+    "changed": [
+      "control/tasks/quests/heroes-quest.ts#protectBeforeJournal",
+      "control/tasks/quests/heroes-quest/eel-entry.ts#protectHeroesEelResume"
+    ]
+  },
+  "eel-fish": {
+    "previous": "eecd23165bbf3b579550e02c17246cabff5cfee9c85c0c39d7934c89e901279d",
+    "candidate": "58f8e7c4847c18f15ebcd4a5beda0bfa38b4ac4021ad2d914428e6ea6872db20",
+    "match": false,
+    "changed": [
+      "control/tasks/quests/heroes-quest.ts#protectBeforeJournal",
+      "control/tasks/quests/heroes-quest/eel-entry.ts#protectHeroesEelResume"
+    ]
+  }
+}
