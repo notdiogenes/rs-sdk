@@ -35,7 +35,7 @@
 | `eel-kit` | 1/31 | 1 | 0 | 0 | 30 | 0/4 | 31/31 | 0 | [Receipt](evidence/eel-kit-route193.json) |
 | `eel-oil` | 31/361 | 31 | 0 | 2 | 328 | 19/347 | 34/361 | 327 | [Receipt](evidence/eel-oil-201-campaign-239622659381195-eel-229-spawn-m43-52-0-56-15-aba6760.json) |
 | `eel-rod` | 1/65 | 1 | 0 | 0 | 64 | 0/51 | 27/65 | 38 | [Receipt](evidence/eel-rod-route193.json) |
-| `eel-entry` | 21/21 | 20 | 1 | 0 | 0 | 4/4 | 21/21 | 0 | [Receipt](evidence/eel-entry-201-two-death-48900942955441-replay.json) |
+| `eel-entry` | 21/21 | 20 | 1 | 0 | 0 | 4/4 | 21/21 | 0 | [Receipt](evidence/eel-entry-201-256100032402068.json) |
 | `eel-jail` | 2/20 | 2 | 0 | 0 | 18 | 1/4 | 20/20 | 0 | [Receipt](evidence/eel-jail-route193.json) |
 | `eel-key` | 2/21 | 2 | 0 | 0 | 19 | 1/5 | 21/21 | 0 | [Receipt](evidence/eel-key-route193.json) |
 | `eel-gate` | 17/17 | 17 | 0 | 0 | 0 | 1/1 | 17/17 | 0 | [Receipt](evidence/eel-gate-201-221144321235106.json) |

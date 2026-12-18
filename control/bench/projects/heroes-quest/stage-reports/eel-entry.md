@@ -38,3 +38,15 @@ Seed `160916233645386` proved the worn shield source. It reloaded beyond the pri
 Partial-loss seed `206780780317224` observed death 326 and respawn 333. Life two returned to the surface ladder and reloaded at `(2889,9831,0)` with the replacement kit. [Receipt](../evidence/eel-entry-201-partial-bank-206780780317224.json)
 
 Exact total-loss seed `48900942955441` on local candidate `57b1315` observed deaths at 335 and 1091 and respawns at 342 and 1098. One invocation rebuilt supplies twice and crossed beyond the prison doors on life three. The save reloaded at `(2889,9831,0)` with J1, 55 quest points, eight lobsters, Dragonfire shield 1540 worn, feather, rod and bait. This replay earned zero fresh campaign credit. [Verified receipt](../evidence/eel-entry-201-two-death-48900942955441-replay.json)
+
+## Issue 201 · Fresh qualification on 7c2809a
+
+Campaign `256100032402068` verified all 21 planned outcomes at 400 ms, with 20 passes, one expected refusal, zero failures and zero incomplete cases. The scope verifier accepted `08412952eb94574a909414972a3438f2b954d8c5b2803cf90721c889664563f6` using Bun 1.3.14 and Python 3.12.16. [Fresh campaign receipt](../evidence/eel-entry-201-256100032402068.json)
+
+- **Banked total loss.** Seed `213848488998042` recorded deaths at ticks 323 and 1075 and respawns at 330 and 1082. The same invocation rebuilt supplies twice and reloaded at `(2889,9831,0)` on life three with J1 and 55 quest points.
+- **Partial banked loss.** Seed `3294950233560` observed death at 318 and respawn at 325, then reloaded beyond the prison on life two.
+- **Empty-bank loss.** Both funding saves contained bronze pickaxe 1265 and three coins. Partial loss retained its three lobsters.
+- **Duke dialogue.** The fixture injected `stale_dialog` at tick 584. The retry obtained the shield, confirmed it worn at tick 613 and saved beyond the prison door.
+- **Protected full pack.** The expected refusal preserved the profile through reload.
+
+The scoped verifier accepted both this fresh Entry receipt and the published fresh Gate receipt before pair campaign `61229274365928` started.
