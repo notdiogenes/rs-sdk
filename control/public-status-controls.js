@@ -4374,12 +4374,19 @@
     const commandComposer = commandDialog.querySelector('#command-composer');
     const commandIssued = commandDialog.querySelector('#command-issued');
     const commandIssuedActions = commandDialog.querySelector('#command-issued-actions');
+    const commandHistoryOpen = commandDialog.querySelector('#command-history-open');
+    const commandHistory = document.querySelector('#command-history');
+    const commandHistoryIssued = commandHistory.querySelector('#command-history-issued');
+    const commandHistorySteps = commandHistory.querySelector('#command-history-steps');
+    const commandHistoryResult = commandHistory.querySelector('#command-history-result');
+    const commandHistoryStatus = commandHistory.querySelector('#command-history-status');
+    const commandHistoryLogs = commandHistory.querySelector('#command-history-logs');
     const commandWaitBank = commandDialog.querySelector('#command-wait-bank');
     const commandWaitField = commandDialog.querySelector('#command-wait-field');
     const commandReview = document.querySelector('#command-review');
     const commandReviewList = commandReview.querySelector('#command-review-actions');
     const commandReviewSend = commandReview.querySelector('#command-review-send');
-    let reviewedCommand;
+    let reviewedCommand, commandHistoryRequest;
     const commandCancelQueued = commandDialog.querySelector('#command-cancel-queued');
     const commandAddAction = commandDialog.querySelector('#command-add-action');
     const commandStaged = commandDialog.querySelector('#command-staged-actions');
@@ -4439,6 +4446,7 @@
         maxCommandSteps = 0;
         setBankQueueAvailability(false);
         setTravelAvailability(false);
+        if (commandHistory.open) commandHistory.close();
         if (commandReview.open) commandReview.close();
         if (commandDialog.open) commandDialog.close();
         renderCommandCards();
@@ -4625,18 +4633,37 @@
             (record.status === 'waiting' && position >= current || record.status === 'running' && position > current);
     }
 
+    function commandStepEntries(record) {
+        if (!record) return [];
+        const steps = record.steps ?? [{ command: record.command, waitForBank: record.waitingForBank }];
+        const first = record.steps ? (record.sequence?.total ?? 1) - steps.length + 1 : record.sequence?.position ?? 1;
+        return steps.map((step, index) => ({ ...step, position: first + index }));
+    }
+
+    function commandStepStatus(record, position) {
+        const current = record.sequence?.position ?? 1;
+        if (position < current) return 'Completed';
+        if (position > current) return commandIsActive(record) && !record.resuming && !record.stopping ? 'Upcoming' : 'Skipped';
+        return record.stopping ? 'Stopping' : commandStatuses[record.status];
+    }
+
+    function commandStepDescription(view, record, step) {
+        return commandLabel(view.bot, { bot: record.bot, command: step.command }, true) +
+            (step.waitForBank ? ' · Wait for bank' : '') + (step.command.action === 'trade'
+                ? ' · Bank recipient items if needed ' + (step.command.bankRecipientItems ? 'on' : 'off') : '');
+    }
+
     function renderIssuedActions(view, record) {
-        commandIssued.hidden = !record;
         const key = JSON.stringify([record?.id, record?.steps, record?.command, record?.sequence, record?.status,
             record?.stopping, record?.resuming, record?.immediate, record?.bankQueueLocked, canEditCommand]);
         if (key === view.issuedKey) return;
         const opened = new Set([...commandIssuedActions.querySelectorAll('details[open]')].map(row => row.dataset.position));
         const current = record?.sequence?.position ?? 1;
-        const steps = record?.steps ?? (record ? [{ command: record.command, waitForBank: record.waitingForBank }] : []);
-        const first = record?.steps ? (record.sequence?.total ?? 1) - steps.length + 1 : current;
-        commandIssuedActions.start = first;
-        commandIssuedActions.replaceChildren(...steps.map((step, index) => {
-            const position = first + index;
+        const steps = commandStepEntries(record).filter(step => step.position >= current);
+        commandIssued.hidden = !steps.length;
+        commandIssuedActions.start = steps[0]?.position ?? 1;
+        commandIssuedActions.replaceChildren(...steps.map(step => {
+            const { position } = step;
             const row = document.createElement('li');
             const details = document.createElement('details');
             details.dataset.position = String(position);
@@ -4645,14 +4672,10 @@
             summary.append(commandLabel(view.bot, { bot: record.bot, command: step.command }));
             const status = document.createElement('span');
             status.className = 'command-action-state';
-            status.textContent = position < current ? 'Completed' : position > current ?
-                commandIsActive(record) && !record.resuming && !record.stopping ? 'Upcoming' : 'Skipped'
-                : record.stopping ? 'Stopping' : commandStatuses[record.status];
+            status.textContent = commandStepStatus(record, position);
             summary.append(status);
             const info = document.createElement('p');
-            info.textContent = commandLabel(view.bot, { bot: record.bot, command: step.command }, true) +
-                (step.waitForBank ? ' · Wait for bank' : '') + (step.command.action === 'trade'
-                    ? ' · Bank recipient items if needed ' + (step.command.bankRecipientItems ? 'on' : 'off') : '');
+            info.textContent = commandStepDescription(view, record, step);
             details.append(summary, info);
             if (canEditIssuedStep(view, record, position)) {
                 const edit = document.createElement('button');
@@ -4668,6 +4691,41 @@
         }));
         view.issuedKey = key;
     }
+
+    commandHistoryOpen.addEventListener('click', async () => {
+        const view = commandView;
+        if (!view) return;
+        const record = view.command;
+        const active = commandIsActive(record) && !record.resuming;
+        const steps = commandStepEntries(record).filter(step => !active || step.position < (record.sequence?.position ?? 1));
+        commandHistory.querySelector('#command-history-bot').textContent = view.bot;
+        commandHistoryIssued.hidden = !steps.length;
+        commandHistoryResult.textContent = active ? '' : commandMessage(record);
+        commandHistorySteps.start = steps[0]?.position ?? 1;
+        commandHistorySteps.replaceChildren(...steps.map(step => {
+            const row = document.createElement('li');
+            row.textContent = commandStepStatus(record, step.position) + ' · ' + commandStepDescription(view, record, step);
+            return row;
+        }));
+        commandHistoryStatus.textContent = 'Loading command logs…';
+        commandHistoryLogs.replaceChildren();
+        commandHistoryRequest?.abort();
+        const controller = commandHistoryRequest = new AbortController();
+        commandHistory.showModal();
+        try {
+            const { commandEvents = [] } = await request('/bots/activity?view=diagnostics&bot=' + encodeURIComponent(view.bot),
+                undefined, controller.signal);
+            if (controller.signal.aborted) return;
+            commandHistoryStatus.textContent = '';
+            commandHistoryLogs.innerHTML = renderCommandEvents(commandEvents);
+        } catch (error) {
+            if (!controller.signal.aborted) commandHistoryStatus.textContent = error.message;
+        }
+    });
+    commandHistory.querySelector('#command-history-close').addEventListener('click', () => commandHistory.close());
+    commandHistory.addEventListener('close', () => {
+        if (!commandHistory.open) commandHistoryRequest?.abort();
+    });
 
     function editIssuedStep(view, step, position) {
         if (!canEditIssuedStep(view, view.command, position)) return;
@@ -4700,6 +4758,7 @@
         if (view !== commandView || view.writing) return;
         view.command = command;
         const active = commandIsActive(command);
+        const inProgress = active && !command.resuming;
         const editing = view.editing;
         const editable = editing && command?.id === editing.id && command.editRevision === editing.revision &&
             canEditIssuedStep(view, command, editing.position);
@@ -4722,9 +4781,10 @@
         commandRunNow.hidden = !(canRunCommandNow && command?.status === 'waiting' && !command.immediate &&
             !command.waitingForBank && !waitingSequence && !command.bankQueueLocked && !command.stopping);
         commandRunNow.disabled = false;
-        commandStatus.textContent = editing && !editable ? 'This action changed or started. Go back to review its status.' : commandMessage(command);
+        commandStatus.textContent = editing && !editable ? 'This action changed or started. Go back to review its status.'
+            : inProgress ? commandMessage(command) : active ? 'Resuming the prior activity…' : '';
         commandActionChanged();
-        renderIssuedActions(view, command);
+        renderIssuedActions(view, inProgress ? command : null);
     }
 
     async function openCommandWorkspace(bot, tab = 'inventory', fromOverview = false, showCommands = false) {
@@ -4785,6 +4845,7 @@
         await openCommandWorkspace(button.dataset.commandBot ?? button.dataset.commandMonitor, 'inventory', false, true);
     });
     commandDialog.addEventListener('close', () => {
+        if (commandHistory.open) commandHistory.close();
         if (commandReview.open) commandReview.close();
         commandView = undefined;
     });

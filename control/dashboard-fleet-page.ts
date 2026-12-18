@@ -484,10 +484,13 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
       <p id="workspace-no-items" class="empty" hidden>No items match this search.</p>
     </section>
     <form id="command-form" class="workspace-builder" novalidate>
-      <div class="workspace-builder-header"><h3>Command sequence</h3><p id="command-staged-count" aria-live="polite"></p></div>
+      <div class="workspace-builder-header">
+        <h3>Command sequence</h3><p id="command-staged-count" aria-live="polite"></p>
+        <button type="button" id="command-history-open" aria-haspopup="dialog" aria-controls="command-history">History</button>
+      </div>
       <section id="command-issued" aria-labelledby="command-issued-title" hidden>
         <h4 id="command-issued-title">Issued actions</h4>
-        <ol id="command-issued-actions"></ol>
+        <ol id="command-issued-actions" class="command-action-list"></ol>
       </section>
       <ol id="command-staged-actions" aria-label="Actions to send" hidden></ol>
       <div class="workspace-composer" id="command-composer">
@@ -530,6 +533,20 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     </form>
   </div>
 </dialog>
+<dialog id="command-history" aria-labelledby="command-history-title"><div class="dialog-body">
+  <div class="dialog-header"><div><h2 id="command-history-title">Command history</h2><p id="command-history-bot"></p></div>
+    <button type="button" id="command-history-close" autofocus>Close</button></div>
+  <section id="command-history-issued" aria-labelledby="command-history-issued-title" hidden>
+    <h3 id="command-history-issued-title">Issued actions</h3>
+    <p id="command-history-result"></p>
+    <ol id="command-history-steps" class="command-action-list"></ol>
+  </section>
+  <section aria-labelledby="command-history-logs-title">
+    <h3 id="command-history-logs-title">Recent command logs</h3>
+    <p id="command-history-status" role="status"></p>
+    <div id="command-history-logs"></div>
+  </section>
+</div></dialog>
 <dialog id="command-review" aria-labelledby="command-review-title"><div class="dialog-body">
   <div class="dialog-header"><h2 id="command-review-title">Review actions</h2></div>
   <p id="command-review-bot"></p>

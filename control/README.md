@@ -190,7 +190,8 @@ queued until Fleet Desk observes a usable bank near the bot. A plan keeps its st
 and credited time. Banking tries a
 visible bank first, then the closest known ground-floor banks. Each participating
 bot's card shows progress while a command is active or the prior activity is
-resuming. Open **Temporary command** to review the last issued actions and result.
+resuming. Open **Temporary command → History** to review finished actions and
+recent command logs.
 Select **Run now** on a
 waiting command to stop the participating activities immediately and attempt the
 command with fresh game state. An interrupted command is never replayed automatically.
