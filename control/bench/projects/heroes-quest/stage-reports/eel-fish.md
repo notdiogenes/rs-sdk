@@ -41,9 +41,15 @@ The bench uses the isolated world's native shutdown and save when an underground
 | Zero-effect cast retry | `136307127367982` | Retry at tick 43 with the bait still available, one catch and handoff at 54. Reload retained the eel. [Receipt](../evidence/eel-fish-201-2014518-zero.json) |
 | Taverley replacement and combat save | `261436706626960` | First catch and forced loss at tick 56, replacement at 438 on the same life, handoff at 443. Native save and reload retained one eel, the rod and zero bait at (2889, 9767, 0), J1 and 55 QP. [Receipt](../evidence/eel-fish-201-2014518-refish.json) |
 
-### Fresh campaign 20120345
+### Seeded rehearsal 20120345
 
-The source policy selects six behaviors for the current controller and keeps the optional underground source and upstream knife candidates in the archived inventory. The seeded plan contains 20 cases. Four disposable worlds started the fresh campaign at 400 ms on local candidate `0dc59b0`. [Source policy](../suite.sources.json) · [Case inventory](../suite.json)
+The source policy selects six behaviors for the current controller and keeps the optional underground source and upstream knife candidates in the archived inventory. Four disposable worlds exercised the 20-case plan at 400 ms on local candidate `0dc59b0`. The runner treats a supplied `--seed` as a replay. The rehearsal records saved fixture outcomes and earns zero fresh qualification passes. [Source policy](../suite.sources.json) · [Rehearsal checkpoint](../evidence/eel-fish-201-20120345-checkpoint-1.json)
+
+The rehearsal stopped after eight saved cases and one failure. The held-eel handoff appeared idle at tick 47, then combat prevented ordinary logout. The bench now uses native world saves for underground fishing handoffs. Seed `50893365016438` passed through native shutdown and reload at (2889, 9767, 0) with one eel, one bait, and the oily rod. [Interrupted rehearsal](../evidence/eel-fish-201-20120345-rehearsal-stop.json) · [Passing replay](../evidence/eel-fish-201-20120345-held-native-save.json)
+
+### Fresh Eel Fish and Eel Gate campaigns
+
+Both campaigns started from local candidate `4ea4df4` with pinned server tree `4e74c8fd`, at 400 ms. The runner generated Eel Fish seed `174054814828613` for 20 cases and Eel Gate seed `61108854122678` for 17 cases. Gate → Fish requires both current parent receipts. [Eel Fish source policy](../suite.sources.json) · [Eel Gate report](eel-gate.md)
 
 ## Lava Maze recovery and checkpoint logout
 

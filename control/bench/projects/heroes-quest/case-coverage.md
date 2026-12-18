@@ -4,7 +4,7 @@
 
 | Scope | Matched / distinct | Pass | Expected refusal | Failed only | Untried | Item sources matched | Saves ready / planned | Missing setup |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Individual stages (46) | 240/1,803 | 227 | 13 | 3 | 1,560 | 63/1,167 | 1,023/1,803 | 780 |
+| Individual stages (46) | 243/1,803 | 230 | 13 | 3 | 1,557 | 63/1,167 | 1,023/1,803 | 780 |
 | Adjacent pairs (53) | 26/1,052 | 26 | 0 | 0 | 1,026 | 2/470 | 472/1,052 | 580 |
 | End-to-end (1) | 1/2 | 1 | 0 | 0 | 1 | — | 2/2 | 0 |
 
@@ -38,7 +38,7 @@
 | `eel-jail` | 2/20 | 2 | 0 | 0 | 18 | 1/4 | 20/20 | 0 | [Receipt](evidence/eel-jail-route193.json) |
 | `eel-key` | 2/21 | 2 | 0 | 0 | 19 | 1/5 | 21/21 | 0 | [Receipt](evidence/eel-key-route193.json) |
 | `eel-gate` | 17/17 | 17 | 0 | 0 | 0 | 1/1 | 17/17 | 0 | [Receipt](evidence/eel-gate-201-221144321235106.json) |
-| `eel-fish` | 10/45 | 10 | 0 | 0 | 35 | 6/31 | 20/45 | 25 | [Receipt](evidence/eel-fish-201-2014518-refish.json) |
+| `eel-fish` | 13/45 | 13 | 0 | 0 | 32 | 6/31 | 20/45 | 25 | [Receipt](evidence/eel-fish-201-20120345-held-native-save.json) |
 | `eel-cook` | 1/20 | 1 | 0 | 0 | 19 | 0/5 | 20/20 | 0 | [Receipt](evidence/eel-cook-route193.json) |
 | `phoenix` | 1/91 | 1 | 0 | 0 | 90 | 0/80 | 11/91 | 80 | [Receipt](evidence/phoenix-route193.json) |
 | `phoenix-outbound` | 1/27 | 1 | 0 | 0 | 26 | 0/16 | 3/27 | 24 | [Receipt](evidence/phoenix-outbound-route193.json) |

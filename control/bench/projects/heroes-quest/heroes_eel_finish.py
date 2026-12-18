@@ -39,8 +39,8 @@ class EelFinishGame(eel.EelGame):
     def reload(self):
         step = self.case['steps'][-1]
         player = self.state()['player'] if step == FISH else None
-        fishing_in_combat = player and player['worldZ'] > 9000 and player['combat']['inCombat']
-        if step != GATE and not fishing_in_combat:
+        fishing_underground = player and player['worldZ'] > 9000
+        if step != GATE and not fishing_underground:
             return super().reload()
         # Aggressive dragons can block logout from either checkpoint. Save
         # the verified tile using the disposable world's native shutdown.
