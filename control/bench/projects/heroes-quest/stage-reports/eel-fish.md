@@ -51,6 +51,8 @@ The rehearsal stopped after eight saved cases and one failure. The held-eel hand
 
 Both campaigns started from local candidate `4ea4df4` with pinned server tree `4e74c8fd`, at 400 ms. The runner generated Eel Fish seed `174054814828613` for 20 cases and Eel Gate seed `61108854122678` for 17 cases. Gate → Fish requires both current parent receipts. [Eel Fish source policy](../suite.sources.json) · [Eel Gate report](eel-gate.md)
 
+The full-pack case, seed `247442790230682`, verified that the controller responded to a full pack by exiting through the gate, prison door and ladder before returning to fish. Its saved pack held 28 occupied slots, one raw eel and one bait with the oily rod, J1 and 55 quest points at `(2889,9767,0)`. [Full-pack receipt](../evidence/eel-fish-201-174054814828613-full-stack.json)
+
 #### Observed food recovery after empty-bank deaths
 
 Both fixtures forced native death during the NPC 800 Bait attempt at the fishing tile. Each resumed on life two in the same controller invocation, acquired a bronze pickaxe, met its funding target and bought cake. These observations establish the recovery units up to the first food purchase. The cooking handoff and saved reload remain the qualification boundary. [Native stock and death observations](../evidence/eel-fish-201-174054814828613-empty-bank-food-observations.json)
