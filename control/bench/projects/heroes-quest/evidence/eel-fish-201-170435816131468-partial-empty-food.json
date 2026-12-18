@@ -1,0 +1,183 @@
+{
+  "evidence": "live stock observations",
+  "candidate": "e01e0450fa6555e71d202aff13b215b429ed60e6",
+  "engine": "0dc59b01eed739592b9db11318a9c592e6026465",
+  "campaignSeed": 170435816131468,
+  "tickMs": 400,
+  "scopeDigest": "eecd23165bbf3b579550e02c17246cabff5cfee9c85c0c39d7934c89e901279d",
+  "savedCheckpoint": false,
+  "freshGatePasses": 0,
+  "fixtures": [
+    {
+      "case": "fish-death-partial-empty",
+      "fixtureSeed": 130389166757309,
+      "baitFault": {
+        "id": 800,
+        "option": 1,
+        "tick": 44,
+        "lifeId": 1,
+        "dispatched": false
+      },
+      "sdkRespawn": {
+        "tick": 53,
+        "lifeId": 2,
+        "previousLife": 1
+      },
+      "nativeLogs": {
+        "engine": {
+          "prefixBytes": 36110,
+          "sha256": "61b7030cb86af32c0c522c08add57648deacf105b21730c6ec6350592a4d5f72"
+        },
+        "controller": {
+          "prefixBytes": 590738,
+          "sha256": "59814bc06d1ae6522d5a9661a0e79ed5568988799f4b627b00bac3398a7a05fb"
+        }
+      },
+      "fundingGoal": 275,
+      "observations": {
+        "zeroHp": {
+          "event": "zero-hp",
+          "engineTick": 65,
+          "engineLifeCounter": 1,
+          "tile": [
+            2889,
+            9767,
+            0
+          ],
+          "hp": 0,
+          "items": [
+            [
+              313,
+              1
+            ],
+            [
+              379,
+              8
+            ],
+            [
+              1583,
+              1
+            ],
+            [
+              1585,
+              1
+            ],
+            [
+              1590,
+              1
+            ]
+          ],
+          "journal": 1,
+          "questPoints": 55
+        },
+        "respawn": {
+          "event": "respawn",
+          "engineTick": 72,
+          "engineLifeCounter": 1,
+          "tile": [
+            3222,
+            3219,
+            0
+          ],
+          "hp": 70,
+          "items": [
+            [
+              379,
+              3
+            ]
+          ],
+          "journal": 1,
+          "questPoints": 55
+        },
+        "pickaxe": {
+          "event": "stock",
+          "engineTick": 622,
+          "engineLifeCounter": 2,
+          "tile": [
+            2964,
+            3216,
+            0
+          ],
+          "hp": 70,
+          "items": [
+            [
+              379,
+              3
+            ],
+            [
+              1265,
+              1
+            ]
+          ],
+          "journal": 1,
+          "questPoints": 55
+        },
+        "funded": {
+          "event": "stock",
+          "engineTick": 1708,
+          "engineLifeCounter": 2,
+          "tile": [
+            3010,
+            3232,
+            0
+          ],
+          "hp": 61,
+          "items": [
+            [
+              379,
+              3
+            ],
+            [
+              995,
+              276
+            ],
+            [
+              1265,
+              1
+            ]
+          ],
+          "journal": 1,
+          "questPoints": 55
+        },
+        "firstCake": {
+          "event": "stock",
+          "engineTick": 2066,
+          "engineLifeCounter": 2,
+          "tile": [
+            2653,
+            3312,
+            0
+          ],
+          "hp": 65,
+          "items": [
+            [
+              379,
+              3
+            ],
+            [
+              995,
+              226
+            ],
+            [
+              1265,
+              1
+            ],
+            [
+              1891,
+              1
+            ]
+          ],
+          "journal": 1,
+          "questPoints": 55
+        }
+      },
+      "bakerPurchase": {
+        "before": 3,
+        "requested": 5,
+        "acquired": 3,
+        "after": 6,
+        "outcome": "partial"
+      }
+    }
+  ]
+}
