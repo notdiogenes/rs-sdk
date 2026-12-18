@@ -39,6 +39,11 @@ The bench uses the isolated world's native shutdown and save when an underground
 | Last bait, full pack | `264766415008403` | Handoff at tick 133. Reload held one eel and zero bait. [Receipt](../evidence/eel-fish-201-2014518-last-bait.json) |
 | Stationary approach retry | `195979036142276` | Stationary at 42, reached the fishing tile at 76, and handed off to cooking at 95. Native world save and reload passed. [Receipt](../evidence/eel-fish-201-2014518-walk.json) |
 | Zero-effect cast retry | `136307127367982` | Retry at tick 43 with the bait still available, one catch and handoff at 54. Reload retained the eel. [Receipt](../evidence/eel-fish-201-2014518-zero.json) |
+| Taverley replacement and combat save | `261436706626960` | First catch and forced loss at tick 56, replacement at 438 on the same life, handoff at 443. Native save and reload retained one eel, the rod and zero bait at (2889, 9767, 0), J1 and 55 QP. [Receipt](../evidence/eel-fish-201-2014518-refish.json) |
+
+### Fresh campaign 20120345
+
+The source policy selects six behaviors for the current controller and keeps the optional underground source and upstream knife candidates in the archived inventory. The seeded plan contains 20 cases. Four disposable worlds started the fresh campaign at 400 ms on local candidate `0dc59b0`. [Source policy](../suite.sources.json) · [Case inventory](../suite.json)
 
 ## Lava Maze recovery and checkpoint logout
 

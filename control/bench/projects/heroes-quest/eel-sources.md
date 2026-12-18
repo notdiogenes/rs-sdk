@@ -56,6 +56,8 @@ The native Bait probes succeeded from both diagonals. The client scan returned `
 
 The travel screen from the documented Saniboch landing found no graph route to either walkable diagonal. Neither reverse query reached the entrance. The screened vine, stepping stone, staircase, log and pipe tiles had no component ID in common with the two diagonal tiles. The underground route remains a candidate. [Offline route screen](evidence/eel-fish-201-underground-route-screen.json) · [Dungeon transitions](../../../../server/content/scripts/areas/area_karamja/scripts/karam_dungeon.rs2#L62-L340)
 
+The Eel Fish source policy selects carried stock, bank withdrawal, Taverley Bait, the Lava Maze round trip, replacement after loss, and the carried knife at the maze web. The archived inventory retains the underground spot and 24 upstream knife acquisition candidates. The current controller's maze entry requires a carried knife at the west web. [Source policy](suite.sources.json) · [Complete inventory](suite.json) · [Maze entry predicate](../../../tasks/quests/heroes-quest/eel-maze.ts)
+
 ## Reproducing the static check
 
 From the repository root at 3e71c9c502148211f63162df9d198a967b346b02, run this [reachability query](../../../../sdk/navgrid/reach.ts#L117-L128). The [planner’s limitations](../../../../sdk/navgrid/reach.ts#L1-L18) apply. Compare IDs only within one run.

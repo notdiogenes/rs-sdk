@@ -9,6 +9,24 @@
       "candidateReason": "Additional feather locations require source review."
     }
   },
+  "eel-fish": {
+    "2148": {
+      "representatives": {
+        "held": "retain-carried-raw-eel",
+        "bank": "retrieve-banked-raw-eel",
+        "taverley": "bait-taverley-npc",
+        "lava-maze": "cross-web-and-bait-lava-maze",
+        "refish": "replace-lost-raw-eel"
+      },
+      "candidateReason": "Native Bait works from both seeded diagonals. A legal approach to the underground spots and return are still unverified."
+    },
+    "946": {
+      "representatives": {
+        "held": "use-carried-knife-at-web"
+      },
+      "candidateReason": "The optional Lava Maze route starts west of the web with a carried knife. Bank, shop, spawn and drop sources are upstream candidates for a separate knife acquisition route."
+    }
+  },
   "eel-oil": {
     "1582": {
       "representatives": {
