@@ -156,8 +156,6 @@ booth, or chest. The activity yields at a safe checkpoint near that bank.
 If the bot leaves before the bank action can start or misses the checkpoint,
 the action returns to the queue and later actions keep waiting. The queue
 survives a supervisor restart and stays visible on the bot card.
-Select **Cancel queued deposit** or **Cancel queued withdrawal** in the command dialog
-to remove the action before it is submitted.
 Use **Add action** to stage the action in the editor and open the fields for
 another. **Review & send** shows the items, quantities, and order before
 submitting. Fleet Desk waits for a safe checkpoint from each participating bot
@@ -167,13 +165,20 @@ state left by the preceding action. Fleet Desk then resumes the prior activities
 **Wait for bank** on the first action defers the sequence until a nearby bank
 is available. A later action with **Wait for bank** requires a usable bank at
 the handoff from the preceding action and stops the sequence if none is nearby.
+Open **Issued actions** from the bot's command card to view the active or last
+queue. Expand any action to see its settings and status. Edit an upcoming
+action to change its destination, items, or **Bank recipient items if needed**.
+The action type and trade recipient stay fixed after submission. **Stop action**
+or **Stop queue** interrupts the active action, skips the rest of the queue, and
+releases the participating bots to resume their activities.
 For a trade, choose a second managed bot. Fleet Desk uses items the sender is
 already carrying and withdraws any shortfall from the sender's nearest bank as
 part of the same command. Fleet Desk checks the recipient's backpack capacity,
-sends the recipient to their nearest bank, then sends the giver to meet them there.
+and meets at the sender's bank if the sender is already at one. Otherwise the
+recipient finds a bank and the sender meets them there.
 Both bots need a route to the same floor. Fleet Desk verifies reachability and
 rechecks capacity before the trade opens. Select **Bank recipient items if needed**
-to clear the required backpack space at the recipient's bank. Items are left
+to clear the required backpack space at the meeting bank. Items are left
 in the recipient's bank. The trade stops if the necessary space cannot be
 confirmed.
 
@@ -184,8 +189,8 @@ for the action and logs it out afterward. A **Wait for bank** action remains
 queued until Fleet Desk observes a usable bank near the bot. A plan keeps its step
 and credited time. Banking tries a
 visible bank first, then the closest known ground-floor banks. Each participating
-bot's card shows command progress after the dialog closes and clears the result
-once that bot's activity resumes. The command dialog keeps the latest result.
+bot's card shows command progress after the dialog closes and opens the latest
+issued actions and result.
 Select **Run now** on a
 waiting command to stop the participating activities immediately and attempt the
 command with fresh game state. An interrupted command is never replayed automatically.
@@ -207,11 +212,14 @@ Include `"bank": true` when the coordinates are a ground-floor bank preset.
 To queue a sequence, POST `{ "action": "sequence", "steps": [...] }` with two
 to eight command bodies in order. A deposit or withdrawal, including one in a
 sequence, may include `"queueAtBank": true`.
-GET the same URL for the latest command, including `waiting`, `running`,
-`succeeded`, `failed`, or `uncertain` status.
+GET the same URL for the latest command, including its actions, edit revision,
+and `waiting`, `running`, `succeeded`, `failed`, `stopped`, or `uncertain` status.
 GET `/bots/activity?view=command` for the latest command per bot.
 POST `{ "action": "run-now", "commandId": "ID" }` to the bot-specific URL to
 skip the initial checkpoint wait for that command or sequence.
+POST `{ "action": "edit-command-step", "commandId": "ID", "position": 2, "revision": "EDIT_REVISION", "command": { ... } }`
+to save settings for an action before it starts. POST
+`{ "action": "stop-command", "commandId": "ID" }` to stop the command or queue.
 
 With a dashboard session, **Quests** shows one row per bot, total quest points
 below each bot's name, and one column per Quest Journal entry. The dashboard

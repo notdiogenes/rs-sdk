@@ -28,6 +28,7 @@ function fixture() {
     let supportsBankHandoff = true;
     let supportsSequence = true;
     let submittedSteps: CommandStep[] | undefined;
+    let submission: Promise<void> | undefined;
     const call = ((operation: string, bot: string, payload: FleetCommand | [CommandStep, ...CommandStep[]], sequence?: CommandSequence) => {
         const command = Array.isArray(payload) ? payload[0].command : payload;
         switch (operation) {
@@ -35,6 +36,10 @@ function fixture() {
             case 'controlMode': return 'managed';
             case 'findBot': return { name: bot, directory };
             case 'command': return current;
+            case 'stopCommand':
+                if (String(payload) !== current?.id) throw new Error('Wrong command.');
+                current = { ...current!, status: 'stopped', message: 'Stopped by request.' };
+                return current;
             case 'submitCommandSequence':
                 if (!supportsSequence) throw new Error('Incompatible Fleet Desk runtime operation.');
                 if (!Array.isArray(payload) || !sequence) throw new Error('Expected a full command sequence.');
@@ -54,9 +59,12 @@ function fixture() {
         }
         submits++;
         if (conflict) throw Object.assign(new Error('Checkpoint changed.'), { name: 'PlanEditConflict' });
-        current = { id: 'runtime-id', bot, command, sequence, status: 'waiting', message: 'Waiting for a checkpoint.' };
-        if (lostReply) throw new Error('Connection lost.');
-        return current;
+        const accept = () => {
+            current = { id: 'runtime-id', bot, command, sequence, status: 'waiting', message: 'Waiting for a checkpoint.' };
+            if (lostReply) throw new Error('Connection lost.');
+            return current;
+        };
+        return submission ? submission.then(accept) : accept();
     }) as unknown as RuntimeCall;
     const open = () => deferredDeposits(directory, call, async () => ({
         state: state as unknown as BotWorldState, stateAge: 20, botStatus: 'active',
@@ -65,6 +73,7 @@ function fixture() {
         open, state, setLostReply: () => { lostReply = true; }, setConflict: (value: boolean) => { conflict = value; },
         setSupportsBankHandoff: (value: boolean) => { supportsBankHandoff = value; },
         setSupportsSequence: (value: boolean) => { supportsSequence = value; },
+        delaySubmission: (until: Promise<void>) => { submission = until; },
         steps: () => submittedSteps,
         store(update: (db: Database) => void) {
             const db = new Database(join(directory, 'fleet-deferred-deposits.sqlite'));
@@ -94,6 +103,46 @@ test('a deposit waits through supervisor replacement and submits once at a usabl
         await Promise.all([first.poll(), restarted.poll()]);
         expect(run.submits()).toBe(1);
         expect(restarted.latest('Scout', run.current())).toMatchObject({ id: 'runtime-id', command: deposit });
+    } finally { run.close(); }
+});
+
+test('upcoming settings survive supervisor replacement and Stop survives an in-flight submission', async () => {
+    const run = fixture();
+    const accept = Promise.withResolvers<void>();
+    try {
+        const source = run.open();
+        const travel = { action: 'travel', x: 3012, y: 3355 } as const;
+        const trade = { action: 'trade', partner: 'A Pirate', items: [{ item: '995', quantity: 100, noted: false }] } satisfies FleetCommand;
+        const saved = await source.enqueueSequence('Scout', [{ command: travel }, { command: trade }]);
+        source.editStep('Scout', saved.id, 2, { ...trade, bankRecipientItems: true }, saved.editRevision);
+        const restarted = run.open();
+        expect(restarted.latest('Scout', null)?.steps?.[1]?.command).toMatchObject({ bankRecipientItems: true });
+        run.delaySubmission(accept.promise);
+        const polling = restarted.poll();
+        while (!run.submits()) await Bun.sleep(1);
+        expect(await source.stop('Scout', saved.id)).toMatchObject({ stopping: true });
+        accept.resolve();
+        await polling;
+        const afterStop = run.open();
+        await afterStop.poll();
+        await afterStop.poll();
+        expect(afterStop.latest('Scout', run.current())).toMatchObject({ status: 'stopped' });
+        expect(afterStop.pending('Scout')).toBe(false);
+        expect(run.submits()).toBe(1);
+    } finally { accept.resolve(); run.close(); }
+});
+
+test('a stopped pending sequence stays visible over a previous completed command', async () => {
+    const run = fixture();
+    try {
+        const queue = run.open();
+        const travel = { action: 'travel', x: 3012, y: 3355 } as const;
+        run.updateCurrent({ bot: 'Scout', id: 'old', command: travel, status: 'succeeded', message: 'Travel completed.' });
+        const issued = await queue.enqueueSequence('Scout', [{ command: travel }, { command: travel }]);
+        await queue.stop('Scout', issued.id);
+        await queue.poll();
+        expect(run.open().latest('Scout', run.current())).toMatchObject({ id: issued.id, status: 'stopped', steps: [{ command: travel }, { command: travel }] });
+        expect(run.submits()).toBe(0);
     } finally { run.close(); }
 });
 

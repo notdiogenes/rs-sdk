@@ -119,6 +119,8 @@ export function dashboardRuntimeOperations(runtime: Execution) {
         commands: commands.list,
         commandBusy: commands.busy,
         runCommandNow: commands.runNow,
+        editCommandStep: commands.editStep,
+        stopCommand: commands.stop,
         submitCommand: async (bot: string, command: FleetCommand) => commands.submit(await profile(bot), command),
         submitCommandSequence: async (bot: string, steps: [CommandStep, ...CommandStep[]], sequence: CommandSequence) =>
             commands.submitSteps(await profile(bot), steps, sequence),

@@ -53,6 +53,8 @@ export type DashboardWorkerApiRuntime = {
         busy(bot: string): Awaitable<boolean>;
         list?(): Awaitable<{ bot: string; command: BankQueueRecord }[]>;
         runNow?(bot: string, id: string): Awaitable<CommandRecord>;
+        editStep?(bot: string, id: string, position: number, command: FleetCommand, revision?: string): Awaitable<CommandRecord>;
+        stop?(bot: string, id: string): Awaitable<CommandRecord>;
         submit(profile: ManagedProfile, command: FleetCommand): Promise<CommandRecord>;
         queueAtBank?(bot: string, command: BankCommand): Promise<BankQueueRecord>;
         queueSequence?(bot: string, steps: CommandStep[]): Promise<BankQueueRecord>;
@@ -471,7 +473,8 @@ async function handleCommand(request: Request, bot: string | null, session: stri
     }
     if (!session && !await demo.allowed(request)) return reply({ error: 'Sign in to send temporary commands.' }, 401);
     if (!commands) return reply({ error: 'Restart the Fleet Desk worker from Updates to enable temporary commands.' }, 503);
-    const capabilities = { canRunNow: !!commands.runNow, canTravel: commands.supportsTravel === true, canQueueAtBank: !!commands.queueAtBank,
+    const capabilities = { canRunNow: !!commands.runNow, canEditCommand: !!commands.editStep, canStopCommand: !!commands.stop,
+        canTravel: commands.supportsTravel === true, canQueueAtBank: !!commands.queueAtBank,
         maxCommandSteps: commands.queueSequence ? maxCommandSteps : 0 };
     if (request.method === 'GET' && bot === null) {
         return commands.list ? reply({ commands: await commands.list(), ...capabilities })
@@ -484,6 +487,26 @@ async function handleCommand(request: Request, bot: string | null, session: stri
         return reply({ error: 'Send the temporary command as JSON.' }, 415);
     }
     const body = await request.json().catch(() => null);
+    if (body?.action === 'edit-command-step' || body?.action === 'stop-command') {
+        if (typeof body.commandId !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(body.commandId)) {
+            return reply({ error: 'Choose an issued command.' }, 400);
+        }
+        try {
+            if (body.action === 'stop-command') {
+                if (!commands.stop) return reply({ error: 'Stopping commands is unavailable on this supervisor.' }, 503);
+                return reply({ command: await commands.stop(profile.name, body.commandId) }, 202);
+            }
+            if (!commands.editStep) return reply({ error: 'Editing commands is unavailable on this supervisor.' }, 503);
+            const command = parseFleetCommand(body.command);
+            if (!command || !Number.isInteger(body.position) || body.position < 1 || body.position > maxCommandSteps ||
+                (body.revision !== undefined && typeof body.revision !== 'string')) {
+                return reply({ error: 'Check the action settings.' }, 400);
+            }
+            return reply({ command: await commands.editStep(profile.name, body.commandId, body.position, command, body.revision) });
+        } catch (error) {
+            return reply({ error: error instanceof Error ? error.message : 'The command could not be updated.' }, 409);
+        }
+    }
     if (body?.action === 'sequence') {
         if (!commands.queueSequence) return reply({ error: 'Action sequences are unavailable on this supervisor.' }, 503);
         if (!Array.isArray(body.steps) || body.steps.length < 2 || body.steps.length > maxCommandSteps) {

@@ -17,15 +17,19 @@ export function isBankCommand(command: FleetCommand): command is BankCommand {
     return command.action === 'deposit' || command.action === 'withdraw';
 }
 
-export type CommandOutcome = { status: 'succeeded' | 'failed' | 'uncertain'; message: string; retryAtBank?: true };
+export type CommandOutcome = { status: 'succeeded' | 'failed' | 'uncertain' | 'stopped'; message: string; retryAtBank?: true };
 export type CommandRecord = {
     id: string;
     bot: string;
     command: FleetCommand;
     sequence?: CommandSequence;
+    steps?: CommandStep[];
+    editRevision?: string;
+    issuedAt?: number;
     status: 'waiting' | 'running' | CommandOutcome['status'];
     message: string;
     immediate?: true;
+    stopping?: true;
     resuming?: true;
     resumeFailed?: true;
     retryAtBank?: true;
@@ -38,7 +42,7 @@ type Participant = {
 };
 
 export type CommandReporter = (message: string, actor?: string) => void;
-export type CommandExecution = { immediate: boolean; report: CommandReporter; log: CommandReporter };
+export type CommandExecution = { immediate: boolean; report: CommandReporter; log: CommandReporter; signal?: AbortSignal };
 type CommandEvent = {
     at: string;
     commandId: string;
@@ -79,6 +83,17 @@ export function parseFleetCommand(value: unknown): FleetCommand | null {
     return { action, items: parsed, partner: partner.trim(), ...(bankRecipientItems && { bankRecipientItems: true }) };
 }
 
+export function replaceCommandSettings(previous: FleetCommand, command: FleetCommand): FleetCommand {
+    if (previous.action !== command.action || previous.action === 'trade' &&
+        (command.action !== 'trade' || previous.partner.toLowerCase() !== command.partner.toLowerCase())) {
+        throw new Error('The action type and trade recipient are fixed after submission.');
+    }
+    // Keep the dispatch reference used by the supervisor to reconcile its queue.
+    const { deferredDepositId } = previous as FleetCommand & { deferredDepositId?: string };
+    return Object.assign(command.action === 'trade' && previous.action === 'trade' ? { ...command, partner: previous.partner }
+        : { ...command }, deferredDepositId && { deferredDepositId });
+}
+
 export function dashboardCommands(directory: string) {
     const db = new Database(join(directory, 'fleet-commands.sqlite'), { create: true });
     db.exec(`CREATE TABLE IF NOT EXISTS last_fleet_command (
@@ -111,7 +126,7 @@ export function dashboardCommands(directory: string) {
         if (event) appendEvent(bots, { ...record, id: eventId }, event);
     });
     const running = new Map<string, string>();
-    const active = new Map<string, { bots: string[]; record: CommandRecord; force: AbortController; bankOnly?: true }>();
+    const active = new Map<string, { bots: string[]; record: CommandRecord; force: AbortController; stop: AbortController; bankOnly?: true }>();
     const busy = (bot: string) => running.has(bot.toLowerCase());
     function releaseBot(bot: string, id: string) {
         const key = bot.toLowerCase();
@@ -120,9 +135,9 @@ export function dashboardCommands(directory: string) {
 
     function readRecord(bot: string, data: string): CommandRecord {
         const record = JSON.parse(data) as CommandRecord;
-        if (!busy(bot) && record.status === 'running') return { ...record, status: 'uncertain',
+        if (!busy(bot) && record.status === 'running') return { ...record, stopping: undefined, status: 'uncertain',
             message: 'The worker restarted during the command. Check both inventories or the bank before issuing it again.' };
-        if (!busy(bot) && record.status === 'waiting') return { ...record, status: 'failed',
+        if (!busy(bot) && record.status === 'waiting') return { ...record, stopping: undefined, status: 'failed',
             message: 'The worker restarted before the command began.' };
         if (!busy(bot) && record.resuming) return { ...record, resuming: undefined };
         return record;
@@ -139,7 +154,8 @@ export function dashboardCommands(directory: string) {
 
     function runNow(bot: string, id: string) {
         const entry = active.get(id);
-        if (!entry || !entry.bots.some(name => name.toLowerCase() === bot.toLowerCase()) || entry.record.status !== 'waiting') {
+        if (!entry || !entry.bots.some(name => name.toLowerCase() === bot.toLowerCase()) ||
+            entry.record.status !== 'waiting' || entry.record.stopping) {
             throw new Error('This command is no longer waiting.');
         }
         if (entry.bankOnly) throw new Error('A queued bank action must wait for a bank.');
@@ -149,6 +165,43 @@ export function dashboardCommands(directory: string) {
             save(bots, updated, { kind: 'progress', message: updated.message, actor: bot });
             Object.assign(record, updated);
             force.abort();
+        }
+        return record;
+    }
+
+    function editStep(bot: string, id: string, position: number, command: FleetCommand, expectedRevision?: string) {
+        const entry = active.get(id);
+        const record = entry?.record;
+        if (!entry || !record || record.bot.toLowerCase() !== bot.toLowerCase() || record.stopping ||
+            record.status !== 'waiting' && record.status !== 'running') throw new Error('This command can no longer be edited.');
+        if (record.editRevision !== expectedRevision) throw new Error('The action settings changed. Reopen the action before editing.');
+        const current = record.sequence?.position ?? 1;
+        const offset = position - ((record.sequence?.total ?? 1) - (record.steps?.length ?? 1) + 1);
+        const steps = record.steps;
+        const step = steps?.[offset];
+        if (!steps || !step || position < current || position === current && record.status !== 'waiting') {
+            throw new Error('This action has already started or finished.');
+        }
+        const replacement = { ...step, command: replaceCommandSettings(step.command, command) };
+        const updated = { ...record, steps: steps.with(offset, replacement), editRevision: randomUUID(),
+            command: position === current ? replacement.command : record.command };
+        save(entry.bots, updated);
+        steps[offset] = replacement;
+        record.editRevision = updated.editRevision;
+        record.command = updated.command;
+        return record;
+    }
+
+    function stopCommand(bot: string, id: string) {
+        const entry = active.get(id);
+        if (!entry || !entry.bots.some(name => name.toLowerCase() === bot.toLowerCase()) ||
+            entry.record.status !== 'waiting' && entry.record.status !== 'running') throw new Error('This command is no longer active.');
+        const { record, bots, stop } = entry;
+        if (!stop.signal.aborted) {
+            const updated = { ...record, stopping: true as const, message: 'Stop requested.' };
+            save(bots, updated);
+            Object.assign(record, updated);
+            stop.abort(new Error('Stopped by request.'));
         }
         return record;
     }
@@ -167,20 +220,22 @@ export function dashboardCommands(directory: string) {
             : idle ? 'Preparing game clients and waiting for safe checkpoints.'
                 : 'Waiting for the running activities to reach safe checkpoints.';
         const { command, waitForBank: bankOnly } = steps[0];
-        const record: CommandRecord = { id: randomUUID(), bot: participants[0].name, command, sequence, status: 'waiting', message };
+        const record: CommandRecord = { id: randomUUID(), bot: participants[0].name, command, sequence, steps,
+            editRevision: randomUUID(), issuedAt: Date.now(), status: 'waiting', message };
         for (const bot of bots) pruneEvents.run(bot, bot);
         save(bots, record, { kind: 'queued', message });
         for (const bot of bots) running.set(bot.toLowerCase(), record.id);
         const force = new AbortController();
-        active.set(record.id, { bots, record, force, bankOnly });
-        void dispatch(bots, record, participants, force.signal, steps, execute).finally(() => {
+        const stop = new AbortController();
+        active.set(record.id, { bots, record, force, stop, bankOnly });
+        void dispatch(bots, record, participants, force.signal, stop.signal, steps, execute).finally(() => {
             active.delete(record.id);
             for (const bot of bots) releaseBot(bot, record.id);
         }).catch(() => console.error('Could not save the Fleet Desk command outcome.'));
         return record;
     }
 
-    async function dispatch(bots: string[], record: CommandRecord, participants: Participant[], force: AbortSignal,
+    async function dispatch(bots: string[], record: CommandRecord, participants: Participant[], force: AbortSignal, stop: AbortSignal,
         steps: [CommandStep, ...CommandStep[]], execute: (step: CommandStep, execution: CommandExecution) => Promise<CommandOutcome>) {
         const ready = Promise.withResolvers<void>();
         const release = Promise.withResolvers<void>();
@@ -188,7 +243,9 @@ export function dashboardCommands(directory: string) {
         const checkpointTimeout = new Error('The activities did not reach safe checkpoints in time.');
         const timeout = setTimeout(() => cancel.abort(checkpointTimeout), 90_000);
         const fail = () => ready.reject(cancel.signal.reason);
+        const stopWaiting = () => cancel.abort(stop.reason);
         cancel.signal.addEventListener('abort', fail, { once: true });
+        stop.addEventListener('abort', stopWaiting, { once: true });
         let held = 0;
         let outcome: CommandOutcome = { status: 'failed', message: 'The command did not start.' };
         let started = false;
@@ -212,8 +269,11 @@ export function dashboardCommands(directory: string) {
         try {
             await ready.promise;
             clearTimeout(timeout);
-            const report: CommandReporter = (message, actor) => save(bots,
-                { ...record, message: actor ? `${actor} · ${message}` : message }, { kind: 'progress', message, actor }, eventId);
+            const report: CommandReporter = (message, actor) => {
+                if (stop.aborted) return;
+                record.message = actor ? `${actor} · ${message}` : message;
+                save(bots, record, { kind: 'progress', message, actor }, eventId);
+            };
             const log: CommandReporter = (message, actor) => appendEvent(bots, { ...record, id: eventId }, { kind: 'diagnostic', message, actor });
             record.status = 'running';
             for (const [offset, step] of steps.entries()) {
@@ -222,9 +282,10 @@ export function dashboardCommands(directory: string) {
                     record.sequence = { ...sequence, position: sequence.position + offset };
                     eventId = randomUUID();
                 }
+                stop.throwIfAborted();
                 report('Connecting to the game client.');
                 started = true;
-                outcome = await execute(step, { immediate: offset === 0 && force.aborted, report, log });
+                outcome = await execute(step, { immediate: offset === 0 && force.aborted, report, log, signal: stop });
                 if (!sequence || outcome.status !== 'succeeded') {
                     // After any action succeeds, a later missed bank handoff cannot replay the sequence.
                     if (offset && outcome.retryAtBank) outcome = { status: outcome.status, message: outcome.message };
@@ -233,14 +294,15 @@ export function dashboardCommands(directory: string) {
                 appendEvent(bots, { ...record, id: eventId }, { kind: 'succeeded', message: outcome.message });
             }
         } catch (error) {
-            outcome = { status: started ? 'uncertain' : 'failed',
+            outcome = { status: stop.aborted && error === stop.reason ? 'stopped' : started ? 'uncertain' : 'failed',
                 ...(steps[0].waitForBank && !started && error === checkpointTimeout && { retryAtBank: true as const }),
                 message: error instanceof Error ? error.message : 'The command stopped unexpectedly.' };
         } finally {
             clearTimeout(timeout);
             cancel.signal.removeEventListener('abort', fail);
+            stop.removeEventListener('abort', stopWaiting);
         }
-        const completed = { ...record, ...outcome };
+        const completed = { ...record, ...outcome, stopping: undefined };
         if (sequence && outcome.status === 'succeeded') completed.message = `Completed all ${sequence.total} actions.`;
         else if (record.sequence && record.sequence.position < record.sequence.total && !outcome.retryAtBank) {
             completed.message += ' Remaining actions skipped.';
@@ -265,5 +327,5 @@ export function dashboardCommands(directory: string) {
         }
     }
 
-    return { latest, list, busy, submit, submitSteps, runNow, recentEvents: (bot: string) => readEvents.all(bot) };
+    return { latest, list, busy, submit, submitSteps, runNow, editStep, stopCommand, recentEvents: (bot: string) => readEvents.all(bot) };
 }

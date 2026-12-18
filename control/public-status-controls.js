@@ -1416,7 +1416,7 @@
         return Array.from(groups.values(), (entries, index) => {
             const latest = entries[0];
             const first = entries.at(-1);
-            const outcome = entries.find(({ kind }) => ['succeeded', 'failed', 'uncertain'].includes(kind));
+            const outcome = entries.find(({ kind }) => ['succeeded', 'failed', 'uncertain', 'stopped'].includes(kind));
             const duration = Date.parse(latest.at) - Date.parse(first.at);
             const events = entries.slice().reverse().map(({ at, actor, message }) =>
                 `<li><time datetime="${escape(at)}" title="${escape(labelTime(at))}">${escape(auditTime(at))}</time>
@@ -4368,6 +4368,12 @@
     const commandAdd = commandDialog.querySelector('#command-add-item');
     const commandTemplate = commandDialog.querySelector('#command-item-template');
     const commandRunNow = commandDialog.querySelector('#command-run-now');
+    const commandStop = commandDialog.querySelector('#command-stop');
+    const commandEditBack = commandDialog.querySelector('#command-edit-back');
+    const commandEditTitle = commandDialog.querySelector('#command-edit-title');
+    const commandComposer = commandDialog.querySelector('#command-composer');
+    const commandIssued = commandDialog.querySelector('#command-issued');
+    const commandIssuedActions = commandDialog.querySelector('#command-issued-actions');
     const commandWaitBank = commandDialog.querySelector('#command-wait-bank');
     const commandWaitField = commandDialog.querySelector('#command-wait-field');
     const commandReview = document.querySelector('#command-review');
@@ -4377,11 +4383,13 @@
     const commandCancelQueued = commandDialog.querySelector('#command-cancel-queued');
     const commandAddAction = commandDialog.querySelector('#command-add-action');
     const commandStaged = commandDialog.querySelector('#command-staged-actions');
-    const commandStatuses = { waiting: 'Waiting', running: 'Running', succeeded: 'Completed', failed: 'Failed', uncertain: 'Unconfirmed' };
+    const commandStatuses = { waiting: 'Waiting', running: 'Running', succeeded: 'Completed', failed: 'Failed', uncertain: 'Unconfirmed', stopped: 'Stopped' };
     const latestCommands = new Map();
     let commandView, commandPoll, commandRead;
     let commandVersion = 0;
     let canRunCommandNow = false;
+    let canEditCommand = false;
+    let canStopCommand = false;
     let canQueueAtBank = false;
     let maxCommandSteps = 0;
     const commandIsActive = command => command?.status === 'waiting' || command?.status === 'running' || !!command?.resuming;
@@ -4411,13 +4419,12 @@
             if (!monitor) continue;
             const bot = card.dataset.name;
             const record = latestCommands.get(bot);
-            const visible = commandIsActive(record) || !!record?.resumeFailed ||
-                !!record?.sequence && (record.status === 'failed' || record.status === 'uncertain');
+            const visible = !!record;
             setHidden(monitor, !visible);
             if (!visible) continue;
             monitor.dataset.status = record.status;
             setText(monitor.querySelector('[data-command-label]'), commandLabel(bot, record));
-            setText(monitor.querySelector('[data-command-state]'), record.waitingForBank ? 'Queued'
+            setText(monitor.querySelector('[data-command-state]'), record.stopping ? 'Stopping' : record.waitingForBank ? 'Queued'
                 : record.status === 'waiting' && record.immediate ? 'Interrupting' : commandStatuses[record.status]);
             setText(monitor.querySelector('[data-command-detail]'), commandMessage(record));
         }
@@ -4428,6 +4435,7 @@
         commandVersion++;
         latestCommands.clear();
         canRunCommandNow = false;
+        canEditCommand = canStopCommand = false;
         maxCommandSteps = 0;
         setBankQueueAvailability(false);
         setTravelAvailability(false);
@@ -4443,6 +4451,8 @@
         commandRead = request('/bots/activity?view=command').then(data => {
             if (!signedIn || version !== commandVersion || !Array.isArray(data.commands)) return;
             canRunCommandNow = data.canRunNow === true;
+            canEditCommand = data.canEditCommand === true;
+            canStopCommand = data.canStopCommand === true;
             maxCommandSteps = data.maxCommandSteps || 0;
             setBankQueueAvailability(data.canQueueAtBank === true);
             setTravelAvailability(data.canTravel === true);
@@ -4491,6 +4501,8 @@
         const travel = commandAction.value === 'travel';
         commandDialog.querySelector('#command-partner-field').hidden = !trade;
         commandPartner.disabled = !trade;
+        commandPartner.readOnly = !!commandView?.editing;
+        commandAction.disabled = !!commandView?.editing;
         commandPartner.required = trade;
         commandDialog.querySelector('#command-bank-recipient-field').hidden = !trade;
         commandBankRecipient.disabled = !trade;
@@ -4501,14 +4513,14 @@
         commandItems.hidden = travel;
         commandAdd.hidden = travel;
         for (const input of commandItems.querySelectorAll('input')) input.disabled = travel;
-        commandWaitField.hidden = !commandCanWaitForBank(commandAction.value);
+        commandWaitField.hidden = !!commandView?.editing || !commandCanWaitForBank(commandAction.value);
         commandWaitBank.disabled = commandWaitField.hidden || commandSubmit.disabled;
         updateActionButtons();
     }
 
     function updateActionButtons() {
         const count = commandView?.staged.length ?? 0;
-        commandAddAction.hidden = maxCommandSteps < 2;
+        commandAddAction.hidden = !!commandView?.editing || maxCommandSteps < 2;
         commandAddAction.disabled = commandSubmit.disabled || count >= maxCommandSteps - 1;
         commandDialog.querySelector('#command-staged-count').textContent = count ? count + ' staged' : '';
     }
@@ -4574,8 +4586,8 @@
 
     function fillCommandItem(item, action) {
         const view = commandView;
-        if (!view || commandForm.hidden || view.writing || commandSubmit.disabled) return;
-        if (commandAction.value !== action && commandAction.value !== 'trade') {
+        if (!view || commandForm.hidden || view.writing || commandSubmit.disabled || view.editing && commandAction.value === 'travel') return;
+        if (!view.editing && commandAction.value !== action && commandAction.value !== 'trade') {
             resetCommandDraft();
             commandAction.value = action;
             commandActionChanged();
@@ -4606,21 +4618,113 @@
         }
     }
 
+    function canEditIssuedStep(view, record, position) {
+        const current = record?.sequence?.position ?? 1;
+        const submitting = record?.sequence?.id === record?.id && record?.bankQueueLocked;
+        return canEditCommand && record?.bot === view.bot && !record.stopping && !record.resuming && !submitting &&
+            (record.status === 'waiting' && position >= current || record.status === 'running' && position > current);
+    }
+
+    function renderIssuedActions(view, record) {
+        commandIssued.hidden = !record;
+        const key = JSON.stringify([record?.id, record?.steps, record?.command, record?.sequence, record?.status,
+            record?.stopping, record?.resuming, record?.immediate, record?.bankQueueLocked, canEditCommand]);
+        if (key === view.issuedKey) return;
+        const opened = new Set([...commandIssuedActions.querySelectorAll('details[open]')].map(row => row.dataset.position));
+        const current = record?.sequence?.position ?? 1;
+        const steps = record?.steps ?? (record ? [{ command: record.command, waitForBank: record.waitingForBank }] : []);
+        const first = record?.steps ? (record.sequence?.total ?? 1) - steps.length + 1 : current;
+        commandIssuedActions.start = first;
+        commandIssuedActions.replaceChildren(...steps.map((step, index) => {
+            const position = first + index;
+            const row = document.createElement('li');
+            const details = document.createElement('details');
+            details.dataset.position = String(position);
+            details.open = view.issuedKey ? opened.has(String(position)) : position === current;
+            const summary = document.createElement('summary');
+            summary.append(commandLabel(view.bot, { bot: record.bot, command: step.command }));
+            const status = document.createElement('span');
+            status.className = 'command-action-state';
+            status.textContent = position < current ? 'Completed' : position > current ?
+                commandIsActive(record) && !record.resuming && !record.stopping ? 'Upcoming' : 'Skipped'
+                : record.stopping ? 'Stopping' : commandStatuses[record.status];
+            summary.append(status);
+            const info = document.createElement('p');
+            info.textContent = commandLabel(view.bot, { bot: record.bot, command: step.command }, true) +
+                (step.waitForBank ? ' · Wait for bank' : '') + (step.command.action === 'trade'
+                    ? ' · Bank recipient items if needed ' + (step.command.bankRecipientItems ? 'on' : 'off') : '');
+            details.append(summary, info);
+            if (canEditIssuedStep(view, record, position)) {
+                const edit = document.createElement('button');
+                edit.type = 'button';
+                edit.textContent = 'Edit action ' + position;
+                edit.addEventListener('click', () => {
+                    if (!view.writing) editIssuedStep(view, step, position);
+                });
+                details.append(edit);
+            }
+            row.append(details);
+            return row;
+        }));
+        view.issuedKey = key;
+    }
+
+    function editIssuedStep(view, step, position) {
+        if (!canEditIssuedStep(view, view.command, position)) return;
+        view.editing = { id: view.command.id, position, revision: view.command.editRevision };
+        const { command } = step;
+        resetCommandDraft();
+        commandAction.value = command.action;
+        if (command.action === 'travel') {
+            commandTravelX.value = command.x;
+            commandTravelY.value = command.y;
+            commandTravelBank.value = command.bank ? command.x + ',' + command.y : '';
+            commandTravelFloor.value = command.level ?? '';
+        } else {
+            commandPartner.value = command.partner ?? '';
+            commandBankRecipient.checked = command.bankRecipientItems === true;
+            commandItems.replaceChildren();
+            for (const item of command.items) {
+                addCommandRow();
+                const row = commandItems.lastElementChild;
+                row.querySelector('[data-command-item]').value = item.item;
+                row.querySelector('[data-command-quantity]').value = item.quantity;
+                row.querySelector('[data-command-noted]').checked = item.noted;
+            }
+        }
+        showCommand(view, view.command);
+        commandEditTitle.focus();
+    }
+
     function showCommand(view, command) {
         if (view !== commandView || view.writing) return;
         view.command = command;
-        commandSubmit.disabled = commandIsActive(command);
-        commandWaitBank.disabled = commandWaitField.hidden || commandSubmit.disabled;
+        const active = commandIsActive(command);
+        const editing = view.editing;
+        const editable = editing && command?.id === editing.id && command.editRevision === editing.revision &&
+            canEditIssuedStep(view, command, editing.position);
+        commandComposer.hidden = active && !editing;
+        commandStaged.hidden = active || !view.staged.length;
+        commandEditBack.hidden = !editing;
+        commandEditTitle.hidden = !editing;
+        commandEditTitle.textContent = editing ? 'Edit action ' + editing.position : '';
+        commandSubmit.hidden = active && !editing;
+        commandSubmit.textContent = editing ? 'Save action' : 'Review & send';
+        commandSubmit.disabled = editing ? !editable : active;
+        commandStop.hidden = !canStopCommand || !active || !!command.resuming;
+        commandStop.disabled = !!command?.stopping;
+        commandStop.textContent = command?.stopping ? 'Stopping…' : command?.sequence ? 'Stop queue' : 'Stop action';
         const waitingSequence = command?.sequence?.id === command?.id && !!command?.sequence;
-        commandCancelQueued.hidden = !((command?.waitingForBank || waitingSequence) && command.status === 'waiting');
+        commandCancelQueued.hidden = canStopCommand || !((command?.waitingForBank || waitingSequence) && command.status === 'waiting');
         commandCancelQueued.textContent = waitingSequence ? 'Cancel remaining actions'
             : command?.command.action === 'withdraw' ? 'Cancel queued withdrawal' : 'Cancel queued deposit';
         commandCancelQueued.disabled = !!command?.bankQueueLocked;
         commandRunNow.hidden = !(canRunCommandNow && command?.status === 'waiting' && !command.immediate &&
-            !command.waitingForBank && !waitingSequence && !command.bankQueueLocked);
+            !command.waitingForBank && !waitingSequence && !command.bankQueueLocked && !command.stopping);
         commandRunNow.disabled = false;
-        commandStatus.textContent = commandMessage(command);
-        updateActionButtons();
+        commandStatus.textContent = editing && !editable ? 'This action changed or started. Go back to review its status.' : commandMessage(command);
+        commandActionChanged();
+        renderIssuedActions(view, command);
     }
 
     async function openCommandWorkspace(bot, tab = 'inventory', fromOverview = false, showCommands = false) {
@@ -4648,6 +4752,12 @@
         commandWaitBank.disabled = true;
         commandCancelQueued.hidden = true;
         commandRunNow.hidden = true;
+        commandStop.hidden = true;
+        commandEditBack.hidden = true;
+        commandEditTitle.hidden = true;
+        commandIssued.hidden = true;
+        commandComposer.hidden = true;
+        commandSubmit.hidden = false;
         commandStatus.textContent = 'Loading command status…';
         clearTimeout(refresh);
         commandDialog.showModal();
@@ -4658,6 +4768,8 @@
             const data = await request(view.path);
             if (view !== commandView || version !== commandVersion) return;
             canRunCommandNow = data.canRunNow === true;
+            canEditCommand = data.canEditCommand === true;
+            canStopCommand = data.canStopCommand === true;
             maxCommandSteps = data.maxCommandSteps || 0;
             setBankQueueAvailability(data.canQueueAtBank === true);
             setTravelAvailability(data.canTravel === true);
@@ -4696,6 +4808,20 @@
         if (!view?.command || view.writing || commandCancelQueued.hidden || commandCancelQueued.disabled) return;
         await writeCommand(view, { action: 'cancel-queued', commandId: view.command.id });
     });
+    commandStop.addEventListener('click', async () => {
+        const view = commandView;
+        if (!view?.command || view.writing || commandStop.hidden || commandStop.disabled) return;
+        await writeCommand(view, { action: 'stop-command', commandId: view.command.id });
+    });
+    commandEditBack.addEventListener('click', () => {
+        const view = commandView;
+        if (!view || view.writing) return;
+        const position = view.editing?.position;
+        view.editing = undefined;
+        resetCommandDraft();
+        showCommand(view, view.command);
+        commandIssuedActions.querySelector('details[data-position="' + position + '"] summary')?.focus();
+    });
     commandRunNow.addEventListener('click', async () => {
         const view = commandView;
         const record = view?.command;
@@ -4711,10 +4837,15 @@
         commandWaitBank.disabled = true;
         commandCancelQueued.disabled = true;
         commandRunNow.disabled = true;
+        commandStop.disabled = true;
         try {
             const { command } = await request(view.path, payload);
             acceptCommand(command);
             view.writing = false;
+            if (view === commandView && payload.action === 'edit-command-step') {
+                view.editing = undefined;
+                resetCommandDraft();
+            }
             if (view === commandView && view.staged.length && (payload.action === 'sequence' || 'items' in payload || payload.action === 'travel')) {
                 view.staged = [];
                 resetCommandDraft();
@@ -4724,10 +4855,7 @@
         } catch (error) {
             view.writing = false;
             if (view === commandView) {
-                commandSubmit.disabled = !error.status || commandIsActive(view.command);
-                updateActionButtons();
-                commandWaitBank.disabled = commandWaitField.hidden || commandSubmit.disabled;
-                commandRunNow.disabled = true;
+                showCommand(view, view.command);
                 commandStatus.textContent = error.message;
             }
             refreshCommands();
@@ -4770,6 +4898,12 @@
         event.preventDefault();
         if (!commandView || commandSubmit.disabled) return;
         const view = commandView;
+        if (view.editing) {
+            if (!commandForm.reportValidity()) return;
+            const { id, position, revision } = view.editing;
+            void writeCommand(view, { action: 'edit-command-step', commandId: id, position, revision, command: readCommandDraft() });
+            return;
+        }
         const hasDraft = [...commandForm.querySelectorAll('input:not(:disabled)')].some(input =>
             input !== commandWaitBank && !commandStaged.contains(input) && (input.type === 'checkbox' ? input.checked : !!input.value.trim()));
         const includeDraft = !view.staged.length || hasDraft;

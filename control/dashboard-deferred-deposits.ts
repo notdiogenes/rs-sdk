@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { hostedBotState } from './hosted-bot';
 import { isSafeTaskUpdateState } from './task-update-safety';
 import { nearbyCommandBank } from './bank-locations';
-import type { BankCommand, CommandRecord, CommandStep } from './dashboard-commands';
+import { replaceCommandSettings, type BankCommand, type CommandRecord, type CommandStep, type FleetCommand } from './dashboard-commands';
 import type { RuntimeCall } from './dashboard-runtime-transport';
 
 export type { CommandStep } from './dashboard-commands';
@@ -12,7 +12,7 @@ export type BankQueueRecord = CommandRecord & {
     waitingForBank?: true;
     bankQueueLocked?: true;
 };
-type QueueEntry = BankQueueRecord & { steps?: CommandStep[]; dispatchKey?: string };
+type QueueEntry = BankQueueRecord & { dispatchKey?: string };
 type Row = { data: string; dispatching: number };
 type Commands = { bot: string; command: BankQueueRecord }[];
 const submissionTimeout = 120_000;
@@ -46,8 +46,9 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
     async function enqueueSteps(bot: string, steps: CommandStep[], sequence: boolean): Promise<BankQueueRecord> {
         if (await call('commandBusy', bot)) throw new Error('This bot already has a temporary command.');
         const id = crypto.randomUUID();
-        const record = queued({ bot, id, command: steps[0]!.command, status: 'waiting', message: '',
-            ...(sequence && { steps, sequence: { id, position: 1, total: steps.length } }) }, steps[0]!);
+        const record = queued({ bot, id, command: steps[0]!.command, status: 'waiting', message: '', steps,
+            editRevision: crypto.randomUUID(), issuedAt: Date.now(),
+            ...(sequence && { sequence: { id, position: 1, total: steps.length } }) }, steps[0]!);
         const saved = store(db => db.run(`INSERT INTO deferred_deposit (bot, id, data) VALUES (?, ?, ?)
             ON CONFLICT(bot) DO UPDATE SET id = excluded.id, data = excluded.data, dispatching = 0
             WHERE json_extract(deferred_deposit.data, '$.status') NOT IN ('waiting', 'running')`,
@@ -56,7 +57,7 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
         return publicRecord(record);
     }
 
-    function publicRecord({ steps: _steps, dispatchKey: _dispatchKey, ...record }: QueueEntry): BankQueueRecord {
+    function publicRecord({ dispatchKey: _dispatchKey, ...record }: QueueEntry): BankQueueRecord {
         return record;
     }
 
@@ -79,6 +80,47 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
             message: record.sequence ? 'Remaining actions cancelled.' : `Queued ${action} cancelled.` };
     }
 
+    function editStep(bot: string, id: string, position: number, command: FleetCommand, revision?: string) {
+        const row = read(bot);
+        const record = row && JSON.parse(row.data) as QueueEntry;
+        if (!row || !record || record.id !== id || row.dispatching || record.status !== 'waiting' || record.stopping) {
+            throw new Error('The queue changed. Reopen the action before editing.');
+        }
+        if (record.editRevision !== revision) throw new Error('The action settings changed. Reopen the action before editing.');
+        const current = record.sequence?.position ?? 1;
+        const steps = record.steps ?? [{ command: record.command, waitForBank: record.waitingForBank }];
+        const step = steps[position - 1];
+        if (!step || position < current) throw new Error('This action has already started or finished.');
+        const replacement = { ...step, command: replaceCommandSettings(step.command, command) };
+        const updated = { ...record, steps: steps.with(position - 1, replacement), editRevision: crypto.randomUUID(),
+            command: position === current ? replacement.command : record.command };
+        if (!replace(row, updated)) throw new Error('The queue changed. Reopen the action before editing.');
+        return publicRecord(updated);
+    }
+
+    async function stop(bot: string, id: string) {
+        const row = read(bot);
+        const record = row && JSON.parse(row.data) as QueueEntry;
+        if (!row || !record || record.id !== id || !active(record)) throw new Error('This command is no longer active.');
+        if (row.dispatching) {
+            const current = await call('command', bot);
+            if (current && matches(record, current) && active(current) && !current.resuming) {
+                return call('stopCommand', bot, current.id);
+            }
+            if (current && matches(record, current)) throw new Error('This command is no longer active.');
+        }
+        const stopped: QueueEntry = { ...record, ...(row.dispatching ? { stopping: true, message: 'Stop requested.' }
+            : { status: 'stopped', waitingForBank: undefined, message: 'Stopped before starting.' }) };
+        if (!replace(row, stopped, row.dispatching)) throw new Error('The queue changed. Check its current status before stopping.');
+        return publicRecord(stopped);
+    }
+
+    function mergedSteps(record: QueueEntry, current: CommandRecord) {
+        if (!current.steps || record.sequence && !current.sequence) return record.steps;
+        if (!current.sequence) return current.steps;
+        return [...(record.steps ?? []).slice(0, current.sequence.total - current.steps.length), ...current.steps];
+    }
+
     function merge(commands: Commands, rows = list()): Commands {
         const byBot = new Map(commands.map(entry => [entry.bot.toLowerCase(), entry]));
         for (const row of rows) {
@@ -91,19 +133,22 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
                     byBot.set(key, { bot: record.bot, command: { ...record, bankQueueLocked: true } });
                 } else if (current.sequence) {
                     byBot.set(key, { bot: record.bot, command: { ...current,
+                        steps: mergedSteps(saved, current),
+                        ...(saved.stopping && active(current) && { stopping: true as const, message: 'Stop requested.' }),
                         ...(current.status === 'waiting' && record.waitingForBank && { bankQueueLocked: true as const }) } });
                 } else if (record.sequence || active(current) && record.waitingForBank) {
-                    byBot.set(key, { bot: record.bot, command: { ...current, sequence: record.sequence,
+                    byBot.set(key, { bot: record.bot, command: { ...current, sequence: record.sequence, steps: record.steps,
                         ...(!active(current) && { status: 'waiting' as const }),
                         ...((record.waitingForBank || !active(current)) && { bankQueueLocked: true as const }) } });
                 } else if (!active(current)) remove(record.bot, record.id);
                 continue;
             }
-            if (active(current) || (!active(saved) && current && !matches(saved, current))) continue;
+            if (active(current) || (!active(saved) && current && !matches(saved, current) &&
+                (current.issuedAt ?? 0) >= (saved.issuedAt ?? 0))) continue;
             if (row.dispatching && active(saved)) {
                 const submitting = Date.now() - row.dispatching < submissionTimeout;
                 record.bankQueueLocked = submitting ? true : undefined;
-                record.message = submitting ? 'Submitting the action.'
+                record.message = record.stopping ? 'Stop requested.' : submitting ? 'Submitting the action.'
                     : 'Submission could not be confirmed. Check command history before retrying.';
             }
             byBot.set(key, { bot: record.bot, command: record });
@@ -130,27 +175,46 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
             const { bot, id } = record;
             if (row.dispatching) {
                 const current = await call('command', bot);
-                if (!current || !matches(record, current)) return;
+                if (!current || !matches(record, current)) {
+                    if (record.stopping && Date.now() - row.dispatching >= submissionTimeout) {
+                        replace(row, { ...record, stopping: undefined, waitingForBank: undefined, status: 'uncertain',
+                            message: 'Could not confirm that the runtime received the command or stopped it.' });
+                    }
+                    return;
+                }
+                if (record.stopping && active(current) && !current.stopping && !current.resuming) {
+                    await call('stopCommand', bot, current.id);
+                    return;
+                }
                 if (active(current) || await call('commandBusy', bot)) return;
-                if (record.waitingForBank && current.retryAtBank && !current.resumeFailed) {
-                    replace(row, queued(record, { command: record.command, waitForBank: true }));
+                if (record.stopping && current.retryAtBank) {
+                    replace(row, { ...record, stopping: undefined, waitingForBank: undefined,
+                        status: 'stopped', message: 'Stopped before starting.' });
+                    return;
+                }
+                if (record.waitingForBank && current.retryAtBank && !current.resumeFailed && !record.stopping) {
+                    replace(row, queued({ ...record, steps: mergedSteps(record, current), editRevision: current.editRevision ?? record.editRevision },
+                        { command: current.command, waitForBank: true }));
                     return;
                 }
                 if (!record.sequence) { remove(bot, id); return; }
                 if (current.sequence) {
                     replace(row, { ...record, command: current.command, sequence: current.sequence, waitingForBank: undefined,
+                        steps: mergedSteps(record, current), editRevision: current.editRevision, stopping: undefined,
                         status: current.status, resumeFailed: current.resumeFailed, message: current.message });
                     return;
                 }
                 // A sequence submitted by an older supervisor may already have one action in flight.
                 const { position, total } = record.sequence;
                 const succeeded = current.status === 'succeeded' && !current.resumeFailed;
-                const next = succeeded ? record.steps?.[position] : undefined;
+                const next = succeeded && !record.stopping ? record.steps?.[position] : undefined;
                 if (next) {
                     replace(row, queued({ ...record, sequence: { ...record.sequence, position: position + 1 } }, next));
                 } else {
-                    replace(row, { ...record, waitingForBank: undefined, status: current.status, resumeFailed: current.resumeFailed,
-                        message: succeeded ? `Completed all ${total} actions.` : current.message +
+                    replace(row, { ...record, waitingForBank: undefined, stopping: undefined,
+                        status: record.stopping && position < total && succeeded ? 'stopped' : current.status,
+                        resumeFailed: current.resumeFailed,
+                        message: succeeded ? record.stopping && position < total ? 'Stopped remaining actions.' : `Completed all ${total} actions.` : current.message +
                             (position < total ? ' Remaining actions skipped.' : '') });
                 }
                 return;
@@ -181,16 +245,21 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
                     error.message.endsWith('needs a running activity with an available safe checkpoint.') ||
                     ((record.sequence || record.waitingForBank) && error.message === 'Incompatible Fleet Desk runtime operation.'))) {
                     // These rejections, including those from older runtimes, happen before execution.
-                    replace({ data: JSON.stringify(dispatch), dispatching }, record.sequence &&
-                        error.message === 'Incompatible Fleet Desk runtime operation.'
-                        ? { ...record, message: 'Restart the Fleet Desk bot runtime to run this sequence.' } : record);
+                    const pending = read(bot);
+                    const saved = pending && JSON.parse(pending.data) as QueueEntry;
+                    if (pending && saved?.dispatchKey === dispatch.dispatchKey) {
+                        replace(pending, saved.stopping ? { ...saved, stopping: undefined, waitingForBank: undefined,
+                            status: 'stopped', message: 'Stopped before starting.' } : record.sequence &&
+                            error.message === 'Incompatible Fleet Desk runtime operation.'
+                            ? { ...record, message: 'Restart the Fleet Desk bot runtime to run this sequence.' } : record);
+                    }
                 }
             }
         }));
     }
 
     return {
-        enqueue, cancel, merge, poll,
+        enqueue, cancel, merge, poll, editStep, stop,
         enqueueSequence: (bot: string, steps: CommandStep[]) => enqueueSteps(bot, steps, true),
         pending(bot: string) {
             const row = read(bot);

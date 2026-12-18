@@ -24,6 +24,7 @@ import { dashboardRoster, type BotProfile } from './dashboard-roster';
 import { dashboardControlModes, type ControlMode } from './dashboard-control-mode';
 import { dashboardCommands, type CommandSequence, type CommandStep, type FleetCommand } from './dashboard-commands';
 import { executeFleetCommand } from './dashboard-command-actions';
+import { abortable } from '../sdk/execution-context';
 import type { DashboardGameServer } from './dashboard-game-server';
 
 export type Bot = {
@@ -233,11 +234,11 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
             let toolkitPlannerSocket: string | null = null;
             if (!bankOnly && pathfinding) {
                 execution.log('Checking that the shared pathfinder is ready.');
-                await pathfinding.ensureReady();
-                toolkitPlannerSocket = await pathfinding.toolkit?.socketFor(revision).catch(error => {
+                await abortable(pathfinding.ensureReady(), execution.signal);
+                toolkitPlannerSocket = await abortable(pathfinding.toolkit?.socketFor(revision).catch(error => {
                     console.error('[fleet-toolkit-planner] Could not compare command and planner releases.', error);
                     return undefined;
-                }) ?? null;
+                }) ?? Promise.resolve(undefined), execution.signal) ?? null;
             }
             return executeFleetCommand(command, profiles, execution, { pathfindingSocket: pathfinding?.socket, toolkitPlannerSocket, bankOnly, runtimeDir });
         }, sequence);
@@ -672,7 +673,8 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     }, 15 * 60_000).unref();
 
     const commandOperations = { supportsTravel: true as const, latest: commands.latest, busy: commands.busy, list: commands.list,
-        runNow: commands.runNow, submit: submitCommand, submitSteps: submitCommandSteps };
+        runNow: commands.runNow, submit: submitCommand, submitSteps: submitCommandSteps, editStep: commands.editStep,
+        stop: commands.stopCommand };
     const apiRuntime = {
         runtimeGroups: {
             store: groupStore,

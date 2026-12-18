@@ -357,6 +357,72 @@ test('a later bank-only action cannot retry the sequence after travel has succee
     } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('editing the upcoming trade during travel changes the action that executes', async () => {
+    const dir = mkdtempSync(join(process.cwd(), '.fleet-sequence-test-'));
+    const travelFinished = Promise.withResolvers<void>();
+    const tradeFinished = Promise.withResolvers<void>();
+    const acted: FleetCommand[] = [];
+    try {
+        const commands = dashboardCommands(dir);
+        const visit = { action: 'travel', x: 3012, y: 3355 } as const;
+        const sequence = { id: crypto.randomUUID(), position: 1, total: 2 };
+        const order = commands.submitSteps([{ command: visit }, { command: trade }],
+            [{ name: 'A Bohemian', hold: (_signal, run) => run() }, { name: 'A Vagrant', hold: (_signal, run) => run() }],
+            async ({ command }) => {
+                acted.push(command);
+                await (command.action === 'travel' ? travelFinished.promise : tradeFinished.promise);
+                return { status: 'succeeded', message: 'Verified.' };
+            }, sequence);
+        const revision = order.editRevision;
+        await until(() => acted.length === 1);
+        expect(() => commands.editStep('A Bohemian', order.id, 1, visit, revision)).toThrow('already started');
+        expect(() => commands.editStep('A Vagrant', order.id, 2, trade, revision)).toThrow('no longer be edited');
+        expect(() => commands.editStep('A Bohemian', order.id, 2, { ...trade, partner: 'A Pirate' }, revision)).toThrow('fixed');
+        const edited = { ...trade, bankRecipientItems: true } as const;
+        commands.editStep('A Bohemian', order.id, 2, edited, revision);
+        expect(commands.latest('A Vagrant')?.steps?.[1]?.command).toEqual(edited);
+        expect(() => commands.editStep('A Bohemian', order.id, 2, trade, revision)).toThrow('settings changed');
+        travelFinished.resolve();
+        await until(() => acted.length === 2);
+        expect(acted[1]).toEqual(edited);
+        expect(() => commands.editStep('A Bohemian', order.id, 2, trade, commands.latest('A Bohemian')?.editRevision))
+            .toThrow('already started');
+        tradeFinished.resolve();
+        await until(() => !commands.busy('A Bohemian'));
+        expect(commands.latest('A Bohemian')?.steps?.[1]?.command).toEqual(edited);
+    } finally { travelFinished.resolve(); tradeFinished.resolve(); rmSync(dir, { recursive: true, force: true }); }
+});
+
+test.each([false, true])('stopping a queue releases participants and skips trade (travel started: %s)', async travelStarted => {
+    const dir = mkdtempSync(join(process.cwd(), '.fleet-sequence-test-'));
+    const reached: string[] = [];
+    try {
+        const commands = dashboardCommands(dir);
+        const order = commands.submitSteps([{ command: { action: 'travel', x: 3012, y: 3355 } }, { command: trade }], [
+            { name: 'A Bohemian', async hold(signal, run) {
+                if (!travelStarted) {
+                    await new Promise(resolve => signal.addEventListener('abort', resolve, { once: true }));
+                    signal.throwIfAborted();
+                }
+                await run();
+                reached.push('sender resumed');
+            } },
+            { name: 'A Vagrant', async hold(_signal, run) { await run(); reached.push('recipient resumed'); } },
+        ], async ({ command }, { signal }) => {
+            reached.push(command.action);
+            await new Promise(resolve => signal!.addEventListener('abort', resolve, { once: true }));
+            signal!.throwIfAborted();
+            throw new Error('The command should have stopped.');
+        }, { id: crypto.randomUUID(), position: 1, total: 2 });
+        if (travelStarted) await until(() => reached.includes('travel'));
+        expect(commands.stopCommand('A Bohemian', order.id)?.stopping).toBe(true);
+        await until(() => !commands.busy('A Bohemian') && !commands.busy('A Vagrant'));
+        expect(commands.latest('A Bohemian')).toMatchObject({ status: 'stopped', sequence: { position: 1 },
+            message: 'Stopped by request. Remaining actions skipped.' });
+        expect(reached.sort()).toEqual(travelStarted ? ['recipient resumed', 'sender resumed', 'travel'] : ['recipient resumed']);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('Run now interrupts both participants of the exact waiting command and reports progress', async () => {
     const dir = mkdtempSync(join(process.cwd(), '.fleet-command-test-'));
     try {
@@ -469,14 +535,15 @@ test.each([true, false])('opt-in trade makes verified room before opening (depos
 });
 
 test.each([[500, 'surface'], [175, 'surface'], [0, 'surface'], [500, 'essence mine']] as const)(
-    'the trade takes place at the receiver bank with %i noted sharks initially carried from the %s', async (carried, start) => {
+    'the trade chooses the meeting bank with %i noted sharks initially carried from the %s', async (carried, start) => {
     const log: string[] = [];
     const diagnostics: { message: string; actor?: string }[] = [];
     const note = { id: 386, name: 'Shark', slot: 0, count: 500 };
     const giverInventory: (typeof note)[] = carried > 0 ? [{ ...note, count: carried }] : [];
     const bankStock = { ...note, id: 385, count: 500 - carried };
     const recipientInventory = Array.from({ length: 28 }, (_, id) => ({ id, count: 1 }));
-    const bankVisit = carried < 500 ? ['sender opened the bank', 'sender closed the bank'] : [];
+    const senderBanks = carried < 500;
+    const bankVisit = senderBanks ? ['sender opened the bank', 'sender closed the bank'] : [];
     const withdrawal = carried < 500 ? ['sender opened the bank', `withdrew ${500 - carried} noted sharks`, 'sender closed the bank'] : [];
     const fixture = (name: string, sending: boolean, worldX: number) => {
         const underground = sending && start === 'essence mine';
@@ -489,7 +556,7 @@ test.each([[500, 'surface'], [175, 'surface'], [0, 'surface'], [500, 'essence mi
                 getState: () => state,
                 getStateAge: () => 0,
                 getInventory: () => sending ? giverInventory : recipientInventory,
-                findNearbyPlayer: () => log.includes('sender reached the bank') ? { distance: 1 } : null,
+                findNearbyPlayer: () => log.includes('meeting bank reached') ? { distance: 1 } : null,
                 async waitForCondition(ready: (snapshot: typeof state) => boolean) { expect(ready(state)).toBe(true); },
             },
             bot: {
@@ -504,11 +571,12 @@ test.each([[500, 'surface'], [175, 'surface'], [0, 'surface'], [500, 'essence mi
                     log.push(`withdrew ${quantity} noted sharks`);
                 },
                 async travelTo(destination: { x: number; z: number; level: number }, options: { tolerance: number }) {
-                    expect(destination).toEqual({ x: 3200, z: 3300, level: 0 });
+                    expect(sending).toBe(!senderBanks);
+                    expect(destination).toEqual({ x: senderBanks ? 3103 : 3200, z: 3300, level: 0 });
                     expect(options.tolerance).toBe(1);
-                    expect(log).toEqual([...withdrawal, 'receiver opened the bank', 'receiver closed the bank']);
+                    expect(log).toEqual(senderBanks ? withdrawal : ['receiver opened the bank', 'receiver closed the bank']);
                     if (underground) expect(state.player).toEqual({ worldX: 2926, worldZ: 4818, level: 0 });
-                    log.push('sender reached the bank');
+                    log.push('meeting bank reached');
                     return { success: true };
                 },
                 async trade(_partner: RegExp, options: { accept(offer: typeof note[]): boolean }) {
@@ -537,13 +605,78 @@ test.each([[500, 'surface'], [175, 'surface'], [0, 'surface'], [500, 'essence mi
         log.length = 0;
     }
     await expect(run()).resolves.toMatchObject({ status: 'succeeded' });
-    expect(log).toEqual([...withdrawal, 'receiver opened the bank', 'receiver closed the bank', 'sender reached the bank',
+    expect(log).toEqual([...(senderBanks ? withdrawal : ['receiver opened the bank', 'receiver closed the bank']), 'meeting bank reached',
         'A Bohemian traded', 'A Vagrant traded']);
-    expect(diagnostics).toContainEqual({ actor: 'A Vagrant', message: 'Trade meeting point at (3200, 3300) on floor 0.' });
+    expect(diagnostics).toContainEqual(senderBanks
+        ? { actor: 'A Bohemian', message: 'Trade meeting point at (3103, 3300) on floor 0.' }
+        : { actor: 'A Vagrant', message: 'Trade meeting point at (3200, 3300) on floor 0.' });
     expect(diagnostics).toContainEqual({ actor: 'A Bohemian', message: 'Trade action succeeded · Traded · Gave 500 × item 386 · received none' });
     expect(diagnostics).toContainEqual({ actor: 'A Vagrant', message: 'Trade action succeeded · Traded · Gave none · received 500 × item 386' });
     if (carried < 500) expect(diagnostics).toContainEqual({ actor: 'A Bohemian',
         message: `Verified withdrawal of ${500 - carried} × Shark (inventory item 386, count ${carried} to 500).` });
+});
+
+test('a sender withdrawing at Falador keeps the meeting there when the recipient must bank one item', async () => {
+    const falador = { worldX: 3011, worldZ: 3355, level: 0 };
+    const recipientTile = { worldX: 2834, worldZ: 3331, level: 1 };
+    const coins = { id: 995, name: 'Coins', slot: 0, count: 7_300_000 };
+    const giverInventory = [{ ...coins, count: 996 }];
+    const recipientInventory = Array.from({ length: 28 }, (_, slot) => ({ id: 1436 + slot, name: slot ? 'Carried item' : 'Rune essence', slot, count: 1 }));
+    const events: string[] = [];
+    const diagnostics: string[] = [];
+    function client(name: string, giver: boolean) {
+        const state = { ...tradeObservation, player: { ...(giver ? falador : recipientTile) },
+            bank: { isOpen: false, items: giver ? [coins] : [recipientInventory[0]!] } };
+        return {
+            name,
+            sdk: {
+                getState: () => state, getStateAge: () => 0, getInventory: () => giver ? giverInventory : recipientInventory,
+                findNearbyPlayer: () => events.includes('recipient reached Falador') ? { distance: 1 } : null,
+                async waitForCondition(check: (snapshot: typeof state) => boolean) { expect(check(state)).toBe(true); },
+            },
+            bot: {
+                async travelTo(tile: { x: number; z: number; level: number }) {
+                    expect(giver).toBe(false);
+                    expect(tile).toEqual({ x: falador.worldX, z: falador.worldZ, level: falador.level });
+                    if (state.player.level === 1) {
+                        Object.assign(state.player, { worldX: 3048, worldZ: 3232, level: 0 });
+                        events.push('recipient landed at Port Sarim');
+                        return { success: false, message: 'Gangplank landing was not confirmed.' };
+                    }
+                    Object.assign(state.player, falador);
+                    events.push('recipient reached Falador');
+                    return { success: true };
+                },
+                async openBank() {
+                    expect(state.player).toEqual(falador);
+                    events.push(name + ' opened Falador bank');
+                    state.bank.isOpen = true;
+                    return { success: true };
+                },
+                async closeBank() { state.bank.isOpen = false; return { success: true }; },
+                async depositItem(item: typeof coins, quantity: number) {
+                    expect([item.name, quantity]).toEqual(['Rune essence', 1]);
+                    recipientInventory.shift();
+                    events.push('banked one rune essence');
+                    return { success: true, message: 'Deposited.' };
+                },
+                async withdrawItem(_item: typeof coins, quantity: number) {
+                    expect(quantity).toBe(7_299_004);
+                    giverInventory[0] = coins;
+                },
+                async trade(_partner: RegExp, options: { accept(offer: typeof coins[]): boolean }) {
+                    expect(options.accept(giver ? [] : [coins])).toBe(true);
+                    return { success: true, message: 'Traded.', gave: giver ? [coins] : [], received: giver ? [] : [coins] };
+                },
+            },
+        } as unknown as Parameters<typeof runFleetTrade>[0];
+    }
+    await expect(runFleetTrade(client('A Vagabond', true), client('A Pirate', false), [{ item: '995', quantity: coins.count, noted: false }],
+        { notes: new Map(), stackable: new Set([995]) }, () => {}, () => {}, true, message => diagnostics.push(message)))
+        .resolves.toMatchObject({ status: 'succeeded' });
+    expect(events).toEqual(['A Vagabond opened Falador bank', 'recipient landed at Port Sarim', 'recipient reached Falador',
+        'A Pirate opened Falador bank', 'banked one rune essence']);
+    expect(diagnostics).toContain('Trade meeting point at (3011, 3355) on floor 0.');
 });
 
 test('trade diagnostics preserve each client view when the partner check times out', async () => {

@@ -485,8 +485,13 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     </section>
     <form id="command-form" class="workspace-builder" novalidate>
       <div class="workspace-builder-header"><h3>Command sequence</h3><p id="command-staged-count" aria-live="polite"></p></div>
+      <section id="command-issued" aria-labelledby="command-issued-title" hidden>
+        <h4 id="command-issued-title">Issued actions</h4>
+        <ol id="command-issued-actions"></ol>
+      </section>
       <ol id="command-staged-actions" aria-label="Actions to send" hidden></ol>
-      <div class="workspace-composer">
+      <div class="workspace-composer" id="command-composer">
+        <h4 id="command-edit-title" tabindex="-1" hidden></h4>
         <label>Action <select id="command-action"><option value="deposit">Deposit at bank</option><option value="withdraw">Withdraw from bank</option><option value="trade">Trade with a bot</option><option value="travel" id="command-travel-option" hidden disabled>Travel to</option></select></label>
         <div id="command-travel-fields" hidden>
           <label>Bank preset <select id="command-travel-bank" disabled><option value="">Custom coordinates</option>${[...travelBankPresets]
@@ -515,6 +520,8 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
       <div class="workspace-footer">
         <p>Actions run in order after the bots reach safe checkpoints. Their activities resume when the sequence ends.</p>
         <div class="workspace-submit-actions">
+          <button type="button" id="command-stop" hidden>Stop</button>
+          <button type="button" id="command-edit-back" hidden>Back to actions</button>
           <button type="button" id="command-cancel-queued" hidden>Cancel queued deposit</button>
           <button type="button" id="command-run-now" hidden>Run now</button>
           <button type="submit" id="command-submit" class="workspace-primary">Review &amp; send</button>

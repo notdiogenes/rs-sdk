@@ -72,6 +72,14 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
                 return deposits ? deposits.merge(commands) : commands;
             },
             runNow: (bot, id) => call('runCommandNow', bot, id),
+            async editStep(bot, id, position, command, revision) {
+                if ((await call('command', bot))?.id === id || !deposits) return call('editCommandStep', bot, id, position, command, revision);
+                return deposits.editStep(bot, id, position, command, revision);
+            },
+            async stop(bot, id) {
+                if ((await call('command', bot))?.id === id || !deposits) return call('stopCommand', bot, id);
+                return deposits.stop(bot, id);
+            },
             submit: async (profile, command) => {
                 if (deposits?.pending(profile.name)) {
                     throw new Error('Cancel the queued actions before sending a new command.');
