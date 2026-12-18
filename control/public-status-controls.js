@@ -4419,7 +4419,7 @@
             if (!monitor) continue;
             const bot = card.dataset.name;
             const record = latestCommands.get(bot);
-            const visible = !!record;
+            const visible = commandIsActive(record);
             setHidden(monitor, !visible);
             if (!visible) continue;
             monitor.dataset.status = record.status;

@@ -189,8 +189,8 @@ for the action and logs it out afterward. A **Wait for bank** action remains
 queued until Fleet Desk observes a usable bank near the bot. A plan keeps its step
 and credited time. Banking tries a
 visible bank first, then the closest known ground-floor banks. Each participating
-bot's card shows command progress after the dialog closes and opens the latest
-issued actions and result.
+bot's card shows progress while a command is active or the prior activity is
+resuming. Open **Temporary command** to review the last issued actions and result.
 Select **Run now** on a
 waiting command to stop the participating activities immediately and attempt the
 command with fresh game state. An interrupted command is never replayed automatically.
