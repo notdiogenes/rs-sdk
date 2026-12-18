@@ -1,0 +1,986 @@
+{
+  "kind": "seeded native Bait interaction probe",
+  "candidate": "fd247bb81b63593c8b9dee66d2ee8be8176bcc74",
+  "serverTree": "4e74c8fd4e16fcf1a749da85fbe4dc23a499d630",
+  "bun": "1.3.14",
+  "python": "3.12.16",
+  "tickMs": 400,
+  "journalStage": 1,
+  "freshGatePasses": 0,
+  "fixtures": [
+    {
+      "spot": [
+        2750,
+        9533,
+        0
+      ],
+      "reachable": false,
+      "dispatched": true,
+      "before": {
+        "tick": 11,
+        "tile": [
+          2751,
+          9532,
+          0
+        ],
+        "lifeId": 1,
+        "animation": -1,
+        "raw": 0,
+        "bait": 1,
+        "rod": 1,
+        "points": 55
+      },
+      "frames": [
+        {
+          "tick": 12,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 13,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": 622,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 14,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 15,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 16,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 17,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 18,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": 623,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 19,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 20,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 21,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 22,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 23,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": 623,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 24,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 25,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 26,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 27,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 28,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": 623,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 29,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 30,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 31,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 32,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 33,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": 623,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 34,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 35,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 36,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 37,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 38,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": 623,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 39,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 40,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 41,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 42,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 43,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": 623,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 44,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 45,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 46,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 47,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 48,
+          "tile": [
+            2751,
+            9532,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 1,
+          "bait": 0,
+          "rod": 1,
+          "points": 55
+        }
+      ],
+      "after": {
+        "tick": 48,
+        "tile": [
+          2751,
+          9532,
+          0
+        ],
+        "lifeId": 1,
+        "animation": -1,
+        "raw": 1,
+        "bait": 0,
+        "rod": 1,
+        "points": 55
+      }
+    },
+    {
+      "spot": [
+        2750,
+        9534,
+        0
+      ],
+      "reachable": false,
+      "dispatched": true,
+      "before": {
+        "tick": 11,
+        "tile": [
+          2749,
+          9535,
+          0
+        ],
+        "lifeId": 1,
+        "animation": -1,
+        "raw": 0,
+        "bait": 1,
+        "rod": 1,
+        "points": 55
+      },
+      "frames": [
+        {
+          "tick": 12,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 13,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": 622,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 14,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 15,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 16,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 17,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 18,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": 623,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 19,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 20,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 21,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 22,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 23,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": 623,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 24,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 25,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 26,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 27,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 28,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": 623,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 29,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 30,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 31,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 32,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 33,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": 623,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 34,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 35,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 36,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 37,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 0,
+          "bait": 1,
+          "rod": 1,
+          "points": 55
+        },
+        {
+          "tick": 38,
+          "tile": [
+            2749,
+            9535,
+            0
+          ],
+          "lifeId": 1,
+          "animation": -1,
+          "raw": 1,
+          "bait": 0,
+          "rod": 1,
+          "points": 55
+        }
+      ],
+      "after": {
+        "tick": 38,
+        "tile": [
+          2749,
+          9535,
+          0
+        ],
+        "lifeId": 1,
+        "animation": -1,
+        "raw": 1,
+        "bait": 0,
+        "rod": 1,
+        "points": 55
+      }
+    }
+  ]
+}

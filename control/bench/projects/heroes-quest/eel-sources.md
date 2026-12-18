@@ -52,6 +52,8 @@ The #201 offline collision check on `bf8a341` tested every tile in each spot's 3
 | (2750, 9533, 0) | 10, 3 | (2751, 9532, 0) | `false` |
 | (2750, 9534, 0) | 10, 0 | (2749, 9535, 0) | `false` |
 
+The native Bait probes succeeded from both diagonals. The client scan returned `reachable: false`, while the engine's approach interaction accepted the Bait action. Each disposable account used one bait, gained one eel, retained the rod and stayed on the seeded tile and life. The spot at (2750, 9533) produced the eel at tick 48 and the spot at (2750, 9534) at tick 38. Access from the dungeon entrance and return still require separate proof. [Native probe observations](evidence/eel-fish-201-underground-bait-probe.json) · [Approach interaction](../../../../server/engine/src/engine/entity/Player.ts#L1293-L1325)
+
 ## Reproducing the static check
 
 From the repository root at 3e71c9c502148211f63162df9d198a967b346b02, run this [reachability query](../../../../sdk/navgrid/reach.ts#L117-L128). The [planner’s limitations](../../../../sdk/navgrid/reach.ts#L1-L18) apply. Compare IDs only within one run.

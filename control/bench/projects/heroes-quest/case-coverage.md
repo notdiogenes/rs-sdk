@@ -4,7 +4,7 @@
 
 | Scope | Matched / distinct | Pass | Expected refusal | Failed only | Untried | Item sources matched | Saves ready / planned | Missing setup |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Individual stages (46) | 231/1,803 | 218 | 13 | 4 | 1,568 | 57/1,167 | 1,023/1,803 | 780 |
+| Individual stages (46) | 236/1,803 | 223 | 13 | 4 | 1,563 | 62/1,167 | 1,023/1,803 | 780 |
 | Adjacent pairs (53) | 26/1,052 | 26 | 0 | 0 | 1,026 | 2/470 | 472/1,052 | 580 |
 | End-to-end (1) | 1/2 | 1 | 0 | 0 | 1 | — | 2/2 | 0 |
 
@@ -17,7 +17,7 @@
 - **ice-gloves** · [queen-minimum-prayer](evidence/ice-gloves-prayer2.json) · no matching result
 - **eel-oil** · [oil-death-total-empty](evidence/eel-oil-201-campaign-239622659381195.json) · no matching result
 - **eel-oil** · [oil-death-partial-empty](evidence/eel-oil-201-campaign-239622659381195.json) · no matching result
-- **eel-fish** · [eel-2148-lava-maze](evidence/eel-fish-maze1.json) · no matching result
+- **eel-fish** · [eel-2148-refish](evidence/eel-fish-201-2014518-refish-first.json) · no matching result
 
 ## Individual stages
 
@@ -39,7 +39,7 @@
 | `eel-jail` | 2/20 | 2 | 0 | 0 | 18 | 1/4 | 20/20 | 0 | [Receipt](evidence/eel-jail-route193.json) |
 | `eel-key` | 2/21 | 2 | 0 | 0 | 19 | 1/5 | 21/21 | 0 | [Receipt](evidence/eel-key-route193.json) |
 | `eel-gate` | 17/17 | 17 | 0 | 0 | 0 | 1/1 | 17/17 | 0 | [Receipt](evidence/eel-gate-201-221144321235106.json) |
-| `eel-fish` | 1/45 | 1 | 0 | 1 | 43 | 0/31 | 20/45 | 25 | [Receipt](evidence/eel-fish-route193.json) |
+| `eel-fish` | 6/45 | 6 | 0 | 1 | 38 | 5/31 | 20/45 | 25 | [Receipt](evidence/eel-fish-201-2014518-bank.json) |
 | `eel-cook` | 1/20 | 1 | 0 | 0 | 19 | 0/5 | 20/20 | 0 | [Receipt](evidence/eel-cook-route193.json) |
 | `phoenix` | 1/91 | 1 | 0 | 0 | 90 | 0/80 | 11/91 | 80 | [Receipt](evidence/phoenix-route193.json) |
 | `phoenix-outbound` | 1/27 | 1 | 0 | 0 | 26 | 0/16 | 3/27 | 24 | [Receipt](evidence/phoenix-outbound-route193.json) |

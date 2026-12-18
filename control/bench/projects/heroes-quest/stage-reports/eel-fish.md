@@ -13,6 +13,21 @@ Campaign `2014518` ran targeted replays at 400 ms with Bun 1.3.14 and Python 3.1
 
 The verifier now uses the position of the final journal record in the trace. The regression uses two identical complete journal records and also checks that the final click requires a matching confirmation. [Verifier](../heroes_eel_finish.py) · [Test](../test_eel_finish.py)
 
+### Replays after the verifier correction
+
+The same campaign seed ran on local candidate `fd247bb`, with the verifier files published in [`3ebedbf`](https://github.com/notdiogenes/rs-sdk/commit/3ebedbf31dbd01d7da48b5be00943e3f7bd68e4d). Each exact replay earns zero fresh qualification passes.
+
+| Fixture | Seed | Observed result |
+| --- | --- | --- |
+| Held eel | `65750521246165` | Handoff at tick 43 and reload at (2889, 9767, 0) with one eel, one bait and the oily rod. [Receipt](../evidence/eel-fish-201-2014518-held.json) |
+| Banked eel | `152867953864432` | Withdrawal retry at tick 374, gain at 376 and handoff at 382. Reload at (2807, 3441, 0) with one eel, one bait and the oily rod. [Receipt](../evidence/eel-fish-201-2014518-bank.json) |
+| Held knife | `75741226199830` | Interrupted web cut retried at tick 28, catch at 157, returned at 207, verified 16 quiet ticks before handoff at 249. Reload at (3015, 3825, 0) with the knife, oily rod and one eel. [Receipt](../evidence/eel-fish-201-2014518-held-knife.json) |
+| Taverley replacement | `261436706626960` | First catch at tick 51, observed loss, and same-life replacement at 439. At tick 443 the cooking handoff still showed an open dialog, and the verifier stopped before reload. [Receipt](../evidence/eel-fish-201-2014518-refish-first.json) |
+
+### Underground Bait interaction probes
+
+Two disposable Revision 289 worlds at 400 ms used the Eel Fish stats and one bait. Each started on a walkable diagonal. The normal Bait interaction consumed the bait and granted one eel without moving or changing life, even though the client scan marked both targets unreachable. Access from the dungeon entrance, return, and controller handoff are pending. [Probe observations](../evidence/eel-fish-201-underground-bait-probe.json) · [Source review](../eel-sources.md#location-2630)
+
 ## Lava Maze recovery and checkpoint logout
 
 **[Maze1 failed](../evidence/eel-fish-maze1.json#L1-L5).** The controller returned with one raw eel and handed off to cooking. Checkpoint logout timed out during combat. The [receipt](../evidence/eel-fish-maze1.json#L370-L373) has no reloaded frame. This diagnostic earned zero fresh passes and leaves the [I02 source](../test-reports/I02.md) unverified on reload.
