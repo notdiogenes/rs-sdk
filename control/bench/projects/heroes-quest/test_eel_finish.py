@@ -186,8 +186,12 @@ class FinishCases(unittest.TestCase):
         ready = frame(13,'heroes-eel-cook-ready',next='black-arm',source='held',method='held',page=page,
                       count=1,itemId=2149,raw=0,consumed=0)
         receipt = dict(source='bank',itemId=2149,tick=7,before=1,after=0)
-        events = [take,kit,start,click,journal,ready]
+        first_click = dict(click,before=dict(tick=10))
+        events = [take,kit,start,first_click,journal.copy(),click,journal,ready]
         proof = bench.finish(cases.COOK,events,ready,[receipt],'black-arm')
+        self.assertEqual(proof['journal'],11)
+        with self.assertRaises(AssertionError):
+            bench.finish(cases.COOK,events[:6]+[ready],ready,[receipt],'black-arm')
         checks = {}
         bench.source_check(case,seed,[seed],proof,checks,{'I02':dict(gained=7)})
         self.assertEqual(checks['source-bank']['effect'],receipt)

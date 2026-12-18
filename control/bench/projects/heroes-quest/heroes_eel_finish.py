@@ -285,10 +285,11 @@ def finish(step,events,ready,receipts,gang):
     assert not end['dialog'] and end['modal']==-1
     assert 'entranan firebird feather - i now have one!' in text
     assert ('i now have a raw lava eel' if step==FISH else 'a cooked lava eel - i now have one!') in text
-    journal = named(span,'quest-journal-read')[-1]
+    journal_index = max(i for i,event in enumerate(span) if event['name']=='quest-journal-read')
+    journal = span[journal_index]
     assert journal['component']==7363 and journal['status']=='in-progress' and journal['outcome']=='complete'
     click = [p for p in ferry.actions(span,'clickComponent') if p['parameters']['componentId']==7363][-1]
-    assert span.index(click)<span.index(journal) and start['tick']<=click['before']['tick']<ready['tick']
+    assert any(event is click for event in span[:journal_index]) and start['tick']<=click['before']['tick']<ready['tick']
     result = dict(tick=ready['tick'],lifeId=life,source=source,itemId=item,count=1,observed=end,next=ready['next'],
                   page=ready['page'],journal=click['before']['tick'])
     if tile(start)[1]>9000 and (step==COOK or source=='bank'):
@@ -331,7 +332,7 @@ def finish(step,events,ready,receipts,gang):
             assert tile(origin)==tile(click['before'])==[3029,3852,0] and pack(origin)[2148]==1
             assert [retreat['x'],retreat['z'],0]==tile(end)==destination
             assert result['effect']['web'][-1]['tick']<=result['journal']<retreat['tick']
-            assert span.index(journal)<span.index(retreat)
+            assert journal_index<span.index(retreat)
             exit_path = span[span.index(retreat)+1:]
             landing = [e for e in named(exit_path,'heroes-eel-walk') if [e['x'],e['z'],0]==destination][-1]
             packet = [e for e in ferry.actions(exit_path[:exit_path.index(landing)],'walkTo')

@@ -1,5 +1,18 @@
 # Raw lava eel fishing
 
+## Issue #201 source replays
+
+Campaign `2014518` ran targeted replays at 400 ms with Bun 1.3.14 and Python 3.12.16. The unchanged candidate was [`bf8a341`](https://github.com/notdiogenes/rs-sdk/commit/bf8a34198dfeca707396c990854bd961883d1204). The replays earn zero fresh qualification passes.
+
+| Fixture | Seed | Observed result |
+| --- | --- | --- |
+| Taverley Bait | `233504674792435` | The confirmed Bait cast on NPC 800 was sent at tick 86, one eel gained at 90, cooking handoff at 94. Reload at (2889, 9767, 0) with one eel, the oily rod, zero bait, J1 and 55 QP. [Receipt](../evidence/eel-fish-201-2014518-taverley.json) |
+| Lava Maze replacement | `52361924838608` | Catches at ticks 171 and 340 on life one, with loss of the first eel between them. The controller returned west of the web, walked to (3015, 3825, 0), observed ticks 427–443 free of combat, and reloaded there with one eel, the knife, oily rod, zero bait, J1 and 55 QP. [Receipt](../evidence/eel-fish-201-2014518-lava-maze.json) |
+| Held eel | `65750521246165` | Cooking handoff at tick 55 with one eel and zero bait spent. Repeated identical journal confirmations caused a verifier assertion before reload. [Receipt](../evidence/eel-fish-201-2014518-held-before-fix.json) |
+| Banked eel | `152867953864432` | First withdrawal had no effect. Second withdrawal at tick 355 supplied the eel, followed by the cooking handoff at 361. Repeated identical journal confirmations caused a verifier assertion before reload. [Receipt](../evidence/eel-fish-201-2014518-bank-before-fix.json) |
+
+The verifier now uses the position of the final journal record in the trace. The regression uses two identical complete journal records and also checks that the final click requires a matching confirmation. [Verifier](../heroes_eel_finish.py) · [Test](../test_eel_finish.py)
+
 ## Lava Maze recovery and checkpoint logout
 
 **[Maze1 failed](../evidence/eel-fish-maze1.json#L1-L5).** The controller returned with one raw eel and handed off to cooking. Checkpoint logout timed out during combat. The [receipt](../evidence/eel-fish-maze1.json#L370-L373) has no reloaded frame. This diagnostic earned zero fresh passes and leaves the [I02 source](../test-reports/I02.md) unverified on reload.

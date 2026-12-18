@@ -45,6 +45,13 @@ The [first run](evidence/eel-fish-maze1.json) returned with 2148 in combat on th
 
 **Underground.** The [placements at (2750,9533–9534)](../../../../server/content/maps/m42_148.jm2#L7645-L7646) have the `f1` flag on every cardinal neighbour in the [western](../../../../server/content/maps/m42_148.jm2#L3967-L3968), [central](../../../../server/content/maps/m42_148.jm2#L4030-L4033) and [eastern](../../../../server/content/maps/m42_148.jm2#L4095-L4096) columns. The [Saniboch landing](../../../../server/content/scripts/areas/area_karamja/scripts/karam_dungeon.rs2#L62-L77) and the diagonal neighbours yielded different component IDs below. The [vine transitions](../../../../server/content/scripts/areas/area_karamja/scripts/karam_dungeon.rs2#L79-L92) require separate checks. Access, a reachable Bait option and a return route remain unverified. Keep this case pending.
 
+The #201 offline collision check on `bf8a341` tested every tile in each spot's 3×3 neighbourhood on plane 0. The only walkable tiles within those neighbourhoods were diagonally adjacent. `reachedLoc` rejected both from the walkable tile associated with each spot. This check has no gameplay or saved-state credit. [Collision helpers](../../../../sdk/navgrid/routing-collision.ts) · [Location script](../../../../server/content/scripts/skill_fishing/scripts/fishing_spots/lavafish_loc.rs2)
+
+| Bait location | Shape, angle | Walkable tile in range of the screen | `reachedLoc` |
+| --- | --- | --- | --- |
+| (2750, 9533, 0) | 10, 3 | (2751, 9532, 0) | `false` |
+| (2750, 9534, 0) | 10, 0 | (2749, 9535, 0) | `false` |
+
 ## Reproducing the static check
 
 From the repository root at 3e71c9c502148211f63162df9d198a967b346b02, run this [reachability query](../../../../sdk/navgrid/reach.ts#L117-L128). The [planner’s limitations](../../../../sdk/navgrid/reach.ts#L1-L18) apply. Compare IDs only within one run.
