@@ -1,0 +1,55 @@
+{
+  "cohort": "eel-gate",
+  "campaignSeed": 37893815354008,
+  "candidate": "6bc29aced03ef4887e2be35ecf8ddcf811dd4ce0",
+  "engine": "43a7e9e3999adaad1ae0da8549e8a7c4dcf2ef97",
+  "scope": {
+    "version": 1,
+    "cohort": "eel-gate",
+    "environment": {
+      "serverTree": "4e74c8fd4e16fcf1a749da85fbe4dc23a499d630",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "7d47e6b6ee3df63e9c9952c77da72d9ac63cff21cade46884a115bd93978bb20",
+    "parents": {}
+  },
+  "fixtures": [
+    {
+      "case": "gate-side",
+      "seed": 146621377372739,
+      "outcome": "pass",
+      "taskLogSha256": "1ae49f6c8c56e0bd39c62a6daf8e29854033de887de3aecd2d5e714bb3b51c58",
+      "prayerDispatch": 50,
+      "confirmed": 53,
+      "initialJournalPacket": 54,
+      "accepted": 60,
+      "lifeId": 1,
+      "reloadTile": [
+        2923,
+        9803,
+        0
+      ],
+      "checkpointSha256": "34b20e4587ed002d86a1920f932bf40d96ceb0f08e55dc1196c5b40058eea810",
+      "checkpointCrcValid": true
+    },
+    {
+      "case": "gate-zero",
+      "seed": 133481428748103,
+      "outcome": "pass",
+      "taskLogSha256": "dca69b53c5f7cd7ae1464036a3411b43c7e1768fe225f94e6713fe36e54b318b",
+      "prayerDispatch": 40,
+      "confirmed": 42,
+      "initialJournalPacket": 42,
+      "accepted": 45,
+      "lifeId": 1,
+      "reloadTile": [
+        2923,
+        9803,
+        0
+      ],
+      "checkpointSha256": "38540320a88504f4db48f890592d9dbdadc576d6fb7066a1546f8ba3c1352e6e",
+      "checkpointCrcValid": true
+    }
+  ]
+}
