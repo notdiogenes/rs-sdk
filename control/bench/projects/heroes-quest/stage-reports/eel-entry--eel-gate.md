@@ -29,4 +29,28 @@ Both controllers reached the oil stage after the verified landing. The replay cy
 
 Fixture `266228859910105` verified both handoffs in the original controller invocation. It reached Entry at tick 64, died at engine tick 204 and respawned at tick 211 with three lobsters. It recovered the kit and the dusty key from Velrak on life two. The gate handoff occurred at tick 17569. The checkpoint reloaded at (2923,9803,0) with 55 quest points and journal stage 1. [Replay receipt](../evidence/eel-entry--eel-gate-201-266228859910105-replay.json)
 
-The matching archived campaign and this replay cover all 13 planned cases. The runner classified the exact seed result as a replay with zero fresh credit. The new campaign still needs its own partial-loss reload. [Historical coverage](../case-coverage.md) · [Fresh checkpoint](../evidence/eel-entry--eel-gate-201-20878794949033-checkpoint-2.json)
+The matching archived campaign and this replay cover all 13 planned cases. The runner classified the exact seed result as a replay with zero fresh credit. At the time of the replay publication, the new campaign still needed its own partial-loss reload. [Historical coverage](../case-coverage.md) · [Fresh checkpoint](../evidence/eel-entry--eel-gate-201-20878794949033-checkpoint-2.json)
+
+### Fresh pair qualification
+
+Campaign `20878794949033` passed all 13 cases. Every case verified both handoffs in one invocation and reloaded at (2923,9803,0) with journal stage 1 and 55 quest points. The campaign ran at 400 ms in four isolated worlds on `bf8a34198dfeca707396c990854bd961883d1204`. [Verified campaign receipt](../evidence/eel-entry--eel-gate-201-20878794949033.json)
+
+The empty-bank partial-loss case `264802867260096` died at engine tick 220 and respawned at tick 227 with three lobsters. The original invocation rebuilt the kit, reacquired the dusty key from Velrak, crossed gate 2623 at the handoff on tick 18683, and reloaded west of the gate on life two. The exact replay also saved at that tile on life two. [Fresh receipt](../evidence/eel-entry--eel-gate-201-20878794949033.json) · [Exact replay](../evidence/eel-entry--eel-gate-201-266228859910105-replay.json)
+
+| Case | Fixture seed | Entry handoff tick | Gate handoff tick |
+| --- | --- | --- | --- |
+| `room-0` | `281012016365619` | 350 | 481 |
+| `gate-side` | `239312060252416` | 59 | 183 |
+| `room-1` | `33847103868689` | 59 | 195 |
+| `eel-1590-bank` | `38683567304664` | 349 | 484 |
+| `gate-walk` | `70009923131731` | 62 | 189 |
+| `gate-zero` | `129464015670862` | 63 | 194 |
+| `eel-1590-held` | `90549140309766` | 65 | 181 |
+| `gate-death-partial-empty` | `264802867260096` | 62 | 18683 |
+| `room-2` | `274109378691032` | 57 | 182 |
+| `gate-rejected` | `117228122262009` | 63 | 204 |
+| `clean` | `206622848524564` | 66 | 182 |
+| `gate-target` | `209323607711070` | 61 | 204 |
+| `gate-stale` | `112462533665618` | 63 | 196 |
+
+Scoped verification accepted pair digest `742eadf22c94da24ee90b2de493511abb3e5c0682ea7fb0885b82ff5719d63a4` with the two current parent receipts. [Entry parent](../evidence/eel-entry-201-256100032402068.json) · [Gate parent](../evidence/eel-gate-201-221144321235106.json)
