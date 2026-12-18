@@ -6,15 +6,21 @@ The fresh campaign `20878794949033` verified 12 saves in four local worlds at 40
 
 The qualification runner accepted both parent receipts on candidate `bf8a34198dfeca707396c990854bd961883d1204`. The server tree was `4e74c8fd4e16fcf1a749da85fbe4dc23a499d630`, with Bun 1.3.14 and Python 3.12.16. [Entry receipt](../evidence/eel-entry-201-256100032402068.json) · [Gate receipt](../evidence/eel-gate-201-221144321235106.json)
 
-### Partial-loss recovery in progress
+### Verified partial-loss recovery through Port Sarim
 
 | Event | Fresh fixture `264802867260096` | Exact replay `266228859910105` |
 | --- | --- | --- |
 | Native death tick | 220 | 204 |
 | Native respawn tick | 227 | 211 |
+| Eel Entry handoff tick on life one | 62 | 64 |
+| Suppressed gate action tick on life one | 187 | 187 |
+| Lobsters retained at respawn | 3 | 3 |
 | Ice gloves handoff tick on life two | 5855 | 4156 |
+| Entrana arrival tick on life two | 6237 | 4538 |
 | Fire feather handoff tick on life two | 6296 | 4588 |
 | Port Sarim handoff tick on life two | 6373 | 4662 |
 | Last recorded stage at publication | Blamish oil | Blamish oil |
 
-The replay selected the one unfinished fixture from interrupted campaign `61229274365928`. Both controllers reached the oil stage in their original invocations. The replay cycled through Taverley druids and the Lumbridge source after each unsuccessful guam drop check. The gate crossing and saved reload are pending for both recovery cases. [Interrupted campaign checkpoint](../evidence/eel-entry--eel-gate-201-61229274365928-checkpoint-4.json) · [Oil resolver](../../../../tasks/quests/heroes-quest/eel-oil.ts)
+The replay selected the one unfinished fixture from interrupted campaign `61229274365928`. The native death and respawn logs matched the suppressed gate action and three retained lobsters. The bench verification functions confirmed the Queen drop and glove pickup, the Entrana voyage, the fire-bird defeat and feather pickup, and the Port Sarim arrival at (3048,3234,0). Both arrivals held the feather with journal stage 1 and 55 quest points on life two in the original invocation. The pair scope was `742eadf22c94da24ee90b2de493511abb3e5c0682ea7fb0885b82ff5719d63a4`. [Glove and voyage verifier](../heroes_entrana.py#L78-L108) · [Feather and return verifier](../heroes_feather.py#L91-L163)
+
+Both controllers reached the oil stage after the verified landing. The replay cycled through Taverley druids and the Lumbridge source after each unsuccessful guam drop check. The gate crossing and saved reload are pending for both recovery cases. [Interrupted campaign checkpoint](../evidence/eel-entry--eel-gate-201-61229274365928-checkpoint-4.json) · [Oil resolver](../../../../tasks/quests/heroes-quest/eel-oil.ts)
