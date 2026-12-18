@@ -118,3 +118,16 @@ The first current `gate-death-total-bank` attempt stopped before the death trigg
 Original campaign seed `152030522442583`, fixture seed `8398819694330`. One controller invocation observed deaths at 54 and 964 and respawns at 61 and 971. Life three crossed west and reloaded at `(2923,9803,0)` with J1, 55 quest points, eight lobsters, Dragonfire shield worn, feather, oily rod, bait and dusty key 1590. [Verified receipt](../evidence/eel-gate-201-total-bank-8398819694330-replay.json)
 
 The four initial passes and 13 original-seed replays now cover all 17 Gate case outcomes on `03f26e1`. The replays earn zero fresh qualification credit. The current controller revision still requires a fresh Gate result for use as a pair parent.
+
+## Issue 201 · Fresh qualification on 7c2809a
+
+Campaign `221144321235106` passed all 17 cases with zero expected refusals, failures or incomplete cases. All cases verified a saved reload at J1 and 55 quest points. The packed engine used server tree `4e74c8fd4e16fcf1a749da85fbe4dc23a499d630`, Bun 1.3.14 and Python 3.12.16 at the normal 400 ms tick in four isolated worlds. The scope verifier accepted `0a4a63e2510265b1cfeeaa32846eebca20873ec421b2436032ec6dbbb1cec117`. [Fresh campaign receipt](../evidence/eel-gate-201-221144321235106.json)
+
+| Recovery case | Fixture seed | Observed saved outcome |
+| --- | ---: | --- |
+| Total empty-bank loss | `94697038194355` | Reloaded at (3011,3236,0) with bronze pickaxe 1265 and three funding coins. |
+| Partial empty-bank loss | `92885210310090` | Reloaded at (3014,3237,0) with three retained lobsters, pickaxe and three funding coins. |
+| Partial banked loss | `46939338489704` | Death at 39, respawn at 46, then life-two reload at (2923,9803,0) with key, rod and bait. |
+| Total banked loss | `229999270572826` | Deaths at 58 and 958, respawns at 65 and 965. One invocation rebuilt twice and reloaded west at (2923,9803,0) on life three. |
+
+The current Gate summary qualifies as one parent of the Entry → Gate pair. That pair also requires a fresh Entry parent on the current scope.
