@@ -160,11 +160,13 @@ Select **Cancel queued deposit** or **Cancel queued withdrawal** in the command 
 to remove the action before it is submitted.
 Use **Add action** to stage the action in the editor and open the fields for
 another. **Review & send** shows the items, quantities, and order before
-submitting. Each action
-uses the normal safe-checkpoint handoff, and Fleet Desk waits for success and
-resumption before submitting the next action. A failed or unconfirmed action
-stops the sequence. Select **Wait for bank** on a staged deposit or withdrawal
-to defer that step until a nearby bank is available.
+submitting. Fleet Desk waits for a safe checkpoint from each participating bot
+before starting the sequence and keeps control until the last action succeeds
+or an action fails or cannot be confirmed. Each action starts from the game
+state left by the preceding action. Fleet Desk then resumes the prior activities.
+**Wait for bank** on the first action defers the sequence until a nearby bank
+is available. A later action with **Wait for bank** requires a usable bank at
+the handoff from the preceding action and stops the sequence if none is nearby.
 For a trade, choose a second managed bot. Fleet Desk uses items the sender is
 already carrying and withdraws any shortfall from the sender's nearest bank as
 part of the same command. Fleet Desk checks the recipient's backpack capacity,
@@ -209,7 +211,7 @@ GET the same URL for the latest command, including `waiting`, `running`,
 `succeeded`, `failed`, or `uncertain` status.
 GET `/bots/activity?view=command` for the latest command per bot.
 POST `{ "action": "run-now", "commandId": "ID" }` to the bot-specific URL to
-skip the checkpoint wait for that command.
+skip the initial checkpoint wait for that command or sequence.
 
 With a dashboard session, **Quests** shows one row per bot, total quest points
 below each bot's name, and one column per Quest Journal entry. The dashboard

@@ -2,7 +2,7 @@ import type { createDashboardRuntime } from './dashboard-runtime';
 import type { ActivityRoutine, PlanRepeat, RoutineLink, Step } from './dashboard-plan';
 import type { RuntimeGroup } from './dashboard-runtime-groups';
 import type { RelaunchMode } from './dashboard-worker-api';
-import type { FleetCommand } from './dashboard-commands';
+import type { CommandSequence, CommandStep, FleetCommand } from './dashboard-commands';
 import type { InventoryCommand } from '../sdk/inventory-command';
 import { PlanEditConflict } from './dashboard-plan-runner';
 import { decodeRequest, encodeResponse, fleetRuntimeProtocol, type RuntimeRequest } from './dashboard-runtime-transport';
@@ -120,6 +120,8 @@ export function dashboardRuntimeOperations(runtime: Execution) {
         commandBusy: commands.busy,
         runCommandNow: commands.runNow,
         submitCommand: async (bot: string, command: FleetCommand) => commands.submit(await profile(bot), command),
+        submitCommandSequence: async (bot: string, steps: [CommandStep, ...CommandStep[]], sequence: CommandSequence) =>
+            commands.submitSteps(await profile(bot), steps, sequence),
         submitBankDeposit: async (bot: string, command: FleetCommand) => {
             if (command.action !== 'deposit') throw new Error('Only a deposit can wait for a bank.');
             return commands.submit(await profile(bot), command, true);

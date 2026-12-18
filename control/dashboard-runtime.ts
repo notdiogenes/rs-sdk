@@ -22,7 +22,7 @@ import { dashboardRuntimeGroups, type RuntimeGroup } from './dashboard-runtime-g
 import { createDashboardRuntimePools } from './dashboard-runtime-pools';
 import { dashboardRoster, type BotProfile } from './dashboard-roster';
 import { dashboardControlModes, type ControlMode } from './dashboard-control-mode';
-import { dashboardCommands, type FleetCommand } from './dashboard-commands';
+import { dashboardCommands, type CommandSequence, type CommandStep, type FleetCommand } from './dashboard-commands';
 import { executeFleetCommand } from './dashboard-command-actions';
 import type { DashboardGameServer } from './dashboard-game-server';
 
@@ -179,15 +179,21 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         return worker;
     }
 
-    async function submitCommand(profile: ManagedProfile, command: FleetCommand, bankOnly?: true) {
-        const profiles: [ManagedProfile, ...ManagedProfile[]] = [profile];
-        if (command.action === 'trade') {
+    function submitCommand(profile: ManagedProfile, command: FleetCommand, bankOnly?: true) {
+        return submitCommandSteps(profile, [{ command, waitForBank: bankOnly }]);
+    }
+
+    async function submitCommandSteps(profile: ManagedProfile, steps: [CommandStep, ...CommandStep[]], sequence?: CommandSequence) {
+        const partners = new Map<string, ManagedProfile>();
+        for (const { command } of steps) {
+            if (command.action !== 'trade') continue;
+            const key = command.partner.toLowerCase();
+            if (partners.has(key)) continue;
             const partner = await botProfile(command.partner);
-            if (!partner || partner.name.toLowerCase() === profile.name.toLowerCase()) {
+            if (!partner || key === profile.name.toLowerCase()) {
                 throw new PlanEditConflict('Choose a different Fleet Desk bot as the trade recipient.');
             }
-            profiles.push(partner);
-            command = { ...command, partner: partner.name };
+            partners.set(key, partner);
         }
         const primary = await primaryStatus().catch(() => null);
         const participant = (entry: ManagedProfile) => {
@@ -201,7 +207,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                 if (controller) {
                     controller.checkCommand(name);
                     return { name, hold: (signal: AbortSignal, run: () => Promise<void>, force: AbortSignal) =>
-                        controller.runCommand(name, signal, run, force, bankOnly) };
+                        controller.runCommand(name, signal, run, force, name === profile.name ? steps[0].waitForBank : undefined) };
                 }
                 const remote = primary?.bot?.toLowerCase() === name.toLowerCase() ? dashboardActivity(primary) : undefined;
                 if (remote?.task || remote?.starting || remote?.client?.stopping) {
@@ -214,8 +220,16 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                 throw new PlanEditConflict(error instanceof Error ? error.message : `${name} is not available for commands.`);
             }
         };
-        const [first, ...others] = profiles;
-        return commands.submit(command, [participant(first), ...others.map(participant)], async execution => {
+        // Reserve each bot once, including recipients used by a later action.
+        return commands.submitSteps(steps, [participant(profile), ...Array.from(partners.values(), participant)], async (step, execution) => {
+            let command = step.command;
+            const profiles: [ManagedProfile, ...ManagedProfile[]] = [profile];
+            if (command.action === 'trade') {
+                const partner = partners.get(command.partner.toLowerCase())!;
+                profiles.push(partner);
+                command = { ...command, partner: partner.name };
+            }
+            const bankOnly = step.waitForBank;
             let toolkitPlannerSocket: string | null = null;
             if (!bankOnly && pathfinding) {
                 execution.log('Checking that the shared pathfinder is ready.');
@@ -226,7 +240,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                 }) ?? null;
             }
             return executeFleetCommand(command, profiles, execution, { pathfindingSocket: pathfinding?.socket, toolkitPlannerSocket, bankOnly, runtimeDir });
-        }, bankOnly);
+        }, sequence);
     }
 
     async function releaseIdlePrimary(profile: BotProfile, primary: ControllerStatus | null, signal: AbortSignal) {
@@ -657,6 +671,8 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         try { audit.prune(); } catch { console.error('Activity audit retention check failed'); }
     }, 15 * 60_000).unref();
 
+    const commandOperations = { supportsTravel: true as const, latest: commands.latest, busy: commands.busy, list: commands.list,
+        runNow: commands.runNow, submit: submitCommand, submitSteps: submitCommandSteps };
     const apiRuntime = {
         runtimeGroups: {
             store: groupStore,
@@ -667,7 +683,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
             offline: profile => sequenceCommand(profile.name, () => takeOffline(profile)),
         },
         controlMode: { current: controlModes.current, set: setControlMode, activity: handleAgentActivity },
-        commands: { supportsTravel: true, latest: commands.latest, busy: commands.busy, list: commands.list, runNow: commands.runNow, submit: submitCommand },
+        commands: commandOperations,
         botProfile, botRoster, plans, demo, sessions, monitor, inventory, inventoryController, equipment,
         managedWorkers: () => [...managedWorkers(), ...(pathfinding?.toolkit ? [pathfinding.toolkit] : [])],
         parseInventoryCommand, recordStats, botDiagnostics, diagnostics, dashboardQuestPoints, handleBotActivity, updateSource: updates,

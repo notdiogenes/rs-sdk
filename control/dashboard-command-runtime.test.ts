@@ -5,7 +5,9 @@ import { BotActions } from '../sdk/actions';
 import { BotSDK } from '../sdk';
 import type { BotWorldState } from '../sdk/types';
 import { exactTradeOffer, resolveCommandItems, runFleetTrade, runFleetTravel, tradeCapacityIssue } from './dashboard-command-actions';
-import { dashboardCommands, parseFleetCommand } from './dashboard-commands';
+import { dashboardCommands, parseFleetCommand, type CommandSequence, type CommandStep, type FleetCommand } from './dashboard-commands';
+import { deferredDeposits } from './dashboard-deferred-deposits';
+import type { RuntimeCall } from './dashboard-runtime-transport';
 
 const trade = parseFleetCommand({ action: 'trade', partner: 'A Vagrant',
     items: [{ item: 'sharks', quantity: 500, noted: true }] });
@@ -231,6 +233,127 @@ test('a failed handoff releases the other bot without starting the trade', async
         expect(executed).toBe(false);
         expect(commands.latest('A Bohemian')).toMatchObject({ status: 'failed', message: 'Recipient activity ended.' });
         expect(commands.recentEvents('A Bohemian')[0]).toMatchObject({ kind: 'failed', message: 'Recipient activity ended.' });
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test.each(['succeeded', 'failed', 'uncertain'] as const)(
+    'the travel → trade sequence keeps both plans held when trade is %s',
+    async outcome => {
+        const dir = mkdtempSync(join(process.cwd(), '.fleet-sequence-test-'));
+        const confirm = Promise.withResolvers<void>();
+        try {
+            const commands = dashboardCommands(dir);
+            const giver = 'A Bohemian';
+            const receiver = 'A Pirate';
+            const log: string[] = [];
+            const destination = { worldX: 3092, worldZ: 3243, level: 0 };
+            const position = { worldX: 2634, worldZ: 3290, level: 0 };
+            const coins = { id: 995, name: 'Coins', count: 52_500_000, slot: 0 };
+            const participant = (name: string) => ({ name, async hold(_signal: AbortSignal, run: () => Promise<void>) {
+                log.push(`held ${name}`);
+                await run();
+                log.push(`resumed ${name}`);
+                if (name === giver) Object.assign(position, { worldX: 2972, worldZ: 3286 });
+            } });
+            function session(name: string, sending: boolean) {
+                const state = { ...tradeObservation, player: sending ? position : destination, bank: { isOpen: false, items: [] } };
+                return {
+                    name,
+                    sdk: {
+                        getState: () => state, getStateAge: () => 0,
+                        getInventory: () => sending ? [coins] : [],
+                        findNearbyPlayer: () => ({ distance: 0 }),
+                        async waitForCondition(ready: (snapshot: typeof state) => boolean) { expect(ready(state)).toBe(true); },
+                    },
+                    bot: {
+                        async travelTo({ x, z, level }: { x: number; z: number; level: number }) {
+                            log.push('travel arrived');
+                            Object.assign(position, { worldX: x, worldZ: z, level });
+                            return { success: true, message: 'Arrived' };
+                        },
+                        async openBank() { state.bank.isOpen = true; return { success: true }; },
+                        async closeBank() { state.bank.isOpen = false; return { success: true }; },
+                        async trade(_partner: RegExp, options: { accept(offer: typeof coins[]): boolean }) {
+                            expect(options.accept(sending ? [] : [coins])).toBe(true);
+                            await confirm.promise;
+                            const accepted = outcome === 'succeeded' || outcome === 'uncertain' && sending;
+                            return { success: accepted, message: accepted ? 'Traded' : 'Declined', reason: 'declined',
+                                gave: accepted && sending ? [coins] : [], received: accepted && !sending ? [coins] : [] };
+                        },
+                    },
+                } as unknown as Parameters<typeof runFleetTrade>[0];
+            }
+            const senderSession = session(giver, true);
+            const recipientSession = session(receiver, false);
+            let submissions = 0;
+            const call = ((operation: string, bot: string, steps: [CommandStep, ...CommandStep[]], sequence: CommandSequence) => {
+                if (operation === 'commandBusy') return commands.busy(bot);
+                if (operation === 'command') return commands.latest(bot);
+                if (operation === 'controlMode') return 'managed';
+                if (operation !== 'submitCommandSequence') throw new Error(operation);
+                submissions++;
+                return commands.submitSteps(steps, [participant(giver), participant(receiver)], ({ command }, execution) => {
+                    if (command.action === 'travel') return runFleetTravel(senderSession, command, execution.report);
+                    if (command.action !== 'trade') throw new Error('Unexpected action.');
+                    expect(position).toEqual(destination);
+                    log.push('trade started at Draynor Bank');
+                    return runFleetTrade(senderSession, recipientSession, command.items, { notes: new Map(), stackable: new Set([995]) },
+                        () => {}, execution.report, false, execution.log);
+                }, sequence);
+            }) as unknown as RuntimeCall;
+            const queue = deferredDeposits(dir, call);
+            const steps: CommandStep[] = [
+                { command: { action: 'travel', x: 3092, y: 3243, bank: true } },
+                { command: { action: 'trade', partner: receiver, items: [{ item: 'Coins', quantity: coins.count, noted: false }] } },
+            ];
+            if (outcome !== 'succeeded') steps.push({ command: { action: 'travel', x: 2656, y: 3283 } });
+            const order = await queue.enqueueSequence(giver, steps);
+            await Promise.all([queue.poll(), deferredDeposits(dir, call).poll()]);
+            await until(() => log.includes('trade started at Draynor Bank'));
+            expect(log).toEqual([`held ${giver}`, `held ${receiver}`, 'travel arrived', 'trade started at Draynor Bank']);
+            expect(queue.latest(giver, commands.latest(giver))).toMatchObject({ status: 'running', sequence: { id: order.id, position: 2 } });
+            expect(commands.busy(receiver)).toBe(true);
+            confirm.resolve();
+            await until(() => !commands.busy(giver) && !commands.busy(receiver));
+            await queue.poll();
+            await queue.poll();
+            expect(submissions).toBe(1);
+            expect(log.slice(4).sort()).toEqual([`resumed ${giver}`, `resumed ${receiver}`]);
+            expect(log.filter(event => event === 'travel arrived')).toHaveLength(1);
+            expect(queue.pending(giver)).toBe(false);
+            expect(queue.latest(giver, commands.latest(giver))).toMatchObject({ status: outcome, sequence: { position: 2 } });
+            const events = commands.recentEvents(giver);
+            const arrivals = events.filter(event => event.kind === 'succeeded' && event.action === 'travel');
+            expect(arrivals).toHaveLength(1);
+            expect(events[0]).toMatchObject({ kind: outcome, action: 'trade' });
+            expect(events[0]?.commandId).not.toBe(arrivals[0]?.commandId);
+        } finally {
+            confirm.resolve();
+            rmSync(dir, { recursive: true, force: true });
+        }
+    },
+);
+
+test('a later bank-only action cannot retry the sequence after travel has succeeded', async () => {
+    const dir = mkdtempSync(join(process.cwd(), '.fleet-sequence-test-'));
+    try {
+        const commands = dashboardCommands(dir);
+        const observed: Array<FleetCommand['action'] | 'resumed'> = [];
+        const travel = { action: 'travel', x: 3092, y: 3243 } as const;
+        const deposit = { action: 'deposit', items: [{ item: 'Coins', quantity: 100, noted: false }] } satisfies FleetCommand;
+        commands.submitSteps([
+            { command: travel }, { command: deposit, waitForBank: true }, { command: travel },
+        ], [{ name: 'Scout', async hold(_signal, run) { await run(); observed.push('resumed'); } }],
+        async ({ command, waitForBank }) => {
+            observed.push(command.action);
+            if (waitForBank) return { status: 'failed', retryAtBank: true, message: 'The bot is no longer at a nearby bank.' };
+            return { status: 'succeeded', message: 'Arrived.' };
+        }, { id: crypto.randomUUID(), position: 1, total: 3 });
+        await until(() => !commands.busy('Scout'));
+        expect(observed).toEqual(['travel', 'deposit', 'resumed']);
+        expect(commands.latest('Scout')).toMatchObject({ status: 'failed', sequence: { position: 2 },
+            message: 'The bot is no longer at a nearby bank. Remaining actions skipped.' });
+        expect(commands.latest('Scout')?.retryAtBank).toBeUndefined();
     } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

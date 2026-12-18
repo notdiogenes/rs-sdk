@@ -10,6 +10,8 @@ export type TravelCommand = { action: 'travel'; x: number; y: number; bank?: tru
 export type BankCommand = { action: 'deposit' | 'withdraw'; items: CommandItem[] };
 export type FleetCommand = TravelCommand | BankCommand |
     { action: 'trade'; partner: string; items: CommandItem[]; bankRecipientItems?: true };
+export type CommandStep = { command: FleetCommand; waitForBank?: true };
+export type CommandSequence = { id: string; position: number; total: number };
 
 export function isBankCommand(command: FleetCommand): command is BankCommand {
     return command.action === 'deposit' || command.action === 'withdraw';
@@ -20,6 +22,7 @@ export type CommandRecord = {
     id: string;
     bot: string;
     command: FleetCommand;
+    sequence?: CommandSequence;
     status: 'waiting' | 'running' | CommandOutcome['status'];
     message: string;
     immediate?: true;
@@ -102,10 +105,10 @@ export function dashboardCommands(directory: string) {
             writeEvent.run(bot, at, record.id, record.command.action, event.kind, event.actor ?? null, event.message);
         }
     });
-    const save = db.transaction((bots: readonly string[], record: CommandRecord, event?: EventInput) => {
+    const save = db.transaction((bots: readonly string[], record: CommandRecord, event?: EventInput, eventId = record.id) => {
         const data = JSON.stringify(record);
         for (const bot of bots) write.run(bot, data);
-        if (event) appendEvent(bots, record, event);
+        if (event) appendEvent(bots, { ...record, id: eventId }, event);
     });
     const running = new Map<string, string>();
     const active = new Map<string, { bots: string[]; record: CommandRecord; force: AbortController; bankOnly?: true }>();
@@ -152,19 +155,25 @@ export function dashboardCommands(directory: string) {
 
     function submit(command: FleetCommand, participants: [Participant, ...Participant[]],
         execute: (execution: CommandExecution) => Promise<CommandOutcome>, bankOnly?: true) {
+        return submitSteps([{ command, waitForBank: bankOnly }], participants, (_step, execution) => execute(execution));
+    }
+
+    function submitSteps(steps: [CommandStep, ...CommandStep[]], participants: [Participant, ...Participant[]],
+        execute: (step: CommandStep, execution: CommandExecution) => Promise<CommandOutcome>, sequence?: CommandSequence) {
         const bots = participants.map(({ name }) => name);
         if (bots.some(busy)) throw new Error('A participating bot already has a temporary command.');
         const idle = participants.filter(participant => participant.idle).length;
         const message = idle === participants.length ? 'Preparing the game clients.'
             : idle ? 'Preparing game clients and waiting for safe checkpoints.'
                 : 'Waiting for the running activities to reach safe checkpoints.';
-        const record: CommandRecord = { id: randomUUID(), bot: participants[0].name, command, status: 'waiting', message };
+        const { command, waitForBank: bankOnly } = steps[0];
+        const record: CommandRecord = { id: randomUUID(), bot: participants[0].name, command, sequence, status: 'waiting', message };
         for (const bot of bots) pruneEvents.run(bot, bot);
         save(bots, record, { kind: 'queued', message });
         for (const bot of bots) running.set(bot.toLowerCase(), record.id);
         const force = new AbortController();
         active.set(record.id, { bots, record, force, bankOnly });
-        void dispatch(bots, record, participants, force.signal, execute, bankOnly).finally(() => {
+        void dispatch(bots, record, participants, force.signal, steps, execute).finally(() => {
             active.delete(record.id);
             for (const bot of bots) releaseBot(bot, record.id);
         }).catch(() => console.error('Could not save the Fleet Desk command outcome.'));
@@ -172,7 +181,7 @@ export function dashboardCommands(directory: string) {
     }
 
     async function dispatch(bots: string[], record: CommandRecord, participants: Participant[], force: AbortSignal,
-        execute: (execution: CommandExecution) => Promise<CommandOutcome>, bankOnly?: true) {
+        steps: [CommandStep, ...CommandStep[]], execute: (step: CommandStep, execution: CommandExecution) => Promise<CommandOutcome>) {
         const ready = Promise.withResolvers<void>();
         const release = Promise.withResolvers<void>();
         const cancel = new AbortController();
@@ -181,8 +190,10 @@ export function dashboardCommands(directory: string) {
         const fail = () => ready.reject(cancel.signal.reason);
         cancel.signal.addEventListener('abort', fail, { once: true });
         let held = 0;
-        let outcome: CommandOutcome;
+        let outcome: CommandOutcome = { status: 'failed', message: 'The command did not start.' };
         let started = false;
+        let eventId = record.id;
+        const sequence = record.sequence;
         const holds = participants.map(async participant => {
             let yielded = false;
             try {
@@ -202,23 +213,43 @@ export function dashboardCommands(directory: string) {
             await ready.promise;
             clearTimeout(timeout);
             const report: CommandReporter = (message, actor) => save(bots,
-                { ...record, message: actor ? `${actor} · ${message}` : message }, { kind: 'progress', message, actor });
-            const log: CommandReporter = (message, actor) => appendEvent(bots, record, { kind: 'diagnostic', message, actor });
+                { ...record, message: actor ? `${actor} · ${message}` : message }, { kind: 'progress', message, actor }, eventId);
+            const log: CommandReporter = (message, actor) => appendEvent(bots, { ...record, id: eventId }, { kind: 'diagnostic', message, actor });
             record.status = 'running';
-            report('Connecting to the game client.');
-            started = true;
-            outcome = await execute({ immediate: force.aborted, report, log });
+            for (const [offset, step] of steps.entries()) {
+                if (sequence && offset) {
+                    record.command = step.command;
+                    record.sequence = { ...sequence, position: sequence.position + offset };
+                    eventId = randomUUID();
+                }
+                report('Connecting to the game client.');
+                started = true;
+                outcome = await execute(step, { immediate: offset === 0 && force.aborted, report, log });
+                if (!sequence || outcome.status !== 'succeeded') {
+                    // After any action succeeds, a later missed bank handoff cannot replay the sequence.
+                    if (offset && outcome.retryAtBank) outcome = { status: outcome.status, message: outcome.message };
+                    break;
+                }
+                appendEvent(bots, { ...record, id: eventId }, { kind: 'succeeded', message: outcome.message });
+            }
         } catch (error) {
             outcome = { status: started ? 'uncertain' : 'failed',
-                ...(bankOnly && !started && error === checkpointTimeout && { retryAtBank: true as const }),
+                ...(steps[0].waitForBank && !started && error === checkpointTimeout && { retryAtBank: true as const }),
                 message: error instanceof Error ? error.message : 'The command stopped unexpectedly.' };
         } finally {
             clearTimeout(timeout);
             cancel.signal.removeEventListener('abort', fail);
         }
         const completed = { ...record, ...outcome };
+        if (sequence && outcome.status === 'succeeded') completed.message = `Completed all ${sequence.total} actions.`;
+        else if (record.sequence && record.sequence.position < record.sequence.total && !outcome.retryAtBank) {
+            completed.message += ' Remaining actions skipped.';
+        }
         record.status = outcome.status;
-        try { save(bots, { ...completed, resuming: true }, { kind: outcome.status, message: outcome.message }); }
+        try {
+            save(bots, { ...completed, resuming: true }, sequence && outcome.status === 'succeeded'
+                ? undefined : { kind: outcome.status, message: completed.message }, eventId);
+        }
         finally {
             release.resolve();
             const results = await Promise.allSettled(holds.map(async (hold, index) => {
@@ -228,11 +259,11 @@ export function dashboardCommands(directory: string) {
                     : completed;
                 save([name], result);
                 if (failure) appendEvent(bots, record, { kind: 'diagnostic', message: `Could not resume the activity. ${failure}`, actor: name });
-                releaseBot(name, record.id);
+                if (!sequence) releaseBot(name, record.id);
             }));
             for (const result of results) if (result.status === 'rejected') throw result.reason;
         }
     }
 
-    return { latest, list, busy, submit, runNow, recentEvents: (bot: string) => readEvents.all(bot) };
+    return { latest, list, busy, submit, submitSteps, runNow, recentEvents: (bot: string) => readEvents.all(bot) };
 }

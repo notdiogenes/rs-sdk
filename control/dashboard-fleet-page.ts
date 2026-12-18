@@ -513,7 +513,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
       </div>
       <p id="command-status" role="status" aria-live="polite"></p>
       <div class="workspace-footer">
-        <p>Actions run in order at safe checkpoints.</p>
+        <p>Actions run in order after the bots reach safe checkpoints. Their activities resume when the sequence ends.</p>
         <div class="workspace-submit-actions">
           <button type="button" id="command-cancel-queued" hidden>Cancel queued deposit</button>
           <button type="button" id="command-run-now" hidden>Run now</button>

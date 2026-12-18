@@ -9,6 +9,7 @@ import { supplyFinishRules } from './dashboard-supply-finish';
 import { dashboardAudit } from './dashboard-audit';
 import { readDashboardAudit } from './dashboard-audit-report';
 import { createPlanManager, PlanEditConflict, type PlanBackend } from './dashboard-plan-runner';
+import { dashboardCommands } from './dashboard-commands';
 import { taskUpdateChannel } from './dashboard-task-update';
 import * as builtInPolicy from './dashboard-worker-policy';
 import type { WorkerRelease } from './dashboard-task-policy-contract';
@@ -107,7 +108,7 @@ function fixture() {
     });
     let manager = open();
     return {
-        status, game, get manager() { return manager; }, started, settings, channel, messages, end, stateEvents,
+        directory, status, game, get manager() { return manager; }, started, settings, channel, messages, end, stateEvents,
         async reopen() {
             await manager.pause(bot);
             manager.close();
@@ -652,6 +653,57 @@ test('a temporary command holds the plan at the accepted checkpoint and resumes 
     } finally {
         finishCommand.resolve();
         restartAllowed.resolve();
+        await run.close();
+    }
+}, 22_000);
+
+test('a saved plan yields once for a travel → trade sequence and resumes its original release after trade', async () => {
+    const run = fixture();
+    const finishTrade = Promise.withResolvers<void>();
+    try {
+        run.game.skills = ['Thieving', 'Hitpoints'].map(name => ({ name, baseLevel: 90, level: 90, experience: 5_346_332 }));
+        run.manager.start(bot, parseSteps([{ task: 'pickpocket-heroes', finish: { type: 'minutes', minutes: 30 } }]));
+        await until(() => run.started.length === 1);
+        run.channel.receive({ type: 'fleet-update-supported' });
+        run.settings.safe = true;
+        const commands = dashboardCommands(run.directory);
+        let traded = false;
+        commands.submitSteps([
+            { command: { action: 'travel', x: 3092, y: 3243 } },
+            { command: { action: 'trade', partner: 'Second', items: [{ item: 'Coins', quantity: 100, noted: false }] } },
+        ], [
+            { name: bot, hold: (signal, execute, force) => run.manager.runCommand(bot, signal, execute, force) },
+            { name: 'Second', hold: (_signal, execute) => execute() },
+        ], async ({ command }) => {
+            expect(run.status.task).toBeNull();
+            expect(run.started).toHaveLength(1);
+            if (command.action === 'travel') {
+                Object.assign(run.game.player!, { worldX: command.x, worldZ: command.y });
+            } else {
+                expect(run.game.player).toMatchObject({ worldX: 3092, worldZ: 3243 });
+                traded = true;
+                await finishTrade.promise;
+            }
+            return { status: 'succeeded', message: 'Verified.' };
+        }, { id: crypto.randomUUID(), position: 1, total: 2 });
+        await until(() => run.messages.length === 1);
+        const id = run.messages[0]!.id;
+        run.channel.receive({ type: 'fleet-update-ready', id });
+        await until(() => run.messages.length === 2);
+        run.channel.receive({ type: 'fleet-update-accepted', id });
+        const plan = run.manager.get(bot)!;
+        run.settings.release = laterRelease;
+        run.end({ updateId: id });
+        await until(() => traded);
+        expect(run.started).toHaveLength(1);
+        expect(run.messages.map(message => message.type)).toEqual(['fleet-update-request', 'fleet-update-commit']);
+        expect(commands.latest(bot)).toMatchObject({ status: 'running', sequence: { position: 2 } });
+        finishTrade.resolve();
+        await until(() => !commands.busy(bot));
+        expect(run.started).toHaveLength(2);
+        expect(run.started[1]).toMatchObject({ task: 'pickpocket-heroes', revision: originalRelease.revision, elapsedMs: plan.elapsedMs });
+    } finally {
+        finishTrade.resolve();
         await run.close();
     }
 }, 22_000);

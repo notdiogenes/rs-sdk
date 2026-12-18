@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test';
+import { Database } from 'bun:sqlite';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import type { BotWorldState } from '../sdk/types';
-import type { BankCommand, CommandRecord, FleetCommand } from './dashboard-commands';
+import type { BankCommand, CommandRecord, CommandSequence, CommandStep, FleetCommand } from './dashboard-commands';
 import { deferredDeposits } from './dashboard-deferred-deposits';
 import type { RuntimeCall } from './dashboard-runtime-transport';
 
@@ -25,12 +26,20 @@ function fixture() {
     let lostReply = false;
     let conflict = false;
     let supportsBankHandoff = true;
-    const call = ((operation: string, bot: string, command: FleetCommand) => {
+    let supportsSequence = true;
+    let submittedSteps: CommandStep[] | undefined;
+    const call = ((operation: string, bot: string, payload: FleetCommand | [CommandStep, ...CommandStep[]], sequence?: CommandSequence) => {
+        const command = Array.isArray(payload) ? payload[0].command : payload;
         switch (operation) {
             case 'commandBusy': return false;
             case 'controlMode': return 'managed';
             case 'findBot': return { name: bot, directory };
             case 'command': return current;
+            case 'submitCommandSequence':
+                if (!supportsSequence) throw new Error('Incompatible Fleet Desk runtime operation.');
+                if (!Array.isArray(payload) || !sequence) throw new Error('Expected a full command sequence.');
+                submittedSteps = payload;
+                break;
             case 'submitBankDeposit':
             case 'submitBankWithdrawal':
                 if (!supportsBankHandoff) throw new Error('Incompatible Fleet Desk runtime operation.');
@@ -45,7 +54,7 @@ function fixture() {
         }
         submits++;
         if (conflict) throw Object.assign(new Error('Checkpoint changed.'), { name: 'PlanEditConflict' });
-        current = { id: 'runtime-id', bot, command, status: 'waiting', message: 'Waiting for a checkpoint.' };
+        current = { id: 'runtime-id', bot, command, sequence, status: 'waiting', message: 'Waiting for a checkpoint.' };
         if (lostReply) throw new Error('Connection lost.');
         return current;
     }) as unknown as RuntimeCall;
@@ -55,6 +64,12 @@ function fixture() {
     return {
         open, state, setLostReply: () => { lostReply = true; }, setConflict: (value: boolean) => { conflict = value; },
         setSupportsBankHandoff: (value: boolean) => { supportsBankHandoff = value; },
+        setSupportsSequence: (value: boolean) => { supportsSequence = value; },
+        steps: () => submittedSteps,
+        store(update: (db: Database) => void) {
+            const db = new Database(join(directory, 'fleet-deferred-deposits.sqlite'));
+            try { update(db); } finally { db.close(); }
+        },
         submits: () => submits, current: () => current, close: () => rmSync(directory, { recursive: true, force: true }),
         updateCurrent(update: Partial<CommandRecord>) { current = { ...current!, ...update }; },
     };
@@ -107,10 +122,13 @@ test('a lost withdrawal handoff retries at the next bank without advancing the s
         expect(run.submits()).toBe(2);
         expect(run.current()?.command).not.toEqual(missed);
         expect(run.current()?.command).toMatchObject(withdraw);
-        run.updateCurrent({ status: 'succeeded' });
+        expect(run.steps()).toMatchObject([{ command: withdraw, waitForBank: true }, { command: travel }]);
+        run.updateCurrent({ status: 'succeeded', command: run.steps()![1]!.command,
+            sequence: { ...entry.sequence!, position: 2 }, message: 'Completed all 2 actions.' });
         await queue.poll();
         await queue.poll();
-        expect(run.current()?.command).toMatchObject(travel);
+        expect(run.submits()).toBe(2);
+        expect(queue.pending('Scout')).toBe(false);
     } finally { run.close(); }
 });
 
@@ -122,7 +140,7 @@ test('a standalone withdrawal stays queued off-bank and can be cancelled before 
         await queue.poll();
         expect(run.submits()).toBe(0);
         expect(queue.latest('Scout', null)).toMatchObject({ id: entry.id, command: withdraw, waitingForBank: true });
-        expect(queue.cancel('Scout', entry.id).message).toBe('Queued withdrawal cancelled.');
+        expect((await queue.cancel('Scout', entry.id)).message).toBe('Queued withdrawal cancelled.');
         run.state.nearbyLocs = [booth];
         await queue.poll();
         expect(run.submits()).toBe(0);
@@ -178,7 +196,7 @@ test('cancelling a queued deposit prevents a later bank visit from dispatching i
         const queue = run.open();
         const queued = await queue.enqueue('Scout', deposit);
         await expect(queue.enqueue('scout', deposit)).rejects.toThrow('already has');
-        expect(queue.cancel('Scout', queued.id).message).toBe('Queued deposit cancelled.');
+        expect((await queue.cancel('Scout', queued.id)).message).toBe('Queued deposit cancelled.');
         run.state.nearbyLocs = [booth];
         await queue.poll();
         expect(queue.merge([])).toEqual([]);
@@ -186,7 +204,7 @@ test('cancelling a queued deposit prevents a later bank visit from dispatching i
     } finally { run.close(); }
 });
 
-test('a sequence waits for resumption, applies the next step’s bank gate, and stops after failure', async () => {
+test('one submission survives lost acknowledgement and supervisor replacement while later steps run', async () => {
     const run = fixture();
     try {
         const queue = run.open();
@@ -194,29 +212,66 @@ test('a sequence waits for resumption, applies the next step’s bank gate, and 
         const entry = await queue.enqueueSequence('Scout', [{ command: travel }, { command: deposit, waitForBank: true },
             { command: travel }]);
         expect(entry.sequence).toMatchObject({ position: 1, total: 3 });
+        run.setLostReply();
         await queue.poll();
         expect(run.current()?.command).toMatchObject(travel);
+        expect(run.steps()).toMatchObject([{ command: travel }, { command: deposit, waitForBank: true }, { command: travel }]);
         expect(queue.latest('Scout', run.current())?.sequence?.position).toBe(1);
-        run.updateCurrent({ status: 'succeeded', resuming: true });
+        run.updateCurrent({ status: 'running', command: run.steps()![1]!.command, sequence: { ...entry.sequence!, position: 2 } });
         const restarted = run.open();
         await restarted.poll();
-        expect(run.submits()).toBe(1);
+        expect(restarted.latest('Scout', run.current())).toMatchObject({ sequence: { position: 2 }, status: 'running' });
+        run.store(db => db.run('UPDATE deferred_deposit SET dispatching = ? WHERE bot = ?', [Date.now() - 180_000, 'Scout']));
+        await expect(restarted.cancel('Scout', entry.id)).rejects.toThrow('no longer waiting');
+        run.updateCurrent({ status: 'failed', resuming: true, message: 'Item missing. Remaining actions skipped.' });
+        await Promise.all([queue.poll(), restarted.poll()]);
+        expect(restarted.pending('Scout')).toBe(true);
         run.updateCurrent({ resuming: undefined });
         await restarted.poll();
-        expect(restarted.latest('Scout', run.current())).toMatchObject({ sequence: { position: 2 }, waitingForBank: true });
         await restarted.poll();
         expect(run.submits()).toBe(1);
-        run.state.nearbyLocs = [booth];
-        await Promise.all([queue.poll(), restarted.poll()]);
-        expect(run.submits()).toBe(2);
-        expect(run.current()?.command).toMatchObject(deposit);
-        run.updateCurrent({ status: 'failed', message: 'Item missing.' });
-        await restarted.poll();
-        await restarted.poll();
-        expect(run.submits()).toBe(2);
         expect(restarted.latest('Scout', run.current())).toMatchObject({
             status: 'failed', message: 'Item missing. Remaining actions skipped.', sequence: { position: 2 },
         });
         expect(restarted.pending('Scout')).toBe(false);
+    } finally { run.close(); }
+});
+
+test('a sequence waits for a compatible runtime without dispatching individual actions', async () => {
+    const run = fixture();
+    try {
+        const queue = run.open();
+        const travel = { action: 'travel', x: 3086, y: 3245 } as const;
+        const entry = await queue.enqueueSequence('Scout', [{ command: travel }, { command: travel }]);
+        run.setSupportsSequence(false);
+        await queue.poll();
+        expect(run.submits()).toBe(0);
+        expect(queue.latest('Scout', null)).toMatchObject({ id: entry.id, status: 'waiting',
+            message: 'Restart the Fleet Desk bot runtime to run this sequence.' });
+        run.setSupportsSequence(true);
+        await queue.poll();
+        expect(run.submits()).toBe(1);
+        expect(run.steps()).toHaveLength(2);
+    } finally { run.close(); }
+});
+
+test('a sequence already started by an older supervisor submits only its remaining actions', async () => {
+    const run = fixture();
+    try {
+        const queue = run.open();
+        const first = { action: 'travel', x: 3092, y: 3243 } as const;
+        const second = { action: 'travel', x: 2656, y: 3283 } as const;
+        const third = { action: 'travel', x: 2652, y: 3300 } as const;
+        const entry = await queue.enqueueSequence('Scout', [{ command: first }, { command: second }, { command: third }]);
+        const dispatchKey = crypto.randomUUID();
+        run.store(db => db.run("UPDATE deferred_deposit SET data = json_set(data, '$.dispatchKey', ?), dispatching = ? WHERE bot = ?",
+            [dispatchKey, Date.now(), 'Scout']));
+        const command = { ...first, deferredDepositId: dispatchKey };
+        run.updateCurrent({ id: 'older-runtime-id', bot: 'Scout', command, status: 'succeeded', message: 'Arrived.' });
+        await queue.poll();
+        await queue.poll();
+        expect(run.submits()).toBe(1);
+        expect(run.current()?.sequence).toEqual({ id: entry.id, position: 2, total: 3 });
+        expect(run.steps()).toMatchObject([{ command: second }, { command: third }]);
     } finally { run.close(); }
 });
