@@ -132,6 +132,7 @@ export const Skills = {
     HERBLORE: 15,
     AGILITY: 16,
     THIEVING: 17,
+    SLAYER: 18,
     RUNECRAFT: 20,
 };
 

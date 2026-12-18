@@ -27,7 +27,7 @@ const SKILLS: [&str; 21] = [
     "Herblore",
     "Agility",
     "Thieving",
-    "Stat18",
+    "Slayer",
     "Stat19",
     "Runecraft",
 ];
