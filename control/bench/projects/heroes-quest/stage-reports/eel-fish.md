@@ -28,6 +28,18 @@ The same campaign seed ran on local candidate `fd247bb`, with the verifier files
 
 Two disposable Revision 289 worlds at 400 ms used the Eel Fish stats and one bait. Each started on a walkable diagonal. The normal Bait interaction consumed the bait and granted one eel without moving or changing life, even though the client scan marked both targets unreachable. Access from the dungeon entrance, return, and controller handoff are pending. [Probe observations](../evidence/eel-fish-201-underground-bait-probe.json) · [Source review](../eel-sources.md#location-2630)
 
+### Final bait, combat save and action recovery
+
+The controller now waits for a fresh frame after clearing a late dialog between journal confirmation and the cooking handoff. With an empty bait stack in the full-pack case, the reload retained the raw eel, oily rod, J1 and 55 QP. The replacement run closed dialogs while keeping the second catch, then remained in combat through the original logout wait. [Last-bait receipt](../evidence/eel-fish-201-2014518-last-bait.json) · [Replacement and logout receipt](../evidence/eel-fish-201-2014518-refish-logout-failed.json)
+
+The bench uses the isolated world's native shutdown and save when an underground fishing handoff is in combat. The movement retry used that path. The cast retry used the ordinary logout path. Both reloaded at (2889, 9767, 0) on J1 with 55 QP, the oily rod and one eel. [Bench save path](../heroes_eel_finish.py)
+
+| Fixture | Seed | Observed result |
+| --- | --- | --- |
+| Last bait, full pack | `264766415008403` | Handoff at tick 133. Reload held one eel and zero bait. [Receipt](../evidence/eel-fish-201-2014518-last-bait.json) |
+| Stationary approach retry | `195979036142276` | Stationary at 42, reached the fishing tile at 76, and handed off to cooking at 95. Native world save and reload passed. [Receipt](../evidence/eel-fish-201-2014518-walk.json) |
+| Zero-effect cast retry | `136307127367982` | Retry at tick 43 with the bait still available, one catch and handoff at 54. Reload retained the eel. [Receipt](../evidence/eel-fish-201-2014518-zero.json) |
+
 ## Lava Maze recovery and checkpoint logout
 
 **[Maze1 failed](../evidence/eel-fish-maze1.json#L1-L5).** The controller returned with one raw eel and handed off to cooking. Checkpoint logout timed out during combat. The [receipt](../evidence/eel-fish-maze1.json#L370-L373) has no reloaded frame. This diagnostic earned zero fresh passes and leaves the [I02 source](../test-reports/I02.md) unverified on reload.

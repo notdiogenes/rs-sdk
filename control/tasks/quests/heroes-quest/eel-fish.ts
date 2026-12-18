@@ -7,6 +7,7 @@ import { exitHeroesEelRoute, onHeroesEelDragonSide } from './eel-gate';
 import { eelJournalItems, monitorEelRoute, resolveEelBank } from './eel-kit';
 import { canUseHeroesMaze, catchHeroesMazeEel, finishHeroesMaze } from './eel-maze';
 import { eelCount, eelHandoff } from './eel-oil';
+import { observeHeroesTick } from './quest-credit';
 import { freshHeroesState } from './state';
 
 type State = Awaited<ReturnType<typeof freshHeroesState>>;
@@ -145,7 +146,15 @@ export async function continueHeroesEelFish(ctx: QuestContext) {
     const id = stock?.id ?? raw;
     // Reading the journal also stops the repeated bait action after one catch.
     const page = await readEelPage(ctx);
-    const observed = await current();
+    let observed = await current();
+    // The last unit of bait can be consumed just before another fishing cycle
+    // queues a native message box. It can arrive while the journal closes.
+    while (eelCount(observed, id) && (observed.dialog.isOpen || observed.dialog.isWaiting ||
+        observed.modalOpen || observed.modalInterface !== -1)) {
+        await ctx.sdk.sendCloseModal();
+        await observeHeroesTick(ctx, observed.tick);
+        observed = await current();
+    }
     if (!eelCount(observed, id)) return resupplyHeroesEel(ctx, current, 'lost eel before handoff');
     const after = source === 'lava-maze' ? await finishHeroesMaze(ctx, observed) : observed;
     const spent = before - eelCount(after, bait);

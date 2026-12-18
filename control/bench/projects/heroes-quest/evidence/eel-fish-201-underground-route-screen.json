@@ -1,0 +1,334 @@
+{
+  "evidence": "offline-screen",
+  "graph": "v3",
+  "maxMs": 8000,
+  "results": [
+    {
+      "cohort": "eel-fish",
+      "itemId": 2148,
+      "source": "underground-north-approach",
+      "from": {
+        "x": 2713,
+        "z": 9564,
+        "level": 0
+      },
+      "to": {
+        "x": 2749,
+        "z": 9535,
+        "level": 0
+      },
+      "status": "no-route-in-current-graph"
+    },
+    {
+      "cohort": "eel-fish",
+      "itemId": 2148,
+      "source": "underground-south-approach",
+      "from": {
+        "x": 2713,
+        "z": 9564,
+        "level": 0
+      },
+      "to": {
+        "x": 2751,
+        "z": 9532,
+        "level": 0
+      },
+      "status": "no-route-in-current-graph"
+    },
+    {
+      "cohort": "eel-fish",
+      "itemId": 2148,
+      "source": "underground-north-return",
+      "from": {
+        "x": 2749,
+        "z": 9535,
+        "level": 0
+      },
+      "to": {
+        "x": 2713,
+        "z": 9564,
+        "level": 0
+      },
+      "status": "approach-not-reached"
+    },
+    {
+      "cohort": "eel-fish",
+      "itemId": 2148,
+      "source": "underground-south-return",
+      "from": {
+        "x": 2751,
+        "z": 9532,
+        "level": 0
+      },
+      "to": {
+        "x": 2713,
+        "z": 9564,
+        "level": 0
+      },
+      "status": "approach-not-reached"
+    }
+  ],
+  "transitionTiles": {
+    "entry": [
+      {
+        "tile": [
+          2713,
+          9564,
+          0
+        ],
+        "walkable": true,
+        "component": 10481
+      }
+    ],
+    "vines": [
+      {
+        "tile": [
+          2691,
+          9564,
+          0
+        ],
+        "walkable": true,
+        "component": 10481
+      },
+      {
+        "tile": [
+          2689,
+          9564,
+          0
+        ],
+        "walkable": true,
+        "component": 9733
+      },
+      {
+        "tile": [
+          2683,
+          9568,
+          0
+        ],
+        "walkable": true,
+        "component": 9733
+      },
+      {
+        "tile": [
+          2683,
+          9570,
+          0
+        ],
+        "walkable": true,
+        "component": 9726
+      },
+      {
+        "tile": [
+          2672,
+          9499,
+          0
+        ],
+        "walkable": true,
+        "component": 9723
+      },
+      {
+        "tile": [
+          2674,
+          9499,
+          0
+        ],
+        "walkable": true,
+        "component": 13890
+      },
+      {
+        "tile": [
+          2674,
+          9479,
+          0
+        ],
+        "walkable": true,
+        "component": 9723
+      },
+      {
+        "tile": [
+          2676,
+          9479,
+          0
+        ],
+        "walkable": true,
+        "component": 10466
+      },
+      {
+        "tile": [
+          2693,
+          9482,
+          0
+        ],
+        "walkable": true,
+        "component": 10466
+      },
+      {
+        "tile": [
+          2695,
+          9482,
+          0
+        ],
+        "walkable": true,
+        "component": 10468
+      }
+    ],
+    "stoneArrivals": [
+      {
+        "tile": [
+          2647,
+          9556,
+          0
+        ],
+        "walkable": true,
+        "component": 9723
+      },
+      {
+        "tile": [
+          2649,
+          9563,
+          0
+        ],
+        "walkable": true,
+        "component": 9733
+      },
+      {
+        "tile": [
+          2648,
+          9562,
+          0
+        ],
+        "walkable": true,
+        "component": 9733
+      },
+      {
+        "tile": [
+          2648,
+          9557,
+          0
+        ],
+        "walkable": true,
+        "component": 9723
+      }
+    ],
+    "stairs": [
+      {
+        "tile": [
+          2643,
+          9595,
+          2
+        ],
+        "walkable": true,
+        "component": 21187
+      },
+      {
+        "tile": [
+          2649,
+          9591,
+          0
+        ],
+        "walkable": true,
+        "component": 9726
+      },
+      {
+        "tile": [
+          2636,
+          9510,
+          2
+        ],
+        "walkable": true,
+        "component": 21187
+      },
+      {
+        "tile": [
+          2636,
+          9517,
+          0
+        ],
+        "walkable": true,
+        "component": 9723
+      }
+    ],
+    "log": [
+      {
+        "tile": [
+          2681,
+          9507,
+          0
+        ],
+        "walkable": true,
+        "component": 13890
+      },
+      {
+        "tile": [
+          2688,
+          9508,
+          0
+        ],
+        "walkable": true,
+        "component": 10472
+      }
+    ],
+    "pipes": [
+      {
+        "tile": [
+          2698,
+          9492,
+          0
+        ],
+        "walkable": true,
+        "component": 10468
+      },
+      {
+        "tile": [
+          2698,
+          9500,
+          0
+        ],
+        "walkable": true,
+        "component": 10472
+      },
+      {
+        "tile": [
+          2655,
+          9573,
+          0
+        ],
+        "walkable": true,
+        "component": 9726
+      },
+      {
+        "tile": [
+          2655,
+          9566,
+          0
+        ],
+        "walkable": true,
+        "component": 9733
+      }
+    ],
+    "bait": [
+      {
+        "tile": [
+          2751,
+          9532,
+          0
+        ],
+        "walkable": true,
+        "component": 219
+      },
+      {
+        "tile": [
+          2749,
+          9535,
+          0
+        ],
+        "walkable": true,
+        "component": 219
+      }
+    ]
+  },
+  "candidate": "038f45e",
+  "serverTree": "4e74c8fd4e16fcf1a749da85fbe4dc23a499d630",
+  "bun": "1.3.14",
+  "freshGatePasses": 0
+}

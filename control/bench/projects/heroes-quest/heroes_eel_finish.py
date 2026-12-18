@@ -37,18 +37,21 @@ def reload(game, case, live, reloaded):
 
 class EelFinishGame(eel.EelGame):
     def reload(self):
-        if self.case['steps'][-1] != GATE:
+        step = self.case['steps'][-1]
+        player = self.state()['player'] if step == FISH else None
+        fishing_in_combat = player and player['worldZ'] > 9000 and player['combat']['inCombat']
+        if step != GATE and not fishing_in_combat:
             return super().reload()
-        # Aggressive dragons may keep the exact gate landing in combat.
-        # Save the verified tile using the disposable world's native shutdown.
+        # Aggressive dragons can block logout from either checkpoint. Save
+        # the verified tile using the disposable world's native shutdown.
         previous = self.save.stat()
         engine = self.checkpoint_engine
-        require(engine.poll() is None and self.lite.poll() is None, 'Gate disconnected before checkpoint')
+        require(engine.poll() is None and self.lite.poll() is None, 'Eel route disconnected before checkpoint')
         engine.terminate()
-        require(engine.wait(timeout=60) == 0, 'Gate engine failed to shut down cleanly')
+        require(engine.wait(timeout=60) == 0, 'Eel route engine failed to shut down cleanly')
         self.lite.wait(timeout=30)
         data = checkpoint_bytes(self.save, previous)
-        require(data, 'Missing fresh gate save')
+        require(data, 'Missing fresh eel checkpoint save')
         (self.directory / 'checkpoint.sav').write_bytes(data)
         command, cwd, env = self.engine_start
         # EelGame adds the fault preloads before HeroesGame records engine_start.
@@ -56,8 +59,8 @@ class EelFinishGame(eel.EelGame):
         clean_command = [command[0], *command[command.index('src/app.ts'):]]
         restarted = LocalGame._spawn(self, clean_command, cwd, env, 'reload-engine.log')
         version = wait_for(lambda: read_json(f'http://127.0.0.1:{self.web_port}/api/version'),
-                           (restarted,), 60, 'Gate engine did not restart')
-        require(version == self.version, 'Engine version changed on gate restart')
+                           (restarted,), 60, 'Eel route engine did not restart')
+        require(version == self.version, 'Engine version changed on eel checkpoint restart')
         return self.attach('reload-lite.log')
 
 
