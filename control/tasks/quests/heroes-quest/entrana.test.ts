@@ -80,7 +80,7 @@ function fixture(worldX = 2837, worldZ = 3518, level = 0) {
         bot: {
             closeInterface: async () => { data.modal = -1; return ok; },
             walkTo: async (x: number, z: number, tolerance: number) => {
-                expect(tolerance).toBe(3);
+                expect(tolerance).toBe(x === 2833 && z === 3435 ? 0 : 3);
                 const level = player.level;
                 calls.push([x, z, level].join(','));
                 Object.assign(player, { worldX: x, worldZ: z, level });
@@ -252,4 +252,11 @@ test('the walk must actually reach the dock before the first monk interaction', 
     data.dock = () => { player.worldX = 2846; player.worldZ = 3498; };
     await expect(continueHeroesEntrana(ctx)).rejects.toThrow('Could not reach the Port Sarim dock');
     expect(calls).toEqual(['3047,3235,0']);
+});
+
+test('leave Catherby through the bank approach passage before heading to Port Sarim', async () => {
+    const { ctx, calls } = fixture(2828, 3438);
+    const result = await continueHeroesEntrana(ctx);
+    expect(result).toMatchObject({ next: 'fire-feather', position: { x: 2834, z: 3335, level: 0 } });
+    expect(calls).toEqual(['2833,3435,0', '3047,3235,0', 'talk-48', 'option-2', 'continue-0', cross, 'journal-7363']);
 });

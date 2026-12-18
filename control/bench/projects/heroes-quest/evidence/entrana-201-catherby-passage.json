@@ -1,0 +1,176 @@
+{
+  "candidate": "e01e0450fa6555e71d202aff13b215b429ed60e6",
+  "engineVersion": {
+    "revision": 289
+  },
+  "tickMs": 400,
+  "start": {
+    "tick": 3,
+    "tile": [
+      2828,
+      3438,
+      0
+    ],
+    "journal": "in-progress",
+    "questPoints": 55,
+    "inventory": [
+      [
+        995,
+        278
+      ],
+      [
+        1893,
+        1
+      ],
+      [
+        1891,
+        1
+      ],
+      [
+        1891,
+        1
+      ],
+      [
+        1891,
+        1
+      ],
+      [
+        1891,
+        1
+      ],
+      [
+        1891,
+        1
+      ],
+      [
+        1891,
+        1
+      ],
+      [
+        1891,
+        1
+      ]
+    ],
+    "equipment": [
+      [
+        1580,
+        9,
+        1
+      ]
+    ]
+  },
+  "observed": [
+    {
+      "name": "heroes-entrana-catherby-exit",
+      "tick": 28,
+      "position": {
+        "x": 2833,
+        "z": 3435,
+        "level": 0
+      },
+      "lifeId": 1,
+      "gloves": 1580
+    },
+    {
+      "name": "heroes-entrana-dock",
+      "tick": 270,
+      "position": {
+        "x": 3045,
+        "z": 3236,
+        "level": 0
+      },
+      "lifeId": 1,
+      "gloves": 1580
+    },
+    {
+      "name": "heroes-entrana-boarded",
+      "tick": 299,
+      "position": {
+        "x": 2834,
+        "z": 3331,
+        "level": 1
+      },
+      "lifeId": 1,
+      "gloves": 1580
+    },
+    {
+      "name": "heroes-entrana-plank",
+      "tick": 305,
+      "position": {
+        "x": 2834,
+        "z": 3331,
+        "level": 1
+      },
+      "lifeId": 1,
+      "gloves": 1580
+    },
+    {
+      "name": "heroes-entrana-ready",
+      "tick": 312,
+      "position": {
+        "x": 2834,
+        "z": 3335,
+        "level": 0
+      },
+      "lifeId": 1,
+      "gloves": 1580,
+      "next": "fire-feather"
+    }
+  ],
+  "saved": {
+    "tick": 3,
+    "tile": [
+      2834,
+      3335,
+      0
+    ],
+    "journal": "in-progress",
+    "questPoints": 55,
+    "inventory": [
+      [
+        995,
+        278
+      ],
+      [
+        1893,
+        1
+      ],
+      [
+        1891,
+        1
+      ],
+      [
+        1891,
+        1
+      ],
+      [
+        1891,
+        1
+      ],
+      [
+        1891,
+        1
+      ],
+      [
+        1891,
+        1
+      ],
+      [
+        1891,
+        1
+      ],
+      [
+        1891,
+        1
+      ]
+    ],
+    "equipment": [
+      [
+        1580,
+        9,
+        1
+      ]
+    ]
+  },
+  "freshGatePasses": 0
+}

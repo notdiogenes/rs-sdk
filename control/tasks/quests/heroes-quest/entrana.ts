@@ -8,6 +8,7 @@ import { entranaRestricted, prepareEntranaKit } from './entrana-kit';
 import { freshHeroesState, freshHeroesVoyageState, visibleHeroesPlayer } from './state';
 
 const dock = { x: 3047, z: 3235 };
+const catherbyPassage = { x: 2833, z: 3435 };
 const plank = { x: 2834, z: 3333, id: 2415, optionIndex: 1 };
 const passage = /^Yes, okay, I'm ready to go\.$/i;
 const voyage = 3281; // ship_journey in sail.rs2
@@ -74,6 +75,16 @@ export async function continueHeroesEntrana(ctx: QuestContext) {
         // The verified starting bank and the port share the surface. The
         // transport planner can otherwise send this walk back to the glider.
         if (!atDock(prepared.player)) {
+            const p = prepared.player;
+            if (p.worldX >= 2800 && p.worldX < catherbyPassage.x && p.worldZ >= 3435 && p.worldZ <= 3446) {
+                // Leave the bank side by the passage used on the Catherby bank approach.
+                const exit = await bot.walkTo(catherbyPassage.x, catherbyPassage.z, 0);
+                const beyond = await current();
+                auditEvent('check', 'heroes-entrana-catherby-exit', { ...proof(beyond), success: exit.success,
+                    message: exit.message, state: auditState(beyond) });
+                if (beyond.player.worldX !== catherbyPassage.x || beyond.player.worldZ !== catherbyPassage.z ||
+                    beyond.player.level !== 0) throw new Error('Could not cross the Catherby passage. ' + exit.message);
+            }
             const walk = await bot.walkTo(dock.x, dock.z, 3);
             const reached = await current();
             auditEvent('check', 'heroes-entrana-dock', { ...proof(reached), success: walk.success,

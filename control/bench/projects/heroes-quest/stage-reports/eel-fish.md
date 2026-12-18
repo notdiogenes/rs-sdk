@@ -66,6 +66,10 @@ Seed `85897129977778` reached the cooking handoff with one raw eel and one remai
 
 The controller now stops Bait with a walk command to the current tile and checks the inventory on an advancing frame. The exact fixture replay on local candidate `37e8187` reloaded with one raw eel, one bait, the oily rod, J1 and 55 QP. The replay earns zero fresh qualification passes. [Controller](../../../../tasks/quests/heroes-quest/eel-fish.ts) · [Passing replay](../evidence/eel-fish-201-174054814828613-bait-stack-cancel.json)
 
+#### Catherby dock approach after the empty-bank rebuild
+
+The total empty-bank case acquired Ice Gloves before its first dock approach stopped at `(2828,3438,0)`. The Entrana route now uses the observed passage at `(2833,3435,0)` from that part of Catherby. A targeted probe on local candidate `e01e045` started at the stalled tile with the Entrana kit, used the normal monk, voyage and plank interactions, and reloaded on Entrana at `(2834,3335,0)` with the same kit, J1 and 55 quest points. This probe earns zero fresh qualification passes. [Route](../../../../tasks/quests/heroes-quest/entrana.ts) · [Native probe](../evidence/entrana-201-catherby-passage.json)
+
 ## Lava Maze recovery and checkpoint logout
 
 **[Maze1 failed](../evidence/eel-fish-maze1.json#L1-L5).** The controller returned with one raw eel and handed off to cooking. Checkpoint logout timed out during combat. The [receipt](../evidence/eel-fish-maze1.json#L370-L373) has no reloaded frame. This diagnostic earned zero fresh passes and leaves the [I02 source](../test-reports/I02.md) unverified on reload.
