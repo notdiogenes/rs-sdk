@@ -74,6 +74,13 @@ async function catchEel(ctx: QuestContext, route: EelDungeon, start: State) {
             throw new Error('Fishing supplies or location changed during a cast.');
         if (acquired || spent) {
             if (cast && acquired === 1 && spent === 1) {
+                // A journal click can leave the server's repeating Bait action active.
+                const stopped = await ctx.sdk.sendWalk(s.player.worldX, s.player.worldZ, false);
+                await route.observe(s.tick);
+                if (!stopped.success) continue;
+                const settled = await route.current();
+                if (eelCount(settled, raw) !== acquired || before - eelCount(settled, bait) !== spent)
+                    throw new Error('Fishing balances changed while stopping the cast.');
                 auditEvent('milestone', 'heroes-eel-caught', { cast, source: 'taverley', itemId: raw,
                     acquired, spent, ...eelFrame(s), state: auditState(s) });
                 return;
@@ -144,7 +151,7 @@ export async function continueHeroesEelFish(ctx: QuestContext) {
         await route.current();
     }
     const id = stock?.id ?? raw;
-    // Reading the journal also stops the repeated bait action after one catch.
+    // Verify the raw or cooked stock against the quest journal before handoff.
     const page = await readEelPage(ctx);
     let observed = await current();
     // The last unit of bait can be consumed just before another fishing cycle

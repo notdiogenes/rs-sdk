@@ -60,6 +60,12 @@ Both fixtures forced native death during the NPC 800 Bait attempt at the fishing
 | `169989546371293` · total loss | Zero HP at engine tick 73, empty respawn at 80, pickaxe at 628, 441 coins at 2842. | Cake at engine tick 3109. |
 | `234769929981556` · partial loss | Zero HP at engine tick 53, three retained lobsters at respawn 60, pickaxe at 618, 276 coins at 1899. | Cake at engine tick 2268. |
 
+#### Two-bait qualification failure and replay
+
+Seed `85897129977778` reached the cooking handoff with one raw eel and one remaining bait. The native inventory recorded a second catch after handoff, at engine tick 113, and the checkpoint reloaded with two eels and zero bait. The qualification case failed its reload assertion. [Failure receipt and native balances](../evidence/eel-fish-201-174054814828613-bait-stack-failed.json)
+
+The controller now stops Bait with a walk command to the current tile and checks the inventory on an advancing frame. The exact fixture replay on local candidate `37e8187` reloaded with one raw eel, one bait, the oily rod, J1 and 55 QP. The replay earns zero fresh qualification passes. [Controller](../../../../tasks/quests/heroes-quest/eel-fish.ts) · [Passing replay](../evidence/eel-fish-201-174054814828613-bait-stack-cancel.json)
+
 ## Lava Maze recovery and checkpoint logout
 
 **[Maze1 failed](../evidence/eel-fish-maze1.json#L1-L5).** The controller returned with one raw eel and handed off to cooking. Checkpoint logout timed out during combat. The [receipt](../evidence/eel-fish-maze1.json#L370-L373) has no reloaded frame. This diagnostic earned zero fresh passes and leaves the [I02 source](../test-reports/I02.md) unverified on reload.
