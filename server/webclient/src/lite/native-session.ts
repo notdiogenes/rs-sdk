@@ -57,7 +57,10 @@ export async function startNativeSession(
     worker.listen(account, event => {
         if (event.event === 'end') finish(closing ? { reason: 'stopped' }
             : { reason: event.reason, ...(typeof event.detail === 'string' && { detail: event.detail }) });
-        else if (event.event === 'tick') {
+        else if (event.event === 'transport') {
+            const { packetAgeMs, binaryAgeMs, pongAgeMs } = event;
+            opts.onTransport?.({ type: 'fleet-transport', at: Date.now(), probe: account, packetAgeMs, binaryAgeMs, pongAgeMs });
+        } else if (event.event === 'tick') {
             // The worker marks packed user chat only. Scripted NPC/player speech
             // and system messages may carry the same chat type and bypass filtering.
             latest = event.state;

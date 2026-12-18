@@ -318,9 +318,12 @@ pub struct GameSocket {
     received: VecDeque<u8>,
     outgoing: Vec<u8>,
     write_pending: bool,
+    pub last_binary: Option<Instant>,
+    pub last_pong: Option<Instant>,
 }
 pub fn connect(
     url: &str,
+    probe: &str,
     username: &str,
     password: &str,
     checksums: [u32; 9],
@@ -329,6 +332,17 @@ pub fn connect(
     cancel: &Cancellation,
 ) -> Result<GameSocket, String> {
     let mut request = url.into_client_request().map_err(|e| e.to_string())?;
+    if probe.len() == 36 && probe.bytes().enumerate().all(|(i, b)| match i {
+        8 | 13 | 18 | 23 => b == b'-',
+        14 => b == b'4',
+        19 => matches!(b, b'8' | b'9' | b'a' | b'b'),
+        _ => b.is_ascii_hexdigit(),
+    }) {
+        request.headers_mut().insert(
+            "x-rs-game-probe",
+            HeaderValue::from_str(probe).expect("UUID is a valid header value"),
+        );
+    }
     let uri = request.uri();
     let default_port = match uri.scheme_str() {
         Some("ws") => 80,
@@ -413,6 +427,8 @@ pub fn connect(
         received: q,
         outgoing: Vec::new(),
         write_pending: false,
+        last_binary: None,
+        last_pong: None,
     })
 }
 impl GameSocket {
@@ -431,13 +447,21 @@ impl GameSocket {
         loop {
             let packets = if self.received.is_empty() {
                 match self.ws.read() {
-                    Ok(Message::Binary(data)) => self.wire.feed(&data)?,
+                    Ok(Message::Binary(data)) => {
+                        self.last_binary = Some(Instant::now());
+                        self.wire.feed(&data)?
+                    }
                     Ok(Message::Ping(_)) => {
                         self.write_pending = true;
                         self.flush()?;
                         continue;
                     }
-                    Ok(Message::Pong(_)) => continue,
+                    Ok(Message::Pong(payload)) => {
+                        if payload.as_ref() == b"fleet-state" {
+                            self.last_pong = Some(Instant::now());
+                        }
+                        continue;
+                    }
                     Ok(Message::Close(_)) => return Err("game peer closed account session".into()),
                     Ok(_) => return Err("expected a binary game websocket frame".into()),
                     Err(tungstenite::Error::Io(e))
@@ -460,6 +484,16 @@ impl GameSocket {
     pub fn send(&mut self, op: u8, payload: &[u8]) -> Result<(), String> {
         self.outgoing.extend(self.wire.encode(op, payload)?);
         Ok(())
+    }
+    pub fn ping(&mut self) -> Result<(), String> {
+        match self.ws.send(Message::Ping(b"fleet-state".to_vec().into())) {
+            Ok(()) => Ok(()),
+            Err(tungstenite::Error::Io(e)) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                self.write_pending = true;
+                Ok(())
+            }
+            Err(e) => Err(format!("game websocket ping: {e}")),
+        }
     }
     pub fn flush(&mut self) -> Result<(), String> {
         let result = if !self.outgoing.is_empty() {
@@ -534,6 +568,7 @@ mod tests {
         let client = thread::spawn(move || {
             connect(
                 &format!("ws://{address}/"),
+                "00000000-0000-4000-8000-000000000000",
                 "example",
                 "test-only",
                 [0; 9],
@@ -566,6 +601,8 @@ mod tests {
             received: VecDeque::from([op1, 50]),
             outgoing: Vec::new(),
             write_pending: false,
+            last_binary: None,
+            last_pong: None,
         };
         client.set_polling().unwrap();
         assert_eq!(

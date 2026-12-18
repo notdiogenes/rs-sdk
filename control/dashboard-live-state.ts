@@ -1,4 +1,4 @@
-import type { FleetBankFrame, FleetStateFrame, FleetViewState } from '../sdk/fleet-telemetry';
+import type { FleetBankFrame, FleetStateFrame, FleetTransportFrame, FleetViewState } from '../sdk/fleet-telemetry';
 import type { BankItem, BotWorldState } from '../sdk/types';
 import { hostedBotState, isFreshBotState } from './hosted-bot';
 
@@ -22,8 +22,9 @@ export function fleetAvailability(result: FleetStateReading | null | undefined) 
 
 export function dashboardClientFeed(recordBank: (items: BankItem[], at: number) => void) {
     let frame: FleetStateFrame | undefined;
+    let transport: FleetTransportFrame | undefined;
     function receive(message: unknown) {
-        const update = message as FleetBankFrame | FleetStateFrame | null;
+        const update = message as FleetBankFrame | FleetStateFrame | FleetTransportFrame | null;
         if (update?.type === 'fleet-state' && Number.isSafeInteger(update.at) && (!frame || update.at >= frame.at)) {
             frame = update;
         }
@@ -31,8 +32,10 @@ export function dashboardClientFeed(recordBank: (items: BankItem[], at: number) 
             try { recordBank(update.items, update.at); }
             catch { console.error('Could not save the bank snapshot'); }
         }
+        if (update?.type === 'fleet-transport' && Number.isSafeInteger(update.at) && /^[a-f0-9-]{36}$/.test(update.probe) &&
+            Number.isSafeInteger(update.packetAgeMs)) transport = update;
     }
-    return { receive, state: () => frame };
+    return { receive, state: () => frame, transport: () => transport };
 }
 
 export function dashboardStateReader(runtimeDir?: string) {

@@ -883,6 +883,22 @@ The stop event records why Fleet Desk requested SIGTERM. Events tied to an
 active run also appear in its audit. A new runtime build is needed to record
 these fields. Earlier events retain their original detail.
 
+Managed plans wait for game state during packet silence without closing a
+quiet game socket or charging the stalled time to the plan. If an actual
+socket exit interrupts a step, the plan reconnects and retries that step
+after fresh state returns. Pausing a plan still cancels recovery.
+
+The diagnostics API's `reading.packetEvidence` pairs the Rust client's
+game-packet, binary-frame and Pong ages with an independent world-feed tick.
+With a game-engine release that serves `/game-packet-probe`, it also includes
+the engine's send outcomes and last accepted write for that exact game
+session. Compare those timestamps across **Plan lost live state** and
+**Plan recovered live state**. An advancing world feed proves that world
+ticks continue. An accepted engine send is a write at the engine socket,
+which may be upstream of a relay. A Pong only confirms that the WebSocket
+peer answered. If the hosted engine lacks the probe route, diagnostics report
+`endpoint unavailable` for the sender.
+
 An agent with the dashboard password can POST to the same audit URL with
 `Content-Type: application/json` and a JSON body containing `password`.
 The response contains the requested report and sets the dashboard session

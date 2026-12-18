@@ -7,12 +7,13 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import type { BotWorldState } from '#/bot/types.js';
 import type { ActionResult } from '#/bot/ActionExecutor.js';
-import type { FleetBankFrame } from '../../../../sdk/fleet-telemetry';
+import type { FleetBankFrame, FleetTransportFrame } from '../../../../sdk/fleet-telemetry';
 import type { SessionEndReason } from './session.js';
 
 type NativeEvent =
     | { event: 'tick'; account: string; state: BotWorldState; filterChat?: number[] }
     | { event: 'bank'; account: string; items: FleetBankFrame['items'] }
+    | ({ event: 'transport'; account: string } & Pick<FleetTransportFrame, 'packetAgeMs' | 'binaryAgeMs' | 'pongAgeMs'>)
     | { event: 'end'; account: string; reason: SessionEndReason; detail?: string };
 
 type Reply = { id: number; ok: boolean; result?: ActionResult; error?: string; kind?: string };
@@ -116,7 +117,7 @@ export class NativeWorker {
             if (this.child !== child) return;
             try {
                 const message = JSON.parse(line);
-                if (typeof message.account === 'string' && ['tick', 'bank', 'end'].includes(message.event)) {
+                if (typeof message.account === 'string' && ['tick', 'bank', 'end', 'transport'].includes(message.event)) {
                     const receive = this.listeners.get(message.account);
                     if (!receive) return;
                     try {

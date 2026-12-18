@@ -48,6 +48,7 @@ export type PlanBackend = {
         meleeGoal?: MeleeGoal, sharkStockLimit?: number): Promise<string | void>;
     stop(reason?: 'plan paused' | 'plan blocked'): Promise<void>;
     recordStateLoss?(lastLiveAgeMs: number): void;
+    recordStateRecovery?(lastLiveAgeMs: number): void;
     stopForRuntimeMove?(runId: string): Promise<boolean>;
     activeUpdate?(): ActiveTaskUpdate | undefined;
     safeForUpdate?(): boolean;
@@ -562,9 +563,8 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
     }
 
     async function waitReady(backend: PlanBackend, signal: AbortSignal) {
-        const until = Date.now() + 90_000;
         let tick: number | undefined;
-        while (Date.now() < until) {
+        for (;;) {
             signal.throwIfAborted();
             if (!backend.status().client) throw new Error('The game client exited before it became ready.');
             const state = await backend.observe().catch(() => null);
@@ -574,7 +574,6 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             }
             await Bun.sleep(interval);
         }
-        throw new Error('No fresh game state arrived for the managed client.');
     }
 
     async function run(job: PlanJob) {
@@ -593,6 +592,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             signal.throwIfAborted();
             if (backend.status().task) throw new Error('Stop the current activity before running a plan.');
             await backend.prepare(signal);
+            setEvidenceWait(plan, 'Waiting for fresh game state before starting the activity.');
             let state = await waitReady(backend, signal);
             let missingSince = 0;
             for (;;) {
@@ -631,7 +631,12 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                         decision = (release?.value.evaluateStep ?? evaluateStep)(step, evidence, plan.elapsedMs, plan.finishBaselines);
                     } else {
                         const continuation = nextLaunch?.continuation;
-                        if (continuation?.step !== step) throw new Error('No fresh game state arrived for the managed client.');
+                        if (continuation?.step !== step) {
+                            setEvidenceWait(plan, 'Waiting for fresh game state before starting the activity.');
+                            if (!backend.status().client) await backend.prepare(signal);
+                            await Bun.sleep(interval);
+                            continue;
+                        }
                         // A forced move can resume the same launch while the client feed recovers.
                         decision = { work: continuation.work };
                     }
@@ -641,7 +646,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     if (error instanceof Error && error.name === 'PlanConfigurationConflict') throw error;
                     setEvidenceWait(plan, error instanceof Error ? error.message : 'Waiting for evidence from the game client.');
                     missingSince ||= Date.now();
-                    if (Date.now() - missingSince > 20_000) throw error;
+                    if (Date.now() - missingSince > 20_000 && (await backend.observe().catch(() => null))?.player) throw error;
                     await Bun.sleep(interval);
                     continue;
                 }
@@ -671,6 +676,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 returningCommand?.resolve();
                 returningCommand = undefined;
                 let lastLive = Date.now();
+                let reportedStateLoss = false;
                 let previous = lastLive;
                 let endedAt = 0;
                 let missingFinishSince = 0;
@@ -707,12 +713,26 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                             }
                         }
                         previous = now;
-                        if (!status.client || now - lastLive > 25_000) {
+                        if (!reportedStateLoss && (!status.client || now - lastLive > 25_000 ||
+                            !status.task && status.lastTask?.name === work.task && status.lastTask.exitCode !== 0)) {
                             backend.recordStateLoss?.(now - lastLive);
-                            throw new Error('The managed game client stopped publishing live state.');
+                            reportedStateLoss = true;
+                        }
+                        if (!status.client && !status.task) {
+                            // The transport actually closed. Retain this step and its elapsed time.
+                            while (!backend.status().client) {
+                                signal.throwIfAborted();
+                                try { await backend.prepare(signal); }
+                                catch {
+                                    signal.throwIfAborted();
+                                    await Bun.sleep(5_000);
+                                }
+                            }
                         }
                         continue;
                     }
+                    if (reportedStateLoss) backend.recordStateRecovery?.(now - lastLive);
+                    const previousTick = state.tick;
                     state = snapshot;
                     lastLive = now;
                     if (revised !== step) {
@@ -816,6 +836,11 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                         if (revised !== step) break;
                         if (advanceOnExit(plan, work, status, launchedActivity, runId)) break;
                         if (exit?.name === work.task && exit.exitCode !== 0) {
+                            if (reportedStateLoss) {
+                                nextLaunch = { release: launchedRelease, continuation: { step, work } };
+                                break;
+                            }
+                            if (snapshot.tick === previousTick) continue;
                             throw new Error(`${(release?.value.activity ?? activity)(work.task).label} exited with code ${exit.exitCode}.`);
                         }
                         if (exit?.name === work.task && exit.exitCode === 0) {
@@ -832,6 +857,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                             throw new Error(`${(release?.value.activity ?? activity)(work.task).label} exited before the finish condition was verified.`);
                         }
                     }
+                    reportedStateLoss = false;
                 }
                 if (job.pending?.kind === 'runtime' && job.pending.stopped) {
                     const result = await job.pending.stopped;

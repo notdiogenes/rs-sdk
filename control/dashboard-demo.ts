@@ -28,6 +28,7 @@ import type { Step } from './dashboard-plan';
 import type { RuntimeGroup } from './dashboard-runtime-groups';
 import type { DashboardRuntimePools, RuntimeProcess, RuntimeTaskProcess } from './dashboard-runtime-pools';
 import type { ControlMode } from './dashboard-control-mode';
+import type { DashboardGameServer } from './dashboard-game-server';
 
 const taskName = 'pickpocket-men';
 export const isBundledTask = isActivity;
@@ -50,6 +51,7 @@ type Process = { bot: string; process: RuntimeProcess; startedAt: string; stoppi
 type ManagedClient = Process & {
     inventory: ReturnType<typeof inventoryControls>;
     feed: ReturnType<typeof dashboardClientFeed>;
+    sender?: Awaited<ReturnType<DashboardGameServer['sample']>>;
     settled?: Promise<void>;
 };
 type Event = { id: number; at: string; stage: string; [key: string]: unknown };
@@ -112,6 +114,7 @@ export type DashboardRuntimePlacement = {
     assignment(bot: string): RuntimeGroup | null;
     controlMode?(bot: string): ControlMode;
     monitorSample?(): MonitorSample | undefined;
+    gameServer?: DashboardGameServer;
 };
 
 export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: string, token: string,
@@ -146,12 +149,23 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         if (events.length > 200) events.shift();
     }
 
+    function packetEvidence(running = client) {
+        const transport = running?.feed.transport();
+        return {
+            receiver: transport && { at: transport.at, packetAgeMs: transport.packetAgeMs,
+                binaryAgeMs: transport.binaryAgeMs, pongAgeMs: transport.pongAgeMs },
+            sender: running?.sender,
+            world: runtime?.gameServer?.world(),
+        };
+    }
+
     function clientEvidence(running = client) {
         const frame = running?.feed.state();
         return {
             clientPid: running?.process.pid, clientBackend: running?.process.backend,
             runtimeGroup: running?.process.groupId, clientStopping: running?.stopping === true,
             feedTick: frame?.state.tick, feedAgeMs: frame && Math.max(0, Date.now() - frame.at),
+            packetEvidence: packetEvidence(running),
         };
     }
 
@@ -321,9 +335,16 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         if (!canLaunch(bot, agentRun)) throw new Error('This bot’s control mode does not allow this launch.');
         const inventory = inventoryControls();
         const feed = dashboardClientFeed((items, at) => recordBank(bot, items, at));
+        let pendingSample = false;
         const receive = (message: unknown) => {
             inventory.receive(message);
             feed.receive(message);
+            const transport = feed.transport();
+            if (message === transport && transport && runtime?.gameServer && !pendingSample) {
+                pendingSample = true;
+                void runtime.gameServer.sample(transport.probe).then(sample => { running.sender = sample; })
+                    .finally(() => { pendingSample = false; });
+            }
         };
         const cacheDir = join(writableDir, 'cache');
         const child = group && runtime ? runtime.pools.startLite(group, { bot, envFile, cacheDir, receive,
@@ -412,7 +433,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                     if (tick !== undefined && frame.state.tick !== tick) return active;
                     tick = frame.state.tick;
                 }
-                if (Date.now() >= deadline) {
+                if (!followAssignment && Date.now() >= deadline) {
                     await stopProcess(active, 'SIGINT');
                     await active.settled;
                     throw new Error('The new runtime group did not publish a live game session.');
@@ -991,6 +1012,9 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             recordStateLoss(lastLiveAgeMs: number) {
                 workerEvent('plan-state-lost', { lastLiveAgeMs, ...gatewayEvidence, ...clientEvidence() });
             },
+            recordStateRecovery(lastLiveAgeMs: number) {
+                workerEvent('plan-state-recovered', { lastLiveAgeMs, ...gatewayEvidence, ...clientEvidence() });
+            },
             async stopForRuntimeMove(runId: string) {
                 const running = task;
                 if (!running || running.runId !== runId || running.standalone || taskStopped || offlining || running.stopping) {
@@ -1046,16 +1070,27 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 if (typeof entry.detail === 'string') message += ` · ${entry.detail}`;
             } else if (stage === 'task-stop-requested' && typeof entry.source === 'string') {
                 message = `Task stop requested · SIGTERM · ${entry.source}`;
-            } else if (stage === 'plan-state-lost') {
-                message = `Plan lost live state · gateway: ${entry.gateway}`;
+            } else if (stage === 'plan-state-lost' || stage === 'plan-state-recovered') {
+                message = `Plan ${stage === 'plan-state-lost' ? 'lost' : 'recovered'} live state · gateway: ${entry.gateway}`;
                 if (typeof entry.gatewayAgeMs === 'number') message += ` (${entry.gatewayAgeMs} ms old)`;
                 if (typeof entry.gatewayTick === 'number') message += ` · gateway tick ${entry.gatewayTick}`;
                 if (typeof entry.lastLiveAgeMs === 'number') message += ` · no usable state for ${entry.lastLiveAgeMs} ms`;
             }
-            if (stage === 'plan-state-lost' || stage === 'client-exited' || stage === 'task-exited') {
+            if (stage === 'plan-state-lost' || stage === 'plan-state-recovered' || stage === 'client-exited' || stage === 'task-exited') {
                 if (typeof entry.feedTick === 'number') message += ` · local tick ${entry.feedTick}`;
                 if (typeof entry.feedAgeMs === 'number') message += ` (${entry.feedAgeMs} ms old)`;
                 if (typeof entry.clientPid === 'number') message += ` · client PID ${entry.clientPid}`;
+                const packets = entry.packetEvidence as ReturnType<typeof packetEvidence> | undefined;
+                if (packets?.receiver) {
+                    message += ` · packet age ${packets.receiver.packetAgeMs} ms at sample`;
+                    if (packets.receiver.binaryAgeMs !== null) message += ` · binary frame age ${packets.receiver.binaryAgeMs} ms`;
+                    if (packets.receiver.pongAgeMs !== null) message += ` · Pong age ${packets.receiver.pongAgeMs} ms`;
+                }
+                if (packets?.world?.tick !== undefined) message += ` · world feed tick ${packets.world.tick}`;
+                if (packets?.sender?.status === 'sampled') {
+                    message += ` · engine tick ${packets.sender.tick}, ${packets.sender.accepted} sends accepted, ` +
+                        `${packets.sender.queued} queued, ${packets.sender.dropped} dropped`;
+                } else if (packets?.sender) message += ` · sender: ${packets.sender.status}`;
             }
             return { at, message };
         });
@@ -1090,7 +1125,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     }
 
     return {
-        handle, profile, status, allowed, recentEvents, planBackend, inventoryClient, fleetState,
+        handle, profile, status, allowed, recentEvents, planBackend, inventoryClient, fleetState, packetEvidence,
         runtimeTaskGroupId: () => task?.process.exitCode === null ? task.process.groupId ?? null : undefined,
         livePlannerWorkers: () => task?.process.exitCode === null && task.plannerId !== undefined ? 1 : 0,
         activeBackend: () => client?.process.backend ?? 'bun',

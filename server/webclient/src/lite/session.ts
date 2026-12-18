@@ -1,6 +1,6 @@
 // One bot session: bootstrap the cache, log in, and pump game packets.
 //
-// The 20ms client clock drives animations, keepalives, and idle detection.
+// The 20ms client clock drives animations and keepalives.
 // Sessions can also wake their packet decoder as soon as socket data arrives.
 //
 // Death policy. A session that ends never resumes itself - reconnecting is the
@@ -22,13 +22,6 @@ import { ClientProt } from '#/io/ClientProt.js';
 const LOOP_MS = 20;
 /** Engine drops a socket after TIMEOUT_NO_RESPONSE; NO_TIMEOUT keeps it alive. */
 const KEEPALIVE_CYCLES = 50;
-/**
- * The engine writes PLAYER_INFO to every logged-in player every tick
- * (NetworkPlayer.updatePlayers), so a socket that has gone this long without a
- * single byte is dead even if no FIN ever arrived - a half-open connection that
- * a NAT dropped looks exactly like a healthy idle one otherwise.
- */
-const IDLE_CYCLES = 3000; // ~60s, i.e. ~200 missed server ticks
 let sharedLocIndex: { key: string; value: WeakRef<LocIndex> } | undefined;
 
 export interface SessionOptions {
@@ -57,6 +50,7 @@ export interface SessionOptions {
      * before `stopped` resolves, so a supervisor can re-login straight away.
      */
     onEnd?(end: SessionEnd): void;
+    onTransport?(frame: import('../../../../sdk/fleet-telemetry').FleetTransportFrame): void;
 }
 
 /**
@@ -195,8 +189,6 @@ export function startLitePacketLoop(client: PacketLoopClient, connection: Packet
     { username, onEnd, socketWakeup }: Pick<SessionOptions, 'username' | 'onEnd' | 'socketWakeup'>): Pick<LiteSession, 'stop' | 'stopped'> {
     let running = true;
     let cycles = 0;
-    let idle = 0;
-    let seenPackets = 0;
     let resolveStopped: (end: SessionEnd) => void;
     const stopped = new Promise<SessionEnd>(resolve => {
         resolveStopped = resolve;
@@ -248,14 +240,6 @@ export function startLitePacketLoop(client: PacketLoopClient, connection: Packet
                 // Individual bad packets are contained in handlePacket, so a throw
                 // that reaches here is the stream or the socket, not one handler.
                 end = client.isInGame() ? { reason: 'error', error: err } : { reason: 'disconnected' };
-                break;
-            }
-
-            if (client.packetsReceived !== seenPackets) {
-                seenPackets = client.packetsReceived;
-                idle = 0;
-            } else if (runCycle && ++idle > IDLE_CYCLES) {
-                end = { reason: 'idle' };
                 break;
             }
 

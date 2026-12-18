@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { Database } from 'bun:sqlite';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -37,6 +37,7 @@ function fixture() {
     };
     const started: Array<{ task: string; group: string; revision?: string; elapsedMs: number }> = [];
     const messages: Array<{ type: string; id: string }> = [];
+    const stateEvents: string[] = [];
     const channel = taskUpdateChannel(command => messages.push(command));
     let stopped = 0;
     let manualStops = 0;
@@ -86,6 +87,8 @@ function fixture() {
             return `run:${started.length}`;
         },
         stop: () => stop(false),
+        recordStateLoss: () => { stateEvents.push('lost'); },
+        recordStateRecovery: () => { stateEvents.push('recovered'); },
         async stopForRuntimeMove(runId) {
             if (!status.task || runId !== `run:${started.length}`) return false;
             await stop(true);
@@ -104,7 +107,7 @@ function fixture() {
     });
     let manager = open();
     return {
-        status, game, get manager() { return manager; }, started, settings, channel, messages, end,
+        status, game, get manager() { return manager; }, started, settings, channel, messages, end, stateEvents,
         async reopen() {
             await manager.pause(bot);
             manager.close();
@@ -119,6 +122,49 @@ function fixture() {
         },
     };
 }
+
+test('retains the running task through two minutes of packet silence and resumes on fresh state', async () => {
+    const run = fixture();
+    const realNow = Date.now;
+    let offset = 0;
+    const clock = spyOn(Date, 'now').mockImplementation(() => realNow() + offset);
+    try {
+        run.manager.start(bot, parseSteps([{ task: 'pickpocket-men', finish: { type: 'forever' } }]));
+        await until(() => run.started.length === 1);
+        run.settings.fresh = false;
+        offset += 120_000;
+        await until(() => run.stateEvents.includes('lost'));
+        expect(run.manager.get(bot)?.status).toBe('running');
+        expect(run.stopped()).toBe(0);
+        expect(run.manager.get(bot)?.index).toBe(0);
+        run.settings.fresh = true;
+        await until(() => run.stateEvents.includes('recovered'));
+        expect(run.started).toHaveLength(1);
+        expect(run.manager.get(bot)?.elapsedMs).toBeLessThan(10_000);
+    } finally {
+        clock.mockRestore();
+        await run.close();
+    }
+}, 16_000);
+
+test('reconnects a closed client and relaunches the interrupted saved step', async () => {
+    const run = fixture();
+    try {
+        run.manager.start(bot, parseSteps([{ task: 'pickpocket-men', finish: { type: 'forever' } }]));
+        await until(() => run.started.length === 1);
+        run.settings.fresh = false;
+        run.status.client = null;
+        run.end({ exitCode: 143 });
+        await until(() => run.status.client !== null);
+        expect(run.started).toHaveLength(1);
+        run.settings.release = laterRelease;
+        run.settings.fresh = true;
+        await until(() => run.started.length === 2);
+        expect(run.manager.get(bot)?.index).toBe(0);
+        expect(run.started[1]?.revision).toBe('runtime-original');
+        expect(run.stateEvents).toEqual(['lost', 'recovered']);
+    } finally { await run.close(); }
+}, 16_000);
 
 test('a hot-loaded activity uses its release metadata for handoff and bank proof', async () => {
     const run = fixture();

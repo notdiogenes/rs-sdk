@@ -8,6 +8,7 @@ import type { MonitorProcess } from './dashboard-monitor';
 import { bunPathfinder, pathfinderHealthy, selectPathfinder } from './dashboard-pathfinder';
 import { dashboardToolkitPlanner } from './dashboard-toolkit-planner';
 import { dashboardRuntimeHandler, dashboardRuntimeOperations } from './dashboard-runtime-api';
+import { watchGameServer } from './dashboard-game-server';
 
 const [botsDir, configDir, socket, mode] = process.argv.slice(2);
 if (!botsDir || !configDir || !socket || (mode !== undefined && mode !== '--runtime')) {
@@ -117,7 +118,7 @@ const runtime = await createDashboardRuntime(botsDir, configDir, {
     ensureReady: waitForPathfinding,
     monitoredProcess: () => monitoredPathfinder,
     toolkit,
-}, updates);
+}, updates, watchGameServer());
 const handle = reloadLegacy ? async (request: Request) => {
     const release = await reloadLegacy();
     policy = release.value;

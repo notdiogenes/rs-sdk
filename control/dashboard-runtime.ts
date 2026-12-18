@@ -24,6 +24,7 @@ import { dashboardRoster, type BotProfile } from './dashboard-roster';
 import { dashboardControlModes, type ControlMode } from './dashboard-control-mode';
 import { dashboardCommands, type FleetCommand } from './dashboard-commands';
 import { executeFleetCommand } from './dashboard-command-actions';
+import type { DashboardGameServer } from './dashboard-game-server';
 
 export type Bot = {
     name: string;
@@ -53,7 +54,7 @@ export type ManagedProfile = BotProfile & { worker?: ReturnType<typeof dashboard
 type PrimaryFleet = { status: ControllerStatus; frame?: FleetStateFrame };
 
 export async function createDashboardRuntime(botsDir: string, configDir: string, pathfinding?: DashboardPathfinding,
-    updates?: DashboardWorkerUpdates) {
+    updates?: DashboardWorkerUpdates, gameServer?: DashboardGameServer) {
     const token = (await Bun.file(join(configDir, 'token')).text()).trim();
     if (!/^[a-f0-9]{64}$/.test(token)) throw new Error('Invalid control API token');
     const runtimeDir = join(dirname(configDir), 'rs-sdk-public-status');
@@ -73,6 +74,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     const runtime: DashboardRuntimePlacement = {
         pools, assignment: groupStore.assignment, controlMode: controlModes.current,
         monitorSample: () => monitor.latest(),
+        gameServer,
     };
     const takingOffline = new Set<string>();
     const botCommands = new Map<string, Promise<void>>();
@@ -534,6 +536,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
             reading: {
                 bot: profile.name, checkedAt: new Date().toISOString(), controller,
                 runtimeRevision: revision,
+                packetEvidence: worker?.packetEvidence(),
                 manualControl: manualControlEnabled(profile.name), controlMode: controlModes.current(profile.name),
                 game: {
                     availability, stateAgeMs: Number.isFinite(result?.stateAge) ? result?.stateAge : null,

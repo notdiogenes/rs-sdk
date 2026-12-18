@@ -23,6 +23,7 @@ for await (const line of createInterface({input:process.stdin})) {
         accounts.set(q.account,state);
         print({event:'tick',account:q.account,state});
         print({event:'bank',account:q.account,items:[{slot:0,id:100,name:q.username,count:1}]});
+        print({event:'transport',account:q.account,packetAgeMs:61000,binaryAgeMs:61000,pongAgeMs:20});
         ok({});
     } else if (q.op === 'action') {
         const state = accounts.get(q.account);
@@ -63,8 +64,12 @@ test('native pool multiplexes accounts and delivers early frames and worker loss
     const worker = createWorker();
     try {
         expect(nativeExecutable.endsWith('/server/lite-rust/target/release/lite-client-rust')).toBe(true);
-        const a = await startNativeSession(options('first'), worker, prepared, testFilter);
+        const transport = Promise.withResolvers<import('../../../../sdk/fleet-telemetry').FleetTransportFrame>();
+        const a = await startNativeSession({ ...options('first'), onTransport: transport.resolve }, worker, prepared, testFilter);
         const b = await startNativeSession(options('second'), worker, prepared, testFilter);
+        expect(await transport.promise).toMatchObject({
+            type: 'fleet-transport', probe: expect.any(String), packetAgeMs: 61_000, binaryAgeMs: 61_000, pongAgeMs: 20,
+        });
         const [aa, bb] = await Promise.all([a.client.executeBotAction(wait), b.client.executeBotAction(wait)]);
         expect(aa.message).toBe('first');
         expect(bb.message).toBe('second');

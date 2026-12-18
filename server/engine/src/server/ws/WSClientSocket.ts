@@ -1,5 +1,6 @@
 import ClientSocket from '#/server/ClientSocket.js';
 import { networkPressure } from '#/util/NetworkPressure.js';
+import { observeGamePacketSend, startGamePacketProbe } from '#/web/game-packet-probe.js';
 
 type RuntimeWebSocket = {
     send(data: Uint8Array): number | void;
@@ -28,6 +29,7 @@ export default class WSClientSocket extends ClientSocket {
     static batching = false;
     private pending: Uint8Array = new Uint8Array(4096);
     private pendingLen = 0;
+    gamePacketProbe?: ReturnType<typeof startGamePacketProbe>;
 
     constructor() {
         super();
@@ -98,8 +100,13 @@ export default class WSClientSocket extends ClientSocket {
         // 0 = DROPPED (connection closed/closing), >0 = bytes sent. Dropped sends were
         // previously silent - clients would hang on "Connecting to server..." or
         // "Loading - please wait." with no server-side trace.
-        if (!networkPressure.beforeSend(this.socket)) return;
+        const probe = this.state === 1 ? this.gamePacketProbe : undefined;
+        if (!networkPressure.beforeSend(this.socket)) {
+            if (probe) observeGamePacketSend(probe, 0);
+            return;
+        }
         const result = this.socket.send(src);
+        if (probe) observeGamePacketSend(probe, result);
         networkPressure.afterSend(this.socket, result);
         if (result === 0) {
             droppedSendCount++;
@@ -127,6 +134,7 @@ export default class WSClientSocket extends ClientSocket {
 
     // the peer is gone (ws close event) - nothing batched can be delivered any more
     discard(): void {
+        if (this.gamePacketProbe) this.gamePacketProbe.closedAt ??= Date.now();
         this.pendingLen = 0;
         pendingFlush.delete(this);
         if (this.socket) networkPressure.remove(this.socket);

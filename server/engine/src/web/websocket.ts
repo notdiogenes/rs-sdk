@@ -9,6 +9,7 @@ import { gatewayLabelQuery, getIp } from './utils.js';
 import { checkWorldFeedUpgrade, isWorldFeedPath, onWorldFeedClose, onWorldFeedMessage, onWorldFeedOpen } from './worldfeed.js';
 import { AgentRelay } from './AgentRelay.js';
 import { networkPressure } from '#/util/NetworkPressure.js';
+import { startGamePacketProbe } from './game-packet-probe.js';
 
 export type WebSocketData = {
     client: WSClientSocket,
@@ -16,7 +17,8 @@ export type WebSocketData = {
     isAgentProxy?: boolean,
     agentRelay?: AgentRelay,
     agentLabel?: string,
-    isWorldFeed?: boolean
+    isWorldFeed?: boolean;
+    gamePacketProbe?: string | null;
 };
 
 
@@ -73,7 +75,8 @@ export function handleWebSocketUpgrade(
         const upgraded = server.upgrade(req, {
             data: {
                 client: new WSClientSocket(),
-                remoteAddress: getIp(req)
+                remoteAddress: getIp(req),
+                gamePacketProbe: req.headers.get('x-rs-game-probe')
             }
         });
 
@@ -115,6 +118,7 @@ export const websocketHandlers = {
         }
 
         ws.data.client.init(ws, ws.data.remoteAddress ?? ws.remoteAddress);
+        ws.data.client.gamePacketProbe = startGamePacketProbe(ws.data.gamePacketProbe ?? null);
     },
 
     message(ws: ServerWebSocket<WebSocketData>, message: Buffer) {

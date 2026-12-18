@@ -14,6 +14,7 @@ import { handleDisclaimerPage, handleMapviewPage, handlePublicFiles } from './pa
 import { WebSocketData, handleWebSocketUpgrade, handleGatewayEndpointGet, websocketHandlers } from './websocket.js';
 import { getIp } from './utils.js';
 import { getPlayerPositionsJson } from './worldfeed.js';
+import { readGamePacketProbe } from './game-packet-probe.js';
 import { getMemoryDiagnostics } from '#/util/MemoryDiagnostics.js';
 import { startWebTransport } from './WebTransport.js';
 import { isTransportRequest, setTransportSecret } from './transportAuth.js';
@@ -133,6 +134,10 @@ async function handleRequest(req: Request, server: Bun.Server, url: URL): Promis
                         'Access-Control-Allow-Origin': '*'
                     }
                 });
+            }
+
+            if (url.pathname === '/game-packet-probe') {
+                return readGamePacketProbe(req.headers.get('x-rs-game-probe'), World.currentTick);
             }
 
             // Player count endpoint

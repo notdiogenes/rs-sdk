@@ -1142,6 +1142,11 @@ export class BotSDK {
         if (!this.isConnected()) {
             throw new Error(`Not connected (state: ${this.connectionState})`);
         }
+        if (typeof process !== 'undefined' && process.env.RS_PLANNED === '1' && this.state && this.getStateAge() > 5_000) {
+            const tick = this.state.tick;
+            await this.waitForObservation(state => state.tick !== tick, Infinity, 'Waiting for game updates');
+            if (!this.isConnected()) throw new Error(`Not connected (state: ${this.connectionState})`);
+        }
 
         const actionId = `act-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -2090,14 +2095,27 @@ export class BotSDK {
         expectedTimeout = false,
     ): Promise<BotWorldState> {
         let deadline: Error | undefined;
+        const gameTime = typeof process !== 'undefined' && process.env.RS_PLANNED === '1';
         const waiting = executionWait<BotWorldState>((resolve, reject) => {
-            const timeoutId = setTimeout(() => {
+            const expire = () => {
                 deadline = new Error(timeoutMessage);
                 reject(deadline);
-            }, timeout);
+            };
+            const timeoutId = gameTime || timeout === Infinity ? undefined : setTimeout(expire, timeout);
+            let lastTick = this.state?.tick;
+            let lastUpdateAt = performance.now();
+            let timeLeft = timeout;
             const unsubscribe = this.onStateUpdate(state => {
                 try {
                     if (predicate(state)) resolve(state);
+                    else if (gameTime && state.tick !== lastTick) {
+                        const now = performance.now();
+                        const interval = now - lastUpdateAt;
+                        if (interval <= 5_000) timeLeft -= interval;
+                        lastUpdateAt = now;
+                        lastTick = state.tick;
+                        if (timeLeft <= 0) expire();
+                    }
                 } catch (error) {
                     reject(error);
                 }

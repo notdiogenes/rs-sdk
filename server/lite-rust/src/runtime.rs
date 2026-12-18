@@ -504,14 +504,27 @@ impl Session {
     ) -> std::result::Result<(), End> {
         let mut keepalive = Instant::now() + Duration::from_secs(1);
         let mut cycle = Instant::now() + Duration::from_millis(20);
+        let mut transport_sample = Instant::now();
+        let mut was_quiet = false;
         loop {
             cancel.check().map_err(|e| End::new("stopped", e))?;
             let busy = self.pump()?;
             self.resume_count_prompt()
                 .map_err(|e| End::new("disconnected", e))?;
             let now = Instant::now();
-            if now >= self.last_packet + Duration::from_secs(60) {
-                return Err(End::new("idle", "game server stopped sending packets"));
+            let packet_age = now.saturating_duration_since(self.last_packet);
+            let quiet = packet_age >= Duration::from_secs(10);
+            if quiet != was_quiet || now >= transport_sample {
+                if quiet {
+                    self.socket.ping().map_err(|e| End::new("disconnected", e))?;
+                }
+                self.out.event(&self.account, self.generation, "transport", json!({
+                    "packetAgeMs": packet_age.as_millis(),
+                    "binaryAgeMs": self.socket.last_binary.map(|at| at.elapsed().as_millis()),
+                    "pongAgeMs": self.socket.last_pong.map(|at| at.elapsed().as_millis()),
+                }));
+                was_quiet = quiet;
+                transport_sample = now + Duration::from_secs(if quiet { 5 } else { 15 });
             }
             if now >= cycle {
                 self.scene.advance_cycle();
@@ -654,6 +667,7 @@ impl Pool {
                         token.check()?;
                         let mut socket = wire::connect(
                             &login.url,
+                            &name,
                             &login.username,
                             &login.password,
                             assets.crc,
