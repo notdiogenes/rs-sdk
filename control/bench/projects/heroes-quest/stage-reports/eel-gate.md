@@ -131,3 +131,7 @@ Campaign `221144321235106` passed all 17 cases with zero expected refusals, fail
 | Total banked loss | `229999270572826` | Deaths at 58 and 958, respawns at 65 and 965. One invocation rebuilt twice and reloaded west at (2923,9803,0) on life three. |
 
 The current Gate summary qualifies as one parent of the Entry → Gate pair. That pair also requires a fresh Entry parent on the current scope.
+
+## Issue 201 · Fresh qualification on 4ea4df4
+
+Campaign `61108854122678` passed all 17 cases with zero expected refusals, failures or incomplete cases. The scope verifier accepted `07b9f72ae515de6958f832617a032816fb92dbc25c4baf748439885e9e1ec502` on local candidate `4ea4df4`, with packed engine tree `4e74c8fd4e16fcf1a749da85fbe4dc23a499d630`, Bun 1.3.14, Python 3.12.16 and 400 ms ticks. Later fishing and Entrana changes require a fresh Gate qualification for Gate → Fish. [Campaign index and individual receipts](../evidence/eel-gate-201-61108854122678.json)
