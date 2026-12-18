@@ -51,6 +51,15 @@ The rehearsal stopped after eight saved cases and one failure. The held-eel hand
 
 Both campaigns started from local candidate `4ea4df4` with pinned server tree `4e74c8fd`, at 400 ms. The runner generated Eel Fish seed `174054814828613` for 20 cases and Eel Gate seed `61108854122678` for 17 cases. Gate → Fish requires both current parent receipts. [Eel Fish source policy](../suite.sources.json) · [Eel Gate report](eel-gate.md)
 
+#### Observed food recovery after empty-bank deaths
+
+Both fixtures forced native death during the NPC 800 Bait attempt at the fishing tile. Each resumed on life two in the same controller invocation, acquired a bronze pickaxe, met its funding target and bought cake. These observations establish the recovery units up to the first food purchase. The cooking handoff and saved reload remain the qualification boundary. [Native stock and death observations](../evidence/eel-fish-201-174054814828613-empty-bank-food-observations.json)
+
+| Fixture seed | Native loss and initial recovery | First food purchase |
+| --- | --- | --- |
+| `169989546371293` · total loss | Zero HP at engine tick 73, empty respawn at 80, pickaxe at 628, 441 coins at 2842. | Cake at engine tick 3109. |
+| `234769929981556` · partial loss | Zero HP at engine tick 53, three retained lobsters at respawn 60, pickaxe at 618, 276 coins at 1899. | Cake at engine tick 2268. |
+
 ## Lava Maze recovery and checkpoint logout
 
 **[Maze1 failed](../evidence/eel-fish-maze1.json#L1-L5).** The controller returned with one raw eel and handed off to cooking. Checkpoint logout timed out during combat. The [receipt](../evidence/eel-fish-maze1.json#L370-L373) has no reloaded frame. This diagnostic earned zero fresh passes and leaves the [I02 source](../test-reports/I02.md) unverified on reload.

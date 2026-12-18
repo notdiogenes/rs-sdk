@@ -1,0 +1,365 @@
+{
+  "evidence": "live stock observations",
+  "candidate": "4ea4df48c006e91d67b08b79d6f0cc877aa7169d",
+  "engine": "0dc59b01eed739592b9db11318a9c592e6026465",
+  "campaignSeed": 174054814828613,
+  "scopeDigest": "0acd04b733b544003bf427b47986c2b2f684dcecfe610db22087ae7b2c62e69f",
+  "tickMs": 400,
+  "savedCheckpoint": false,
+  "freshGatePasses": 0,
+  "fixtures": [
+    {
+      "case": "fish-death-total-empty",
+      "fixtureSeed": 169989546371293,
+      "baitFault": {
+        "id": 800,
+        "option": 1,
+        "tick": 54,
+        "lifeId": 1,
+        "dispatched": false
+      },
+      "sdkRespawn": {
+        "tick": 63,
+        "lifeId": 2,
+        "previousLife": 1
+      },
+      "nativeLogs": {
+        "engine": {
+          "prefixBytes": 42286,
+          "sha256": "0db1ca3701a731b53a3894dfab196773905d60c24e6aba648e5cba2761d255c6"
+        },
+        "controller": {
+          "prefixBytes": 842098,
+          "sha256": "7f20a4d457431dae5ed395d8502c808f1c711f4ca5bf880000e5f047a71cbf87"
+        }
+      },
+      "fundingGoal": 440,
+      "observations": {
+        "zeroHp": {
+          "event": "zero-hp",
+          "engineTick": 73,
+          "engineLifeCounter": 1,
+          "tile": [
+            2889,
+            9767,
+            0
+          ],
+          "hp": 0,
+          "items": [
+            [
+              313,
+              1
+            ],
+            [
+              379,
+              8
+            ],
+            [
+              1585,
+              1
+            ]
+          ],
+          "journal": 1,
+          "questPoints": 55
+        },
+        "respawn": {
+          "event": "respawn",
+          "engineTick": 80,
+          "engineLifeCounter": 1,
+          "tile": [
+            3222,
+            3219,
+            0
+          ],
+          "hp": 70,
+          "items": [],
+          "journal": 1,
+          "questPoints": 55
+        },
+        "pickaxe": {
+          "event": "stock",
+          "engineTick": 628,
+          "engineLifeCounter": 2,
+          "tile": [
+            2964,
+            3216,
+            0
+          ],
+          "hp": 70,
+          "items": [
+            [
+              1265,
+              1
+            ]
+          ],
+          "journal": 1,
+          "questPoints": 55
+        },
+        "funded": {
+          "event": "stock",
+          "engineTick": 2842,
+          "engineLifeCounter": 2,
+          "tile": [
+            3220,
+            3242,
+            0
+          ],
+          "hp": 49,
+          "items": [
+            [
+              995,
+              441
+            ],
+            [
+              1265,
+              1
+            ]
+          ],
+          "journal": 1,
+          "questPoints": 55
+        },
+        "firstCake": {
+          "event": "stock",
+          "engineTick": 3109,
+          "engineLifeCounter": 2,
+          "tile": [
+            2653,
+            3311,
+            0
+          ],
+          "hp": 51,
+          "items": [
+            [
+              995,
+              381
+            ],
+            [
+              1265,
+              1
+            ],
+            [
+              1891,
+              1
+            ]
+          ],
+          "journal": 1,
+          "questPoints": 55
+        },
+        "mostCake": {
+          "event": "stock",
+          "engineTick": 3640,
+          "engineLifeCounter": 2,
+          "tile": [
+            2667,
+            3312,
+            0
+          ],
+          "hp": 55,
+          "items": [
+            [
+              995,
+              278
+            ],
+            [
+              1265,
+              1
+            ],
+            [
+              1891,
+              7
+            ]
+          ],
+          "journal": 1,
+          "questPoints": 55
+        }
+      }
+    },
+    {
+      "case": "fish-death-partial-empty",
+      "fixtureSeed": 234769929981556,
+      "baitFault": {
+        "id": 800,
+        "option": 1,
+        "tick": 31,
+        "lifeId": 1,
+        "dispatched": false
+      },
+      "sdkRespawn": {
+        "tick": 40,
+        "lifeId": 2,
+        "previousLife": 1
+      },
+      "nativeLogs": {
+        "engine": {
+          "prefixBytes": 35534,
+          "sha256": "161667d943b0dfb7d3e8f5d210072daec130e203e5bdddab1bf4cfc4eb102714"
+        },
+        "controller": {
+          "prefixBytes": 622161,
+          "sha256": "b745d522b8665ff428fdf952095a10501705d02389941ad87e62da9fa828f339"
+        }
+      },
+      "fundingGoal": 275,
+      "observations": {
+        "zeroHp": {
+          "event": "zero-hp",
+          "engineTick": 53,
+          "engineLifeCounter": 1,
+          "tile": [
+            2889,
+            9767,
+            0
+          ],
+          "hp": 0,
+          "items": [
+            [
+              313,
+              1
+            ],
+            [
+              379,
+              8
+            ],
+            [
+              1585,
+              1
+            ]
+          ],
+          "journal": 1,
+          "questPoints": 55
+        },
+        "respawn": {
+          "event": "respawn",
+          "engineTick": 60,
+          "engineLifeCounter": 1,
+          "tile": [
+            3222,
+            3219,
+            0
+          ],
+          "hp": 70,
+          "items": [
+            [
+              379,
+              3
+            ]
+          ],
+          "journal": 1,
+          "questPoints": 55
+        },
+        "pickaxe": {
+          "event": "stock",
+          "engineTick": 618,
+          "engineLifeCounter": 2,
+          "tile": [
+            2964,
+            3216,
+            0
+          ],
+          "hp": 70,
+          "items": [
+            [
+              379,
+              3
+            ],
+            [
+              1265,
+              1
+            ]
+          ],
+          "journal": 1,
+          "questPoints": 55
+        },
+        "funded": {
+          "event": "stock",
+          "engineTick": 1899,
+          "engineLifeCounter": 2,
+          "tile": [
+            3015,
+            3234,
+            0
+          ],
+          "hp": 50,
+          "items": [
+            [
+              379,
+              3
+            ],
+            [
+              995,
+              276
+            ],
+            [
+              1265,
+              1
+            ]
+          ],
+          "journal": 1,
+          "questPoints": 55
+        },
+        "firstCake": {
+          "event": "stock",
+          "engineTick": 2268,
+          "engineLifeCounter": 2,
+          "tile": [
+            2657,
+            3312,
+            0
+          ],
+          "hp": 54,
+          "items": [
+            [
+              379,
+              3
+            ],
+            [
+              995,
+              226
+            ],
+            [
+              1265,
+              1
+            ],
+            [
+              1891,
+              1
+            ]
+          ],
+          "journal": 1,
+          "questPoints": 55
+        },
+        "mostCake": {
+          "event": "stock",
+          "engineTick": 2365,
+          "engineLifeCounter": 2,
+          "tile": [
+            2656,
+            3313,
+            0
+          ],
+          "hp": 53,
+          "items": [
+            [
+              379,
+              3
+            ],
+            [
+              995,
+              123
+            ],
+            [
+              1265,
+              1
+            ],
+            [
+              1891,
+              3
+            ]
+          ],
+          "journal": 1,
+          "questPoints": 55
+        }
+      }
+    }
+  ]
+}
