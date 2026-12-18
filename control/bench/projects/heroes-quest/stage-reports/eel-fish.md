@@ -68,7 +68,9 @@ The controller now stops Bait with a walk command to the current tile and checks
 
 #### Catherby dock approach after the empty-bank rebuild
 
-The total empty-bank case acquired Ice Gloves before its first dock approach stopped at `(2828,3438,0)`. The Entrana route now uses the observed passage at `(2833,3435,0)` from that part of Catherby. A targeted probe on local candidate `e01e045` started at the stalled tile with the Entrana kit, used the normal monk, voyage and plank interactions, and reloaded on Entrana at `(2834,3335,0)` with the same kit, J1 and 55 quest points. This probe earns zero fresh qualification passes. [Route](../../../../tasks/quests/heroes-quest/entrana.ts) · [Native probe](../evidence/entrana-201-catherby-passage.json)
+The total empty-bank case acquired Ice Gloves before its first dock approach stopped at `(2828,3438,0)`. The Entrana route now uses the observed passage at `(2833,3435,0)` from that part of Catherby. A targeted probe on local candidate `e01e045` started at the stalled tile with the Entrana kit, used the normal monk, voyage and plank interactions, and reloaded on Entrana at `(2834,3335,0)` with the same kit, J1 and 55 quest points. This probe earns zero fresh qualification passes. [Failure receipt](../evidence/eel-fish-201-174054814828613-catherby-stall.json) · [Route](../../../../tasks/quests/heroes-quest/entrana.ts) · [Native probe](../evidence/entrana-201-catherby-passage.json)
+
+The offline graph also found paths from the original Catherby bank tile to the waypoint and from the waypoint to Port Sarim. It returned a path for the direct walk that stalled live. [Offline route screen](../evidence/entrana-201-catherby-route-screen.json)
 
 ## Lava Maze recovery and checkpoint logout
 
