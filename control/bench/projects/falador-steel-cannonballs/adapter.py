@@ -1,21 +1,47 @@
-"""Task-specific setup, actions, and evidence for the script's fixture cases."""
+"""Dispatch each fixture to its declared project helper."""
+from importlib import import_module
+
+from support import HERE
+
+HANDLERS = {
+    "finish": "finish", "finish-pair": "finish_pairs", "action": "action_faults",
+    "fault": "faults", "pair-loss": "pair_loss", "transition": "transition",
+    "navigation": "navigation", "stock": "stock_cases", "supply": "standard",
+    "contention": "contention", "runtime": "runtime", "dialogue": "dialogue",
+}
+
+
+def module(case):
+    group = case["fixture"].get("group")
+    return MODULES[HANDLERS[group] if group else "standard"]
+
+
+# Resolve imports during main.load_adapter, while its project directory is on sys.path.
+# Every helper must be listed in adapterFiles and assigned to the relevant group or stage.
+from suite import load
+FILES = load(HERE / "suite.json")["adapterFiles"]
+MODULES = {name: import_module(name) for name in sorted(set(HANDLERS.values()))
+           if name + ".py" in FILES}
 
 
 def seed_config(case):
-    """Return the SaveConfig for this seed and its selected dimension values."""
-    raise NotImplementedError("Map case fixture, seed, and values to the actual starting save")
+    from support import seed_config as common_seed
+    return getattr(module(case), "seed_config", common_seed)(case)
+
+
+def prepare_game(game, case):
+    prepare = getattr(module(case), "prepare_game", None)
+    if prepare:
+        return prepare(game, case)
+
+
+def api(case):
+    return () if module(case).__name__ in ("standard", "finish") else (vars(MODULES["standard"]),)
 
 
 def exercise(game, case, initial):
-    """Run the normal controller and return live checks, fault evidence, and outcome."""
-    # Declare stopEnv and the applicable stage helpers in suite.json. Use
-    # env={"RS_BENCH_STOP": case["steps"][-1]} on every controller launch
-    # when stopEnv is RS_BENCH_STOP, including after a planned restart.
-    # For a supplyTarget, observe faults.I02, the source-<id> tick and the
-    # required-items ID/count before consumption. Verify the next handoff.
-    raise NotImplementedError("Exercise this case and verify the actual game effects")
+    return module(case).exercise(game, case, initial, *api(case))
 
 
 def verify_reload(game, case, live, reloaded):
-    """Return named checks that prove the expected state survived game reload."""
-    raise NotImplementedError("Verify the saved handoff or protected state")
+    return module(case).verify_reload(game, case, live, reloaded, *api(case))

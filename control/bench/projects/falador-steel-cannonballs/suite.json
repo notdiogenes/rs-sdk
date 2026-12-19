@@ -79,11 +79,41 @@
   "dependencyScopes": {
     "stopEnv": "RS_BENCH_STOP",
     "stages": {
-      "load": [],
-      "steel": [],
-      "cast": [],
-      "deposit": [],
-      "finish": []
+      "load": [
+        "standard.py"
+      ],
+      "steel": [
+        "standard.py"
+      ],
+      "cast": [
+        "standard.py"
+      ],
+      "deposit": [
+        "standard.py"
+      ],
+      "finish": [
+        "inspect-bank.ts"
+      ]
+    },
+    "groups": {
+      "supply": [
+        "supplies.py"
+      ],
+      "finish": [
+        "finish.py",
+        "finish-faults.mjs",
+        "death-engine.ts",
+        "death-sdk.ts"
+      ],
+      "action": [
+        "action_faults.py",
+        "action-faults.ts"
+      ],
+      "fault": [
+        "faults.py",
+        "death-engine.ts",
+        "death-sdk.ts"
+      ]
     }
   },
   "itemFallbacks": [
@@ -92,8 +122,8 @@
       "itemId": 440,
       "item": "Iron ore",
       "count": 1,
-      "resolver": "control/requirements.ts + control/tasks/supply-requirements.ts (planned)",
-      "limits": "Provisional minimum. Verify recipe and eligibility. Mining only for approved resupply. Preserve tools and report missing prerequisites.",
+      "resolver": "Falador inventory plan and shared ranked supply sources",
+      "limits": "Use actual carried, equipped and banked quantities before fallback. Preserve the required handoff kit.",
       "handoff": "Confirm Iron ore in inventory after acquisition and reload",
       "sources": [
         {
@@ -121,8 +151,8 @@
       "itemId": 453,
       "item": "Coal",
       "count": 2,
-      "resolver": "control/requirements.ts + control/tasks/supply-requirements.ts (planned)",
-      "limits": "Provisional minimum. Verify recipe and eligibility. Mining only for approved resupply. Preserve tools and report missing prerequisites.",
+      "resolver": "Falador inventory plan and shared ranked supply sources",
+      "limits": "Use actual carried, equipped and banked quantities before fallback. Preserve the required handoff kit.",
       "handoff": "Confirm Coal in inventory after acquisition and reload",
       "sources": [
         {
@@ -150,8 +180,8 @@
       "itemId": 2353,
       "item": "Steel bar",
       "count": 1,
-      "resolver": "control/requirements.ts + control/tasks/supply-requirements.ts (planned)",
-      "limits": "Provisional minimum. Verify recipe and eligibility. Mining only for approved resupply. Preserve tools and report missing prerequisites.",
+      "resolver": "Falador inventory plan and shared ranked supply sources",
+      "limits": "Use actual carried, equipped and banked quantities before fallback. Preserve the required handoff kit.",
       "handoff": "Confirm Steel bar in inventory after acquisition and reload",
       "sources": [
         {
@@ -165,12 +195,6 @@
           "requires": "Falador East Bank stock of Steel bar",
           "fault": "Remove carried stock",
           "case": "item-2353-bank"
-        },
-        {
-          "id": "smelt",
-          "requires": "Iron and coal at Falador furnace",
-          "fault": "Remove carried and bank stock",
-          "case": "item-2353-smelt"
         }
       ]
     },
@@ -179,8 +203,8 @@
       "itemId": 4,
       "item": "Ammo mould",
       "count": 1,
-      "resolver": "control/requirements.ts + control/tasks/supply-requirements.ts (planned)",
-      "limits": "Provisional minimum. Verify recipe and eligibility. Mining only for approved resupply. Preserve tools and report missing prerequisites.",
+      "resolver": "Falador inventory plan and shared ranked supply sources",
+      "limits": "Use actual carried, equipped and banked quantities before fallback. Preserve the required handoff kit.",
       "handoff": "Confirm Ammo mould in inventory after acquisition and reload",
       "sources": [
         {
@@ -194,6 +218,18 @@
           "requires": "Falador East Bank stock of Ammo mould",
           "fault": "Remove carried stock",
           "case": "item-4-bank"
+        },
+        {
+          "id": "shop",
+          "requires": "After Dwarf Cannon, buy from Nulodion for one coin",
+          "fault": "Remove carried and banked moulds",
+          "case": "item-4-shop"
+        },
+        {
+          "id": "replacement",
+          "requires": "Show the notes to Nulodion while returning to the Dwarf Commander",
+          "fault": "Remove carried and banked moulds",
+          "case": "item-4-replacement"
         }
       ]
     },
@@ -202,21 +238,126 @@
       "itemId": 1265,
       "item": "Bronze pickaxe",
       "count": 1,
-      "resolver": "control/requirements.ts + control/tasks/supply-requirements.ts (planned)",
-      "limits": "Provisional minimum. Verify recipe and eligibility. Mining only for approved resupply. Preserve tools and report missing prerequisites.",
-      "handoff": "Confirm Bronze pickaxe in inventory after acquisition and reload",
+      "resolver": "Falador inventory plan and shared ranked supply sources",
+      "limits": "Use actual carried, equipped and banked quantities before fallback. Preserve the required handoff kit.",
+      "handoff": "Acquire the pickaxe, mine one iron, then reload with the two coal and one iron in the bag and the pickaxe banked.",
       "sources": [
         {
           "id": "carried",
           "requires": "Usable Bronze pickaxe",
           "fault": "Start with carried supply only",
-          "case": "item-1265-carried"
+          "case": "item-1265-carried",
+          "behavior": "carried"
         },
         {
           "id": "bank",
           "requires": "Falador East Bank stock of Bronze pickaxe",
           "fault": "Remove carried stock",
-          "case": "item-1265-bank"
+          "case": "item-1265-bank",
+          "behavior": "bank"
+        },
+        {
+          "id": "pickaxe-spawn",
+          "requires": "Lumbridge Castle roof (3229,3223,2)",
+          "fault": "Remove all carried, equipped and banked pickaxes",
+          "case": "item-1265-pickaxe-spawn",
+          "behavior": "pickaxe-spawn"
+        },
+        {
+          "id": "bob",
+          "requires": "Buy with 12 coins after disabling the castle spawn",
+          "candidateReason": "Pending controller proof with higher-ranked sources unavailable"
+        },
+        {
+          "id": "dwarf-drop",
+          "requires": "Disable spawn and shop, then establish combat readiness",
+          "candidateReason": "Pending controller proof with higher-ranked sources unavailable"
+        }
+      ],
+      "sourceCoverage": "behavior"
+    },
+    {
+      "cohort": "steel",
+      "itemId": 2353,
+      "item": "Steel bar",
+      "count": 1,
+      "resolver": "Falador inventory plan and shared ranked supply sources",
+      "limits": "Use actual carried, equipped and banked quantities before fallback. Preserve the required handoff kit.",
+      "handoff": "Observe the newly smelted bar with the retained mould before casting.",
+      "sources": [
+        {
+          "id": "smelt",
+          "requires": "Iron and coal at Falador furnace",
+          "fault": "Remove carried and bank stock",
+          "case": "item-2353-smelt"
+        }
+      ]
+    },
+    {
+      "cohort": "steel",
+      "itemId": 440,
+      "item": "Iron ore",
+      "count": 1,
+      "resolver": "control/tasks/falador-steel-cannonballs.ts loadBatch and resolveItemSupply",
+      "limits": "Replace the deficit after native death. See load for primary acquisition paths.",
+      "handoff": "Observe the restored recipe before the recovered steel conversion and verify saved output.",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "1 x Iron ore at Falador East Bank",
+          "case": "death-partial",
+          "fault": "Remove the carried supply by native death during the furnace interaction"
+        }
+      ]
+    },
+    {
+      "cohort": "steel",
+      "itemId": 453,
+      "item": "Coal",
+      "count": 2,
+      "resolver": "control/tasks/falador-steel-cannonballs.ts loadBatch and resolveItemSupply",
+      "limits": "Replace the deficit after native death. See load for primary acquisition paths.",
+      "handoff": "Observe the restored recipe before the recovered steel conversion and verify saved output.",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "2 x Coal at Falador East Bank",
+          "case": "death-full",
+          "fault": "Remove the carried supply by native death during the furnace interaction"
+        }
+      ]
+    },
+    {
+      "cohort": "cast",
+      "itemId": 2353,
+      "item": "Steel bar",
+      "count": 1,
+      "resolver": "control/tasks/falador-steel-cannonballs.ts loadBatch and resolveItemSupply",
+      "limits": "Replace the deficit after native death. See load for primary acquisition paths.",
+      "handoff": "Observe the restored recipe before the recovered cast conversion and verify saved output.",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "1 x Steel bar at Falador East Bank",
+          "case": "death-full",
+          "fault": "Remove the carried supply by native death during the furnace interaction"
+        }
+      ]
+    },
+    {
+      "cohort": "cast",
+      "itemId": 4,
+      "item": "Ammo mould",
+      "count": 1,
+      "resolver": "control/tasks/falador-steel-cannonballs.ts loadBatch and resolveItemSupply",
+      "limits": "Replace the deficit after native death. See load for primary acquisition paths.",
+      "handoff": "Observe the restored recipe before the recovered cast conversion and verify saved output.",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "1 x Ammo mould at Falador East Bank",
+          "case": "death-partial",
+          "fault": "Remove the carried supply by native death during the furnace interaction"
         }
       ]
     }
@@ -236,11 +377,13 @@
         "I01": null,
         "I02": "apply",
         "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
+        "A01": "apply",
+        "R01": "apply",
+        "R02": "apply",
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "This activity has no journal transition or quest reward."
+        },
         "S01": null,
         "V01": null
       },
@@ -248,7 +391,25 @@
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {},
+            "bank": {
+              "440": 1,
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {}
+              }
+            ],
+            "target": 1
+          },
           "scenarios": [],
           "checks": [
             "handoff-1"
@@ -260,11 +421,32 @@
         {
           "id": "item-440-carried",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {
+              "440": 1
+            },
+            "bank": {
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {}
+              }
+            ],
+            "target": 1,
+            "group": "supply"
+          },
           "scenarios": [
             "I02"
           ],
           "checks": [
+            "handoff-1",
             "source-carried",
             "required-items"
           ],
@@ -275,11 +457,31 @@
         {
           "id": "item-440-bank",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {},
+            "bank": {
+              "440": 1,
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {}
+              }
+            ],
+            "target": 1,
+            "group": "supply"
+          },
           "scenarios": [
             "I02"
           ],
           "checks": [
+            "handoff-1",
             "source-bank",
             "required-items"
           ],
@@ -290,11 +492,37 @@
         {
           "id": "item-440-mine",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {
+              "1265": 1
+            },
+            "bank": {
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {
+                  "1265": 1
+                }
+              }
+            ],
+            "target": 1,
+            "skills": {
+              "Mining": 30
+            },
+            "group": "supply"
+          },
           "scenarios": [
             "I02"
           ],
           "checks": [
+            "handoff-1",
             "source-mine",
             "required-items"
           ],
@@ -305,11 +533,32 @@
         {
           "id": "item-453-carried",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {
+              "453": 2
+            },
+            "bank": {
+              "440": 1
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {}
+              }
+            ],
+            "target": 1,
+            "group": "supply"
+          },
           "scenarios": [
             "I02"
           ],
           "checks": [
+            "handoff-1",
             "source-carried",
             "required-items"
           ],
@@ -320,11 +569,31 @@
         {
           "id": "item-453-bank",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {},
+            "bank": {
+              "440": 1,
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {}
+              }
+            ],
+            "target": 1,
+            "group": "supply"
+          },
           "scenarios": [
             "I02"
           ],
           "checks": [
+            "handoff-1",
             "source-bank",
             "required-items"
           ],
@@ -335,11 +604,37 @@
         {
           "id": "item-453-mine",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {
+              "1265": 1
+            },
+            "bank": {
+              "440": 1
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {
+                  "1265": 1
+                }
+              }
+            ],
+            "target": 1,
+            "skills": {
+              "Mining": 30
+            },
+            "group": "supply"
+          },
           "scenarios": [
             "I02"
           ],
           "checks": [
+            "handoff-1",
             "source-mine",
             "required-items"
           ],
@@ -350,11 +645,32 @@
         {
           "id": "item-2353-carried",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "bank",
+            "product": "cannonballs",
+            "inventory": {
+              "2353": 1
+            },
+            "bank": {
+              "4": 1
+            },
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ],
+            "target": 4,
+            "group": "supply"
+          },
           "scenarios": [
             "I02"
           ],
           "checks": [
+            "handoff-1",
             "source-carried",
             "required-items"
           ],
@@ -365,27 +681,32 @@
         {
           "id": "item-2353-bank",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "bank",
+            "product": "cannonballs",
+            "inventory": {},
+            "bank": {
+              "2353": 1,
+              "4": 1
+            },
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ],
+            "target": 4,
+            "group": "supply"
+          },
           "scenarios": [
             "I02"
           ],
           "checks": [
+            "handoff-1",
             "source-bank",
-            "required-items"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
-          "id": "item-2353-smelt",
-          "outcome": "pass",
-          "fixture": null,
-          "scenarios": [
-            "I02"
-          ],
-          "checks": [
-            "source-smelt",
             "required-items"
           ],
           "reloadChecks": [
@@ -395,11 +716,32 @@
         {
           "id": "item-4-carried",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "bank",
+            "product": "cannonballs",
+            "inventory": {
+              "4": 1
+            },
+            "bank": {
+              "2353": 1
+            },
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ],
+            "target": 4,
+            "group": "supply"
+          },
           "scenarios": [
             "I02"
           ],
           "checks": [
+            "handoff-1",
             "source-carried",
             "required-items"
           ],
@@ -410,11 +752,31 @@
         {
           "id": "item-4-bank",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "bank",
+            "product": "cannonballs",
+            "inventory": {},
+            "bank": {
+              "2353": 1,
+              "4": 1
+            },
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ],
+            "target": 4,
+            "group": "supply"
+          },
           "scenarios": [
             "I02"
           ],
           "checks": [
+            "handoff-1",
             "source-bank",
             "required-items"
           ],
@@ -425,11 +787,37 @@
         {
           "id": "item-1265-carried",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {
+              "1265": 1
+            },
+            "bank": {
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {
+                  "1265": 1
+                }
+              }
+            ],
+            "target": 1,
+            "skills": {
+              "Mining": 30
+            },
+            "group": "supply"
+          },
           "scenarios": [
             "I02"
           ],
           "checks": [
+            "handoff-1",
             "source-carried",
             "required-items"
           ],
@@ -440,13 +828,274 @@
         {
           "id": "item-1265-bank",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {},
+            "bank": {
+              "1265": 1,
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {
+                  "1265": 1
+                }
+              }
+            ],
+            "target": 1,
+            "skills": {
+              "Mining": 30
+            },
+            "group": "supply"
+          },
           "scenarios": [
             "I02"
           ],
           "checks": [
+            "handoff-1",
             "source-bank",
             "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1265-pickaxe-spawn",
+          "outcome": "pass",
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {},
+            "bank": {
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {
+                  "1265": 1
+                }
+              }
+            ],
+            "target": 1,
+            "skills": {
+              "Mining": 30
+            },
+            "group": "supply"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "source-pickaxe-spawn",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-4-shop",
+          "outcome": "pass",
+          "fixture": {
+            "start": "bank",
+            "product": "cannonballs",
+            "inventory": {},
+            "bank": {
+              "2353": 1,
+              "995": 1
+            },
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ],
+            "target": 4,
+            "varps": {
+              "0": 11
+            },
+            "group": "supply"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "source-shop",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-4-replacement",
+          "outcome": "pass",
+          "fixture": {
+            "start": "bank",
+            "product": "cannonballs",
+            "inventory": {
+              "3": 1
+            },
+            "bank": {
+              "2353": 1
+            },
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {
+                  "3": 1
+                }
+              }
+            ],
+            "target": 4,
+            "varps": {
+              "0": 10
+            },
+            "group": "supply"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "source-replacement",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-retry-load",
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {},
+            "bank": {
+              "440": 1,
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {}
+              }
+            ],
+            "target": 1,
+            "group": "action",
+            "actionFault": {
+              "mode": "retry",
+              "step": "load",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-stale-load",
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {},
+            "bank": {
+              "440": 1,
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {}
+              }
+            ],
+            "target": 1,
+            "group": "action",
+            "actionFault": {
+              "mode": "stale",
+              "step": "load",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-interrupt-load",
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {},
+            "bank": {
+              "440": 1,
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {}
+              }
+            ],
+            "target": 1,
+            "group": "action",
+            "actionFault": {
+              "mode": "interrupt",
+              "step": "load",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R01",
+            "R02"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -465,13 +1114,15 @@
         "N02": null,
         "T01": null,
         "I01": null,
-        "I02": null,
+        "I02": "apply",
         "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
-        "Q01": null,
+        "A01": "apply",
+        "R01": "apply",
+        "R02": "apply",
+        "C01": "apply",
+        "Q01": {
+          "inapplicable": "This activity has no journal transition or quest reward."
+        },
         "S01": null,
         "V01": null
       },
@@ -479,10 +1130,295 @@
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "440": 1,
+              "453": 2
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1
+                },
+                "bank": {}
+              }
+            ]
+          },
           "scenarios": [],
           "checks": [
             "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2353-smelt",
+          "outcome": "pass",
+          "fixture": {
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "440": 1,
+              "453": 2,
+              "4": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ],
+            "group": "supply"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "source-smelt",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-retry-steel",
+          "fixture": {
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "440": 1,
+              "453": 2
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1
+                },
+                "bank": {}
+              }
+            ],
+            "group": "action",
+            "actionFault": {
+              "mode": "retry",
+              "step": "steel",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-stale-steel",
+          "fixture": {
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "440": 1,
+              "453": 2
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1
+                },
+                "bank": {}
+              }
+            ],
+            "group": "action",
+            "actionFault": {
+              "mode": "stale",
+              "step": "steel",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-interrupt-steel",
+          "fixture": {
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "440": 2,
+              "453": 4
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2353": 2
+                },
+                "bank": {}
+              }
+            ],
+            "group": "action",
+            "actionFault": {
+              "mode": "interrupt",
+              "step": "steel",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R01",
+            "R02"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "death-twice",
+          "outcome": "pass",
+          "fixture": {
+            "group": "fault",
+            "mode": "twice",
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "440": 1,
+              "453": 2
+            },
+            "bank": {},
+            "equipment": [],
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1
+                },
+                "bank": {}
+              }
+            ]
+          },
+          "scenarios": [
+            "C01"
+          ],
+          "checks": [
+            "handoff-1",
+            "native-death"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "death-partial",
+          "outcome": "pass",
+          "fixture": {
+            "group": "fault",
+            "mode": "partial",
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "440": 1,
+              "453": 2,
+              "1163": 1
+            },
+            "bank": {
+              "440": 1
+            },
+            "equipment": [],
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1
+                },
+                "bank": {
+                  "1163": 1
+                }
+              }
+            ]
+          },
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "native-death",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "death-full",
+          "outcome": "pass",
+          "fixture": {
+            "group": "fault",
+            "mode": "full",
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "440": 1,
+              "453": 2
+            },
+            "bank": {
+              "440": 1,
+              "453": 2
+            },
+            "equipment": [
+              {
+                "id": 1265,
+                "slot": 3,
+                "count": 1
+              }
+            ],
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1
+                },
+                "bank": {}
+              }
+            ]
+          },
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "native-death",
+            "source-bank",
+            "required-items"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -501,13 +1437,15 @@
         "N02": null,
         "T01": null,
         "I01": null,
-        "I02": null,
+        "I02": "apply",
         "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
-        "Q01": null,
+        "A01": "apply",
+        "R01": "apply",
+        "R02": "apply",
+        "C01": "apply",
+        "Q01": {
+          "inapplicable": "This activity has no journal transition or quest reward."
+        },
         "S01": null,
         "V01": null
       },
@@ -515,10 +1453,267 @@
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "2353": 1,
+              "4": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ]
+          },
           "scenarios": [],
           "checks": [
             "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-retry-cast",
+          "fixture": {
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "2353": 1,
+              "4": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ],
+            "group": "action",
+            "actionFault": {
+              "mode": "retry",
+              "step": "cast",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-stale-cast",
+          "fixture": {
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "2353": 1,
+              "4": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ],
+            "group": "action",
+            "actionFault": {
+              "mode": "stale",
+              "step": "cast",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-interrupt-cast",
+          "fixture": {
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "2353": 2,
+              "4": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2": 8,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ],
+            "group": "action",
+            "actionFault": {
+              "mode": "interrupt",
+              "step": "cast",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R01",
+            "R02"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "death-twice",
+          "outcome": "pass",
+          "fixture": {
+            "group": "fault",
+            "mode": "twice",
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "2353": 1,
+              "4": 1
+            },
+            "bank": {},
+            "equipment": [],
+            "expected": [
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ]
+          },
+          "scenarios": [
+            "C01"
+          ],
+          "checks": [
+            "handoff-1",
+            "native-death"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "death-partial",
+          "outcome": "pass",
+          "fixture": {
+            "group": "fault",
+            "mode": "partial",
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "2353": 1,
+              "4": 1,
+              "1163": 2
+            },
+            "bank": {
+              "4": 1
+            },
+            "equipment": [],
+            "expected": [
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1
+                },
+                "bank": {
+                  "1163": 2
+                }
+              }
+            ]
+          },
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "native-death",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "death-full",
+          "outcome": "pass",
+          "fixture": {
+            "group": "fault",
+            "mode": "full",
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "2353": 1,
+              "4": 1
+            },
+            "bank": {
+              "2353": 1,
+              "4": 1
+            },
+            "equipment": [
+              {
+                "id": 1265,
+                "slot": 3,
+                "count": 1
+              }
+            ],
+            "expected": [
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ]
+          },
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "checks": [
+            "handoff-1",
+            "native-death",
+            "source-bank",
+            "required-items"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -539,11 +1734,13 @@
         "I01": null,
         "I02": null,
         "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
+        "A01": "apply",
+        "R01": "apply",
+        "R02": "apply",
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "This activity has no journal transition or quest reward."
+        },
         "S01": null,
         "V01": null
       },
@@ -551,9 +1748,137 @@
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "2353": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {},
+                "bank": {
+                  "2353": 1
+                }
+              }
+            ],
+            "target": 1
+          },
           "scenarios": [],
           "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-retry-deposit",
+          "fixture": {
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "2353": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {},
+                "bank": {
+                  "2353": 1
+                }
+              }
+            ],
+            "target": 1,
+            "group": "action",
+            "actionFault": {
+              "mode": "retry",
+              "step": "deposit",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-stale-deposit",
+          "fixture": {
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "2353": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {},
+                "bank": {
+                  "2353": 1
+                }
+              }
+            ],
+            "target": 1,
+            "group": "action",
+            "actionFault": {
+              "mode": "stale",
+              "step": "deposit",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-interrupt-deposit",
+          "fixture": {
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "2353": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {},
+                "bank": {
+                  "2353": 1
+                }
+              }
+            ],
+            "target": 1,
+            "group": "action",
+            "actionFault": {
+              "mode": "interrupt",
+              "step": "deposit",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R01",
+            "R02"
+          ],
+          "checks": [
+            "action-recovery",
             "handoff-1"
           ],
           "reloadChecks": [
@@ -567,30 +1892,343 @@
         "finish"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
-        "Q01": null,
-        "S01": null,
-        "V01": null
+        "H01": {
+          "inapplicable": "The finish entry already has the bank open. Inherited menus and clutter belong to load."
+        },
+        "H02": {
+          "inapplicable": "No previous task replaces the current one inside finish. Late task work belongs at launch."
+        },
+        "N01": {
+          "inapplicable": "Open Falador East Bank is required on entry. No traversal to the bank inside finish."
+        },
+        "N02": {
+          "inapplicable": "The normal terminal action closes the bank in place. No movement leg is issued."
+        },
+        "T01": {
+          "inapplicable": "The bank is already open and stock is personal. No NPC, object or spawn is acquired."
+        },
+        "I01": {
+          "inapplicable": "The terminal step has no slot requirement. Bag clearing and output transfers precede finish."
+        },
+        "I02": {
+          "inapplicable": "The banked target is already satisfied. No item or equipment is needed, including after death."
+        },
+        "D01": {
+          "inapplicable": "Closing an open bank has no dialogue choices."
+        },
+        "Q01": {
+          "inapplicable": "Bank-stock confirmation neither advances a journal nor grants a quest reward."
+        },
+        "V01": {
+          "inapplicable": "No runtime asset is loaded specifically for closing an open bank. Test worker assets at launch."
+        },
+        "A01": "apply",
+        "R01": "apply",
+        "R02": "apply",
+        "C01": "apply",
+        "S01": "apply"
       },
       "cases": [
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "group": "finish",
+            "product": "steel",
+            "target": 9,
+            "mode": "",
+            "start": "bank",
+            "bank": {
+              "440": 1,
+              "453": 2,
+              "2353": 9
+            },
+            "inventory": {}
+          },
           "scenarios": [],
           "checks": [
-            "handoff-1"
+            "handoff-1",
+            "no-production"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "steel-at-target",
+          "outcome": "pass",
+          "fixture": {
+            "group": "finish",
+            "product": "steel",
+            "target": 9,
+            "mode": "",
+            "start": "bank",
+            "bank": {
+              "440": 1,
+              "453": 2,
+              "2353": 9
+            },
+            "inventory": {}
+          },
+          "scenarios": [
+            "S01"
+          ],
+          "checks": [
+            "handoff-1",
+            "no-production"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "steel-over-target",
+          "outcome": "pass",
+          "fixture": {
+            "group": "finish",
+            "product": "steel",
+            "target": 9,
+            "mode": "",
+            "start": "bank",
+            "bank": {
+              "440": 1,
+              "453": 2,
+              "2353": 10
+            },
+            "inventory": {}
+          },
+          "scenarios": [
+            "S01"
+          ],
+          "checks": [
+            "handoff-1",
+            "no-production"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "balls-at-target",
+          "outcome": "pass",
+          "fixture": {
+            "group": "finish",
+            "product": "cannonballs",
+            "target": 108,
+            "mode": "",
+            "start": "bank",
+            "bank": {
+              "440": 1,
+              "453": 2,
+              "2353": 1,
+              "4": 1,
+              "2": 108
+            },
+            "inventory": {}
+          },
+          "scenarios": [
+            "S01"
+          ],
+          "checks": [
+            "handoff-1",
+            "no-production"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "balls-over-target",
+          "outcome": "pass",
+          "fixture": {
+            "group": "finish",
+            "product": "cannonballs",
+            "target": 108,
+            "mode": "",
+            "start": "bank",
+            "bank": {
+              "440": 1,
+              "453": 2,
+              "2353": 1,
+              "4": 1,
+              "2": 112
+            },
+            "inventory": {}
+          },
+          "scenarios": [
+            "S01"
+          ],
+          "checks": [
+            "handoff-1",
+            "no-production"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "close-no-effect",
+          "outcome": "pass",
+          "fixture": {
+            "group": "finish",
+            "product": "steel",
+            "target": 9,
+            "mode": "accepted",
+            "start": "bank",
+            "bank": {
+              "440": 1,
+              "453": 2,
+              "2353": 9
+            },
+            "inventory": {}
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "handoff-1",
+            "no-production"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "close-rejected",
+          "outcome": "pass",
+          "fixture": {
+            "group": "finish",
+            "product": "cannonballs",
+            "target": 108,
+            "mode": "rejected",
+            "start": "bank",
+            "bank": {
+              "440": 1,
+              "453": 2,
+              "2353": 1,
+              "4": 1,
+              "2": 108
+            },
+            "inventory": {}
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "handoff-1",
+            "no-production"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "stop-after-close",
+          "outcome": "pass",
+          "fixture": {
+            "group": "finish",
+            "product": "steel",
+            "target": 9,
+            "mode": "interrupt",
+            "start": "bank",
+            "bank": {
+              "440": 1,
+              "453": 2,
+              "2353": 9
+            },
+            "inventory": {}
+          },
+          "scenarios": [
+            "R01"
+          ],
+          "checks": [
+            "handoff-1",
+            "no-production"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "stale-around-close",
+          "outcome": "pass",
+          "fixture": {
+            "group": "finish",
+            "product": "cannonballs",
+            "target": 108,
+            "mode": "stale",
+            "start": "bank",
+            "bank": {
+              "440": 1,
+              "453": 2,
+              "2353": 1,
+              "4": 1,
+              "2": 108
+            },
+            "inventory": {}
+          },
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "handoff-1",
+            "no-production"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "client-restart",
+          "outcome": "pass",
+          "fixture": {
+            "group": "finish",
+            "product": "cannonballs",
+            "target": 108,
+            "mode": "restart",
+            "start": "bank",
+            "bank": {
+              "440": 1,
+              "453": 2,
+              "2353": 1,
+              "4": 1,
+              "2": 108
+            },
+            "inventory": {}
+          },
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "handoff-1",
+            "no-production"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "death-twice-at-close",
+          "outcome": "pass",
+          "fixture": {
+            "group": "finish",
+            "product": "steel",
+            "target": 9,
+            "mode": "death",
+            "start": "bank",
+            "bank": {
+              "440": 1,
+              "453": 2,
+              "2353": 9
+            },
+            "inventory": {}
+          },
+          "scenarios": [
+            "C01"
+          ],
+          "checks": [
+            "handoff-1",
+            "no-production"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -612,11 +2250,15 @@
         "I01": null,
         "I02": null,
         "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "A stop and second controller would invalidate a single-invocation pair. Use both qualified parent restart cases, and delay observations in flight here."
+        },
+        "R02": "apply",
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "This activity has no journal transition or quest reward."
+        },
         "S01": null,
         "V01": null
       },
@@ -624,9 +2266,125 @@
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {},
+            "bank": {
+              "440": 1,
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {}
+              },
+              {
+                "bag": {
+                  "2353": 1
+                },
+                "bank": {}
+              }
+            ],
+            "target": 1
+          },
           "scenarios": [],
           "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-retry-steel",
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {},
+            "bank": {
+              "440": 1,
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {}
+              },
+              {
+                "bag": {
+                  "2353": 1
+                },
+                "bank": {}
+              }
+            ],
+            "target": 1,
+            "group": "action",
+            "actionFault": {
+              "mode": "retry",
+              "step": "steel",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-stale-steel",
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {},
+            "bank": {
+              "440": 1,
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {}
+              },
+              {
+                "bag": {
+                  "2353": 1
+                },
+                "bank": {}
+              }
+            ],
+            "target": 1,
+            "group": "action",
+            "actionFault": {
+              "mode": "stale",
+              "step": "steel",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "action-recovery",
             "handoff-1",
             "handoff-2"
           ],
@@ -650,11 +2408,15 @@
         "I01": null,
         "I02": null,
         "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "A stop and second controller would invalidate a single-invocation pair. Use both qualified parent restart cases, and delay observations in flight here."
+        },
+        "R02": "apply",
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "This activity has no journal transition or quest reward."
+        },
         "S01": null,
         "V01": null
       },
@@ -662,9 +2424,128 @@
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "bank",
+            "product": "cannonballs",
+            "inventory": {},
+            "bank": {
+              "2353": 1,
+              "4": 1
+            },
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ],
+            "target": 4
+          },
           "scenarios": [],
           "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-retry-cast",
+          "fixture": {
+            "start": "bank",
+            "product": "cannonballs",
+            "inventory": {},
+            "bank": {
+              "2353": 1,
+              "4": 1
+            },
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ],
+            "target": 4,
+            "group": "action",
+            "actionFault": {
+              "mode": "retry",
+              "step": "cast",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-stale-cast",
+          "fixture": {
+            "start": "bank",
+            "product": "cannonballs",
+            "inventory": {},
+            "bank": {
+              "2353": 1,
+              "4": 1
+            },
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ],
+            "target": 4,
+            "group": "action",
+            "actionFault": {
+              "mode": "stale",
+              "step": "cast",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "action-recovery",
             "handoff-1",
             "handoff-2"
           ],
@@ -692,7 +2573,9 @@
         "R01": null,
         "R02": null,
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "This activity has no journal transition or quest reward."
+        },
         "S01": null,
         "V01": null
       },
@@ -700,7 +2583,29 @@
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {},
+            "bank": {
+              "2353": 1
+            },
+            "expected": [
+              {
+                "bag": {},
+                "bank": {
+                  "2353": 1
+                }
+              },
+              {
+                "bag": {},
+                "bank": {
+                  "2353": 1
+                }
+              }
+            ],
+            "target": 1
+          },
           "scenarios": [],
           "checks": [
             "handoff-1",
@@ -726,11 +2631,15 @@
         "I01": null,
         "I02": null,
         "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "A stop and second controller would invalidate a single-invocation pair. Use both qualified parent restart cases, and delay observations in flight here."
+        },
+        "R02": "apply",
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "This activity has no journal transition or quest reward."
+        },
         "S01": null,
         "V01": null
       },
@@ -738,9 +2647,125 @@
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "440": 2,
+              "453": 4
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2,
+                  "2353": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {
+                  "2353": 2
+                },
+                "bank": {}
+              }
+            ]
+          },
           "scenarios": [],
           "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-retry-steel",
+          "fixture": {
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "440": 2,
+              "453": 4
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2,
+                  "2353": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {
+                  "2353": 2
+                },
+                "bank": {}
+              }
+            ],
+            "group": "action",
+            "actionFault": {
+              "mode": "retry",
+              "step": "steel",
+              "occurrence": 2
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-stale-steel",
+          "fixture": {
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "440": 2,
+              "453": 4
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2,
+                  "2353": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {
+                  "2353": 2
+                },
+                "bank": {}
+              }
+            ],
+            "group": "action",
+            "actionFault": {
+              "mode": "stale",
+              "step": "steel",
+              "occurrence": 2
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "action-recovery",
             "handoff-1",
             "handoff-2"
           ],
@@ -764,11 +2789,15 @@
         "I01": null,
         "I02": null,
         "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "A stop and second controller would invalidate a single-invocation pair. Use both qualified parent restart cases, and delay observations in flight here."
+        },
+        "R02": "apply",
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "This activity has no journal transition or quest reward."
+        },
         "S01": null,
         "V01": null
       },
@@ -776,9 +2805,128 @@
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "440": 1,
+              "453": 2,
+              "4": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ]
+          },
           "scenarios": [],
           "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-retry-cast",
+          "fixture": {
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "440": 1,
+              "453": 2,
+              "4": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ],
+            "group": "action",
+            "actionFault": {
+              "mode": "retry",
+              "step": "cast",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-stale-cast",
+          "fixture": {
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "440": 1,
+              "453": 2,
+              "4": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ],
+            "group": "action",
+            "actionFault": {
+              "mode": "stale",
+              "step": "cast",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "action-recovery",
             "handoff-1",
             "handoff-2"
           ],
@@ -802,11 +2950,15 @@
         "I01": null,
         "I02": null,
         "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "A stop and second controller would invalidate a single-invocation pair. Use both qualified parent restart cases, and delay observations in flight here."
+        },
+        "R02": "apply",
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "This activity has no journal transition or quest reward."
+        },
         "S01": null,
         "V01": null
       },
@@ -814,9 +2966,119 @@
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "440": 1,
+              "453": 2
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {},
+                "bank": {
+                  "2353": 1
+                }
+              }
+            ]
+          },
           "scenarios": [],
           "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-retry-deposit",
+          "fixture": {
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "440": 1,
+              "453": 2
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {},
+                "bank": {
+                  "2353": 1
+                }
+              }
+            ],
+            "group": "action",
+            "actionFault": {
+              "mode": "retry",
+              "step": "deposit",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-stale-deposit",
+          "fixture": {
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "440": 1,
+              "453": 2
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {},
+                "bank": {
+                  "2353": 1
+                }
+              }
+            ],
+            "group": "action",
+            "actionFault": {
+              "mode": "stale",
+              "step": "deposit",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "action-recovery",
             "handoff-1",
             "handoff-2"
           ],
@@ -840,11 +3102,15 @@
         "I01": null,
         "I02": null,
         "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "A stop and second controller would invalidate a single-invocation pair. Use both qualified parent restart cases, and delay observations in flight here."
+        },
+        "R02": "apply",
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "This activity has no journal transition or quest reward."
+        },
         "S01": null,
         "V01": null
       },
@@ -852,9 +3118,128 @@
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "2353": 2,
+              "4": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1,
+                  "2353": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {
+                  "2": 8,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ]
+          },
           "scenarios": [],
           "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-retry-cast",
+          "fixture": {
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "2353": 2,
+              "4": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1,
+                  "2353": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {
+                  "2": 8,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ],
+            "group": "action",
+            "actionFault": {
+              "mode": "retry",
+              "step": "cast",
+              "occurrence": 2
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-stale-cast",
+          "fixture": {
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "2353": 2,
+              "4": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1,
+                  "2353": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {
+                  "2": 8,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ],
+            "group": "action",
+            "actionFault": {
+              "mode": "stale",
+              "step": "cast",
+              "occurrence": 2
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "action-recovery",
             "handoff-1",
             "handoff-2"
           ],
@@ -878,11 +3263,15 @@
         "I01": null,
         "I02": null,
         "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "A stop and second controller would invalidate a single-invocation pair. Use both qualified parent restart cases, and delay observations in flight here."
+        },
+        "R02": "apply",
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "This activity has no journal transition or quest reward."
+        },
         "S01": null,
         "V01": null
       },
@@ -890,9 +3279,125 @@
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "2353": 1,
+              "4": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {},
+                "bank": {
+                  "2": 4,
+                  "4": 1
+                }
+              }
+            ]
+          },
           "scenarios": [],
           "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-retry-deposit",
+          "fixture": {
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "2353": 1,
+              "4": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {},
+                "bank": {
+                  "2": 4,
+                  "4": 1
+                }
+              }
+            ],
+            "group": "action",
+            "actionFault": {
+              "mode": "retry",
+              "step": "deposit",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-stale-deposit",
+          "fixture": {
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "2353": 1,
+              "4": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {},
+                "bank": {
+                  "2": 4,
+                  "4": 1
+                }
+              }
+            ],
+            "group": "action",
+            "actionFault": {
+              "mode": "stale",
+              "step": "deposit",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "action-recovery",
             "handoff-1",
             "handoff-2"
           ],
@@ -916,11 +3421,15 @@
         "I01": null,
         "I02": null,
         "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "A stop and second controller would invalidate a single-invocation pair. Use both qualified parent restart cases, and delay observations in flight here."
+        },
+        "R02": "apply",
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "This activity has no journal transition or quest reward."
+        },
         "S01": null,
         "V01": null
       },
@@ -928,9 +3437,143 @@
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "2353": 1
+            },
+            "bank": {
+              "440": 1,
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {},
+                "bank": {
+                  "440": 1,
+                  "453": 2,
+                  "2353": 1
+                }
+              },
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {
+                  "2353": 1
+                }
+              }
+            ],
+            "target": 2
+          },
           "scenarios": [],
           "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-retry-load",
+          "fixture": {
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "2353": 1
+            },
+            "bank": {
+              "440": 1,
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {},
+                "bank": {
+                  "440": 1,
+                  "453": 2,
+                  "2353": 1
+                }
+              },
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {
+                  "2353": 1
+                }
+              }
+            ],
+            "target": 2,
+            "group": "action",
+            "actionFault": {
+              "mode": "retry",
+              "step": "load",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-stale-load",
+          "fixture": {
+            "start": "furnace",
+            "product": "steel",
+            "inventory": {
+              "2353": 1
+            },
+            "bank": {
+              "440": 1,
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {},
+                "bank": {
+                  "440": 1,
+                  "453": 2,
+                  "2353": 1
+                }
+              },
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {
+                  "2353": 1
+                }
+              }
+            ],
+            "target": 2,
+            "group": "action",
+            "actionFault": {
+              "mode": "stale",
+              "step": "load",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "action-recovery",
             "handoff-1",
             "handoff-2"
           ],
@@ -954,11 +3597,15 @@
         "I01": null,
         "I02": null,
         "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "A stop and second controller would invalidate a single-invocation pair. Use both qualified parent restart cases, and delay observations in flight here."
+        },
+        "R02": "apply",
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "This activity has no journal transition or quest reward."
+        },
         "S01": null,
         "V01": null
       },
@@ -966,9 +3613,128 @@
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "2": 4,
+              "4": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {},
+                "bank": {
+                  "2": 4,
+                  "4": 1
+                }
+              },
+              {
+                "bag": {},
+                "bank": {
+                  "2": 4,
+                  "4": 1
+                }
+              }
+            ],
+            "target": 4
+          },
           "scenarios": [],
           "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-retry-deposit",
+          "fixture": {
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "2": 4,
+              "4": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {},
+                "bank": {
+                  "2": 4,
+                  "4": 1
+                }
+              },
+              {
+                "bag": {},
+                "bank": {
+                  "2": 4,
+                  "4": 1
+                }
+              }
+            ],
+            "target": 4,
+            "group": "action",
+            "actionFault": {
+              "mode": "retry",
+              "step": "deposit",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "action-recovery",
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "action-stale-deposit",
+          "fixture": {
+            "start": "furnace",
+            "product": "cannonballs",
+            "inventory": {
+              "2": 4,
+              "4": 1
+            },
+            "bank": {},
+            "expected": [
+              {
+                "bag": {},
+                "bank": {
+                  "2": 4,
+                  "4": 1
+                }
+              },
+              {
+                "bag": {},
+                "bank": {
+                  "2": 4,
+                  "4": 1
+                }
+              }
+            ],
+            "target": 4,
+            "group": "action",
+            "actionFault": {
+              "mode": "stale",
+              "step": "deposit",
+              "occurrence": 1
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "action-recovery",
             "handoff-1",
             "handoff-2"
           ],
@@ -995,7 +3761,9 @@
         "R01": null,
         "R02": null,
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "This activity has no journal transition or quest reward."
+        },
         "S01": null,
         "V01": null
       },
@@ -1003,7 +3771,156 @@
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {},
+            "bank": {
+              "440": 1,
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {}
+              },
+              {
+                "bag": {
+                  "2353": 1
+                },
+                "bank": {}
+              },
+              {
+                "bag": {},
+                "bank": {
+                  "2353": 1
+                }
+              },
+              {
+                "bag": {},
+                "bank": {
+                  "2353": 1
+                }
+              }
+            ],
+            "target": 1,
+            "route": [
+              "load",
+              "steel",
+              "deposit",
+              "finish"
+            ]
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "steel-to-cannonballs",
+          "outcome": "pass",
+          "fixture": {
+            "start": "bank",
+            "product": "cannonballs",
+            "inventory": {},
+            "bank": {
+              "440": 1,
+              "453": 2,
+              "4": 1,
+              "2353": 1
+            },
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {
+                  "440": 1,
+                  "453": 2
+                }
+              },
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1
+                },
+                "bank": {
+                  "440": 1,
+                  "453": 2
+                }
+              },
+              {
+                "bag": {
+                  "4": 1
+                },
+                "bank": {
+                  "440": 1,
+                  "453": 2,
+                  "2": 4
+                }
+              },
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2,
+                  "4": 1
+                },
+                "bank": {
+                  "2": 4
+                }
+              },
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {
+                  "2": 4
+                }
+              },
+              {
+                "bag": {
+                  "2": 4,
+                  "4": 1
+                },
+                "bank": {
+                  "2": 4
+                }
+              },
+              {
+                "bag": {},
+                "bank": {
+                  "4": 1,
+                  "2": 8
+                }
+              },
+              {
+                "bag": {},
+                "bank": {
+                  "4": 1,
+                  "2": 8
+                }
+              }
+            ],
+            "target": 7,
+            "route": [
+              "load",
+              "cast",
+              "deposit",
+              "load",
+              "steel",
+              "cast",
+              "deposit",
+              "finish"
+            ]
+          },
           "scenarios": [],
           "checks": [
             "handoff-1"
@@ -1014,5 +3931,18 @@
         }
       ]
     }
-  }
+  },
+  "adapterFiles": [
+    "support.py",
+    "inspect-bank.ts",
+    "supplies.py",
+    "standard.py",
+    "finish.py",
+    "finish-faults.mjs",
+    "death-engine.ts",
+    "death-sdk.ts",
+    "action_faults.py",
+    "action-faults.ts",
+    "faults.py"
+  ]
 }
