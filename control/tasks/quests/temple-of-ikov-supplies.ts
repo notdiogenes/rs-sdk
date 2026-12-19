@@ -26,7 +26,8 @@ export function ikovBowIds(ctx: QuestContext) {
 }
 
 const axeIds = [6739, 1359, 1357, 1355, 1361, 1353, 1349, 1351];
-const rootSites = [[2908, 3291], [2822, 3288]] as const;
+// Both camps are reachable on the mainland before completing Dragon Slayer.
+const rootSites = [[2908, 3291], [2445, 3359]] as const;
 const hobgoblins = [122, 123];
 const foodIds = [385, 373, 379, 329, 333, 361, 1891, 1893, 1895, 1901, 2309, 2142, 2140];
 const keepTemple = /^(?:(?:lit )?(?:candle|torch)|knife|.*pendant.*|boots of lightness|ice arrows|shiny key|staff of armadyl|lever|(?:yew|magic) (?:shortbow|longbow)|limpwurt root|lobster|swordfish|shark|salmon|trout|tuna|bread|cake|2\/3 cake|slice of cake|chocolate slice|cooked meat|cooked chicken)$/i;
