@@ -9,3 +9,263 @@ The [fixture](../standard.py) used seed 195715915112728. One iron ore and two co
 ### Earlier failed verification
 
 [Seed 254535107808747](../evidence/clean-load-before.json) reached the live handoff but failed the saved inventory comparison. The copied file still matched the original seed byte for byte. [The runner](../../../script-project/local_game.py) now waits for advancing ticks on reattachment before it copies the checkpoint. The clean run above passed after that change.
+
+## [77355f07](https://github.com/notdiogenes/rs-sdk/commit/77355f07c792a30002f84caa76e3a577d7eb2229) · interrupted-no-summary
+
+[Run 48311483182139](../evidence/load-48311483182139.json) recorded 42 passes, 0 expected blocks, 0 failures and 1 incomplete cases. Fresh gate credit 0.
+
+Scope digest `7ce7fef2c4aa6614ed33376a5b3fe34f2d66eabafaf205f346bd4232a40ee46c`.
+
+[Suite](https://github.com/notdiogenes/rs-sdk/blob/77355f07c792a30002f84caa76e3a577d7eb2229/control/bench/projects/falador-steel-cannonballs/suite.json) · [Controller](https://github.com/notdiogenes/rs-sdk/blob/77355f07c792a30002f84caa76e3a577d7eb2229/control/tasks/falador-steel-cannonballs.ts)
+
+### item-4-shop · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `126423983212646` · 114.92 s
+
+Start bank for cannonballs, target 4. Bag empty. Bank 1 × item 2353, 1 × item 995. Fixture group/mode `contention`. load at tick 253; checks handoff-1, source-shop, acquisition, required-items. Reloaded bag 1 × item 4, 1 × item 2353, bank empty. Fault proof `{"I02":{"id":4,"carried":0,"equipped":0,"banked":0,"source":"shop"}}`.
+
+### death-twice · Diagnostic pass
+
+[C01](../test-reports/C01.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `174937027208841` · 209.37 s
+
+Start bank for cannonballs, target 4. Bag 1 × item 2353. Bank 1 × item 4. Fixture group/mode `twice`. load at tick 485; checks handoff-1, native-death. Reloaded bag 1 × item 2353, 1 × item 4, bank empty. Fault proof `{"C01":[{"dispatched":{"tick":12,"life":1,"dead":false,"hp":10,"tile":[3011,3355,0],"bag":{"2353":1},"worn":{},"bank":{"4":1},"action":"bankWithdraw"},"dead":{"tick":14,"life":1,"dead":true,"hp":0,"tile":[3011,3355,0],"bag":{"2353":1},"worn":{}},"respawn":{"tick":20,"life":2,"dead":false,"hp":10,"tile":[3222,3216,0],"bag":{"2353":1},"worn":{}},"engine":{"tick":21,"attempt":1,"item":"bank-withdraw","skull":false,"tile":[3011,3355,0],"modal":5292,"slot":0,"objectId":4},"rejectedPacket":{"tick":21,"attempt":1,"accepted":false}},{"dispatched":{"tick":250,"life":2,"dead":false,"hp":10,"tile":[3011,3355,0],"bag":{"2353":1},"worn":{},"bank":{"4":1},"action":"bankWithdraw"},"dead":{"tick":252,"life":2,"dead":true,"hp":0,"tile":[3011,3355,0],"bag":{"2353":1},"worn":{}},"respawn":{"tick":258,"life":3,"dead":false,"hp":10,"tile":[3221,3216,0],"bag":{"2353":1},"worn":{}},"engine":{"tick":259,"attempt":2,"item":"bank-withdraw","skull":false,"tile":[3011,3355,0],"modal":5292,"slot":0,"objectId":4},"rejectedPacket":{"tick":259,"attempt":2,"accepted":false}}]}`.
+
+### ore-load-2-free · Diagnostic pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `218381489476552` · 22.39 s
+
+Start bank for steel, target 1. Bag 25 × item 1265, 600 × item 995. Bank 1 × item 440, 2 × item 453. Fixture group/mode `stock`. load at tick 24; checks handoff-1, slot-and-stock. Reloaded bag 1 × item 440, 2 × item 453, bank 600 × item 995, 25 × item 1265. Fault proof `{"I01":{"freeSlots":2,"start":{"1265":25,"995":600},"initialBank":{"440":1,"453":2},"final":{"440":1,"453":2},"endSlots":25,"xpBefore":7345,"xpAfter":7345,"ticks":[24]},"S01":{"freeSlots":2,"start":{"1265":25,"995":600},"initialBank":{"440":1,"453":2},"final":{"440":1,"453":2},"endSlots":25,"xpBefore":7345,"xpAfter":7345,"ticks":[24]}}`.
+
+### item-453-bank · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `213719046003389` · 19.29 s
+
+Start bank for steel, target 1. Bag empty. Bank 1 × item 440, 2 × item 453. Fixture group/mode `contention`. load at tick 21; checks handoff-1, source-bank, acquisition, required-items. Reloaded bag 1 × item 440, 2 × item 453, bank empty. Fault proof `{"I02":{"id":453,"carried":0,"equipped":0,"banked":2,"source":"bank"}}`.
+
+### item-3-carried · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `41475762429918` · 116.59 s
+
+Start bank for cannonballs, target 4. Bag 1 × item 3. Bank 1 × item 2353. Fixture group/mode `dialogue`. load at tick 263; checks handoff-1, source-carried, acquisition, required-items. Reloaded bag 1 × item 2353, 1 × item 4, bank 1 × item 3. Fault proof `{"I02":{"id":3,"carried":1,"equipped":0,"banked":0,"source":"carried"}}`.
+
+### navigation-blocked-walk · Diagnostic pass
+
+[N02](../test-reports/N02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `189956162122336` · 25.82 s
+
+Start bank for steel, target 1. Bag empty. Bank 1 × item 440, 2 × item 453. Fixture group/mode `navigation`. load at tick 31; checks handoff-1, travel-proof. Reloaded bag 1 × item 440, 2 × item 453, bank empty. Fault proof `{"N02":{"engineStimulus":{"tick":17,"tile":[3012,3362,0],"target":[3012,3355],"result":"interrupted"},"engineRelease":{"tick":24,"tile":[3012,3362,0],"target":[3012,3355],"result":"open"},"observations":[{"tick":10,"x":3012,"z":3362},{"tick":10,"x":3012,"z":3362},{"tick":11,"x":3012,"z":3362},{"tick":12,"x":3012,"z":3362},{"tick":13,"x":3012,"z":3362}],"arrival":{"kind":"check","name":"travel-route-outcome","outcome":"complete","message":"Arrived","start":{"x":3012,"z":3362,"level":0},"destination":{"x":3012,"z":3355,"level":0},"end":{"x":3012,"z":3356,"level":0},"tick":21}}}`.
+
+### steel-complete-plus-0 · Diagnostic pass
+
+[S01](../test-reports/S01.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `228336907533853` · 17.21 s
+
+Start bank for steel, target 1. Bag empty. Bank 1 × item 2353, 1 × item 440, 2 × item 453. Fixture group/mode `stock`. load at tick 14; checks handoff-1, slot-and-stock. Reloaded bag empty, bank 1 × item 2353, 1 × item 440, 2 × item 453. Fault proof `{"S01":{"freeSlots":28,"start":{},"initialBank":{"2353":1,"440":1,"453":2},"final":{},"endSlots":28,"xpBefore":7345,"xpAfter":7345,"ticks":[14]}}`.
+
+### ore-load-3-free · Diagnostic pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `20804045714292` · 22.34 s
+
+Start bank for steel, target 1. Bag 24 × item 1265, 600 × item 995. Bank 1 × item 440, 2 × item 453. Fixture group/mode `stock`. load at tick 24; checks handoff-1, slot-and-stock. Reloaded bag 1 × item 440, 2 × item 453, bank 600 × item 995, 24 × item 1265. Fault proof `{"I01":{"freeSlots":3,"start":{"1265":24,"995":600},"initialBank":{"440":1,"453":2},"final":{"440":1,"453":2},"endSlots":25,"xpBefore":7345,"xpAfter":7345,"ticks":[24]},"S01":{"freeSlots":3,"start":{"1265":24,"995":600},"initialBank":{"440":1,"453":2},"final":{"440":1,"453":2},"endSlots":25,"xpBefore":7345,"xpAfter":7345,"ticks":[24]}}`.
+
+### cannonballs-complete-plus-1 · Diagnostic pass
+
+[S01](../test-reports/S01.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `63468740698352` · 17.43 s
+
+Start bank for cannonballs, target 4. Bag empty. Bank 5 × item 2, 1 × item 440, 2 × item 453. Fixture group/mode `stock`. load at tick 11; checks handoff-1, slot-and-stock. Reloaded bag empty, bank 5 × item 2, 1 × item 440, 2 × item 453. Fault proof `{"S01":{"freeSlots":28,"start":{},"initialBank":{"2":5,"440":1,"453":2},"final":{},"endSlots":28,"xpBefore":10847,"xpAfter":10847,"ticks":[11]}}`.
+
+### action-stale-load · Diagnostic pass
+
+[R02](../test-reports/R02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `10993612579745` · 40.94 s
+
+Start bank for steel, target 1. Bag empty. Bank 1 × item 440, 2 × item 453. Fixture group/mode `action`. load at tick 71; checks handoff-1, action-recovery. Reloaded bag 1 × item 440, 2 × item 453, bank empty. Fault proof `{"R02":{"schedule":{"mode":"stale","step":"load","occurrence":1},"observations":[{"event":"freeze","tick":13,"life":1,"tile":[3011,3355,0],"bag":{},"bank":{"440":1,"453":2},"xp":7345,"phase":"before"},{"event":"stale","tick":13,"life":1,"tile":[3011,3355,0],"bag":{},"bank":{"440":1,"453":2},"xp":7345,"age":10042,"frames":25},{"event":"fresh","tick":39,"life":1,"tile":[3011,3355,0],"bag":{},"bank":{"440":1,"453":2},"xp":7345,"age":8,"frames":26},{"event":"forward","tick":39,"life":1,"tile":[3011,3355,0],"bag":{},"bank":{"440":1,"453":2},"xp":7345,"type":"bankWithdraw","age":13},{"event":"freeze","tick":39,"life":1,"tile":[3011,3355,0],"bag":{},"bank":{"440":1,"453":2},"xp":7345,"phase":"during"},{"event":"stale","tick":39,"life":1,"tile":[3011,3355,0],"bag":{},"bank":{"440":1,"453":2},"xp":7345,"age":10333,"frames":27},{"event":"fresh","tick":66,"life":1,"tile":[3011,3355,0],"bag":{"440":1},"bank":{"453":2},"xp":7345,"age":9,"frames":28},{"event":"forward","tick":66,"life":1,"tile":[3011,3355,0],"bag":{"440":1},"bank":{"453":2},"xp":7345,"type":"bankWithdraw","age":10}]}}`.
+
+### item-1265-pickaxe-spawn · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `96008915240107` · 320.38 s
+
+Start bank for steel, target 1. Bag empty. Bank 2 × item 453. Fixture group/mode `contention`. load at tick 766; checks handoff-1, source-pickaxe-spawn, acquisition, required-items. Reloaded bag 2 × item 453, 1 × item 440, bank 1 × item 1265. Fault proof `{"I02":{"id":1265,"carried":0,"equipped":0,"banked":0,"source":"pickaxe-spawn"}}`.
+
+### pinned-worker · Diagnostic pass
+
+[V01](../test-reports/V01.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `53117337167921` · 25.26 s
+
+Start bank for steel, target 1. Bag empty. Bank 1 × item 440, 2 × item 453. Fixture group/mode `runtime`. load at tick 37; checks handoff-1, pinned-load, unchanged-rerun. Reloaded bag 1 × item 440, 2 × item 453, bank empty. Fault proof `{"V01":[{"kind":"check","name":"worker-blocked","revision":"77355f07c792a30002f84caa76e3a577d7eb2229","asset":"sdk/collision-data.json","sha":"51bc9ad14679fadb4d510f402aa39e57768f042ad4b332c5f509e7b3f829287f","assetSha":"42aa3e46417bea40deef59bf11b925d9daa28f3d40808437a59ed70b60585972","diagnostic":"ResolveMessage: Cannot find module './collision-data.json' from '<snapshot>/sdk/pathfinding.ts'"},{"kind":"check","name":"worker-ready","revision":"77355f07c792a30002f84caa76e3a577d7eb2229","asset":"sdk/collision-data.json","sha":"51bc9ad14679fadb4d510f402aa39e57768f042ad4b332c5f509e7b3f829287f","assetSha":"42aa3e46417bea40deef59bf11b925d9daa28f3d40808437a59ed70b60585972","from":[3012,3355],"to":[2974,3368],"waypoints":13},{"kind":"check","name":"worker-exit","revision":"77355f07c792a30002f84caa76e3a577d7eb2229","asset":"sdk/collision-data.json","sha":"51bc9ad14679fadb4d510f402aa39e57768f042ad4b332c5f509e7b3f829287f","code":0}]}`.
+
+### item-440-bank · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `8081470733501` · 20.25 s
+
+Start bank for steel, target 1. Bag empty. Bank 1 × item 440, 2 × item 453. Fixture group/mode `contention`. load at tick 19; checks handoff-1, source-bank, acquisition, required-items. Reloaded bag 1 × item 440, 2 × item 453, bank empty. Fault proof `{"I02":{"id":440,"carried":0,"equipped":0,"banked":1,"source":"bank"}}`.
+
+### cannonballs-complete-plus-0 · Diagnostic pass
+
+[S01](../test-reports/S01.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `67234531011342` · 14.48 s
+
+Start bank for cannonballs, target 4. Bag empty. Bank 4 × item 2, 1 × item 440, 2 × item 453. Fixture group/mode `stock`. load at tick 11; checks handoff-1, slot-and-stock. Reloaded bag empty, bank 4 × item 2, 1 × item 440, 2 × item 453. Fault proof `{"S01":{"freeSlots":28,"start":{},"initialBank":{"2":4,"440":1,"453":2},"final":{},"endSlots":28,"xpBefore":10847,"xpAfter":10847,"ticks":[11]}}`.
+
+### item-453-carried · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `91208940386769` · 19.89 s
+
+Start bank for steel, target 1. Bag 2 × item 453. Bank 1 × item 440. Fixture group/mode `contention`. load at tick 17; checks handoff-1, source-carried, acquisition, required-items. Reloaded bag 2 × item 453, 1 × item 440, bank empty. Fault proof `{"I02":{"id":453,"carried":2,"equipped":0,"banked":0,"source":"carried"}}`.
+
+### item-1265-equipped · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `109493339695882` · 100.06 s
+
+Start bank for steel, target 1. Bag empty. Bank 2 × item 453. Fixture group/mode `contention`. load at tick 218; checks handoff-1, source-equipped, acquisition, required-items. Reloaded bag 1 × item 440, 2 × item 453, bank empty. Fault proof `{"I02":{"id":1265,"carried":0,"equipped":1,"banked":0,"source":"equipped"}}`.
+
+### item-2353-bank · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `79140140466846` · 21.19 s
+
+Start bank for cannonballs, target 4. Bag empty. Bank 1 × item 2353, 1 × item 4. Fixture group/mode `contention`. load at tick 20; checks handoff-1, source-bank, acquisition, required-items. Reloaded bag 1 × item 4, 1 × item 2353, bank empty. Fault proof `{"I02":{"id":2353,"carried":0,"equipped":0,"banked":1,"source":"bank"}}`.
+
+### navigation-upstairs · Diagnostic pass
+
+[N01](../test-reports/N01.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `41087060857780` · 31.24 s
+
+Start bank for steel, target 1. Bag empty. Bank 1 × item 440, 2 × item 453. Fixture group/mode `navigation`. load at tick 43; checks handoff-1, travel-proof. Reloaded bag 1 × item 440, 2 × item 453, bank empty. Fault proof `{"N01":{"origin":[3021,3344,1],"startTick":3,"stairs":[3019,3343],"descentTick":10,"arrival":{"kind":"check","name":"travel-route-outcome","outcome":"complete","message":"Arrived","start":{"x":3021,"z":3344,"level":1},"destination":{"x":3012,"z":3355,"level":0},"end":{"x":3012,"z":3357,"level":0},"tick":33}}}`.
+
+### transition-h02 · Diagnostic pass
+
+[H02](../test-reports/H02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `64883351969384` · 30.01 s
+
+Start bank for steel, target 1. Bag 1 × item 440, 1 × item 946, 26 × item 1511. Bank 2 × item 453. Fixture group/mode `transition`. load at tick 43; checks handoff-1, production-pack. Reloaded bag 1 × item 440, 2 × item 453, bank 1 × item 946, 26 × item 1511. Fault proof `{"H02":{"prior":[{"kind":"check","name":"prior-held","scenario":"H02","tick":18,"pack":28,"options":["Make X","Make 10","Make 5","\\n\\n\\n\\n15 Arrow Shafts","Make X","Make 10","Make 5","\\n\\n\\n\\nShort Bow","Make X","Make 10","Make 5","\\n\\n\\n\\nLong Bow"],"state":{"tick":18,"revision":19,"player":{"x":3012,"z":3355,"plane":0,"hp":10,"inCombat":false},"modal":-1,"dialog":true,"rejected":0,"questPoints":0}},{"kind":"check","name":"prior-stopped","tick":22,"plan":"paused","task":"train-fletching","state":{"tick":22,"revision":23,"player":{"x":3012,"z":3355,"plane":0,"hp":10,"inCombat":false},"modal":-1,"dialog":true,"rejected":0,"questPoints":0}},{"kind":"check","name":"prior-delivered","releaseTick":34,"aborted":true,"connected":false,"success":true}],"priorDispatched":["useItemOnItem"],"exit":0,"replacementFirstAction":"closeModal","replacementTick":29}}`.
+
+### steel-complete-plus-1 · Diagnostic pass
+
+[S01](../test-reports/S01.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `37224047011856` · 17.1 s
+
+Start bank for steel, target 1. Bag empty. Bank 2 × item 2353, 1 × item 440, 2 × item 453. Fixture group/mode `stock`. load at tick 11; checks handoff-1, slot-and-stock. Reloaded bag empty, bank 2 × item 2353, 1 × item 440, 2 × item 453. Fault proof `{"S01":{"freeSlots":28,"start":{},"initialBank":{"2353":2,"440":1,"453":2},"final":{},"endSlots":28,"xpBefore":7345,"xpAfter":7345,"ticks":[11]}}`.
+
+### item-995-citizens · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `252148001837536` · 290.78 s
+
+Start bank for cannonballs, target 4. Bag empty. Bank 1 × item 2353. Fixture group/mode `contention`. load at tick 695; checks handoff-1, source-citizens, acquisition, required-items. Reloaded bag 1 × item 2353, 1 × item 4, bank 2 × item 995. Fault proof `{"I02":{"id":995,"carried":0,"equipped":0,"banked":0,"source":"citizens"}}`.
+
+### ore-load-4-free · Diagnostic pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `159295982863510` · 25.56 s
+
+Start bank for steel, target 1. Bag 23 × item 1265, 600 × item 995. Bank 1 × item 440, 2 × item 453. Fixture group/mode `stock`. load at tick 23; checks handoff-1, slot-and-stock. Reloaded bag 1 × item 440, 2 × item 453, bank 600 × item 995, 23 × item 1265. Fault proof `{"I01":{"freeSlots":4,"start":{"1265":23,"995":600},"initialBank":{"440":1,"453":2},"final":{"440":1,"453":2},"endSlots":25,"xpBefore":7345,"xpAfter":7345,"ticks":[23]},"S01":{"freeSlots":4,"start":{"1265":23,"995":600},"initialBank":{"440":1,"453":2},"final":{"440":1,"453":2},"endSlots":25,"xpBefore":7345,"xpAfter":7345,"ticks":[23]}}`.
+
+### action-interrupt-load · Diagnostic pass
+
+[R01](../test-reports/R01.md) · [R02](../test-reports/R02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `61293476892541` · 28.89 s
+
+Start bank for steel, target 1. Bag empty. Bank 1 × item 440, 2 × item 453. Fixture group/mode `action`. load at tick 15; checks handoff-1, action-recovery. Reloaded bag 1 × item 440, 2 × item 453, bank empty. Fault proof `{"R01":{"schedule":{"mode":"interrupt","step":"load","occurrence":1},"observations":[{"event":"forward","tick":12,"life":1,"tile":[3011,3355,0],"bag":{},"bank":{"440":1,"453":2},"xp":7345,"type":"bankWithdraw","age":7},{"event":"committed","tick":14,"life":1,"tile":[3011,3355,0],"bag":{"440":1},"bank":{"453":2},"xp":7345,"type":"bankWithdraw"}],"intermediate":{"bag":{"440":1},"worn":{},"bank":{"453":2},"tile":[3011,3355,0],"saveHash":"45c79f684661284674b136fc7d2ae6a732b6ac7de6addb701c2fc2cf9f5ee593"}},"R02":{"schedule":{"mode":"interrupt","step":"load","occurrence":1},"observations":[{"event":"forward","tick":12,"life":1,"tile":[3011,3355,0],"bag":{},"bank":{"440":1,"453":2},"xp":7345,"type":"bankWithdraw","age":7},{"event":"committed","tick":14,"life":1,"tile":[3011,3355,0],"bag":{"440":1},"bank":{"453":2},"xp":7345,"type":"bankWithdraw"}],"intermediate":{"bag":{"440":1},"worn":{},"bank":{"453":2},"tile":[3011,3355,0],"saveHash":"45c79f684661284674b136fc7d2ae6a732b6ac7de6addb701c2fc2cf9f5ee593"}}}`.
+
+### item-995-bank · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `242781418829486` · 115.55 s
+
+Start bank for cannonballs, target 4. Bag empty. Bank 1 × item 2353, 1 × item 995. Fixture group/mode `contention`. load at tick 258; checks handoff-1, source-bank, acquisition, required-items. Reloaded bag 1 × item 4, 1 × item 2353, bank empty. Fault proof `{"I02":{"id":995,"carried":0,"equipped":0,"banked":1,"source":"bank"}}`.
+
+### item-4-carried · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `224667549300744` · 18.75 s
+
+Start bank for cannonballs, target 4. Bag 1 × item 4. Bank 1 × item 2353. Fixture group/mode `contention`. load at tick 17; checks handoff-1, source-carried, acquisition, required-items. Reloaded bag 1 × item 4, 1 × item 2353, bank empty. Fault proof `{"I02":{"id":4,"carried":1,"equipped":0,"banked":0,"source":"carried"}}`.
+
+### item-1265-carried · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `24468062842618` · 98.38 s
+
+Start bank for steel, target 1. Bag 1 × item 1265. Bank 2 × item 453. Fixture group/mode `contention`. load at tick 213; checks handoff-1, source-carried, acquisition, required-items. Reloaded bag 2 × item 453, 1 × item 440, bank 1 × item 1265. Fault proof `{"I02":{"id":1265,"carried":1,"equipped":0,"banked":0,"source":"carried"}}`.
+
+### item-4-bank · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `67011828275452` · 21.89 s
+
+Start bank for cannonballs, target 4. Bag empty. Bank 1 × item 2353, 1 × item 4. Fixture group/mode `contention`. load at tick 20; checks handoff-1, source-bank, acquisition, required-items. Reloaded bag 1 × item 4, 1 × item 2353, bank empty. Fault proof `{"I02":{"id":4,"carried":0,"equipped":0,"banked":1,"source":"bank"}}`.
+
+### item-3-replacement · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [D01](../test-reports/D01.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `140615298898478` · 124.43 s
+
+Start bank for cannonballs, target 4. Bag empty. Bank 1 × item 2353. Fixture group/mode `dialogue`. load at tick 280; checks handoff-1, source-replacement, acquisition, required-items, dialogue. Reloaded bag 1 × item 2353, 1 × item 4, bank 1 × item 3. Fault proof `{"I02":{"id":3,"carried":0,"equipped":0,"banked":0,"source":"replacement"},"D01":{"advanceTick":145,"staleTick":147,"reason":"stale_dialog"}}`.
+
+### item-440-mine · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `6697526799048` · 98.07 s
+
+Start bank for steel, target 1. Bag 1 × item 1265. Bank 2 × item 453. Fixture group/mode `contention`. load at tick 212; checks handoff-1, source-mine, acquisition, required-items. Reloaded bag 2 × item 453, 1 × item 440, bank 1 × item 1265. Fault proof `{"I02":{"id":440,"carried":0,"equipped":0,"banked":0,"source":"mine"}}`.
+
+### clean · Diagnostic pass
+
+[clean](../test-reports/clean.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `182781202232092` · 19.95 s
+
+Start bank for steel, target 1. Bag empty. Bank 1 × item 440, 2 × item 453. Fixture group/mode `clean`. load at tick 19; checks handoff-1. Reloaded bag 1 × item 440, 2 × item 453, bank empty.
+
+### item-1265-bank · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `120363777607715` · 104.93 s
+
+Start bank for steel, target 1. Bag empty. Bank 1 × item 1265, 2 × item 453. Fixture group/mode `contention`. load at tick 230; checks handoff-1, source-bank, acquisition, required-items. Reloaded bag 2 × item 453, 1 × item 440, bank 1 × item 1265. Fault proof `{"I02":{"id":1265,"carried":0,"equipped":0,"banked":1,"source":"bank"}}`.
+
+### item-4-replacement · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `125050392728815` · 120.9 s
+
+Start bank for cannonballs, target 4. Bag 1 × item 3. Bank 1 × item 2353. Fixture group/mode `dialogue`. load at tick 263; checks handoff-1, source-replacement, acquisition, required-items. Reloaded bag 1 × item 2353, 1 × item 4, bank 1 × item 3. Fault proof `{"I02":{"id":4,"carried":0,"equipped":0,"banked":0,"source":"replacement"}}`.
+
+### item-1265-dwarf-drop · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [T01](../test-reports/T01.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `199794704790079` · 549.89 s
+
+Start bank for steel, target 1. Bag empty. Bank 2 × item 453, 12 × item 995. Fixture group/mode `contention`. load at tick 1343; checks handoff-1, source-dwarf-drop, acquisition, required-items, contention. Reloaded bag 2 × item 453, 1 × item 440, bank 12 × item 995, 1 × item 1265. Fault proof `{"I02":{"id":1265,"carried":0,"equipped":0,"banked":0,"source":"dwarf-drop"},"T01":{"original":{"tick":319,"id":1265,"tile":[3229,3223,2]},"rival":{"x":3229,"z":3223,"itemId":1265},"rivalTick":322,"refreshed":{"tick":332,"count":0},"shop":{"event":"depleted","tick":6,"slot":0,"id":1265,"count":0},"rolls":[{"event":"roll","tick":1016,"npc":118,"tile":[2993,3446,0],"original":50,"roll":120},{"event":"roll","tick":1053,"npc":118,"tile":[2995,3451,0],"original":95,"roll":0}],"restock":{"event":"restock-enabled","tick":1053,"slot":0,"rate":100}}}`.
+
+### transition-h01 · Diagnostic pass
+
+[H01](../test-reports/H01.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `125304865168986` · 24.38 s
+
+Start bank for steel, target 1. Bag 1 × item 440, 1 × item 946, 26 × item 1511. Bank 2 × item 453. Fixture group/mode `transition`. load at tick 37; checks handoff-1, production-pack. Reloaded bag 1 × item 440, 2 × item 453, bank 1 × item 946, 26 × item 1511. Fault proof `{"H01":{"prior":[{"kind":"check","name":"prior-held","scenario":"H01","tick":15,"pack":28,"options":["Make X","Make 10","Make 5","\\n\\n\\n\\n15 Arrow Shafts","Make X","Make 10","Make 5","\\n\\n\\n\\nShort Bow","Make X","Make 10","Make 5","\\n\\n\\n\\nLong Bow"],"state":{"tick":15,"revision":16,"player":{"x":3012,"z":3355,"plane":0,"hp":10,"inCombat":false},"modal":-1,"dialog":true,"rejected":0,"questPoints":0}},{"kind":"check","name":"prior-stopped","tick":19,"plan":"paused","task":"train-fletching","state":{"tick":19,"revision":20,"player":{"x":3012,"z":3355,"plane":0,"hp":10,"inCombat":false},"modal":-1,"dialog":true,"rejected":0,"questPoints":0}}],"priorDispatched":["useItemOnItem"],"exit":0,"replacementFirstAction":"closeModal","replacementTick":23}}`.
+
+### transition-fresh · Diagnostic pass
+
+[clean](../test-reports/clean.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `160245940540233` · 19.41 s
+
+Start bank for steel, target 1. Bag 1 × item 440, 1 × item 946, 26 × item 1511. Bank 2 × item 453. Fixture group/mode `transition`. load at tick 23; checks handoff-1, production-pack. Reloaded bag 1 × item 440, 2 × item 453, bank 1 × item 946, 26 × item 1511.
+
+### item-453-mine · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `58581798179641` · 235.51 s
+
+Start bank for steel, target 1. Bag 1 × item 1265. Bank 1 × item 440. Fixture group/mode `contention`. load at tick 561; checks handoff-1, source-mine, acquisition, required-items. Reloaded bag 1 × item 440, 2 × item 453, bank 1 × item 1265. Fault proof `{"I02":{"id":453,"carried":0,"equipped":0,"banked":0,"source":"mine"}}`.
+
+### item-2353-carried · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `273166161395896` · 17.92 s
+
+Start bank for cannonballs, target 4. Bag 1 × item 2353. Bank 1 × item 4. Fixture group/mode `contention`. load at tick 15; checks handoff-1, source-carried, acquisition, required-items. Reloaded bag 1 × item 2353, 1 × item 4, bank empty. Fault proof `{"I02":{"id":2353,"carried":1,"equipped":0,"banked":0,"source":"carried"}}`.
+
+### action-retry-load · Diagnostic pass
+
+[A01](../test-reports/A01.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `202449979323557` · 28.64 s
+
+Start bank for steel, target 1. Bag empty. Bank 1 × item 440, 2 × item 453. Fixture group/mode `action`. load at tick 45; checks handoff-1, action-recovery. Reloaded bag 1 × item 440, 2 × item 453, bank empty. Fault proof `{"A01":{"schedule":{"mode":"retry","step":"load","occurrence":1},"observations":[{"event":"no-effect","tick":12,"life":1,"tile":[3011,3355,0],"bag":{},"bank":{"440":1,"453":2},"xp":7345,"type":"bankWithdraw"},{"event":"rejection","tick":25,"life":1,"tile":[3011,3355,0],"bag":{},"bank":{"440":1,"453":2},"xp":7345,"type":"bankWithdraw"},{"event":"forward","tick":38,"life":1,"tile":[3011,3355,0],"bag":{},"bank":{"440":1,"453":2},"xp":7345,"type":"bankWithdraw","age":2},{"event":"forward","tick":40,"life":1,"tile":[3011,3355,0],"bag":{"440":1},"bank":{"453":2},"xp":7345,"type":"bankWithdraw","age":3}]}}`.
+
+### ore-load-0-free · Diagnostic pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `277962036317646` · 18.19 s
+
+Start bank for steel, target 1. Bag 27 × item 1265, 600 × item 995. Bank 1 × item 440, 2 × item 453. Fixture group/mode `stock`. load at tick 23; checks handoff-1, slot-and-stock. Reloaded bag 1 × item 440, 2 × item 453, bank 600 × item 995, 27 × item 1265. Fault proof `{"I01":{"freeSlots":0,"start":{"1265":27,"995":600},"initialBank":{"440":1,"453":2},"final":{"440":1,"453":2},"endSlots":25,"xpBefore":7345,"xpAfter":7345,"ticks":[23]},"S01":{"freeSlots":0,"start":{"1265":27,"995":600},"initialBank":{"440":1,"453":2},"final":{"440":1,"453":2},"endSlots":25,"xpBefore":7345,"xpAfter":7345,"ticks":[23]}}`.
+
+### item-3-bank · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `40429725719886` · 122.08 s
+
+Start bank for cannonballs, target 4. Bag empty. Bank 1 × item 2353, 1 × item 3. Fixture group/mode `dialogue`. load at tick 271; checks handoff-1, source-bank, acquisition, required-items. Reloaded bag 1 × item 2353, 1 × item 4, bank 1 × item 3. Fault proof `{"I02":{"id":3,"carried":0,"equipped":0,"banked":1,"source":"bank"}}`.
+
+### full-steel-kit · Diagnostic pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `142349486829588` · 15.83 s
+
+Start bank for cannonballs, target 108. Bag 1 × item 4, 27 × item 2353. Bank empty. Fixture group/mode `stock`. load at tick 14; checks handoff-1, slot-and-stock. Reloaded bag 1 × item 4, 27 × item 2353, bank empty. Fault proof `{"I01":{"freeSlots":0,"start":{"4":1,"2353":27},"initialBank":{},"final":{"4":1,"2353":27},"endSlots":0,"xpBefore":10847,"xpAfter":10847,"ticks":[14]},"S01":{"freeSlots":0,"start":{"4":1,"2353":27},"initialBank":{},"final":{"4":1,"2353":27},"endSlots":0,"xpBefore":10847,"xpAfter":10847,"ticks":[14]}}`.
+
+### item-440-carried · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 48311483182139](../evidence/load-48311483182139.json) · Seed `122221761090312` · 17.74 s
+
+Start bank for steel, target 1. Bag 1 × item 440. Bank 2 × item 453. Fixture group/mode `contention`. load at tick 17; checks handoff-1, source-carried, acquisition, required-items. Reloaded bag 1 × item 440, 2 × item 453, bank empty. Fault proof `{"I02":{"id":440,"carried":1,"equipped":0,"banked":0,"source":"carried"}}`.
