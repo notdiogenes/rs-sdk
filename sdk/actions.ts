@@ -1616,6 +1616,29 @@ export class BotActions {
                     if (!recoveredRoutes.has(routeKey) && await this.helpers.tryOpenBlockingDoor(wp)) {
                         recoveredRoutes.add(routeKey);
                     } else {
+                        // A closed gate can lie beyond the local 15-tile door
+                        // scan. Approach it on the rejected leg, then observe
+                        // nearby doors and replan instead of retrying blind.
+                        const distance = this.helpers.distance(pos.x, pos.z, wp.x, wp.z);
+                        if (result.clientRejected && distance > 15 && !recoveredRoutes.has(routeKey)) {
+                            recoveredRoutes.add(routeKey);
+                            const stale = await ensureFreshState();
+                            if (stale) return stale;
+                            const interrupted = walkingInterrupted();
+                            if (interrupted) return interrupted;
+                            const step = Math.min(10, Math.floor(distance / 2));
+                            const viaX = pos.x + Math.round((wp.x - pos.x) * step / distance);
+                            const viaZ = pos.z + Math.round((wp.z - pos.z) * step / distance);
+                            const approach = await this.helpers.walkStepToward(viaX, viaZ, 1, pos);
+                            const stopped = walkingInterrupted();
+                            if (stopped) return stopped;
+                            if (this.helpers.distance(approach.pos.x, approach.pos.z, wp.x, wp.z) < distance) {
+                                retryDelay = 4;
+                                const opened = await this.helpers.tryOpenBlockingDoor(wp);
+                                auditEvent('check', 'travel-waypoint-approach', { waypoint: wp, position: approach.pos, opened });
+                                continue route;
+                            }
+                        }
                         const waitTicks = retryDelay;
                         retryDelay = Math.min(retryDelay * 2, 128);
                         reportProgress?.(`Walk stalled at (${pos.x}, ${pos.z}). Watching for movement before retrying.`);
@@ -4378,8 +4401,8 @@ export class BotActions {
             ({ success: false, reason, message, oresMined: 0, xpGained: 0 });
         if (target == null) return fail('loc_not_found', 'mineRock requires a rock, name, or pattern');
         const life = this.sdk.getState()?.player?.lifeId;
-        const living = () => {
-            const player = this.sdk.getState()?.player;
+        const living = (state = this.sdk.getState()) => {
+            const player = state?.player;
             return !!player && !player.isDead && player.hp > 0 && life !== undefined && player.lifeId === life;
         };
         if (!living()) return fail('rejected', 'Mining requires a living player');
@@ -4409,22 +4432,27 @@ export class BotActions {
         };
         const miningXp = (state: BotWorldState) => state.skills.find(skill => /^mining$/i.test(skill.name))?.experience ?? xp;
         const baseline = this.helpers.getMessageTick();
-        const rejection = this.helpers.opRejectionCursor();
-        const refusals = ['need a mining level', 'need a pickaxe', 'do not have a pickaxe', "can't reach", 'cannot reach', 'no ore'];
+        const fighting = this.sdk.getState()?.player?.combat?.inCombat;
+        const interrupted = (state: BotWorldState) => !fighting && state.player?.combat?.inCombat;
+        const refusals = ['need a mining level', 'need a pickaxe', 'do not have a pickaxe', "can't reach", 'cannot reach', 'no ore', 'no minerals currently available'];
         if (!living()) return fail('rejected', 'Player changed before mining dispatch');
         const interaction = await this.sdk.sendInteractLoc(current.x, current.z, current.id, mine.opIndex);
         if (!interaction.success) return fail(interaction.reason === 'cant_reach' ? 'cant_reach' : 'rejected', interaction.message);
         try {
+            // Normal mining continues through p_oploc(3), which clears the map
+            // flag every swing. Its stationary rejection counter is ambiguous.
             const final = await this.sdk.waitForCondition(state =>
+                !living(state) || interrupted(state) ||
                 (Boolean(gainedOre(state)) && miningXp(state) > xp) ||
-                this.helpers.wasOpRejectedSince(rejection, state) ||
                 Boolean(this.helpers.findRefusal(baseline, refusals)), timeout);
+            if (!living(final)) return fail('rejected', 'Player changed while mining');
             const ore = gainedOre(final);
             const xpGained = miningXp(final) - xp;
             if (ore && xpGained > 0) {
                 const count = final.inventory.filter(item => item.id === ore.id).reduce((sum, item) => sum + item.count, 0);
                 return { success: true, message: `Mined ${ore.name}`, ore, oresMined: count - (before.get(ore.id) ?? 0), xpGained };
             }
+            if (interrupted(final)) return fail('rejected', 'Mining interrupted by combat');
             return fail('rejected', this.helpers.findRefusal(baseline, refusals) ?? 'Mining operation was rejected');
         } catch {
             throwIfExecutionAborted();

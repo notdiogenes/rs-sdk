@@ -86,3 +86,76 @@ test('mineRock refuses a previous life’s rock after walking into range', async
     h.sdk.sendInteractLoc = async () => { throw new Error('stale mining dispatch'); };
     expect(await h.bot.mineRock(/copper ore/i)).toMatchObject({ success: false, reason: 'rejected', oresMined: 0 });
 });
+
+test('coal continues across stationary map flag clears and waits for both ore and XP', async () => {
+    const h = harness();
+    const state = h.internal.state;
+    Object.assign(state.nearbyLocs[0], { id: 2097, name: 'Rocks coal ore', x: 2909, z: 3363 });
+    state.opFeedback = { opRejectedCount: 204 };
+    state.player.animId = -1;
+    let clicks = 0;
+    h.sdk.sendInteractLoc = async () => {
+        clicks++;
+        state.opFeedback.opRejectedCount++;
+        return { success: true, message: 'dispatched' };
+    };
+    const work = h.bot.mineRock(/coal ore/i, { timeout: 1000 });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const publish = () => { for (const listener of h.internal.stateListeners) listener(state); };
+    for (let tick = 2; tick <= 16; tick++) {
+        state.tick = tick;
+        state.player.animId = 625;
+        state.opFeedback.opRejectedCount++;
+        publish();
+    }
+    state.inventory = [{ id: 453, name: 'Coal', count: 1, slot: 0 }];
+    publish();
+    state.skills[0].experience = 500;
+    publish();
+    expect(await work).toMatchObject({ success: true, oresMined: 1, ore: { id: 453 }, xpGained: 500 });
+    expect(clicks).toBe(1);
+    expect(h.internal.stateListeners.size).toBe(0);
+});
+
+test('mineRock still honors fresh mining refusals and failed dispatches', async () => {
+    for (const message of ['There is no ore currently available in this rock.',
+        'You need a Mining level of 30 to mine this rock.', 'You need a Pickaxe to mine this rock.']) {
+        const h = harness();
+        h.sdk.sendInteractLoc = async () => {
+            h.internal.state.gameMessages.push({ tick: 2, type: 0, text: message });
+            return { success: true, message: 'dispatched' };
+        };
+        expect(await h.bot.mineRock(/copper ore/i, { timeout: 1000 })).toMatchObject({
+            success: false, reason: 'rejected', message, oresMined: 0,
+        });
+    }
+    const h = harness();
+    h.sdk.sendInteractLoc = async () => ({ success: false, reason: 'cant_reach', message: 'Cannot reach rock' });
+    expect(await h.bot.mineRock(/copper ore/i)).toMatchObject({ success: false, reason: 'cant_reach' });
+});
+
+test('an interrupted swing cannot credit a gain from another life', async () => {
+    for (const change of [{ hp: 0 }, { isDead: true }, { lifeId: 3 }]) {
+        const h = harness();
+        h.sdk.sendInteractLoc = async () => {
+            Object.assign(h.internal.state.player, change);
+            h.internal.state.inventory = [{ id: 436, name: 'Copper ore', count: 1, slot: 0 }];
+            h.internal.state.skills[0].experience = 437;
+            return { success: true, message: 'dispatched' };
+        };
+        expect(await h.bot.mineRock(/copper ore/i, { timeout: 1000 })).toMatchObject({
+            success: false, reason: 'rejected', oresMined: 0, xpGained: 0,
+        });
+    }
+});
+
+test('new combat interrupts a pending mining wait without a second click', async () => {
+    const h = harness();
+    h.sdk.sendInteractLoc = async () => {
+        h.internal.state.player.combat = { inCombat: true };
+        return { success: true, message: 'dispatched' };
+    };
+    expect(await h.bot.mineRock(/copper ore/i, { timeout: 50 })).toMatchObject({
+        success: false, reason: 'rejected', oresMined: 0, message: 'Mining interrupted by combat',
+    });
+});
