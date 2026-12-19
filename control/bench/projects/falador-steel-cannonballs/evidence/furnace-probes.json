@@ -1,0 +1,347 @@
+{
+  "revision": "4d10e78c6b1835c273a09eab07c905deb0ce945a",
+  "type": "exploratory furnace probes",
+  "bun": "1.3.14",
+  "observations": [
+    {
+      "action": "cast",
+      "seed": {
+        "position": {
+          "x": 2974,
+          "z": 3368,
+          "level": 0
+        },
+        "skills": {
+          "Smithing": 35
+        },
+        "inventory": [
+          {
+            "id": 2353,
+            "count": 1
+          },
+          {
+            "id": 4,
+            "count": 1
+          }
+        ],
+        "varps": {}
+      },
+      "outcome": "observed",
+      "controller": "092342448592b6a3632ae90cecf45214469a0899348f6554e40f82c7743c40aa",
+      "initial": {
+        "tick": 3,
+        "tile": [
+          2974,
+          3368,
+          0
+        ],
+        "smithing": {
+          "name": "Smithing",
+          "level": 35,
+          "baseLevel": 35,
+          "experience": 10847
+        },
+        "items": {
+          "2353": 1,
+          "4": 1
+        },
+        "messages": [
+          "Welcome to RuneScape."
+        ]
+      },
+      "version": {
+        "revision": 289
+      },
+      "exit": 0,
+      "live": {
+        "tick": 28,
+        "tile": [
+          2974,
+          3368,
+          0
+        ],
+        "smithing": {
+          "name": "Smithing",
+          "level": 36,
+          "baseLevel": 36,
+          "experience": 11784
+        },
+        "items": {
+          "2": 4,
+          "4": 1
+        },
+        "messages": [
+          "Welcome to RuneScape.",
+          "You heat the steel bar into a liquid state.",
+          "You pour the molten metal into your cannonball mould.",
+          "The molten metal cools slowly to form 4 cannonballs.",
+          "You remove the cannonballs from the mould.",
+          "Congratulations, you just advanced a smithing level."
+        ]
+      },
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          2974,
+          3368,
+          0
+        ],
+        "smithing": {
+          "name": "Smithing",
+          "level": 36,
+          "baseLevel": 36,
+          "experience": 11784
+        },
+        "items": {
+          "2": 4,
+          "4": 1
+        },
+        "messages": [
+          "Welcome to RuneScape."
+        ]
+      },
+      "saved": "9a18e2da0745ef0e6aab0067184ddbbd11391daf19e395470bc94b4a3e4c7ef3",
+      "audit": [
+        {
+          "kind": "action",
+          "name": "useItemOnLoc",
+          "parameters": {
+            "x": 2975,
+            "z": 3368,
+            "locId": 2781,
+            "itemSlot": 0
+          },
+          "target": {
+            "id": 2781,
+            "name": "Furnace",
+            "x": 2975,
+            "z": 3368,
+            "reachable": true
+          },
+          "item": {
+            "id": 2353,
+            "name": "Steel bar",
+            "count": 1
+          },
+          "before": {
+            "tick": 17,
+            "revision": 17,
+            "player": {
+              "x": 2974,
+              "z": 3368,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 0,
+            "questPoints": 0
+          },
+          "elapsedMs": 23,
+          "after": {
+            "tick": 17,
+            "revision": 17,
+            "player": {
+              "x": 2974,
+              "z": 3368,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 0,
+            "questPoints": 0
+          },
+          "outcome": "dispatched",
+          "resultPhase": "dispatch",
+          "message": "Using item on location"
+        },
+        {
+          "kind": "milestone",
+          "name": "falador-cast",
+          "tick": 28,
+          "before": {
+            "4": 1,
+            "2353": 1
+          },
+          "after": {
+            "2": 4,
+            "4": 1
+          }
+        }
+      ],
+      "initialSaveSha256": "8457b2fe17a0b8bdf237d20e1bc0d1769d40defd6b6057da51cf29255bf0d11a"
+    },
+    {
+      "action": "steel",
+      "seed": {
+        "position": {
+          "x": 2974,
+          "z": 3368,
+          "level": 0
+        },
+        "skills": {
+          "Smithing": 30
+        },
+        "inventory": [
+          {
+            "id": 440,
+            "count": 1
+          },
+          {
+            "id": 453,
+            "count": 1
+          },
+          {
+            "id": 453,
+            "count": 1
+          }
+        ],
+        "varps": {}
+      },
+      "outcome": "observed",
+      "controller": "092342448592b6a3632ae90cecf45214469a0899348f6554e40f82c7743c40aa",
+      "initial": {
+        "tick": 3,
+        "tile": [
+          2974,
+          3368,
+          0
+        ],
+        "smithing": {
+          "name": "Smithing",
+          "level": 30,
+          "baseLevel": 30,
+          "experience": 7345
+        },
+        "items": {
+          "440": 1,
+          "453": 2
+        },
+        "messages": [
+          "Welcome to RuneScape."
+        ]
+      },
+      "version": {
+        "revision": 289
+      },
+      "exit": 0,
+      "live": {
+        "tick": 16,
+        "tile": [
+          2974,
+          3368,
+          0
+        ],
+        "smithing": {
+          "name": "Smithing",
+          "level": 30,
+          "baseLevel": 30,
+          "experience": 7782
+        },
+        "items": {
+          "2353": 1
+        },
+        "messages": [
+          "Welcome to RuneScape.",
+          "You place the iron and two heaps of coal into the furnace.",
+          "You retrieve a bar of steel."
+        ]
+      },
+      "reloaded": {
+        "tick": 3,
+        "tile": [
+          2974,
+          3368,
+          0
+        ],
+        "smithing": {
+          "name": "Smithing",
+          "level": 30,
+          "baseLevel": 30,
+          "experience": 7782
+        },
+        "items": {
+          "2353": 1
+        },
+        "messages": [
+          "Welcome to RuneScape."
+        ]
+      },
+      "saved": "a206e7f1764eeec726c83fbc1356ff6050ff33f8553f7625e71ee29e1515aa8b",
+      "audit": [
+        {
+          "kind": "action",
+          "name": "useItemOnLoc",
+          "parameters": {
+            "x": 2975,
+            "z": 3368,
+            "locId": 2781,
+            "itemSlot": 1
+          },
+          "target": {
+            "id": 2781,
+            "name": "Furnace",
+            "x": 2975,
+            "z": 3368,
+            "reachable": true
+          },
+          "item": {
+            "id": 453,
+            "name": "Coal",
+            "count": 1
+          },
+          "before": {
+            "tick": 11,
+            "revision": 11,
+            "player": {
+              "x": 2974,
+              "z": 3368,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 0,
+            "questPoints": 0
+          },
+          "elapsedMs": 19,
+          "after": {
+            "tick": 11,
+            "revision": 12,
+            "player": {
+              "x": 2974,
+              "z": 3368,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 0,
+            "questPoints": 0
+          },
+          "outcome": "dispatched",
+          "resultPhase": "dispatch",
+          "message": "Using item on location"
+        },
+        {
+          "kind": "milestone",
+          "name": "falador-steel",
+          "tick": 16,
+          "before": {
+            "440": 1,
+            "453": 2
+          },
+          "after": {
+            "2353": 1
+          }
+        }
+      ],
+      "initialSaveSha256": "caa47e3e01dc1c13e80b0a6aceb496d986824eb468f70fa50bf6f552543405c2"
+    }
+  ]
+}
