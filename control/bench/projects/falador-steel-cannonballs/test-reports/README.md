@@ -6,6 +6,8 @@ Each result links to the campaign checksums, fixture inputs, observed actions an
 - [C01 — Death and recovery](C01.md)
 - [I01 — Backpack capacity](I01.md)
 - [I02 — Supply recovery](I02.md)
+- [N01 — Location and plane](N01.md)
+- [N02 — Movement recovery](N02.md)
 - [R01 — Committed action interrupted before observation](R01.md)
 - [R02 — Stale observations and client restarts](R02.md)
 - [S01 — Work cycle and finish](S01.md)

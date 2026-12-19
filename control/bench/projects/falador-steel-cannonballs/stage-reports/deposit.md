@@ -1,4 +1,94 @@
-# Deposit checkpoint
+# Falador · deposit
+
+Move carried output into Falador East Bank and verify both sides of each transfer.
+
+Dependent pairs include `steel--deposit`, `cast--deposit`, `deposit--load`, `deposit--finish`. Each pair requires current qualification of its parent checkpoints.
+
+## [c8f83e85](https://github.com/notdiogenes/rs-sdk/commit/c8f83e85668c4031e73012895068450fa2170553) · pass
+
+[Run 133492804247321](../evidence/deposit-133492804247321.json) recorded 9 passes, 0 expected blocks, 0 failures and 0 incomplete cases. The fresh gate credited 9 passes.
+
+Scope digest `ee1ac87f5ab4ce74b2b9ad8197e0eb3062e80e513b3999b621268852b866dc7a`.
+
+The tests use seeded gameplay. Injected faults are synthetic. The checks and recorded events below refer to the normal controller.
+
+[Controller](https://github.com/notdiogenes/rs-sdk/blob/c8f83e85668c4031e73012895068450fa2170553/control/tasks/falador-steel-cannonballs.ts) · [action_faults.py](https://github.com/notdiogenes/rs-sdk/blob/c8f83e85668c4031e73012895068450fa2170553/control/bench/projects/falador-steel-cannonballs/action_faults.py) · [faults.py](https://github.com/notdiogenes/rs-sdk/blob/c8f83e85668c4031e73012895068450fa2170553/control/bench/projects/falador-steel-cannonballs/faults.py) · [navigation.py](https://github.com/notdiogenes/rs-sdk/blob/c8f83e85668c4031e73012895068450fa2170553/control/bench/projects/falador-steel-cannonballs/navigation.py) · [standard.py](https://github.com/notdiogenes/rs-sdk/blob/c8f83e85668c4031e73012895068450fa2170553/control/bench/projects/falador-steel-cannonballs/standard.py) · [stock_cases.py](https://github.com/notdiogenes/rs-sdk/blob/c8f83e85668c4031e73012895068450fa2170553/control/bench/projects/falador-steel-cannonballs/stock_cases.py)
+
+### navigation-blocked-walk · Fresh pass
+
+[N02](../test-reports/N02.md) · [Run 133492804247321](../evidence/deposit-133492804247321.json) · Seed `277271373313733` · 39.14 s
+
+The furnace fixture used steel target 1. Bank contents — empty. Bag contents — 1 steel bar. Interrupt an accepted walk. Require a stationary interval, fresh movement and a verified landing. Observed deposit at tick 47. The bank received 1 steel bar. The engine interrupted movement at tick 23 and released it at tick 30. The route ended at [3012, 3357, 0] at tick 42. Reload verified 1 steel bar in the bank and an empty bag.
+
+### action-interrupt-deposit · Fresh pass
+
+[R01](../test-reports/R01.md) · [R02](../test-reports/R02.md) · [Run 133492804247321](../evidence/deposit-133492804247321.json) · Seed `268065903625813` · 51.34 s
+
+The furnace fixture used steel target 1. Bank contents — empty. Bag contents — 1 steel bar. Exercise deposit action 1. Stop after the real action commits. Restart from saved state and check that the effect is counted once. Observed deposit at tick 47. The intermediate save held empty in the bag. The first controller log recorded forward at tick 45, committed at tick 47. Reload verified 1 steel bar in the bank and an empty bag.
+
+### bank-stack-1-free · Fresh pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 133492804247321](../evidence/deposit-133492804247321.json) · Seed `114373387058688` · 46.7 s
+
+The furnace fixture used cannonballs target 20. Bank contents — 4 cannonballs. Bag contents — 16 cannonballs, 1 ammo mould, 25 bronze pickaxes. Start with 1 free slot and verify the planned stock and capacity after deposit. Observed deposit at tick 64. The bank received 16 cannonballs. Free slots changed from 1 to 28. Smithing XP changed from 10847 to 10847. Reload verified 20 cannonballs, 1 ammo mould, 25 bronze pickaxes in the bank and an empty bag. Reloaded Smithing XP was 10847.
+
+### clean · Fresh pass
+
+[clean](../test-reports/clean.md) · [Run 133492804247321](../evidence/deposit-133492804247321.json) · Seed `82064894836767` · 43.4 s
+
+The furnace fixture used steel target 1. Bank contents — empty. Bag contents — 1 steel bar. Verify deposit against the declared inventory and bank changes, then check persistence. Observed deposit at tick 46. The bank received 1 steel bar. Reload verified 1 steel bar in the bank and an empty bag.
+
+### action-retry-deposit · Fresh pass
+
+[A01](../test-reports/A01.md) · [Run 133492804247321](../evidence/deposit-133492804247321.json) · Seed `138376822926191` · 52.7 s
+
+The furnace fixture used steel target 1. Bank contents — empty. Bag contents — 1 steel bar. Exercise deposit action 1. Accept one action without applying it, then reject the next attempt. Require advancing ticks and unchanged stock until a real dispatch. Observed deposit at tick 64. The bank received 1 steel bar. The action log recorded no-effect at tick 36, rejection at tick 49, forward at tick 62. Reload verified 1 steel bar in the bank and an empty bag.
+
+### navigation-upstairs · Fresh pass
+
+[N01](../test-reports/N01.md) · [Run 133492804247321](../evidence/deposit-133492804247321.json) · Seed `139844091111250` · 57.21 s
+
+The furnace fixture used steel target 1. Bank contents — empty. Bag contents — 1 steel bar. Starting tile — [2971, 3373, 1]. Start on the declared upper floor and verify the route back to the bank. Observed deposit at tick 78. The bank received 1 steel bar. The descent from [2971, 3373, 1] began at tick 45. The route ended at [3012, 3357, 0] at tick 72. Reload verified 1 steel bar in the bank and an empty bag.
+
+### action-stale-deposit · Fresh pass
+
+[R02](../test-reports/R02.md) · [Run 133492804247321](../evidence/deposit-133492804247321.json) · Seed `57970735422785` · 155.69 s
+
+The furnace fixture used steel target 1. Bank contents — empty. Bag contents — 1 steel bar. Exercise deposit action 1. Hold a frame before the action and again in flight. Verify that no dispatch uses stale information. Observed deposit at tick 96. The bank received 1 steel bar. The action log recorded freeze at tick 42, stale at tick 42, fresh at tick 69, forward at tick 69, freeze at tick 69, stale at tick 69, fresh at tick 95. Reload verified 1 steel bar in the bank and an empty bag.
+
+### death-twice · Fresh pass
+
+[C01](../test-reports/C01.md) · [Run 133492804247321](../evidence/deposit-133492804247321.json) · Seed `122320280754892` · 234.55 s
+
+The bank fixture used steel target 1. Bank contents — empty. Bag contents — 1 steel bar. Trigger two successive deaths during dispatch. Require two respawns and recovery in the original invocation. Observed deposit at tick 510. Death at tick 34 preceded respawn at tick 40. Death at tick 277 preceded respawn at tick 283. Reload verified 1 steel bar in the bank and an empty bag.
+
+### bank-stack-0-free · Fresh pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 133492804247321](../evidence/deposit-133492804247321.json) · Seed `261015964120192` · 56.96 s
+
+The furnace fixture used cannonballs target 20. Bank contents — 4 cannonballs. Bag contents — 16 cannonballs, 1 ammo mould, 26 bronze pickaxes. Start with 0 free slots and verify the planned stock and capacity after deposit. Observed deposit at tick 60. The bank received 16 cannonballs. Free slots changed from 0 to 28. Smithing XP changed from 10847 to 10847. Reload verified 20 cannonballs, 1 ammo mould, 26 bronze pickaxes in the bank and an empty bag. Reloaded Smithing XP was 10847.
+
+## Applicability
+
+| Scenario | Applicability |
+| --- | --- |
+| A01 | Required |
+| C01 | Required |
+| D01 | Uses item-on-furnace or bank controls directly. No dialogue choice is required. |
+| H01 | Entry is the active furnace cycle or carried output, not a switch from another task. |
+| H02 | Task ownership does not switch here. Test late work where a new bank load begins. |
+| I01 | Required |
+| I02 | Deposit has a carried output entry and no input, tool, or consumable requirement. Recovery deposits retained stock. |
+| N01 | Required |
+| N02 | Required |
+| Q01 | This activity has no journal transition or quest reward. |
+| R01 | Required |
+| R02 | Required |
+| S01 | Required |
+| T01 | The Falador furnace and bank booths are static and not depleted by another player. |
+| V01 | No worker checkout or data installation occurs at this checkpoint. Validate those at Fleet Desk launch. |
+
+## Earlier diagnostics
 
 Return from the furnace carrying one steel bar, then verify the bank and bag deltas. The [controller](../../../../tasks/falador-steel-cannonballs.ts) digest was `7388d97e0f4fae8721d8c4528cc0cca7e3d3eb293949f201990694c91c7b5f9b`. Fresh qualification remains pending.
 

@@ -26,7 +26,7 @@ The tests use seeded gameplay. Injected faults are synthetic. The checks and rec
 
 [I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 169827105511034](../evidence/steel-169827105511034.json) · Seed `173208210080288` · 26.4 s
 
-The furnace fixture used steel with no numeric target. Bank contents — empty. Bag contents — 9 iron ore, 18 coal. Start with 1 free slots and verify the planned stock and capacity after steel. Observed steel at tick 14. The controller used item 453 on furnace 2781 at tick 9. Free slots changed from 1 to 3. Smithing XP changed from 7345 to 7782. Reload verified an empty bank and 1 steel bar, 8 iron ore, 16 coal in the bag. Reloaded Smithing XP was 7782.
+The furnace fixture used steel with no numeric target. Bank contents — empty. Bag contents — 9 iron ore, 18 coal. Start with 1 free slot and verify the planned stock and capacity after steel. Observed steel at tick 14. The controller used item 453 on furnace 2781 at tick 9. Free slots changed from 1 to 3. Smithing XP changed from 7345 to 7782. Reload verified an empty bank and 1 steel bar, 8 iron ore, 16 coal in the bag. Reloaded Smithing XP was 7782.
 
 ### item-2353-smelt · Diagnostic pass
 
