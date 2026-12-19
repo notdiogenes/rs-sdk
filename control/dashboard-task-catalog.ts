@@ -394,6 +394,20 @@ export const activityCatalog = {
         finishAt: { bank: 'draynor', depositItemIds: [563] },
     },
     ...miningActivities,
+    'smelt-steel-falador': {
+        label: 'Smelt steel bars in Falador', category: 'Smithing', usage: 'repeatable',
+        script: 'smelt-steel-falador.ts', bankStockItem: 'steel bars', bankStockIds: [2353],
+        trains: ['Smithing'], prerequisiteTraining: false, finishModes: ['bank-stock'],
+        requirements: [level('Smithing', 30)], verification: 'unverified',
+        finishAt: { bank: 'falador', depositOutput: true },
+    },
+    'make-cannonballs-falador': {
+        label: 'Make cannonballs in Falador', category: 'Smithing', usage: 'repeatable',
+        script: 'make-cannonballs-falador.ts', bankStockItem: 'cannonballs', bankStockIds: [2],
+        trains: ['Smithing'], prerequisiteTraining: false, finishModes: ['bank-stock'],
+        requirements: [level('Smithing', 35)], verification: 'unverified',
+        finishAt: { bank: 'falador', depositOutput: true },
+    },
     'smelt-mithril-falador': {
         label: 'Smelt mithril bars in Falador', category: 'Smithing', usage: 'repeatable',
         script: 'smelt-mithril-falador.ts', bankStockItem: 'mithril bars', bankStockIds: [2359],

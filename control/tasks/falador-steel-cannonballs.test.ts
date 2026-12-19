@@ -1,0 +1,93 @@
+import { test } from 'bun:test';
+import { deepStrictEqual, equal, ok, rejects } from 'node:assert/strict';
+import type { ScriptContext } from '../../sdk/runner';
+import { faladorSteelCannonballs } from './falador-steel-cannonballs';
+
+type Stock = Record<number, number>;
+function fixture(bank: Stock, bag: Stock = {}, members = true) {
+    const calls: number[] = [];
+    const player = { lifeId: 1, worldX: 3012, worldZ: 3355, level: 0, isDead: false };
+    const items = (stock: Stock) => Object.entries(stock).filter(([, n]) => n)
+        .map(([key, count], slot) => ({ id: Number(key), name: key, count, slot }));
+    let isOpen = false, tick = 1;
+    const gameMessages: { type: number; tick: number; text: string }[] = [];
+    const state = () => ({ inGame: true, tick, player, gameMessages, inventory: items(bag),
+        bank: { isOpen, items: items(bank) }, shop: { isOpen: false }, interface: { isOpen: false } });
+    const success = { success: true, message: 'ok' };
+    const move = (src: Stock, dst: Stock, id: number, amount: number) => {
+        ok(isOpen);
+        const count = amount === -1 ? src[id]! : amount;
+        ok(count > 0 && count <= src[id]!);
+        src[id] = src[id]! - count;
+        dst[id] = (dst[id] ?? 0) + count;
+        tick++;
+        return success;
+    };
+    const ctx = {
+        sdk: {
+            getState: state, getStateAge: () => 0, getSkill: () => ({ level: 35 }),
+            waitForReady: async () => {},
+            scanNearbyLocs: async () => [{ id: 2781, x: 2975, z: 3368 }],
+            waitForCondition: async (fn: (s: ReturnType<typeof state>) => boolean) => {
+                ok(fn(state()), 'expected observed change'); return state();
+            },
+            sendUseItemOnLoc: async (slot: number, x: number, z: number, loc: number) => {
+                deepStrictEqual([isOpen, player.worldX, player.worldZ, x, z, loc], [false, 2975, 3368, 2975, 3368, 2781]);
+                const id = items(bag)[slot]!.id;
+                calls.push(id);
+                tick++;
+                if (id === 453) {
+                    ok(bag[440]! >= 1 && bag[453]! >= 2);
+                    bag[440]!--; bag[453]! -= 2; bag[2353] = (bag[2353] ?? 0) + 1;
+                } else {
+                    equal(id, 2353); equal(bag[4], 1);
+                    if (!members) gameMessages.push({ tick, type: 0, text: "You need to be on a members' world to make cannonballs." });
+                    else { bag[2353]!--; bag[2] = (bag[2] ?? 0) + 4; }
+                }
+                return success;
+            },
+        },
+        bot: {
+            dismissBlockingUI: async () => {},
+            travelTo: async ({ x, z }: { x: number; z: number }) => {
+                ok(!isOpen); player.worldX = x; player.worldZ = z; tick++; return success;
+            },
+            openBank: async () => {
+                deepStrictEqual([player.worldX, player.worldZ], [3012, 3355]);
+                isOpen = true; return success;
+            },
+            closeBank: async () => { isOpen = false; return success; },
+            depositItem: async ({ id }: { id: number }, n: number) => move(bag, bank, id, n),
+            withdrawItem: async ({ id }: { id: number }, n: number) => move(bank, bag, id, n),
+        },
+    } as unknown as ScriptContext;
+    return { ctx, bank, bag, calls, state };
+}
+
+test('bank steel over two trips, then rerun without another conversion', async () => {
+    const f = fixture({ 440: 10, 453: 20 });
+    await faladorSteelCannonballs(f.ctx, undefined, 'steel', 10);
+    equal(f.bank[2353], 10);
+    equal(f.state().inventory.length, 0);
+    await faladorSteelCannonballs(f.ctx, undefined, 'steel', 10);
+    deepStrictEqual(f.calls, Array(10).fill(453));
+});
+
+test('resume with partial output and steel, then smelt and cast on one trip', async () => {
+    const f = fixture({ 440: 2, 453: 4 }, { 2: 4, 4: 1, 2353: 1 });
+    await faladorSteelCannonballs(f.ctx, undefined, 'cannonballs', 15);
+    deepStrictEqual(f.calls, [2353, 453, 453, 2353, 2353]);
+    equal(f.bank[2], 16);
+    equal(f.bank[4], 1);
+    equal(f.state().inventory.length, 0);
+});
+
+test('a missing mould or members rejection never consumes steel', async () => {
+    const f = fixture({ 2353: 1 });
+    await rejects(faladorSteelCannonballs(f.ctx, undefined, 'cannonballs', 4), /mould/i);
+    equal(f.bank[2353], 1);
+    const g = fixture({ 2353: 1, 4: 1 }, {}, false);
+    await rejects(faladorSteelCannonballs(g.ctx, undefined, 'cannonballs', 4), /members/i);
+    deepStrictEqual(g.calls, [2353]);
+    equal(g.bag[2353], 1);
+});

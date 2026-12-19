@@ -38,6 +38,12 @@ jobs:
           BUILD_VERIFY: "false"
         run: bun run build
 
+      - name: Verify Falador furnace actions and saved inventories
+        if: github.event_name == 'pull_request' && github.head_ref == 'bench/falador-steel-cannonballs'
+        run: |
+          python3 control/bench/projects/falador-steel-cannonballs/probe.py cast
+          python3 control/bench/projects/falador-steel-cannonballs/probe.py steel
+
       - name: Verify the bundled Linux x64 native Lite worker
         run: |
           tree=$(git rev-parse HEAD:server/lite-rust)
