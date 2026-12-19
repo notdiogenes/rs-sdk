@@ -204,6 +204,9 @@ function craftingActivity(method?: CraftingMethod): Activity {
 }
 
 export const activityCatalog = {
+    'inspect-slayer-assignment': {
+        label: 'Inspect Slayer assignment', category: 'Setup', usage: 'once', script: 'inspect-slayer-assignment.ts',
+    },
     'lost-city': {
         label: 'Lost City', category: 'Quests', usage: 'once', script: 'quests/lost-city.ts', journal: 7367,
     },
