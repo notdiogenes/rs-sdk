@@ -125,7 +125,12 @@ export async function slayBronzeDragons(ctx: ScriptContext) {
             if (reason === 'eat') { const e=await bot.eatFood(food); if (!e.success) { await escape(); throw new Error('Could not eat during travel'); } continue; }
             if (reason === 'prayer') { if ((prayer()?.prayerPoints ?? 0) < 25 && !await drink()) { await escape(); throw new Error('Could not restore prayer during travel'); } continue; }
             if (err || !outcome?.success) {
+                await sdk.waitForTicks(2);
                 const p = player();
+                if (p.level === 0 && Math.max(Math.abs(p.worldX-x), Math.abs(p.worldZ-z)) <= 1) {
+                    auditEvent('milestone','bronze-late-arrival',{destination:{x,z},state:auditFrame(sdk.getState())});
+                    return;
+                }
                 if (p.level === 1 && p.worldX >= 2772 && p.worldX <= 2778 && p.worldZ >= 3231 && p.worldZ <= 3237 && p.hp > 80) {
                     auditEvent('setback','bronze-ship-handoff-retry',{message:String(err ?? outcome?.message),state:auditFrame(sdk.getState())});
                     await bot.dismissBlockingUI();
