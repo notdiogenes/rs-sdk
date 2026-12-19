@@ -48,10 +48,14 @@ export async function slayBronzeDragons(ctx: ScriptContext) {
         return !!restored;
     }
     async function protect() {
-        if ((prayer()?.prayerPoints ?? 0) < 35 && !await drink()) throw new Error('Not enough prayer or prayer potions');
-        if (!prayer()?.activePrayers[overhead]) {
+        while (!prayer()?.activePrayers[overhead]) {
+            if ((prayer()?.prayerPoints ?? 0) < 35 && !await drink()) throw new Error('Not enough prayer or prayer potions');
             const enabled = await bot.activatePrayer('protect_from_melee');
-            if (!enabled.success || !prayer()?.activePrayers[overhead]) throw new Error('Melee protection unavailable');
+            if (enabled.success && prayer()?.activePrayers[overhead]) return;
+            if (enabled.reason === 'level_too_low' || enabled.reason === 'no_prayer_points') throw new Error(enabled.message);
+            if (player().combat.inCombat) { await escape(); throw new Error('Prayer could not be restored during combat'); }
+            auditEvent('setback','bronze-prayer-retry',{message:enabled.message,points:prayer()?.prayerPoints,state:auditFrame(sdk.getState())});
+            await sdk.waitForTicks(4);
         }
     }
     async function stopPrayer() {
@@ -119,7 +123,7 @@ export async function slayBronzeDragons(ctx: ScriptContext) {
             await running;
             if (reason === 'emergency') { await escape(); throw new Error('Returned to Varrock after travel safety gate'); }
             if (reason === 'eat') { const e=await bot.eatFood(food); if (!e.success) { await escape(); throw new Error('Could not eat during travel'); } continue; }
-            if (reason === 'prayer') { if (!await drink()) { await escape(); throw new Error('Could not restore prayer during travel'); } continue; }
+            if (reason === 'prayer') { if ((prayer()?.prayerPoints ?? 0) < 25 && !await drink()) { await escape(); throw new Error('Could not restore prayer during travel'); } continue; }
             if (err || !outcome?.success) { await escape(); throw new Error(`Travel did not finish: ${String(err ?? outcome?.message)}`); }
             return;
         }
@@ -128,6 +132,10 @@ export async function slayBronzeDragons(ctx: ScriptContext) {
         const a = await inspectSlayerAssignment(ctx);
         if (a.remaining && !/^bronze dragons$/i.test(a.target ?? '')) throw new Error(`Unexpected assignment: ${a.target}`);
         return a;
+    }
+    if (player().worldZ < 5000 && player().worldX >= 3200 && player().worldX <= 3230 && player().worldZ >= 3410 && player().worldZ <= 3440) {
+        const bank = await bot.travelTo({x:3185,z:3436,level:0},{tolerance:3});
+        if (!bank.success) throw new Error('Could not reach Varrock bank: '+bank.message);
     }
     let assignment = await task();
     if (!assignment.remaining) return;
