@@ -15,6 +15,7 @@ To reuse versioned Lite map and archive data across disposable worlds, set `RS_B
 From the repository root, list the project checkpoints with `python3 control/bench/script-project/main.py list 'control/bench/projects/falador-steel-cannonballs/suite.json'`.
 
 - [Contract, fixture inputs, and coverage](suite.json)
+- [Scenario decisions and case IDs](applicability.md) · [Gameplay reports](test-reports/README.md) · [Item sources](source-evidence.md)
 - [Initial issue draft](ISSUE.md) · [Mandatory handoff](../../../../docs/agents/script-project.md#mandatory-agent-handoff)
 - [Declare checkpoint inputs and verify retained results](../../../../docs/agents/scoped-validation.md)
 - [Adapter, fault cases, and receipt contract](../../../../docs/agents/script-project.md)

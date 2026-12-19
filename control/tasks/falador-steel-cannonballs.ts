@@ -124,7 +124,15 @@ export async function doFaladorFurnaceAction(ctx: ScriptContext, action: Action,
     }
     await sdk.waitForCondition(s => s.player?.lifeId !== life || s.player.isDead ||
         (stock(s.inventory)[output] ?? 0) > (before[output] ?? 0) || (cast && !!rejected(s, startTick)),
-        12_000, { expectedTimeout: true });
+        12_000, { expectedTimeout: true }).catch(async error => {
+        throwIfExecutionAborted();
+        if (error?.message !== 'waitForCondition timed out') throw error;
+        // The next frame may carry the completed recipe. Check it against this
+        // dispatch before replanning from a bag that already contains output.
+        const tick = sdk.getState()?.tick;
+        await sdk.waitForCondition(s => s.player?.lifeId !== life || s.player.isDead ||
+            (s.tick !== tick && sdk.getStateAge() <= 10_000), Infinity);
+    });
     const end = live(ctx, life);
     const message = cast && rejected(end, startTick);
     if (message) throw new Error(message);
@@ -242,10 +250,11 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
             if (!batch?.count) {
                 await openBank(ctx, life);
                 const initial = atBank(ctx, life);
-                if (pendingDeposit !== undefined && initial.bank[output] === pendingDeposit && !initial.inventory[output]) {
-                    delivered = true;
+                // A transaction can commit before the SDK loses its reply. Keep
+                // that confirmed output until the rest of the deposit is clean.
+                if (pendingDeposit !== undefined && (initial.bank[output] !== pendingDeposit || initial.inventory[output])) {
+                    pendingDeposit = undefined;
                 }
-                pendingDeposit = undefined;
                 batch = planFaladorBatch({ product, target, ...initial });
                 // Preserve tools the next source actually needs. A successful replan
                 // deposits them again before loading a full batch.
@@ -263,7 +272,8 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
                 if (deposited) pendingDeposit = (initial.bank[output] ?? 0) + deposited;
                 await deposit(ctx, life, batch.deposit);
                 const confirmed = atBank(ctx, life).bank;
-                if (deposited) {
+                const creditedDeposit = pendingDeposit !== undefined;
+                if (creditedDeposit) {
                     if (confirmed[output] !== pendingDeposit) throw new Reconcile('Recheck output stock');
                     delivered = true;
                     pendingDeposit = undefined;
@@ -281,7 +291,7 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
                     }
                 }
                 if (complete || batch.kind === 'blocked' || batch.kind === 'finish') {
-                    if (complete && !deposited && !(entry.bank.isOpen && near(entry, bank, 4))) {
+                    if (complete && !creditedDeposit && !(entry.bank.isOpen && near(entry, bank, 4))) {
                         handoff(ctx, life, 'load', confirmed);
                         if (process.env.RS_BENCH_STOP === 'load') return;
                     }

@@ -5,9 +5,10 @@ import { faladorSteelCannonballs } from './falador-steel-cannonballs';
 
 type Stock = Record<number, number>;
 function fixture(bank: Stock, bag: Stock = {}, members = true,
-    fault?: 'lost-reply' | 'death-on-arrival') {
+    fault?: 'lost-reply' | 'late-frame' | 'lost-deposit' | 'death-on-arrival') {
     let recovering = false;
     let recoveries = 0;
+    let lateFrame: (() => void) | undefined;
     const calls: number[] = [];
     let opens = 0;
     const player = { lifeId: 1, worldX: 3012, worldZ: 3355, level: 0, isDead: false };
@@ -50,6 +51,14 @@ function fixture(bank: Stock, bag: Stock = {}, members = true,
             },
             scanNearbyLocs: async () => [{ id: 2781, x: 2975, z: 3368 }],
             waitForCondition: async (fn: (s: ReturnType<typeof state>) => boolean) => {
+                if (lateFrame && !recovering) {
+                    recovering = true;
+                    throw new Error('waitForCondition timed out');
+                }
+                if (lateFrame) {
+                    lateFrame();
+                    lateFrame = undefined;
+                }
                 if (recovering) {
                     player.isDead = false;
                     tick++;
@@ -63,15 +72,19 @@ function fixture(bank: Stock, bag: Stock = {}, members = true,
                 ok(Math.max(Math.abs(player.worldX - x), Math.abs(player.worldZ - z)) <= 2);
                 const id = inventory()[slot]!.id;
                 calls.push(id);
-                tick++;
-                if (id === 453) {
-                    ok(bag[440]! >= 1 && bag[453]! >= 2);
-                    bag[440]!--; bag[453]! -= 2; bag[2353] = (bag[2353] ?? 0) + 1;
-                } else {
-                    equal(id, 2353); equal(bag[4], 1);
-                    if (!members) gameMessages.push({ tick, type: 0, text: "You need to be on a members' world to make cannonballs." });
-                    else { bag[2353]!--; bag[2] = (bag[2] ?? 0) + 4; }
-                }
+                const convert = () => {
+                    tick++;
+                    if (id === 453) {
+                        ok(bag[440]! >= 1 && bag[453]! >= 2);
+                        bag[440]!--; bag[453]! -= 2; bag[2353] = (bag[2353] ?? 0) + 1;
+                    } else {
+                        equal(id, 2353); equal(bag[4], 1);
+                        if (!members) gameMessages.push({ tick, type: 0, text: "You need to be on a members' world to make cannonballs." });
+                        else { bag[2353]!--; bag[2] = (bag[2] ?? 0) + 4; }
+                    }
+                };
+                if (fault === 'late-frame' && calls.length === 1) lateFrame = convert;
+                else convert();
                 if (fault === 'lost-reply' && calls.length === 1) {
                     recovering = true;
                     throw new Error('Action timed out');
@@ -98,7 +111,14 @@ function fixture(bank: Stock, bag: Stock = {}, members = true,
                 opens++; isOpen = true; return success;
             },
             closeBank: async () => { isOpen = false; return success; },
-            depositItem: async ({ id }: { id: number }, n: number) => move(bag, bank, id, n),
+            depositItem: async ({ id }: { id: number }, n: number) => {
+                const result = move(bag, bank, id, n);
+                if (fault === 'lost-deposit' && !recoveries) {
+                    recovering = true;
+                    throw new Error('Action timed out');
+                }
+                return result;
+            },
             withdrawItem: async ({ id }: { id: number }, n: number) => move(bank, bag, id, n),
         },
     } as unknown as ScriptContext;
@@ -306,4 +326,29 @@ test('untargeted recovery starts with carried ingredients and banks the remainin
     equal(f.opens(), 1);
     deepStrictEqual(f.calls, [2353]);
     deepStrictEqual(f.bank, { 2: 8, 4: 1 });
+});
+
+test('recover a committed deposit with a lost reply before starting the next load', async () => {
+    for (const bars of [true, false]) {
+        const product = bars ? 'steel' : 'cannonballs';
+        const f = bars ? fixture({ 440: 1, 453: 2 }, { 2353: 1 }, true, 'lost-deposit') :
+            fixture({ 2353: 1, 4: 1 }, { 2: 4, 946: 1 }, true, 'lost-deposit');
+        await stopAt('deposit', () => faladorSteelCannonballs(f.ctx, undefined, product, bars ? 2 : 8));
+        equal(f.recoveries(), 1);
+        deepStrictEqual(f.calls, []);
+        deepStrictEqual(f.bank, bars ? { 440: 1, 453: 2, 2353: 1 } : { 2353: 1, 2: 4, 4: 1, 946: 1 });
+        equal(f.state().inventory.length, 0);
+    }
+});
+
+test('the first fresh furnace frame after timeout can confirm an existing dispatch', async () => {
+    for (const bars of [true, false]) {
+        const product = bars ? 'steel' : 'cannonballs';
+        const f = fixture({}, bars ? { 440: 2, 453: 4 } : { 2353: 2, 4: 1 }, true, 'late-frame');
+        Object.assign(f.state().player, { worldX: 2974, worldZ: 3368 });
+        await stopAt(bars ? 'steel' : 'cast', () => faladorSteelCannonballs(f.ctx, undefined, product));
+        equal(f.recoveries(), 1);
+        deepStrictEqual(f.calls, [bars ? 453 : 2353]);
+        deepStrictEqual(f.bag, bars ? { 440: 1, 453: 2, 2353: 1 } : { 2353: 1, 4: 1, 2: 4 });
+    }
 });

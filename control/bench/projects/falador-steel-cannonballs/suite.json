@@ -78,7 +78,13 @@
     "control/tasks/quests/artisan-training.ts",
     "sdk/execution-context.ts",
     "control/dashboard-plan-runner.ts",
-    "control/dashboard-plan.ts"
+    "control/dashboard-plan.ts",
+    "control/dashboard-revisions.ts",
+    "control/dashboard-pathfinder.ts",
+    "sdk/pathfinding-server.ts",
+    "sdk/pathfinding.ts",
+    "sdk/pathfinding-transport.ts",
+    "sdk/collision-data.json"
   ],
   "dependencyScopes": {
     "stopEnv": "RS_BENCH_STOP",
@@ -141,6 +147,26 @@
         "pair_loss.py",
         "death-engine.ts",
         "death-sdk.ts"
+      ],
+      "runtime": [
+        "runtime.py",
+        "action_pairs.py",
+        "action_faults.py",
+        "action-faults.ts",
+        "worker.py",
+        "worker.ts"
+      ],
+      "contention": [
+        "load_supplies.py",
+        "contention.py",
+        "claim-pick.ts",
+        "contest-pick.ts",
+        "dwarf-engine.ts"
+      ],
+      "dialogue": [
+        "load_supplies.py",
+        "dialogue.py",
+        "dialogue-change.ts"
       ]
     }
   },
@@ -158,21 +184,25 @@
           "id": "carried",
           "requires": "Usable Iron ore",
           "fault": "Start with carried supply only",
-          "case": "item-440-carried"
+          "case": "item-440-carried",
+          "behavior": "carried"
         },
         {
           "id": "bank",
           "requires": "Falador East Bank stock of Iron ore",
           "fault": "Remove carried stock",
-          "case": "item-440-bank"
+          "case": "item-440-bank",
+          "behavior": "bank"
         },
         {
           "id": "mine",
           "requires": "Falador west, pickaxe and Mining 15",
           "fault": "Remove carried and bank stock",
-          "case": "item-440-mine"
+          "case": "item-440-mine",
+          "behavior": "mine"
         }
-      ]
+      ],
+      "sourceCoverage": "behavior"
     },
     {
       "cohort": "load",
@@ -187,21 +217,25 @@
           "id": "carried",
           "requires": "Usable Coal",
           "fault": "Start with carried supply only",
-          "case": "item-453-carried"
+          "case": "item-453-carried",
+          "behavior": "carried"
         },
         {
           "id": "bank",
           "requires": "Falador East Bank stock of Coal",
           "fault": "Remove carried stock",
-          "case": "item-453-bank"
+          "case": "item-453-bank",
+          "behavior": "bank"
         },
         {
           "id": "mine",
           "requires": "Falador west, pickaxe and Mining 30",
           "fault": "Remove carried and bank stock",
-          "case": "item-453-mine"
+          "case": "item-453-mine",
+          "behavior": "mine"
         }
-      ]
+      ],
+      "sourceCoverage": "behavior"
     },
     {
       "cohort": "load",
@@ -216,15 +250,18 @@
           "id": "carried",
           "requires": "Usable Steel bar",
           "fault": "Start with carried supply only",
-          "case": "item-2353-carried"
+          "case": "item-2353-carried",
+          "behavior": "carried"
         },
         {
           "id": "bank",
           "requires": "Falador East Bank stock of Steel bar",
           "fault": "Remove carried stock",
-          "case": "item-2353-bank"
+          "case": "item-2353-bank",
+          "behavior": "bank"
         }
-      ]
+      ],
+      "sourceCoverage": "behavior"
     },
     {
       "cohort": "load",
@@ -239,27 +276,32 @@
           "id": "carried",
           "requires": "Usable Ammo mould",
           "fault": "Start with carried supply only",
-          "case": "item-4-carried"
+          "case": "item-4-carried",
+          "behavior": "carried"
         },
         {
           "id": "bank",
           "requires": "Falador East Bank stock of Ammo mould",
           "fault": "Remove carried stock",
-          "case": "item-4-bank"
+          "case": "item-4-bank",
+          "behavior": "bank"
         },
         {
           "id": "shop",
           "requires": "After Dwarf Cannon, buy from Nulodion for one coin",
           "fault": "Remove carried and banked moulds",
-          "case": "item-4-shop"
+          "case": "item-4-shop",
+          "behavior": "shop"
         },
         {
           "id": "replacement",
           "requires": "Show the notes to Nulodion while returning to the Dwarf Commander",
           "fault": "Remove carried and banked moulds",
-          "case": "item-4-replacement"
+          "case": "item-4-replacement",
+          "behavior": "replacement"
         }
-      ]
+      ],
+      "sourceCoverage": "behavior"
     },
     {
       "cohort": "load",
@@ -268,7 +310,7 @@
       "count": 1,
       "resolver": "Falador inventory plan and shared ranked supply sources",
       "limits": "Use actual carried, equipped and banked quantities before fallback. Preserve the required handoff kit.",
-      "handoff": "Acquire the pickaxe, mine one iron, then reload with the two coal and one iron in the bag and the pickaxe banked.",
+      "handoff": "Acquire a usable pickaxe before mining iron. Reload with the ore kit and the tool banked or still equipped.",
       "sources": [
         {
           "id": "carried",
@@ -276,6 +318,13 @@
           "fault": "Start with carried supply only",
           "case": "item-1265-carried",
           "behavior": "carried"
+        },
+        {
+          "id": "equipped",
+          "behavior": "equipped",
+          "case": "item-1265-equipped",
+          "requires": "Wield a usable bronze pickaxe",
+          "fault": "Remove inventory and bank picks"
         },
         {
           "id": "bank",
@@ -289,17 +338,22 @@
           "requires": "Lumbridge Castle roof (3229,3223,2)",
           "fault": "Remove all carried, equipped and banked pickaxes",
           "case": "item-1265-pickaxe-spawn",
-          "behavior": "pickaxe-spawn"
+          "behavior": "pickaxe-spawn",
+          "pickupEvidence": "source-observations.json"
         },
         {
           "id": "bob",
-          "requires": "Buy with 12 coins after disabling the castle spawn",
-          "candidateReason": "Pending controller proof with higher-ranked sources unavailable"
+          "behavior": "bob",
+          "case": "item-1265-bob",
+          "requires": "Visit Bob after obtaining twelve coins",
+          "fault": "Remove all picks and let another player take the castle spawn"
         },
         {
           "id": "dwarf-drop",
-          "requires": "Disable spawn and shop, then establish combat readiness",
-          "candidateReason": "Pending controller proof with higher-ranked sources unavailable"
+          "behavior": "dwarf-drop",
+          "case": "item-1265-dwarf-drop",
+          "requires": "Combat level 25 and Hitpoints 16, defeat dwarves by the mountain and take the pick",
+          "fault": "Remove picks, contest the castle spawn and deplete Bob stock, then exercise a missed and a successful drop"
         }
       ],
       "sourceCoverage": "behavior"
@@ -502,6 +556,155 @@
           "case": "death-between-steps"
         }
       ]
+    },
+    {
+      "cohort": "load",
+      "itemId": 3,
+      "count": 1,
+      "item": "Nulodion’s notes",
+      "handoff": "Get a replacement mould and bank the notes before loading one steel bar and mould.",
+      "limits": "During Dwarf Cannon delivery, missing notes are restored before the mould.",
+      "resolver": "control/tasks/supply-requirements.ts ensureSmithingMould",
+      "sources": [
+        {
+          "id": "carried",
+          "behavior": "carried",
+          "case": "item-3-carried",
+          "requires": "Carry the notes during Dwarf Cannon delivery",
+          "fault": "Remove every mould and banked notes"
+        },
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "case": "item-3-bank",
+          "requires": "Bank the notes during Dwarf Cannon delivery",
+          "fault": "Remove every mould and carried notes"
+        },
+        {
+          "id": "replacement",
+          "behavior": "replacement",
+          "case": "item-3-replacement",
+          "requires": "Ask Nulodion twice during Dwarf Cannon delivery",
+          "fault": "Remove moulds and notes, then advance the first dialogue after the controller reads it"
+        }
+      ],
+      "sourceCoverage": "behavior"
+    },
+    {
+      "cohort": "load",
+      "itemId": 995,
+      "count": 1,
+      "item": "Coins",
+      "handoff": "Spend one coin on the ammo mould and bank the change before loading the casting kit.",
+      "limits": "After Dwarf Cannon, withdraw one banked coin before trying earned coins. Check stock and current price.",
+      "resolver": "control/tasks/supply-requirements.ts ensureSmithingMould",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "case": "item-995-bank",
+          "requires": "One banked coin after completing Dwarf Cannon",
+          "fault": "Remove carried coins and all moulds"
+        },
+        {
+          "id": "citizens",
+          "behavior": "citizens",
+          "case": "item-995-citizens",
+          "requires": "Thieving 1 and a pickpocketable citizen",
+          "fault": "Remove all coins and moulds before visiting Nulodion"
+        },
+        {
+          "id": "farmer",
+          "requires": "Thieving 10 plus route and target eligibility",
+          "candidateReason": "Later pickpocket source gated above the level-one citizen representative."
+        },
+        {
+          "id": "warrior",
+          "requires": "Thieving 25 plus route and target eligibility",
+          "candidateReason": "Later pickpocket source gated above the level-one citizen representative."
+        },
+        {
+          "id": "rogue",
+          "requires": "Thieving 32 plus route and target eligibility",
+          "candidateReason": "Later pickpocket source gated above the level-one citizen representative."
+        },
+        {
+          "id": "guard",
+          "requires": "Thieving 40 plus route and target eligibility",
+          "candidateReason": "Later pickpocket source gated above the level-one citizen representative."
+        },
+        {
+          "id": "fremennik",
+          "requires": "Thieving 45 plus route and target eligibility",
+          "candidateReason": "Later pickpocket source gated above the level-one citizen representative."
+        },
+        {
+          "id": "knight",
+          "requires": "Thieving 55 plus route and target eligibility",
+          "candidateReason": "Later pickpocket source gated above the level-one citizen representative."
+        },
+        {
+          "id": "watchman",
+          "requires": "Thieving 65 plus route and target eligibility",
+          "candidateReason": "Later pickpocket source gated above the level-one citizen representative."
+        },
+        {
+          "id": "paladin",
+          "requires": "Thieving 70 plus route and target eligibility",
+          "candidateReason": "Later pickpocket source gated above the level-one citizen representative."
+        },
+        {
+          "id": "gnome",
+          "requires": "Thieving 75 plus route and target eligibility",
+          "candidateReason": "Later pickpocket source gated above the level-one citizen representative."
+        },
+        {
+          "id": "hero",
+          "requires": "Thieving 80 plus route and target eligibility",
+          "candidateReason": "Later pickpocket source gated above the level-one citizen representative."
+        },
+        {
+          "id": "ground-local",
+          "requires": "Reachable coin pile after pickpocket routes are exhausted",
+          "candidateReason": "Local pile availability depends on the live route."
+        },
+        {
+          "id": "ground-varrock-west",
+          "requires": "Reachable coin pile after pickpocket routes are exhausted",
+          "candidateReason": "Exact bank-to-pile approach not reached in supply-screen.json."
+        },
+        {
+          "id": "ground-varrock-east",
+          "requires": "Reachable coin pile after pickpocket routes are exhausted",
+          "candidateReason": "Exact bank-to-pile approach not reached in supply-screen.json."
+        },
+        {
+          "id": "ground-brimhaven-1",
+          "requires": "Existing Karamja and mansion access",
+          "candidateReason": "Shared coin resolver excludes cross-ship travel from Falador."
+        },
+        {
+          "id": "ground-brimhaven-2",
+          "requires": "Existing Karamja and mansion access",
+          "candidateReason": "Shared coin resolver excludes cross-ship travel from Falador."
+        },
+        {
+          "id": "ground-brimhaven-3",
+          "requires": "Existing Karamja and mansion access",
+          "candidateReason": "Shared coin resolver excludes cross-ship travel from Falador."
+        },
+        {
+          "id": "ground-brimhaven-4",
+          "requires": "Existing Karamja and mansion access",
+          "candidateReason": "Shared coin resolver excludes cross-ship travel from Falador."
+        },
+        {
+          "id": "ground-brimhaven-5",
+          "requires": "Existing Karamja and mansion access",
+          "candidateReason": "Shared coin resolver excludes cross-ship travel from Falador."
+        }
+      ],
+      "sourceCoverage": "behavior"
     }
   ],
   "version": 2,
@@ -515,10 +718,10 @@
         "H02": "apply",
         "N01": "apply",
         "N02": "apply",
-        "T01": null,
+        "T01": "apply",
         "I01": "apply",
         "I02": "apply",
-        "D01": null,
+        "D01": "apply",
         "A01": "apply",
         "R01": "apply",
         "R02": "apply",
@@ -527,9 +730,7 @@
           "inapplicable": "This activity has no journal transition or quest reward."
         },
         "S01": "apply",
-        "V01": {
-          "inapplicable": "No worker checkout or data installation occurs at this checkpoint. Validate those at Fleet Desk launch."
-        }
+        "V01": "apply"
       },
       "cases": [
         {
@@ -584,7 +785,7 @@
               }
             ],
             "target": 1,
-            "group": "supply"
+            "group": "contention"
           },
           "scenarios": [
             "I02"
@@ -592,7 +793,8 @@
           "checks": [
             "handoff-1",
             "source-carried",
-            "required-items"
+            "required-items",
+            "acquisition"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -619,7 +821,7 @@
               }
             ],
             "target": 1,
-            "group": "supply"
+            "group": "contention"
           },
           "scenarios": [
             "I02"
@@ -627,7 +829,8 @@
           "checks": [
             "handoff-1",
             "source-bank",
-            "required-items"
+            "required-items",
+            "acquisition"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -660,7 +863,7 @@
             "skills": {
               "Mining": 30
             },
-            "group": "supply"
+            "group": "contention"
           },
           "scenarios": [
             "I02"
@@ -668,7 +871,8 @@
           "checks": [
             "handoff-1",
             "source-mine",
-            "required-items"
+            "required-items",
+            "acquisition"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -696,7 +900,7 @@
               }
             ],
             "target": 1,
-            "group": "supply"
+            "group": "contention"
           },
           "scenarios": [
             "I02"
@@ -704,7 +908,8 @@
           "checks": [
             "handoff-1",
             "source-carried",
-            "required-items"
+            "required-items",
+            "acquisition"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -731,7 +936,7 @@
               }
             ],
             "target": 1,
-            "group": "supply"
+            "group": "contention"
           },
           "scenarios": [
             "I02"
@@ -739,7 +944,8 @@
           "checks": [
             "handoff-1",
             "source-bank",
-            "required-items"
+            "required-items",
+            "acquisition"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -772,7 +978,7 @@
             "skills": {
               "Mining": 30
             },
-            "group": "supply"
+            "group": "contention"
           },
           "scenarios": [
             "I02"
@@ -780,7 +986,8 @@
           "checks": [
             "handoff-1",
             "source-mine",
-            "required-items"
+            "required-items",
+            "acquisition"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -808,7 +1015,7 @@
               }
             ],
             "target": 4,
-            "group": "supply"
+            "group": "contention"
           },
           "scenarios": [
             "I02"
@@ -816,7 +1023,8 @@
           "checks": [
             "handoff-1",
             "source-carried",
-            "required-items"
+            "required-items",
+            "acquisition"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -843,7 +1051,7 @@
               }
             ],
             "target": 4,
-            "group": "supply"
+            "group": "contention"
           },
           "scenarios": [
             "I02"
@@ -851,7 +1059,8 @@
           "checks": [
             "handoff-1",
             "source-bank",
-            "required-items"
+            "required-items",
+            "acquisition"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -879,7 +1088,7 @@
               }
             ],
             "target": 4,
-            "group": "supply"
+            "group": "contention"
           },
           "scenarios": [
             "I02"
@@ -887,7 +1096,8 @@
           "checks": [
             "handoff-1",
             "source-carried",
-            "required-items"
+            "required-items",
+            "acquisition"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -914,7 +1124,7 @@
               }
             ],
             "target": 4,
-            "group": "supply"
+            "group": "contention"
           },
           "scenarios": [
             "I02"
@@ -922,7 +1132,8 @@
           "checks": [
             "handoff-1",
             "source-bank",
-            "required-items"
+            "required-items",
+            "acquisition"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -955,7 +1166,7 @@
             "skills": {
               "Mining": 30
             },
-            "group": "supply"
+            "group": "contention"
           },
           "scenarios": [
             "I02"
@@ -963,7 +1174,8 @@
           "checks": [
             "handoff-1",
             "source-carried",
-            "required-items"
+            "required-items",
+            "acquisition"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -995,7 +1207,7 @@
             "skills": {
               "Mining": 30
             },
-            "group": "supply"
+            "group": "contention"
           },
           "scenarios": [
             "I02"
@@ -1003,7 +1215,8 @@
           "checks": [
             "handoff-1",
             "source-bank",
-            "required-items"
+            "required-items",
+            "acquisition"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -1034,7 +1247,7 @@
             "skills": {
               "Mining": 30
             },
-            "group": "supply"
+            "group": "contention"
           },
           "scenarios": [
             "I02"
@@ -1042,7 +1255,8 @@
           "checks": [
             "handoff-1",
             "source-pickaxe-spawn",
-            "required-items"
+            "required-items",
+            "acquisition"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -1072,7 +1286,7 @@
             "varps": {
               "0": 11
             },
-            "group": "supply"
+            "group": "contention"
           },
           "scenarios": [
             "I02"
@@ -1080,7 +1294,8 @@
           "checks": [
             "handoff-1",
             "source-shop",
-            "required-items"
+            "required-items",
+            "acquisition"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -1113,7 +1328,7 @@
             "varps": {
               "0": 10
             },
-            "group": "supply"
+            "group": "dialogue"
           },
           "scenarios": [
             "I02"
@@ -1121,7 +1336,8 @@
           "checks": [
             "handoff-1",
             "source-replacement",
-            "required-items"
+            "required-items",
+            "acquisition"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -1838,6 +2054,386 @@
           "checks": [
             "slot-and-stock",
             "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1265-equipped",
+          "fixture": {
+            "start": "bank",
+            "group": "contention",
+            "inventory": {},
+            "bank": {
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {}
+              }
+            ],
+            "product": "steel",
+            "skills": {
+              "Mining": 30
+            },
+            "target": 1,
+            "equipment": [
+              {
+                "id": 1265,
+                "count": 1,
+                "slot": 3
+              }
+            ]
+          },
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "source-equipped",
+            "required-items",
+            "acquisition"
+          ],
+          "scenarios": [
+            "I02"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1265-bob",
+          "fixture": {
+            "start": "bank",
+            "group": "contention",
+            "inventory": {},
+            "bank": {
+              "453": 2,
+              "995": 12
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {
+                  "1265": 1,
+                  "995": 11
+                }
+              }
+            ],
+            "product": "steel",
+            "skills": {
+              "Mining": 30
+            },
+            "target": 1
+          },
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "source-bob",
+            "required-items",
+            "acquisition",
+            "contention"
+          ],
+          "scenarios": [
+            "I02",
+            "T01"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1265-dwarf-drop",
+          "fixture": {
+            "start": "bank",
+            "group": "contention",
+            "inventory": {},
+            "bank": {
+              "453": 2,
+              "995": 12
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {
+                  "1265": 1,
+                  "995": 12
+                }
+              }
+            ],
+            "product": "steel",
+            "skills": {
+              "Mining": 30,
+              "Attack": 90,
+              "Strength": 90,
+              "Defence": 90,
+              "Hitpoints": 90
+            },
+            "target": 1
+          },
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "source-dwarf-drop",
+            "required-items",
+            "acquisition",
+            "contention"
+          ],
+          "scenarios": [
+            "I02",
+            "T01"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-3-carried",
+          "fixture": {
+            "start": "bank",
+            "group": "dialogue",
+            "inventory": {
+              "3": 1
+            },
+            "bank": {
+              "2353": 1
+            },
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {
+                  "3": 1
+                }
+              }
+            ],
+            "product": "cannonballs",
+            "varps": {
+              "0": 10
+            },
+            "target": 4
+          },
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "source-carried",
+            "required-items",
+            "acquisition"
+          ],
+          "scenarios": [
+            "I02"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-3-bank",
+          "fixture": {
+            "start": "bank",
+            "group": "dialogue",
+            "inventory": {},
+            "bank": {
+              "2353": 1,
+              "3": 1
+            },
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {
+                  "3": 1
+                }
+              }
+            ],
+            "product": "cannonballs",
+            "varps": {
+              "0": 10
+            },
+            "target": 4
+          },
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "source-bank",
+            "required-items",
+            "acquisition"
+          ],
+          "scenarios": [
+            "I02"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-3-replacement",
+          "fixture": {
+            "start": "bank",
+            "group": "dialogue",
+            "inventory": {},
+            "bank": {
+              "2353": 1
+            },
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {
+                  "3": 1
+                }
+              }
+            ],
+            "product": "cannonballs",
+            "varps": {
+              "0": 10
+            },
+            "target": 4
+          },
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "source-replacement",
+            "required-items",
+            "acquisition",
+            "dialogue"
+          ],
+          "scenarios": [
+            "I02",
+            "D01"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-995-bank",
+          "fixture": {
+            "start": "bank",
+            "group": "contention",
+            "inventory": {},
+            "bank": {
+              "2353": 1,
+              "995": 1
+            },
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {}
+              }
+            ],
+            "product": "cannonballs",
+            "varps": {
+              "0": 11
+            },
+            "target": 4
+          },
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "source-bank",
+            "required-items",
+            "acquisition"
+          ],
+          "scenarios": [
+            "I02"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-995-citizens",
+          "fixture": {
+            "start": "bank",
+            "group": "contention",
+            "inventory": {},
+            "bank": {
+              "2353": 1
+            },
+            "expected": [
+              {
+                "bag": {
+                  "2353": 1,
+                  "4": 1
+                },
+                "bank": {
+                  "995": 2
+                }
+              }
+            ],
+            "product": "cannonballs",
+            "varps": {
+              "0": 11
+            },
+            "target": 4,
+            "skills": {
+              "Thieving": 1
+            }
+          },
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "source-citizens",
+            "required-items",
+            "acquisition"
+          ],
+          "scenarios": [
+            "I02"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "pinned-worker",
+          "fixture": {
+            "start": "bank",
+            "product": "steel",
+            "inventory": {},
+            "bank": {
+              "440": 1,
+              "453": 2
+            },
+            "expected": [
+              {
+                "bag": {
+                  "440": 1,
+                  "453": 2
+                },
+                "bank": {}
+              }
+            ],
+            "target": 1,
+            "group": "runtime",
+            "worker": true
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "V01"
+          ],
+          "checks": [
+            "handoff-1",
+            "pinned-load",
+            "unchanged-rerun"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -3547,7 +4143,7 @@
               }
             ],
             "target": 1,
-            "group": "action",
+            "group": "runtime",
             "actionFault": {
               "mode": "retry",
               "step": "steel",
@@ -3593,7 +4189,7 @@
               }
             ],
             "target": 1,
-            "group": "action",
+            "group": "runtime",
             "actionFault": {
               "mode": "stale",
               "step": "steel",
@@ -4061,7 +4657,7 @@
               }
             ],
             "target": 4,
-            "group": "action",
+            "group": "runtime",
             "actionFault": {
               "mode": "retry",
               "step": "cast",
@@ -4108,7 +4704,7 @@
               }
             ],
             "target": 4,
-            "group": "action",
+            "group": "runtime",
             "actionFault": {
               "mode": "stale",
               "step": "cast",
@@ -5474,29 +6070,25 @@
             "start": "furnace",
             "product": "cannonballs",
             "inventory": {
-              "440": 8,
-              "453": 16,
+              "440": 1,
+              "453": 2,
               "4": 1,
-              "1265": 3
+              "1265": 24
             },
             "bank": {},
             "expected": [
               {
                 "bag": {
-                  "440": 7,
-                  "453": 14,
                   "4": 1,
-                  "1265": 3,
+                  "1265": 24,
                   "2353": 1
                 },
                 "bank": {}
               },
               {
                 "bag": {
-                  "440": 7,
-                  "453": 14,
                   "4": 1,
-                  "1265": 3,
+                  "1265": 24,
                   "2": 4
                 },
                 "bank": {}
@@ -5525,29 +6117,25 @@
             "start": "furnace",
             "product": "cannonballs",
             "inventory": {
-              "440": 8,
-              "453": 16,
+              "440": 1,
+              "453": 2,
               "4": 1,
-              "1265": 2
+              "1265": 23
             },
             "bank": {},
             "expected": [
               {
                 "bag": {
-                  "440": 7,
-                  "453": 14,
                   "4": 1,
-                  "1265": 2,
+                  "1265": 23,
                   "2353": 1
                 },
                 "bank": {}
               },
               {
                 "bag": {
-                  "440": 7,
-                  "453": 14,
                   "4": 1,
-                  "1265": 2,
+                  "1265": 23,
                   "2": 4
                 },
                 "bank": {}
@@ -7738,23 +8326,47 @@
         "completion"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
+        "H01": {
+          "inapplicable": "Release controls start fresh. Real inherited task menus are required in the separate load and load-pair gates."
+        },
+        "H02": {
+          "inapplicable": "Both release controls retain one owner until completion. Replaced task dispatch is tested at the load transitions."
+        },
+        "N01": {
+          "inapplicable": "This full route starts on the normal bank floor. Wrong-plane recovery remains a gate on every traveling transition."
+        },
+        "N02": {
+          "inapplicable": "This release run tests the uninterrupted cycle. Accepted stalled walks are required on every traveling transition."
+        },
+        "T01": {
+          "inapplicable": "Release control has exact bank stock. No shared mining, shop or floor spawn on this route."
+        },
+        "I01": "apply",
+        "I02": {
+          "inapplicable": "The complete cycle uses stocked supplies. Empty-bank and replacement runs remain independent release requirements at load and loss checkpoints."
+        },
+        "D01": {
+          "inapplicable": "Stocked production uses a furnace and bank booth, with no conversation choices."
+        },
+        "A01": {
+          "inapplicable": "Each transfer and conversion is observed under normal dispatch. Inject dispatch failures in the corresponding checkpoint and pair gates."
+        },
+        "R01": {
+          "inapplicable": "The completion rerun follows a clean exit. Interrupted receipts require isolated restart fixtures at each mutating checkpoint."
+        },
+        "R02": {
+          "inapplicable": "These are clean completion and reload controls. Stale observations and mid-effect client restarts are separate checkpoint gates."
+        },
+        "C01": {
+          "inapplicable": "These controls count exact supply and output conservation with no forced death. Separate native death and loss gates remain required for release."
+        },
         "Q01": {
           "inapplicable": "This activity has no journal transition or quest reward."
         },
-        "S01": null,
-        "V01": null
+        "S01": "apply",
+        "V01": {
+          "inapplicable": "The release controls run an installed candidate. Missing-asset checks belong to Fleet Desk worker startup."
+        }
       },
       "cases": [
         {
@@ -7801,14 +8413,17 @@
               "steel",
               "deposit",
               "finish"
-            ]
+            ],
+            "group": "runtime"
           },
           "scenarios": [],
           "checks": [
-            "handoff-1"
+            "handoff-1",
+            "completion-credit"
           ],
           "reloadChecks": [
-            "saved-checkpoint"
+            "saved-checkpoint",
+            "rerun-credit"
           ]
         },
         {
@@ -7817,7 +8432,9 @@
           "fixture": {
             "start": "bank",
             "product": "cannonballs",
-            "inventory": {},
+            "inventory": {
+              "1265": 28
+            },
             "bank": {
               "440": 1,
               "453": 2,
@@ -7832,7 +8449,8 @@
                 },
                 "bank": {
                   "440": 1,
-                  "453": 2
+                  "453": 2,
+                  "1265": 28
                 }
               },
               {
@@ -7842,7 +8460,8 @@
                 },
                 "bank": {
                   "440": 1,
-                  "453": 2
+                  "453": 2,
+                  "1265": 28
                 }
               },
               {
@@ -7852,7 +8471,8 @@
                 "bank": {
                   "440": 1,
                   "453": 2,
-                  "2": 4
+                  "2": 4,
+                  "1265": 28
                 }
               },
               {
@@ -7862,7 +8482,8 @@
                   "4": 1
                 },
                 "bank": {
-                  "2": 4
+                  "2": 4,
+                  "1265": 28
                 }
               },
               {
@@ -7871,7 +8492,8 @@
                   "4": 1
                 },
                 "bank": {
-                  "2": 4
+                  "2": 4,
+                  "1265": 28
                 }
               },
               {
@@ -7880,21 +8502,24 @@
                   "4": 1
                 },
                 "bank": {
-                  "2": 4
+                  "2": 4,
+                  "1265": 28
                 }
               },
               {
                 "bag": {},
                 "bank": {
                   "4": 1,
-                  "2": 8
+                  "2": 8,
+                  "1265": 28
                 }
               },
               {
                 "bag": {},
                 "bank": {
                   "4": 1,
-                  "2": 8
+                  "2": 8,
+                  "1265": 28
                 }
               }
             ],
@@ -7908,14 +8533,20 @@
               "cast",
               "deposit",
               "finish"
-            ]
+            ],
+            "group": "runtime"
           },
-          "scenarios": [],
+          "scenarios": [
+            "I01",
+            "S01"
+          ],
           "checks": [
-            "handoff-1"
+            "handoff-1",
+            "completion-credit"
           ],
           "reloadChecks": [
-            "saved-checkpoint"
+            "saved-checkpoint",
+            "rerun-credit"
           ]
         }
       ]
@@ -7927,6 +8558,13 @@
     "supplies.py",
     "standard.py",
     "stock_cases.py",
+    "load_supplies.py",
+    "contention.py",
+    "claim-pick.ts",
+    "contest-pick.ts",
+    "dwarf-engine.ts",
+    "dialogue.py",
+    "dialogue-change.ts",
     "finish.py",
     "finish-faults.mjs",
     "death-engine.ts",
@@ -7940,6 +8578,10 @@
     "navigation-stairs.ts",
     "transition.py",
     "transition-prior.ts",
-    "pair_loss.py"
+    "pair_loss.py",
+    "runtime.py",
+    "action_pairs.py",
+    "worker.py",
+    "worker.ts"
   ]
 }

@@ -37,3 +37,24 @@ See [the sanitized observations](source-observations.json) for the exact seeds, 
 | Falador west, fresh replay | Mining 30 and one bronze pickaxe. Gathered one iron and two coal by tick 79, retaining the pickaxe. | One pickaxe, one iron, two coal |
 
 The mining replay used the shared ore helper for iron with nearby coal, followed by coal. The shop probe called the shared shop helper with the Nulodion NPC and item 4. The pickup probe scanned for item 1265 on the exact castle landing and used the SDK pickup action. The account started at the source in each case. The journey from the bank, post-death replacement, quest dialogue and controller restart still need their own evidence.
+
+## Replacement and return routes
+
+Reproduce the [additional screen](supply-screen.json) with the same offline graph command and [supply-queries.json](supply-queries.json) as input. It found 15 of 19 directed legs. The [shared coin resolver](../../../tasks/coin-supply.ts) tries eligible pickpocket targets before local and mapped piles. The [citizen table](../../../../server/content/scripts/skill_thieving/configs/pickpocking/pickpocket.dbrow) grants three coins per success at Thieving 1. The unfunded load fixture requires the earned coins, repeat trade, receipt for one mould and saved change.
+
+| Directed legs | Offline finding |
+| --- | --- |
+| Bank → citizen → Nulodion | Both legs found via (3017, 3238), (3237, 3398) and (3278, 3187). The exact tile (3217, 3226) was blocked on both queries. |
+| Bank → Varrock coin piles → Nulodion | Neither outbound approach reached the exact pile. Both return paths were found. |
+| Bank → Nulodion → bank | Both directions found. The [delivery journal](../../../../server/content/scripts/quests/quest_mcannon/scripts/mcannon_journal.rs2) and [lost item dialogue](../../../../server/content/scripts/quests/quest_mcannon/scripts/npcs/nulodion.rs2) govern the notes and mould. |
+| Castle → mine, castle → Bob, Bob → mine | All three legs found. Both descents use ladders 1746 and 1748. |
+| Iron → bank, coal → bank | Both return legs found. |
+
+The screen tests individual approach tiles. A complete supply run also needs the controller's bank choice, live target, transaction and saved handoff. The [dwarf fixture](dwarf-engine.ts) exhausts only Bob’s bronze pickaxe row on a disposable world. After the rival claims the castle spawn and the controller observes no shop stock, the test selects native rolls 120 and 0 on two credited kills. The [drop table](../../../../server/content/scripts/drop%20tables/scripts/dwarf.rs2) awards a pickaxe only on the latter. The [receipt checks](contention.py) require the controller to take the exact drop from the successful kill tile, mine and save the kit.
+
+| Shared helper | Use | Checks |
+| --- | --- | --- |
+| [Ranked supply requirements](../../../tasks/supply-requirements.ts) | Extended with inventory and equipment eligibility, castle pickup and Smithing shortages. Mining levels 1, 1, 6, 21, 31 and 41 allow bronze 1265, iron 1267, steel 1269, mithril 1273, adamant 1271 and rune 1275 respectively. | [Smithing](../../../tasks/falador-supplies.test.ts), [general resolver](../../../tasks/supply-requirements.test.ts) |
+| [Coin sources](../../../tasks/coin-supply.ts) | Reused the bank, pickpocket and ground-item resolver. Bob's funding threshold is twelve coins. Nulodion’s shop probe spent one. | [Coin and access cases](../../../tasks/quests/quest-coins.test.ts) |
+| [Shop purchases](../../../tasks/shop-supply.ts) | Reused price and stock checks, funding and transaction receipts. | [Shop tests](../../../tasks/shop-supply.test.ts) |
+| [Quest actions](../../../tasks/quests/shared.ts) | Reused journal reading, bank loadout, guarded dialogue and NPC loot. | [Replacement checks](dialogue.py), [guarded client tests](../../../../server/webclient/src/bot/ClientInteraction.test.ts) |
