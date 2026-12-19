@@ -133,15 +133,20 @@ export async function slayBronzeDragons(ctx: ScriptContext) {
         if (a.remaining && !/^bronze dragons$/i.test(a.target ?? '')) throw new Error(`Unexpected assignment: ${a.target}`);
         return a;
     }
-    if (player().worldZ < 5000 && player().worldX >= 3200 && player().worldX <= 3230 && player().worldZ >= 3410 && player().worldZ <= 3440) {
-        const bank = await bot.travelTo({x:3185,z:3436,level:0},{tolerance:3});
-        if (!bank.success) throw new Error('Could not reach Varrock bank: '+bank.message);
-    }
     let assignment = await task();
     if (!assignment.remaining) return;
     for (;;) {
         reportTaskActivity('Preparing for bronze dragons');
-        await replenish();
+        const prepared = shield() && teleportRunes() && count(food) >= 14 && count(potion) >= 2 &&
+            count(/^coins$/i) >= 875 && !!sdk.findInventoryItem(/^rune axe$/i);
+        if (!prepared) {
+            const at = player();
+            if (at.worldZ < 5000 && at.worldX >= 3170 && at.worldX <= 3260 && at.worldZ >= 3400 && at.worldZ <= 3450) {
+                const bank = await bot.travelTo({x:3185,z:3436,level:0},{tolerance:2});
+                if (!bank.success) throw new Error('Could not reach Varrock bank: '+bank.message);
+            }
+            await replenish();
+        }
         const start = player();
         if (start.worldX >= 3140 && start.worldX <= 3270 && start.worldZ >= 9536 && start.worldZ < 9600) await escape();
         reportTaskActivity('Travelling to bronze dragons with protection');
