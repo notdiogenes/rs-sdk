@@ -69,3 +69,19 @@ Start furnace for cannonballs, target untargeted. Bag 1 × item 2353, 1 × item 
 [R02](../test-reports/R02.md) · [Run 190659992110668](../evidence/cast--deposit-190659992110668.json) · Seed `1010001976470` · 54.08 s
 
 Start furnace for cannonballs, target untargeted. Bag 1 × item 2353, 1 × item 4. Bank empty. Fixture group/mode `action`. cast at tick 19, deposit at tick 104; checks handoff-1, handoff-2, action-recovery. Reloaded bag empty, bank 4 × item 2, 1 × item 4. Fault proof `{"R02":{"schedule":{"mode":"stale","step":"deposit","occurrence":1},"observations":[{"event":"freeze","tick":50,"life":1,"tile":[3011,3355,0],"bag":{"2":4,"4":1},"bank":{},"xp":11784,"phase":"before"},{"event":"stale","tick":50,"life":1,"tile":[3011,3355,0],"bag":{"2":4,"4":1},"bank":{},"xp":11784,"age":10059,"frames":25},{"event":"fresh","tick":76,"life":1,"tile":[3011,3355,0],"bag":{"2":4,"4":1},"bank":{},"xp":11784,"age":22,"frames":26},{"event":"forward","tick":76,"life":1,"tile":[3011,3355,0],"bag":{"2":4,"4":1},"bank":{},"xp":11784,"type":"bankDeposit","age":26},{"event":"freeze","tick":76,"life":1,"tile":[3011,3355,0],"bag":{"2":4,"4":1},"bank":{},"xp":11784,"phase":"during"},{"event":"stale","tick":76,"life":1,"tile":[3011,3355,0],"bag":{"2":4,"4":1},"bank":{},"xp":11784,"age":10002,"frames":25},{"event":"fresh","tick":102,"life":1,"tile":[3011,3355,0],"bag":{"4":1},"bank":{"2":4},"xp":11784,"age":12,"frames":26},{"event":"forward","tick":102,"life":1,"tile":[3011,3355,0],"bag":{"4":1},"bank":{"2":4},"xp":11784,"type":"bankDeposit","age":16}]}}`.
+
+## [e110c85b](https://github.com/notdiogenes/rs-sdk/commit/e110c85bf00c90b373a1ec2483c08896044a2500) · replay
+
+[Run 190659992110668-replay-100571257711990-e110c85](../evidence/cast--deposit-190659992110668-replay-100571257711990-e110c85.json) recorded 1 passes, 0 expected blocks, 0 failures and 0 incomplete cases. Fresh gate credit 0.
+
+Scope digest `6eadf8c49d7ff0004f9a5cdacee68442f05ffe762b8422ae883e8b42d0880cb2`.
+
+Parent digests `cast` `ae72b27565ca668a8eabe36b3b7091aa816f60c5fd25a633aef9da4a001b572f`, `deposit` `34364659f8b5d5f26fff863904dd2c58e7bec5c30deec3887e1a510c933fb19e`.
+
+[Suite](https://github.com/notdiogenes/rs-sdk/blob/e110c85bf00c90b373a1ec2483c08896044a2500/control/bench/projects/falador-steel-cannonballs/suite.json) · [Controller](https://github.com/notdiogenes/rs-sdk/blob/e110c85bf00c90b373a1ec2483c08896044a2500/control/tasks/falador-steel-cannonballs.ts)
+
+### navigation-climb-after-conversion · Diagnostic pass
+
+[N01](../test-reports/N01.md) · [Run 190659992110668-replay-100571257711990-e110c85](../evidence/cast--deposit-190659992110668-replay-100571257711990-e110c85.json) · Seed `100571257711990` · 42.18 s
+
+Start furnace for cannonballs, target untargeted. Bag 1 × item 2353, 1 × item 4. Bank empty. Fixture group/mode `navigation`. cast at tick 18, deposit at tick 74; checks handoff-1, handoff-2, travel-proof. Reloaded bag empty, bank 4 × item 2, 1 × item 4. Fault proof `{"N01":{"origin":[2971,3373,1],"startTick":25,"stairs":[2971,3371],"descentTick":40,"arrival":{"kind":"check","name":"travel-route-outcome","outcome":"complete","message":"Arrived","start":{"x":2971,"z":3373,"level":1},"destination":{"x":3012,"z":3355,"level":0},"end":{"x":3012,"z":3357,"level":0},"tick":67}}}`.

@@ -69,3 +69,19 @@ Parent digests `steel` `01f7bb0e2ff107952793ffa9e6dec05202dabff17a7bffd05e073ee1
 [N01](../test-reports/N01.md) · [Run 239972587389935-replay-188410812781173](../evidence/steel--deposit-239972587389935-replay-188410812781173.json) · Seed `188410812781173` · 13.51 s
 
 Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `navigation`. No verified handoff; checks none. First failure Navigation run failed, see task.log.
+
+## [e110c85b](https://github.com/notdiogenes/rs-sdk/commit/e110c85bf00c90b373a1ec2483c08896044a2500) · replay
+
+[Run 239972587389935-replay-188410812781173-e110c85](../evidence/steel--deposit-239972587389935-replay-188410812781173-e110c85.json) recorded 1 passes, 0 expected blocks, 0 failures and 0 incomplete cases. Fresh gate credit 0.
+
+Scope digest `e88e802ff168e58bacbfb2171faf3465a359f265b8d149bc595af6fd1ae89b85`.
+
+Parent digests `steel` `01f7bb0e2ff107952793ffa9e6dec05202dabff17a7bffd05e073ee1bdc77361`, `deposit` `34364659f8b5d5f26fff863904dd2c58e7bec5c30deec3887e1a510c933fb19e`.
+
+[Suite](https://github.com/notdiogenes/rs-sdk/blob/e110c85bf00c90b373a1ec2483c08896044a2500/control/bench/projects/falador-steel-cannonballs/suite.json) · [Controller](https://github.com/notdiogenes/rs-sdk/blob/e110c85bf00c90b373a1ec2483c08896044a2500/control/tasks/falador-steel-cannonballs.ts)
+
+### navigation-climb-after-conversion · Diagnostic pass
+
+[N01](../test-reports/N01.md) · [Run 239972587389935-replay-188410812781173-e110c85](../evidence/steel--deposit-239972587389935-replay-188410812781173-e110c85.json) · Seed `188410812781173` · 38.2 s
+
+Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `navigation`. steel at tick 15, deposit at tick 67; checks handoff-1, handoff-2, travel-proof. Reloaded bag empty, bank 1 × item 2353. Fault proof `{"N01":{"origin":[2971,3373,1],"startTick":19,"stairs":[2971,3371],"descentTick":35,"arrival":{"kind":"check","name":"travel-route-outcome","outcome":"complete","message":"Arrived","start":{"x":2971,"z":3373,"level":1},"destination":{"x":3012,"z":3355,"level":0},"end":{"x":3012,"z":3357,"level":0},"tick":62}}}`.
