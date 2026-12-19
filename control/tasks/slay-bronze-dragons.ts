@@ -124,7 +124,16 @@ export async function slayBronzeDragons(ctx: ScriptContext) {
             if (reason === 'emergency') { await escape(); throw new Error('Returned to Varrock after travel safety gate'); }
             if (reason === 'eat') { const e=await bot.eatFood(food); if (!e.success) { await escape(); throw new Error('Could not eat during travel'); } continue; }
             if (reason === 'prayer') { if ((prayer()?.prayerPoints ?? 0) < 25 && !await drink()) { await escape(); throw new Error('Could not restore prayer during travel'); } continue; }
-            if (err || !outcome?.success) { await escape(); throw new Error(`Travel did not finish: ${String(err ?? outcome?.message)}`); }
+            if (err || !outcome?.success) {
+                const p = player();
+                if (p.level === 1 && p.worldX >= 2772 && p.worldX <= 2778 && p.worldZ >= 3231 && p.worldZ <= 3237 && p.hp > 80) {
+                    auditEvent('setback','bronze-ship-handoff-retry',{message:String(err ?? outcome?.message),state:auditFrame(sdk.getState())});
+                    await bot.dismissBlockingUI();
+                    await sdk.waitForTicks(4);
+                    continue;
+                }
+                await escape(); throw new Error(`Travel did not finish: ${String(err ?? outcome?.message)}`);
+            }
             return;
         }
     }
