@@ -6,7 +6,7 @@ function harness() {
     const sdk = new BotSDK({ botUsername: 'test', password: 'test', autoLaunchBrowser: false });
     const internal = sdk as any;
     internal.state = {
-        tick: 1, player: { animId: 625 }, inventory: [],
+        tick: 1, player: { animId: 625, lifeId: 2, isDead: false, hp: 10 }, inventory: [],
         skills: [{ name: 'Mining', experience: 0 }],
         nearbyLocs: [{ id: 2090, name: 'Rocks copper ore', x: 3282, z: 3367, distance: 1, reachable: true, optionsWithIndex: [{ text: 'Mine', opIndex: 1 }] }],
         gameMessages: [], dialog: { isOpen: false }, interface: { isOpen: false },
@@ -64,4 +64,25 @@ describe('mineRock completion evidence', () => {
         };
         expect(await h.bot.mineRock(/copper ore/i)).toMatchObject({ success: true, oresMined: 1, xpGained: 437 });
     });
+});
+
+test('mineRock checks life again after UI dismissal before sending the click', async () => {
+    for (const change of [{ hp: 0, isDead: true }, { hp: 0 }, { lifeId: 3 }]) {
+        const h = harness();
+        h.internal.state.player = { animId: -1, lifeId: 2, hp: 1, isDead: false };
+        h.bot.dismissBlockingUI = async () => { Object.assign(h.internal.state.player, change); };
+        h.sdk.sendInteractLoc = async () => { throw new Error('stale mining dispatch'); };
+        expect(await h.bot.mineRock(/copper ore/i)).toMatchObject({ success: false, reason: 'rejected', oresMined: 0 });
+    }
+});
+
+test('mineRock refuses a previous life’s rock after walking into range', async () => {
+    const h = harness();
+    h.internal.state.nearbyLocs[0].distance = 4;
+    h.bot.walkTo = async () => {
+        h.internal.state.player.lifeId++;
+        return { success: true, message: 'Walk completed' };
+    };
+    h.sdk.sendInteractLoc = async () => { throw new Error('stale mining dispatch'); };
+    expect(await h.bot.mineRock(/copper ore/i)).toMatchObject({ success: false, reason: 'rejected', oresMined: 0 });
 });

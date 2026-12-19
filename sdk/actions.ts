@@ -4377,7 +4377,14 @@ export class BotActions {
         const fail = (reason: MineRockResult['reason'], message: string): MineRockResult =>
             ({ success: false, reason, message, oresMined: 0, xpGained: 0 });
         if (target == null) return fail('loc_not_found', 'mineRock requires a rock, name, or pattern');
+        const life = this.sdk.getState()?.player?.lifeId;
+        const living = () => {
+            const player = this.sdk.getState()?.player;
+            return !!player && !player.isDead && player.hp > 0 && life !== undefined && player.lifeId === life;
+        };
+        if (!living()) return fail('rejected', 'Mining requires a living player');
         await this.dismissBlockingUI();
+        if (!living()) return fail('rejected', 'Player changed while preparing to mine');
         const rock = this.helpers.resolveLocation(target, /rocks?/i, /^mine$/i);
         if (!rock) return fail('loc_not_found', `No mineable rock matches ${target}`);
         if (this.sdk.getInventory().length >= 28) return fail('inventory_full', 'Inventory is full');
@@ -4404,6 +4411,7 @@ export class BotActions {
         const baseline = this.helpers.getMessageTick();
         const rejection = this.helpers.opRejectionCursor();
         const refusals = ['need a mining level', 'need a pickaxe', 'do not have a pickaxe', "can't reach", 'cannot reach', 'no ore'];
+        if (!living()) return fail('rejected', 'Player changed before mining dispatch');
         const interaction = await this.sdk.sendInteractLoc(current.x, current.z, current.id, mine.opIndex);
         if (!interaction.success) return fail(interaction.reason === 'cant_reach' ? 'cant_reach' : 'rejected', interaction.message);
         try {

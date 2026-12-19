@@ -601,7 +601,9 @@ export async function gatherSteelDeficit(ctx: ScriptContext, bars: number, bank:
                 const room = 28 - current().inventory.length;
                 if (room > 0) await gatherOre(ctx, ore, Math.min(target, count(id) + room),
                     () => !carriedMiningPickaxe(current()) || current().inventory.length >= 28,
-                    { nearbyOre: ore === 'iron' && count(453) < ores[1].target ? 'coal' : undefined });
+                    // Both ores occur west of Falador. Ranking from the tool
+                    // pickup instead sends a fresh respawn to Al Kharid's scorpions.
+                    { preferredArea: [2907, 3359], avoidCombat: true });
             } }],
         });
         if (result.source) report(id, result.source, result.count);

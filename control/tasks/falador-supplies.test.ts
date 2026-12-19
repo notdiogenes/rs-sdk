@@ -3,8 +3,9 @@ import type { ScriptContext } from '../../sdk/runner';
 import { ensureFaladorSupplies } from './falador-supplies';
 import { gatherSteelDeficit } from './supply-requirements';
 
-function fixture(level: number, bank: Record<number, number>, held: number[] = [], worn: number[] = []) {
-    const player = { lifeId: 1, worldX: 3012, worldZ: 3355, level: 0, isDead: false };
+function fixture(level: number, bank: Record<number, number>, held: number[] = [], worn: number[] = [],
+    west?: 'unreachable' | 'combat' | 'depleted') {
+    const player = { lifeId: 1, worldX: 3012, worldZ: 3355, level: 0, isDead: false, combat: { inCombat: false } };
     const bag = [...held];
     const inventory = () => bag.map((id, slot) => ({ id, name: String(id), count: 1, slot }));
     const equipment = worn.map(id => ({ id, count: 1 }));
@@ -18,10 +19,15 @@ function fixture(level: number, bank: Record<number, number>, held: number[] = [
         bank: { isOpen, items: stock() }, questJournal: { 7356: 'not-started' },
     });
     const ok = { success: true, message: 'ok' };
+    let siteX = 0;
     const ctx = {
         sdk: {
             getState: state, getStateAge: () => 0, getInventory: inventory, getBankItems: stock, isBankOpen: () => isOpen,
-            scanNearbyLocs: async () => [{ id: 2093, x: 2904, z: 3354 }, { id: 2097, x: 2909, z: 3363 }],
+            scanNearbyLocs: async () => {
+                if (siteX === 2904 && west === 'depleted') return [];
+                return [{ id: 2093, x: siteX, z: siteX === 2904 ? 3354 : 3239 },
+                    { id: 2097, x: 2909, z: 3363 }];
+            },
             canRouteToTile: async () => true, waitForTicks: async (n: number) => { tick += n; },
             scanGroundItems: async () => [{ id: 1265, x: 3229, z: 3223, reachable: true }],
         },
@@ -37,8 +43,11 @@ function fixture(level: number, bank: Record<number, number>, held: number[] = [
             },
             travelTo: async ({ x, z, level }: { x: number; z: number; level: number }) => {
                 expect(isOpen).toBe(false);
-                Object.assign(player, { worldX: x, worldZ: z, level });
                 events.push('travel ' + [x, z, level].join(','));
+                if (x === 2904 && west === 'unreachable') return { success: false, message: 'Mine unavailable' };
+                siteX = x;
+                player.combat.inCombat = x === 2904 && west === 'combat';
+                Object.assign(player, { worldX: x, worldZ: z, level });
                 return ok;
             },
             walkTo: async (x: number, z: number) => { Object.assign(player, { worldX: x, worldZ: z }); return ok; },
@@ -49,6 +58,7 @@ function fixture(level: number, bank: Record<number, number>, held: number[] = [
             },
             mineRock: async ({ id }: { id: number }) => {
                 expect(player.level).toBe(0);
+                expect(player.combat.inCombat).toBe(false);
                 const item = id === 2093 ? 440 : 453;
                 bag.push(item); events.push('mine ' + item); tick++;
                 return ok;
@@ -79,7 +89,8 @@ test('an empty bank and bag use the level-two castle landing then return to mine
     const f = fixture(30, {});
     expect(await f.gather()).toBe(true);
     expect(f.bag).toEqual([1265, 440, 453, 453]);
-    expect(f.events.slice(0, 3)).toEqual(['close', 'travel 3229,3223,2', 'pickup 1265']);
+    expect(f.events).toEqual(['close', 'travel 3229,3223,2', 'pickup 1265',
+        'travel 2904,3354,0', 'mine 440', 'travel 2910,3364,0', 'mine 453', 'mine 453']);
     expect(f.reports).toEqual([[1265, 'pickaxe-spawn', 1], [440, 'mine', 1], [453, 'mine', 2]]);
 });
 
@@ -90,4 +101,13 @@ test('missing Mining level or unavailable mould preserves protected stock withou
     expect(f.bag).toEqual([1265]);
     expect(f.events).toEqual([]);
     expect(f.reports).toEqual([]);
+});
+
+test('unavailable, depleted or dangerous Falador west iron redirects without losing the partial kit', async () => {
+    for (const fault of ['unreachable', 'depleted', 'combat'] as const) {
+        const f = fixture(30, { 453: 2 }, [1265], [], fault);
+        expect(await f.gather()).toBe(true);
+        expect(f.events).toEqual(['close', 'travel 2904,3354,0', 'travel 2970,3239,0', 'mine 440']);
+        expect(f.bag).toEqual([1265, 440]);
+    }
 });
