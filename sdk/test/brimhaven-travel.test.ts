@@ -191,3 +191,69 @@ test('toolkit failure logs identify the numbered leg and failed approach, before
     assert.ok(logs.some(m => m.includes('Toolkit leg 1/2') && m.includes('failed during walking approach: Blocked approach')));
     assert.ok(!logs.some(m => m.includes('Toolkit leg 2/2')));
 });
+
+for (const mode of ['stale-before-plank', 'late-stale-rejection', 'rejection-without-landing'] as const) {
+    test('ferry to gangplank: ' + mode, async () => {
+        const p = ferry(), plank = transport('plank-brimhaven-off'), f = fixture(p, 30);
+        const clicked: string[] = [], reports: string[] = [];
+        let plankDispatched = false, steps = 0;
+        f.update({ nearbyNpcs: [{ id: 381, index: 42, distance: 1, optionsWithIndex: [{ opIndex: 1, text: 'Talk-to' }] }] as BotWorldState['nearbyNpcs'] });
+        Object.assign(f.sdk, {
+            async sendInteractNpc() {
+                f.page('ferry-choice', '', [{ index: 1, text: 'Yes please.' }, { index: 2, text: 'No, thank you.' }]);
+                return ack;
+            },
+            async sendClickDialog(index: number) {
+                clicked.push(f.state.dialog.pageId!);
+                if (f.state.dialog.pageId === 'ferry-choice') {
+                    assert.equal(index, 1);
+                    f.spend(30, 'You pay the 30 coins...');
+                    f.move(p.dest);
+                    if (mode === 'stale-before-plank') f.page('old-ferry-continue', 'Yes please.');
+                    else f.update({ dialog: closed });
+                    return ack;
+                }
+                assert.ok(plankDispatched);
+                return { success: false, reason: 'client_rejected', message: 'Failed to click dialog option' };
+            },
+            async scanNearbyLocs() {
+                return [{ id: plank.locId, x: plank.x, z: plank.z, level: plank.level, reachable: true,
+                    optionsWithIndex: [{ opIndex: 1, text: 'Cross' }] }];
+            },
+            async sendInteractLoc(x: number, z: number, id: number, op: number) {
+                assert.deepEqual({ x, z, id, op }, { x: plank.x, z: plank.z, id: plank.locId, op: 1 });
+                assert.equal(plankDispatched, false, 'do not double-dispatch the gangplank');
+                plankDispatched = true;
+                // The game disembark script first moves on floor 1, then
+                // p_delay(0) before jumping to floor 0.
+                f.move({ x: 2774, z: 3234, level: 1 });
+                if (mode !== 'stale-before-plank') f.page('late-ferry-continue', 'Yes please.');
+                return ack;
+            },
+            async waitForCondition(ready: (state: BotWorldState) => boolean) {
+                if (ready(f.state)) return f.state;
+                if (plankDispatched && mode !== 'rejection-without-landing') {
+                    steps++;
+                    f.update({ dialog: closed });
+                    f.move(plank.dest);
+                    if (ready(f.state)) return f.state;
+                }
+                throw new Error('waitForCondition timed out');
+            },
+        });
+        const legs: Leg[] = [leg(p), { waypoints: [{ x: p.dest.x, z: p.dest.z }], portal: plank }];
+        const outcome = await executeToolkitRoute(f.sdk, f.state.player!, legs, plank.dest, 0, f.walk, m => reports.push(m));
+        assert.ok(plankDispatched);
+        assert.deepEqual(clicked, mode === 'stale-before-plank' ? ['ferry-choice'] : ['ferry-choice', 'late-ferry-continue']);
+        assert.equal(outcome.success, mode !== 'rejection-without-landing');
+        if (mode === 'rejection-without-landing') {
+            assert.equal(outcome.reason, 'transport_dialogue_unconfirmed');
+            assert.match(outcome.message, /client_rejected/);
+            assert.equal(f.state.player!.level, 1);
+        } else {
+            assert.equal(steps, 1);
+            assert.equal(f.state.player!.level, 0);
+            assert.ok(reports.some(m => m.includes('Toolkit leg 2/2') && m.includes('transition completed')));
+        }
+    });
+}

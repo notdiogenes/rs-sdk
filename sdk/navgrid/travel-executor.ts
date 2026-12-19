@@ -16,6 +16,10 @@ function dialogText(state: BotWorldState): string {
     return [state.dialog.text ?? '', ...(state.dialog.allComponents ?? []).filter(c => c.type === 4).map(c => c.text)]
         .join(' ').replace(/@\w{3}@/g, '').replace(/\s+/g, ' ').trim();
 }
+function dialogPageKey(state: BotWorldState | null | undefined): string | undefined {
+    const dialog = state?.dialog;
+    return dialog?.isOpen ? dialog.pageId ?? JSON.stringify([dialog.text, dialog.options.map(o => o.text)]) : undefined;
+}
 function freshDialogue(before: BotWorldState, after: BotWorldState, fragments: readonly string[]): boolean {
     const matchesText = (text: string) => fragments.some(f => text.toLowerCase().includes(f.toLowerCase()));
     const display = dialogText(after);
@@ -298,12 +302,15 @@ class ToolkitRouteExecution {
     }
 
     private async drive(ready: (state: BotWorldState) => boolean,
-        options: { choices?: readonly string[]; defaultChoice?: boolean; modal?: number; button?: number; timeout?: number } = {}):
+        options: { choices?: readonly string[]; defaultChoice?: boolean; modal?: number; button?: number; timeout?: number; beforePage?: string } = {}):
         Promise<BotWorldState | undefined> {
         this.driveFailure = undefined;
         const patterns = options.choices?.map(text => new RegExp(text, 'i')) ?? [];
         const deadline = Date.now() + (options.timeout ?? 12_000);
         const clicked = new Set<string>();
+        // A transport only owns dialogue opened by its own action. In particular,
+        // a ship landing may be observed before the previous conversation clears.
+        if (options.beforePage !== undefined) clicked.add(options.beforePage);
         for (;;) {
             const action = (state: BotWorldState) => {
                 if (options.modal !== undefined && options.button !== undefined &&
@@ -314,7 +321,7 @@ class ToolkitRouteExecution {
                 // A dispatched Continue changes the page ID immediately. The old button can
                 // stay visible until the server sends the next page.
                 if (!dialog.isOpen || dialog.isWaiting) return;
-                const key = dialog.pageId ?? JSON.stringify([dialog.text, dialog.options.map(o => o.text)]);
+                const key = dialogPageKey(state)!;
                 if (clicked.has(key)) return;
                 const choices = dialog.options.filter(o => o.index > 0);
                 const match = choices.find(o => patterns.some(p => p.test(o.text))) ??
@@ -329,7 +336,7 @@ class ToolkitRouteExecution {
                 if (this.active(last) && ready(last)) return last;
                 if (this.active(last) && last.dialog.isOpen && !last.dialog.isWaiting &&
                     last.dialog.options.some(o => o.index > 0) && !action(last) &&
-                    !clicked.has(last.dialog.pageId ?? JSON.stringify([last.dialog.text, last.dialog.options.map(o => o.text)]))) {
+                    !clicked.has(dialogPageKey(last)!)) {
                     this.driveFailure = fail(`No matching transport dialogue choice: ${last.dialog.options.map(o => o.text).join(' | ')}.`, 'transport_dialogue_unconfirmed');
                 }
                 return;
@@ -344,6 +351,13 @@ class ToolkitRouteExecution {
                 const last = this.sdk.getState();
                 if (this.active(last) && ready(last)) return last;
                 this.driveFailure = fail(`Transport dialogue dispatch failed: ${sent.reason ?? sent.message ?? 'unknown refusal'}.`, 'transport_dialogue_unconfirmed');
+                if (sent.reason === 'client_rejected' || sent.reason === 'stale_dialog' || sent.reason === 'no_dialog') {
+                    // A rejected dialogue click does not cancel an already dispatched
+                    // NPC/object operation. Observe its landing or a different page
+                    // until the original deadline, without clicking the same page again.
+                    this.report?.(`Transport dialogue click rejected (${sent.reason}); waiting for the landing or a fresh page.`);
+                    continue;
+                }
                 return;
             }
         }
@@ -391,10 +405,11 @@ class ToolkitRouteExecution {
                 if (!current || !matches(current, stand)) return unconfirmed();
                 const next = action.steps[index + 1];
                 const expect = next ? { ...next.from, level: portal.level } : portal.dest;
+                const beforePage = dialogPageKey(this.sdk.getState());
                 const sent = await this.objectOp({ ...portal, x: step.x, z: step.z, locId: step.locId, op: step.op,
                     altLocId: undefined }, dispatch);
                 if (!sent.success) return sent;
-                if (!await this.drive(s => this.landed(s, stand, expect), { choices: action.choose })) return unconfirmed();
+                if (!await this.drive(s => this.landed(s, stand, expect), { choices: action.choose, beforePage })) return unconfirmed();
             }
             return done;
         }
@@ -413,19 +428,21 @@ class ToolkitRouteExecution {
             this.report?.(`Admission is required; paying ${cost} gp for ${label}.`);
             paymentStart = observed;
         }
+        let beforePage = dialogPageKey(this.sdk.getState());
         const sent = action?.kind === 'npc' ? await this.npcOp(action, dispatch) : await this.objectOp(portal, dispatch,
             action?.kind === 'useitem' ? action.obj : action?.kind === 'walkafter' &&
                 !caps.worn?.some(id => slashWeapons.has(id)) ? action.knife : undefined);
         if (!sent.success) return sent;
         if (action?.kind === 'npc') {
             const options = { choices: action.choose, defaultChoice: !action.choose?.length,
-                modal: action.ifModal, button: action.ifButton, timeout: 30_000 };
+                modal: action.ifModal, button: action.ifButton, timeout: 30_000, beforePage };
             if (action.then === 'land') return await this.drive(landed, options) ? done : unconfirmed();
             const ready = (resolved: BotWorldState) => landed(resolved) || !!(action.doneItem && resolved.inventory.some(item => item.id === action.doneItem)) ||
                 messages(resolved, action.doneMsgs ?? [], paymentStart) || freshDialogue(paymentStart, resolved, action.doneDialogs ?? []);
             const observed = await this.drive(ready, options);
             if (!observed) return this.driveFailure ?? fail(`Could not confirm payment or access dialogue for ${label}.`, 'transport_dialogue_unconfirmed');
             if (landed(observed)) return done;
+            beforePage = dialogPageKey(this.sdk.getState());
             const operated = await this.objectOp(portal, dispatch);
             if (!operated.success) return operated;
         } else if (action?.kind === 'walkafter') {
@@ -433,7 +450,7 @@ class ToolkitRouteExecution {
             if (!cleared) return unconfirmed();
             return landed(cleared) ? done : this.walk(portal.dest, 0);
         }
-        return await this.drive(landed, { choices: action?.kind === 'oploc' ? action.choose : undefined }) ? done : unconfirmed();
+        return await this.drive(landed, { choices: action?.kind === 'oploc' ? action.choose : undefined, beforePage }) ? done : unconfirmed();
     }
 
     private async teleport(leg: TeleportLeg, state: BotWorldState, from: Coord): Promise<ActionResult> {
@@ -443,11 +460,12 @@ class ToolkitRouteExecution {
         }
         this.report?.(`Using ${leg.label} toward ${place(leg.dest)}.`);
         const item = state.inventory.find(i => leg.items?.includes(i.id));
+        const beforePage = dialogPageKey(this.sdk.getState());
         const sent = leg.kind === 'spell' && leg.spellCom !== undefined ? await this.sdk.sendClickComponent(leg.spellCom)
             : item ? await this.sdk.sendUseItem(item.slot, leg.itemOp ?? 4) : fail('Teleport action unavailable.', 'portal_unavailable');
         if (!sent.success) return sent;
         const landed = await this.drive(s => this.landed(s, from, leg.dest, leg.scatter + 2),
-            { choices: leg.choice ? [`^${leg.choice.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`] : undefined });
+            { beforePage, choices: leg.choice ? [`^${leg.choice.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`] : undefined });
         return landed ? done : fail(`Could not confirm ${leg.label} landed near ${place(leg.dest)}.`);
     }
 }
