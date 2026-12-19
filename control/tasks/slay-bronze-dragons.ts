@@ -54,7 +54,7 @@ export async function slayBronzeDragons(ctx: ScriptContext) {
             if (enabled.success && prayer()?.activePrayers[overhead]) return;
             if (enabled.reason === 'level_too_low' || enabled.reason === 'no_prayer_points') throw new Error(enabled.message);
             if (player().combat.inCombat) { await escape(); throw new Error('Prayer could not be restored during combat'); }
-            auditEvent('setback','bronze-prayer-retry',{message:enabled.message,points:prayer()?.prayerPoints,state:auditFrame(sdk.getState())});
+            auditEvent('setback','bronze-prayer-retry',{message:enabled.message,prayer:prayer(),skill:sdk.getSkill('Prayer'),messages:sdk.getState()?.gameMessages.filter(m=>!m.sender).slice(-8).map(m=>m.text),state:auditFrame(sdk.getState())});
             await sdk.waitForTicks(4);
         }
     }
