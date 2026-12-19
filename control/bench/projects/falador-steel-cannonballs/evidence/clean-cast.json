@@ -1,0 +1,958 @@
+{
+  "cohort": "cast",
+  "exploratory": true,
+  "freshGatePasses": 0,
+  "candidate": "4d10e78c6b1835c273a09eab07c905deb0ce945a",
+  "engine": "4d10e78c6b1835c273a09eab07c905deb0ce945a",
+  "liteBackend": "bun",
+  "tickMs": 400,
+  "bun": "1.3.14",
+  "python": "3.12.16",
+  "candidateChecksums": {
+    "control/tasks/falador-steel-cannonballs.ts": "115cfbb36a405f32aba9cf0b11981c5ceb1c2d5444de73ffe6c187e00741e975",
+    "control/bank-locations.ts": "d9b65c65f84aab0eb25cf8c6f35f7e23a83b2bde35467392bb208b9347f2bd30",
+    "control/mining-routes.ts": "dfa335d775563f83366c9b071d4a073aa544597ca575fe2b1582b04cf0fc8dd3",
+    "server/content/pack/obj.pack": "3a7be3855a1559f249a43ba91f99f5295d013af7d70c39a4dae1641a73a9677f"
+  },
+  "suiteChecksums": {
+    "adapter.py": "2d30af0586856240f0a36ee02b89d7c0e7c830e86764c83b14ef19e4f5635d03",
+    "suite.json": "6969781c114ead170c61ada9b30496ed37ceca11ba1c1968f754d99808c6edea",
+    "support.py": "d63aa2ad0258413e4f51b063c4f2ec558d91ea2d2ed44ff6372c36fa89a813eb",
+    "inspect-bank.ts": "81d962cbb4dca77a3d042db60ee5ed878beabd4ef105179d76f8482451393e29"
+  },
+  "case": {
+    "id": "clean",
+    "outcome": "pass",
+    "fixture": {
+      "start": "furnace",
+      "product": "cannonballs",
+      "inventory": {
+        "2353": 1,
+        "4": 1
+      },
+      "bank": {},
+      "expected": [
+        {
+          "bag": {
+            "2": 4,
+            "4": 1
+          },
+          "bank": {}
+        }
+      ]
+    },
+    "scenarios": [],
+    "checks": [
+      "handoff-1"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "steps": [
+      "cast"
+    ],
+    "values": {},
+    "seed": 260591976951590
+  },
+  "startedAt": "2026-12-19T02:26:57.054721+00:00",
+  "outcome": "pass",
+  "gameVersion": {
+    "revision": 289
+  },
+  "saveSha256": "ad21e481a24530ce08a4249dc5dd0c962afdcd27cec8e167ad9689b2b8a64ecf",
+  "initial": {
+    "tick": 4,
+    "inGame": true,
+    "player": {
+      "name": "Speaf0dd001",
+      "combatLevel": 3,
+      "hp": 10,
+      "maxHp": 10,
+      "x": 6976,
+      "z": 6208,
+      "worldX": 2974,
+      "worldZ": 3368,
+      "level": 0,
+      "runEnergy": 100,
+      "runWeight": 6,
+      "animId": -1,
+      "spotanimId": -1,
+      "combat": {
+        "inCombat": false,
+        "targetIndex": -1,
+        "targetType": "none",
+        "lastDamageTick": -1
+      },
+      "isDead": false,
+      "lifeId": 1,
+      "respawnCount": 0,
+      "lastDeathTick": null
+    },
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 2353,
+        "name": "Steel bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 4,
+        "name": "Ammo mould",
+        "count": 1,
+        "optionsWithIndex": []
+      }
+    ],
+    "equipment": [],
+    "skills": [
+      {
+        "name": "Attack",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Defence",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Strength",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Hitpoints",
+        "level": 10,
+        "baseLevel": 10,
+        "experience": 980
+      },
+      {
+        "name": "Ranged",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Prayer",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Magic",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Cooking",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Woodcutting",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Fletching",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Fishing",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Firemaking",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Crafting",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Smithing",
+        "level": 35,
+        "baseLevel": 35,
+        "experience": 10847
+      },
+      {
+        "name": "Mining",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Herblore",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Agility",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Thieving",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Slayer",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Stat19",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Runecraft",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      }
+    ],
+    "questJournal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "questPoints": 0,
+    "dialog": {
+      "isOpen": false,
+      "options": [],
+      "isWaiting": false,
+      "allComponents": []
+    },
+    "modalInterface": -1,
+    "opFeedback": {
+      "mapFlagUnsetCount": 0,
+      "lastMapFlagUnsetTick": -1,
+      "opRejectedCount": 0,
+      "lastOpRejectedTick": -1
+    }
+  },
+  "observation": {
+    "outcome": "pass",
+    "checks": {
+      "handoff-1": {
+        "tile": [
+          2974,
+          3368,
+          0
+        ],
+        "lifeId": 1,
+        "bag": {
+          "2": 4,
+          "4": 1
+        },
+        "item": 2353,
+        "furnace": 2781,
+        "dispatchTick": 11
+      }
+    },
+    "handoffs": [
+      {
+        "step": "cast",
+        "tick": 22,
+        "evidence": {
+          "tile": [
+            2974,
+            3368,
+            0
+          ],
+          "lifeId": 1,
+          "bag": {
+            "2": 4,
+            "4": 1
+          },
+          "item": 2353,
+          "furnace": 2781,
+          "dispatchTick": 11
+        }
+      }
+    ]
+  },
+  "final": {
+    "tick": 24,
+    "inGame": true,
+    "player": {
+      "name": "Speaf0dd001",
+      "combatLevel": 3,
+      "hp": 10,
+      "maxHp": 10,
+      "x": 6976,
+      "z": 6208,
+      "worldX": 2974,
+      "worldZ": 3368,
+      "level": 0,
+      "runEnergy": 100,
+      "runWeight": 4,
+      "animId": 827,
+      "spotanimId": 199,
+      "combat": {
+        "inCombat": false,
+        "targetIndex": -1,
+        "targetType": "none",
+        "lastDamageTick": -1
+      },
+      "isDead": false,
+      "lifeId": 1,
+      "respawnCount": 0,
+      "lastDeathTick": null
+    },
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 2,
+        "name": "Cannonball",
+        "count": 4,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 4,
+        "name": "Ammo mould",
+        "count": 1,
+        "optionsWithIndex": []
+      }
+    ],
+    "equipment": [],
+    "skills": [
+      {
+        "name": "Attack",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Defence",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Strength",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Hitpoints",
+        "level": 10,
+        "baseLevel": 10,
+        "experience": 980
+      },
+      {
+        "name": "Ranged",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Prayer",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Magic",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Cooking",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Woodcutting",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Fletching",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Fishing",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Firemaking",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Crafting",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Smithing",
+        "level": 36,
+        "baseLevel": 36,
+        "experience": 11784
+      },
+      {
+        "name": "Mining",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Herblore",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Agility",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Thieving",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Slayer",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Stat19",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Runecraft",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      }
+    ],
+    "questJournal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "questPoints": 0,
+    "dialog": {
+      "isOpen": true,
+      "options": [
+        {
+          "index": 1,
+          "text": "Click here to continue",
+          "componentId": 6224,
+          "buttonType": 6
+        }
+      ],
+      "isWaiting": false,
+      "pageId": "mxtsqtyh-rcahnf8xuq:1",
+      "allComponents": [
+        {
+          "id": 6221,
+          "type": 0,
+          "buttonType": 0,
+          "option": "",
+          "text": ""
+        },
+        {
+          "id": 6222,
+          "type": 4,
+          "buttonType": 0,
+          "option": "",
+          "text": "@dbl@Congratulations, you just advanced a smithing level."
+        },
+        {
+          "id": 6223,
+          "type": 4,
+          "buttonType": 0,
+          "option": "",
+          "text": "Your smithing level is now 36."
+        },
+        {
+          "id": 6224,
+          "type": 4,
+          "buttonType": 6,
+          "option": "Continue",
+          "text": "Click here to continue"
+        },
+        {
+          "id": 6225,
+          "type": 6,
+          "buttonType": 0,
+          "option": "",
+          "text": ""
+        }
+      ]
+    },
+    "modalInterface": -1,
+    "opFeedback": {
+      "mapFlagUnsetCount": 0,
+      "lastMapFlagUnsetTick": -1,
+      "opRejectedCount": 0,
+      "lastOpRejectedTick": -1
+    }
+  },
+  "reloaded": {
+    "tick": 3,
+    "inGame": true,
+    "player": {
+      "name": "Speaf0dd001",
+      "combatLevel": 3,
+      "hp": 10,
+      "maxHp": 10,
+      "x": 6976,
+      "z": 6208,
+      "worldX": 2974,
+      "worldZ": 3368,
+      "level": 0,
+      "runEnergy": 100,
+      "runWeight": 4,
+      "animId": -1,
+      "spotanimId": -1,
+      "combat": {
+        "inCombat": false,
+        "targetIndex": -1,
+        "targetType": "none",
+        "lastDamageTick": -1
+      },
+      "isDead": false,
+      "lifeId": 1,
+      "respawnCount": 0,
+      "lastDeathTick": null
+    },
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 2,
+        "name": "Cannonball",
+        "count": 4,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 4,
+        "name": "Ammo mould",
+        "count": 1,
+        "optionsWithIndex": []
+      }
+    ],
+    "equipment": [],
+    "skills": [
+      {
+        "name": "Attack",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Defence",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Strength",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Hitpoints",
+        "level": 10,
+        "baseLevel": 10,
+        "experience": 980
+      },
+      {
+        "name": "Ranged",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Prayer",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Magic",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Cooking",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Woodcutting",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Fletching",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Fishing",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Firemaking",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Crafting",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Smithing",
+        "level": 36,
+        "baseLevel": 36,
+        "experience": 11784
+      },
+      {
+        "name": "Mining",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Herblore",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Agility",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Thieving",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Slayer",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Stat19",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      {
+        "name": "Runecraft",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      }
+    ],
+    "questJournal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "questPoints": 0,
+    "dialog": {
+      "isOpen": false,
+      "options": [],
+      "isWaiting": false,
+      "allComponents": []
+    },
+    "modalInterface": -1,
+    "opFeedback": {
+      "mapFlagUnsetCount": 0,
+      "lastMapFlagUnsetTick": -1,
+      "opRejectedCount": 0,
+      "lastOpRejectedTick": -1
+    }
+  },
+  "reloadChecks": {
+    "saved-checkpoint": {
+      "bag": {
+        "2": 4,
+        "4": 1
+      },
+      "worn": {},
+      "bank": {},
+      "tile": [
+        2974,
+        3368,
+        0
+      ]
+    }
+  },
+  "checkpointSaveSha256": "e0bf6e30fb323706b99980f558069db85ac8e01d0395dc8d6e7b6dbbd99b347d",
+  "scriptExits": [
+    {
+      "script": "control/tasks/falador-steel-cannonballs.ts",
+      "log": "task.log",
+      "exit": 0
+    },
+    {
+      "script": "control/bench/script-project/logout.ts",
+      "log": "logout.log",
+      "exit": 0
+    }
+  ],
+  "finishedAt": "2026-12-19T02:27:47.066761+00:00",
+  "observedSaveHashes": {
+    "initial.sav": "ad21e481a24530ce08a4249dc5dd0c962afdcd27cec8e167ad9689b2b8a64ecf",
+    "checkpoint.sav": "e0bf6e30fb323706b99980f558069db85ac8e01d0395dc8d6e7b6dbbd99b347d"
+  }
+}
