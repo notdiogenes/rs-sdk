@@ -4283,7 +4283,12 @@
             ],
             "target": 1,
             "group": "navigation",
-            "navigation": "blocked-walk"
+            "navigation": "blocked-walk",
+            "position": [
+              3012,
+              3362,
+              0
+            ]
           },
           "outcome": "pass",
           "scenarios": [
@@ -4800,7 +4805,12 @@
             ],
             "target": 4,
             "group": "navigation",
-            "navigation": "blocked-walk"
+            "navigation": "blocked-walk",
+            "position": [
+              3012,
+              3362,
+              0
+            ]
           },
           "outcome": "pass",
           "scenarios": [
