@@ -4,7 +4,10 @@ import type { ScriptContext } from '../../sdk/runner';
 import { faladorSteelCannonballs } from './falador-steel-cannonballs';
 
 type Stock = Record<number, number>;
-function fixture(bank: Stock, bag: Stock = {}, members = true) {
+function fixture(bank: Stock, bag: Stock = {}, members = true,
+    fault?: 'lost-reply' | 'death-on-arrival') {
+    let recovering = false;
+    let recoveries = 0;
     const calls: number[] = [];
     const player = { lifeId: 1, worldX: 3012, worldZ: 3355, level: 0, isDead: false };
     const items = (stock: Stock) => Object.entries(stock).filter(([, n]) => n)
@@ -29,6 +32,12 @@ function fixture(bank: Stock, bag: Stock = {}, members = true) {
             waitForReady: async () => {},
             scanNearbyLocs: async () => [{ id: 2781, x: 2975, z: 3368 }],
             waitForCondition: async (fn: (s: ReturnType<typeof state>) => boolean) => {
+                if (recovering) {
+                    player.isDead = false;
+                    tick++;
+                    recoveries++;
+                    recovering = false;
+                }
                 ok(fn(state()), 'expected observed change'); return state();
             },
             sendUseItemOnLoc: async (slot: number, x: number, z: number, loc: number) => {
@@ -44,13 +53,26 @@ function fixture(bank: Stock, bag: Stock = {}, members = true) {
                     if (!members) gameMessages.push({ tick, type: 0, text: "You need to be on a members' world to make cannonballs." });
                     else { bag[2353]!--; bag[2] = (bag[2] ?? 0) + 4; }
                 }
+                if (fault === 'lost-reply' && calls.length === 1) {
+                    recovering = true;
+                    throw new Error('Action timed out');
+                }
                 return success;
             },
         },
         bot: {
             dismissBlockingUI: async () => {},
             travelTo: async ({ x, z }: { x: number; z: number }) => {
-                ok(!isOpen); player.worldX = x; player.worldZ = z; tick++; return success;
+                ok(!isOpen); player.worldX = x; player.worldZ = z; tick++;
+                if (fault === 'death-on-arrival' && x === 2975 && player.lifeId === 1) {
+                    for (const id of Object.keys(bag)) delete bag[Number(id)];
+                    player.isDead = true;
+                    player.lifeId++;
+                    player.worldX = 3222;
+                    player.worldZ = 3218;
+                    recovering = true;
+                }
+                return success;
             },
             openBank: async () => {
                 deepStrictEqual([player.worldX, player.worldZ], [3012, 3355]);
@@ -61,7 +83,7 @@ function fixture(bank: Stock, bag: Stock = {}, members = true) {
             withdrawItem: async ({ id }: { id: number }, n: number) => move(bank, bag, id, n),
         },
     } as unknown as ScriptContext;
-    return { ctx, bank, bag, calls, state };
+    return { ctx, bank, bag, calls, state, recoveries: () => recoveries };
 }
 
 test('bank steel over two trips, then rerun without another conversion', async () => {
@@ -90,4 +112,31 @@ test('a missing mould or members rejection never consumes steel', async () => {
     await rejects(faladorSteelCannonballs(g.ctx, undefined, 'cannonballs', 4), /members/i);
     deepStrictEqual(g.calls, [2353]);
     equal(g.bag[2353], 1);
+});
+
+test('lost furnace reply after consumption does not repeat a committed conversion', async () => {
+    for (const product of ['steel', 'cannonballs'] as const) {
+        const steel = product === 'steel';
+        const f = fixture(steel ? { 440: 2, 453: 4 } : { 2353: 2, 4: 1 }, {}, true, 'lost-reply');
+        const target = steel ? 1 : 4;
+        await faladorSteelCannonballs(f.ctx, undefined, product, target);
+        equal(f.recoveries(), 1);
+        deepStrictEqual(f.calls, [steel ? 453 : 2353]);
+        equal(f.bank[steel ? 2353 : 2], target);
+        equal(f.bank[steel ? 440 : 2353], 1);
+        equal(f.bank[steel ? 453 : 4], steel ? 2 : 1);
+        equal(f.state().inventory.length, 0);
+    }
+});
+
+test('death with a full kit lost before casting reloads banked replacements in the same run', async () => {
+    const f = fixture({ 2353: 2, 4: 2 }, {}, true, 'death-on-arrival');
+    await faladorSteelCannonballs(f.ctx, undefined, 'cannonballs', 4);
+    equal(f.recoveries(), 1);
+    equal(f.state().player.lifeId, 2);
+    deepStrictEqual(f.calls, [2353]);
+    equal(f.bank[2353], 0);
+    equal(f.bank[4], 1);
+    equal(f.bank[2], 4);
+    equal(f.state().inventory.length, 0);
 });
