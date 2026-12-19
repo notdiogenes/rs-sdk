@@ -1,6 +1,6 @@
 # Cast checkpoint
 
-Use the steel bar on furnace 2781 with an ammo mould at Smithing 35. Check consumption and mould retention. The [controller](../../../tasks/falador-steel-cannonballs.ts) digest was `115cfbb36a405f32aba9cf0b11981c5ceb1c2d5444de73ffe6c187e00741e975`. Fresh qualification remains pending.
+Use the steel bar on furnace 2781 with an ammo mould at Smithing 35. Check consumption and mould retention. The [controller](../../../../tasks/falador-steel-cannonballs.ts) digest was `115cfbb36a405f32aba9cf0b11981c5ceb1c2d5444de73ffe6c187e00741e975`. Fresh qualification remains pending.
 
 ## Clean controller run
 

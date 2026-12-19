@@ -2,7 +2,7 @@
 
 Use a control run without a fault injection and verify the live and reloaded handoff.
 
-[Bench contract](../../../../docs/agents/fleet-desk-bench-suite.md#mandatory-scenarios)
+[Bench contract](../../../../../docs/agents/fleet-desk-bench-suite.md#mandatory-scenarios)
 
 | Checkpoint | Fixture and seed | Candidate and duration | Result and evidence |
 | --- | --- | --- | --- |

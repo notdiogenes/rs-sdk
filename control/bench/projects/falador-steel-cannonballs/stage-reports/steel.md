@@ -1,6 +1,6 @@
 # Steel checkpoint
 
-Use coal on furnace 2781 with one iron and two coal at Smithing 30. Check for an actual bar before counting progress. The [controller](../../../tasks/falador-steel-cannonballs.ts) digest was `7388d97e0f4fae8721d8c4528cc0cca7e3d3eb293949f201990694c91c7b5f9b`. Fresh qualification remains pending.
+Use coal on furnace 2781 with one iron and two coal at Smithing 30. Check for an actual bar before counting progress. The [controller](../../../../tasks/falador-steel-cannonballs.ts) digest was `7388d97e0f4fae8721d8c4528cc0cca7e3d3eb293949f201990694c91c7b5f9b`. Fresh qualification remains pending.
 
 ## Clean controller run
 
