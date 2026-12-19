@@ -1,0 +1,546 @@
+{
+  "cohort": "cast",
+  "campaignSeed": 220659381535066,
+  "candidate": "3449b2a79d5eaab4a72b0b9e78dfd392539546c2",
+  "engine": "e3b95144002a088bfb90ad05059970122ac3e6da",
+  "scope": {
+    "version": 1,
+    "cohort": "cast",
+    "environment": {
+      "serverTree": "32e4f643fdaef028f95bf59df76c269b1d880cd6",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "78d6773dc04d67dede2fa52169ccca85e86396bcffff972b78443a41ccada225",
+    "parents": {}
+  },
+  "case": {
+    "id": "death-empty",
+    "outcome": "pass",
+    "fixture": {
+      "group": "fault",
+      "mode": "empty",
+      "start": "bank",
+      "product": "cannonballs",
+      "inventory": {
+        "2353": 1,
+        "4": 1
+      },
+      "bank": {},
+      "equipment": [
+        {
+          "id": 1265,
+          "slot": 3,
+          "count": 1
+        }
+      ],
+      "expected": [
+        {
+          "bag": {
+            "2": 4,
+            "4": 1
+          },
+          "bank": {
+            "1265": 1,
+            "3": 1
+          }
+        }
+      ],
+      "target": 4,
+      "skills": {
+        "Mining": 30
+      },
+      "varps": {
+        "0": 10
+      }
+    },
+    "scenarios": [
+      "C01",
+      "I02"
+    ],
+    "checks": [
+      "handoff-1",
+      "native-death",
+      "source-replacement",
+      "required-items"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "supplyTarget": {
+      "id": 4,
+      "count": 1,
+      "source": "replacement"
+    },
+    "values": {},
+    "seed": 39474434853309,
+    "steps": [
+      "cast"
+    ]
+  },
+  "logs": {
+    "task.log": {
+      "sha256": "c3a82805efa780e24a3546f5ac7e29da8a535ee7affeb4d5f58ea6a0462a9b97",
+      "bytes": 474379,
+      "events": [
+        {
+          "line": 10,
+          "tick": 26,
+          "life": 1,
+          "dead": false,
+          "hp": 10,
+          "tile": [
+            3012,
+            3355,
+            0
+          ],
+          "bag": {
+            "4": 1,
+            "2353": 1
+          },
+          "worn": {
+            "1265": 1
+          },
+          "action": "interactLoc"
+        },
+        {
+          "line": 17,
+          "name": "falador-source",
+          "tick": 29,
+          "source": "carried",
+          "itemId": 4,
+          "lifeId": 1,
+          "count": 1
+        },
+        {
+          "line": 18,
+          "name": "falador-source",
+          "tick": 29,
+          "source": "carried",
+          "itemId": 2353,
+          "lifeId": 1,
+          "count": 1
+        },
+        {
+          "line": 84,
+          "tick": 55,
+          "life": 1,
+          "dead": false,
+          "hp": 10,
+          "tile": [
+            2976,
+            3367,
+            0
+          ],
+          "bag": {
+            "4": 1,
+            "2353": 1
+          },
+          "worn": {
+            "1265": 1
+          },
+          "action": "useItemOnLoc"
+        },
+        {
+          "line": 88,
+          "tick": 57,
+          "life": 1,
+          "dead": true,
+          "hp": 0,
+          "tile": [
+            2977,
+            3367,
+            0
+          ],
+          "bag": {
+            "4": 1,
+            "2353": 1
+          },
+          "worn": {
+            "1265": 1
+          }
+        },
+        {
+          "line": 96,
+          "tick": 63,
+          "life": 2,
+          "dead": false,
+          "hp": 10,
+          "tile": [
+            3221,
+            3218,
+            0
+          ],
+          "bag": {},
+          "worn": {}
+        },
+        {
+          "line": 149,
+          "tick": 89,
+          "life": 2,
+          "dead": false,
+          "hp": 9,
+          "tile": [
+            3207,
+            3237,
+            0
+          ],
+          "bag": {},
+          "worn": {}
+        },
+        {
+          "line": 176,
+          "tick": 102,
+          "life": 2,
+          "dead": false,
+          "hp": 10,
+          "tile": [
+            3183,
+            3245,
+            0
+          ],
+          "bag": {},
+          "worn": {}
+        },
+        {
+          "line": 353,
+          "tick": 206,
+          "life": 2,
+          "dead": false,
+          "hp": 9,
+          "tile": [
+            3014,
+            3280,
+            0
+          ],
+          "bag": {},
+          "worn": {}
+        },
+        {
+          "line": 513,
+          "tick": 302,
+          "life": 2,
+          "dead": false,
+          "hp": 10,
+          "tile": [
+            3011,
+            3355,
+            0
+          ],
+          "bag": {},
+          "worn": {}
+        },
+        {
+          "line": 832,
+          "name": "falador-source",
+          "tick": 439,
+          "source": "replacement",
+          "itemId": 4,
+          "lifeId": 2,
+          "count": 1,
+          "tile": [
+            3014,
+            3453,
+            0
+          ]
+        },
+        {
+          "line": 1688,
+          "name": "falador-source",
+          "tick": 867,
+          "source": "pickaxe-spawn",
+          "itemId": 1265,
+          "lifeId": 2,
+          "count": 1,
+          "tile": [
+            3229,
+            3223,
+            2
+          ]
+        },
+        {
+          "line": 2124,
+          "tick": 1125,
+          "life": 2,
+          "dead": false,
+          "hp": 8,
+          "tile": [
+            3300,
+            3278,
+            0
+          ],
+          "bag": {
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 2131,
+          "tick": 1128,
+          "life": 2,
+          "dead": false,
+          "hp": 7,
+          "tile": [
+            3300,
+            3278,
+            0
+          ],
+          "bag": {
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 2146,
+          "tick": 1136,
+          "life": 2,
+          "dead": false,
+          "hp": 6,
+          "tile": [
+            3300,
+            3289,
+            0
+          ],
+          "bag": {
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 2201,
+          "name": "falador-source",
+          "tick": 1158,
+          "source": "mine",
+          "itemId": 440,
+          "lifeId": 2,
+          "count": 1,
+          "tile": [
+            3304,
+            3302,
+            0
+          ]
+        },
+        {
+          "line": 2218,
+          "tick": 1161,
+          "life": 2,
+          "dead": false,
+          "hp": 4,
+          "tile": [
+            3303,
+            3300,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 2235,
+          "tick": 1169,
+          "life": 2,
+          "dead": false,
+          "hp": 2,
+          "tile": [
+            3303,
+            3300,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 2245,
+          "tick": 1173,
+          "life": 2,
+          "dead": false,
+          "hp": 1,
+          "tile": [
+            3303,
+            3300,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 2246,
+          "tick": 1173,
+          "life": 2,
+          "dead": false,
+          "hp": 1,
+          "tile": [
+            3303,
+            3300,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "1265": 1
+          },
+          "worn": {},
+          "action": "interactLoc"
+        },
+        {
+          "line": 2253,
+          "tick": 1177,
+          "life": 2,
+          "dead": false,
+          "hp": 1,
+          "tile": [
+            3303,
+            3300,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "1265": 1
+          },
+          "worn": {},
+          "action": "scanNearbyLocs"
+        },
+        {
+          "line": 2254,
+          "tick": 1177,
+          "life": 2,
+          "dead": false,
+          "hp": 1,
+          "tile": [
+            3303,
+            3300,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "1265": 1
+          },
+          "worn": {},
+          "action": "scanNearbyLocs"
+        },
+        {
+          "line": 2255,
+          "tick": 1177,
+          "life": 2,
+          "dead": true,
+          "hp": 0,
+          "tile": [
+            3303,
+            3300,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 2256,
+          "tick": 1177,
+          "life": 2,
+          "dead": true,
+          "hp": 0,
+          "tile": [
+            3303,
+            3300,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "1265": 1
+          },
+          "worn": {},
+          "action": "interactLoc"
+        },
+        {
+          "line": 2257,
+          "action": "interactLoc",
+          "outcome": "dispatched",
+          "tick": 1177,
+          "player": {
+            "x": 3303,
+            "z": 3300,
+            "plane": 0,
+            "hp": 0,
+            "inCombat": true
+          },
+          "parameters": {
+            "x": 3304,
+            "z": 3300,
+            "locId": 2097,
+            "optionIndex": 1
+          }
+        },
+        {
+          "line": 2267,
+          "tick": 1184,
+          "life": 3,
+          "dead": false,
+          "hp": 10,
+          "tile": [
+            3222,
+            3218,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "1265": 1
+          },
+          "worn": {}
+        }
+      ],
+      "dispatchWhileDead": [
+        {
+          "line": 2256,
+          "tick": 1177,
+          "life": 2,
+          "dead": true,
+          "hp": 0,
+          "tile": [
+            3303,
+            3300,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "1265": 1
+          },
+          "worn": {},
+          "action": "interactLoc"
+        }
+      ]
+    },
+    "engine.log": {
+      "sha256": "ea290b2a91e21f4d1dc5e503e2456b6ba66b236652c2d83480b95a874c15a5c7",
+      "bytes": 348,
+      "events": [
+        {
+          "line": 5,
+          "tick": 64,
+          "attempt": 1,
+          "item": 2353,
+          "skull": true,
+          "tile": [
+            2975,
+            3367,
+            0
+          ],
+          "modal": -1,
+          "furnace": 2781,
+          "slot": 0
+        }
+      ],
+      "dispatchWhileDead": []
+    }
+  },
+  "kind": "diagnostic incident",
+  "freshGatePasses": 0
+}
