@@ -87,6 +87,7 @@ export async function slayBronzeDragons(ctx: ScriptContext) {
         const bank2 = await bot.openBank(); if (!bank2.success) throw new Error(bank2.message);
         try {
             if (sdk.findInventoryItem(/^rune kiteshield$/i)) await bot.depositItem(/^rune kiteshield$/i,-1);
+            if (sdk.findInventoryItem(/^vial$/i)) await bot.depositItem(/^vial$/i,-1);
             await withdraw('Enchanted gem',1);
             await withdraw('Rune axe',1);
             await withdraw('Coins',5000);
@@ -94,7 +95,11 @@ export async function slayBronzeDragons(ctx: ScriptContext) {
             await withdraw('Fire rune',20);
             await withdraw('Law rune',20);
             const existingPotions = count(potion);
-            if (existingPotions < 3) await withdraw('Prayer potion(3)', 3-existingPotions+count(/^prayer potion\(3\)$/i));
+            if (existingPotions < 3) {
+                const available = sdk.findBankItem(/^prayer potion\(3\)$/i);
+                const amount = Math.min(3-existingPotions, available?.count ?? 0, 28-sdk.getInventory().length);
+                if (amount > 0 && available) await bot.withdrawItem(available,amount);
+            }
             await withdraw('Shark',18);
         } finally { await bot.closeBank(); }
         while (player().hp <= 90) {
@@ -103,9 +108,10 @@ export async function slayBronzeDragons(ctx: ScriptContext) {
         if (!shield() || !teleportRunes() || count(food) < 14 || count(potion) < 2) throw new Error('Combat supplies were not verified');
         auditEvent('milestone','bronze-loadout',{food:count(food),potions:count(potion),state:auditFrame(sdk.getState())});
     }
-    async function guardedTravel(x:number,z:number) {
+    async function guardedTravel(x:number,z:number,needsPrayer=false) {
         for (;;) {
-            await protect();
+            if (needsPrayer) await protect();
+            else await stopPrayer();
             const controller = new AbortController();
             const parent = executionContext.getStore();
             let done = false; let outcome: {success:boolean;message:string}|undefined; let err:unknown;
@@ -116,7 +122,7 @@ export async function slayBronzeDragons(ctx: ScriptContext) {
                 const p = player();
                 if (!shield() || !teleportRunes() || p.hp <= 65 || count(food) < 4) reason='emergency';
                 else if (p.hp <= 80) reason='eat';
-                else if ((prayer()?.prayerPoints ?? 0) < 25 || !prayer()?.activePrayers[overhead]) reason='prayer';
+                else if (needsPrayer && ((prayer()?.prayerPoints ?? 0) < 25 || !prayer()?.activePrayers[overhead])) reason='prayer';
                 if (reason) { controller.abort(new Error(reason)); break; }
                 await sdk.waitForTicks(1);
             }
@@ -177,7 +183,7 @@ export async function slayBronzeDragons(ctx: ScriptContext) {
         await guardedTravel(2683,3272);
         await guardedTravel(2772,3234);
         await guardedTravel(2743,3153);
-        await guardedTravel(2720,9482);
+        await guardedTravel(2720,9482,true);
         const startXp = sdk.getSkillXp('Slayer');
         if (startXp === null) { await escape(); throw new Error('Slayer XP unavailable'); }
         let previousKills = 0; let lastAttackTick = -100;
