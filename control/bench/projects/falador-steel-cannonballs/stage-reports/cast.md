@@ -4,6 +4,82 @@ Consume one steel bar and retain the mould while producing four cannonballs.
 
 Dependent pairs include `load--cast`, `steel--cast`, `cast--cast`, `cast--deposit`. Each pair requires current qualification of its parent checkpoints.
 
+## [0c1c644f](https://github.com/notdiogenes/rs-sdk/commit/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb) · pass
+
+[Run 18093390048657](../evidence/cast-18093390048657.json) recorded 10 passes, 0 expected blocks, 0 failures and 0 incomplete cases. The fresh gate credited 10 passes.
+
+Scope digest `4dc05196aa90b76657e35b8b71a4ec7aaba089867960a8431a4fbbba3328beb1`.
+
+This run includes the [mining recovery change](https://github.com/notdiogenes/rs-sdk/commit/db5e8124fbbca1ea4cee8b3a73c6d8792f77e9e7). [Ore gathering](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/tasks/gather-ore.ts) rechecks the current life after scans. [Supply selection](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/tasks/supply-requirements.ts) prefers the west Falador site and avoids combat. The death-empty fixture tests recovery with an empty bank. Its result is recorded below.
+
+This candidate also includes [rejected-walk recovery](https://github.com/notdiogenes/rs-sdk/commit/0124adda2365ca07b0153139f9272c05e4f39cb8) for distant gates. Only an observed blocked walk and a subsequent landing demonstrate that path.
+
+Dependency changes since [Run 220659381535066](../evidence/cast-220659381535066.json) include `control/tasks/falador-steel-cannonballs.ts#doFaladorFurnaceAction`, `control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs`, `control/tasks/gather-ore.ts#gatherOre`, `control/tasks/supply-requirements.ts#gatherSteelDeficit`, `init/action_pairs.py`, `init/contention.py`, `init/dialogue.py`, `init/load_supplies.py`, `init/runtime.py`, `init/worker.py`, `package.json`, `sdk/actions-helpers.ts#ActionHelpers.tryOpenBlockingDoor`, `sdk/actions-helpers.ts#ActionHelpers.walkStepToward`, `sdk/actions.ts#BotActions._mineRockOnce`, `sdk/actions.ts#BotActions._walkToRoute`.
+
+The tests use seeded gameplay. Injected faults are synthetic. The checks and recorded events below refer to the normal controller.
+
+[Controller](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/tasks/falador-steel-cannonballs.ts) · [action_faults.py](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/bench/projects/falador-steel-cannonballs/action_faults.py) · [faults.py](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/bench/projects/falador-steel-cannonballs/faults.py) · [standard.py](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/bench/projects/falador-steel-cannonballs/standard.py) · [stock_cases.py](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/bench/projects/falador-steel-cannonballs/stock_cases.py)
+
+### action-stale-cast · Fresh pass
+
+[R02](../test-reports/R02.md) · [Run 18093390048657](../evidence/cast-18093390048657.json) · Seed `93646283884422` · 58.54 s
+
+The furnace fixture used cannonballs with no numeric target. Bank contents — empty. Bag contents — 1 steel bar, 1 ammo mould. Exercise cast action 1. Hold a frame before the action and again in flight. Verify that no dispatch uses stale information. Observed cast at tick 64. The controller used item 2353 on furnace 2781 at tick 37. The action log recorded freeze at tick 12, stale at tick 12, fresh at tick 37, forward at tick 37, freeze at tick 37, stale at tick 37, fresh at tick 64. Reload verified an empty bank and 4 cannonballs, 1 ammo mould in the bag.
+
+### repeat-1-free · Fresh pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 18093390048657](../evidence/cast-18093390048657.json) · Seed `29602090497755` · 38.4 s
+
+The furnace fixture used cannonballs with no numeric target. Bank contents — empty. Bag contents — 26 steel bars, 1 ammo mould. Start with 1 free slot and verify the planned stock and capacity after cast. Observed cast at tick 28. The controller used item 2353 on furnace 2781 at tick 16. Free slots changed from 1 to 1. Smithing XP changed from 10847 to 11784. Reload verified an empty bank and 4 cannonballs, 25 steel bars, 1 ammo mould in the bag. Reloaded Smithing XP was 11784.
+
+### death-partial · Fresh pass
+
+[C01](../test-reports/C01.md) · [I02](../test-reports/I02.md) · [Run 18093390048657](../evidence/cast-18093390048657.json) · Seed `86126002523140` · 161.12 s
+
+The furnace fixture used cannonballs with no numeric target. Bank contents — 1 ammo mould. Bag contents — 1 steel bar, 1 ammo mould, 2 item 1163. Trigger one death with a partial reserve. Require the controller to replace the lost component from the bank and use the surviving stock. Observed cast at tick 312. The controller used item 2353 on furnace 2781 at tick 293. The `bank` source supplied 1 ammo mould. Death at tick 24 preceded respawn at tick 30. Bag losses — 1 ammo mould. Reload verified 2 item 1163 in the bank and 1 ammo mould, 4 cannonballs in the bag.
+
+### death-twice · Fresh pass
+
+[C01](../test-reports/C01.md) · [Run 18093390048657](../evidence/cast-18093390048657.json) · Seed `31041534905399` · 264.06 s
+
+The furnace fixture used cannonballs with no numeric target. Bank contents — empty. Bag contents — 1 steel bar, 1 ammo mould. Trigger two successive deaths during dispatch. Require two respawns and recovery in the original invocation. Observed cast at tick 594. The controller used item 2353 on furnace 2781 at tick 575. Death at tick 45 preceded respawn at tick 51. Death at tick 309 preceded respawn at tick 315. Reload verified an empty bank and 4 cannonballs, 1 ammo mould in the bag.
+
+### action-interrupt-cast · Fresh pass
+
+[R01](../test-reports/R01.md) · [R02](../test-reports/R02.md) · [Run 18093390048657](../evidence/cast-18093390048657.json) · Seed `102282009864297` · 84.94 s
+
+The furnace fixture used cannonballs with no numeric target. Bank contents — empty. Bag contents — 2 steel bars, 1 ammo mould. Exercise cast action 1. Stop after the real action commits. Restart from saved state and check that the effect is counted once. Observed cast at tick 27 in the restarted controller clock. The controller used item 2353 on furnace 2781 at tick 16. The intermediate save held 4 cannonballs, 1 steel bar, 1 ammo mould in the bag. The first controller log recorded forward at tick 31, committed at tick 43. Reload verified an empty bank and 8 cannonballs, 1 ammo mould in the bag.
+
+### death-full · Fresh pass
+
+[C01](../test-reports/C01.md) · [I02](../test-reports/I02.md) · [Run 18093390048657](../evidence/cast-18093390048657.json) · Seed `12727905539799` · 146.95 s
+
+The furnace fixture used cannonballs with no numeric target. Bank contents — 1 steel bar, 1 ammo mould. Bag contents — 1 steel bar, 1 ammo mould. Starting equipment — 1 bronze pickaxe. Trigger death with a complete replacement recipe banked. Require a fresh load and successful conversion. Observed cast at tick 301. The controller used item 2353 on furnace 2781 at tick 282. The `bank` source supplied 1 steel bar. Death at tick 18 preceded respawn at tick 24. Bag losses — 1 ammo mould, 1 steel bar. Reload verified an empty bank and 1 ammo mould, 4 cannonballs in the bag.
+
+### repeat-0-free · Fresh pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 18093390048657](../evidence/cast-18093390048657.json) · Seed `187077673119365` · 38.34 s
+
+The furnace fixture used cannonballs with no numeric target. Bank contents — empty. Bag contents — 27 steel bars, 1 ammo mould. Start with 0 free slots and verify the planned stock and capacity after cast. Observed cast at tick 30. The controller used item 2353 on furnace 2781 at tick 19. Free slots changed from 0 to 0. Smithing XP changed from 10847 to 11784. Reload verified an empty bank and 4 cannonballs, 26 steel bars, 1 ammo mould in the bag. Reloaded Smithing XP was 11784.
+
+### clean · Fresh pass
+
+[clean](../test-reports/clean.md) · [Run 18093390048657](../evidence/cast-18093390048657.json) · Seed `31658267057111` · 31.21 s
+
+The furnace fixture used cannonballs with no numeric target. Bank contents — empty. Bag contents — 1 steel bar, 1 ammo mould. Verify cast against the declared inventory and bank changes, then check persistence. Observed cast at tick 25. The controller used item 2353 on furnace 2781 at tick 14. Reload verified an empty bank and 4 cannonballs, 1 ammo mould in the bag.
+
+### action-retry-cast · Fresh pass
+
+[A01](../test-reports/A01.md) · [Run 18093390048657](../evidence/cast-18093390048657.json) · Seed `234432312431765` · 47.11 s
+
+The furnace fixture used cannonballs with no numeric target. Bank contents — empty. Bag contents — 1 steel bar, 1 ammo mould. Exercise cast action 1. Accept one action without applying it, then reject the next attempt. Require advancing ticks and unchanged stock until a real dispatch. Observed cast at tick 59. The controller used item 2353 on furnace 2781 at tick 48. The action log recorded no-effect at tick 15, rejection at tick 47, forward at tick 48. Reload verified an empty bank and 4 cannonballs, 1 ammo mould in the bag.
+
+### death-empty · Fresh pass
+
+[C01](../test-reports/C01.md) · [I02](../test-reports/I02.md) · [Run 18093390048657](../evidence/cast-18093390048657.json) · Seed `1759389376965` · 638.93 s
+
+The bank fixture used cannonballs target 4. Bank contents — empty. Bag contents — 1 steel bar, 1 ammo mould. Starting equipment — 1 bronze pickaxe. Trigger death with no replacement recipe banked. Require a new supply source and completed conversion. Observed cast at tick 1520. Acquired 1 ammo mould via `replacement` at tick 425, 1 bronze pickaxe via `pickaxe-spawn` at tick 907, 1 iron ore via `mine` at tick 1260, 2 coal via `mine` at tick 1366. The controller reloaded the recipe at tick 1472 and smelted at tick 1509. Death at tick 42 preceded respawn at tick 48. Bag losses — 1 ammo mould, 1 steel bar. Reload verified 1 set of notes, 1 bronze pickaxe in the bank and 1 ammo mould, 4 cannonballs in the bag. Earlier failure in [Run 220659381535066](../evidence/cast-220659381535066.json).
+
 ## [3449b2a7](https://github.com/notdiogenes/rs-sdk/commit/3449b2a79d5eaab4a72b0b9e78dfd392539546c2) · interrupted
 
 [Run 220659381535066](../evidence/cast-220659381535066.json) · The operator stopped the campaign after a mining dispatch while dead and a later travel deadlock. Nine of ten fixtures produced passing receipts. One was interrupted. The runner wrote no summary. No fresh credit.
