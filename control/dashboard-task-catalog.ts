@@ -207,6 +207,9 @@ export const activityCatalog = {
     'inspect-slayer-assignment': {
         label: 'Inspect Slayer assignment', category: 'Setup', usage: 'once', script: 'inspect-slayer-assignment.ts',
     },
+    'slay-otherworldly-beings': {
+        label: 'Finish otherworldly beings Slayer task', category: 'Combat', usage: 'once', script: 'slay-otherworldly-beings.ts',
+    },
     'lost-city': {
         label: 'Lost City', category: 'Quests', usage: 'once', script: 'quests/lost-city.ts', journal: 7367,
     },

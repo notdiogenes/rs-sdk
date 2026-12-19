@@ -24,7 +24,7 @@ test('asks for progress and returns only the observed assignment', async () => {
             : page === 2 ? { isOpen: true, isWaiting: false, options: [{ text: 'Click here to continue' }], text: "You're currently assigned to kill bears; only 7 more to go." }
             : page === 3 ? { isOpen: true, isWaiting: false, options: [{ text: "That's all thanks." }] }
             : { isOpen: false, isWaiting: false, options: [] },
-        clickDialogByText: async () => { actions.push(['continue', 'ask', 'continue', 'finish'][page]); page++; return { success: true }; },
+        clickDialogByText: async () => { actions.push(['continue', 'ask', 'continue', 'finish'][page] ?? 'unexpected'); page++; return { success: true }; },
         sendClickDialog: async () => { throw new Error('unexpected click'); },
     };
     const bot = { closeInterface: async () => { actions.push('close'); } };
