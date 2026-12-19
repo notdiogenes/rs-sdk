@@ -12,9 +12,18 @@ function fixture(bank: Stock, bag: Stock = {}, members = true,
     const player = { lifeId: 1, worldX: 3012, worldZ: 3355, level: 0, isDead: false };
     const items = (stock: Stock) => Object.entries(stock).filter(([, n]) => n)
         .map(([key, count], slot) => ({ id: Number(key), name: key, count, slot }));
+    // Bank entries aggregate by ID. In the bag each ore, bar and mould uses a slot.
+    const inventory = () => {
+        const slots = items(bag).flatMap(item =>
+            [4, 440, 453, 2353].includes(item.id)
+                ? Array.from({ length: item.count }, () => ({ ...item, count: 1 }))
+                : [item]);
+        ok(slots.length <= 28, 'inventory overflow');
+        return slots.map((item, slot) => ({ ...item, slot }));
+    };
     let isOpen = false, tick = 1;
     const gameMessages: { type: number; tick: number; text: string }[] = [];
-    const state = () => ({ inGame: true, tick, player, gameMessages, inventory: items(bag),
+    const state = () => ({ inGame: true, tick, player, gameMessages, inventory: inventory(),
         bank: { isOpen, items: items(bank) }, shop: { isOpen: false }, interface: { isOpen: false } });
     const success = { success: true, message: 'ok' };
     const move = (src: Stock, dst: Stock, id: number, amount: number) => {
@@ -42,7 +51,7 @@ function fixture(bank: Stock, bag: Stock = {}, members = true,
             },
             sendUseItemOnLoc: async (slot: number, x: number, z: number, loc: number) => {
                 deepStrictEqual([isOpen, player.worldX, player.worldZ, x, z, loc], [false, 2975, 3368, 2975, 3368, 2781]);
-                const id = items(bag)[slot]!.id;
+                const id = inventory()[slot]!.id;
                 calls.push(id);
                 tick++;
                 if (id === 453) {
@@ -139,4 +148,36 @@ test('death with a full kit lost before casting reloads banked replacements in t
     equal(f.bank[4], 1);
     equal(f.bank[2], 4);
     equal(f.state().inventory.length, 0);
+});
+
+test('bank targets across ore, bar and full-bag boundaries survive an immediate rerun', async () => {
+    const targets = [1, 3, 4, 5, 9, 10, 27, 28, 35, 36, 37, 107, 108, 109, 217];
+    for (const product of ['steel', 'cannonballs'] as const) {
+        const casting = product === 'cannonballs';
+        const output = casting ? 2 : 2353;
+        for (const target of targets) {
+            for (const carried of [0, 1, 4, 9]) {
+                for (const bars of casting ? [0, 1, 27, 28] : [0]) {
+                    const required = Math.max(0, Math.ceil((target - carried) / (casting ? 4 : 1)));
+                    const smelts = Math.max(0, required - bars);
+                    const bank: Stock = { 440: 250, 453: 500 };
+                    if (casting) Object.assign(bank, { 2353: bars, 4: 1 });
+                    const f = fixture(bank, { [output]: carried });
+                    for (let run = 0; run < 2; run++) {
+                        await faladorSteelCannonballs(f.ctx, undefined, product, target);
+                        equal(f.bank[output], carried + required * (casting ? 4 : 1));
+                        equal(f.bank[440], 250 - smelts);
+                        equal(f.bank[453], 500 - 2 * smelts);
+                        if (casting) {
+                            equal(f.bank[4], 1);
+                            equal(f.bank[2353], Math.max(0, bars - required));
+                        }
+                        equal(f.calls.filter(id => id === 453).length, smelts);
+                        equal(f.calls.filter(id => id === 2353).length, casting ? required : 0);
+                        equal(f.state().inventory.length, 0);
+                    }
+                }
+            }
+        }
+    }
 });
