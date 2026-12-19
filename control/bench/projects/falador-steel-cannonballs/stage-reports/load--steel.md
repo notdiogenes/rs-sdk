@@ -87,3 +87,19 @@ Parent digests `load` `d37143b23b852250b1f85421587fcd71d7cd0e3b444d6ae8410209e1c
 [N02](../test-reports/N02.md) · [Run 77721772580250-replay-231571662309311-95f624d](../evidence/load--steel-77721772580250-replay-231571662309311-95f624d.json) · Seed `231571662309311` · 30.04 s
 
 Start bank for steel, target 1. Bag empty. Bank 1 × item 440, 2 × item 453. Fixture group/mode `navigation`. No verified handoff; checks none. First failure Expected stationary player until the next accepted movement.
+
+## [b147e7ea](https://github.com/notdiogenes/rs-sdk/commit/b147e7ea8460e508debe1f22a9fa1f40ea7f3fcf) · replay
+
+[Run 77721772580250-replay-231571662309311-b147e7e](../evidence/load--steel-77721772580250-replay-231571662309311-b147e7e.json) recorded 1 passes, 0 expected blocks, 0 failures and 0 incomplete cases. Fresh gate credit 0.
+
+Scope digest `00e41124dc90d4829b03d1e0246548de0a4ea98411518e3aacc5205820201f81`.
+
+Parent digests `load` `d37143b23b852250b1f85421587fcd71d7cd0e3b444d6ae8410209e1ce49d835`, `steel` `01f7bb0e2ff107952793ffa9e6dec05202dabff17a7bffd05e073ee1bdc77361`.
+
+[Suite](https://github.com/notdiogenes/rs-sdk/blob/b147e7ea8460e508debe1f22a9fa1f40ea7f3fcf/control/bench/projects/falador-steel-cannonballs/suite.json) · [Controller](https://github.com/notdiogenes/rs-sdk/blob/b147e7ea8460e508debe1f22a9fa1f40ea7f3fcf/control/tasks/falador-steel-cannonballs.ts)
+
+### navigation-blocked-walk · Diagnostic pass
+
+[N02](../test-reports/N02.md) · [Run 77721772580250-replay-231571662309311-b147e7e](../evidence/load--steel-77721772580250-replay-231571662309311-b147e7e.json) · Seed `231571662309311` · 38.01 s
+
+Start bank for steel, target 1. Bag empty. Bank 1 × item 440, 2 × item 453. Fixture group/mode `navigation`. load at tick 32, steel at tick 68; checks handoff-1, handoff-2, travel-proof. Reloaded bag 1 × item 2353, bank empty. Fault proof `{"N02":{"engineStimulus":{"tick":16,"tile":[3012,3362,0],"target":[3012,3355],"result":"interrupted"},"engineRelease":{"tick":23,"tile":[3012,3362,0],"target":[3012,3355],"result":"open"},"observations":[{"tick":11,"x":3012,"z":3362},{"tick":12,"x":3012,"z":3362},{"tick":13,"x":3012,"z":3362},{"tick":14,"x":3012,"z":3362}],"arrival":{"kind":"check","name":"travel-route-outcome","outcome":"complete","message":"Arrived","start":{"x":3011,"z":3355,"level":0},"destination":{"x":2975,"z":3368,"level":0},"end":{"x":2976,"z":3367,"level":0},"tick":54}}}`.
