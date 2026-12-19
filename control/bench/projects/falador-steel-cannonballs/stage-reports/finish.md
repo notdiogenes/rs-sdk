@@ -158,6 +158,66 @@ The bank fixture used cannonballs target 108. Bank contents — 1 iron ore, 2 co
 
 The bank fixture used cannonballs target 108. Bank contents — 1 iron ore, 2 coal, 1 steel bar, 1 ammo mould, 108 cannonballs, 348 coins. Bag contents — empty. Interrupt after the bank closes. Save, restart the client and require one confirmation from the resumed controller. Observed finish at tick 15. One target credit for 108 banked. The first invocation stopped at tick 46 before credit. Reload verified 1 iron ore, 2 coal, 1 steel bar, 1 ammo mould, 108 cannonballs, 348 coins in the bank and an empty bag. Reopened at tick 20.
 
+## [3449b2a7](https://github.com/notdiogenes/rs-sdk/commit/3449b2a79d5eaab4a72b0b9e78dfd392539546c2) · replay
+
+[Replay 112509905881956](../evidence/finish-149262963248896-replay-112509905881956.json) recorded 1 passes, 0 expected blocks, 0 failures and 0 incomplete cases. The fresh gate credited 0 passes.
+
+Scope digest `2f4e923c26c8ce28b3e718819f9ba688629d9da3b085653eee0fff7c26508574`.
+
+The fixture definition and individual seed match [Run 149262963248896](../evidence/finish-149262963248896.json). This diagnostic replay contributes zero fresh passes.
+
+All recorded dependency hashes match [Run 5540317451813](../evidence/finish-5540317451813.json).
+
+The bank target is checked before another batch can start. The fixtures below exercise the normal controller against seeded stock. Injected faults are synthetic.
+
+[Controller](https://github.com/notdiogenes/rs-sdk/blob/3449b2a79d5eaab4a72b0b9e78dfd392539546c2/control/tasks/falador-steel-cannonballs.ts) · [Fixture definitions](https://github.com/notdiogenes/rs-sdk/blob/3449b2a79d5eaab4a72b0b9e78dfd392539546c2/control/bench/projects/falador-steel-cannonballs/finish.py) · [Close faults](https://github.com/notdiogenes/rs-sdk/blob/3449b2a79d5eaab4a72b0b9e78dfd392539546c2/control/bench/projects/falador-steel-cannonballs/finish-faults.mjs) · [Bank target rule](https://github.com/notdiogenes/rs-sdk/blob/3449b2a79d5eaab4a72b0b9e78dfd392539546c2/control/dashboard-supply-finish.ts)
+
+### stale-around-close · Diagnostic replay
+
+[R02](../test-reports/R02.md) · [Replay 112509905881956](../evidence/finish-149262963248896-replay-112509905881956.json) · Seed `112509905881956` · 32.45 s
+
+The bank fixture used cannonballs target 108. Bank contents — 1 iron ore, 2 coal, 1 steel bar, 1 ammo mould, 108 cannonballs, 957 coins. Bag contents — empty. Hold an open and a closed bank frame and inject a stale age. Require advancing ticks before dispatch and before the final credit. Observed finish at tick 28. One target credit for 108 banked. Frames were held and released at ticks 18, 20, 22, 24. Reload verified 1 iron ore, 2 coal, 1 steel bar, 1 ammo mould, 108 cannonballs, 957 coins in the bank and an empty bag. Reopened at tick 11. Earlier failure in [Run 149262963248896](../evidence/finish-149262963248896.json). The revised observer records retries only for the explicit dropped or rejected stimulus.
+
+## [3449b2a7](https://github.com/notdiogenes/rs-sdk/commit/3449b2a79d5eaab4a72b0b9e78dfd392539546c2) · replay
+
+[Replay 69008224381913](../evidence/finish-149262963248896-replay-69008224381913.json) recorded 1 passes, 0 expected blocks, 0 failures and 0 incomplete cases. The fresh gate credited 0 passes.
+
+Scope digest `2f4e923c26c8ce28b3e718819f9ba688629d9da3b085653eee0fff7c26508574`.
+
+The fixture definition and individual seed match [Run 149262963248896](../evidence/finish-149262963248896.json). This diagnostic replay contributes zero fresh passes.
+
+All recorded dependency hashes match [Run 5540317451813](../evidence/finish-5540317451813.json).
+
+The bank target is checked before another batch can start. The fixtures below exercise the normal controller against seeded stock. Injected faults are synthetic.
+
+[Controller](https://github.com/notdiogenes/rs-sdk/blob/3449b2a79d5eaab4a72b0b9e78dfd392539546c2/control/tasks/falador-steel-cannonballs.ts) · [Fixture definitions](https://github.com/notdiogenes/rs-sdk/blob/3449b2a79d5eaab4a72b0b9e78dfd392539546c2/control/bench/projects/falador-steel-cannonballs/finish.py) · [Close faults](https://github.com/notdiogenes/rs-sdk/blob/3449b2a79d5eaab4a72b0b9e78dfd392539546c2/control/bench/projects/falador-steel-cannonballs/finish-faults.mjs) · [Bank target rule](https://github.com/notdiogenes/rs-sdk/blob/3449b2a79d5eaab4a72b0b9e78dfd392539546c2/control/dashboard-supply-finish.ts)
+
+### close-rejected · Diagnostic replay
+
+[A01](../test-reports/A01.md) · [Replay 69008224381913](../evidence/finish-149262963248896-replay-69008224381913.json) · Seed `69008224381913` · 52.89 s
+
+The bank fixture used cannonballs target 108. Bank contents — 1 iron ore, 2 coal, 1 steel bar, 1 ammo mould, 108 cannonballs, 914 coins. Bag contents — empty. The first close is rejected. Require a real retry before crediting the target. Observed finish at tick 60. One target credit for 108 banked. The recorded actions were injected at tick 42, retry at tick 54, closeModal at tick 54, interactLoc at tick 56, closeModal at tick 58. Reload verified 1 iron ore, 2 coal, 1 steel bar, 1 ammo mould, 108 cannonballs, 914 coins in the bank and an empty bag. Reopened at tick 10. Earlier failure in [Run 149262963248896](../evidence/finish-149262963248896.json). The revised check requires each extra open and close to follow a recorded late response and a verified booth interaction.
+
+## [3449b2a7](https://github.com/notdiogenes/rs-sdk/commit/3449b2a79d5eaab4a72b0b9e78dfd392539546c2) · replay
+
+[Replay 69734489641276](../evidence/finish-149262963248896-replay-69734489641276.json) recorded 1 passes, 0 expected blocks, 0 failures and 0 incomplete cases. The fresh gate credited 0 passes.
+
+Scope digest `2f4e923c26c8ce28b3e718819f9ba688629d9da3b085653eee0fff7c26508574`.
+
+The fixture definition and individual seed match [Run 149262963248896](../evidence/finish-149262963248896.json). This diagnostic replay contributes zero fresh passes.
+
+All recorded dependency hashes match [Run 5540317451813](../evidence/finish-5540317451813.json).
+
+The bank target is checked before another batch can start. The fixtures below exercise the normal controller against seeded stock. Injected faults are synthetic.
+
+[Controller](https://github.com/notdiogenes/rs-sdk/blob/3449b2a79d5eaab4a72b0b9e78dfd392539546c2/control/tasks/falador-steel-cannonballs.ts) · [Fixture definitions](https://github.com/notdiogenes/rs-sdk/blob/3449b2a79d5eaab4a72b0b9e78dfd392539546c2/control/bench/projects/falador-steel-cannonballs/finish.py) · [Close faults](https://github.com/notdiogenes/rs-sdk/blob/3449b2a79d5eaab4a72b0b9e78dfd392539546c2/control/bench/projects/falador-steel-cannonballs/finish-faults.mjs) · [Bank target rule](https://github.com/notdiogenes/rs-sdk/blob/3449b2a79d5eaab4a72b0b9e78dfd392539546c2/control/dashboard-supply-finish.ts)
+
+### close-no-effect · Diagnostic replay
+
+[A01](../test-reports/A01.md) · [Replay 69734489641276](../evidence/finish-149262963248896-replay-69734489641276.json) · Seed `69734489641276` · 48.19 s
+
+The bank fixture used steel target 9. Bank contents — 1 iron ore, 2 coal, 9 steel bars, 277 coins. Bag contents — empty. The first close reports success without closing the bank. Confirm the modal remains open until a real retry succeeds. Observed finish at tick 37. One target credit for 9 banked. The recorded actions were injected at tick 19, retry at tick 31, closeModal at tick 31, interactLoc at tick 33, closeModal at tick 35. Reload verified 1 iron ore, 2 coal, 9 steel bars, 277 coins in the bank and an empty bag. Reopened at tick 16. Earlier failure in [Run 149262963248896](../evidence/finish-149262963248896.json). The revised check requires each extra open and close to follow a recorded late response and a verified booth interaction.
+
 ## Applicability
 
 | Scenario | Applicability |
