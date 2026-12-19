@@ -2,6 +2,10 @@
 // observations or a method return, never manufacture a game or inventory frame.
 import { appendFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import type { BotAction, InventoryItem } from '../../../../sdk/types';
+import type { BotSDK } from '../../../../sdk/index';
+
+type Observation = Parameters<BotSDK['waitForCondition']>;
 
 const { SERVER, GATEWAY_URL, BOT_USERNAME, RS_BENCH_STOP: step, RS_LATE_EFFECT: log,
     RS_FALADOR_PRODUCT: product, RS_PLANNED } = process.env;
@@ -30,8 +34,8 @@ function record(event: string, client: any, extra = {}) {
 let injected = false;
 if (step === 'deposit') {
     const original = actions.depositItem;
-    actions.depositItem = async function (item, amount) {
-        if (injected || item.id !== output) return original.call(this, item, amount);
+    actions.depositItem = async function (item: InventoryItem | string | RegExp, amount?: number) {
+        if (injected || typeof item === 'string' || item instanceof RegExp || item.id !== output) return original.call(this, item, amount);
         injected = true;
         const before = this.sdk.getState();
         const prior = counts(before.bank.items)[output] ?? 0;
@@ -66,7 +70,7 @@ if (step === 'deposit') {
         }
         return receive.call(this, data);
     };
-    sdk.dispatchAction = async function (action) {
+    sdk.dispatchAction = async function (action: BotAction) {
         if (!injected && action.type === 'useItemOnLoc' && action.locId === 2781) {
             injected = true;
             held = [];
@@ -78,7 +82,7 @@ if (step === 'deposit') {
         }
         return dispatch.call(this, action);
     };
-    sdk.waitForCondition = async function (predicate, timeout, options) {
+    sdk.waitForCondition = async function (predicate: Observation[0], timeout: Observation[1], options: Observation[2]) {
         if (!held || release || !options?.expectedTimeout) return observe.call(this, predicate, timeout, options);
         const began = performance.now();
         try {

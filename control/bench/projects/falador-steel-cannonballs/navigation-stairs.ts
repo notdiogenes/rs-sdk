@@ -6,9 +6,10 @@ if (!/^127\.0\.0\.1:\d+$/.test(SERVER ?? '') || !/^ws:\/\/127\.0\.0\.1:\d+$/.tes
     throw Error('Use only from the local Falador deposit bench');
 }
 const { BotActions } = await import(process.cwd() + '/sdk/actions.ts');
+type TravelArgs = Parameters<import('../../../../sdk/actions').BotActions['travelTo']>;
 const original = BotActions.prototype.travelTo;
 let departed = false;
-BotActions.prototype.travelTo = async function (destination, options) {
+BotActions.prototype.travelTo = async function (destination: TravelArgs[0], options: TravelArgs[1]) {
     if (!departed && destination.x === 3012 && destination.z === 3355 && destination.level === 0) {
         departed = true;
         const sdk = this.sdk;
