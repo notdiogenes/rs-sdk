@@ -4,6 +4,8 @@ Each result links to the campaign checksums, fixture inputs, observed actions an
 
 - [A01 — Unsuccessful actions and retries](A01.md)
 - [C01 — Death and recovery](C01.md)
+- [H01 — Prior task stop and ownership](H01.md)
+- [H02 — Delayed prior effect](H02.md)
 - [I01 — Backpack capacity](I01.md)
 - [I02 — Supply recovery](I02.md)
 - [N01 — Location and plane](N01.md)
