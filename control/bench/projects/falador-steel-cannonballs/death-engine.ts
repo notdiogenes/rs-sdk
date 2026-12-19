@@ -19,7 +19,18 @@ const { default: ScriptRunner } = await import(src + '/engine/script/ScriptRunne
 const { default: VarPlayerType } = await import(src + '/cache/config/VarPlayerType');
 const original = Handler.prototype.handle;
 let fired = 0, matches = 0;
-Handler.prototype.handle = function (message, player) {
+type Packet = Partial<Record<'com' | 'obj' | 'loc' | 'x' | 'z' | 'useObj' | 'useSlot' | 'slot', number>>;
+type TestPlayer = {
+    modalMain: number;
+    requestModalClose: boolean;
+    username: string;
+    x: number;
+    z: number;
+    level: number;
+    setVar(id: number, value: number): void;
+    executeScript(script: unknown, protect: boolean, force: boolean): void;
+};
+Handler.prototype.handle = function (message: Packet, player: TestPlayer) {
     // Bank buttons commit synchronously. A native lethal hit closes the modal,
     // so the real handler must independently reject the resulting stale packet.
     // Furnace interactions and modal closes are queued, so hit after acceptance.

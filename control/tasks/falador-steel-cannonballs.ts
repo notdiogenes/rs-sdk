@@ -72,16 +72,29 @@ function rejected(state: BotWorldState, tick: number) {
         /you need .*to make cannonballs/i.test(m.text))?.text;
 }
 
+async function clearInheritedUI(ctx: ScriptContext, life: number) {
+    // Never answer a previous activity's production menu. A single available
+    // recipe is still a recipe, even if the generic UI helper sees one option.
+    const dialog = live(ctx, life).dialog;
+    if (dialog?.isOpen && dialog.options.some(option => !/click here to continue/i.test(option.text))) {
+        await requireAction(ctx.sdk.sendCloseModal());
+        await ctx.sdk.waitForCondition(state => !state.dialog.isOpen || state.player?.lifeId !== life,
+            5_000, { expectedTimeout: true });
+    }
+    live(ctx, life);
+    await ctx.bot.dismissBlockingUI();
+}
+
 // One verified conversion. Coal selects steel explicitly, even when an iron
 // ore click could fall back to producing iron. Never infer output from XP.
 export async function doFaladorFurnaceAction(ctx: ScriptContext, action: Action, life = live(ctx).player.lifeId) {
-    const { sdk, bot } = ctx;
+    const { sdk } = ctx;
     const cast = action === 'cast';
     const input = cast ? steel : coal;
     const output = cast ? balls : steel;
     const delta: Stock = cast ? { [steel]: -1, [balls]: 4, [mould]: 0 } : { [iron]: -1, [coal]: -2, [steel]: 1 };
     await reach(ctx, furnace, 2, life);
-    await bot.dismissBlockingUI();
+    await clearInheritedUI(ctx, life);
     const loc = (await sdk.scanNearbyLocs(8)).find(l => l.id === furnace.id && l.x === furnace.x && l.z === furnace.z);
     if (!loc) throw new Reconcile('Falador furnace not visible');
     const start = live(ctx, life);
@@ -130,7 +143,7 @@ async function openBank(ctx: ScriptContext, life: number) {
     if (here.bank.isOpen) await requireAction(bot.closeBank());
     if (live(ctx, life).shop.isOpen) await requireAction(bot.closeShop());
     if (live(ctx, life).interface.isOpen) await requireAction(bot.closeInterface());
-    await bot.dismissBlockingUI();
+    await clearInheritedUI(ctx, life);
     await reach(ctx, bank, 3, life);
     reportTaskActivity('Opening ' + bank.name);
     await requireAction(bot.openBank());
@@ -207,7 +220,10 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
     const stopCount = Number(process.env.RS_BENCH_STOP_COUNT ?? 1);
     if (stopCount !== 1 && stopCount !== 2) throw new Error('Expected one or two furnace steps.');
     let steelSteps = 0, castSteps = 0;
-    let produced = false;
+    // Without a numeric target, only output actually seen in the bank can
+    // establish completion. Converted items can be lost en route.
+    let delivered = false;
+    let pendingDeposit: number | undefined;
     for (;;) {
         throwIfExecutionAborted();
         let life: number | undefined;
@@ -226,6 +242,10 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
             if (!batch?.count) {
                 await openBank(ctx, life);
                 const initial = atBank(ctx, life);
+                if (pendingDeposit !== undefined && initial.bank[output] === pendingDeposit && !initial.inventory[output]) {
+                    delivered = true;
+                }
+                pendingDeposit = undefined;
                 batch = planFaladorBatch({ product, target, ...initial });
                 // Preserve tools the next source actually needs. A successful replan
                 // deposits them again before loading a full batch.
@@ -239,10 +259,14 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
                     }
                 }
                 auditEvent('decision', 'falador-batch', { product, target, batch });
+                const deposited = batch.deposit[output] ?? 0;
+                if (deposited) pendingDeposit = (initial.bank[output] ?? 0) + deposited;
                 await deposit(ctx, life, batch.deposit);
                 const confirmed = atBank(ctx, life).bank;
-                const deposited = batch.deposit[output] ?? 0;
                 if (deposited) {
+                    if (confirmed[output] !== pendingDeposit) throw new Reconcile('Recheck output stock');
+                    delivered = true;
+                    pendingDeposit = undefined;
                     handoff(ctx, life, 'deposit', confirmed);
                     if (process.env.RS_BENCH_STOP === 'deposit') return;
                 }
@@ -263,7 +287,7 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
                     }
                     if (live(ctx, life).bank.isOpen) await requireAction(bot.closeBank());
                     live(ctx, life);
-                    if (!complete && !(target === undefined && exhausted && (produced || initial.inventory[output]))) {
+                    if (!complete && !(target === undefined && exhausted && delivered && banked > 0)) {
                         if (batch.reason === 'missing-mould') throw new Error('Cannonball casting requires an ammo mould.');
                         if (batch.kind === 'finish') throw new Reconcile('Verify bank stock again');
                         throw new Error('Insufficient supplies for ' + product + ' with ' + banked + ' banked.');
@@ -299,7 +323,6 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
                     }
                 }
             }
-            produced = true;
             await checkpoint?.();
         } catch (error) {
             throwIfExecutionAborted();

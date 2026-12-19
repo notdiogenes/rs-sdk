@@ -134,6 +134,32 @@ def death_evidence(game, opened, completed):
     return dict(deaths=deaths, firstClose=closes[0], recoveries=recoveries)
 
 
+def retry_evidence(rows, mode, trace):
+    # The SDK checks one frame after its fallback close. If the modal bit clears
+    # later, reconciliation must reopen this same booth before closing it again.
+    require([r['label'] for r in rows[:3]] == ['injected', 'retry', 'dispatch']
+            and rows[0]['accepted'] == (mode == 'accepted') and all(r['open'] for r in rows[:3])
+            and rows[0]['tick'] < rows[1]['tick'] <= rows[2]['tick']
+            and rows[2]['action'] == 'closeModal', 'Expected a dropped close and a real retry')
+    require(all(r['life'] == rows[0]['life'] for r in rows), 'Life changed during close retry')
+    follow = rows[3:]
+    require(len(follow) % 2 == 0, 'Recheck did not close the reopened bank')
+    for i in range(0, len(follow), 2):
+        prev, opened, closed = rows[2+i:5+i]
+        require(opened['label'] == closed['label'] == 'dispatch' and
+                opened['action'] == 'interactLoc' and closed['action'] == 'closeModal'
+                and not opened['open'] and closed['open']
+                and prev['tick'] < opened['tick'] < closed['tick'], 'Unexpected action after close retry')
+        require(any(e['name'] == 'falador-reconcile' and prev['tick'] <= e['tick'] < opened['tick']
+                    and e['message'].startswith('Bank close timeout') for e in trace),
+                'Bank reopened without a recorded late close')
+        require(any(e['kind'] == 'action' and e['name'] == 'interactLoc'
+                    and e['before']['tick'] == opened['tick'] and e['parameters']['locId'] == 2213
+                    and e['parameters']['optionIndex'] == 2 and e['outcome'] == 'dispatched'
+                    for e in trace), 'Expected a real Falador booth recheck')
+    return rows
+
+
 def exercise(game, case, initial):
     fixture = case['fixture']
     mode = fixture['mode']
@@ -178,11 +204,7 @@ def exercise(game, case, initial):
     require(code == 0, f'Finish controller failed, see {log}')
     proof = verify_completion(game, case, log)
     if mode in ('accepted', 'rejected'):
-        require([r['label'] for r in records_] == ['injected', 'retry', 'dispatch']
-                and records_[0]['accepted'] == (mode == 'accepted')
-                and records_[1]['tick'] > records_[0]['tick'] and all(r['open'] for r in records_)
-                and records_[-1]['action'] == 'closeModal', 'Expected a dropped close and a real retry')
-        faults['A01'] = records_
+        faults['A01'] = retry_evidence(records_, mode, shared.events(game))
     elif mode == 'stale':
         cuts = [r for r in records_ if r['label'] != 'dispatch']
         require([r['label'] for r in cuts] == ['held-before', 'released-before', 'held-after', 'released-after']

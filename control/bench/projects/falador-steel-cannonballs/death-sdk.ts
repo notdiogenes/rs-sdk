@@ -13,7 +13,7 @@ function record(state: BotWorldState, action?: string) {
         if (action) throw Error('Dispatch without player state');
         return;
     }
-    const totals = (items: BotWorldState['inventory']) => {
+    const totals = (items: readonly { id: number; count: number }[]) => {
         const stock: Record<number, number> = {};
         for (const { id, count } of items) stock[id] = (stock[id] ?? 0) + count;
         return stock;
@@ -22,8 +22,8 @@ function record(state: BotWorldState, action?: string) {
         tile: [p.worldX, p.worldZ, p.level], bag: totals(state.inventory), worn: totals(state.equipment),
         bank: state.bank.isOpen ? totals(state.bank.items) : undefined, action }));
 }
-prototype.send = function (message) {
-    if (message.type === 'sdk_action') {
+prototype.send = function (message: { type: string; action?: { type: string } }) {
+    if (message.type === 'sdk_action' && message.action) {
         if (!hooked) {
             this.onStateUpdate((state: BotWorldState) => record(state));
             hooked = true;

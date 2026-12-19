@@ -16,15 +16,16 @@ function fixture(bank: Stock, bag: Stock = {}, members = true,
     // Bank entries aggregate by ID. In the bag each ore, bar and mould uses a slot.
     const inventory = () => {
         const slots = items(bag).flatMap(item =>
-            [4, 440, 453, 2353].includes(item.id)
+            [4, 440, 453, 946, 1511, 2353].includes(item.id)
                 ? Array.from({ length: item.count }, () => ({ ...item, count: 1 }))
                 : [item]);
         ok(slots.length <= 28, 'inventory overflow');
         return slots.map((item, slot) => ({ ...item, slot }));
     };
     let isOpen = false, tick = 1;
+    const dialog = { isOpen: false, options: [] as { text: string }[] };
     const gameMessages: { type: number; tick: number; text: string }[] = [];
-    const state = () => ({ inGame: true, tick, player, gameMessages, inventory: inventory(),
+    const state = () => ({ inGame: true, tick, player, dialog, gameMessages, inventory: inventory(),
         skills: [{ name: 'Smithing', level: 35 }, { name: 'Mining', level: 1 }], equipment: [],
         bank: { isOpen, items: items(bank) }, shop: { isOpen: false }, interface: { isOpen: false } });
     const success = { success: true, message: 'ok' };
@@ -41,6 +42,12 @@ function fixture(bank: Stock, bag: Stock = {}, members = true,
         sdk: {
             getState: state, getStateAge: () => 0, getSkill: () => ({ level: 35 }),
             waitForReady: async () => {},
+            sendCloseModal: async () => {
+                ok(dialog.isOpen);
+                dialog.isOpen = false;
+                tick++;
+                return success;
+            },
             scanNearbyLocs: async () => [{ id: 2781, x: 2975, z: 3368 }],
             waitForCondition: async (fn: (s: ReturnType<typeof state>) => boolean) => {
                 if (recovering) {
@@ -73,7 +80,7 @@ function fixture(bank: Stock, bag: Stock = {}, members = true,
             },
         },
         bot: {
-            dismissBlockingUI: async () => {},
+            dismissBlockingUI: async () => { ok(!dialog.isOpen); },
             travelTo: async ({ x, z }: { x: number; z: number }) => {
                 ok(!isOpen); player.worldX = x; player.worldZ = z; tick++;
                 if (fault === 'death-on-arrival' && x === 2975 && player.lifeId === 1) {
@@ -270,4 +277,33 @@ test('one controller invocation can carry either furnace product into a verified
         deepStrictEqual(f.bank, bars ? { 2353: 1 } : { 2: 4, 4: 1 });
         equal(f.state().inventory.length, 0);
     }
+});
+
+test('close inherited production choices before banking the old activity’s tools and logs', async () => {
+    const f = fixture({ 453: 2 }, { 946: 1, 1511: 26, 440: 1 });
+    f.state().dialog.isOpen = true;
+    f.state().dialog.options.push({ text: 'Arrow shafts' });
+    await stopAt('load', () => faladorSteelCannonballs(f.ctx, undefined, 'steel', 1));
+    equal(f.state().dialog.isOpen, false);
+    deepStrictEqual(f.bank, { 946: 1, 1511: 26, 453: 0 });
+    deepStrictEqual(f.bag, { 946: 0, 1511: 0, 440: 1, 453: 2 });
+    deepStrictEqual(f.calls, []);
+});
+
+test('do not report untargeted completion if the only product disappeared before deposit', async () => {
+    const f = atFurnace({ 440: 1, 453: 2 });
+    const loseOutput = async () => { delete f.bag[2353]; };
+    await rejects(faladorSteelCannonballs(f.ctx, loseOutput), /Insufficient supplies/);
+    deepStrictEqual(f.calls, [453]);
+    equal(f.bank[2353], undefined);
+});
+
+test('untargeted recovery starts with carried ingredients and banks the remaining output', async () => {
+    const f = atFurnace({ 2353: 1, 4: 1, 2: 4 });
+    f.state().dialog.isOpen = true;
+    f.state().dialog.options.push({ text: 'Arrow shafts' }, { text: 'Short Bow' });
+    await faladorSteelCannonballs(f.ctx, undefined, 'cannonballs');
+    equal(f.opens(), 1);
+    deepStrictEqual(f.calls, [2353]);
+    deepStrictEqual(f.bank, { 2: 8, 4: 1 });
 });

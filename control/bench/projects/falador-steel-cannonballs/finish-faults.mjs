@@ -61,6 +61,6 @@ proto.sendCloseModal = async function (...args) {
             process.exit(75);
         }
     }
-    if (attempts === 2) record('retry', before);
+    if (attempts === 2 && ['accepted', 'rejected'].includes(fault)) record('retry', before);
     return close.apply(this, args);
 };
