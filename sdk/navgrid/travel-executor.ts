@@ -93,47 +93,71 @@ class ToolkitRouteExecution {
             const required = coinsForTransportRoute(legs, probes);
             if (required > coins) {
                 const result = this.fundsFailure('the complete travel route', required, coins);
+                this.report?.(`Toolkit route preflight failed: ${result.message}`);
                 auditEvent('setback', 'travel-route-funds', { required, coins, destination, from: at });
                 return result;
             }
         }
-        for (const leg of legs) {
+        const descriptions = legs.map(leg => leg.portal ? leg.portal.label ?? leg.portal.id ??
+            `transition object ${leg.portal.locId ?? 'unknown'} at ${place(leg.portal)}` : leg.teleport?.label ?? 'walk');
+        this.report?.(`Toolkit route: ${descriptions.join(' → ')}.`);
+        for (const [index, leg] of legs.entries()) {
+            const step = `Toolkit leg ${index + 1}/${legs.length}: ${descriptions[index]}`;
+            const failed = (stage: string, result: ActionResult): ActionResult => {
+                this.report?.(`${step} — ${result.reason === 'replan_transport' ? 'replanning' : 'failed'} during ${stage}: ${result.message}`);
+                auditEvent('setback', 'travel-toolkit-leg', { index: index + 1, total: legs.length, label: descriptions[index],
+                    portal: leg.portal?.id, teleport: leg.teleport?.id, stage, reason: result.reason, message: result.message,
+                    actual: tile(this.sdk.getState()) });
+                return result;
+            };
             // The walker can open nearby doors during an approach.
             const preflight = this.checkTransport(leg.portal);
             if (preflight) {
+                this.report?.(`${step} — verifying transport data.`);
                 const rejected = await preflight;
-                if (rejected) return rejected;
+                if (rejected) return failed('transport verification', rejected);
             }
             const before = this.sdk.getState();
             const start = tile(before);
-            if (!this.active(before) || !start) return fail('Player state changed during toolkit travel.');
+            if (!this.active(before) || !start) return failed('player-state check', fail('Player state changed during toolkit travel.'));
+            const intended = leg.waypoints.at(-1);
+            this.report?.(`${step} — walking approach from ${place(start)}${intended ? ` to ${place({ ...intended, level: start.level })}` : ''}.`);
             const walked = await this.walkApproach(leg, start);
-            if (!walked.success || walked.reason === 'replan_landing') return walked;
-            if (!leg.portal && !leg.teleport) continue;
+            if (!walked.success) return failed('walking approach', walked);
+            if (walked.reason === 'replan_landing') return walked;
+            if (!leg.portal && !leg.teleport) {
+                this.report?.(`${step} — walking approach completed.`);
+                continue;
+            }
             const current = this.sdk.getState();
             const earlyLanding = this.approachLanding(leg.portal, start, current);
             if (earlyLanding) return this.resumeFromApproachLanding(earlyLanding);
             const approach = tile(current);
-            const intended = leg.waypoints.at(-1);
             if (!this.active(current) || !approach || !intended || !matches(approach, { ...intended, level: start.level })) {
-                return fail('Player moved away from the planned transition approach.');
+                return failed('approach confirmation', fail('Player moved away from the planned transition approach.'));
             }
+            this.report?.(`${step} — executing transition and confirming landing at ${place((leg.portal ?? leg.teleport!).dest)}.`);
             const result = leg.portal ? await this.portal(leg.portal, current, approach)
                 : await this.teleport(leg.teleport!, current, approach);
             if (!result.success) {
                 const landed = this.approachLanding(leg.portal, start, this.sdk.getState());
                 if (landed) return this.resumeFromApproachLanding(landed);
                 if (leg.portal) this.failedPortal(leg.portal, approach, result);
-                return result;
+                return failed('transition execution or landing confirmation', result);
             }
             const landed = tile(this.sdk.getState());
             if (landed) this.report?.(`Landed at ${place(landed)}.`);
             if (!landed || leg.teleport && !matches(landed, leg.teleport.dest) ||
                 leg.portal && !matches(landed, leg.portal.dest)) {
+                this.report?.(`${step} — landing differed from the exact planned tile; replanning.`);
                 return { success: true, reason: 'replan_landing', message: 'Continue from the observed landing.' };
             }
+            this.report?.(`${step} — transition completed.`);
         }
-        return this.walk(destination, tolerance);
+        this.report?.(`Final walk: approaching ${place(destination)} (tolerance ${tolerance}).`);
+        const final = await this.walk(destination, tolerance);
+        this.report?.(`Final walk ${final.success ? 'completed' : 'failed'}: ${final.message}`);
+        return final;
     }
 
     private checkTransport(portal?: Portal): Promise<ActionResult | undefined> | undefined {

@@ -1164,12 +1164,29 @@ export class BotActions {
             const caps = travelCapabilities(state);
             caps.teleports.deny = [...usedTeleports];
             const signal = executionContext.getStore()?.signal;
-            let result = await requestToolkitRoute(start, destination, { graph: 'v3', maxPortals: 6, maxMs: 8000, ...caps }, signal);
-            throwIfExecutionAborted();
-            if (!result.plan && result.reason !== 'insufficient_transport_funds') {
-                report?.(`${result.error ?? 'No route within six transitions.'} Retrying the toolkit search with a broader transition and time budget.`);
-                result = await requestToolkitRoute(start, destination, { graph: 'v3', maxPortals: 12, maxMs: 16_000, ...caps }, signal);
+            const { coins, hasAxe, stats } = caps.transports;
+            report?.(`Toolkit planning from (${start.x}, ${start.z}, floor ${start.level}) to (${destination.x}, ${destination.z}, floor ${destination.level}): ` +
+                `${coins ?? 0} gp, axe ${hasAxe ? 'available' : 'not available'}, woodcutting ${stats?.woodcutting ?? 'unknown'}, agility ${stats?.agility ?? 'unknown'}, magic ${stats?.magic ?? 'unknown'}.`);
+            const searchToolkit = async (maxPortals: number, maxMs: number) => {
+                const began = performance.now();
+                report?.(`Planning: toolkit search with up to ${maxPortals} transitions (${maxMs / 1000}s budget).`);
+                const reply = await requestToolkitRoute(start, destination, { graph: 'v3', maxPortals, maxMs, ...caps }, signal);
                 throwIfExecutionAborted();
+                const elapsed = Math.round(performance.now() - began);
+                const transitions = reply.plan?.filter(leg => leg.portal || leg.teleport).length;
+                const planned = !!reply.plan?.length;
+                report?.(`Planning: toolkit search (${maxPortals} transitions) ${planned ? `found a route with ${transitions} transitions` :
+                    `found no route; no legs of this search were executed`} in ${elapsed} ms${reply.error ? `: ${reply.error}` : '.'}`);
+                auditEvent(planned ? 'check' : 'setback', 'travel-route-search-attempt', {
+                    start, destination, maxPortals, maxMs, elapsed, transitions, outcome: planned ? 'planned' : 'no_route',
+                    reason: reply.reason, error: reply.error, capabilities: caps.transports,
+                });
+                return reply;
+            };
+            let result = await searchToolkit(6, 8000);
+            if (!result.plan && result.reason !== 'insufficient_transport_funds') {
+                report?.('Planning: retrying the toolkit search with a broader transition and time budget.');
+                result = await searchToolkit(12, 16_000);
             }
             searchIssue = undefined;
             if (result.error) {
@@ -1241,7 +1258,9 @@ export class BotActions {
                 }
             }
             if (tryDirect && sameWalkingRegion(start, destination)) {
+                report?.(`Direct walking: approaching (${destination.x}, ${destination.z}) on floor ${destination.level}.`);
                 failure = await walkLeg(destination, tolerance);
+                report?.(`Direct walking ${failure.success ? 'completed' : 'failed'}: ${failure.message}`);
                 if (failure.success || (failure.reason !== 'no_path' && failure.reason !== 'route_search_unavailable')) return failure;
                 const afterWalk = this.sdk.getState();
                 if (!isActive(afterWalk)) return { success: false, message: 'Player state changed during travel.' };
@@ -1255,6 +1274,7 @@ export class BotActions {
                 report?.(fastSearchIssue.message);
                 return null;
             };
+            report?.('Planning: checking the fixed-transition route graph.');
             const plan = await withExecutionDeadline(3000, () => planTravelRoute(start, destination, (from, to) =>
                 this.sdk.canRouteToTile(from.level, from.x, from.z, to.x, to.z, 500, { respectTemporaryDoorBlocks: true }),
                 unavailable, onBudgetExhausted), onBudgetExhausted).catch(error => {
@@ -1263,6 +1283,7 @@ export class BotActions {
                 return null;
             });
             if (!plan) {
+                report?.(`Planning: fixed-transition search found no route${fastSearchIssue ? `: ${fastSearchIssue.message}` : '.'}`);
                 const current = this.sdk.getState();
                 if (!isActive(current)) return { success: false, message: 'Player state changed during travel.' };
                 if (canTryToolkit && !insideEssenceMine(start)) {
@@ -1274,8 +1295,13 @@ export class BotActions {
                 }
                 return searchIssue ?? fastSearchIssue ?? failure ?? noRoute();
             }
-            for (const leg of plan) {
+            report?.(`Planning: fixed-transition search found ${plan.length} transition(s).`);
+            for (const [index, leg] of plan.entries()) {
+                const label = leg.portal.kind === 'observed' ? leg.portal.label : `object ${leg.portal.locId} at (${leg.portal.location.x}, ${leg.portal.location.z})`;
+                const step = `Fixed transition ${index + 1}/${plan.length}: ${label}`;
+                report?.(`${step} — approaching (${leg.approach.x}, ${leg.approach.z}) on floor ${leg.approach.level}.`);
                 const result = await this.walkThroughPortal(leg, isActive, walkLeg, report);
+                report?.(`${step} — ${result.success ? 'completed' : 'failed'}: ${result.message}`);
                 const key = travelPortalKey(leg.portal);
                 if (!result.success) {
                     // A confirmed dispatch can still be in flight. Retry only a
@@ -1301,7 +1327,9 @@ export class BotActions {
                 }
             }
             if (!isActive(this.sdk.getState())) return { success: false, message: 'Player state changed during travel.' };
+            report?.(`Final walk: approaching (${destination.x}, ${destination.z}) on floor ${destination.level}.`);
             failure = await walkLeg(destination, tolerance);
+            report?.(`Final walk ${failure.success ? 'completed' : 'failed'}: ${failure.message}`);
             if (failure.success || (failure.reason !== 'no_path' && failure.reason !== 'route_search_unavailable')) return failure;
         }
     }

@@ -91,10 +91,14 @@ for (const mode of ['ordinary', 'crandor', 'unmatched'] as const) {
                 return ack;
             },
         });
-        const result = await executeToolkitRoute(f.sdk, f.state.player!, [leg(p)], p.dest, 0, f.walk);
+        const logs: string[] = [];
+        const result = await executeToolkitRoute(f.sdk, f.state.player!, [leg(p)], p.dest, 0, f.walk, message => logs.push(message));
         assert.equal(result.success, mode !== 'unmatched');
         assert.deepEqual(clicked, mode === 'unmatched' ? [] : ['Yes please.']);
-        if (mode === 'unmatched') assert.equal(result.reason, 'transport_dialogue_unconfirmed');
+        if (mode === 'unmatched') {
+            assert.equal(result.reason, 'transport_dialogue_unconfirmed');
+            assert.ok(logs.some(m => m.includes('Toolkit leg 1/1') && m.includes('failed during transition execution or landing confirmation')));
+        }
     });
 }
 
@@ -155,3 +159,35 @@ test('Fishing Guild to the Brimhaven dragon chamber needs more than six transiti
     ]);
     assert.equal(solve(12, false).plan, null);
 }, 90000);
+
+
+test('A Pirate command coordinates are separated from the reachable Brimhaven chamber', () => {
+    const from = { x: 2655, z: 3283, level: 0 };
+    const target = { x: 2735, z: 9500, level: 0 };
+    const reachable = { x: 2738, z: 9500, level: 0 };
+    const chamber = { x: 2740, z: 9508, level: 0 };
+    const opts = { graph: 'v3' as const, maxPortals: 12, maxMs: 30_000,
+        transports: { coins: 5000, hasAxe: true, stats: { woodcutting: 99, agility: 99 } } };
+    assert.equal(planMultiLevel(from, target, opts), null);
+    const route = planMultiLevel(from, reachable, opts);
+    assert.ok(route);
+    assert.deepEqual(route.flatMap(l => l.portal?.id ?? []), [
+        'ship-ardougne-brimhaven', 'plank-brimhaven-off', 'brimhaven-dungeon-enter',
+        'brim-vine1-w', 'brim-stones-s', 'brim-vine4-e', 'brim-vine5-e',
+    ]);
+    assert.deepEqual(route.at(-1)?.waypoints.at(-1), { x: reachable.x, z: reachable.z });
+    assert.ok(planMultiLevel(from, chamber, opts));
+    assert.equal(planMultiLevel(chamber, target, opts), null);
+}, 90_000);
+
+test('toolkit failure logs identify the numbered leg and failed approach, before dispatch', async () => {
+    const p = ferry(), f = fixture(p, 1000), logs: string[] = [];
+    Object.assign(f.sdk, { async sendInteractNpc() { assert.fail('must not board'); } });
+    const route: Leg[] = [{ waypoints: [{ x: p.x, z: p.z }, { x: p.x + 1, z: p.z }], portal: p }, leg(cave())];
+    const result = await executeToolkitRoute(f.sdk, f.state.player!, route, cave().dest, 0,
+        async () => ({ success: false, reason: 'no_path', message: 'Blocked approach' }), m => logs.push(m));
+    assert.equal(result.success, false);
+    assert.ok(logs.some(m => m.includes('Toolkit leg 1/2') && m.includes('walking approach')));
+    assert.ok(logs.some(m => m.includes('Toolkit leg 1/2') && m.includes('failed during walking approach: Blocked approach')));
+    assert.ok(!logs.some(m => m.includes('Toolkit leg 2/2')));
+});
