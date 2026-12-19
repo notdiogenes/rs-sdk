@@ -1,4 +1,84 @@
-# Steel checkpoint
+# Falador · steel
+
+Consume one iron ore and two coal to make one steel bar.
+
+Dependent pairs include `load--steel`, `steel--steel`, `steel--cast`, `steel--deposit`. Each pair requires current qualification of its parent checkpoints.
+
+## [3449b2a7](https://github.com/notdiogenes/rs-sdk/commit/3449b2a79d5eaab4a72b0b9e78dfd392539546c2) · interrupted
+
+[Run 169827105511034](../evidence/steel-169827105511034.json) · The operator stopped the campaign after a travel deadlock. Six of eleven fixtures produced passing receipts. One fixture was interrupted and four never started. The runner wrote no summary. No fresh credit.
+
+Scope digest `a86bed58bf4b14fb75baf9e353668db916b4283d944905bd9341f4a531dd912a`.
+
+Unstarted fixtures — `repeat-0-free` (seed `22638050258483`), `death-partial` (seed `16375914284839`), `death-twice` (seed `237507684813249`), `action-interrupt-steel` (seed `181138564156703`).
+
+### death-empty · Interrupted attempt
+
+[C01](../test-reports/C01.md) · [I02](../test-reports/I02.md) · [Run 169827105511034](../evidence/steel-169827105511034.json) · Seed `3179687405749`
+
+Trigger death with no replacement recipe banked. Require a new supply source and completed conversion. Eight walk requests toward (3053, 3302) failed at ticks 1269, 1273, 1281, 1297, 1329, 1393, 1521 and 1649. The last recorded frame at tick 1672 was still on tile (3053, 3283, 0) on life 2. The player carried one iron ore, two coal and a bronze pickaxe. No smelting handoff or saved-state verification followed. The underlying reason for the failed walks is [information not in sources].
+
+The tests use seeded gameplay. Injected faults are synthetic. The checks and recorded events below refer to the normal controller.
+
+[Controller](https://github.com/notdiogenes/rs-sdk/blob/3449b2a79d5eaab4a72b0b9e78dfd392539546c2/control/tasks/falador-steel-cannonballs.ts) · [action_faults.py](https://github.com/notdiogenes/rs-sdk/blob/3449b2a79d5eaab4a72b0b9e78dfd392539546c2/control/bench/projects/falador-steel-cannonballs/action_faults.py) · [faults.py](https://github.com/notdiogenes/rs-sdk/blob/3449b2a79d5eaab4a72b0b9e78dfd392539546c2/control/bench/projects/falador-steel-cannonballs/faults.py) · [standard.py](https://github.com/notdiogenes/rs-sdk/blob/3449b2a79d5eaab4a72b0b9e78dfd392539546c2/control/bench/projects/falador-steel-cannonballs/standard.py) · [stock_cases.py](https://github.com/notdiogenes/rs-sdk/blob/3449b2a79d5eaab4a72b0b9e78dfd392539546c2/control/bench/projects/falador-steel-cannonballs/stock_cases.py)
+
+### repeat-1-free · Diagnostic pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 169827105511034](../evidence/steel-169827105511034.json) · Seed `173208210080288` · 26.4 s
+
+The furnace fixture used steel with no numeric target. Bank contents — empty. Bag contents — 9 iron ore, 18 coal. Start with 1 free slots and verify the planned stock and capacity after steel. Observed steel at tick 14. The controller used item 453 on furnace 2781 at tick 9. Free slots changed from 1 to 3. Smithing XP changed from 7345 to 7782. Reload verified an empty bank and 1 steel bar, 8 iron ore, 16 coal in the bag. Reloaded Smithing XP was 7782.
+
+### item-2353-smelt · Diagnostic pass
+
+[I02](../test-reports/I02.md) · [Run 169827105511034](../evidence/steel-169827105511034.json) · Seed `190871608206955` · 34.34 s
+
+The furnace fixture used cannonballs with no numeric target. Bank contents — empty. Bag contents — 1 iron ore, 2 coal, 1 ammo mould. Obtain 1 steel bar from the declared source `smelt` and verify the next handoff. Observed steel at tick 16. The controller used item 453 on furnace 2781 at tick 10. The `smelt` source supplied 1 steel bar. Reload verified an empty bank and 1 steel bar, 1 ammo mould in the bag.
+
+### clean · Diagnostic pass
+
+[clean](../test-reports/clean.md) · [Run 169827105511034](../evidence/steel-169827105511034.json) · Seed `171354425914523` · 32.89 s
+
+The furnace fixture used steel with no numeric target. Bank contents — empty. Bag contents — 1 iron ore, 2 coal. Verify steel against the declared inventory and bank changes, then check persistence. Observed steel at tick 21. The controller used item 453 on furnace 2781 at tick 15. Reload verified an empty bank and 1 steel bar in the bag.
+
+### death-full · Diagnostic pass
+
+[C01](../test-reports/C01.md) · [I02](../test-reports/I02.md) · [Run 169827105511034](../evidence/steel-169827105511034.json) · Seed `262298689808391` · 153.34 s
+
+The furnace fixture used steel with no numeric target. Bank contents — 1 iron ore, 2 coal. Bag contents — 1 iron ore, 2 coal. Starting equipment — 1 bronze pickaxe. Trigger death with a complete replacement recipe banked. Require a fresh load and successful conversion. Observed steel at tick 304. The controller used item 453 on furnace 2781 at tick 290. The `bank` source supplied 2 coal. Death at tick 18 preceded respawn at tick 24. Items lost — 1 iron ore, 2 coal. Reload verified an empty bank and 1 steel bar in the bag.
+
+### action-retry-steel · Diagnostic pass
+
+[A01](../test-reports/A01.md) · [Run 169827105511034](../evidence/steel-169827105511034.json) · Seed `235919467485778` · 52.13 s
+
+The furnace fixture used steel with no numeric target. Bank contents — empty. Bag contents — 1 iron ore, 2 coal. Exercise steel action 1. Accept one action without applying it, then reject the next attempt. Require advancing ticks and unchanged stock until a real dispatch. Observed steel at tick 55. The controller used item 453 on furnace 2781 at tick 50. The action log recorded no-effect at tick 18, rejection at tick 49, forward at tick 50. Reload verified an empty bank and 1 steel bar in the bag.
+
+### action-stale-steel · Diagnostic pass
+
+[R02](../test-reports/R02.md) · [Run 169827105511034](../evidence/steel-169827105511034.json) · Seed `168118109273900` · 50.12 s
+
+The furnace fixture used steel with no numeric target. Bank contents — empty. Bag contents — 1 iron ore, 2 coal. Exercise steel action 1. Hold a frame before the action and again in flight. Verify that no dispatch uses stale information. Observed steel at tick 70. The controller used item 453 on furnace 2781 at tick 44. The action log recorded freeze at tick 18, stale at tick 18, fresh at tick 44, forward at tick 44, freeze at tick 44, stale at tick 44, fresh at tick 70. Reload verified an empty bank and 1 steel bar in the bag.
+
+## Applicability
+
+| Scenario | Applicability |
+| --- | --- |
+| A01 | Required |
+| C01 | Required |
+| D01 | Uses item-on-furnace or bank controls directly. No dialogue choice is required. |
+| H01 | Entry is the active furnace cycle or carried output, not a switch from another task. |
+| H02 | Task ownership does not switch here. Test late work where a new bank load begins. |
+| I01 | Required |
+| I02 | Required |
+| N01 | Start with the carried recipe at the furnace and stop at the conversion. The normal route has no walking leg here. Travel is tested at the bank transitions. |
+| N02 | Start with the carried recipe at the furnace and stop at the conversion. The normal route has no walking leg here. Travel is tested at the bank transitions. |
+| Q01 | This activity has no journal transition or quest reward. |
+| R01 | Required |
+| R02 | Required |
+| S01 | Required |
+| T01 | The Falador furnace and bank booths are static and not depleted by another player. |
+| V01 | No worker checkout or data installation occurs at this checkpoint. Validate those at Fleet Desk launch. |
+
+## Earlier diagnostics
 
 Use coal on furnace 2781 with one iron and two coal at Smithing 30. Check for an actual bar before counting progress. The [controller](../../../../tasks/falador-steel-cannonballs.ts) digest was `7388d97e0f4fae8721d8c4528cc0cca7e3d3eb293949f201990694c91c7b5f9b`. Fresh qualification remains pending.
 
