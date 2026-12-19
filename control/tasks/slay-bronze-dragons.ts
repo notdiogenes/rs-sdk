@@ -144,6 +144,7 @@ export async function slayBronzeDragons(ctx: ScriptContext) {
     }
     let assignment = await task();
     if (!assignment.remaining) return;
+    process.env.NAV_TELEPORTS = '0';
     for (;;) {
         reportTaskActivity('Preparing for bronze dragons');
         const prepared = shield() && teleportRunes() && count(food) >= 14 && count(potion) >= 2 &&
@@ -158,6 +159,15 @@ export async function slayBronzeDragons(ctx: ScriptContext) {
         }
         const start = player();
         if (start.worldX >= 3140 && start.worldX <= 3270 && start.worldZ >= 9536 && start.worldZ < 9600) await escape();
+        const surface = player();
+        if (surface.worldX >= 3170 && surface.worldX <= 3260 && surface.worldZ >= 3400 && surface.worldZ <= 3450 && count(/^air rune$/i) >= 8 && count(/^law rune$/i) >= 2) {
+            await sdk.waitForTicks(5);
+            const sent = await sdk.sendClickComponent(Spells.CAMELOT_TELEPORT);
+            if (sent.success) {
+                const landed = await sdk.waitForCondition(s => !!s.player && s.player.worldX >= 2750 && s.player.worldX <= 2765 && s.player.worldZ >= 3470 && s.player.worldZ <= 3485, 12000, {expectedTimeout:true});
+                auditEvent('check','bronze-camelot-teleport',{outcome:landed?'complete':'unconfirmed',state:auditFrame(sdk.getState())});
+            }
+        }
         reportTaskActivity('Travelling to bronze dragons with protection');
         await guardedTravel(2683,3272);
         await guardedTravel(2772,3234);
