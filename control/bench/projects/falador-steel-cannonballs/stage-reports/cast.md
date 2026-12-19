@@ -227,3 +227,71 @@ The [fixture](../standard.py) used seed 260591976951590. Four cannonballs and th
 [Zero-effect and rejected actions](../test-reports/A01.md) · [Recipe probes](../evidence/furnace-probes.json)
 
 [Death and replacement run](../evidence/cast-death.md)
+
+## [77355f07](https://github.com/notdiogenes/rs-sdk/commit/77355f07c792a30002f84caa76e3a577d7eb2229) · pass
+
+[Run 269869165673087](../evidence/cast-269869165673087.json) recorded 10 passes, 0 expected blocks, 0 failures and 0 incomplete cases. Fresh gate credit 10.
+
+Scope digest `ae72b27565ca668a8eabe36b3b7091aa816f60c5fd25a633aef9da4a001b572f`.
+
+[Suite](https://github.com/notdiogenes/rs-sdk/blob/77355f07c792a30002f84caa76e3a577d7eb2229/control/bench/projects/falador-steel-cannonballs/suite.json) · [Controller](https://github.com/notdiogenes/rs-sdk/blob/77355f07c792a30002f84caa76e3a577d7eb2229/control/tasks/falador-steel-cannonballs.ts)
+
+### clean · Fresh pass
+
+[clean](../test-reports/clean.md) · [Run 269869165673087](../evidence/cast-269869165673087.json) · Seed `169910679895797` · 23.16 s
+
+Start furnace for cannonballs, target untargeted. Bag 1 × item 2353, 1 × item 4. Bank empty. Fixture group/mode `clean`. cast at tick 20; checks handoff-1. Reloaded bag 4 × item 2, 1 × item 4, bank empty.
+
+### death-full · Fresh pass
+
+[C01](../test-reports/C01.md) · [I02](../test-reports/I02.md) · [Run 269869165673087](../evidence/cast-269869165673087.json) · Seed `14340220177010` · 126.42 s
+
+Start furnace for cannonballs, target untargeted. Bag 1 × item 2353, 1 × item 4. Bank 1 × item 2353, 1 × item 4. Fixture group/mode `full`. cast at tick 287; checks handoff-1, native-death, source-bank, required-items. Reloaded bag 1 × item 4, 4 × item 2, bank empty. Fault proof `{"C01":[{"dispatched":{"tick":7,"life":1,"dead":false,"hp":10,"tile":[2974,3368,0],"bag":{"4":1,"2353":1},"worn":{"1265":1},"action":"useItemOnLoc"},"dead":{"tick":9,"life":1,"dead":true,"hp":0,"tile":[2974,3368,0],"bag":{"4":1,"2353":1},"worn":{"1265":1}},"respawn":{"tick":15,"life":2,"dead":false,"hp":10,"tile":[3222,3220,0],"bag":{},"worn":{}},"engine":{"tick":13,"attempt":1,"item":2353,"skull":true,"tile":[2974,3368,0],"modal":-1,"furnace":2781,"slot":0},"lost":{"4":1,"2353":1}}],"I02":{"4":1,"2353":1}}`.
+
+### death-partial · Fresh pass
+
+[C01](../test-reports/C01.md) · [I02](../test-reports/I02.md) · [Run 269869165673087](../evidence/cast-269869165673087.json) · Seed `161133510099794` · 129.44 s
+
+Start furnace for cannonballs, target untargeted. Bag 1 × item 2353, 1 × item 4, 2 × item 1163. Bank 1 × item 4. Fixture group/mode `partial`. cast at tick 291; checks handoff-1, native-death, source-bank, required-items. Reloaded bag 1 × item 4, 4 × item 2, bank 2 × item 1163. Fault proof `{"C01":[{"dispatched":{"tick":8,"life":1,"dead":false,"hp":10,"tile":[2974,3368,0],"bag":{"4":1,"1163":2,"2353":1},"worn":{},"action":"useItemOnLoc"},"dead":{"tick":10,"life":1,"dead":true,"hp":0,"tile":[2974,3368,0],"bag":{"4":1,"1163":2,"2353":1},"worn":{}},"respawn":{"tick":16,"life":2,"dead":false,"hp":10,"tile":[3219,3219,0],"bag":{"1163":2,"2353":1},"worn":{}},"engine":{"tick":13,"attempt":1,"item":2353,"skull":false,"tile":[2974,3368,0],"modal":-1,"furnace":2781,"slot":0},"lost":{"4":1}}],"I02":{"4":1}}`.
+
+### death-twice · Fresh pass
+
+[C01](../test-reports/C01.md) · [Run 269869165673087](../evidence/cast-269869165673087.json) · Seed `44496677706154` · 227.79 s
+
+Start furnace for cannonballs, target untargeted. Bag 1 × item 2353, 1 × item 4. Bank empty. Fixture group/mode `twice`. cast at tick 535; checks handoff-1, native-death. Reloaded bag 4 × item 2, 1 × item 4, bank empty. Fault proof `{"C01":[{"dispatched":{"tick":9,"life":1,"dead":false,"hp":10,"tile":[2974,3368,0],"bag":{"4":1,"2353":1},"worn":{},"action":"useItemOnLoc"},"dead":{"tick":11,"life":1,"dead":true,"hp":0,"tile":[2974,3368,0],"bag":{"4":1,"2353":1},"worn":{}},"respawn":{"tick":17,"life":2,"dead":false,"hp":10,"tile":[3221,3218,0],"bag":{"4":1,"2353":1},"worn":{}},"engine":{"tick":16,"attempt":1,"item":2353,"skull":false,"tile":[2974,3368,0],"modal":-1,"furnace":2781,"slot":0},"lost":{}},{"dispatched":{"tick":265,"life":2,"dead":false,"hp":10,"tile":[2976,3367,0],"bag":{"4":1,"2353":1},"worn":{},"action":"useItemOnLoc"},"dead":{"tick":267,"life":2,"dead":true,"hp":0,"tile":[2977,3367,0],"bag":{"4":1,"2353":1},"worn":{}},"respawn":{"tick":273,"life":3,"dead":false,"hp":10,"tile":[3221,3217,0],"bag":{"4":1,"2353":1},"worn":{}},"engine":{"tick":272,"attempt":2,"item":2353,"skull":false,"tile":[2975,3367,0],"modal":-1,"furnace":2781,"slot":0},"lost":{}}]}`.
+
+### action-retry-cast · Fresh pass
+
+[A01](../test-reports/A01.md) · [Run 269869165673087](../evidence/cast-269869165673087.json) · Seed `207612295346591` · 34.73 s
+
+Start furnace for cannonballs, target untargeted. Bag 1 × item 2353, 1 × item 4. Bank empty. Fixture group/mode `action`. cast at tick 53; checks handoff-1, action-recovery. Reloaded bag 4 × item 2, 1 × item 4, bank empty. Fault proof `{"A01":{"schedule":{"mode":"retry","step":"cast","occurrence":1},"observations":[{"event":"no-effect","tick":9,"life":1,"tile":[2974,3368,0],"bag":{"4":1,"2353":1},"bank":null,"xp":10847,"type":"useItemOnLoc"},{"event":"rejection","tick":41,"life":1,"tile":[2974,3368,0],"bag":{"4":1,"2353":1},"bank":null,"xp":10847,"type":"useItemOnLoc"},{"event":"forward","tick":42,"life":1,"tile":[2974,3368,0],"bag":{"4":1,"2353":1},"bank":null,"xp":10847,"type":"useItemOnLoc","age":28}]}}`.
+
+### death-empty · Fresh pass
+
+[C01](../test-reports/C01.md) · [I02](../test-reports/I02.md) · [Run 269869165673087](../evidence/cast-269869165673087.json) · Seed `168212233039500` · 563.11 s
+
+Start bank for cannonballs, target 4. Bag 1 × item 2353, 1 × item 4. Bank empty. Fixture group/mode `empty`. cast at tick 1376; checks native-death, handoff-1, source-replacement, required-items. Reloaded bag 1 × item 4, 4 × item 2, bank 1 × item 3, 1 × item 1265. Fault proof `{"C01":[{"dispatched":{"tick":37,"life":1,"dead":false,"hp":10,"tile":[2976,3367,0],"bag":{"4":1,"2353":1},"worn":{"1265":1},"action":"useItemOnLoc"},"dead":{"tick":39,"life":1,"dead":true,"hp":0,"tile":[2977,3367,0],"bag":{"4":1,"2353":1},"worn":{"1265":1}},"respawn":{"tick":45,"life":2,"dead":false,"hp":10,"tile":[3222,3218,0],"bag":{},"worn":{}},"engine":{"tick":45,"attempt":1,"item":2353,"skull":true,"tile":[2975,3367,0],"modal":-1,"furnace":2781,"slot":0},"lost":{"4":1,"2353":1}}],"I02":{"4":1,"2353":1}}`.
+
+### repeat-0-free · Fresh pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 269869165673087](../evidence/cast-269869165673087.json) · Seed `138756519282434` · 19.83 s
+
+Start furnace for cannonballs, target untargeted. Bag 27 × item 2353, 1 × item 4. Bank empty. Fixture group/mode `stock`. cast at tick 20; checks handoff-1, slot-and-stock. Reloaded bag 4 × item 2, 26 × item 2353, 1 × item 4, bank empty. Fault proof `{"I01":{"freeSlots":0,"start":{"2353":27,"4":1},"initialBank":{},"final":{"2":4,"2353":26,"4":1},"endSlots":0,"xpBefore":10847,"xpAfter":11784,"ticks":[20]},"S01":{"freeSlots":0,"start":{"2353":27,"4":1},"initialBank":{},"final":{"2":4,"2353":26,"4":1},"endSlots":0,"xpBefore":10847,"xpAfter":11784,"ticks":[20]}}`.
+
+### action-stale-cast · Fresh pass
+
+[R02](../test-reports/R02.md) · [Run 269869165673087](../evidence/cast-269869165673087.json) · Seed `68732264765665` · 36.09 s
+
+Start furnace for cannonballs, target untargeted. Bag 1 × item 2353, 1 × item 4. Bank empty. Fixture group/mode `action`. cast at tick 61; checks handoff-1, action-recovery. Reloaded bag 4 × item 2, 1 × item 4, bank empty. Fault proof `{"R02":{"schedule":{"mode":"stale","step":"cast","occurrence":1},"observations":[{"event":"freeze","tick":8,"life":1,"tile":[2974,3368,0],"bag":{"4":1,"2353":1},"bank":null,"xp":10847,"phase":"before"},{"event":"stale","tick":8,"life":1,"tile":[2974,3368,0],"bag":{"4":1,"2353":1},"bank":null,"xp":10847,"age":10018,"frames":26},{"event":"fresh","tick":34,"life":1,"tile":[2974,3368,0],"bag":{"4":1,"2353":1},"bank":null,"xp":10847,"age":9,"frames":27},{"event":"forward","tick":34,"life":1,"tile":[2974,3368,0],"bag":{"4":1,"2353":1},"bank":null,"xp":10847,"type":"useItemOnLoc","age":24},{"event":"freeze","tick":34,"life":1,"tile":[2974,3368,0],"bag":{"4":1,"2353":1},"bank":null,"xp":10847,"phase":"during"},{"event":"stale","tick":34,"life":1,"tile":[2974,3368,0],"bag":{"4":1,"2353":1},"bank":null,"xp":10847,"age":10396,"frames":27},{"event":"fresh","tick":61,"life":1,"tile":[2974,3368,0],"bag":{"2":4,"4":1},"bank":null,"xp":11784,"age":10,"frames":28}]}}`.
+
+### repeat-1-free · Fresh pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 269869165673087](../evidence/cast-269869165673087.json) · Seed `153424346725843` · 19.31 s
+
+Start furnace for cannonballs, target untargeted. Bag 26 × item 2353, 1 × item 4. Bank empty. Fixture group/mode `stock`. cast at tick 20; checks handoff-1, slot-and-stock. Reloaded bag 4 × item 2, 25 × item 2353, 1 × item 4, bank empty. Fault proof `{"I01":{"freeSlots":1,"start":{"2353":26,"4":1},"initialBank":{},"final":{"2":4,"2353":25,"4":1},"endSlots":1,"xpBefore":10847,"xpAfter":11784,"ticks":[20]},"S01":{"freeSlots":1,"start":{"2353":26,"4":1},"initialBank":{},"final":{"2":4,"2353":25,"4":1},"endSlots":1,"xpBefore":10847,"xpAfter":11784,"ticks":[20]}}`.
+
+### action-interrupt-cast · Fresh pass
+
+[R01](../test-reports/R01.md) · [R02](../test-reports/R02.md) · [Run 269869165673087](../evidence/cast-269869165673087.json) · Seed `211954804005001` · 33.18 s
+
+Start furnace for cannonballs, target untargeted. Bag 2 × item 2353, 1 × item 4. Bank empty. Fixture group/mode `action`. cast at tick 22; checks handoff-1, action-recovery. Reloaded bag 8 × item 2, 1 × item 4, bank empty. Fault proof `{"R01":{"schedule":{"mode":"interrupt","step":"cast","occurrence":1},"observations":[{"event":"forward","tick":9,"life":1,"tile":[2974,3368,0],"bag":{"4":1,"2353":2},"bank":null,"xp":10847,"type":"useItemOnLoc","age":26},{"event":"committed","tick":20,"life":1,"tile":[2974,3368,0],"bag":{"2":4,"4":1,"2353":1},"bank":null,"xp":11784,"type":"useItemOnLoc"}],"intermediate":{"bag":{"2":4,"2353":1,"4":1},"worn":{},"bank":{},"tile":[2974,3368,0],"saveHash":"1f941a5d8daaf4c96a0009f322eafa490c4444551eb5def28382702a86120bb9"}},"R02":{"schedule":{"mode":"interrupt","step":"cast","occurrence":1},"observations":[{"event":"forward","tick":9,"life":1,"tile":[2974,3368,0],"bag":{"4":1,"2353":2},"bank":null,"xp":10847,"type":"useItemOnLoc","age":26},{"event":"committed","tick":20,"life":1,"tile":[2974,3368,0],"bag":{"2":4,"4":1,"2353":1},"bank":null,"xp":11784,"type":"useItemOnLoc"}],"intermediate":{"bag":{"2":4,"2353":1,"4":1},"worn":{},"bank":{},"tile":[2974,3368,0],"saveHash":"1f941a5d8daaf4c96a0009f322eafa490c4444551eb5def28382702a86120bb9"}}}`.

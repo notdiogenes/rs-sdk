@@ -193,3 +193,77 @@ Use coal on furnace 2781 with one iron and two coal at Smithing 30. Check for an
 The [fixture](../standard.py) used seed 73769614012705. One steel bar in the bag and no remaining ore at tick 17. The reattached client and saved inventory agreed. [Run receipt](../evidence/clean-steel.json) · [Clean tests](../test-reports/clean.md)
 
 [Zero-effect and rejected actions](../test-reports/A01.md) · [Recipe probes](../evidence/furnace-probes.json)
+
+## [77355f07](https://github.com/notdiogenes/rs-sdk/commit/77355f07c792a30002f84caa76e3a577d7eb2229) · pass
+
+[Run 240655127797725](../evidence/steel-240655127797725.json) recorded 11 passes, 0 expected blocks, 0 failures and 0 incomplete cases. Fresh gate credit 11.
+
+Scope digest `01f7bb0e2ff107952793ffa9e6dec05202dabff17a7bffd05e073ee1bdc77361`.
+
+[Suite](https://github.com/notdiogenes/rs-sdk/blob/77355f07c792a30002f84caa76e3a577d7eb2229/control/bench/projects/falador-steel-cannonballs/suite.json) · [Controller](https://github.com/notdiogenes/rs-sdk/blob/77355f07c792a30002f84caa76e3a577d7eb2229/control/tasks/falador-steel-cannonballs.ts)
+
+### clean · Fresh pass
+
+[clean](../test-reports/clean.md) · [Run 240655127797725](../evidence/steel-240655127797725.json) · Seed `220053982514978` · 19.69 s
+
+Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `clean`. steel at tick 13; checks handoff-1. Reloaded bag 1 × item 2353, bank empty.
+
+### item-2353-smelt · Fresh pass
+
+[I02](../test-reports/I02.md) · [Run 240655127797725](../evidence/steel-240655127797725.json) · Seed `217826154097016` · 15.72 s
+
+Start furnace for cannonballs, target untargeted. Bag 1 × item 440, 2 × item 453, 1 × item 4. Bank empty. Fixture group/mode `supply`. steel at tick 14; checks handoff-1, source-smelt, required-items. Reloaded bag 1 × item 2353, 1 × item 4, bank empty. Fault proof `{"I02":{"id":2353,"carried":0,"banked":0,"source":"smelt"}}`.
+
+### repeat-0-free · Fresh pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 240655127797725](../evidence/steel-240655127797725.json) · Seed `75721072434083` · 15.91 s
+
+Start furnace for steel, target untargeted. Bag 9 × item 440, 18 × item 453, 100 × item 995. Bank empty. Fixture group/mode `stock`. steel at tick 14; checks handoff-1, slot-and-stock. Reloaded bag 1 × item 2353, 8 × item 440, 16 × item 453, 100 × item 995, bank empty. Fault proof `{"I01":{"freeSlots":0,"start":{"440":9,"453":18,"995":100},"initialBank":{},"final":{"2353":1,"440":8,"453":16,"995":100},"endSlots":2,"xpBefore":7345,"xpAfter":7782,"ticks":[14]},"S01":{"freeSlots":0,"start":{"440":9,"453":18,"995":100},"initialBank":{},"final":{"2353":1,"440":8,"453":16,"995":100},"endSlots":2,"xpBefore":7345,"xpAfter":7782,"ticks":[14]}}`.
+
+### death-partial · Fresh pass
+
+[C01](../test-reports/C01.md) · [I02](../test-reports/I02.md) · [Run 240655127797725](../evidence/steel-240655127797725.json) · Seed `216253206672714` · 125.27 s
+
+Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453, 1 × item 1163. Bank 1 × item 440. Fixture group/mode `partial`. steel at tick 285; checks handoff-1, native-death, source-bank, required-items. Reloaded bag 1 × item 2353, bank 1 × item 1163. Fault proof `{"C01":[{"dispatched":{"tick":9,"life":1,"dead":false,"hp":10,"tile":[2974,3368,0],"bag":{"440":1,"453":2,"1163":1},"worn":{},"action":"useItemOnLoc"},"dead":{"tick":11,"life":1,"dead":true,"hp":0,"tile":[2974,3368,0],"bag":{"440":1,"453":2,"1163":1},"worn":{}},"respawn":{"tick":17,"life":2,"dead":false,"hp":10,"tile":[3220,3219,0],"bag":{"453":2,"1163":1},"worn":{}},"engine":{"tick":15,"attempt":1,"item":453,"skull":false,"tile":[2974,3368,0],"modal":-1,"furnace":2781,"slot":1},"lost":{"440":1}}],"I02":{"440":1}}`.
+
+### repeat-1-free · Fresh pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 240655127797725](../evidence/steel-240655127797725.json) · Seed `271561176069464` · 16.16 s
+
+Start furnace for steel, target untargeted. Bag 9 × item 440, 18 × item 453. Bank empty. Fixture group/mode `stock`. steel at tick 13; checks handoff-1, slot-and-stock. Reloaded bag 1 × item 2353, 8 × item 440, 16 × item 453, bank empty. Fault proof `{"I01":{"freeSlots":1,"start":{"440":9,"453":18},"initialBank":{},"final":{"2353":1,"440":8,"453":16},"endSlots":3,"xpBefore":7345,"xpAfter":7782,"ticks":[13]},"S01":{"freeSlots":1,"start":{"440":9,"453":18},"initialBank":{},"final":{"2353":1,"440":8,"453":16},"endSlots":3,"xpBefore":7345,"xpAfter":7782,"ticks":[13]}}`.
+
+### action-interrupt-steel · Fresh pass
+
+[R01](../test-reports/R01.md) · [R02](../test-reports/R02.md) · [Run 240655127797725](../evidence/steel-240655127797725.json) · Seed `124736728355877` · 27.3 s
+
+Start furnace for steel, target untargeted. Bag 2 × item 440, 4 × item 453. Bank empty. Fixture group/mode `action`. steel at tick 14; checks handoff-1, action-recovery. Reloaded bag 2 × item 2353, bank empty. Fault proof `{"R01":{"schedule":{"mode":"interrupt","step":"steel","occurrence":1},"observations":[{"event":"forward","tick":9,"life":1,"tile":[2974,3368,0],"bag":{"440":2,"453":4},"bank":null,"xp":7345,"type":"useItemOnLoc","age":27},{"event":"committed","tick":14,"life":1,"tile":[2974,3368,0],"bag":{"440":1,"453":2,"2353":1},"bank":null,"xp":7782,"type":"useItemOnLoc"}],"intermediate":{"bag":{"2353":1,"440":1,"453":2},"worn":{},"bank":{},"tile":[2974,3368,0],"saveHash":"fc22b6219e14eb80c010c21dc7747f7f095e6a07088022d29f529d5144922ce1"}},"R02":{"schedule":{"mode":"interrupt","step":"steel","occurrence":1},"observations":[{"event":"forward","tick":9,"life":1,"tile":[2974,3368,0],"bag":{"440":2,"453":4},"bank":null,"xp":7345,"type":"useItemOnLoc","age":27},{"event":"committed","tick":14,"life":1,"tile":[2974,3368,0],"bag":{"440":1,"453":2,"2353":1},"bank":null,"xp":7782,"type":"useItemOnLoc"}],"intermediate":{"bag":{"2353":1,"440":1,"453":2},"worn":{},"bank":{},"tile":[2974,3368,0],"saveHash":"fc22b6219e14eb80c010c21dc7747f7f095e6a07088022d29f529d5144922ce1"}}}`.
+
+### death-full · Fresh pass
+
+[C01](../test-reports/C01.md) · [I02](../test-reports/I02.md) · [Run 240655127797725](../evidence/steel-240655127797725.json) · Seed `130003932944234` · 128.85 s
+
+Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank 1 × item 440, 2 × item 453. Fixture group/mode `full`. steel at tick 285; checks handoff-1, native-death, source-bank, required-items. Reloaded bag 1 × item 2353, bank empty. Fault proof `{"C01":[{"dispatched":{"tick":9,"life":1,"dead":false,"hp":10,"tile":[2974,3368,0],"bag":{"440":1,"453":2},"worn":{"1265":1},"action":"useItemOnLoc"},"dead":{"tick":11,"life":1,"dead":true,"hp":0,"tile":[2974,3368,0],"bag":{"440":1,"453":2},"worn":{"1265":1}},"respawn":{"tick":17,"life":2,"dead":false,"hp":10,"tile":[3221,3219,0],"bag":{},"worn":{}},"engine":{"tick":16,"attempt":1,"item":453,"skull":true,"tile":[2974,3368,0],"modal":-1,"furnace":2781,"slot":1},"lost":{"440":1,"453":2}}],"I02":{"440":1,"453":2}}`.
+
+### death-empty · Fresh pass
+
+[C01](../test-reports/C01.md) · [I02](../test-reports/I02.md) · [Run 240655127797725](../evidence/steel-240655127797725.json) · Seed `96916366259555` · 575.27 s
+
+Start bank for steel, target 1. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `empty`. steel at tick 1407; checks native-death, handoff-1, source-mine, required-items. Reloaded bag 1 × item 2353, bank 1 × item 1265. Fault proof `{"C01":[{"dispatched":{"tick":38,"life":1,"dead":false,"hp":10,"tile":[2976,3367,0],"bag":{"440":1,"453":2},"worn":{"1265":1},"action":"useItemOnLoc"},"dead":{"tick":40,"life":1,"dead":true,"hp":0,"tile":[2977,3367,0],"bag":{"440":1,"453":2},"worn":{"1265":1}},"respawn":{"tick":46,"life":2,"dead":false,"hp":10,"tile":[3219,3219,0],"bag":{},"worn":{}},"engine":{"tick":43,"attempt":1,"item":453,"skull":true,"tile":[2975,3367,0],"modal":-1,"furnace":2781,"slot":1},"lost":{"440":1,"453":2}}],"I02":{"440":1,"453":2}}`.
+
+### action-retry-steel · Fresh pass
+
+[A01](../test-reports/A01.md) · [Run 240655127797725](../evidence/steel-240655127797725.json) · Seed `123798737360962` · 34.06 s
+
+Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `action`. steel at tick 46; checks handoff-1, action-recovery. Reloaded bag 1 × item 2353, bank empty. Fault proof `{"A01":{"schedule":{"mode":"retry","step":"steel","occurrence":1},"observations":[{"event":"no-effect","tick":8,"life":1,"tile":[2974,3368,0],"bag":{"440":1,"453":2},"bank":null,"xp":7345,"type":"useItemOnLoc"},{"event":"rejection","tick":40,"life":1,"tile":[2974,3368,0],"bag":{"440":1,"453":2},"bank":null,"xp":7345,"type":"useItemOnLoc"},{"event":"forward","tick":41,"life":1,"tile":[2974,3368,0],"bag":{"440":1,"453":2},"bank":null,"xp":7345,"type":"useItemOnLoc","age":26}]}}`.
+
+### death-twice · Fresh pass
+
+[C01](../test-reports/C01.md) · [Run 240655127797725](../evidence/steel-240655127797725.json) · Seed `236807575240515` · 227.82 s
+
+Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `twice`. steel at tick 532; checks handoff-1, native-death. Reloaded bag 1 × item 2353, bank empty. Fault proof `{"C01":[{"dispatched":{"tick":9,"life":1,"dead":false,"hp":10,"tile":[2974,3368,0],"bag":{"440":1,"453":2},"worn":{},"action":"useItemOnLoc"},"dead":{"tick":11,"life":1,"dead":true,"hp":0,"tile":[2974,3368,0],"bag":{"440":1,"453":2},"worn":{}},"respawn":{"tick":17,"life":2,"dead":false,"hp":10,"tile":[3221,3216,0],"bag":{"440":1,"453":2},"worn":{}},"engine":{"tick":17,"attempt":1,"item":453,"skull":false,"tile":[2974,3368,0],"modal":-1,"furnace":2781,"slot":1},"lost":{}},{"dispatched":{"tick":266,"life":2,"dead":false,"hp":10,"tile":[2976,3367,0],"bag":{"440":1,"453":2},"worn":{},"action":"useItemOnLoc"},"dead":{"tick":268,"life":2,"dead":true,"hp":0,"tile":[2977,3367,0],"bag":{"440":1,"453":2},"worn":{}},"respawn":{"tick":274,"life":3,"dead":false,"hp":10,"tile":[3221,3220,0],"bag":{"440":1,"453":2},"worn":{}},"engine":{"tick":274,"attempt":2,"item":453,"skull":false,"tile":[2975,3367,0],"modal":-1,"furnace":2781,"slot":0},"lost":{}}]}`.
+
+### action-stale-steel · Fresh pass
+
+[R02](../test-reports/R02.md) · [Run 240655127797725](../evidence/steel-240655127797725.json) · Seed `80383874759556` · 38.06 s
+
+Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `action`. steel at tick 63; checks handoff-1, action-recovery. Reloaded bag 1 × item 2353, bank empty. Fault proof `{"R02":{"schedule":{"mode":"stale","step":"steel","occurrence":1},"observations":[{"event":"freeze","tick":10,"life":1,"tile":[2974,3368,0],"bag":{"440":1,"453":2},"bank":null,"xp":7345,"phase":"before"},{"event":"stale","tick":10,"life":1,"tile":[2974,3368,0],"bag":{"440":1,"453":2},"bank":null,"xp":7345,"age":10442,"frames":27},{"event":"fresh","tick":37,"life":1,"tile":[2974,3368,0],"bag":{"440":1,"453":2},"bank":null,"xp":7345,"age":12,"frames":28},{"event":"forward","tick":37,"life":1,"tile":[2974,3368,0],"bag":{"440":1,"453":2},"bank":null,"xp":7345,"type":"useItemOnLoc","age":23},{"event":"freeze","tick":37,"life":1,"tile":[2974,3368,0],"bag":{"440":1,"453":2},"bank":null,"xp":7345,"phase":"during"},{"event":"stale","tick":37,"life":1,"tile":[2974,3368,0],"bag":{"440":1,"453":2},"bank":null,"xp":7345,"age":10019,"frames":26},{"event":"fresh","tick":63,"life":1,"tile":[2974,3368,0],"bag":{"2353":1},"bank":null,"xp":7782,"age":10,"frames":27}]}}`.
