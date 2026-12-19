@@ -54,3 +54,9 @@ Use the steel bar on furnace 2781 with an ammo mould at Smithing 35. Check consu
 ### Deposit
 
 Return from the furnace carrying one steel bar, then verify the bank and bag deltas. [Seed 89060451821285](../evidence/clean-deposit.json) reached tick 54. One steel bar in the bank and an empty bag after reload. [Results and earlier attempts](../stage-reports/deposit.md)
+
+## Campaign 122711073587748
+
+| Checkpoint | Fixture and seed | Candidate and duration | Result and evidence |
+| --- | --- | --- | --- |
+| [deposit--finish](../stage-reports/deposit--finish.md) | `clean` · `229690008180743` | [77355f07](https://github.com/notdiogenes/rs-sdk/commit/77355f07c792a30002f84caa76e3a577d7eb2229) · 27.34 s | Fresh pass. Start furnace for cannonballs, target 4. Bag 4 × item 2, 1 × item 4. Bank empty. deposit at tick 42, finish at tick 44; checks handoff-1, handoff-2. Reloaded bag empty, bank 4 × item 2, 1 × item 4. [Run 122711073587748](../evidence/deposit--finish-122711073587748.json) |
