@@ -97,3 +97,9 @@ Return from the furnace carrying one steel bar, then verify the bank and bag del
 | Checkpoint | Fixture and seed | Candidate and duration | Result and evidence |
 | --- | --- | --- | --- |
 | [steel--deposit](../stage-reports/steel--deposit.md) | `clean` · `248522769753582` | [77355f07](https://github.com/notdiogenes/rs-sdk/commit/77355f07c792a30002f84caa76e3a577d7eb2229) · 32.28 s | Diagnostic pass. Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. steel at tick 17, deposit at tick 48; checks handoff-1, handoff-2. Reloaded bag empty, bank 1 × item 2353. [Run 239972587389935](../evidence/steel--deposit-239972587389935.json) |
+
+## Campaign 190659992110668
+
+| Checkpoint | Fixture and seed | Candidate and duration | Result and evidence |
+| --- | --- | --- | --- |
+| [cast--deposit](../stage-reports/cast--deposit.md) | `clean` · `74463927801769` | [77355f07](https://github.com/notdiogenes/rs-sdk/commit/77355f07c792a30002f84caa76e3a577d7eb2229) · 38.35 s | Diagnostic pass. Start furnace for cannonballs, target untargeted. Bag 1 × item 2353, 1 × item 4. Bank empty. cast at tick 20, deposit at tick 58; checks handoff-1, handoff-2. Reloaded bag empty, bank 4 × item 2, 1 × item 4. [Run 190659992110668](../evidence/cast--deposit-190659992110668.json) |
