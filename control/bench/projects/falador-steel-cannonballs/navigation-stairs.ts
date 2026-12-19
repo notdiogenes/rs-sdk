@@ -17,11 +17,20 @@ BotActions.prototype.travelTo = async function (destination: TravelArgs[0], opti
         if (start?.player?.level !== 0 || !start.inventory.some((item: { id: number }) => [2, 2353].includes(item.id)))
             throw Error('No outgoing product at the furnace');
         await this.dismissBlockingUI();
-        const send = await sdk.sendInteractLoc(2971, 3370, 1722, 1);
-        if (!send.success) throw Error('Failed to dispatch the upstairs stimulus');
-        const upstairs = await sdk.waitForCondition((s: typeof start) =>
-            s.player?.level === 1 || s.player?.lifeId !== start.player.lifeId ||
-            s.opFeedback?.opRejectedCount > start.opFeedback?.opRejectedCount, Infinity);
+        // A dispatch from the furnace is not a proven staircase interaction:
+        // the conversion can still hold the action lock, and the stairs are
+        // three tiles away. Approach through the ordinary walker first.
+        const approach = await this.walkTo(2971, 3370, 1);
+        if (!approach.success) throw Error('Could not approach the upstairs stimulus: ' + approach.message);
+        await this.dismissBlockingUI();
+        const upstairs = await sdk.interactUntil(() => {
+            const now = sdk.getState();
+            const stair = now?.nearbyLocs.find(loc => loc.x === 2971 && loc.z === 3370 && loc.id === 1722 &&
+                loc.optionsWithIndex.some(option => option.opIndex === 1 && /climb-up/i.test(option.text)));
+            if (!stair || now?.player?.lifeId !== start.player.lifeId || now.player.level !== 0)
+                throw Error('Upstairs stimulus no longer available on the original life');
+            return sdk.sendInteractLoc(stair.x, stair.z, stair.id, 1);
+        }, s => s.player?.level === 1 && s.player.lifeId === start.player.lifeId);
         const p = upstairs.player;
         if (!p || p.level !== 1 || p.lifeId !== start.player.lifeId) throw Error('No upstairs landing');
         console.log('FALADOR_UPSTAIRS ' + JSON.stringify({ tick: upstairs.tick, tile: [p.worldX, p.worldZ, p.level],
