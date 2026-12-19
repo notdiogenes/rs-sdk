@@ -1,3 +1,4 @@
+import { auditEvent } from '../audit-trace';
 import { abortable, executionContext, throwIfExecutionAborted } from '../execution-context';
 import type { BotSDK } from '../index';
 import { sameWalkingRegion } from '../travel-route';
@@ -8,8 +9,26 @@ import { teleportById, teleportUsable } from './teleports';
 import { travelCapabilities } from './travel-capabilities';
 import rawDoorStates from './door-states.json';
 import scriptedDoors from './scripted-door-ids.json';
-import { objTables, transportUsable } from './requirements';
+import { objTables, transportUsable, coinsForTransportRoute, transportCoinCharge } from './requirements';
 
+// Compare a freshly observed dialogue page, not an old receipt from a prior admission.
+function dialogText(state: BotWorldState): string {
+    return [state.dialog.text ?? '', ...(state.dialog.allComponents ?? []).filter(c => c.type === 4).map(c => c.text)]
+        .join(' ').replace(/@\w{3}@/g, '').replace(/\s+/g, ' ').trim();
+}
+function freshDialogue(before: BotWorldState, after: BotWorldState, fragments: readonly string[]): boolean {
+    const matchesText = (text: string) => fragments.some(f => text.toLowerCase().includes(f.toLowerCase()));
+    const display = dialogText(after);
+    if (after.dialog.isOpen && !after.dialog.isWaiting && display &&
+        (after.dialog.pageId !== before.dialog.pageId || !before.dialog.isOpen || display !== dialogText(before)) &&
+        matchesText(display)) return true;
+    return (after.recentDialogs ?? []).some(d => d.observationId !== undefined && before.revision !== undefined &&
+        d.observationId > before.revision && matchesText(d.text.join(' ').replace(/\s+/g, ' ')));
+}
+function atAdmissionProbe(portal: Portal, at: Coord): boolean {
+    return portal.action?.kind === 'npc' && portal.action.probeAdmission === true && portal.level === at.level &&
+        distance(portal, at) <= 8;
+}
 type Position = { lifeId?: number };
 type Walk = (tile: Coord, tolerance: number) => Promise<ActionResult>;
 type Report = (message: string) => void;
@@ -32,6 +51,23 @@ class ToolkitRouteExecution {
     constructor(private sdk: BotSDK, private initial: Position, private walk: Walk, private report?: Report,
         private verifyTransport?: VerifyTransport) {}
 
+    private driveFailure?: ActionResult;
+
+    private failedPortal(portal: Portal, from: Coord, result: ActionResult) {
+        const state = this.sdk.getState();
+        const actual = tile(state);
+        auditEvent('setback', 'travel-portal-outcome', {
+            id: portal.id, label: portal.label, reason: result.reason, message: result.message,
+            from, expected: portal.dest, actual, coins: state && travelCapabilities(state).transports.coins,
+            dialog: state?.dialog.isOpen ? state.dialog.options.map(o => ({ index: o.index, text: o.text })) : undefined,
+            interfaceId: state?.interface.isOpen ? state.interface.interfaceId : undefined,
+        });
+    }
+
+    private fundsFailure(label: string, required: number, available: number): ActionResult {
+        return fail(`Insufficient coins for ${label}: need ${required}, have ${available}.`, 'insufficient_transport_funds');
+    }
+
     private active(state?: BotWorldState | null): state is BotWorldState {
         return !!state?.player && state.inGame !== false && !state.player.isDead &&
             (this.initial.lifeId === undefined || state.player.lifeId === this.initial.lifeId);
@@ -48,6 +84,19 @@ class ToolkitRouteExecution {
     }
 
     async execute(legs: readonly Leg[], destination: Coord, tolerance: number): Promise<ActionResult> {
+        const initial = this.sdk.getState();
+        const at = tile(initial);
+        if (this.active(initial) && at) {
+            const coins = travelCapabilities(initial).transports.coins ?? 0;
+            const probes = legs.flatMap(leg => leg.portal?.id && atAdmissionProbe(leg.portal, at) &&
+                coins < (leg.portal.req?.coins ?? 0) ? [leg.portal.id] : []);
+            const required = coinsForTransportRoute(legs, probes);
+            if (required > coins) {
+                const result = this.fundsFailure('the complete travel route', required, coins);
+                auditEvent('setback', 'travel-route-funds', { required, coins, destination, from: at });
+                return result;
+            }
+        }
         for (const leg of legs) {
             // The walker can open nearby doors during an approach.
             const preflight = this.checkTransport(leg.portal);
@@ -73,7 +122,9 @@ class ToolkitRouteExecution {
                 : await this.teleport(leg.teleport!, current, approach);
             if (!result.success) {
                 const landed = this.approachLanding(leg.portal, start, this.sdk.getState());
-                return landed ? this.resumeFromApproachLanding(landed) : result;
+                if (landed) return this.resumeFromApproachLanding(landed);
+                if (leg.portal) this.failedPortal(leg.portal, approach, result);
+                return result;
             }
             const landed = tile(this.sdk.getState());
             if (landed) this.report?.(`Landed at ${place(landed)}.`);
@@ -107,7 +158,11 @@ class ToolkitRouteExecution {
                 if (!this.active(state) || !current || !matches(current, from)) {
                     return fail('Player moved away from the planned transport approach.');
                 }
-                if (!transportUsable(portal, travelCapabilities(state).transports)) {
+                const caps = travelCapabilities(state).transports;
+                if (portal.id && atAdmissionProbe(portal, current)) caps.admissionProbes = [portal.id];
+                if (!transportUsable(portal, caps)) {
+                    const cost = transportCoinCharge(portal, caps.coins ?? 0);
+                    if (cost > (caps.coins ?? 0)) return this.fundsFailure(portal.label ?? portal.id, cost, caps.coins ?? 0);
                     return fail('Requirements changed while verifying the transport.', 'portal_unavailable');
                 }
                 // Keep observing a transport once its first action has been sent.
@@ -221,6 +276,7 @@ class ToolkitRouteExecution {
     private async drive(ready: (state: BotWorldState) => boolean,
         options: { choices?: readonly string[]; defaultChoice?: boolean; modal?: number; button?: number; timeout?: number } = {}):
         Promise<BotWorldState | undefined> {
+        this.driveFailure = undefined;
         const patterns = options.choices?.map(text => new RegExp(text, 'i')) ?? [];
         const deadline = Date.now() + (options.timeout ?? 12_000);
         const clicked = new Set<string>();
@@ -243,15 +299,29 @@ class ToolkitRouteExecution {
                 if (match) return { key, option: match.index };
             };
             const left = deadline - Date.now();
-            if (left <= 0) return;
-            const state = await this.observe(s => ready(s) || !!action(s), left);
-            if (!state || ready(state)) return state;
+            const state = left > 0 ? await this.observe(s => ready(s) || !!action(s), left) : undefined;
+            if (!state) {
+                const last = this.sdk.getState();
+                if (this.active(last) && ready(last)) return last;
+                if (this.active(last) && last.dialog.isOpen && !last.dialog.isWaiting &&
+                    last.dialog.options.some(o => o.index > 0) && !action(last) &&
+                    !clicked.has(last.dialog.pageId ?? JSON.stringify([last.dialog.text, last.dialog.options.map(o => o.text)]))) {
+                    this.driveFailure = fail(`No matching transport dialogue choice: ${last.dialog.options.map(o => o.text).join(' | ')}.`, 'transport_dialogue_unconfirmed');
+                }
+                return;
+            }
+            if (ready(state)) return state;
             const next = action(state);
             if (!next) return;
             clicked.add(next.key);
             const sent = next.button !== undefined ? await this.sdk.sendClickComponent(next.button)
                 : await this.sdk.sendClickDialog(next.option);
-            if (!sent.success) return;
+            if (!sent.success) {
+                const last = this.sdk.getState();
+                if (this.active(last) && ready(last)) return last;
+                this.driveFailure = fail(`Transport dialogue dispatch failed: ${sent.reason ?? sent.message ?? 'unknown refusal'}.`, 'transport_dialogue_unconfirmed');
+                return;
+            }
         }
     }
 
@@ -273,16 +343,22 @@ class ToolkitRouteExecution {
     private async portal(portal: Portal, state: BotWorldState, from: Coord): Promise<ActionResult> {
         const label = portal.label ?? `transition at ${place(portal)}`;
         const caps = travelCapabilities(state).transports;
-        if (!transportUsable(portal, caps)) return fail(`Requirements changed for ${label}.`, 'portal_unavailable');
+        if (portal.id && atAdmissionProbe(portal, from)) caps.admissionProbes = [portal.id];
+        if (!transportUsable(portal, caps)) {
+            const cost = transportCoinCharge(portal, caps.coins ?? 0);
+            if (cost > (caps.coins ?? 0)) return this.fundsFailure(label, cost, caps.coins ?? 0);
+            return fail(`Requirements changed for ${label}.`, 'portal_unavailable');
+        }
         this.report?.(`Using ${label} from ${place(from)}.`);
         const dispatch = this.transportDispatch(portal, from);
         const action = portal.action;
         const radius = portal.trust === 'estimate' && distance(from, portal.dest) > 2 ? 2 : 0;
         const landed = (s: BotWorldState) => this.landed(s, from, portal.dest, radius);
-        const unconfirmed = () => fail(`Could not confirm ${label} landed at ${place(portal.dest)}.`);
-        const messages = (s: BotWorldState, fragments: readonly string[]) => s.gameMessages.some(message =>
-            message.type === 0 && (message.observationId !== undefined && state.revision !== undefined
-                ? message.observationId > state.revision : message.tick >= state.tick && !state.gameMessages.includes(message)) &&
+        const unconfirmed = () => this.driveFailure ?? fail(`Could not confirm ${label} landed at ${place(portal.dest)}; observed ${tile(this.sdk.getState()) ? place(tile(this.sdk.getState())!) : 'no active position'}.`);
+        this.driveFailure = undefined;
+        const messages = (s: BotWorldState, fragments: readonly string[], since = state) => s.gameMessages.some(message =>
+            message.type === 0 && (message.observationId !== undefined && since.revision !== undefined
+                ? message.observationId > since.revision : message.tick >= since.tick && !since.gameMessages.includes(message)) &&
             fragments.some(fragment => message.text.toLowerCase().includes(fragment.toLowerCase())));
         if (action?.kind === 'chain') {
             for (const [index, step] of action.steps.entries()) {
@@ -298,6 +374,21 @@ class ToolkitRouteExecution {
             }
             return done;
         }
+        let paymentStart = state;
+        if (action?.kind === 'npc' && action.then === 'oploc' && action.probeAdmission) {
+            const probe = await this.objectOp(portal, dispatch);
+            if (!probe.success) return probe;
+            const rejected = (s: BotWorldState) => freshDialogue(state, s, action.admissionRefusal ?? []);
+            const observed = await this.observe(s => landed(s) || rejected(s), 12_000);
+            const latest = observed ?? this.sdk.getState();
+            if (this.active(latest) && landed(latest)) return done;
+            if (!observed || !rejected(observed)) return fail(`Could not confirm existing admission or an admission refusal for ${label}.`);
+            const available = travelCapabilities(observed).transports.coins ?? 0;
+            const cost = transportCoinCharge(portal, available);
+            if (available < cost) return this.fundsFailure(label, cost, available);
+            this.report?.(`Admission is required; paying ${cost} gp for ${label}.`);
+            paymentStart = observed;
+        }
         const sent = action?.kind === 'npc' ? await this.npcOp(action, dispatch) : await this.objectOp(portal, dispatch,
             action?.kind === 'useitem' ? action.obj : action?.kind === 'walkafter' &&
                 !caps.worn?.some(id => slashWeapons.has(id)) ? action.knife : undefined);
@@ -307,9 +398,9 @@ class ToolkitRouteExecution {
                 modal: action.ifModal, button: action.ifButton, timeout: 30_000 };
             if (action.then === 'land') return await this.drive(landed, options) ? done : unconfirmed();
             const ready = (resolved: BotWorldState) => landed(resolved) || !!(action.doneItem && resolved.inventory.some(item => item.id === action.doneItem)) ||
-                messages(resolved, action.doneMsgs ?? []);
+                messages(resolved, action.doneMsgs ?? [], paymentStart) || freshDialogue(paymentStart, resolved, action.doneDialogs ?? []);
             const observed = await this.drive(ready, options);
-            if (!observed) return unconfirmed();
+            if (!observed) return this.driveFailure ?? fail(`Could not confirm payment or access dialogue for ${label}.`, 'transport_dialogue_unconfirmed');
             if (landed(observed)) return done;
             const operated = await this.objectOp(portal, dispatch);
             if (!operated.success) return operated;

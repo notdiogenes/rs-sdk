@@ -14,7 +14,7 @@ import { findGridPath, findLongPath, findPathToLoc, reachedLoc, initPathfinding 
 import { locDims, locForceApproach } from './locmeta.js';
 import EXTRACTED from './portals.json';   // auto-extracted from the ladder/stairs scripts (extract-portals.mjs)
 import MANUAL_ROWS from './manual-portals.json';
-import { transportUsable, type TransportReq, type TransportCaps } from './requirements';
+import { transportUsable, coinsBeforeTransport, coinsForTransportRoute, transportCoinCharge, type TransportReq, type TransportCaps } from './requirements';
 export { transportUsable, type TransportReq, type TransportCaps } from './requirements';
 import SUSPECTS from './portal-suspects.json';   // validate-portals.ts --write: sealed/broken/no-loc entries
 import { usableTeleports, type TeleportCaps, type TeleportDef } from './teleports.js';
@@ -67,7 +67,7 @@ export interface Leg { waypoints: Array<{ x: number; z: number }>; portal?: Port
 //   Shantay pass); walkafter = OPLOC until a doneMsgs line, then walk to dest (a slashed web: OPLOCU `knife` if no slash
 //   weapon is worn).
 export type PortalAction = { kind: 'useitem'; obj: number }
-    | { kind: 'npc'; npc: number; npcOp: number; then: 'land' | 'oploc'; doneMsgs?: string[]; choose?: string[]; doneItem?: number; ifModal?: number; ifButton?: number }
+    | { kind: 'npc'; npc: number; npcOp: number; then: 'land' | 'oploc'; doneMsgs?: string[]; doneDialogs?: string[]; probeAdmission?: boolean; admissionRefusal?: string[]; choose?: string[]; doneItem?: number; ifModal?: number; ifButton?: number }
     | { kind: 'walkafter'; doneMsgs: string[]; knife?: number }
     | { kind: 'chain'; steps: ChainStep[]; choose?: string[] }
     | { kind: 'oploc'; choose: string[] };
@@ -199,7 +199,7 @@ export function withV3Cuts<T>(fn: () => T): T {
 }
 // Planner context: which edges, and whether the reach gate prunes. Default (no opts, no env) = the base graph, no gate:
 // the exact pre-phase-1 code path (same portal array, same cache keys).
-interface PlanCtx { portals: Portal[]; gate: boolean; key: string; v3?: boolean }
+interface PlanCtx { portals: Portal[]; gate: boolean; key: string; v3?: boolean; coins?: number; admissionProbes?: string[] }
 const BASE_CTX: { v: PlanCtx | null } = { v: null };
 const ctxCache = new Map<string, PlanCtx>();
 function planCtx(opts: PlanOpts): PlanCtx {
@@ -210,11 +210,12 @@ function planCtx(opts: PlanOpts): PlanCtx {
     const gate = v2 || tr.length > 0 || (opts.reachGate ?? process.env.NAV_REACH_GATE === '1');
     if (!v2 && !tr.length && !gate && !lim) return BASE_CTX.v ??= { portals: allPortals(), gate: false, key: '' };
     const denied = new Set(opts.deniedPortals);
-    const key = `${lim}|${v3 ? 'v3' : v2 ? 'v2' : 'b'}${gate ? 'g' : ''}${tr.length ? ':' + tr.map(t => t.id).join(',') : ''}|${[...denied].sort().join(';')}`;
+    const fareKey = tr.some(t => t.req?.coins) ? `|gp:${opts.transports?.coins ?? 0}|probe:${(opts.transports?.admissionProbes ?? []).join(',')}` : '';
+    const key = `${lim}|${v3 ? 'v3' : v2 ? 'v2' : 'b'}${gate ? 'g' : ''}${tr.length ? ':' + tr.map(t => t.id).join(',') : ''}|${[...denied].sort().join(';')}${fareKey}`;
     let c = ctxCache.get(key);
     if (!c) {
         const portals = v2 || tr.length ? [...allPortals(), ...(v2 ? genericLadders() : []), ...(v3 ? areaPortals() : []), ...tr] : allPortals();
-        c = { portals: portals.filter(portal => !denied.has(toolkitPortalKey(portal))), gate, key, v3 };
+        c = { portals: portals.filter(portal => !denied.has(toolkitPortalKey(portal))), gate, key, v3, coins: opts.transports ? opts.transports.coins ?? 0 : undefined, admissionProbes: opts.transports?.admissionProbes };
         if (ctxCache.size > 64) ctxCache.clear();
         ctxCache.set(key, c);
     }
@@ -499,6 +500,13 @@ export function teleportLeg(t: TeleportDef): TeleportLeg {
 }
 
 export function planMultiLevel(from: Coord, to: Coord, opts: PlanOpts = {}, onBudgetExhausted?: () => void): Leg[] | null {
+    if (opts.transports) {
+        const caps = opts.transports;
+        const admissionProbes = allTransports().filter(p => p.action?.kind === 'npc' && p.action.probeAdmission &&
+            (caps.coins ?? 0) < (p.req?.coins ?? 0) && p.level === from.level &&
+            Math.max(Math.abs(p.x - from.x), Math.abs(p.z - from.z)) <= 8).map(p => p.id);
+        opts = { ...opts, transports: { ...caps, admissionProbes } };
+    }
     const intoShed = to.level === 0 && to.x >= 3115 && to.x <= 3117 && to.z >= 3450 && to.z <= 3453;
     // The generic ladder makes the shed look like a world exit, but walking
     // cannot operate its Brass key door. Use the Edgeville ruins for onward trips.
@@ -544,7 +552,9 @@ function v3Face(from: Coord, to: Coord, opts: PlanOpts, p: Leg[] | null): Leg[] 
     return best ?? p;
 }
 function planMultiLevelInner(from: Coord, to: Coord, opts: PlanOpts): Leg[] | null {
-    return planTravel(from, to, opts, planMultiLevelBase(from, to, opts));
+    const plan = planTravel(from, to, opts, planMultiLevelBase(from, to, opts));
+    return plan && opts.transports && coinsForTransportRoute(plan, opts.transports.admissionProbes) > (opts.transports.coins ?? 0)
+        ? null : plan;
 }
 // TRAVEL NETWORK: the portal search above ends at the FIRST plan it finds and a
 // plain walk always wins on one plane, so a glider / spirit tree / cart that beats a 600-tile walk was never chosen. Here
@@ -585,7 +595,10 @@ function planTravel(from: Coord, to: Coord, opts: PlanOpts, best: Leg[] | null):
         if (++probes > TRAVEL_MAX_PROBES) break;
         const pre = travelApproach(from, p, opts, ctx);
         if (!pre) continue;
-        const rest = teleSubPlan(p.dest, to, opts);
+        let remaining = opts.transports.coins ?? 0;
+        for (const leg of pre) if (leg.portal) remaining -= transportCoinCharge(leg.portal, remaining, ctx.admissionProbes);
+        if (remaining < 0) continue;
+        const rest = teleSubPlan(p.dest, to, { ...opts, transports: { ...opts.transports, coins: remaining, admissionProbes: [] } });
         if (!rest) continue;
         const c = planCost(pre) + (p.cost ?? TRAVEL_COST_TILES) - PORTAL_COST_TILES + planCost(rest);   // planCost(pre) counts the row as a portal
         if (c < bound) { bound = c; out = [...pre, ...rest]; }
@@ -606,7 +619,7 @@ function travelApproach(from: Coord, p: Portal, opts: PlanOpts, ctx: PlanCtx): L
     if (mp === null) return null;
     const cheb = (ax: number, az: number, bx: number, bz: number) => Math.max(Math.abs(ax - bx), Math.abs(az - bz));
     for (let depth = Math.max(1, mp); depth <= max; depth++) {
-        const pre = plan(from, op, depth, opts.maxWalk ?? 700, new Set([`${p.x},${p.z},${p.dest.x},${p.dest.z}`]), cheb, p, ctx);
+        const pre = plan(from, op, depth, opts.maxWalk ?? 700, new Set([`${p.x},${p.z},${p.dest.x},${p.dest.z}`]), cheb, p, ctx, coinsBeforeTransport(p, 0, ctx.admissionProbes));
         if (pre) { pre[pre.length - 1]!.portal = p; return pre; }
     }
     return null;
@@ -633,7 +646,7 @@ function planMultiLevelBase(from: Coord, to: Coord, opts: PlanOpts): Leg[] | nul
     for (const { t, lb } of cands) {
         if (lb >= bound) break;   // sorted: nothing later can win
         if (++probes > TELEPORT_MAX_PROBES || overDeadline()) break;
-        const rest = teleSubPlan(t.landing, to, opts);
+        const rest = teleSubPlan(t.landing, to, opts.transports ? { ...opts, transports: { ...opts.transports, admissionProbes: [] } } : opts);
         if (!rest) continue;
         const c = tCost + planCost(rest);
         if (c < bound) { bound = c; best = [{ waypoints: [{ x: from.x, z: from.z }], teleport: teleportLeg(t) }, ...rest]; }
@@ -699,7 +712,8 @@ function planWalk(from: Coord, to: Coord, opts: PlanOpts): Leg[] | null {
 }
 
 function plan(from: Coord, to: Coord, budget: number, maxWalk: number,
-    used: Set<string>, cheb: (a: number, b: number, c: number, d: number) => number, goalPortal?: Portal, ctx: PlanCtx = planCtx({})): Leg[] | null {
+    used: Set<string>, cheb: (a: number, b: number, c: number, d: number) => number, goalPortal?: Portal, ctx: PlanCtx = planCtx({}), downstreamCoins = 0): Leg[] | null {
+    if (ctx.coins !== undefined && downstreamCoins > ctx.coins) return null;
     // direct within-stratum route? When `to` is a PORTAL's op tile (the recursive calls below), approach it the way the
     // engine ops it (routeToPortal: findPathToLoc + reachedLoc + forceapproach), NOT within 1 of the loc tile. Live
     // Sanfew (L1) -> Taverley dungeon planned the ladder 1759 (forceapproach=east) from its NORTH face
@@ -726,6 +740,8 @@ function plan(from: Coord, to: Coord, budget: number, maxWalk: number,
             || cheb(a.p.dest.x, a.p.dest.z, to.x, to.z) - cheb(b.p.dest.x, b.p.dest.z, to.x, to.z));
     for (const { p } of entries) {
         if (overDeadline()) return null;
+        const requiredCoins = coinsBeforeTransport(p, downstreamCoins, ctx.admissionProbes);
+        if (ctx.coins !== undefined && requiredCoins > ctx.coins) continue;
         if (goalComps && !exitComponents(p.dest).some(c => goalComps.has(c))) continue;
         if (goalComps && minPortalsTo(from, new Set(entranceComponents(p)), portals, budget - 1) === null) continue;
         const toGoal = walkToGoal(to.level, p.dest.x, p.dest.z);
@@ -745,11 +761,11 @@ function plan(from: Coord, to: Coord, budget: number, maxWalk: number,
             // stronghold; the underground is level 0 too). Then the entrance is only reachable through ANOTHER portal
             // first — recurse instead of giving up (before: "gnome course -> dwarves" = NO ROUTE although both hops plan).
             if (budget > 1) {
-                const pre = plan(from, opCoord, budget - 1, maxWalk, nextUsed, cheb, p, ctx);
+                const pre = plan(from, opCoord, budget - 1, maxWalk, nextUsed, cheb, p, ctx, requiredCoins);
                 if (pre) { pre[pre.length - 1]!.portal = p; return [...pre, { waypoints: toGoal }]; }
             }
         } else {
-            const pre = plan(from, opCoord, budget - 1, maxWalk, nextUsed, cheb, p, ctx);
+            const pre = plan(from, opCoord, budget - 1, maxWalk, nextUsed, cheb, p, ctx, requiredCoins);
             if (pre) { pre[pre.length - 1]!.portal = p; return [...pre, { waypoints: toGoal }]; }
         }
     }

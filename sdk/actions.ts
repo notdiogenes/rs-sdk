@@ -1166,7 +1166,7 @@ export class BotActions {
             const signal = executionContext.getStore()?.signal;
             let result = await requestToolkitRoute(start, destination, { graph: 'v3', maxPortals: 6, maxMs: 8000, ...caps }, signal);
             throwIfExecutionAborted();
-            if (!result.plan && result.error) {
+            if (!result.plan && result.error && result.reason !== 'insufficient_transport_funds') {
                 report?.(`${result.error} Retrying the toolkit search with a broader time budget.`);
                 result = await requestToolkitRoute(start, destination, { graph: 'v3', maxPortals: 6, maxMs: 16_000, ...caps }, signal);
                 throwIfExecutionAborted();

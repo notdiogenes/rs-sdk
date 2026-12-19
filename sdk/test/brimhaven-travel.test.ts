@@ -1,0 +1,140 @@
+import { test } from 'bun:test';
+import assert from 'node:assert/strict';
+import { BotSDK } from '../index';
+import { allTransports, planMultiLevel, type Coord, type Leg, type Portal } from '../navgrid/levels';
+import { solveToolkitRoute } from '../navgrid/planner-engine';
+import { coinsBeforeTransport, coinsForTransportRoute, transportCoinCharge } from '../navgrid/requirements';
+import { executeToolkitRoute } from '../navgrid/travel-executor';
+import type { BotWorldState } from '../types';
+
+const transport = (id: string) => allTransports().find(p => p.id === id)!;
+const ferry = () => transport('ship-ardougne-brimhaven');
+const cave = () => transport('brimhaven-dungeon-enter');
+const closed = { isOpen: false, isWaiting: false, options: [] };
+const ack = { success: true, message: 'Dispatched' };
+const leg = (p: Portal): Leg => ({ waypoints: [{ x: p.x, z: p.z }], portal: p });
+
+function fixture(at: Coord, coins: number) {
+    let state = {
+        inGame: true, tick: 100, revision: 100, gameMessages: [], recentDialogs: [],
+        inventory: coins ? [{ id: 995, name: 'Coins', slot: 0, count: coins }] : [],
+        equipment: [], skills: [], nearbyNpcs: [], nearbyLocs: [], dialog: closed,
+        interface: { isOpen: false, interfaceId: 0, options: [] },
+        player: { worldX: at.x, worldZ: at.z, level: at.level, lifeId: 1, isDead: false },
+    } as unknown as BotWorldState;
+    const sdk = new BotSDK({ botUsername: 'brimhaven-replay' });
+    const update = (patch: Partial<BotWorldState>) => { state = { ...state, tick: state.tick + 1, revision: state.revision! + 1, ...patch }; };
+    const move = (to: Coord) => update({ player: { ...state.player!, worldX: to.x, worldZ: to.z, level: to.level } });
+    const page = (id: string, text: string, options = [{ index: 1, text: 'Click here to continue' }]) => update({
+        dialog: { isOpen: true, isWaiting: false, pageId: id, options,
+            allComponents: [{ id: 1, type: 4, buttonType: 0, option: '', text }] },
+    });
+    const spend = (amount: number, text: string) => update({
+        inventory: state.inventory.map(i => ({ ...i, count: i.count - amount })).filter(i => i.count),
+        gameMessages: [...state.gameMessages, { type: 0, text, sender: '', fromSelf: false, tick: state.tick + 1, observationId: state.revision! + 1 }],
+    });
+    Object.assign(sdk, {
+        getState: () => state, getInventory: () => state.inventory,
+        onStateUpdate: () => () => {},
+        async waitForCondition(ready: (s: BotWorldState) => boolean) {
+            if (!ready(state)) throw new Error('waitForCondition timed out');
+            return state;
+        },
+    });
+    const walk = async (to: Coord) => { move(to); return ack; };
+    return { sdk, get state() { return state; }, page, update, spend, move, walk };
+}
+
+test('real planner reserves both ferry and dungeon fares, reporting a proven underfunded route', () => {
+    const start = ferry(), end = cave().dest;
+    const opts = { graph: 'v3' as const, maxPortals: 6, maxMs: 30_000, travel: false };
+    const funded = () => planMultiLevel(start, end, { ...opts, transports: { coins: 905 } });
+    const route = funded()!;
+    assert.deepEqual(route.flatMap(l => l.portal?.id ?? []),
+        ['ship-ardougne-brimhaven', 'plank-brimhaven-off', 'brimhaven-dungeon-enter']);
+    assert.equal(coinsForTransportRoute(route), 905);
+    const denied = solveToolkitRoute({ id: 1, from: start, to: end, opts: { ...opts, transports: { coins: 875 } } });
+    assert.equal(denied.plan, null);
+    assert.equal(denied.reason, 'insufficient_transport_funds');
+    assert.match(denied.error!, /905 gp.*875 gp/);
+    assert.ok(funded(), 'the funded route remains cacheable after the underfunded query');
+    const nearby = planMultiLevel({ x: 2745, z: 3152, level: 0 }, end, { ...opts, transports: { coins: 0 } });
+    assert.ok(nearby?.some(l => l.portal?.id === cave().id));
+}, 90_000);
+
+test('variable cart fare reservation is exact at the minimum, percentage and maximum boundaries', () => {
+    const cart = transport('cart-brimhaven-shilo');
+    for (const need of [0, 10, 200, 875, 4000, 99999]) {
+        const coins = coinsBeforeTransport(cart, need);
+        assert.ok(coins - transportCoinCharge(cart, coins) >= need);
+        assert.ok(coins - 1 - transportCoinCharge(cart, coins - 1) < need);
+    }
+});
+
+for (const mode of ['ordinary', 'crandor', 'unmatched'] as const) {
+    test('Barnaby chooses the intended destination: ' + mode, async () => {
+        const p = ferry(), f = fixture(p, 30), clicked: string[] = [];
+        f.update({ nearbyNpcs: [{ id: 381, index: 42, distance: 1, optionsWithIndex: [{ opIndex: 1, text: 'Talk-to' }] }] as BotWorldState['nearbyNpcs'] });
+        Object.assign(f.sdk, {
+            async sendInteractNpc() {
+                const labels = mode === 'crandor' ? ["I'd rather go to Crandor Isle.", 'Yes please.', 'No, thank you.']
+                    : mode === 'unmatched' ? ['Unknown destination', 'No, thank you.'] : ['Yes please.', 'No, thank you.'];
+                f.page('options', '', labels.map((text, i) => ({ index: i + 1, text })));
+                return ack;
+            },
+            async sendClickDialog(index: number) {
+                const option = f.state.dialog.options.find(o => o.index === index)!;
+                clicked.push(option.text);
+                assert.equal(option.text, 'Yes please.');
+                f.spend(30, 'You pay the 30 coins...');
+                f.move(p.dest);
+                return ack;
+            },
+        });
+        const result = await executeToolkitRoute(f.sdk, f.state.player!, [leg(p)], p.dest, 0, f.walk);
+        assert.equal(result.success, mode !== 'unmatched');
+        assert.deepEqual(clicked, mode === 'unmatched' ? [] : ['Yes please.']);
+        if (mode === 'unmatched') assert.equal(result.reason, 'transport_dialogue_unconfirmed');
+    });
+}
+
+for (const [paid, coins] of [[true, 0], [true, 875], [false, 875], [false, 5]] as const) {
+    test('Saniboch admission: paid=' + paid + ', coins=' + coins, async () => {
+        const p = cave(), f = fixture(p, coins);
+        let admitted = paid, treeOps = 0, payOps = 0;
+        f.update({ nearbyNpcs: [{ id: 1595, index: 42, distance: 1, optionsWithIndex: [{ opIndex: 3, text: 'Pay' }] }] as BotWorldState['nearbyNpcs'] });
+        Object.assign(f.sdk, {
+            async scanNearbyLocs() {
+                return [{ id: p.locId, level: p.level, x: p.x, z: p.z, reachable: true, optionsWithIndex: [{ opIndex: 1, text: 'Enter' }] }];
+            },
+            async sendInteractLoc() {
+                treeOps++;
+                if (admitted) { admitted = false; f.move(p.dest); f.update({ dialog: closed }); }
+                else f.page('refusal', "You can't go in there without paying!");
+                return ack;
+            },
+            async sendInteractNpc() {
+                payOps++;
+                assert.ok(!admitted && coins >= 875);
+                f.spend(875, 'You pay Saniboch 875 coins.');
+                admitted = true;
+                f.page('payment-box', 'You give Saniboch 875 coins.');
+                return ack;
+            },
+        });
+        const result = await executeToolkitRoute(f.sdk, f.state.player!, [leg(p)], p.dest, 0, f.walk);
+        assert.equal(result.success, paid || coins >= 875);
+        assert.equal(payOps, !paid && coins >= 875 ? 1 : 0);
+        assert.equal(treeOps, payOps ? 2 : 1);
+        assert.equal(f.state.inventory.reduce((n, i) => n + i.count, 0), coins - 875 * payOps);
+        if (!result.success) assert.equal(result.reason, 'insufficient_transport_funds');
+    });
+}
+
+test('a stale underfunded multi-edge plan cannot spend the first ferry fare', async () => {
+    const p = ferry(), f = fixture(p, 875);
+    Object.assign(f.sdk, { async sendInteractNpc() { assert.fail('must not board'); } });
+    const result = await executeToolkitRoute(f.sdk, f.state.player!, [leg(p), leg(transport('plank-brimhaven-off')), leg(cave())], cave().dest, 0, f.walk);
+    assert.equal(result.reason, 'insufficient_transport_funds');
+    assert.equal(f.state.inventory[0]!.count, 875);
+});

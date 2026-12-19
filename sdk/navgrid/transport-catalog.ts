@@ -49,7 +49,7 @@ const itemIds = list(integer);
 
 function requirements(value: unknown) {
     return fields(value, {}, {
-        items: itemIds, worn: itemIds, anyItems: itemIds, coins: integer,
+        items: itemIds, worn: itemIds, anyItems: itemIds, coins: integer, coinFare: value => value === 'shilo-cart',
         stats: stats => record(stats) && Object.entries(stats).every(([name, level]) => string(name) && integer(level)),
         axe: boolean, slash: boolean, wilderness: boolean, members: boolean,
         quests: list(string), questsStarted: list(string), banned: banned => banned === 'entrana',
@@ -65,7 +65,7 @@ function transportAction(value: unknown) {
         case 'walkafter': return fields(value, { ...kind, doneMsgs: messages }, { knife: integer });
         case 'npc': return Object.hasOwn(value, 'ifModal') === Object.hasOwn(value, 'ifButton') && fields(value, {
             ...kind, npc: integer, npcOp: op, then: then => matches(then, 'land', 'oploc'),
-        }, { choose: choices, doneMsgs: messages, doneItem: integer, ifModal: integer, ifButton: integer });
+        }, { choose: choices, doneMsgs: messages, doneDialogs: messages, probeAdmission: boolean, admissionRefusal: messages, doneItem: integer, ifModal: integer, ifButton: integer });
         case 'chain': return fields(value, {
             ...kind, steps: steps => Array.isArray(steps) && steps.length > 0 && list(step => fields(step,
                 { ...point, from: tile, locId: integer }, { op }))(steps),

@@ -8,7 +8,7 @@ export type RouteReply = {
     id: number;
     plan: Leg[] | null;
     error?: string;
-    reason?: 'search_budget_exhausted' | 'route_search_unavailable';
+    reason?: 'search_budget_exhausted' | 'route_search_unavailable' | 'insufficient_transport_funds';
     shared?: { pid: number; queueMs: number; searchMs: number };
     hotTransportCatalog?: true;
 };
