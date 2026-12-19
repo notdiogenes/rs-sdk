@@ -227,3 +227,85 @@ Parent digests `deposit` `34364659f8b5d5f26fff863904dd2c58e7bec5c30deec3887e1a51
 [N01](../test-reports/N01.md) · [Run 96004885719169-scope-superseded](../evidence/deposit--finish-96004885719169-scope-superseded.json) · Seed `50781244196443` · 37.64 s
 
 Start furnace for cannonballs, target 4. Bag 4 × item 2, 1 × item 4. Bank empty. Fixture group/mode `navigation`. deposit at tick 62, finish at tick 64; checks handoff-1, handoff-2, travel-proof. Reloaded bag empty, bank 4 × item 2, 1 × item 4. Fault proof `{"N01":{"origin":[2971,3373,1],"startTick":3,"stairs":[2971,3371],"descentTick":27,"arrival":{"kind":"check","name":"travel-route-outcome","outcome":"complete","message":"Arrived","start":{"x":2971,"z":3373,"level":1},"destination":{"x":3012,"z":3355,"level":0},"end":{"x":3012,"z":3357,"level":0},"tick":55}}}`.
+
+## [95f624d2](https://github.com/notdiogenes/rs-sdk/commit/95f624d21fe8eda0d1c6154b5972ddbed0a0e29c) · pass
+
+[Run 34084599758304](../evidence/deposit--finish-34084599758304.json) recorded 12 passes, 0 expected blocks, 0 failures and 0 incomplete cases. Fresh gate credit 12.
+
+Scope digest `5dcfad2e9cdc28a9e33d6e650578cca8448ae4a16a213930c59a0aeb55f31df7`.
+
+Parent digests `deposit` `ac07d52347f7c45762bf884b80cd2f89d1038fe387d7f4657cd4e412385bfc5c`, `finish` `bd4ae33ef1039973d5c1e5ef11796343f523f461fa938bf98529dea3cf8de99a`.
+
+[Suite](https://github.com/notdiogenes/rs-sdk/blob/95f624d21fe8eda0d1c6154b5972ddbed0a0e29c/control/bench/projects/falador-steel-cannonballs/suite.json) · [Controller](https://github.com/notdiogenes/rs-sdk/blob/95f624d21fe8eda0d1c6154b5972ddbed0a0e29c/control/tasks/falador-steel-cannonballs.ts)
+
+### clean · Fresh pass
+
+[clean](../test-reports/clean.md) · [Run 34084599758304](../evidence/deposit--finish-34084599758304.json) · Seed `191947223118433` · 35.65 s
+
+Start furnace for cannonballs, target 4. Bag 4 × item 2, 1 × item 4. Bank empty. Fixture group/mode `clean`. deposit at tick 44, finish at tick 46; checks handoff-1, handoff-2. Reloaded bag empty, bank 4 × item 2, 1 × item 4.
+
+### navigation-blocked-walk · Fresh pass
+
+[N02](../test-reports/N02.md) · [Run 34084599758304](../evidence/deposit--finish-34084599758304.json) · Seed `113192039626065` · 38.94 s
+
+Start furnace for cannonballs, target 4. Bag 4 × item 2, 1 × item 4. Bank empty. Fixture group/mode `navigation`. deposit at tick 50, finish at tick 52; checks handoff-1, handoff-2, travel-proof. Reloaded bag empty, bank 4 × item 2, 1 × item 4. Fault proof `{"N02":{"engineStimulus":{"tick":22,"tile":[2974,3368,0],"target":[2974,3373],"result":"interrupted"},"engineRelease":{"tick":29,"tile":[2974,3368,0],"target":[2974,3373],"result":"open"},"observations":[{"tick":10,"x":2974,"z":3368},{"tick":11,"x":2974,"z":3368},{"tick":12,"x":2974,"z":3368},{"tick":13,"x":2974,"z":3368}],"arrival":{"kind":"check","name":"travel-route-outcome","outcome":"complete","message":"Arrived","start":{"x":2974,"z":3368,"level":0},"destination":{"x":3012,"z":3355,"level":0},"end":{"x":3012,"z":3357,"level":0},"tick":43}}}`.
+
+### close-accepted · Fresh pass
+
+[A01](../test-reports/A01.md) · [Run 34084599758304](../evidence/deposit--finish-34084599758304.json) · Seed `33933141413722` · 26.34 s
+
+Start bank for steel, target 2. Bag 1 × item 2353. Bank 1 × item 2353. Fixture group/mode `accepted`. deposit at tick 14, finish at tick 28; checks handoff-1, handoff-2, terminal-stock. Reloaded bag empty, bank 2 × item 2353. Fault proof `{"A01":[{"fault":"accepted","label":"injected","tick":14,"open":true,"life":1,"accepted":true},{"fault":"accepted","label":"retry","tick":26,"open":true,"life":1},{"fault":"accepted","label":"dispatch","tick":26,"open":true,"life":1,"action":"closeModal"}]}`.
+
+### bars-28 · Fresh pass
+
+[S01](../test-reports/S01.md) · [I01](../test-reports/I01.md) · [Run 34084599758304](../evidence/deposit--finish-34084599758304.json) · Seed `64822124752811` · 22.82 s
+
+Start bank for steel, target 28. Bag 28 × item 2353. Bank 1 × item 2353, 1 × item 440, 2 × item 453. Fixture group/mode `finish-pair`. deposit at tick 14, finish at tick 16; checks handoff-1, handoff-2, terminal-stock. Reloaded bag empty, bank 29 × item 2353, 1 × item 440, 2 × item 453. Fault proof `{"S01":{"item":2353,"target":28,"banked":29,"credits":1,"bank":{"2353":29,"440":1,"453":2},"life":1,"openingStock":1},"I01":{"slots":28,"deposited":{"2353":28}}}`.
+
+### exhausted-steel · Fresh pass
+
+[S01](../test-reports/S01.md) · [Run 34084599758304](../evidence/deposit--finish-34084599758304.json) · Seed `237387614118596` · 25.97 s
+
+Start bank for steel, target untargeted. Bag 1 × item 2353. Bank empty. Fixture group/mode `finish-pair`. deposit at tick 14, finish at tick 16; checks handoff-1, handoff-2, terminal-stock. Reloaded bag empty, bank 1 × item 2353. Fault proof `{"S01":{"item":2353,"target":null,"banked":1,"credits":0,"bank":{"2353":1},"life":1,"openingStock":0}}`.
+
+### action-stale-deposit · Fresh pass
+
+[R02](../test-reports/R02.md) · [Run 34084599758304](../evidence/deposit--finish-34084599758304.json) · Seed `190966150485429` · 52.92 s
+
+Start furnace for cannonballs, target 4. Bag 4 × item 2, 1 × item 4. Bank empty. Fixture group/mode `action`. deposit at tick 92, finish at tick 94; checks handoff-1, handoff-2, action-recovery. Reloaded bag empty, bank 4 × item 2, 1 × item 4. Fault proof `{"R02":{"schedule":{"mode":"stale","step":"deposit","occurrence":1},"observations":[{"event":"freeze","tick":38,"life":1,"tile":[3011,3355,0],"bag":{"2":4,"4":1},"bank":{},"xp":10847,"phase":"before"},{"event":"stale","tick":38,"life":1,"tile":[3011,3355,0],"bag":{"2":4,"4":1},"bank":{},"xp":10847,"age":10021,"frames":25},{"event":"fresh","tick":64,"life":1,"tile":[3011,3355,0],"bag":{"2":4,"4":1},"bank":{},"xp":10847,"age":19,"frames":26},{"event":"forward","tick":64,"life":1,"tile":[3011,3355,0],"bag":{"2":4,"4":1},"bank":{},"xp":10847,"type":"bankDeposit","age":22},{"event":"freeze","tick":64,"life":1,"tile":[3011,3355,0],"bag":{"2":4,"4":1},"bank":{},"xp":10847,"phase":"during"},{"event":"stale","tick":64,"life":1,"tile":[3011,3355,0],"bag":{"2":4,"4":1},"bank":{},"xp":10847,"age":10024,"frames":25},{"event":"fresh","tick":90,"life":1,"tile":[3011,3355,0],"bag":{"4":1},"bank":{"2":4},"xp":10847,"age":12,"frames":26},{"event":"forward","tick":90,"life":1,"tile":[3011,3355,0],"bag":{"4":1},"bank":{"2":4},"xp":10847,"type":"bankDeposit","age":13}]}}`.
+
+### close-death · Fresh pass
+
+[C01](../test-reports/C01.md) · [Run 34084599758304](../evidence/deposit--finish-34084599758304.json) · Seed `141237108814868` · 207.02 s
+
+Start bank for steel, target 2. Bag 1 × item 2353. Bank 1 × item 2353. Fixture group/mode `death`. deposit at tick 15, finish at tick 477; checks handoff-1, handoff-2, terminal-stock. Reloaded bag empty, bank 2 × item 2353. Fault proof `{"C01":{"deaths":[{"tick":22,"attempt":1,"item":"bank-close","skull":false,"tile":[3011,3355,0],"modal":5292},{"tick":256,"attempt":2,"item":"bank-close","skull":false,"tile":[3011,3355,0],"modal":5292}],"firstClose":{"tick":15,"life":1,"dead":false,"hp":10,"tile":[3011,3355,0],"bag":{},"worn":{},"bank":{"2353":2},"action":"closeModal"},"recoveries":[{"down":{"tick":17,"life":1,"dead":true,"hp":0,"tile":[3011,3355,0],"bag":{},"worn":{}},"up":{"tick":23,"life":2,"dead":false,"hp":10,"tile":[3221,3220,0],"bag":{},"worn":{}},"nextClose":{"tick":249,"life":2,"dead":false,"hp":10,"tile":[3011,3355,0],"bag":{},"worn":{},"bank":{"2353":2},"action":"closeModal"}},{"down":{"tick":251,"life":2,"dead":true,"hp":0,"tile":[3011,3355,0],"bag":{},"worn":{}},"up":{"tick":257,"life":3,"dead":false,"hp":10,"tile":[3221,3218,0],"bag":{},"worn":{}},"nextClose":{"tick":475,"life":3,"dead":false,"hp":10,"tile":[3011,3355,0],"bag":{},"worn":{},"bank":{"2353":2},"action":"closeModal"}}]}}`.
+
+### close-rejected · Fresh pass
+
+[A01](../test-reports/A01.md) · [Run 34084599758304](../evidence/deposit--finish-34084599758304.json) · Seed `229720465286031` · 28.68 s
+
+Start bank for steel, target 2. Bag 1 × item 2353. Bank 1 × item 2353. Fixture group/mode `rejected`. deposit at tick 17, finish at tick 31; checks handoff-1, handoff-2, terminal-stock. Reloaded bag empty, bank 2 × item 2353. Fault proof `{"A01":[{"fault":"rejected","label":"injected","tick":17,"open":true,"life":1,"accepted":false},{"fault":"rejected","label":"retry","tick":29,"open":true,"life":1},{"fault":"rejected","label":"dispatch","tick":29,"open":true,"life":1,"action":"closeModal"}]}`.
+
+### bars-27 · Fresh pass
+
+[S01](../test-reports/S01.md) · [I01](../test-reports/I01.md) · [Run 34084599758304](../evidence/deposit--finish-34084599758304.json) · Seed `74271153332739` · 22.57 s
+
+Start bank for steel, target 28. Bag 27 × item 2353. Bank 1 × item 2353, 1 × item 440, 2 × item 453. Fixture group/mode `finish-pair`. deposit at tick 14, finish at tick 16; checks handoff-1, handoff-2, terminal-stock. Reloaded bag empty, bank 28 × item 2353, 1 × item 440, 2 × item 453. Fault proof `{"S01":{"item":2353,"target":28,"banked":28,"credits":1,"bank":{"2353":28,"440":1,"453":2},"life":1,"openingStock":1},"I01":{"slots":27,"deposited":{"2353":27}}}`.
+
+### action-retry-deposit · Fresh pass
+
+[A01](../test-reports/A01.md) · [Run 34084599758304](../evidence/deposit--finish-34084599758304.json) · Seed `90665003035398` · 40.56 s
+
+Start furnace for cannonballs, target 4. Bag 4 × item 2, 1 × item 4. Bank empty. Fixture group/mode `action`. deposit at tick 68, finish at tick 70; checks handoff-1, handoff-2, action-recovery. Reloaded bag empty, bank 4 × item 2, 1 × item 4. Fault proof `{"A01":{"schedule":{"mode":"retry","step":"deposit","occurrence":1},"observations":[{"event":"no-effect","tick":38,"life":1,"tile":[3011,3355,0],"bag":{"2":4,"4":1},"bank":{},"xp":10847,"type":"bankDeposit"},{"event":"rejection","tick":51,"life":1,"tile":[3011,3355,0],"bag":{"2":4,"4":1},"bank":{},"xp":10847,"type":"bankDeposit"},{"event":"forward","tick":64,"life":1,"tile":[3011,3355,0],"bag":{"2":4,"4":1},"bank":{},"xp":10847,"type":"bankDeposit","age":2},{"event":"forward","tick":66,"life":1,"tile":[3011,3355,0],"bag":{"4":1},"bank":{"2":4},"xp":10847,"type":"bankDeposit","age":4}]}}`.
+
+### exhausted-balls · Fresh pass
+
+[S01](../test-reports/S01.md) · [Run 34084599758304](../evidence/deposit--finish-34084599758304.json) · Seed `13801685817764` · 23.21 s
+
+Start bank for cannonballs, target untargeted. Bag 4 × item 2, 1 × item 4. Bank empty. Fixture group/mode `finish-pair`. deposit at tick 16, finish at tick 18; checks handoff-1, handoff-2, terminal-stock. Reloaded bag empty, bank 4 × item 2, 1 × item 4. Fault proof `{"S01":{"item":2,"target":null,"banked":4,"credits":0,"bank":{"2":4,"4":1},"life":1,"openingStock":0}}`.
+
+### navigation-upstairs · Fresh pass
+
+[N01](../test-reports/N01.md) · [Run 34084599758304](../evidence/deposit--finish-34084599758304.json) · Seed `45504510240394` · 36.97 s
+
+Start furnace for cannonballs, target 4. Bag 4 × item 2, 1 × item 4. Bank empty. Fixture group/mode `navigation`. deposit at tick 54, finish at tick 56; checks handoff-1, handoff-2, travel-proof. Reloaded bag empty, bank 4 × item 2, 1 × item 4. Fault proof `{"N01":{"origin":[2971,3373,1],"startTick":3,"stairs":[2971,3371],"descentTick":20,"arrival":{"kind":"check","name":"travel-route-outcome","outcome":"complete","message":"Arrived","start":{"x":2971,"z":3373,"level":1},"destination":{"x":3012,"z":3355,"level":0},"end":{"x":3012,"z":3357,"level":0},"tick":47}}}`.
