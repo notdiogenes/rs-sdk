@@ -1,4 +1,15 @@
-# Falador test reports
+# Falador gameplay tests
+
+Each result links to the campaign checksums, fixture inputs, observed actions and saved-state evidence.
+
+- [A01 — Unsuccessful actions and retries](A01.md)
+- [C01 — Death and recovery](C01.md)
+- [R01 — Committed action interrupted before observation](R01.md)
+- [R02 — Stale observations and client restarts](R02.md)
+- [S01 — Work cycle and finish](S01.md)
+- [clean — Clean controls](clean.md)
+
+## Earlier diagnostics
 
 - [Clean controls](clean.md) covers the furnace interactions, inventory changes and saved-state checks.
 - [A01](A01.md) covers missing effects and rejected dispatches.

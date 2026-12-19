@@ -1,4 +1,15 @@
-# Clean controls
+# clean · Clean controls
+
+Use a control run without a fault injection and verify the live and reloaded handoff.
+
+[Bench contract](../../../../docs/agents/fleet-desk-bench-suite.md#mandatory-scenarios)
+
+| Checkpoint | Fixture and seed | Candidate and duration | Result and evidence |
+| --- | --- | --- | --- |
+| [finish](../stage-reports/finish.md) | `clean` · `279953021850416` | [e3b95144](https://github.com/notdiogenes/rs-sdk/commit/e3b95144002a088bfb90ad05059970122ac3e6da) · 35.34 s | Diagnostic pass. Leave another recipe in stock. A satisfied target must prevent extra withdrawals or conversions. Observed finish at tick 23. One target credit for 9 banked. Reload verified 1 iron ore, 2 coal, 9 steel bars, 417 coins in the bank and an empty bag. Reopened at tick 17. [Run 149262963248896](../evidence/finish-149262963248896.json) |
+| [finish](../stage-reports/finish.md) | `clean` · `179079609552735` | [3449b2a7](https://github.com/notdiogenes/rs-sdk/commit/3449b2a79d5eaab4a72b0b9e78dfd392539546c2) · 39.52 s | Fresh pass. Leave another recipe in stock. A satisfied target must prevent extra withdrawals or conversions. Observed finish at tick 23. One target credit for 9 banked. Reload verified 1 iron ore, 2 coal, 9 steel bars, 736 coins in the bank and an empty bag. Reopened at tick 10. [Run 5540317451813](../evidence/finish-5540317451813.json) |
+
+## Earlier diagnostics
 
 ## Furnace recipe diagnostics
 
