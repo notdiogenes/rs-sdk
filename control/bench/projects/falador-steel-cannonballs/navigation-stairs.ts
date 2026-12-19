@@ -17,10 +17,15 @@ BotActions.prototype.travelTo = async function (destination: TravelArgs[0], opti
         if (start?.player?.level !== 0 || !start.inventory.some((item: { id: number }) => [2, 2353].includes(item.id)))
             throw Error('No outgoing product at the furnace');
         await this.dismissBlockingUI();
-        // A dispatch from the furnace is not a proven staircase interaction:
-        // the conversion can still hold the action lock, and the stairs are
-        // three tiles away. Approach through the ordinary walker first.
-        const approach = await this.walkTo(2971, 3370, 1);
+        // Conversion can still hold a short action lock. Wait for actual game
+        // ticks on this life, then use the same travel recovery as the task.
+        // A loc interaction uses a two-tile approach; forcing one tile can
+        // reject a legal arrival while the next movement is still settling.
+        const settled = await sdk.waitForCondition(s => s.player?.lifeId !== start.player.lifeId ||
+            s.player?.isDead || s.tick >= start.tick + 4, Infinity);
+        if (!settled.player || settled.player.isDead || settled.player.lifeId !== start.player.lifeId)
+            throw Error('Original life lost before upstairs stimulus');
+        const approach = await original.call(this, { x: 2971, z: 3370, level: 0 }, { tolerance: 2 });
         if (!approach.success) throw Error('Could not approach the upstairs stimulus: ' + approach.message);
         await this.dismissBlockingUI();
         const upstairs = await sdk.interactUntil(() => {

@@ -85,3 +85,71 @@ Parent digests `steel` `01f7bb0e2ff107952793ffa9e6dec05202dabff17a7bffd05e073ee1
 [N01](../test-reports/N01.md) · [Run 239972587389935-replay-188410812781173-e110c85](../evidence/steel--deposit-239972587389935-replay-188410812781173-e110c85.json) · Seed `188410812781173` · 38.2 s
 
 Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `navigation`. steel at tick 15, deposit at tick 67; checks handoff-1, handoff-2, travel-proof. Reloaded bag empty, bank 1 × item 2353. Fault proof `{"N01":{"origin":[2971,3373,1],"startTick":19,"stairs":[2971,3371],"descentTick":35,"arrival":{"kind":"check","name":"travel-route-outcome","outcome":"complete","message":"Arrived","start":{"x":2971,"z":3373,"level":1},"destination":{"x":3012,"z":3355,"level":0},"end":{"x":3012,"z":3357,"level":0},"tick":62}}}`.
+
+## [e110c85b](https://github.com/notdiogenes/rs-sdk/commit/e110c85bf00c90b373a1ec2483c08896044a2500) · fail
+
+[Run 260736282017514](../evidence/steel--deposit-260736282017514.json) recorded 6 passes, 0 expected blocks, 1 failures and 0 incomplete cases. Fresh gate credit 0.
+
+Scope digest `e88e802ff168e58bacbfb2171faf3465a359f265b8d149bc595af6fd1ae89b85`.
+
+Parent digests `steel` `01f7bb0e2ff107952793ffa9e6dec05202dabff17a7bffd05e073ee1bdc77361`, `deposit` `34364659f8b5d5f26fff863904dd2c58e7bec5c30deec3887e1a510c933fb19e`.
+
+[Suite](https://github.com/notdiogenes/rs-sdk/blob/e110c85bf00c90b373a1ec2483c08896044a2500/control/bench/projects/falador-steel-cannonballs/suite.json) · [Controller](https://github.com/notdiogenes/rs-sdk/blob/e110c85bf00c90b373a1ec2483c08896044a2500/control/tasks/falador-steel-cannonballs.ts)
+
+### clean · Diagnostic pass
+
+[clean](../test-reports/clean.md) · [Run 260736282017514](../evidence/steel--deposit-260736282017514.json) · Seed `240635987156583` · 33.03 s
+
+Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `clean`. steel at tick 15, deposit at tick 46; checks handoff-1, handoff-2. Reloaded bag empty, bank 1 × item 2353.
+
+### navigation-blocked-walk · Diagnostic pass
+
+[N02](../test-reports/N02.md) · [Run 260736282017514](../evidence/steel--deposit-260736282017514.json) · Seed `81038952697262` · 35.8 s
+
+Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `navigation`. steel at tick 16, deposit at tick 54; checks handoff-1, handoff-2, travel-proof. Reloaded bag empty, bank 1 × item 2353. Fault proof `{"N02":{"engineStimulus":{"tick":25,"tile":[2974,3368,0],"target":[2974,3373],"result":"interrupted"},"engineRelease":{"tick":32,"tile":[2974,3368,0],"target":[2974,3373],"result":"open"},"observations":[{"tick":16,"x":2974,"z":3368},{"tick":16,"x":2974,"z":3368},{"tick":17,"x":2974,"z":3368},{"tick":18,"x":2974,"z":3368},{"tick":19,"x":2974,"z":3368}],"arrival":{"kind":"check","name":"travel-route-outcome","outcome":"complete","message":"Arrived","start":{"x":2974,"z":3368,"level":0},"destination":{"x":3012,"z":3355,"level":0},"end":{"x":3012,"z":3357,"level":0},"tick":49}}}`.
+
+### action-retry-deposit · Diagnostic pass
+
+[A01](../test-reports/A01.md) · [Run 260736282017514](../evidence/steel--deposit-260736282017514.json) · Seed `177385451501441` · 42.32 s
+
+Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `action`. steel at tick 16, deposit at tick 73; checks handoff-1, handoff-2, action-recovery. Reloaded bag empty, bank 1 × item 2353. Fault proof `{"A01":{"schedule":{"mode":"retry","step":"deposit","occurrence":1},"observations":[{"event":"no-effect","tick":45,"life":1,"tile":[3011,3355,0],"bag":{"2353":1},"bank":{},"xp":7782,"type":"bankDeposit"},{"event":"rejection","tick":58,"life":1,"tile":[3011,3355,0],"bag":{"2353":1},"bank":{},"xp":7782,"type":"bankDeposit"},{"event":"forward","tick":71,"life":1,"tile":[3011,3355,0],"bag":{"2353":1},"bank":{},"xp":7782,"type":"bankDeposit","age":5}]}}`.
+
+### action-stale-deposit · Diagnostic pass
+
+[R02](../test-reports/R02.md) · [Run 260736282017514](../evidence/steel--deposit-260736282017514.json) · Seed `260438175453300` · 55.69 s
+
+Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `action`. steel at tick 18, deposit at tick 100; checks handoff-1, handoff-2, action-recovery. Reloaded bag empty, bank 1 × item 2353. Fault proof `{"R02":{"schedule":{"mode":"stale","step":"deposit","occurrence":1},"observations":[{"event":"freeze","tick":47,"life":1,"tile":[3011,3355,0],"bag":{"2353":1},"bank":{},"xp":7782,"phase":"before"},{"event":"stale","tick":47,"life":1,"tile":[3011,3355,0],"bag":{"2353":1},"bank":{},"xp":7782,"age":10042,"frames":25},{"event":"fresh","tick":73,"life":1,"tile":[3011,3355,0],"bag":{"2353":1},"bank":{},"xp":7782,"age":10,"frames":26},{"event":"forward","tick":73,"life":1,"tile":[3011,3355,0],"bag":{"2353":1},"bank":{},"xp":7782,"type":"bankDeposit","age":14},{"event":"freeze","tick":73,"life":1,"tile":[3011,3355,0],"bag":{"2353":1},"bank":{},"xp":7782,"phase":"during"},{"event":"stale","tick":73,"life":1,"tile":[3011,3355,0],"bag":{"2353":1},"bank":{},"xp":7782,"age":10421,"frames":27},{"event":"fresh","tick":100,"life":1,"tile":[3011,3355,0],"bag":{},"bank":{"2353":1},"xp":7782,"age":6,"frames":28}]}}`.
+
+### navigation-climb-after-conversion · Failed case
+
+[N01](../test-reports/N01.md) · [Run 260736282017514](../evidence/steel--deposit-260736282017514.json) · Seed `28542277986550` · 12.64 s
+
+Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `navigation`. No verified handoff; checks none. First failure Navigation run failed, see task.log.
+
+### full-inventory-across-bank · Diagnostic pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 260736282017514](../evidence/steel--deposit-260736282017514.json) · Seed `118795420912005` · 27.86 s
+
+Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453, 25 × item 2353. Bank empty. Fixture group/mode `stock`. steel at tick 13, deposit at tick 44; checks handoff-1, handoff-2, slot-and-stock. Reloaded bag empty, bank 26 × item 2353. Fault proof `{"I01":{"freeSlots":0,"start":{"440":1,"453":2,"2353":25},"initialBank":{},"final":{},"endSlots":28,"xpBefore":7345,"xpAfter":7782,"ticks":[13,44]},"S01":{"freeSlots":0,"start":{"440":1,"453":2,"2353":25},"initialBank":{},"final":{},"endSlots":28,"xpBefore":7345,"xpAfter":7782,"ticks":[13,44]}}`.
+
+### death-between-steps · Diagnostic pass
+
+[C01](../test-reports/C01.md) · [Run 260736282017514](../evidence/steel--deposit-260736282017514.json) · Seed `18851621582276` · 125.55 s
+
+Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `pair-loss`. steel at tick 14, deposit at tick 286; checks native-death, handoff-1, handoff-2. Reloaded bag empty, bank 1 × item 2353. Fault proof `{"C01":{"engine":{"tick":49,"attempt":1,"item":"bank-deposit","skull":false,"tile":[3011,3355,0],"modal":5292,"slot":0,"objectId":2353},"sent":{"tick":43,"life":1,"dead":false,"hp":10,"tile":[3011,3355,0],"bag":{"2353":1},"worn":{},"bank":{},"action":"bankDeposit"},"dead":{"tick":45,"life":1,"dead":true,"hp":0,"tile":[3011,3355,0],"bag":{"2353":1},"worn":{}},"respawn":{"tick":51,"life":2,"dead":false,"hp":10,"tile":[3222,3220,0],"bag":{"2353":1},"worn":{}},"lost":{},"retry":{"tick":284,"life":2,"dead":false,"hp":10,"tile":[3011,3355,0],"bag":{"2353":1},"worn":{},"bank":{},"action":"bankDeposit"}}}`.
+
+## [e110c85b](https://github.com/notdiogenes/rs-sdk/commit/e110c85bf00c90b373a1ec2483c08896044a2500) · fail
+
+[Run 260736282017514-replay-28542277986550-e110c85](../evidence/steel--deposit-260736282017514-replay-28542277986550-e110c85.json) recorded 0 passes, 0 expected blocks, 1 failures and 0 incomplete cases. Fresh gate credit 0.
+
+Scope digest `e88e802ff168e58bacbfb2171faf3465a359f265b8d149bc595af6fd1ae89b85`.
+
+Parent digests `steel` `01f7bb0e2ff107952793ffa9e6dec05202dabff17a7bffd05e073ee1bdc77361`, `deposit` `34364659f8b5d5f26fff863904dd2c58e7bec5c30deec3887e1a510c933fb19e`.
+
+[Suite](https://github.com/notdiogenes/rs-sdk/blob/e110c85bf00c90b373a1ec2483c08896044a2500/control/bench/projects/falador-steel-cannonballs/suite.json) · [Controller](https://github.com/notdiogenes/rs-sdk/blob/e110c85bf00c90b373a1ec2483c08896044a2500/control/tasks/falador-steel-cannonballs.ts)
+
+### navigation-climb-after-conversion · Failed case
+
+[N01](../test-reports/N01.md) · [Run 260736282017514-replay-28542277986550-e110c85](../evidence/steel--deposit-260736282017514-replay-28542277986550-e110c85.json) · Seed `28542277986550` · 14.44 s
+
+Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `navigation`. No verified handoff; checks none. First failure Navigation run failed, see task.log.
