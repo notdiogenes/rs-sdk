@@ -2252,26 +2252,30 @@ export class BotActions {
         // sends) can read true for a frame after interface.isOpen drops.
         // closeInterface only looks at the latter, so a retry on that frame
         // no-op'd with "already closed" while every item send was refused.
-        const state = this.sdk.getState();
-        if (!state?.interface?.isOpen && !state?.bank?.isOpen) {
-            return { success: true, message: 'Bank already closed' };
-        }
+        const closed = (s: BotWorldState) => s.interface?.isOpen === false && s.bank?.isOpen === false;
+        let state = this.sdk.getState();
+        if (!state) return { success: false, reason: 'stale_state', message: 'Missing bank state' };
+        if (closed(state)) return { success: true, message: 'Bank already closed' };
 
-        await this.sdk.sendCloseModal();
-        const closed = (s: { interface?: { isOpen: boolean }; bank?: { isOpen: boolean } }) =>
-            !s.interface?.isOpen && !s.bank?.isOpen;
-        try {
-            await this.sdk.waitForCondition(closed, timeout);
-            return { success: true, message: 'Bank closed' };
-        } catch {
+        // Both attempts must observe the close. A tick can advance and even
+        // clear the stock list before the modal and component link disappear.
+        for (let attempt = 0; attempt < 2; attempt++) {
+            throwIfExecutionAborted();
             await this.sdk.sendCloseModal();
-            await this.sdk.waitForTicks(1);
-            const finalState = this.sdk.getState();
-            if (finalState && closed(finalState)) {
-                return { success: true, message: 'Bank closed (second attempt)' };
+            try {
+                await this.sdk.waitForCondition(closed, timeout, { expectedTimeout: true });
+            } catch (error) {
+                throwIfExecutionAborted();
+                if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
             }
-            return { success: false, message: `Bank close timeout - interface.isOpen=${finalState?.interface?.isOpen}, bank.isOpen=${finalState?.bank?.isOpen}` };
+            state = this.sdk.getState();
+            if (!state) return { success: false, reason: 'stale_state', message: 'Missing bank state' };
+            if (closed(state)) {
+                return { success: true, message: attempt ? 'Bank closed (second attempt)' : 'Bank closed' };
+            }
         }
+        return { success: false, reason: 'timeout',
+            message: `Bank close timeout - interface.isOpen=${state.interface?.isOpen}, bank.isOpen=${state.bank?.isOpen}` };
     }
 
     /**
