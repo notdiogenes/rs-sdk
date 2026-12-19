@@ -86,6 +86,30 @@ The furnace fixture used cannonballs target 4. Bank contents — empty. Bag cont
 
 The bank fixture used steel target 2. Bank contents — 1 steel bar. Bag contents — 1 steel bar. The first close is rejected. Require a real retry before crediting the target. Observed deposit at tick 24, finish at tick 42. The controller confirmed 2 steel bars against a target of 2 and issued 1 credit. No withdrawal or conversion occurred. The recorded actions were injected at tick 24, retry at tick 36, closeModal at tick 36, interactLoc at tick 38, closeModal at tick 40. Reload verified 2 steel bars in the bank and an empty bag. Reopened at tick 12.
 
+## [e29a0a43](https://github.com/notdiogenes/rs-sdk/commit/e29a0a43fd7a3514ede78a74fab3109cf1327c10) · replay
+
+[Replay 205559833689544](../evidence/deposit--finish-99974426871958-replay-205559833689544.json) recorded 1 passes, 0 expected blocks, 0 failures and 0 incomplete cases. The fresh gate credited 0 passes.
+
+Scope digest `401dc100a3dcad4254778a55af3ccbc10cf25c1bd8bbf3517023e8ca48a4dfdb`.
+
+The fixture definition and individual seed match [Run 99974426871958](../evidence/deposit--finish-99974426871958.json). This diagnostic replay contributes zero fresh passes.
+
+This candidate includes the [bank-close fix](https://github.com/notdiogenes/rs-sdk/commit/e29a0a43fd7a3514ede78a74fab3109cf1327c10). Both the initial dispatch and its retry must observe a closed bank and a closed interface. [Regression tests](https://github.com/notdiogenes/rs-sdk/blob/e29a0a43fd7a3514ede78a74fab3109cf1327c10/sdk/test/bank-close.test.ts) exercise those checks.
+
+Parent digests — [deposit](../evidence/deposit-44477881339922.json) `faa6c07165ab019ceb7bc89712521a303347f1c489ddebe3b27b0088390b7977`, [finish](../evidence/finish-266101103130891.json) `bd4ae33ef1039973d5c1e5ef11796343f523f461fa938bf98529dea3cf8de99a`.
+
+Dependency changes since [Run 99974426871958](../evidence/deposit--finish-99974426871958.json) include `parent/deposit`, `parent/finish`, `sdk/actions.ts#BotActions.closeBank`.
+
+The tests use seeded gameplay. Injected faults are synthetic. The checks and recorded events below refer to the normal controller.
+
+[Controller](https://github.com/notdiogenes/rs-sdk/blob/e29a0a43fd7a3514ede78a74fab3109cf1327c10/control/tasks/falador-steel-cannonballs.ts) · [finish_pairs.py](https://github.com/notdiogenes/rs-sdk/blob/e29a0a43fd7a3514ede78a74fab3109cf1327c10/control/bench/projects/falador-steel-cannonballs/finish_pairs.py)
+
+### close-accepted · Diagnostic replay
+
+[A01](../test-reports/A01.md) · [Replay 205559833689544](../evidence/deposit--finish-99974426871958-replay-205559833689544.json) · Seed `205559833689544` · 50.46 s
+
+The bank fixture used steel target 2. Bank contents — 1 steel bar. Bag contents — 1 steel bar. The first close reports success without closing the bank. Confirm the modal remains open until a real retry succeeds. Observed deposit at tick 35, finish at tick 49. The controller confirmed 2 steel bars against a target of 2 and issued 1 credit. No withdrawal or conversion occurred. The recorded actions were injected at tick 35, retry at tick 47, closeModal at tick 47. Reload verified 2 steel bars in the bank and an empty bag. Reopened at tick 21. Earlier failure in [Run 99974426871958](../evidence/deposit--finish-99974426871958.json). The [revised close routine](https://github.com/notdiogenes/rs-sdk/commit/e29a0a43fd7a3514ede78a74fab3109cf1327c10) waited for both interface flags after the retry.
+
 ## Applicability
 
 | Scenario | Applicability |
