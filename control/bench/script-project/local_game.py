@@ -27,7 +27,9 @@ def digest(path):
 def stop(process):
     if process.poll() is not None:
         return
-    process.send_signal(signal.SIGCONT)
+    # POSIX fault cases can suspend a worker. Windows has no SIGCONT.
+    if hasattr(signal, "SIGCONT"):
+        process.send_signal(signal.SIGCONT)
     process.terminate()
     try:
         process.wait(timeout=8)
