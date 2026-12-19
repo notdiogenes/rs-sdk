@@ -4,6 +4,72 @@ Move carried output into Falador East Bank and verify both sides of each transfe
 
 Dependent pairs include `steel--deposit`, `cast--deposit`, `deposit--load`, `deposit--finish`. Each pair requires current qualification of its parent checkpoints.
 
+## [0c1c644f](https://github.com/notdiogenes/rs-sdk/commit/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb) · pass
+
+[Run 152754759853577](../evidence/deposit-152754759853577.json) recorded 9 passes, 0 expected blocks, 0 failures and 0 incomplete cases. The fresh gate credited 9 passes.
+
+Scope digest `a53a264b87c619674efae8cd2a27ed31aba9efca6c537856deec6d3b5a49fd64`.
+
+Dependency changes since [Run 156314836816996](../evidence/deposit-156314836816996.json) include `bench/navigation-engine.ts`, `bench/navigation-stairs.ts`.
+
+The tests use seeded gameplay. Injected faults are synthetic. The checks and recorded events below refer to the normal controller.
+
+[Controller](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/tasks/falador-steel-cannonballs.ts) · [action_faults.py](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/bench/projects/falador-steel-cannonballs/action_faults.py) · [faults.py](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/bench/projects/falador-steel-cannonballs/faults.py) · [navigation.py](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/bench/projects/falador-steel-cannonballs/navigation.py) · [standard.py](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/bench/projects/falador-steel-cannonballs/standard.py) · [stock_cases.py](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/bench/projects/falador-steel-cannonballs/stock_cases.py)
+
+### navigation-blocked-walk · Fresh pass
+
+[N02](../test-reports/N02.md) · [Run 152754759853577](../evidence/deposit-152754759853577.json) · Seed `48693892097283` · 63.35 s
+
+The furnace fixture used steel target 1. Bank contents — empty. Bag contents — 1 steel bar. Interrupt an accepted walk. Require a stationary interval, fresh movement and a verified landing. Observed deposit at tick 71. The bank received 1 steel bar. The engine interrupted movement at tick 45 and released it at tick 52. The route ended at [3012, 3357, 0] at tick 65. Reload verified 1 steel bar in the bank and an empty bag.
+
+### death-twice · Fresh pass
+
+[C01](../test-reports/C01.md) · [Run 152754759853577](../evidence/deposit-152754759853577.json) · Seed `65578286267689` · 255.2 s
+
+The bank fixture used steel target 1. Bank contents — empty. Bag contents — 1 steel bar. Trigger two successive deaths during dispatch. Require two respawns and recovery in the original invocation. Observed deposit at tick 506. Death at tick 26 preceded respawn at tick 32. Death at tick 270 preceded respawn at tick 276. Reload verified 1 steel bar in the bank and an empty bag.
+
+### clean · Fresh pass
+
+[clean](../test-reports/clean.md) · [Run 152754759853577](../evidence/deposit-152754759853577.json) · Seed `271925722524933` · 46.28 s
+
+The furnace fixture used steel target 1. Bank contents — empty. Bag contents — 1 steel bar. Verify deposit against the declared inventory and bank changes, then check persistence. Observed deposit at tick 50. The bank received 1 steel bar. Reload verified 1 steel bar in the bank and an empty bag.
+
+### navigation-upstairs · Fresh pass
+
+[N01](../test-reports/N01.md) · [Run 152754759853577](../evidence/deposit-152754759853577.json) · Seed `215248171307653` · 80.71 s
+
+The furnace fixture used steel target 1. Bank contents — empty. Bag contents — 1 steel bar. Starting tile — [2971, 3373, 1]. Start on the declared upper floor and verify the route back to the bank. Observed deposit at tick 108. The bank received 1 steel bar. The descent from [2971, 3373, 1] began at tick 75. The route ended at [3012, 3357, 0] at tick 102. Reload verified 1 steel bar in the bank and an empty bag.
+
+### bank-stack-1-free · Fresh pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 152754759853577](../evidence/deposit-152754759853577.json) · Seed `87209905810545` · 64.28 s
+
+The furnace fixture used cannonballs target 20. Bank contents — 4 cannonballs. Bag contents — 16 cannonballs, 1 ammo mould, 25 bronze pickaxes. Start with 1 free slot and verify the planned stock and capacity after deposit. Observed deposit at tick 48. The bank received 16 cannonballs. Free slots changed from 1 to 28. Smithing XP stayed at 10847. Reload verified 20 cannonballs, 1 ammo mould, 25 bronze pickaxes in the bank and an empty bag. Reloaded Smithing XP was 10847.
+
+### action-retry-deposit · Fresh pass
+
+[A01](../test-reports/A01.md) · [Run 152754759853577](../evidence/deposit-152754759853577.json) · Seed `11027701519207` · 51.97 s
+
+The furnace fixture used steel target 1. Bank contents — empty. Bag contents — 1 steel bar. Exercise deposit action 1. Accept one action without applying it, then reject the next attempt. Require advancing ticks and unchanged stock until a real dispatch. Observed deposit at tick 73. The bank received 1 steel bar. The action log recorded no-effect at tick 45, rejection at tick 58, forward at tick 71. Reload verified 1 steel bar in the bank and an empty bag.
+
+### bank-stack-0-free · Fresh pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 152754759853577](../evidence/deposit-152754759853577.json) · Seed `268491168627182` · 67.23 s
+
+The furnace fixture used cannonballs target 20. Bank contents — 4 cannonballs. Bag contents — 16 cannonballs, 1 ammo mould, 26 bronze pickaxes. Start with 0 free slots and verify the planned stock and capacity after deposit. Observed deposit at tick 67. The bank received 16 cannonballs. Free slots changed from 0 to 28. Smithing XP stayed at 10847. Reload verified 20 cannonballs, 1 ammo mould, 26 bronze pickaxes in the bank and an empty bag. Reloaded Smithing XP was 10847.
+
+### action-interrupt-deposit · Fresh pass
+
+[R01](../test-reports/R01.md) · [R02](../test-reports/R02.md) · [Run 152754759853577](../evidence/deposit-152754759853577.json) · Seed `154261861041012` · 63.31 s
+
+The furnace fixture used steel target 1. Bank contents — empty. Bag contents — 1 steel bar. Exercise deposit action 1. Stop after the real action commits. Restart from saved state and check that the effect is counted once. Observed deposit at tick 44. The intermediate save held empty in the bag. The first controller log recorded forward at tick 42, committed at tick 44. Reload verified 1 steel bar in the bank and an empty bag.
+
+### action-stale-deposit · Fresh pass
+
+[R02](../test-reports/R02.md) · [Run 152754759853577](../evidence/deposit-152754759853577.json) · Seed `105336286160435` · 73.13 s
+
+The furnace fixture used steel target 1. Bank contents — empty. Bag contents — 1 steel bar. Exercise deposit action 1. Hold a frame before the action and again in flight. Verify that no dispatch uses stale information. Observed deposit at tick 94. The bank received 1 steel bar. The action log recorded freeze at tick 41, stale at tick 41, fresh at tick 67, forward at tick 67, freeze at tick 67, stale at tick 67, fresh at tick 94. Reload verified 1 steel bar in the bank and an empty bag.
+
 ## [0124adda](https://github.com/notdiogenes/rs-sdk/commit/0124adda2365ca07b0153139f9272c05e4f39cb8) · pass
 
 [Run 156314836816996](../evidence/deposit-156314836816996.json) recorded 9 passes, 0 expected blocks, 0 failures and 0 incomplete cases. The fresh gate credited 9 passes.

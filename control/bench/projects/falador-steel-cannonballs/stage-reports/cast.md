@@ -74,6 +74,30 @@ The furnace fixture used cannonballs with no numeric target. Bank contents — 1
 
 The furnace fixture used cannonballs with no numeric target. Bank contents — 1 ammo mould. Bag contents — 1 steel bar, 1 ammo mould, 2 item 1163. Trigger one death with a partial reserve. Require the controller to replace the lost component from the bank and use the surviving stock. Observed cast at tick 302. The controller used item 2353 on furnace 2781 at tick 283. The `bank` source supplied 1 ammo mould. Death at tick 20 preceded respawn at tick 26. Bag losses — 1 ammo mould. Reload verified 2 item 1163 in the bank and 1 ammo mould, 4 cannonballs in the bag.
 
+## [0c1c644f](https://github.com/notdiogenes/rs-sdk/commit/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb) · replay
+
+[Replay 39474434853309 on 0c1c644f](../evidence/cast-220659381535066-replay-39474434853309-0c1c644f.json) recorded 1 passes, 0 expected blocks, 0 failures and 0 incomplete cases. The fresh gate credited 0 passes.
+
+Scope digest `4dc05196aa90b76657e35b8b71a4ec7aaba089867960a8431a4fbbba3328beb1`.
+
+The fixture definition and individual seed match [Run 220659381535066](../evidence/cast-220659381535066.json). This diagnostic replay contributes zero fresh passes.
+
+This run includes the [mining recovery change](https://github.com/notdiogenes/rs-sdk/commit/db5e8124fbbca1ea4cee8b3a73c6d8792f77e9e7). [Ore gathering](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/tasks/gather-ore.ts) rechecks the current life after scans. [Supply selection](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/tasks/supply-requirements.ts) prefers the west Falador site and avoids combat. The death-empty fixture tests recovery with an empty bank. Its result is recorded below.
+
+This candidate also includes [rejected-walk recovery](https://github.com/notdiogenes/rs-sdk/commit/0124adda2365ca07b0153139f9272c05e4f39cb8) for distant gates. Only an observed blocked walk and a subsequent landing demonstrate that path.
+
+Dependency changes since [Run 220659381535066](../evidence/cast-220659381535066.json) include `control/tasks/falador-steel-cannonballs.ts#doFaladorFurnaceAction`, `control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs`, `control/tasks/gather-ore.ts#gatherOre`, `control/tasks/supply-requirements.ts#gatherSteelDeficit`, `init/action_pairs.py`, `init/contention.py`, `init/dialogue.py`, `init/load_supplies.py`, `init/runtime.py`, `init/worker.py`, `package.json`, `sdk/actions-helpers.ts#ActionHelpers.tryOpenBlockingDoor`, `sdk/actions-helpers.ts#ActionHelpers.walkStepToward`, `sdk/actions.ts#BotActions._mineRockOnce`, `sdk/actions.ts#BotActions._walkToRoute`.
+
+The tests use seeded gameplay. Injected faults are synthetic. The checks and recorded events below refer to the normal controller.
+
+[Controller](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/tasks/falador-steel-cannonballs.ts) · [faults.py](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/bench/projects/falador-steel-cannonballs/faults.py)
+
+### death-empty · Diagnostic replay
+
+[C01](../test-reports/C01.md) · [I02](../test-reports/I02.md) · [Replay 39474434853309 on 0c1c644f](../evidence/cast-220659381535066-replay-39474434853309-0c1c644f.json) · Seed `39474434853309` · 642.05 s
+
+The bank fixture used cannonballs target 4. Bank contents — empty. Bag contents — 1 steel bar, 1 ammo mould. Starting equipment — 1 bronze pickaxe. Trigger death with no replacement recipe banked. Require a new supply source and completed conversion. Observed cast at tick 1524. Acquired 1 ammo mould via `replacement` at tick 434, 1 bronze pickaxe via `pickaxe-spawn` at tick 912, 1 iron ore via `mine` at tick 1251, 2 coal via `mine` at tick 1370. The controller reloaded the recipe at tick 1476 and smelted at tick 1513. Death at tick 39 preceded respawn at tick 45. Bag losses — 1 ammo mould, 1 steel bar. Reload verified 1 set of notes, 1 bronze pickaxe in the bank and 1 ammo mould, 4 cannonballs in the bag. Earlier failure in [Run 220659381535066](../evidence/cast-220659381535066.json).
+
 ## [db5e8124](https://github.com/notdiogenes/rs-sdk/commit/db5e8124fbbca1ea4cee8b3a73c6d8792f77e9e7) · replay
 
 [Replay 39474434853309](../evidence/cast-220659381535066-replay-39474434853309.json) recorded 1 passes, 0 expected blocks, 0 failures and 0 incomplete cases. The fresh gate credited 0 passes.

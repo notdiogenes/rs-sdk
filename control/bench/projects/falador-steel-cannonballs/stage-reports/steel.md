@@ -58,6 +58,30 @@ The furnace fixture used steel with no numeric target. Bank contents — empty. 
 
 The furnace fixture used steel with no numeric target. Bank contents — empty. Bag contents — 1 iron ore, 2 coal. Exercise steel action 1. Hold a frame before the action and again in flight. Verify that no dispatch uses stale information. Observed steel at tick 70. The controller used item 453 on furnace 2781 at tick 44. The action log recorded freeze at tick 18, stale at tick 18, fresh at tick 44, forward at tick 44, freeze at tick 44, stale at tick 44, fresh at tick 70. Reload verified an empty bank and 1 steel bar in the bag.
 
+## [0c1c644f](https://github.com/notdiogenes/rs-sdk/commit/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb) · replay
+
+[Replay 3179687405749](../evidence/steel-169827105511034-replay-3179687405749.json) recorded 1 passes, 0 expected blocks, 0 failures and 0 incomplete cases. The fresh gate credited 0 passes.
+
+Scope digest `44cd80108dd450b63bba5e04c89bf7c5c8b350c340aaa1f2faa389be932fa506`.
+
+The fixture definition and individual seed match [Run 169827105511034](../evidence/steel-169827105511034.json). This diagnostic replay contributes zero fresh passes.
+
+This run includes the [mining recovery change](https://github.com/notdiogenes/rs-sdk/commit/db5e8124fbbca1ea4cee8b3a73c6d8792f77e9e7). [Ore gathering](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/tasks/gather-ore.ts) rechecks the current life after scans. [Supply selection](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/tasks/supply-requirements.ts) prefers the west Falador site and avoids combat. The death-empty fixture tests recovery with an empty bank. Its result is recorded below.
+
+This candidate also includes [rejected-walk recovery](https://github.com/notdiogenes/rs-sdk/commit/0124adda2365ca07b0153139f9272c05e4f39cb8) for distant gates. Only an observed blocked walk and a subsequent landing demonstrate that path.
+
+Dependency changes since [Run 169827105511034](../evidence/steel-169827105511034.json) include `control/tasks/falador-steel-cannonballs.ts#doFaladorFurnaceAction`, `control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs`, `control/tasks/gather-ore.ts#gatherOre`, `control/tasks/supply-requirements.ts#gatherSteelDeficit`, `init/action_pairs.py`, `init/contention.py`, `init/dialogue.py`, `init/load_supplies.py`, `init/runtime.py`, `init/worker.py`, `package.json`, `sdk/actions-helpers.ts#ActionHelpers.tryOpenBlockingDoor`, `sdk/actions-helpers.ts#ActionHelpers.walkStepToward`, `sdk/actions.ts#BotActions._mineRockOnce`, `sdk/actions.ts#BotActions._walkToRoute`.
+
+The tests use seeded gameplay. Injected faults are synthetic. The checks and recorded events below refer to the normal controller.
+
+[Controller](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/tasks/falador-steel-cannonballs.ts) · [faults.py](https://github.com/notdiogenes/rs-sdk/blob/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb/control/bench/projects/falador-steel-cannonballs/faults.py)
+
+### death-empty · Diagnostic replay
+
+[C01](../test-reports/C01.md) · [I02](../test-reports/I02.md) · [Replay 3179687405749](../evidence/steel-169827105511034-replay-3179687405749.json) · Seed `3179687405749` · 504.25 s
+
+The bank fixture used steel target 1. Bank contents — empty. Bag contents — 1 iron ore, 2 coal. Starting equipment — 1 bronze pickaxe. Trigger death with no replacement recipe banked. Require a new supply source and completed conversion. Observed steel at tick 1158. Acquired 1 bronze pickaxe via `pickaxe-spawn` at tick 600, 1 iron ore via `mine` at tick 955, 2 coal via `mine` at tick 1008. The controller reloaded the recipe at tick 1114 and smelted at tick 1158. Death at tick 45 preceded respawn at tick 51. Bag losses — 1 iron ore, 2 coal. Reload verified 1 bronze pickaxe in the bank and 1 steel bar in the bag. Earlier failure in [Run 169827105511034](../evidence/steel-169827105511034.json).
+
 ## Applicability
 
 | Scenario | Applicability |
