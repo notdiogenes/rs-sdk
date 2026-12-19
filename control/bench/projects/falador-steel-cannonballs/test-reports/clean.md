@@ -79,3 +79,9 @@ Return from the furnace carrying one steel bar, then verify the bank and bag del
 | --- | --- | --- | --- |
 | [load](../stage-reports/load.md) | `clean` · `182781202232092` | [77355f07](https://github.com/notdiogenes/rs-sdk/commit/77355f07c792a30002f84caa76e3a577d7eb2229) · 19.95 s | Diagnostic pass. Start bank for steel, target 1. Bag empty. Bank 1 × item 440, 2 × item 453. load at tick 19; checks handoff-1. Reloaded bag 1 × item 440, 2 × item 453, bank empty. [Run 48311483182139](../evidence/load-48311483182139.json) |
 | [load](../stage-reports/load.md) | `transition-fresh` · `160245940540233` | [77355f07](https://github.com/notdiogenes/rs-sdk/commit/77355f07c792a30002f84caa76e3a577d7eb2229) · 19.41 s | Diagnostic pass. Start bank for steel, target 1. Bag 1 × item 440, 1 × item 946, 26 × item 1511. Bank 2 × item 453. load at tick 23; checks handoff-1, production-pack. Reloaded bag 1 × item 440, 2 × item 453, bank 1 × item 946, 26 × item 1511. [Run 48311483182139](../evidence/load-48311483182139.json) |
+
+## Campaign 112222125825929
+
+| Checkpoint | Fixture and seed | Candidate and duration | Result and evidence |
+| --- | --- | --- | --- |
+| [steel--steel](../stage-reports/steel--steel.md) | `clean` · `234774698815966` | [77355f07](https://github.com/notdiogenes/rs-sdk/commit/77355f07c792a30002f84caa76e3a577d7eb2229) · 20.06 s | Fresh pass. Start furnace for steel, target untargeted. Bag 2 × item 440, 4 × item 453. Bank empty. steel at tick 16, steel at tick 21; checks handoff-1, handoff-2. Reloaded bag 2 × item 2353, bank empty. [Run 112222125825929](../evidence/steel--steel-112222125825929.json) |
