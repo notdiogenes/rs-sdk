@@ -138,3 +138,20 @@ test('a stale underfunded multi-edge plan cannot spend the first ferry fare', as
     assert.equal(result.reason, 'insufficient_transport_funds');
     assert.equal(f.state.inventory[0]!.count, 875);
 });
+
+test('Fishing Guild to the Brimhaven dragon chamber needs more than six transitions', async () => {
+    const { solveToolkitRoute } = await import('../navgrid/planner-engine');
+    const from = { x: 2586, z: 3418, level: 0 }, to = { x: 2740, z: 9510, level: 0 };
+    const transports = { coins: 5000, hasAxe: true, stats: { woodcutting: 34, agility: 34 } };
+    const solve = (maxPortals: number, hasAxe: boolean) => solveToolkitRoute({
+        id: 1, from, to, opts: { graph: 'v3', maxPortals, maxMs: 30000, transports: { ...transports, hasAxe } },
+    });
+    assert.equal(solve(6, true).plan, null);
+    const route = solve(12, true).plan;
+    assert.ok(route);
+    assert.deepEqual(route.flatMap(leg => leg.portal?.id ?? []), [
+        'ship-ardougne-brimhaven', 'plank-brimhaven-off', 'brimhaven-dungeon-enter',
+        'brim-vine1-w', 'brim-stones-s', 'brim-vine4-e', 'brim-vine5-e',
+    ]);
+    assert.equal(solve(12, false).plan, null);
+}, 90000);

@@ -206,6 +206,19 @@ Use a dashboard session or a control Bearer credential to POST JSON to
 Set `"bankRecipientItems": true` on a trade to allow the recipient to bank
 items for backpack space.
 
+For a recipient playing in their own game client, select **Recipient plays
+manually** (or set `"manualRecipient": true` on the trade). Only the sender's
+activity is reserved and interrupted. The sender uses the read-only hosted
+`/playerpositions` snapshot to find the recipient, rechecks their location on
+arrival, and waits for the player to accept and confirm the trade themselves.
+The sender accepts only an empty return offer and verifies its outgoing
+inventory change. The recipient makes their own backpack space; this mode
+cannot be combined with `bankRecipientItems`. Stop the temporary command if
+the recipient is no longer available. The dashboard displays world presence
+separately from the managed client status; an unavailable roster request is
+Unknown, not Offline.
+
+
 Use `action: "deposit"` or `action: "withdraw"` with the same item format for
 banking. Use `{ "action": "travel", "x": 3092, "y": 3243 }` for travel.
 Include `"level": 0` through `"level": 3` to target a specific floor.

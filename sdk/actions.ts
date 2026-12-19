@@ -1166,16 +1166,16 @@ export class BotActions {
             const signal = executionContext.getStore()?.signal;
             let result = await requestToolkitRoute(start, destination, { graph: 'v3', maxPortals: 6, maxMs: 8000, ...caps }, signal);
             throwIfExecutionAborted();
-            if (!result.plan && result.error && result.reason !== 'insufficient_transport_funds') {
-                report?.(`${result.error} Retrying the toolkit search with a broader time budget.`);
-                result = await requestToolkitRoute(start, destination, { graph: 'v3', maxPortals: 6, maxMs: 16_000, ...caps }, signal);
+            if (!result.plan && result.reason !== 'insufficient_transport_funds') {
+                report?.(`${result.error ?? 'No route within six transitions.'} Retrying the toolkit search with a broader transition and time budget.`);
+                result = await requestToolkitRoute(start, destination, { graph: 'v3', maxPortals: 12, maxMs: 16_000, ...caps }, signal);
                 throwIfExecutionAborted();
             }
             searchIssue = undefined;
             if (result.error) {
                 const reason = result.reason ?? 'route_search_unavailable';
                 searchIssue = { success: false, reason, message: result.error };
-                auditEvent('setback', 'travel-route-search', { reason, start, destination, maxPortals: 6, message: result.error });
+                auditEvent('setback', 'travel-route-search', { reason, start, destination, maxPortals: 12, message: result.error });
                 report?.(result.error);
             }
             const current = this.sdk.getState();

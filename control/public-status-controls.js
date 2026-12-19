@@ -4380,6 +4380,7 @@
     const commandTravelFloorField = commandDialog.querySelector('#command-travel-floor-field');
     const commandPartner = commandDialog.querySelector('#command-partner');
     const commandBankRecipient = commandDialog.querySelector('#command-bank-recipient');
+    const commandManualRecipient = commandDialog.querySelector('#command-manual-recipient');
     const commandStatus = commandDialog.querySelector('#command-status');
     const commandSubmit = commandDialog.querySelector('#command-submit');
     const commandItems = commandDialog.querySelector('#command-items');
@@ -4501,7 +4502,7 @@
         if (!signedIn) return;
         commandVersion++;
         latestCommands.set(record.bot, record);
-        if (record.command.action === 'trade') latestCommands.set(record.command.partner, record);
+        if (record.command.action === 'trade' && !record.command.manualRecipient) latestCommands.set(record.command.partner, record);
         renderCommandCards();
         refreshCommands();
     }
@@ -4530,8 +4531,11 @@
         commandPartner.readOnly = !!commandView?.editing;
         commandAction.disabled = !!commandView?.editing;
         commandPartner.required = trade;
-        commandDialog.querySelector('#command-bank-recipient-field').hidden = !trade;
-        commandBankRecipient.disabled = !trade;
+        commandDialog.querySelector('#command-manual-recipient-field').hidden = !trade;
+        commandManualRecipient.disabled = !trade || !!commandView?.editing;
+        commandDialog.querySelector('#command-bank-recipient-field').hidden = !trade || commandManualRecipient.checked;
+        commandBankRecipient.disabled = !trade || commandManualRecipient.checked;
+        if (commandManualRecipient.checked) commandBankRecipient.checked = false;
         commandTravelFields.hidden = !travel;
         for (const control of [commandTravelBank, commandTravelX, commandTravelY]) control.disabled = !travel;
         commandTravelFloorField.hidden = Boolean(commandTravelBank.value);
@@ -4592,6 +4596,8 @@
         commandActionChanged();
     }
 
+    commandManualRecipient.addEventListener('change', commandActionChanged);
+
     function readCommandDraft() {
         const action = commandAction.value;
         if (action === 'travel') return { action, x: commandTravelX.valueAsNumber, y: commandTravelY.valueAsNumber,
@@ -4606,7 +4612,7 @@
                 noted: row.querySelector('[data-command-noted]').checked };
         });
         return { action, items, ...(action === 'trade' && { partner: commandPartner.value.trim(),
-            ...(commandBankRecipient.checked && { bankRecipientItems: true }) }),
+            ...(commandManualRecipient.checked ? { manualRecipient: true } : commandBankRecipient.checked ? { bankRecipientItems: true } : {}) }),
             ...(commandCanWaitForBank(action) && !commandWaitBank.disabled && commandWaitBank.checked && { queueAtBank: true }) };
     }
 
@@ -4668,7 +4674,7 @@
     function commandStepDescription(view, record, step) {
         return commandLabel(view.bot, { bot: record.bot, command: step.command }, true) +
             (step.waitForBank ? ' · Wait for bank' : '') + (step.command.action === 'trade'
-                ? ' · Bank recipient items if needed ' + (step.command.bankRecipientItems ? 'on' : 'off') : '');
+                ? step.command.manualRecipient ? ' · Manual recipient' : ' · Bank recipient items if needed ' + (step.command.bankRecipientItems ? 'on' : 'off') : '');
     }
 
     function renderIssuedActions(view, record) {
@@ -4758,6 +4764,7 @@
             commandTravelFloor.value = command.level ?? '';
         } else {
             commandPartner.value = command.partner ?? '';
+            commandManualRecipient.checked = command.manualRecipient === true;
             commandBankRecipient.checked = command.bankRecipientItems === true;
             commandItems.replaceChildren();
             for (const item of command.items) {
@@ -4995,7 +5002,7 @@
             const row = document.createElement('li');
             row.textContent = commandLabel(view.bot, { bot: view.bot, command: step }, true) +
                 (step.queueAtBank ? ' · Wait for bank' : '') +
-                (step.bankRecipientItems ? ' · Bank recipient items if needed' : '');
+                (step.manualRecipient ? ' · Manual recipient' : step.bankRecipientItems ? ' · Bank recipient items if needed' : '');
             return row;
         }));
         commandReviewSend.textContent = steps.length === 1 ? 'Send action' : 'Send actions';

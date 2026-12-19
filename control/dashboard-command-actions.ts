@@ -1,8 +1,9 @@
 import { join } from 'node:path';
 import { BotActions } from '../sdk/actions';
-import { abortable, executionContext, throwIfExecutionAborted } from '../sdk/execution-context';
+import { abortable, executionContext, executionWait, throwIfExecutionAborted } from '../sdk/execution-context';
 import { BotSDK } from '../sdk/index';
 import { countInventoryById } from '../sdk/trade-helpers';
+import { getPlayerLocation } from '../sdk/player-locations';
 import type { BankItem, BotWorldState, InventoryItem, TradeItem, TradeResult } from '../sdk/types';
 import { fleetBanks, nearbyCommandBank, travelBankPresets } from './bank-locations';
 import type { CommandExecution, CommandItem, CommandOutcome, CommandReporter, FleetCommand, TravelCommand } from './dashboard-commands';
@@ -477,6 +478,76 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
     return { status: 'uncertain', message: 'Both bots could not verify the exact trade. Check their backpacks before issuing it again.' };
 }
 
+/** Deliver a gift to a player controlled outside Fleet Desk. Never connect to the recipient. */
+export async function runManualRecipientTrade(giver: Session, partner: string, items: CommandItem[], catalog: ItemCatalog,
+    effects: () => void, report: CommandReporter, log: CommandReporter = () => {},
+    locate = getPlayerLocation, pause = () => executionWait<void>(resolve => {
+        const timer = setTimeout(resolve, 2000);
+        return () => clearTimeout(timer);
+    })): Promise<CommandOutcome> {
+    const { sdk, bot, name } = giver;
+    const stackable = new Set(catalog.stackable);
+    for (const item of sdk.getInventory()) if (item.count > 1) stackable.add(item.id);
+    const prepared = await prepareTrade(giver, items, catalog, stackable, async () => {}, effects, report, log);
+    const side = tradeSide(giver, partner, log);
+    let previousWait = '';
+    const wait = async (message: string) => {
+        if (message !== previousWait) report(message, name);
+        previousWait = message;
+        await pause();
+    };
+    const key = (tile: { x: number; z: number; level: number }) => `${tile.x},${tile.z},${tile.level}`;
+    const activePlayer = () => {
+        throwIfExecutionAborted();
+        const state = sdk.getState();
+        if (!state?.inGame || !state.player || state.player.isDead) throw new Error(`${name} is no longer available in game.`);
+        return state.player;
+    };
+    for (;;) {
+        const player = activePlayer();
+        if (side.observe().ready) break;
+        const observed = await abortable(locate(partner));
+        activePlayer();
+        if (observed.status !== 'online') {
+            await wait(observed.status === 'offline' ? `Waiting for ${partner} to enter the game.` : 'Waiting for a fresh game-world location.');
+            continue;
+        }
+        const target = observed.position;
+        if (player.level === target.level && distance(player.worldX, player.worldZ, target) <= tradeReachDistance) {
+            await wait(`Waiting for ${partner} to be visible and reachable at (${target.x}, ${target.z}) on floor ${target.level}.`);
+            continue;
+        }
+        previousWait = '';
+        report(`Travelling to ${partner} at (${target.x}, ${target.z}) on floor ${target.level}.`, name);
+        const travel = await bot.travelTo({ x: target.x, z: target.z, level: target.level },
+            { tolerance: 1, report: detail => report(detail, name) });
+        activePlayer();
+        if (side.observe().ready) break;
+        if (!travel.success) {
+            if (travel.reason === 'stale_state') throw new Error(travel.message);
+            const latest = await abortable(locate(partner));
+            if (latest.status !== 'online' || key(latest.position) !== key(target)) continue;
+            // A failed route to a moving player is not a failed delivery; only
+            // fail once the same still-current destination is genuinely unavailable.
+            throw new Error(`Could not reach ${partner} at (${target.x}, ${target.z}) on floor ${target.level}: ${travel.message}`);
+        }
+    }
+    side.record('Manual recipient in trade range');
+    report(`Requesting trade with ${partner}. Accept the request and confirm both screens in your game client.`, name);
+    effects();
+    const result = await bot.trade(side.pattern, { give: prepared.map(({ id, quantity }) => ({ item: id, amount: quantity })),
+        accept: offer => offer.length === 0, requestTimeout: 120_000, timeout: 180_000, retryOnBusy: true });
+    log(describeTradeResult({ status: 'fulfilled', value: result }), name);
+    if (result.success && exactTradeOffer(result.gave, prepared) && !result.received.length &&
+        (!result.partner || normalize(result.partner) === normalize(partner))) {
+        return { status: 'succeeded', message: `Delivered ${prepared.map(item => `${item.quantity} × ${item.name}`).join(', ')} to ${partner}; sender inventory verified.` };
+    }
+    if (!result.success && result.reason === 'declined' && !result.gave.length) {
+        return { status: 'failed', message: `The trade with ${partner} was declined.` };
+    }
+    return { status: 'uncertain', message: `Could not verify the exact delivery to ${partner}. Check the backpacks before retrying. ${result.message}` };
+}
+
 export async function runFleetTravel({ sdk, bot }: {
     sdk: Pick<BotSDK, 'getState'>; bot: Pick<BotActions, 'travelTo'>;
 }, { x, y, bank, level }: TravelCommand, report: CommandReporter): Promise<CommandOutcome> {
@@ -511,6 +582,9 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
     };
     try {
         signal.throwIfAborted();
+        if (command.action === 'trade' && profiles.length !== (command.manualRecipient ? 1 : 2)) {
+            throw new Error(command.manualRecipient ? 'Manual delivery may control only the sender.' : 'Managed trade requires two controlled participants.');
+        }
         for (const profile of profiles) {
             signal.throwIfAborted();
             const { username, password, gatewayUrl } = await gatewayCredentials(profile.name, profile.directory, runtimeDir);
@@ -543,7 +617,9 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
             }
             if (command.action === 'travel') return runFleetTravel(sessions[0]!, command, message => report(message, sessions[0]!.name));
             const catalog = await commandItems();
-            return command.action === 'trade' ? runFleetTrade(sessions[0]!, sessions[1]!, command.items, catalog, effects, report, command.bankRecipientItems, log)
+            return command.action === 'trade' ? command.manualRecipient
+                ? runManualRecipientTrade(sessions[0]!, command.partner, command.items, catalog, effects, report, log)
+                : runFleetTrade(sessions[0]!, sessions[1]!, command.items, catalog, effects, report, command.bankRecipientItems, log)
                 : bank(sessions[0]!, command.action, command.items, catalog.notes, effects, execution, bankOnly);
         });
     } catch (error) {
