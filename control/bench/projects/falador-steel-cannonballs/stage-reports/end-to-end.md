@@ -1,0 +1,19 @@
+# Falador · end-to-end
+
+Verify the declared observable checkpoint or handoff in the normal controller and the reloaded save.
+
+## [45273a81](https://github.com/notdiogenes/rs-sdk/commit/45273a815e8dcb0064fc2ff1298f19c4997ff365) · pass
+
+[Run 24120881706292](../evidence/end-to-end-24120881706292.json) recorded 2 passes, 0 expected blocks, 0 failures and 0 incomplete cases. Fresh gate credit 2.
+
+### steel-to-cannonballs · Fresh pass
+
+[I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 24120881706292](../evidence/end-to-end-24120881706292.json) · Seed `237591151787753` · 91.15 s
+
+Fixture `{"start":"bank","product":"cannonballs","inventory":{"1265":28},"bank":{"440":1,"453":2,"4":1,"2353":1},"expected":[{"bag":{"2353":1,"4":1},"bank":{"440":1,"453":2,"1265":28}},{"bag":{"2":4,"4":1},"bank":{"440":1,"453":2,"1265":28}},{"bag":{"4":1},"bank":{"440":1,"453":2,"2":4,"1265":28}},{"bag":{"440":1,"453":2,"4":1},"bank":{"2":4,"1265":28}},{"bag":{"2353":1,"4":1},"bank":{"2":4,"1265":28}},{"bag":{"2":4,"4":1},"bank":{"2":4,"1265":28}},{"bag":{},"bank":{"4":1,"2":8,"1265":28}},{"bag":{},"bank":{"4":1,"2":8,"1265":28}}],"target":7,"route":["load","cast","deposit","load","steel","cast","deposit","finish"],"group":"runtime"}`. Handoffs: completion at tick 185: {"route":[{"step":"load","tick":22,"evidence":{"tile":[3011,3355,0],"lifeId":1,"bag":{"4":1,"2353":1},"bank":{"440":1,"453":2,"1265":28}}},{"step":"cast","tick":63,"evidence":{"tile":[2974,3370,0],"lifeId":1,"bag":{"2":4,"4":1},"item":2353,"furnace":2781,"dispatchTick":44}},{"step":"deposit","tick":95,"evidence":{"tile":[3011,3355,0],"lifeId":1,"bag":{"4":1},"deposited":4,"bank":{"2":4,"440":1,"453":2,"1265":28}}},{"step":"load","tick":102,"evidence":{"tile":[3011,3355,0],"lifeId":1,"bag":{"4":1,"440":1,"453":2},"bank":{"2":4,"1265":28}}},{"step":"steel","tick":138,"evidence":{"tile":[2974,3370,0],"lifeId":1,"bag":{"4":1,"2353":1},"item":453,"furnace":2781,"dispatchTick":124}},{"step":"cast","tick":149,"evidence":{"tile":[2974,3370,0],"lifeId":1,"bag":{"2":4,"4":1},"item":2353,"furnace":2781,"dispatchTick":138}},{"step":"deposit","tick":183,"evidence":{"tile":[3011,3355,0],"lifeId":1,"bag":{},"deposited":4,"bank":{"2":8,"4":1,"1265":28}}},{"step":"finish","tick":185,"evidence":{"tile":[3011,3355,0],"lifeId":1,"bag":{},"bank":{"2":8,"4":1,"1265":28}}}]}. Checks: handoff-1, completion-credit. Saved reload: `{"saved-checkpoint":{"bag":{},"worn":{},"bank":{"1265":28,"2":8,"4":1},"tile":[3011,3355,0],"rerunFinishTick":13},"rerun-credit":{"banked":8,"item":2,"target":7,"credits":1}}`. Fault proof: `{"S01":{"route":["load","cast","deposit","load","steel","cast","deposit","finish"],"banked":8,"item":2,"target":7,"credits":1},"I01":{"startingSlots":28,"protectedStock":{"1265":28}}}`. 
+
+### clean · Fresh pass
+
+[clean](../test-reports/clean.md) · [Run 24120881706292](../evidence/end-to-end-24120881706292.json) · Seed `142365417171051` · 52.54 s
+
+Fixture `{"start":"bank","product":"steel","inventory":{},"bank":{"440":1,"453":2},"expected":[{"bag":{"440":1,"453":2},"bank":{}},{"bag":{"2353":1},"bank":{}},{"bag":{},"bank":{"2353":1}},{"bag":{},"bank":{"2353":1}}],"target":1,"route":["load","steel","deposit","finish"],"group":"runtime"}`. Handoffs: completion at tick 89: {"route":[{"step":"load","tick":20,"evidence":{"tile":[3011,3355,0],"lifeId":1,"bag":{"440":1,"453":2},"bank":{}}},{"step":"steel","tick":57,"evidence":{"tile":[2974,3370,0],"lifeId":1,"bag":{"2353":1},"item":453,"furnace":2781,"dispatchTick":43}},{"step":"deposit","tick":87,"evidence":{"tile":[3011,3355,0],"lifeId":1,"bag":{},"deposited":1,"bank":{"2353":1}}},{"step":"finish","tick":89,"evidence":{"tile":[3011,3355,0],"lifeId":1,"bag":{},"bank":{"2353":1}}}]}. Checks: handoff-1, completion-credit. Saved reload: `{"saved-checkpoint":{"bag":{},"worn":{},"bank":{"2353":1},"tile":[3011,3355,0],"rerunFinishTick":12},"rerun-credit":{"banked":1,"item":2353,"target":1,"credits":1}}`. 
