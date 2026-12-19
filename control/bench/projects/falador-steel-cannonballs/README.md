@@ -21,3 +21,9 @@ From the repository root, list the project checkpoints with `python3 control/ben
 - [Adapter, fault cases, and receipt contract](../../../../docs/agents/script-project.md)
 - Link each stage postmortem under `stage-reports/` from its row in the tracking issue.
 - Publish one Markdown report per executed test under `test-reports/` and link it in the tracking issue.
+
+## Recovery diagnostics
+
+The [steel](evidence/steel-waypoint-stall.md) and [cast](evidence/cast-waypoint-stall.md) runs both stalled near the southern gate. The [gate replay](evidence/gate-recovery.json) reproduced the rejected walk, approached the northern gate and verified the bank handoff and the saved kit. It covers this route only.
+
+Run the [gate diagnostic](gate_recovery.py) from a packed checkout with `python3 control/bench/projects/falador-steel-cannonballs/gate_recovery.py --run`. The script prints a fresh output directory. The [late-effect diagnostics](evidence/late-effects.md) cover delayed furnace updates and lost deposit replies.

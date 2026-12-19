@@ -1,0 +1,331 @@
+{
+  "outcome": "passed",
+  "candidate": "0124adda2365ca07b0153139f9272c05e4f39cb8",
+  "engine": "e3b95144002a088bfb90ad05059970122ac3e6da",
+  "seed": {
+    "position": {
+      "x": 3086,
+      "z": 3290,
+      "level": 0
+    },
+    "skills": {
+      "Smithing": 30,
+      "Mining": 30
+    },
+    "inventory": [
+      {
+        "id": 440,
+        "count": 1
+      },
+      {
+        "id": 453,
+        "count": 1
+      },
+      {
+        "id": 453,
+        "count": 1
+      },
+      {
+        "id": 1265,
+        "count": 1
+      }
+    ],
+    "bank": []
+  },
+  "hashes": {
+    "control/tasks/falador-steel-cannonballs.ts": "51bc9ad14679fadb4d510f402aa39e57768f042ad4b332c5f509e7b3f829287f",
+    "sdk/actions.ts": "587a47dc8a8e6c6fd01e4554e7ee4c90d7214a480b688ba80fa7621a1ef2b113",
+    "sdk/actions-helpers.ts": "8f229a915d37c75eeea5dcec979695016dd3b7ef59cde16c163480d17db492d4"
+  },
+  "version": {
+    "revision": 289
+  },
+  "initialTick": 3,
+  "initialSave": "4abb2cee75a55df1656676b97d25aa790d687716462081a7974e5f2912d65add",
+  "exit": 0,
+  "crossing": [
+    {
+      "kind": "action",
+      "name": "interactLoc",
+      "parameters": {
+        "x": 3053,
+        "z": 3283,
+        "locId": 1553,
+        "optionIndex": 1
+      },
+      "target": {
+        "id": 1553,
+        "name": "Gate",
+        "x": 3053,
+        "z": 3283,
+        "reachable": true
+      },
+      "option": "Open",
+      "before": {
+        "tick": 24,
+        "revision": 27,
+        "player": {
+          "x": 3060,
+          "z": 3278,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "elapsedMs": 24,
+      "after": {
+        "tick": 24,
+        "revision": 27,
+        "player": {
+          "x": 3060,
+          "z": 3278,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Interacting with loc 1553"
+    },
+    {
+      "kind": "action",
+      "name": "walkTo",
+      "parameters": {
+        "x": 3053,
+        "z": 3302,
+        "running": true
+      },
+      "before": {
+        "tick": 31,
+        "revision": 36,
+        "player": {
+          "x": 3054,
+          "z": 3283,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1,
+        "questPoints": 0
+      },
+      "elapsedMs": 50,
+      "after": {
+        "tick": 31,
+        "revision": 36,
+        "player": {
+          "x": 3054,
+          "z": 3283,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1,
+        "questPoints": 0
+      },
+      "outcome": "failed",
+      "reason": "client_rejected",
+      "resultPhase": "validation",
+      "message": "Failed to walk"
+    },
+    {
+      "kind": "action",
+      "name": "walkTo",
+      "parameters": {
+        "x": 3054,
+        "z": 3292,
+        "running": true
+      },
+      "before": {
+        "tick": 31,
+        "revision": 36,
+        "player": {
+          "x": 3054,
+          "z": 3283,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1,
+        "questPoints": 0
+      },
+      "elapsedMs": 27,
+      "after": {
+        "tick": 31,
+        "revision": 37,
+        "player": {
+          "x": 3053,
+          "z": 3283,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Walking to (3054, 3292)"
+    },
+    {
+      "kind": "action",
+      "name": "interactLoc",
+      "parameters": {
+        "x": 3052,
+        "z": 3300,
+        "locId": 1553,
+        "optionIndex": 1
+      },
+      "target": {
+        "id": 1553,
+        "name": "Gate",
+        "x": 3052,
+        "z": 3300,
+        "reachable": true
+      },
+      "option": "Open",
+      "before": {
+        "tick": 36,
+        "revision": 43,
+        "player": {
+          "x": 3053,
+          "z": 3291,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1,
+        "questPoints": 0
+      },
+      "elapsedMs": 22,
+      "after": {
+        "tick": 36,
+        "revision": 43,
+        "player": {
+          "x": 3053,
+          "z": 3291,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Interacting with loc 1553"
+    },
+    {
+      "kind": "check",
+      "name": "travel-waypoint-approach",
+      "waypoint": {
+        "z": 3302,
+        "x": 3053,
+        "level": 0
+      },
+      "position": {
+        "x": 3053,
+        "z": 3291
+      },
+      "opened": true
+    },
+    {
+      "kind": "action",
+      "name": "walkTo",
+      "parameters": {
+        "x": 3049,
+        "z": 3306,
+        "running": true
+      },
+      "before": {
+        "tick": 44,
+        "revision": 53,
+        "player": {
+          "x": 3052,
+          "z": 3301,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1,
+        "questPoints": 0
+      },
+      "elapsedMs": 21,
+      "after": {
+        "tick": 44,
+        "revision": 53,
+        "player": {
+          "x": 3052,
+          "z": 3301,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Walking to (3049, 3306)"
+    }
+  ],
+  "handoff": {
+    "step": "load",
+    "tick": 101,
+    "evidence": {
+      "tile": [
+        3011,
+        3355,
+        0
+      ],
+      "lifeId": 1,
+      "bag": {
+        "440": 1,
+        "453": 2
+      },
+      "bank": {
+        "1265": 1
+      }
+    }
+  },
+  "reload": {
+    "bag": {
+      "440": 1,
+      "453": 2
+    },
+    "worn": {},
+    "bank": {
+      "1265": 1
+    },
+    "tile": [
+      3011,
+      3355,
+      0
+    ]
+  },
+  "checkpointSave": "c6e6851f62ae7020df9dd92aea37fc44850d945f34d9d56d95e6b1fd9eb6a2c9"
+}
