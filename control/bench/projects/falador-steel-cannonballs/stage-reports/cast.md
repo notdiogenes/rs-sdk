@@ -66,13 +66,35 @@ The furnace fixture used cannonballs with no numeric target. Bank contents — e
 
 [C01](../test-reports/C01.md) · [I02](../test-reports/I02.md) · [Run 220659381535066](../evidence/cast-220659381535066.json) · Seed `72254714194652` · 141.94 s
 
-The furnace fixture used cannonballs with no numeric target. Bank contents — 1 steel bar, 1 ammo mould. Bag contents — 1 steel bar, 1 ammo mould. Starting equipment — 1 bronze pickaxe. Trigger death with a complete replacement recipe banked. Require a fresh load and successful conversion. Observed cast at tick 290. The controller used item 2353 on furnace 2781 at tick 271. The `bank` source supplied 1 steel bar. Death at tick 12 preceded respawn at tick 18. Items lost — 1 ammo mould, 1 steel bar. Reload verified an empty bank and 1 ammo mould, 4 cannonballs in the bag.
+The furnace fixture used cannonballs with no numeric target. Bank contents — 1 steel bar, 1 ammo mould. Bag contents — 1 steel bar, 1 ammo mould. Starting equipment — 1 bronze pickaxe. Trigger death with a complete replacement recipe banked. Require a fresh load and successful conversion. Observed cast at tick 290. The controller used item 2353 on furnace 2781 at tick 271. The `bank` source supplied 1 steel bar. Death at tick 12 preceded respawn at tick 18. Bag losses — 1 ammo mould, 1 steel bar. Reload verified an empty bank and 1 ammo mould, 4 cannonballs in the bag.
 
 ### death-partial · Diagnostic pass
 
 [C01](../test-reports/C01.md) · [I02](../test-reports/I02.md) · [Run 220659381535066](../evidence/cast-220659381535066.json) · Seed `278030912649563` · 243.78 s
 
-The furnace fixture used cannonballs with no numeric target. Bank contents — 1 ammo mould. Bag contents — 1 steel bar, 1 ammo mould, 2 item 1163. Trigger one death with a partial reserve. Require the controller to replace the lost component from the bank and use the surviving stock. Observed cast at tick 302. The controller used item 2353 on furnace 2781 at tick 283. The `bank` source supplied 1 ammo mould. Death at tick 20 preceded respawn at tick 26. Items lost — 1 ammo mould. Reload verified 2 item 1163 in the bank and 1 ammo mould, 4 cannonballs in the bag.
+The furnace fixture used cannonballs with no numeric target. Bank contents — 1 ammo mould. Bag contents — 1 steel bar, 1 ammo mould, 2 item 1163. Trigger one death with a partial reserve. Require the controller to replace the lost component from the bank and use the surviving stock. Observed cast at tick 302. The controller used item 2353 on furnace 2781 at tick 283. The `bank` source supplied 1 ammo mould. Death at tick 20 preceded respawn at tick 26. Bag losses — 1 ammo mould. Reload verified 2 item 1163 in the bank and 1 ammo mould, 4 cannonballs in the bag.
+
+## [db5e8124](https://github.com/notdiogenes/rs-sdk/commit/db5e8124fbbca1ea4cee8b3a73c6d8792f77e9e7) · replay
+
+[Replay 39474434853309](../evidence/cast-220659381535066-replay-39474434853309.json) recorded 1 passes, 0 expected blocks, 0 failures and 0 incomplete cases. The fresh gate credited 0 passes.
+
+Scope digest `bfd81da8fa9d34d41447c91691c086a8f8e1fc2009fa216f9168d83be95ee986`.
+
+The fixture definition and individual seed match [Run 220659381535066](../evidence/cast-220659381535066.json). This diagnostic replay contributes zero fresh passes.
+
+This run includes the [mining recovery change](https://github.com/notdiogenes/rs-sdk/commit/db5e8124fbbca1ea4cee8b3a73c6d8792f77e9e7). [Ore gathering](https://github.com/notdiogenes/rs-sdk/blob/db5e8124fbbca1ea4cee8b3a73c6d8792f77e9e7/control/tasks/gather-ore.ts) rechecks the current life after scans. [Supply selection](https://github.com/notdiogenes/rs-sdk/blob/db5e8124fbbca1ea4cee8b3a73c6d8792f77e9e7/control/tasks/supply-requirements.ts) prefers the west Falador site and avoids combat. The death-empty fixture tests recovery with an empty bank. Its result is recorded below.
+
+Dependency changes since [Run 220659381535066](../evidence/cast-220659381535066.json) include `control/tasks/falador-steel-cannonballs.ts#doFaladorFurnaceAction`, `control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs`, `control/tasks/gather-ore.ts#gatherOre`, `control/tasks/supply-requirements.ts#gatherSteelDeficit`, `init/action_pairs.py`, `init/contention.py`, `init/dialogue.py`, `init/load_supplies.py`, `init/runtime.py`, `init/worker.py`, `sdk/actions.ts#BotActions._mineRockOnce`.
+
+The tests use seeded gameplay. Injected faults are synthetic. The checks and recorded events below refer to the normal controller.
+
+[Controller](https://github.com/notdiogenes/rs-sdk/blob/db5e8124fbbca1ea4cee8b3a73c6d8792f77e9e7/control/tasks/falador-steel-cannonballs.ts) · [faults.py](https://github.com/notdiogenes/rs-sdk/blob/db5e8124fbbca1ea4cee8b3a73c6d8792f77e9e7/control/bench/projects/falador-steel-cannonballs/faults.py)
+
+### death-empty · Diagnostic replay
+
+[C01](../test-reports/C01.md) · [I02](../test-reports/I02.md) · [Replay 39474434853309](../evidence/cast-220659381535066-replay-39474434853309.json) · Seed `39474434853309` · 652.43 s
+
+The bank fixture used cannonballs target 4. Bank contents — empty. Bag contents — 1 steel bar, 1 ammo mould. Starting equipment — 1 bronze pickaxe. Trigger death with no replacement recipe banked. Require a new supply source and completed conversion. Observed cast at tick 1570. Acquired 1 ammo mould via `replacement` at tick 436, 1 bronze pickaxe via `pickaxe-spawn` at tick 908, 1 iron ore via `mine` at tick 1323, 2 coal via `mine` at tick 1413. The controller reloaded the recipe at tick 1521 and smelted at tick 1559. Death at tick 54 preceded respawn at tick 60. Bag losses — 1 ammo mould, 1 steel bar. Reload verified 1 set of notes, 1 bronze pickaxe in the bank and 1 ammo mould, 4 cannonballs in the bag. Earlier failure in [Run 220659381535066](../evidence/cast-220659381535066.json).
 
 ## Applicability
 

@@ -44,7 +44,7 @@ The furnace fixture used steel with no numeric target. Bank contents — empty. 
 
 [C01](../test-reports/C01.md) · [I02](../test-reports/I02.md) · [Run 169827105511034](../evidence/steel-169827105511034.json) · Seed `262298689808391` · 153.34 s
 
-The furnace fixture used steel with no numeric target. Bank contents — 1 iron ore, 2 coal. Bag contents — 1 iron ore, 2 coal. Starting equipment — 1 bronze pickaxe. Trigger death with a complete replacement recipe banked. Require a fresh load and successful conversion. Observed steel at tick 304. The controller used item 453 on furnace 2781 at tick 290. The `bank` source supplied 2 coal. Death at tick 18 preceded respawn at tick 24. Items lost — 1 iron ore, 2 coal. Reload verified an empty bank and 1 steel bar in the bag.
+The furnace fixture used steel with no numeric target. Bank contents — 1 iron ore, 2 coal. Bag contents — 1 iron ore, 2 coal. Starting equipment — 1 bronze pickaxe. Trigger death with a complete replacement recipe banked. Require a fresh load and successful conversion. Observed steel at tick 304. The controller used item 453 on furnace 2781 at tick 290. The `bank` source supplied 2 coal. Death at tick 18 preceded respawn at tick 24. Bag losses — 1 iron ore, 2 coal. Reload verified an empty bank and 1 steel bar in the bag.
 
 ### action-retry-steel · Diagnostic pass
 

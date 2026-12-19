@@ -30,7 +30,7 @@ The furnace fixture used steel target 1. Bank contents — empty. Bag contents �
 
 [I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 133492804247321](../evidence/deposit-133492804247321.json) · Seed `114373387058688` · 46.7 s
 
-The furnace fixture used cannonballs target 20. Bank contents — 4 cannonballs. Bag contents — 16 cannonballs, 1 ammo mould, 25 bronze pickaxes. Start with 1 free slot and verify the planned stock and capacity after deposit. Observed deposit at tick 64. The bank received 16 cannonballs. Free slots changed from 1 to 28. Smithing XP changed from 10847 to 10847. Reload verified 20 cannonballs, 1 ammo mould, 25 bronze pickaxes in the bank and an empty bag. Reloaded Smithing XP was 10847.
+The furnace fixture used cannonballs target 20. Bank contents — 4 cannonballs. Bag contents — 16 cannonballs, 1 ammo mould, 25 bronze pickaxes. Start with 1 free slot and verify the planned stock and capacity after deposit. Observed deposit at tick 64. The bank received 16 cannonballs. Free slots changed from 1 to 28. Smithing XP stayed at 10847. Reload verified 20 cannonballs, 1 ammo mould, 25 bronze pickaxes in the bank and an empty bag. Reloaded Smithing XP was 10847.
 
 ### clean · Fresh pass
 
@@ -66,7 +66,7 @@ The bank fixture used steel target 1. Bank contents — empty. Bag contents — 
 
 [I01](../test-reports/I01.md) · [S01](../test-reports/S01.md) · [Run 133492804247321](../evidence/deposit-133492804247321.json) · Seed `261015964120192` · 56.96 s
 
-The furnace fixture used cannonballs target 20. Bank contents — 4 cannonballs. Bag contents — 16 cannonballs, 1 ammo mould, 26 bronze pickaxes. Start with 0 free slots and verify the planned stock and capacity after deposit. Observed deposit at tick 60. The bank received 16 cannonballs. Free slots changed from 0 to 28. Smithing XP changed from 10847 to 10847. Reload verified 20 cannonballs, 1 ammo mould, 26 bronze pickaxes in the bank and an empty bag. Reloaded Smithing XP was 10847.
+The furnace fixture used cannonballs target 20. Bank contents — 4 cannonballs. Bag contents — 16 cannonballs, 1 ammo mould, 26 bronze pickaxes. Start with 0 free slots and verify the planned stock and capacity after deposit. Observed deposit at tick 60. The bank received 16 cannonballs. Free slots changed from 0 to 28. Smithing XP stayed at 10847. Reload verified 20 cannonballs, 1 ammo mould, 26 bronze pickaxes in the bank and an empty bag. Reloaded Smithing XP was 10847.
 
 ## Applicability
 
