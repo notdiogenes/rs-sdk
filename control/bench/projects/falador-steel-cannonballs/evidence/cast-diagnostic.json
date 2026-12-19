@@ -1,0 +1,340 @@
+{
+  "step": "cast",
+  "scenario": "A01",
+  "scope": "Exploratory normal-controller run on an interim working tree. Not a qualification campaign.",
+  "injection": [
+    {
+      "event": "no-effect",
+      "tick": 11,
+      "life": 1,
+      "tile": [
+        2974,
+        3368,
+        0
+      ],
+      "bag": {
+        "4": 1,
+        "2353": 1
+      },
+      "bank": null,
+      "xp": 10847,
+      "type": "useItemOnLoc"
+    },
+    {
+      "event": "rejection",
+      "tick": 44,
+      "life": 1,
+      "tile": [
+        2974,
+        3368,
+        0
+      ],
+      "bag": {
+        "4": 1,
+        "2353": 1
+      },
+      "bank": null,
+      "xp": 10847,
+      "type": "useItemOnLoc"
+    },
+    {
+      "event": "forward",
+      "tick": 45,
+      "life": 1,
+      "tile": [
+        2974,
+        3368,
+        0
+      ],
+      "bag": {
+        "4": 1,
+        "2353": 1
+      },
+      "bank": null,
+      "xp": 10847,
+      "type": "useItemOnLoc",
+      "age": 30
+    }
+  ],
+  "handoffs": [
+    {
+      "step": "cast",
+      "tick": 56,
+      "evidence": {
+        "tile": [
+          2974,
+          3368,
+          0
+        ],
+        "lifeId": 1,
+        "bag": {
+          "2": 4,
+          "4": 1
+        },
+        "item": 2353,
+        "furnace": 2781,
+        "dispatchTick": 45
+      }
+    }
+  ],
+  "seedConfig": {
+    "position": {
+      "x": 2974,
+      "z": 3368,
+      "level": 0
+    },
+    "skills": {
+      "Smithing": 35
+    },
+    "inventory": [
+      {
+        "id": 2353,
+        "count": 1
+      },
+      {
+        "id": 4,
+        "count": 1
+      }
+    ],
+    "bank": [],
+    "equipment": [],
+    "varps": {}
+  },
+  "checkpoint": {
+    "bag": {
+      "2": 4,
+      "4": 1
+    },
+    "worn": {},
+    "bank": {}
+  },
+  "checksums": {
+    "seed-config.json": "9e9daeae102bb814b3b9e3f1f59e3994e52670363f70804719bd53a77ae7120c",
+    "initial.sav": "4130dd5a7f9d8af27b81018c9fa371824f2d46f06026841c16f307cb6c979f8c",
+    "fault.jsonl": "1eebda1a1006b6142de1551f2aec2094a5217de81ca3d34f2e0c5a8bc8ea0ab4",
+    "task.log": "a39e756f5960acdfc0e8adb75d4eeb9ffafd772038f7556a41a0ac8ab7d50862",
+    "checkpoint.sav": "1115e806801361ebc611fb80dc989c35d05dc2ad2221c519a3cd4bec3841da44",
+    "reload-lite.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "action-faults.ts": "6371135fd64f410ddb2c56350af44f43a303e976a459d189e4b9bf536baf5d99"
+  },
+  "controllerExit": 0,
+  "verifiedReload": {
+    "bag": {
+      "2": 4,
+      "4": 1
+    },
+    "worn": {},
+    "tile": [
+      2974,
+      3368,
+      0
+    ]
+  },
+  "audit": [
+    {
+      "kind": "action",
+      "name": "useItemOnLoc",
+      "parameters": {
+        "x": 2975,
+        "z": 3368,
+        "locId": 2781,
+        "itemSlot": 0
+      },
+      "target": {
+        "id": 2781,
+        "name": "Furnace",
+        "x": 2975,
+        "z": 3368,
+        "reachable": true
+      },
+      "item": {
+        "id": 2353,
+        "name": "Steel bar",
+        "count": 1
+      },
+      "before": {
+        "tick": 11,
+        "revision": 11,
+        "player": {
+          "x": 2974,
+          "z": 3368,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "elapsedMs": 1,
+      "after": {
+        "tick": 11,
+        "revision": 11,
+        "player": {
+          "x": 2974,
+          "z": 3368,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Accepted without effect"
+    },
+    {
+      "kind": "setback",
+      "name": "falador-reconcile",
+      "life": 1,
+      "message": "waitForCondition timed out",
+      "tick": 43,
+      "lifeId": 1
+    },
+    {
+      "kind": "action",
+      "name": "useItemOnLoc",
+      "parameters": {
+        "x": 2975,
+        "z": 3368,
+        "locId": 2781,
+        "itemSlot": 0
+      },
+      "target": {
+        "id": 2781,
+        "name": "Furnace",
+        "x": 2975,
+        "z": 3368,
+        "reachable": true
+      },
+      "item": {
+        "id": 2353,
+        "name": "Steel bar",
+        "count": 1
+      },
+      "before": {
+        "tick": 44,
+        "revision": 45,
+        "player": {
+          "x": 2974,
+          "z": 3368,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "elapsedMs": 0,
+      "after": {
+        "tick": 44,
+        "revision": 45,
+        "player": {
+          "x": 2974,
+          "z": 3368,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "outcome": "failed",
+      "resultPhase": "dispatch",
+      "message": "Rejected by local fixture"
+    },
+    {
+      "kind": "setback",
+      "name": "falador-reconcile",
+      "life": 1,
+      "message": "Rejected by local fixture",
+      "tick": 44,
+      "lifeId": 1
+    },
+    {
+      "kind": "action",
+      "name": "useItemOnLoc",
+      "parameters": {
+        "x": 2975,
+        "z": 3368,
+        "locId": 2781,
+        "itemSlot": 0
+      },
+      "target": {
+        "id": 2781,
+        "name": "Furnace",
+        "x": 2975,
+        "z": 3368,
+        "reachable": true
+      },
+      "item": {
+        "id": 2353,
+        "name": "Steel bar",
+        "count": 1
+      },
+      "before": {
+        "tick": 45,
+        "revision": 47,
+        "player": {
+          "x": 2974,
+          "z": 3368,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "elapsedMs": 71,
+      "after": {
+        "tick": 45,
+        "revision": 48,
+        "player": {
+          "x": 2974,
+          "z": 3368,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Using item on location"
+    },
+    {
+      "kind": "milestone",
+      "name": "falador-cast",
+      "tick": 56,
+      "lifeId": 1,
+      "startTick": 45,
+      "before": {
+        "4": 1,
+        "2353": 1
+      },
+      "after": {
+        "2": 4,
+        "4": 1
+      }
+    },
+    {
+      "kind": "milestone",
+      "name": "script-finish",
+      "outcome": "complete",
+      "elapsedMs": 21266
+    }
+  ]
+}

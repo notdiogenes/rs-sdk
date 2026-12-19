@@ -1,0 +1,340 @@
+{
+  "step": "steel",
+  "scenario": "A01",
+  "scope": "Exploratory normal-controller run on an interim working tree. Not a qualification campaign.",
+  "injection": [
+    {
+      "event": "no-effect",
+      "tick": 13,
+      "life": 1,
+      "tile": [
+        2974,
+        3368,
+        0
+      ],
+      "bag": {
+        "440": 1,
+        "453": 2
+      },
+      "bank": null,
+      "xp": 7345,
+      "type": "useItemOnLoc"
+    },
+    {
+      "event": "rejection",
+      "tick": 42,
+      "life": 1,
+      "tile": [
+        2974,
+        3368,
+        0
+      ],
+      "bag": {
+        "440": 1,
+        "453": 2
+      },
+      "bank": null,
+      "xp": 7345,
+      "type": "useItemOnLoc"
+    },
+    {
+      "event": "forward",
+      "tick": 43,
+      "life": 1,
+      "tile": [
+        2974,
+        3368,
+        0
+      ],
+      "bag": {
+        "440": 1,
+        "453": 2
+      },
+      "bank": null,
+      "xp": 7345,
+      "type": "useItemOnLoc",
+      "age": 124
+    }
+  ],
+  "handoffs": [
+    {
+      "step": "steel",
+      "tick": 48,
+      "evidence": {
+        "tile": [
+          2974,
+          3368,
+          0
+        ],
+        "lifeId": 1,
+        "bag": {
+          "2353": 1
+        },
+        "item": 453,
+        "furnace": 2781,
+        "dispatchTick": 43
+      }
+    }
+  ],
+  "seedConfig": {
+    "position": {
+      "x": 2974,
+      "z": 3368,
+      "level": 0
+    },
+    "skills": {
+      "Smithing": 30
+    },
+    "inventory": [
+      {
+        "id": 440,
+        "count": 1
+      },
+      {
+        "id": 453,
+        "count": 1
+      },
+      {
+        "id": 453,
+        "count": 1
+      }
+    ],
+    "bank": [],
+    "equipment": [],
+    "varps": {}
+  },
+  "checkpoint": {
+    "bag": {
+      "2353": 1
+    },
+    "worn": {},
+    "bank": {}
+  },
+  "checksums": {
+    "seed-config.json": "ca426587a02ed6ec51847ec39114bb980e6b49952c5b727a0cf39e391616081a",
+    "initial.sav": "8202367cbc8ca0dcb8d529e81d75b90a65caf8246818bd3a52d494cee4069586",
+    "fault.jsonl": "34fb60fda02b9ff8974d4a766ace6a42bab817d2a1469456df910f3acfdb38fe",
+    "task.log": "147cd9d6f29935319ab8d8b6c42a45d60b1152aa9c368ddc82c33bd4bcc37c46",
+    "checkpoint.sav": "39d91358feecf5d7b5bf9c1a3e7ced7d6f6d99a420dc04f3582351084bef0a55",
+    "reload-lite.log": "61478c7c7308c6c9453c12c38ff9405e915f6e6a73a614893d5b0ea7954b10fb",
+    "action-faults.ts": "6371135fd64f410ddb2c56350af44f43a303e976a459d189e4b9bf536baf5d99"
+  },
+  "controllerExit": 0,
+  "verifiedReload": {
+    "bag": {
+      "2353": 1
+    },
+    "worn": {},
+    "tile": [
+      2974,
+      3368,
+      0
+    ]
+  },
+  "audit": [
+    {
+      "kind": "action",
+      "name": "useItemOnLoc",
+      "parameters": {
+        "x": 2975,
+        "z": 3368,
+        "locId": 2781,
+        "itemSlot": 1
+      },
+      "target": {
+        "id": 2781,
+        "name": "Furnace",
+        "x": 2975,
+        "z": 3368,
+        "reachable": true
+      },
+      "item": {
+        "id": 453,
+        "name": "Coal",
+        "count": 1
+      },
+      "before": {
+        "tick": 13,
+        "revision": 13,
+        "player": {
+          "x": 2974,
+          "z": 3368,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "elapsedMs": 0,
+      "after": {
+        "tick": 13,
+        "revision": 13,
+        "player": {
+          "x": 2974,
+          "z": 3368,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Accepted without effect"
+    },
+    {
+      "kind": "setback",
+      "name": "falador-reconcile",
+      "life": 1,
+      "message": "waitForCondition timed out",
+      "tick": 41,
+      "lifeId": 1
+    },
+    {
+      "kind": "action",
+      "name": "useItemOnLoc",
+      "parameters": {
+        "x": 2975,
+        "z": 3368,
+        "locId": 2781,
+        "itemSlot": 1
+      },
+      "target": {
+        "id": 2781,
+        "name": "Furnace",
+        "x": 2975,
+        "z": 3368,
+        "reachable": true
+      },
+      "item": {
+        "id": 453,
+        "name": "Coal",
+        "count": 1
+      },
+      "before": {
+        "tick": 42,
+        "revision": 43,
+        "player": {
+          "x": 2974,
+          "z": 3368,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "elapsedMs": 0,
+      "after": {
+        "tick": 42,
+        "revision": 43,
+        "player": {
+          "x": 2974,
+          "z": 3368,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "outcome": "failed",
+      "resultPhase": "dispatch",
+      "message": "Rejected by local fixture"
+    },
+    {
+      "kind": "setback",
+      "name": "falador-reconcile",
+      "life": 1,
+      "message": "Rejected by local fixture",
+      "tick": 42,
+      "lifeId": 1
+    },
+    {
+      "kind": "action",
+      "name": "useItemOnLoc",
+      "parameters": {
+        "x": 2975,
+        "z": 3368,
+        "locId": 2781,
+        "itemSlot": 1
+      },
+      "target": {
+        "id": 2781,
+        "name": "Furnace",
+        "x": 2975,
+        "z": 3368,
+        "reachable": true
+      },
+      "item": {
+        "id": 453,
+        "name": "Coal",
+        "count": 1
+      },
+      "before": {
+        "tick": 43,
+        "revision": 45,
+        "player": {
+          "x": 2974,
+          "z": 3368,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "elapsedMs": 37,
+      "after": {
+        "tick": 43,
+        "revision": 45,
+        "player": {
+          "x": 2974,
+          "z": 3368,
+          "plane": 0,
+          "hp": 10,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Using item on location"
+    },
+    {
+      "kind": "milestone",
+      "name": "falador-steel",
+      "tick": 48,
+      "lifeId": 1,
+      "startTick": 43,
+      "before": {
+        "440": 1,
+        "453": 2
+      },
+      "after": {
+        "2353": 1
+      }
+    },
+    {
+      "kind": "milestone",
+      "name": "script-finish",
+      "outcome": "complete",
+      "elapsedMs": 18597
+    }
+  ]
+}

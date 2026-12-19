@@ -209,9 +209,12 @@ class LocalGame:
         return process
 
     def reload(self):
-        # A successful logout persists the save before the Lite client disconnects.
+        # Lite can disconnect before the login worker writes the logout save.
+        # The engine rejects a new login while the logout is pending. Wait for
+        # advancing ticks from the replacement client before copying the file.
         require(self.start_script(TOOLS / "logout.ts", (self.candidate,), log="logout.log").wait(timeout=30) == 0,
                 "Checkpoint logout failed; see logout.log")
         self.lite.wait(timeout=30)
+        reloaded = self.attach("reload-lite.log")
         shutil.copyfile(self.save, self.directory / "checkpoint.sav")
-        return self.attach("reload-lite.log")
+        return reloaded

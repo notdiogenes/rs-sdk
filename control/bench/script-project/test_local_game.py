@@ -6,6 +6,27 @@ from local_game import LocalGame, stop
 
 
 class AttachmentTest(TestCase):
+    def test_logout_write_after_disconnect_is_captured(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as directory:
+            game = LocalGame.__new__(LocalGame)
+            game.directory = game.candidate = Path(directory)
+            game.save = game.directory / "player.sav"
+            game.save.write_bytes(b"seed")
+            game.start_script = Mock()
+            game.start_script.return_value.wait.return_value = 0
+            game.lite = Mock()
+
+            def reattach(_):
+                game.lite.wait.assert_called_once()
+                game.save.write_bytes(b"after logout")
+                return {"tick": 3}
+
+            game.attach = reattach
+            self.assertEqual(game.reload(), {"tick": 3})
+            self.assertEqual((game.directory / "checkpoint.sav").read_bytes(), b"after logout")
+
     def test_old_frame_does_not_anchor_new_client_ticks(self):
         game = LocalGame.__new__(LocalGame)
         game.bun, game.account, game.gateway_port = 'bun', 'test', 1234

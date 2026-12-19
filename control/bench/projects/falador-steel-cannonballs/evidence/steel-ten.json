@@ -1,0 +1,337 @@
+{
+  "seed": {
+    "position": {
+      "x": 3012,
+      "z": 3355,
+      "level": 0
+    },
+    "skills": {
+      "Smithing": 30
+    },
+    "inventory": [],
+    "bank": [
+      {
+        "id": 440,
+        "count": 11
+      },
+      {
+        "id": 453,
+        "count": 22
+      }
+    ]
+  },
+  "target": 10,
+  "base": "4d10e78c6b1835c273a09eab07c905deb0ce945a",
+  "controller": "115cfbb36a405f32aba9cf0b11981c5ceb1c2d5444de73ffe6c187e00741e975",
+  "server": "32e4f643fdaef028f95bf59df76c269b1d880cd6",
+  "status": "observed",
+  "version": {
+    "revision": 289
+  },
+  "initialTick": 3,
+  "taskController": "115cfbb36a405f32aba9cf0b11981c5ceb1c2d5444de73ffe6c187e00741e975",
+  "task": [
+    {
+      "step": "load",
+      "tick": 31,
+      "lifeId": 1,
+      "tile": [
+        3011,
+        3355,
+        0
+      ],
+      "bag": {
+        "440": 9,
+        "453": 18
+      },
+      "bank": {
+        "440": 2,
+        "453": 4
+      }
+    },
+    {
+      "step": "steel",
+      "tick": 79,
+      "lifeId": 1,
+      "tile": [
+        2974,
+        3370,
+        0
+      ],
+      "bag": {
+        "440": 8,
+        "453": 16,
+        "2353": 1
+      }
+    },
+    {
+      "step": "steel",
+      "tick": 84,
+      "lifeId": 1,
+      "tile": [
+        2974,
+        3370,
+        0
+      ],
+      "bag": {
+        "440": 7,
+        "453": 14,
+        "2353": 2
+      }
+    },
+    {
+      "step": "steel",
+      "tick": 91,
+      "lifeId": 1,
+      "tile": [
+        2974,
+        3370,
+        0
+      ],
+      "bag": {
+        "440": 6,
+        "453": 12,
+        "2353": 3
+      }
+    },
+    {
+      "step": "steel",
+      "tick": 101,
+      "lifeId": 1,
+      "tile": [
+        2974,
+        3370,
+        0
+      ],
+      "bag": {
+        "440": 5,
+        "453": 10,
+        "2353": 4
+      }
+    },
+    {
+      "step": "steel",
+      "tick": 106,
+      "lifeId": 1,
+      "tile": [
+        2974,
+        3370,
+        0
+      ],
+      "bag": {
+        "440": 4,
+        "453": 8,
+        "2353": 5
+      }
+    },
+    {
+      "step": "steel",
+      "tick": 113,
+      "lifeId": 1,
+      "tile": [
+        2974,
+        3370,
+        0
+      ],
+      "bag": {
+        "440": 3,
+        "453": 6,
+        "2353": 6
+      }
+    },
+    {
+      "step": "steel",
+      "tick": 118,
+      "lifeId": 1,
+      "tile": [
+        2974,
+        3370,
+        0
+      ],
+      "bag": {
+        "440": 2,
+        "453": 4,
+        "2353": 7
+      }
+    },
+    {
+      "step": "steel",
+      "tick": 128,
+      "lifeId": 1,
+      "tile": [
+        2974,
+        3370,
+        0
+      ],
+      "bag": {
+        "440": 1,
+        "453": 2,
+        "2353": 8
+      }
+    },
+    {
+      "step": "steel",
+      "tick": 133,
+      "lifeId": 1,
+      "tile": [
+        2974,
+        3370,
+        0
+      ],
+      "bag": {
+        "2353": 9
+      }
+    },
+    {
+      "step": "deposit",
+      "tick": 167,
+      "lifeId": 1,
+      "tile": [
+        3011,
+        3355,
+        0
+      ],
+      "bag": {},
+      "bank": {
+        "440": 2,
+        "453": 4,
+        "2353": 9
+      }
+    },
+    {
+      "step": "load",
+      "tick": 174,
+      "lifeId": 1,
+      "tile": [
+        3011,
+        3355,
+        0
+      ],
+      "bag": {
+        "440": 1,
+        "453": 2
+      },
+      "bank": {
+        "440": 1,
+        "453": 2,
+        "2353": 9
+      }
+    },
+    {
+      "step": "steel",
+      "tick": 218,
+      "lifeId": 1,
+      "tile": [
+        2974,
+        3370,
+        0
+      ],
+      "bag": {
+        "2353": 1
+      }
+    },
+    {
+      "step": "deposit",
+      "tick": 252,
+      "lifeId": 1,
+      "tile": [
+        3011,
+        3355,
+        0
+      ],
+      "bag": {},
+      "bank": {
+        "440": 1,
+        "453": 2,
+        "2353": 10
+      }
+    },
+    {
+      "step": "finish",
+      "tick": 254,
+      "lifeId": 1,
+      "tile": [
+        3011,
+        3355,
+        0
+      ],
+      "bag": {},
+      "bank": {
+        "440": 1,
+        "453": 2,
+        "2353": 10
+      }
+    }
+  ],
+  "taskActions": [
+    "bankWithdraw",
+    "bankWithdraw",
+    "useItemOnLoc",
+    "useItemOnLoc",
+    "useItemOnLoc",
+    "useItemOnLoc",
+    "useItemOnLoc",
+    "useItemOnLoc",
+    "useItemOnLoc",
+    "useItemOnLoc",
+    "useItemOnLoc",
+    "bankDeposit",
+    "bankWithdraw",
+    "bankWithdraw",
+    "useItemOnLoc",
+    "bankDeposit"
+  ],
+  "taskSetbacks": [
+    {
+      "tick": null,
+      "name": "travel-movement-observation"
+    },
+    {
+      "tick": 185,
+      "name": "travel-waypoint-stalled"
+    },
+    {
+      "tick": null,
+      "name": "travel-waypoint-waiting"
+    }
+  ],
+  "save": "a3d848c8226b95a2129c606d2bc1aea3f33eca4c725f189b4ac3990988bcfce2",
+  "reloadTick": 3,
+  "rerunController": "115cfbb36a405f32aba9cf0b11981c5ceb1c2d5444de73ffe6c187e00741e975",
+  "rerun": [
+    {
+      "step": "load",
+      "tick": 16,
+      "lifeId": 1,
+      "tile": [
+        3011,
+        3355,
+        0
+      ],
+      "bag": {},
+      "bank": {
+        "440": 1,
+        "453": 2,
+        "2353": 10
+      }
+    },
+    {
+      "step": "finish",
+      "tick": 18,
+      "lifeId": 1,
+      "tile": [
+        3011,
+        3355,
+        0
+      ],
+      "bag": {},
+      "bank": {
+        "440": 1,
+        "453": 2,
+        "2353": 10
+      }
+    }
+  ],
+  "rerunActions": [],
+  "rerunSetbacks": []
+}

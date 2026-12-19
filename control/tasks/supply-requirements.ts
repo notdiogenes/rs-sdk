@@ -1,3 +1,5 @@
+import { resolveItemSupply } from './supply-sources';
+import { buyShopSupply } from './shop-supply';
 import { ensureCoins } from './coin-supply';
 import { collectFlour } from './quests/flour';
 import { fillQuestWater, ensureWaterContainer } from './quests/quest-world-supplies';
@@ -14,7 +16,7 @@ import { ensureMerlinGear, type MerlinGearOptions } from './merlin-gear';
 import { ensureBatBones, type BatBonesOptions } from './merlin-bones';
 import { adventure } from './adventure';
 import { gatherOre } from './gather-ore';
-import { groundItem, lootFromNpc, prepareQuestStep, travel, type QuestBankVisit } from './quests/shared';
+import { groundItem, journalText, lootFromNpc, prepareQuestStep, talk, travel, type QuestBankVisit } from './quests/shared';
 import { questFood } from './quests/quest-combat';
 import { trainCows } from './train-cows';
 import { TaskUpdateAccepted, type TaskCheckpoint } from './update-checkpoint';
@@ -42,6 +44,10 @@ type Options = {
     withdraw?: false | ((items: readonly Withdrawal[], slots: number, any?: boolean, visit?: QuestBankVisit) => Promise<void>);
     beforeTravel?: () => Promise<void>;
     checkpoint?: TaskCheckpoint;
+    pickaxeRoute?: 'castle';
+    /** Leave long-running acquisition under controller cancellation and live observations. */
+    continuous?: boolean;
+    onPickaxe?: (id: number, source: string, count: number) => void;
 };
 type Work = (stop: () => boolean) => Promise<void>;
 type Source = RequirementSource<Supply, Work> & {
@@ -334,6 +340,17 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
             }];
             const ground: Source = { id: 'pickaxe-spawn', timeout: 90_000, work: async stop => {
                 await options.beforeTravel?.();
+                if (options.pickaxeRoute === 'castle') {
+                    // The surface picks are on blocked tiles. The castle landing is walkable.
+                    await travel(ctx, 3229, 3223, 0, 2);
+                    state();
+                    const spawn = (await sdk.scanGroundItems(3)).find(row =>
+                        row.id === bronzePickaxe && row.x === 3229 && row.z === 3223 && row.reachable !== false);
+                    if (!spawn) throw new Error('No pickaxe at the Lumbridge castle landing');
+                    const pickup = await bot.pickupItem(spawn);
+                    if (!carriedMiningPickaxe(state())) throw new Error(pickup.message);
+                    return;
+                }
                 let lastError: unknown;
                 for (const [x, z] of [[2963, 3216], [3081, 3429], [3009, 3342]] as const) {
                     if (stop()) return;
@@ -442,7 +459,7 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
 
     await auditOperation('requirement-resolution', `Satisfy ${root.goal}`, root, () => sdk.getState(), async () => {
         let attempts = 0;
-        while (attempts < 60 && !met(goal)) {
+        while ((options.continuous || attempts < 60) && !met(goal)) {
             let step = plan();
             if (!step && !permitTraining) {
                 permitTraining = true;
@@ -458,16 +475,20 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
             const attemptKey = sourceKey(need, source.id);
             const parameters = {
                 ...root, need: label(need), source: source.id, path: describePath(path), attempt: ++attempts,
-                remaining: before, timeoutMs: source.timeout ?? 120_000,
+                remaining: before, timeoutMs: options.continuous ? undefined : source.timeout ?? 120_000,
             };
             await auditOperation('requirement-source-outcome', `Use ${source.id} to satisfy ${label(need)}`, parameters,
                 () => sdk.getState(), async () => {
                     auditEvent('decision', 'requirement-source', parameters);
                     let failure: SourceFailure | undefined;
                     try {
-                        const timedOut = await withExecutionDeadline(parameters.timeoutMs,
-                            async () => { await source.work(stop); return false; }, () => true);
-                        if (timedOut) failure = { reason: 'source-timeout', message: 'Source timed out' };
+                        if (parameters.timeoutMs === undefined) {
+                            await source.work(stop);
+                        } else {
+                            const timedOut = await withExecutionDeadline(parameters.timeoutMs,
+                                async () => { await source.work(stop); return false; }, () => true);
+                            if (timedOut) failure = { reason: 'source-timeout', message: 'Source timed out' };
+                        }
                     } catch (error) {
                         if (error instanceof TaskUpdateAccepted) throw error;
                         state();
@@ -478,6 +499,9 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
                     }
                     const after = remaining(need);
                     const goalRemaining = remaining(goal);
+                    if (need === 'pickaxe' && after === 0) {
+                        options.onPickaxe?.(carriedMiningPickaxe(state())!.id, source.id, 1);
+                    }
                     const consumed = source.id === 'smelt' && after === before && (!count(copper) || !count(tin));
                     const retry = consumed && !retryMaterials;
                     if (retry) retryMaterials = true;
@@ -502,7 +526,7 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
 
         const shortage = remaining(goal);
         if (shortage) {
-            const reason = attempts >= 60 ? 'attempt-limit' : 'no-executable-source';
+            const reason = !options.continuous && attempts >= 60 ? 'attempt-limit' : 'no-executable-source';
             const sources = [...failed].map(([source, feedback]) => ({ source, ...feedback }));
             const message = `Could not satisfy ${root.goal}. Remaining: ${shortage}. ${sources.map(({ source, message }) => `${source}: ${message}`).join('; ')}`;
             auditEvent('failure', 'requirement-unresolved', { ...root, remaining: shortage, attempts, reason, sources, message });
@@ -511,4 +535,121 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
         auditEvent('milestone', 'requirement-satisfied', { ...root, attempts });
         return attempts;
     }, attempts => ({ ...root, outcome: 'satisfied', attempts }));
+}
+
+type SupplyReport = (id: number, source: string, count: number) => void;
+
+function smithingState(ctx: ScriptContext) {
+    const life = ctx.sdk.getState()?.player?.lifeId;
+    function current() {
+        throwIfExecutionAborted();
+        const s = ctx.sdk.getState();
+        if (!s?.inGame || !s.player || s.player.isDead || s.player.lifeId !== life || ctx.sdk.getStateAge() > 10_000) {
+            throw new Error('Lost live player while restocking Smithing supplies.');
+        }
+        return s;
+    }
+    const count = (id: number) => countItems(current().inventory, id);
+    async function leaveBank() {
+        if (current().bank.isOpen) {
+            const closed = await ctx.bot.closeBank();
+            if (current().bank.isOpen) throw new Error(closed.message);
+        }
+    }
+    return { current, count, leaveBank };
+}
+
+/** Acquire only the ore missing from a verified bank snapshot. Caller rechecks bank before use. */
+export async function gatherSteelDeficit(ctx: ScriptContext, bars: number, bank: readonly { id: number; count: number }[],
+    report: SupplyReport, checkpoint?: TaskCheckpoint) {
+    if (!Number.isSafeInteger(bars) || bars < 1 || bars > 9) throw new Error('Invalid steel batch.');
+    const { current, count, leaveBank } = smithingState(ctx);
+    const available = (id: number) => bank.find(row => row.id === id)?.count ?? 0;
+    const level = current().skills.find(skill => skill.name === 'Mining')?.level ?? 0;
+    // A low-level miner can still use banked coal. Never attempt an impossible recipe.
+    const feasible = Math.min(bars, level >= 15 ? bars : available(440), level >= 30 ? bars : Math.floor(available(453) / 2));
+    if (feasible < 1) {
+        auditEvent('decision', 'requirement-source-skipped', {
+            source: 'mine', reason: 'Mining level', level, iron: available(440), coal: available(453),
+        });
+        return false;
+    }
+    const ores = [
+        { id: 440, ore: 'iron', target: feasible - available(440) },
+        { id: 453, ore: 'coal', target: feasible * 2 - available(453) },
+    ] as const;
+    if (ores.every(o => count(o.id) >= o.target)) return true;
+    const held = carriedMiningPickaxe(current());
+    if (held) report(held.id, 'carried', 1);
+    else {
+        const resolver = createSupplyResolver(ctx, {
+            checkpoint, continuous: true, beforeTravel: leaveBank, pickaxeRoute: 'castle', onPickaxe: report,
+            withdraw: (items, slots, any, visit) => prepareQuestStep(ctx, {
+                ...visit, bank: 'nearest', keep: /.*/, slots, withdrawAny: any, withdraw: items,
+            }),
+        });
+        resolver.observeBank(bank);
+        await resolver.ensureMiningPickaxe();
+    }
+    await leaveBank();
+    for (const { id, target, ore } of ores) {
+        if (count(id) >= target) continue;
+        const result = await resolveItemSupply(ctx, {
+            itemId: id, name: ore, count: () => count(id), target, checkpoint,
+            sources: [{ id: 'mine', acquire: async () => {
+                // Extra coins or drops from replacing a tool can reduce capacity.
+                const room = 28 - current().inventory.length;
+                if (room > 0) await gatherOre(ctx, ore, Math.min(target, count(id) + room),
+                    () => !carriedMiningPickaxe(current()) || current().inventory.length >= 28,
+                    { nearbyOre: ore === 'iron' && count(453) < ores[1].target ? 'coal' : undefined });
+            } }],
+        });
+        if (result.source) report(id, result.source, result.count);
+        if (result.shortage) break; // A partial kit or broken tool needs a fresh bank decision.
+    }
+    return true;
+}
+
+/** A replacement is free during delivery. Trading requires completed Dwarf Cannon. */
+export async function ensureSmithingMould(ctx: ScriptContext, report: SupplyReport, checkpoint?: TaskCheckpoint) {
+    const { current, count, leaveBank } = smithingState(ctx);
+    const status = current().questJournal?.[7356];
+    if (count(4)) return true;
+    if (status !== 'complete' && status !== 'in-progress') return false;
+    if (status === 'complete' && !count(coins)) {
+        const row = current().bank.items.find(item => item.id === coins && item.count > 0);
+        if (row) {
+            const taken = await ctx.bot.withdrawItem(row, 1, { asNote: false });
+            if (!count(coins)) throw new Error(taken.message);
+        }
+    }
+    await leaveBank();
+    if (status === 'in-progress') {
+        const text = await journalText(ctx, 7356, /^Dwarf Cannon$/i);
+        if (!/He gave me an ammo mould and notes/i.test(text)) return false;
+        if (!count(3)) {
+            await prepareQuestStep(ctx, { bank: 'nearest', keep: /.*/,
+                withdraw: [{ name: "Nulodion's notes.", id: 3, count: 1 }] });
+        }
+    }
+    const result = await resolveItemSupply(ctx, {
+        itemId: 4, name: 'Ammo mould', count: () => count(4), checkpoint,
+        sources: [
+            { id: 'replacement', unavailable: () => status !== 'in-progress' ? 'Not delivering notes' : undefined,
+                acquire: async () => {
+                    await travel(ctx, 3012, 3453, 1);
+                    // When both items were lost, the first conversation only restores the notes.
+                    if (!count(3)) await talk(ctx, /^Nulodion$/i, []);
+                    if (!count(4) && count(3)) await talk(ctx, /^Nulodion$/i, []);
+                } },
+            { id: 'shop', unavailable: () => status !== 'complete' ? 'Dwarf Cannon incomplete' : undefined,
+                acquire: () => buyShopSupply(ctx, {
+                    id: 'shop', itemId: 4, npc: /^Nulodion$/i, tile: [3012, 3453], tolerance: 1,
+                }, () => Math.max(0, 1 - count(4)), {
+                    fund: async cost => { await ensureCoins(ctx, cost, { bank: 'nearest', keep: /.*/ }); },
+                }) },
+        ],
+    });
+    if (result.source) report(4, result.source, result.count);
+    return !result.shortage;
 }

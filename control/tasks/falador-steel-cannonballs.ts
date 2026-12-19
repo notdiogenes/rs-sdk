@@ -1,4 +1,4 @@
-import { auditEvent } from '../../sdk/audit-trace';
+import { auditEnabled, auditEvent, auditState } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import type { BotWorldState } from '../../sdk/types';
@@ -6,12 +6,14 @@ import { bankLocations, place, type NamedTile } from '../bank-locations';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { reportBankStockTarget } from './bank-stock';
 import { planFaladorBatch } from './falador-steel-plan';
+import { ensureFaladorSupplies } from './falador-supplies';
+import { eligibleMiningPickaxes } from './supply-requirements';
 import { resolveItemSupply } from './supply-sources';
 import { TaskUpdateAccepted, withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
 const bank = bankLocations.falador;
 const furnace = { ...place('Falador furnace', 2975, 3368), id: 2781 };
-const iron = 440, coal = 453, steel = 2353, mould = 4, balls = 2;
+const iron = 440, coal = 453, steel = 2353, mould = 4, notes = 3, balls = 2;
 type Stock = Record<number, number>;
 type Product = 'steel' | 'cannonballs';
 type Action = 'steel' | 'cast';
@@ -30,6 +32,16 @@ function live(ctx: ScriptContext, life?: number) {
     if (!state?.inGame || !state.player || state.player.isDead || ctx.sdk.getStateAge() > 10_000 ||
         (life !== undefined && state.player.lifeId !== life)) throw new Reconcile('Waiting for a fresh living player');
     return { ...state, player: state.player };
+}
+
+function handoff(ctx: ScriptContext, life: number, step: 'load' | Action | 'deposit' | 'finish',
+    bankCounts?: Stock) {
+    const state = live(ctx, life);
+    const { worldX, worldZ, level } = state.player;
+    auditEvent('milestone', 'falador-handoff', {
+        step, tick: state.tick, lifeId: life, tile: [worldX, worldZ, level],
+        bag: stock(state.inventory), bank: bankCounts, state: auditEnabled && auditState(state),
+    });
 }
 
 function near(state: BotWorldState, tile: NamedTile, tolerance: number) {
@@ -81,7 +93,22 @@ export async function doFaladorFurnaceAction(ctx: ScriptContext, action: Action,
         throw new Reconcile('Recheck furnace supplies');
     }
     reportTaskActivity(cast ? 'Casting cannonballs in Falador' : 'Smelting steel in Falador');
-    await requireAction(sdk.sendUseItemOnLoc(item.slot, loc.x, loc.z, loc.id));
+    auditEvent('intent', 'falador-furnace', {
+        action, tick: startTick, lifeId: life, input, slot: item.slot, furnace, before,
+    });
+    // A dropped dispatch reply can follow a committed conversion. Observe the
+    // inventory before issuing anything else, even on a reported timeout.
+    try {
+        const result = await sdk.sendUseItemOnLoc(item.slot, loc.x, loc.z, loc.id);
+        if (!result.success && result.reason !== 'timeout' && !/timed out|timeout/i.test(result.message)) {
+            throw new Reconcile(result.message);
+        }
+        if (!result.success) auditEvent('setback', 'falador-late-reply', { action, startTick, lifeId: life });
+    } catch (error) {
+        throwIfExecutionAborted();
+        if (!(error instanceof Error) || !/timed out|timeout/i.test(error.message)) throw error;
+        auditEvent('setback', 'falador-late-reply', { action, startTick, lifeId: life });
+    }
     await sdk.waitForCondition(s => s.player?.lifeId !== life || s.player.isDead ||
         (stock(s.inventory)[output] ?? 0) > (before[output] ?? 0) || (cast && !!rejected(s, startTick)),
         12_000, { expectedTimeout: true });
@@ -92,7 +119,8 @@ export async function doFaladorFurnaceAction(ctx: ScriptContext, action: Action,
     if (Object.keys(delta).map(Number).some(id => (after[id] ?? 0) - (before[id] ?? 0) !== delta[id])) {
         throw new Reconcile('Furnace inventory changed unexpectedly');
     }
-    auditEvent('milestone', 'falador-' + action, { tick: end.tick, before, after });
+    auditEvent('milestone', 'falador-' + action, { tick: end.tick, lifeId: life, startTick, before, after });
+    handoff(ctx, life, action);
 }
 
 async function openBank(ctx: ScriptContext, life: number) {
@@ -110,7 +138,7 @@ async function openBank(ctx: ScriptContext, life: number) {
 
 function atBank(ctx: ScriptContext, life: number) {
     const state = live(ctx, life);
-    if (!state.bank.isOpen) throw new Reconcile('Reopen Falador East Bank');
+    if (!state.bank.isOpen || !near(state, bank, 4)) throw new Reconcile('Reopen Falador East Bank');
     return { bank: stock(state.bank.items), inventory: stock(state.inventory) };
 }
 
@@ -123,18 +151,21 @@ async function deposit(ctx: ScriptContext, life: number, items: Stock) {
         const expected = (before.bank[id] ?? 0) + amount;
         await requireAction(ctx.bot.depositItem(item, amount === before.inventory[id] ? -1 : amount));
         // Noted items can change ID on deposit. Verify both sides for our own materials.
-        if ([iron, coal, steel, balls, mould].includes(id)) {
+        const material = [iron, coal, steel, balls, mould].includes(id);
+        if (material) {
             await ctx.sdk.waitForCondition(s => !s.bank.isOpen || s.player?.lifeId !== life ||
                 s.bank.items.some(i => i.id === id && i.count === expected), 3_000, { expectedTimeout: true });
         }
         const after = atBank(ctx, life);
-        if ((after.inventory[id] ?? 0) !== (before.inventory[id] ?? 0) - amount) throw new Reconcile('Recheck deposit');
+        if ((after.inventory[id] ?? 0) !== (before.inventory[id] ?? 0) - amount ||
+            (material && after.bank[id] !== expected)) throw new Reconcile('Recheck deposit');
         auditEvent('milestone', 'falador-deposit', { id, amount, banked: after.bank[id], tick: live(ctx, life).tick });
     }
 }
 
 async function loadBatch(ctx: ScriptContext, life: number, load: Stock) {
     for (const id of Object.keys(load).map(Number)) {
+        const before = atBank(ctx, life);
         const name = live(ctx, life).bank.items.find(i => i.id === id)?.name ?? String(id);
         const result = await resolveItemSupply(ctx, {
             name, itemId: id, target: load[id], count: () => atBank(ctx, life).inventory[id] ?? 0,
@@ -147,7 +178,16 @@ async function loadBatch(ctx: ScriptContext, life: number, load: Stock) {
                 },
             }],
         });
-        if (result.shortage) throw new Reconcile('Recheck withdrawal of ' + name);
+        const held = before.inventory[id] ?? 0;
+        const withdrawn = result.count - held;
+        const after = atBank(ctx, life);
+        if (result.shortage || (before.bank[id] ?? 0) - (after.bank[id] ?? 0) !== withdrawn) {
+            throw new Reconcile('Recheck withdrawal of ' + name);
+        }
+        auditEvent('milestone', 'falador-source', {
+            tick: live(ctx, life).tick, lifeId: life, id, itemId: id, source: withdrawn ? 'bank' : 'carried',
+            held, withdrawn, count: result.count, bankBefore: before.bank[id] ?? 0, bankAfter: after.bank[id] ?? 0,
+        });
     }
     const bag = atBank(ctx, life).inventory;
     if (Object.keys(bag).length !== Object.keys(load).length ||
@@ -164,41 +204,100 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
     }
     const { sdk, bot } = ctx;
     const output = product === 'steel' ? steel : balls;
+    const stopCount = Number(process.env.RS_BENCH_STOP_COUNT ?? 1);
+    if (stopCount !== 1 && stopCount !== 2) throw new Error('Expected one or two furnace steps.');
+    let steelSteps = 0, castSteps = 0;
     let produced = false;
     for (;;) {
         throwIfExecutionAborted();
         let life: number | undefined;
         try {
-            life = live(ctx).player.lifeId;
-            await openBank(ctx, life);
-            const initial = atBank(ctx, life);
-            const batch = planFaladorBatch({ product, target, ...initial });
-            auditEvent('decision', 'falador-batch', { product, target, batch });
-            await deposit(ctx, life, batch.deposit);
-            const banked = atBank(ctx, life).bank[output] ?? 0;
-            const complete = target !== undefined && banked >= target;
-            const exhausted = batch.kind === 'blocked' && batch.reason === 'exhausted';
-            if (complete || batch.kind === 'blocked' || batch.kind === 'finish') {
-                await requireAction(bot.closeBank());
-                live(ctx, life);
-                if (!complete && !(target === undefined && exhausted && (produced || initial.inventory[output]))) {
-                    if (batch.reason === 'missing-mould') throw new Error('Cannonball casting requires an ammo mould.');
-                    if (batch.kind === 'finish') throw new Reconcile('Verify bank stock again');
-                    throw new Error('Insufficient supplies for ' + product + ' with ' + banked + ' banked.');
+            const entry = live(ctx);
+            life = entry.player.lifeId;
+            const resume = target === undefined && near(entry, furnace, 2) && !entry.bank.isOpen;
+            const carried = resume ? planFaladorBatch({ product, inventory: stock(entry.inventory), bank: {} }) : undefined;
+            auditEvent('decision', 'falador-resume', {
+                product, target, lifeId: life, state: auditEnabled && auditState(entry),
+                step: carried?.count ? (carried.kind === 'cast' ? 'cast' : 'steel') : 'bank',
+            });
+            // A stock target needs a fresh bank count even when starting at the furnace.
+            // Without a target we can use a carried recipe before returning to the bank.
+            let batch = carried;
+            if (!batch?.count) {
+                await openBank(ctx, life);
+                const initial = atBank(ctx, life);
+                batch = planFaladorBatch({ product, target, ...initial });
+                // Preserve tools the next source actually needs. A successful replan
+                // deposits them again before loading a full batch.
+                if (target !== undefined && batch.reason) {
+                    const state = live(ctx, life);
+                    const keep = batch.reason === 'missing-mould' ? notes :
+                        eligibleMiningPickaxes(state).find(pick => initial.inventory[pick.id])?.id;
+                    if (keep !== undefined && batch.deposit[keep]) {
+                        if (batch.deposit[keep] === 1) delete batch.deposit[keep];
+                        else batch.deposit[keep]--;
+                    }
                 }
-                auditEvent('milestone', 'falador-finish', { product, target, banked });
-                if (target !== undefined) reportBankStockTarget(banked, target, { item: output });
-                return;
+                auditEvent('decision', 'falador-batch', { product, target, batch });
+                await deposit(ctx, life, batch.deposit);
+                const confirmed = atBank(ctx, life).bank;
+                const deposited = batch.deposit[output] ?? 0;
+                if (deposited) {
+                    handoff(ctx, life, 'deposit', confirmed);
+                    if (process.env.RS_BENCH_STOP === 'deposit') return;
+                }
+                const banked = confirmed[output] ?? 0;
+                const complete = target !== undefined && banked >= target;
+                const exhausted = batch.kind === 'blocked' && batch.reason === 'exhausted';
+                if (!complete && target !== undefined && batch.reason) {
+                    requireSmithing(ctx, product === 'steel' ? 30 : 35);
+                    if (await ensureFaladorSupplies(ctx, { product, target, reason: batch.reason, checkpoint })) {
+                        live(ctx, life);
+                        continue;
+                    }
+                }
+                if (complete || batch.kind === 'blocked' || batch.kind === 'finish') {
+                    if (complete && !deposited && !(entry.bank.isOpen && near(entry, bank, 4))) {
+                        handoff(ctx, life, 'load', confirmed);
+                        if (process.env.RS_BENCH_STOP === 'load') return;
+                    }
+                    if (live(ctx, life).bank.isOpen) await requireAction(bot.closeBank());
+                    live(ctx, life);
+                    if (!complete && !(target === undefined && exhausted && (produced || initial.inventory[output]))) {
+                        if (batch.reason === 'missing-mould') throw new Error('Cannonball casting requires an ammo mould.');
+                        if (batch.kind === 'finish') throw new Reconcile('Verify bank stock again');
+                        throw new Error('Insufficient supplies for ' + product + ' with ' + banked + ' banked.');
+                    }
+                    auditEvent('milestone', 'falador-finish', { product, target, banked });
+                    handoff(ctx, life, 'finish', confirmed);
+                    if (target !== undefined) reportBankStockTarget(banked, target, { item: output });
+                    return;
+                }
+                requireSmithing(ctx, product === 'steel' ? 30 : 35);
+                await loadBatch(ctx, life, batch.load);
+                const remaining = atBank(ctx, life).bank;
+                await requireAction(bot.closeBank());
+                handoff(ctx, life, 'load', remaining);
+                if (process.env.RS_BENCH_STOP === 'load') return;
+                await checkpoint?.();
+            } else {
+                requireSmithing(ctx, product === 'steel' ? 30 : 35);
             }
-            requireSmithing(ctx, product === 'steel' ? 30 : 35);
-            await loadBatch(ctx, life, batch.load);
-            await requireAction(bot.closeBank());
-            await checkpoint?.();
             if (batch.kind !== 'cast') {
-                for (let i = 0; i < batch.count; i++) await doFaladorFurnaceAction(ctx, 'steel', life);
+                for (let i = 0; i < batch.count; i++) {
+                    await doFaladorFurnaceAction(ctx, 'steel', life);
+                    if (++steelSteps >= stopCount) {
+                        if (process.env.RS_BENCH_STOP === 'steel') return;
+                    }
+                }
             }
             if (product === 'cannonballs') {
-                for (let i = 0; i < batch.count; i++) await doFaladorFurnaceAction(ctx, 'cast', life);
+                for (let i = 0; i < batch.count; i++) {
+                    await doFaladorFurnaceAction(ctx, 'cast', life);
+                    if (++castSteps >= stopCount) {
+                        if (process.env.RS_BENCH_STOP === 'cast') return;
+                    }
+                }
             }
             produced = true;
             await checkpoint?.();
@@ -209,10 +308,14 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
             const changed = !state?.inGame || !state.player || state.player.isDead ||
                 state.player.lifeId !== life || sdk.getStateAge() > 10_000;
             const message = error instanceof Error ? error.message : String(error);
-            if (!changed && !(error instanceof Reconcile) && !/timed out|timeout/i.test(message)) throw error;
             const tick = state?.tick;
-            auditEvent('setback', 'falador-reconcile', { life, message, tick });
-            reportTaskActivity('Rechecking supplies and progress at Falador East Bank');
+            const evidence = { life, message, tick, lifeId: state?.player?.lifeId, state: state && auditState(state) };
+            if (!changed && !(error instanceof Reconcile) && !/timed out|timeout/i.test(message)) {
+                auditEvent('failure', 'falador-blocked', evidence);
+                throw error;
+            }
+            auditEvent('setback', 'falador-reconcile', evidence);
+            reportTaskActivity('Rechecking supplies and Falador progress');
             await sdk.waitForCondition(s => !!s.inGame && !!s.player && !s.player.isDead &&
                 s.tick !== tick && sdk.getStateAge() <= 10_000, 10_000, { expectedTimeout: true })
                 .catch(e => { if (e.message !== 'waitForCondition timed out') throw e; });
