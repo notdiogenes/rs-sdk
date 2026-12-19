@@ -42,3 +42,39 @@ class WorkerCleanupTest(TestCase):
             stop(worker)
         worker.send_signal.assert_called_once_with(signals.SIGCONT)
         worker.terminate.assert_called_once()
+
+
+class LocalFixtureTest(TestCase):
+    def test_engine_preload_follows_manifest_and_scope(self):
+        from pathlib import Path
+        helper = Path(__file__).resolve()
+        game = LocalGame(Path.cwd(), Path.cwd(), "bun", Path.cwd(), 1, "sp123456789")
+        with self.assertRaises(ValueError):
+            game.prepare_engine(helper, {}, [])
+        with self.assertRaises(ValueError):
+            game.prepare_engine(helper, {"LOGIN_SERVER": "true"}, [helper])
+        game.scope = {"preloads": set()}
+        with self.assertRaises(ValueError):
+            game.prepare_engine(helper, {}, [helper])
+        game.scope["preloads"].add(helper)
+        game.prepare_engine(helper, {"RS_BENCH_TEST": "yes"}, [helper])
+        self.assertEqual(game.engine_args, ["--preload", helper])
+        self.assertEqual(game.engine_env, {"RS_BENCH_TEST": "yes"})
+        self.assertNotIn("RS_BENCH_TEST", game.task_env)
+        game.processes.append(Mock())
+        with self.assertRaises(ValueError):
+            game.prepare_engine(helper, {}, [helper])
+
+    def test_optional_shared_lite_assets_preserve_account_isolation(self):
+        from pathlib import Path
+        root = Path.cwd()
+        def game(name):
+            return LocalGame(root, root, 'bun', root / name, 1, name)
+        with patch.dict('os.environ', {'RS_BENCH_LITE_CACHE_DIR': ''}):
+            self.assertEqual(game('a').task_env['RS_LITE_CACHE_DIR'], str(root / 'a/cache'))
+        with patch.dict('os.environ', {'RS_BENCH_LITE_CACHE_DIR': str(root / 'assets')}):
+            first, second = game('a'), game('b')
+            for world in (first, second):
+                self.assertEqual(world.task_env['RS_LITE_CACHE_DIR'], str(root / 'assets'))
+            self.assertNotEqual(first.save, second.save)
+            self.assertNotEqual(first.bot_env, second.bot_env)

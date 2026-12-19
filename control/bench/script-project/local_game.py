@@ -84,6 +84,8 @@ class LocalGame:
         self.processes = []
         self.scripts = []
         self.lite = None
+        self.engine_args = []
+        self.engine_env = {}
         self.task_env = {
             "BOT_USERNAME": account,
             "PASSWORD": secrets.token_hex(9),
@@ -93,8 +95,21 @@ class LocalGame:
             "RS_ACTIVITY_AUDIT": "1",
             "RS_LITE_BACKEND": "bun",
             "RS_LITE_BOT_ENV": str(self.bot_env),
-            "RS_LITE_CACHE_DIR": str(directory / "cache"),
+            # Optional reuse of CRC-keyed Lite assets across disposable worlds.
+            # Profiles, bot credentials and saves stay unique to this fixture.
+            "RS_LITE_CACHE_DIR": os.environ.get("RS_BENCH_LITE_CACHE_DIR") or str(directory / "cache"),
         }
+
+    def prepare_engine(self, helper, env, allowed):
+        """Attach a project fixture to this world's server, never the controller or gateway."""
+        path = Path(helper).resolve()
+        require(not self.processes and path in allowed, "Unknown or late engine preload")
+        if self.scope:
+            require(path in self.scope["preloads"], "Engine preload outside case scope")
+        require(isinstance(env, dict) and all(isinstance(k, str) and k.startswith("RS_BENCH_") and
+                isinstance(v, str) for k, v in env.items()), "Expected RS_BENCH_ engine parameters")
+        self.engine_args = ["--preload", path]
+        self.engine_env = dict(env)
 
     def _spawn(self, command, cwd, env, log):
         with (self.directory / log).open("x") as stream:
@@ -119,7 +134,8 @@ class LocalGame:
                                 self.directory / "seed-config.json"], self.candidate, {}, "seed.log")
             require(seed.wait(timeout=30) == 0, "Save generation failed; see seed.log")
             shutil.copyfile(self.save, self.directory / "initial.sav")
-            engine = self._spawn([self.bun, "src/app.ts"], self.engine / "server/engine", {
+            engine = self._spawn([self.bun, *self.engine_args, "src/app.ts"], self.engine / "server/engine", {
+                **self.engine_env,
                 "NODE_PORT": str(self.engine_port), "WEB_PORT": str(self.web_port),
                 "WEB_MANAGEMENT_PORT": str(self.management_port), "HISCORES_WEB_PORT": str(self.hiscores_port),
                 "NODE_PROFILE": self.profile, "NODE_TICKRATE": str(TICK_MS), "NODE_MEMBERS": "true",
