@@ -4,9 +4,13 @@ Bank the requested steel bars or cannonballs at Falador East Bank. For cannonbal
 
 ## Agent handoff — start here
 
-[Issue #209](https://github.com/notdiogenes/rs-sdk/issues/209) · [Working branch](https://github.com/notdiogenes/rs-sdk/tree/bench/falador-steel-cannonballs) · [Bench revision](https://github.com/notdiogenes/rs-sdk/commit/07c5fae1a8abc86c915b9d8fde317d714278cf98). Resume from the live issue’s first section. Update it in place after every assignment and merge. Keep the original evidence below it.
+[Issue #209](https://github.com/notdiogenes/rs-sdk/issues/209) · [Working branch](https://github.com/notdiogenes/rs-sdk/tree/bench/falador-steel-cannonballs) · [Bench revision](https://github.com/notdiogenes/rs-sdk/commit/8a251fcd46a82c4ae63a58d4c3fdb21cbafeafd5). Resume from the live issue’s first section. Update it in place after every assignment and merge. Keep the original evidence below it.
 
-First probe the cast checkpoint with one steel bar and an ammo mould. Capture the actual result and reload before writing assertions. The adapter is unwired.
+The [two recipe probes](test-reports/clean.md) passed on disposable members worlds. Resume from the stage table in the issue. A helper probe cannot qualify a controller stage.
+
+On Linux, use Python 3 and Bun 1.3.14. Install frozen dependencies in the repository root, server/webclient, server/gateway and server/engine. Run `BUILD_VERIFY=false bun run build` in server/engine. From the repository root, run `bun test control/tasks/falador-steel*.test.ts`. To repeat a recipe diagnostic, run `python3 control/bench/projects/falador-steel-cannonballs/probe.py cast` or use `steel` for the ore recipe.
+
+To reuse versioned Lite map and archive data across disposable worlds, set `RS_BENCH_LITE_CACHE_DIR` to an absolute cache directory. Omit it for per-run caches. Keep world profiles, saves, logs and account credentials separate.
 
 From the repository root, list the project checkpoints with `python3 control/bench/script-project/main.py list 'control/bench/projects/falador-steel-cannonballs/suite.json'`.
 

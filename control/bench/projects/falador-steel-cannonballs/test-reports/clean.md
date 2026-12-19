@@ -1,0 +1,14 @@
+# Clean controls
+
+## Furnace recipe diagnostics
+
+The first question was whether a single item-on-furnace interaction produced the expected output in a disposable game and whether that output survived logout. Both runs used the [furnace helper](../probe.ts) at tile (2974, 3368, 0) on revision 289 with a 400 ms tick. The account had no seeded quest progress. Each run used a fresh game, and each reload attached a new Lite session.
+
+| Recipe | Initial inventory | Dispatch | First observed effect | After reload |
+| --- | --- | --- | --- | --- |
+| Cast, Smithing 35 | One steel bar and one ammo mould | Steel on furnace 2781 at tick 17 | Four cannonballs, one mould at tick 28 | Same inventory at tick 3 |
+| Steel, Smithing 30 | One iron ore and two coal | Coal on furnace 2781 at tick 11 | One steel bar at tick 16 | Same inventory at tick 3 |
+
+[Exact seeds, audit events, before and after counts and save hashes](../evidence/furnace-probes.json) · [Candidate](https://github.com/notdiogenes/rs-sdk/commit/4d10e78c6b1835c273a09eab07c905deb0ce945a) · [Replay](../probe.py)
+
+Both recipes passed the diagnostic. These runs bypassed the banking loop and did not exercise controller recovery. They carry no stage or pair credit.
