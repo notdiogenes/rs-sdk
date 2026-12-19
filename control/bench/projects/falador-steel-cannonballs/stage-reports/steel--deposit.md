@@ -153,3 +153,35 @@ Parent digests `steel` `01f7bb0e2ff107952793ffa9e6dec05202dabff17a7bffd05e073ee1
 [N01](../test-reports/N01.md) · [Run 260736282017514-replay-28542277986550-e110c85](../evidence/steel--deposit-260736282017514-replay-28542277986550-e110c85.json) · Seed `28542277986550` · 14.44 s
 
 Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `navigation`. No verified handoff; checks none. First failure Navigation run failed, see task.log.
+
+## [95f624d2](https://github.com/notdiogenes/rs-sdk/commit/95f624d21fe8eda0d1c6154b5972ddbed0a0e29c) · replay
+
+[Run 239972587389935-replay-188410812781173-95f624d](../evidence/steel--deposit-239972587389935-replay-188410812781173-95f624d.json) recorded 1 passes, 0 expected blocks, 0 failures and 0 incomplete cases. Fresh gate credit 0.
+
+Scope digest `b23707e97c49d8a4bccd066149045de2f0ad5ecf8a07349e5a8b5de6497ce160`.
+
+Parent digests `steel` `01f7bb0e2ff107952793ffa9e6dec05202dabff17a7bffd05e073ee1bdc77361`, `deposit` `ac07d52347f7c45762bf884b80cd2f89d1038fe387d7f4657cd4e412385bfc5c`.
+
+[Suite](https://github.com/notdiogenes/rs-sdk/blob/95f624d21fe8eda0d1c6154b5972ddbed0a0e29c/control/bench/projects/falador-steel-cannonballs/suite.json) · [Controller](https://github.com/notdiogenes/rs-sdk/blob/95f624d21fe8eda0d1c6154b5972ddbed0a0e29c/control/tasks/falador-steel-cannonballs.ts)
+
+### navigation-climb-after-conversion · Diagnostic pass
+
+[N01](../test-reports/N01.md) · [Run 239972587389935-replay-188410812781173-95f624d](../evidence/steel--deposit-239972587389935-replay-188410812781173-95f624d.json) · Seed `188410812781173` · 41.1 s
+
+Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `navigation`. steel at tick 17, deposit at tick 72; checks handoff-1, handoff-2, travel-proof. Reloaded bag empty, bank 1 × item 2353. Fault proof `{"N01":{"origin":[2971,3373,1],"startTick":25,"stairs":[2971,3371],"descentTick":40,"arrival":{"kind":"check","name":"travel-route-outcome","outcome":"complete","message":"Arrived","start":{"x":2971,"z":3373,"level":1},"destination":{"x":3012,"z":3355,"level":0},"end":{"x":3012,"z":3357,"level":0},"tick":67}}}`.
+
+## [95f624d2](https://github.com/notdiogenes/rs-sdk/commit/95f624d21fe8eda0d1c6154b5972ddbed0a0e29c) · replay
+
+[Run 260736282017514-replay-28542277986550-95f624d](../evidence/steel--deposit-260736282017514-replay-28542277986550-95f624d.json) recorded 1 passes, 0 expected blocks, 0 failures and 0 incomplete cases. Fresh gate credit 0.
+
+Scope digest `b23707e97c49d8a4bccd066149045de2f0ad5ecf8a07349e5a8b5de6497ce160`.
+
+Parent digests `steel` `01f7bb0e2ff107952793ffa9e6dec05202dabff17a7bffd05e073ee1bdc77361`, `deposit` `ac07d52347f7c45762bf884b80cd2f89d1038fe387d7f4657cd4e412385bfc5c`.
+
+[Suite](https://github.com/notdiogenes/rs-sdk/blob/95f624d21fe8eda0d1c6154b5972ddbed0a0e29c/control/bench/projects/falador-steel-cannonballs/suite.json) · [Controller](https://github.com/notdiogenes/rs-sdk/blob/95f624d21fe8eda0d1c6154b5972ddbed0a0e29c/control/tasks/falador-steel-cannonballs.ts)
+
+### navigation-climb-after-conversion · Diagnostic pass
+
+[N01](../test-reports/N01.md) · [Run 260736282017514-replay-28542277986550-95f624d](../evidence/steel--deposit-260736282017514-replay-28542277986550-95f624d.json) · Seed `28542277986550` · 44.5 s
+
+Start furnace for steel, target untargeted. Bag 1 × item 440, 2 × item 453. Bank empty. Fixture group/mode `navigation`. steel at tick 18, deposit at tick 77; checks handoff-1, handoff-2, travel-proof. Reloaded bag empty, bank 1 × item 2353. Fault proof `{"N01":{"origin":[2971,3373,1],"startTick":26,"stairs":[2971,3371],"descentTick":45,"arrival":{"kind":"check","name":"travel-route-outcome","outcome":"complete","message":"Arrived","start":{"x":2971,"z":3373,"level":1},"destination":{"x":3012,"z":3355,"level":0},"end":{"x":3012,"z":3357,"level":0},"tick":72}}}`.
