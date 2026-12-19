@@ -1,0 +1,1018 @@
+{
+  "slug": "falador-steel-cannonballs",
+  "title": "Falador steel bars and cannonballs",
+  "kind": "activity",
+  "goal": "Bank the requested steel bars or cannonballs at Falador East Bank. For cannonballs, use available steel or smelt it first.",
+  "script": "control/tasks/falador-steel-cannonballs.ts",
+  "sources": [
+    "[control/tasks/smelt-mithril-falador.ts](https://github.com/notdiogenes/rs-sdk/blob/c88ff483e3ec10bf89c311744a6bc93e8dc7e013/control/tasks/smelt-mithril-falador.ts)",
+    "[control/bank-locations.ts](https://github.com/notdiogenes/rs-sdk/blob/c88ff483e3ec10bf89c311744a6bc93e8dc7e013/control/bank-locations.ts)",
+    "[control/mining-routes.ts](https://github.com/notdiogenes/rs-sdk/blob/c88ff483e3ec10bf89c311744a6bc93e8dc7e013/control/mining-routes.ts)",
+    "[server/content/pack/obj.pack](https://github.com/notdiogenes/rs-sdk/blob/c88ff483e3ec10bf89c311744a6bc93e8dc7e013/server/content/pack/obj.pack)",
+    "[control/dashboard-task-catalog.ts](https://github.com/notdiogenes/rs-sdk/blob/c88ff483e3ec10bf89c311744a6bc93e8dc7e013/control/dashboard-task-catalog.ts)",
+    "[control/dashboard-plan.ts](https://github.com/notdiogenes/rs-sdk/blob/c88ff483e3ec10bf89c311744a6bc93e8dc7e013/control/dashboard-plan.ts)",
+    "[sdk/API.md](https://github.com/notdiogenes/rs-sdk/blob/c88ff483e3ec10bf89c311744a6bc93e8dc7e013/sdk/API.md)",
+    "[control/requirements.ts](https://github.com/notdiogenes/rs-sdk/blob/c88ff483e3ec10bf89c311744a6bc93e8dc7e013/control/requirements.ts)",
+    "[control/tasks/supply-requirements.ts](https://github.com/notdiogenes/rs-sdk/blob/c88ff483e3ec10bf89c311744a6bc93e8dc7e013/control/tasks/supply-requirements.ts)"
+  ],
+  "checkpoints": [
+    {
+      "id": "load",
+      "kind": "prep",
+      "entry": "At Falador East Bank with a selected product and target",
+      "effect": "Reconcile bank and bag, withdraw a complete ore batch or steel and mould, or confirm target met",
+      "resume": "Count carried supplies before withdrawing",
+      "next": [
+        "steel",
+        "cast",
+        "finish"
+      ]
+    },
+    {
+      "id": "steel",
+      "kind": "work",
+      "entry": "At Falador furnace 2781 with iron and coal and eligible Smithing",
+      "effect": "Record ore consumed and steel bar 2353 gained",
+      "resume": "Recount ore and bars before another smelt",
+      "next": [
+        "steel",
+        "cast",
+        "deposit"
+      ]
+    },
+    {
+      "id": "cast",
+      "kind": "work",
+      "entry": "At Falador furnace with steel bar 2353, ammo mould 4 and eligible character",
+      "effect": "Observe steel consumed, cannonball 2 gained and mould retained",
+      "resume": "Check remaining steel and existing output before reuse",
+      "next": [
+        "cast",
+        "deposit"
+      ]
+    },
+    {
+      "id": "deposit",
+      "kind": "work",
+      "entry": "Carrying finished product or a partial batch back to Falador East Bank",
+      "effect": "Verify deposit against bank and inventory deltas",
+      "resume": "Reopen bank and reconcile before repeating",
+      "next": [
+        "load",
+        "finish"
+      ]
+    },
+    {
+      "id": "finish",
+      "kind": "finish",
+      "entry": "At open bank with selected product target reached",
+      "effect": "Confirm banked target and stop withdrawals",
+      "resume": "Reload and confirm target still satisfied",
+      "next": []
+    }
+  ],
+  "checksumFiles": [
+    "control/bank-locations.ts",
+    "control/mining-routes.ts",
+    "server/content/pack/obj.pack"
+  ],
+  "dependencyScopes": {
+    "stopEnv": "RS_BENCH_STOP",
+    "stages": {
+      "load": [],
+      "steel": [],
+      "cast": [],
+      "deposit": [],
+      "finish": []
+    }
+  },
+  "itemFallbacks": [
+    {
+      "cohort": "load",
+      "itemId": 440,
+      "item": "Iron ore",
+      "count": 1,
+      "resolver": "control/requirements.ts + control/tasks/supply-requirements.ts (planned)",
+      "limits": "Provisional minimum. Verify recipe and eligibility. Mining only for approved resupply. Preserve tools and report missing prerequisites.",
+      "handoff": "Confirm Iron ore in inventory after acquisition and reload",
+      "sources": [
+        {
+          "id": "carried",
+          "requires": "Usable Iron ore",
+          "fault": "Start with carried supply only",
+          "case": "item-440-carried"
+        },
+        {
+          "id": "bank",
+          "requires": "Falador East Bank stock of Iron ore",
+          "fault": "Remove carried stock",
+          "case": "item-440-bank"
+        },
+        {
+          "id": "mine",
+          "requires": "Falador west, pickaxe and Mining 15",
+          "fault": "Remove carried and bank stock",
+          "case": "item-440-mine"
+        }
+      ]
+    },
+    {
+      "cohort": "load",
+      "itemId": 453,
+      "item": "Coal",
+      "count": 2,
+      "resolver": "control/requirements.ts + control/tasks/supply-requirements.ts (planned)",
+      "limits": "Provisional minimum. Verify recipe and eligibility. Mining only for approved resupply. Preserve tools and report missing prerequisites.",
+      "handoff": "Confirm Coal in inventory after acquisition and reload",
+      "sources": [
+        {
+          "id": "carried",
+          "requires": "Usable Coal",
+          "fault": "Start with carried supply only",
+          "case": "item-453-carried"
+        },
+        {
+          "id": "bank",
+          "requires": "Falador East Bank stock of Coal",
+          "fault": "Remove carried stock",
+          "case": "item-453-bank"
+        },
+        {
+          "id": "mine",
+          "requires": "Falador west, pickaxe and Mining 30",
+          "fault": "Remove carried and bank stock",
+          "case": "item-453-mine"
+        }
+      ]
+    },
+    {
+      "cohort": "load",
+      "itemId": 2353,
+      "item": "Steel bar",
+      "count": 1,
+      "resolver": "control/requirements.ts + control/tasks/supply-requirements.ts (planned)",
+      "limits": "Provisional minimum. Verify recipe and eligibility. Mining only for approved resupply. Preserve tools and report missing prerequisites.",
+      "handoff": "Confirm Steel bar in inventory after acquisition and reload",
+      "sources": [
+        {
+          "id": "carried",
+          "requires": "Usable Steel bar",
+          "fault": "Start with carried supply only",
+          "case": "item-2353-carried"
+        },
+        {
+          "id": "bank",
+          "requires": "Falador East Bank stock of Steel bar",
+          "fault": "Remove carried stock",
+          "case": "item-2353-bank"
+        },
+        {
+          "id": "smelt",
+          "requires": "Iron and coal at Falador furnace",
+          "fault": "Remove carried and bank stock",
+          "case": "item-2353-smelt"
+        }
+      ]
+    },
+    {
+      "cohort": "load",
+      "itemId": 4,
+      "item": "Ammo mould",
+      "count": 1,
+      "resolver": "control/requirements.ts + control/tasks/supply-requirements.ts (planned)",
+      "limits": "Provisional minimum. Verify recipe and eligibility. Mining only for approved resupply. Preserve tools and report missing prerequisites.",
+      "handoff": "Confirm Ammo mould in inventory after acquisition and reload",
+      "sources": [
+        {
+          "id": "carried",
+          "requires": "Usable Ammo mould",
+          "fault": "Start with carried supply only",
+          "case": "item-4-carried"
+        },
+        {
+          "id": "bank",
+          "requires": "Falador East Bank stock of Ammo mould",
+          "fault": "Remove carried stock",
+          "case": "item-4-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "load",
+      "itemId": 1265,
+      "item": "Bronze pickaxe",
+      "count": 1,
+      "resolver": "control/requirements.ts + control/tasks/supply-requirements.ts (planned)",
+      "limits": "Provisional minimum. Verify recipe and eligibility. Mining only for approved resupply. Preserve tools and report missing prerequisites.",
+      "handoff": "Confirm Bronze pickaxe in inventory after acquisition and reload",
+      "sources": [
+        {
+          "id": "carried",
+          "requires": "Usable Bronze pickaxe",
+          "fault": "Start with carried supply only",
+          "case": "item-1265-carried"
+        },
+        {
+          "id": "bank",
+          "requires": "Falador East Bank stock of Bronze pickaxe",
+          "fault": "Remove carried stock",
+          "case": "item-1265-bank"
+        }
+      ]
+    }
+  ],
+  "version": 2,
+  "cohorts": {
+    "load": {
+      "steps": [
+        "load"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-440-carried",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-carried",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-440-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-440-mine",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-mine",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-453-carried",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-carried",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-453-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-453-mine",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-mine",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2353-carried",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-carried",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2353-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2353-smelt",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-smelt",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-4-carried",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-carried",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-4-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1265-carried",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-carried",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1265-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "steel": {
+      "steps": [
+        "steel"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "cast": {
+      "steps": [
+        "cast"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "deposit": {
+      "steps": [
+        "deposit"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "finish": {
+      "steps": [
+        "finish"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "load--steel": {
+      "steps": [
+        "load",
+        "steel"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "load--cast": {
+      "steps": [
+        "load",
+        "cast"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "load--finish": {
+      "steps": [
+        "load",
+        "finish"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "steel--steel": {
+      "steps": [
+        "steel",
+        "steel"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "steel--cast": {
+      "steps": [
+        "steel",
+        "cast"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "steel--deposit": {
+      "steps": [
+        "steel",
+        "deposit"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "cast--cast": {
+      "steps": [
+        "cast",
+        "cast"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "cast--deposit": {
+      "steps": [
+        "cast",
+        "deposit"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "deposit--load": {
+      "steps": [
+        "deposit",
+        "load"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "deposit--finish": {
+      "steps": [
+        "deposit",
+        "finish"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    }
+  }
+}
