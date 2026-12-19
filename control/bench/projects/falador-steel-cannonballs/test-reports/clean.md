@@ -1,0 +1,54 @@
+# clean · Clean controls
+
+Use a control run without a fault injection and verify the live and reloaded handoff.
+
+[Bench contract](../../../../../docs/agents/fleet-desk-bench-suite.md#mandatory-scenarios)
+
+| Checkpoint | Fixture and seed | Candidate and duration | Result and evidence |
+| --- | --- | --- | --- |
+| [cast](../stage-reports/cast.md) | `clean` · `155228879890403` | [3449b2a7](https://github.com/notdiogenes/rs-sdk/commit/3449b2a79d5eaab4a72b0b9e78dfd392539546c2) · 31.09 s | Diagnostic pass. Verify cast against the declared inventory and bank changes, then check persistence. Observed cast at tick 19. The controller used item 2353 on furnace 2781 at tick 8. Reload verified an empty bank and 4 cannonballs, 1 ammo mould in the bag. [Run 220659381535066](../evidence/cast-220659381535066.json) |
+| [cast](../stage-reports/cast.md) | `clean` · `31658267057111` | [0c1c644f](https://github.com/notdiogenes/rs-sdk/commit/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb) · 31.21 s | Fresh pass. Verify cast against the declared inventory and bank changes, then check persistence. Observed cast at tick 25. The controller used item 2353 on furnace 2781 at tick 14. Reload verified an empty bank and 4 cannonballs, 1 ammo mould in the bag. [Run 18093390048657](../evidence/cast-18093390048657.json) |
+| [deposit](../stage-reports/deposit.md) | `clean` · `82064894836767` | [c8f83e85](https://github.com/notdiogenes/rs-sdk/commit/c8f83e85668c4031e73012895068450fa2170553) · 43.4 s | Fresh pass. Verify deposit against the declared inventory and bank changes, then check persistence. Observed deposit at tick 46. The bank received 1 steel bar. Reload verified 1 steel bar in the bank and an empty bag. [Run 133492804247321](../evidence/deposit-133492804247321.json) |
+| [deposit](../stage-reports/deposit.md) | `clean` · `191074262150814` | [0124adda](https://github.com/notdiogenes/rs-sdk/commit/0124adda2365ca07b0153139f9272c05e4f39cb8) · 37.82 s | Fresh pass. Verify deposit against the declared inventory and bank changes, then check persistence. Observed deposit at tick 45. The bank received 1 steel bar. Reload verified 1 steel bar in the bank and an empty bag. [Run 156314836816996](../evidence/deposit-156314836816996.json) |
+| [deposit](../stage-reports/deposit.md) | `clean` · `271925722524933` | [0c1c644f](https://github.com/notdiogenes/rs-sdk/commit/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb) · 46.28 s | Fresh pass. Verify deposit against the declared inventory and bank changes, then check persistence. Observed deposit at tick 50. The bank received 1 steel bar. Reload verified 1 steel bar in the bank and an empty bag. [Run 152754759853577](../evidence/deposit-152754759853577.json) |
+| [deposit--finish](../stage-reports/deposit--finish.md) | `clean` · `106293414803207` | [0c1c644f](https://github.com/notdiogenes/rs-sdk/commit/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb) · 37.47 s | Diagnostic pass. Verify deposit → finish against the declared inventory and bank changes, then check persistence. Observed deposit at tick 43, finish at tick 46. The bank received 4 cannonballs. Reload verified 4 cannonballs, 1 ammo mould in the bank and an empty bag. [Run 99974426871958](../evidence/deposit--finish-99974426871958.json) |
+| [finish](../stage-reports/finish.md) | `clean` · `279953021850416` | [e3b95144](https://github.com/notdiogenes/rs-sdk/commit/e3b95144002a088bfb90ad05059970122ac3e6da) · 35.34 s | Diagnostic pass. Leave another recipe in stock. A satisfied target must prevent extra withdrawals or conversions. Observed finish at tick 23. One target credit for 9 banked. Reload verified 1 iron ore, 2 coal, 9 steel bars, 417 coins in the bank and an empty bag. Reopened at tick 17. [Run 149262963248896](../evidence/finish-149262963248896.json) |
+| [finish](../stage-reports/finish.md) | `clean` · `179079609552735` | [3449b2a7](https://github.com/notdiogenes/rs-sdk/commit/3449b2a79d5eaab4a72b0b9e78dfd392539546c2) · 39.52 s | Fresh pass. Leave another recipe in stock. A satisfied target must prevent extra withdrawals or conversions. Observed finish at tick 23. One target credit for 9 banked. Reload verified 1 iron ore, 2 coal, 9 steel bars, 736 coins in the bank and an empty bag. Reopened at tick 10. [Run 5540317451813](../evidence/finish-5540317451813.json) |
+| [finish](../stage-reports/finish.md) | `clean` · `19102904537174` | [0124adda](https://github.com/notdiogenes/rs-sdk/commit/0124adda2365ca07b0153139f9272c05e4f39cb8) · 48.93 s | Fresh pass. Leave another recipe in stock. A satisfied target must prevent extra withdrawals or conversions. Observed finish at tick 32. One target credit for 9 banked. Reload verified 1 iron ore, 2 coal, 9 steel bars, 175 coins in the bank and an empty bag. Reopened at tick 20. [Run 210056332721520](../evidence/finish-210056332721520.json) |
+| [steel](../stage-reports/steel.md) | `clean` · `171354425914523` | [3449b2a7](https://github.com/notdiogenes/rs-sdk/commit/3449b2a79d5eaab4a72b0b9e78dfd392539546c2) · 32.89 s | Diagnostic pass. Verify steel against the declared inventory and bank changes, then check persistence. Observed steel at tick 21. The controller used item 453 on furnace 2781 at tick 15. Reload verified an empty bank and 1 steel bar in the bag. [Run 169827105511034](../evidence/steel-169827105511034.json) |
+| [steel](../stage-reports/steel.md) | `clean` · `161672285236911` | [0c1c644f](https://github.com/notdiogenes/rs-sdk/commit/0c1c644f32d6bbfebb97b390f7a5c13dc5448efb) · 36.43 s | Fresh pass. Verify steel against the declared inventory and bank changes, then check persistence. Observed steel at tick 23. The controller used item 453 on furnace 2781 at tick 17. Reload verified an empty bank and 1 steel bar in the bag. [Run 102153943332374](../evidence/steel-102153943332374.json) |
+
+## Earlier diagnostics
+
+## Furnace recipe diagnostics
+
+The first question was whether a single item-on-furnace interaction produced the expected output in a disposable game and whether that output survived logout. Both runs used the [furnace helper](../probe.ts) at tile (2974, 3368, 0) on revision 289 with a 400 ms tick. The account had no seeded quest progress. Each run used a fresh game, and each reload attached a new Lite session.
+
+| Recipe | Initial inventory | Dispatch | First observed effect | After reload |
+| --- | --- | --- | --- | --- |
+| Cast, Smithing 35 | One steel bar and one ammo mould | Steel on furnace 2781 at tick 17 | Four cannonballs, one mould at tick 28 | Same inventory at tick 3 |
+| Steel, Smithing 30 | One iron ore and two coal | Coal on furnace 2781 at tick 11 | One steel bar at tick 16 | Same inventory at tick 3 |
+
+[Exact seeds, audit events, before and after counts and save hashes](../evidence/furnace-probes.json) · [Candidate](https://github.com/notdiogenes/rs-sdk/commit/4d10e78c6b1835c273a09eab07c905deb0ce945a) · [Replay](../probe.py)
+
+Both recipes passed the diagnostic. These runs bypassed the banking loop and did not exercise controller recovery. They carry no stage or pair credit.
+
+## Normal controller checks
+
+The controller used a separate disposable save for each stage and stopped at its own handoff. These checks exercise normal gameplay. The receipts identify the exact file hashes in the working tree at the time. They are exploratory and do not qualify a stage.
+
+### Load
+
+Start at Falador East Bank with one complete steel recipe banked. Verify exact withdrawals and an empty bank. [Seed 195715915112728](../evidence/clean-load.json) reached tick 24. One iron ore and two coal in the bag, with the bank empty after reload. [Results and earlier attempts](../stage-reports/load.md)
+
+### Steel
+
+Use coal on furnace 2781 with one iron and two coal at Smithing 30. Check for an actual bar before counting progress. [Seed 73769614012705](../evidence/clean-steel.json) reached tick 17. One steel bar in the bag and no remaining ore after reload. [Results and earlier attempts](../stage-reports/steel.md)
+
+### Cast
+
+Use the steel bar on furnace 2781 with an ammo mould at Smithing 35. Check consumption and mould retention. [Seed 260591976951590](../evidence/clean-cast.json) reached tick 22. Four cannonballs and the original mould in the bag after reload. [Results and earlier attempts](../stage-reports/cast.md)
+
+### Deposit
+
+Return from the furnace carrying one steel bar, then verify the bank and bag deltas. [Seed 89060451821285](../evidence/clean-deposit.json) reached tick 54. One steel bar in the bank and an empty bag after reload. [Results and earlier attempts](../stage-reports/deposit.md)

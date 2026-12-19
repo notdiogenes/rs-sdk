@@ -15,7 +15,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Check script project templates and handoff validation
-        run: python3 -m unittest discover -s control/bench/script-project
+        run: |
+          python3 -m unittest discover -s control/bench/script-project
+          python3 -m unittest discover -s control/bench/projects/falador-steel-cannonballs
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -26,6 +28,10 @@ jobs:
 
       - name: Install webclient dependencies
         working-directory: server/webclient
+        run: bun install --frozen-lockfile
+
+      - name: Install gateway dependencies
+        working-directory: server/gateway
         run: bun install --frozen-lockfile
 
       - name: Install engine dependencies

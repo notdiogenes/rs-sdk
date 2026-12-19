@@ -1,0 +1,414 @@
+[
+  {
+    "probe": "pickup",
+    "evidence": "isolated-action",
+    "revision": "4d10e78c6b1835c273a09eab07c905deb0ce945a",
+    "seed": {
+      "position": {
+        "x": 3229,
+        "z": 3223,
+        "level": 2
+      },
+      "inventory": [],
+      "skills": {
+        "Mining": 30,
+        "Smithing": 35
+      },
+      "varps": {}
+    },
+    "outcome": "observed",
+    "initial": {
+      "tick": 4,
+      "tile": [
+        3229,
+        3223,
+        2
+      ],
+      "items": {},
+      "journal": "not-started"
+    },
+    "exit": 0,
+    "live": {
+      "tick": 33,
+      "tile": [
+        3229,
+        3223,
+        2
+      ],
+      "items": {
+        "1265": 1
+      },
+      "journal": "not-started"
+    },
+    "reload": {
+      "tick": 3,
+      "tile": [
+        3229,
+        3223,
+        2
+      ],
+      "items": {
+        "1265": 1
+      },
+      "journal": "not-started"
+    },
+    "scriptSha256": "f50469df7808939f1473be1fc3a84f473e8723a1a21a505831613059b3c83606",
+    "saveSha256": "de431545049939b21830a5de35a8c6372b34e3cabd56a82f125b0101505cac21",
+    "actions": [
+      {
+        "tick": 29,
+        "action": "pickupItem",
+        "parameters": {
+          "x": 3229,
+          "z": 3223,
+          "itemId": 1265
+        },
+        "outcome": "dispatched"
+      }
+    ]
+  },
+  {
+    "probe": "shop",
+    "evidence": "isolated-action",
+    "revision": "4d10e78c6b1835c273a09eab07c905deb0ce945a",
+    "seed": {
+      "position": {
+        "x": 3012,
+        "z": 3453,
+        "level": 0
+      },
+      "inventory": [
+        {
+          "id": 995,
+          "count": 20
+        }
+      ],
+      "skills": {
+        "Mining": 30,
+        "Smithing": 35
+      },
+      "varps": {
+        "0": 11
+      }
+    },
+    "outcome": "observed",
+    "initial": {
+      "tick": 3,
+      "tile": [
+        3012,
+        3453,
+        0
+      ],
+      "items": {
+        "995": 20
+      },
+      "journal": "complete"
+    },
+    "exit": 0,
+    "live": {
+      "tick": 18,
+      "tile": [
+        3011,
+        3453,
+        0
+      ],
+      "items": {
+        "995": 19,
+        "4": 1
+      },
+      "journal": "complete"
+    },
+    "cost": 1,
+    "reload": {
+      "tick": 4,
+      "tile": [
+        3011,
+        3453,
+        0
+      ],
+      "items": {
+        "995": 19,
+        "4": 1
+      },
+      "journal": "complete"
+    },
+    "scriptSha256": "f50469df7808939f1473be1fc3a84f473e8723a1a21a505831613059b3c83606",
+    "saveSha256": "77c19e077488c7d5ddb922b9a24943f21aafe4c797244dd95d69ce1eb974864d",
+    "actions": [
+      {
+        "tick": 14,
+        "action": "shopBuy",
+        "parameters": {
+          "slot": 5,
+          "amount": 1
+        },
+        "outcome": "dispatched"
+      }
+    ]
+  },
+  {
+    "probe": "mine",
+    "evidence": "isolated-action",
+    "revision": "4d10e78c6b1835c273a09eab07c905deb0ce945a",
+    "seed": {
+      "position": {
+        "x": 2904,
+        "z": 3355,
+        "level": 0
+      },
+      "inventory": [
+        {
+          "id": 1265,
+          "count": 1
+        }
+      ],
+      "skills": {
+        "Mining": 30,
+        "Smithing": 35
+      },
+      "varps": {}
+    },
+    "outcome": "incomplete",
+    "initial": {
+      "tick": 4,
+      "tile": [
+        2904,
+        3355,
+        0
+      ],
+      "items": {
+        "1265": 1
+      },
+      "journal": "not-started"
+    },
+    "exit": 1,
+    "live": {
+      "tick": 36,
+      "tile": [
+        2904,
+        3353,
+        0
+      ],
+      "items": {
+        "1265": 1
+      },
+      "journal": "not-started"
+    },
+    "scriptSha256": "f50469df7808939f1473be1fc3a84f473e8723a1a21a505831613059b3c83606",
+    "actions": [
+      {
+        "tick": 12,
+        "action": "interactLoc",
+        "parameters": {
+          "x": 2904,
+          "z": 3354,
+          "locId": 2093,
+          "optionIndex": 1
+        },
+        "outcome": "dispatched"
+      },
+      {
+        "tick": 17,
+        "action": "interactLoc",
+        "parameters": {
+          "x": 2904,
+          "z": 3356,
+          "locId": 2093,
+          "optionIndex": 1
+        },
+        "outcome": "dispatched"
+      },
+      {
+        "tick": 25,
+        "action": "interactLoc",
+        "parameters": {
+          "x": 2903,
+          "z": 3353,
+          "locId": 2092,
+          "optionIndex": 1
+        },
+        "outcome": "dispatched"
+      },
+      {
+        "tick": 30,
+        "action": "interactLoc",
+        "parameters": {
+          "x": 2904,
+          "z": 3354,
+          "locId": 2093,
+          "optionIndex": 1
+        },
+        "outcome": "dispatched"
+      }
+    ],
+    "failure": "waitForTicks(3) safety timeout - no state updates received"
+  },
+  {
+    "probe": "mine",
+    "evidence": "isolated-action",
+    "revision": "4d10e78c6b1835c273a09eab07c905deb0ce945a",
+    "seed": {
+      "position": {
+        "x": 2904,
+        "z": 3355,
+        "level": 0
+      },
+      "inventory": [
+        {
+          "id": 1265,
+          "count": 1
+        }
+      ],
+      "skills": {
+        "Mining": 30,
+        "Smithing": 35
+      },
+      "varps": {}
+    },
+    "outcome": "observed",
+    "initial": {
+      "tick": 4,
+      "tile": [
+        2904,
+        3355,
+        0
+      ],
+      "items": {
+        "1265": 1
+      },
+      "journal": "not-started"
+    },
+    "exit": 0,
+    "live": {
+      "tick": 79,
+      "tile": [
+        2910,
+        3365,
+        0
+      ],
+      "items": {
+        "1265": 1,
+        "440": 1,
+        "453": 2
+      },
+      "journal": "not-started"
+    },
+    "reload": {
+      "tick": 3,
+      "tile": [
+        2910,
+        3365,
+        0
+      ],
+      "items": {
+        "1265": 1,
+        "440": 1,
+        "453": 2
+      },
+      "journal": "not-started"
+    },
+    "scriptSha256": "f50469df7808939f1473be1fc3a84f473e8723a1a21a505831613059b3c83606",
+    "saveSha256": "8297f1fe32cf90cb5cc36371e910cd86b30d1ded4c6f5c41d9c4aa4c62c05be7",
+    "actions": [
+      {
+        "tick": 24,
+        "action": "interactLoc",
+        "parameters": {
+          "x": 2904,
+          "z": 3354,
+          "locId": 2093,
+          "optionIndex": 1
+        },
+        "outcome": "dispatched"
+      },
+      {
+        "tick": 28,
+        "action": "interactLoc",
+        "parameters": {
+          "x": 2904,
+          "z": 3356,
+          "locId": 2093,
+          "optionIndex": 1
+        },
+        "outcome": "dispatched"
+      },
+      {
+        "tick": 37,
+        "action": "interactLoc",
+        "parameters": {
+          "x": 2903,
+          "z": 3353,
+          "locId": 2092,
+          "optionIndex": 1
+        },
+        "outcome": "dispatched"
+      },
+      {
+        "tick": 46,
+        "action": "interactLoc",
+        "parameters": {
+          "x": 2909,
+          "z": 3363,
+          "locId": 2097,
+          "optionIndex": 1
+        },
+        "outcome": "dispatched"
+      },
+      {
+        "tick": 54,
+        "action": "interactLoc",
+        "parameters": {
+          "x": 2910,
+          "z": 3366,
+          "locId": 2096,
+          "optionIndex": 1
+        },
+        "outcome": "dispatched"
+      },
+      {
+        "tick": 60,
+        "action": "interactLoc",
+        "parameters": {
+          "x": 2909,
+          "z": 3363,
+          "locId": 2097,
+          "optionIndex": 1
+        },
+        "outcome": "dispatched"
+      },
+      {
+        "tick": 67,
+        "action": "interactLoc",
+        "parameters": {
+          "x": 2910,
+          "z": 3366,
+          "locId": 2096,
+          "optionIndex": 1
+        },
+        "outcome": "dispatched"
+      },
+      {
+        "tick": 71,
+        "action": "interactLoc",
+        "parameters": {
+          "x": 2910,
+          "z": 3366,
+          "locId": 2096,
+          "optionIndex": 1
+        },
+        "outcome": "dispatched"
+      },
+      {
+        "tick": 75,
+        "action": "interactLoc",
+        "parameters": {
+          "x": 2910,
+          "z": 3366,
+          "locId": 2096,
+          "optionIndex": 1
+        },
+        "outcome": "dispatched"
+      }
+    ]
+  }
+]

@@ -78,6 +78,14 @@ def run_fixture(args, spec, case, case_num, adapter, metadata, bun, scoped=None)
                                         if 'bench/' + name in scoped.inputs[args.cohort]})
         config = adapter.seed_config(case)
         require(isinstance(config, dict), "Adapter did not return a save configuration")
+        # Only a declared, hashed project helper may alter the disposable engine.
+        if hasattr(adapter, "prepare_game"):
+            setup = adapter.prepare_game(game, case)
+            if setup is not None:
+                helper, env = setup
+                root = Path(adapter.__file__).resolve().parent
+                allowed = checked_paths(root, spec.get("adapterFiles", [])).values()
+                game.prepare_engine(helper, env, allowed)
         with game.started(config) as initial:
             receipt.update(gameVersion=game.version, saveSha256=digest(directory / "initial.sav"),
                            initial=snapshot(initial))

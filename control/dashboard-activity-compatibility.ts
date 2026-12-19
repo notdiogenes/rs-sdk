@@ -19,7 +19,9 @@ export function upgradeActivityOptions(label: string, contract: ActivitySettings
 const taskDirectory = 'control/tasks/';
 const scripts = new Set(activityIds.map(task => activity(task).script));
 const usesAdventure = (script: string) => ['pickpocket.ts', 'train-hitpoints.ts', 'train-hp-pickpocket.ts'].includes(script);
+const faladorSteel = new Set(['smelt-steel-falador.ts', 'make-cannonballs-falador.ts']);
 const checkpointScripts = new Set([
+    ...faladorSteel,
     'craft-body-runes.ts', 'fish-sharks.ts', 'kill-chaos-druids.ts', 'mine-resources.ts', 'pickpocket.ts', 'smelt-mithril-falador.ts',
     'train-agility-gnome.ts', 'train-artisan.ts', 'train-cows.ts', 'train-hill-giants.ts', 'train-hitpoints.ts', 'train-hp-pickpocket.ts',
 ]);
@@ -63,11 +65,12 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
 
         const changed = path.slice(taskDirectory.length);
         if (changed === script) return true;
+        if (changed === 'falador-steel-plan.ts' || changed === 'falador-steel-cannonballs.ts') return faladorSteel.has(script);
         if (changed === 'quests/dragon-slayer.ts') return dragonScripts.has(script);
         if (scripts.has(changed)) return false;
         if (changed === 'chaos-druid-respawns.ts' || changed === 'chaos-druid-tower.ts') return script === 'kill-chaos-druids.ts';
         if (changed === 'bank-stock.ts') {
-            return category === 'Woodcutting' || ['mine-resources.ts', 'fish-sharks.ts', 'smelt-mithril-falador.ts'].includes(script);
+            return faladorSteel.has(script) || category === 'Woodcutting' || ['mine-resources.ts', 'fish-sharks.ts', 'smelt-mithril-falador.ts'].includes(script);
         }
         if (changed === 'adventure.ts') return usesAdventure(script);
         if (changed === 'mithril-smithing-training.ts') return script === 'smelt-mithril-falador.ts';

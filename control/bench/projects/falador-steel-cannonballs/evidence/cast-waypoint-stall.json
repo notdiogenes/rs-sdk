@@ -1,0 +1,390 @@
+{
+  "cohort": "cast",
+  "candidate": "3449b2a79d5eaab4a72b0b9e78dfd392539546c2",
+  "engine": "e3b95144002a088bfb90ad05059970122ac3e6da",
+  "campaignSeed": 220659381535066,
+  "tickMs": 400,
+  "liteBackend": "bun",
+  "gate": {
+    "kind": "action",
+    "name": "interactLoc",
+    "parameters": {
+      "x": 3053,
+      "z": 3283,
+      "locId": 1553,
+      "optionIndex": 1
+    },
+    "target": {
+      "id": 1553,
+      "name": "Gate",
+      "x": 3053,
+      "z": 3283,
+      "reachable": true
+    },
+    "option": "Open",
+    "before": {
+      "tick": 2724,
+      "revision": 3753,
+      "player": {
+        "x": 3060,
+        "z": 3278,
+        "plane": 0,
+        "hp": 10,
+        "inCombat": false
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 392,
+      "questPoints": 0
+    },
+    "elapsedMs": 23,
+    "after": {
+      "tick": 2724,
+      "revision": 3753,
+      "player": {
+        "x": 3060,
+        "z": 3278,
+        "plane": 0,
+        "hp": 10,
+        "inCombat": false
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 392,
+      "questPoints": 0
+    },
+    "outcome": "dispatched",
+    "resultPhase": "dispatch",
+    "message": "Interacting with loc 1553"
+  },
+  "id": "death-empty",
+  "fixtureSeed": 39474434853309,
+  "verdict": "fail",
+  "credit": 0,
+  "initial": {
+    "position": {
+      "x": 3012,
+      "z": 3355,
+      "level": 0
+    },
+    "skills": {
+      "Smithing": 35,
+      "Mining": 30
+    },
+    "inventory": [
+      {
+        "id": 2353,
+        "count": 1
+      },
+      {
+        "id": 4,
+        "count": 1
+      }
+    ],
+    "bank": [],
+    "equipment": [
+      {
+        "id": 1265,
+        "slot": 3,
+        "count": 1
+      }
+    ],
+    "varps": {
+      "0": 10
+    }
+  },
+  "attempts": [
+    {
+      "dispatch": {
+        "tick": 184,
+        "life": 2,
+        "dead": false,
+        "hp": 10,
+        "tile": [
+          3054,
+          3283,
+          0
+        ],
+        "bag": {},
+        "worn": {},
+        "action": "walkTo"
+      },
+      "parameters": {
+        "x": 3053,
+        "z": 3302,
+        "running": true
+      },
+      "outcome": "dispatched",
+      "reason": null,
+      "message": "Walking to (3053, 3302)"
+    },
+    {
+      "dispatch": {
+        "tick": 1306,
+        "life": 3,
+        "dead": false,
+        "hp": 10,
+        "tile": [
+          3054,
+          3283,
+          0
+        ],
+        "bag": {
+          "440": 1,
+          "1265": 1
+        },
+        "worn": {},
+        "action": "walkTo"
+      },
+      "parameters": {
+        "x": 3053,
+        "z": 3302,
+        "running": true
+      },
+      "outcome": "dispatched",
+      "reason": null,
+      "message": "Walking to (3053, 3302)"
+    },
+    {
+      "dispatch": {
+        "tick": 2731,
+        "life": 3,
+        "dead": false,
+        "hp": 10,
+        "tile": [
+          3054,
+          3283,
+          0
+        ],
+        "bag": {
+          "453": 2,
+          "1265": 1
+        },
+        "worn": {},
+        "action": "walkTo"
+      },
+      "parameters": {
+        "x": 3053,
+        "z": 3302,
+        "running": true
+      },
+      "outcome": "failed",
+      "reason": "client_rejected",
+      "message": "Failed to walk"
+    },
+    {
+      "dispatch": {
+        "tick": 2735,
+        "life": 3,
+        "dead": false,
+        "hp": 10,
+        "tile": [
+          3053,
+          3283,
+          0
+        ],
+        "bag": {
+          "453": 2,
+          "1265": 1
+        },
+        "worn": {},
+        "action": "walkTo"
+      },
+      "parameters": {
+        "x": 3053,
+        "z": 3302,
+        "running": true
+      },
+      "outcome": "failed",
+      "reason": "client_rejected",
+      "message": "Failed to walk"
+    },
+    {
+      "dispatch": {
+        "tick": 2743,
+        "life": 3,
+        "dead": false,
+        "hp": 10,
+        "tile": [
+          3053,
+          3283,
+          0
+        ],
+        "bag": {
+          "453": 2,
+          "1265": 1
+        },
+        "worn": {},
+        "action": "walkTo"
+      },
+      "parameters": {
+        "x": 3053,
+        "z": 3302,
+        "running": true
+      },
+      "outcome": "failed",
+      "reason": "client_rejected",
+      "message": "Failed to walk"
+    },
+    {
+      "dispatch": {
+        "tick": 2759,
+        "life": 3,
+        "dead": false,
+        "hp": 10,
+        "tile": [
+          3053,
+          3283,
+          0
+        ],
+        "bag": {
+          "453": 2,
+          "1265": 1
+        },
+        "worn": {},
+        "action": "walkTo"
+      },
+      "parameters": {
+        "x": 3053,
+        "z": 3302,
+        "running": true
+      },
+      "outcome": "failed",
+      "reason": "client_rejected",
+      "message": "Failed to walk"
+    },
+    {
+      "dispatch": {
+        "tick": 2791,
+        "life": 3,
+        "dead": false,
+        "hp": 10,
+        "tile": [
+          3053,
+          3283,
+          0
+        ],
+        "bag": {
+          "453": 2,
+          "1265": 1
+        },
+        "worn": {},
+        "action": "walkTo"
+      },
+      "parameters": {
+        "x": 3053,
+        "z": 3302,
+        "running": true
+      },
+      "outcome": "failed",
+      "reason": "client_rejected",
+      "message": "Failed to walk"
+    }
+  ],
+  "waitTicks": [
+    4,
+    8,
+    16,
+    32,
+    64
+  ],
+  "saveSha256": "25a84b53266a691b112a7e312230063a84f016d867f29418ddedfb75e630026e",
+  "controllerSha256": "cdf7c558a9d36d916ddfdd77c720cf2d0cee8a72803136fd2c91bc3f6766e62d",
+  "taskLogPrefixLines": 5534,
+  "taskLogPrefixSha256": "9a25e2ce091c7afe21503ad8b6db3260acfb542b68ee67668621274d29962cd1",
+  "recoverySources": [
+    {
+      "kind": "milestone",
+      "name": "falador-source",
+      "id": 4,
+      "itemId": 4,
+      "source": "replacement",
+      "count": 1,
+      "tick": 439,
+      "lifeId": 2,
+      "tile": [
+        3014,
+        3453,
+        0
+      ]
+    },
+    {
+      "operationId": 2,
+      "intent": "Use pickaxe-spawn to satisfy pickaxe",
+      "kind": "milestone",
+      "name": "falador-source",
+      "id": 1265,
+      "itemId": 1265,
+      "source": "pickaxe-spawn",
+      "count": 1,
+      "tick": 867,
+      "lifeId": 2,
+      "tile": [
+        3229,
+        3223,
+        2
+      ]
+    },
+    {
+      "kind": "milestone",
+      "name": "falador-source",
+      "id": 440,
+      "itemId": 440,
+      "source": "mine",
+      "count": 1,
+      "tick": 1158,
+      "lifeId": 2,
+      "tile": [
+        3304,
+        3302,
+        0
+      ]
+    },
+    {
+      "kind": "milestone",
+      "name": "falador-source",
+      "id": 1265,
+      "itemId": 1265,
+      "source": "carried",
+      "count": 1,
+      "tick": 1417,
+      "lifeId": 3,
+      "tile": [
+        3011,
+        3355,
+        0
+      ]
+    },
+    {
+      "kind": "milestone",
+      "name": "falador-source",
+      "id": 453,
+      "itemId": 453,
+      "source": "mine",
+      "count": 2,
+      "tick": 2522,
+      "lifeId": 3,
+      "tile": [
+        3303,
+        3300,
+        0
+      ]
+    }
+  ],
+  "observationThrough": {
+    "tick": 2802,
+    "life": 3,
+    "dead": false,
+    "hp": 10,
+    "tile": [
+      3053,
+      3283,
+      0
+    ],
+    "bag": {
+      "453": 2,
+      "1265": 1
+    },
+    "worn": {}
+  }
+}

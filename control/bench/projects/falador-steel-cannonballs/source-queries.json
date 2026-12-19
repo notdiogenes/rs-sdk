@@ -1,0 +1,20 @@
+[
+  {"cohort":"load","itemId":440,"source":"mine","from":{"x":3012,"z":3355,"level":0},"to":{"x":2904,"z":3355,"level":0}},
+  {"cohort":"load","itemId":453,"source":"mine","from":{"x":3012,"z":3355,"level":0},"to":{"x":2910,"z":3363,"level":0}},
+  {"cohort":"load","itemId":1265,"source":"pickaxe-spawn","from":{"x":3012,"z":3355,"level":0},"to":{"x":3009,"z":3342,"level":0}},
+  {"cohort":"load","itemId":1265,"source":"pickaxe-spawn","from":{"x":3012,"z":3355,"level":0},"to":{"x":2963,"z":3216,"level":0}},
+  {"cohort":"load","itemId":1265,"source":"pickaxe-spawn","from":{"x":3012,"z":3355,"level":0},"to":{"x":3081,"z":3429,"level":0}},
+  {"cohort":"load","itemId":1265,"source":"bob","from":{"x":3012,"z":3355,"level":0},"to":{"x":3232,"z":3202,"level":0}},
+  {"cohort":"load","itemId":1265,"source":"dwarf-drop","from":{"x":3012,"z":3355,"level":0},"to":{"x":2999,"z":3449,"level":0}},
+  {"cohort":"load","itemId":4,"source":"shop","from":{"x":3012,"z":3355,"level":0},"to":{"x":3012,"z":3453,"level":0}},
+  {"cohort":"load","itemId":4,"source":"replacement","from":{"x":3012,"z":3355,"level":0},"to":{"x":3012,"z":3453,"level":0}},
+  {"cohort":"steel","itemId":2353,"source":"smelt","from":{"x":3012,"z":3355,"level":0},"to":{"x":2974,"z":3368,"level":0}},
+  {"cohort":"load","itemId":1265,"source":"pickaxe-spawn","from":{"x":3012,"z":3355,"level":0},"to":{"x":3229,"z":3215,"level":2}},
+  {"cohort":"load","itemId":1265,"source":"pickaxe-spawn","from":{"x":3012,"z":3355,"level":0},"to":{"x":3229,"z":3223,"level":2}},
+  {"cohort":"load","itemId":1265,"source":"pickaxe-spawn","from":{"x":3012,"z":3355,"level":0},"to":{"x":2795,"z":4579,"level":0}},
+  {"cohort":"load","itemId":1265,"source":"pickaxe-spawn","from":{"x":3012,"z":3355,"level":0},"to":{"x":2811,"z":4572,"level":0}},
+  {"cohort":"load","itemId":1265,"source":"pickaxe-spawn","from":{"x":3012,"z":3355,"level":0},"to":{"x":3288,"z":9431,"level":0}},
+  {"cohort":"load","itemId":1265,"source":"pickaxe-spawn","from":{"x":3012,"z":3355,"level":0},"to":{"x":3288,"z":9442,"level":0}},
+  {"cohort":"load","itemId":1265,"source":"pickaxe-spawn","from":{"x":3012,"z":3355,"level":0},"to":{"x":2801,"z":4493,"level":0}},
+  {"cohort":"load","itemId":1265,"source":"pickaxe-spawn","from":{"x":3012,"z":3355,"level":0},"to":{"x":2801,"z":4513,"level":0}}
+]

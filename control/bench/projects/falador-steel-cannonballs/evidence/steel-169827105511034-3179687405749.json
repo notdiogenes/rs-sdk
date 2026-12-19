@@ -1,0 +1,1229 @@
+{
+  "cohort": "steel",
+  "campaignSeed": 169827105511034,
+  "candidate": "3449b2a79d5eaab4a72b0b9e78dfd392539546c2",
+  "engine": "e3b95144002a088bfb90ad05059970122ac3e6da",
+  "scope": {
+    "version": 1,
+    "cohort": "steel",
+    "environment": {
+      "serverTree": "32e4f643fdaef028f95bf59df76c269b1d880cd6",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "a86bed58bf4b14fb75baf9e353668db916b4283d944905bd9341f4a531dd912a",
+    "parents": {}
+  },
+  "case": {
+    "id": "death-empty",
+    "outcome": "pass",
+    "fixture": {
+      "group": "fault",
+      "mode": "empty",
+      "start": "bank",
+      "product": "steel",
+      "inventory": {
+        "440": 1,
+        "453": 2
+      },
+      "bank": {},
+      "equipment": [
+        {
+          "id": 1265,
+          "slot": 3,
+          "count": 1
+        }
+      ],
+      "expected": [
+        {
+          "bag": {
+            "2353": 1
+          },
+          "bank": {
+            "1265": 1
+          }
+        }
+      ],
+      "target": 1,
+      "skills": {
+        "Mining": 30
+      }
+    },
+    "scenarios": [
+      "C01",
+      "I02"
+    ],
+    "checks": [
+      "handoff-1",
+      "native-death",
+      "source-mine",
+      "required-items"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "supplyTarget": {
+      "id": 440,
+      "count": 1,
+      "source": "mine"
+    },
+    "values": {},
+    "seed": 3179687405749,
+    "steps": [
+      "steel"
+    ]
+  },
+  "logs": {
+    "task.log": {
+      "sha256": "297af7f754fd67f390f5d785050f8c4daf9dffef19fb785bbce6b18ba3591456",
+      "bytes": 463388,
+      "events": [
+        {
+          "line": 10,
+          "tick": 26,
+          "life": 1,
+          "dead": false,
+          "hp": 10,
+          "tile": [
+            3012,
+            3355,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2
+          },
+          "worn": {
+            "1265": 1
+          },
+          "action": "interactLoc"
+        },
+        {
+          "line": 17,
+          "name": "falador-source",
+          "tick": 29,
+          "source": "carried",
+          "itemId": 440,
+          "lifeId": 1,
+          "count": 1
+        },
+        {
+          "line": 18,
+          "name": "falador-source",
+          "tick": 29,
+          "source": "carried",
+          "itemId": 453,
+          "lifeId": 1,
+          "count": 2
+        },
+        {
+          "line": 84,
+          "tick": 56,
+          "life": 1,
+          "dead": false,
+          "hp": 10,
+          "tile": [
+            2976,
+            3367,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2
+          },
+          "worn": {
+            "1265": 1
+          },
+          "action": "useItemOnLoc"
+        },
+        {
+          "line": 88,
+          "tick": 58,
+          "life": 1,
+          "dead": true,
+          "hp": 0,
+          "tile": [
+            2977,
+            3367,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2
+          },
+          "worn": {
+            "1265": 1
+          }
+        },
+        {
+          "line": 96,
+          "tick": 64,
+          "life": 2,
+          "dead": false,
+          "hp": 10,
+          "tile": [
+            3221,
+            3220,
+            0
+          ],
+          "bag": {},
+          "worn": {}
+        },
+        {
+          "line": 392,
+          "name": "travel-waypoint-stalled",
+          "tick": 243,
+          "position": {
+            "x": 3044,
+            "z": 3313
+          },
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          }
+        },
+        {
+          "line": 393,
+          "name": "travel-waypoint-waiting",
+          "position": {
+            "x": 3044,
+            "z": 3313
+          },
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          },
+          "waitTicks": 4
+        },
+        {
+          "line": 398,
+          "name": "travel-waypoint-recovery",
+          "tick": 247,
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          },
+          "decision": "retry"
+        },
+        {
+          "line": 856,
+          "name": "travel-waypoint-stalled",
+          "tick": 506,
+          "position": {
+            "x": 3159,
+            "z": 3263
+          },
+          "waypoint": {
+            "z": 3258,
+            "x": 3164,
+            "level": 0
+          }
+        },
+        {
+          "line": 857,
+          "name": "travel-waypoint-waiting",
+          "position": {
+            "x": 3159,
+            "z": 3263
+          },
+          "waypoint": {
+            "z": 3258,
+            "x": 3164,
+            "level": 0
+          },
+          "waitTicks": 4
+        },
+        {
+          "line": 861,
+          "name": "travel-waypoint-recovery",
+          "tick": 509,
+          "waypoint": {
+            "z": 3258,
+            "x": 3164,
+            "level": 0
+          },
+          "decision": "arrived"
+        },
+        {
+          "line": 1082,
+          "name": "falador-source",
+          "tick": 616,
+          "source": "pickaxe-spawn",
+          "itemId": 1265,
+          "lifeId": 2,
+          "count": 1,
+          "tile": [
+            3229,
+            3223,
+            2
+          ]
+        },
+        {
+          "line": 1318,
+          "action": "walkTo",
+          "outcome": "failed",
+          "tick": 729,
+          "player": {
+            "x": 3240,
+            "z": 3300,
+            "plane": 0,
+            "hp": 10,
+            "inCombat": false
+          },
+          "parameters": {
+            "x": 3259,
+            "z": 3320
+          }
+        },
+        {
+          "line": 1319,
+          "name": "travel-waypoint-stalled",
+          "tick": 729,
+          "position": {
+            "x": 3240,
+            "z": 3300
+          },
+          "waypoint": {
+            "z": 3320,
+            "x": 3259,
+            "level": 0
+          }
+        },
+        {
+          "line": 1441,
+          "name": "travel-waypoint-stalled",
+          "tick": 815,
+          "position": {
+            "x": 3275,
+            "z": 3257
+          },
+          "waypoint": {
+            "z": 3235,
+            "x": 3275,
+            "level": 0
+          }
+        },
+        {
+          "line": 1442,
+          "name": "travel-waypoint-waiting",
+          "position": {
+            "x": 3275,
+            "z": 3257
+          },
+          "waypoint": {
+            "z": 3235,
+            "x": 3275,
+            "level": 0
+          },
+          "waitTicks": 4
+        },
+        {
+          "line": 1447,
+          "name": "travel-waypoint-recovery",
+          "tick": 819,
+          "waypoint": {
+            "z": 3235,
+            "x": 3275,
+            "level": 0
+          },
+          "decision": "retry"
+        },
+        {
+          "line": 1511,
+          "name": "travel-waypoint-stalled",
+          "tick": 868,
+          "position": {
+            "x": 3300,
+            "z": 3278
+          },
+          "waypoint": {
+            "z": 3282,
+            "x": 3300,
+            "level": 0
+          }
+        },
+        {
+          "line": 1512,
+          "name": "travel-waypoint-waiting",
+          "position": {
+            "x": 3300,
+            "z": 3278
+          },
+          "waypoint": {
+            "z": 3282,
+            "x": 3300,
+            "level": 0
+          },
+          "waitTicks": 4
+        },
+        {
+          "line": 1517,
+          "name": "travel-waypoint-recovery",
+          "tick": 872,
+          "waypoint": {
+            "z": 3282,
+            "x": 3300,
+            "level": 0
+          },
+          "decision": "retry"
+        },
+        {
+          "line": 1523,
+          "tick": 875,
+          "life": 2,
+          "dead": false,
+          "hp": 8,
+          "tile": [
+            3300,
+            3282,
+            0
+          ],
+          "bag": {
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 1537,
+          "tick": 883,
+          "life": 2,
+          "dead": false,
+          "hp": 6,
+          "tile": [
+            3303,
+            3292,
+            0
+          ],
+          "bag": {
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 1565,
+          "tick": 893,
+          "life": 2,
+          "dead": false,
+          "hp": 5,
+          "tile": [
+            3303,
+            3301,
+            0
+          ],
+          "bag": {
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 1574,
+          "name": "falador-source",
+          "tick": 897,
+          "source": "mine",
+          "itemId": 440,
+          "lifeId": 2,
+          "count": 1,
+          "tile": [
+            3303,
+            3301,
+            0
+          ]
+        },
+        {
+          "line": 1593,
+          "tick": 902,
+          "life": 2,
+          "dead": false,
+          "hp": 6,
+          "tile": [
+            3303,
+            3300,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 1795,
+          "tick": 989,
+          "life": 2,
+          "dead": false,
+          "hp": 5,
+          "tile": [
+            3303,
+            3300,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 1,
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 1804,
+          "tick": 993,
+          "life": 2,
+          "dead": false,
+          "hp": 4,
+          "tile": [
+            3303,
+            3300,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 1,
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 1813,
+          "tick": 997,
+          "life": 2,
+          "dead": false,
+          "hp": 2,
+          "tile": [
+            3303,
+            3300,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 1,
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 1825,
+          "tick": 1001,
+          "life": 2,
+          "dead": false,
+          "hp": 3,
+          "tile": [
+            3303,
+            3300,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 1,
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 1852,
+          "name": "falador-source",
+          "tick": 1013,
+          "source": "mine",
+          "itemId": 453,
+          "lifeId": 2,
+          "count": 2,
+          "tile": [
+            3303,
+            3300,
+            0
+          ]
+        },
+        {
+          "line": 1877,
+          "tick": 1021,
+          "life": 2,
+          "dead": false,
+          "hp": 1,
+          "tile": [
+            3301,
+            3289,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2,
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 1884,
+          "tick": 1027,
+          "life": 2,
+          "dead": false,
+          "hp": 1,
+          "tile": [
+            3301,
+            3277,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2,
+            "1265": 1
+          },
+          "worn": {},
+          "action": "walkTo"
+        },
+        {
+          "line": 1890,
+          "tick": 1030,
+          "life": 2,
+          "dead": false,
+          "hp": 1,
+          "tile": [
+            3297,
+            3272,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2,
+            "1265": 1
+          },
+          "worn": {},
+          "action": "walkTo"
+        },
+        {
+          "line": 1899,
+          "tick": 1035,
+          "life": 2,
+          "dead": false,
+          "hp": 1,
+          "tile": [
+            3295,
+            3262,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2,
+            "1265": 1
+          },
+          "worn": {},
+          "action": "walkTo"
+        },
+        {
+          "line": 1906,
+          "tick": 1039,
+          "life": 2,
+          "dead": false,
+          "hp": 1,
+          "tile": [
+            3289,
+            3254,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2,
+            "1265": 1
+          },
+          "worn": {},
+          "action": "walkTo"
+        },
+        {
+          "line": 1912,
+          "tick": 1042,
+          "life": 2,
+          "dead": false,
+          "hp": 1,
+          "tile": [
+            3287,
+            3248,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2,
+            "1265": 1
+          },
+          "worn": {},
+          "action": "walkTo"
+        },
+        {
+          "line": 1925,
+          "tick": 1052,
+          "life": 2,
+          "dead": false,
+          "hp": 1,
+          "tile": [
+            3269,
+            3229,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2,
+            "1265": 1
+          },
+          "worn": {},
+          "action": "interactLoc"
+        },
+        {
+          "line": 1930,
+          "tick": 1054,
+          "life": 2,
+          "dead": false,
+          "hp": 1,
+          "tile": [
+            3268,
+            3228,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2,
+            "1265": 1
+          },
+          "worn": {},
+          "action": "clickDialogOption"
+        },
+        {
+          "line": 1935,
+          "tick": 1056,
+          "life": 2,
+          "dead": false,
+          "hp": 1,
+          "tile": [
+            3268,
+            3228,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2,
+            "1265": 1
+          },
+          "worn": {},
+          "action": "clickDialogOption"
+        },
+        {
+          "line": 1940,
+          "tick": 1058,
+          "life": 2,
+          "dead": false,
+          "hp": 1,
+          "tile": [
+            3268,
+            3228,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2,
+            "1265": 1
+          },
+          "worn": {},
+          "action": "closeModal"
+        },
+        {
+          "line": 1946,
+          "tick": 1060,
+          "life": 2,
+          "dead": false,
+          "hp": 1,
+          "tile": [
+            3268,
+            3228,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2,
+            "1265": 1
+          },
+          "worn": {},
+          "action": "walkTo"
+        },
+        {
+          "line": 1980,
+          "name": "travel-waypoint-stalled",
+          "tick": 1089,
+          "position": {
+            "x": 3268,
+            "z": 3278
+          },
+          "waypoint": {
+            "z": 3318,
+            "x": 3268,
+            "level": 0
+          }
+        },
+        {
+          "line": 1981,
+          "name": "travel-waypoint-waiting",
+          "position": {
+            "x": 3268,
+            "z": 3278
+          },
+          "waypoint": {
+            "z": 3318,
+            "x": 3268,
+            "level": 0
+          },
+          "waitTicks": 4
+        },
+        {
+          "line": 1986,
+          "name": "travel-waypoint-recovery",
+          "tick": 1093,
+          "waypoint": {
+            "z": 3318,
+            "x": 3268,
+            "level": 0
+          },
+          "decision": "retry"
+        },
+        {
+          "line": 1987,
+          "tick": 1093,
+          "life": 2,
+          "dead": false,
+          "hp": 1,
+          "tile": [
+            3268,
+            3278,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2,
+            "1265": 1
+          },
+          "worn": {},
+          "action": "walkTo"
+        },
+        {
+          "line": 1997,
+          "tick": 1102,
+          "life": 2,
+          "dead": false,
+          "hp": 2,
+          "tile": [
+            3268,
+            3294,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2,
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 2167,
+          "tick": 1202,
+          "life": 2,
+          "dead": false,
+          "hp": 3,
+          "tile": [
+            3177,
+            3286,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2,
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 2275,
+          "action": "walkTo",
+          "outcome": "failed",
+          "tick": 1269,
+          "player": {
+            "x": 3054,
+            "z": 3283,
+            "plane": 0,
+            "hp": 3,
+            "inCombat": false
+          },
+          "parameters": {
+            "x": 3053,
+            "z": 3302
+          }
+        },
+        {
+          "line": 2276,
+          "name": "travel-waypoint-stalled",
+          "tick": 1269,
+          "position": {
+            "x": 3054,
+            "z": 3283
+          },
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          }
+        },
+        {
+          "line": 2277,
+          "name": "travel-waypoint-waiting",
+          "position": {
+            "x": 3054,
+            "z": 3283
+          },
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          },
+          "waitTicks": 4
+        },
+        {
+          "line": 2283,
+          "name": "travel-waypoint-recovery",
+          "tick": 1273,
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          },
+          "decision": "retry"
+        },
+        {
+          "line": 2285,
+          "action": "walkTo",
+          "outcome": "failed",
+          "tick": 1273,
+          "player": {
+            "x": 3053,
+            "z": 3283,
+            "plane": 0,
+            "hp": 3,
+            "inCombat": false
+          },
+          "parameters": {
+            "x": 3053,
+            "z": 3302
+          }
+        },
+        {
+          "line": 2286,
+          "name": "travel-waypoint-stalled",
+          "tick": 1273,
+          "position": {
+            "x": 3053,
+            "z": 3283
+          },
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          }
+        },
+        {
+          "line": 2287,
+          "name": "travel-waypoint-waiting",
+          "position": {
+            "x": 3053,
+            "z": 3283
+          },
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          },
+          "waitTicks": 8
+        },
+        {
+          "line": 2296,
+          "name": "travel-waypoint-recovery",
+          "tick": 1281,
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          },
+          "decision": "retry"
+        },
+        {
+          "line": 2298,
+          "action": "walkTo",
+          "outcome": "failed",
+          "tick": 1281,
+          "player": {
+            "x": 3053,
+            "z": 3283,
+            "plane": 0,
+            "hp": 3,
+            "inCombat": false
+          },
+          "parameters": {
+            "x": 3053,
+            "z": 3302
+          }
+        },
+        {
+          "line": 2299,
+          "name": "travel-waypoint-stalled",
+          "tick": 1281,
+          "position": {
+            "x": 3053,
+            "z": 3283
+          },
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          }
+        },
+        {
+          "line": 2300,
+          "name": "travel-waypoint-waiting",
+          "position": {
+            "x": 3053,
+            "z": 3283
+          },
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          },
+          "waitTicks": 16
+        },
+        {
+          "line": 2318,
+          "name": "travel-waypoint-recovery",
+          "tick": 1297,
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          },
+          "decision": "retry"
+        },
+        {
+          "line": 2320,
+          "action": "walkTo",
+          "outcome": "failed",
+          "tick": 1297,
+          "player": {
+            "x": 3053,
+            "z": 3283,
+            "plane": 0,
+            "hp": 3,
+            "inCombat": false
+          },
+          "parameters": {
+            "x": 3053,
+            "z": 3302
+          }
+        },
+        {
+          "line": 2321,
+          "name": "travel-waypoint-stalled",
+          "tick": 1297,
+          "position": {
+            "x": 3053,
+            "z": 3283
+          },
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          }
+        },
+        {
+          "line": 2322,
+          "name": "travel-waypoint-waiting",
+          "position": {
+            "x": 3053,
+            "z": 3283
+          },
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          },
+          "waitTicks": 32
+        },
+        {
+          "line": 2328,
+          "tick": 1302,
+          "life": 2,
+          "dead": false,
+          "hp": 4,
+          "tile": [
+            3053,
+            3283,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2,
+            "1265": 1
+          },
+          "worn": {}
+        },
+        {
+          "line": 2356,
+          "name": "travel-waypoint-recovery",
+          "tick": 1329,
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          },
+          "decision": "retry"
+        },
+        {
+          "line": 2358,
+          "action": "walkTo",
+          "outcome": "failed",
+          "tick": 1329,
+          "player": {
+            "x": 3053,
+            "z": 3283,
+            "plane": 0,
+            "hp": 4,
+            "inCombat": false
+          },
+          "parameters": {
+            "x": 3053,
+            "z": 3302
+          }
+        },
+        {
+          "line": 2359,
+          "name": "travel-waypoint-stalled",
+          "tick": 1329,
+          "position": {
+            "x": 3053,
+            "z": 3283
+          },
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          }
+        },
+        {
+          "line": 2360,
+          "name": "travel-waypoint-waiting",
+          "position": {
+            "x": 3053,
+            "z": 3283
+          },
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          },
+          "waitTicks": 64
+        },
+        {
+          "line": 2427,
+          "name": "travel-waypoint-recovery",
+          "tick": 1393,
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          },
+          "decision": "retry"
+        },
+        {
+          "line": 2429,
+          "action": "walkTo",
+          "outcome": "failed",
+          "tick": 1393,
+          "player": {
+            "x": 3053,
+            "z": 3283,
+            "plane": 0,
+            "hp": 4,
+            "inCombat": false
+          },
+          "parameters": {
+            "x": 3053,
+            "z": 3302
+          }
+        },
+        {
+          "line": 2430,
+          "name": "travel-waypoint-stalled",
+          "tick": 1393,
+          "position": {
+            "x": 3053,
+            "z": 3283
+          },
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          }
+        },
+        {
+          "line": 2431,
+          "name": "travel-waypoint-waiting",
+          "position": {
+            "x": 3053,
+            "z": 3283
+          },
+          "waypoint": {
+            "z": 3302,
+            "x": 3053,
+            "level": 0
+          },
+          "waitTicks": 128
+        },
+        {
+          "line": 2440,
+          "tick": 1402,
+          "life": 2,
+          "dead": false,
+          "hp": 5,
+          "tile": [
+            3053,
+            3283,
+            0
+          ],
+          "bag": {
+            "440": 1,
+            "453": 2,
+            "1265": 1
+          },
+          "worn": {}
+        }
+      ],
+      "dispatchWhileDead": []
+    },
+    "engine.log": {
+      "sha256": "f18afd6fd10e0d256e703ad124cc41957758f19907a877f367f83d7cb106fe7b",
+      "bytes": 347,
+      "events": [
+        {
+          "line": 5,
+          "tick": 64,
+          "attempt": 1,
+          "item": 453,
+          "skull": true,
+          "tile": [
+            2975,
+            3367,
+            0
+          ],
+          "modal": -1,
+          "furnace": 2781,
+          "slot": 1
+        }
+      ],
+      "dispatchWhileDead": []
+    }
+  },
+  "kind": "diagnostic incident",
+  "freshGatePasses": 0
+}
