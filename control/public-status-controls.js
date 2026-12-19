@@ -3166,6 +3166,7 @@
         (option.id !== 'banking' || !finish || ![finish, ...finish.anyOf ?? []].some(rule => rule.type === 'shark-stock-low')) &&
         (option.id !== 'finishOnEssenceExhausted' || (!sharedFinish || !finish) && finish?.type !== 'essence-exhausted') &&
         (option.id !== 'rangedTraining' || !finish || !sharedFinish && (finish.type === 'minutes' || finish.type === 'forever')));
+    const miningSiteOptionFor = task => metaFor(task)?.options?.find(option => option.id === 'miningSite' && option.type === 'choice');
     const playerOptionsFor = task => (metaFor(task)?.options ?? []).filter(option => option.type === 'player');
     const ammoOptionFor = (task, id = 'blockedRangedAmmo') => metaFor(task)?.options?.find(option => option.id === id && option.type === 'multiple');
     const isRangedStep = step => step.finish.version ? step.options?.rangedTraining === true : step.finish.type === 'level' ? step.finish.skill === 'Ranged'
@@ -3562,6 +3563,8 @@
             if (sharedFinish && sameFamily) {
                 const supported = new Set((entry.options ?? []).map(option => option.id));
                 next.options = Object.fromEntries(Object.entries(step.options ?? {}).filter(([id]) => supported.has(id)));
+                const miningSiteOption = miningSiteOptionFor(entry.id);
+                if (next.options.miningSite && !miningSiteOption?.choices.includes(next.options.miningSite)) delete next.options.miningSite;
                 if (entry.meleeTraining && !isRangedStep(step)) next.options.meleeStyle = meleeStyleFor(step);
                 const ranged = !!ammoOptionFor(entry.id) && isRangedStep(step);
                 const rules = editableRules(step).map(rule => {
@@ -3822,6 +3825,18 @@
         if (step.task === 'craft-body-runes' && step.finish.type !== 'essence-exhausted' && planCanFinishOnEssenceExhausted === false) {
             panel.append(node('p', 'Restart the Fleet Desk worker from Updates to enable the rune essence finish option.', 'plan-quantity-hint'));
         }
+        const miningSiteOption = miningSiteOptionFor(step.task);
+        if (miningSiteOption) {
+            const options = miningSiteOption.choices.map(value => [value, value]);
+            panel.append(planField(miningSiteOption.label, planSelect(options, step.options?.miningSite ?? 'Automatic', value => {
+                if (value !== 'Automatic') (step.options ??= {}).miningSite = value;
+                else if (step.options) {
+                    delete step.options.miningSite;
+                    if (!Object.keys(step.options).length) step.options = undefined;
+                }
+                renderPlanActions();
+            })));
+        }
         renderCombatSettings(panel, step, index, meta);
         if (sharedFinish && meta.usage === 'repeatable') renderSharedFinish(panel, step, index, meta);
         else if (meta.usage === 'repeatable' || !finishModes(meta).includes(step.finish.type)) {
@@ -4036,7 +4051,8 @@
             meleeStyleFor(oldStep) !== meleeStyleFor(nextStep) || isRangedStep(oldStep) !== isRangedStep(nextStep) ||
             checkboxOptionsFor(nextStep.task).some(({ id }) => id !== 'finishOnEssenceExhausted' &&
             (oldStep.options?.[id] === true) !== (nextStep.options?.[id] === true)) ||
-            playerOptionsFor(nextStep.task).some(({ id }) => oldStep.options?.[id] !== nextStep.options?.[id])) {
+            playerOptionsFor(nextStep.task).some(({ id }) => oldStep.options?.[id] !== nextStep.options?.[id]) ||
+            oldStep.options?.miningSite !== nextStep.options?.miningSite) {
             return 'Saving this change may restart the current activity with the new options.';
         }
         if (JSON.stringify(oldStep.requirements) !== JSON.stringify(nextStep.requirements) || planEditBase.work?.inserted) {
@@ -4145,6 +4161,7 @@
                 for (const option of playerOptionsFor(step.task)) {
                     if (step.options?.[option.id]) row.append(node('small', `${option.label} · ${step.options[option.id]}`));
                 }
+                if (step.options?.miningSite) row.append(node('small', `Mining site · ${step.options.miningSite}`));
                 const ammo = ammoOptionFor(step.task);
                 if (ammo && isRangedStep(step)) {
                     const blocked = ammo.choices.filter(choice => blockedAmmoFor(step, ammo).includes(choice.value)).map(choice => choice.label);

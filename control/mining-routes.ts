@@ -67,6 +67,26 @@ export function inMiningGuild(p: Tile) {
     return p.x >= 3010 && p.x <= 3060 && p.z >= 9722 && p.z <= 9755;
 }
 
+export function miningSiteChoices(resource: MiningResource): string[] {
+    return sites.filter(site => site.rocks[resource]).map(site => site.mine.name);
+}
+
+export function miningSiteByName(resource: MiningResource, name: string | undefined, level: number) {
+    return sites.find(site => site.mine.name === name && site.rocks[resource] && (!site.guild || level >= 60));
+}
+
+/** Use observed matching rocks before the travel-cost heuristic; being at a
+ * known mine also counts when its rocks are temporarily depleted. */
+export function localMiningSite(resource: MiningResource, from: Tile, level: number,
+    rocks: readonly (Tile & { id: number; reachable?: boolean; optionsWithIndex?: readonly { text: string }[] })[]) {
+    const ids: readonly number[] = miningResources[resource].rocks;
+    const local = sites.filter(site => !site.teleport && site.rocks[resource] && (!site.guild || level >= 60) &&
+        miningDistance(from, site.mine) <= 25);
+    const observed = local.filter(site => rocks.some(rock => rock.reachable !== false && ids.includes(rock.id) &&
+        rock.optionsWithIndex?.some(option => /^mine$/i.test(option.text)) && miningDistance(rock, site.mine) <= 25));
+    return (observed.length ? observed : local).sort((a, b) => miningDistance(from, a.mine) - miningDistance(from, b.mine))[0];
+}
+
 export function rankMiningSites(resource: MiningResource, mode: MiningMode, from: Tile, level: number, fishingLevel = 0) {
     const respawn = miningResources[resource].respawn;
     const score = (site: MiningSite) => {
@@ -78,7 +98,15 @@ export function rankMiningSites(resource: MiningResource, mode: MiningMode, from
         const banking = mode === 'bank' ? 2 * (miningDistance(start, bank) + ladder) / 27 : 0;
         return Math.max(0, respawn / stock - 2) + banking + (miningDistance(origin, start) + ladder) / 55;
     };
-    return sites.filter(site => site.rocks[resource] && (!site.guild || level >= 60)).sort((a, b) => score(a) - score(b));
+    return sites.filter(site => site.rocks[resource] && (!site.guild || level >= 60)).sort((a, b) => {
+        // For banking coal, the dense Coal Trucks patch with Fishing Guild
+        // access is the default destination unless we already have local ore.
+        if (resource === 'coal' && mode === 'bank' && fishingLevel >= 68) {
+            if (a === coalTrucks) return -1;
+            if (b === coalTrucks) return 1;
+        }
+        return score(a) - score(b);
+    });
 }
 
 export function miningSelection(task: string): { resource: MiningResource; mode: MiningMode } {
