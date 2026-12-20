@@ -1,5 +1,3 @@
-import { gunzipSync } from 'fflate';
-
 import type { Client } from '#/client/Client.js';
 
 import LinkList2 from '#/datastruct/LinkList2.js';
@@ -235,7 +233,10 @@ export default class OnDemand extends OnDemandProvider {
             return req;
         }
 
-        req.data = gunzipSync(req.data.subarray(0, req.data.length - 2));
+        if (!process.env.FLEET_WORKER_URL) {
+            const { gunzipSync } = require('fflate') as typeof import('fflate');
+            req.data = gunzipSync(req.data.subarray(0, req.data.length - 2));
+        }
         return req;
     }
 
@@ -303,7 +304,18 @@ export default class OnDemand extends OnDemandProvider {
                 | { type: 'error'; error: string };
 
             if (message.type === 'completed') {
-                this.receiveCompleted(message.archive, message.file, message.urgent, message.data);
+                const { archive, file, urgent, data } = message;
+                if (process.env.FLEET_WORKER_URL && data) {
+                    // Fleet Desk deployments may have only the root dependencies installed.
+                    // Strip the two version bytes before decoding. Queue only decoded files.
+                    const stream = new Blob([data]).slice(0, -2).stream().pipeThrough(new DecompressionStream('gzip'));
+                    void new Response(stream).arrayBuffer().then(
+                        bytes => this.receiveCompleted(archive, file, urgent, bytes),
+                        () => this.receiveCompleted(archive, file, urgent, null)
+                    );
+                } else {
+                    this.receiveCompleted(archive, file, urgent, data);
+                }
             } else if (message.type === 'message') {
                 this.message = message.message;
             } else if (message.type === 'failCount') {
