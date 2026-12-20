@@ -353,13 +353,17 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
     }
 
     async function unload(site: MiningSite) {
-        const count = quantity(current());
-        if (!count) throw new MiningSuppliesError('The backpack is full with supplies and has no space for ore.');
+        const state = current();
+        const count = quantity(state);
+        const keepMiningKit = (item: InventoryItem) => item.id === pickaxe || canEat(item);
+        if (!count && (selection.mode !== 'bank' || !state.inventory.some(item => !keepMiningKit(item)))) {
+            throw new MiningSuppliesError('The backpack is full with supplies and has no space for ore.');
+        }
         const began = Date.now();
         let complete = false;
         if (selection.mode === 'bank') {
             await openFirstBank(miningSiteBanks(site, fishingLevel(current())), count);
-            await bankItems(item => !isProduct(item), `Banking ${material}`);
+            await bankItems(keepMiningKit, `Banking ${material} and other items`);
             complete = checkStock();
             if (resource === 'essence' && !complete) {
                 const preferred = bestPickaxe(current());

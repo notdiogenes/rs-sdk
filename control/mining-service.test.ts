@@ -281,6 +281,7 @@ for (const scenario of ['bank', 'power', 'stock-target'] as const) {
         const mode = scenario === 'power' ? 'power' : 'bank';
         const target = scenario === 'stock-target' ? 1000 : undefined;
         const partial = target !== undefined;
+        const withByproducts = scenario === 'stock-target';
         const item = (id: number, name: string, slot: number, eat = false): InventoryItem => ({
             id, name, slot, count: 1, optionsWithIndex: eat ? [{ text: 'Eat', opIndex: 1 }] : [],
         });
@@ -313,6 +314,9 @@ for (const scenario of ['bank', 'power', 'stock-target'] as const) {
                     if (!check(state) && pendingOre) {
                         pendingOre = false;
                         state.inventory.push(item(440, 'Iron ore', 27));
+                        if (withByproducts) {
+                            state.inventory.push(item(1623, 'Uncut sapphire', 24), item(1617, 'Uncut diamond', 25));
+                        }
                         state.skills[0]!.experience += 35;
                         trips.push('verified ore');
                     }
@@ -355,12 +359,13 @@ for (const scenario of ['bank', 'power', 'stock-target'] as const) {
                     return success;
                 },
                 depositItem: async (entry: InventoryItem) => {
-                    expect(entry.id).toBe(440);
+                    expect(withByproducts ? [440, 1623, 1617] : [440]).toContain(entry.id);
                     const existing = state.bank.items.find(i => i.id === entry.id);
                     if (existing) existing.count += entry.count;
+                    else state.bank.items.push({ ...entry });
                     state.inventory = state.inventory.filter(i => i.id !== entry.id);
                     haul++;
-                    trips.push('bank ore');
+                    trips.push(entry.id === 440 ? 'bank ore' : 'bank gem');
                     return success;
                 },
                 dropItem: async (entry: InventoryItem) => {
@@ -380,8 +385,15 @@ for (const scenario of ['bank', 'power', 'stock-target'] as const) {
             expect(state.bank.isOpen).toBe(false);
         }
         expect(mine).toBeGreaterThanOrEqual(2);
-        expect(trips).toEqual(['withdraw rune pick', 'verified ore', mode === 'bank' ? 'bank ore' : 'drop ore']);
+        expect(trips).toEqual(['withdraw rune pick', 'verified ore', mode === 'bank' ? 'bank ore' : 'drop ore',
+            ...(withByproducts ? ['bank gem', 'bank gem'] : [])]);
         expect(state.inventory.some(entry => entry.id === 1275)).toBe(true);
+        if (withByproducts) {
+            expect(state.bank.items.find(item => item.id === 1623)?.count).toBe(1);
+            expect(state.bank.items.find(item => item.id === 1617)?.count).toBe(1);
+            expect(state.inventory.every(item => item.id === 1275 || item.id === 379)).toBe(true);
+            expect(state.inventory.filter(item => item.id === 379)).toHaveLength(24);
+        }
     });
 }
 
