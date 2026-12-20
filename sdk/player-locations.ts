@@ -13,7 +13,9 @@ export function playerLocationFromSnapshot(snapshot: PlayerLocations | null, nam
         : { status: 'offline', sampledAt: snapshot.sampledAt };
 }
 
-export function createPlayerLocationReader(request: typeof fetch = fetch, endpoint = 'https://rs-sdk.maxbittker.com/playerpositions',
+type LocationRequest = (url: string, init: RequestInit) => Promise<Response>;
+
+export function createPlayerLocationReader(request: LocationRequest = fetch, endpoint = 'https://rs-sdk.maxbittker.com/playerpositions',
     now = Date.now) {
     let cached: PlayerLocations | null = null;
     let pending: Promise<PlayerLocations | null> | undefined;
