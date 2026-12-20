@@ -3249,44 +3249,72 @@ export class BotActions {
     /** Eat food to restore hitpoints. With no target, eats the first inventory item that offers Eat. */
     async eatFood(target?: InventoryItem | string | RegExp): Promise<EatResult> {
         await this.dismissBlockingUI();
-
-        // No target used to fall through to a match-anything pattern and
-        // "eat" slot 0 - reporting "No eat option on Coins" while the bag
-        // held salmon. Default to something that actually publishes Eat.
-        const food = target === undefined
+        const selected = target === undefined
             ? this.sdk.getInventory().find(i => i.optionsWithIndex.some(o => /^eat$/i.test(o.text))) ?? null
             : this.helpers.resolveInventoryItem(target, /./);
-        if (!food) {
-            return { success: false, hpGained: 0, message: target === undefined ? 'No edible item in inventory' : `Food not found: ${target}` };
+        const fail = (message: string): EatResult => ({ success: false, hpGained: 0, message });
+        if (!selected) return fail(target === undefined ? 'No edible item in inventory' : `Food not found: ${target}`);
+        const initial = this.sdk.getState();
+        if (!initial?.player || initial.player.isDead || initial.inGame === false) return fail('No living player to eat food');
+        const life = initial.player.lifeId;
+        const initialTick = initial.tick;
+        const active = (state: BotWorldState | null): state is BotWorldState => !!state?.player &&
+            state.inGame !== false && !state.player.isDead && state.player.lifeId === life && state.tick >= initialTick;
+        const hpBefore = initial.player.hp;
+        const countBefore = countItems(initial.inventory, selected.id);
+        // The exact item count is the receipt even if a hit cancels its HP gain,
+        // or a cake/potion becomes its next portion. Natural HP regeneration
+        // alone is not evidence that the requested item was consumed.
+        const consumed = (state: BotWorldState) => countItems(state.inventory, selected.id) < countBefore;
+        const success = (state: BotWorldState): EatResult => ({ success: true,
+            hpGained: Math.max(0, (state.player?.hp ?? hpBefore) - hpBefore), message: `Ate ${selected.name}` });
+        const eatOption = (item: InventoryItem) => item.optionsWithIndex.find(o => /^(eat|drink)$/i.test(o.text))
+            ?? item.optionsWithIndex.find(o => /eat|drink/i.test(o.text));
+        const liveFood = (state: BotWorldState) => state.inventory.find(i => i.id === selected.id && i.slot === selected.slot && eatOption(i))
+            ?? state.inventory.find(i => i.id === selected.id && eatOption(i));
+        if (!countBefore) return fail(`Food not found: ${selected.name}`);
+        if (!liveFood(initial)) return fail(`No eat/drink option on ${selected.name}`);
+        let message = `Failed to eat ${selected.name}`;
+        for (let attempt = 0; attempt < 3; attempt++) {
+            throwIfExecutionAborted();
+            const before = this.sdk.getState();
+            if (!active(before)) return fail('Player changed while eating food');
+            if (consumed(before)) return success(before);
+            const food = liveFood(before);
+            if (!food) return fail(`Food not found: ${selected.name}`);
+            const result = await this.sdk.sendUseItem(food.slot, eatOption(food)!.opIndex);
+            if (!result.success) message = result.message;
+            // Even a rejected/lost reply can have applied. Observe the original
+            // receipt, then retry only on fresh ticks with unchanged stock.
+            try {
+                await this.sdk.waitForCondition(state => !active(state) || consumed(state), 5000, { expectedTimeout: true });
+            } catch (error) {
+                throwIfExecutionAborted();
+                if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+            }
+            const after = this.sdk.getState();
+            if (!active(after)) return fail('Player changed while eating food');
+            if (consumed(after)) return success(after);
+            if (attempt === 2) break;
+            // Obstacle movement and normal food cooldowns can ignore an Eat
+            // packet without a useful refusal. Wait for a new observation
+            // window after the last attempt, and re-check the same item ID.
+            const retryTick = after.tick + 3;
+            try {
+                await this.sdk.waitForCondition(state => !active(state) || consumed(state) || state.tick >= retryTick,
+                    5000, { expectedTimeout: true });
+            } catch (error) {
+                throwIfExecutionAborted();
+                if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+                return fail(message);
+            }
+            const ready = this.sdk.getState();
+            if (!active(ready)) return fail('Player changed while eating food');
+            if (consumed(ready)) return success(ready);
+            if (ready.tick < retryTick) break;
+            auditEvent('setback', 'food-eat-retry', { itemId: selected.id, name: selected.name, attempt: attempt + 1, tick: ready.tick });
         }
-
-        // Drinkable healing items (Beer, wine, potions) publish 'Drink', not 'Eat'.
-        const eatOpt = food.optionsWithIndex.find(o => /^(eat|drink)$/i.test(o.text))
-            ?? food.optionsWithIndex.find(o => /eat|drink/i.test(o.text));
-        if (!eatOpt) {
-            return { success: false, hpGained: 0, message: `No eat/drink option on ${food.name}` };
-        }
-
-        const hpBefore = this.sdk.getSkill('Hitpoints')?.level ?? 10;
-        const foodCountBefore = this.sdk.getInventory().filter(i => i.id === food.id).length;
-
-        const result = await this.sdk.sendUseItem(food.slot, eatOpt.opIndex);
-        if (!result.success) {
-            return { success: false, hpGained: 0, message: result.message };
-        }
-
-        try {
-            await this.sdk.waitForCondition(state => {
-                const hp = state.skills.find(s => s.name === 'Hitpoints')?.level ?? 10;
-                const foodCount = state.inventory.filter(i => i.id === food.id).length;
-                return hp > hpBefore || foodCount < foodCountBefore;
-            }, 5000);
-
-            const hpAfter = this.sdk.getSkill('Hitpoints')?.level ?? 10;
-            return { success: true, hpGained: hpAfter - hpBefore, message: `Ate ${food.name}` };
-        } catch {
-            return { success: false, hpGained: 0, message: `Failed to eat ${food.name}` };
-        }
+        return fail(message);
     }
 
     /**

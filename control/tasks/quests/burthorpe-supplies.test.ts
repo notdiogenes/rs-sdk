@@ -9,14 +9,15 @@ import { prepareMapSupplies } from './death-plateau';
 afterEach(() => mock.restore());
 
 function fixture() {
-    const inventory: { name: string; id: number; count: number }[] = [];
+    const inventory: { name: string; id: number; count: number; slot?: number; optionsWithIndex?: { text: string; opIndex: number }[] }[] = [];
     const equipment: typeof inventory = [];
+    const bank: typeof inventory = [];
     const levels = new Map(['Attack', 'Strength', 'Defence', 'Hitpoints'].map(name => [name, 99]));
-    const player = { worldX: 2809, worldZ: 3441, level: 0, hp: 99, lifeId: 1 };
+    const player = { worldX: 2809, worldZ: 3441, level: 0, hp: 99, maxHp: 99, lifeId: 1 };
     const ctx = {
         sdk: {
             getState: () => ({ inGame: true, player, inventory, equipment, questJournal: { 191: 'in-progress' } }),
-            getStateAge: () => 0, getInventory: () => inventory, getEquipment: () => equipment,
+            getStateAge: () => 0, getInventory: () => inventory, getEquipment: () => equipment, getBankItems: () => bank,
             getSkill: (name: string) => ({ baseLevel: levels.get(name) ?? 1 }),
             countInventoryItems: (re: RegExp) => inventory.reduce((n, i) => n + (re.test(i.name) ? i.count : 0), 0),
             clickDialogByText: async () => {
@@ -25,14 +26,17 @@ function fixture() {
             },
         },
         bot: { equipItem: async (item: typeof inventory[number]) => {
-            equipment.push(...inventory.splice(inventory.indexOf(item), 1));
+            equipment.push(...inventory.splice(inventory.indexOf(item), 1).map(i => ({ ...i, slot: i.id === 3105 ? 10 : 3 })));
+            return { success: true };
+        }, closeBank: async () => ({ success: true }), withdrawItem: async (item: typeof bank[number]) => {
+            inventory.push(...bank.splice(bank.indexOf(item), 1));
             return { success: true };
         } },
     } as unknown as shared.QuestContext;
     const resolver = supplies.createSupplyResolver(ctx);
     spyOn(supplies, 'createSupplyResolver').mockReturnValue(resolver);
     spyOn(shared, 'prepareQuestStep').mockResolvedValue(undefined);
-    return { ctx, resolver, inventory, equipment, levels, player };
+    return { ctx, resolver, inventory, equipment, bank, levels, player };
 }
 
 test('the map kit checks levels again after each training leg and accepts the resulting food', async () => {
@@ -75,6 +79,7 @@ test('Troll Stronghold counts carried bread and restores boot money after food p
         order.push('coins ' + target);
         inventory.push({ name: 'Coins', id: 995, count: target });
     });
+    spyOn(shared, 'openNearestQuestBank').mockResolvedValue(undefined);
     spyOn(route, 'openTenzingHut').mockImplementation(async () => { order.push('Tenzing'); });
     spyOn(shared, 'talk').mockResolvedValue(undefined);
     spyOn(shared, 'continueDialog').mockResolvedValue(undefined);
@@ -111,4 +116,19 @@ test('Death Plateau rejects a bread handoff that loses the trout', async () => {
         return { source: 'bank', coinsSpent: 0 };
     });
     await expect(prepareMapSupplies(ctx, 0)).rejects.toThrow('supplies changed');
+});
+
+
+test.each(['carried', 'banked'] as const)('Troll Stronghold equips eligible %s steel claws before departure', async source => {
+    const { ctx, inventory, equipment, bank } = fixture();
+    equipment.push({ name: 'Climbing boots', id: 3105, count: 1, slot: 10 });
+    inventory.push({ name: 'Trout', id: 333, count: 8 });
+    (source === 'carried' ? inventory : bank).push({ name: 'Steel claws', id: 3097, count: 1,
+        optionsWithIndex: [{ text: 'Wield', opIndex: 1 }] });
+    const open = spyOn(shared, 'openNearestQuestBank').mockResolvedValue(undefined);
+    const prepare = spyOn(shared, 'prepareQuestStep').mockResolvedValue(undefined);
+    await prepareDeparture(ctx);
+    expect(equipment.find(item => item.slot === 3)?.name).toBe('Steel claws');
+    expect(prepare.mock.calls.every(([, options]) => options.keep?.test('Steel claws'))).toBeTrue();
+    expect(open).toHaveBeenCalledTimes(source === 'banked' ? 1 : 0);
 });

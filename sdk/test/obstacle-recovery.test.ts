@@ -4,6 +4,7 @@ import type { BotAction, BotWorldState, NearbyLoc } from '../types';
 import type { Portal } from '../navgrid/levels';
 import { executeToolkitRoute } from '../navgrid/travel-executor';
 import { BotActions } from '../actions';
+import { withVerifiedQuestCrossing } from "../obstacle";
 
 const start = { level: 0, x: 3100, z: 3200 };
 const dest = { ...start, x: 3102 };
@@ -156,4 +157,25 @@ test.each([false, true])('contested item crossing, consumed=%s', async consumed 
     const result = await f.run({ ...edge, action: { kind: 'useitem', obj: 1590 } });
     expect(f.calls).toHaveLength(consumed ? 1 : 2);
     expect(result.success).toBe(!consumed);
+});
+
+test('an in-progress arena exit needs exact, life-scoped checkpoint proof', async () => {
+    const f = fixture('Open');
+    Object.assign(f.state.player!, { worldX: 2916, worldZ: 3628 });
+    Object.assign(f.loc, { x: 2916, z: 3629, id: 3785, name: 'Arena exit' });
+    f.state.questJournal = { 191: 'in-progress' };
+    f.hooks.clicked = () => { f.state.player!.worldZ = 3629; return ack; };
+    const click = () => f.sdk.sendInteractLoc(2916, 3629, 3785);
+    expect((await click()).reason).toBe('portal_unavailable');
+    expect((await withVerifiedQuestCrossing(f.sdk, 'troll-arena-exit-south', 'troll', click)).reason).toBe('portal_unavailable');
+    expect((await withVerifiedQuestCrossing(f.sdk, 'troll-arena-exit-north', 'troll', () => {
+        f.state.player!.lifeId++;
+        return click();
+    })).reason).toBe('portal_unavailable');
+    expect(f.calls).toHaveLength(0);
+    expect((await withVerifiedQuestCrossing(f.sdk, 'troll-arena-exit-north', 'troll', click)).success).toBeTrue();
+    expect(f.calls).toEqual([3785]);
+    expect(f.state.questJournal[191]).toBe('in-progress');
+    f.state.player!.worldZ = 3628;
+    expect((await click()).reason).toBe('portal_unavailable');
 });

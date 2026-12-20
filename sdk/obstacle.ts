@@ -27,6 +27,15 @@ const crossing = new AsyncLocalStorage<BotSDK>();
 export function singleObjectOperation<T>(sdk: BotSDK, run: () => T): T {
     return crossing.run(sdk, run);
 }
+// Quest controllers can observe an intermediate journal checkpoint that the
+// general pathfinder cannot see. Scope that proof to one explicit edge, one
+// quest and one player life; do not advertise completion to the route planner.
+const verifiedQuestCrossing = new AsyncLocalStorage<{ sdk: BotSDK; edgeId: string; quest: string; life: number | undefined }>();
+export function withVerifiedQuestCrossing<T>(sdk: BotSDK, edgeId: string, quest: string, run: () => T): T {
+    const player = sdk.getState()?.player;
+    if (!player || player.isDead) throw new Error('Cannot authorize a quest crossing without a living player.');
+    return verifiedQuestCrossing.run({ sdk, edgeId, quest, life: player.lifeId }, run);
+}
 const at = (s: BotWorldState, p: Coord) => s.player?.level === p.level &&
     s.player.worldX === p.x && s.player.worldZ === p.z;
 const idle = (s: BotWorldState) => (s.player?.animId ?? -1) === -1;
@@ -177,7 +186,17 @@ export function dispatchObstacle(sdk: BotSDK, action: LocAction, initial: BotWor
         useItem: edge?.action?.kind === 'useitem' ? edge.action.obj : undefined,
         from, handleDialogue: true, obstacle: edge ?? { ...action, level: from.level, label: original?.name },
         landed: s => cut ? !target(s) && !!original : edge ? at(s, edge.dest) : !at(s, from),
-        usable: s => item(s) === firstItem && (!edge || transportUsable(edge, travelCapabilities(s).transports)),
+        usable: s => {
+            if (item(s) !== firstItem) return false;
+            if (!edge) return true;
+            const caps = travelCapabilities(s).transports;
+            const proof = verifiedQuestCrossing.getStore();
+            if (proof?.sdk === sdk && edge.id === proof.edgeId && s.player?.lifeId === proof.life &&
+                caps.questsStarted?.includes(proof.quest) && edge.req?.quests?.includes(proof.quest)) {
+                return transportUsable(edge, { ...caps, quests: [...(caps.quests ?? []), proof.quest] });
+            }
+            return transportUsable(edge, caps);
+        },
         send: async ready => {
             const state = sdk.getState();
             const loc = state && target(state);

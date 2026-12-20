@@ -2,6 +2,7 @@ import { auditEvent, auditOperation } from '../../../sdk/audit-trace';
 import { Spells } from '../../../sdk/spells';
 import { PRAYER_INDICES, PRAYER_LEVELS, type BotWorldState, type NearbyNpc, type PrayerName } from '../../../sdk/types';
 import { itemNamed, type QuestContext } from './shared';
+import { meleeWeaponScore } from '../../melee-equipment';
 
 export const questFood = /^(?:lobster|swordfish|shark|salmon|trout|cooked meat|cooked chicken|cake|2\/3 cake|slice of cake|tuna|bread)$/i;
 export const questFoodSupplies = ['Lobster', 'Swordfish', 'Shark', 'Salmon', 'Trout', 'Cake', 'Tuna', 'Cooked meat'].map(name => ({ name, count: 3 }));
@@ -21,6 +22,31 @@ type Fight = {
 
 export function questSkill({ sdk }: QuestContext, name: string) {
     return sdk.getSkill(name)?.baseLevel ?? 0;
+}
+
+/** Choose actual eligible melee weapons using the existing shared item ratings. */
+export function bestQuestMeleeWeapon<T extends { name: string; count: number }>(ctx: QuestContext, items: readonly T[]): T | undefined {
+    const attack = questSkill(ctx, 'Attack');
+    return items.flatMap(item => {
+        const score = meleeWeaponScore(item.name, attack);
+        return item.count > 0 && score !== undefined ? [{ item, score }] : [];
+    }).sort((a, b) => b.score - a.score)[0]?.item;
+}
+
+export async function equipQuestMeleeWeapon(ctx: QuestContext): Promise<boolean> {
+    const { sdk, bot } = ctx;
+    const worn = () => bestQuestMeleeWeapon(ctx, sdk.getEquipment().filter(item => item.slot === 3));
+    if (worn()) return true;
+    const candidates = sdk.getInventory().filter(item => item.optionsWithIndex?.some(option => /^(?:wear|wield|equip)$/i.test(option.text)));
+    for (let weapon = bestQuestMeleeWeapon(ctx, candidates); weapon; weapon = bestQuestMeleeWeapon(ctx, candidates)) {
+        candidates.splice(candidates.indexOf(weapon), 1);
+        const result = await bot.equipItem(weapon);
+        const equipped = sdk.getEquipment().some(item => item.slot === 3 && item.id === weapon!.id);
+        auditEvent('check', 'quest-combat-weapon', { outcome: equipped ? 'complete' : 'unconfirmed', item: weapon.name, result });
+        if (equipped) return true;
+    }
+    auditEvent('check', 'quest-combat-weapon', { outcome: 'unavailable' });
+    return false;
 }
 
 export function canMeleeQuest(ctx: QuestContext, fight: Fight) {

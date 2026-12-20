@@ -3,9 +3,10 @@ import { resolveItemSupply } from '../supply-sources';
 import { leaveGnomeStronghold } from '../gnome-stronghold';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { PRAYER_INDICES } from '../../../sdk/types';
+import { withVerifiedQuestCrossing } from '../../../sdk/obstacle';
 import { crossAt, hasItem, leaveTenzingHut, openTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
-import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questSkill, withQuestProtection } from './quest-combat';
-import { continueDialog, prepareQuestStep, questPhase, readQuest, talk, travel as travelToDestination, waitForQuestJournal, type QuestContext } from './shared';
+import { availableQuestTarget, bestQuestMeleeWeapon, equipQuestMeleeWeapon, fightQuestNpc, planQuestFight, questFood, questSkill, withQuestProtection } from './quest-combat';
+import { continueDialog, openNearestQuestBank, prepareQuestStep, questPhase, readQuest, talk, travel as travelToDestination, waitForQuestJournal, type QuestContext } from './shared';
 import { executeToolkitQuest, runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { crossingPrayerPoints, crossThrowerTrolls, missilePrayerLevel, prayerPotion } from './troll-stronghold-pass';
 
@@ -101,9 +102,21 @@ async function heal(ctx: QuestContext) {
 
 async function pass(ctx: QuestContext, passage: Passage) {
     if (passage === enterStronghold) await crossThrowerTrolls(ctx);
-    await crossAt(ctx, passage.from, passage.loc, passage.id, () => region(ctx) === passage.to, {
+    if (passage === leaveArenaNorth) return crossDadArenaExit(ctx);
+    return crossPassage(ctx, passage);
+}
+
+function crossPassage(ctx: QuestContext, passage: Passage) {
+    return crossAt(ctx, passage.from, passage.loc, passage.id, () => region(ctx) === passage.to, {
         attempts: passage.heal ? 8 : 4, recovery: passage.heal ? () => heal(ctx) : undefined, choices: doneTalking,
     });
+}
+
+export async function crossDadArenaExit(ctx: QuestContext) {
+    // Read the actual surrender checkpoint, not the quest-complete colour. The
+    // engine unlocks this gate at troll_defeated_dad, before Godric is rescued.
+    if (!(await journalState(ctx)).dadDefeated) throw new Error('Dad has not surrendered; the arena exit is locked.');
+    await withVerifiedQuestCrossing(ctx.sdk, 'troll-arena-exit-north', 'troll', () => crossPassage(ctx, leaveArenaNorth));
 }
 
 async function readyBoots(ctx: QuestContext, buy: boolean) {
@@ -214,6 +227,7 @@ async function returnSouthForSupplies(ctx: QuestContext) {
 async function defeatDad(ctx: QuestContext, accepted: boolean) {
     const { sdk } = ctx;
     questPhase('troll-stronghold-dad', 'Defeat Dad in the arena');
+    await equipQuestMeleeWeapon(ctx);
     await travel(ctx, [2908, 3614]);
     await withQuestProtection(ctx, ['protect_from_melee'], async () => {
         if (!accepted) {
@@ -259,6 +273,7 @@ async function lootKey(ctx: QuestContext, key: number, waitForDrop = false) {
 }
 
 async function keyFight(ctx: QuestContext, ids: number[], fight: typeof dadFight, key: number, retreat: Tile) {
+    await equipQuestMeleeWeapon(ctx);
     const state = await ctx.sdk.waitForCondition(s => ids.some(id => !!availableQuestTarget(s, id)), 12_000);
     const target = ids.flatMap(id => availableQuestTarget(state, id) ?? []).sort((a, b) => a.distance - b.distance)[0]!;
     await withQuestProtection(ctx, ['protect_from_melee'], async () => {
@@ -303,7 +318,7 @@ async function freeGodric(ctx: QuestContext) {
     if (!(await journalState(ctx)).godricFreed) throw new Error('The journal did not confirm that Godric was freed.');
 }
 
-const departureItems = /climbing boots|coins|key|rune|weapon|lobster|shark|swordfish|tuna|trout|salmon|cake|bread|cooked meat|cooked chicken|prayer potion/i;
+const departureItems = /climbing boots|coins|key|rune|weapon|dagger|sword|scimitar|battleaxe|mace|claws|halberd|spear|axe|lobster|shark|swordfish|tuna|trout|salmon|cake|bread|cooked meat|cooked chicken|prayer potion/i;
 
 export async function prepareDeparture(ctx: QuestContext) {
     const { sdk } = ctx;
@@ -339,6 +354,27 @@ export async function prepareDeparture(ctx: QuestContext) {
     if (sdk.countInventoryItems(questFood) < 8) throw new Error('Food lost while preparing climbing boots.');
     await prepareQuestStep(ctx, { ...bank, slots: 4 });
     await readyBoots(ctx, true);
+    // Use the carried melee kit before looking in the bank. An empty bank
+    // does not invalidate the existing maxed-melee unarmed route.
+    if (!await equipQuestMeleeWeapon(ctx)) {
+        await openNearestQuestBank(ctx);
+        try {
+            const weapon = bestQuestMeleeWeapon(ctx, sdk.getBankItems());
+            if (weapon) {
+                const taken = await ctx.bot.withdrawItem(weapon, 1, { asNote: false });
+                if (!taken.success) throw new Error(taken.message);
+            }
+        } finally {
+            const closed = await ctx.bot.closeBank();
+            if (!closed.success) throw new Error(closed.message);
+        }
+        await equipQuestMeleeWeapon(ctx);
+    }
+    // A previous attempt may have reached the bank with low HP and no food.
+    // Heal using the newly resolved kit and replenish what was consumed.
+    await restoreHitpoints(ctx);
+    if (sdk.countInventoryItems(questFood) < 8) await resolver.ensureFood(8 - sdk.countInventoryItems(/^bread$/i), bank);
+    if (sdk.countInventoryItems(questFood) < 8) throw new Error('Food lost while restoring Hitpoints.');
 }
 
 async function stagesForQuest(ctx: QuestContext) {
