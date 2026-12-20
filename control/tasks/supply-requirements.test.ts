@@ -329,3 +329,19 @@ test('Smithing training rejects a batch without a confirmed XP gain', async () =
     f.blockXp();
     await expect(createSupplyResolver(f.ctx, f.options).trainSmithing(2)).rejects.toThrow('no verified Smithing XP');
 });
+
+test('Smithing mines only three more pairs after nine bronze bars earn 1,395 XP', async () => {
+    const f = fixture([[pickaxe, 1]]);
+    f.allowMining();
+    const smelt = f.ctx.bot.useItemOnLoc;
+    f.ctx.bot.useItemOnLoc = async (...args) => {
+        const result = await smelt(...args);
+        const xp = f.items.get(bronze)! * 155;
+        Object.assign(f.smithing, { experience: xp, baseLevel: xp >= 1860 ? 15 : xp >= 1395 ? 12 : 1 });
+        return result;
+    };
+    await createSupplyResolver(f.ctx, f.options).trainSmithing(15);
+    for (const ore of [copper, tin]) expect(f.actions.filter(a => a === `mine ${ore}`)).toHaveLength(12);
+    expect(f.items.get(bronze)).toBe(12);
+    expect(f.smithing.experience).toBe(1860);
+});

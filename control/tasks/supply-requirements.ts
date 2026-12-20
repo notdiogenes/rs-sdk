@@ -183,6 +183,7 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
                 return value;
             };
             let ironXp = 312.5; // Default 25x world. Re-estimate from verified bars.
+            let bronzeXp: number | undefined;
             let lossesSinceBar = 0;
             async function trainIron() {
                 await openNearestQuestBank(ctx);
@@ -256,12 +257,18 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
                 await prepareQuestStep(ctx, { bank: 'nearest', keep: /pickaxe$/i, slots: 20, observeBank });
                 const before = skill().experience;
                 const pairs = Math.min(stock?.get(copper) ?? 0, stock?.get(tin) ?? 0);
-                const target = count(bronze) + Math.min(9, pairs || 9);
+                // Size the next batch from XP actually earned in this world.
+                // Do not mine a full batch just before the switch to iron.
+                const heldBars = count(bronze);
+                const needed = bronzeXp ? Math.max(1, Math.ceil((smithingXpForLevel(stopAt) - before) / bronzeXp)) : 9;
+                const target = heldBars + Math.min(9, pairs || 9, needed);
                 await ensureSupply(ctx, item(bronze, target), options, bank, stopAt);
                 const after = skill();
                 if (after.experience <= before) throw new Error('Smelting bronze produced no verified Smithing XP.');
+                const made = count(bronze) - heldBars;
+                if (made > 0) bronzeXp = (after.experience - before) / made;
                 auditEvent('milestone', 'smithing-training-progress', {
-                    metal: 'bronze', before, after: after.experience, level: after.baseLevel, targetLevel,
+                    metal: 'bronze', made, before, after: after.experience, level: after.baseLevel, targetLevel,
                 });
             }
         },
