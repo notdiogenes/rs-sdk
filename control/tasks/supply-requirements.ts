@@ -183,6 +183,7 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
                 return value;
             };
             let ironXp = 312.5; // Default 25x world. Re-estimate from verified bars.
+            let lossesSinceBar = 0;
             async function trainIron() {
                 await openNearestQuestBank(ctx);
                 try {
@@ -201,7 +202,7 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
                     const xpLeft = smithingXpForLevel(targetLevel) - skill().experience;
                     const desired = Math.min(capacity, Math.max(1, Math.ceil(xpLeft / ironXp)));
                     if (available) {
-                        // Allow for ordinary impurity losses in a bank trip. Mine only the confirmed deficit.
+                        // Allow for ordinary impurity losses in a bank trip.
                         const amount = Math.min(capacity, available, 2 * desired);
                         const entry = ctx.sdk.getBankItems().find(item => item.id === ironOre)!;
                         const taken = await ctx.bot.withdrawItem(entry, amount, { asNote: false });
@@ -211,11 +212,14 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
                         const mining = current().skills.find(s => s.name === 'Mining')?.baseLevel ?? 1;
                         if (mining < 15 || (stock?.get(copper) && stock.get(tin))) return false;
                         await readyMiningTool(ctx, ctx.sdk.getBankItems(), options.checkpoint, options.onPickaxe);
-                        const target = Math.min(desired, 28 - current().inventory.length);
+                        // One failed ore can otherwise force another round trip for a single bar.
+                        // Budget at most one replacement per needed bar after observed losses.
+                        const allowance = Math.min(desired, lossesSinceBar);
+                        const target = Math.min(desired + allowance, 28 - current().inventory.length);
                         if (!target) throw new Error('No space for iron ore.');
                         await gatherOre(ctx, 'iron', target, () => !carriedMiningPickaxe(current()) ||
                             current().inventory.length >= 28, { avoidCombat: true });
-                        auditEvent('milestone', 'smithing-iron-load', { source: 'mine', amount: count(ironOre), target, reserveIron });
+                        auditEvent('milestone', 'smithing-iron-load', { source: 'mine', amount: count(ironOre), desired, allowance, target, reserveIron });
                     }
                 } finally {
                     await leaveBank();
@@ -231,7 +235,10 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
                     while (count(ironOre) && skill().baseLevel < targetLevel) {
                         await options.checkpoint?.();
                         const smelt = await smeltIronOre(ctx, furnace);
-                        if (smelt.outcome === 'bar') ironXp = smelt.xp;
+                        if (smelt.outcome === 'bar') {
+                            ironXp = smelt.xp;
+                            lossesSinceBar = 0;
+                        } else if (smelt.outcome === 'impure') lossesSinceBar++;
                     }
                     auditEvent('milestone', 'smithing-training-progress', {
                         metal: 'iron', before, after: skill().experience, level: skill().baseLevel, targetLevel,

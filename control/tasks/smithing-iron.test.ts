@@ -79,7 +79,7 @@ test('the production caller replaces impure ore, leaves a steel recipe and verif
     const f = training(['impure', 'impure', 'bar']);
     expect(await advanceBankedRequirement(f.ctx, [{ type: 'level', skill: 'Smithing', level: 16 }],
         { x: 3012, z: 3355 }, undefined, 1)).toBe(true);
-    expect(f.actions).toEqual(['withdraw 440', 'impure', 'withdraw 1265', 'mine', 'impure', 'mine', 'bar']);
+    expect(f.actions).toEqual(['withdraw 440', 'impure', 'withdraw 1265', 'mine', 'mine', 'impure', 'bar']);
     expect(f.bag).toEqual([pick, ironBar]);
     expect(f.bank.get(ironOre)).toBe(1);
     expect(f.bank.get(453)).toBe(2);
@@ -111,5 +111,23 @@ test('an unchanged inventory prompts another observation and retry without reple
     const f = training(['unchanged', 'bar']);
     await createSupplyResolver(f.ctx).trainSmithing(16, 1);
     expect(f.actions).toEqual(['withdraw 440', 'unchanged', 'bar']);
+    expect(f.bank.get(ironOre)).toBe(1);
+});
+
+test('eight consecutive losses trigger replacement batches, then the first bar ends training', async () => {
+    const f = training([...Array(8).fill('impure'), 'bar']);
+    await createSupplyResolver(f.ctx).trainSmithing(16, 1);
+    expect(f.actions.filter(a => a === 'mine')).toHaveLength(8);
+    expect(f.actions.filter(a => a === 'impure')).toHaveLength(8);
+    expect(f.actions.filter(a => a === 'bar')).toHaveLength(1);
+    expect(f.bank.get(ironOre)).toBe(1);
+    expect(f.bag).toEqual([pick, ironBar]);
+});
+
+test('a replacement trip keeps the spare ore unspent once the level is met', async () => {
+    const f = training(['impure', 'bar']);
+    await createSupplyResolver(f.ctx).trainSmithing(16, 1);
+    expect(f.actions.slice(-3)).toEqual(['mine', 'mine', 'bar']);
+    expect(f.bag).toEqual([pick, ironOre, ironBar]);
     expect(f.bank.get(ironOre)).toBe(1);
 });
