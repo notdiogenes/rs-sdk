@@ -14,6 +14,7 @@ const booth = {
 };
 
 function fixture() {
+    let mode = 'managed';
     const directory = mkdtempSync(join(process.cwd(), '.bank-queue-test-'));
     const state = {
         tick: 40, inGame: true, modalOpen: false,
@@ -33,7 +34,7 @@ function fixture() {
         const command = Array.isArray(payload) ? payload[0].command : payload;
         switch (operation) {
             case 'commandBusy': return false;
-            case 'controlMode': return 'managed';
+            case 'controlMode': return mode;
             case 'findBot': return { name: bot, directory };
             case 'command': return current;
             case 'stopCommand':
@@ -70,7 +71,7 @@ function fixture() {
         state: state as unknown as BotWorldState, stateAge: 20, botStatus: 'active',
     }));
     return {
-        open, state, setLostReply: () => { lostReply = true; }, setConflict: (value: boolean) => { conflict = value; },
+        open, state, setMode: (value: string) => { mode = value; }, setLostReply: () => { lostReply = true; }, setConflict: (value: boolean) => { conflict = value; },
         setSupportsBankHandoff: (value: boolean) => { supportsBankHandoff = value; },
         setSupportsSequence: (value: boolean) => { supportsSequence = value; },
         delaySubmission: (until: Promise<void>) => { submission = until; },
@@ -322,5 +323,23 @@ test('a sequence already started by an older supervisor submits only its remaini
         expect(run.submits()).toBe(1);
         expect(run.current()?.sequence).toEqual({ id: entry.id, position: 2, total: 3 });
         expect(run.steps()).toMatchObject([{ command: second }, { command: third }]);
+    } finally { run.close(); }
+});
+
+test('Browser control dispatches a bank queue and stops it if the client type changes', async () => {
+    const run = fixture();
+    try {
+        run.setMode('browser');
+        const queue = run.open();
+        run.state.nearbyLocs = [booth];
+        await queue.enqueue('Scout', deposit);
+        await queue.poll();
+        expect(run.submits()).toBe(1);
+        expect(run.current()?.command).toMatchObject({ browserBots: ['scout'] });
+        await queue.enqueue('Other', withdraw);
+        run.setMode('managed');
+        await run.open().poll();
+        expect(run.submits()).toBe(1);
+        expect(queue.latest('Other', null)?.status).toBe('stopped');
     } finally { run.close(); }
 });

@@ -22,6 +22,7 @@ const skillGlyphs: Record<string, string> = {
 };
 
 const actionGlyphs = {
+    browser: '<rect x="2" y="3" width="16" height="13" rx="2"/><path d="M2 7h16M5 5h.1M7 5h.1M9 10l4 2-4 2z"/>',
     manual: '<rect x="4" y="4" width="12" height="9" rx="1.5"/><path d="M7 16h6m-3-3v3M3 17 17 3"/>',
     agent: '<rect x="4" y="6" width="12" height="10" rx="2"/><path d="M10 6V3m-7 7H2m16 0h-1M7 11h.1m5.8 0h.1m-5 2.5h4"/>',
     runtime: '<rect x="7" y="2.5" width="6" height="4.5" rx="1"/><path d="M10 7v3.5M5 13v-2.5h10V13"/><rect x="2.5" y="13" width="5" height="4.5" rx="1"/><rect x="12.5" y="13" width="5" height="4.5" rx="1"/>',
@@ -40,6 +41,7 @@ const actionGlyphs = {
 export type FleetActionIcon = keyof typeof actionGlyphs;
 
 const actionColors: Record<FleetActionIcon, string> = {
+    browser: '#88d8d0',
     manual: '#dfbc84',
     agent: '#b9b2d8',
     runtime: '#b9b2d8',

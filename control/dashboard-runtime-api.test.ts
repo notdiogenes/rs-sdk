@@ -61,7 +61,7 @@ test('Manual and Agent control exclude the bot from fleet recovery and block ord
         }), runtime);
     const page = (mode: ControlMode, running = false) => fleetPage({
         nonce: 'fixture', questCatalog: [], fleetStyle: '', controls: '', refreshSeconds: 15, displayTimeZone: 'America/New_York',
-        data: { checkedAt: new Date().toISOString(), supportsManualControl: true, supportsAgentControl: true, bots: [{
+        data: { checkedAt: new Date().toISOString(), supportsManualControl: true, supportsAgentControl: true, supportsBrowserControl: true, supportsTemporaryCommands: true, bots: [{
             name: 'Scout', status: running ? 'Online' : 'Unknown', activity: running ? 'Train melee on cows' : 'Plan blocked', lastActivity: null,
             controlMode: mode, manualControl: mode !== 'managed' ? true : undefined,
             control: { bot: 'Scout', running, failed: !running },
@@ -99,7 +99,14 @@ test('Manual and Agent control exclude the bot from fleet recovery and block ord
         expect(agent).not.toContain('data-group="attention"');
         expect(agent).not.toContain('data-group="active"');
     }
-    await call('control-mode', 'Scout', { mode: 'manual', expectedMode: 'agent' });
+    expect((await call('control-mode', 'Scout', { mode: 'browser', expectedMode: 'agent' })).status).toBe(200);
+    const browser = page(currentMode, true);
+    expect(browser).toContain('data-browser-bot="Scout" aria-pressed="true"');
+    expect(browser).toContain('data-command-bot="Scout"');
+    expect(browser).toContain('data-status="idle" data-control-mode="browser"');
+    expect((await call('manual-control', 'Scout', { enabled: false })).status).toBe(409);
+    expect((await call('agent-activity', 'Scout', start)).status).toBe(409);
+    await call('control-mode', 'Scout', { mode: 'manual', expectedMode: 'browser' });
     expect(await (await call('manual-control', 'Scout', { enabled: false })).json()).toMatchObject({ manualControl: false });
     expect(page(currentMode)).toContain('data-name="Scout" data-status="attention"');
 });
@@ -468,4 +475,25 @@ test('runtime API negotiates Rust support with the running store before changing
         expect(rust.status).toBe(201);
         expect((await rust.json()).created.backend).toBe('rust');
     } finally { await fixture.close(); }
+});
+
+test('Browser control upgrades the two-mode database without losing Agent or Manual accounts', async () => {
+    const directory = await mkdtemp(join(process.cwd(), '.browser-mode-test-'));
+    const path = join(directory, 'manual-control.sqlite');
+    try {
+        const db = new Database(path);
+        db.exec(`CREATE TABLE manual_control (bot TEXT PRIMARY KEY COLLATE NOCASE, mode TEXT NOT NULL
+            DEFAULT 'manual' CHECK (mode IN ('manual','agent')));
+            INSERT INTO manual_control VALUES ('Scout','manual'),('Ranger','agent')`);
+        db.close();
+        const modes = dashboardControlModes(path);
+        modes.set('Miner', 'browser');
+        modes.close();
+        const saved = dashboardControlModes(path);
+        try {
+            expect(['scout','ranger','miner'].map(saved.current)).toEqual(['manual','agent','browser']);
+            saved.set('miner', 'managed');
+            expect(saved.current('Miner')).toBe('managed');
+        } finally { saved.close(); }
+    } finally { await rm(directory, { recursive: true, force: true }); }
 });

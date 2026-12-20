@@ -366,6 +366,7 @@ export class BotActions {
                 && !NEVER_AUTO_CLOSE.has(state.interface.interfaceId));
 
         while (Date.now() < deadline) {
+            throwIfExecutionAborted();
             let current = this.sdk.getState();
 
             if (current && hasSafeBlockingUI(current)) {
@@ -2587,6 +2588,7 @@ export class BotActions {
 
         let failReason: 'busy' | null = null;
         while (Date.now() < deadline) {
+            throwIfExecutionAborted();
             failReason = null;
             const current = resolvePlayer();
             if (current) player = current;
@@ -2678,6 +2680,7 @@ export class BotActions {
                     return { success: false, message: `${item.name} is not tradeable`, reason: 'untradeable' };
                 }
             } catch {
+                throwIfExecutionAborted();
                 return { success: false, message: `Timeout offering ${item.name}`, reason: 'timeout' };
             }
         }
@@ -2981,6 +2984,7 @@ export class BotActions {
         // loop until the screen advances.
         let lastAcceptTick = -1;
         while (true) {
+            throwIfExecutionAborted();
             if (Date.now() >= deadline) {
                 return fail('Trade timed out on the offer screen', 'timeout', true);
             }
@@ -3028,6 +3032,7 @@ export class BotActions {
 
         lastAcceptTick = -1;
         while (true) {
+            throwIfExecutionAborted();
             if (Date.now() >= deadline) {
                 return fail('Trade timed out on the confirm screen', 'timeout', true);
             }

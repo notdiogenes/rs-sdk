@@ -463,6 +463,7 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
             accept: offer => offer.length === 0 }),
         receiver.bot.trade(receiving.pattern, { accept: offer => exactTradeOffer(offer, prepared) && !receiverSpaceIssue(prepared) }),
     ]);
+    throwIfExecutionAborted();
     log(describeTradeResult(give), giver.name);
     log(describeTradeResult(receive), receiver.name);
     if (give.status === 'fulfilled' && receive.status === 'fulfilled') {
@@ -568,8 +569,8 @@ export async function runFleetTravel({ sdk, bot }: {
 }
 
 export async function executeFleetCommand(command: FleetCommand, profiles: [Profile, ...Profile[]],
-    execution: CommandExecution, { pathfindingSocket, toolkitPlannerSocket, bankOnly, runtimeDir }: {
-        pathfindingSocket?: string; toolkitPlannerSocket: string | null; bankOnly?: true; runtimeDir?: string;
+    execution: CommandExecution, { pathfindingSocket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots }: {
+        pathfindingSocket?: string; toolkitPlannerSocket: string | null; bankOnly?: true; runtimeDir?: string; browserBots?: ReadonlySet<string>;
     }): Promise<CommandOutcome> {
     const { immediate, report, log } = execution;
     const sessions: Session[] = [];
@@ -587,7 +588,7 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
         }
         for (const profile of profiles) {
             signal.throwIfAborted();
-            const { username, password, gatewayUrl } = await gatewayCredentials(profile.name, profile.directory, runtimeDir);
+            const { username, password, gatewayUrl } = await gatewayCredentials(profile.name, profile.directory, browserBots?.has(profile.name) ? undefined : runtimeDir);
             const sdk = new BotSDK({ botUsername: username, password, gatewayUrl,
                 connectionMode: 'control', autoLaunchBrowser: false, autoReconnect: false, showChat: false, pathfindingSocket,
                 connectTimeout: 10_000, readyTimeout: 10_000 });
@@ -632,11 +633,17 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
             ...(error instanceof BankHandoffLost && !effectsStarted && { retryAtBank: true as const }),
             message: error instanceof Error ? error.message : 'The command stopped unexpectedly.' };
     } finally {
-        await Promise.allSettled(sessions.map(async ({ sdk, bot }) => {
+        await Promise.allSettled(sessions.map(async ({ name, sdk, bot }) => {
             try {
                 if (controlling) {
-                    if (effectsStarted && command.action === 'trade' && sdk.getTradeState().isOpen) await bot.declineTrade();
                     const state = sdk.getState();
+                    if (effectsStarted && command.action === 'trade' && state?.trade?.isOpen) await bot.declineTrade();
+                    // A walk packet continues moving the player after the SDK detaches.
+                    // Replace it with a click on the observed tile when returning control.
+                    if (signal.aborted && browserBots?.has(name) && state?.inGame && state.player && !state.player.isDead &&
+                        !state.bank.isOpen && !state.trade?.isOpen && !state.modalOpen && sdk.getStateAge() <= 2_000) {
+                        await sdk.sendWalk(state.player.worldX, state.player.worldZ, false);
+                    }
                     if (state?.bank.isOpen) await bot.closeBank();
                     else if (command.action !== 'trade' && state?.interface.isOpen) await bot.closeInterface();
                 }

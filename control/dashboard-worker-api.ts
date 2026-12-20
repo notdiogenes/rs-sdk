@@ -344,7 +344,7 @@ async function handlePlan(request: Request, name: string | null, session: string
         let plan;
         const mode = await controlMode?.current(profile.name) ?? 'managed';
         if ((body.action === 'start' || body.action === 'resume') && mode !== 'managed') {
-            return reply({ error: `Turn off ${mode === 'agent' ? 'Agent' : 'Manual'} control on the bot card before starting a plan.` }, 409);
+            return reply({ error: `Turn off ${mode === 'browser' ? 'Browser' : mode === 'agent' ? 'Agent' : 'Manual'} control on the bot card before starting a plan.` }, 409);
         }
         if (body.action === 'pause') plan = await plans.pause(profile.name);
         else if (body.action === 'resume') plan = await plans.resume(profile.name);
@@ -442,6 +442,7 @@ async function handleControlMode(request: Request, bot: string | null, session: 
             if (legacy) {
                 if (typeof body?.enabled !== 'boolean') return reply({ error: 'Choose whether to enable Manual control.' }, 400);
                 const current = await controlMode.current(profile.name);
+                if (current === 'browser') return reply({ error: 'Change Browser control on the bot card.' }, 409);
                 if (current === 'agent') return reply({ error: 'Change Agent control on the bot card.' }, 409);
                 await controlMode.set(profile, body.enabled ? 'manual' : 'managed', current);
             } else {

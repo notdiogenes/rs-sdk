@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { executionContext } from '../execution-context';
 import { BotActions } from '../actions';
 import type { NearbyPlayer, TradeItem, TradeState } from '../types';
 
@@ -507,4 +508,29 @@ describe('bot.acceptTrade', () => {
         const result = await harness.bot.acceptTrade(2_000);
         expect(result).toMatchObject({ success: true, message: 'Advanced to confirm screen' });
     });
+});
+
+for (const screen of ['offer', 'confirm'] as const) {
+    test(`cancelling on the ${screen} screen interrupts the tick wait before a second accept`, async () => {
+        const { bot, sdk, dispatched } = createHarness([{ trade: { isOpen: true, screen, partner: partner.name } }]);
+        const controller = new AbortController();
+        sdk.waitForCondition = async () => {
+            controller.abort(new Error('Stopped by request.'));
+            throw controller.signal.reason;
+        };
+        await expect(executionContext.run({ signal: controller.signal }, () => bot.trade(partner, { timeout: 300 })))
+            .rejects.toThrow('Stopped by request.');
+        expect(dispatched.map(call => call.call)).toEqual(['sendAcceptTrade']);
+    });
+}
+
+test('stopping while an offered item is pending interrupts the action wait', async () => {
+    const { bot, sdk } = createHarness([{ trade: { isOpen: true, screen: 'offer', partner: partner.name }, inventory: [logs(1)] }]);
+    const controller = new AbortController();
+    sdk.waitForStateChange = async () => {
+        controller.abort(new Error('Stopped by request.'));
+        throw controller.signal.reason;
+    };
+    await expect(executionContext.run({ signal: controller.signal }, () => bot.offerTradeItems([{ item: 1511, amount: 1 }], 300)))
+        .rejects.toThrow('Stopped by request.');
 });

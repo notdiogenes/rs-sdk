@@ -162,7 +162,7 @@
         for (const selector of ['.bot-status', '.card-task', '[data-plan-bot]']) {
             replaceChanged(card.querySelector(selector), incoming.querySelector(selector));
         }
-        for (const selector of ['[data-manual-bot]', '[data-agent-bot]', '[data-agent-activity]', '[data-command-bot]']) {
+        for (const selector of ['[data-manual-bot]', '[data-browser-bot]', '[data-agent-bot]', '[data-agent-activity]', '[data-command-bot]']) {
             const current = card.querySelector(selector);
             const next = incoming.querySelector(selector);
             if (current && next?.hasAttribute('aria-pressed')) current.setAttribute('aria-pressed', next.getAttribute('aria-pressed'));
@@ -1453,7 +1453,7 @@
         const notices = [
             startError && notice('Last start error', startError, 'error'),
             recovery && notice('Recovering HP', `Resumes at ${recovery.resumeAt} HP · Since ${labelTime(recovery.since)}`),
-            manualControl && notice(controlMode === 'agent' ? 'Agent control' : 'Manual control', 'Fleet Desk lists this bot as offline.', 'manual'),
+            controlMode === 'browser' ? notice('Browser control', 'Temporary commands use your connected game client.', 'manual') : manualControl && notice(controlMode === 'agent' ? 'Agent control' : 'Manual control', 'Fleet Desk lists this bot as offline.', 'manual'),
         ].filter(Boolean);
 
         const facts = (title, rows) => auditPanel(title, '<dl class="diagnostics-facts">' + rows.map(([label, value]) =>
@@ -4228,7 +4228,7 @@
             planObserved = data.observed;
             planCanRemoveCompleted = data.canRemoveCompleted === true;
             planCanClear = data.canClearPlan === true;
-            planControlMode = data.controlMode === 'agent' ? 'Agent control' : data.manualControl ? 'Manual control' : '';
+            planControlMode = data.controlMode === 'browser' ? 'Browser control' : data.controlMode === 'agent' ? 'Agent control' : data.manualControl ? 'Manual control' : '';
             planCanRegisterExisting = data.canRegisterExisting === true;
             if (!planBot) setNewBotGroups(data.runtimeGroups);
             planCanFinishOnEssenceExhausted = data.canFinishOnEssenceExhausted;
@@ -4339,15 +4339,15 @@
         openPlan(button.dataset.planBot || null);
     });
 
-    onButtonClick('[data-manual-bot],[data-agent-bot]', async button => {
+    onButtonClick('[data-manual-bot],[data-browser-bot],[data-agent-bot]', async button => {
         await sessionReady;
         if (!signedIn) { openSignIn(button); return; }
         if (button.disabled) return;
         const card = button.closest('[data-bot-row]');
         const bot = card.dataset.name;
-        const selectedMode = button.hasAttribute('data-agent-bot') ? 'agent' : 'manual';
+        const selectedMode = button.hasAttribute('data-browser-bot') ? 'browser' : button.hasAttribute('data-agent-bot') ? 'agent' : 'manual';
         const enabled = button.getAttribute('aria-pressed') !== 'true';
-        const buttons = [...card.querySelectorAll('[data-manual-bot],[data-agent-bot]')];
+        const buttons = [...card.querySelectorAll('[data-manual-bot],[data-browser-bot],[data-agent-bot]')];
         buttons.forEach(control => { control.disabled = true; });
         try {
             const supportsAgent = card.querySelector('[data-agent-bot]');
@@ -5344,7 +5344,7 @@
             const live = bot?.position;
             const problem = view.writing ? 'Sending travel command…'
                 : !live ? 'Waiting for a live position.'
-                : bot.mode !== 'managed' ? 'Turn off ' + bot.mode + ' control on the bot card to issue travel.'
+                : bot.mode !== 'managed' && bot.mode !== 'browser' ? 'Turn off ' + bot.mode + ' control on the bot card to issue travel.'
                 : !fleet.canTravel ? 'Travel is unavailable on this runtime.'
                 : commandIsActive(latestCommands.get(view.bot)) ? 'This bot already has a temporary command.' : '';
             const moved = target && from && live && coords(from) !== coords(live);
@@ -5939,7 +5939,8 @@
 
     function reviewActions(view, steps, onSend) {
         reviewedCommand = { view, steps, onSend };
-        commandReview.querySelector('#command-review-bot').textContent = view.bot + ' · ' + steps.length + (steps.length === 1 ? ' action' : ' actions');
+        const browser = cards.some(card => card.dataset.name === view.bot && card.dataset.controlMode === 'browser');
+        commandReview.querySelector('#command-review-bot').textContent = view.bot + (browser ? ' · Browser control' : '') + ' · ' + steps.length + (steps.length === 1 ? ' action' : ' actions');
         commandReviewList.replaceChildren(...steps.map(step => {
             const row = document.createElement('li');
             row.textContent = commandLabel(view.bot, { bot: view.bot, command: step }, true) +

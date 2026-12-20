@@ -117,12 +117,29 @@ Use **Audit history** and **Diagnostics** to monitor the script and investigate
 failures while the card is offline. Once the activity ends, turn off Agent
 control to return the bot to Fleet Desk and resume its saved plan when ready.
 
+Use **Browser control** to issue temporary commands while playing in the
+SDK-enabled web client. If Fleet Desk already runs a game client for that
+account, take it offline in Fleet Desk first. Log in through the web client,
+select **Browser control** on the bot card, then open **Temporary command**
+or select the player on **Fleet map**. The mode persists across restarts.
+A live browser appears under **Idle** and keeps its position and inventory.
+Saved plans stay paused. Browser control uses the account's external SDK
+gateway session. The gateway identifies the account, not a specific tab.
+A missing or stale session fails the command without starting a new login.
+
+Use **Stop action** or **Stop queue** to end a command and return to play.
+Fleet Desk detaches its controller and leaves the game client connected.
+If an item action was already sent, check inventory and bank before retrying.
+For trades, select Browser control on both accounts to control both browsers,
+or choose **Recipient plays manually** to control only the sender.
+Turn off Browser control before starting or resuming a managed plan.
+
 Use `GET /bots/activity?view=manual-control&bot=NAME` to read `manualControl`,
 or POST `{ "enabled": true }` or `{ "enabled": false }` to set Manual control.
-Both control modes report `manualControl: true` to existing clients.
+All three non-managed modes report `manualControl: true` to existing clients.
 Use `view=control-mode` to read the current mode, or POST
 `{ "mode": "agent", "expectedMode": "manual" }` for a direct handoff from
-Manual control. Supported modes are `managed`, `manual`, and `agent`.
+Manual control. Supported modes are `managed`, `manual`, `browser`, and `agent`.
 Use `view=agent-activity` to read activity status, POST
 `{ "bot": "NAME", "action": "start", "task": "plague-city" }` to start an
 activity, or send `action: "stop"` to stop the current agent activity.

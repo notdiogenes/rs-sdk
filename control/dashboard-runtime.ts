@@ -54,7 +54,7 @@ export type ControlActivity = {
     failed?: boolean;
     waiting?: string;
 };
-export type Snapshot = { bots: Bot[]; checkedAt: string; supportsManualControl?: true; supportsAgentControl?: true; supportsTemporaryCommands?: true };
+export type Snapshot = { bots: Bot[]; checkedAt: string; supportsManualControl?: true; supportsAgentControl?: true; supportsBrowserControl?: true; supportsTemporaryCommands?: true };
 export type ManagedProfile = BotProfile & { worker?: ReturnType<typeof dashboardDemo> };
 type PrimaryFleet = { status: ControllerStatus; frame?: FleetStateFrame };
 
@@ -210,14 +210,33 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
             partners.set(key, partner);
         }
         const primary = await primaryStatus().catch(() => null);
+        const browserBots = new Set<string>();
         const participant = (entry: ManagedProfile) => {
             const { name } = entry;
-            if (manualControlEnabled(name) || takingOffline.has(name) || commands.busy(name) || botCommands.has(name.toLowerCase())) {
+            const mode = controlModes.current(name);
+            const queued = steps[0].command as FleetCommand & { deferredDepositId?: string; browserBots?: string[] };
+            if (queued.deferredDepositId && (mode === 'browser') !== !!queued.browserBots?.includes(name.toLowerCase())) {
+                throw new PlanEditConflict(`The control mode for ${name} changed. Stop the queue and submit it again.`);
+            }
+            if ((mode !== 'managed' && mode !== 'browser') || takingOffline.has(name) || commands.busy(name) || botCommands.has(name.toLowerCase())) {
                 throw new PlanEditConflict(`${name} is already under another command or control mode.`);
             }
             const worker = entry.worker ?? getWorker(entry);
             const controller = plans.active(name) ? plans : worker.status(name).task ? worker : undefined;
             try {
+                if (mode === 'browser') {
+                    checkBrowserOwner(entry, primary);
+                    browserBots.add(name);
+                    return { name, idle: true, hold: async (signal: AbortSignal, run: () => Promise<void>) => {
+                        // Only reserve the account. Never start, stop or adopt its game process.
+                        const sample = await abortable(hostedBotState(name, entry.directory), signal);
+                        if (fleetAvailability(sample) !== 'live') {
+                            throw new Error(`${name} needs a live SDK browser login. No game client was started.`);
+                        }
+                        signal.throwIfAborted();
+                        await run();
+                    } };
+                }
                 if (controller) {
                     controller.checkCommand(name);
                     return { name, hold: (signal: AbortSignal, run: () => Promise<void>, force: AbortSignal) =>
@@ -253,7 +272,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                     return undefined;
                 }) ?? Promise.resolve(undefined), execution.signal) ?? null;
             }
-            return executeFleetCommand(command, profiles, execution, { pathfindingSocket: pathfinding?.socket, toolkitPlannerSocket, bankOnly, runtimeDir });
+            return executeFleetCommand(command, profiles, execution, { pathfindingSocket: pathfinding?.socket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots });
         }, sequence);
     }
 
@@ -462,6 +481,15 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         } finally { takingOffline.delete(profile.name); }
     }
 
+    function checkBrowserOwner(profile: ManagedProfile, primary: ControllerStatus | null) {
+        const bot = profile.name;
+        const local = workerStatus(bot, profile.worker ?? rosterControllers.get(bot.toLowerCase()));
+        const remote = primary?.bot?.toLowerCase() === bot.toLowerCase() ? dashboardActivity(primary) : undefined;
+        if (plans.active(bot) || local?.task || local?.client || local?.starting || remote?.task || remote?.client || remote?.starting) {
+            throw new PlanEditConflict(`Take ${bot} offline in Fleet Desk before switching to Browser control.`);
+        }
+    }
+
     function setControlMode(profile: ManagedProfile, mode: ControlMode, expected: ControlMode) {
         const bot = profile.name;
         return sequenceCommand(bot, async () => {
@@ -477,6 +505,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
             if (mode === 'agent' && status?.starting && !status.task) {
                 throw new PlanEditConflict('Wait for the activity to start before taking agent control.');
             }
+            if (mode === 'browser') checkBrowserOwner(profile, await primaryStatus());
             controlModes.set(bot, mode);
             try {
                 if (mode === 'agent') {
@@ -662,8 +691,10 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         const minimum = after === undefined ? 0 : Math.floor(Math.min(now, after) / 1000) * 1000 + 1000;
         if (minimum > now) await Bun.sleep(minimum - now);
         const result = cached && Date.now() < expiresAt && Date.parse(cached.checkedAt) >= minimum ? cached : await refreshSnapshot();
-        return { ...result, supportsManualControl: true, supportsAgentControl: true, supportsTemporaryCommands: true, bots: result.bots.map((bot): Bot => {
+        return { ...result, supportsManualControl: true, supportsAgentControl: true, supportsBrowserControl: true, supportsTemporaryCommands: true, bots: result.bots.map((bot): Bot => {
             const controlMode = controlModes.current(bot.name);
+            if (controlMode === 'browser') return { ...bot, controlMode, control: undefined,
+                activity: bot.status === 'Online' ? 'Temporary commands only' : 'Waiting for browser login' };
             return controlMode === 'managed' ? bot : {
                 ...bot, controlMode, manualControl: true, status: 'Offline', activity: '—',
                 location: undefined, heartbeat: undefined, inCombat: undefined, control: undefined,
