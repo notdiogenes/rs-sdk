@@ -1,6 +1,8 @@
 import { join } from 'node:path';
 import { BotActions } from '../sdk/actions';
 import { abortable, executionContext, executionWait, throwIfExecutionAborted } from '../sdk/execution-context';
+import type { TravelTile } from '../sdk/travel-route';
+import { planTravelPreparation } from './dashboard-travel-supplies';
 import { BotSDK } from '../sdk/index';
 import { countInventoryById } from '../sdk/trade-helpers';
 import { getPlayerLocation } from '../sdk/player-locations';
@@ -106,7 +108,8 @@ async function reachTradeBank({ bot, sdk, name }: Session, tile: TradeTile, repo
     throw new Error(`${name} could not reach the meeting bank at ${position(tile)}. ${message}`);
 }
 
-async function openNearestBank({ name, bot, sdk }: Session, report: CommandReporter, log: CommandReporter, meeting?: TradeTile) {
+async function openNearestBank({ name, bot, sdk }: Session, report: CommandReporter, log: CommandReporter,
+    meeting?: TradeTile, banks = fleetBanks) {
     const from = sdk.getState()?.player;
     if (meeting && (!from || from.level !== meeting.level ||
         distance(from.worldX, from.worldZ, { x: meeting.worldX, z: meeting.worldZ }) > tradeReachDistance)) {
@@ -133,7 +136,7 @@ async function openNearestBank({ name, bot, sdk }: Session, report: CommandRepor
     if (meeting) throw new Error(`Could not open the bank at the trade meeting point: ${nearby.message}`);
     const player = sdk.getState()?.player;
     if (!player) throw new Error(nearby.message + '. Player location is unavailable.');
-    const candidates = [...fleetBanks].sort((a, b) => distance(player.worldX, player.worldZ, a) - distance(player.worldX, player.worldZ, b));
+    const candidates = [...banks].sort((a, b) => distance(player.worldX, player.worldZ, a) - distance(player.worldX, player.worldZ, b));
     log(`${nearby.message} Bank candidates from ${position(player)}: ${candidates.map(bank => bank.name).join(', ')}.`, name);
     for (const target of candidates) {
         throwIfExecutionAborted();
@@ -549,16 +552,97 @@ export async function runManualRecipientTrade(giver: Session, partner: string, i
     return { status: 'uncertain', message: `Could not verify the exact delivery to ${partner}. Check the backpacks before retrying. ${result.message}` };
 }
 
-export async function runFleetTravel({ sdk, bot }: {
+type TravelPreparation = {
+    stock?: BankItem[];
+    effects: () => void;
+    log: CommandReporter;
+};
+
+async function prepareFleetTravel(session: Session, { stock, effects, log }: TravelPreparation, to: TravelTile, report: CommandReporter) {
+    const { sdk, bot, name } = session;
+    const live = () => {
+        throwIfExecutionAborted();
+        const state = sdk.getState();
+        if (!state?.inGame || !state.player || state.player.isDead) throw new Error('Player state changed during travel preparation.');
+        return state;
+    };
+    const close = async () => {
+        if (!sdk.getState()?.bank.isOpen) return;
+        const closed = await bot.closeBank();
+        if (!closed.success) throw new Error(closed.message);
+    };
+    report('Checking travel supplies and possible shortcuts.');
+    let plan: Awaited<ReturnType<typeof planTravelPreparation>>;
+    try {
+        plan = await planTravelPreparation(live(), to, stock);
+        if (plan?.withdraw.length && !live().bank.isOpen) {
+            report('Checking the bank for travel supplies.');
+            try {
+                await openNearestBank(session, report, log, undefined, plan.banks);
+            } catch (error) {
+                live();
+                if (plan.required || sdk.getStateAge() > 2000 || sdk.getState()?.interface.isOpen) throw error;
+                log('Optional bank stop unavailable. Continuing with carried supplies.', name);
+                return;
+            }
+            const state = live();
+            if (!state.bank.isOpen) throw new Error('The bank closed before travel preparation.');
+            plan = await planTravelPreparation(state, to, undefined);
+            if (!plan) log('No useful withdrawal from the live bank. Replanning with carried supplies.', name);
+        }
+        if (!plan) return;
+        if (plan.withdraw.length) {
+            const { stackable } = await commandItems();
+            const space = tradeCapacityIssue(live().inventory, plan.withdraw, stackable, 'for travel supplies');
+            if (space) {
+                if (plan.required) throw new Error(`${name} ${space} Free space before travelling.`);
+                log(`${name} ${space} Continuing with carried supplies.`, name);
+                return;
+            }
+            for (const { id, quantity, name: item } of plan.withdraw) {
+                const state = live();
+                const entry = state.bank.isOpen && state.bank.items.find(i => i.id === id);
+                if (!entry || entry.count < quantity) throw new Error(`No longer enough ${item} in the bank.`);
+                const before = countInventoryById(state.inventory).get(id)?.count ?? 0;
+                report(`Withdrawing ${quantity} × ${item} for travel.`);
+                effects();
+                const result = await bot.withdrawItem(entry, quantity, { asNote: false });
+                const moved = (countInventoryById(live().inventory).get(id)?.count ?? 0) - before;
+                if (moved !== quantity) {
+                    throw new Error(`Could confirm ${moved} of ${quantity} × ${item} for travel. ${result.message}`);
+                }
+                log(`Verified ${quantity} × ${item} withdrawn for travel.`, name);
+            }
+        }
+    } finally {
+        await close();
+    }
+    for (const { id, name: item } of plan.equip) {
+        const state = live();
+        if (state.equipment.some(i => i.id === id)) continue;
+        const entry = state.inventory.find(i => i.id === id);
+        if (!entry) throw new Error(`Missing ${item} before travel.`);
+        report(`Equipping ${item} for travel.`);
+        effects();
+        const result = await bot.equipItem(entry);
+        if (!live().equipment.some(i => i.id === id)) throw new Error(`Could not equip ${item}. ${result.message}`);
+    }
+}
+
+export async function runFleetTravel(session: Session | {
     sdk: Pick<BotSDK, 'getState'>; bot: Pick<BotActions, 'travelTo'>;
-}, { x, y, bank, level }: TravelCommand, report: CommandReporter): Promise<CommandOutcome> {
+}, { x, y, bank, level }: TravelCommand, report: CommandReporter, preparation?: TravelPreparation): Promise<CommandOutcome> {
+    const { sdk, bot } = session;
     const target = bank && travelBankPresets.find(tile => tile.x === x && tile.z === y);
     const destination = target ? `${target.name} (${x}, ${y})` : `(${x}, ${y})`;
     const startLevel = sdk.getState()?.player?.level;
     if (startLevel === undefined) throw new Error('Could not read the bot’s starting position.');
     const destinationLevel = target ? 0 : (level ?? startLevel);
+    const to = { x, z: y, level: destinationLevel };
+    if (preparation && 'name' in session) await prepareFleetTravel(session, preparation, to, report);
+    throwIfExecutionAborted();
     report(`Travelling to ${destination}.`);
-    const walked = await bot.travelTo({ x, z: y, level: destinationLevel }, { report });
+    const walked = await bot.travelTo(to, { report });
     if (!walked.success) throw new Error(walked.message);
     const state = sdk.getState();
     const player = state?.player;
@@ -569,8 +653,9 @@ export async function runFleetTravel({ sdk, bot }: {
 }
 
 export async function executeFleetCommand(command: FleetCommand, profiles: [Profile, ...Profile[]],
-    execution: CommandExecution, { pathfindingSocket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots }: {
-        pathfindingSocket?: string; toolkitPlannerSocket: string | null; bankOnly?: true; runtimeDir?: string; browserBots?: ReadonlySet<string>;
+    execution: CommandExecution, { pathfindingSocket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots, travelStock }: {
+        pathfindingSocket?: string; toolkitPlannerSocket: string | null; bankOnly?: true; runtimeDir?: string;
+        browserBots?: ReadonlySet<string>; travelStock?: BankItem[];
     }): Promise<CommandOutcome> {
     const { immediate, report, log } = execution;
     const sessions: Session[] = [];
@@ -603,7 +688,7 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
                 if (!live.inGame || live.player?.isDead) throw new Error(`${name} is not ready in game.`);
                 if (bankOnly && !nearbyCommandBank(live)) throw new BankHandoffLost('The bot is no longer at a nearby bank.');
                 if (live.trade?.isOpen) throw new Error(`${name} already has an open trade.`);
-                const allowOpenBank = !!browserBots?.has(name) && (command.action === 'withdraw' || command.action === 'deposit');
+                const allowOpenBank = !!browserBots?.has(name) && command.action !== 'trade';
                 if (!immediate && !isSafeTaskUpdateState(live, sdk.getStateAge(), allowOpenBank)) throw new Error(`${name} is no longer at a safe point.`);
                 log(`Game client ready at ${position(live.player)}.`, name);
             }));
@@ -611,14 +696,15 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
             controlling = true;
             if (immediate) {
                 for (const { sdk, bot } of sessions) {
-                    if ((command.action === 'trade' || command.action === 'travel') && sdk.getState()?.bank.isOpen) {
-                        const result = await bot.closeBank();
-                        if (command.action === 'travel' && !result.success) throw new Error(result.message);
+                    if (sdk.getState()?.bank.isOpen) {
+                        if (command.action === 'travel') continue;
+                        if (command.action === 'trade') await bot.closeBank();
                     }
                     await bot.dismissBlockingUI();
                 }
             }
-            if (command.action === 'travel') return runFleetTravel(sessions[0]!, command, message => report(message, sessions[0]!.name));
+            if (command.action === 'travel') return runFleetTravel(sessions[0]!, command,
+                message => report(message, sessions[0]!.name), { stock: travelStock, effects, log });
             const catalog = await commandItems();
             return command.action === 'trade' ? command.manualRecipient
                 ? runManualRecipientTrade(sessions[0]!, command.partner, command.items, catalog, effects, report, log)

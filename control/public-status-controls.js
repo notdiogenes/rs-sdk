@@ -5939,6 +5939,7 @@
 
     function reviewActions(view, steps, onSend) {
         reviewedCommand = { view, steps, onSend };
+        commandReview.querySelector('#command-review-travel').hidden = !steps.some(step => step.action === 'travel');
         commandReview.querySelector('#command-review-bot').textContent = view.bot + ' · ' + steps.length + (steps.length === 1 ? ' action' : ' actions');
         commandReviewList.replaceChildren(...steps.map(step => {
             const row = document.createElement('li');

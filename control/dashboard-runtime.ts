@@ -257,7 +257,10 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                     return undefined;
                 }) ?? Promise.resolve(undefined), execution.signal) ?? null;
             }
-            return executeFleetCommand(command, profiles, execution, { pathfindingSocket: pathfinding?.socket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots });
+            return executeFleetCommand(command, profiles, execution, {
+                pathfindingSocket: pathfinding?.socket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots,
+                travelStock: command.action === 'travel' ? recordStats(profile.name).bank?.items : undefined,
+            });
         }, sequence);
     }
 

@@ -45,6 +45,7 @@ case "$role" in
             "$source_dir/dashboard-fleet-stats.ts" "$source_dir/dashboard-quests.ts"
             "$source_dir/dashboard-demo.ts" "$source_dir/dashboard-roster.ts" "$source_dir/dashboard-plan-runner.ts"
             "$source_dir/dashboard-commands.ts" "$source_dir/dashboard-command-actions.ts" "$source_dir/bank-locations.ts"
+            "$source_dir/dashboard-travel-supplies.ts" "$source_dir/../sdk/travel-supplies.ts" "$source_dir/../sdk/travel-cost.ts"
             "$source_dir/../sdk/actions.ts" "$source_dir/../sdk/index.ts" "$source_dir/../sdk/trade-helpers.ts"
             "$source_dir/../sdk/npc-reach.ts" "$source_dir/../sdk/obstacle.ts"
             "$source_dir/../server/content/pack/obj.pack"

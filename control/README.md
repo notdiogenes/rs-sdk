@@ -194,6 +194,21 @@ have a tile selected. **Use coordinates** copies X, world Z and the floor
 into the draft. Sending the command still requires review. Travel plans
 again at execution, including after any earlier actions in the queue.
 
+**Automatic travel supplies** apply to Fleet Desk's manual **Travel to**
+actions, including map destinations, bank presets and queued steps. Fleet
+Desk compares routes with carried gear and bank supplies, allowing for the
+detour. It checks the open bank again before taking anything. It withdraws
+only the shortfall in runes, coins and route items, including charged
+teleport jewellery. Worn elemental staves reduce rune costs. The command
+can equip required gear such as a Dramen staff or climbing boots.
+
+The preview reflects carried gear. The route can change after a bank stop.
+If a shortcut is unavailable, travel can continue with carried supplies.
+Fleet Desk leaves unrelated backpack items alone and stops if a required
+withdrawal will not fit or cannot be confirmed. It does not buy supplies
+or complete quests. Regular script calls to `travelTo()` retain their
+existing behaviour.
+
 Fleet Desk can use known stairs, ladders, and portals. For a trip out
 of the rune essence mine, the planner routes to a reachable portal, confirms
 one of the five return areas, and replans from the observed tile. Fleet Desk

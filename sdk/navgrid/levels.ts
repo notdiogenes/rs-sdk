@@ -10,6 +10,8 @@
 //
 // A route becomes a sequence of LEGS: walk `waypoints` (in the current stratum), then CLIMB `portal`
 // (OPLOC the ladder -> land in the next stratum), repeat, until the final walk reaches the goal.
+import { planCost, PORTAL_COST_TILES, TELEPORT_COST_TILES, TELEPORT_MIN_SAVE_TILES, TELEPORT_MAX_PROBES } from '../travel-cost';
+export { planCost, PORTAL_COST_TILES, TELEPORT_COST_TILES, TELEPORT_MIN_SAVE_TILES, TELEPORT_MAX_PROBES };
 import { findGridPath, findLongPath, findPathToLoc, reachedLoc, initPathfinding } from './routing-collision.js';
 import { locDims, locForceApproach } from './locmeta.js';
 import EXTRACTED from './portals.json';   // auto-extracted from the ladder/stairs scripts (extract-portals.mjs)
@@ -470,25 +472,6 @@ export interface PlanOpts {
 let DEADLINE = Infinity, capHit = false, capLogged = 0;
 const overDeadline = (): boolean => { if (DEADLINE !== Infinity && Date.now() > DEADLINE) capHit = true; return capHit; };
 
-// Cost model (tiles). Walking = Chebyshev sum along the corner path; a climb ~5 tiles (op + telejump);
-// a teleport ~15 tiles (IF_BUTTON -> p_delay(2) -> telejump + scatter; runes are NOT weighed).
-export const PORTAL_COST_TILES = 5;
-export const TELEPORT_COST_TILES = 15;
-export const TELEPORT_MIN_SAVE_TILES = 10;
-export const TELEPORT_MAX_PROBES = 4;
-export function planCost(legs: Leg[] | null, teleportCost = TELEPORT_COST_TILES): number {
-    if (!legs) return Infinity;
-    let c = 0;
-    for (const l of legs) {
-        for (let i = 1; i < l.waypoints.length; i++) {
-            const a = l.waypoints[i - 1]!, b = l.waypoints[i]!;
-            c += Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z));
-        }
-        if (l.portal) c += PORTAL_COST_TILES;
-        if (l.teleport) c += teleportCost;
-    }
-    return c;
-}
 // Admissible-ish lower bound on the walk a -> b: Chebyshev only within one plane of one stratum
 // (surface vs the z>=6400 underground); across strata a ladder can shortcut, so 0.
 function walkLowerBound(a: Coord, b: Coord): number {

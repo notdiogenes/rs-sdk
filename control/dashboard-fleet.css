@@ -357,6 +357,7 @@ dialog form{display:grid;gap:12px}dialog form label{display:grid;gap:4px}
 .workspace-primary:hover:not(:disabled){background:#edc685}
 #command-status:empty{display:none}
 #command-review-actions{display:grid;gap:8px;margin-top:12px;padding-inline-start:24px}
+#command-review-travel{margin-top:12px;color:#e7d2ab;font-size:13px;line-height:1.5}
 #command-review-actions li{padding:6px 8px;background:#28231e;border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere}
 @media(max-width:950px){#command-dialog .inventory-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){

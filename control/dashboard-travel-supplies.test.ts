@@ -1,0 +1,199 @@
+import { expect, test, spyOn } from 'bun:test';
+import { executionContext } from '../sdk/execution-context';
+import { solveToolkitRoute, warmToolkitPlanner } from '../sdk/navgrid/planner-engine';
+import { handleToolkitPlannerRequest } from '../sdk/navgrid/planner-service';
+import { teleportLeg, type Leg } from '../sdk/navgrid/levels';
+import { teleportById } from '../sdk/navgrid/teleports';
+import { travelSupplies } from '../sdk/travel-supplies';
+import type { BankItem, BotWorldState, InventoryItem } from '../sdk/types';
+import { runFleetTravel } from './dashboard-command-actions';
+import { planTravelPreparation } from './dashboard-travel-supplies';
+
+const tile = (x: number, z: number, level = 0) => ({ x, z, level });
+const item = (id: number, count = 1, name = String(id)): InventoryItem => ({ id, count, name, slot: 0, optionsWithIndex: [] });
+const runes = [item(556, 12, 'Air rune'), item(563, 2, 'Law rune')];
+function fixture(stock: BankItem[] = []) {
+    return {
+        tick: 1, inGame: true, inventory: [], equipment: [], interface: { isOpen: false },
+        player: { worldX: 3092, worldZ: 3243, level: 0, isDead: false, hp: 99, maxHp: 99 },
+        skills: ['Attack', 'Strength', 'Defence', 'Hitpoints', 'Woodcutting', 'Magic'].map(name =>
+            ({ name, level: name === 'Magic' ? 45 : 99 })),
+        bank: { isOpen: true, items: structuredClone(stock) }, nearbyNpcs: [], nearbyLocs: [],
+    } as unknown as BotWorldState;
+}
+const prepare = (state: BotWorldState, x: number, z: number, saved?: BankItem[]) =>
+    planTravelPreparation(state, tile(x, z), saved, async (from, to, opts) => solveToolkitRoute({ id: 1, from, to, opts }));
+
+test('planner picks only the missing Camelot runes, respects worn staves, Magic and full carried supplies', async () => {
+    warmToolkitPlanner();
+    const state = fixture(runes);
+    state.inventory = [item(556, 2)];
+    expect((await prepare(state, 2725, 3493))?.withdraw).toEqual([
+        { id: 556, quantity: 3, name: 'Air rune' }, { id: 563, quantity: 1, name: 'Law rune' },
+    ]);
+    state.equipment = [item(1381)];
+    expect((await prepare(state, 2725, 3493))?.withdraw.map(order => order.id)).toEqual([563]);
+    state.inventory.push(item(563));
+    expect(await prepare(state, 2725, 3493)).toBeUndefined();
+    state.inventory = [];
+    state.skills.find(skill => skill.name === 'Magic')!.level = 1;
+    expect(await prepare(state, 2725, 3493)).toBeUndefined();
+}, 30_000);
+
+test('planner funds the crossing to Karamja and equips banked or carried Dramen staff for Zanaris', async () => {
+    const state = fixture([item(995, 1000, 'Coins'), item(772, 1, 'Dramen staff')]);
+    state.inventory = [item(995, 7)];
+    expect((await prepare(state, 2918, 3176))?.withdraw).toEqual([{ id: 995, quantity: 23, name: 'Coins' }]);
+    expect(await prepare(state, 3152, 9578)).toMatchObject({
+        withdraw: [{ id: 772, quantity: 1, name: 'Dramen staff' }], equip: [{ id: 772, name: 'Dramen staff' }],
+    });
+    state.inventory.push(item(772));
+    expect(await prepare(state, 3152, 9578)).toMatchObject({ withdraw: [], equip: [{ id: 772, name: '772' }] });
+}, 30_000);
+
+test('exact deficits include every fare, one reusable tool, charged jewellery and no banknotes', () => {
+    const state = fixture();
+    state.inventory = [item(995, 20), item(954)];
+    const bank = [item(995, 5000), item(1351, 1, 'Bronze axe'), item(946), item(1710), item(1590)];
+    const portal = (req: object) => ({ waypoints: [], portal: { req } }) as unknown as Leg;
+    const route = [{ waypoints: [], teleport: teleportLeg(teleportById('glory-karamja')!) },
+        portal({ coins: 30, items: [1590] }), portal({ coins: 875 }), portal({ axe: true }),
+        portal({ axe: true }), portal({ slash: true }), portal({ anyItems: [954] })];
+    const order = travelSupplies(state, bank, route)!;
+    expect(order.withdraw.map(w => [w.id, w.quantity])).toEqual([[995, 885], [1590, 1], [1351, 1], [946, 1], [1710, 1]]);
+    expect(travelSupplies(state, bank.slice(1), route)).toBeUndefined();
+    expect(travelSupplies(state, [item(563)], [{ waypoints: [], teleport: teleportLeg(teleportById('camelot')!) }])).toBeUndefined();
+});
+
+function session(state: BotWorldState, events: string[], partial = false, unreachable = false) {
+    return {
+        name: 'Scout',
+        sdk: {
+            getState: () => state, getStateAge: () => 0,
+            waitForCondition: async (fn: (s: BotWorldState) => boolean) => { expect(fn(state)).toBeTrue(); },
+        },
+        bot: {
+            openBank: async () => {
+                events.push('open');
+                if (unreachable) return { success: false, message: 'No nearby banker.' };
+                state.bank.isOpen = true;
+                return { success: true };
+            },
+            closeBank: async () => {
+                events.push('close');
+                state.bank.isOpen = false;
+                return { success: true };
+            },
+            withdrawItem: async (entry: BankItem, amount: number, options: { asNote: boolean }) => {
+                expect(options.asNote).toBeFalse();
+                expect(state.bank.isOpen).toBeTrue();
+                events.push('withdraw ' + entry.id + ' x ' + amount);
+                const delivered = partial ? amount - 1 : amount;
+                entry.count -= delivered;
+                state.inventory.push(item(entry.id, delivered));
+                return { success: true, message: 'OK' };
+            },
+            equipItem: async (entry: InventoryItem) => {
+                expect(state.bank.isOpen).toBeFalse();
+                events.push('equip ' + entry.id);
+                state.equipment.push(entry);
+                state.inventory = state.inventory.filter(i => i !== entry);
+                return { success: true };
+            },
+            travelTo: async (target: ReturnType<typeof tile>, options: { tolerance?: number }) => {
+                expect(state.bank.isOpen).toBeFalse();
+                events.push('travel ' + target.x + ',' + target.z);
+                if (unreachable && options.tolerance) return { success: false, message: 'No path to bank.' };
+                Object.assign(state.player!, { worldX: target.x, worldZ: target.z, level: target.level });
+                return { success: true };
+            },
+        },
+    } as unknown as Parameters<typeof runFleetTravel>[0];
+}
+
+async function manualTravel(state: BotWorldState, events: string[], x = 2725, y = 3493, partial = false, stock = runes, unreachable = false) {
+    const intercept = async (...[url, init]: Parameters<typeof globalThis.fetch>) => {
+        expect(init && 'unix' in init && init.unix).toBe('/fleet/toolkit.sock');
+        return handleToolkitPlannerRequest(new Request(url, init));
+    };
+    const mock = spyOn(globalThis, 'fetch').mockImplementation(Object.assign(intercept, { preconnect: globalThis.fetch.preconnect }));
+    try {
+        return await executionContext.run({ toolkitPlannerSocket: '/fleet/toolkit.sock', signal: new AbortController().signal },
+            () => runFleetTravel(session(state, events, partial, unreachable), { action: 'travel', x, y, level: 0 }, () => {}, {
+                stock, effects() {}, log() {},
+            }));
+    } finally { mock.mockRestore(); }
+}
+
+
+test('manual travel checks live stock, closes the bank, and verifies arrival after unnoted withdrawals', async () => {
+    const state = fixture(runes);
+    state.inventory.push(item(556, 2));
+    state.bank.isOpen = false;
+    const events: string[] = [];
+    expect((await manualTravel(state, events)).status).toBe('succeeded');
+    expect(events).toEqual(['open', 'withdraw 556 x 3', 'withdraw 563 x 1', 'close', 'travel 2725,3493']);
+    const gear = fixture([item(772)]);
+    events.length = 0;
+    await manualTravel(gear, events, 3152, 9578);
+    expect(events).toEqual(['withdraw 772 x 1', 'close', 'equip 772', 'travel 3152,9578']);
+}, 30_000);
+
+test('a stale bank or full backpack leaves a walkable alternative intact without depositing items', async () => {
+    const stale = fixture([item(556, 1)]);
+    stale.bank.isOpen = false;
+    const events: string[] = [];
+    await manualTravel(stale, events);
+    expect(events).toEqual(['open', 'close', 'travel 2725,3493']);
+    const full = fixture(runes);
+    full.inventory = Array.from({ length: 28 }, () => item(385));
+    events.length = 0;
+    await manualTravel(full, events);
+    expect(events).toEqual(['close', 'travel 2725,3493']);
+    expect(full.inventory).toHaveLength(28);
+}, 20_000);
+
+test('manual travel halts on partial withdrawal and closes the bank before any further action', async () => {
+    const events: string[] = [];
+    await expect(manualTravel(fixture(runes), events, 2725, 3493, true)).rejects.toThrow('Could confirm 4 of 5');
+    expect(events).toEqual(['withdraw 556 x 5', 'close']);
+}, 20_000);
+
+test('a failed optional bank approach falls back to the original destination', async () => {
+    const state = fixture(runes);
+    state.bank.isOpen = false;
+    state.player!.worldX = 3100;
+    const events: string[] = [];
+    await manualTravel(state, events, 2725, 3493, false, runes, true);
+    expect(events).toEqual(['open', 'travel 3092,3243', 'travel 2725,3493']);
+}, 20_000);
+
+test('short walks skip banking, and an old empty snapshot cannot rule out newly banked required gear', async () => {
+    const state = fixture([item(772, 1, 'Dramen staff')]);
+    state.bank.isOpen = false;
+    const events: string[] = [];
+    await manualTravel(state, events, 3093, 3243);
+    expect(events).toEqual(['travel 3093,3243']);
+    events.length = 0;
+    await manualTravel(state, events, 3152, 9578, false, []);
+    expect(events).toEqual(['open', 'withdraw 772 x 1', 'close', 'equip 772', 'travel 3152,9578']);
+}, 20_000);
+
+test('stopping during the supply search cancels before a bank trip or withdrawal', async () => {
+    const state = fixture(runes);
+    const stop = new AbortController();
+    const run = executionContext.run({ signal: stop.signal }, () =>
+        planTravelPreparation(state, tile(2725, 3493), runes, async () => {
+            stop.abort(new Error('Stop travel'));
+            return { id: 1, plan: null };
+        }));
+    await expect(run).rejects.toThrow('Stop travel');
+});
+
+test('a full backpack blocks required gear before withdrawing any part of a loadout', async () => {
+    const state = fixture([item(772)]);
+    state.inventory = Array.from({ length: 28 }, () => item(385));
+    const events: string[] = [];
+    await expect(manualTravel(state, events, 3152, 9578)).rejects.toThrow('Free space');
+    expect(events).toEqual(['close']);
+}, 20_000);
