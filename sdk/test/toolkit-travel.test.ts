@@ -1,6 +1,6 @@
 import { expect, spyOn, test } from 'bun:test';
 import { BotActions } from '../actions';
-import { executionWait } from '../execution-context';
+import { executionContext, executionWait } from '../execution-context';
 import { BotSDK } from '../index';
 import { executeToolkitRoute } from '../navgrid/travel-executor';
 import * as planner from '../navgrid/planner-client';
@@ -384,6 +384,114 @@ test.each(['walkTo', 'travelTo'] as const)('%s climbs the Zanaris entrance ladde
     expect(interactions).toEqual([[3222, 9588, 1755, 1]]);
     expect(state.player).toMatchObject({ worldX: shed.x, worldZ: shed.z, level: 0 });
 });
+
+const westBank = { x: 3185, z: 3436, level: 0 };
+const camelot = teleportLeg(teleportById('camelot')!);
+const refusal = "You need to be on a members' server to use this spell.";
+function castFixture() {
+    const f = travelFixture(westBank);
+    const { state, sdk } = f;
+    state.revision = 200;
+    state.skills = [{ name: 'Magic', level: 99, baseLevel: 99, experience: 13034431 }];
+    state.inventory = [
+        { ...staff, id: 556, name: 'Air rune', count: 17 },
+        { ...staff, id: 563, name: 'Law rune', count: 19, slot: 1 },
+    ];
+    const clicks: number[] = [];
+    const message = (type = 0) => state.gameMessages.push({ type, tick: state.tick, observationId: state.revision,
+        text: refusal, sender: '', fromSelf: false });
+    message(); // A previous cast's refusal is still in history.
+    const frames: (() => void)[] = [];
+    Object.assign(sdk, {
+        async sendClickComponent(id: number) {
+            clicks.push(id);
+            return { success: true, message: 'Dispatched' };
+        },
+        async waitForCondition(ready: (s: BotWorldState) => boolean) {
+            while (!ready(state)) {
+                const next = frames.shift();
+                if (!next) throw new Error('waitForCondition timed out');
+                state.revision!++;
+                next();
+            }
+            return state;
+        },
+    });
+    const cast = () => executeToolkitRoute(sdk, { lifeId: state.player!.lifeId }, [{ waypoints: [westBank], teleport: camelot }],
+        camelot.dest, 0, f.walk);
+    return { ...f, frames, message, clicks, cast };
+}
+
+test('Camelot waits through rune use and animation, ignores stale messages and chat, and confirms scatter', async () => {
+    const { frames, message, state, move, cast, clicks } = castFixture();
+    frames.push(() => { state.tick++; message(2); }, () => {
+        state.tick++;
+        state.inventory[0]!.count -= 5;
+        state.inventory[1]!.count--;
+        state.skills[0]!.experience += 55;
+        state.player!.animId = 714;
+    }, () => { state.tick += 3; move({ ...camelot.dest, x: 2756 }); });
+    await expect(cast()).resolves.toMatchObject({ success: true, reason: 'replan_landing' });
+    expect(clicks).toEqual([1174]);
+    expect(frames).toHaveLength(0);
+});
+
+test('a fresh spell refusal is reported even in a second publication of the same tick', async () => {
+    const { frames, cast, clicks, message } = castFixture();
+    frames.push(() => { message(); }, () => { throw new Error('ignored refusal'); });
+    const result = await cast();
+    expect(result.reason).toBe('replan_teleport');
+    expect(result.message).toContain(refusal);
+    expect(clicks).toEqual([1174]);
+});
+
+test.each([false, true])('surface spell refusal respects fallbackWithoutTeleports=%s', async fallbackWithoutTeleports => {
+    const { bot, frames, clicks, message, state } = castFixture();
+    frames.push(() => { message(); });
+    const search = spyOn(planner, 'requestToolkitRoute').mockImplementation(async (from, to, opts) => {
+        if (!opts.teleports?.only) return { id: 1, plan: [{ waypoints: [from], teleport: camelot }] };
+        expect(opts.teleports.only).toEqual([]);
+        return { id: 2, plan: [{ waypoints: [from, to] }] };
+    });
+    try {
+        const result = await bot.travelTo(camelot.dest, { fallbackWithoutTeleports });
+        expect(result.success).toBe(fallbackWithoutTeleports);
+        expect(search).toHaveBeenCalledTimes(fallbackWithoutTeleports ? 2 : 1);
+        expect(clicks).toEqual([1174]);
+        const end = fallbackWithoutTeleports ? camelot.dest : westBank;
+        expect(state.player).toMatchObject({ worldX: end.x, worldZ: end.z, level: end.level });
+    } finally { search.mockRestore(); }
+});
+
+test('cancelling an in-flight Camelot cast cancels the observation without starting recovery', async () => {
+    const { cast, sdk, clicks } = castFixture();
+    const controller = new AbortController();
+    Object.assign(sdk, { waitForCondition: BotSDK.prototype.waitForCondition });
+    const pending = executionContext.run({ signal: controller.signal }, cast);
+    await Bun.sleep(1);
+    controller.abort(new Error('Cancel travel'));
+    await expect(pending).rejects.toThrow('Cancel travel');
+    expect(clicks).toEqual([1174]);
+});
+
+test.each(['spent', 'animation', 'stale', 'frozen', 'dead', 'respawn', 'moved', 'modal'] as const)(
+    'an uncertain Camelot outcome (%s) stops instead of issuing another action', async mode => {
+        const { frames, cast, state, clicks, sdk } = castFixture();
+        frames.push(() => {
+            if (mode !== 'stale') state.tick += 20;
+            if (mode === 'frozen') Object.assign(sdk, { getStateAge: () => 9000 });
+            if (mode === 'spent') state.inventory[1]!.count--;
+            if (mode === 'animation') state.player!.animId = 714;
+            if (mode === 'dead') state.player!.isDead = true;
+            if (mode === 'respawn') state.player!.lifeId++;
+            if (mode === 'moved') state.player!.worldX++;
+            if (mode === 'modal') state.interface.isOpen = true;
+        });
+        const result = await cast();
+        expect(result).toMatchObject({ success: false, reason: 'unconfirmed_transition' });
+        if (mode === 'spent') expect(result.message).toContain('19 → 18');
+        expect(clicks).toEqual([1174]);
+    });
 
 test('a spellbook teleport confirms a scattered landing and returns its position for replanning', async () => {
     const { sdk, state, move, walk } = travelFixture();

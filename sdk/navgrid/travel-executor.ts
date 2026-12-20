@@ -6,7 +6,7 @@ import { sameWalkingRegion } from '../travel-route';
 import type { ActionResult, BotWorldState, NearbyLoc, NearbyNpc } from '../types';
 import type { Coord, Leg, Portal, PortalAction, TeleportLeg } from './levels';
 import { requestToolkitRoute, type TransportCheck } from './planner-client';
-import { teleportById, teleportUsable } from './teleports';
+import { TELEPORT_REFUSALS, teleportById, teleportUsable, type TeleportDef } from './teleports';
 import { travelCapabilities } from './travel-capabilities';
 import rawDoorStates from './door-states.json';
 import scriptedDoors from './scripted-door-ids.json';
@@ -109,7 +109,9 @@ class ToolkitRouteExecution {
         for (const [index, leg] of legs.entries()) {
             const step = `Toolkit leg ${index + 1}/${legs.length}: ${descriptions[index]}`;
             const failed = (stage: string, result: ActionResult): ActionResult => {
-                this.report?.(`${step} — ${result.reason === 'replan_transport' ? 'replanning' : 'failed'} during ${stage}: ${result.message}`);
+                const status = result.reason === 'replan_transport' ? 'replanning' :
+                    result.reason === 'replan_teleport' ? 'no teleport' : 'failed';
+                this.report?.(`${step} — ${status} during ${stage}: ${result.message}`);
                 auditEvent('setback', 'travel-toolkit-leg', { index: index + 1, total: legs.length, label: descriptions[index],
                     portal: leg.portal?.id, teleport: leg.teleport?.id, stage, reason: result.reason, message: result.message,
                     actual: tile(this.sdk.getState()) });
@@ -534,16 +536,68 @@ class ToolkitRouteExecution {
         return await this.drive(landed, { choices: action?.kind === 'oploc' ? action.choose : undefined, beforePage }) ? done : unconfirmed();
     }
 
+    private async castSpell(leg: TeleportLeg, state: BotWorldState, from: Coord, definition: TeleportDef): Promise<ActionResult> {
+        const { tick, revision } = state;
+        const blocked = (s: BotWorldState) => s.bank?.isOpen || s.shop?.isOpen || s.dialog.isOpen || s.interface.isOpen;
+        if (blocked(state)) return fail(`Close the open interface before using ${leg.label}.`);
+        const runes = definition.runes ?? [];
+        const counts = (s: BotWorldState) => runes.map(({ obj }) =>
+            s.inventory.reduce((n, i) => i.id === obj ? n + i.count : n, 0));
+        const magicXp = (s: BotWorldState) => s.skills.find(skill => skill.name.toLowerCase() === 'magic')?.experience;
+        const before = counts(state);
+        const xp = magicXp(state);
+        throwIfExecutionAborted();
+        const sent = await this.sdk.sendClickComponent(definition.spellCom!);
+        if (!sent.success) return sent;
+
+        // IF_BUTTON acknowledgement only confirms dispatch. The game removes runes and grants
+        // XP before the delayed jump. Remember transient evidence even if the animation ends.
+        let started = false;
+        let refusal: string | undefined;
+        const observeCast = (s: BotWorldState) => {
+            if (this.landed(s, from, leg.dest, leg.scatter + 2)) return true;
+            started ||= s.player?.animId === 714 || s.player?.spotanimId === 111 ||
+                magicXp(s) !== xp || counts(s).some((n, i) => n !== before[i]);
+            refusal ??= s.gameMessages.find(m => m.type === 0 &&
+                (revision !== undefined && m.observationId !== undefined ? m.observationId > revision : m.tick > tick) &&
+                TELEPORT_REFUSALS.some(fragment => m.text.toLowerCase().includes(fragment.toLowerCase())))?.text;
+            return !!refusal && !started;
+        };
+        const after = await this.observe(observeCast, 12_000) ?? this.sdk.getState();
+        throwIfExecutionAborted();
+        if (!this.active(after)) return fail(`Player state changed during ${leg.label}.`);
+        observeCast(after);
+        if (this.landed(after, from, leg.dest, leg.scatter + 2)) return done;
+        const remaining = counts(after);
+        const inventory = runes.map(({ obj }, i) => {
+            const name = state.inventory.find(item => item.id === obj)?.name ?? `rune ${obj}`;
+            return `${name} ${before[i]} → ${remaining[i]}`;
+        });
+        const elapsed = after.tick - tick;
+        const detail = refusal ?? (started ? 'Cast activity observed without a landing.' : 'No cast activity observed.');
+        const message = `${leg.label} unconfirmed at ${place(tile(after)!)} after ${elapsed} ticks. ${detail} ${inventory.join(', ')}.`;
+        // A refusal or a full timeout with fresh, unchanged state permits a non-teleport route.
+        // Never use a frozen feed, an in-flight cast, or unexpected movement as permission to walk.
+        const recover = !started && (refusal || elapsed >= 5) && this.sdk.getStateAge() <= 2000 &&
+            !blocked(after) && matches(tile(after)!, from);
+        return fail(message, recover ? 'replan_teleport' : 'unconfirmed_transition');
+    }
+
     private async teleport(leg: TeleportLeg, state: BotWorldState, from: Coord): Promise<ActionResult> {
         const definition = teleportById(leg.id);
         if (!definition || !teleportUsable(definition, travelCapabilities(state).teleports, from).ok) {
             return fail(`Requirements changed for ${leg.label}.`, 'portal_unavailable');
         }
         this.report?.(`Using ${leg.label} toward ${place(leg.dest)}.`);
+        if (definition.kind === 'spell') {
+            if (definition.spellCom === undefined || definition.spellCom !== leg.spellCom || leg.kind !== 'spell') {
+                return fail('Invalid teleport spell component.', 'portal_unavailable');
+            }
+            return this.castSpell(leg, state, from, definition);
+        }
         const item = state.inventory.find(i => leg.items?.includes(i.id));
         const beforePage = dialogPageKey(this.sdk.getState());
-        const sent = leg.kind === 'spell' && leg.spellCom !== undefined ? await this.sdk.sendClickComponent(leg.spellCom)
-            : item ? await this.sdk.sendUseItem(item.slot, leg.itemOp ?? 4) : fail('Teleport action unavailable.', 'portal_unavailable');
+        const sent = item ? await this.sdk.sendUseItem(item.slot, leg.itemOp ?? 4) : fail('Teleport action unavailable.', 'portal_unavailable');
         if (!sent.success) return sent;
         const landed = await this.drive(s => this.landed(s, from, leg.dest, leg.scatter + 2),
             { beforePage, choices: leg.choice ? [`^${leg.choice.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`] : undefined });

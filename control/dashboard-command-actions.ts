@@ -643,7 +643,7 @@ export async function runFleetTravel(session: Session | {
     if (preparation && 'name' in session) await prepareFleetTravel(session, preparation, to, report);
     throwIfExecutionAborted();
     report(`Travelling to ${destination}.`);
-    const walked = await bot.travelTo(to, { report, allowedTeleports: nonJewelleryTeleports });
+    const walked = await bot.travelTo(to, { report, allowedTeleports: nonJewelleryTeleports, fallbackWithoutTeleports: true });
     if (!walked.success) throw new Error(walked.message);
     const state = sdk.getState();
     const player = state?.player;

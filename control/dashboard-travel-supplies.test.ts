@@ -4,7 +4,7 @@ import { BotSDK } from '../sdk/index';
 import { executionContext } from '../sdk/execution-context';
 import { solveToolkitRoute, warmToolkitPlanner } from '../sdk/navgrid/planner-engine';
 import { handleToolkitPlannerRequest } from '../sdk/navgrid/planner-service';
-import { teleportLeg, type Leg } from '../sdk/navgrid/levels';
+import { allTransports, teleportLeg, type Leg } from '../sdk/navgrid/levels';
 import { DUELING_RINGS, GAMES_NECKLACES, GLORY_CHARGED, teleportById, usableTeleports } from '../sdk/navgrid/teleports';
 import { potentialTravelStock, suppliedTravelCapabilities, travelSupplies } from '../sdk/travel-supplies';
 import type { BankItem, BotAction, BotWorldState, InventoryItem } from '../sdk/types';
@@ -145,7 +145,7 @@ function session(state: BotWorldState, events: string[], partial = false, unreac
                 events.push('withdraw ' + entry.id + ' x ' + amount);
                 const delivered = partial ? amount - 1 : amount;
                 entry.count -= delivered;
-                state.inventory.push(item(entry.id, delivered));
+                state.inventory.push(item(entry.id, delivered, entry.name));
                 return { success: true, message: 'OK' };
             },
             equipItem: async (entry: InventoryItem) => {
@@ -182,6 +182,106 @@ async function manualTravel(state: BotWorldState, events: string[], x = 2725, y 
     } finally { mock.mockRestore(); }
 }
 
+
+test.each(['no response', 'delayed landing'] as const)('manual Varrock West to Brimhaven via Camelot: %s', async mode => {
+    warmToolkitPlanner();
+    const state = fixture([item(1351, 1, 'Bronze axe')]);
+    state.skills.push({ name: 'Agility', level: 99, baseLevel: 99, experience: 13034431 });
+    Object.assign(state.skills.find(s => s.name === 'Magic')!, { level: 99, experience: 13034431 });
+    const closed = { isOpen: false, options: [], isWaiting: false };
+    Object.assign(state, { dialog: closed, gameMessages: [], recentDialogs: [], revision: 100 });
+    const air = item(556, 17, 'Air rune'), law = item(563, 19, 'Law rune'), coins = item(995, 5000, 'Coins');
+    state.inventory = [air, item(554, 9), coins, item(555, 10), item(557, 10), law];
+    state.nearbyNpcs = [
+        { id: 381, name: 'Captain Barnaby', index: 1, x: 2679, z: 3275, distance: 4, optionsWithIndex: [{ opIndex: 1, text: 'Talk-to' }] },
+        { id: 1595, name: 'Saniboch', index: 2, x: 2745, z: 3152, distance: 2, optionsWithIndex: [{ opIndex: 3, text: 'Pay' }] },
+    ] as BotWorldState['nearbyNpcs'];
+    const events: string[] = [], logs: string[] = [];
+    const sdk = new BotSDK({ botUsername: 'fleet-camelot' });
+    const bot = new BotActions(sdk);
+    const ack = { success: true, message: 'Dispatched' };
+    const move = ({ x, z, level }: ReturnType<typeof tile>) => {
+        state.tick++;
+        state.revision!++;
+        Object.assign(state.player!, { worldX: x, worldZ: z, level });
+        state.dialog = closed;
+        return ack;
+    };
+    move(tile(3185, 3436));
+    const frames: (() => void)[] = [];
+    const objects = allTransports().filter(p => ['plank-brimhaven-off', 'brimhaven-dungeon-enter',
+        'brim-vine1-w', 'brim-stones-s', 'brim-vine4-e', 'brim-vine5-e'].includes(p.id!));
+    let admitted = false;
+    Object.assign(sdk, {
+        state, getState: () => ({ ...state }), isConnected: () => true, getStateAge: () => 0, canRouteToTile: async () => false,
+        async sendPacket(action: BotAction) {
+            expect(state.bank.isOpen).toBeFalse();
+            expect(action).toMatchObject({ type: 'clickComponent', componentId: 1174 });
+            events.push('cast');
+            if (mode === 'no response') frames.push(() => { state.tick += 20; });
+            else frames.push(() => { state.tick++; air.count -= 5; law.count--; }, () => move(tile(2756, 3479)));
+            return ack;
+        },
+        async waitForCondition(ready: (s: BotWorldState) => boolean) {
+            while (!ready(state)) {
+                const next = frames.shift();
+                if (!next) throw new Error('waitForCondition timed out');
+                next();
+            }
+            return state;
+        },
+        async sendInteractNpc(index: number, op: number) {
+            if (index === 1 && op === 1) {
+                state.dialog = { isOpen: true, isWaiting: false, options: [{ index: 1, text: 'Yes please.' }] };
+            } else {
+                expect([index, op]).toEqual([2, 3]);
+                events.push('admission');
+                coins.count -= 875;
+                admitted = true;
+                state.dialog = closed;
+                state.gameMessages.push({ type: 0, text: 'You pay Saniboch 875 coins.', fromSelf: false,
+                    sender: '', tick: ++state.tick, observationId: ++state.revision! });
+            }
+            return ack;
+        },
+        async sendClickDialog(index: number) {
+            expect(index).toBe(1);
+            events.push('ferry');
+            coins.count -= 30;
+            return move(tile(2775, 3234, 1));
+        },
+        async scanNearbyLocs() {
+            return objects.map(p => ({ ...p, id: p.locId, optionsWithIndex: [{ opIndex: p.op, text: 'Cross' }] }));
+        },
+        async sendInteractLoc(x: number, z: number, id: number) {
+            if (id === 5083 && !admitted) {
+                state.dialog = { isOpen: true, isWaiting: false, text: "You can't go in there without paying!", options: [] };
+                return ack;
+            }
+            const portal = objects.find(p => p.x === x && p.z === z && p.locId === id)!;
+            events.push(portal.id!);
+            return move(portal.dest);
+        },
+    });
+    const bank = session(state, events).bot as BotActions;
+    Object.assign(bot, { withdrawItem: bank.withdrawItem, closeBank: bank.closeBank,
+        async _walkToRoute(x: number, z: number, _radius: number, level: number) { return move(tile(x, z, level)); } });
+    const intercept = async (...[url, init]: Parameters<typeof globalThis.fetch>) => handleToolkitPlannerRequest(new Request(url, init));
+    const mock = spyOn(globalThis, 'fetch').mockImplementation(Object.assign(intercept, { preconnect: globalThis.fetch.preconnect }));
+    try {
+        const command = { name: 'Scout', bot, sdk } as Parameters<typeof runFleetTravel>[0];
+        const result = await executionContext.run({ toolkitPlannerSocket: '/fleet/toolkit.sock', signal: new AbortController().signal },
+            () => runFleetTravel(command, { action: 'travel', x: 2739, y: 9506, level: 0 }, m => logs.push(m),
+                { effects() {}, log() {} }));
+        expect(result.status).toBe('succeeded');
+        expect(state.player).toMatchObject({ worldX: 2739, worldZ: 9506, level: 0 });
+        expect(events).toEqual(['withdraw 1351 x 1', 'close', 'cast', 'ferry', 'plank-brimhaven-off', 'admission',
+            'brimhaven-dungeon-enter', 'brim-vine1-w', 'brim-stones-s', 'brim-vine4-e', 'brim-vine5-e']);
+        expect(coins.count).toBe(4095);
+        expect([air.count, law.count]).toEqual(mode === 'no response' ? [17, 19] : [12, 18]);
+        expect(logs.some(line => line.includes('without teleports'))).toBe(mode === 'no response');
+    } finally { mock.mockRestore(); }
+}, 60_000);
 
 test('manual travel checks live stock, closes the bank, and verifies arrival after unnoted withdrawals', async () => {
     const state = fixture(runes);
