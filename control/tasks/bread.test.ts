@@ -15,7 +15,7 @@ function except(...available: string[]) {
 
 function fixture() {
     const data = { coins: 500, loaves: 0, age: 0, banked: 0, restocks: 0, open: false, life: 1, tick: 1, shop: '',
-        onBuy: (_quantity: number) => {}, onRestock: () => {}, interrupted: false, withdrawn: false };
+        bakerWaits: 0, onBakerWait: () => {}, onBuy: (_quantity: number) => {}, onRestock: () => {}, interrupted: false, withdrawn: false };
     const baker = [row()];
     const attempts: string[] = [];
     const buys: number[] = [];
@@ -23,14 +23,24 @@ function fixture() {
         ...Array.from({ length: data.loaves }, () => ({ id: bread, name: 'Bread', count: 1 }))];
     const state = () => ({
         inventory: inventory(), inGame: true, tick: data.tick, nearbyNpcs: [{ id: 971 }], questJournal: {},
-        player: { worldX: 2464, worldZ: 3287, level: 0, lifeId: data.life, maxHp: 70, hp: 70, combat: { inCombat: false } },
+        player: { worldX: 2464, worldZ: 3287, level: 0, lifeId: data.life, maxHp: 99, hp: 99, combat: { inCombat: false } },
         shop: { isOpen: data.open, shopItems: data.shop === 'baker' ? baker : [row(10)] },
     });
     const okay = { success: true };
     const ctx = {
         sdk: {
-            getState: state, getInventory: inventory, getStateAge: () => data.age, getSkill: () => ({ level: 1 }),
+            getState: state, getInventory: inventory, getStateAge: () => data.age, getSkill: (name: string) => {
+                const level = ['Attack', 'Strength', 'Defence', 'Hitpoints'].includes(name) ? 99 : 1;
+                return { level, baseLevel: level };
+            },
             isBankOpen: () => true, getBankItems: () => data.banked ? [row(data.banked)] : [],
+            waitForCondition: async (ready: (s: ReturnType<typeof state>) => boolean, timeout: number) => {
+                expect(timeout).toBe(75_000);
+                data.bakerWaits++;
+                data.onBakerWait();
+                if (!ready(state())) throw new Error('Stock timeout');
+                return state();
+            },
             waitForTicks: async (n: number) => {
                 if (n === 10) {
                     if (++data.restocks > 1) throw new Error('Unexpected retry after restock');
@@ -94,6 +104,7 @@ test('partial bank and depleted Baker leave exactly the outstanding count for th
     expect(await ensureBread(ctx, 5)).toEqual({ source: 'chadwell', coinsSpent: 36 });
     expect(data.loaves).toBe(5);
     expect(buys).toEqual([1, 2]);
+    expect(data.bakerWaits).toBe(1);
     expect(attempts).toEqual(['baker', 'baker', 'chadwell']);
     expect(data.open).toBe(false);
 });
@@ -107,6 +118,7 @@ for (const [fault, rows] of [
         baker.splice(0, 1, ...rows);
         expect((await ensureBread(ctx)).source).toBe('chadwell');
         expect(attempts).toEqual(['baker', 'chadwell']);
+        expect(data.bakerWaits).toBe(0);
         expect(buys).toEqual([1]);
         expect(data.loaves).toBe(1);
         expect(data.open).toBe(false);
@@ -149,4 +161,24 @@ test('stale state, a life change, cancellation and a safe update all stop source
         await expect(executionContext.run({ signal: ac.signal }, () => ensureBread(ctx))).rejects.toThrow();
         expect(attempts).toEqual(['baker']);
     }
+});
+
+test('bulk orders recheck baker stock and buy only the missing loaves after restock', async () => {
+    const { ctx, data, baker, buys } = fixture();
+    data.loaves = 1;
+    data.onBakerWait = () => { baker[0] = row(20, 20); };
+    expect(await ensureBread(ctx, 10)).toEqual({ source: 'baker', coinsSpent: 172 });
+    expect(buys).toEqual([1, 8]);
+    expect(data.bakerWaits).toBe(1);
+    expect(data.loaves).toBe(10);
+});
+
+test('a baker price increase during restock falls through without spending on the expensive offer', async () => {
+    const { ctx, data, baker, buys } = fixture();
+    data.loaves = 1;
+    baker[0] = row(0);
+    data.onBakerWait = () => { baker[0] = row(9, 26); };
+    expect(await ensureBread(ctx, 10)).toEqual({ source: 'chadwell', coinsSpent: 108 });
+    expect(buys).toEqual([9]);
+    expect(data.bakerWaits).toBe(1);
 });

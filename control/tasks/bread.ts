@@ -16,6 +16,8 @@ type Merchant = { id: string; tile: readonly [number, number]; npc: RegExp; open
 export type BreadOptions = Pick<QuestStepSupplies, 'keep' | 'bank' | 'observeBank' | 'beforeBank'> & {
     /** A caller can exclude known inaccessible sources, e.g. after a combined bank visit. */
     unavailable?: ReadonlyMap<string, string>;
+    /** Edible quest turn-ins that must not be used to fight for drops. */
+    reservedMeals?: RegExp;
     withdrawBread?: (target: number, slots: number) => Promise<void>;
     beforeTravel?: () => Promise<void>;
     checkpoint?: TaskCheckpoint;
@@ -57,7 +59,18 @@ export async function ensureBread(ctx: QuestContext, target = 1, options: BreadO
                     if (!opened.success && !state().shop.isOpen) throw new Error(opened.message);
                 }
             }
-            const stock = state().shop.shopItems.find(item => item.id === bread);
+            const listing = () => state().shop.shopItems.find(item => item.id === bread);
+            let stock = listing();
+            // Bulk orders can exhaust the Ardougne baker after one loaf.
+            // Wait once per shortage and re-read the offer before spending.
+            const bulkBaker = shop.id === 'baker' && target > 1;
+            if (bulkBaker && stock?.count === 0 && stock.buyPrice > 0 && stock.buyPrice <= Math.min(25, count(coins))) {
+                await sdk.waitForCondition(s => !s.shop.isOpen || s.shop.shopItems.some(i => i.id === bread && i.count > 0),
+                    75_000, { expectedTimeout: true });
+                if (!state().shop.isOpen) throw new Error('Baker closed during restock.');
+                stock = listing();
+            }
+            if (bulkBaker && stock && stock.buyPrice > 25) throw new Error('Baker price exceeds 25 coins.');
             auditEvent('check', 'bread-shop-stock', { ...root, source, rowPresent: !!stock, stock: stock?.count,
                 price: stock?.buyPrice, coins: count(coins), state: auditFrame(state()) });
             if (!stock) throw new Error('Missing bread row.');
@@ -93,8 +106,8 @@ export async function ensureBread(ctx: QuestContext, target = 1, options: BreadO
             work: () => takeGroundBread(ctx) },
         { id: 'oven', blocked: () => (sdk.getSkill('Cooking')?.level ?? 0) >= 1 ? undefined : 'Requires Cooking 1',
             work: () => bakeBread(ctx, keep) },
-        ...breadDrops.map(drop => ({ id: drop.id, blocked: () => drop.eligible(ctx) ? undefined : 'Unsafe or inaccessible encounter',
-            work: () => drop.work(ctx, keep) })),
+        ...breadDrops.map(drop => ({ id: drop.id, blocked: () => drop.eligible(ctx, options.reservedMeals) ? undefined : 'Unsafe or inaccessible encounter',
+            work: () => drop.work(ctx, keep, options.reservedMeals) })),
         { id: 'kamen', blocked: () => canUseKamen(ctx) ? undefined : 'Requires local access, space and health or payment',
             work: () => getKamenBread(ctx) },
     ];

@@ -5,7 +5,7 @@ import { ensureBread } from './bread';
 import { BreadReturnError, breadDrops, canTakeGroundBread, takeGroundBread } from './bread-loot';
 import type { QuestContext } from './quests/shared';
 
-const names = new Map([[2309, 'Bread'], [2307, 'Bread dough'], [2311, 'Burnt bread'], [379, 'Lobster']]);
+const names = new Map([[2309, 'Bread'], [2307, 'Bread dough'], [2311, 'Burnt bread'], [379, 'Lobster'], [333, 'Trout']]);
 const entry = (id: number, slot: number): InventoryItem =>
     ({ id, slot, name: names.get(id) ?? 'Other', count: 1, optionsWithIndex: [] });
 
@@ -212,4 +212,15 @@ test('full inventory, low health and contested targets block unnecessary encount
     while (inventory.length < 28) inventory.push(entry(379, inventory.length));
     expect(imp.eligible(ctx)).toBe(false);
     expect(canTakeGroundBread(ctx)).toBe(false);
+});
+
+test('bread drop encounters cannot plan around or eat trout reserved for Tenzing', async () => {
+    const { ctx, player, inventory, actions } = fixture(178);
+    Object.assign(player, { hp: 99, maxHp: 99 });
+    inventory[1] = entry(333, 1);
+    const knight = breadDrops.find(d => d.id === 'black-knight')!;
+    expect(knight.eligible(ctx)).toBeTrue();
+    expect(knight.eligible(ctx, /trout/i)).toBeFalse();
+    await expect(knight.work(ctx, /trout/i, /trout/i)).rejects.toThrow('Unsafe or inaccessible');
+    expect(actions).toEqual([]);
 });

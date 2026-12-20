@@ -8,7 +8,9 @@ import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood } from '
 import { changeFloor, travel, walk, type QuestContext } from './quests/shared';
 
 const bread = 2309, dough = 2307;
-const meals = new RegExp(`(?!bread$)${questFood.source}`, questFood.flags);
+// A quest may already have collected other edible turn-ins, such as trout.
+const availableMeals = (reserved = /^bread$/i) =>
+    new RegExp(`(?!bread$|(?:${reserved.source}))${questFood.source}`, questFood.flags);
 const held = ({ sdk }: QuestContext, id: number) => countItems(sdk.getInventory(), id);
 const inCellar = (p: PlayerState) => p.level === 0 && p.worldX >= 2564 && p.worldX <= 2574 &&
     p.worldZ >= 9667 && p.worldZ <= 9672;
@@ -98,15 +100,15 @@ const encounters = [
 
 export const breadDrops = encounters.map(encounter => ({
     id: encounter.id,
-    eligible: (ctx: QuestContext) => canHunt(ctx, encounter),
-    work: (ctx: QuestContext, keep: RegExp) => hunt(ctx, encounter, keep),
+    eligible: (ctx: QuestContext, reserved?: RegExp) => canHunt(ctx, encounter, availableMeals(reserved)),
+    work: (ctx: QuestContext, keep: RegExp, reserved?: RegExp) => hunt(ctx, encounter, keep, availableMeals(reserved)),
 }));
 
 type Encounter = typeof encounters[number];
 // A super dose covers the full fight even if the actor already has a running poison timer.
 const superDose = ({ sdk }: QuestContext) => sdk.getInventory().find(i => [2448, 181, 183, 185].includes(i.id));
 
-function canHunt(ctx: QuestContext, encounter: Encounter): boolean {
+function canHunt(ctx: QuestContext, encounter: Encounter, meals: RegExp): boolean {
     const p = active(ctx);
     if (!p || p.worldZ >= 4000 || p.hp <= encounter.incomingHit * 2 + 2) return false;
     const island = encounter.id === 'tribesman';
@@ -120,9 +122,9 @@ function canHunt(ctx: QuestContext, encounter: Encounter): boolean {
     }
 }
 
-async function hunt(ctx: QuestContext, encounter: Encounter, keep: RegExp) {
+async function hunt(ctx: QuestContext, encounter: Encounter, keep: RegExp, meals: RegExp) {
     const { sdk } = ctx;
-    if (!canHunt(ctx, encounter)) throw new Error(`Unsafe or inaccessible ${encounter.name} encounter.`);
+    if (!canHunt(ctx, encounter, meals)) throw new Error(`Unsafe or inaccessible ${encounter.name} encounter.`);
     const player = checkLife(ctx);
     const { x, z, id, npc } = encounter;
     await travel(ctx, x, z, 3);

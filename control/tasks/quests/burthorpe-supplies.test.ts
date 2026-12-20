@@ -84,3 +84,31 @@ test('Troll Stronghold counts carried bread and restores boot money after food p
     await prepareDeparture(ctx);
     expect(order).toHaveLength(3);
 });
+
+test('Death Plateau requests a total of ten loaves from the shared resolver and protects the quest kit', async () => {
+    const { ctx, inventory, resolver } = fixture();
+    inventory.push({ name: 'Trout', id: 333, count: 10 }, { name: 'Iron bar', id: 2351, count: 1 },
+        { name: 'Bread', id: 2309, count: 1 }, { name: 'Certificate', id: 3114, count: 1 },
+        { name: 'Climbing boots', id: 3105, count: 1 });
+    const coins = spyOn(resolver, 'ensureCoins').mockRejectedValue(new Error('Unexpected upfront funding'));
+    const bread = spyOn(resolver, 'ensureBread').mockImplementation(async (target, options) => {
+        expect(target).toBe(10);
+        expect(options?.reservedMeals?.test('Trout')).toBeTrue();
+        for (const item of inventory) expect(options?.keep?.test(item.name)).toBeTrue();
+        inventory.push({ name: 'Bread', id: 2309, count: 9 });
+        return { source: 'oven', coinsSpent: 0 };
+    });
+    await prepareMapSupplies(ctx, 4);
+    expect(bread).toHaveBeenCalledTimes(1);
+    expect(coins).not.toHaveBeenCalled();
+});
+
+test('Death Plateau rejects a bread handoff that loses the trout', async () => {
+    const { ctx, inventory, resolver } = fixture();
+    inventory.push({ name: 'Trout', id: 333, count: 10 }, { name: 'Iron bar', id: 2351, count: 1 });
+    spyOn(resolver, 'ensureBread').mockImplementation(async () => {
+        inventory[0] = { name: 'Bread', id: 2309, count: 10 };
+        return { source: 'bank', coinsSpent: 0 };
+    });
+    await expect(prepareMapSupplies(ctx, 0)).rejects.toThrow('supplies changed');
+});

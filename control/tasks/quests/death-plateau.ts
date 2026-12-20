@@ -1,6 +1,5 @@
 import { createSupplyResolver } from '../supply-requirements';
 import { advanceBankedRequirement } from '../resolve-activity';
-import { collectBakeryBread } from '../bread-thieving';
 import { enterGnomeStronghold, inGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
 import { resolveItemSupply } from '../supply-sources';
 import { auditEvent } from '../../../sdk/audit-trace';
@@ -117,7 +116,7 @@ async function surface(ctx: QuestContext) {
     await leaveTenzingHut(ctx);
 }
 
-type SupplyPurchase = { id: number; count: number; max: number; allowShort?: boolean };
+type SupplyPurchase = { id: number; count: number; max: number };
 
 async function buy(ctx: QuestContext, at: Tile, merchant: RegExp, supplies: readonly SupplyPurchase[]) {
     const { bot, sdk } = ctx;
@@ -142,14 +141,12 @@ async function buy(ctx: QuestContext, at: Tile, merchant: RegExp, supplies: read
                             75_000, { expectedTimeout: true }).catch(() => null);
                         continue;
                     }
-                    if (supply.allowShort) break;
                     throw new Error('Shop cannot supply item ' + supply.id + ' (stock ' + stock + ', price ' + (price ?? 'unknown') + ').');
                 }
                 const amount = Math.min(stock, needed);
                 const purchased = await bot.buyFromShop(listing, amount);
                 const remaining = supply.count - count(ctx, supply.id);
                 if (remaining >= needed) {
-                    if (supply.allowShort) break;
                     throw new Error(purchased.message);
                 }
                 waitedForRestock = false;
@@ -247,8 +244,6 @@ async function makeTrout(ctx: QuestContext, reload: () => Promise<void>) {
     }
 }
 
-const bakerShop: Tile = [2669, 3310];
-
 async function loadMapKit(ctx: QuestContext, stage: number, allowResume: boolean) {
     const rawTrout = count(ctx, items.rawTrout);
     const missingTrout = Math.max(0, 10 - rawTrout - count(ctx, items.trout));
@@ -267,8 +262,7 @@ async function loadMapKit(ctx: QuestContext, stage: number, allowResume: boolean
     const carriedSlots = ctx.sdk.getInventory().length;
     const hasCoreSupplies = hasItem(ctx, items.iron) && hasItem(ctx, items.coins);
     const resumingTackle = carriedSlots <= 4 && [gerrantShop, guildShop, chickenFarm].some(tile => nearTile(ctx, tile));
-    const readyForFood = missingTrout === 0 && (rawTrout > 0 || nearTile(ctx, bakerShop)) &&
-        28 - carriedSlots >= missingBread + 4;
+    const readyForFood = missingTrout === 0 && 28 - carriedSlots >= missingBread + 2;
     if (allowResume && stage === 0 && hasCoreSupplies && (resumingTackle || readyForFood)) {
         auditEvent('check', 'death-plateau-supply-resume', { rawTrout, missingTrout, missingBread, resumingTackle, readyForFood });
         return;
@@ -310,9 +304,9 @@ export async function prepareMapSupplies(ctx: QuestContext, stage: number) {
                 await resolver.ensureIronBar();
                 continue;
             }
-            const funding = (hasItem(ctx, items.flyRod) || cooked + count(ctx, items.rawTrout) >= 10 ? 0 : 20)
-                + Math.max(0, 10 - count(ctx, items.bread)) * 25;
-            if (count(ctx, items.coins) < funding) await resolver.ensureCoins(funding, { bank: 'nearest', keep: questItems });
+            if (!hasItem(ctx, items.flyRod) && cooked + count(ctx, items.rawTrout) < 10 && count(ctx, items.coins) < 20) {
+                await resolver.ensureCoins(20, { bank: 'nearest', keep: questItems });
+            }
             return;
         }
     }
@@ -321,17 +315,13 @@ export async function prepareMapSupplies(ctx: QuestContext, stage: number) {
         { id: 'fish-and-cook', acquire: () => makeTrout(ctx, prepare) },
     ] });
     if (trout.shortage) throw new Error('Missing trout for Tenzing after fishing and cooking.');
-    const canStealBread = () => questSkill(ctx, 'Thieving') >= 5;
-    const bread = await resolveItemSupply(ctx, { name: 'Bread', itemId: items.bread, target: 10, count: () => count(ctx, items.bread), sources: [
-        { id: 'baker', acquire: async () => {
-            questPhase('death-plateau-buy-bread', 'Buy bread from the Ardougne baker');
-            await buy(ctx, bakerShop, /^baker$/i, [{ id: items.bread, count: 10, max: 25, allowShort: canStealBread() }]);
-        } }, { id: 'bakery-stall', unavailable: () => canStealBread() ? undefined : 'Requires Thieving 5', acquire: async () => {
-            questPhase('death-plateau-stall-bread', 'Collect the remaining bread from the Ardougne bakery stalls');
-            await collectBakeryBread(ctx, 10);
-        } },
-    ] });
-    if (bread.shortage) throw new Error(`Still need ${bread.shortage} bread for Tenzing.`);
+    await resolver.ensureBread(10, { keep: questItems, reservedMeals: /^trout$/i });
+    // Leave space for Tenzing's boots and Denulth's certificate after baking.
+    await prepareQuestStep(ctx, { bank: 'nearest', keep: questItems, slots: 2 });
+    if (ctx.sdk.getState()?.player?.lifeId !== life || count(ctx, items.bread) < 10 ||
+        count(ctx, items.trout) < 10 || !(hasItem(ctx, items.iron) || hasItem(ctx, items.spikedBoots))) {
+        throw new Error('Death Plateau supplies changed before the handoff to Tenzing.');
+    }
 }
 
 function onSecretPath(ctx: QuestContext) {

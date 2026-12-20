@@ -297,3 +297,14 @@ test('a full pack of protected quest items blocks mixing without losing anything
     expect(f.events).toEqual([]);
     expect(f.inventory).toEqual(items);
 });
+
+test('nine more loaves fit alongside the quest kit by banking spent containers', async () => {
+    const bank = Array.from({ length: 9 }, () => [1933, 1937]).flat();
+    const f = fixture([995, 2309, ...Array(14).fill(35)], bank);
+    for (let n = 0; n < 9; n++) await bakeBread(f.ctx, keep);
+    expect(f.inventory.filter(id => id === 2309)).toHaveLength(10);
+    expect(f.inventory.filter(id => id === 35)).toHaveLength(14);
+    expect(f.inventory.length).toBeLessThanOrEqual(28);
+    expect(bank.length).toBeGreaterThan(0);
+    expect(bank.every(id => id === 1931 || id === 1935)).toBeTrue();
+});

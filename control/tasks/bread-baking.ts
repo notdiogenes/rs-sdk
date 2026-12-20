@@ -52,8 +52,12 @@ export async function bakeBread(ctx: QuestContext, keep: RegExp): Promise<void> 
     const water = () => held(bucketWater, jugWater);
     const free = () => 28 - sdk.getInventory().length;
     const protect = new RegExp(`${keep.source}|^(?:Bread|Bucket of wax|Coins|${[...names.values()].join('|')})$`, 'i');
+    // Mixing leaves both containers in the backpack. When baking multiple
+    // loaves, bank used containers before they crowd out the next ingredients.
+    const recyclable = (item: { id: number; name: string }) =>
+        [pot, bucket, jug, burnt].includes(item.id) && !keep.test(item.name);
     const reserve = async (slots: number) => {
-        if (free() < slots) await prepareQuestStep(ctx, { bank: 'nearest', keep: protect, slots });
+        if (free() < slots) await prepareQuestStep(ctx, { bank: 'nearest', keep: protect, slots, bankIfNeeded: recyclable });
     };
     async function attempt(source: string, tile: Tile | undefined, work: () => Promise<void>, done: () => boolean) {
         player();
@@ -80,6 +84,8 @@ export async function bakeBread(ctx: QuestContext, keep: RegExp): Promise<void> 
         const request = (id: number) => ({ id, name: names.get(id)!, count: 1 });
         await prepareQuestStep(ctx, {
             bank: 'nearest', keep: protect, withdraw: [request(dough)],
+            slots: Math.min(3, free() + sdk.getInventory().filter(recyclable).length),
+            bankIfNeeded: recyclable,
             selectWithdrawals: stock => {
                 const banked = (...ids: number[]) => ids.find(id => stock.some(item => item.id === id && item.count > 0));
                 if (banked(dough)) return [request(dough)];

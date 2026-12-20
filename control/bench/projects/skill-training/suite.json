@@ -44,7 +44,15 @@
     "control/tasks/fish-sharks.ts",
     "control/tasks/food.ts",
     "control/tasks/coin-supply.ts",
-    "control/tasks/resolve-activity.ts"
+    "control/tasks/resolve-activity.ts",
+    "control/tasks/bread.ts",
+    "control/tasks/bread-thieving.ts",
+    "control/tasks/bread-merchants.ts",
+    "control/tasks/bread-loot.ts",
+    "control/tasks/bread-baking.ts",
+    "control/tasks/quests/flour.ts",
+    "control/tasks/quests/quest-world-supplies.ts",
+    "control/tasks/quests/quest-combat.ts"
   ],
   "itemFallbacks": [
     {
@@ -909,31 +917,119 @@
       "itemId": 2309,
       "item": "Bread",
       "count": 10,
-      "resolver": "death-plateau",
-      "limits": "Tenzing needs ten loaves. Fund only the shortfall.",
-      "handoff": "Observe ten bread alongside the trout.",
+      "resolver": "bread",
+      "limits": "Request ten carried loaves. Preserve the trout, iron bar, boots and certificate.",
+      "handoff": "Observe ten loaves alongside ten trout, the bar or spiked boots, and two free slots.",
       "sourceCoverage": "behavior",
       "sources": [
         {
           "id": "bank",
+          "requires": "Banked 2309 and one free slot",
           "behavior": "bank",
-          "requires": "Banked bread",
-          "fault": "Remove carried and higher ranked sources for Bread",
+          "fault": "Leave one loaf, deny higher ranked bread sources and request the remaining nine.",
           "case": "item-2309-bank"
         },
         {
           "id": "baker",
+          "requires": "Reachable East Ardougne Baker, coins and a stocked row",
           "behavior": "baker",
-          "requires": "Coins and Ardougne baker stock",
-          "fault": "Remove carried and higher ranked sources for Bread",
+          "fault": "Leave one loaf, deny higher ranked bread sources and request the remaining nine.",
           "case": "item-2309-baker"
         },
         {
-          "id": "stall",
-          "behavior": "stall",
-          "requires": "Short shop stock and Thieving 5",
-          "fault": "Remove carried and higher ranked sources for Bread",
-          "case": "item-2309-stall"
+          "id": "bakery-stall",
+          "requires": "Thieving 5 and safe HP",
+          "behavior": "bakery-stall",
+          "fault": "Leave one loaf, deny higher ranked bread sources and request the remaining nine.",
+          "case": "item-2309-bakery-stall"
+        },
+        {
+          "id": "watchman",
+          "requires": "Thieving 65 and Agility 18 or Watchtower access",
+          "behavior": "watchman",
+          "fault": "Leave one loaf, deny higher ranked bread sources and request the remaining nine.",
+          "case": "item-2309-watchman"
+        },
+        {
+          "id": "chadwell",
+          "requires": "West Ardougne access and coins",
+          "behavior": "chadwell",
+          "fault": "Leave one loaf, deny higher ranked bread sources and request the remaining nine.",
+          "case": "item-2309-chadwell"
+        },
+        {
+          "id": "jiminua",
+          "requires": "On Karamja with coins",
+          "candidateReason": "Same shop transfer as chadwell with different access requirements."
+        },
+        {
+          "id": "obli",
+          "requires": "Shilo Village complete on Karamja and coins",
+          "candidateReason": "Same shop transfer as chadwell with different access requirements."
+        },
+        {
+          "id": "sigmund",
+          "requires": "Fremennik Trials complete and coins",
+          "candidateReason": "Same shop transfer as chadwell with different access requirements."
+        },
+        {
+          "id": "quartermaster",
+          "requires": "In camp, Regicide incomplete, coins",
+          "behavior": "quartermaster",
+          "fault": "Leave one loaf, deny higher ranked bread sources and request the remaining nine.",
+          "case": "item-2309-quartermaster"
+        },
+        {
+          "id": "quartermaster-upgraded",
+          "requires": "In camp, Regicide complete, coins",
+          "candidateReason": "Same shop transfer as quartermaster with different access requirements."
+        },
+        {
+          "id": "wydin",
+          "requires": "At Port Sarim with coins and a surplus loaf",
+          "candidateReason": "Same shop transfer as chadwell with different access requirements."
+        },
+        {
+          "id": "ground",
+          "requires": "Carnillean kitchen ladder, available table spawn and verified return",
+          "behavior": "ground",
+          "fault": "Leave one loaf, deny higher ranked bread sources and request the remaining nine.",
+          "case": "item-2309-ground"
+        },
+        {
+          "id": "oven",
+          "requires": "Cooking 1, dough or flour and water, reachable range",
+          "behavior": "oven",
+          "fault": "Empty bread stock, inaccessible baker, empty stalls and no other earlier route. Supply nine pots of flour and nine jugs of water.",
+          "case": "item-2309-oven"
+        },
+        {
+          "id": "imp",
+          "requires": "Eligible imp, free slot and bread or dough drop",
+          "behavior": "imp",
+          "fault": "Leave one loaf, deny higher ranked bread sources and request the remaining nine.",
+          "case": "item-2309-imp"
+        },
+        {
+          "id": "black-knight",
+          "requires": "Eligible black knight, non-bread food and bread drop. Exclude the reserved trout from combat food.",
+          "behavior": "black-knight",
+          "fault": "Leave one loaf, deny higher ranked bread sources and request the remaining nine.",
+          "case": "item-2309-black-knight"
+        },
+        {
+          "id": "tribesman",
+          "requires": "On Karamja with appropriate combat stats, healing food and superantipoison. Exclude the reserved trout from combat food.",
+          "behavior": "tribesman",
+          "fault": "Leave one loaf, deny higher ranked bread sources and request the remaining nine.",
+          "case": "item-2309-tribesman"
+        },
+        {
+          "id": "kamen",
+          "requires": "In range, three free slots and 75 coins or at least 9 HP",
+          "behavior": "kamen",
+          "fault": "Leave one loaf, deny higher ranked bread sources and request the remaining nine.",
+          "case": "item-2309-kamen"
         }
       ]
     },
@@ -1571,14 +1667,149 @@
           ]
         },
         {
-          "id": "item-2309-stall",
+          "id": "item-2309-bakery-stall",
           "outcome": "pass",
           "fixture": null,
           "scenarios": [
             "I02"
           ],
           "checks": [
-            "source-stall",
+            "source-bakery-stall",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2309-watchman",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-watchman",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2309-chadwell",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-chadwell",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2309-quartermaster",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-quartermaster",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2309-ground",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-ground",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2309-oven",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-oven",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2309-imp",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-imp",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2309-black-knight",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-black-knight",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2309-tribesman",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-tribesman",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2309-kamen",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-kamen",
             "required-items"
           ],
           "reloadChecks": [
