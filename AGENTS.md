@@ -1,5 +1,35 @@
 # RS-Agent Bot Guide
 
+## Shared resolver and script ownership
+
+Follow the [universal resolver roadmap](https://github.com/notdiogenes/rs-sdk/issues/216).
+Every reusable capability developed for one objective must be available to
+other objectives through the shared resolver.
+
+- Keep repeatable scripts thin. Declare the desired effect, quantity, options
+  and stopping condition. Search the [activity catalog](control/dashboard-task-catalog.ts),
+  [planner](control/requirements.ts), [supply resolver](control/tasks/supply-requirements.ts)
+  and SDK first. Extend an existing provider before adding a new one. Keep
+  reusable selection, acquisition, training, banking and recovery there.
+- Register prerequisites, eligibility, alternatives, inputs consumed or
+  protected, expected effects and the live check for success. Use the same
+  provider from Fleet Desk, prerequisite work and quest callers. Document
+  any remaining caller-specific restriction and why it is necessary.
+- Resolve from observed account state. Inspect unknown stock, use existing
+  supplies, plan only deficits and account for rewards. Recheck after each
+  effect, interruption or death. Prevent cycles and explain exhausted options
+  with the unmet goal and attempted sources.
+- **Quests are the exception to thin scripts.** Keep each bespoke journal
+  stage, dialogue, puzzle, unique interaction and safe restart in the quest
+  controller. Request reusable work at legal checkpoints with protected
+  inventory. Verify the stage transition before advancing or resuming.
+- Test a provider independently and through its caller. Include a fresh
+  account, partial and satisfied goals, unavailable preferred sources and
+  recovery. Record missing providers and unverified handoffs in the issue.
+  Apply the gameplay qualification rules below to each affected checkpoint.
+
+## Script projects and verification
+
 For every new quest or activity script, follow [Start a script project](docs/agents/script-project.md)
 to create the repo-backed bench suite, handoff, and tracking issue.
 Begin the issue body with **Agent handoff — start here**. On resumption, read
