@@ -1,4 +1,4 @@
-import { runScript } from '../../../sdk/runner';
+import { runScript, type ScriptContext } from '../../../sdk/runner';
 import { reportTaskActivity } from '../../dashboard-task-activity';
 import { resolveItemSupply } from '../supply-sources';
 import { questFood } from './quest-combat';
@@ -15,7 +15,7 @@ const meats = [
 const food = new RegExp(`${questFood.source}|^shrimps$`, 'i');
 const keep = new RegExp(`^(?:raw (?:bear meat|rat meat|chicken|beef)|enchanted (?:bear|rat|chicken|beef)|adamant longsword)$|${food.source}`, 'i');
 
-const result = await runScript(async ctx => {
+export async function druidicRitual(ctx: ScriptContext) {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
     questPhase('quest-journal-preflight', 'Checking the quest journal');
@@ -129,9 +129,12 @@ const result = await runScript(async ctx => {
     await kaqemeex();
     await waitForQuestJournal(ctx, journal, 'complete', 12_000);
     questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });
-}, { printState: false, timeout: 1_200_000 });
+}
 
-if (!result.success) {
-    questLog('quest-failed', { quest, error: result.error?.message });
-    process.exitCode = 1;
+if (import.meta.main) {
+    const result = await runScript(druidicRitual, { printState: false, timeout: 1_200_000 });
+    if (!result.success) {
+        questLog('quest-failed', { quest, error: result.error?.message });
+        process.exitCode = 1;
+    }
 }

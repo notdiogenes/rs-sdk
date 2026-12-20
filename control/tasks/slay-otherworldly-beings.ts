@@ -11,7 +11,7 @@ const field = { x: 3156, z: 9545 };
 const fight = { name: 'Otherworldly being', hitpoints: 66, incomingHit: 5, meleeLevel: 45, minimumFood: 1 };
 const shark = /^shark$/i;
 
-export async function slayOtherworldlyBeings(ctx: ScriptContext) {
+export async function slayOtherworldlyBeings(ctx: ScriptContext, targetLevel?: number) {
     const { sdk, bot } = ctx;
     await sdk.waitForReady();
     const initial = sdk.getState();
@@ -102,6 +102,10 @@ export async function slayOtherworldlyBeings(ctx: ScriptContext) {
                 if (!result.success) throw new Error(`Unable to eat while waiting: ${result.message}`);
             }
             await sdk.waitForTicks(2);
+        }
+        if (targetLevel !== undefined && (sdk.getSkill('Slayer')?.baseLevel ?? 0) >= targetLevel) {
+            await walk(ctx, bank.x, bank.z, 2);
+            return;
         }
         task = await assignment();
         auditEvent('milestone', 'slayer-progress', { before, remaining: task.remaining, state: auditFrame(sdk.getState()) });

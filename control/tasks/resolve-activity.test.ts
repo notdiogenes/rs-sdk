@@ -115,13 +115,14 @@ test('mould recovery resumes the current Dwarf Cannon stage without disturbing q
     }
 });
 
-test('an unsupported bank provider fails before a checkpoint or bank close', async () => {
+test('a quest without an inline provider fails before a checkpoint or bank close', async () => {
     const f = fixture();
-    const goal = [{ type: 'level', skill: 'Fishing', level: 10 }] as const;
+    f.journal[7344] = 'not-started';
+    const goal = [{ type: 'quest', task: 'sheep-shearer' }] as const;
     expect(nextActivityRequirement(goal, f.state)?.task).toBeDefined();
     let checkpoints = 0;
     await expect(advanceBankedRequirement(f.ctx, goal, bank, async () => { checkpoints++; }))
-        .rejects.toThrow(/Fishing 10.*unavailable/);
+        .rejects.toThrow(/sheep-shearer.*unavailable/);
     expect(f.closes).toHaveLength(0);
     expect(checkpoints).toBe(0);
 });

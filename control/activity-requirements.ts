@@ -21,10 +21,13 @@ export function nextActivityRequirement(requirements: readonly Requirement[], st
         reserveIron?: number; available?: (task: ActivityId) => boolean;
         root?: ActivityId; failed?: readonly ActivityId[];
     } = {}) {
-    const step = resolver.next(requirements, state, available);
+    const eligible = (task: ActivityId) => !failed.includes(task) && (available?.(task) ?? true);
+    const step = resolver.next(requirements, state, eligible);
     function bind(work: NonNullable<typeof step>) {
-        const options = activity(work.task).provider === 'smithing' && work.finish.type === 'level'
-            ? { smithingGoal: { level: work.finish.level, reserveIron } } : undefined;
+        const source = activity(work.task);
+        const options = work.finish.type !== 'level' ? undefined
+            : source.provider === 'smithing' ? { smithingGoal: { level: work.finish.level, reserveIron } }
+            : source.script === 'train-skill.ts' ? { trainingLevel: work.finish.level } : undefined;
         return { ...work, inserted: true, ...(options && { options }) };
     }
     // A point quest can itself pay for part of a level requirement. Select

@@ -9,7 +9,6 @@ const essenceId = 1436;
 const bank = { x: 3185, z: 3436 };
 const airBank = { x: 3092, z: 3243 };
 const bodyLevel = 20;
-const goal = 99;
 const backpackSize = 28;
 // The client publishes integer XP. The hosted curve reaches level 20 at 3,105 XP.
 const level20Xp = 3105;
@@ -47,7 +46,7 @@ function inTemple(state: BotWorldState, rune: Rune) {
         && Math.floor(p.worldZ / 64) === rune.square.z;
 }
 
-export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckpoint) {
+export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckpoint, goal = 99) {
     const { bot, sdk } = ctx;
     reportTaskActivity('Preparing to craft runes');
     const current = () => {

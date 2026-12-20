@@ -36,7 +36,8 @@ function isStackable(name: string, count: number) {
 }
 
 export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCheckpoint,
-    goal: MeleeGoal | undefined = process.env.RS_ACTIVITY_MELEE_GOAL ? parseMeleeGoal(JSON.parse(process.env.RS_ACTIVITY_MELEE_GOAL)) : undefined) {
+    goal: MeleeGoal | undefined = process.env.RS_ACTIVITY_MELEE_GOAL ? parseMeleeGoal(JSON.parse(process.env.RS_ACTIVITY_MELEE_GOAL)) : undefined,
+    prayerLevel?: number) {
     const preference = meleeStylePreference(process.env.RS_ACTIVITY_MELEE_STYLE);
     const trainingGoal: MeleeGoal | undefined = goal ?? (preference ? { type: 'melee-levels', style: preference,
         levels: focus ? { [focus]: 99 } : {} } : undefined);
@@ -81,6 +82,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         const bones = sdk.getInventory().filter(item => /bones$/i.test(item.name));
         if (bones.length) reportTaskActivity('Burying bones');
         for (const bone of bones) {
+            if (prayerLevel !== undefined && goalReached()) return;
             const bury = bone.optionsWithIndex?.find(option => /^bury$/i.test(option.text));
             const sent = await sdk.sendUseItem(bone.slot, bury?.opIndex ?? 1);
             const observed = sent.success && await sdk.waitForCondition(s => !s.inventory.some(item => item.slot === bone.slot && item.id === bone.id), 4000).catch(() => null);
@@ -119,6 +121,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
 
     console.log('Starting cow training', stats().map(skill => [skill.name, skill.baseLevel, skill.experience]));
     function goalReached() {
+        if (prayerLevel !== undefined) return (sdk.getSkill('Prayer')?.baseLevel ?? 0) >= prayerLevel;
         if (!goal) return false;
         const state = sdk.getState();
         if (!state?.inGame || sdk.getStateAge() > 10_000) throw new Error('Waiting for fresh melee level data.');
@@ -209,8 +212,9 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         if (goalReached()) return;
         await equipBest();
         await buryBones();
+        if (prayerLevel !== undefined && goalReached()) return;
         const before = stats();
-        if (!goal && !planned && before.every(skill => skill.baseLevel >= 99)) {
+        if (prayerLevel === undefined && !goal && !planned && before.every(skill => skill.baseLevel >= 99)) {
             reportTaskActivity('Finishing melee training');
             console.log('Confirmed 99/99/99', before);
             auditEvent('milestone', 'combat-goal-reached');

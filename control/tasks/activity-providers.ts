@@ -3,6 +3,8 @@ import type { nextActivityRequirement } from '../activity-requirements';
 import type { Tile } from '../bank-locations';
 import { activity, type ActivityId, type PrerequisiteProvider } from '../dashboard-task-catalog';
 import { mineResources } from './mine-resources';
+import { druidicRitual } from './quests/druidic-ritual';
+import { trainSkill } from './skill-training';
 import { dwarfCannon } from './quests/dwarf-cannon';
 import { createSupplyResolver } from './supply-requirements';
 import type { TaskCheckpoint } from './update-checkpoint';
@@ -14,6 +16,13 @@ type Bind = (work: Work, returnTo?: Tile, checkpoint?: TaskCheckpoint) => Run | 
 // Only the task runtime imports gameplay handlers. Resolve arguments before
 // leaving the bank so an unsupported handoff cannot disturb the caller's kit.
 const providers: Record<PrerequisiteProvider, Bind> = {
+    skill({ task, finish }, _, checkpoint) {
+        if (finish.type !== 'level' || !activity(task).trains?.includes(finish.skill)) return;
+        return ctx => trainSkill(ctx, task, finish.skill, finish.level, checkpoint);
+    },
+    'druidic-ritual'({ finish }) {
+        if (finish.type === 'complete') return druidicRitual;
+    },
     mining({ task, finish }, returnTo, checkpoint) {
         if (finish.type !== 'level' || finish.skill !== 'Mining' || !returnTo) return;
         return ctx => mineResources(ctx, task, { level: finish.level, returnTo }, checkpoint);

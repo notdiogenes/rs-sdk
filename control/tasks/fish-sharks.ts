@@ -109,7 +109,10 @@ const guildActivity = activity === 'fish-sharks-guild' || activity === 'fish-sha
 
 export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
     checkpoint?: TaskCheckpoint, area: FishingArea = guildActivity ? 'guild' : 'catherby',
-    bankTarget = process.env.RS_ACTIVITY_BANK_TARGET ? Number(process.env.RS_ACTIVITY_BANK_TARGET) : undefined) {
+    bankTarget = process.env.RS_ACTIVITY_BANK_TARGET ? Number(process.env.RS_ACTIVITY_BANK_TARGET) : undefined,
+    goal?: { skill: 'Fishing' | 'Cooking'; level: number }) {
+    // An inline caller may itself have a bank target for another product.
+    if (goal) bankTarget = undefined;
     if (bankTarget !== undefined && (!Number.isSafeInteger(bankTarget) || bankTarget < 1 || bankTarget > 100_000)) {
         throw new Error('Choose a bank target between 1 and 100,000 sharks.');
     }
@@ -207,6 +210,10 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
     }
 
     async function finishAtBank() {
+        if (goal && (skill(current(), goal.skill)?.baseLevel ?? 0) >= goal.level) {
+            await requireAction('Close the bank', bot.closeBank());
+            return true;
+        }
         if (bankTarget === undefined) return false;
         const banked = bankedSharks(current());
         remaining = Math.max(0, bankTarget - banked);

@@ -11,7 +11,7 @@ const potion = /^prayer potion\([1-4]\)$/i;
 const shieldId = 1540;
 const overhead = PRAYER_INDICES.protect_from_melee;
 
-export async function slayBronzeDragons(ctx: ScriptContext) {
+export async function slayBronzeDragons(ctx: ScriptContext, targetLevel?: number) {
     const {sdk, bot} = ctx;
     await sdk.waitForReady();
     const initial = sdk.getState();
@@ -197,7 +197,7 @@ export async function slayBronzeDragons(ctx: ScriptContext) {
             const xp = sdk.getSkillXp('Slayer') ?? startXp;
             const kills = Math.floor((xp-startXp)/1220);
             if (kills > previousKills) { previousKills=kills; auditEvent('milestone','bronze-kill-credit',{kills,slayerXp:xp,state:auditFrame(s)}); }
-            if (kills >= assignment.remaining) { await escape(); break; }
+            if (kills >= assignment.remaining || (targetLevel !== undefined && (sdk.getSkill('Slayer')?.baseLevel ?? 0) >= targetLevel)) { await escape(); break; }
             const target = s.nearbyNpcs.find(n => n.id === 1590 && n.index === p.combat.targetIndex && n.hp !== 0)
                 ?? s.nearbyNpcs.filter(n=>n.id===1590 && n.hp!==0 && n.reachable!==false && !n.inCombat).sort((a,b)=>a.distance-b.distance)[0];
             if (target && (!p.combat.inCombat || p.combat.targetIndex !== target.index) && s.tick-lastAttackTick>=8) {
@@ -212,6 +212,7 @@ export async function slayBronzeDragons(ctx: ScriptContext) {
         auditEvent('milestone','bronze-progress',{...assignment,state:auditFrame(sdk.getState())});
         const bank = await bot.travelTo({x:3253,z:3420,level:0},{tolerance:3});
         if (!bank.success) throw new Error('Could not reach Varrock bank: '+bank.message);
+        if (targetLevel !== undefined && (sdk.getSkill('Slayer')?.baseLevel ?? 0) >= targetLevel) return;
         if (!assignment.remaining) { auditEvent('milestone','bronze-task-complete',{state:auditFrame(sdk.getState())}); return; }
     }
 }
