@@ -161,7 +161,7 @@ async function bank(session: Session, action: 'deposit' | 'withdraw', items: Com
     const withdraw = action === 'withdraw';
     const completed: string[] = [];
     try {
-        if (bankOnly) {
+        if (bankOnly && !sdk.getState()?.bank.isOpen) {
             const target = nearbyCommandBank(sdk.getState());
             if (!target) throw new BankHandoffLost('The bot is no longer at a nearby bank.');
             report('Opening the nearby bank.', session.name);
@@ -603,7 +603,8 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
                 if (!live.inGame || live.player?.isDead) throw new Error(`${name} is not ready in game.`);
                 if (bankOnly && !nearbyCommandBank(live)) throw new BankHandoffLost('The bot is no longer at a nearby bank.');
                 if (live.trade?.isOpen) throw new Error(`${name} already has an open trade.`);
-                if (!immediate && !isSafeTaskUpdateState(live, sdk.getStateAge())) throw new Error(`${name} is no longer at a safe point.`);
+                const allowOpenBank = !!browserBots?.has(name) && (command.action === 'withdraw' || command.action === 'deposit');
+                if (!immediate && !isSafeTaskUpdateState(live, sdk.getStateAge(), allowOpenBank)) throw new Error(`${name} is no longer at a safe point.`);
                 log(`Game client ready at ${position(live.player)}.`, name);
             }));
             for (const result of connected) if (result.status === 'rejected') throw result.reason;

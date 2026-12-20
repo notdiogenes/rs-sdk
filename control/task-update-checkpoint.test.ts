@@ -51,6 +51,23 @@ test('checks fresh, recovered and closed game state before offering an update', 
     }
 });
 
+test('only an explicitly allowed bank window can stay open during a safe handoff', () => {
+    const open = state();
+    open.modalOpen = open.bank.isOpen = open.interface.isOpen = true;
+    open.interface.interfaceId = 5292;
+    expect(isSafeTaskUpdateState(open, 100)).toBe(false);
+    expect(isSafeTaskUpdateState(open, 100, true)).toBe(true);
+    expect(isSafeTaskUpdateState(open, 3000, true)).toBe(false);
+    for (const key of ['dialog', 'shop', 'trade', 'ge'] as const) {
+        expect(isSafeTaskUpdateState({ ...open, [key]: { isOpen: true } }, 100, true)).toBe(false);
+    }
+    open.interface.interfaceId = 3559;
+    expect(isSafeTaskUpdateState(open, 100, true)).toBe(false);
+    open.interface.interfaceId = 5292;
+    open.player!.combat.inCombat = true;
+    expect(isSafeTaskUpdateState(open, 100, true)).toBe(false);
+});
+
 test('holds a checkpoint until commit and a newer game tick', async () => {
     const run = fixture();
     run.parent('request');

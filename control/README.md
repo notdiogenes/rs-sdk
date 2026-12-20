@@ -238,7 +238,8 @@ running activities to yield at a safe checkpoint and relaunches them afterward.
 Idle bots use the client they already have. If you are logged in through the
 SDK-enabled game browser, send a temporary command or choose a destination
 on **Fleet map** as usual. Fleet Desk automatically connects to your live
-session without a separate toggle. It checks each trade participant separately.
+session without a separate toggle. Deposits and withdrawals can use an
+already open bank in your browser. Fleet Desk checks each trade participant separately.
 **Stop action** and **Stop queue** release control without logging you out.
 An item transfer already sent to the game can still complete. Check the bank
 and backpacks before retrying an uncertain command. If the connected client
