@@ -7,17 +7,19 @@ if (!/^127\.0\.0\.1:\d+$/.test(SERVER ?? '') || !/^ws:\/\/127\.0\.0\.1:\d+$/.tes
 
 const result = await runScript(async ctx => {
     await ctx.sdk.waitForReady();
-    const goals = [
+    const replace = process.env.RS_BENCH_TOOL === '1';
+    const goals = replace ? [{ tool: 'pickaxe' }] as const : [
         { itemId: 453, quantity: 3, location: 'bank' },
         { itemId: 4, quantity: 1, location: 'inventory' },
     ] as const;
     if (await advanceItemRequirements(ctx, goals) !== 'inspect-bank') throw new Error('Expected an unknown bank');
     const opened = await ctx.bot.openBank();
     if (!opened.success) throw new Error(opened.message);
-    for (const expected of ['recheck', 'recheck', 'satisfied', 'satisfied']) {
+    const steps = replace ? ['recheck'] : ['recheck', 'recheck'];
+    for (const expected of [...steps, 'satisfied', 'satisfied']) {
         const actual = await advanceItemRequirements(ctx, goals);
         if (actual !== expected) throw new Error(`Expected ${expected}, got ${actual}`);
     }
-    await ctx.bot.closeBank();
+    if (ctx.sdk.isBankOpen()) await ctx.bot.closeBank();
 }, { printState: false });
 if (!result.success) process.exitCode = 1;

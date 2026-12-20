@@ -1,7 +1,9 @@
 import { planSteelGathering } from '../../sdk/production';
 import { miningResources } from '../../sdk/mining-resources';
+import { carriedMiningPickaxe, eligibleMiningPickaxes, miningPickaxes, selectMiningPickaxe } from '../../sdk/mining-tools';
+export { carriedMiningPickaxe, eligibleMiningPickaxes, miningPickaxes } from '../../sdk/mining-tools';
 import { resolveItemSupply } from './supply-sources';
-import { buyShopSupply } from './shop-supply';
+import { buyShopSupply, ShopSupplyError, type PurchaseFunding } from './shop-supply';
 import { ensureCoins } from './coin-supply';
 import { collectFlour } from './quests/flour';
 import { fillQuestWater, ensureWaterContainer } from './quests/quest-world-supplies';
@@ -35,15 +37,10 @@ const bronze = 2349;
 const copper = 436;
 const tin = 438;
 const bronzePickaxe = 1265;
-export const miningPickaxes = [
-    { id: 1275, level: 41, name: 'Rune pickaxe' }, { id: 1271, level: 31, name: 'Adamant pickaxe' },
-    { id: 1273, level: 21, name: 'Mithril pickaxe' }, { id: 1269, level: 6, name: 'Steel pickaxe' },
-    { id: 1267, level: 1, name: 'Iron pickaxe' }, { id: bronzePickaxe, level: 1, name: 'Bronze pickaxe' },
-] as const;
-
 type Supply = { item: number; count: number } | 'pickaxe' | 'dwarf-readiness';
 type Withdrawal = { id: number; name: string; count: number };
 type Options = {
+    funding?: PurchaseFunding;
     withdraw?: false | ((items: readonly Withdrawal[], slots: number, any?: boolean, visit?: QuestBankVisit) => Promise<void>);
     beforeTravel?: () => Promise<void>;
     checkpoint?: TaskCheckpoint;
@@ -80,17 +77,6 @@ const describePath = (path: RequirementPath<Supply>) => path.map(({ goal, source
 const dwarfCombat = 25;
 const dwarfHp = 16;
 const furnaces = [[3226, 3255], [3272, 3185], [2975, 3368]] as const;
-
-export function eligibleMiningPickaxes(state: BotWorldState) {
-    const mining = state.skills.find(skill => skill.name === 'Mining');
-    const level = mining?.level ?? mining?.baseLevel ?? 1;
-    return miningPickaxes.filter(pick => pick.level <= level);
-}
-
-export function carriedMiningPickaxe(state: BotWorldState) {
-    return eligibleMiningPickaxes(state).find(pick =>
-        state.inventory.some(entry => entry.id === pick.id) || state.equipment.some(entry => entry.id === pick.id));
-}
 
 export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) {
     let stock: ReadonlyMap<number, number> | undefined;
@@ -456,7 +442,14 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
                 const pickup = await bot.pickupItem(spawn);
                 if (!carriedMiningPickaxe(state())) throw new Error(pickup.message);
             } };
-            const purchase: Source = { id: 'bob', requires: [item(coins, 12)], work: () => buy(bronzePickaxe, 3231, 3203, /^Bob$/i, 0) };
+            const purchase: Source = { id: 'bob', work: async () => {
+                await options.beforeTravel?.();
+                await buyShopSupply(ctx, {
+                    id: 'bob', npc: /^Bob$/i, tile: [3231, 3203], itemId: bronzePickaxe,
+                }, () => remaining('pickaxe'), options.funding ?? {
+                    fund: target => ensureSupply(ctx, item(coins, target), options, bankState),
+                });
+            } };
             return [...banked, ground, purchase, dwarfDrop(bronzePickaxe, 1)];
         }
 
@@ -588,7 +581,7 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
                         if (error instanceof TaskUpdateAccepted) throw error;
                         state();
                         failure = {
-                            reason: error instanceof SupplySourceError ? error.reason : 'source-error',
+                            reason: error instanceof SupplySourceError || error instanceof ShopSupplyError ? error.reason : 'source-error',
                             message: error instanceof Error ? error.message : String(error),
                         };
                     }
@@ -654,14 +647,16 @@ function smithingState(ctx: ScriptContext) {
     return { current, count, leaveBank };
 }
 
-async function readyMiningTool(ctx: ScriptContext, bank: readonly { id: number; count: number }[],
-    checkpoint?: TaskCheckpoint, report?: SupplyReport) {
+export async function readyMiningTool(ctx: ScriptContext, bank: readonly { id: number; count: number }[],
+    checkpoint?: TaskCheckpoint, report?: SupplyReport, funding?: PurchaseFunding) {
     const { current, leaveBank } = smithingState(ctx);
-    const held = carriedMiningPickaxe(current());
-    if (held) report?.(held.id, 'carried', 1);
+    const choice = selectMiningPickaxe(current());
+    if (choice.source === 'inspect-bank') throw new Error('Inspect the bank before replacing a pickaxe.');
+    auditEvent('decision', 'mining-tool-source', { source: choice.source, itemId: choice.pickaxe?.id });
+    if (choice.source === 'held') report?.(choice.pickaxe.id, 'carried', 1);
     else {
         const resolver = createSupplyResolver(ctx, {
-            checkpoint, continuous: true, beforeTravel: leaveBank, onPickaxe: report,
+            checkpoint, continuous: true, beforeTravel: leaveBank, onPickaxe: report, funding,
             withdraw: (items, slots, any, visit) => prepareQuestStep(ctx, {
                 ...visit, bank: 'nearest', keep: /.*/, slots, withdrawAny: any, withdraw: items,
             }),
@@ -670,6 +665,7 @@ async function readyMiningTool(ctx: ScriptContext, bank: readonly { id: number; 
         await resolver.ensureMiningPickaxe();
     }
     await leaveBank();
+    if (!carriedMiningPickaxe(current())) throw new Error('No eligible pickaxe after bank handoff.');
 }
 
 /** Acquire only the ore missing from a verified bank snapshot. Caller rechecks bank before use. */
@@ -688,12 +684,13 @@ export async function gatherSteelDeficit(ctx: ScriptContext, bars: number, bank:
 /** Targets are amounts to carry, including any ore already in the bag. */
 export async function gatherOreDeficits(ctx: ScriptContext,
     ores: readonly { id: number; ore: 'iron' | 'coal'; target: number }[],
-    bank: readonly { id: number; count: number }[], report: SupplyReport, checkpoint?: TaskCheckpoint) {
+    bank: readonly { id: number; count: number }[], report: SupplyReport, checkpoint?: TaskCheckpoint,
+    funding?: PurchaseFunding) {
     const { current, count } = smithingState(ctx);
     if (ores.every(o => count(o.id) >= o.target)) return true;
     const level = current().skills.find(skill => skill.name === 'Mining')?.level ?? 0;
     if (ores.some(o => count(o.id) < o.target && level < miningResources[o.ore].level)) return false;
-    await readyMiningTool(ctx, bank, checkpoint, report);
+    await readyMiningTool(ctx, bank, checkpoint, report, funding);
     for (const { id, target, ore } of ores) {
         if (count(id) >= target) continue;
         const result = await resolveItemSupply(ctx, {
@@ -715,26 +712,18 @@ export async function gatherOreDeficits(ctx: ScriptContext,
 }
 
 /** A replacement is free during delivery. Trading requires completed Dwarf Cannon. */
-export async function ensureSmithingMould(ctx: ScriptContext, report: SupplyReport, checkpoint?: TaskCheckpoint,
-    resumeQuest?: () => Promise<void>) {
+export async function ensureSmithingMould(ctx: ScriptContext, report: SupplyReport, checkpoint: TaskCheckpoint | undefined,
+    resumeQuest: () => Promise<void>, funding: PurchaseFunding) {
     const { current, count, leaveBank } = smithingState(ctx);
     const status = current().questJournal?.[7356];
     if (count(4)) return true;
     if (status !== 'complete' && status !== 'in-progress') return false;
-    if (status === 'complete' && !count(coins)) {
-        const row = current().bank.items.find(item => item.id === coins && item.count > 0);
-        if (row) {
-            const taken = await ctx.bot.withdrawItem(row, 1, { asNote: false });
-            if (!count(coins)) throw new Error(taken.message);
-        }
-    }
     await leaveBank();
     if (status === 'in-progress') {
         const text = await journalText(ctx, 7356, /^Dwarf Cannon$/i);
         if (!/He gave me an ammo mould and notes/i.test(text)) {
             // Earlier stages belong to the bespoke controller. Reinspect stock
             // before buying anything after its journal-confirmed completion.
-            if (!resumeQuest) return false;
             await checkpoint?.();
             await resumeQuest();
             return current().questJournal?.[7356] === 'complete';
@@ -757,9 +746,7 @@ export async function ensureSmithingMould(ctx: ScriptContext, report: SupplyRepo
             { id: 'shop', unavailable: () => status !== 'complete' ? 'Dwarf Cannon incomplete' : undefined,
                 acquire: () => buyShopSupply(ctx, {
                     id: 'shop', itemId: 4, npc: /^Nulodion$/i, tile: [3012, 3453], tolerance: 1,
-                }, () => Math.max(0, 1 - count(4)), {
-                    fund: async cost => { await ensureCoins(ctx, cost, { bank: 'nearest', keep: /.*/ }); },
-                }) },
+                }, () => Math.max(0, 1 - count(4)), funding) },
         ],
     });
     if (result.source) report(4, result.source, result.count);

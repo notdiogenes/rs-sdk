@@ -1,4 +1,5 @@
-export { resolveItemRequirements, type ItemRequirement, type ItemPlan, type ItemAcquisition } from './item-requirements';
+export { selectMiningPickaxe, eligibleMiningPickaxes, carriedMiningPickaxe, miningPickaxes } from './mining-tools';
+export { resolveItemRequirements, coinRequirement, type SupplyGoal, type ItemRequirement, type ItemPlan, type ItemAcquisition } from './item-requirements';
 export { createActivityResolver, type ActivityRequirement, type ActivityProvider, type ActivityStep } from './activity-requirements';
 export { nextRequirement, type RequirementSource, type RequirementPath } from './requirements';
 export { resolveProductionGoal, planProductionBatch, planSteelGathering, productionLevels, productionOutput,

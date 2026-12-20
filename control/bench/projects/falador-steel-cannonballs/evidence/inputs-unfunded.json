@@ -1,0 +1,92 @@
+{
+  "case": "unfunded",
+  "tickMs": 100,
+  "melee": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 99,
+    "Hitpoints": 99
+  },
+  "seed": {
+    "position": {
+      "x": 3012,
+      "z": 3355,
+      "level": 0
+    },
+    "skills": {
+      "Smithing": 35,
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [],
+    "bank": [
+      {
+        "id": 2353,
+        "count": 1
+      }
+    ],
+    "equipment": [],
+    "varps": {
+      "0": 11
+    }
+  },
+  "plan": {
+    "step": "acquire",
+    "provider": "ammo-mould",
+    "deficits": [
+      {
+        "itemId": 4,
+        "carried": 0,
+        "banked": 0,
+        "missing": 1
+      }
+    ],
+    "prerequisites": []
+  },
+  "proof": {
+    "npc": 209,
+    "coinsSpent": 1,
+    "bought": 4,
+    "clickTick": 621,
+    "tick": 623,
+    "coinsAtShop": 3,
+    "quoteTick": 621,
+    "funding": {
+      "tick": 376,
+      "count": 3,
+      "npc": 1,
+      "bankAttempt": "failed"
+    },
+    "goal": {
+      "step": "acquire",
+      "provider": "coins",
+      "deficits": [
+        {
+          "itemId": 995,
+          "carried": 0,
+          "banked": 0,
+          "missing": 1
+        }
+      ],
+      "prerequisites": []
+    }
+  },
+  "loadTick": 755,
+  "reloaded": {
+    "bag": {
+      "2353": 1,
+      "4": 1
+    },
+    "worn": {},
+    "bank": {
+      "995": 2
+    },
+    "tile": [
+      3011,
+      3355,
+      0
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import { selectMiningPickaxe } from './mining-tools';
 import { miningResources } from './mining-resources';
 import type { BotWorldState } from './types';
 
@@ -7,10 +8,18 @@ export type ItemRequirement = {
     location: 'available' | 'bank' | 'inventory';
 };
 
+export type SupplyGoal = ItemRequirement | { tool: 'pickaxe' };
+export const coins = 995;
+export function coinRequirement(target: number): ItemRequirement {
+    return { itemId: coins, quantity: target, location: 'inventory' };
+}
+
 type Stack = { id: number; count: number };
 type ItemState = {
     inventory: readonly Stack[];
     bank?: { isOpen: boolean; items: readonly Stack[] };
+    skills?: BotWorldState['skills'];
+    equipment?: BotWorldState['equipment'];
     questJournal?: BotWorldState['questJournal'];
 };
 
@@ -20,11 +29,12 @@ export type ItemPrerequisite =
 
 export const ammoMould = 4;
 type Ore = 'iron' | 'coal';
-type Source = { provider: 'mine'; ore: Ore } | { provider: 'ammo-mould' };
+type Source = { provider: 'mine'; ore: Ore } | { provider: 'ammo-mould' | 'coins' };
 const sources = new Map<number, Source>([
     [miningResources.iron.items[0], { provider: 'mine', ore: 'iron' }],
     [miningResources.coal.items[0], { provider: 'mine', ore: 'coal' }],
     [ammoMould, { provider: 'ammo-mould' }],
+    [coins, { provider: 'coins' }],
 ]);
 
 export type ItemDeficit = {
@@ -37,6 +47,8 @@ export type ItemDeficit = {
 export type ItemAcquisition = { prerequisites: ItemPrerequisite[] } & (
     | { provider: 'mine'; deficits: (ItemDeficit & { ore: Ore })[] }
     | { provider: 'ammo-mould'; deficits: [ItemDeficit] }
+    | { provider: 'coins'; deficits: [ItemDeficit] }
+    | { provider: 'pickaxe'; deficits: [] }
 );
 
 export type ItemPlan =
@@ -51,10 +63,21 @@ export function itemCount(items: readonly Stack[], itemId: number) {
 
 /** Resolve the next action from one snapshot. Coalesce missing ores into
  * one trip. After each action the caller must inspect the original goals again. */
-export function resolveItemRequirements(goals: readonly ItemRequirement[], state: ItemState): ItemPlan {
+export function resolveItemRequirements(goals: readonly SupplyGoal[], state: ItemState): ItemPlan {
     const ores: (ItemDeficit & { ore: Ore })[] = [];
     const seen = new Set<number>();
-    for (const { itemId, quantity, location } of goals) {
+    for (const goal of goals) {
+        if ('tool' in goal) {
+            if (!state.skills || !state.equipment) throw new Error('Waiting for skills and equipment before choosing a pickaxe.');
+            const selection = selectMiningPickaxe({ ...state, skills: state.skills, equipment: state.equipment });
+            if (selection.source === 'held') continue;
+            if (selection.source === 'inspect-bank') return { step: 'inspect-bank' };
+            if (selection.source === 'bank') {
+                return { step: 'transfer', itemId: selection.pickaxe.id, to: 'inventory', quantity: 1 };
+            }
+            return { step: 'acquire', provider: 'pickaxe', deficits: [], prerequisites: [] };
+        }
+        const { itemId, quantity, location } = goal;
         if (!Number.isSafeInteger(itemId) || itemId < 0 || !Number.isSafeInteger(quantity) || quantity < 1) {
             throw new RangeError('An item goal needs a valid item ID and positive quantity.');
         }
@@ -78,6 +101,14 @@ export function resolveItemRequirements(goals: readonly ItemRequirement[], state
             continue;
         }
         if (ores.length) break;
+        if (source.provider === 'coins') {
+            // Spendable balance is an inventory target. Draw down partial bank
+            // stock before earning, then observe the new balance on the next pass.
+            if (location === 'inventory' && banked > 0) {
+                return { step: 'transfer', itemId, to: 'inventory', quantity: banked };
+            }
+            return { step: 'acquire', provider: 'coins', deficits: [deficit], prerequisites: [] };
+        }
         if (quantity !== 1) throw new Error('The ammo mould provider supplies one reusable tool.');
         // A quest in progress may already permit free replacement. Its journal
         // text must be checked before deciding whether to resume or reclaim.

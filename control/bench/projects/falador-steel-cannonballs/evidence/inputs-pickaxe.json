@@ -1,0 +1,52 @@
+{
+  "case": "pickaxe",
+  "tickMs": 100,
+  "melee": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 99,
+    "Hitpoints": 99
+  },
+  "seed": {
+    "position": {
+      "x": 3092,
+      "z": 3243,
+      "level": 0
+    },
+    "skills": {
+      "Smithing": 30,
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [],
+    "bank": [],
+    "equipment": [],
+    "varps": {}
+  },
+  "plan": {
+    "step": "acquire",
+    "provider": "pickaxe",
+    "deficits": [],
+    "prerequisites": []
+  },
+  "pickup": {
+    "x": 3229,
+    "z": 3223,
+    "itemId": 1265
+  },
+  "pickupTick": 275,
+  "reloaded": {
+    "bag": {
+      "1265": 1
+    },
+    "worn": {},
+    "bank": {},
+    "tile": [
+      3229,
+      3223,
+      2
+    ]
+  }
+}

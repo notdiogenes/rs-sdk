@@ -1,8 +1,9 @@
 import { expect, spyOn, test } from 'bun:test';
-import { resolveItemRequirements, resolveProductionGoal, type ItemRequirement } from '../../sdk/index';
+import { coinRequirement, selectMiningPickaxe, resolveItemRequirements, resolveProductionGoal, type ItemRequirement } from '../../sdk/index';
 import type { BotWorldState } from '../../sdk/types';
 import type { ScriptContext } from '../../sdk/runner';
-import { advanceItemRequirements } from './item-providers';
+import * as coinSupply from './coin-supply';
+import { advanceItemRequirements, fundPurchase } from './item-providers';
 import * as supply from './supply-requirements';
 
 const iron = 440, coal = 453, mould = 4;
@@ -134,9 +135,9 @@ test('a provider reply without a tool or a journal transition cannot confirm a m
 
 test('a satisfied item needs no registered source and a real shortage names the missing quantity', () => {
     const { state } = fixture();
-    state.bank.items = [stack(995, 2)];
-    expect(resolveItemRequirements([need(995, 2)], state)).toEqual({ step: 'satisfied' });
-    expect(() => resolveItemRequirements([need(995, 5)], state)).toThrow(/995.*missing 3 of 5/);
+    state.bank.items = [stack(9999, 2)];
+    expect(resolveItemRequirements([need(9999, 2)], state)).toEqual({ step: 'satisfied' });
+    expect(() => resolveItemRequirements([need(9999, 5)], state)).toThrow(/9999.*missing 3 of 5/);
     expect(() => resolveItemRequirements([need(coal, 0)], state)).toThrow('positive quantity');
 });
 
@@ -160,4 +161,153 @@ test('drained Mining does not spend a bank action or attempt an inaccessible roc
     state.skills[0]!.level = 29;
     expect(await advanceItemRequirements(ctx, [need(coal)])).toBe('blocked');
     expect(state.bank.isOpen).toBe(true);
+});
+
+const tool = [{ tool: 'pickaxe' }] as const;
+
+test('supply trips keep a usable equipped or carried pickaxe while Mining can upgrade at an open bank', () => {
+    const { state } = fixture();
+    state.equipment = [stack(1265)];
+    state.bank.items = [stack(1275)];
+    expect(resolveItemRequirements(tool, state)).toEqual({ step: 'satisfied' });
+    expect(selectMiningPickaxe(state, 'upgrade')).toMatchObject({ source: 'bank', pickaxe: { id: 1275 } });
+    state.inventory = state.equipment;
+    state.equipment = [];
+    state.bank.isOpen = false;
+    expect(resolveItemRequirements(tool, state)).toEqual({ step: 'satisfied' });
+    state.inventory = [];
+    expect(resolveItemRequirements(tool, state)).toEqual({ step: 'inspect-bank' });
+});
+
+test('an unusable tool cannot mask the need to withdraw one eligible pickaxe', async () => {
+    const { state, ctx } = fixture();
+    state.skills[0]!.level = 6;
+    state.equipment = [stack(1275)];
+    state.bank.items = [stack(1273), stack(1269, 2), stack(1265)];
+    Object.assign(ctx.bot, { withdrawItem: async (row: { id: number; count: number }, n: number, opts: { asNote: boolean }) => {
+        expect([row.id, n, opts.asNote]).toEqual([1269, 1, false]);
+        state.inventory.push(stack(row.id));
+        row.count--;
+        return { success: true };
+    } });
+    expect(await advanceItemRequirements(ctx, tool)).toBe('recheck');
+    expect(await advanceItemRequirements(ctx, tool)).toBe('satisfied');
+    expect(state.bank.items[1]!.count).toBe(1);
+});
+
+test('replacement hands off to the shared pickaxe handler and requires a usable tool on return', async () => {
+    const { state, ctx } = fixture();
+    const replace = spyOn(supply, 'readyMiningTool').mockResolvedValue(undefined);
+    try {
+        await expect(advanceItemRequirements(ctx, tool)).rejects.toThrow('No eligible pickaxe');
+        replace.mockImplementation(async () => { state.inventory.push(stack(1265)); });
+        expect(await advanceItemRequirements(ctx, tool)).toBe('recheck');
+        expect(await advanceItemRequirements(ctx, tool)).toBe('satisfied');
+        expect(replace).toHaveBeenCalledTimes(2);
+    } finally {
+        replace.mockRestore();
+    }
+});
+
+test('funding combines a partial bank withdrawal with only the remaining shortfall', async () => {
+    const { ctx, state } = fixture();
+    state.inventory = [stack(995, 2)];
+    state.bank.items = [stack(995, 3)];
+    Object.assign(ctx.bot, {
+        withdrawItem: async (_: unknown, n: number) => {
+            expect(n).toBe(3);
+            state.bank.items = [];
+            state.inventory[0]!.count += n;
+        },
+        closeBank: async () => { state.bank.isOpen = false; },
+    });
+    const earn = spyOn(coinSupply, 'ensureCoins').mockImplementation(async (_, target) => {
+        expect([target, target - state.inventory[0]!.count]).toEqual([7, 2]);
+        state.inventory[0]!.count = target;
+    });
+    try {
+        await fundPurchase(ctx, 7);
+        expect(state.bank.isOpen).toBe(false);
+        await fundPurchase(ctx, 7);
+        expect(earn).toHaveBeenCalledTimes(1);
+        expect(await advanceItemRequirements(ctx, [coinRequirement(7)])).toBe('satisfied');
+    } finally {
+        earn.mockRestore();
+    }
+});
+
+test('banked coins credited to total ownership cannot also fund the shortfall', async () => {
+    const { ctx, state } = fixture();
+    state.inventory = [stack(995, 2)];
+    state.bank.items = [stack(995, 6)];
+    Object.assign(ctx.bot, { closeBank: async () => { state.bank.isOpen = false; } });
+    const earn = spyOn(coinSupply, 'ensureCoins').mockImplementation(async (_, target, _bank, _spots, options) => {
+        expect(options?.unavailable?.has('bank')).toBe(true);
+        expect(target).toBe(4);
+        state.inventory[0]!.count = target;
+    });
+    try {
+        const goal = [need(995, 10)];
+        expect(await advanceItemRequirements(ctx, goal)).toBe('recheck');
+        state.bank.isOpen = true;
+        expect(await advanceItemRequirements(ctx, goal)).toBe('satisfied');
+        expect(state.bank.items[0]!.count).toBe(6);
+    } finally {
+        earn.mockRestore();
+    }
+});
+
+test('a missing castle spawn falls back to Bob at the observed price and protects the parent reserve', async () => {
+    const { ctx, state } = fixture();
+    state.inventory = [stack(995, 5)];
+    state.bank.items = [stack(995, 10)];
+    const row = { id: 1265, count: 3, buyPrice: 7 };
+    const actions: string[] = [];
+    const ok = { success: true, message: 'ok' };
+    state.shop = { isOpen: false, shopItems: [row] } as unknown as BotWorldState['shop'];
+    Object.assign(ctx.sdk, {
+        scanGroundItems: async () => [],
+        isBankOpen: () => state.bank.isOpen,
+        getNearbyNpcs: () => [],
+    });
+    Object.assign(ctx.bot, {
+        closeBank: async () => { state.bank.isOpen = false; return ok; },
+        openBank: async () => { state.bank.isOpen = true; return ok; },
+        travelTo: async (tile: { x: number; z: number; level: number }) => {
+            Object.assign(state.player!, { worldX: tile.x, worldZ: tile.z, level: tile.level });
+            return ok;
+        },
+        openShop: async () => { actions.push('quote'); state.shop.isOpen = true; return ok; },
+        closeShop: async () => { state.shop.isOpen = false; return ok; },
+        withdrawItem: async (_: unknown, n: number) => {
+            actions.push('withdraw ' + n);
+            state.inventory[0]!.count += n;
+            state.bank.items[0]!.count -= n;
+            return ok;
+        },
+        buyFromShop: async () => {
+            actions.push('buy');
+            state.inventory[0]!.count -= row.buyPrice;
+            state.inventory.push(stack(1265));
+            return ok;
+        },
+    });
+    expect(await advanceItemRequirements(ctx, tool, { reserveCoins: 2 })).toBe('recheck');
+    expect(actions).toEqual(['quote', 'withdraw 4', 'quote', 'buy']);
+    expect([state.inventory[0]!.count, state.bank.items[0]!.count]).toEqual([2, 6]);
+    expect(await advanceItemRequirements(ctx, tool)).toBe('satisfied');
+});
+
+test('failed funding and invalid reserves stop before an unverified payment', async () => {
+    const { ctx, state } = fixture();
+    const earn = spyOn(coinSupply, 'ensureCoins').mockResolvedValue(undefined);
+    try {
+        await expect(fundPurchase(ctx, 1)).rejects.toThrow('No item gain from coins');
+        expect(earn).toHaveBeenCalledTimes(1);
+        state.bank.items = [stack(995, 10)];
+        await expect(advanceItemRequirements(ctx, [need(mould)], { reserveCoins: -2 })).rejects.toThrow('coin reserve');
+        await expect(fundPurchase(ctx, NaN)).rejects.toThrow('funding target');
+    } finally {
+        earn.mockRestore();
+    }
 });

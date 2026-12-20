@@ -8,7 +8,8 @@ import { TaskUpdateAccepted, withTaskUpdateCheckpoints, type TaskCheckpoint } fr
 import type { BotWorldState, InventoryItem, NearbyLoc } from '../../sdk/types';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { reportBankStockTarget } from './bank-stock';
-import { eligibleMiningPickaxes, ensureMiningPickaxe } from './supply-requirements';
+import { ensureMiningPickaxe } from './supply-requirements';
+import { carriesPickaxe, eligibleMiningPickaxes, selectMiningPickaxe } from '../../sdk/mining-tools';
 import { fishingGuildBank, guildLadder, inMiningGuild, miningBanks, miningDistance,
     miningResources, miningSelection, miningSiteBanks, localMiningSite, miningSiteByName,
     rankMiningSites, type MiningSite, type Tile } from '../mining-routes';
@@ -43,9 +44,6 @@ const skill = (state: BotWorldState) => state.skills.find(entry => entry.name ==
 const miningLevelUp = (state: BotWorldState) => state.dialog?.isOpen &&
     /advanced a mining level|your mining level is now/i.test(state.dialog.text ?? '');
 const fishingLevel = (state: BotWorldState) => state.skills.find(entry => entry.name === 'Fishing')?.level ?? 0;
-const carriesPickaxe = (state: BotWorldState, id: number) =>
-    state.inventory.some(item => item.id === id) || state.equipment.some(item => item.id === id);
-
 class MiningSuppliesError extends Error {}
 
 export async function mineResources({ bot, sdk }: ScriptContext, task = process.env.RS_ACTIVITY ?? 'mine-iron-bank',
@@ -224,8 +222,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         }
     }
 
-    const bestPickaxe = (state: BotWorldState) => availablePickaxes(state)
-        .find(id => carriesPickaxe(state, id) || state.bank.items.some(item => item.id === id));
+    const bestPickaxe = (state: BotWorldState) => selectMiningPickaxe(state, 'upgrade').pickaxe?.id;
 
     async function readyPickaxe(id: number | undefined) {
         if (id === undefined) throw new MiningSuppliesError(`Could not find ${pickaxeName} in the backpack, equipment, or bank.`);

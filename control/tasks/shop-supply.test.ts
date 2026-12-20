@@ -80,3 +80,20 @@ test('distinguishes an absent shop row, zero stock, and a quote over the limit b
         expect(data.shopOpen).toBe(false);
     }
 });
+
+test('a purchase funds the current quote plus the parent reserve and leaves that reserve intact', async () => {
+    const { ctx, data, buys } = fixture(8);
+    data.coins = 3;
+    const targets: number[] = [];
+    const receipt = await buyShopSupply(ctx, merchant, () => 1, {
+        reserveCoins: 2, fund: async target => {
+            expect(data.shopOpen).toBe(false);
+            targets.push(target);
+            data.coins = target;
+        },
+    });
+    expect(targets).toEqual([4]);
+    expect(buys).toEqual([1]);
+    expect([receipt.coinsSpent, data.coins]).toEqual([2, 2]);
+    await expect(buyShopSupply(ctx, merchant, () => 1, { reserveCoins: -1 })).rejects.toThrow('Invalid shop coin reserve');
+});

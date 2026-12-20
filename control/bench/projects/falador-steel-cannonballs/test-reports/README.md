@@ -105,3 +105,26 @@ done
 ```
 
 The [focused tests](../../../../tasks/supply-items.test.ts) also cover closed and stale bank snapshots, partial gains, delayed bank counts, drained Mining and unverified provider replies. These checks do not qualify the full production campaign.
+
+## Pickaxes and purchase funding
+
+The [item planner](../../../../../sdk/item-requirements.ts) selects a usable pickaxe or a coin transfer from current stock. The [controller](../../../../tasks/item-providers.ts) rechecks the result before the parent continues. These checks use 99 Attack, Strength, Defence and Hitpoints and a 100 ms local tick. Each row links to the initial stock and reloaded result.
+
+| Starting point | Observed action | After reload |
+| --- | --- | --- |
+| [Draynor bank, no tool](../evidence/inputs-pickaxe.json) | Picked up one bronze pickaxe at Lumbridge Castle. Two repeat requests were satisfied. | One carried pickaxe, empty bank |
+| [Partial steel supplies](../evidence/inputs-ores.json) | Used the banked pickaxe and mined one iron and three coal | Two iron and four coal carried, pickaxe banked |
+| [No coins after Dwarf Cannon](../evidence/inputs-unfunded.json) | Quoted one coin, requested one, earned three from a citizen and bought one mould | One mould and one bar carried, two coins banked |
+| [One banked coin](../evidence/inputs-shop.json) | Withdrew one coin and purchased one mould without earning | One mould and one bar carried, empty bank |
+| [Delivery notes carried](../evidence/inputs-replacement.json) | Obtained the mould without buying or earning | One mould and one bar carried, notes banked |
+| [Split storage](../evidence/inputs-storage.json) | Deposited coal and withdrew a mould once each | Three coal banked, one coal and one mould carried |
+
+The [provider tests](../../../../tasks/supply-items.test.ts) simulate Bob’s fallback with a seven-coin quote. Five carried coins and a two-coin reserve require a withdrawal of four. The [shop tests](../../../../tasks/shop-supply.test.ts) also check rejected quotes and the balance after a purchase. These checks end at the affected handoffs.
+
+Use the [local setup](../README.md) and select the affected cases.
+
+```sh
+for goal in pickaxe ores unfunded shop replacement storage; do
+    python3 control/bench/projects/falador-steel-cannonballs/item_handoffs.py "$goal" || exit 1
+done
+```

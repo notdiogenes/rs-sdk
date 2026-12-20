@@ -32,9 +32,14 @@ type PurchaseReceipt = {
     message: string;
 };
 
-type PurchaseOptions = {
+export type PurchaseFunding = {
     /** Called with the total balance needed after the shop closes. */
-    fund?: (targetCoins: number) => Promise<void>;
+    fund: (targetCoins: number) => Promise<void>;
+    /** Leave this much of the carried balance available to the parent goal. */
+    reserveCoins?: number;
+};
+
+type PurchaseOptions = Partial<PurchaseFunding> & {
     /** Limit the order using the observed unit price. The receipt records the actual spend. */
     budget?: number;
     maxUnitPrice?: number;
@@ -47,7 +52,7 @@ const noPurchase: PurchaseReceipt = {
 };
 
 export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit: () => number,
-    { fund, budget, maxUnitPrice, auditFamily, onPurchase }: PurchaseOptions = {}): Promise<PurchaseReceipt> {
+    { fund, budget, reserveCoins = 0, maxUnitPrice, auditFamily, onPurchase }: PurchaseOptions = {}): Promise<PurchaseReceipt> {
     const { sdk, bot } = ctx;
     const { id: source, itemId } = shop;
     const life = sdk.getState()?.player?.lifeId;
@@ -70,7 +75,7 @@ export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit
         return quantity;
     }
 
-    for (const [name, value] of [['budget', budget], ['unit price limit', maxUnitPrice]] as const) {
+    for (const [name, value] of [['budget', budget], ['unit price limit', maxUnitPrice], ['coin reserve', reserveCoins]] as const) {
         if (value !== undefined && (!Number.isSafeInteger(value) || value < 0)) throw new Error('Invalid shop ' + name);
     }
 
@@ -121,7 +126,7 @@ export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit
             if (!capacity) throw new ShopSupplyError('no-space', 'No space for ' + itemId);
             const available = Math.min(requested, row.count, capacity, Math.floor((budget ?? Infinity) / price));
             if (available < 1) throw new ShopSupplyError('price-limit', 'Budget is insufficient to buy ' + itemId);
-            const quantity = Math.min(available, Math.floor(coins / price));
+            const quantity = Math.min(available, Math.floor((coins - reserveCoins) / price));
             if (quantity > 0) {
                 const stock = row.count;
                 const bought = await bot.buyFromShop(row, quantity);
@@ -139,7 +144,7 @@ export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit
                 onPurchase?.(receipt);
                 return receipt;
             }
-            cost = available * price;
+            cost = available * price + reserveCoins;
         } finally {
             await close();
         }
