@@ -1,24 +1,26 @@
 import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import { itemCount } from '../../sdk/item-requirements';
-import { nextStrikeStep, runeEssence, runeMysteriesJournal, strikeRunes, type StrikeStep } from '../../sdk/strike-runes';
+import { nextStrikeStep, runeEssence, runeMysteriesJournal, strikeRunes } from '../../sdk/strike-runes';
+import { castCost, lawTalisman, nextMagicStep, strikesLeft, type MagicStep } from '../../sdk/magic-training';
+import { bankLocations } from '../bank-locations';
+import { craftLawRunes } from './craft-law-runes';
 import type { ScriptContext } from '../../sdk/runner';
 import { depositArtisanSurplus, withArtisanBank } from './artisan-bank';
 import { craftRuneBatch, leaveStrikeTemple } from './craft-body-runes';
 import { mineResources } from './mine-resources';
-import { resumeQuestRequirement } from './resolve-activity';
-import { lootFromNpc, openNearestQuestBank, travel } from './quests/shared';
+import { advanceBankedRequirement, resumeQuestRequirement } from './resolve-activity';
+import { lootFromNpc, openNearestQuestBank, talkAt, travel } from './quests/shared';
 import type { TaskCheckpoint } from './update-checkpoint';
 
 const { air, mind } = strikeRunes;
-const wizardDrops = {
-    air: { id: air.rune, item: /^air rune$/i },
-    mind: { id: mind.rune, item: /^mind rune$/i },
-    'mind-talisman': { id: mind.talisman, item: /^mind talisman$/i },
+const talismanSources = {
+    'air-talisman': { id: air.talisman, item: /^air talisman$/i, npc: /^goblin$/i, x: 3246, z: 3245 },
+    'mind-talisman': { id: mind.talisman, item: /^mind talisman$/i, npc: /^wizard$/i, x: 3111, z: 3166 },
 };
 
 /** Use only from a checkpoint where the backpack may be banked. */
-export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskCheckpoint) {
+export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskCheckpoint, magicGoal?: number) {
     const { sdk, bot } = ctx;
     const life = sdk.getState()?.player?.lifeId;
     const current = () => {
@@ -40,19 +42,23 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
         if (held(id) < quantity) throw new Error('Runecraft withdrawal unconfirmed. ' + transfer.message);
     }
 
-    async function prepare(): Promise<StrikeStep> {
-        let step: StrikeStep | undefined;
-        await withArtisanBank(ctx, 'Wind Strike supplies', () => openNearestQuestBank(ctx), async () => {
+    async function prepare(): Promise<MagicStep> {
+        let step: MagicStep | undefined;
+        await withArtisanBank(ctx, 'Magic supplies', () => openNearestQuestBank(ctx), async () => {
             const s = current();
-            const plan = nextStrikeStep(s);
+            const plan = magicGoal === undefined ? nextStrikeStep(s) : nextMagicStep(s, magicGoal);
             step = plan;
             auditEvent('decision', 'strike-rune-source', { source: plan.kind, plan });
-            if (plan.kind === 'ready') {
-                const want = [air.rune, mind.rune].map(id => ({
-                    id, count: Math.min(50, held(id) + itemCount(s.bank.items, id)),
+            if (plan.kind === 'law-quest') {
+                await advanceBankedRequirement(ctx, [{ type: 'quest', task: 'troll-stronghold' }], bankLocations.draynor, checkpoint);
+            } else if (plan.kind === 'ready' || plan.kind === 'teleport') {
+                const costs = plan.kind === 'teleport' ? castCost(s, plan.spell)
+                    : [{ obj: air.rune, count: 1 }, { obj: mind.rune, count: 1 }];
+                const want = costs.map(({ obj: id, count }) => ({
+                    id, count: Math.min(50 * count, held(id) + itemCount(s.bank.items, id)),
                 }));
                 if (28 - s.inventory.length < want.filter(item => !held(item.id)).length)
-                    await depositArtisanSurplus(ctx, id => id === air.rune || id === mind.rune ? Infinity : 0);
+                    await depositArtisanSurplus(ctx, id => want.some(item => item.id === id) ? Infinity : 0);
                 for (const item of want) await load(item.id, item.count);
             } else if (plan.kind === 'craft') {
                 const { talisman } = strikeRunes[plan.rune];
@@ -60,15 +66,8 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
                 await load(talisman, 1);
                 await load(runeEssence, plan.essence);
                 if (held(runeEssence) !== plan.essence) throw new Error('Unexpected essence load before crafting.');
-            } else if (plan.kind === 'drops') {
-                // Return to the bank with the talisman before loading an altar batch.
-                if (plan.target === 'mind-talisman') {
-                    await depositArtisanSurplus(ctx, () => 0);
-                    return;
-                }
-                await depositArtisanSurplus(ctx, id => id === air.rune || id === mind.rune ? Infinity : 0);
-                const other = plan.target === 'air' ? mind.rune : air.rune;
-                if (!held(other) && itemCount(current().bank.items, other)) await load(other, Math.min(50, itemCount(current().bank.items, other)));
+            } else if (plan.kind === 'drops' || plan.kind === 'reclaim-law') {
+                await depositArtisanSurplus(ctx, () => 0);
             }
         });
         if (!step || step.kind === 'inspect') throw new Error('No live bank observation for rune supplies.');
@@ -77,14 +76,30 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
 
     current();
     await leaveStrikeTemple(ctx);
-    while (!ready()) {
+    if (ready() && (magicGoal === undefined || (current().skills.find(s => s.name === 'Magic')?.baseLevel ?? 1) < 25)) return;
+    for (;;) {
         await checkpoint?.();
-        if (ready()) break;
+        if (magicGoal !== undefined && current().skills.some(s => s.name === 'Magic' && s.baseLevel >= magicGoal)) return;
         const plan = await prepare();
         current();
         switch (plan.kind) {
             case 'ready':
                 if (!ready()) throw new Error('Could not load both strike runes.');
+                return;
+            case 'teleport':
+                if (!castCost(current(), plan.spell).every(r => held(r.obj) >= r.count))
+                    throw new Error('Missing runes for ' + plan.spell);
+                return plan.spell;
+            case 'law-quest':
+                break; // One verified journal or skill effect. Recheck the reward before reclaiming.
+            case 'reclaim-law':
+                await travel(ctx, 2919, 3576);
+                await talkAt(ctx, 2919, 3576, /^dunstan$/i, [/another law talisman/i, /^nothing, thanks/i]);
+                if (!held(lawTalisman)) throw new Error('Dunstan did not replace the Law talisman.');
+                break;
+            case 'law-batch':
+                await craftLawRunes(ctx, checkpoint, plan.essence);
+                if (!held(563)) throw new Error('No Law runes after the Entrana batch.');
                 break;
             case 'quest':
                 await resumeQuestRequirement(ctx, 'rune-mysteries');
@@ -99,14 +114,18 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
                 if (!held(strikeRunes[plan.rune].rune)) throw new Error('Missing crafted ' + plan.rune + ' runes.');
                 break;
             case 'drops': {
-                const { id, item } = wizardDrops[plan.target];
-                await travel(ctx, 3111, 3166, 2);
-                await lootFromNpc(ctx, item, /^wizard$/i, 3111, 3166, 1, {
-                    itemId: id, renewOnAttack: plan.target === 'mind-talisman',
-                    stop: () => held(id) > 0, beforeAttack: checkpoint,
+                const { id, item, npc, x, z } = talismanSources[plan.target];
+                const wizard = plan.target === 'mind-talisman';
+                // The hunt starts with an empty pack and no banked Mind runes.
+                const enough = () => wizard && magicGoal !== undefined && held(mind.rune) >= strikesLeft(current(), magicGoal);
+                await travel(ctx, x, z, 2);
+                await lootFromNpc(ctx, item, npc, x, z, 1, {
+                    itemId: id, renewOnAttack: true, extraItemId: wizard ? mind.rune : undefined,
+                    stop: () => held(id) > 0 || enough(), beforeAttack: checkpoint,
                 });
-                if (!held(id)) throw new Error('No verified Wizard drop for ' + plan.target + '.');
-                auditEvent('milestone', 'strike-wizard-drop', { itemId: id, count: held(id) });
+                if (!held(id) && !enough()) throw new Error('No verified drop for ' + plan.target + '.');
+                auditEvent('milestone', 'magic-talisman-hunt', { target: plan.target, talismans: held(id),
+                    mindRunes: held(mind.rune) });
                 break;
             }
         }

@@ -1,7 +1,13 @@
 import { afterEach, expect, mock, spyOn, test } from 'bun:test';
+import { nextMagicStep, strikesLeft } from '../../sdk/magic-training';
+import { skillXpForLevel } from '../../sdk/production';
 import { nextStrikeStep } from '../../sdk/strike-runes';
 import type { BankItem, BotWorldState, InventoryItem } from '../../sdk/types';
 import type { ScriptContext } from '../../sdk/runner';
+import * as plateau from './quests/death-plateau';
+import * as troll from './quests/troll-stronghold';
+import * as agility from './train-agility-gnome';
+import * as law from './craft-law-runes';
 import * as mining from './mine-resources';
 import * as craft from './craft-body-runes';
 import * as quest from './quests/rune-mysteries';
@@ -102,19 +108,39 @@ test('quest reward, mining, Air level gain and Mind production return a usable p
     expect(state.inventory).toEqual(expect.arrayContaining([stack(556, 13), stack(558, 13)]));
 });
 
-test('Wizard rune fallbacks stay separate from the reusable Mind talisman goal', () => {
+test('recover the Air talisman after Rune Mysteries even when only the Mind level gate needs Air', () => {
     const { state, rc } = setup(1);
-    expect(nextStrikeStep(state)).toEqual({ kind: 'drops', target: 'air' });
+    expect(nextStrikeStep(state)).toEqual({ kind: 'drops', target: 'air-talisman' });
     state.inventory.push(stack(556));
+    expect(nextStrikeStep(state)).toEqual({ kind: 'drops', target: 'air-talisman' });
+    rc.baseLevel = 2;
     expect(nextStrikeStep(state)).toEqual({ kind: 'drops', target: 'mind-talisman' });
     state.bank.items.push(stack(1448));
-    expect(nextStrikeStep(state)).toEqual({ kind: 'drops', target: 'mind' });
-    rc.baseLevel = 2;
     expect(nextStrikeStep(state)).toEqual({ kind: 'mine', target: 1 });
 });
 
-test('a dry Wizard streak and loose Mind runes cannot end the talisman hunt, then the altar reuses it', async () => {
+test('Goblin replacement hands off to Air crafting without starting the completed quest again', async () => {
+    const { state, resolver } = setup(1);
+    state.bank.items = [stack(558), stack(1436)];
+    spyOn(shared, 'travel').mockResolvedValue(undefined);
+    spyOn(shared, 'lootFromNpc').mockImplementation(async (_, item, monster, _x, _z, _count, options) => {
+        expect(monster.test('Goblin')).toBeTrue();
+        expect(item.test('Air talisman')).toBeTrue();
+        expect(options?.itemId).toBe(1438);
+        state.inventory.push(stack(1438));
+    });
+    spyOn(craft, 'craftRuneBatch').mockImplementation(async (_, kind) => {
+        expect(kind).toBe('air');
+        expect(state.inventory).toEqual([stack(1438), stack(1436)]);
+        state.inventory = [stack(1438), stack(556)];
+    });
+    await resolver.ensureStrikeRunes();
+    expect(state.inventory).toEqual(expect.arrayContaining([stack(556), stack(558)]));
+});
+
+test('a 40-fight Wizard hunt collects partial Mind drops, keeps hunting and reuses the talisman', async () => {
     const { ctx, state, resolver } = setup(2);
+    state.skills.push({ name: 'Magic', level: 1, baseLevel: 1, experience: 0 });
     state.bank.items = [stack(556, 3), stack(1436, 6)];
     Object.assign(state.player!, { worldX: 3111, worldZ: 3166, level: 0, combat: { inCombat: false } });
     const go = spyOn(shared, 'travel').mockResolvedValue(undefined);
@@ -125,7 +151,7 @@ test('a dry Wizard streak and loose Mind runes cannot end the talisman hunt, the
     const talisman = { id: 1448, name: 'Mind talisman' };
     Object.assign(ctx.sdk, {
         getNearbyNpcs: () => [wizard],
-        scanGroundItems: async () => attacks >= 40 ? [runes, talisman] : attacks ? [runes] : [],
+        scanGroundItems: async () => attacks >= 40 ? [talisman] : attacks && !taken.length ? [runes] : [],
         waitForCondition: async () => state,
         waitForTicks: async () => {},
     });
@@ -147,9 +173,13 @@ test('a dry Wizard streak and loose Mind runes cannot end the talisman hunt, the
         expect(state.inventory).toEqual([stack(1448), stack(1436, 3)]);
         state.inventory = [stack(1448), stack(558, 3)];
     });
-    await resolver.ensureStrikeRunes();
+    await resolver.ensureStrikeRunes(40);
     expect(attacks).toBe(40);
-    expect(taken).toEqual([1448]);
+    expect(taken).toEqual([558, 1448]);
+    expect(state.inventory).toEqual(expect.arrayContaining([stack(556, 3), stack(558), stack(1448)]));
+    // Use the loose runes first, then craft from the talisman without another hunt.
+    state.inventory = state.inventory.filter(i => i.id !== 558);
+    await resolver.ensureStrikeRunes(40);
     expect(state.inventory).toEqual(expect.arrayContaining([stack(556, 3), stack(558, 3)]));
     expect(state.bank.items).toEqual([stack(1436, 3)]);
     // Bank the reusable tool and spend the Mind stack before the next request.
@@ -168,7 +198,7 @@ test('a Wizard hunt cannot report success with only dropped runes or in a new li
         state.inventory.push(stack(558));
         expect(options?.stop?.()).toBeFalse();
     });
-    await expect(resolver.ensureStrikeRunes()).rejects.toThrow('No verified Wizard drop');
+    await expect(resolver.ensureStrikeRunes()).rejects.toThrow('No verified drop');
     state.inventory = [];
     loot.mockImplementation(async () => {
         state.player!.lifeId++;
@@ -261,4 +291,127 @@ test.each([
     expect(exits).toEqual([portal]);
     expect(open).not.toHaveBeenCalled();
     expect(state.inventory).toEqual([stack(556), stack(558)]);
+});
+
+function magicFixture(level: number, rc = 2) {
+    const f = setup(rc);
+    f.state.skills.push({ name: 'Magic', baseLevel: level, level, experience: skillXpForLevel(level) });
+    f.state.equipment = [];
+    return f;
+}
+
+test('a small Wizard drop covers a short Magic goal and avoids talisman and altar work', async () => {
+    const { state, resolver } = magicFixture(1);
+    state.bank.items = [stack(556, 3), stack(1436, 4)];
+    expect(strikesLeft(state, 2)).toBe(1);
+    spyOn(shared, 'travel').mockResolvedValue(undefined);
+    spyOn(shared, 'lootFromNpc').mockImplementation(async (_, _item, _npc, _x, _z, _count, options) => {
+        expect(options?.extraItemId).toBe(558);
+        expect(options?.stop?.()).toBeFalse();
+        state.inventory.push(stack(558, 5));
+        expect(options?.stop?.()).toBeTrue();
+    });
+    const altar = spyOn(craft, 'craftRuneBatch');
+    await resolver.ensureStrikeRunes(2);
+    expect(altar).not.toHaveBeenCalled();
+    expect(state.inventory).toEqual(expect.arrayContaining([stack(556, 3), stack(558, 5)]));
+});
+
+test.each([[25, 'varrock'], [31, 'lumbridge'], [37, 'falador'], [45, 'camelot']] as const)(
+    'Magic %i can use stocked %s teleports with no quest journal', async (level, spell) => {
+        const { state, resolver } = magicFixture(level);
+        state.questJournal = {};
+        state.bank.items = [stack(554), stack(555), stack(556, 5), stack(557), stack(563)];
+        expect(await resolver.ensureStrikeRunes(level + 1)).toBe(spell);
+        expect(state.inventory.some(i => i.id === 563)).toBeTrue();
+        expect(state.bank.isOpen).toBeFalse();
+    });
+
+test('Camelot uses a wielded Air staff, buys nothing and respects the base Magic gate', () => {
+    const { state } = magicFixture(44);
+    state.skills.find(s => s.name === 'Magic')!.level = 45;
+    state.equipment = [stack(1381)] as unknown as BotWorldState['equipment'];
+    state.inventory = [stack(563), stack(556), stack(558)];
+    expect(nextMagicStep(state, 46)).toEqual({ kind: 'ready' });
+    state.skills.find(s => s.name === 'Magic')!.baseLevel = 45;
+    expect(nextMagicStep(state, 46)).toEqual({ kind: 'teleport', spell: 'camelot' });
+});
+
+test('short goals skip a Law unlock, long goals reuse Air training and recheck the Runecraft gate', () => {
+    const { state, rc } = magicFixture(45);
+    state.questJournal![191] = 'not-started';
+    state.bank.items = [stack(556, 5)];
+    expect(nextMagicStep(state, 46)).toEqual({ kind: 'drops', target: 'mind-talisman' });
+    expect(nextMagicStep(state, 99)).toEqual({ kind: 'law-quest' });
+    state.questJournal![191] = 'complete';
+    expect(nextMagicStep(state, 99)).toEqual({ kind: 'reclaim-law' });
+    state.bank.items.push(stack(1458), stack(1438));
+    expect(nextMagicStep(state, 99)).toEqual({ kind: 'mine', target: 27 });
+    state.bank.items.push(stack(1436, 50));
+    expect(nextMagicStep(state, 99)).toEqual({ kind: 'craft', rune: 'air', essence: 27 });
+    rc.baseLevel = 54;
+    expect(nextMagicStep(state, 46)).toEqual({ kind: 'law-batch', essence: 2 });
+    state.bank.items.push(stack(563, 2));
+    expect(nextMagicStep(state, 46)).toEqual({ kind: 'teleport', spell: 'camelot' });
+    state.bank.items.shift();
+    expect(nextMagicStep(state, 46)).toEqual({ kind: 'craft', rune: 'air', essence: 2 });
+});
+
+test.each([{ done: false }, { done: true }])('Magic resumes after Law prerequisites, Death Plateau complete = $done', async ({ done }) => {
+    const { state, resolver } = magicFixture(45, 54);
+    const journal = state.questJournal!;
+    journal[8438] = done ? 'complete' : 'not-started';
+    journal[191] = 'not-started';
+    const skill = { name: 'Agility', level: 1, baseLevel: 1, experience: 0 };
+    state.skills.push(skill);
+    state.bank.items = [stack(556, 10), stack(1436, 2)];
+    const order: string[] = [];
+    spyOn(plateau, 'deathPlateau').mockImplementation(async () => {
+        order.push('plateau');
+        journal[8438] = 'complete';
+    });
+    spyOn(agility, 'trainAgility').mockImplementation(async (_, target) => {
+        expect(target).toBe(15);
+        order.push('agility');
+        skill.level = skill.baseLevel = target;
+    });
+    spyOn(troll, 'trollStronghold').mockImplementation(async () => {
+        expect(state.bank.isOpen).toBeFalse();
+        order.push('troll');
+        journal[191] = 'complete';
+        state.inventory.push(stack(1458));
+    });
+    spyOn(law, 'craftLawRunes').mockImplementation(async (_, _checkpoint, batch) => {
+        expect(batch).toBe(2);
+        order.push('entrana');
+        state.bank.items = [stack(556, 10)];
+        state.inventory = [stack(1458), stack(563, 2)];
+    });
+    expect(await resolver.ensureStrikeRunes(99)).toBe('camelot');
+    expect(order).toEqual([...(done ? [] : ['plateau']), 'agility', 'troll', 'entrana']);
+    expect(state.bank.isOpen).toBeFalse();
+});
+
+test('a missing quest effect blocks the next Magic leg', async () => {
+    const { state, resolver } = magicFixture(45, 54);
+    Object.assign(state.questJournal!, { 8438: 'not-started', 191: 'not-started' });
+    spyOn(plateau, 'deathPlateau').mockResolvedValue(undefined);
+    const trollQuest = spyOn(troll, 'trollStronghold');
+    await expect(resolver.ensureStrikeRunes(99)).rejects.toThrow('Could not verify');
+    expect(trollQuest).not.toHaveBeenCalled();
+});
+
+test('non-members training excludes Camelot and its Law unlock even for long goals', () => {
+    const previous = process.env.NODE_MEMBERS;
+    try {
+        process.env.NODE_MEMBERS = 'false';
+        const { state } = magicFixture(45);
+        state.bank.items = [stack(556, 5), stack(563), stack(555)];
+        expect(nextMagicStep(state, 99)).toEqual({ kind: 'teleport', spell: 'falador' });
+        state.bank.items = [stack(556, 5)];
+        expect(nextMagicStep(state, 99)).toEqual({ kind: 'drops', target: 'mind-talisman' });
+    } finally {
+        if (previous === undefined) delete process.env.NODE_MEMBERS;
+        else process.env.NODE_MEMBERS = previous;
+    }
 });

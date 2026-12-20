@@ -6,7 +6,7 @@ Resume from [#216](https://github.com/notdiogenes/rs-sdk/issues/216) on [feature
 
 ## Results on 2026-12-20
 
-[Magic supply results and replays](test-reports/I02.md) cover essence mining, both altars, the Mind ruins warning and Wizard drops. Use `--runes two-essence` for the shortest two-altar check.
+[Magic supply results and replays](test-reports/I02.md) cover essence mining, Air, Mind and Law crafting, lost talismans, Wizard rune drops and Camelot teleports. Use `--runes two-essence` for the shortest two-altar check.
 
 The [controller tests](../../../tasks/skill-training.test.ts) check coverage of all 20 Fleet Desk skills. For the five additions they compare direct and inserted work, reject boosted levels and resume a 50-coal target with its original mining site. The plan manager test uses a simulated backend to check that Slayer exits before the next task starts. [239 checks passed across 14 files](https://github.com/notdiogenes/rs-sdk/issues/216#issuecomment-7889683541).
 

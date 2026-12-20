@@ -40,7 +40,7 @@ def stat(state, skill):
 
 def exercise(game, case, initial):
     skill = skill_for(case)
-    start = SEEDS[skill][2]
+    start = case['fixture'].get('start', SEEDS[skill][2])
     require(all(stat(initial, key)['baseLevel'] == 99 for key in MELEE)
             and initial['player']['hp'] == 99, 'Expected healthy maxed melee')
     require(stat(initial, skill)['baseLevel'] == start, 'Unexpected starting level')

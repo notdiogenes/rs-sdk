@@ -5,7 +5,7 @@ import { PRAYER_INDICES } from '../../../sdk/types';
 import { crossAt, hasItem, leaveTenzingHut, openTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questSkill, withQuestProtection } from './quest-combat';
 import { continueDialog, prepareQuestStep, questPhase, readQuest, talk, travel as travelToDestination, waitForQuestJournal, type QuestContext } from './shared';
-import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
+import { executeToolkitQuest, runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { crossingPrayerPoints, crossThrowerTrolls, missilePrayerLevel, prayerPotion } from './troll-stronghold-pass';
 
 const journal = 191;
@@ -319,7 +319,7 @@ async function prepareDeparture(ctx: QuestContext) {
     await readyBoots(ctx, true);
 }
 
-await runToolkitQuest('Troll Stronghold', journal, async ctx => {
+async function stagesForQuest(ctx: QuestContext) {
     if (ctx.sdk.getDialog()?.isOpen) {
         const closed = await ctx.sdk.sendCloseModal();
         if (!closed.success) throw new Error(closed.message);
@@ -384,4 +384,10 @@ await runToolkitQuest('Troll Stronghold', journal, async ctx => {
     }
     await travel(ctx, [2919, 3576]);
     await talk(ctx, /^dunstan$/i, doneTalking);
-}, null);
+}
+
+export function trollStronghold(ctx: QuestContext) {
+    return executeToolkitQuest(ctx, 'Troll Stronghold', journal, stagesForQuest);
+}
+
+if (import.meta.main) await runToolkitQuest('Troll Stronghold', journal, stagesForQuest, null);

@@ -12,7 +12,9 @@
     "control/bench/projects/bronze-dragon-slayer/suite.json",
     "control/bench/projects/slay-otherworldly-beings/suite.json",
     "server/content/scripts/skill_runecraft/configs/runecraft.dbrow",
-    "server/content/scripts/drop tables/scripts/wizard.rs2"
+    "server/content/scripts/drop tables/scripts/wizard.rs2",
+    "server/content/scripts/drop tables/scripts/goblin.rs2",
+    "server/content/scripts/skill_magic/configs/magic_spells.dbrow"
   ],
   "checksumFiles": [
     "sdk/training-supplies.ts",
@@ -29,7 +31,14 @@
     "control/tasks/craft-body-runes.ts",
     "control/tasks/mine-resources.ts",
     "control/tasks/quests/rune-mysteries.ts",
-    "control/tasks/quests/shared.ts"
+    "control/tasks/quests/shared.ts",
+    "sdk/magic-training.ts",
+    "sdk/production.ts",
+    "sdk/navgrid/teleports.ts",
+    "control/tasks/craft-law-runes.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/quests/death-plateau.ts",
+    "control/tasks/quests/troll-stronghold.ts"
   ],
   "itemFallbacks": [
     {
@@ -100,13 +109,6 @@
           "requires": "Air talisman and rune essence",
           "fault": "Remove carried and higher ranked sources for Air rune",
           "case": "item-556-altar"
-        },
-        {
-          "id": "wizard",
-          "behavior": "wizard",
-          "requires": "Wizard drop when the Air talisman is missing",
-          "fault": "Remove carried and higher ranked sources for Air rune",
-          "case": "item-556-wizard"
         }
       ]
     },
@@ -137,7 +139,7 @@
         {
           "id": "wizard",
           "behavior": "wizard",
-          "requires": "Air runes and a Mind talisman, but Runecraft 1 with no Air talisman after Rune Mysteries",
+          "requires": "Pick up loose Mind runes while hunting the Mind talisman. End the hunt early if the remaining Magic goal is covered.",
           "fault": "Remove carried and higher ranked sources for Mind rune",
           "case": "item-558-wizard"
         }
@@ -192,6 +194,13 @@
           "requires": "Rune Mysteries completion reward before first mining trip",
           "fault": "Remove carried and higher ranked sources for Air talisman",
           "case": "item-1438-quest"
+        },
+        {
+          "id": "goblin",
+          "behavior": "goblin",
+          "requires": "Rune Mysteries complete, no Air talisman and Air crafting required",
+          "fault": "Remove carried and higher ranked sources for Air talisman",
+          "case": "item-1438-goblin"
         }
       ]
     },
@@ -215,9 +224,125 @@
         {
           "id": "wizard",
           "behavior": "wizard",
-          "requires": "Keep hunting Wizards through rune drops until item 1448 is held, then recheck essence and craft Mind runes at Runecraft 2 or higher",
+          "requires": "Hunt Wizards until item 1448 is held or Mind runes cover the remaining goal. Keep partial stacks for casting.",
           "fault": "Remove carried and higher ranked sources for Mind talisman",
           "case": "item-1448-wizard"
+        }
+      ]
+    },
+    {
+      "cohort": "magic",
+      "itemId": 563,
+      "item": "Law rune",
+      "count": 1,
+      "resolver": "strike-runes",
+      "limits": "Use existing stock first. No automatic rune purchases.",
+      "handoff": "Observe Law rune before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Law rune stock",
+          "fault": "Remove carried and higher ranked sources for Law rune",
+          "case": "item-563-bank"
+        },
+        {
+          "id": "altar",
+          "behavior": "altar",
+          "requires": "Camelot training with Runecraft 54, Law talisman and rune essence",
+          "fault": "Remove carried and higher ranked sources for Law rune",
+          "case": "item-563-altar"
+        }
+      ]
+    },
+    {
+      "cohort": "magic",
+      "itemId": 1458,
+      "item": "Law talisman",
+      "count": 1,
+      "resolver": "strike-runes",
+      "limits": "Use existing stock first. No automatic rune purchases.",
+      "handoff": "Observe Law talisman before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Law talisman stock",
+          "fault": "Remove carried and higher ranked sources for Law talisman",
+          "case": "item-1458-bank"
+        },
+        {
+          "id": "quest",
+          "behavior": "quest",
+          "requires": "Death Plateau, Agility 15 and Troll Stronghold for the Law talisman reward",
+          "fault": "Remove carried and higher ranked sources for Law talisman",
+          "case": "item-1458-quest"
+        },
+        {
+          "id": "dunstan",
+          "behavior": "dunstan",
+          "requires": "Troll Stronghold complete, Law talisman missing",
+          "fault": "Remove carried and higher ranked sources for Law talisman",
+          "case": "item-1458-dunstan"
+        }
+      ]
+    },
+    {
+      "cohort": "magic",
+      "itemId": 554,
+      "item": "Fire rune",
+      "count": 1,
+      "resolver": "strike-runes",
+      "limits": "Use existing stock first. No automatic rune purchases.",
+      "handoff": "Observe Fire rune before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Fire rune stock",
+          "fault": "Remove carried and higher ranked sources for Fire rune",
+          "case": "item-554-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "magic",
+      "itemId": 555,
+      "item": "Water rune",
+      "count": 1,
+      "resolver": "strike-runes",
+      "limits": "Use existing stock first. No automatic rune purchases.",
+      "handoff": "Observe Water rune before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Water rune stock",
+          "fault": "Remove carried and higher ranked sources for Water rune",
+          "case": "item-555-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "magic",
+      "itemId": 557,
+      "item": "Earth rune",
+      "count": 1,
+      "resolver": "strike-runes",
+      "limits": "Use existing stock first. No automatic rune purchases.",
+      "handoff": "Observe Earth rune before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Earth rune stock",
+          "fault": "Remove carried and higher ranked sources for Earth rune",
+          "case": "item-557-bank"
         }
       ]
     },
@@ -925,21 +1050,6 @@
           ]
         },
         {
-          "id": "item-556-wizard",
-          "outcome": "pass",
-          "fixture": null,
-          "scenarios": [
-            "I02"
-          ],
-          "checks": [
-            "source-wizard",
-            "required-items"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
           "id": "item-558-bank",
           "outcome": "pass",
           "fixture": null,
@@ -1045,6 +1155,21 @@
           ]
         },
         {
+          "id": "item-1438-goblin",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-goblin",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
           "id": "item-1448-bank",
           "outcome": "pass",
           "fixture": null,
@@ -1068,6 +1193,126 @@
           ],
           "checks": [
             "source-wizard",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-563-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-563-altar",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-altar",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1458-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1458-quest",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-quest",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1458-dunstan",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-dunstan",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-554-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-555-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-557-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
             "required-items"
           ],
           "reloadChecks": [

@@ -12,4 +12,6 @@ The [fixture](../adapter.py) starts with maxed melee. The setup includes 20 air 
 
 The [supply planner](../../../../../sdk/strike-runes.ts) checks stock, uses essence, and requests Rune Mysteries and mining when needed. The [gameplay checks](../evidence/strike-runes.json) record the failed first approach to the Mind altar and the verified recovery. The [Wizard replay](../evidence/strike-runes.json#L726) confirmed acquisition of the reusable Mind talisman, crafting at the altar, a Wind Strike cast and persistence after reload.
 
+[Automatic method selection](../test-reports/I02.md#automatic-magic-training) covers lost talismans, Wizard rune stacks and teleport training. The [local game results](../evidence/magic-methods.json) record the two-cast Camelot checkpoint with banked runes, a Law altar trip and a Dunstan replacement.
+
 [Replay instructions](../README.md#replay) · [Pending scenarios and transitions](../suite.json)

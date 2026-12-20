@@ -21,6 +21,12 @@ const providers: Record<PrerequisiteProvider, Bind> = {
         if (finish.type !== 'level' || !activity(task).trains?.includes(finish.skill)) return;
         return ctx => trainSkill(ctx, task, finish.skill, finish.level, checkpoint);
     },
+    'death-plateau'({ finish }) {
+        if (finish.type === 'complete') return async ctx => (await import('./quests/death-plateau')).deathPlateau(ctx);
+    },
+    'troll-stronghold'({ finish }) {
+        if (finish.type === 'complete') return async ctx => (await import('./quests/troll-stronghold')).trollStronghold(ctx);
+    },
     'rune-mysteries'({ finish }) {
         if (finish.type === 'complete') return runeMysteries;
     },

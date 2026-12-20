@@ -225,3 +225,31 @@ test('plan manager waits for Slayer to leave combat before starting the original
         rmSync(dir, { recursive: true, force: true });
     }
 }, 32_000);
+
+test.each(['no-xp', 'no-cost', 'wrong-tile', 'confirmed'])('Camelot checks a new cast at the landing tile (%s)', async effect => {
+    const { ctx, state, skill } = fixture();
+    state.bank.isOpen = false;
+    Object.assign(state.player!, { worldX: 2757, worldZ: 3478 });
+    Object.assign(skill('Magic'), { baseLevel: 45, level: 45, experience: 24000 });
+    state.inventory = [{ id: 556, count: 5 }, { id: 563, count: 1 }] as BotWorldState['inventory'];
+    let clicks = 0;
+    Object.assign(ctx.sdk, {
+        sendClickComponent: async (id: number) => {
+            expect(id).toBe(1174);
+            expect(++clicks).toBe(1);
+            return { success: true };
+        },
+        waitForCondition: async (check: (s: BotWorldState) => boolean) => {
+            expect(check(state)).toBeFalse();
+            if (effect !== 'no-cost') state.inventory = [];
+            if (effect !== 'no-xp') Object.assign(skill('Magic'), { level: 46, baseLevel: 46, experience: 25387 });
+            if (effect === 'wrong-tile') state.player!.worldX += 10;
+            expect(check(state)).toBe(effect === 'confirmed');
+        },
+        waitForTicks: async () => {},
+    });
+    const run = trainSkill(ctx, 'train-magic', 'Magic', 46);
+    if (effect === 'confirmed') await run;
+    else await expect(run).rejects.toThrow('did not confirm');
+    expect(clicks).toBe(1);
+});

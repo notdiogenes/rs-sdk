@@ -15,7 +15,7 @@ export type StrikeStep =
     | { kind: 'ready' | 'inspect' | 'quest' }
     | { kind: 'mine'; target: number }
     | { kind: 'craft'; rune: StrikeRune; essence: number }
-    | { kind: 'drops'; target: StrikeRune | 'mind-talisman' };
+    | { kind: 'drops'; target: 'air-talisman' | 'mind-talisman' };
 
 /** Replan one step from observed stock. Thirteen pairs fit in one mining trip.
  * A single existing pair is sufficient to resume casting immediately. */
@@ -33,12 +33,7 @@ export function nextStrikeStep(state: BotWorldState): StrikeStep {
     const unlocked = state.questJournal?.[runeMysteriesJournal] === 'complete';
     const essence = owns(runeEssence);
     if (!unlocked && (!essence || (rune === 'air' && !owns(air.talisman)))) return { kind: 'quest' };
-    if (!owns(strikeRunes[rune].talisman)) {
-        if (!a) return { kind: 'drops', target: 'air' };
-        if (!owns(mind.talisman)) return { kind: 'drops', target: 'mind-talisman' };
-        // Runecraft 1 with no Air talisman after Rune Mysteries cannot yet craft Mind.
-        return { kind: 'drops', target: 'mind' };
-    }
+    if (!owns(strikeRunes[rune].talisman)) return { kind: 'drops', target: rune === 'air' ? 'air-talisman' : 'mind-talisman' };
     const pairs = Math.min(13, a || m || 13);
     const cost = (key: StrikeRune) => Math.ceil(pairs / (1 + Math.floor(level / strikeRunes[key].multiplier)));
     const airCost = !a ? cost('air') : bootstrap ? 1 : 0;

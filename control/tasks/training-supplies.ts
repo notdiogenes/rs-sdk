@@ -2,6 +2,8 @@ import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import { itemCount } from '../../sdk/item-requirements';
 import type { ScriptContext } from '../../sdk/runner';
+import { castCost, eligibleTeleports, stockedTeleport } from '../../sdk/magic-training';
+import { teleportById } from '../../sdk/navgrid/teleports';
 import { Spells } from '../../sdk/spells';
 import { nextGuamStep, slayerTrainer, trainingItems as ids } from '../../sdk/training-supplies';
 import type { BotWorldState } from '../../sdk/types';
@@ -106,11 +108,39 @@ export async function trainAdditionalSkill(ctx: ScriptContext, skill: Skill, lev
     }
 
     let atPen = false;
+    let lastTier: string | undefined;
+
+    async function teleport(spell: string) {
+        const { label, spellCom, landing, scatter } = teleportById(spell)!;
+        const before = stat().experience;
+        const costs = castCost(current(), spell).map(r => ({ ...r, before: held(r.obj) }));
+        const life = current().player!.lifeId;
+        reportTaskActivity('Training Magic with ' + label);
+        const sent = await sdk.sendClickComponent(spellCom!);
+        if (!sent.success) throw new Error(label + ': ' + sent.message);
+        // The player can already be inside the landing area. Require a new cast.
+        const landed = (s: BotWorldState) => s.player?.level === landing.level &&
+            Math.max(Math.abs(s.player.worldX - landing.x), Math.abs(s.player.worldZ - landing.z)) <= scatter &&
+            stat(s).experience > before && costs.every(r => itemCount(s.inventory, r.obj) <= r.before - r.count);
+        await sdk.waitForCondition(s => !s.inGame || !s.player || s.player.isDead ||
+            s.player.lifeId !== life || landed(s), 12_000);
+        if (!landed(current())) throw new Error(label + ' did not confirm the landing, rune use and Magic XP.');
+        await progress(before);
+        auditEvent('milestone', 'magic-training-teleport', { spell, xp: stat().experience - before });
+        // Spell XP is granted before the animation and movement finish.
+        await sdk.waitForTicks(4);
+    }
     const rejected = new Map<number, number>();
     async function magic() {
-        if (!atPen || !held(ids.air) || !held(ids.mind)) {
+        const tier = eligibleTeleports(current())[0]?.id;
+        if (!atPen || !held(ids.air) || !held(ids.mind) || tier !== lastTier) {
             atPen = false;
-            await createSupplyResolver(ctx, { checkpoint }).ensureStrikeRunes();
+            const carried = stockedTeleport(current());
+            const spell = carried && (lastTier === tier || carried.id === tier) ? carried.id :
+                await createSupplyResolver(ctx, { checkpoint }).ensureStrikeRunes(level);
+            lastTier = tier;
+            if (stat().baseLevel >= level) return;
+            if (spell) return teleport(spell);
         }
         if (!held(ids.air) || !held(ids.mind)) throw new Error('Wind Strike needs air and mind runes.');
         if (!atPen) {

@@ -1,4 +1,5 @@
 import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
+import { lawBatch, lawLevel, lawTalisman as talismanId } from '../../sdk/magic-training';
 import type { ScriptContext } from '../../sdk/runner';
 import type { BotWorldState, InventoryItem } from '../../sdk/types';
 import { bankLocations, type Tile } from '../bank-locations';
@@ -9,9 +10,7 @@ import { restockRunecraftSupply } from './runecrafting-supplies';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
 const essenceId = 1436;
-const talismanId = 1458;
 const lawRuneId = 563;
-const lawLevel = 54;
 const backpackSize = 28;
 const bank = bankLocations.draynor;
 const ruins = { x: 2858, z: 3380, id: 2459 };
@@ -38,7 +37,9 @@ function inLawTemple(state: BotWorldState) {
     return !!p && p.level === 0 && Math.floor(p.worldX / 64) === 38 && Math.floor(p.worldZ / 64) === 75;
 }
 
-export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpoint) {
+export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpoint, batchSize?: number) {
+    if (batchSize !== undefined && (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > lawBatch))
+        throw new Error('Invalid Law rune batch size.');
     const { bot, sdk } = ctx;
     const current = () => {
         const state = sdk.getState();
@@ -193,6 +194,8 @@ export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpo
         await openBank();
         try {
             await depositOtherItems();
+            const extra = count(current().inventory, essenceId) - (batchSize ?? lawBatch);
+            if (extra > 0) await deposit(current().inventory.find(item => item.id === essenceId)!, extra);
             const talismans = count(current().inventory, talismanId);
             if (talismans > 1) await deposit(current().inventory.find(item => item.id === talismanId)!, talismans - 1);
             const equipped = [...current().equipment];
@@ -221,7 +224,7 @@ export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpo
             });
             if (talisman.shortage) throw new Error('No Law talisman in the backpack or Draynor bank.');
             await restockRunecraftSupply(ctx, {
-                id: essenceId, name: 'Rune essence', target: backpackSize - 1, state: current,
+                id: essenceId, name: 'Rune essence', target: batchSize ?? lawBatch, state: current,
                 withdraw: (item, amount) => act('runecraft-law-withdraw-essence', 'Withdraw unnoted rune essence', { amount },
                     () => bot.withdrawItem(item, amount, { asNote: false })),
             });
@@ -277,6 +280,10 @@ export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpo
         });
         // The altar can silently discard the exit interaction during its crafting delay.
         await sdk.waitForTicks(4);
+        if (batchSize !== undefined) {
+            await returnToMainland();
+            return;
+        }
     }
 }
 

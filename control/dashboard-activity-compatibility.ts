@@ -43,6 +43,10 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (['package.json', 'bun.lock', 'bun.lockb'].includes(path)) return true;
         if (task === 'train-magic' && [
             'control/tasks/mine-resources.ts', 'control/tasks/craft-body-runes.ts', 'control/tasks/quests/rune-mysteries.ts',
+            'control/tasks/craft-law-runes.ts', 'control/tasks/quests/death-plateau.ts', 'control/tasks/quests/troll-stronghold.ts',
+            'control/tasks/quests/burthorpe-quest.ts', 'control/tasks/quests/death-plateau-progress.ts',
+            'control/tasks/quests/troll-stronghold-pass.ts', 'control/tasks/quests/toolkit-quest.ts',
+            'control/tasks/train-agility-gnome.ts', 'control/gnome-agility-course.ts', 'control/tasks/gnome-stronghold.ts',
             'control/tasks/quests/wizards-tower.ts', 'control/mining-routes.ts', 'control/tasks/bank-stock.ts',
         ].includes(path)) return true;
         if (script === 'train-skill.ts' && [

@@ -433,8 +433,10 @@ export async function useTogether({ sdk }: QuestContext, first: RegExp, second: 
 }
 
 export async function lootFromNpc(ctx: QuestContext, item: RegExp, npc: RegExp, x: number, z: number, count = 1,
-    { stop = () => false, beforeAttack, itemId, priorityItemId, renewOnAttack }: {
+    { stop = () => false, beforeAttack, itemId, priorityItemId, renewOnAttack, extraItemId }: {
         stop?: () => boolean; beforeAttack?: () => Promise<void>; itemId?: number; priorityItemId?: number;
+        /** Collect this stack when the main drop is absent. It never satisfies count. */
+        extraItemId?: number;
         /** Bound stalled searches without limiting fights for a rare drop. */
         renewOnAttack?: boolean;
     } = {}) {
@@ -448,7 +450,8 @@ export async function lootFromNpc(ctx: QuestContext, item: RegExp, npc: RegExp, 
     const life = sdk.getState()?.player?.lifeId;
     const takeDrop = async () => {
         const drops = (await sdk.scanGroundItems(10)).filter(entry => entry.reachable !== false);
-        const drop = drops.find(entry => entry.id === priorityItemId) ?? drops.find(matches);
+        const drop = drops.find(entry => entry.id === priorityItemId) ?? drops.find(matches)
+            ?? (extraItemId === undefined ? undefined : drops.find(entry => entry.id === extraItemId));
         if (drop) await bot.pickupItem(drop);
         return !!drop;
     };

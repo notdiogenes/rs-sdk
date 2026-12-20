@@ -6,7 +6,7 @@ import { crossAt, hasItem, inTenzingHut, leaveTenzingHut, openTenzingHut, positi
 import { deathPlateauProgress } from './death-plateau-progress';
 import { questSkill } from './quest-combat';
 import { changeFloor, continueDialog, lootFromNpc, prepareQuestStep, questPhase, talk, type QuestContext } from './shared';
-import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
+import { executeToolkitQuest, runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 
 const journal = 8438;
 const catherbyBank: Tile = [2809, 3441];
@@ -590,7 +590,7 @@ async function findCombination(ctx: QuestContext, start: number, knownStartingPu
     }
 }
 
-await runToolkitQuest('Death Plateau', journal, async ctx => {
+async function stagesForQuest(ctx: QuestContext) {
     if (ctx.sdk.getDialog()?.isOpen) {
         const closed = await ctx.sdk.sendCloseModal();
         if (!closed.success) throw new Error(closed.message);
@@ -620,4 +620,10 @@ await runToolkitQuest('Death Plateau', journal, async ctx => {
     questPhase('death-plateau-report', 'Report to Denulth');
     await surface(ctx);
     await speak(ctx, [2896, 3528], denulth);
-}, null);
+}
+
+export function deathPlateau(ctx: QuestContext) {
+    return executeToolkitQuest(ctx, 'Death Plateau', journal, stagesForQuest);
+}
+
+if (import.meta.main) await runToolkitQuest('Death Plateau', journal, stagesForQuest, null);

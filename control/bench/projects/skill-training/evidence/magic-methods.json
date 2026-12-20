@@ -1,0 +1,644 @@
+{
+  "tickMs": 100,
+  "runs": [
+    {
+      "fixture": "wizard",
+      "initial": {
+        "position": {
+          "x": 3092,
+          "z": 3243,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 99,
+          "Strength": 99,
+          "Defence": 99,
+          "Hitpoints": 99,
+          "Magic": 1,
+          "Runecraft": 2
+        },
+        "inventory": [
+          {
+            "id": 556,
+            "count": 1
+          }
+        ],
+        "bank": [
+          {
+            "id": 1436,
+            "count": 4
+          }
+        ],
+        "varps": {
+          "63": 6
+        }
+      },
+      "observedDefeats": 1,
+      "steps": [
+        {
+          "kind": "drops",
+          "target": "mind-talisman"
+        },
+        {
+          "name": "magic-talisman-hunt",
+          "target": "mind-talisman",
+          "talismans": 1,
+          "mindRunes": 0
+        },
+        {
+          "kind": "craft",
+          "rune": "mind",
+          "essence": 1
+        },
+        {
+          "name": "runecraft-batch-confirmed",
+          "rune": "Mind",
+          "essenceUsed": 1,
+          "runesCrafted": 1,
+          "xpGained": 137,
+          "level": 3
+        },
+        {
+          "kind": "ready"
+        }
+      ],
+      "saved": {
+        "magic": {
+          "name": "Magic",
+          "level": 2,
+          "baseLevel": 2,
+          "experience": 137
+        },
+        "runecraft": {
+          "name": "Runecraft",
+          "level": 3,
+          "baseLevel": 3,
+          "experience": 217
+        },
+        "inventory": [
+          [
+            1448,
+            1
+          ]
+        ],
+        "bank": [
+          [
+            1436,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "fixture": "wizard",
+      "initial": {
+        "position": {
+          "x": 3092,
+          "z": 3243,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 99,
+          "Strength": 99,
+          "Defence": 99,
+          "Hitpoints": 99,
+          "Magic": 1,
+          "Runecraft": 2
+        },
+        "inventory": [
+          {
+            "id": 556,
+            "count": 1
+          }
+        ],
+        "bank": [
+          {
+            "id": 1436,
+            "count": 4
+          }
+        ],
+        "varps": {
+          "63": 6
+        }
+      },
+      "observedDefeats": 22,
+      "steps": [
+        {
+          "kind": "drops",
+          "target": "mind-talisman"
+        },
+        {
+          "name": "magic-talisman-hunt",
+          "target": "mind-talisman",
+          "talismans": 0,
+          "mindRunes": 5
+        },
+        {
+          "kind": "ready"
+        }
+      ],
+      "saved": {
+        "magic": {
+          "name": "Magic",
+          "level": 2,
+          "baseLevel": 2,
+          "experience": 137
+        },
+        "runecraft": {
+          "name": "Runecraft",
+          "level": 2,
+          "baseLevel": 2,
+          "experience": 80
+        },
+        "inventory": [
+          [
+            558,
+            4
+          ]
+        ],
+        "bank": [
+          [
+            1436,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "fixture": "air",
+      "initial": {
+        "position": {
+          "x": 3092,
+          "z": 3243,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 99,
+          "Strength": 99,
+          "Defence": 99,
+          "Hitpoints": 99,
+          "Magic": 1,
+          "Runecraft": 2
+        },
+        "inventory": [
+          {
+            "id": 558,
+            "count": 1
+          }
+        ],
+        "bank": [
+          {
+            "id": 1436,
+            "count": 1
+          }
+        ],
+        "varps": {
+          "63": 6
+        }
+      },
+      "observedDefeats": 314,
+      "steps": [
+        {
+          "kind": "drops",
+          "target": "air-talisman"
+        },
+        {
+          "name": "magic-talisman-hunt",
+          "target": "air-talisman",
+          "talismans": 1,
+          "mindRunes": 0
+        },
+        {
+          "kind": "craft",
+          "rune": "air",
+          "essence": 1
+        },
+        {
+          "name": "runecraft-batch-confirmed",
+          "rune": "Air",
+          "essenceUsed": 1,
+          "runesCrafted": 1,
+          "xpGained": 125,
+          "level": 3
+        },
+        {
+          "kind": "ready"
+        }
+      ],
+      "saved": {
+        "magic": {
+          "name": "Magic",
+          "level": 3,
+          "baseLevel": 3,
+          "experience": 187
+        },
+        "runecraft": {
+          "name": "Runecraft",
+          "level": 3,
+          "baseLevel": 3,
+          "experience": 205
+        },
+        "inventory": [
+          [
+            1438,
+            1
+          ]
+        ],
+        "bank": []
+      }
+    },
+    {
+      "fixture": "camelot",
+      "initial": {
+        "position": {
+          "x": 3092,
+          "z": 3243,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 99,
+          "Strength": 99,
+          "Defence": 99,
+          "Hitpoints": 99,
+          "Magic": 45,
+          "Runecraft": 1
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 556,
+            "count": 10
+          },
+          {
+            "id": 563,
+            "count": 2
+          }
+        ],
+        "varps": {
+          "63": 6
+        }
+      },
+      "observedDefeats": 0,
+      "steps": [
+        {
+          "kind": "teleport",
+          "spell": "camelot"
+        },
+        {
+          "name": "magic-training-teleport",
+          "spell": "camelot",
+          "xp": 1387
+        },
+        {
+          "name": "magic-training-teleport",
+          "spell": "camelot",
+          "xp": 1388
+        }
+      ],
+      "saved": {
+        "magic": {
+          "name": "Magic",
+          "level": 46,
+          "baseLevel": 46,
+          "experience": 25542
+        },
+        "runecraft": {
+          "name": "Runecraft",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        },
+        "inventory": [],
+        "bank": [],
+        "landing": [
+          2759,
+          3479
+        ]
+      }
+    },
+    {
+      "fixture": "law",
+      "initial": {
+        "position": {
+          "x": 3092,
+          "z": 3243,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 99,
+          "Strength": 99,
+          "Defence": 99,
+          "Hitpoints": 99,
+          "Magic": 45,
+          "Runecraft": 54
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 556,
+            "count": 10
+          },
+          {
+            "id": 1458,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 4
+          }
+        ],
+        "varps": {
+          "63": 6,
+          "314": 80,
+          "315": 7,
+          "317": 50
+        }
+      },
+      "observedDefeats": 0,
+      "steps": [
+        {
+          "kind": "law-batch",
+          "essence": 2
+        },
+        {
+          "name": "runecraft-law-loadout-verified",
+          "bank": "Draynor Bank",
+          "worn": 0,
+          "talismans": 1,
+          "essence": 2
+        },
+        {
+          "name": "runecraft-batch-confirmed",
+          "rune": "Law",
+          "essenceUsed": 2,
+          "runesCrafted": 2,
+          "xpGained": 475,
+          "level": 54
+        },
+        {
+          "kind": "teleport",
+          "spell": "camelot"
+        },
+        {
+          "name": "magic-training-teleport",
+          "spell": "camelot",
+          "xp": 1387
+        },
+        {
+          "name": "magic-training-teleport",
+          "spell": "camelot",
+          "xp": 1388
+        }
+      ],
+      "saved": {
+        "magic": {
+          "name": "Magic",
+          "level": 46,
+          "baseLevel": 46,
+          "experience": 25542
+        },
+        "runecraft": {
+          "name": "Runecraft",
+          "level": 54,
+          "baseLevel": 54,
+          "experience": 43829
+        },
+        "inventory": [
+          [
+            1458,
+            1
+          ]
+        ],
+        "bank": [
+          [
+            1436,
+            2
+          ]
+        ],
+        "landing": [
+          2756,
+          3477
+        ]
+      }
+    },
+    {
+      "fixture": "reclaim",
+      "initial": {
+        "position": {
+          "x": 3092,
+          "z": 3243,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 99,
+          "Strength": 99,
+          "Defence": 99,
+          "Hitpoints": 99,
+          "Magic": 45,
+          "Runecraft": 54
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 556,
+            "count": 10
+          },
+          {
+            "id": 1436,
+            "count": 4
+          }
+        ],
+        "varps": {
+          "63": 6,
+          "314": 80,
+          "315": 7,
+          "317": 50
+        }
+      },
+      "observedDefeats": 0,
+      "steps": [
+        {
+          "kind": "reclaim-law"
+        },
+        {
+          "kind": "law-batch",
+          "essence": 2
+        },
+        {
+          "name": "runecraft-law-loadout-verified",
+          "bank": "Draynor Bank",
+          "worn": 0,
+          "talismans": 1,
+          "essence": 2
+        },
+        {
+          "name": "runecraft-batch-confirmed",
+          "rune": "Law",
+          "essenceUsed": 2,
+          "runesCrafted": 2,
+          "xpGained": 475,
+          "level": 54
+        },
+        {
+          "kind": "teleport",
+          "spell": "camelot"
+        },
+        {
+          "name": "magic-training-teleport",
+          "spell": "camelot",
+          "xp": 1387
+        },
+        {
+          "name": "magic-training-teleport",
+          "spell": "camelot",
+          "xp": 1388
+        }
+      ],
+      "saved": {
+        "magic": {
+          "name": "Magic",
+          "level": 46,
+          "baseLevel": 46,
+          "experience": 25542
+        },
+        "runecraft": {
+          "name": "Runecraft",
+          "level": 54,
+          "baseLevel": 54,
+          "experience": 43829
+        },
+        "inventory": [
+          [
+            1458,
+            1
+          ]
+        ],
+        "bank": [
+          [
+            1436,
+            2
+          ]
+        ],
+        "landing": [
+          2758,
+          3478
+        ]
+      }
+    },
+    {
+      "fixture": "both",
+      "initial": {
+        "position": {
+          "x": 3092,
+          "z": 3243,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 99,
+          "Strength": 99,
+          "Defence": 99,
+          "Hitpoints": 99,
+          "Magic": 45,
+          "Runecraft": 54
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 1438,
+            "count": 1
+          },
+          {
+            "id": 1458,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 4
+          }
+        ],
+        "varps": {
+          "63": 6
+        }
+      },
+      "observedDefeats": 0,
+      "steps": [
+        {
+          "kind": "law-batch",
+          "essence": 2
+        },
+        {
+          "name": "runecraft-law-loadout-verified",
+          "bank": "Draynor Bank",
+          "worn": 0,
+          "talismans": 1,
+          "essence": 2
+        },
+        {
+          "name": "runecraft-batch-confirmed",
+          "rune": "Law",
+          "essenceUsed": 2,
+          "runesCrafted": 2,
+          "xpGained": 475,
+          "level": 54
+        },
+        {
+          "kind": "craft",
+          "rune": "air",
+          "essence": 2
+        },
+        {
+          "name": "runecraft-batch-confirmed",
+          "rune": "Air",
+          "essenceUsed": 2,
+          "runesCrafted": 10,
+          "xpGained": 250,
+          "level": 54
+        },
+        {
+          "kind": "teleport",
+          "spell": "camelot"
+        },
+        {
+          "name": "magic-training-teleport",
+          "spell": "camelot",
+          "xp": 1387
+        },
+        {
+          "name": "magic-training-teleport",
+          "spell": "camelot",
+          "xp": 1388
+        }
+      ],
+      "saved": {
+        "magic": {
+          "name": "Magic",
+          "level": 46,
+          "baseLevel": 46,
+          "experience": 25542
+        },
+        "runecraft": {
+          "name": "Runecraft",
+          "level": 54,
+          "baseLevel": 54,
+          "experience": 44079
+        },
+        "inventory": [
+          [
+            1438,
+            1
+          ]
+        ],
+        "bank": [
+          [
+            1458,
+            1
+          ]
+        ],
+        "landing": [
+          2756,
+          3478
+        ]
+      }
+    }
+  ]
+}

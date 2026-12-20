@@ -42,7 +42,7 @@ export const finishContract = {
 export type Finish = FinishCondition & { version?: typeof finishContract.version; anyOf?: FinishCondition[] };
 
 export type Requirement = ActivityRequirement<TrainingSkill>;
-export type PrerequisiteProvider = 'mining' | 'smithing' | 'dwarf-cannon' | 'druidic-ritual' | 'rune-mysteries' | 'skill';
+export type PrerequisiteProvider = 'mining' | 'smithing' | 'dwarf-cannon' | 'druidic-ritual' | 'rune-mysteries' | 'death-plateau' | 'troll-stronghold' | 'skill';
 
 type CheckboxOption = 'banking' | 'finishOnEssenceExhausted' | 'arravBlackArm' | 'rangedTraining' | 'tickManipulation';
 type ActivityOption = { id: CheckboxOption; type: 'checkbox'; label: string }
@@ -227,7 +227,7 @@ function skillTrainer(skill: 'Prayer' | 'Magic' | 'Herblore' | 'Firemaking' | 'S
 
 export const activityCatalog = {
     'train-prayer': skillTrainer('Prayer', 'Train Prayer by burying bones', 'Uses regular and big bones, then collects bones from cows.'),
-    'train-magic': skillTrainer('Magic', 'Train Magic with Wind Strike', 'Uses stored runes, mines essence and crafts Air and Mind runes for Wind Strike. If the Mind talisman is missing, hunts Wizards until it gets one.'),
+    'train-magic': skillTrainer('Magic', 'Train Magic automatically', 'Uses Wind Strike and stocked teleports. From Magic 45, prefers Camelot. Long goals can start Death Plateau and Troll Stronghold and train Runecraft to 54 for Law runes.'),
     'train-firemaking': skillTrainer('Firemaking', 'Train Firemaking with logs', 'Uses a tinderbox and ordinary logs in Lumbridge.'),
     'train-herblore': skillTrainer('Herblore', 'Train Herblore with guam', 'Requires Druidic Ritual. Uses stored guam, vials of water and eyes of newt.'),
     'train-slayer': skillTrainer('Slayer', 'Train Slayer on assigned monsters', 'Requires an enchanted gem and an assignment for bronze dragons or otherworldly beings. Start otherworldly beings in Zanaris.'),
@@ -372,7 +372,7 @@ export const activityCatalog = {
         ],
     },
     'death-plateau': {
-        label: 'Death Plateau', category: 'Quests', usage: 'once', script: 'quests/death-plateau.ts', journal: 8438,
+        label: 'Death Plateau', category: 'Quests', usage: 'once', script: 'quests/death-plateau.ts', provider: 'death-plateau', journal: 8438,
         verification: 'unverified',
     },
     'tourist-trap': {
@@ -384,7 +384,7 @@ export const activityCatalog = {
         verification: 'unverified', requirements: [level('Thieving', 42), level('Ranged', 1), level('Hitpoints', 20)],
     },
     'troll-stronghold': {
-        label: 'Troll Stronghold', category: 'Quests', usage: 'once', script: 'quests/troll-stronghold.ts', journal: 191,
+        label: 'Troll Stronghold', category: 'Quests', usage: 'once', script: 'quests/troll-stronghold.ts', provider: 'troll-stronghold', journal: 191,
         verification: 'unverified', requirements: [{ type: 'quest', task: 'death-plateau' }, level('Agility', 15)],
     },
     'merlins-crystal': {

@@ -94,14 +94,14 @@ test('an explicit settings migration can preserve both parts of a split option',
     expect(savedOptions).toEqual({ banking: true });
 });
 
-test('the Burthorpe quest helper only affects Death Plateau and Troll Stronghold', () => {
+test('the Burthorpe quest helper affects both mountain quests', () => {
     const release = ['control/tasks/quests/burthorpe-quest.ts'];
     expect(activityAffected('death-plateau', release)).toBe(true);
     expect(activityAffected('troll-stronghold', release)).toBe(true);
     expect(activityAffected('plague-city', release)).toBe(false);
 });
 
-test('the Trollheim crossing helper only affects Troll Stronghold', () => {
+test('the Trollheim crossing helper affects Troll Stronghold', () => {
     const release = ['control/tasks/quests/troll-stronghold-pass.ts'];
     expect(activityAffected('troll-stronghold', release)).toBe(true);
     expect(activityAffected('death-plateau', release)).toBe(false);
@@ -125,7 +125,9 @@ test('Heroes stage releases affect just the Heroes controller', () => {
 
 test('Magic follows its essence, quest and altar dependencies', () => {
     for (const path of ['mining-routes.ts', 'tasks/mine-resources.ts', 'tasks/craft-body-runes.ts',
-        'tasks/quests/rune-mysteries.ts', 'tasks/quests/wizards-tower.ts']) {
+        'tasks/quests/rune-mysteries.ts', 'tasks/quests/wizards-tower.ts', 'tasks/craft-law-runes.ts',
+        'tasks/quests/death-plateau.ts', 'tasks/quests/troll-stronghold.ts', 'tasks/quests/burthorpe-quest.ts',
+        'tasks/quests/troll-stronghold-pass.ts', 'tasks/quests/death-plateau-progress.ts', 'tasks/train-agility-gnome.ts']) {
         expect(activityAffected('train-magic', ['control/' + path])).toBeTrue();
         expect(activityAffected('train-prayer', ['control/' + path])).toBeFalse();
     }
