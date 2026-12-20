@@ -178,7 +178,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const revision = bookmarkRevision;
         void readMapIndex().then(world => {
             if (!signedIn) return;
-            mapLandmarks = world.labels.map(({ name, x, z }) => ({ name, x, z, level: 0 }));
+            // Larger labels identify towns and regions, not individual landmarks.
+            mapLandmarks = world.labels.filter(label => label.size === 0).map(({ name, x, z }) => ({ name, x, z, level: 0 }));
             refreshPlaces();
         }).catch(() => {}); // Built-in places work without map sheets.
         const data = await request('/bots/activity?view=map-bookmarks').catch(() => null);

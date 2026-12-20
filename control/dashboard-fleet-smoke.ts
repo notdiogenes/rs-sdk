@@ -31,7 +31,8 @@ const replies = {
             command: { action: 'travel', x: 3185, y: 3436 } } },
     ] },
     updates: { bots: [] },
-    'travel-map': { labels: [], sheets: [], banks: [], destinations: [] },
+    'travel-map': { labels: [{ name: 'Kingdom of Kandarin', x: 2578, z: 3443, size: 2 }],
+        sheets: [], banks: [], destinations: [] },
     'fleet-positions': { bots: [{ name: 'Scout', mode: 'managed', position: point }], canTravel: true, sampledAt: at },
     'map-bookmarks': { bookmarks: [{ name: 'My bank', ...point }] },
     diagnostics: { commandEvents: [{ at, commandId: 'a', action: 'travel', kind: 'succeeded',
@@ -74,6 +75,8 @@ const checks = String.raw`
     check(walker.innerText.includes('From My bank → To Brimhaven Dungeon') &&
         walker.innerText.includes('712, 1201 · Floor 1'), 'Travel and current tile');
     check(find('[data-account="Relay"]').innerText.includes('From Falador East Bank → To My bank'), 'Sequence origin');
+    const district = find('[data-account="Miner"] [data-show-position]').innerText;
+    check(district.includes('Kandarin') && !district.includes('tiles'), 'Regional map label used as a point');
     check(find('[data-account="Second"] [data-show-position]').disabled, 'No fabricated position');
     find('#desk-order').value = 'location';
     find('#desk-order').dispatchEvent(new Event('change'));
@@ -139,6 +142,7 @@ process.stdout.write(fleetPage({
         { name: 'Scout', status: 'Online', activity: 'Mining', location: 'X 3185, Z 3436 · Plane 0', lastActivity: null },
         { name: 'Walker', status: 'Online', activity: 'Moving', location: 'X 712, Z 1201 · Plane 1', lastActivity: null },
         { name: 'Relay', status: 'Online', activity: 'Moving', location: 'X 3012, Z 3355 · Plane 0', lastActivity: null },
+        { name: 'Miner', status: 'Online', activity: 'Mining', location: 'X 2575, Z 3448 · Plane 0', lastActivity: null },
         { name: 'Second', status: 'Offline', activity: '—', lastActivity: null },
     ] },
     questCatalog: [{ id: 1, name: 'Dragon Slayer' }, { id: 2, name: 'Waterfall Quest' }],

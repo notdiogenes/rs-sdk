@@ -64,3 +64,10 @@ test('the shared status API returns both route and raw current coordinates', () 
     expect(status(null)).toEqual({ location: null, route: '' });
     expect(status(tile(712, 1201, 1)).route).toBe('From Unknown → To Unknown');
 });
+
+test('kingdom districts fill gaps without swallowing nearby named sites', () => {
+    expect(resolveLocation(tile(2575, 3448))).toMatchObject({ kind: 'region', group: 'Kandarin' });
+    expect(resolveLocation(tile(3229, 3318))).toMatchObject({ kind: 'region', group: 'Misthalin' });
+    expect(resolveLocation(tile(2577, 3478)).group).toBe('Coal Trucks');
+    expect(resolveLocation(tile(2632, 3289)).label).toBe('East Ardougne (south)');
+});

@@ -46,7 +46,18 @@ const regions: [string, Bounds][] = [
     ['Catherby', [2780,3428,2845,3455]], ['Yanille', [2520,3072,2620,3110]],
     ['Brimhaven', [2750,3140,2812,3210]], ['Shilo Village', [2820,2940,2882,3004]],
     ['Karamja', [2740,3072,2860,3180]], ['Karamja', [2780,2890,2910,3071]],
-    ['Zanaris', [3136,9536,3263,9599]],
+    ['Zanaris', [3136,9536,3263,9599]], ['Edgeville', [3070,3470,3126,3526]],
+    ['Port Sarim', [3016,3190,3059,3268]], ['Port Khazard', [2636,3160,2686,3204]],
+    ['Tree Gnome Stronghold', [2390,3390,2495,3515]], ['Draynor Manor', [3090,3322,3126,3372]],
+    ['Canifis', [3472,3470,3518,3515]], ['Burthorpe', [2871,3522,2922,3579]],
+    ['Rellekka', [2635,3640,2702,3700]], ['Duel Arena', [3330,3204,3395,3283]],
+];
+
+// Broad regions only fill gaps between localities. A map's kingdom label
+// is a text anchor, not a landmark from which to measure tile distances.
+const provinces: [string, Bounds][] = [
+    ['Misthalin', [3100,3260,3263,3375]], ['Kandarin', [2510,3360,2700,3500]],
+    ['Asgarnia', [2930,3398,3064,3490]], ['Wilderness', [2944,3525,3391,3950]],
 ];
 
 const landmarks: NamedLocation[] = [
@@ -66,7 +77,9 @@ function contains({ x, z }: LocationTile, [w, s, e, n]: Bounds) {
 function district({ x, z }: LocationTile, [name, [w, s, e, n]]: [string, Bounds]) {
     const dx = (2 * x - w - e) / (e - w), dz = (2 * z - s - n) / (n - s);
     const side = direction(Math.abs(dx) < .4 ? 0 : dx, Math.abs(dz) < .4 ? 0 : dz);
-    return Math.max(Math.abs(dx), Math.abs(dz)) < .4 ? name : side[0]!.toUpperCase() + side.slice(1) + ' ' + name;
+    if (Math.max(Math.abs(dx), Math.abs(dz)) < .4) return name;
+    if (name.endsWith(' Ardougne')) return name + ' (' + side + ')';
+    return side[0]!.toUpperCase() + side.slice(1) + ' ' + name;
 }
 
 export type LocationDescription = {
@@ -83,7 +96,8 @@ export function createLocationResolver(options: LocationOptions = {}) {
         const { x, z, level } = tile;
         const bookmark = options.bookmarks?.find(b => b.level === level && b.x === x && b.z === z);
         const inside = places.find(p => p.level === level && p.bounds.some(bounds => contains(tile, bounds)));
-        const region = regions.find(([, bounds]) => contains(tile, bounds));
+        const local = regions.find(([, bounds]) => contains(tile, bounds));
+        const region = local ?? provinces.find(([, bounds]) => contains(tile, bounds));
         let distance = 13, nearby = '', landmark = '';
         function consider(name: string, dx: number, dz: number) {
             const d = Math.max(Math.abs(dx), Math.abs(dz));
@@ -105,7 +119,7 @@ export function createLocationResolver(options: LocationOptions = {}) {
         const coordinates = x + ', ' + z + ' · ' + (z >= 9000 ? 'Underground · ' : '') + 'Floor ' + level;
         const kind = bookmark ? 'bookmark' : inside ? 'area' : nearby ? 'nearby' : region ? 'region' : 'coordinates';
         const label = bookmark?.name ?? inside?.name ?? (nearby || (region ? district(tile, region) : coordinates));
-        const group = (region?.[0] ?? inside?.name ?? (landmark || bookmark?.name || 'Unmapped')) +
+        const group = (local?.[0] ?? inside?.name ?? (landmark || region?.[0] || bookmark?.name || 'Unmapped')) +
             (z >= 9000 ? ' · Underground' : '') + (level ? ' · Floor ' + level : '');
         const search = [label, inside?.name, landmark, group, coordinates].filter(Boolean).join(' ');
         return { kind, label, coordinates, group, search };
