@@ -10,7 +10,6 @@ import type { LastActivity } from './dashboard-last-activity';
 
 const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-const refreshItemIcon = '<svg class="inventory-action-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.8 5.6a6 6 0 1 0 .1 4.5M13.8 1.9v3.7h-3.7"/></svg>';
 const groups = { attention: 'Needs attention', active: 'Running', idle: 'Idle', offline: 'Offline' } as const;
 const recentActivityMs = 2 * 60_000;
 const activePickpocketActivity = new Set<string>(Object.values(pickpocketActiveLabels));
@@ -113,7 +112,7 @@ function fact(label: string, value: string, className = '') {
 }
 
 function cardAction(label: string, icon: FleetActionIcon, attributes: string) {
-    const short = { 'Temporary command': 'Command', 'Current inventory': 'Inventory', 'View skill stats': 'Skills',
+    const short = { 'Current inventory': 'Inventory', 'View skill stats': 'Skills',
         'Diagnostics and audit history': 'Diagnostics', 'Runtime group': 'Runtime', 'Command history': 'History',
         'View plan': 'Plan', 'Plan activities': 'Plan', 'Manual control': 'Manual', 'Agent control': 'Agent' } as Record<string, string>;
     return `<button type="button" class="card-action" ${attributes} aria-label="${escape(label)}" title="${escape(label)}">${fleetActionIcon(icon)}<span>${escape(short[label] ?? label)}</span></button>`;
@@ -186,7 +185,7 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     <div class="last-activity">
       <span>${currentActivity ? 'Current activity' : 'Last activity'}</span>${timestamp}<strong>${escape(activityDetail)}</strong>
     </div>
-    ${supportsTemporaryCommands ? `<button type="button" class="command-card-status" data-command-monitor="${name}" aria-haspopup="dialog" aria-controls="command-dialog" hidden>
+    ${supportsTemporaryCommands ? `<button type="button" class="command-card-status" data-command-monitor="${name}" aria-haspopup="dialog" aria-controls="action-editor" hidden>
       <span data-command-label></span><strong data-command-state></strong><span data-command-detail></span>
     </button>` : ''}
     <button type="button" class="desk-map" data-locate="${name}" aria-label="Locate ${name} on fleet map" hidden><canvas width="720" height="228" aria-hidden="true"></canvas><span>Open map ↗</span></button>
@@ -211,8 +210,8 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
         ${cardAction('Diagnostics and audit history', 'audit', `data-audit-bot="${name}" aria-haspopup="dialog" aria-controls="audit-dialog"`)}
         ${cardAction('Bank', 'bank', `data-bank="${name}" aria-haspopup="dialog" aria-controls="item-desk"`)}
         ${cardAction('Equipment', 'equipment', `data-equipment="${name}" aria-haspopup="dialog" aria-controls="item-desk"`)}
-        ${supportsTemporaryCommands && mode === 'managed' ? cardAction('Temporary command', 'command',
-            `data-command-bot="${name}" aria-haspopup="dialog" aria-controls="command-dialog"`) : ''}
+        ${supportsTemporaryCommands && mode === 'managed' ? cardAction('Trade', 'command',
+            `data-command-bot="${name}" aria-haspopup="dialog" aria-controls="item-desk"`) : ''}
         ${supportsTemporaryCommands && mode === 'managed' ? cardAction('Travel', 'plan', `data-travel-bot="${name}" aria-haspopup="dialog"`) : ''}
       </div>
       ${activityButton || watch ? `<div class="card-actions card-primary-actions">${activityButton}${watch}</div>` : ''}
@@ -282,7 +281,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <div class="toolbar">
     <nav role="tablist" aria-label="Dashboard views">${tab('fleet', 'Fleet')}${tab('stats', 'Stats')}${tab('quests', 'Quests')}</nav>
     <button type="button" id="fleet-map-open" aria-haspopup="dialog" aria-controls="travel-map"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15"/></svg>Fleet map</button>
-    <button type="button" id="commands-open" aria-haspopup="dialog" aria-controls="command-history">Commands</button>
+    <button type="button" id="commands-open" aria-haspopup="dialog" aria-controls="item-desk">Command tray</button>
     <button type="button" id="new-bot">New bot</button>
     <button type="button" id="updates-open" aria-haspopup="dialog" aria-controls="updates-dialog">Updates <span id="updates-count" hidden></span></button>
     <details id="desk-tools"><summary>Tools</summary><div>
@@ -484,85 +483,23 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <p id="banks-status" role="status"></p>
   <div id="banks-panel"></div>
 </div></dialog>
-<dialog id="command-dialog" aria-labelledby="command-title">
+<dialog id="action-editor" aria-labelledby="command-title">
   <div class="workspace-header">
-    <div><p id="workspace-account"></p><h2 id="command-title">Items</h2></div>
-    <div class="inventory-header-actions">
-      <button type="button" id="bank-back" hidden>All bank snapshots</button>
-      <button type="button" data-close>Close</button>
-    </div>
+    <div><p id="workspace-account"></p><h2 id="command-title">Activity</h2></div>
+    <button type="button" data-close>Close</button>
   </div>
-  <div class="workspace-layout">
-    <section class="workspace-stock" aria-label="Items">
-      <div class="workspace-tabs" role="tablist" aria-label="Item source">
-        <button type="button" role="tab" id="workspace-inventory-tab" aria-controls="workspace-inventory" aria-selected="true">Current inventory</button>
-        <button type="button" role="tab" id="workspace-bank-tab" aria-controls="workspace-bank" aria-selected="false" tabindex="-1">Bank</button>
-        <button type="button" role="tab" id="workspace-equipment-tab" aria-controls="workspace-equipment" aria-selected="false" tabindex="-1">Equipment</button>
-      </div>
-      <div class="workspace-stock-controls">
-        <input type="search" id="workspace-item-search" placeholder="Find an item" aria-label="Find an item">
-        <button type="button" id="inventory-refresh" aria-label="Refresh inventory" title="Refresh inventory">${refreshItemIcon}</button>
-        <button type="button" id="equipment-refresh" aria-label="Refresh equipment" title="Refresh equipment" hidden>${refreshItemIcon}</button>
-      </div>
-      <section id="workspace-inventory" role="tabpanel" aria-labelledby="workspace-inventory-tab" tabindex="0">
-        <p id="inventory-status" role="status"></p>
-        <div class="inventory-layout" id="inventory-layout" hidden>
-          <ol id="inventory-items" class="inventory-grid" role="list" aria-label="Backpack slots"></ol>
-          <section class="inventory-inspector" aria-label="Selected item">
-            <div class="inventory-selection">
-              <div id="inventory-preview" class="inventory-preview" aria-hidden="true" hidden></div>
-              <div aria-live="polite" aria-atomic="true">
-                <p id="inventory-item-detail" class="inventory-selection-name"></p>
-                <p id="inventory-item-meta" class="inventory-selection-meta" hidden></p>
-              </div>
-            </div>
-            <div class="inventory-toolbar" role="group" aria-label="Item actions">
-              <button type="button" id="inventory-eat" aria-disabled="true">
-                <svg class="inventory-action-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 1.5v4a2.5 2.5 0 0 0 5 0v-4m-2.5 0v13m8.5 0v-13c-2 0-3 2.5-3 5v1h3"/></svg>Eat
-              </button>
-              <button type="button" id="inventory-drop" class="inventory-destructive" aria-disabled="true">
-                <svg class="inventory-action-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m-3-3 3 3 3-3M3 11v2.5h10V11"/></svg>Drop
-              </button>
-            </div>
-            <p class="inventory-selection-meta inventory-read-only" id="inventory-read-only" hidden>Item actions are unavailable for this client.</p>
-            <div class="inventory-confirmation" id="inventory-drop-confirmation" role="group" aria-labelledby="inventory-drop-question" hidden>
-              <p id="inventory-drop-question"></p>
-              <div class="inventory-toolbar">
-                <button type="button" id="inventory-drop-cancel">Cancel</button>
-                <button type="button" id="inventory-drop-submit" class="inventory-destructive">Confirm drop</button>
-              </div>
-            </div>
-            <div id="inventory-action-status" class="inventory-action-status" role="status" aria-atomic="true">
-              <p id="inventory-action-title"></p>
-              <p id="inventory-action-detail"></p>
-            </div>
-          </section>
-        </div>
-      </section>
-      <section id="workspace-bank" role="tabpanel" aria-labelledby="workspace-bank-tab" tabindex="0" hidden>
-        <p id="bank-status" role="status"></p>
-        <div id="bank-panel"></div>
-        <p id="bank-item-detail" class="inventory-item-detail" aria-live="polite" hidden></p>
-      </section>
-      <section id="workspace-equipment" role="tabpanel" aria-labelledby="workspace-equipment-tab" tabindex="0" hidden>
-        <p id="equipment-status" role="status"></p>
-        <ul id="equipment-items" class="equipment-grid" role="list" aria-label="Worn equipment" hidden></ul>
-      </section>
-      <p id="workspace-no-items" class="empty" hidden>No items match this search.</p>
-    </section>
     <form id="command-form" class="workspace-builder" novalidate>
-      <div class="workspace-builder-header">
-        <h3>Command sequence</h3><p id="command-staged-count" aria-live="polite"></p>
-        <button type="button" id="command-history-open" aria-haspopup="dialog" aria-controls="command-history">History</button>
+      <div class="workspace-builder-header" id="activity-tools">
+        <button type="button" id="command-history-open" aria-haspopup="dialog" aria-controls="command-history">Command history</button>
+        <button type="button" id="activity-items">Open items</button>
       </div>
       <section id="command-issued" aria-labelledby="command-issued-title" hidden>
         <h4 id="command-issued-title">Issued actions</h4>
         <ol id="command-issued-actions" class="command-action-list"></ol>
       </section>
-      <ol id="command-staged-actions" aria-label="Actions to send" hidden></ol>
       <div class="workspace-composer" id="command-composer">
         <h4 id="command-edit-title" tabindex="-1" hidden></h4>
-        <label>Action <select id="command-action"><option value="deposit">Deposit at bank</option><option value="withdraw">Withdraw from bank</option><option value="trade">Trade with a bot</option><option value="travel" id="command-travel-option" hidden disabled>Travel to</option></select></label>
+        <label>Action <select id="command-action"><option value="deposit">Deposit at bank</option><option value="withdraw">Withdraw from bank</option><option value="trade">Trade</option><option value="travel" id="command-travel-option" hidden disabled>Travel to</option></select></label>
         <div id="command-travel-fields" hidden>
           <label>Destination
             <button type="button" class="destination-trigger" id="command-place" aria-haspopup="dialog" aria-controls="destination-picker">Search destinations…</button>
@@ -584,30 +521,29 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
         <label class="command-wait" hidden><input type="checkbox" id="bank-transfer" disabled> Bank to bank · Withdraw the full quantity, trade, then deposit it on receipt (unnoted only)</label>
         <label class="command-wait" id="command-bank-recipient-field" hidden><input type="checkbox" id="command-bank-recipient" disabled> Bank recipient items if needed</label>
         <datalist id="command-bots"></datalist>
+        <datalist id="command-stock"></datalist>
         <div id="command-items"></div>
         <template id="command-item-template"><div class="command-item">
-          <label>Item name or ID <input data-command-item maxlength="100" required></label>
+          <label>Item name or ID <input data-command-item list="command-stock" maxlength="100" required></label>
           <label>Quantity <input type="number" data-command-quantity min="1" max="2147483646" step="1" required></label>
           <label class="command-note"><input type="checkbox" data-command-noted> Noted</label>
           <button type="button" data-remove-command-item>Remove</button>
         </div></template>
         <label class="command-wait" id="command-wait-field" hidden><input type="checkbox" id="command-wait-bank"> Wait for bank</label>
-        <div class="workspace-composer-actions"><button type="button" id="command-add-item">Add item</button>
-          <button type="button" id="command-add-action" class="workspace-add" hidden>Add action</button></div>
+        <div class="workspace-composer-actions"><button type="button" id="command-add-item">Add item</button></div>
       </div>
       <p id="command-status" role="status" aria-live="polite"></p>
       <div class="workspace-footer">
-        <p>Actions run in order after the bots reach safe checkpoints. Their activities resume when the sequence ends.</p>
+        <p>Actions run in order at safe checkpoints. Saved activities resume when the queue ends.</p>
         <div class="workspace-submit-actions">
           <button type="button" id="command-stop" hidden>Stop</button>
           <button type="button" id="command-edit-back" hidden>Back to actions</button>
           <button type="button" id="command-cancel-queued" hidden>Cancel queued deposit</button>
           <button type="button" id="command-run-now" hidden>Run now</button>
-          <button type="submit" id="command-submit" class="workspace-primary">Review &amp; send</button>
+          <button type="submit" id="command-submit" class="workspace-primary">Add to tray</button>
         </div>
       </div>
     </form>
-  </div>
 </dialog>
 <dialog id="travel-map" aria-labelledby="travel-map-title">
   <div class="map-toolbar">
@@ -698,7 +634,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <select id="history-account" aria-label="Command account"></select>
     <input id="history-search" aria-label="Search commands" type="search" placeholder="Search commands">
     <select id="history-outcome" aria-label="Command outcome"><option value="">All outcomes</option><option value="failed">Failed</option><option value="succeeded">Succeeded</option><option value="stopped">Stopped</option><option value="uncertain">Uncertain</option></select>
-    <button type="button" id="history-command">Open commands</button>
+    <button type="button" id="history-command">Manage activity</button>
   </div>
   <details id="command-history-issued" hidden>
     <summary>Issued actions</summary>
@@ -720,6 +656,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <div id="arrival-plan" hidden></div>
   <p id="command-review-travel" hidden>Travel checks the bank for missing runes, fares and route items. It may equip required gear. It never uses teleport jewellery.</p>
   <div class="dialog-actions"><button type="button" id="command-review-back" autofocus>Back</button>
+    <button type="button" id="review-stage">Add to tray</button>
     <button type="button" id="command-review-send" class="workspace-primary">Send</button></div>
 </div></dialog>
 <dialog aria-labelledby="activity-title"><form class="dialog-body">

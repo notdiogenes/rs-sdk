@@ -37,6 +37,10 @@ test('navigation, map, command review and original logs keep unique controls', (
         'map-library', 'command-review', 'desk-review-route', 'command-review-send', 'plan-dialog', 'audit-dialog']) {
         expect(html.split('id="' + id + '"')).toHaveLength(2);
     }
+    expect(html).not.toMatch(/id="(?:command-dialog|workspace-inventory|workspace-equipment|workspace-bank|command-staged-actions)"/);
+    for (const id of ['item-desk', 'action-editor', 'review-stage', 'command-stop', 'command-run-now', 'command-wait-bank']) {
+        expect(html.split('id="' + id + '"')).toHaveLength(2);
+    }
     expect(html).toContain('id="map-apply" class="workspace-primary" disabled');
 });
 

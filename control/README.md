@@ -142,7 +142,7 @@ handoffs are recorded in the audit.
 
 ### Command history
 
-Open **Commands** in the toolbar or **History** on a bot. Select a recorded
+Open **Activity → History** or **History** on a bot. Select a recorded
 attempt, filter by outcome or search the messages. **Issued actions** keeps
 the original sequence. Expand **Technical log** for a single attempt or
 **All technical logs** for the complete event list returned by diagnostics.
@@ -217,15 +217,17 @@ confirmation.
 
 ### Temporary commands
 
-Open **Current inventory**, **Bank**, **Equipment**, or **Temporary command** on
-a bot's card to use the shared Items window. The Equipment tab shows the bot's
-worn items by slot and includes a refresh button. On a managed bot, select an
-inventory item to fill a deposit draft or a saved bank stack to fill a
-withdrawal draft. The command
-sequence stays in view when switching tabs. Inventory's immediate **Eat** and
-**Drop** controls remain in the selected item panel.
+Open **Inventory**, **Bank**, or **Equipment** on a bot card to inspect its
+backpack, bank and worn gear in Items. Search by name or ID. Select a slot
+to stage an action. **Deposit options** and **Withdraw options** let you add
+more items, use notes and wait for a bank. **Trade** opens a trade draft.
+**Eat now** and **Drop now** act on the selected slot outside the tray.
+Dropping a stack requires confirmation.
 
-Choose a bank deposit, bank withdrawal, trade, or **Travel to**.
+Use **Command tray** in the toolbar to review drafts or start a new one.
+**+ Action** adds travel, deposit, withdrawal or trade steps for any managed
+sender. From the fleet map, review a trip and choose **Add to tray** to
+combine it with item actions, or **Send action** to send the trip on its own.
 For travel, enter X and Y (world Z) and optionally choose a floor, or pick
 a ground-floor bank preset. Custom coordinates default to the bot's current
 floor. **Choose on map** opens the game map at the bot or the coordinates
@@ -278,17 +280,17 @@ booth, or chest. The activity yields at a safe checkpoint near that bank.
 If the bot leaves before the bank action can start or misses the checkpoint,
 the action returns to the queue and later actions keep waiting. The queue
 survives a supervisor restart and stays visible on the bot card.
-Use **Add action** to stage the action in the editor and open the fields for
-another. **Review & send** shows the items, quantities, and order before
-submitting. Fleet Desk waits for a safe checkpoint from each participating bot
+Use **Add to tray** to stage a draft. **Review actions** shows all staged
+actions and lets you reorder, edit or remove them before **Send**.
+Fleet Desk waits for a safe checkpoint from each participating bot
 before starting the sequence and keeps control until the last action succeeds
 or an action fails or cannot be confirmed. Each action starts from the game
 state left by the preceding action. Fleet Desk then resumes the prior activities.
 **Wait for bank** on the first action defers the sequence until a nearby bank
 is available. A later action with **Wait for bank** requires a usable bank at
 the handoff from the preceding action and stops the sequence if none is nearby.
-Open **Issued actions** from the bot's command card to view the active or last
-queue. Expand any action to see its settings and status. Edit an upcoming
+Open **Activity → Manage queue** or the bot's active command to inspect
+issued steps. Completed queues are under **History**. Expand any action to see its settings and status. Edit an upcoming
 action to change its destination, items, or **Bank recipient items if needed**.
 The action type and trade recipient stay fixed after submission. **Stop action**
 or **Stop queue** interrupts the active action, skips the rest of the queue, and
@@ -320,7 +322,7 @@ queued until Fleet Desk observes a usable bank near the bot. A plan keeps its st
 and credited time. Banking tries a
 visible bank first, then the closest known ground-floor banks. Each participating
 bot's card shows progress while a command is active or the prior activity is
-resuming. Open **Temporary command → History** to review finished actions and
+resuming. Open **Activity → History** to review finished actions and
 recent command logs.
 Select **Run now** on a
 waiting command to stop the participating activities immediately and attempt the
@@ -603,8 +605,8 @@ Fleet desk must sign out of that client before Fleet desk can launch one.
 
 Open **Fleet stock** to search observed backpack, worn and bank items across accounts.
 Select an account to inspect its items. The card inventory, bank and equipment
-buttons open that account directly. Use **Commands** for travel, manual trades,
-noted withdrawals, immediate inventory actions and bank handoffs. **Tools → Check
+buttons open that account directly. **Command tray** holds mixed sequences
+across Items and Travel. **Tools → Check
 banks** keeps the balance overview. A dash means the reading is unavailable.
 **Refresh** reads snapshots. **Visit bank & refresh** stages a real bank visit.
 
@@ -615,7 +617,7 @@ Check **Activity** or **Command history** for outcomes. A failed step stops
 that queue without reversing earlier effects. Favorites and custom loadouts
 are stored in this browser. Loadouts top up missing supplies and leave other
 items alone. Run `bun control/dashboard-items-smoke.ts > items.html` and open
-the fixture locally to exercise all six workflows with nine test accounts.
+the fixture locally to exercise item and queue workflows with nine test accounts.
 
 The inventory dialog reads the selected bot's fresh backpack contents from
 game state. It reports offline or stale state when a current snapshot is

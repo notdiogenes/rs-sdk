@@ -54,55 +54,15 @@ import { createLocationResolver } from '../sdk/location-resolver';
     const banksDialog = document.querySelector('#banks-dialog');
     const banksPanel = document.querySelector('#banks-panel');
     const banksStatus = document.querySelector('#banks-status');
-    const bankPanel = document.querySelector('#bank-panel');
-    const bankStatus = document.querySelector('#bank-status');
     const bankTitle = document.querySelector('#bank-title');
-    const bankDetail = document.querySelector('#bank-item-detail');
-    const bankBack = document.querySelector('#bank-back');
-    let bankVersion = 0;
     let banksOverviewVersion = 0;
-    let bankItems = [];
-    const equipmentStatus = document.querySelector('#equipment-status');
-    const equipmentItems = document.querySelector('#equipment-items');
-    const equipmentRefresh = document.querySelector('#equipment-refresh');
-    let equipmentVersion = 0;
-    let wornItems = [];
-    let workspaceTab = 'inventory';
-    const workspaceTabs = [...document.querySelectorAll('.workspace-tabs [role="tab"]')];
-    const workspaceSearch = document.querySelector('#workspace-item-search');
-    const workspaceNoItems = document.querySelector('#workspace-no-items');
     const skillStatsDialog = document.querySelector('#skill-stats-dialog');
     const skillStatsTitle = document.querySelector('#skill-stats-title');
     const skillStatsStatus = document.querySelector('#skill-stats-status');
     const skillStatsGrid = document.querySelector('#skill-stats-grid');
     const skillStatsTotal = document.querySelector('#skill-stats-total');
     let skillStatsVersion = 0;
-    const commandDialog = document.querySelector('#command-dialog');
-    const inventoryStatus = document.querySelector('#inventory-status');
-    const inventoryLayout = document.querySelector('#inventory-layout');
-    const inventoryItems = document.querySelector('#inventory-items');
-    const inventoryDetail = document.querySelector('#inventory-item-detail');
-    const inventoryMeta = document.querySelector('#inventory-item-meta');
-    const inventoryPreview = document.querySelector('#inventory-preview');
-    const inventoryReadOnly = document.querySelector('#inventory-read-only');
-    const inventoryRefresh = document.querySelector('#inventory-refresh');
-    const inventoryEat = document.querySelector('#inventory-eat');
-    const inventoryDrop = document.querySelector('#inventory-drop');
-    const inventoryDropConfirmation = document.querySelector('#inventory-drop-confirmation');
-    const inventoryDropQuestion = document.querySelector('#inventory-drop-question');
-    const inventoryDropCancel = document.querySelector('#inventory-drop-cancel');
-    const inventoryDropSubmit = document.querySelector('#inventory-drop-submit');
-    const inventoryActionStatus = document.querySelector('#inventory-action-status');
-    const inventoryActionTitle = document.querySelector('#inventory-action-title');
-    const inventoryActionDetail = document.querySelector('#inventory-action-detail');
-    let inventoryBot;
-    let inventoryVersion = 0;
-    let inventoryBySlot = new Map();
-    let inventoryCanAct = null;
-    let inventoryCapturedAt;
-    let inventoryLoading = false;
-    let inventoryPending = false;
-    let inventoryDropItem;
+    const commandDialog = document.querySelector('#action-editor');
     const fleetPanel = document.querySelector('#fleet-panel');
     const refreshStatus = document.querySelector('#fleet-refresh-status');
     let cards = [...fleetPanel.querySelectorAll('[data-bot-row]')];
@@ -838,15 +798,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
         return snapshotsReady;
     }
 
-    // The game bank_main:inv component uses 8 columns and 72 scrollable rows.
-    const bankColumns = 8;
-    const bankRows = 72;
-    // Worn inventory slots from the game's equip constants.
-    const equipmentSlots = {
-        0: 'Head', 1: 'Cape', 2: 'Neck', 3: 'Weapon', 4: 'Body', 5: 'Shield',
-        7: 'Legs', 9: 'Hands', 10: 'Feet', 12: 'Ring', 13: 'Ammo',
-    };
-
     async function showBankOverview() {
         const version = ++banksOverviewVersion;
         bankTitle.textContent = 'Bank snapshots';
@@ -869,395 +820,11 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
     }
 
-    function bankGrid(items) {
-        const slots = bankColumns * bankRows;
-        const bySlot = new Map(items.filter(({ slot }) => Number.isInteger(slot) && slot >= 0 && slot < slots)
-            .map(item => [item.slot, item]));
-        const rows = [...new Set(Array.from(bySlot.keys(), slot => Math.floor(slot / bankColumns)))].sort((a, b) => a - b);
-        if (!rows.length) return '<p class="empty">This bank is empty.</p>';
-        const cells = rows.flatMap(row => Array.from({ length: bankColumns }, (_, column) => {
-            const slot = row * bankColumns + column;
-            const item = bySlot.get(slot);
-            if (!item) return '<li class="inventory-cell inventory-empty" aria-hidden="true"></li>';
-            const description = escape(`Slot ${slot + 1} · ${item.name} · ${number(item.count)}`);
-            return `<li class="inventory-cell"><button type="button" class="inventory-slot" data-bank-slot="${slot}"
-                aria-label="${description}" title="${description}" aria-pressed="false" data-bank-description="${description}">
-                <span class="inventory-fallback" aria-hidden="true">${escape(item.name)}</span>${itemSprite(item, true)}${itemQuantity(item)}</button></li>`;
-        }));
-        return `<div class="bank-scroll"><ol class="bank-grid" style="--bank-columns:${bankColumns}" role="list" aria-label="Bank slots">${cells.join('')}</ol></div>`;
-    }
-
-    function matchesWorkspaceSearch(item) {
-        const term = workspaceSearch.value.trim().toLowerCase();
-        return item && (item.name.toLowerCase().includes(term) || String(item.id) === term);
-    }
-
-    function filterWorkspaceStock() {
-        const filtering = !!workspaceSearch.value.trim();
-        if (workspaceTab === 'bank') {
-            const shown = filtering ? bankItems.filter(matchesWorkspaceSearch) : bankItems;
-            bankPanel.querySelector('.bank-scroll')?.remove();
-            if (bankItems.length && shown.length) bankPanel.innerHTML = bankGrid(shown);
-            if (!bankItems.length) return;
-            workspaceNoItems.hidden = !filtering || shown.length > 0;
-            bankDetail.hidden = true;
-            return;
-        }
-        if (workspaceTab === 'equipment') {
-            const shown = filtering ? wornItems.filter(matchesWorkspaceSearch) : wornItems;
-            equipmentItems.innerHTML = shown.map(item => `<li>
-                <span class="inventory-preview" aria-hidden="true">${itemSprite(item)}</span>
-                <div><span class="equipment-slot-label">${equipmentSlots[item.slot] ?? `Slot ${item.slot + 1}`}</span>
-                <strong>${escape(item.name)}${item.count > 1 ? ` × ${number(item.count)}` : ''}</strong></div>
-            </li>`).join('');
-            equipmentItems.hidden = !shown.length;
-            workspaceNoItems.hidden = !filtering || !wornItems.length || shown.length > 0;
-            return;
-        }
-        for (const cell of inventoryItems.children) {
-            const slot = cell.firstElementChild?.dataset.inventorySlot;
-            cell.hidden = filtering && !matchesWorkspaceSearch(inventoryBySlot.get(Number(slot)));
-        }
-        if (filtering && inventoryBySlot.size) {
-            const visible = [...inventoryItems.querySelectorAll('li:not([hidden]) [data-inventory-slot]')];
-            workspaceNoItems.hidden = visible.length > 0;
-            const current = inventoryItems.querySelector('[tabindex="0"]');
-            if (!visible.includes(current)) setInventoryTabStop(visible[0]);
-        } else {
-            workspaceNoItems.hidden = true;
-            if (!inventoryItems.querySelector('[tabindex="0"]')) setInventoryTabStop(inventoryItems.querySelector('[data-inventory-slot]'));
-        }
-    }
-
-    async function showBank(name) {
-        const version = ++bankVersion;
-        bankStatus.textContent = 'Reading bank snapshot…';
-        bankDetail.hidden = true;
-        bankItems = [];
-        bankPanel.replaceChildren();
-        try {
-            const { bank = stats.get(name)?.bank } = await request('/bots/activity?view=bank&bot=' + encodeURIComponent(name));
-            if (!commandDialog.open || version !== bankVersion) return;
-            if (!bank) {
-                bankStatus.textContent = 'Fleet Desk has not observed this bank open yet.';
-                return;
-            }
-            bankStatus.textContent = `Last observed ${labelTime(bank.at)} · ${number(bank.stacks)} stacks · ${number(bank.coins)} coins`;
-            if (!Array.isArray(bank.items)) {
-                bankPanel.innerHTML = '<p class="empty">Item slots will appear after Fleet Desk next observes this bank open.</p>';
-                return;
-            }
-            bankItems = bank.items;
-            if (workspaceTab === 'bank') {
-                if (bankItems.length) filterWorkspaceStock();
-                else bankPanel.innerHTML = bankGrid([]);
-            }
-        } catch (error) {
-            if (commandDialog.open && version === bankVersion) bankStatus.textContent = error.message;
-        }
-    }
-
-    async function showEquipment(name) {
-        const version = ++equipmentVersion;
-        wornItems = [];
-        equipmentItems.replaceChildren();
-        equipmentItems.hidden = true;
-        workspaceNoItems.hidden = true;
-        delete equipmentStatus.dataset.state;
-        equipmentStatus.textContent = 'Loading worn equipment…';
-        equipmentRefresh.setAttribute('aria-busy', 'true');
-        equipmentRefresh.setAttribute('aria-disabled', 'true');
-        try {
-            const snapshot = await request('/bots/activity?view=equipment&bot=' + encodeURIComponent(name));
-            if (!commandDialog.open || version !== equipmentVersion) return;
-            if (snapshot.availability !== 'live') {
-                equipmentStatus.dataset.state = 'warning';
-                equipmentStatus.textContent = snapshot.availability === 'offline' ? 'Bot offline'
-                    : snapshot.availability === 'stale' ? 'No recent equipment data' : 'Worn equipment is unavailable';
-                return;
-            }
-            wornItems = snapshot.items.sort((a, b) => a.slot - b.slot);
-            equipmentStatus.textContent = wornItems.length ? `Updated ${labelTime(snapshot.capturedAt)}` : 'No equipment worn.';
-            if (workspaceTab === 'equipment') filterWorkspaceStock();
-        } catch (error) {
-            if (!commandDialog.open || version !== equipmentVersion) return;
-            equipmentStatus.dataset.state = 'warning';
-            equipmentStatus.textContent = error.status === 401 ? 'Sign in again to view worn equipment'
-                : 'Couldn’t load worn equipment. Try refreshing.';
-        } finally {
-            if (version === equipmentVersion) {
-                equipmentRefresh.removeAttribute('aria-busy');
-                equipmentRefresh.removeAttribute('aria-disabled');
-            }
-        }
-    }
-
-    function showWorkspaceTab(tab, focus = false) {
-        workspaceTab = tab;
-        workspaceSearch.value = '';
-        workspaceNoItems.hidden = true;
-        for (const button of workspaceTabs) {
-            const chosen = button.id === 'workspace-' + tab + '-tab';
-            button.setAttribute('aria-selected', String(chosen));
-            button.tabIndex = chosen ? 0 : -1;
-            document.getElementById(button.getAttribute('aria-controls')).hidden = !chosen;
-            if (chosen && focus) button.focus();
-        }
-        inventoryRefresh.hidden = tab !== 'inventory';
-        equipmentRefresh.hidden = tab !== 'equipment';
-        dismissInventoryDrop();
-        if (tab === 'bank') void showBank(inventoryBot);
-        else if (tab === 'equipment') void showEquipment(inventoryBot);
-        else {
-            filterWorkspaceStock();
-            if (!inventoryPending) void loadInventory();
-        }
-    }
-
     function openBanks() {
         clearTimeout(refresh);
         banksDialog.showModal();
         void showBankOverview();
         void loadFleetStock();
-    }
-
-    const backpackSlots = 28;
-    const backpackColumns = 4;
-
-    function resetInventory() {
-        inventoryBySlot.clear();
-        inventoryCanAct = null;
-        inventoryCapturedAt = undefined;
-        inventoryItems.replaceChildren();
-        inventoryLayout.hidden = true;
-        dismissInventoryDrop();
-        showInventorySelection();
-    }
-
-    function selectedInventoryItem() {
-        const selected = inventoryItems.querySelector('[aria-pressed="true"]');
-        return selected && inventoryBySlot.get(Number(selected.dataset.inventorySlot));
-    }
-
-    function updateInventoryActions() {
-        const item = inventoryCanAct && selectedInventoryItem();
-        const busy = inventoryLoading || inventoryPending;
-        inventoryEat.setAttribute('aria-disabled', String(busy || Boolean(inventoryDropItem) || !item?.canEat));
-        inventoryDrop.setAttribute('aria-disabled', String(busy || Boolean(inventoryDropItem) || !item?.canDrop));
-        inventoryRefresh.setAttribute('aria-disabled', String(busy));
-        inventoryRefresh.setAttribute('aria-busy', String(inventoryLoading));
-        inventoryEat.title = item && !item.canEat ? 'This item has no Eat option.' : 'Eat the selected item';
-        inventoryDrop.title = item && !item.canDrop ? 'This item has no Drop option.' : 'Drop the selected item';
-        inventoryReadOnly.hidden = inventoryBySlot.size === 0 || inventoryCanAct !== false;
-    }
-
-    function showInventoryAction(outcome, title = '', detail = '') {
-        inventoryActionTitle.textContent = title;
-        inventoryActionDetail.textContent = detail;
-        if (outcome) inventoryActionStatus.dataset.outcome = outcome;
-        else delete inventoryActionStatus.dataset.outcome;
-    }
-
-    function inventoryActionTarget(action, item) {
-        return action === 'drop' && item.count > 1 ? `${item.name} × ${number(item.count)}` : item.name;
-    }
-
-    function showInventorySelection() {
-        const item = selectedInventoryItem();
-        inventoryDetail.textContent = item?.name ?? (inventoryBySlot.size ? 'Select an item' : 'Backpack is empty');
-        inventoryMeta.hidden = !item;
-        inventoryMeta.textContent = item ? `Quantity ${number(item.count)}` : '';
-        inventoryPreview.classList.remove('has-sprite');
-        inventoryPreview.innerHTML = item ? itemSprite(item) : '';
-        inventoryPreview.hidden = !inventoryPreview.firstElementChild;
-        updateInventoryActions();
-    }
-
-    function setInventoryTabStop(button) {
-        const previous = inventoryItems.querySelector('[tabindex="0"]');
-        if (previous) previous.tabIndex = -1;
-        if (button) button.tabIndex = 0;
-    }
-
-    function selectInventoryItem(button) {
-        dismissInventoryDrop();
-        inventoryItems.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
-        button.setAttribute('aria-pressed', 'true');
-        setInventoryTabStop(button);
-        showInventorySelection();
-    }
-
-    function dismissInventoryDrop(restoreFocus = false) {
-        if (!inventoryDropItem) return;
-        inventoryDropItem = undefined;
-        inventoryDropConfirmation.hidden = true;
-        updateInventoryActions();
-        if (restoreFocus) inventoryDrop.focus();
-    }
-
-    function stageInventoryDrop() {
-        const item = selectedInventoryItem();
-        if (inventoryDrop.getAttribute('aria-disabled') === 'true' || !item?.canDrop) return;
-        showInventoryAction();
-        inventoryDropItem = item;
-        inventoryDropQuestion.textContent = `Drop ${inventoryActionTarget('drop', item)}?`;
-        inventoryDropConfirmation.hidden = false;
-        updateInventoryActions();
-        inventoryDropCancel.focus();
-    }
-
-    function moveInventoryFocus(event) {
-        const current = event.target.closest('[data-inventory-slot]');
-        if (!current || event.altKey || event.metaKey || event.ctrlKey) return;
-        const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -backpackColumns, ArrowDown: backpackColumns }[event.key];
-        if (!step) return;
-        event.preventDefault();
-        const slot = Number(current.dataset.inventorySlot);
-        const row = Math.floor(slot / backpackColumns);
-        for (let next = slot + step; next >= 0 && next < backpackSlots; next += step) {
-            if (Math.abs(step) === 1 && Math.floor(next / backpackColumns) !== row) break;
-            const button = inventoryItems.querySelector(`[data-inventory-slot="${next}"]`);
-            if (!button || button.closest('li').hidden) continue;
-            setInventoryTabStop(button);
-            button.focus();
-            break;
-        }
-    }
-
-    function inventoryQuantity(count) {
-        if (count >= 1_000_000) return `${number(Math.floor(count / 1_000_000))}M`;
-        if (count >= 100_000) return `${number(Math.floor(count / 1_000))}K`;
-        return number(count);
-    }
-
-    function itemSprite(item, lazy = false) {
-        const stack = Number.isInteger(item.count) && item.count > 1 && item.count <= 0x7fffffff;
-        const url = stack ? item.spriteUrl?.replace(/(?:-\d+)?\.png$/, `-${item.count}.png`) : item.spriteUrl;
-        return url ? `<img class="inventory-sprite" src="${escape(url)}" ${lazy ? 'loading="lazy"' : ''}
-            width="32" height="32" alt="" decoding="async" referrerpolicy="no-referrer">` : '';
-    }
-
-    function itemQuantity(item) {
-        return item.count > 1 ? `<span class="inventory-quantity" aria-hidden="true">${inventoryQuantity(item.count)}</span>` : '';
-    }
-
-    function showLoadedSprite(event) {
-        const image = event.target;
-        if (image.matches('.inventory-sprite') && image.naturalWidth > 0) image.parentElement.classList.add('has-sprite');
-    }
-
-    function renderInventory(items) {
-        const previous = selectedInventoryItem();
-        const nextBySlot = new Map(items.filter(({ slot }) => Number.isInteger(slot) && slot >= 0 && slot < backpackSlots)
-            .map(item => [item.slot, item]));
-        const sameContents = !inventoryLayout.hidden && nextBySlot.size === inventoryBySlot.size &&
-            [...nextBySlot.values()].every(({ slot, id, name, count, spriteUrl }) => {
-                const item = inventoryBySlot.get(slot);
-                return item?.id === id && item.name === name && item.count === count && item.spriteUrl === spriteUrl;
-            });
-        inventoryBySlot = nextBySlot;
-        if (sameContents) {
-            updateInventoryActions();
-            return inventoryBySlot.size;
-        }
-        const focused = document.activeElement?.dataset.inventorySlot;
-        inventoryItems.innerHTML = Array.from({ length: backpackSlots }, (_, slot) => {
-            const item = inventoryBySlot.get(slot);
-            if (!item) return '<li class="inventory-cell inventory-empty" aria-hidden="true"></li>';
-            const description = escape(`Slot ${slot + 1} · ${item.name} · ${number(item.count)}`);
-            return `<li class="inventory-cell"><button type="button" class="inventory-slot" data-inventory-slot="${slot}"
-                aria-label="${description}" title="${description}" aria-pressed="false" tabindex="-1">
-                <span class="inventory-fallback" aria-hidden="true">${escape(item.name)}</span>${itemSprite(item)}${itemQuantity(item)}</button></li>`;
-        }).join('');
-        inventoryLayout.hidden = false;
-        const selected = previous && inventoryBySlot.get(previous.slot)?.id === previous.id
-            ? inventoryItems.querySelector(`[data-inventory-slot="${previous.slot}"]`) : null;
-        const tabStop = (focused !== undefined && inventoryItems.querySelector(`[data-inventory-slot="${focused}"]`)) ||
-            selected || inventoryItems.querySelector('[data-inventory-slot]');
-        selected?.setAttribute('aria-pressed', 'true');
-        setInventoryTabStop(tabStop);
-        showInventorySelection();
-        if (focused !== undefined) (tabStop ?? inventoryRefresh).focus();
-        return inventoryBySlot.size;
-    }
-
-    function showInventory(snapshot) {
-        const used = renderInventory(snapshot.items);
-        if (workspaceTab === 'inventory') filterWorkspaceStock();
-        inventoryCapturedAt = snapshot.capturedAt;
-        delete inventoryStatus.dataset.state;
-        inventoryStatus.textContent = `${used} of ${backpackSlots} slots used · Updated ${labelTime(inventoryCapturedAt)}`;
-    }
-
-    function showInventoryUnavailable(reason) {
-        inventoryCanAct = null;
-        inventoryStatus.dataset.state = 'warning';
-        inventoryStatus.textContent = inventoryCapturedAt ? `${reason} · Last updated ${labelTime(inventoryCapturedAt)}` : reason;
-    }
-
-    function inventoryPath() {
-        return '/bots/activity?view=inventory&bot=' + encodeURIComponent(inventoryBot);
-    }
-
-    async function loadInventory() {
-        const version = ++inventoryVersion;
-        const hadSnapshot = !inventoryLayout.hidden;
-        dismissInventoryDrop();
-        inventoryLoading = true;
-        updateInventoryActions();
-        if (!hadSnapshot) {
-            delete inventoryStatus.dataset.state;
-            inventoryStatus.textContent = 'Loading inventory…';
-        }
-        inventoryItems.setAttribute('aria-busy', 'true');
-        try {
-            const snapshot = await request(inventoryPath());
-            if (version !== inventoryVersion || !commandDialog.open) return;
-            if (snapshot.availability !== 'live') {
-                showInventoryUnavailable(snapshot.availability === 'offline' ? 'Bot offline' : 'No recent inventory data');
-                return;
-            }
-            inventoryCanAct = snapshot.controls === true;
-            showInventory(snapshot);
-        } catch (error) {
-            if (version === inventoryVersion && commandDialog.open) {
-                showInventoryUnavailable(error.status === 401 ? 'Sign in again to load inventory'
-                    : hadSnapshot ? 'Couldn’t refresh' : 'Couldn’t load inventory. Try refreshing.');
-            }
-        } finally {
-            if (version === inventoryVersion) {
-                inventoryLoading = false;
-                updateInventoryActions();
-                inventoryItems.removeAttribute('aria-busy');
-            }
-        }
-    }
-
-    async function runInventoryAction(action, item = selectedInventoryItem()) {
-        if (inventoryPending || inventoryLoading || !inventoryCanAct) return;
-        if (!item || (action === 'eat' ? !item.canEat : !item.canDrop)) return;
-        if (inventoryDropItem || item !== selectedInventoryItem()) return;
-        const version = inventoryVersion;
-        const target = inventoryActionTarget(action, item);
-        const title = `${action === 'eat' ? 'Eat' : 'Drop'} ${target}`;
-        inventoryPending = true;
-        updateInventoryActions();
-        showInventoryAction('pending', title, 'Waiting for game confirmation…');
-        try {
-            const { inventory } = await request(inventoryPath(), { action, slot: item.slot, id: item.id, count: item.count });
-            if (version !== inventoryVersion || !commandDialog.open) return;
-            showInventory(inventory);
-            showInventoryAction('success', `${action === 'eat' ? 'Ate' : 'Dropped'} ${target}`);
-        } catch (error) {
-            if (version !== inventoryVersion || !commandDialog.open) return;
-            const reason = error.status === 401 ? 'Sign in again before retrying.'
-                : error.message || 'Check the backpack before trying again.';
-            showInventoryAction('error', title, reason);
-            await loadInventory();
-        } finally {
-            inventoryPending = false;
-            updateInventoryActions();
-        }
     }
 
     function showSkillStats(name) {
@@ -1337,85 +904,11 @@ import { createLocationResolver } from '../sdk/location-resolver';
             modal.addEventListener('close', scheduleRefresh);
         }
         skillStatsDialog.addEventListener('close', () => { skillStatsVersion++; });
-        inventoryRefresh.addEventListener('click', () => {
-            if (inventoryRefresh.getAttribute('aria-disabled') === 'true') return;
-            showInventoryAction();
-            void loadInventory();
-        });
-        equipmentRefresh.addEventListener('click', () => {
-            if (equipmentRefresh.getAttribute('aria-disabled') !== 'true') void showEquipment(inventoryBot);
-        });
-        inventoryEat.addEventListener('click', () => void runInventoryAction('eat'));
-        inventoryDrop.addEventListener('click', stageInventoryDrop);
-        inventoryDropCancel.addEventListener('click', () => dismissInventoryDrop(true));
-        inventoryDropSubmit.addEventListener('click', () => {
-            const item = inventoryDropItem;
-            if (!item) return;
-            dismissInventoryDrop(true);
-            void runInventoryAction('drop', item);
-        });
-        commandDialog.addEventListener('cancel', event => {
-            if (!inventoryDropItem) return;
-            event.preventDefault();
-            dismissInventoryDrop(true);
-        });
-        commandDialog.addEventListener('close', () => {
-            inventoryVersion++;
-            bankVersion++;
-            equipmentVersion++;
-            dismissInventoryDrop();
-        });
         banksDialog.addEventListener('close', () => { banksOverviewVersion++; });
-        bankBack.addEventListener('click', () => {
-            commandDialog.close();
-            openBanks();
-            bankTitle.focus();
-        });
         banksPanel.addEventListener('click', event => {
             const account = event.target.closest('[data-bank-account]');
             if (!account) return;
-            banksDialog.close();
-            void openCommandWorkspace(account.dataset.bankAccount, 'bank', true);
-        });
-        workspaceSearch.addEventListener('input', filterWorkspaceStock);
-        const tabNames = workspaceTabs.map(tab => tab.getAttribute('aria-controls').slice('workspace-'.length));
-        for (const [index, tab] of workspaceTabs.entries()) {
-            const name = tabNames[index];
-            tab.addEventListener('click', () => {
-                if (workspaceTab !== name) showWorkspaceTab(name);
-            });
-            tab.addEventListener('keydown', event => {
-                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-                event.preventDefault();
-                const offset = event.key === 'ArrowLeft' ? -1 : 1;
-                const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabNames.length - 1
-                    : (index + offset + tabNames.length) % tabNames.length;
-                showWorkspaceTab(tabNames[next], true);
-            });
-        }
-        bankPanel.addEventListener('load', showLoadedSprite, true);
-        equipmentItems.addEventListener('load', showLoadedSprite, true);
-        bankPanel.addEventListener('click', event => {
-            const slot = event.target.closest('[data-bank-slot]');
-            if (!slot) return;
-            bankPanel.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
-            slot.setAttribute('aria-pressed', 'true');
-            bankDetail.textContent = slot.dataset.bankDescription;
-            bankDetail.hidden = false;
-            const item = bankItems.find(item => item.slot === Number(slot.dataset.bankSlot));
-            if (item) fillCommandItem(item, 'withdraw');
-        });
-        inventoryItems.addEventListener('load', showLoadedSprite, true);
-        inventoryPreview.addEventListener('load', showLoadedSprite, true);
-        inventoryItems.addEventListener('keydown', moveInventoryFocus);
-        inventoryItems.addEventListener('click', event => {
-            const button = event.target.closest('[data-inventory-slot]');
-            if (button && !inventoryPending) {
-                showInventoryAction();
-                selectInventoryItem(button);
-                const item = selectedInventoryItem();
-                if (item) fillCommandItem(item, 'deposit');
-            }
+            void itemDesk.open(account.dataset.bankAccount, 'bank');
         });
         document.addEventListener('click', async event => {
             const button = event.target.closest('button');
@@ -4834,17 +4327,14 @@ import { createLocationResolver } from '../sdk/location-resolver';
     const commandReviewSend = commandReview.querySelector('#command-review-send');
     let reviewedCommand, commandHistoryRequest;
     const commandCancelQueued = commandDialog.querySelector('#command-cancel-queued');
-    const commandAddAction = commandDialog.querySelector('#command-add-action');
-    const commandStaged = commandDialog.querySelector('#command-staged-actions');
     const commandStatuses = { waiting: 'Waiting', running: 'Running', succeeded: 'Completed', failed: 'Failed', uncertain: 'Unconfirmed', stopped: 'Stopped' };
     const latestCommands = new Map();
-    let commandView, commandPoll, commandRead;
+    let commandView, commandPoll, commandRead, refreshActivity;
     let commandVersion = 0;
     let canRunCommandNow = false;
     let canEditCommand = false;
     let canStopCommand = false;
     let canQueueAtBank = false;
-    let maxCommandSteps = 0;
     const commandIsActive = command => command?.status === 'waiting' || command?.status === 'running' || !!command?.resuming;
     const commandMessage = command => command ?
         (command.sequence ? 'Action ' + command.sequence.position + ' of ' + command.sequence.total + ' · ' : '') +
@@ -4852,7 +4342,11 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     const itemDesk = createItemDesk({
         host: document.querySelector('#item-desk'), request, submit: submitTemporaryCommand, accept: acceptCommand,
-        commands: (bot, tab) => openCommandWorkspace(bot, tab), activity: bot => openHistory(bot ?? deskSelected ?? cards[0]?.dataset.name),
+        countChanged: n => setText(document.querySelector('#commands-open'), n ? 'Command tray (' + n + ')' : 'Command tray'),
+        compose: (bot, draft, save) => openActionEditor(bot, { draft, save }),
+        inspect: bot => openActionEditor(bot),
+        label: (bot, command) => commandLabel(bot, { bot, command }, true),
+        activity: bot => openHistory(bot ?? deskSelected ?? cards[0]?.dataset.name),
         busy: name => commandIsActive(latestCommands.get(name)),
         roster: () => cards.map(card => ({
             name: card.dataset.name, status: card.querySelector('.bot-status').textContent,
@@ -4953,6 +4447,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             setText(monitor.querySelector('[data-command-detail]'), commandMessage(record));
         }
         updateDeskRows();
+        refreshActivity?.();
     }
 
     function clearCommandMonitor() {
@@ -4962,7 +4457,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
         latestCommands.clear();
         canRunCommandNow = false;
         canEditCommand = canStopCommand = false;
-        maxCommandSteps = 0;
         setBankQueueAvailability(false);
         setTravelAvailability(false);
         if (commandHistory.open) commandHistory.close();
@@ -4981,7 +4475,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
             canRunCommandNow = data.canRunNow === true;
             canEditCommand = data.canEditCommand === true;
             canStopCommand = data.canStopCommand === true;
-            maxCommandSteps = data.maxCommandSteps || 0;
             setBankQueueAvailability(data.canQueueAtBank === true);
             setTravelAvailability(data.canTravel === true);
             for (const { bot, command } of data.commands) {
@@ -4995,7 +4488,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             for (const { bot, command } of data.commands) latestCommands.set(bot, command);
             itemDesk.sync(latestCommands);
             renderCommandCards();
-            if (commandView && !commandView.writing) showCommand(commandView, latestCommands.get(commandView.bot));
+            if (commandView && !commandView.loading && !commandView.writing) showCommand(commandView, latestCommands.get(commandView.bot));
         }).catch(error => {
             if (signedIn && version === commandVersion && error.status === 401) setSignedIn(false);
         }).finally(() => {
@@ -5035,8 +4528,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
     function commandActionChanged() {
         const trade = commandAction.value === 'trade';
         const travel = commandAction.value === 'travel';
-        commandDialog.querySelector('#command-title').textContent = commandForm.hidden ? 'Items'
-            : travel && !commandComposer.hidden ? 'Travel' : 'Items & commands';
+        commandDialog.querySelector('#command-title').textContent = commandView?.editing ? 'Edit issued action'
+            : !commandView?.draft || commandComposer.hidden ? 'Activity' : travel ? 'Travel' : trade ? 'Trade' : 'Bank action';
         commandDialog.querySelector('#command-partner-field').hidden = !trade;
         commandPartner.disabled = !trade;
         commandPartner.readOnly = !!commandView?.editing;
@@ -5058,53 +4551,12 @@ import { createLocationResolver } from '../sdk/location-resolver';
         for (const input of commandItems.querySelectorAll('input')) input.disabled = travel;
         commandWaitField.hidden = !!commandView?.editing || !commandCanWaitForBank(commandAction.value);
         commandWaitBank.disabled = commandWaitField.hidden || commandSubmit.disabled;
-        updateActionButtons();
     }
 
-    function updateActionButtons() {
-        const count = commandView?.staged.length ?? 0;
-        commandAddAction.hidden = !!commandView?.editing || maxCommandSteps < 2;
-        commandAddAction.disabled = commandSubmit.disabled || count >= maxCommandSteps - 1;
-        commandDialog.querySelector('#command-staged-count').textContent = count ? count + ' staged' : '';
-    }
-
-    function renderStagedActions() {
-        const view = commandView;
-        const rows = view.staged.map((command, index) => {
-            const row = document.createElement('li');
-            const label = document.createElement('span');
-            label.textContent = commandLabel(view.bot, { bot: view.bot, command });
-            row.append(label);
-            if (commandCanWaitForBank(command.action)) {
-                const bank = document.createElement('label');
-                const wait = document.createElement('input');
-                wait.type = 'checkbox';
-                wait.checked = command.queueAtBank === true;
-                wait.addEventListener('change', () => { command.queueAtBank = wait.checked; });
-                bank.append(wait, ' Wait for bank');
-                row.append(bank);
-            }
-            const remove = document.createElement('button');
-            remove.type = 'button';
-            remove.textContent = 'Remove';
-            remove.setAttribute('aria-label', 'Remove action ' + (index + 1));
-            remove.addEventListener('click', () => {
-                if (view.writing) return;
-                view.staged.splice(index, 1);
-                renderStagedActions();
-            });
-            row.append(remove);
-            return row;
-        });
-        commandStaged.replaceChildren(...rows);
-        commandStaged.hidden = !rows.length;
-        updateActionButtons();
-    }
 
     function resetCommandDraft() {
         commandForm.reset();
         commandPlace.textContent = 'Search destinations…';
-        if (commandView) commandView.itemRow = undefined;
         commandItems.replaceChildren();
         addCommandRow();
         commandActionChanged();
@@ -5130,26 +4582,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
             ...(bankTransfer.checked && { bankTransfer: true }),
             ...(commandManualRecipient.checked ? { manualRecipient: true } : commandBankRecipient.checked ? { bankRecipientItems: true } : {}) }),
             ...(commandCanWaitForBank(action) && !commandWaitBank.disabled && commandWaitBank.checked && { queueAtBank: true }) };
-    }
-
-    function fillCommandItem(item, action) {
-        const view = commandView;
-        if (!view || commandForm.hidden || view.writing || commandSubmit.disabled || view.editing && commandAction.value === 'travel') return;
-        if (!view.editing && commandAction.value !== action && commandAction.value !== 'trade') {
-            resetCommandDraft();
-            commandAction.value = action;
-            commandActionChanged();
-            renderStagedActions();
-        }
-        const empty = [...commandItems.children].find(row => !row.querySelector('[data-command-item]').value.trim());
-        const row = empty ?? (view.itemRow?.parentElement === commandItems ? view.itemRow : commandItems.lastElementChild);
-        const name = row.querySelector('[data-command-item]');
-        name.value = item.name;
-        name.dataset.selectedName = item.name;
-        name.dataset.selectedId = String(item.id);
-        row.querySelector('[data-command-quantity]').value = '1';
-        row.querySelector('[data-command-noted]').checked = false;
-        view.itemRow = row;
     }
 
     function setBankQueueAvailability(supported) {
@@ -5415,10 +4847,15 @@ import { createLocationResolver } from '../sdk/location-resolver';
     historyCommand.onclick = () => {
         const bot = historyAccount.value;
         commandHistory.close();
-        void openCommandWorkspace(bot, 'inventory', false, true);
+        void openActionEditor(bot);
+    };
+    commandDialog.querySelector('#activity-items').onclick = () => {
+        const bot = commandView.bot;
+        commandDialog.close();
+        if (!document.querySelector('#item-desk').open) void itemDesk.open(bot);
     };
     commandHistoryOpen.onclick = () => openHistory(commandView.bot);
-    onButtonClick('[data-history-bot], #commands-open', async button => {
+    onButtonClick('[data-history-bot]', async button => {
         await sessionReady;
         if (!signedIn) return openSignIn(button);
         const bot = button.dataset.historyBot ?? deskSelected ?? cards[0]?.dataset.name;
@@ -5432,16 +4869,21 @@ import { createLocationResolver } from '../sdk/location-resolver';
     function editIssuedStep(view, step, position) {
         if (!canEditIssuedStep(view, view.command, position)) return;
         view.editing = { id: view.command.id, position, revision: view.command.editRevision };
-        const { command } = step;
+        restoreDraft(view, step.command);
+        showCommand(view, view.command);
+        commandEditTitle.focus();
+    }
+
+    function restoreDraft(view, command) {
         resetCommandDraft();
         commandAction.value = command.action;
         if (command.action === 'travel') {
-            if (command.coalPlanRevision) view.editing.coalPlanRevision = command.coalPlanRevision;
-            commandTravelX.value = command.x;
-            commandTravelY.value = command.y;
+            if (view.editing && command.coalPlanRevision) view.editing.coalPlanRevision = command.coalPlanRevision;
+            commandTravelX.value = command.x ?? '';
+            commandTravelY.value = command.y ?? '';
             commandTravelBank.value = command.bank ? command.x + ',' + command.y : '';
             commandTravelFloor.value = command.level ?? '';
-            commandPlace.textContent = commandTravelBank.value ? commandTravelBank.selectedOptions[0].textContent : 'Custom coordinates';
+            commandPlace.textContent = commandTravelBank.value ? commandTravelBank.selectedOptions[0].textContent : command.x == null ? 'Search destinations…' : 'Custom coordinates';
         } else {
             commandPartner.value = command.partner ?? '';
             commandManualRecipient.checked = command.manualRecipient === true;
@@ -5451,13 +4893,18 @@ import { createLocationResolver } from '../sdk/location-resolver';
             for (const item of command.items) {
                 addCommandRow();
                 const row = commandItems.lastElementChild;
-                row.querySelector('[data-command-item]').value = item.item;
-                row.querySelector('[data-command-quantity]').value = item.quantity;
+                const field = row.querySelector('[data-command-item]');
+                field.value = item.label ?? item.item;
+                if (item.label) {
+                    field.dataset.selectedName = item.label;
+                    field.dataset.selectedId = item.item;
+                }
+                row.querySelector('[data-command-quantity]').value = item.quantity ?? '';
                 row.querySelector('[data-command-noted]').checked = item.noted;
             }
         }
-        showCommand(view, view.command);
-        commandEditTitle.focus();
+        commandWaitBank.checked = !!command.queueAtBank;
+        commandActionChanged();
     }
 
     function showCommand(view, command) {
@@ -5468,14 +4915,16 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const editing = view.editing;
         const editable = editing && command?.id === editing.id && command.editRevision === editing.revision &&
             canEditIssuedStep(view, command, editing.position);
-        commandComposer.hidden = active && !editing;
-        commandStaged.hidden = active || !view.staged.length;
+        const composing = !!view.draft;
+        commandComposer.hidden = !editing && (!composing || active);
+        commandDialog.querySelector('#activity-tools').hidden = !commandComposer.hidden;
+        commandDialog.querySelector('#activity-items').hidden = document.querySelector('#item-desk').open;
         commandEditBack.hidden = !editing;
         commandEditTitle.hidden = !editing;
         commandEditTitle.textContent = editing ? 'Edit action ' + editing.position : '';
-        commandSubmit.hidden = active && !editing;
-        commandSubmit.textContent = editing ? 'Save action' : 'Review & send';
-        commandSubmit.disabled = editing ? !editable : active;
+        commandSubmit.hidden = commandComposer.hidden;
+        commandSubmit.textContent = editing ? 'Save action' : view.draft?.revising ? 'Update tray' : 'Add to tray';
+        commandSubmit.disabled = editing ? !editable : active || !composing;
         commandStop.hidden = !canStopCommand || !active || !!command.resuming;
         commandStop.disabled = !!command?.stopping;
         commandStop.textContent = command?.stopping ? 'Stopping…' : command?.sequence ? 'Stop queue' : 'Stop action';
@@ -5488,21 +4937,17 @@ import { createLocationResolver } from '../sdk/location-resolver';
             !command.waitingForBank && !waitingSequence && !command.bankQueueLocked && !command.stopping);
         commandRunNow.disabled = false;
         commandStatus.textContent = editing && !editable ? 'This action changed or started. Go back to review its status.'
-            : inProgress ? commandMessage(command) : active ? 'Resuming the prior activity…' : '';
+            : inProgress ? commandMessage(command) : active ? 'Resuming the prior activity…' : composing ? '' : 'No active command.';
         commandActionChanged();
         renderIssuedActions(view, inProgress ? command : null);
     }
 
-    async function openCommandWorkspace(bot, tab = 'inventory', fromOverview = false, showCommands = false) {
-        const view = commandView = { bot, path: '/bots/activity?view=command&bot=' + encodeURIComponent(bot), staged: [] };
-        const card = cards.find(card => card.dataset.name === bot);
-        commandForm.hidden = !showCommands && !card?.querySelector('[data-command-bot]');
-        commandDialog.classList.toggle('items-only', commandForm.hidden);
-        inventoryBot = bot;
-        resetInventory();
-        showInventoryAction();
+    // Activity manages issued work. The tray owns all unsent drafts.
+    async function openActionEditor(bot, options = {}) {
+        const view = commandView = { loading: true, bot, path: '/bots/activity?view=command&bot=' + encodeURIComponent(bot), ...options };
         resetCommandDraft();
-        renderStagedActions();
+        commandDialog.querySelector('#activity-tools').hidden = true;
+        commandPartner.pattern = '[A-Za-z0-9][A-Za-z0-9 ]{0,11}';
         const names = cards.flatMap(card => {
             const name = card.querySelector('[data-command-bot]')?.dataset.commandBot;
             if (!name || name === bot) return [];
@@ -5511,10 +4956,22 @@ import { createLocationResolver } from '../sdk/location-resolver';
             return [option];
         });
         commandDialog.querySelector('#command-bots').replaceChildren(...names);
+        // Keep exact-ID selection available while drafting or editing a queued step.
+        const stock = commandDialog.querySelector('#command-stock');
+        stock.replaceChildren();
+        if (view.draft?.action !== 'travel') {
+            const read = source => request('/bots/activity?view=' + source + '&bot=' + encodeURIComponent(bot)).catch(() => null);
+            void Promise.all([read('inventory'), read('bank')]).then(([pack, saved]) => {
+                if (view !== commandView) return;
+                const options = new Map();
+                for (const item of [...(pack?.items ?? []), ...(saved?.bank?.items ?? [])]) {
+                    options.set(item.id, new Option(item.name, String(item.id)));
+                }
+                stock.replaceChildren(...options.values());
+            });
+        }
         commandDialog.querySelector('#workspace-account').textContent = bot;
-        bankBack.hidden = !fromOverview;
         commandSubmit.disabled = true;
-        updateActionButtons();
         commandWaitBank.disabled = true;
         commandCancelQueued.hidden = true;
         commandRunNow.hidden = true;
@@ -5523,35 +4980,39 @@ import { createLocationResolver } from '../sdk/location-resolver';
         commandEditTitle.hidden = true;
         commandIssued.hidden = true;
         commandComposer.hidden = true;
-        commandSubmit.hidden = false;
+        commandSubmit.hidden = true;
         commandStatus.textContent = 'Loading command status…';
         clearTimeout(refresh);
         commandDialog.showModal();
-        showWorkspaceTab(tab, true);
-        if (commandForm.hidden) return;
         try {
             const version = commandVersion;
             const data = await request(view.path);
-            if (view !== commandView || version !== commandVersion) return;
+            if (view !== commandView) return;
             canUseDailyCommands = data.canUseDailyCommands === true;
             canRunCommandNow = data.canRunNow === true;
             canEditCommand = data.canEditCommand === true;
             canStopCommand = data.canStopCommand === true;
-            maxCommandSteps = data.maxCommandSteps || 0;
             setBankQueueAvailability(data.canQueueAtBank === true);
             setTravelAvailability(data.canTravel === true);
-            showCommand(view, data.command);
+            if (view.draft) {
+                if (view.draft.action === 'travel' && !data.canTravel) throw Error('Travel unavailable.');
+                restoreDraft(view, view.draft);
+            }
+            view.loading = false;
+            showCommand(view, version === commandVersion ? data.command : latestCommands.get(bot));
         } catch (error) {
             if (view === commandView) commandStatus.textContent = error.message;
         }
     }
 
-    onButtonClick('[data-command-bot], [data-command-monitor]', async button => {
+    onButtonClick('[data-command-bot], [data-command-monitor], #commands-open', async button => {
         await sessionReady;
         if (!signedIn) return openSignIn(button);
-        await openCommandWorkspace(button.dataset.commandBot ?? button.dataset.commandMonitor, 'inventory', false, true);
+        if (button.dataset.commandMonitor) return openActionEditor(button.dataset.commandMonitor);
+        await itemDesk.open(button.dataset.commandBot ?? deskSelected, button.id === 'commands-open' ? 'tray' : 'trade');
     });
     commandDialog.addEventListener('close', () => {
+        if (commandDialog.open) return;
         if (commandHistory.open) commandHistory.close();
         if (commandReview.open) commandReview.close();
         commandView = undefined;
@@ -5562,15 +5023,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const review = reviewedCommand;
         commandReview.close();
         if (review?.onSend) return review.onSend();
-        if (!review || review.view !== commandView) return;
-        if (commandSubmit.disabled || review.view.writing) {
-            commandStatus.textContent = 'The bot already has a temporary command.';
-            return;
-        }
-        const steps = review.steps.map(step => step.action === 'travel' ? step : {
-            ...step, items: step.items.map(({ label: _label, ...item }) => item),
-        });
-        await writeCommand(review.view, steps.length > 1 ? { action: 'sequence', steps } : steps[0]);
     });
     commandCancelQueued.addEventListener('click', async () => {
         const view = commandView;
@@ -5606,7 +5058,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
     async function writeCommand(view, payload) {
         view.writing = true;
         commandSubmit.disabled = true;
-        updateActionButtons();
         commandWaitBank.disabled = true;
         commandCancelQueued.disabled = true;
         commandRunNow.disabled = true;
@@ -5618,11 +5069,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
             if (view === commandView && payload.action === 'edit-command-step') {
                 view.editing = undefined;
                 resetCommandDraft();
-            }
-            if (view === commandView && view.staged.length && (payload.action === 'sequence' || 'items' in payload || payload.action === 'travel')) {
-                view.staged = [];
-                resetCommandDraft();
-                renderStagedActions();
             }
             showCommand(view, command);
         } catch (error) {
@@ -6427,6 +5873,13 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     refreshCommands();
                 }
             });
+            reviewStage.hidden = false;
+            reviewStage.onclick = () => {
+                if (!fleet || view !== selected || tile !== target || selected.writing) return;
+                commandReview.close();
+                map.close();
+                void itemDesk.addStep(selected.bot, travel);
+            };
             const arrival = document.querySelector('#arrival-plan');
             arrival.hidden = false;
             arrival.replaceChildren(node('p', 'After arrival · ' + (plan?.status === 'running' && label ? 'Resume ' + label :
@@ -6873,16 +6326,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
     });
     commandAdd.addEventListener('click', addCommandRow);
-    commandAddAction.addEventListener('click', () => {
-        const view = commandView;
-        if (!view || view.writing || commandAddAction.disabled || !commandForm.reportValidity()) return;
-        view.staged.push(readCommandDraft());
-        resetCommandDraft();
-        renderStagedActions();
-    });
-    commandItems.addEventListener('focusin', event => {
-        if (commandView) commandView.itemRow = event.target.closest('.command-item');
-    });
     commandItems.addEventListener('click', event => {
         const remove = event.target.closest('[data-remove-command-item]');
         if (!remove || commandItems.children.length < 2) return;
@@ -6899,17 +6342,27 @@ import { createLocationResolver } from '../sdk/location-resolver';
             void writeCommand(view, { action: 'edit-command-step', commandId: id, position, revision, command: readCommandDraft() });
             return;
         }
-        const hasDraft = [...commandForm.querySelectorAll('input:not(:disabled)')].some(input =>
-            input !== commandWaitBank && !commandStaged.contains(input) && (input.type === 'checkbox' ? input.checked : !!input.value.trim()));
-        const includeDraft = !view.staged.length || hasDraft;
-        if (includeDraft && !commandForm.reportValidity()) return;
-        const steps = [...view.staged];
-        if (includeDraft) steps.push(readCommandDraft());
-        reviewActions(view, steps);
+        if (!view.save || !commandForm.reportValidity()) return;
+        const command = readCommandDraft();
+        if (command.action === 'trade' && command.bankTransfer && command.items.some(row => row.noted)) {
+            commandStatus.textContent = 'Bank transfers require unnoted items.';
+            return;
+        }
+        if (command.items?.some(row => !row.item)) {
+            commandStatus.textContent = 'Enter an item name or ID.';
+            return;
+        }
+        try {
+            view.save(command);
+            commandDialog.close();
+        } catch (error) { commandStatus.textContent = error.message; }
     });
 
+    const reviewStage = document.querySelector('#review-stage');
     function reviewActions(view, steps, onSend) {
         document.querySelector('#arrival-plan').hidden = true;
+        reviewStage.hidden = true;
+        reviewStage.onclick = null;
         reviewedCommand = { view, steps, onSend };
         commandReview.querySelector('#command-review-travel').hidden = !steps.some(step => step.action === 'travel');
         commandReview.querySelector('#command-review-bot').textContent = view.bot + ' · ' + steps.length + (steps.length === 1 ? ' action' : ' actions');
@@ -7599,10 +7052,16 @@ import { createLocationResolver } from '../sdk/location-resolver';
                         const { command: record } = await submitTemporaryCommand(bot, command);
                         acceptCommand(record);
                         banksDialog.close();
-                        await openCommandWorkspace(bot, 'bank', true, true);
+                        await openActionEditor(bot);
                     } catch (error) { note.textContent = error.message; }
                     finally { panel.inert = false; }
                 });
+                reviewStage.hidden = false;
+                reviewStage.onclick = () => {
+                    commandReview.close();
+                    banksDialog.close();
+                    void itemDesk.addStep(bot, command);
+                };
             });
             const total = [...counts.values()].reduce((sum, n) => sum + (n ?? 0), 0);
             details.replaceChildren(node('h3', item.name + ' · ' + number(total) + ' observed'), controls, balances, note, review);
@@ -7651,6 +7110,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     node('small', card.querySelector('.task-line, .reason, .last-activity strong')?.textContent));
                 if (record) detail.append(node('small', commandLabel(name, record) + ' · ' + record.status));
                 line.append(detail, planButton('Plan', () => { daily.close(); openPlan(name); }));
+                if (commandIsActive(record)) line.append(planButton('Manage queue', () => openActionEditor(name)));
                 if (card.querySelector('[data-history-bot]')) line.append(planButton('History', () => { daily.close(); openHistory(name); }));
                 list.append(line);
             }
@@ -7660,6 +7120,14 @@ import { createLocationResolver } from '../sdk/location-resolver';
             }
             if (!log.childElementCount) log.textContent = 'No changes recorded in this tab.';
         }
+        let previous;
+        refreshActivity = () => {
+            const state = JSON.stringify([...latestCommands].map(([bot, record]) =>
+                [bot, record?.id, record?.status, record?.message, record?.resuming, record?.stopping, record?.editRevision]));
+            if (body.isConnected && daily.open && state !== previous) drawActivity();
+            previous = state;
+        };
+        daily.addEventListener('close', () => { refreshActivity = undefined; }, { once: true });
         filter.onchange = drawActivity;
         drawActivity();
     }

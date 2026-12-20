@@ -27,6 +27,28 @@ test('inventory commands require an exact ID and unambiguous quantity', () => {
         expect(parseFleetCommand(bad)).toBeNull();
 });
 
+test('typed steps preserve wait boundaries, notes, exact tiles, and recipient flags alongside item actions', () => {
+    const deferred = { action: 'withdraw', queueAtBank: true, items: [{ item: '2353', label: 'Steel bar', quantity: 40, noted: true }] };
+    const travel = { action: 'travel', x: 3185, y: 3436, level: 0 };
+    const trade = { action: 'trade', partner: 'Mage', bankRecipientItems: true, items: [{ item: '563', quantity: 20, noted: false }] };
+    const mixed = [
+        { b: 0, kind: 'Custom', step: deferred },
+        { b: 0, kind: 'Withdraw', k: 563, n: 20 },
+        { b: 0, kind: 'Custom', step: travel },
+        { b: 0, kind: 'Custom', step: trade, to: [1] },
+    ];
+    const [{ payload }] = itemOrders(mixed, names, 4) as any[];
+    expect(payload.action).toBe('sequence');
+    expect(payload.steps).toHaveLength(4);
+    expect(payload.steps[0]).toEqual({ action: 'withdraw', queueAtBank: true, items: [{ item: '2353', quantity: 40, noted: true }] });
+    expect(payload.steps[1].queueAtBank).toBeUndefined();
+    expect(payload.steps[2]).toEqual(travel);
+    expect(payload.steps[3]).toEqual(trade);
+    for (const step of payload.steps) expect(parseFleetCommand(step)).not.toBeNull();
+    expect(() => itemOrders(mixed, names, 3)).toThrow('limit');
+    expect(() => itemOrders([...mixed, { b: 1, kind: 'Visit bank' }], names, 8)).toThrow('two queues');
+});
+
 test('bulk commands, equipment swaps and distributed bank transfers retain exact IDs and order', () => {
     const actions = [
         { b: 0, kind: 'Deposit', k: 1515, n: 8 },

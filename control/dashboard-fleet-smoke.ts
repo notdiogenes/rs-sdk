@@ -101,7 +101,15 @@ const checks = String.raw`
     click('#stock-search .daily-stack .daily-stack > button');
     check(find('#command-review-actions').textContent.includes('Scout → Miner'), 'Transfer review');
     click('#command-review-back');
-    click('#banks-dialog [data-close]');
+    click('#stock-search .daily-stack .daily-stack > button');
+    click('#review-stage');
+    await tick();
+    const stockDesk = find('#item-desk>div').shadowRoot;
+    stockDesk.querySelector('[data-a="review"]').click();
+    check(stockDesk.querySelector('dialog').innerText.includes('Scout → Miner'), 'Bank transfer in shared tray');
+    stockDesk.querySelector('[data-a="clear"]').click();
+    stockDesk.querySelector('[data-a="exit"]').click();
+    await tick();
     click('#session-open');
     await tick();
     check(find('#daily-body').textContent.includes('of 5 running'), 'Session roster');
@@ -168,6 +176,20 @@ const checks = String.raw`
     click('#map-close');
     await tick();
     check(!find('dialog[open]'), 'Cancel travel');
+    click('.inspected [data-travel-bot]');
+    await tick();
+    [...document.querySelectorAll('#map-quick button')].find(b => b.textContent.includes('My bank')).click();
+    await tick();
+    click('#map-apply');
+    await tick();
+    click('#review-stage');
+    await tick();
+    const items = find('#item-desk>div').shadowRoot;
+    check(find('#item-desk').open && !find('#travel-map').open && !find('#command-review').open, 'Map to tray');
+    items.querySelector('[data-a="review"]').click();
+    check(items.querySelector('dialog').innerText.includes('Travel to') && items.querySelector('dialog').innerText.includes('Scout'), 'Staged trip');
+    items.querySelector('[data-a="clear"]').click();
+    items.querySelector('[data-a="exit"]').click();
     if (!failures.length) {
         smoke.dataset.smoke = 'passed';
         document.title = 'PASS · Fleet Desk';

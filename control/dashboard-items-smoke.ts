@@ -6,25 +6,32 @@ const names = ['Scout', 'Mage', 'Drifter', 'Thief', 'Second', 'Third', 'Miner', 
 const controls = await buildFleetControls(import.meta.dir);
 const fixture = String.raw`
 const names = ${JSON.stringify(names)};
-const orders = [];
+const orders = [], instant = [];
+let issued;
 const smoke = document.documentElement;
 function fail(error) { smoke.dataset.smoke='failed'; document.title='FAIL · '+String(error) }
 window.addEventListener('error', e=>fail(e.message));
 window.addEventListener('unhandledrejection', e=>fail(e.reason));
 const item = (id,name,count=1,slot=0)=>({id,name,count,slot,canDrop:true,canEat:id===385});
 const bank=[item(563,'Law rune',200),item(385,'Shark',100,1),item(1275,'Rune pickaxe',1,2),item(2353,'Steel bar',100,3),item(1515,'Yew logs',22,4),item(1061,'Leather boots',1,5)];
-const caps={canUseDailyCommands:true,canUseItemCommands:true,maxCommandSteps:8,
-    catalog:{stackable:[563],worn:{1275:'righthand',1265:'righthand',1061:'feet'},twoHanded:[]}};
+const caps={canEditCommand:true,canStopCommand:true,canRunNow:true,canTravel:true,canQueueAtBank:true,canUseDailyCommands:true,canUseItemCommands:true,maxCommandSteps:8,
+    catalog:{notes:{2353:2354},stackable:[563],worn:{1275:'righthand',1265:'righthand',1061:'feet'},twoHanded:[]}};
 window.fetch=async (url,options)=>{
  const query=new URL(url,'https://fixture.invalid').searchParams, bot=query.get('bot'), view=query.get('view');
  if(options?.method==='POST'){
+    if(view==='inventory'){ instant.push({bot,...JSON.parse(options.body)});return Response.json({inventory:{}}); }
     if(view!=='command')throw Error('Unexpected write');
     const body=JSON.parse(options.body);
     orders.push({bot,body});
+    if (issued) {
+        if(body.action==='edit-command-step') issued.steps[body.position-1].command=body.command;
+        if(body.action==='stop-command') issued.status='stopped';
+        return Response.json({command:issued});
+    }
     return Response.json({command:{id:String(orders.length),bot,command:body.steps?.[0]??body,status:'succeeded',message:'Fixture'}});
  }
- const live={availability:'live',capturedAt:Date.now()};
- const data={command:{...caps,commands:[]},inventory:{...live,items:bot==='Scout'?Array.from({length:8},(_,i)=>item(1515,'Yew logs',1,i)):[]},
+ const live={controls:true,availability:'live',capturedAt:Date.now()};
+ const data={command:{...caps,command:issued,commands:issued?[{bot:'Scout',command:issued}]:[]},inventory:{...live,items:bot==='Scout'?Array.from({length:8},(_,i)=>item(1515,'Yew logs',1,i)):[]},
  equipment:{...live,items:[item(1265,'Bronze pickaxe',1,3),item(1061,'Leather boots',1,10)]},
  bank:{bank:{at:new Date().toISOString(),items:bank}},'fleet-data':[],updates:{bots:[]},quests:{scores:{},journals:{}},'map-bookmarks':{bookmarks:[]}};
  return Response.json(query.has('session')?{signedIn:true,configured:true}:data[view]??{});
@@ -94,9 +101,75 @@ const checks = String.raw`
  click('exit');await tick();
  document.querySelector('[data-equipment="Scout"]').click();await tick();
  check(el('.gear')?.innerText.includes('Weapon'),'Equipment shortcut');
- click('commands');await tick();
- check(document.querySelector('#command-dialog').open,'Original commands');
- document.querySelector('#command-dialog').close();
+ const find=s=>document.querySelector(s), hit=s=>find(s).click();
+ check(!find('#command-dialog')&&!el('[data-a="commands"]'),'Legacy workspace removed');
+ click('tab:pack');set('#bagTerm','385');check(!el('[data-slot]'),'Backpack filter');
+ set('#bagTerm','1515');el('[data-slot="2"]').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));
+ check(root.activeElement?.dataset.slot==='6','Arrow navigation');set('#bagTerm','');
+ el('[data-slot="6"]').click();click('now:drop');click('close');
+ check(!instant.length,'Cancelled drop');
+ click('now:drop');click('execute');await tick();
+ check(instant.length===1&&instant[0].slot===6&&instant[0].id===1515&&instant[0].count===1,'Exact immediate slot');
+ click('pick:bank:2353');click('stage:Withdraw');click('review');click('bank-options:0');await tick();
+ check(find('#command-stock option[value="2353"]')?.textContent==='Steel bar','Stock picker');
+ hit('#action-editor [data-close]');await tick();click('undo');
+ click('options:withdraw');await tick();
+ check(find('#action-editor').open&&find('[data-command-item]').value==='Steel bar','Options prefill');
+ check(find('#action-editor').scrollWidth<=find('#action-editor').clientWidth,'Editor overflow');
+ find('[data-command-quantity]').value='40';hit('[data-command-noted]');hit('#command-wait-bank');hit('#command-submit');await tick();
+ check(!find('#action-editor').open,'Noted staged');
+ click('compose:travel');await tick();
+ find('#command-travel-x').value=3185;find('#command-travel-y').value=3436;
+ find('#command-travel-floor').value='0';hit('#command-submit');await tick();
+ click('compose:trade');await tick();
+ find('#command-partner').value='My player';hit('#command-manual-recipient');
+ find('[data-command-item]').value='Steel bar';find('[data-command-quantity]').value='4';hit('[data-command-noted]');
+ hit('#command-submit');await tick();
+ check(orders.length===6,'Drafts are local');
+ click('exit');await tick();check(find('#commands-open').textContent.includes('(3)'),'Tray count');
+ hit('#commands-open');await tick();check(el('dialog').open,'Reopen drafts');
+ click('revise:2');await tick();
+ check(find('#command-manual-recipient').checked && find('[data-command-noted]').checked,'Draft settings restored');
+ find('[data-command-quantity]').value='5';hit('#command-submit');await tick();
+ check(el('dialog').textContent.includes('Manual recipient')&&el('dialog').textContent.includes('Wait for bank'),'Review settings');
+ click('run');await tick();
+ const mixed=orders[6]?.body.steps;
+ check(mixed?.length===3&&mixed[0].queueAtBank&&mixed[0].items[0].noted&&mixed[0].items[0].item==='2353'&&
+ mixed[1].action==='travel'&&mixed[1].x===3185&&mixed[1].level===0&&mixed[2].manualRecipient&&
+ mixed[2].partner==='My player'&&mixed[2].items[0].quantity===5,'Mixed tray');
+ click('exit');await tick();hit('#commands-open');await tick();
+ check(el('#sender')&&el('dialog').open,'Tray shortcut');
+ click('close');click('exit');await tick();
+ hit('[data-command-bot="Scout"]');await tick();
+ check(find('#command-action').value==='trade','Trade shortcut');
+ find('#command-partner').value='mage';hit('#command-bank-recipient');
+ find('[data-command-item]').value='563';find('[data-command-quantity]').value=20;hit('#command-submit');await tick();
+ await send();check(orders[7]?.body.bankRecipientItems&&orders[7].body.partner==='Mage','Managed trade with banking');
+ click('exit');await tick();
+ issued={id:'live',editRevision:'a',bot:'Scout',status:'running',message:'Travelling',sequence:{id:'s',position:1,total:2},
+    command:mixed[1],steps:[{command:mixed[1]},{command:orders[7].body}]};
+ hit('[data-command-monitor="Scout"]');await tick();
+ check(find('#command-stop').innerText==='Stop queue'&&find('#command-composer').hidden,'Running monitor');
+ hit('#command-issued-actions button');await tick();
+ check(find('#command-bank-recipient').checked&&find('#command-partner').readOnly,'Fixed recipient, preserved settings');
+ find('[data-command-quantity]').value='17';hit('#command-submit');await tick();
+ check(orders[8]?.body.action==='edit-command-step'&&orders[8].body.revision==='a'&&orders[8].body.command.items[0].quantity===17,'Edit issued step');
+ hit('#action-editor [data-close]');await tick();
+ hit('#session-open');await tick();
+ const manage=[...document.querySelectorAll('#daily-body button')].find(b=>b.textContent==='Manage queue');
+ check(manage,'Activity route');manage.click();await tick();
+ hit('#command-stop');await tick();check(orders[9]?.body.action==='stop-command'&&find('#command-stop').hidden,'Stop queue');
+ hit('#action-editor [data-close]');await tick();hit('[data-daily-close]');await tick();
+ check(!document.querySelector('dialog[open]'),'No leftover dialogs');
+ issued={id:'wait',bot:'Scout',status:'waiting',message:'Waiting',command:mixed[1]};
+ hit('[data-command-monitor="Scout"]');await tick();
+ check(!find('#command-run-now').hidden,'Run now available');
+ const confirmBefore=window.confirm;
+ window.confirm=()=>false;hit('#command-run-now');await tick();
+ check(orders.length===10,'Cancelled run now');
+ window.confirm=()=>true;hit('#command-run-now');await tick();window.confirm=confirmBefore;
+ check(orders[10]?.body.action==='run-now'&&orders[10].body.commandId==='wait','Run now identifies command');
+ hit('#action-editor [data-close]');await tick();
  if(!smoke.dataset.smoke){smoke.dataset.smoke='passed';document.title='PASS · Items'}
 })().catch(fail);
 `;

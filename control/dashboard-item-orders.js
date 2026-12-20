@@ -3,6 +3,8 @@
 export function itemOrders(actions, names, maxSteps) {
     const owners = new Map(),
         orders = new Map();
+    // Typed actions keep their own boundary, settings and wait-for-bank flag.
+    const explicit = new Set();
     for (const a of actions) {
         const sender = names[a.b];
         for (const index of [a.b, ...(a.to ?? [])]) {
@@ -20,7 +22,7 @@ export function itemOrders(actions, names, maxSteps) {
             const last = steps.at(-1);
             if (
                 (action === 'deposit' || action === 'withdraw') &&
-                last?.action === action &&
+                last?.action === action && !explicit.has(last) &&
                 last.items.length < 28 &&
                 !last.items.some((i) => i.item === order.item)
             ) {
@@ -34,6 +36,13 @@ export function itemOrders(actions, names, maxSteps) {
             }
         }
         switch (a.kind) {
+            case 'Custom': {
+                const step = { ...a.step };
+                if (step.items) step.items = step.items.map(({ item, quantity, noted }) => ({ item, quantity, noted }));
+                explicit.add(step);
+                steps.push(step);
+                break;
+            }
             case 'Transfer':
                 for (const i of a.to) add('trade', a.n, names[i]);
                 break;
