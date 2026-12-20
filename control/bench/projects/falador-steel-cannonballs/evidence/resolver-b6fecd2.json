@@ -1,0 +1,457 @@
+{
+  "issue": 216,
+  "revision": "b6fecd21abbc03dddedee6f0865b0ea7c04c39ed",
+  "baseline": "bd7021d0883c6c5f6b94284f85948890d5d9dbf4",
+  "dateET": "2026-12-19",
+  "bun": "1.3.14",
+  "scope": "Exploratory disposable-world runs with controller audit and logout reload. Full qualification remains open.",
+  "replay": "python3 control/bench/projects/falador-steel-cannonballs/resolver_probe.py",
+  "unitTests": {
+    "passed": 166,
+    "failed": 1,
+    "alsoFailedOnBaseline": "advances opted-in Runecraft steps on verified exhaustion while preserving the target and live task"
+  },
+  "typecheck": {
+    "errors": 7,
+    "identicalBaselineDiagnostics": true,
+    "errorsByFile": {
+      "control/bench/projects/falador-steel-cannonballs/navigation-stairs.ts": [
+        "TS7006",
+        "TS7006",
+        "TS7006",
+        "TS7006"
+      ],
+      "control/manual-recipient-trade.test.ts": [
+        "TS2352",
+        "TS2352"
+      ],
+      "sdk/navgrid/travel-executor.ts": [
+        "TS2345"
+      ]
+    }
+  },
+  "impact": {
+    "comparison": "Tracked obj.pack included in the baseline snapshot for this local comparison.",
+    "rows": {
+      "cast": "recheck",
+      "cast--cast": "recheck",
+      "cast--deposit": "recheck",
+      "deposit": "recheck",
+      "deposit--finish": "recheck",
+      "deposit--load": "recheck",
+      "finish": "recheck",
+      "load": "recheck",
+      "load--cast": "recheck",
+      "load--finish": "recheck",
+      "load--steel": "recheck",
+      "steel": "recheck",
+      "steel--cast": "recheck",
+      "steel--deposit": "recheck",
+      "steel--steel": "recheck"
+    }
+  },
+  "runs": [
+    {
+      "case": "mining",
+      "version": {
+        "revision": 289
+      },
+      "bag": {
+        "1265": 1
+      },
+      "worn": {},
+      "bank": {
+        "436": 1
+      },
+      "providers": [],
+      "furnace": [],
+      "before": [
+        {
+          "name": "Smithing",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        },
+        {
+          "name": "Mining",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        }
+      ],
+      "after": [
+        {
+          "name": "Smithing",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        },
+        {
+          "name": "Mining",
+          "level": 5,
+          "baseLevel": 5,
+          "experience": 437
+        }
+      ],
+      "seed": {
+        "position": {
+          "x": 3253,
+          "z": 3420,
+          "level": 0
+        },
+        "skills": {
+          "Mining": 1
+        },
+        "inventory": [
+          {
+            "id": 1265,
+            "count": 1
+          }
+        ]
+      },
+      "auditSha256": "991acb82c2a5fc2dfee12727e548a77ca9ed7e66ee40110116340430894ddf37",
+      "logoutSaveSha256": "12d561c4453d3e46cd85bc65988fbb1258f3ba45d76bc7968e769108ab574c66",
+      "events": [
+        {
+          "name": "mining-site-selected",
+          "site": "Varrock southeast mine"
+        },
+        {
+          "name": "mining-site-selected",
+          "site": "Varrock southeast mine"
+        },
+        {
+          "name": "mining-haul-confirmed",
+          "quantity": 1,
+          "elapsedMs": 23368,
+          "resource": "copper"
+        },
+        {
+          "name": "script-finish",
+          "outcome": "complete",
+          "elapsedMs": 57377
+        }
+      ]
+    },
+    {
+      "case": "steel",
+      "version": {
+        "revision": 289
+      },
+      "bag": {},
+      "worn": {},
+      "bank": {
+        "436": 1,
+        "1265": 1,
+        "2353": 1
+      },
+      "providers": [
+        "mine-copper-bank"
+      ],
+      "furnace": [
+        "steel"
+      ],
+      "before": [
+        {
+          "name": "Smithing",
+          "level": 30,
+          "baseLevel": 30,
+          "experience": 7345
+        },
+        {
+          "name": "Mining",
+          "level": 14,
+          "baseLevel": 14,
+          "experience": 1659
+        }
+      ],
+      "after": [
+        {
+          "name": "Smithing",
+          "level": 30,
+          "baseLevel": 30,
+          "experience": 7782
+        },
+        {
+          "name": "Mining",
+          "level": 19,
+          "baseLevel": 19,
+          "experience": 2971
+        }
+      ],
+      "seed": {
+        "position": {
+          "x": 3012,
+          "z": 3355,
+          "level": 0
+        },
+        "skills": {
+          "Smithing": 30,
+          "Mining": 14
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 1265,
+            "count": 1
+          },
+          {
+            "id": 453,
+            "count": 2
+          }
+        ],
+        "equipment": [],
+        "varps": {}
+      },
+      "auditSha256": "64a4ddf890ea644e9cf0df112b1d44bdb545e87400d9a1322fff35371bf1688b",
+      "logoutSaveSha256": "9617f0a5a6a2a82e25b181b53a0fbc3576c24ee100e100e46d28b1f04894a22b",
+      "events": [
+        {
+          "name": "production-prerequisite",
+          "work": {
+            "task": "mine-copper-bank",
+            "finish": {
+              "type": "level",
+              "skill": "Mining",
+              "level": 15
+            },
+            "inserted": true,
+            "reason": "Requires Mining 15"
+          }
+        },
+        {
+          "name": "mining-site-selected",
+          "site": "Falador west surface mine"
+        },
+        {
+          "name": "mining-site-selected",
+          "site": "Falador west surface mine"
+        },
+        {
+          "name": "mining-haul-confirmed",
+          "quantity": 1,
+          "elapsedMs": 38385,
+          "resource": "copper"
+        },
+        {
+          "name": "falador-source",
+          "itemId": 1265,
+          "source": "carried",
+          "tick": 281,
+          "count": 1
+        },
+        {
+          "name": "falador-source",
+          "itemId": 440,
+          "source": "mine",
+          "tick": 391,
+          "count": 1
+        },
+        {
+          "name": "falador-source",
+          "itemId": 440,
+          "source": "carried",
+          "tick": 481,
+          "count": 1
+        },
+        {
+          "name": "falador-source",
+          "itemId": 453,
+          "source": "bank",
+          "tick": 484,
+          "count": 2
+        },
+        {
+          "name": "falador-furnace",
+          "action": "steel",
+          "tick": 508
+        },
+        {
+          "name": "falador-finish",
+          "target": 1,
+          "banked": 1
+        },
+        {
+          "name": "script-finish",
+          "outcome": "complete",
+          "elapsedMs": 220201
+        }
+      ]
+    },
+    {
+      "case": "cannonballs",
+      "version": {
+        "revision": 289
+      },
+      "bag": {},
+      "worn": {},
+      "bank": {
+        "2": 9,
+        "436": 3,
+        "438": 3,
+        "2349": 6,
+        "4": 1
+      },
+      "providers": [
+        "train-smithing"
+      ],
+      "furnace": [
+        "cast",
+        "steel",
+        "cast"
+      ],
+      "before": [
+        {
+          "name": "Smithing",
+          "level": 34,
+          "baseLevel": 34,
+          "experience": 10047
+        },
+        {
+          "name": "Mining",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        }
+      ],
+      "after": [
+        {
+          "name": "Smithing",
+          "level": 37,
+          "baseLevel": 37,
+          "experience": 13289
+        },
+        {
+          "name": "Mining",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        }
+      ],
+      "seed": {
+        "position": {
+          "x": 3012,
+          "z": 3355,
+          "level": 0
+        },
+        "skills": {
+          "Smithing": 34
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 4,
+            "count": 1
+          },
+          {
+            "id": 2353,
+            "count": 1
+          },
+          {
+            "id": 440,
+            "count": 1
+          },
+          {
+            "id": 453,
+            "count": 2
+          },
+          {
+            "id": 2,
+            "count": 1
+          },
+          {
+            "id": 436,
+            "count": 9
+          },
+          {
+            "id": 438,
+            "count": 9
+          }
+        ],
+        "equipment": [],
+        "varps": {}
+      },
+      "auditSha256": "09725d2493c70986cbeabd367d8315d45104f066fc359938ec95d2ecab3f857a",
+      "logoutSaveSha256": "465f032dd1fb45f0932065c05973794ad004acfb7c76024a7b9d9990a5a5da4b",
+      "events": [
+        {
+          "name": "production-prerequisite",
+          "work": {
+            "task": "train-smithing",
+            "finish": {
+              "type": "level",
+              "skill": "Smithing",
+              "level": 35
+            },
+            "inserted": true,
+            "reason": "Requires Smithing 35"
+          }
+        },
+        {
+          "name": "smithing-training-progress",
+          "level": 35
+        },
+        {
+          "name": "falador-source",
+          "itemId": 4,
+          "source": "bank",
+          "tick": 144,
+          "count": 1
+        },
+        {
+          "name": "falador-source",
+          "itemId": 2353,
+          "source": "bank",
+          "tick": 146,
+          "count": 1
+        },
+        {
+          "name": "falador-furnace",
+          "action": "cast",
+          "tick": 170
+        },
+        {
+          "name": "falador-source",
+          "itemId": 4,
+          "source": "carried",
+          "tick": 223,
+          "count": 1
+        },
+        {
+          "name": "falador-source",
+          "itemId": 440,
+          "source": "bank",
+          "tick": 226,
+          "count": 1
+        },
+        {
+          "name": "falador-source",
+          "itemId": 453,
+          "source": "bank",
+          "tick": 229,
+          "count": 2
+        },
+        {
+          "name": "falador-furnace",
+          "action": "steel",
+          "tick": 254
+        },
+        {
+          "name": "falador-furnace",
+          "action": "cast",
+          "tick": 268
+        },
+        {
+          "name": "falador-finish",
+          "target": 8,
+          "banked": 9
+        },
+        {
+          "name": "script-finish",
+          "outcome": "complete",
+          "elapsedMs": 123306
+        }
+      ]
+    }
+  ]
+}
