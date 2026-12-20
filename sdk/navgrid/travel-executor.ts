@@ -4,7 +4,7 @@ import type { BotSDK } from '../index';
 import { sameWalkingRegion } from '../travel-route';
 import type { ActionResult, BotWorldState, NearbyLoc, NearbyNpc } from '../types';
 import type { Coord, Leg, Portal, PortalAction, TeleportLeg } from './levels';
-import type { TransportCheck } from './planner-client';
+import { requestToolkitRoute, type TransportCheck } from './planner-client';
 import { teleportById, teleportUsable } from './teleports';
 import { travelCapabilities } from './travel-capabilities';
 import rawDoorStates from './door-states.json';
@@ -37,7 +37,7 @@ type Position = { lifeId?: number };
 type Walk = (tile: Coord, tolerance: number) => Promise<ActionResult>;
 type Report = (message: string) => void;
 type VerifyTransport = (id: string, version: string) => Promise<TransportCheck>;
-type Dispatch = (send: () => Promise<ActionResult>) => Promise<ActionResult>;
+type Dispatch = (send: () => Promise<ActionResult>, stand?: Coord) => Promise<ActionResult>;
 type DoorState = { state: 'closed' | 'open'; pair?: number | null; op?: number };
 const doorStates: Partial<Record<number, DoorState>> = rawDoorStates as Partial<Record<number, DoorState>>;
 const scripted = new Set(scriptedDoors);
@@ -177,24 +177,26 @@ class ToolkitRouteExecution {
     private transportDispatch(portal: Portal, from: Coord): Dispatch {
         if (!this.verifyTransport || !portal.id || !portal.transportVersion) return send => send();
         let started = false;
-        return async send => {
+        return async (send, stand = from) => {
             if (!started) {
                 const rejected = await this.checkTransport(portal);
                 if (rejected) return rejected;
                 const state = this.sdk.getState();
                 const current = tile(state);
-                if (!this.active(state) || !current || !matches(current, from)) {
+                if (!this.active(state) || !current || !matches(current, stand)) {
                     return fail('Player moved away from the planned transport approach.');
                 }
                 const caps = travelCapabilities(state).transports;
                 if (portal.id && atAdmissionProbe(portal, current)) caps.admissionProbes = [portal.id];
                 if (!transportUsable(portal, caps)) {
                     const cost = transportCoinCharge(portal, caps.coins ?? 0);
-                    if (cost > (caps.coins ?? 0)) return this.fundsFailure(portal.label ?? portal.id, cost, caps.coins ?? 0);
+                    if (cost > (caps.coins ?? 0)) return this.fundsFailure(portal.label ?? portal.id ?? place(portal), cost, caps.coins ?? 0);
                     return fail('Requirements changed while verifying the transport.', 'portal_unavailable');
                 }
-                // Keep observing a transport once its first action has been sent.
-                started = true;
+                // Reacquiring a moving NPC before a send must still revalidate the transport.
+                const result = await send();
+                started = result.success;
+                return result;
             }
             return send();
         };
@@ -369,13 +371,100 @@ class ToolkitRouteExecution {
     }
 
     private async npcOp(action: Extract<PortalAction, { kind: 'npc' }>, dispatch: Dispatch): Promise<ActionResult> {
-        const find = (state: BotWorldState): NearbyNpc | undefined => state.nearbyNpcs
+        const candidates = (state: BotWorldState) => state.nearbyNpcs
             .filter(n => n.id === action.npc && n.optionsWithIndex.some(o => o.opIndex === action.npcOp))
-            .sort((a, b) => a.distance - b.distance)[0];
-        const observed = await this.observe(s => !!find(s), 3000);
-        const npc = observed && find(observed);
-        return npc ? dispatch(() => this.sdk.sendInteractNpc(npc.index, action.npcOp))
-            : fail(`Required travel NPC ${action.npc} is unavailable.`, 'portal_unavailable');
+            .sort((a, b) => Number(a.reachable === false) - Number(b.reachable === false) || a.distance - b.distance);
+        const position = (npc: NearbyNpc, level: number) =>
+            ({ x: npc.tileX ?? npc.x, z: npc.tileZ ?? npc.z, level });
+        for (;;) {
+            throwIfExecutionAborted();
+            const state = await this.observe(s => candidates(s).length > 0, 3000);
+            const at = tile(state);
+            if (!state || !at) return fail(`Required travel NPC ${action.npc} is unavailable.`, 'portal_unavailable');
+            let moved = false;
+            for (const npc of candidates(state)) {
+                const target = position(npc, at.level);
+                const size = npc.size ?? 1;
+                const { npcStand, error } = await requestToolkitRoute(at, target, { npcSize: size }, executionContext.getStore()?.signal);
+                throwIfExecutionAborted();
+                if (error) return fail(error, 'route_search_unavailable');
+                if (!npcStand) continue;
+                const current = this.sdk.getState();
+                if (!this.active(current) || !matches(tile(current)!, at)) return fail('Player changed during NPC approach.');
+                if (!matches(at, npcStand)) {
+                    this.report?.(`Approaching ${npc.name} at ${place(target)} via ${place(npcStand)}.`);
+                    const walked = await this.walk(npcStand, 0);
+                    if (!walked.success) return walked;
+                }
+                // Walking and checking a hot transport can both outlast an NPC step.
+                const sent = await dispatch(async () => {
+                    const latest = this.sdk.getState();
+                    if (!this.active(latest) || !matches(tile(latest)!, npcStand)) return fail('NPC approach interrupted.');
+                    const live = candidates(latest).find(n => n.index === npc.index);
+                    if (!live || !matches(position(live, at.level), target) || (live.size ?? 1) !== size) {
+                        return fail('Travel NPC moved.', 'npc_moved');
+                    }
+                    if (live.reachable === false) return fail('Travel NPC is unreachable.', 'cant_reach');
+                    this.report?.(`Interacting with ${live.name} at ${place(target)} from ${place(npcStand)}.`);
+                    return this.sdk.sendInteractNpc(live.index, action.npcOp);
+                }, npcStand);
+                if (sent.reason !== 'npc_moved') return sent;
+                moved = true;
+                break;
+            }
+            if (!moved) return fail(`No interaction tile for travel NPC ${action.npc} from ${place(at)}.`, 'portal_unavailable');
+        }
+    }
+
+    // Only reversible, exact-side crossings opt in. Another player can remove
+    // the object while our action is queued, silently cancelling that action.
+    private async crossRespawningObject(portal: Portal, from: Coord): Promise<ActionResult> {
+        if (!portal.stand || !portal.locId || portal.action || !matches(from, { ...portal.stand, level: portal.level })) {
+            return fail('Respawning crossing requires its exact starting tile.');
+        }
+        const label = portal.label ?? portal.id;
+        const atStart = (s: BotWorldState) => this.active(s) && matches(tile(s)!, from);
+        const present = (s: BotWorldState) => s.nearbyLocs.some(l => l.id === portal.locId &&
+            l.x === portal.x && l.z === portal.z && l.level === portal.level);
+        let attempts = 0;
+        let lastDispatch: number | undefined;
+        let missing = false;
+        for (;;) {
+            throwIfExecutionAborted();
+            const state = this.sdk.getState();
+            if (!this.active(state)) return fail('Player changed during crossing.');
+            if (matches(tile(state)!, portal.dest)) return done;
+            if (!atStart(state)) return fail(`Left the starting side of ${label} without reaching the landing.`);
+            if (!transportUsable(portal, travelCapabilities(state).transports)) {
+                return fail(`Requirements changed for ${label}.`, 'portal_unavailable');
+            }
+            const tick = state.tick;
+            const visible = present(state);
+            if (!visible && lastDispatch !== undefined) missing = true;
+            // An unsuccessful swing already queues another in the server script.
+            // Allow a full swing and its result to arrive if a despawn was missed.
+            const idle = (state.player!.animId ?? -1) === -1;
+            if (lastDispatch === undefined || (idle && ((missing && visible) || tick - lastDispatch >= 6))) {
+                const dispatch = this.transportDispatch(portal, from);
+                const sent = await this.objectOp(portal, send => dispatch(async () => {
+                    const latest = this.sdk.getState();
+                    if (!latest || !atStart(latest)) return fail('Crossing position changed.');
+                    if (attempts && (latest.player!.animId ?? -1) !== -1) return fail('Crossing still active.', 'busy');
+                    if (attempts) this.report?.(`Retrying ${label} from ${place(from)} on tick ${latest.tick}.`);
+                    attempts++;
+                    return send();
+                }));
+                const latest = this.sdk.getState();
+                if (!this.active(latest)) return fail('Player changed during crossing.');
+                if (matches(tile(latest)!, portal.dest)) return done;
+                if (!atStart(latest)) return fail('Player moved off the crossing approach.');
+                if (!sent.success && !['portal_unavailable', 'invalid_target', 'target_not_found', 'client_rejected', 'busy'].includes(sent.reason ?? '')) return sent;
+                missing = !sent.success;
+                lastDispatch = tick;
+            }
+            const next = await this.observe(s => s.tick > tick || !atStart(s), Infinity);
+            if (!next) return fail('Player changed during crossing.');
+        }
     }
 
     private async portal(portal: Portal, state: BotWorldState, from: Coord): Promise<ActionResult> {
@@ -388,6 +477,7 @@ class ToolkitRouteExecution {
             return fail(`Requirements changed for ${label}.`, 'portal_unavailable');
         }
         this.report?.(`Using ${label} from ${place(from)}.`);
+        if (portal.retryOnRespawn) return this.crossRespawningObject(portal, from);
         const dispatch = this.transportDispatch(portal, from);
         const action = portal.action;
         const radius = portal.trust === 'estimate' && distance(from, portal.dest) > 2 ? 2 : 0;
@@ -413,39 +503,55 @@ class ToolkitRouteExecution {
             }
             return done;
         }
-        let paymentStart = state;
-        if (action?.kind === 'npc' && action.then === 'oploc' && action.probeAdmission) {
-            const probe = await this.objectOp(portal, dispatch);
-            if (!probe.success) return probe;
-            const rejected = (s: BotWorldState) => freshDialogue(state, s, action.admissionRefusal ?? []);
-            const observed = await this.observe(s => landed(s) || rejected(s), 12_000);
-            const latest = observed ?? this.sdk.getState();
-            if (this.active(latest) && landed(latest)) return done;
-            if (!observed || !rejected(observed)) return fail(`Could not confirm existing admission or an admission refusal for ${label}.`);
-            const available = travelCapabilities(observed).transports.coins ?? 0;
-            const cost = transportCoinCharge(portal, available);
-            if (available < cost) return this.fundsFailure(label, cost, available);
-            this.report?.(`Admission is required; paying ${cost} gp for ${label}.`);
-            paymentStart = observed;
-        }
-        let beforePage = dialogPageKey(this.sdk.getState());
-        const sent = action?.kind === 'npc' ? await this.npcOp(action, dispatch) : await this.objectOp(portal, dispatch,
-            action?.kind === 'useitem' ? action.obj : action?.kind === 'walkafter' &&
-                !caps.worn?.some(id => slashWeapons.has(id)) ? action.knife : undefined);
-        if (!sent.success) return sent;
+        let beforePage = dialogPageKey(state);
         if (action?.kind === 'npc') {
-            const options = { choices: action.choose, defaultChoice: !action.choose?.length,
-                modal: action.ifModal, button: action.ifButton, timeout: 30_000, beforePage };
-            if (action.then === 'land') return await this.drive(landed, options) ? done : unconfirmed();
-            const ready = (resolved: BotWorldState) => landed(resolved) || !!(action.doneItem && resolved.inventory.some(item => item.id === action.doneItem)) ||
-                messages(resolved, action.doneMsgs ?? [], paymentStart) || freshDialogue(paymentStart, resolved, action.doneDialogs ?? []);
-            const observed = await this.drive(ready, options);
-            if (!observed) return this.driveFailure ?? fail(`Could not confirm payment or access dialogue for ${label}.`, 'transport_dialogue_unconfirmed');
-            if (landed(observed)) return done;
+            const probe = action.then === 'oploc' && action.probeAdmission;
+            for (;;) {
+                throwIfExecutionAborted();
+                const start = this.sdk.getState();
+                if (!this.active(start)) return fail('Player changed before transport interaction.');
+                if (landed(start)) return done;
+                if (probe) {
+                    const checked = await this.objectOp(portal, dispatch);
+                    if (!checked.success) return checked;
+                    const refused = (s: BotWorldState) => freshDialogue(start, s, action.admissionRefusal ?? []);
+                    const observed = await this.observe(s => landed(s) || refused(s), 12_000);
+                    const latest = observed ?? this.sdk.getState();
+                    if (this.active(latest) && landed(latest)) return done;
+                    if (!observed || !refused(observed)) return fail(`Could not confirm existing admission or an admission refusal for ${label}.`);
+                    const available = travelCapabilities(observed).transports.coins ?? 0;
+                    const cost = transportCoinCharge(portal, available);
+                    if (available < cost) return this.fundsFailure(label, cost, available);
+                    this.report?.(`Admission is required; paying ${cost} gp for ${label}.`);
+                }
+                const paymentStart = this.sdk.getState();
+                if (!this.active(paymentStart)) return fail('Player changed before travel NPC interaction.');
+                const options = { choices: action.choose, defaultChoice: !action.choose?.length,
+                    modal: action.ifModal, button: action.ifButton, timeout: 30_000, beforePage: dialogPageKey(paymentStart) };
+                const sent = await this.npcOp(action, dispatch);
+                if (!sent.success && !(probe && sent.reason === 'cant_reach')) return sent;
+                if (action.then === 'land') return await this.drive(landed, options) ? done : unconfirmed();
+                const paid = (s: BotWorldState) => !!(action.doneItem && s.inventory.some(item => item.id === action.doneItem)) ||
+                    messages(s, action.doneMsgs ?? [], paymentStart) || freshDialogue(paymentStart, s, action.doneDialogs ?? []);
+                const blocked = (s: BotWorldState) => !!probe && messages(s, ["can't reach that"], paymentStart);
+                const observed = sent.success ? await this.drive(s => landed(s) || paid(s) || blocked(s), options) : undefined;
+                if (observed && landed(observed)) return done;
+                if (observed && paid(observed)) break;
+                // Never replay Pay on an uncertain result. Enter first, and only a
+                // new explicit refusal can authorize another payment.
+                const latest = this.sdk.getState();
+                if (!probe || !this.active(latest) || this.driveFailure ||
+                    (latest.dialog.isOpen && dialogPageKey(latest) !== options.beforePage)) {
+                    return this.driveFailure ?? fail(`Could not confirm payment or access dialogue for ${label}.`, 'transport_dialogue_unconfirmed');
+                }
+                this.report?.(`NPC interaction interrupted for ${label}. Checking admission again.`);
+            }
             beforePage = dialogPageKey(this.sdk.getState());
-            const operated = await this.objectOp(portal, dispatch);
-            if (!operated.success) return operated;
-        } else if (action?.kind === 'walkafter') {
+        }
+        const sent = await this.objectOp(portal, dispatch, action?.kind === 'useitem' ? action.obj :
+            action?.kind === 'walkafter' && !caps.worn?.some(id => slashWeapons.has(id)) ? action.knife : undefined);
+        if (!sent.success) return sent;
+        if (action?.kind === 'walkafter') {
             const cleared = await this.observe(s => landed(s) || messages(s, action.doneMsgs), 8000);
             if (!cleared) return unconfirmed();
             return landed(cleared) ? done : this.walk(portal.dest, 0);

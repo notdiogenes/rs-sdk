@@ -1,5 +1,6 @@
 import { allPortals, allTransports, areaPortals, genericLadders, planMultiLevel, withV3Cuts } from './levels';
 import { coinsForTransportRoute } from './requirements';
+import { findPathToLoc, reachedLoc } from './routing-collision';
 import { buildReach } from './reach';
 import type { RouteReply, RouteRequest } from './planner-client';
 
@@ -14,6 +15,19 @@ export function warmToolkitPlanner() {
 
 export function solveToolkitRoute({ id, from, to, opts }: RouteRequest): RouteReply {
     try {
+        // NPC operations use the engine's exclusive rectangle (-2). A walk to the
+        // NPC tile or the nearest fallback is not proof of interaction range.
+        if (opts.npcSize !== undefined) {
+            const size = opts.npcSize;
+            if (from.level !== to.level || !Number.isSafeInteger(size) || size < 1 || size > 64) return { id, plan: null };
+            return withV3Cuts(() => {
+                const reached = (p: typeof from) =>
+                    reachedLoc(p.level, p.x, p.z, to.x, to.z, size, size, 0, -2);
+                const stand = reached(from) ? from :
+                    findPathToLoc(from.level, from.x, from.z, to.x, to.z, size, size, 0, -2).at(-1);
+                return { id, plan: null, npcStand: stand && reached(stand) ? stand : undefined };
+            });
+        }
         const started = Date.now();
         let exhausted = false;
         const plan = planMultiLevel(from, to, opts, () => { exhausted = true; });

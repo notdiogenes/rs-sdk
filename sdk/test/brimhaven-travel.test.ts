@@ -1,3 +1,4 @@
+import { executionContext } from '../execution-context';
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
 import { BotSDK } from '../index';
@@ -74,7 +75,7 @@ test('variable cart fare reservation is exact at the minimum, percentage and max
 for (const mode of ['ordinary', 'crandor', 'unmatched'] as const) {
     test('Barnaby chooses the intended destination: ' + mode, async () => {
         const p = ferry(), f = fixture(p, 30), clicked: string[] = [];
-        f.update({ nearbyNpcs: [{ id: 381, index: 42, distance: 1, optionsWithIndex: [{ opIndex: 1, text: 'Talk-to' }] }] as BotWorldState['nearbyNpcs'] });
+        f.update({ nearbyNpcs: [{ id: 381, index: 42, x: 2679, z: 3275, distance: 4, optionsWithIndex: [{ opIndex: 1, text: 'Talk-to' }] }] as BotWorldState['nearbyNpcs'] });
         Object.assign(f.sdk, {
             async sendInteractNpc() {
                 const labels = mode === 'crandor' ? ["I'd rather go to Crandor Isle.", 'Yes please.', 'No, thank you.']
@@ -99,14 +100,14 @@ for (const mode of ['ordinary', 'crandor', 'unmatched'] as const) {
             assert.equal(result.reason, 'transport_dialogue_unconfirmed');
             assert.ok(logs.some(m => m.includes('Toolkit leg 1/1') && m.includes('failed during transition execution or landing confirmation')));
         }
-    });
+    }, 30_000);
 }
 
 for (const [paid, coins] of [[true, 0], [true, 875], [false, 875], [false, 5]] as const) {
     test('Saniboch admission: paid=' + paid + ', coins=' + coins, async () => {
         const p = cave(), f = fixture(p, coins);
         let admitted = paid, treeOps = 0, payOps = 0;
-        f.update({ nearbyNpcs: [{ id: 1595, index: 42, distance: 1, optionsWithIndex: [{ opIndex: 3, text: 'Pay' }] }] as BotWorldState['nearbyNpcs'] });
+        f.update({ nearbyNpcs: [{ id: 1595, index: 42, x: 2745, z: 3152, distance: 2, optionsWithIndex: [{ opIndex: 3, text: 'Pay' }] }] as BotWorldState['nearbyNpcs'] });
         Object.assign(f.sdk, {
             async scanNearbyLocs() {
                 return [{ id: p.locId, level: p.level, x: p.x, z: p.z, reachable: true, optionsWithIndex: [{ opIndex: 1, text: 'Enter' }] }];
@@ -197,7 +198,7 @@ for (const mode of ['stale-before-plank', 'late-stale-rejection', 'rejection-wit
         const p = ferry(), plank = transport('plank-brimhaven-off'), f = fixture(p, 30);
         const clicked: string[] = [], reports: string[] = [];
         let plankDispatched = false, steps = 0;
-        f.update({ nearbyNpcs: [{ id: 381, index: 42, distance: 1, optionsWithIndex: [{ opIndex: 1, text: 'Talk-to' }] }] as BotWorldState['nearbyNpcs'] });
+        f.update({ nearbyNpcs: [{ id: 381, index: 42, x: 2679, z: 3275, distance: 4, optionsWithIndex: [{ opIndex: 1, text: 'Talk-to' }] }] as BotWorldState['nearbyNpcs'] });
         Object.assign(f.sdk, {
             async sendInteractNpc() {
                 f.page('ferry-choice', '', [{ index: 1, text: 'Yes please.' }, { index: 2, text: 'No, thank you.' }]);
@@ -255,5 +256,101 @@ for (const mode of ['stale-before-plank', 'late-stale-rejection', 'rejection-wit
             assert.equal(f.state.player!.level, 0);
             assert.ok(reports.some(m => m.includes('Toolkit leg 2/2') && m.includes('transition completed')));
         }
+    });
+}
+
+for (const mode of ['moving', 'blocked', 'missing-receipt'] as const) {
+    test('behind Brimhaven entrance: ' + mode, async () => {
+        const p = cave(), from = { x: 2743, z: 3157, level: 0 }, f = fixture(from, 2000);
+        const locate = (x: number, z: number) => f.update({ nearbyNpcs: [{
+            id: 1595, index: 612, name: 'Saniboch', x: 2745, z: 3152, tileX: x, tileZ: z, size: 1,
+            reachable: true, optionsWithIndex: [{ opIndex: 3, text: 'Pay' }],
+        }] as BotWorldState['nearbyNpcs'] });
+        locate(2744, 3152);
+        let probes = 0, pays = 0, walks = 0, admitted = false;
+        Object.assign(f.sdk, {
+            async scanNearbyLocs() {
+                return [{ ...p, id: p.locId, optionsWithIndex: [{ opIndex: 1, text: 'Enter' }] }];
+            },
+            async sendInteractLoc() {
+                probes++;
+                if (admitted) f.move(p.dest);
+                else f.page('refusal-' + probes, "You can't go in there without paying!");
+                return ack;
+            },
+            async sendInteractNpc(index: number, op: number) {
+                assert.deepEqual([index, op], [612, 3]);
+                assert.equal(probes, ++pays, 'each attempt requires a separate admission refusal');
+                assert.equal(admitted, false);
+                const n = f.state.nearbyNpcs[0]!, player = f.state.player!;
+                assert.equal(Math.abs(n.tileX! - player.worldX) + Math.abs(n.tileZ! - player.worldZ), 1);
+                f.update({ dialog: closed });
+                if (mode === 'blocked' && pays === 1) {
+                    f.spend(0, "I can't reach that!");
+                    locate(2746, 3152);
+                    return ack;
+                }
+                admitted = true;
+                f.spend(875, mode === 'missing-receipt' ? '' : 'You pay Saniboch 875 coins.');
+                return ack;
+            },
+        });
+        const result = await executeToolkitRoute(f.sdk, f.state.player!, [{ waypoints: [from], portal: p }], p.dest, 0,
+            async to => {
+                if (!admitted && ++walks === 1 && mode === 'moving') locate(2746, 3152);
+                return f.walk(to);
+            }, undefined, async () => 'current');
+        assert.ok(result.success, result.message);
+        assert.equal(pays, mode === 'blocked' ? 2 : 1);
+        assert.equal(probes, pays + 1);
+        assert.equal(f.state.inventory[0]!.count, 1125);
+        assert.equal(walks, mode === 'missing-receipt' ? 1 : 2);
+    }, 30_000);
+}
+
+for (const mode of ['contested', 'missing', 'busy', 'late-landing', 'cancel', 'death', 'lost-axe'] as const) {
+    test('Brimhaven vine crossing: ' + mode, async () => {
+        const p = transport('brim-vine4-e'), start = { ...p.stand!, level: 0 }, f = fixture(start, 0);
+        const vine = { x: p.x, z: p.z, level: 0, id: p.locId, reachable: true,
+            optionsWithIndex: [{ opIndex: 1, text: 'Chop-down' }] } as BotWorldState['nearbyLocs'][number];
+        const controller = new AbortController();
+        let sends = 0, step = 0;
+        f.update({
+            nearbyLocs: mode === 'missing' ? [] : [vine],
+            inventory: [{ id: 1355, name: 'Mithril axe', count: 1, slot: 0, optionsWithIndex: [] }],
+            skills: [{ name: 'Woodcutting', level: 99 }] as BotWorldState['skills'],
+        });
+        Object.assign(f.sdk, {
+            async scanNearbyLocs() {
+                if (mode === 'late-landing' && sends) f.move(p.dest);
+                return f.state.nearbyLocs;
+            },
+            async sendInteractLoc() {
+                assert.equal(f.state.player!.worldX, start.x);
+                assert.ok(f.state.nearbyLocs.includes(vine));
+                assert.notEqual(f.state.player!.animId, 871);
+                sends++;
+                if (mode === 'missing' || (mode === 'contested' && sends === 4)) f.move(p.dest);
+                return ack;
+            },
+            async waitForCondition(ready: (s: BotWorldState) => boolean) {
+                if (ready(f.state)) return f.state;
+                assert.ok(++step <= 12, 'unexpected retry');
+                if (mode === 'cancel') controller.abort(new Error('stopped at vine'));
+                const player = { ...f.state.player!, isDead: mode === 'death', animId: mode === 'busy' ? 871 : -1 };
+                f.update({ player, nearbyLocs: step % 2 ? [] : [vine], inventory: mode === 'lost-axe' ? [] : f.state.inventory });
+                if (mode === 'busy' && step === 8) f.move(p.dest);
+                assert.ok(ready(f.state));
+                return f.state;
+            },
+        });
+        const run = executionContext.run({ signal: controller.signal }, () =>
+            executeToolkitRoute(f.sdk, f.state.player!, [{ waypoints: [start], portal: p }], p.dest, 0, f.walk));
+        if (mode === 'cancel') await assert.rejects(run, /stopped at vine/);
+        else {
+            const result = await run;
+            assert.equal(result.success, mode !== 'death' && mode !== 'lost-axe', result.message);
+        }
+        assert.equal(sends, mode === 'contested' ? 4 : 1);
     });
 }

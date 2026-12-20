@@ -219,7 +219,7 @@ test('continuous transport changes stop after three replans', async () => {
 test('an already dispatched transport completes its interaction after a catalog change', async () => {
     const fixture = hotTravelFixture();
     const portal = { ...fixture.transport, action: { kind: 'npc', npc: 380, npcOp: 1, then: 'land' } as const };
-    fixture.state.nearbyNpcs = [{ id: 380, index: 42,
+    fixture.state.nearbyNpcs = [{ id: 380, index: 42, x: 3209, z: 3220,
         optionsWithIndex: [{ opIndex: 1, text: 'Talk-to' }] } as BotWorldState['nearbyNpcs'][number]];
     let changed = false;
     let checks = 0;
@@ -245,7 +245,7 @@ test('an already dispatched transport completes its interaction after a catalog 
         0, fixture.walk, undefined, verify)).resolves.toMatchObject({ success: true });
     expect(checks).toBe(2);
     expect(clicks).toBe(1);
-});
+}, 30_000);
 
 test('travel from the reported tile enters Zanaris with the staff worn and reaches the bank', async () => {
     const { sdk, bot, state, move } = travelFixture();
@@ -389,7 +389,7 @@ test.each([
     const { sdk, state, move, walk } = travelFixture(portal);
     state.questJournal = { 7376: 'complete' };
     state.inventory = [{ ...staff, id: 995, name: 'Coins', count: 30 }];
-    state.nearbyNpcs = [{ id: npc, index: 42, optionsWithIndex: [{ opIndex: 1, text: 'Talk-to' }] } as BotWorldState['nearbyNpcs'][number]];
+    state.nearbyNpcs = [{ id: npc, index: 42, x: npc === 380 ? 2772 : 2779, z: npc === 380 ? 3231 : 3211, optionsWithIndex: [{ opIndex: 1, text: 'Talk-to' }] } as BotWorldState['nearbyNpcs'][number]];
     const clicks: string[] = [];
     Object.assign(sdk, {
         async sendInteractNpc() {

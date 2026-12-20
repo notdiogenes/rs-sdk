@@ -39,6 +39,7 @@ export interface Portal {
     dims?: { w: number; l: number };               // footprint (configs) — resolved once in allPortals
     // NAV PHASE 1 (opt-in graph only; no base portal carries these):
     stand?: { x: number; z: number };              // operate ONLY from this exact tile (player-relative dest = stand + delta)
+    retryOnRespawn?: boolean;                     // retry only from stand after interruption, never replay a completed crossing
     action?: PortalAction;                         // how to operate it when it is not a plain OPLOC op on locId
     req?: TransportReq;                            // what the bot must hold/have (transports.json); planner filters on it
     id?: string; risk?: string;
