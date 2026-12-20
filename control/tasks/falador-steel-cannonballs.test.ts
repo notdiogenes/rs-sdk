@@ -1,6 +1,10 @@
-import { test } from 'bun:test';
+import { spyOn, test } from 'bun:test';
+import * as supply from './supply-requirements';
+import * as mining from './mine-resources';
+import * as quest from './quests/dwarf-cannon';
 import { deepStrictEqual, equal, ok, rejects } from 'node:assert/strict';
 import type { ScriptContext } from '../../sdk/runner';
+import type { QuestJournal } from '../../sdk/types';
 import { faladorSteelCannonballs } from './falador-steel-cannonballs';
 
 type Stock = Record<number, number>;
@@ -26,8 +30,11 @@ function fixture(bank: Stock, bag: Stock = {}, members = true,
     let isOpen = false, tick = 1;
     const dialog = { isOpen: false, options: [] as { text: string }[] };
     const gameMessages: { type: number; tick: number; text: string }[] = [];
+    const smithing = { name: 'Smithing', level: 35, baseLevel: 35 };
+    const miner = { name: 'Mining', level: 1, baseLevel: 1 };
+    const questJournal: QuestJournal = {};
     const state = () => ({ inGame: true, tick, player, dialog, gameMessages, inventory: inventory(),
-        skills: [{ name: 'Smithing', level: 35, baseLevel: 35 }, { name: 'Mining', level: 1, baseLevel: 1 }], equipment: [],
+        skills: [smithing, miner], questJournal, equipment: [],
         bank: { isOpen, items: items(bank) }, shop: { isOpen: false }, interface: { isOpen: false } });
     const success = { success: true, message: 'ok' };
     const move = (src: Stock, dst: Stock, id: number, amount: number) => {
@@ -41,7 +48,7 @@ function fixture(bank: Stock, bag: Stock = {}, members = true,
     };
     const ctx = {
         sdk: {
-            getState: state, getStateAge: () => 0, getSkill: () => ({ level: 35 }),
+            getState: state, getStateAge: () => 0, getSkill: (name: string) => state().skills.find(s => s.name === name),
             waitForReady: async () => {},
             sendCloseModal: async () => {
                 ok(dialog.isOpen);
@@ -122,7 +129,7 @@ function fixture(bank: Stock, bag: Stock = {}, members = true,
             withdrawItem: async ({ id }: { id: number }, n: number) => move(bank, bag, id, n),
         },
     } as unknown as ScriptContext;
-    return { ctx, bank, bag, calls, state, opens: () => opens, recoveries: () => recoveries };
+    return { ctx, bank, bag, calls, state, smithing, miner, questJournal, opens: () => opens, recoveries: () => recoveries };
 }
 
 test('bank steel over two trips, then rerun without another conversion', async () => {
@@ -350,5 +357,78 @@ test('the first fresh furnace frame after timeout can confirm an existing dispat
         equal(f.recoveries(), 1);
         deepStrictEqual(f.calls, [bars ? 453 : 2353]);
         deepStrictEqual(f.bag, bars ? { 440: 1, 453: 2, 2353: 1 } : { 2353: 1, 4: 1, 2: 4 });
+    }
+});
+
+// Keep the real controller, resolver and bank transitions. Simulate only the
+// long-running providers at their entry points and publish their observed effects.
+test('one request dispatches each prerequisite and returns to steel and casting after fresh bank reads', async () => {
+    const f = fixture({ 440: 1 });
+    f.smithing.baseLevel = f.smithing.level = 34;
+    f.questJournal[7356] = 'not-started';
+    const legs: string[] = [];
+    const create = supply.createSupplyResolver;
+    const smith = spyOn(supply, 'createSupplyResolver').mockImplementation((ctx, options) => ({
+        ...create(ctx, options),
+        async trainSmithing(level, reserve) {
+            equal(f.state().bank.isOpen, false);
+            deepStrictEqual([level, reserve], [35, 1]);
+            legs.push('smithing');
+            f.smithing.baseLevel = f.smithing.level = level;
+        },
+    }));
+    const dwarf = spyOn(quest, 'dwarfCannon').mockImplementation(async () => {
+        equal(f.state().bank.isOpen, false);
+        equal(f.questJournal[7356], 'not-started');
+        legs.push('quest');
+        f.questJournal[7356] = 'complete';
+    });
+    const mould = spyOn(supply, 'ensureSmithingMould').mockImplementation(async () => {
+        equal(f.state().bank.isOpen, true);
+        equal(f.questJournal[7356], 'complete');
+        legs.push('mould');
+        await f.ctx.bot.closeBank();
+        f.bag[4] = 1;
+        return true;
+    });
+    const mine = spyOn(mining, 'mineResources').mockImplementation(async (_, task, goal) => {
+        equal(f.state().bank.isOpen, false);
+        ok(goal && typeof goal === 'object');
+        deepStrictEqual([goal.returnTo.x, goal.returnTo.z], [3012, 3355]);
+        legs.push(task + ':' + goal.level);
+        f.miner.baseLevel = f.miner.level = goal.level;
+    });
+    const gather = spyOn(supply, 'gatherSteelDeficit').mockImplementation(async (_, bars, bank) => {
+        equal(f.state().bank.isOpen, true);
+        equal(bars, 1);
+        equal(bank.find(i => i.id === 440)?.count, 1);
+        legs.push('coal');
+        await f.ctx.bot.closeBank();
+        f.bag[453] = 2;
+        return true;
+    });
+    try {
+        await faladorSteelCannonballs(f.ctx, undefined, 'cannonballs', 4);
+        equal(f.bank[2], 4);
+        equal(f.bank[4], 1);
+        await faladorSteelCannonballs(f.ctx, undefined, 'cannonballs', 4);
+        deepStrictEqual(legs, ['smithing', 'quest', 'mould', 'mine-copper-bank:15', 'mine-iron-bank:30', 'coal']);
+        deepStrictEqual(f.calls, [453, 2353]);
+    } finally {
+        for (const provider of [smith, dwarf, mould, mine, gather]) provider.mockRestore();
+    }
+});
+
+test('returning without a journal transition cannot authorize the mould or casting', async () => {
+    const f = fixture({ 2353: 1 });
+    f.questJournal[7356] = 'not-started';
+    const dwarf = spyOn(quest, 'dwarfCannon').mockImplementation(async () => {});
+    try {
+        await rejects(faladorSteelCannonballs(f.ctx, undefined, 'cannonballs', 4), /Could not verify .*dwarf-cannon/);
+        equal(dwarf.mock.calls.length, 1);
+        equal(f.bank[2353], 1);
+        deepStrictEqual(f.calls, []);
+    } finally {
+        dwarf.mockRestore();
     }
 });
