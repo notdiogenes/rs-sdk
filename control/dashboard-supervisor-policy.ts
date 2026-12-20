@@ -66,6 +66,11 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
         },
         commands: {
             supportsTravel: true,
+            itemMetadata: () => call('itemMetadata'),
+            supportsItemCommands: async () => {
+                try { return await call('itemCommands') === true; }
+                catch { return false; }
+            },
             supportsDailyCommands: async () => {
                 try { return await call('dailyCommands') === true; }
                 catch { return false; }

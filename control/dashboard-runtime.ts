@@ -25,7 +25,7 @@ import { createDashboardRuntimePools } from './dashboard-runtime-pools';
 import { dashboardRoster, type BotProfile } from './dashboard-roster';
 import { dashboardControlModes, type ControlMode } from './dashboard-control-mode';
 import { dashboardCommands, type CommandSequence, type CommandStep, type FleetCommand } from './dashboard-commands';
-import { executeFleetCommand } from './dashboard-command-actions';
+import { executeFleetCommand, itemMetadata } from './dashboard-command-actions';
 import { abortable } from '../sdk/execution-context';
 import type { DashboardGameServer } from './dashboard-game-server';
 import { getPlayerLocations, playerLocationFromSnapshot } from '../sdk/player-locations';
@@ -279,6 +279,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
             if (arrival) plans.checkCoalArrival(profile.name, arrival);
             const result = await executeFleetCommand(command, profiles, execution, {
                 pathfindingSocket: pathfinding?.socket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots,
+                recordBank: recordStats.recordBank,
                 travelStock: command.action === 'travel' ? recordStats(profile.name).bank?.items : undefined,
             });
             if (arrival && result.status === 'succeeded') {
@@ -734,7 +735,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         try { audit.prune(); } catch { console.error('Activity audit retention check failed'); }
     }, 15 * 60_000).unref();
 
-    const commandOperations = { supportsDailyCommands: () => true, supportsTravel: true as const, latest: commands.latest, busy: commands.busy, list: commands.list,
+    const commandOperations = { itemMetadata, supportsItemCommands: () => true, supportsDailyCommands: () => true, supportsTravel: true as const, latest: commands.latest, busy: commands.busy, list: commands.list,
         runNow: commands.runNow, submit: submitCommand, submitSteps: submitCommandSteps, editStep: commands.editStep,
         stop: commands.stopCommand };
     const apiRuntime = {

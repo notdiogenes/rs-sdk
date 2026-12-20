@@ -601,6 +601,22 @@ bank-total target. A step still uses the task ID in its saved plan, for example:
 Single-task HTTPS controls still work. A roster bot running a client outside
 Fleet desk must sign out of that client before Fleet desk can launch one.
 
+Open **Fleet stock** to search observed backpack, worn and bank items across accounts.
+Select an account to inspect its items. The card inventory, bank and equipment
+buttons open that account directly. Use **Commands** for travel, manual trades,
+noted withdrawals, immediate inventory actions and bank handoffs. **Tools → Check
+banks** keeps the balance overview. A dash means the reading is unavailable.
+**Refresh** reads snapshots. **Visit bank & refresh** stages a real bank visit.
+
+The command tray holds drafts until **Review actions → Send**. Each sender gets
+its own ordered queue. Recipients are reserved for the sequence. A transfer
+withdraws from the sender bank, trades and deposits in the recipient bank.
+Check **Activity** or **Command history** for outcomes. A failed step stops
+that queue without reversing earlier effects. Favorites and custom loadouts
+are stored in this browser. Loadouts top up missing supplies and leave other
+items alone. Run `bun control/dashboard-items-smoke.ts > items.html` and open
+the fixture locally to exercise all six workflows with nine test accounts.
+
 The inventory dialog reads the selected bot's fresh backpack contents from
 game state. It reports offline or stale state when a current snapshot is
 unavailable. Use `GET /bots/activity?view=inventory&bot=NAME` with a dashboard

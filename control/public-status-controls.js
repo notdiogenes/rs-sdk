@@ -1,3 +1,4 @@
+import { createItemDesk } from './dashboard-item-desk';
 import { createLocationResolver } from '../sdk/location-resolver';
 
 (() => {
@@ -1434,7 +1435,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 return;
             }
             if (button.dataset.inventory) {
-                void openCommandWorkspace(button.dataset.inventory);
+                void itemDesk.open(button.dataset.inventory);
                 return;
             }
             if (button.dataset.skillStats) {
@@ -1442,8 +1443,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 return;
             }
             if (button === banks) openBanks();
-            else if (button.dataset.bank) void openCommandWorkspace(button.dataset.bank, 'bank');
-            else if (button.dataset.equipment) void openCommandWorkspace(button.dataset.equipment, 'equipment');
+            else if (button.dataset.bank) void itemDesk.open(button.dataset.bank, 'bank');
+            else if (button.dataset.equipment) void itemDesk.open(button.dataset.equipment, 'gear');
         });
         scheduleRefresh();
     }
@@ -4849,6 +4850,18 @@ import { createLocationResolver } from '../sdk/location-resolver';
         (command.sequence ? 'Action ' + command.sequence.position + ' of ' + command.sequence.total + ' · ' : '') +
         command.message + (command.resuming ? ' Resuming the prior activity…' : '') : '';
 
+    const itemDesk = createItemDesk({
+        host: document.querySelector('#item-desk'), request, submit: submitTemporaryCommand, accept: acceptCommand,
+        commands: (bot, tab) => openCommandWorkspace(bot, tab), activity: bot => openHistory(bot ?? deskSelected ?? cards[0]?.dataset.name),
+        busy: name => commandIsActive(latestCommands.get(name)),
+        roster: () => cards.map(card => ({
+            name: card.dataset.name, status: card.querySelector('.bot-status').textContent,
+            job: card.querySelector('[data-activity]')?.textContent ?? '',
+            managed: !!card.querySelector('[data-command-bot]') && card.dataset.controlMode === 'managed',
+        })),
+    });
+    const itemVerbs = { equip: 'Equip', unequip: 'Unequip', eat: 'Eat', drop: 'Drop', 'visit-bank': 'Visit bank' };
+
     function commandLabel(bot, record, allItems = false) {
         if (record.command.action === 'travel') {
             const { x, y, bank, level } = record.command;
@@ -4857,6 +4870,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             return 'Travel to (' + x + ', ' + y + ')';
         }
         const { action, items, partner } = record.command;
+        if (action === 'visit-bank') return 'Visit bank and refresh';
         const visibleItems = allItems ? items : items.slice(0, 1);
         const contents = visibleItems.map(({ quantity, noted, item, label }) =>
             quantity.toLocaleString() + ' × ' + (noted ? 'noted ' : '') + (label || item)).join(', ') +
@@ -4864,6 +4878,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (action === 'trade' && record.command.bankTransfer) return 'Bank transfer · ' + record.bot + ' → ' + partner + ' · ' + contents;
         if (action === 'trade') return record.bot === bot
             ? 'Trade ' + contents + ' to ' + partner : 'Receive ' + contents + ' from ' + record.bot;
+        if (itemVerbs[action]) return itemVerbs[action] + ' ' + contents;
         return (action === 'deposit' ? 'Deposit ' : 'Withdraw ') + contents;
     }
 
@@ -4941,6 +4956,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     }
 
     function clearCommandMonitor() {
+        itemDesk.clear();
         clearTimeout(commandPoll);
         commandVersion++;
         latestCommands.clear();
@@ -4977,6 +4993,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             }
             latestCommands.clear();
             for (const { bot, command } of data.commands) latestCommands.set(bot, command);
+            itemDesk.sync(latestCommands);
             renderCommandCards();
             if (commandView && !commandView.writing) showCommand(commandView, latestCommands.get(commandView.bot));
         }).catch(error => {
@@ -5200,7 +5217,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const info = document.createElement('p');
             info.textContent = commandStepDescription(view, record, step);
             details.append(summary, info);
-            if (canEditIssuedStep(view, record, position)) {
+            if (!itemVerbs[step.command.action] && canEditIssuedStep(view, record, position)) {
                 const edit = document.createElement('button');
                 edit.type = 'button';
                 edit.textContent = 'Edit action ' + position;
@@ -7656,7 +7673,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         await sessionReady;
         if (!signedIn) return openSignIn(button);
         if (button === groupOpen) return groupPlans();
-        if (button.id === 'stock-open') return openBanks();
+        if (button.id === 'stock-open') return itemDesk.open(deskSelected, 'stock');
         if (button.id === 'session-open') return sessionActivity();
         const bot = button.dataset.resumePlan;
         if (button.disabled || resumingPlans.has(bot)) return;

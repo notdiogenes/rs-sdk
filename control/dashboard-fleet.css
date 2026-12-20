@@ -1027,3 +1027,7 @@ main{max-width:1920px;margin:auto;padding:23px clamp(16px,2.4vw,42px) 28px}
 .desk-state:has([data-resume-plan]):before{display:none}
 .desk-row [data-resume-plan]{position:relative;padding:7px 6px;font-size:12px;white-space:nowrap}
 .desk-row [data-resume-plan]:enabled:hover{background:#30513e}
+
+/* The item grid uses its own styles inside the dialog. */
+#item-desk{outline:none;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;background:#121718;border:0;border-radius:0;overscroll-behavior:contain}
+body:has(#item-desk[open]){overflow:hidden}

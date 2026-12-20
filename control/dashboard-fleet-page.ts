@@ -175,7 +175,7 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
       <span class="quest-count" data-card-levels hidden></span></div>
     <div class="card-links" role="group" aria-label="Account views">
         ${planButton}
-        ${cardAction('Current inventory', 'inventory', `data-inventory="${name}" aria-haspopup="dialog" aria-controls="command-dialog"`)}
+        ${cardAction('Current inventory', 'inventory', `data-inventory="${name}" aria-haspopup="dialog" aria-controls="item-desk"`)}
         ${cardAction('View skill stats', 'skills', `data-skill-stats="${name}" aria-haspopup="dialog"`)}
         ${supportsTemporaryCommands ? cardAction('Command history', 'audit', `data-history-bot="${name}" aria-haspopup="dialog"`) : ''}
     </div>
@@ -209,8 +209,8 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     <div class="card-footer">
       <div class="card-actions">
         ${cardAction('Diagnostics and audit history', 'audit', `data-audit-bot="${name}" aria-haspopup="dialog" aria-controls="audit-dialog"`)}
-        ${cardAction('Bank', 'bank', `data-bank="${name}" aria-haspopup="dialog" aria-controls="command-dialog"`)}
-        ${cardAction('Equipment', 'equipment', `data-equipment="${name}" aria-haspopup="dialog" aria-controls="command-dialog"`)}
+        ${cardAction('Bank', 'bank', `data-bank="${name}" aria-haspopup="dialog" aria-controls="item-desk"`)}
+        ${cardAction('Equipment', 'equipment', `data-equipment="${name}" aria-haspopup="dialog" aria-controls="item-desk"`)}
         ${supportsTemporaryCommands && mode === 'managed' ? cardAction('Temporary command', 'command',
             `data-command-bot="${name}" aria-haspopup="dialog" aria-controls="command-dialog"`) : ''}
         ${supportsTemporaryCommands && mode === 'managed' ? cardAction('Travel', 'plan', `data-travel-bot="${name}" aria-haspopup="dialog"`) : ''}
@@ -301,7 +301,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <h1 id="desk-title">Fleet</h1><span id="desk-totals"></span>
     <input id="search" type="search" aria-label="Search accounts" placeholder="Find a bot, task or place" autocomplete="off" aria-keyshortcuts="/">
     <button type="button" id="group-plan-open" aria-haspopup="dialog">Group plan</button>
-    <button type="button" id="stock-open" aria-haspopup="dialog">Banks</button>
+    <button type="button" id="stock-open" aria-haspopup="dialog" aria-controls="item-desk">Fleet stock</button>
     <button type="button" id="session-open" aria-haspopup="dialog">Activity</button>
     <button type="button" id="desk-layout" aria-pressed="false">Cards</button>
     <select id="skill-preset" aria-label="Skills to compare" hidden><option value="all">All skills</option>
@@ -477,6 +477,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <div class="dialog-header"><h2 id="daily-title"></h2><button type="button" data-daily-close>Close</button></div>
   <div id="daily-body"></div>
 </div></dialog>
+<dialog id="item-desk" aria-label="Fleet items"><div></div></dialog>
 <dialog id="banks-dialog" aria-labelledby="bank-title"><div class="dialog-body">
   <div class="dialog-header"><h2 id="bank-title" tabindex="-1">Bank snapshots</h2><button type="button" data-close>Close</button></div>
   <div id="stock-search"></div>

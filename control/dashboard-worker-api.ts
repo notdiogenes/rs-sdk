@@ -52,6 +52,8 @@ export type DashboardWorkerApiRuntime = {
     updateSource?: ActivityUpdateSource;
     commands?: {
         supportsTravel?: true;
+        itemMetadata?: typeof import('./dashboard-command-actions').itemMetadata;
+        supportsItemCommands?: () => Awaitable<boolean>;
         supportsDailyCommands?: () => Awaitable<boolean>;
         latest(bot: string): Awaitable<BankQueueRecord | null>;
         busy(bot: string): Awaitable<boolean>;
@@ -481,6 +483,11 @@ async function handleCommand(request: Request, bot: string | null, session: stri
         canUseDailyCommands: await commands.supportsDailyCommands?.() === true,
         canTravel: commands.supportsTravel === true, canQueueAtBank: !!commands.queueAtBank,
         maxCommandSteps: commands.queueSequence ? maxCommandSteps : 0 };
+    if (request.method === 'GET' && new URL(request.url).searchParams.has('itemMetadata')) {
+        if (!session) return reply({ error: 'Sign in to manage items.' }, 401);
+        const enabled = await commands.supportsItemCommands?.() === true;
+        return reply({ ...capabilities, canUseItemCommands: enabled, catalog: enabled ? await commands.itemMetadata?.() : null });
+    }
     if (request.method === 'GET' && bot === null) {
         return commands.list ? reply({ commands: await commands.list(), ...capabilities })
             : reply({ error: 'Restart the Fleet Desk worker from Updates to monitor commands.' }, 503);
@@ -494,6 +501,10 @@ async function handleCommand(request: Request, bot: string | null, session: stri
     const body = await request.json().catch(() => null);
     const entries = body?.action === 'sequence' && Array.isArray(body.steps) ? body.steps :
         [body?.action === 'edit-command-step' ? body.command : body];
+    if (entries.some((entry: any) => ['equip', 'unequip', 'drop', 'eat', 'visit-bank'].includes(entry?.action)) &&
+        (!session || !await commands.supportsItemCommands?.())) {
+        return reply({ error: 'Sign in and update the bot runtime before using item commands.' }, 503);
+    }
     if (!capabilities.canUseDailyCommands && entries.some((entry: any) => entry?.bankTransfer || entry?.coalPlanRevision)) {
         return reply({ error: 'Update the bot runtime before using bank transfers or arrival activities.' }, 503);
     }

@@ -9,7 +9,8 @@ import { hostedBotName } from './hosted-bot';
 export type CommandItem = { item: string; quantity: number; noted: boolean };
 export type TravelCommand = { action: 'travel'; x: number; y: number; bank?: true; level?: number; coalPlanRevision?: string };
 export type BankCommand = { action: 'deposit' | 'withdraw'; items: CommandItem[] };
-export type FleetCommand = TravelCommand | BankCommand |
+export type ItemCommand = { action: 'equip' | 'unequip' | 'eat' | 'drop' | 'visit-bank'; items: CommandItem[] };
+export type FleetCommand = TravelCommand | BankCommand | ItemCommand |
     { action: 'trade'; partner: string; items: CommandItem[]; bankRecipientItems?: true; bankTransfer?: true; manualRecipient?: true };
 export type CommandStep = { command: FleetCommand; waitForBank?: true };
 export type CommandSequence = { id: string; position: number; total: number };
@@ -73,7 +74,9 @@ export function parseFleetCommand(value: unknown): FleetCommand | null {
         if (level !== undefined && (!isTileCoordinate(level) || level > 3 || (bank === true && level !== 0))) return null;
         return { action, x, y, ...(coalPlanRevision && { coalPlanRevision }), ...(bank && { bank: true }), ...(level !== undefined && { level }) };
     }
-    if (action !== 'deposit' && action !== 'withdraw' && action !== 'trade') return null;
+    if (action === 'visit-bank') return Array.isArray(items) && !items.length ? { action, items: [] } : null;
+    const itemAction = action === 'equip' || action === 'unequip' || action === 'eat' || action === 'drop';
+    if (!itemAction && action !== 'deposit' && action !== 'withdraw' && action !== 'trade') return null;
     if (!Array.isArray(items) || !items.length || items.length > 28) return null;
     const parsed: CommandItem[] = [];
     for (const entry of items) {
@@ -83,6 +86,11 @@ export function parseFleetCommand(value: unknown): FleetCommand | null {
             !Number.isSafeInteger(quantity) || quantity < 1 || quantity > MAX_BANK_ACTION_QUANTITY ||
             typeof noted !== 'boolean') return null;
         parsed.push({ item: item.trim(), quantity, noted });
+    }
+    if (itemAction) {
+        const first = parsed[0]!;
+        if (parsed.length !== 1 || first.noted || !/^\d{1,5}$/.test(first.item) || Number(first.item) > 65535 ||
+            (action === 'eat' && first.quantity !== 1)) return null;
     }
     if (action !== 'trade') return { action, items: parsed };
     if (typeof partner !== 'string' || !hostedBotName.test(partner.trim())) return null;

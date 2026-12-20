@@ -60,7 +60,7 @@ test('location snapshots preserve the plane and only expose current reported des
 test('plan cards offer Pause while running and Resume while paused or blocked', () => {
     const render = (status: 'running' | 'paused' | 'blocked' | 'complete', manualControl = false) => fleetPage({
         nonce: 'fixture', controls: '', fleetStyle: '', displayTimeZone: 'UTC', refreshSeconds: 15, questCatalog: [],
-        data: { checkedAt, bots: [{ ...scout, manualControl, control: { bot: 'Scout', running: status === 'running' },
+        data: { checkedAt, bots: [{ ...scout, manualControl: manualControl || undefined, control: { bot: 'Scout', running: status === 'running' },
             plan: { status, index: 0, length: 1, label: 'Mine coal' } }] },
     });
     const running = render('running');

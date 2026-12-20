@@ -82,7 +82,9 @@ const checks = String.raw`
     choice.dispatchEvent(new Event('change'));
     check(find('#daily-body button.primary').textContent === 'Add to 2 plans', 'Group preview');
     click('[data-daily-close]');
-    click('#stock-open');
+    find('#desk-tools').open = true;
+    click('#banks');
+    find('#desk-tools').open = false;
     await tick();
     const searchStock = find('#stock-search input');
     searchStock.value = 'Law rune';
@@ -101,6 +103,7 @@ const checks = String.raw`
     click('#command-review-back');
     click('#banks-dialog [data-close]');
     click('#session-open');
+    await tick();
     check(find('#daily-body').textContent.includes('of 5 running'), 'Session roster');
     click('[data-daily-close]');
     await tick();

@@ -1,0 +1,1568 @@
+import { itemOrders } from './dashboard-item-orders';
+import { fleetActionIcon } from './dashboard-fleet-icons';
+import { itemStyle } from './dashboard-item-style';
+
+const slots = {
+    hat: 'Head',
+    back: 'Cape',
+    front: 'Neck',
+    righthand: 'Weapon',
+    torso: 'Body',
+    lefthand: 'Shield',
+    legs: 'Legs',
+    hands: 'Hands',
+    feet: 'Feet',
+    ring: 'Ring',
+    quiver: 'Ammo',
+};
+const slotNumbers = {
+    0: 'Head',
+    1: 'Cape',
+    2: 'Neck',
+    3: 'Weapon',
+    4: 'Body',
+    5: 'Shield',
+    7: 'Legs',
+    9: 'Hands',
+    10: 'Feet',
+    12: 'Ring',
+    13: 'Ammo',
+};
+const presets = [
+    { name: 'Coal Trucks', gear: { Weapon: 1275, Feet: 1061 }, pack: { 385: 4 } },
+    { name: 'Fishing Guild', gear: {}, pack: { 311: 1, 385: 2 } },
+    { name: 'Cannonballs', gear: {}, pack: { 2347: 1, 2353: 12 } },
+];
+
+function category(name, slot) {
+    if (slot) return 'Equipment';
+    if (/rune$|essence$/i.test(name)) return 'Runes';
+    if (/bar$|ore$|logs$|coal|flax|hide$|wool|leather|bow string/i.test(name)) return 'Materials';
+    if (/hammer|chisel|tinderbox|harpoon|net$|pot$|rod$|spade|needle/i.test(name)) return 'Tools';
+    return 'Supplies';
+}
+
+function readList(key) {
+    try {
+        let rows = JSON.parse(localStorage.getItem('fleet-items:' + key));
+        return Array.isArray(rows) ? rows : [];
+    } catch {
+        return [];
+    }
+}
+
+export function createItemDesk({ host, roster, request, submit, accept, busy, commands, activity }) {
+    const root = host.firstElementChild.attachShadow({ mode: 'open' });
+    root.innerHTML =
+        '<style>' +
+        itemStyle +
+        '</style><div id="app"></div><dialog id="modal" aria-labelledby="item-question"></dialog><div id="toast" class="toast" role="status"></div>';
+    const $ = (s) => root.querySelector(s),
+        app = $('#app'),
+        modal = $('#modal');
+    let items = {},
+        ids = [],
+        names = [],
+        accounts = [],
+        fleet = [],
+        q = [],
+        history = [],
+        stars = readList('stars').filter(Number.isSafeInteger),
+        list = false,
+        sort = 'Slot order',
+        layouts = [...presets, ...readList('layouts').filter((l) => l?.name && l.gear && l.pack)];
+    let bot, page, tab, src, id, qty, term, cat, marks, part, stockText, sendFrom, targets, sendQty, batch, timer, edit;
+    let version = 0,
+        sending = false,
+        caps = {},
+        stacks = new Set(),
+        baseId = {},
+        twoHanded = new Set(),
+        lastRead;
+    const place = (k) => items[k]?.slot,
+        stack = (k) => stacks.has(+k),
+        N = (k) => esc(items[k]?.name || 'Item ' + k);
+    const used = (f) => sum(Object.entries(f.pack).map(([k, v]) => (v ? (stack(k) ? 1 : v) : 0)));
+    const amt = (f, k, s) => (s === 'gear' ? +(f.gear[place(k)] === k) * (f.worn[k] || 1) : f[s][k] || 0);
+    const canWear = (k) => !!place(k);
+    const groups = ['Equipment', 'Runes', 'Materials', 'Tools', 'Supplies'];
+    function persist(key, data) {
+        try {
+            localStorage.setItem('fleet-items:' + key, JSON.stringify(data));
+        } catch {
+            notify('Browser storage unavailable. Changes last for this session.');
+        }
+    }
+    function img(k, w = 32) {
+        const suffix = +k === 995 ? '-10000' : '';
+        return (
+            '<img loading="lazy" alt="' +
+            N(k) +
+            '" width="' +
+            w +
+            '" height="' +
+            w +
+            '" src="https://rs-sdk.maxbittker.com/sprite/item/' +
+            Number(k) +
+            suffix +
+            '.png">'
+        );
+    }
+    function snapshot(row, pack, worn, bank, previous) {
+        let f = {
+            ...row,
+            pack: {},
+            bank: {},
+            gear: {},
+            worn: {},
+            slots: [],
+            edible: [],
+            droppable: [],
+            bankOrder: [],
+            changed: [],
+            live: pack?.availability === 'live',
+            equipped: worn?.availability === 'live',
+            known: Array.isArray(bank?.items),
+            observed: bank?.at,
+        };
+        for (const [source, entries] of [
+            ['pack', f.live ? pack.items : []],
+            ['gear', f.equipped ? worn.items : []],
+            ['bank', bank?.items || []],
+        ]) {
+            for (const item of entries.slice().sort((a, b) => a.slot - b.slot)) {
+                const { id: k, count, name, slot: s } = item;
+                if (!Number.isSafeInteger(k) || k < 0 || !Number.isSafeInteger(count) || count < 1) continue;
+                const slot =
+                    source === 'gear' ? slotNumbers[s] || 'Slot ' + s : items[k]?.slot || slots[caps.catalog?.worn?.[k]];
+                items[k] = { name, slot, cat: category(name, slot) };
+                if (source === 'gear') {
+                    f.gear[slot] = k;
+                    f.worn[k] = count;
+                    continue;
+                }
+                if (source === 'pack') {
+                    f.slots[s] = k;
+                    if (count > 1) stacks.add(k);
+                    if (item.canEat) f.edible.push(k);
+                    if (item.canDrop) f.droppable.push(k);
+                } else if (!f.bank[k]) f.bankOrder.push(k);
+                f[source][k] = (f[source][k] || 0) + count;
+            }
+        }
+        if (f.known && previous?.known) f.changed = f.bankOrder.filter((k) => f.bank[k] !== previous.bank[k]);
+        return f;
+    }
+    async function load(name, view = 'pack', refresh = false) {
+        if (sending) return;
+        const v = ++version;
+        const next = roster();
+        if (!next.length) return;
+        if (!refresh) {
+            if (names.join('|') !== next.map((r) => r.name).join('|')) {
+                q = [];
+                history = [];
+                fleet = [];
+                items = {};
+            }
+            accounts = next;
+            names = next.map((r) => r.name);
+        }
+        if (!host.open) host.showModal();
+        if (!refresh) app.innerHTML = '<header>Loading items… ' + B('exit', 'Close') + '</header>';
+        else notify('Refreshing fleet…');
+        const read = (view, name) =>
+            request('/bots/activity?view=' + view + '&bot=' + encodeURIComponent(name)).catch(() => null);
+        const [metadata, rows] = await Promise.all([
+            request('/bots/activity?view=command&itemMetadata=1').catch(() => ({})),
+            Promise.all(names.map((n) => Promise.all(['inventory', 'equipment', 'bank'].map((view) => read(view, n))))),
+        ]);
+        if (v !== version || !host.open || sending || modal.open) return;
+        caps = metadata;
+        stacks = new Set(caps.catalog?.stackable || []);
+        twoHanded = new Set(caps.catalog?.twoHanded || []);
+        baseId = Object.fromEntries(Object.entries(caps.catalog?.notes || {}).map(([base, note]) => [note, +base]));
+        fleet = rows.map(([p, w, b], i) => snapshot(accounts[i], p, w, b?.bank, fleet[i]));
+        ids = Object.keys(items)
+            .map(Number)
+            .sort((a, b) => N(a).localeCompare(N(b)));
+        lastRead = new Date().toLocaleTimeString();
+        if (!refresh) {
+            multi = false;
+            switchBot(Math.max(0, names.indexOf(name)));
+            if (view === 'gear') {
+                tab = 'gear';
+                src = 'gear';
+                id = Object.values(fleet[bot].gear)[0] ?? null;
+            }
+            if (view === 'bank') {
+                part = 'bank';
+                src = 'bank';
+                id = fleet[bot].bankOrder[0] ?? null;
+            }
+            if (view === 'stock') openStock();
+        } else {
+            if (page === 'items' && !amt(fleet[bot], id, src)) id = null;
+            if (page === 'stock' && !fleet.some((f) => f.bank[id] || f.pack[id] || f.worn[id])) ensureStock();
+            notify('Snapshots refreshed');
+        }
+        render(refresh);
+        if (!refresh) host.scrollTo(0, 0);
+    }
+    function openStock() {
+        page = 'stock';
+        stockText = '';
+        batch = false;
+        targets = [];
+        sendQty = 1;
+        chooseStock(ids.find((k) => fleet[bot].bank[k]) ?? ids[0]);
+    }
+    function top() {
+        return (
+            '<header><div class="brand">' +
+            fleetActionIcon('inventory') +
+            ' Items</div><nav>' +
+            [
+                ['items', 'Backpack & bank'],
+                ['stock', 'Fleet stock'],
+                ['log', 'Activity'],
+            ]
+                .map(([k, t]) => B('page:' + k, t, k === page ? 'active' : ''))
+                .join('') +
+            '</nav><div class="grow"></div><small class="wide">Read at ' +
+            lastRead +
+            '</small>' +
+            B('refresh', I('reset') + ' Refresh', 'plain') +
+            B('exit', 'Close') +
+            '</header>'
+        );
+    }
+    function heading() {
+        const f = fleet[bot];
+        return (
+            '<div class="spread heading wrap"><div class="flex wrap"><h1>' +
+            names[bot] +
+            '</h1><p>' +
+            esc([f.job, f.status].filter(Boolean).join(' · ')) +
+            '</p></div><div class="flex wrap">' +
+            select(
+                'bot',
+                names.map((n, i) => [i, n]),
+                bot,
+                'Choose account',
+                'mobile',
+            ) +
+            B('loadouts', I('equipment') + ' Loadouts') +
+            B('commands', 'Commands', 'plain') +
+            '</div></div>'
+        );
+    }
+    function rosterPanel() {
+        return (
+            '<aside class="panel rail"><div class="head spread"><h2>Fleet</h2><span class="green sm">' +
+            fleet.filter((f) => f.live).length +
+            ' live</span></div>' +
+            fleet
+                .map((f, i) =>
+                    B(
+                        'bot:' + i,
+                        '<span class="skill">' +
+                            I('inventory') +
+                            '</span><span class="grow"><b>' +
+                            f.name +
+                            '</b><small>' +
+                            esc(f.job || f.status) +
+                            '</small></span><i title="' +
+                            esc(f.status) +
+                            '" class="dot ' +
+                            (f.live ? '' : 'paused') +
+                            '"></i>',
+                        i === bot ? 'selected' : '',
+                    ),
+                )
+                .join('') +
+            '</aside>'
+        );
+    }
+    const fmt = (n) => n.toLocaleString('en-US'),
+        sum = (a) => a.reduce((n, v) => n + v, 0),
+        esc = (s) =>
+            String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;').replaceAll('>', '&gt;');
+    const glyph = {
+        search: '<circle cx="8" cy="8" r="5.7"/><path d="M12 12l5 5"/>',
+        reset: '<path d="M3 4v5h5 M3 9a7 7 0 1 1 2 6"/>',
+        grid: '<rect x="3" y="3" width="5" height="5"/><rect x="12" y="3" width="5" height="5"/><rect x="3" y="12" width="5" height="5"/><rect x="12" y="12" width="5" height="5"/>',
+        list: '<path d="M3 5h14M3 10h14M3 15h14"/>',
+        swap: '<path d="M3 6h14l-4-4M17 14H3l4 4"/>',
+        star: '<path d="m10 2 2.5 5 5.5 1-4 4 .9 5.5-4.9-2.6-4.9 2.6L6 12 2 8l5.5-1Z"/>',
+        bag: '<path d="M3 6h14v11H3ZM7 6V3h6v3M3 11h14"/>',
+        users: '<circle cx="8" cy="6" r="3"/><path d="M2 17v-2a6 4 0 0 1 12 0v2M14 4a3 3 0 0 1 0 5m1 3q4 1 3 5"/>',
+        book: '<path d="M2 4q4-2 8 0 4-2 8 0v13q-4-2-8 0-4-2-8 0zM10 4v13"/>',
+    };
+    const I = (k, w = 17) =>
+        !glyph[k]
+            ? fleetActionIcon(k)
+            : '<svg aria-hidden="true" width="' +
+              w +
+              '" height="' +
+              w +
+              '" viewBox="0 0 ' +
+              '20 20' +
+              '" fill="none" stroke="' +
+              'currentColor' +
+              '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+              (glyph[k] || glyph.bag) +
+              '</svg>';
+    const B = (a, t, c = '', off = false, attr = '') =>
+        '<button type="button" data-a="' +
+        a +
+        '" class="' +
+        c +
+        '" ' +
+        (off ? 'disabled ' : '') +
+        attr +
+        '>' +
+        t +
+        '</button>';
+    const select = (id, rows, val, label, cl = '') =>
+        '<select class="' +
+        cl +
+        '" id="' +
+        id +
+        '" aria-label="' +
+        label +
+        '">' +
+        rows
+            .map(([v, l]) => '<option value="' + v + '" ' + (v == val ? 'selected' : '') + '>' + esc(l) + '</option>')
+            .join('') +
+        '</select>';
+    const short = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 10000 ? Math.floor(n / 1000) + 'K' : fmt(n));
+    function switchBot(i) {
+        bot = i;
+        src = 'pack';
+        id = fleet[i].slots.find((k) => k != null) ?? null;
+        qty = 1;
+        page = 'items';
+        part = 'pack';
+        tab = 'pack';
+        term = '';
+        cat = 'All';
+        marks = [];
+    }
+    function stock(item, from, to, n) {
+        page = 'stock';
+        stockText = '';
+        id = item;
+        sendFrom = from;
+        targets = names[to] ? [to] : [];
+        sendQty = n;
+        batch = false;
+    }
+    function notify(msg) {
+        clearTimeout(timer);
+        $('#toast').textContent = msg;
+        timer = setTimeout(() => ($('#toast').textContent = ''), 3000);
+    }
+    function dialog(title, body) {
+        clearTimeout(timer);
+        $('#toast').textContent = '';
+        modal.innerHTML =
+            '<div class="head spread"><h2 id="item-question">' +
+            title +
+            '</h2>' +
+            B('close', 'Close', 'tiny') +
+            '</div><div class="pad stack">' +
+            body +
+            '</div>';
+        if (!modal.open) modal.showModal();
+        modal.scrollTop = 0;
+    }
+    function cell(k, n, s, caption = '') {
+        if (!n || k == null)
+            return '<div class="slot blank">' + (caption ? '<small>' + caption + '</small>' : '') + '</div>';
+        let label = N(k) + ' × ' + fmt(n),
+            sel = s === src && id === k,
+            mark = marks.includes(k) && s === 'pack';
+        return B(
+            'pick:' + s + ':' + k,
+            img(k, 34) +
+                (n > 1 ? '<span class="qty">' + short(n) + '</span>' : '') +
+                (caption ? '<small>' + caption + '</small>' : '') +
+                (mark
+                    ? '<span class="qty green">✓</span>'
+                    : s === 'bank' && stars.includes(k)
+                      ? '<span class="fav">★</span>'
+                      : ''),
+            'slot ' + (sel ? 'selected ' : '') + (mark ? 'checked' : ''),
+            false,
+            'draggable="true" aria-pressed="' + sel + '" aria-label="' + label + '" title="' + label + '"',
+        );
+    }
+    function backpack(f) {
+        let slotsNow = f.slots;
+        let worn = Object.entries(f.gear).filter(([, v]) => v).length;
+        let gear =
+            '<div class="spread"><b>Worn gear</b><small>' +
+            worn +
+            ' equipped</small></div><div class="gear">' +
+            Object.values(slots)
+                .map((s) => cell(f.gear[s], f.worn[f.gear[s]] || 0, 'gear', s))
+                .join('') +
+            '</div><small>Select worn gear to remove it. Choose a bank item to compare and swap.</small>' +
+            B('loadouts', 'Manage loadouts', 'full');
+        let bag =
+            '<div class="spread sm"><b>' +
+            used(f) +
+            ' / 28 slots</b><small>' +
+            (28 - used(f)) +
+            ' free</small></div><div class="bar"><i style="width:' +
+            (used(f) / 28) * 100 +
+            '%"></i></div><div class="grid">' +
+            Array.from({ length: 28 }, (_, j) =>
+                cell(slotsNow[j], stackSafe(slotsNow[j]) ? f.pack[slotsNow[j]] : 1, 'pack'),
+            ).join('') +
+            '</div><div class="spread">' +
+            B(
+                'multi',
+                marks.length ? 'Clear ' + marks.length : multi ? 'Cancel selection' : 'Select multiple',
+                'tiny',
+                !used(f),
+            ) +
+            B(
+                'bulk',
+                marks.length ? 'Deposit ' + marks.length + ' types' : 'Deposit all',
+                'tiny',
+                !used(f) || (multi && !marks.length),
+            ) +
+            '</div>';
+        return (
+            '<section data-drop="' +
+            tab +
+            '" class="panel ' +
+            (part === 'pack' ? '' : 'hideMob') +
+            '"><div class="tabs">' +
+            B('tab:pack', I('inventory') + ' Backpack', tab === 'pack' ? 'active' : '') +
+            B('tab:gear', I('equipment') + ' Gear', tab === 'gear' ? 'active' : '') +
+            '</div><div class="pad stack">' +
+            (tab === 'pack' ? (f.live ? bag : 'Backpack unavailable') : f.equipped ? gear : 'Equipment unavailable') +
+            '</div><div class="foot spread"><small class="green">' +
+            (f.live ? '● Live snapshot' : 'Offline or stale') +
+            '</small><small>' +
+            (tab === 'pack' ? '28 slots' : 'Equipment') +
+            '</small></div></section>'
+        );
+    }
+    function stackSafe(k) {
+        return k != null && stack(k);
+    }
+    function matches(k, text) {
+        let t = text.trim().toLowerCase();
+        return N(k).toLowerCase().includes(t) || String(k) === t;
+    }
+    function bankIds(f) {
+        let rows = f.bankOrder.filter(
+            (k) =>
+                f.bank[k] &&
+                matches(k, term) &&
+                (cat === 'All' ||
+                    cat === items[k].cat ||
+                    (cat === '★ Favorites' && stars.includes(k)) ||
+                    (cat === 'Changed' && f.changed.includes(k))),
+        );
+        if (sort === 'Name') rows.sort((a, b) => N(a).localeCompare(N(b)));
+        if (sort === 'Quantity') rows.sort((a, b) => f.bank[b] - f.bank[a]);
+        return rows;
+    }
+    function bank(f) {
+        let rows = bankIds(f);
+        return (
+            '<section class="panel ' +
+            (part === 'bank' ? '' : 'hideMob') +
+            '" data-drop="bank"><div class="head spread"><h2>' +
+            I('bank', 19) +
+            ' Bank <span class="count">' +
+            f.bankOrder.filter((k) => f.bank[k]).length +
+            '</span></h2><small title="Last bank observation" class="' +
+            (!f.known ? 'gold' : 'muted') +
+            '">' +
+            (f.known ? 'Observed ' + stamp(f) : 'Not observed') +
+            '</small></div><div class="pad stack"><div class="flex gap"><div class="search grow">' +
+            I('search') +
+            '<input type="search" aria-label="Search bank" placeholder="Find an item or ID" id="term" value="' +
+            esc(term) +
+            '"></div>' +
+            B('list', I(list ? 'grid' : 'list'), 'icon', false, 'title="Switch bank view" aria-label="Switch bank view"') +
+            B(
+                'starfilter',
+                '★',
+                'icon ' + (cat === '★ Favorites' ? 'active' : ''),
+                false,
+                'title="Favorites" aria-label="Favorites"',
+            ) +
+            '</div><div class="spread tools">' +
+            select(
+                'cat',
+                ['All', '★ Favorites', ...groups, 'Changed'].map((c) => [c, c === 'All' ? 'All items' : c]),
+                cat,
+                'Category',
+            ) +
+            select(
+                'sort',
+                ['Slot order', 'Name', 'Quantity'].map((c) => [c, c]),
+                sort,
+                'Order',
+            ) +
+            '</div><div class="bankbody" id="bankBody">' +
+            (rows.length
+                ? '<div class="' +
+                  (list ? '' : 'grid bank') +
+                  '">' +
+                  rows
+                      .map((k) =>
+                          list
+                              ? B(
+                                    'pick:bank:' + k,
+                                    img(k, 25) + '<span class="grow">' + N(k) + '</span>' + fmt(f.bank[k]),
+                                    'listitem ' + (src === 'bank' && id === k ? 'selected' : ''),
+                                )
+                              : cell(k, f.bank[k], 'bank'),
+                      )
+                      .join('') +
+                  '</div>'
+                : '<div class="empty">' +
+                  (f.known ? 'No matching items.' : 'No saved bank snapshot.') +
+                  '<br>' +
+                  B('clearsearch', 'Clear filters', 'plain') +
+                  '</div>') +
+            '</div></div><div class="foot spread"><small>' +
+            rows.length +
+            ' stacks shown</small>' +
+            B('visit', 'Visit bank & refresh', 'tiny') +
+            '</div></section>'
+        );
+    }
+    function balance(label, n, sub = '') {
+        return (
+            '<div class="spread sm"><span class="muted">' + label + '</span><b class="num">' + fmt(n) + sub + '</b></div>'
+        );
+    }
+    function picker(n, max, field = 'qty') {
+        return (
+            '<div class="spread"><label for="' +
+            field +
+            '" class="sm">Quantity</label><input id="' +
+            field +
+            '" type="number" min="1" max="' +
+            max +
+            '" style="width:102px" value="' +
+            (n || '') +
+            '"></div><div class="segment">' +
+            [1, 5, 10, 'All']
+                .map((v) =>
+                    B(
+                        'amount:' + field + ':' + (v === 'All' ? max : v),
+                        v,
+                        n === (v === 'All' ? max : v) ? 'active' : '',
+                        !max || (v !== 'All' && v > max),
+                    ),
+                )
+                .join('') +
+            '</div>'
+        );
+    }
+    function inspector(f) {
+        if (id == null)
+            return (
+                '<aside class="panel inspector ' +
+                (part === 'item' ? '' : 'hideMob') +
+                '"><div class="head"><h2>Selected item</h2></div><div class="empty">Select an item to inspect it.</div></aside>'
+            );
+        let n = amt(f, id, src),
+            act = src === 'bank' ? 'Withdraw' : src === 'gear' ? 'Unequip' : 'Deposit',
+            slot = place(id),
+            old = f.gear[slot],
+            invalid = qty > n || qty < 1 || !Number.isInteger(qty),
+            issue = invalid
+                ? 'Enter a whole quantity up to ' + fmt(n) + '.'
+                : act === 'Withdraw' && used(f) + (stack(id) ? (f.pack[id] ? 0 : 1) : qty) > 28
+                  ? 'Not enough free backpack slots.'
+                  : '';
+        let from = src === 'gear' ? 'Worn · ' + slot : src === 'pack' ? 'Backpack' : 'Bank';
+        return (
+            '<aside class="panel inspector ' +
+            (part === 'item' ? '' : 'hideMob') +
+            '"><div class="spread head"><h2>Selected item</h2><small>' +
+            from +
+            '</small></div><div class="stack pad"><div class="stack"><div class="preview">' +
+            img(id, 72) +
+            B(
+                'fav',
+                stars.includes(id) ? '★' : '☆',
+                'plain gold',
+                false,
+                'aria-label="Toggle favorite" title="Toggle favorite"',
+            ) +
+            '</div><div><h2 class="name">' +
+            N(id) +
+            '</h2><small>' +
+            items[id].cat +
+            ' · ID ' +
+            id +
+            '</small></div><div class="stack gap line">' +
+            balance('Backpack', f.live ? amt(f, id, 'pack') : '—') +
+            balance('Bank', f.known ? amt(f, id, 'bank') : '—') +
+            (slot ? balance('Worn', f.equipped ? amt(f, id, 'gear') : '—') : '') +
+            '</div></div><div class="stack">' +
+            (src === 'gear' ? '' : picker(qty, n)) +
+            (issue ? '<small class="warn">' + issue + '</small>' : '') +
+            B('stage:' + act, act + (src === 'gear' ? '' : ' ' + fmt(qty)) + ' →', 'main full', !!issue) +
+            (slot && src !== 'gear'
+                ? '<small>' +
+                  slot +
+                  ' · ' +
+                  (old ? 'Replaces ' + N(old) : 'Empty slot') +
+                  '</small>' +
+                  (stack(id) && src === 'pack' && qty !== n
+                      ? '<small class="warn">Select All to equip this stack.</small>'
+                      : B('stage:Equip', src === 'bank' ? 'Withdraw & equip' : 'Equip', 'full soft', invalid))
+                : '') +
+            (src === 'pack'
+                ? '<div class="flex gap">' +
+                  (f.edible.includes(id) ? B('stage:Eat', 'Eat 1', 'grow') : '') +
+                  B('drop', 'Drop…', 'danger grow', invalid || !f.droppable.includes(id) || (stack(id) && qty !== n)) +
+                  '</div>'
+                : '') +
+            (src === 'gear' ? B('stage:Deposit', 'Remove & bank', 'full') : '') +
+            B('find', I('swap') + ' Find across fleet', 'full') +
+            '<small>Actions stay in the tray until you review and run them.</small></div></div></aside>'
+        );
+    }
+    function workspace() {
+        let f = fleet[bot];
+        return (
+            heading() +
+            '<div class="mobile mobtabs">' +
+            ['pack', 'bank', 'item']
+                .map((v, i) => B('part:' + v, ['Bag & gear', 'Bank', 'Selected'][i], v === part ? 'active' : ''))
+                .join('') +
+            '</div><div class="board">' +
+            rosterPanel() +
+            backpack(f) +
+            bank(f) +
+            inspector(f) +
+            '</div>'
+        );
+    }
+    function stockPage() {
+        const supply = ids.filter(
+                (k) => matches(k, stockText) && fleet.some((f) => amt(f, k, 'pack') + amt(f, k, 'bank') + amt(f, k, 'gear')),
+            ),
+            valid = supply.includes(id);
+        const counts = (f) => amt(f, id, 'pack') + amt(f, id, 'gear') + amt(f, id, 'bank');
+        let left =
+            '<section class="panel"><div class="pad stack"><h2>All items</h2><div class="search">' +
+            I('search') +
+            '<input id="stockText" aria-label="Search all bots" type="search" value="' +
+            esc(stockText) +
+            '" placeholder="Search all bots"></div></div><div class="itemslist" id="stockList">' +
+            supply
+                .map((k) =>
+                    B(
+                        'stockitem:' + k,
+                        img(k, 27) +
+                            '<span class="grow">' +
+                            N(k) +
+                            '</span><small>' +
+                            short(sum(fleet.map((f) => amt(f, k, 'pack') + amt(f, k, 'gear') + amt(f, k, 'bank')))) +
+                            '</small>',
+                        'listitem ' + (k === id ? 'selected' : ''),
+                    ),
+                )
+                .join('') +
+            '</div></section>';
+        let title =
+            '<div class="heading spread wrap"><h1>Fleet stock</h1><p>' +
+            fleet.length +
+            ' accounts · Observed totals · — unavailable</p></div>';
+        if (!valid)
+            return (
+                title +
+                '<div class="stock">' +
+                left +
+                '<div class="panel empty">No matching stock. ' +
+                B('clearstock', 'Clear search', 'plain') +
+                '</div></div>'
+            );
+        let total = sendQty * targets.length,
+            available = amt(fleet[sendFrom], id, 'bank'),
+            issue = [sendFrom, ...targets].some((i) => !fleet[i]?.known || !fleet[i].managed)
+                ? 'Select managed accounts with observed banks.'
+                : sendQty === 0
+                  ? 'Enter a quantity to preview a new transfer.'
+                  : !targets.length
+                    ? 'Choose at least one recipient.'
+                    : sendQty <= 0 || !Number.isInteger(sendQty)
+                      ? 'Enter a positive whole number.'
+                      : total > available
+                        ? 'Insufficient stock. ' + names[sendFrom] + ' has ' + fmt(available) + ' banked.'
+                        : !stack(id) && sendQty > 28
+                          ? 'Send 28 or fewer unstackable items per bot.'
+                          : '';
+        let balances =
+            '<section class="balances panel"><div class="head flex">' +
+            img(id, 43) +
+            '<div class="grow"><h2 class="name">' +
+            N(id) +
+            '</h2><small>' +
+            fmt(sum(fleet.map((f) => amt(f, id, 'bank')))) +
+            ' banked · ' +
+            fmt(sum(fleet.map((f) => amt(f, id, 'pack')))) +
+            ' carried · ' +
+            sum(fleet.map((f) => amt(f, id, 'gear'))) +
+            ' worn</small></div><strong class="total gold">' +
+            fmt(sum(fleet.map(counts))) +
+            '</strong></div><div class="scroll"><table><thead><tr><th>Account</th><th>Bag</th><th>Gear</th><th>Bank</th><th>After</th></tr></thead><tbody>' +
+            fleet
+                .map((f, i) => {
+                    let n = amt(f, id, 'bank'),
+                        d = issue ? 0 : i === sendFrom ? -total : targets.includes(i) ? sendQty : 0;
+                    return (
+                        '<tr class="' +
+                        (i === sendFrom ? 'picked' : '') +
+                        '"><td>' +
+                        B('locate:' + i, f.name, 'plain') +
+                        '<small>' +
+                        (i === sendFrom
+                            ? 'Sender'
+                            : targets.includes(i)
+                              ? 'Recipient'
+                              : f.known
+                                ? stamp(f)
+                                : 'Not observed') +
+                        '</small></td><td>' +
+                        (f.live ? fmt(amt(f, id, 'pack')) : '—') +
+                        '</td><td>' +
+                        (f.equipped ? amt(f, id, 'gear') : '—') +
+                        '</td><td>' +
+                        (f.known ? fmt(n) : '—') +
+                        '</td><td class="' +
+                        (d > 0 ? 'green' : d < 0 ? 'gold' : 'muted') +
+                        '">' +
+                        (d ? fmt(n + d) : '—') +
+                        '</td></tr>'
+                    );
+                })
+                .join('') +
+            '</tbody></table></div><div class="foot"><small>After shows the estimated bank balance for this transfer. Select an account to inspect its items.</small></div></section>';
+        let choices = names.map((n, i) => [i, n]).filter(([i]) => i !== sendFrom);
+        let right =
+            '<aside class="panel send"><div class="head"><h2>' +
+            I('swap') +
+            ' Bank transfer</h2></div><div class="pad stack"><div class="segment">' +
+            B('mode:one', 'One bot', batch ? '' : 'active') +
+            B('mode:many', 'Distribute', batch ? 'active' : '') +
+            '</div><label class="stack gap sm">From' +
+            select(
+                'from',
+                names.map((n, i) => [i, n + ' · ' + (fleet[i].known ? fmt(amt(fleet[i], id, 'bank')) : '—')]),
+                sendFrom,
+                'Sender',
+            ) +
+            '</label><div class="stack gap"><span class="sm">' +
+            (batch ? 'Recipients · ' + targets.length : 'To') +
+            '</span>' +
+            (batch
+                ? choices
+                      .map(
+                          ([i, n]) =>
+                              '<label class="check"><input type="checkbox" data-target="' +
+                              i +
+                              '" ' +
+                              (targets.includes(i) ? 'checked' : '') +
+                              '>' +
+                              n +
+                              '</label>',
+                      )
+                      .join('')
+                : select('to', choices, targets[0], 'Recipient')) +
+            '</div>' +
+            (batch ? '<small>Quantity per recipient</small>' : '') +
+            picker(sendQty, Math.floor(available / Math.max(1, targets.length)), 'sendQty') +
+            '<div class="note ' +
+            (issue ? 'warn' : '') +
+            '">' +
+            (issue ||
+                fmt(total) +
+                    ' × ' +
+                    N(id) +
+                    ' to ' +
+                    targets.length +
+                    ' bank' +
+                    (targets.length === 1 ? '' : 's') +
+                    '. Withdraw, trade, then deposit.') +
+            '</div>' +
+            B('stage:Transfer', 'Stage transfer', 'main', !!issue) +
+            '<small>Estimated balances. Free slots are checked at review.</small></div></aside>';
+        return title + '<div class="stock">' + left + balances + right + '</div>';
+    }
+    function action(kind, k = id, n = qty, source = src) {
+        return { kind, k, n, source, b: bot };
+    }
+    function describe(a) {
+        let label =
+            a.kind === 'Transfer'
+                ? a.to.length > 1
+                    ? 'Distribute'
+                    : 'Transfer'
+                : a.kind === 'Equip' && a.source === 'bank'
+                  ? 'Withdraw & equip'
+                  : a.kind;
+        return label + (a.k != null ? ' ' + fmt(a.n) + ' × ' + N(a.k) : '') + (a.to?.length > 1 ? ' each' : '');
+    }
+    function who(a) {
+        return names[a.b] + (a.to ? ' → ' + a.to.map((i) => names[i]).join(', ') : '');
+    }
+    function change(f, s, k, n) {
+        let v = amt(f, k, s) + n;
+        if (v < 0)
+            throw Error(
+                f.name + ' needs ' + fmt(-v) + ' more ' + N(k) + ' in ' + (s === 'pack' ? 'the backpack' : 'the bank') + '.',
+            );
+        f[s][k] = v;
+        if (s === 'bank') {
+            if (!f.bankOrder.includes(k)) f.bankOrder.push(k);
+            if (!f.changed.includes(k)) f.changed.push(k);
+        }
+        if (used(f) > 28)
+            throw Error(f.name + ' needs ' + (used(f) - 28) + ' more free backpack slots. Deposit something first.');
+    }
+    function stamp(f) {
+        return f.observed
+            ? new Date(f.observed).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+            : 'Time unknown';
+    }
+    // Project changes on a copy. Only fresh readings can update the visible balances.
+    function apply(fs, a) {
+        const { kind, k, n, source, b, to = [] } = a,
+            f = fs[b],
+            slot = place(k),
+            old = f.gear[slot];
+        if (!Number.isSafeInteger(n) || n <= 0 || n > 2147483646)
+            throw Error('Enter a positive whole quantity within the game limit.');
+        for (const i of [b, ...to]) {
+            const account = fs[i];
+            if (!account?.managed || busy(account.name))
+                throw Error(names[i] + ' is unavailable or has a command in progress.');
+            if (!account.live) throw Error(names[i] + ' needs a live backpack reading.');
+        }
+        if (['Equip', 'Unequip', 'Drop', 'Eat', 'Visit bank'].includes(kind) && !caps.canUseItemCommands)
+            throw Error('Update the bot runtime for item commands.');
+        if (kind === 'Visit bank') return 'Travel to a nearby bank and observe its contents.';
+        if (kind === 'Transfer' && !caps.canUseDailyCommands) throw Error('Update the bot runtime for transfers.');
+        if ((source === 'bank' || to.length) && [b, ...to].some((i) => !fs[i].known))
+            throw Error('Visit the bank to obtain a snapshot first.');
+        const before = used(f),
+            bankId = baseId[k] ?? k,
+            bal = amt(f, bankId, 'bank');
+        if (kind === 'Transfer') {
+            if (!to.length || to.includes(b)) throw Error('Choose a different recipient.');
+            if (n * to.length > bal) throw Error('Not enough ' + N(k) + ' in ' + names[b] + '’s bank.');
+            let result = [];
+            for (const i of to) {
+                const r = fs[i],
+                    v = amt(r, k, 'bank');
+                change(f, 'bank', k, -n);
+                change(f, 'pack', k, n);
+                change(f, 'pack', k, -n);
+                change(r, 'pack', k, n);
+                change(r, 'pack', k, -n);
+                change(r, 'bank', k, n);
+                result.push(r.name + ' ' + fmt(v) + ' → ' + fmt(v + n));
+            }
+            return [f.name + ' ' + fmt(bal) + ' → ' + fmt(f.bank[k]), ...result].join(' · ');
+        }
+        if (kind === 'Unequip' || (source === 'gear' && kind === 'Deposit')) {
+            if (!f.equipped || old !== k) throw Error('Gear has changed. Select the equipped item again.');
+            const count = f.worn[k] || 1;
+            if (count !== n) throw Error('Select the full equipment stack.');
+            delete f.gear[slot];
+            delete f.worn[k];
+            change(f, 'pack', k, count);
+            if (kind === 'Deposit') {
+                change(f, 'pack', k, -n);
+                change(f, 'bank', bankId, n);
+            }
+        } else if (kind === 'Equip') {
+            if (!canWear(k) || !f.equipped) throw Error('Check equipment availability and the item slot for ' + N(k) + '.');
+            if (old === k && !stack(k)) throw Error(N(k) + ' is already equipped.');
+            if (source === 'bank') {
+                change(f, 'bank', k, -n);
+                change(f, 'pack', k, n);
+            }
+            if ((stack(k) && f.pack[k] !== n) || (!stack(k) && n !== 1))
+                throw Error('Equip the entire carried stack or bank it first.');
+            change(f, 'pack', k, -n);
+            const displaced = old === k ? [] : [slot];
+            if (twoHanded.has(k)) displaced.push('Shield');
+            if (slot === 'Shield' && twoHanded.has(f.gear.Weapon)) displaced.push('Weapon');
+            for (const s of displaced) {
+                const prior = f.gear[s];
+                if (prior != null) {
+                    change(f, 'pack', prior, f.worn[prior] || 1);
+                    delete f.worn[prior];
+                    delete f.gear[s];
+                }
+            }
+            f.gear[slot] = k;
+            f.worn[k] = (f.worn[k] || 0) + n;
+        } else if (kind === 'Withdraw') {
+            change(f, 'bank', k, -n);
+            change(f, 'pack', k, n);
+        } else {
+            if (kind === 'Drop' && (!f.droppable.includes(k) || (stack(k) && n !== f.pack[k])))
+                throw Error('Select a full droppable stack.');
+            if (kind === 'Eat' && !f.edible.includes(k)) throw Error('This item has no Eat action.');
+            change(f, 'pack', k, -n);
+            if (kind === 'Deposit') change(f, 'bank', bankId, n);
+        }
+        return (
+            (kind === 'Equip' ? slot + ' · ' + (old ? N(old) : 'Empty') + ' → ' + N(k) + ' · ' : '') +
+            'Backpack ' +
+            before +
+            ' → ' +
+            used(f) +
+            '/28' +
+            (f.known && bal !== amt(f, bankId, 'bank') ? ' · Bank ' + fmt(bal) + ' → ' + fmt(amt(f, bankId, 'bank')) : '')
+        );
+    }
+    function simulate(actions = q) {
+        let fs = structuredClone(fleet),
+            blocked = false;
+        let rows = actions.map((a) => {
+            if (blocked) return { text: 'Waiting for previous action' };
+            try {
+                return { text: apply(fs, a) };
+            } catch (e) {
+                blocked = true;
+                return { error: true, text: e.message };
+            }
+        });
+        return { fs, blocked, rows };
+    }
+    function stage(actions) {
+        if (!actions.length) return;
+        q.push(...actions);
+        marks = [];
+        multi = false;
+        modal.close();
+        render();
+        notify(actions.length === 1 ? describe(actions[0]) + ' staged' : actions.length + ' actions staged');
+    }
+    function review() {
+        let { rows, blocked } = simulate();
+        let issue = '';
+        try {
+            itemOrders(q, names, caps.maxCommandSteps);
+        } catch (error) {
+            issue = esc(error.message);
+            blocked = true;
+        }
+        dialog(
+            'Review actions',
+            q.length
+                ? '<small>Estimated changes in order for each sender. Bots pause their work for commands. Completed actions stay applied if a later step fails.</small><p class="warn">' +
+                      issue +
+                      '</p>' +
+                      q
+                          .map(
+                              (a, i) =>
+                                  '<div class="line stack gap"><div class="flex">' +
+                                  (a.k != null ? img(a.k) : I('bank')) +
+                                  '<div class="grow"><b>' +
+                                  describe(a) +
+                                  '</b><small>' +
+                                  who(a) +
+                                  '</small></div></div><p class="sm ' +
+                                  (rows[i].error ? 'warn' : 'green') +
+                                  '">' +
+                                  rows[i].text +
+                                  '</p><div class="flex gap">' +
+                                  B('up:' + i, '↑', 'tiny', !i, 'aria-label="Move up"') +
+                                  B('down:' + i, '↓', 'tiny', i === q.length - 1, 'aria-label="Move down"') +
+                                  (['Deposit', 'Withdraw', 'Transfer'].includes(a.kind) && a.source !== 'gear'
+                                      ? B('edit:' + i, 'Edit quantity', 'tiny')
+                                      : '') +
+                                  B('remove:' + i, 'Remove', 'tiny plain danger') +
+                                  '</div></div>',
+                          )
+                          .join('') +
+                      '<div class="spread">' +
+                      B('clear', 'Clear tray', 'plain') +
+                      B('run', 'Send · ' + q.length + ' action' + (q.length === 1 ? '' : 's'), 'main', blocked) +
+                      '</div>'
+                : 'Nothing staged yet.',
+        );
+    }
+    async function complete() {
+        if (sending || !q.length) return;
+        if (simulate().blocked) return review();
+        const orders = itemOrders(q, names, caps.maxCommandSteps);
+        sending = true;
+        modal.inert = true;
+        let problem = '';
+        try {
+            for (const { bot: name, payload } of orders) {
+                const { command } = await submit(name, payload);
+                const accepted = q.filter((a) => names[a.b] === name);
+                q = q.filter((a) => names[a.b] !== name);
+                const time = new Date().toLocaleTimeString();
+                for (const a of accepted)
+                    history.unshift({
+                        ...a,
+                        time,
+                        command: command.sequence?.id ?? command.id,
+                        status: command.status,
+                        message: command.message,
+                    });
+                history.length = Math.min(history.length, 150);
+                accept(command);
+            }
+        } catch (error) {
+            problem = error.message;
+        } finally {
+            sending = false;
+            modal.inert = false;
+        }
+        if (problem) {
+            render(true);
+            return dialog(
+                'Check command status',
+                '<p>' +
+                    esc(problem) +
+                    '</p><p>Accepted queues were removed from the tray. Check command history before sending any remaining actions again.</p>' +
+                    B('history', 'Command history'),
+            );
+        }
+        modal.close();
+        page = 'log';
+        accountLog = -1;
+        render();
+        host.scrollTo(0, 0);
+    }
+    function logPage() {
+        const shown = history.filter((a) => accountLog === -1 || a.b === accountLog || a.to?.includes(accountLog));
+        return (
+            '<div class="heading spread wrap"><h1>Item activity</h1>' +
+            select('logfilter', [[-1, 'All accounts'], ...names.map((n, i) => [i, n])], accountLog, 'Filter activity') +
+            B('history', 'Command history') +
+            '</div><div class="panel pad"><div class="spread line"><h2>Sent this session</h2><small>Check command history for outcomes.</small></div>' +
+            (!shown.length
+                ? '<div class="empty">Sent item actions will appear here.</div>'
+                : shown
+                      .map(
+                          (a) =>
+                              '<div class="row">' +
+                              (a.k != null ? img(a.k) : I('bank')) +
+                              '<div class="grow"><small>' +
+                              who(a) +
+                              '</small><b>' +
+                              describe(a) +
+                              '</b><small>' +
+                              esc(a.status) +
+                              ' · ' +
+                              a.time +
+                              '</small>' +
+                              (a.message ? '<small>' + esc(a.message) + '</small>' : '') +
+                              '</div>' +
+                              B('inspect-order:' + a.b, 'View command', 'tiny') +
+                              '</div>',
+                      )
+                      .join('')) +
+            '</div>'
+        );
+    }
+    function loadouts() {
+        dialog(
+            'Loadouts · ' + names[bot],
+            '<small>Equip the listed gear and top up backpack supplies from this bank. Other items stay in place.</small>' +
+                layouts
+                    .map(
+                        (l, i) =>
+                            '<div class="row"><div class="grow stack gap"><b>' +
+                            esc(l.name) +
+                            '</b><div class="flex wrap gap">' +
+                            [...Object.values(l.gear), ...Object.keys(l.pack)]
+                                .filter(Boolean)
+                                .map((k) => img(k, 24))
+                                .join('') +
+                            '</div></div>' +
+                            B('preset:' + i, 'Compare', 'tiny') +
+                            (i >= presets.length ? B('delete-layout:' + i, 'Remove', 'tiny danger') : '') +
+                            '</div>',
+                    )
+                    .join('') +
+                B('savepreset', 'Save current gear & backpack', '', !fleet[bot].live || !fleet[bot].equipped),
+        );
+    }
+    let pending = [],
+        multi = false,
+        accountLog = -1;
+    function compare(i) {
+        let l = layouts[i],
+            f = simulate().fs[bot];
+        pending = [];
+        for (let k of Object.values(l.gear)) {
+            const deficit = (l.worn?.[k] || 1) - amt(f, k, 'gear');
+            if (deficit > 0) {
+                if (stack(k) && f.pack[k] && f.pack[k] < deficit)
+                    pending.push(action('Withdraw', k, deficit - f.pack[k], 'bank'));
+                pending.push(action('Equip', k, deficit, f.pack[k] ? 'pack' : 'bank'));
+            }
+        }
+        for (let [key, n] of Object.entries(l.pack)) {
+            let k = +key,
+                needed =
+                    n -
+                    amt(f, k, 'pack') +
+                    sum(
+                        pending
+                            .filter((a) => a.k === k)
+                            .map((a) => (a.source === 'pack' ? a.n : a.kind === 'Withdraw' ? -a.n : 0)),
+                    );
+            if (needed > 0) pending.push(action('Withdraw', k, needed, 'bank'));
+        }
+        pending.forEach((a) => (a.preset = l.name));
+        let { rows, blocked } = simulate([...q, ...pending]);
+        dialog(
+            esc(l.name) + ' · ' + names[bot],
+            '<small>Only missing supplies and gear changes are staged.</small>' +
+                pending
+                    .map(
+                        (a, j) =>
+                            '<div class="row">' +
+                            img(a.k) +
+                            '<div><b>' +
+                            describe(a) +
+                            '</b><small class="' +
+                            (rows[j + q.length].error ? 'warn' : '') +
+                            '">' +
+                            rows[j + q.length].text +
+                            '</small></div></div>',
+                    )
+                    .join('') +
+                (!pending.length ? '<p class="green">Already equipped and supplied.</p>' : '') +
+                '<div class="spread">' +
+                B('loadouts', 'Back') +
+                B('applypreset', 'Stage loadout', 'main', blocked || !pending.length) +
+                '</div>',
+        );
+    }
+    function tray() {
+        return (
+            '<div class="tray"><div class="traybody flex"><span class="gold wide">' +
+            I('command', 22) +
+            '</span><div class="grow"><div class="flex"><b>Command tray</b><span class="count">' +
+            q.length +
+            '</span></div><small>' +
+            (q.length ? who(q.at(-1)) + ' · ' + describe(q.at(-1)) : 'Stage actions, then review before sending') +
+            '</small></div>' +
+            (q.length ? B('undo', 'Undo', 'plain') : '') +
+            B('review', 'Review actions' + (q.length ? ' (' + q.length + ')' : '') + ' →', 'main', !q.length) +
+            '</div></div>'
+        );
+    }
+    function render(keep = false) {
+        let pos = keep ? ['bankBody', 'stockList'].map((s) => $('#' + s)?.scrollTop || 0) : [];
+        app.innerHTML =
+            top() +
+            '<main>' +
+            (!caps.canUseItemCommands ? '<p class="warn">Update the bot runtime for gear and backpack actions.</p>' : '') +
+            (page === 'items' ? workspace() : page === 'stock' ? stockPage() : logPage()) +
+            '</main>' +
+            tray();
+        if (keep)
+            ['bankBody', 'stockList'].forEach((s, i) => {
+                if ($('#' + s)) $('#' + s).scrollTop = pos[i];
+            });
+    }
+    function ensureStock() {
+        let avail = ids.filter(
+            (k) => fleet.some((f) => amt(f, k, 'bank') + amt(f, k, 'pack') + amt(f, k, 'gear')) && matches(k, stockText),
+        );
+        if (!avail.includes(id)) id = avail[0] ?? null;
+        if (id != null) chooseStock(id);
+    }
+    function chooseStock(k) {
+        id = k;
+        sendFrom = fleet.reduce((best, f, i) => (amt(f, k, 'bank') > amt(fleet[best], k, 'bank') ? i : best), 0);
+        targets = names.length > 1 ? [sendFrom === 0 ? 1 : 0] : [];
+        batch = false;
+        sendQty = 1;
+    }
+    function bulk(except = false) {
+        let keys = Object.keys(fleet[bot].pack)
+            .map(Number)
+            .filter((k) => fleet[bot].pack[k] && (!marks.length || marks.includes(k) !== except));
+        pending = keys.map((k) => action('Deposit', k, fleet[bot].pack[k], 'pack'));
+        dialog(
+            'Deposit · ' + names[bot],
+            pending.map((a) => '<div class="flex">' + img(a.k, 24) + describe(a) + '</div>').join('') +
+                (marks.length
+                    ? B(
+                          except ? 'bulk' : 'except',
+                          except ? 'Deposit selected instead' : 'Deposit all except selected',
+                          'plain',
+                      )
+                    : '') +
+                B('applypreset', 'Stage deposits', 'main', !pending.length),
+        );
+    }
+    function pick(s, k, mark = false) {
+        if ((multi || mark) && s === 'pack') {
+            marks = marks.includes(k) ? marks.filter((x) => x !== k) : [...marks, k];
+            multi = !!marks.length;
+            part = 'pack';
+            render(true);
+            return;
+        }
+        src = s;
+        id = k;
+        qty = 1;
+        part = 'item';
+        render(true);
+        if (matchMedia('(max-width:700px)').matches) $('.inspector').scrollIntoView({ block: 'nearest' });
+    }
+    function stageKind(kind) {
+        if (src === 'gear' && kind !== 'Transfer') qty = fleet[bot].worn[id] || 1;
+        stage([
+            kind === 'Transfer'
+                ? { kind, k: id, n: sendQty, b: sendFrom, source: 'bank', to: [...targets] }
+                : action(kind, id, kind === 'Eat' || (kind === 'Equip' && !stack(id)) ? 1 : qty),
+        ]);
+    }
+    function menu(s, k) {
+        src = s;
+        id = k;
+        qty = 1;
+        render(true);
+        let kinds = s === 'pack' ? ['Deposit'] : s === 'gear' ? ['Unequip', 'Deposit'] : ['Withdraw'];
+        if (place(k) && s !== 'gear' && canWear(k)) kinds.push('Equip');
+        if (fleet[bot].edible.includes(k) && s === 'pack') kinds.push('Eat');
+        dialog(
+            N(k),
+            '<small>Stage one item or inspect it to choose a quantity.</small>' +
+                kinds.map((t) => B('stage:' + t, t + ' 1')).join('') +
+                B('inspect', 'Inspect item', 'main') +
+                B('find', 'Find across fleet'),
+        );
+    }
+    function handle(v, e) {
+        let [a, x, y] = v.split(':'),
+            i = +x,
+            j = +y;
+        if (sending) return;
+        if (a === 'close') return modal.close();
+
+        if (a === 'exit') return host.close();
+        if (a === 'history') {
+            modal.close();
+            host.close();
+            return activity(accountLog === -1 ? undefined : names[accountLog]);
+        }
+        if (a === 'commands' || a === 'inspect-order') {
+            host.close();
+            return commands(
+                names[a === 'commands' ? bot : i],
+                tab === 'gear' ? 'equipment' : src === 'bank' ? 'bank' : 'inventory',
+            );
+        }
+        if (a === 'refresh') return load(null, null, true);
+        if (a === 'visit') return stage([action('Visit bank', null, 1)]);
+        if (a === 'page') {
+            clearTimeout(timer);
+            $('#toast').textContent = '';
+            if (x === page) return;
+            if (x === 'stock') openStock();
+            else if (x === 'items') switchBot(bot);
+            else page = 'log';
+            multi = false;
+            accountLog = -1;
+            host.scrollTo(0, 0);
+            return render();
+        }
+        if (a === 'bot' || a === 'locate') {
+            host.scrollTo(0, 0);
+            let k = id;
+            multi = false;
+            switchBot(i);
+            if (a === 'locate' && k != null) {
+                id = k;
+                src = fleet[i].bank[k] ? 'bank' : fleet[i].pack[k] ? 'pack' : amt(fleet[i], k, 'gear') ? 'gear' : 'bank';
+                tab = src === 'gear' ? 'gear' : 'pack';
+                part = src === 'bank' ? 'bank' : 'pack';
+                if (!amt(fleet[i], k, src)) id = null;
+                else if (src === 'bank') term = N(k);
+            }
+            return render();
+        }
+        if (a === 'tab') {
+            tab = x;
+            marks = [];
+            multi = false;
+            if (src !== 'bank') {
+                id = null;
+                src = tab;
+            }
+        }
+        if (a === 'part') part = x;
+        if (a === 'pick') return pick(x, j, e.shiftKey);
+        if (a === 'inspect') {
+            modal.close();
+            part = 'item';
+        }
+        if (a === 'multi') {
+            if (marks.length || multi) {
+                marks = [];
+                multi = false;
+            } else {
+                multi = true;
+                notify('Choose backpack items, then use Deposit.');
+            }
+        }
+        if (a === 'bulk' || a === 'except') return bulk(a === 'except');
+        if (a === 'list') list = !list;
+        if (a === 'starfilter') cat = cat === '★ Favorites' ? 'All' : '★ Favorites';
+        if (a === 'fav') {
+            stars = stars.includes(id) ? stars.filter((k) => k !== id) : [...stars, id];
+            persist('stars', stars);
+        }
+        if (a === 'clearsearch') {
+            term = '';
+            cat = 'All';
+        }
+        if (a === 'amount') {
+            if (x === 'qty') qty = j;
+            else sendQty = j;
+        }
+        if (a === 'stage') return stageKind(x);
+        if (a === 'drop')
+            return dialog(
+                'Drop ' + fmt(qty) + ' × ' + N(id) + '?',
+                '<p>This removes the items from ' +
+                    names[bot] +
+                    '’s backpack. They will not go to the bank.</p>' +
+                    B('stage:Drop', 'Stage drop', 'danger'),
+            );
+        if (a === 'find') {
+            modal.close();
+            stock(id, bot, bot === 0 ? 1 : 0, 1);
+            if (!fleet[bot].bank[id]) chooseStock(id);
+            host.scrollTo(0, 0);
+            return render();
+        }
+        if (a === 'stockitem') chooseStock(i);
+        if (a === 'clearstock') {
+            stockText = '';
+            ensureStock();
+        }
+        if (a === 'mode') {
+            batch = x === 'many';
+            if (!batch && names.length > 1) targets = [targets[0] ?? (sendFrom ? 0 : 1)];
+        }
+        if (a === 'loadouts') return loadouts();
+        if (a === 'preset') return compare(i);
+        if (a === 'applypreset') return stage(pending);
+        if (a === 'delete-layout') {
+            layouts.splice(i, 1);
+            persist('layouts', layouts.slice(presets.length));
+            return loadouts();
+        }
+        if (a === 'savepreset')
+            return dialog(
+                'Save current loadout',
+                '<small>Saved on this browser for all bots.</small><label class="stack">Name<input id="presetName" maxlength="36" placeholder="My loadout"></label>' +
+                    B('save', 'Save loadout', 'main'),
+            );
+        if (a === 'save') {
+            let name = $('#presetName').value.trim();
+            if (!name) return $('#presetName').focus();
+            let f = fleet[bot];
+            layouts.push({ name, pack: { ...f.pack }, gear: { ...f.gear }, worn: { ...f.worn } });
+            persist('layouts', layouts.slice(presets.length));
+            return loadouts();
+        }
+        if (a === 'undo') {
+            q.pop();
+            notify('Last staged action removed');
+        }
+        if (a === 'review') return review();
+        if (a === 'run') return complete();
+        if (a === 'edit') {
+            edit = i;
+            return dialog(
+                'Change quantity',
+                '<p>' +
+                    who(q[i]) +
+                    ' · ' +
+                    N(q[i].k) +
+                    '</p><input id="editQty" aria-label="Quantity" type="number" min="1" required value="' +
+                    q[i].n +
+                    '">' +
+                    B('update', 'Update', 'main'),
+            );
+        }
+        if (a === 'update') {
+            if (!$('#editQty').reportValidity()) return;
+            q[edit].n = +$('#editQty').value;
+            render(true);
+            return review();
+        }
+        if (['remove', 'up', 'down', 'clear'].includes(a)) {
+            if (a === 'clear') q = [];
+            else if (a === 'remove') q.splice(i, 1);
+            else q.splice(i + (a === 'up' ? -1 : 1), 0, q.splice(i, 1)[0]);
+            render(true);
+            if (!q.length) return modal.close();
+            return review();
+        }
+        if (src === 'bank' && page === 'items' && !bankIds(fleet[bot]).includes(id)) id = null;
+        render(true);
+    }
+    root.addEventListener('click', (e) => {
+        let b = e.target.closest('[data-a]');
+        if (b && !b.disabled) handle(b.dataset.a, e);
+    });
+    root.addEventListener('input', (e) => {
+        let { id: key, value, selectionStart } = e.target;
+        if (!['term', 'stockText', 'qty', 'sendQty'].includes(key)) return;
+        if (key === 'term') {
+            term = value;
+            if (src === 'bank' && !bankIds(fleet[bot]).includes(id)) id = null;
+        }
+        if (key === 'stockText') {
+            stockText = value;
+            ensureStock();
+        }
+        if (key === 'qty') qty = Number(value);
+        if (key === 'sendQty') sendQty = Number(value);
+        render(key === 'qty' || key === 'sendQty');
+        let el = $('#' + key);
+        if (el) {
+            el.focus({ preventScroll: true });
+            if (selectionStart != null) el.setSelectionRange(selectionStart, selectionStart);
+        }
+    });
+    root.addEventListener('change', (e) => {
+        let el = e.target,
+            v = el.value;
+        if (el.id === 'bot') return handle('bot:' + v, e);
+        if (el.id === 'cat') {
+            cat = v;
+            if (src === 'bank' && !bankIds(fleet[bot]).includes(id)) id = null;
+        } else if (el.id === 'sort') sort = v;
+        else if (el.id === 'logfilter') accountLog = +v;
+        else if (el.id === 'from') {
+            sendFrom = +v;
+            targets = targets.filter((i) => i !== sendFrom);
+            if (!batch && names.length > 1 && !targets.length) targets = [sendFrom ? 0 : 1];
+        } else if (el.id === 'to') targets = [+v];
+        else if (el.dataset.target != null) {
+            let i = +el.dataset.target;
+            targets = el.checked ? [...targets, i] : targets.filter((j) => j !== i);
+        } else return;
+        render(true);
+    });
+    let drag, hold;
+    const cellAt = (e) => e.target.closest('.slot[data-a]');
+    root.addEventListener('contextmenu', (e) => {
+        let c = cellAt(e);
+        if (!c) return;
+        e.preventDefault();
+        let [, s, k] = c.dataset.a.split(':');
+        menu(s, +k);
+    });
+    root.addEventListener('dragstart', (e) => {
+        let c = cellAt(e);
+        if (!c) return;
+        let [, s, k] = c.dataset.a.split(':');
+        drag = { s, k: +k };
+        e.dataTransfer.setData('text/plain', N(k));
+    });
+    root.addEventListener('dragover', (e) => {
+        let t = e.target.closest('[data-drop]');
+        if (t && drag && t.dataset.drop !== drag.s) {
+            e.preventDefault();
+            t.classList.add('dropzone');
+        }
+    });
+    root.addEventListener('dragleave', (e) => {
+        let t = e.target.closest('[data-drop]');
+        if (t && !t.contains(e.relatedTarget)) t.classList.remove('dropzone');
+    });
+    root.addEventListener('dragend', () => {
+        drag = null;
+        root.querySelectorAll('.dropzone').forEach((el) => el.classList.remove('dropzone'));
+    });
+    root.addEventListener('drop', (e) => {
+        let z = e.target.closest('[data-drop]')?.dataset.drop;
+        if (!drag || !z) return;
+        e.preventDefault();
+        let { k, s } = drag;
+        if (z === s) return;
+        if (z === 'gear' && !place(k)) return notify('That item cannot be worn.');
+        stage([
+            action(
+                z === 'bank' ? 'Deposit' : z === 'gear' ? 'Equip' : s === 'gear' ? 'Unequip' : 'Withdraw',
+                k,
+                s === 'gear' ? fleet[bot].worn[k] : z === 'gear' && stack(k) && s === 'pack' ? fleet[bot].pack[k] : 1,
+                s,
+            ),
+        ]);
+    });
+    root.addEventListener('pointerdown', (e) => {
+        let c = cellAt(e);
+        if (!c || e.pointerType !== 'touch') return;
+        let [, s, k] = c.dataset.a.split(':');
+        hold = setTimeout(() => menu(s, +k), 550);
+    });
+    for (let ev of ['pointermove', 'pointerup', 'pointercancel']) root.addEventListener(ev, () => clearTimeout(hold));
+
+    host.addEventListener('cancel', (e) => {
+        if (sending) e.preventDefault();
+    });
+    modal.addEventListener('cancel', (e) => {
+        if (sending) e.preventDefault();
+    });
+    host.addEventListener('close', () => {
+        version++;
+        modal.close();
+        clearTimeout(timer);
+        $('#toast').textContent = '';
+        app.replaceChildren();
+    });
+    function sync(records) {
+        let changed = false,
+            finished = false;
+        for (const entry of history) {
+            const record = records.get(names[entry.b]);
+            if (!record || entry.command !== (record.sequence?.id ?? record.id) || entry.status === record.status) continue;
+            entry.status = record.status;
+            entry.message = record.message;
+            changed = true;
+            if (!busy(names[entry.b])) finished = true;
+        }
+        if (!host.open || sending || modal.open) return;
+        if (changed && page === 'log') render(true);
+        if (finished) void load(null, null, true);
+    }
+    function clear() {
+        version++;
+        host.close();
+        q = [];
+        history = [];
+        fleet = [];
+        items = {};
+        names = [];
+    }
+    return { open: load, sync, clear };
+}

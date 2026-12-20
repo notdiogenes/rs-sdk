@@ -1,0 +1,68 @@
+// Compile a reviewed tray into independent Fleet Desk sequences. The runtime
+// reserves a sender and all its managed recipients until that sequence ends.
+export function itemOrders(actions, names, maxSteps) {
+    const owners = new Map(),
+        orders = new Map();
+    for (const a of actions) {
+        const sender = names[a.b];
+        for (const index of [a.b, ...(a.to ?? [])]) {
+            const name = names[index];
+            if (!name || !sender) throw Error('An account is unavailable. Refresh items.');
+            if (owners.has(name) && owners.get(name) !== sender) {
+                throw Error(name + ' participates in two queues. Send one queue first.');
+            }
+            owners.set(name, sender);
+        }
+        if (!orders.has(sender)) orders.set(sender, []);
+        const steps = orders.get(sender);
+        function add(action, quantity = a.n, partner) {
+            const order = { item: String(a.k), quantity, noted: false };
+            const last = steps.at(-1);
+            if (
+                (action === 'deposit' || action === 'withdraw') &&
+                last?.action === action &&
+                last.items.length < 28 &&
+                !last.items.some((i) => i.item === order.item)
+            ) {
+                last.items.push(order);
+            } else {
+                steps.push({
+                    action,
+                    items: action === 'visit-bank' ? [] : [order],
+                    ...(partner ? { partner, bankTransfer: true } : {}),
+                });
+            }
+        }
+        switch (a.kind) {
+            case 'Transfer':
+                for (const i of a.to) add('trade', a.n, names[i]);
+                break;
+            case 'Visit bank':
+                add('visit-bank');
+                break;
+            case 'Equip':
+                if (a.source === 'bank') add('withdraw');
+                add('equip');
+                break;
+            case 'Deposit':
+                if (a.source === 'gear') add('unequip');
+                add('deposit');
+                break;
+            case 'Withdraw':
+            case 'Eat':
+            case 'Drop':
+            case 'Unequip':
+                add(a.kind.toLowerCase());
+                break;
+            default:
+                throw Error('Unknown item action.');
+        }
+        if (steps.length > Math.max(1, maxSteps || 0)) {
+            throw Error(sender + ' exceeds the command limit. Split the tray into smaller batches.');
+        }
+    }
+    return Array.from(orders, ([bot, steps]) => ({
+        bot,
+        payload: steps.length === 1 ? steps[0] : { action: 'sequence', steps },
+    }));
+}

@@ -1,4 +1,6 @@
 import { join } from 'node:path';
+import { prepareInventoryCommand } from '../sdk/inventory-command';
+import { isBankCommand, type ItemCommand } from './dashboard-commands';
 import { BotActions } from '../sdk/actions';
 import { abortable, executionContext, executionWait, throwIfExecutionAborted } from '../sdk/execution-context';
 import { nonJewelleryTeleports } from '../sdk/travel-supplies';
@@ -26,7 +28,7 @@ const namePattern = (name: string) => new RegExp('^' + name.replace(/[.*+?^${}()
 const position = (player: TradeTile | null | undefined) => player
     ? `(${player.worldX}, ${player.worldZ}) on floor ${player.level}` : 'an unknown tile';
 const actionVerb = { deposit: 'Deposited', withdraw: 'Withdrew', trade: 'Traded' };
-let itemCatalog: Promise<ItemCatalog> | undefined;
+let itemCatalog: Promise<ItemCatalog & { worn: Map<number, string>; twoHanded: Set<number> }> | undefined;
 
 function commandItems() {
     return itemCatalog ??= Bun.file(new URL('../server/content/pack/obj.pack', import.meta.url)).text().then(async contents => {
@@ -44,6 +46,8 @@ function commandItems() {
                 stackable.add(note);
             }
         }
+        const worn = new Map<number, string>();
+        const twoHanded = new Set<number>();
         const scripts = join(import.meta.dir, '../server/content/scripts');
         for await (const file of new Bun.Glob('**/*.obj').scan(scripts)) {
             const config = (await Bun.file(join(scripts, file)).text()).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
@@ -51,11 +55,18 @@ function commandItems() {
             for (const raw of config.split('\n')) {
                 const line = raw.trim();
                 if (line.startsWith('[')) id = ids.get(line.slice(1, -1));
+                else if (id !== undefined && line.startsWith('wearpos=')) worn.set(id, line.slice(8));
+                else if (id !== undefined && line === 'wearpos2=lefthand') twoHanded.add(id);
                 else if (id !== undefined && /^stackable=(yes|true|1)$/.test(line)) stackable.add(id);
             }
         }
-        return { notes, stackable };
+        return { notes, stackable, worn, twoHanded };
     }).catch(error => { itemCatalog = undefined; throw error; });
+}
+
+export async function itemMetadata() {
+    const { notes, stackable, worn, twoHanded } = await commandItems();
+    return { notes: Object.fromEntries(notes), stackable: [...stackable], worn: Object.fromEntries(worn), twoHanded: [...twoHanded] };
 }
 
 export function resolveCommandItems(source: (InventoryItem | BankItem)[], requested: CommandItem[], withdraw: boolean,
@@ -200,6 +211,65 @@ async function bank(session: Session, action: 'deposit' | 'withdraw', items: Com
         const closed = state?.bank.isOpen ? await bot.closeBank() : state?.interface.isOpen ? await bot.closeInterface() : undefined;
         if (closed && !closed.success) throw new Error(closed.message);
     }
+}
+
+/** Resolve exact IDs again after taking control. Never retry a destructive packet on timeout. */
+export async function runItemCommand(session: Session, command: ItemCommand, effects: () => void,
+    { report, log }: CommandExecution): Promise<CommandOutcome> {
+    const { name, sdk, bot } = session;
+    const { action } = command;
+    if (action === 'visit-bank') {
+        await openNearestBank(session, report, log);
+        const count = sdk.getState()!.bank.items.length;
+        const closed = await bot.closeBank();
+        if (!closed.success) throw new Error(closed.message);
+        return { status: 'succeeded', message: `Visited bank · ${count} stacks observed.` };
+    }
+    if (sdk.getState()?.bank.isOpen) {
+        const closed = await bot.closeBank();
+        if (!closed.success) throw new Error(closed.message);
+    }
+    const { item, quantity } = command.items[0]!;
+    const id = Number(item);
+    const takingOff = action === 'unequip';
+    const entry = (takingOff ? sdk.getEquipment() : sdk.getInventory()).find(it => it.id === id);
+    if (!entry) throw new Error(`Item ${item} is no longer ${takingOff ? 'equipped' : 'in the backpack'}.`);
+    const count = (items: InventoryItem[]) => items.reduce((n, it) => n + (it.id === id ? it.count : 0), 0);
+    const before = count(sdk.getInventory());
+    report(`${action} · ${quantity} × ${entry.name}`, name);
+    if (action === 'equip' || takingOff) {
+        if (entry.count !== quantity) throw new Error('The equipment stack changed. Check the current quantity before retrying.');
+        if (!takingOff && !entry.optionsWithIndex?.some(o => /^(wear|wield|equip)$/i.test(o.text))) {
+            throw new Error(`${entry.name} cannot be equipped.`);
+        }
+        const worn = count(sdk.getEquipment());
+        effects();
+        const result = takingOff ? await bot.unequipItem(entry) : await bot.equipItem(entry);
+        if (!result.success) throw new Error(result.message);
+        const delta = takingOff ? -entry.count : entry.count;
+        await sdk.waitForCondition(state => count(state.equipment) === worn + delta &&
+            count(state.inventory) === before - delta, 4000);
+    } else {
+        if (quantity > before || action === 'drop' && entry.count > 1 && quantity !== entry.count) {
+            throw new Error('The stack changed or only part of a stack was selected. Review the backpack again.');
+        }
+        let remaining = quantity;
+        while (remaining > 0) {
+            const state = sdk.getState();
+            const current = state?.inventory.find(it => it.id === id);
+            if (!state || !current || count(state.inventory) !== before - quantity + remaining ||
+                action === 'drop' && current.count > remaining) throw new Error('Backpack changed during the action.');
+            const plan = prepareInventoryCommand(state, { action, id, count: current.count, slot: current.slot });
+            if ('status' in plan) throw new Error(plan.message);
+            effects();
+            const sent = plan.action.type === 'dropItem' ? await sdk.sendDropItem(current.slot)
+                : await sdk.sendUseItem(current.slot, plan.action.optionIndex);
+            if (!sent.success) throw new Error(sent.message);
+            await sdk.waitForCondition(plan.observed, 5000);
+            remaining -= action === 'drop' ? current.count : 1;
+        }
+    }
+    return { status: 'succeeded', message: `${({ equip: 'Equipped', unequip: 'Removed', eat: 'Ate', drop: 'Dropped' })[action]} ${quantity} × ${entry.name}.` };
 }
 
 export function exactTradeOffer(offer: TradeItem[], expected: readonly { id: number; quantity: number }[]) {
@@ -672,9 +742,10 @@ export async function runFleetTravel(session: Session | {
 }
 
 export async function executeFleetCommand(command: FleetCommand, profiles: [Profile, ...Profile[]],
-    execution: CommandExecution, { pathfindingSocket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots, travelStock }: {
+    execution: CommandExecution, { pathfindingSocket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots, travelStock, recordBank }: {
         pathfindingSocket?: string; toolkitPlannerSocket: string | null; bankOnly?: true; runtimeDir?: string;
         browserBots?: ReadonlySet<string>; travelStock?: BankItem[];
+        recordBank?: (name: string, items: BankItem[], at: number) => void;
     }): Promise<CommandOutcome> {
     const { immediate, report, log } = execution;
     const sessions: Session[] = [];
@@ -724,6 +795,9 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
             }
             if (command.action === 'travel') return runFleetTravel(sessions[0]!, command,
                 message => report(message, sessions[0]!.name), { stock: travelStock, effects, log });
+            if (!isBankCommand(command) && command.action !== 'trade') {
+                return runItemCommand(sessions[0]!, command, effects, execution);
+            }
             const catalog = await commandItems();
             if (command.action === 'trade' && command.bankTransfer) {
                 return runBankTransfer(sessions[0]!, sessions[1]!, command, catalog, effects, execution);

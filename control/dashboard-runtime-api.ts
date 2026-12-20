@@ -119,6 +119,8 @@ export function dashboardRuntimeOperations(runtime: Execution) {
         command: commands.latest,
         commands: commands.list,
         dailyCommands: () => true,
+        itemCommands: () => true,
+        itemMetadata: commands.itemMetadata,
         commandBusy: commands.busy,
         runCommandNow: commands.runNow,
         editCommandStep: commands.editStep,
