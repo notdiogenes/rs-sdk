@@ -70,7 +70,8 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
 
         const changed = path.slice(taskDirectory.length);
         if (changed === script) return true;
-        if (changed === 'falador-steel-plan.ts' || changed === 'falador-steel-cannonballs.ts') return faladorSteel.has(script);
+        if (changed === 'falador-steel-plan.ts') return faladorSteel.has(script);
+        if (changed === 'falador-steel-cannonballs.ts') return faladorSteel.has(script) || dragonScripts.has(script);
         if (changed === 'activity-providers.ts' || changed === 'resolve-activity.ts') return faladorSteel.has(script);
         if (changed === 'quests/dragon-slayer.ts') return dragonScripts.has(script);
         if (changed.startsWith('quests/heroes-quest')) return script === 'quests/heroes-quest.ts';

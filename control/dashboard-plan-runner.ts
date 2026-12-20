@@ -616,6 +616,12 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     if (step.finish.version && release && release.value.finishRulesVersion !== step.finish.version) {
                         throw new PlanConfigurationConflict('The activity release does not support this finish rule version. Review Activity updates.');
                     }
+                    if (snapshot?.player?.isDead || snapshot?.inGame === false) {
+                        setEvidenceWait(plan, 'Waiting for a living player before resolving prerequisites.');
+                        if (!backend.status().client) await backend.prepare(signal);
+                        await Bun.sleep(interval);
+                        continue;
+                    }
                     if (snapshot?.player) {
                         state = snapshot;
                         completionReason = repeatGoalReached(plan, state);
@@ -625,7 +631,9 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                             setEvidenceWait(plan, 'Checking the live bank total before starting the activity.');
                             const bank = await backend.readBank(signal);
                             const live = bank ?? await backend.observe();
-                            if (!live?.player) throw new Error('Waiting for fresh game state after checking the bank.');
+                            if (!live?.player || live.player.isDead || live.inGame === false || live.player.lifeId !== state.player?.lifeId) {
+                                throw new Error('Waiting for fresh game state after checking the bank.');
+                            }
                             evidence = live;
                         }
                         signal.throwIfAborted();

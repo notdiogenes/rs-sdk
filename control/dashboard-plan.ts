@@ -13,7 +13,12 @@ import { activity, activityOptionsFor, finishContract, finishModesFor, initialSe
 
 export type { Finish } from './dashboard-task-catalog';
 export type Step = { task: ActivityId; finish: Finish; requirements: Requirement[]; options?: ActivityOptions; configurationVersion?: number };
-export type Work = { pointRoute?: { target: number; before: number; tasks: ActivityId[] }; task: ActivityId; finish: Finish; inserted: boolean; reason?: string; options?: ActivityOptions };
+type PointRoute = {
+    target: number; before: number; tasks: ActivityId[]; smithingBefore?: number;
+    forecast?: { smithingXpNeeded: number; remainingSmithingXp: number; points: number; cost: number;
+        rejected: Record<string, string> };
+};
+export type Work = { pointRoute?: PointRoute; task: ActivityId; finish: Finish; inserted: boolean; reason?: string; options?: ActivityOptions };
 export type VerifiedFinish = { condition: FinishCondition; observed: FinishObservation; source: string; items?: readonly number[] };
 export type FinishBaselines = Record<string, FinishObservation>;
 type StepDecision = { work: Work } | { completion: VerifiedFinish };

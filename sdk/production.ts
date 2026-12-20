@@ -2,6 +2,13 @@ import { ammoMould as mould, itemCount, resolveItemRequirements, type ItemRequir
 import type { BotWorldState } from './types';
 import { miningResources } from './mining-resources';
 
+// Match Player.getExpByLevel in the engine. XP exposed by the SDK is in whole points.
+export function smithingXpForLevel(level: number) {
+    let sum = 0;
+    for (let i = 1; i < level; i++) sum += Math.floor(i + 300 * 2 ** (i / 10));
+    return Math.floor(sum / 4);
+}
+
 export type Product = keyof typeof productionLevels;
 export const productionLevels = { steel: 30, cannonballs: 35 } as const;
 

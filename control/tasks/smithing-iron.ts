@@ -6,12 +6,7 @@ import type { NearbyLoc } from '../../sdk/types';
 
 export const ironOre = 440, ironBar = 2351;
 
-// Match Player.getExpByLevel in the engine. XP exposed by the SDK is in whole points.
-export function smithingXpForLevel(level: number) {
-    let sum = 0;
-    for (let i = 1; i < level; i++) sum += Math.floor(i + 300 * 2 ** (i / 10));
-    return Math.floor(sum / 4);
-}
+export { smithingXpForLevel } from '../../sdk/production';
 
 /** One iron interaction. Ore can disappear without producing a bar or XP. */
 export async function smeltIronOre({ bot, sdk }: ScriptContext, furnace: NearbyLoc) {

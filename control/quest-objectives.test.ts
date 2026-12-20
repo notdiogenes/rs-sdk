@@ -263,3 +263,65 @@ test('nested alternatives cannot reuse reserved stock or spend both alternatives
     s.skills.find(entry => entry.name === 'Mining')!.baseLevel = 2;
     expect(evaluateObjective(goal, s).status).toBe('satisfied');
 });
+
+test('Fleet Desk ranks Smithing XP before redundant training and waits for the actual award', () => {
+    const s = world();
+    s.questPoints = 31;
+    s.skills.find(v => v.name === 'Mining')!.baseLevel = 10;
+    const step = parseSteps([{ task: 'dragon-slayer', finish: { type: 'complete' },
+        requirements: [{ type: 'level', skill: 'Smithing', level: 35 }] }])[0]!;
+    const next = nextWork(step, s)!;
+    expect(next.task).toBe('knights-sword');
+    expect(next.pointRoute?.forecast).toMatchObject({
+        smithingXpNeeded: smithingXpForLevel(35), remainingSmithingXp: 0,
+        rejected: { 'shield-of-arrav': 'unknown prerequisite' },
+    });
+    s.questJournal![7346] = 'complete';
+    s.questPoints = 32;
+    expect(nextWork(step, s)?.task).toBe('train-smithing');
+    const skill = s.skills.find(v => v.name === 'Smithing')!;
+    skill.baseLevel = 35;
+    skill.experience = 12725;
+    expect(nextWork(step, s)?.task).toBe('dragon-slayer');
+});
+
+test('a banked ship kit or unknown bank does not trigger speculative Smithing training', () => {
+    const s = world();
+    s.questPoints = 31;
+    s.skills.find(v => v.name === 'Mining')!.baseLevel = 10;
+    expect(nextWork(dragon, s)?.pointRoute?.forecast?.smithingXpNeeded).toBe(0);
+    s.bank.isOpen = true;
+    expect(nextWork(dragon, s)?.task).toBe('knights-sword');
+    s.bank.items = [{ ...s.bank.items[0]!, id: 1539, count: 12 }];
+    expect(nextWork(dragon, s)?.pointRoute?.forecast?.smithingXpNeeded).toBe(0);
+});
+
+test('reload, death and a delayed Smithing award cannot authorize a second provider', () => {
+    const s = world();
+    s.questPoints = 31;
+    s.skills.find(v => v.name === 'Mining')!.baseLevel = 10;
+    s.bank.isOpen = true;
+    const work = nextWork(dragon, s)!;
+    let saved = startRequirement(dragon, work);
+    expect(saved.pendingReward?.smithingBefore).toBe(0);
+    s.questJournal![7346] = 'in-progress';
+    const resumed = evaluateStep(dragon, s, 0, undefined, [], reobserveReward(saved, s));
+    if (!('work' in resumed)) throw new Error('Missing quest resume');
+    saved = JSON.parse(JSON.stringify(startRequirement(dragon, resumed.work, saved)));
+    s.questJournal![7346] = 'complete';
+    s.questPoints = 32;
+    s.inGame = false;
+    expect(() => reobserveReward(saved, s)).toThrow('living player');
+    s.inGame = true;
+    s.player!.isDead = true;
+    expect(() => reobserveReward(saved, s)).toThrow('living player');
+    s.player!.isDead = false;
+    s.player!.lifeId++;
+    expect(() => reobserveReward(saved, s)).toThrow('Waiting for the Smithing reward');
+    expect(saved.pendingReward).toBeDefined();
+    s.skills.find(v => v.name === 'Smithing')!.experience = 12725;
+    reobserveReward(saved, s);
+    expect(saved.pendingReward).toBeUndefined();
+    expect(saved.verified?.task).toBe('knights-sword');
+    expect(nextWork(dragon, s)?.task).toBe('dragon-slayer');
+});
