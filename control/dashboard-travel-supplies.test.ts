@@ -1,11 +1,13 @@
 import { expect, test, spyOn } from 'bun:test';
+import { BotActions } from '../sdk/actions';
+import { BotSDK } from '../sdk/index';
 import { executionContext } from '../sdk/execution-context';
 import { solveToolkitRoute, warmToolkitPlanner } from '../sdk/navgrid/planner-engine';
 import { handleToolkitPlannerRequest } from '../sdk/navgrid/planner-service';
 import { teleportLeg, type Leg } from '../sdk/navgrid/levels';
 import { DUELING_RINGS, GAMES_NECKLACES, GLORY_CHARGED, teleportById, usableTeleports } from '../sdk/navgrid/teleports';
 import { potentialTravelStock, suppliedTravelCapabilities, travelSupplies } from '../sdk/travel-supplies';
-import type { BankItem, BotWorldState, InventoryItem } from '../sdk/types';
+import type { BankItem, BotAction, BotWorldState, InventoryItem } from '../sdk/types';
 import { runFleetTravel } from './dashboard-command-actions';
 import { planTravelPreparation } from './dashboard-travel-supplies';
 
@@ -23,6 +25,32 @@ function fixture(stock: BankItem[] = []) {
 }
 const prepare = (state: BotWorldState, x: number, z: number, saved?: BankItem[]) =>
     planTravelPreparation(state, tile(x, z), saved, async (from, to, opts) => solveToolkitRoute({ id: 1, from, to, opts }));
+
+test('Varrock West booth dispatches once after loading Fleet Desk travel supplies', async () => {
+    warmToolkitPlanner();
+    const state = fixture([item(995, 2000, 'Coins'), item(1351, 1, 'Bronze axe')]);
+    state.bank.isOpen = false;
+    Object.assign(state.player!, { worldX: 3185, worldZ: 3436 });
+    Object.assign(state, { dialog: { isOpen: false, options: [] }, gameMessages: [] });
+    state.nearbyLocs = [{
+        ...tile(3186, 3436), id: 2213, name: 'Bank booth', reachable: true, distance: 1,
+        options: ['Use', 'Use-quickly'], optionsWithIndex: [{ text: 'Use', opIndex: 1 }, { text: 'Use-quickly', opIndex: 2 }],
+    }];
+    const sdk = new BotSDK({ botUsername: 'travel-booth-test' });
+    const packets: BotAction[] = [];
+    Object.assign(sdk, {
+        state, isConnected: () => true,
+        async sendPacket(action: BotAction) {
+            packets.push(action);
+            state.interface.isOpen = state.bank.isOpen = true;
+            return { success: true, message: 'Sent' };
+        },
+    });
+    // Exercise the real SDK dispatch with the same catalogue already loaded by Fleet Desk.
+    expect((await prepare(state, 2739, 9506))?.withdraw.some(order => order.id === 995)).toBeTrue();
+    expect((await new BotActions(sdk).openBank()).success).toBeTrue();
+    expect(packets).toEqual([expect.objectContaining({ type: 'interactLoc', x: 3186, z: 3436, locId: 2213, optionIndex: 2 })]);
+}, 30_000);
 
 test('planner picks only the missing Camelot runes, respects worn staves, Magic and full carried supplies', async () => {
     warmToolkitPlanner();

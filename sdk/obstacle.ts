@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { throwIfExecutionAborted } from './execution-context';
 import type { BotSDK } from './index';
 import type { Coord, Portal } from './navgrid/levels';
+import transports from './navgrid/transports.json';
 import type { ActionResult, BotAction, BotWorldState } from './types';
 
 type Obstacle = Coord & { locId?: number; altLocId?: number; label?: string };
@@ -133,7 +134,9 @@ type LocAction = Extract<BotAction, { type: 'interactLoc' | 'useItemOnLoc' }>;
 let edges: Portal[] | undefined;
 function directEdges() {
     if (edges) return edges;
-    const rows: Portal[] = require('./navgrid/transports.json');
+    // Use the same default import as the map and supply planner. In Bun a
+    // later require() can return the module namespace instead of the array.
+    const rows = transports as Portal[];
     return edges = rows.flatMap((p): Portal[] => {
         if (p.req?.coins || p.req?.coinFare) return [p];
         const a = p.action;
