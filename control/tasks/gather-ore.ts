@@ -62,12 +62,23 @@ export async function gatherOre(ctx: ScriptContext, ore: keyof typeof deposits, 
             continue;
         }
 
-        const siteDeadline = (sdk.getState()?.tick ?? 0) + 120;
+        // Reconsider the site only after a gap in actual ore gains. A full load
+        // can take much longer than this even with active rocks beside us.
+        const idleTicks = 120;
+        let lastGain = sdk.getState()?.tick ?? 0;
+        let best = count();
         const attempted = new Map<string, number>();
         const key = (rock: { x: number; z: number }) => `${rock.x},${rock.z}`;
-        mining: while (!held() && (sdk.getState()?.tick ?? siteDeadline) < siteDeadline) {
+        mining: while (!held()) {
             livingPlayer();
             if (attacked()) break;
+            const tick = sdk.getState()?.tick;
+            if (tick === undefined) break;
+            const carried = count();
+            if (carried > best) {
+                best = carried;
+                lastGain = tick;
+            } else if (tick - lastGain >= idleTicks) break;
             const candidates = (await sdk.scanNearbyLocs(10)).filter(rock => rockIds.includes(rock.id) && rock.reachable !== false)
                 .sort((a, b) => (attempted.get(key(a)) ?? -1) - (attempted.get(key(b)) ?? -1) || a.distance - b.distance);
             const player = livingPlayer();
@@ -76,7 +87,7 @@ export async function gatherOre(ctx: ScriptContext, ore: keyof typeof deposits, 
             const rock = candidates[0];
             if (rock) {
                 const tile = key(rock);
-                attempted.set(tile, sdk.getState()?.tick ?? siteDeadline);
+                attempted.set(tile, tick);
                 const sides: [number, number][] = [[rock.x + 1, rock.z], [rock.x - 1, rock.z], [rock.x, rock.z + 1], [rock.x, rock.z - 1]];
                 const distance = ([sx, sz]: [number, number]) => Math.abs(sx - player.worldX) + Math.abs(sz - player.worldZ);
                 for (const [sx, sz] of sides.sort((a, b) => distance(a) - distance(b))) {
@@ -111,7 +122,7 @@ export async function gatherOre(ctx: ScriptContext, ore: keyof typeof deposits, 
             if (count() >= target) auditEvent('milestone', 'gather-ore-mined', { ore: name, id, x, z, carried: count() });
             return;
         }
-        auditEvent('setback', 'gather-ore-site-exhausted', { ore: name, x, z, message: feedback });
+        auditEvent('setback', 'gather-ore-site-exhausted', { ore: name, x, z, carried: count(), target, message: feedback });
     }
     throw new Error(`Could not gather ${name} at the mapped sites. Last mining outcome: ${feedback}.`);
 }

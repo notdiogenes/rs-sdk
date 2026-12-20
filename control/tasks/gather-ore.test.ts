@@ -64,3 +64,34 @@ for (const delivery of ['scan', 'route', 'walk', 'rescan']) {
         expect(bag).toEqual([{ id: 436, count: 1 }]);
     });
 }
+
+// #216. A healthy vein can take more than 120 ticks to fill a load.
+// The SDK's success flag alone cannot establish inventory progress.
+for (const productive of [true, false]) {
+    test(productive ? 'stay at a productive site across slow awards' : 'leave a site with no inventory gains', async () => {
+        const player = { worldX: 3285, worldZ: 3365, level: 0, hp: 10, lifeId: 1 };
+        let tick = 10, visits = 0, swings = 0;
+        const bag: { id: number; count: number }[] = [];
+        const ctx = {
+            sdk: {
+                getState: () => ({ player, tick }),
+                getInventory: () => bag,
+                waitForTicks: async (ticks: number) => { tick += ticks; },
+                scanNearbyLocs: async () => [{ id: 2090, x: 3286, z: 3365, distance: 1 }],
+            },
+            bot: {
+                travelTo: async () => { visits++; return { success: true }; },
+                mineRock: async () => {
+                    tick += 65;
+                    if (++swings > 6) throw new Error('Did not fall back');
+                    if (productive || visits > 1) bag.push({ id: 436, count: 1 });
+                    return { success: true, message: 'Mining' };
+                },
+            },
+        } as unknown as ScriptContext;
+        await gatherOre(ctx, 'copper', 4);
+        expect(bag.length).toBe(4);
+        expect(visits).toBe(productive ? 1 : 2);
+        expect(swings).toBe(productive ? 4 : 6);
+    });
+}
