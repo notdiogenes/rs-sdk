@@ -1,0 +1,134 @@
+{
+  "tickMs": 100,
+  "case": "steel",
+  "melee": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 99,
+    "Hitpoints": 99
+  },
+  "seed": {
+    "position": {
+      "x": 3012,
+      "z": 3355,
+      "level": 0
+    },
+    "skills": {
+      "Smithing": 30,
+      "Mining": 14,
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [],
+    "bank": [
+      {
+        "id": 1265,
+        "count": 1
+      },
+      {
+        "id": 453,
+        "count": 2
+      }
+    ],
+    "equipment": [],
+    "varps": {}
+  },
+  "version": {
+    "revision": 289
+  },
+  "bag": {},
+  "worn": {},
+  "bank": {
+    "436": 1,
+    "1265": 1,
+    "2353": 1
+  },
+  "providers": [
+    "mine-copper-bank"
+  ],
+  "furnace": [
+    "steel"
+  ],
+  "before": [
+    {
+      "name": "Smithing",
+      "level": 30,
+      "baseLevel": 30,
+      "experience": 7345
+    },
+    {
+      "name": "Mining",
+      "level": 14,
+      "baseLevel": 14,
+      "experience": 1659
+    }
+  ],
+  "after": [
+    {
+      "name": "Smithing",
+      "level": 30,
+      "baseLevel": 30,
+      "experience": 7782
+    },
+    {
+      "name": "Mining",
+      "level": 19,
+      "baseLevel": 19,
+      "experience": 2971
+    }
+  ],
+  "events": [
+    {
+      "kind": "decision",
+      "name": "production-prerequisite",
+      "requirements": [
+        {
+          "type": "level",
+          "skill": "Smithing",
+          "level": 30
+        },
+        {
+          "type": "level",
+          "skill": "Mining",
+          "level": 15
+        }
+      ],
+      "work": {
+        "task": "mine-copper-bank",
+        "finish": {
+          "type": "level",
+          "skill": "Mining",
+          "level": 15
+        },
+        "reason": "Requires Mining 15",
+        "inserted": true
+      }
+    },
+    {
+      "kind": "milestone",
+      "name": "falador-source",
+      "id": 440,
+      "itemId": 440,
+      "source": "mine",
+      "count": 1,
+      "tick": 411,
+      "lifeId": 1
+    },
+    {
+      "kind": "milestone",
+      "name": "falador-finish",
+      "product": "steel",
+      "target": 1,
+      "banked": 1
+    },
+    {
+      "kind": "milestone",
+      "name": "script-finish",
+      "outcome": "complete",
+      "elapsedMs": 58129
+    }
+  ],
+  "saveSha256": "e1d605d48e8335e1f4aef555572d219d29b423c6de55bd9f27e319d2b6503322"
+}

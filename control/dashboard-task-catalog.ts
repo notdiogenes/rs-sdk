@@ -1,3 +1,4 @@
+import type { ActivityRequirement } from '../sdk/activity-requirements';
 import { productionLevels, productionOutput, type Product } from '../sdk/production';
 import { baseLevelRange, meleeStylePreference, meleeStylePreferences, meleeTargetSkills, type MeleeLevels, type MeleeStylePreference } from './melee-training';
 import { miningResources, miningSelection, miningSiteChoices, miningTrainers, type MiningTask } from './mining-routes';
@@ -39,9 +40,8 @@ export const finishContract = {
 
 export type Finish = FinishCondition & { version?: typeof finishContract.version; anyOf?: FinishCondition[] };
 
-export type Requirement =
-    | { type: 'level'; skill: TrainingSkill; level: number }
-    | { type: 'quest'; task: string };
+export type Requirement = ActivityRequirement<TrainingSkill>;
+export type PrerequisiteProvider = 'mining' | 'smithing' | 'dwarf-cannon';
 
 type CheckboxOption = 'banking' | 'finishOnEssenceExhausted' | 'arravBlackArm' | 'rangedTraining' | 'tickManipulation';
 type ActivityOption = { id: CheckboxOption; type: 'checkbox'; label: string }
@@ -91,6 +91,8 @@ type Activity = ActivitySettingsContract & {
     production?: Product;
     trains?: readonly TrainingSkill[];
     prerequisiteTraining?: false;
+    /** Also executable at a bank checkpoint without starting a Fleet Desk task. */
+    provider?: PrerequisiteProvider;
     minimumFinishLevel?: number;
     journal?: number;
     verification?: 'unverified' | 'verified';
@@ -134,7 +136,7 @@ const miningActivities = Object.fromEntries<Activity>(miningTasks.map(id => {
         label: mode === 'bank' ? `Mine and bank ${name.toLowerCase()}` : `Powermine ${name.toLowerCase()}`,
         category: 'Mining', usage: 'repeatable', script: 'mine-resources.ts', trains: ['Mining'],
         ...(minimum > 1 && { requirements: [level('Mining', minimum)] }),
-        ...(!miningTrainers.includes(id) && { prerequisiteTraining: false }),
+        ...(miningTrainers.includes(id) ? { provider: 'mining' as const } : { prerequisiteTraining: false as const }),
         selectors: [{ label: 'Resource', value: name }, { label: 'Method', value: mode === 'bank' ? 'Bank the yield' : 'Powermine' }],
         options: [{ id: 'miningSite', type: 'choice', label: 'Mining site', choices: ['Automatic', ...miningSiteChoices(resource)] }],
         ...(mode === 'bank' && { bankStockItem: ores.has(resource) ? `${resource} ore` : name.toLowerCase(),
@@ -257,7 +259,7 @@ export const activityCatalog = {
         verification: 'verified',
     },
     'dwarf-cannon': {
-        label: 'Dwarf Cannon', category: 'Quests', usage: 'once', script: 'quests/dwarf-cannon.ts', journal: 7356,
+        label: 'Dwarf Cannon', category: 'Quests', usage: 'once', script: 'quests/dwarf-cannon.ts', journal: 7356, provider: 'dwarf-cannon',
         verification: 'unverified',
     },
     'witchs-house': {
@@ -416,7 +418,7 @@ export const activityCatalog = {
     ...miningActivities,
     'train-smithing': {
         label: 'Train Smithing', category: 'Setup', usage: 'repeatable', script: 'train-artisan.ts',
-        trains: ['Smithing'], finishModes: ['level'], verification: 'unverified',
+        trains: ['Smithing'], provider: 'smithing', finishModes: ['level'], verification: 'unverified',
     },
     'smelt-steel-falador': {
         label: 'Smelt steel bars in Falador', category: 'Smithing', usage: 'repeatable',
@@ -508,7 +510,7 @@ export function finishModesFor(meta: Activity): readonly Finish['type'][] {
 export const planCatalog = activityIds.flatMap(id => {
     const entry = activity(id);
     if (entry.category === 'Legacy' || entry.category === 'Setup') return [];
-    const { script, settingsMigrations, prerequisiteTraining, production, ...meta } = entry;
+    const { script, settingsMigrations, prerequisiteTraining, provider, production, ...meta } = entry;
     const finishModes = finishModesFor(entry);
     const selectors = meta.selectors ?? (meta.category === 'Quests' ? [{ label: 'Quest', value: meta.label }]
         : meta.category === 'Combat' ? [{ label: 'Training activity', value: meta.label }] : []);

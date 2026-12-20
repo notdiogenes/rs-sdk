@@ -1,3 +1,4 @@
+export { createActivityResolver, type ActivityRequirement, type ActivityProvider, type ActivityStep } from './activity-requirements';
 export { nextRequirement, type RequirementSource, type RequirementPath } from './requirements';
 export { resolveProductionGoal, planProductionBatch, planSteelGathering, productionLevels, productionOutput,
     type Product, type ProductionPlan, type ProductionRequirement, type ProductionBatch } from './production';

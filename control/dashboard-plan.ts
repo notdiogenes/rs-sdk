@@ -320,7 +320,7 @@ export function evaluateStep(saved: Step, state: BotWorldState, elapsedMs = 0, b
         ? resolveProductionGoal(meta.production, finish.quantity, state)
         : undefined;
     const fixed = production?.requirements ?? meta.requirements ?? [];
-    const prerequisite = nextActivityRequirement([...fixed, ...step.requirements], state);
+    const prerequisite = nextActivityRequirement([...fixed, ...step.requirements], state, { reserveIron: production?.reserveIron });
     if (!prerequisite) return { work: requested };
     let task = prerequisite.task;
     if (task === 'train-woodcutting' && activity(step.task).category === 'Woodcutting' &&
@@ -330,11 +330,8 @@ export function evaluateStep(saved: Step, state: BotWorldState, elapsedMs = 0, b
     if (task === 'train-fletching' && isFletchingTask(step.task) && fletchingSelection(step.task).mode === 'drop') {
         task = 'fletch-auto-auto-drop';
     }
-    let options = activityOptionsFor(task, step.options);
-    if (task === 'train-smithing' && prerequisite.finish.type === 'level') {
-        const reserveIron = production?.reserveIron ?? 0;
-        options = { ...options, smithingGoal: { level: prerequisite.finish.level, reserveIron } };
-    }
+    const inherited = activityOptionsFor(task, step.options);
+    const options = prerequisite.options ? { ...inherited, ...prerequisite.options } : inherited;
     return { work: { ...prerequisite, task, ...(options && { options }) } };
 }
 

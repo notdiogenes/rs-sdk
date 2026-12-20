@@ -64,3 +64,23 @@ python3 control/bench/projects/falador-steel-cannonballs/mould_only.py --tick-ms
 ```
 
 Omit the flag for the standard 400 ms bench clock. The [checks](../mould_checks.py) inspect both saves and the action logs. A pass writes `checked.json` in the printed directory. The saved quantity, supplies and XP must be unchanged on the second request. Timings and iron losses can vary. This targeted replay earns no stage or pair credit.
+
+## [#216](https://github.com/notdiogenes/rs-sdk/issues/216) · Registered providers
+
+Both local runs started at Falador East Bank with 99 Attack, Strength, Defence and Hitpoints. The normal production controller chose the trainer, resumed production, logged out and reloaded. The linked results include the initial stock, saved items, skills, selected events and save hash.
+
+| Request | Prerequisite and return | Verified bank after reload |
+| --- | --- | --- |
+| [One steel bar](../evidence/registered-steel.json) | Mining 14. The copper trainer targeted 15. Production mined the missing iron and used two banked coal. | One steel bar, one copper ore and the pickaxe |
+| [Eight cannonballs](../evidence/registered-cannonballs.json) | Smithing 34. The trainer reserved one iron and smelted six bronze bars to reach 35. The controller cast the stocked steel bar, smelted one more and cast it. | Nine balls including one already banked, one mould, six bronze bars and three copper and tin ores each |
+
+Use the [local setup](../README.md) and run from the repository root. The diagnostic used accelerated 100 ms ticks.
+
+```sh
+export PYTHONPATH=control/bench/projects/falador-steel-cannonballs
+for goal in steel cannonballs; do
+    python3 -c 'import sys, resolver_probe, local_game; local_game.TICK_MS = 100; resolver_probe.run(sys.argv[1])' "$goal" || exit 1
+done
+```
+
+[Controller tests](../../../../tasks/resolve-activity.test.ts) simulate quest and training effects to check dispatch, interrupted work and protection of quest items. Dwarf Cannon resume was simulated. These checks do not qualify a gameplay campaign.

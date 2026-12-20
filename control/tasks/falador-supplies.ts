@@ -1,9 +1,8 @@
 import { auditEvent } from '../../sdk/audit-trace';
 import type { ScriptContext } from '../../sdk/runner';
 import { resolveProductionGoal, productionLevels, type Product } from '../../sdk/production';
-import { advanceBankedRequirement } from './resolve-activity';
+import { advanceBankedRequirement, resumeQuestRequirement } from './resolve-activity';
 import type { Tile } from '../bank-locations';
-import { dwarfCannon } from './quests/dwarf-cannon';
 import { ensureSmithingMould, gatherSteelDeficit } from './supply-requirements';
 import type { TaskCheckpoint } from './update-checkpoint';
 
@@ -37,7 +36,7 @@ export async function ensureFaladorSupplies(ctx: ScriptContext, { product, targe
             tile: [player.worldX, player.worldZ, player.level],
         });
     };
-    if (plan.step === 'obtain-mould') return ensureSmithingMould(ctx, report, checkpoint, () => dwarfCannon(ctx));
+    if (plan.step === 'obtain-mould') return ensureSmithingMould(ctx, report, checkpoint, () => resumeQuestRequirement(ctx, 'dwarf-cannon'));
     if (plan.step === 'gather') return gatherSteelDeficit(ctx, plan.bars, bank, report, checkpoint);
     return false;
 }
