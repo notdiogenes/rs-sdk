@@ -6,6 +6,7 @@ import { travelCapabilities } from '../sdk/navgrid/travel-capabilities';
 import { canSlash, coinsForTransportRoute, objTables, type TransportCaps, type TransportReq } from '../sdk/navgrid/requirements';
 import type { Leg } from '../sdk/navgrid/levels';
 import type { BotWorldState, QuestJournal } from '../sdk/types';
+import { nonJewelleryTeleports } from '../sdk/travel-supplies';
 import type { TravelTile } from '../sdk/travel-route';
 import transports from '../sdk/navgrid/transports.json';
 import { travelAtlas } from './dashboard-travel-map';
@@ -124,7 +125,7 @@ export async function previewTravel(reading: TravelReading, to: TravelTile, dire
         const caps = travelCapabilities({
             inventory: pack.items, equipment: worn.items, questJournal: reading.journal,
             skills: Object.entries(reading.levels ?? {}).map(([name, level]) => ({ name, level })),
-        } as BotWorldState);
+        } as BotWorldState, nonJewelleryTeleports);
         const search = (transports: TransportCaps) => requestToolkitRoute(from, to, {
             graph: 'v3', maxPortals: 12, maxMs: 3000, transports, teleports: caps.teleports,
         }, signal);

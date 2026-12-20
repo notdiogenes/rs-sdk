@@ -4,7 +4,8 @@ import { executionWait } from '../execution-context';
 import { BotSDK } from '../index';
 import { executeToolkitRoute } from '../navgrid/travel-executor';
 import * as planner from '../navgrid/planner-client';
-import { allTransports, planMultiLevel, type Leg } from '../navgrid/levels';
+import { teleportById } from '../navgrid/teleports';
+import { allTransports, planMultiLevel, teleportLeg, type Leg } from '../navgrid/levels';
 import type { BotWorldState } from '../types';
 
 const start = { x: 3166, z: 3222, level: 0 };
@@ -64,6 +65,27 @@ test('the toolkit reaches and leaves the Wizards’ Tower basement from other re
     const exit = planMultiLevel(skull, grave, options);
     expect(exit?.flatMap(leg => leg.portal?.locId ?? [])).toEqual([2148]);
 }, 20_000);
+
+test('travel rejects a disallowed glory returned by the planner before rubbing it', async () => {
+    const { sdk, bot, state } = travelFixture();
+    state.inventory = [{ ...staff, id: 1712, name: 'Amulet of glory(4)' }, { ...staff, id: 995, count: 30 }];
+    const glory = teleportById('glory-edgeville')!;
+    const use = spyOn(sdk, 'sendUseItem').mockResolvedValue({ success: false, message: 'unexpected rub' });
+    const search = spyOn(planner, 'requestToolkitRoute').mockImplementation(async (_from, _to, opts) => {
+        expect(opts.teleports?.only).toEqual(['camelot']);
+        return { id: 1, plan: [{ waypoints: [start], teleport: teleportLeg(glory) }] };
+    });
+    try {
+        const result = await bot.travelTo(glory.landing, { allowedTeleports: ['camelot'] });
+        expect(search).toHaveBeenCalledTimes(1);
+        expect(use).not.toHaveBeenCalled();
+        expect(result.success).toBeTrue();
+        expect(state.player).toMatchObject({ worldX: glory.landing.x, worldZ: glory.landing.z });
+    } finally {
+        search.mockRestore();
+        use.mockRestore();
+    }
+});
 
 test('an exhausted shortcut search retries with broader toolkit bounds and falls back to walking', async () => {
     const { bot, state } = travelFixture();

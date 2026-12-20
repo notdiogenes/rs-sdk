@@ -10,7 +10,7 @@ const JOURNAL_COMPONENTS = {
     zombiequeen: 7376, plague_city: 7372, watchtower: 7349, eadgars_ruse: 8679,
 };
 
-export function travelCapabilities(state: BotWorldState): { transports: TransportCaps; teleports: TeleportCaps } {
+export function travelCapabilities(state: BotWorldState, allowedTeleports?: readonly string[]): { transports: TransportCaps; teleports: TeleportCaps } {
     const backpack = state.inventory ?? [];
     const equipment = state.equipment ?? [];
     const counts: Record<number, number> = {};
@@ -29,7 +29,7 @@ export function travelCapabilities(state: BotWorldState): { transports: Transpor
     return {
         transports: { items, worn, stats, coins: counts[995] ?? 0, hasAxe, quests, questsStarted },
         teleports: {
-            magicLevel: stats.magic, worn, inv: counts,
+            magicLevel: stats.magic, worn, inv: counts, only: allowedTeleports,
             quests: { plague_city: quests.includes('plague_city'), watchtower: quests.includes('watchtower'),
                 eadgars_ruse: quests.includes('eadgars_ruse') },
         },

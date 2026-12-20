@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { BotActions } from '../sdk/actions';
 import { abortable, executionContext, executionWait, throwIfExecutionAborted } from '../sdk/execution-context';
+import { nonJewelleryTeleports } from '../sdk/travel-supplies';
 import type { TravelTile } from '../sdk/travel-route';
 import { planTravelPreparation } from './dashboard-travel-supplies';
 import { BotSDK } from '../sdk/index';
@@ -98,7 +99,7 @@ async function reachTradeBank({ bot, sdk, name }: Session, tile: TradeTile, repo
         if (!player || !state?.inGame || player.isDead || attempted.has(from)) break;
         attempted.add(from);
         const travel = await bot.travelTo({ x: tile.worldX, z: tile.worldZ, level: tile.level },
-            { tolerance: 1, report: detail => report(detail, name) });
+            { allowedTeleports: nonJewelleryTeleports, tolerance: 1, report: detail => report(detail, name) });
         if (travel.success) return;
         message = travel.message;
         if (travel.reason === 'stale_state') break;
@@ -142,7 +143,7 @@ async function openNearestBank({ name, bot, sdk }: Session, report: CommandRepor
         throwIfExecutionAborted();
         report(`Travelling to ${target.name}.`, name);
         const travelled = await bot.travelTo({ x: target.x, z: target.z, level: 0 },
-            { tolerance: 3, report: message => report(message, name) });
+            { allowedTeleports: nonJewelleryTeleports, tolerance: 3, report: message => report(message, name) });
         if (!travelled.success) {
             log(`Travel to ${target.name} failed at ${position(sdk.getState()?.player)}. ${travelled.message}`, name);
             const current = sdk.getState();
@@ -524,7 +525,7 @@ export async function runManualRecipientTrade(giver: Session, partner: string, i
         previousWait = '';
         report(`Travelling to ${partner} at (${target.x}, ${target.z}) on floor ${target.level}.`, name);
         const travel = await bot.travelTo({ x: target.x, z: target.z, level: target.level },
-            { tolerance: 1, report: detail => report(detail, name) });
+            { allowedTeleports: nonJewelleryTeleports, tolerance: 1, report: detail => report(detail, name) });
         activePlayer();
         if (side.observe().ready) break;
         if (!travel.success) {
@@ -642,7 +643,7 @@ export async function runFleetTravel(session: Session | {
     if (preparation && 'name' in session) await prepareFleetTravel(session, preparation, to, report);
     throwIfExecutionAborted();
     report(`Travelling to ${destination}.`);
-    const walked = await bot.travelTo(to, { report });
+    const walked = await bot.travelTo(to, { report, allowedTeleports: nonJewelleryTeleports });
     if (!walked.success) throw new Error(walked.message);
     const state = sdk.getState();
     const player = state?.player;

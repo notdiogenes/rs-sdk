@@ -133,6 +133,10 @@ test('route preview checks live gear, a quest gate and the exact endpoint withou
         state.player = { x: 3222, z: 3218, plane: 0 };
         expect((await preview(3185, 3436)).legs[0].points.at(-1)).toEqual([3185, 3436]);
         expect((await preview(3223, 3218)).legs[0].points.at(-1)).toEqual([3223, 3218]);
+        state.carried = [1712, 2552, 3853];
+        const edgeville = await preview(3087, 3496);
+        expect(edgeville.status).toBe('ready');
+        expect(edgeville.legs.map((leg: { via?: string }) => leg.via).filter(Boolean)).toEqual([]);
         stopShort = true;
         expect((await preview(3223, 3218)).status).toBe('unrouted');
     } finally {

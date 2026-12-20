@@ -6,11 +6,16 @@ import transports from './navgrid/transports.json';
 import { countInventoryById } from './trade-helpers';
 import type { BankItem, BotWorldState } from './types';
 
+// Only explicitly approved item teleports may draw from the bank or backpack.
+// A new charge-based teleport must not silently start spending jewellery.
+const permitted = TELEPORTS.filter(t => t.kind === 'spell' || t.id === 'lyre-rellekka');
+export const nonJewelleryTeleports: readonly string[] = permitted.map(t => t.id);
+
 const requirements = transports.flatMap(row => row.req ? [row.req as TransportReq] : []);
 const wearable = new Set(requirements.flatMap(req => req.worn ?? []));
 const travelItems = new Set([995, KNIFE, ...wearable,
     ...requirements.flatMap(req => [...req.items ?? [], ...req.anyItems ?? []]),
-    ...TELEPORTS.flatMap(t => [...t.items ?? [], ...t.runes?.map(r => r.obj) ?? []])]);
+    ...permitted.flatMap(t => [...t.items ?? [], ...t.runes?.map(r => r.obj) ?? []])]);
 const axe = (item: Stock) => /\baxe$/i.test(item.name) && !/pickaxe$/i.test(item.name);
 type Stock = Pick<BankItem, 'id' | 'name' | 'count'>;
 export type TravelSupplies = {
@@ -27,8 +32,8 @@ export function potentialTravelStock(): Stock[] {
 
 export function suppliedTravelCapabilities(state: BotWorldState, bank: Stock[]) {
     // Putting everything in the bank in the hypothetical backpack would
-    // incorrectly block Entrana and treat banked jewellery as already worn.
-    const caps = travelCapabilities(state);
+    // incorrectly block Entrana and treat banked gear as already worn.
+    const caps = travelCapabilities(state, nonJewelleryTeleports);
     const pack = caps.teleports.inv as Record<number, number>;
     const items = new Set(caps.transports.items);
     for (const entry of bank) {
@@ -86,7 +91,7 @@ export function travelSupplies(state: BotWorldState, bank: Stock[], plan: Leg[])
     for (const { teleport } of plan) {
         if (!teleport) continue;
         const spell = teleportById(teleport.id);
-        if (!spell) return;
+        if (!spell || !nonJewelleryTeleports.includes(spell.id)) return;
         if (spell.kind === 'item') {
             const id = choose(spell.items ?? []);
             if (!id) return;

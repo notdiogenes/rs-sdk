@@ -5,7 +5,7 @@ import { coinsForTransportRoute } from '../sdk/navgrid/requirements';
 import { requestToolkitRoute } from '../sdk/navgrid/planner-client';
 import { planCost } from '../sdk/travel-cost';
 import { sameTravelTile, sameWalkingRegion, type TravelTile } from '../sdk/travel-route';
-import { potentialTravelStock, suppliedTravelCapabilities, travelSupplies } from '../sdk/travel-supplies';
+import { nonJewelleryTeleports, potentialTravelStock, suppliedTravelCapabilities, travelSupplies } from '../sdk/travel-supplies';
 import type { BankItem, BotWorldState } from '../sdk/types';
 import { fleetBanks, nearbyCommandBank, type NamedTile } from './bank-locations';
 
@@ -39,7 +39,7 @@ export async function planTravelPreparation(state: BotWorldState, to: TravelTile
     if (!supplied.plan?.length) return;
     const supplies = travelSupplies(state, stock, supplied.plan);
     if (!supplies || !(supplies.withdraw.length || supplies.equip.length)) return;
-    const caps = travelCapabilities(state);
+    const caps = travelCapabilities(state, nonJewelleryTeleports);
     const carried = await route(caps);
     if (carried.error && carried.reason !== 'insufficient_transport_funds') return;
     // The planner permits probing a nearby, possibly prepaid gate. A probe

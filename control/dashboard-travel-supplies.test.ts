@@ -3,8 +3,8 @@ import { executionContext } from '../sdk/execution-context';
 import { solveToolkitRoute, warmToolkitPlanner } from '../sdk/navgrid/planner-engine';
 import { handleToolkitPlannerRequest } from '../sdk/navgrid/planner-service';
 import { teleportLeg, type Leg } from '../sdk/navgrid/levels';
-import { teleportById } from '../sdk/navgrid/teleports';
-import { travelSupplies } from '../sdk/travel-supplies';
+import { DUELING_RINGS, GAMES_NECKLACES, GLORY_CHARGED, teleportById, usableTeleports } from '../sdk/navgrid/teleports';
+import { potentialTravelStock, suppliedTravelCapabilities, travelSupplies } from '../sdk/travel-supplies';
 import type { BankItem, BotWorldState, InventoryItem } from '../sdk/types';
 import { runFleetTravel } from './dashboard-command-actions';
 import { planTravelPreparation } from './dashboard-travel-supplies';
@@ -51,16 +51,43 @@ test('planner funds the crossing to Karamja and equips banked or carried Dramen 
     expect(await prepare(state, 3152, 9578)).toMatchObject({ withdraw: [], equip: [{ id: 772, name: '772' }] });
 }, 30_000);
 
-test('exact deficits include every fare, one reusable tool, charged jewellery and no banknotes', () => {
+test('no charge level of teleport jewellery is a travel supply or an allowed shortcut', () => {
+    const ids = [...GLORY_CHARGED, ...DUELING_RINGS, ...GAMES_NECKLACES];
+    const jewels = ids.map(id => item(id));
+    const state = fixture(jewels);
+    const potential = potentialTravelStock();
+    expect(potential.filter(entry => ids.includes(entry.id))).toEqual([]);
+    const projected = suppliedTravelCapabilities(state, jewels);
+    expect(projected.teleports.inv).toEqual({});
+    state.inventory = jewels;
+    state.equipment = [item(1712)];
+    expect(usableTeleports(suppliedTravelCapabilities(state, jewels).teleports)).toEqual([]);
+    for (const id of ['glory-karamja', 'dueling-arena', 'games-burthorpe']) {
+        const leg = { waypoints: [], teleport: teleportLeg(teleportById(id)!) };
+        expect(travelSupplies(state, jewels, [leg])).toBeUndefined();
+        expect(travelSupplies(fixture(), jewels, [leg])).toBeUndefined();
+    }
+});
+
+test('Karamja travel takes the missing ferry fare even with banked and carried glories', async () => {
+    const state = fixture([item(1712), item(995, 1000, 'Coins')]);
+    state.inventory = [item(1710), item(995, 7)];
+    const events: string[] = [];
+    await manualTravel(state, events, 2918, 3176);
+    expect(events).toEqual(['withdraw 995 x 23', 'close', 'travel 2918,3176']);
+    expect(state.bank.items[0]?.count).toBe(1);
+}, 20_000);
+
+test('exact deficits include every fare, one reusable tool and no banknotes', () => {
     const state = fixture();
     state.inventory = [item(995, 20), item(954)];
     const bank = [item(995, 5000), item(1351, 1, 'Bronze axe'), item(946), item(1710), item(1590)];
     const portal = (req: object) => ({ waypoints: [], portal: { req } }) as unknown as Leg;
-    const route = [{ waypoints: [], teleport: teleportLeg(teleportById('glory-karamja')!) },
+    const route = [
         portal({ coins: 30, items: [1590] }), portal({ coins: 875 }), portal({ axe: true }),
         portal({ axe: true }), portal({ slash: true }), portal({ anyItems: [954] })];
     const order = travelSupplies(state, bank, route)!;
-    expect(order.withdraw.map(w => [w.id, w.quantity])).toEqual([[995, 885], [1590, 1], [1351, 1], [946, 1], [1710, 1]]);
+    expect(order.withdraw.map(w => [w.id, w.quantity])).toEqual([[995, 885], [1590, 1], [1351, 1], [946, 1]]);
     expect(travelSupplies(state, bank.slice(1), route)).toBeUndefined();
     expect(travelSupplies(state, [item(563)], [{ waypoints: [], teleport: teleportLeg(teleportById('camelot')!) }])).toBeUndefined();
 });
@@ -100,7 +127,9 @@ function session(state: BotWorldState, events: string[], partial = false, unreac
                 state.inventory = state.inventory.filter(i => i !== entry);
                 return { success: true };
             },
-            travelTo: async (target: ReturnType<typeof tile>, options: { tolerance?: number }) => {
+            travelTo: async (target: ReturnType<typeof tile>, options: { tolerance?: number; allowedTeleports?: readonly string[] }) => {
+                expect(options.allowedTeleports).toContain('camelot');
+                expect(options.allowedTeleports).not.toContain('glory-karamja');
                 expect(state.bank.isOpen).toBeFalse();
                 events.push('travel ' + target.x + ',' + target.z);
                 if (unreachable && options.tolerance) return { success: false, message: 'No path to bank.' };

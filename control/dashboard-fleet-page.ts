@@ -628,7 +628,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <div class="dialog-header"><h2 id="command-review-title">Review actions</h2></div>
   <p id="command-review-bot"></p>
   <ol id="command-review-actions" aria-label="Actions in order"></ol>
-  <p id="command-review-travel" hidden>Travel checks the bank for missing runes, fares and route items. It may use charged jewellery or equip required gear.</p>
+  <p id="command-review-travel" hidden>Travel checks the bank for missing runes, fares and route items. It may equip required gear. It never uses teleport jewellery.</p>
   <div class="dialog-actions"><button type="button" id="command-review-back" autofocus>Back</button>
     <button type="button" id="command-review-send" class="workspace-primary">Send</button></div>
 </div></dialog>

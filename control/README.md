@@ -198,8 +198,9 @@ again at execution, including after any earlier actions in the queue.
 actions, including map destinations, bank presets and queued steps. Fleet
 Desk compares routes with carried gear and bank supplies, allowing for the
 detour. It checks the open bank again before taking anything. It withdraws
-only the shortfall in runes, coins and route items, including charged
-teleport jewellery. Worn elemental staves reduce rune costs. The command
+only the shortfall in runes, coins and route items. Manual routes, including
+bank and trade trips, never use teleport jewellery. Map previews exclude
+those teleports too. Worn elemental staves reduce rune costs. The command
 can equip required gear such as a Dramen staff or climbing boots.
 
 The preview reflects carried gear. The route can change after a bank stop.

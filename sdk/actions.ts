@@ -1099,7 +1099,8 @@ export class BotActions {
     }
 
     /** Travel via known transitions until arrival or a route failure. An optional timeout limits the whole trip. */
-    async travelTo(destination: TravelTile, { timeout = null, tolerance = 0, report }: {
+    async travelTo(destination: TravelTile, { timeout = null, tolerance = 0, report, allowedTeleports }: {
+        allowedTeleports?: readonly string[];
         timeout?: number | null; tolerance?: number; report?: (message: string) => void;
     } = {}): Promise<ActionResult> {
         const { x, z, level } = destination;
@@ -1110,7 +1111,7 @@ export class BotActions {
         }
         const player = this.sdk.getState()?.player;
         const start = player && { x: player.worldX, z: player.worldZ, level: player.level };
-        const travel = () => this.runTravel(destination, tolerance, report);
+        const travel = () => this.runTravel(destination, tolerance, report, true, allowedTeleports);
         const result = timeout === null ? await travel() : await withExecutionDeadline(timeout, travel, () => ({
             success: false, reason: 'timeout', message: `Travel timed out on the way to (${x}, ${z}) on floor ${level}.`,
         }));
@@ -1126,7 +1127,7 @@ export class BotActions {
     }
 
     private async runTravel(destination: TravelTile, tolerance: number, report?: (message: string) => void,
-        allowToolkit = true): Promise<ActionResult> {
+        allowToolkit = true, allowedTeleports?: readonly string[]): Promise<ActionResult> {
         const initialState = this.sdk.getState();
         const initial = initialState?.player;
         if (!initial || initialState?.inGame === false || initial.isDead) {
@@ -1156,7 +1157,7 @@ export class BotActions {
         const usedTeleports = new Set<string>();
         const tryToolkit = async (start: TravelTile, state: BotWorldState, shortcutOnly = false): Promise<ActionResult | undefined> => {
             canTryToolkit = false;
-            const caps = travelCapabilities(state);
+            const caps = travelCapabilities(state, allowedTeleports);
             caps.teleports.deny = [...usedTeleports];
             const signal = executionContext.getStore()?.signal;
             const { coins, hasAxe, stats } = caps.transports;
@@ -1201,6 +1202,10 @@ export class BotActions {
                 return { success: true, reason: 'replan_landing', message: 'Player moved during route search.' };
             }
             if (!result.plan?.length || (shortcutOnly && !result.plan.some(leg => leg.portal || leg.teleport))) return;
+            // Enforce the caller's limit even if a planner returns an out-of-policy leg.
+            if (allowedTeleports && result.plan.some(leg => leg.teleport && !allowedTeleports.includes(leg.teleport.id))) {
+                return { success: false, reason: 'portal_unavailable', message: 'Route includes a disabled teleport.' };
+            }
             const { executeToolkitRoute } = await import('./navgrid/travel-executor');
             throwIfExecutionAborted();
             const outcome = await executeToolkitRoute(this.sdk, initial, result.plan, destination, tolerance,
@@ -1240,7 +1245,7 @@ export class BotActions {
             let start = position(state.player);
             if (tryDirect && canTryToolkit && toolkitLandings.size === 0 && sameWalkingRegion(start, destination) && !insideEssenceMine(start) &&
                 Math.max(Math.abs(start.x - destination.x), Math.abs(start.z - destination.z)) >= 128) {
-                const caps = travelCapabilities(state);
+                const caps = travelCapabilities(state, allowedTeleports);
                 const { usableTeleports } = await import('./navgrid/teleports');
                 throwIfExecutionAborted();
                 if ((caps.transports.coins ?? 0) >= 10 || caps.transports.quests?.length || usableTeleports(caps.teleports, start).length) {
