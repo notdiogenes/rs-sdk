@@ -8,6 +8,7 @@ import { planQuestPoints } from '../sdk/quest-route';
 import { evaluateStep, nextWork, parseSteps } from './dashboard-plan';
 import { activity, activityIds, type ActivityId } from './dashboard-task-catalog';
 import { inspectQuestGoal, questPointRoute, questSources } from './quest-objectives';
+import { nextActivityRequirement } from './activity-requirements';
 import { failPointSource, reobserveReward, startRequirement } from './resolver-progress';
 import { smithingXpForLevel } from './tasks/smithing-iron';
 
@@ -324,4 +325,55 @@ test('reload, death and a delayed Smithing award cannot authorize a second provi
     expect(saved.pendingReward).toBeUndefined();
     expect(saved.verified?.task).toBe('knights-sword');
     expect(nextWork(dragon, s)?.task).toBe('dragon-slayer');
+});
+
+test('a depleted quest pool unlocks an eligible point source through the registered Mining trainer', () => {
+    const s = world();
+    s.questPoints = 31;
+    const failed = activityIds.filter(id => id !== 'knights-sword' && id !== 'mine-copper-bank');
+    expect(() => nextActivityRequirement([], s, { root: 'dragon-slayer', failed,
+        available: id => id === 'knights-sword' })).toThrow('Currently eligible total 31');
+    expect(evaluateStep(dragon, s, 0, undefined, failed)).toMatchObject({ work: {
+        task: 'mine-copper-bank', inserted: true, finish: { type: 'level', skill: 'Mining', level: 10 },
+    } });
+    s.skills.find(v => v.name === 'Mining')!.baseLevel = 10;
+    expect(evaluateStep(dragon, s, 0, undefined, failed)).toMatchObject({ work: { task: 'knights-sword' } });
+    s.questJournal![7346] = 'complete';
+    s.questPoints = 32;
+    expect(nextWork(dragon, s)?.task).toBe('dragon-slayer');
+});
+
+test('Heroes reaches the 55-point entry handoff from zero with one unavailable quest', () => {
+    const s = world();
+    const goal = root('heroes-quest');
+    goal.options = { arravPartner: 'Partner', arravBlackArm: true };
+    const done = new Set<ActivityId>();
+    for (let i = 0; i < 50; i++) {
+        const decision = evaluateStep(goal, s, 0, undefined, ['sheep-shearer']);
+        if (!('work' in decision)) throw new Error('Premature completion');
+        const work = decision.work;
+        expect(work.task).not.toBe('sheep-shearer');
+        if (work.task === 'heroes-quest') {
+            expect(s.questPoints).toBeGreaterThanOrEqual(55);
+            for (const required of ['shield-of-arrav', 'dragon-slayer', 'lost-city', 'merlins-crystal'] as const) {
+                expect(done.has(required)).toBe(true);
+            }
+            expect(work.options?.arravPartner).toBe('Partner');
+            return;
+        }
+        const finish = work.finish;
+        if (finish.type === 'level') {
+            const skill = s.skills.find(v => v.name === finish.skill)!;
+            expect(skill.baseLevel).toBeLessThan(finish.level);
+            skill.baseLevel = skill.level = finish.level;
+        } else {
+            const reward = questSources.find(source => source.task === work.task)!;
+            expect(done.has(work.task)).toBe(false);
+            if (work.task === 'dragon-slayer') expect(s.questPoints).toBeGreaterThanOrEqual(32);
+            done.add(work.task);
+            s.questJournal![reward.journal] = 'complete';
+            s.questPoints! += reward.points;
+        }
+    }
+    throw new Error('No Heroes handoff');
 });

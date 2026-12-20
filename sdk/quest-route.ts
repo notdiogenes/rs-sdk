@@ -3,6 +3,8 @@ import { evaluateObjective, type Objective } from './objectives';
 
 import { routeCost, type RouteCost } from './requirements';
 export type { RouteCost } from './requirements';
+export class InsufficientQuestPoints extends Error {}
+
 export type QuestSource<Task extends string> = {
     task: Task;
     journal: number;
@@ -16,6 +18,9 @@ export type RoutePolicy<Task extends string> = {
     weights?: RouteCost;
     smithingXpNeeded?: number;
     xpRate?: number;
+    /** Charge the verified trainer work needed to unlock a source. Missing
+     * observations and non-skill gates cannot use this fallback. */
+    preparationCost?: (task: Task) => number | undefined;
 };
 type Route<Task extends string> = { tasks: Task[]; cost: number; points: number; smithingXp: number };
 
@@ -45,8 +50,13 @@ export function planQuestPoints<Task extends string>(sources: readonly QuestSour
         seen.add(journal);
         const progress = state.questJournal?.[journal];
         const check = evaluateObjective(source.requires, state);
+        const preparation = check.status === 'missing' && check.unmet.every(g => g.type === 'level') &&
+            progress === 'not-started' && !policy.blocked?.has(task) ? policy.preparationCost?.(task) : undefined;
+        if (preparation !== undefined && (!Number.isFinite(preparation) || preparation < 0)) {
+            throw new Error('Invalid preparation cost for ' + task);
+        }
         const blocked = policy.blocked?.get(task) ?? (!progress ? 'unknown journal' : progress === 'complete' ? 'already complete' :
-            check.status !== 'satisfied' ? check.status + ' prerequisite' : undefined);
+            check.status !== 'satisfied' && preparation === undefined ? check.status + ' prerequisite' : undefined);
         if (blocked !== undefined) {
             rejected.set(task, blocked);
             continue;
@@ -58,6 +68,7 @@ export function planQuestPoints<Task extends string>(sources: readonly QuestSour
             continue;
         }
         if (estimate) cost = routeCost(task, estimate, policy.weights);
+        cost += preparation ?? 0;
         // Snapshot the previous frontier so one reward cannot be used twice.
         for (const [earned, path] of [...best]) {
             if (earned === need) continue;
@@ -71,7 +82,7 @@ export function planQuestPoints<Task extends string>(sources: readonly QuestSour
     const route = best.get(need);
     if (!route) {
         const possible = current + Math.max(...best.keys());
-        throw new Error('Need ' + target + ' quest points. Currently eligible total ' + possible + '. ' +
+        throw new InsufficientQuestPoints('Need ' + target + ' quest points. Currently eligible total ' + possible + '. ' +
             [...rejected].map(([task, reason]) => task + ' (' + reason + ')').join(', '));
     }
     for (const { task } of sources) {

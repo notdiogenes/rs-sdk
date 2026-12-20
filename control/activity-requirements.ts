@@ -1,11 +1,12 @@
 import type { BotWorldState } from '../sdk/types';
+import { InsufficientQuestPoints } from '../sdk/quest-route';
 import { smithingXpForLevel } from '../sdk/production';
 import { itemCount } from '../sdk/item-requirements';
 import { questPointRoute, questSources } from './quest-objectives';
-import { createActivityResolver } from '../sdk/activity-requirements';
+import { createActivityResolver, NoActivityProvider, skillLevel } from '../sdk/activity-requirements';
 import { activity, activityIds, type ActivityId, type Requirement, type TrainingSkill } from './dashboard-task-catalog';
 
-export { skillLevel } from '../sdk/activity-requirements';
+export { skillLevel };
 
 const resolver = createActivityResolver<ActivityId, TrainingSkill>(activityIds.map(task => {
     const { label, journal, trains, requirements, prerequisiteTraining } = activity(task);
@@ -21,6 +22,11 @@ export function nextActivityRequirement(requirements: readonly Requirement[], st
         root?: ActivityId; failed?: readonly ActivityId[];
     } = {}) {
     const step = resolver.next(requirements, state, available);
+    function bind(work: NonNullable<typeof step>) {
+        const options = activity(work.task).provider === 'smithing' && work.finish.type === 'level'
+            ? { smithingGoal: { level: work.finish.level, reserveIron } } : undefined;
+        return { ...work, inserted: true, ...(options && { options }) };
+    }
     // A point quest can itself pay for part of a level requirement. Select
     // that quest before a trainer, then re-read the actual XP on return.
     const ship = root === 'dragon-slayer' && state.questJournal?.[7383] === 'not-started';
@@ -39,9 +45,38 @@ export function nextActivityRequirement(requirements: readonly Requirement[], st
         const level = Math.max(requestedLevel, missingNails ? 34 : 1);
         const smithingXpNeeded = smithing && smithing.baseLevel < level && Number.isFinite(smithing.experience)
             ? Math.max(0, smithingXpForLevel(level) - smithing.experience) : 0;
-        const route = questPointRoute(state, target, { blocked, smithingXpNeeded });
+        const training = new Map<ActivityId, NonNullable<typeof step>>();
+        const policy = { blocked, smithingXpNeeded };
+        let route;
+        try {
+            route = questPointRoute(state, target, policy);
+        } catch (error) {
+            if (!(error instanceof InsufficientQuestPoints)) throw error;
+            // Quote only level gates with a real trainer for every missing
+            // skill. Never switch out of a started quest to train.
+            route = questPointRoute(state, target, { ...policy, preparationCost(task) {
+                const goals = activity(task).requirements ?? [];
+                const unmet = goals.filter(g => g.type === 'level' && skillLevel(state, g.skill) < g.level);
+                if (!unmet.length) return;
+                const choices = [];
+                for (const goal of unmet) {
+                    try {
+                        const next = resolver.next([goal], state, id => !blocked.has(id) && (available?.(id) ?? true));
+                        if (next?.finish.type !== 'level') return;
+                        choices.push(next);
+                    } catch (cause) {
+                        if (cause instanceof NoActivityProvider) return;
+                        throw cause;
+                    }
+                }
+                training.set(task, choices[0]!);
+                return choices.length;
+            } });
+        }
         const task = route.tasks[0];
         if (task) {
+            const trainer = training.get(task);
+            if (trainer) return { ...bind(trainer), reason: trainer.reason + ' for ' + activity(task).label };
             const choice = resolver.next([{ type: 'quest', task }], state, available);
             if (!choice || choice.task !== task) throw new Error('Recheck eligibility of ' + task);
             return { ...choice, inserted: true, options: undefined, reason: `Requires ${target} quest points for ${activity(parent).label}`,
@@ -52,8 +87,5 @@ export function nextActivityRequirement(requirements: readonly Requirement[], st
                         points: route.points, cost: route.cost, rejected: Object.fromEntries(route.rejected) } } };
         }
     }
-    if (!step) return;
-    const options = activity(step.task).provider === 'smithing' && step.finish.type === 'level'
-        ? { smithingGoal: { level: step.finish.level, reserveIron } } : undefined;
-    return { ...step, inserted: true, ...(options && { options }) };
+    if (step) return bind(step);
 }

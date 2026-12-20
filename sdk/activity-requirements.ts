@@ -21,6 +21,8 @@ export type ActivityStep<Task extends string, Skill extends string> = {
     reason: string;
 };
 
+export class NoActivityProvider extends Error {}
+
 export function skillLevel(state: ActivityState, name: string) {
     const result = state.skills.find(skill => skill.name === name)?.baseLevel;
     if (result === undefined || result < 1) throw new Error(`Waiting for ${name} game data.`);
@@ -103,7 +105,7 @@ export function createActivityResolver<Task extends string, Skill extends string
             key, met, sources,
             onSkip: (path, reason) => skipped.add(`${path.map(p => p.source ?? key(p.goal)).join(' → ')} (${reason})`),
         });
-        if (!step) throw new Error(`Cannot resolve ${key(missing)}: ${[...skipped].join(', ')}.`);
+        if (!step) throw new NoActivityProvider(`Cannot resolve ${key(missing)}: ${[...skipped].join(', ')}.`);
         return step.source.work;
     }
 
