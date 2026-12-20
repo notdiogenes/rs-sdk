@@ -1,3 +1,4 @@
+import { transferDraft, transferSteps, transferView } from './dashboard-transfers';
 import { itemOrders } from './dashboard-item-orders';
 import { fleetActionIcon } from './dashboard-fleet-icons';
 import { itemStyle } from './dashboard-item-style';
@@ -209,6 +210,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
                 id = fleet[bot].bankOrder[0] ?? null;
             }
             if (view === 'stock') openStock();
+            if (view === 'trade') openTransfers();
         } else {
             if (page === 'items' && !amt(fleet[bot], id, src)) id = null;
             if (page === 'stock' && !fleet.some((f) => f.bank[id] || f.pack[id] || f.worn[id])) ensureStock();
@@ -217,7 +219,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         render(refresh);
         if (!refresh) host.scrollTo(0, 0);
         if (view === 'tray') q.length ? review() : addMenu();
-        if (view === 'trade') editStep({ action: 'trade', items: [{item: ''}] }, bot);
+
         return true;
     }
     function openStock() {
@@ -236,6 +238,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             [
                 ['items', 'Backpack & bank'],
                 ['stock', 'Fleet stock'],
+                ['transfers', 'Transfers'],
                 ['log', 'Activity'],
             ]
                 .map(([k, t]) => B('page:' + k, t, k === page ? 'active' : ''))
@@ -264,7 +267,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
                 'mobile',
             ) +
             B('loadouts', I('equipment') + ' Loadouts') +
-            (f.managed ? B('compose:trade', 'Trade') + (caps.canTravel ? B('compose:travel', 'Travel') : '') : '') +
+            (f.managed ? B('compose:trade', 'Advanced trade') + (caps.canTravel ? B('compose:travel', 'Travel') : '') : '') +
             B('inspect-order:' + bot, 'Manage queue', 'soft', false, busy(names[bot]) ? '' : 'hidden') +
             '</div></div>'
         );
@@ -945,6 +948,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
     // Project changes on a copy. Only fresh readings can update the visible balances.
     function projectStep(fs, { step, b, to }) {
         const f = fs[b];
+        if (step.transfer) return projectTransfer(fs, b, to[0], step);
         if (step.action === 'travel') {
             if (!caps.canTravel) throw Error('Travel is unavailable.');
             return 'Checks the bank for travel supplies. No teleport jewellery.';
@@ -1328,18 +1332,173 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             '</div></div>'
         );
     }
+    let tx, draggedTransfer;
+    function openTransfers(item) {
+        page = 'transfers';
+        tx = transferDraft(fleet, bot, item);
+    }
+    function projectTransfer(fs, b, to, step) {
+        const { source, destination, reserve, target } = step.transfer;
+        if (!caps.catalog?.transfers) throw Error('Update the bot runtime to enable Transfers.');
+        const [from, recipient] = reserve != null ? [fs[to], fs[b]] : [fs[b], fs[to]];
+        if (!from.live || !recipient.live) throw Error('Refresh both backpacks first.');
+        if ((source === 'bank' && !from.known) || (destination === 'bank' && !recipient.known))
+            throw Error('Visit the bank to obtain a snapshot first.');
+        const seen = new Set(),
+            results = [];
+        if ((target != null || reserve != null) && step.items.length !== 1) throw Error('Choose one protected item.');
+        // Keep every stack in both temporary backpacks until the whole offer fits.
+        for (const row of step.items) {
+            const k = Number(row.item),
+                n = row.quantity,
+                dest = destination === 'bank' ? (baseId[k] ?? k) : k;
+            if (
+                !/^\d+$/.test(row.item) ||
+                !items[k] ||
+                seen.has(k) ||
+                row.noted ||
+                !Number.isSafeInteger(n) ||
+                n < 1 ||
+                n > 2147483646
+            )
+                throw Error('Choose distinct item IDs and positive whole quantities.');
+            seen.add(k);
+            const start = amt(from, k, source),
+                end = amt(recipient, dest, destination);
+            if (reserve != null && start - n < reserve)
+                throw Error('This would reduce ' + from.name + ' below reserve.');
+            if (target != null && end + n > target)
+                throw Error('This would exceed the target for ' + recipient.name + '.');
+            if (end + n > 2147483647) throw Error('Recipient stack limit exceeded.');
+            if (source === 'bank') {
+                change(from, 'bank', k, -n);
+                change(from, 'pack', k, n);
+            }
+            if (amt(from, k, 'pack') < n) throw Error('Not enough ' + N(k) + ' in the backpack.');
+            change(recipient, 'pack', k, n);
+            results.push(
+                N(k) +
+                    ' · ' +
+                    from.name +
+                    ' ' +
+                    fmt(start) +
+                    ' → ' +
+                    fmt(start - n) +
+                    ' · ' +
+                    recipient.name +
+                    ' ' +
+                    fmt(end) +
+                    ' → ' +
+                    fmt(end + n),
+            );
+        }
+        for (const { item, quantity } of step.items) {
+            const k = Number(item);
+            change(from, 'pack', k, -quantity);
+            if (destination === 'bank') {
+                change(recipient, 'pack', k, -quantity);
+                change(recipient, 'bank', baseId[k] ?? k, quantity);
+            }
+        }
+        return results.join(' / ');
+    }
+    function planTransfers() {
+        const base = simulate();
+        try {
+            if (!caps.catalog?.transfers) throw Error('Update the bot runtime to enable Transfers.');
+            if (base.blocked) throw Error('Resolve the existing tray actions first.');
+            const actions = transferSteps(tx, base.fs, stack, used, caps.maxCommandSteps).map((step) => {
+                step.items.forEach((row) => (row.label = items[row.item]?.name));
+                return custom(step, tx.owner);
+            });
+            const combined = q.concat(actions);
+            itemOrders(combined, names, caps.maxCommandSteps);
+            const check = simulate(combined);
+            if (check.blocked) return { fleet: base.fs, issue: check.rows.find((row) => row.error).text };
+            return { fleet: base.fs, actions };
+        } catch (err) {
+            return { fleet: base.fs, issue: esc(err.message) };
+        }
+    }
+    function transferPage() {
+        if (tx.partner == null)
+            return (
+                '<div class="heading"><h1>Transfers</h1><p>Select two managed bots for fleet transfers.</p></div>' +
+                (tx.owner != null ? B('tx:advanced', 'Advanced trade') : '')
+            );
+        const p = planTransfers();
+        return transferView(tx, p.fleet, {
+            B,
+            I,
+            select,
+            img,
+            N,
+            esc,
+            fmt,
+            short,
+            used,
+            stamp,
+            baseId,
+            issue: p.issue,
+            count: p.actions?.length,
+            staged: q.length,
+        });
+    }
+    function transferAction([key, x, y]) {
+        const i = Number(x);
+        if (key === 'advanced') return editStep({ action: 'trade', items: [{ item: '' }] }, tx.owner);
+        if (key === 'review') {
+            const p = planTransfers();
+            if (p.issue) return render(true);
+            stage(p.actions);
+            if (tx.mode) tx.selected = [];
+            else tx.cart = [];
+            render(true);
+            return review();
+        }
+        if (key === 'mode') tx.mode = i;
+        if (key === 'source' && tx.source !== x) {
+            tx.source = x;
+            tx.cart = [];
+            tx.search = '';
+        }
+        if (key === 'destination') tx.destination = x;
+        if (key === 'pick') {
+            const row = tx.cart.find(([k]) => k === i);
+            if (row) row[1] = (row[1] || 0) + 1;
+            else tx.cart.push([i, 1]);
+        }
+        if (key === 'amount') tx.cart.find(([k]) => k === i)[1] = Number(y);
+        if (key === 'remove') tx.cart = tx.cart.filter(([k]) => k !== i);
+        if (key === 'swap') {
+            [tx.owner, tx.partner] = [tx.partner, tx.owner];
+            [tx.source, tx.destination] = [tx.destination, tx.source];
+            tx.cart = [];
+            tx.search = '';
+            tx.selected = tx.selected.filter((j) => j !== tx.owner);
+        }
+        if (key === 'apply') tx.goals = {};
+        if (key === 'all') tx.selected = fleet.flatMap((f, j) => (j !== tx.owner && f.managed ? [j] : []));
+        if (key === 'none') tx.selected = [];
+        if ((key === 'split' || key === 'each') && tx.split !== (key === 'split')) {
+            const n = Math.max(1, tx.selected.length);
+            tx.split = key === 'split';
+            tx.amount = tx.split ? tx.amount * n : Math.floor(tx.amount / n);
+        }
+        render(true);
+    }
     function render(keep = false) {
         countChanged(q.length);
-        let pos = keep ? ['bankBody', 'stockList'].map((s) => $('#' + s)?.scrollTop || 0) : [];
+        let pos = keep ? ['bankBody', 'stockList', 'tx-grid'].map((s) => $('#' + s)?.scrollTop || 0) : [];
         app.innerHTML =
             top() +
             '<main>' +
             (!caps.canUseItemCommands ? '<p class="warn">Update the bot runtime for gear and backpack actions.</p>' : '') +
-            (page === 'items' ? workspace() : page === 'stock' ? stockPage() : logPage()) +
+            (page === 'items' ? workspace() : page === 'stock' ? stockPage() : page === 'transfers' ? transferPage() : logPage()) +
             '</main>' +
-            tray();
+            (page === 'transfers' && tx.partner != null ? '' : tray());
         if (keep)
-            ['bankBody', 'stockList'].forEach((s, i) => {
+            ['bankBody', 'stockList', 'tx-grid'].forEach((s, i) => {
                 if ($('#' + s)) $('#' + s).scrollTop = pos[i];
             });
     }
@@ -1419,6 +1578,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             i = +x,
             j = +y;
         if (sending) return;
+        if (a === 'tx') return transferAction(v.split(':').slice(1));
         if (a === 'close') return modal.close();
 
         if (a === 'pick' && x === 'pack') selectedSlot = Number(e.target.closest('[data-a]').dataset.slot);
@@ -1450,6 +1610,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             $('#toast').textContent = '';
             if (x === page) return;
             if (x === 'stock') openStock();
+            else if (x === 'transfers') openTransfers();
             else if (x === 'items') switchBot(bot);
             else page = 'log';
             multi = false;
@@ -1614,6 +1775,19 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
     });
     root.addEventListener('input', (e) => {
         let { id: key, value, selectionStart } = e.target;
+        if (key.startsWith('tx-')) {
+            const name=key.slice(3), n=e.target.valueAsNumber;
+            if (name==='search') tx.search=value;
+            else if (name.startsWith('qty-')) tx.cart.find(([k])=>k===+name.slice(4))[1]=n;
+            else if (name.startsWith('goal-')) tx.goals[+name.slice(5)]=n;
+            else if (['amount','target','reserve'].includes(name)) tx[name]=n;
+            else return;
+            render(true);
+            const field=$('#'+key);
+            field.focus({preventScroll:true});
+            if (selectionStart!=null) field.setSelectionRange(selectionStart,selectionStart);
+            return;
+        }
         if (!['bagTerm', 'term', 'stockText', 'qty', 'sendQty'].includes(key)) return;
         if (key === 'bagTerm') bagTerm = value;
         if (key === 'term') {
@@ -1636,6 +1810,22 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
     root.addEventListener('change', (e) => {
         let el = e.target,
             v = el.value;
+        if (el.dataset.worker!=null) {
+            const i=+el.dataset.worker;
+            tx.selected=el.checked?[...tx.selected,i]:tx.selected.filter(j=>j!==i);
+            return render(true);
+        }
+        if (el.id.startsWith('tx-') && el.tagName==='SELECT') {
+            const key=el.id.slice(3);
+            tx[key]=+v;
+            if (key==='key') { tx.goals={};tx.reserve=tx.key===995?20000:1; }
+            if (key==='owner') {
+                tx.cart=[];tx.search='';
+                tx.selected=tx.selected.filter(i=>i!==tx.owner);
+                if (tx.owner===tx.partner) tx.partner=fleet.findIndex((f,i)=>f.managed&&i!==tx.owner);
+            }
+            return render(true);
+        }
         if (el.id === 'bot') return handle('bot:' + v, e);
         if (el.id === 'cat') {
             cat = v;
@@ -1653,6 +1843,22 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         } else return;
         render(true);
     });
+    root.addEventListener('dragstart',e=>{
+        const cell=e.target.closest('.tx-cell');
+        if (!cell) return;
+        draggedTransfer=+cell.dataset.a.split(':')[2];
+        e.dataTransfer.setData('text/plain',N(draggedTransfer));
+    });
+    root.addEventListener('dragover',e=>{
+        if (draggedTransfer!=null && e.target.closest('.tx-offer')) e.preventDefault();
+    });
+    root.addEventListener('drop',e=>{
+        if (draggedTransfer==null || !e.target.closest('.tx-offer')) return;
+        e.preventDefault();
+        transferAction(['pick',draggedTransfer]);
+        draggedTransfer=null;
+    });
+    root.addEventListener('dragend',()=>{draggedTransfer=null;});
     let drag, hold;
     const cellAt = (e) => e.target.closest('.slot[data-a]');
     root.addEventListener('contextmenu', (e) => {

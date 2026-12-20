@@ -501,6 +501,10 @@ async function handleCommand(request: Request, bot: string | null, session: stri
     const body = await request.json().catch(() => null);
     const entries = body?.action === 'sequence' && Array.isArray(body.steps) ? body.steps :
         [body?.action === 'edit-command-step' ? body.command : body];
+    if (entries.some((entry: any) => entry?.transfer !== undefined) &&
+        (!session || !(await commands.itemMetadata?.())?.transfers)) {
+        return reply({ error: 'Sign in and update the bot runtime before using Transfers.' }, 503);
+    }
     if (entries.some((entry: any) => ['equip', 'unequip', 'drop', 'eat', 'visit-bank'].includes(entry?.action)) &&
         (!session || !await commands.supportsItemCommands?.())) {
         return reply({ error: 'Sign in and update the bot runtime before using item commands.' }, 503);

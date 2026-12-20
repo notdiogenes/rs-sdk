@@ -744,13 +744,13 @@ test('daily command settings reject manual, noted and off-site requests', () => 
     expect(parseFleetCommand({ ...trip, coalPlanRevision: '' })).toBeNull();
 });
 
-test.each(['success', 'withdraw', 'trade', 'deposit'])('bank transfer verifies each leg · %s', async stop => {
+test.each(['success', 'withdraw', 'trade', 'deposit', 'collect', 'restock', 'reserve', 'overfill', 'pack-short', 'keep-carried', 'pack-bank', 'pack-pack'])('bank transfer verifies each leg · %s', async stop => {
     const item = { id: 563, name: 'Law rune', slot: 0, count: 50 };
     const events: string[] = [];
     function player(name: string, giving: boolean) {
         const state = { ...tradeObservation, player: { worldX: 3185, worldZ: 3436, level: 0 },
             bank: { isOpen: false, items: [item] }, interface: { isOpen: false } };
-        const stack = { ...item, count: 7 };
+        const stack = { ...item, count: giving && ['pack-bank','pack-pack'].includes(stop) ? 57 : 7 };
         return { name, sdk: {
             getState: () => state, getStateAge: () => 0, findNearbyPlayer: () => ({ distance: 1 }),
             getInventory: () => [stack], async waitForCondition(ready: (s: typeof state) => boolean) { expect(ready(state)).toBe(true); },
@@ -776,9 +776,31 @@ test.each(['success', 'withdraw', 'trade', 'deposit'])('bank transfer verifies e
         } } as unknown as Parameters<typeof runFleetTrade>[0];
     }
     const sender = player('Scout', true), recipient = player('Miner', false);
-    const result = await runBankTransfer(sender, recipient, { action: 'trade', partner: 'Miner', bankTransfer: true,
+    const reverse = ['collect', 'reserve'].includes(stop);
+    const legacy = ['success', 'withdraw', 'trade', 'deposit'].includes(stop);
+    const transfer = legacy ? undefined : {
+        source: stop.startsWith('pack-') ? 'pack' as const : 'bank' as const,
+        destination: ['keep-carried','pack-pack'].includes(stop) ? 'pack' as const : 'bank' as const,
+        ...(reverse && { reserve: stop === 'collect' ? 0 : 1 }),
+        ...(['overfill', 'restock'].includes(stop) && { target: stop === 'overfill' ? 99 : 100 }),
+    };
+    const run = () => runBankTransfer(reverse ? recipient : sender, reverse ? sender : recipient, {
+        action: 'trade', partner: reverse ? 'Scout' : 'Miner', ...(legacy && { bankTransfer: true }), transfer,
         items: [{ item: '563', quantity: 50, noted: false }] }, { notes: new Map(), stackable: new Set([563]) },
         () => {}, { immediate: true, log() {}, report() {} });
+    if (['reserve', 'overfill', 'pack-short'].includes(stop)) {
+        await expect(run()).rejects.toThrow(stop === 'reserve' ? 'needs to keep' : stop === 'overfill' ? 'already has' : 'backpack');
+        expect(events).toEqual([]);
+        return;
+    }
+    const result = await run();
+    if (transfer) {
+        expect(result.status).toBe('succeeded');
+        expect(events).toEqual([...(transfer.source === 'bank' ? ['withdraw 50'] : []), 'Scout', 'Miner',
+            ...(transfer.destination === 'bank' ? ['deposit 50'] : [])]);
+        expect(recipient.sdk.getInventory()[0]?.count).toBe(transfer.destination === 'bank' ? 7 : 57);
+        return;
+    }
     expect(events).toEqual(stop === 'withdraw' ? ['withdraw 50'] :
         ['withdraw 50', 'Scout', 'Miner', ...stop === 'trade' ? [] : ['deposit 50']]);
     expect(result.status).toBe(stop === 'success' ? 'succeeded' : stop === 'trade' ? 'failed' : 'uncertain');

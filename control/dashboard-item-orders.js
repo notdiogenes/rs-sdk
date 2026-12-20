@@ -38,6 +38,9 @@ export function itemOrders(actions, names, maxSteps) {
         switch (a.kind) {
             case 'Custom': {
                 const step = { ...a.step };
+                // Old supervisors must reject these requests, never silently drop
+                // a collection's direction or a protected stock threshold.
+                if (step.transfer) step.action = 'transfer';
                 if (step.items) step.items = step.items.map(({ item, quantity, noted }) => ({ item, quantity, noted }));
                 explicit.add(step);
                 steps.push(step);

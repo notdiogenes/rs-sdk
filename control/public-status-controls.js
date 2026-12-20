@@ -312,7 +312,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const grid = fleet && !deskCards;
         desk.hidden = !fleet;
         desk.classList.toggle('split', grid);
-        for (const button of document.querySelectorAll('#group-plan-open,#session-open,#stock-open')) button.hidden = !fleet;
+        for (const button of document.querySelectorAll('#group-plan-open,#session-open,#stock-open,#transfers-open')) button.hidden = !fleet;
         deskLayout.hidden = !fleet;
         document.querySelector('#desk-list').hidden = !grid;
         deskLayout.setAttribute('aria-pressed', String(deskCards));
@@ -4369,6 +4369,12 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const contents = visibleItems.map(({ quantity, noted, item, label }) =>
             quantity.toLocaleString() + ' × ' + (noted ? 'noted ' : '') + (label || item)).join(', ') +
             (visibleItems.length < items.length ? ' + ' + (items.length - visibleItems.length) + ' more' : '');
+        if (action === 'trade' && record.command.transfer) {
+            const {source, destination, reserve, target} = record.command.transfer;
+            const [from, to] = reserve != null ? [partner, record.bot] : [record.bot, partner];
+            const rule = reserve != null ? 'Collect · keep ' + reserve : target != null ? 'Restock to ' + target : 'Transfer';
+            return rule + ' · ' + from + ' (' + source + ') → ' + to + ' (' + destination + ') · ' + contents;
+        }
         if (action === 'trade' && record.command.bankTransfer) return 'Bank transfer · ' + record.bot + ' → ' + partner + ' · ' + contents;
         if (action === 'trade') return record.bot === bot
             ? 'Trade ' + contents + ' to ' + partner : 'Receive ' + contents + ' from ' + record.bot;
@@ -4528,19 +4534,22 @@ import { createLocationResolver } from '../sdk/location-resolver';
     function commandActionChanged() {
         const trade = commandAction.value === 'trade';
         const travel = commandAction.value === 'travel';
+        const transfer = commandView?.editing?.transfer ?? commandView?.draft?.transfer;
         commandDialog.querySelector('#command-title').textContent = commandView?.editing ? 'Edit issued action'
             : !commandView?.draft || commandComposer.hidden ? 'Activity' : travel ? 'Travel' : trade ? 'Trade' : 'Bank action';
         commandDialog.querySelector('#command-partner-field').hidden = !trade;
         commandPartner.disabled = !trade;
-        commandPartner.readOnly = !!commandView?.editing;
-        commandAction.disabled = !!commandView?.editing;
+        commandPartner.readOnly = !!commandView?.editing || !!transfer;
+        commandDialog.querySelector('#command-partner-field').firstChild.textContent =
+            transfer?.reserve != null ? 'Worker sending goods ' : 'Recipient ';
+        commandAction.disabled = !!commandView?.editing || !!transfer;
         commandPartner.required = trade;
         commandDialog.querySelector('#command-manual-recipient-field').hidden = !trade;
-        commandManualRecipient.disabled = !trade || !!commandView?.editing;
+        commandManualRecipient.disabled = !trade || !!commandView?.editing || !!transfer;
         commandDialog.querySelector('#command-bank-recipient-field').hidden = !trade || commandManualRecipient.checked;
-        bankTransfer.parentElement.hidden = bankTransfer.disabled = !trade || commandManualRecipient.checked || !canUseDailyCommands;
+        bankTransfer.parentElement.hidden = bankTransfer.disabled = !trade || !!transfer || commandManualRecipient.checked || !canUseDailyCommands;
         if (bankTransfer.disabled) bankTransfer.checked = false;
-        commandBankRecipient.disabled = !trade || commandManualRecipient.checked;
+        commandBankRecipient.disabled = !trade || !!transfer || commandManualRecipient.checked;
         if (commandManualRecipient.checked) commandBankRecipient.checked = false;
         commandTravelFields.hidden = !travel;
         for (const control of [commandTravelBank, commandTravelX, commandTravelY]) control.disabled = !travel;
@@ -4578,7 +4587,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 quantity: row.querySelector('[data-command-quantity]').valueAsNumber,
                 noted: row.querySelector('[data-command-noted]').checked };
         });
-        return { action, items, ...(action === 'trade' && { partner: commandPartner.value.trim(),
+        const transfer = commandView?.editing?.transfer ?? commandView?.draft?.transfer;
+        return { action: transfer && commandView?.editing ? 'transfer' : action, items, ...(action === 'trade' && { partner: commandPartner.value.trim(),
+            ...(transfer && { transfer }),
             ...(bankTransfer.checked && { bankTransfer: true }),
             ...(commandManualRecipient.checked ? { manualRecipient: true } : commandBankRecipient.checked ? { bankRecipientItems: true } : {}) }),
             ...(commandCanWaitForBank(action) && !commandWaitBank.disabled && commandWaitBank.checked && { queueAtBank: true }) };
@@ -4869,6 +4880,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     function editIssuedStep(view, step, position) {
         if (!canEditIssuedStep(view, view.command, position)) return;
         view.editing = { id: view.command.id, position, revision: view.command.editRevision };
+        view.editing.transfer = step.command.transfer;
         restoreDraft(view, step.command);
         showCommand(view, view.command);
         commandEditTitle.focus();
@@ -7137,10 +7149,11 @@ import { createLocationResolver } from '../sdk/location-resolver';
     }
 
     const resumingPlans = new Set();
-    onButtonClick('#group-plan-open, #stock-open, #session-open, [data-resume-plan]', async button => {
+    onButtonClick('#group-plan-open, #stock-open, #transfers-open, #session-open, [data-resume-plan]', async button => {
         await sessionReady;
         if (!signedIn) return openSignIn(button);
         if (button === groupOpen) return groupPlans();
+        if (button.id === 'transfers-open') return itemDesk.open(deskSelected, 'trade');
         if (button.id === 'stock-open') return itemDesk.open(deskSelected, 'stock');
         if (button.id === 'session-open') return sessionActivity();
         const bot = button.dataset.resumePlan;

@@ -1,8 +1,9 @@
+import { transferSteps, transferDraft } from './dashboard-transfers';
 import { handleWorkerRequest } from './dashboard-worker-api';
 import { expect, test } from 'bun:test';
 import { itemOrders } from './dashboard-item-orders';
 import { itemMetadata, runItemCommand } from './dashboard-command-actions';
-import { parseFleetCommand, type ItemCommand } from './dashboard-commands';
+import { replaceCommandSettings, parseFleetCommand, type ItemCommand } from './dashboard-commands';
 
 const names = ['Scout', 'Mage', 'Smith', 'Miner'];
 const order = (action: ItemCommand['action'], item = '1275', quantity = 1): ItemCommand => ({
@@ -28,9 +29,18 @@ test('inventory commands require an exact ID and unambiguous quantity', () => {
 });
 
 test('typed steps preserve wait boundaries, notes, exact tiles, and recipient flags alongside item actions', () => {
-    const deferred = { action: 'withdraw', queueAtBank: true, items: [{ item: '2353', label: 'Steel bar', quantity: 40, noted: true }] };
+    const deferred = {
+        action: 'withdraw',
+        queueAtBank: true,
+        items: [{ item: '2353', label: 'Steel bar', quantity: 40, noted: true }],
+    };
     const travel = { action: 'travel', x: 3185, y: 3436, level: 0 };
-    const trade = { action: 'trade', partner: 'Mage', bankRecipientItems: true, items: [{ item: '563', quantity: 20, noted: false }] };
+    const trade = {
+        action: 'trade',
+        partner: 'Mage',
+        bankRecipientItems: true,
+        items: [{ item: '563', quantity: 20, noted: false }],
+    };
     const mixed = [
         { b: 0, kind: 'Custom', step: deferred },
         { b: 0, kind: 'Withdraw', k: 563, n: 20 },
@@ -40,7 +50,11 @@ test('typed steps preserve wait boundaries, notes, exact tiles, and recipient fl
     const [{ payload }] = itemOrders(mixed, names, 4) as any[];
     expect(payload.action).toBe('sequence');
     expect(payload.steps).toHaveLength(4);
-    expect(payload.steps[0]).toEqual({ action: 'withdraw', queueAtBank: true, items: [{ item: '2353', quantity: 40, noted: true }] });
+    expect(payload.steps[0]).toEqual({
+        action: 'withdraw',
+        queueAtBank: true,
+        items: [{ item: '2353', quantity: 40, noted: true }],
+    });
     expect(payload.steps[1].queueAtBank).toBeUndefined();
     expect(payload.steps[2]).toEqual(travel);
     expect(payload.steps[3]).toEqual(trade);
@@ -57,7 +71,14 @@ test('bulk commands, equipment swaps and distributed bank transfers retain exact
         { b: 0, kind: 'Transfer', k: 385, n: 10, to: [1, 2, 3] },
     ];
     const [{ payload }] = itemOrders(actions, names, 8) as any[];
-    expect(payload.steps.map((s: any) => s.action)).toEqual(['deposit', 'withdraw', 'equip', 'trade', 'trade', 'trade']);
+    expect(payload.steps.map((s: any) => s.action)).toEqual([
+        'deposit',
+        'withdraw',
+        'equip',
+        'trade',
+        'trade',
+        'trade',
+    ]);
     expect(payload.steps[0].items.map((i: any) => i.item)).toEqual(['1515', '453']);
     for (const step of payload.steps) expect(parseFleetCommand(step)).toEqual(step);
     expect(() => itemOrders(actions, names, 5)).toThrow('limit');
@@ -80,7 +101,13 @@ test('catalog reads worn positions, notes and stackability from game content', a
 });
 
 function fixture() {
-    const pick = { slot: 0, id: 1275, count: 1, name: 'Rune pickaxe', optionsWithIndex: [{ opIndex: 2, text: 'Wield' }] };
+    const pick = {
+        slot: 0,
+        id: 1275,
+        count: 1,
+        name: 'Rune pickaxe',
+        optionsWithIndex: [{ opIndex: 2, text: 'Wield' }],
+    };
     const bronze = { ...pick, slot: 3, id: 1265, name: 'Bronze pickaxe' };
     const state = {
         player: {},
@@ -210,7 +237,10 @@ test('the API gates a full sequence on runtime support, including the bank leg',
         catalog: { worn: { 1275: 'righthand' } },
     });
     expect((await send()).status).toBe(202);
-    expect(queued).toEqual([{ command: { action: 'withdraw', items: order('equip').items } }, { command: order('equip') }]);
+    expect(queued).toEqual([
+        { command: { action: 'withdraw', items: order('equip').items } },
+        { command: order('equip') },
+    ]);
 });
 
 test('the approved equipment count must match the whole stack at execution time', async () => {
@@ -220,4 +250,128 @@ test('the approved equipment count must match the whole stack at execution time'
     expect(effects()).toBe(0);
     expect((await run(order('equip', '1275', 25))).status).toBe('succeeded');
     expect((await run(order('unequip', '1275', 25))).status).toBe('succeeded');
+});
+
+const transferFleet = [240, 1, 2, 0].map((count, i) => ({
+    name: names[i],
+    managed: true,
+    live: true,
+    known: true,
+    bankOrder: [385],
+    bank: { 385: count, 563: 5000 },
+    pack: {},
+}));
+function planned(patch: object, occupied = 0, max = 8, fleet = transferFleet) {
+    const draft = { ...transferDraft(fleet, 0, 385), selected: [1, 2, 3], ...patch };
+    return transferSteps(
+        draft,
+        fleet,
+        (k: number) => k === 563,
+        () => occupied,
+        max,
+    ) as any[];
+}
+test('distribution shares a total, restock fills deficits, collection protects reserves', () => {
+    const amounts = (patch: object) => planned(patch).map((s) => s.items[0].quantity);
+    expect(amounts({ mode: 1, amount: 10 })).toEqual([10, 10, 10]);
+    expect(amounts({ mode: 1, amount: 31, split: true })).toEqual([10, 10, 10]);
+    expect(amounts({ mode: 3, target: 10 })).toEqual([9, 8, 10]);
+    expect(amounts({ mode: 3, target: 1, goals: { 3: 7 } })).toEqual([7]);
+    expect(amounts({ mode: 2, reserve: 0 })).toEqual([1, 2]);
+    expect(amounts({ mode: 2, reserve: 1 })).toEqual([1]);
+    expect(() => planned({ mode: 2, reserve: 2 })).toThrow('above reserve');
+    expect(() => planned({ mode: 3, target: 0 })).toThrow('targets are met');
+    expect(() => planned({ mode: 3, goals: { 1: NaN } })).toThrow('target');
+    expect(() => planned({ mode: 2, reserve: NaN })).toThrow('whole');
+    expect(() => planned({ mode: 1, split: true, amount: 2 })).toThrow('at least one');
+    expect(() =>
+        planned(
+            { mode: 1, amount: 10 },
+            0,
+            8,
+            transferFleet.map((f, i) => ({ ...f, known: i !== 2 })),
+        ),
+    ).toThrow('Visit the bank');
+});
+test('multi-item handoffs respect stacks, free slots, total stock and sequence bounds', () => {
+    const offer = {
+        cart: [
+            [563, 2000],
+            [385, 10],
+        ],
+    };
+    expect(planned(offer, 17)).toHaveLength(1);
+    expect(planned(offer, 18).map((s) => s.items.map((it: any) => it.quantity))).toEqual([[2000, 9], [1]]);
+    expect(() => planned({ ...offer, destination: 'pack' }, 18)).toThrow('Free backpack');
+    expect(() => planned({ cart: [[385, 225]] })).toThrow('Too many');
+    expect(() => planned({ cart: [[385, 1]] }, 28)).toThrow('Free backpack');
+    expect(() => planned({ cart: [[385, 10]], partner: 0 })).toThrow('different');
+    expect(() =>
+        planned(
+            { mode: 1, amount: 12 },
+            0,
+            8,
+            transferFleet.map((f, i) => (i ? f : { ...f, bank: { 385: 30, 563: 1 } })),
+        ),
+    ).toThrow('Short by 6');
+});
+test('collection stays one queue with an explicit direction and cannot turn into outgoing trades', () => {
+    const steps = planned({ mode: 2, reserve: 0 });
+    const actions = steps.map((step, i) => ({ kind: 'Custom', step, b: 0, to: [i + 1] }));
+    const [order] = itemOrders(actions, names, 8) as any[];
+    expect(order.bot).toBe('Scout');
+    expect(order.payload.steps.map((s: any) => s.partner)).toEqual(['Mage', 'Smith']);
+    for (const step of order.payload.steps) {
+        expect(step.action).toBe('transfer');
+        const command = parseFleetCommand(step)!;
+        expect(command).toEqual({ ...step, action: 'trade' });
+        const outgoing = parseFleetCommand({ ...step, transfer: { source: 'bank', destination: 'bank' } })!;
+        expect(() => replaceCommandSettings(command, outgoing)).toThrow('fixed');
+        for (const patch of [
+            { manualRecipient: true },
+            { bankTransfer: true },
+            { bankRecipientItems: true },
+            { transfer: undefined },
+            { transfer: { ...step.transfer, target: 100 } },
+            { transfer: { ...step.transfer, reserve: -1 } },
+            { transfer: { ...step.transfer, source: 'pack' } },
+            { items: [...step.items, ...step.items] },
+            { items: [{ item: 'Coin', quantity: 1 }] },
+        ]) {
+            expect(parseFleetCommand({ ...step, ...patch })).toBeNull();
+        }
+    }
+});
+
+test('worker rejects transfer batches until the runtime can enforce stock rules', async () => {
+    let transfers = false;
+    const queued: unknown[] = [];
+    const api = {
+        sessions: { authenticate: async () => 'test-session' },
+        demo: { allowed: async () => false },
+        botProfile: async (name: string) => ({ name }),
+        commands: {
+            itemMetadata: async () => ({ transfers }),
+            queueSequence: async (_name: string, steps: unknown[]) => {
+                queued.push(...steps);
+                return { id: 'test' };
+            },
+        },
+    } as unknown as Parameters<typeof handleWorkerRequest>[1];
+    const orders = planned({ mode: 2, reserve: 0 }).map((step) => ({ ...step, action: 'transfer' }));
+    const submit = (steps: unknown[]) =>
+        handleWorkerRequest(
+            new Request('https://fixture.invalid/bots/activity?view=command&bot=Scout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'sequence', steps }),
+            }),
+            api,
+        );
+    expect((await submit(orders)).status).toBe(503);
+    transfers = true;
+    expect((await submit([...orders, { ...orders[0], partner: 'Scout' }])).status).toBe(400);
+    expect(queued).toEqual([]);
+    expect((await submit(orders)).status).toBe(202);
+    expect(queued).toEqual(orders.map((order) => ({ command: { ...order, action: 'trade' } })));
 });

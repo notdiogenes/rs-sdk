@@ -610,9 +610,26 @@ across Items and Travel. **Tools → Check
 banks** keeps the balance overview. A dash means the reading is unavailable.
 **Refresh** reads snapshots. **Visit bank & refresh** stages a real bank visit.
 
-The command tray holds drafts until **Review actions → Send**. Each sender gets
-its own ordered queue. Recipients are reserved for the sequence. A transfer
-withdraws from the sender bank, trades and deposits in the recipient bank.
+Open **Transfers** from Fleet Desk, Items, or a bot’s Trade button.
+**Direct trade** builds a multi-item offer from one bank or backpack. Choose
+where the recipient keeps it. **Advanced trade** retains manual recipients,
+noted items and optional banking to make space. Fleet stock still offers
+quick bank transfers. The other Transfers tabs use bank balances.
+
+- **Distribute** sends an amount per bot or divides a total equally. The
+  sender keeps any remainder.
+- **Collect** moves each selected worker’s excess to the collector. The
+  collector owns one queue and each worker sends in turn. The runtime checks
+  the reserve before withdrawing.
+- **Restock** fills the gap to a default or per-bot target once. If live
+  stock would make a delivery exceed its target, the queue stops before
+  withdrawal. Refresh and review the remaining need.
+
+Review stages the proposed handoffs in the shared command tray. Only **Send**
+issues them. Participants are reserved for the sequence. Allow up to eight
+actions per queue, including separate trips for non-stackable items.
+The supervisor and bot runtime must both support Transfers. After deployment
+restart the old bot runtime from Updates to activate the new command rules.
 Check **Activity** or **Command history** for outcomes. A failed step stops
 that queue without reversing earlier effects. Favorites and custom loadouts
 are stored in this browser. Loadouts top up missing supplies and leave other

@@ -10,8 +10,10 @@ export type CommandItem = { item: string; quantity: number; noted: boolean };
 export type TravelCommand = { action: 'travel'; x: number; y: number; bank?: true; level?: number; coalPlanRevision?: string };
 export type BankCommand = { action: 'deposit' | 'withdraw'; items: CommandItem[] };
 export type ItemCommand = { action: 'equip' | 'unequip' | 'eat' | 'drop' | 'visit-bank'; items: CommandItem[] };
+// The queue owner is the recipient only for a collection (including a zero reserve).
+export type Transfer = { source: 'bank' | 'pack'; destination: 'bank' | 'pack'; reserve?: number; target?: number };
 export type FleetCommand = TravelCommand | BankCommand | ItemCommand |
-    { action: 'trade'; partner: string; items: CommandItem[]; bankRecipientItems?: true; bankTransfer?: true; manualRecipient?: true };
+    { action: 'trade'; partner: string; items: CommandItem[]; transfer?: Transfer; bankRecipientItems?: true; bankTransfer?: true; manualRecipient?: true };
 export type CommandStep = { command: FleetCommand; waitForBank?: true };
 export type CommandSequence = { id: string; position: number; total: number };
 
@@ -61,7 +63,11 @@ function isTileCoordinate(value: unknown): value is number {
 
 export function parseFleetCommand(value: unknown): FleetCommand | null {
     if (!value || typeof value !== 'object') return null;
-    const { action, items, partner, x, y, bank, level, coalPlanRevision, bankTransfer, bankRecipientItems, manualRecipient } = value as Record<string, unknown>;
+    const { transfer, action: requested, items, partner, x, y, bank, level, coalPlanRevision, bankTransfer, bankRecipientItems, manualRecipient } = value as Record<string, unknown>;
+    if (requested === 'transfer' && !transfer) return null;
+    const action = requested === 'transfer' ? 'trade' : requested;
+    if (transfer !== undefined && (action !== 'trade' || !transfer || typeof transfer !== 'object' ||
+        manualRecipient || bankTransfer || bankRecipientItems)) return null;
     if (coalPlanRevision !== undefined && (action !== 'travel' || bank || level !== 0 ||
         typeof coalPlanRevision !== 'string' || !coalPlanRevision || coalPlanRevision.length > 100 ||
         !isTileCoordinate(x) || !isTileCoordinate(y) || Math.max(Math.abs(x - coalTrucks.mine.x), Math.abs(y - coalTrucks.mine.z)) > 20)) return null;
@@ -94,6 +100,20 @@ export function parseFleetCommand(value: unknown): FleetCommand | null {
     }
     if (action !== 'trade') return { action, items: parsed };
     if (typeof partner !== 'string' || !hostedBotName.test(partner.trim())) return null;
+    if (transfer) {
+        const { source, destination, reserve, target } = transfer as Transfer;
+        const valid = (n: number) => Number.isSafeInteger(n) && n >= 0 && n <= MAX_BANK_ACTION_QUANTITY;
+        if ((source !== 'bank' && source !== 'pack') || (destination !== 'bank' && destination !== 'pack') ||
+            parsed.some(i => i.noted || !/^\d{1,5}$/.test(i.item) || Number(i.item) > 65535) ||
+            new Set(parsed.map(i => Number(i.item))).size !== parsed.length) return null;
+        if (reserve !== undefined || target !== undefined) {
+            if (source !== 'bank' || destination !== 'bank' || parsed.length !== 1 ||
+                (reserve !== undefined && (target !== undefined || !valid(reserve))) ||
+                (target !== undefined && (!valid(target) || target < parsed[0]!.quantity))) return null;
+        }
+        return { action, items: parsed, partner: partner.trim(), transfer: { source, destination,
+            ...(reserve !== undefined && { reserve }), ...(target !== undefined && { target }) } };
+    }
     if (bankTransfer && parsed.some(item => item.noted)) return null;
     return { action, items: parsed, ...(bankTransfer && { bankTransfer: true }), partner: partner.trim(), ...(bankRecipientItems && { bankRecipientItems: true }), ...(manualRecipient && { manualRecipient: true }) };
 }
@@ -102,6 +122,12 @@ export function replaceCommandSettings(previous: FleetCommand, command: FleetCom
     if (previous.action !== command.action || previous.action === 'trade' &&
         (command.action !== 'trade' || previous.partner.toLowerCase() !== command.partner.toLowerCase() || !!previous.manualRecipient !== !!command.manualRecipient)) {
         throw new Error('The action type, trade recipient and recipient control mode are fixed after submission.');
+    }
+    if (previous.action === 'trade' && command.action === 'trade' &&
+        (JSON.stringify(previous.transfer) !== JSON.stringify(command.transfer) ||
+         (previous.transfer && (previous.transfer.reserve != null || previous.transfer.target != null) &&
+             previous.items[0]?.item !== command.items[0]?.item))) {
+        throw new Error('The transfer direction, protected item and stock rule are fixed after submission.');
     }
     // Keep the dispatch reference used by the supervisor to reconcile its queue.
     const { deferredDepositId } = previous as FleetCommand & { deferredDepositId?: string };

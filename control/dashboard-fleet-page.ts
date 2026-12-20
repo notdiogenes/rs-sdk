@@ -300,6 +300,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <h1 id="desk-title">Fleet</h1><span id="desk-totals"></span>
     <input id="search" type="search" aria-label="Search accounts" placeholder="Find a bot, task or place" autocomplete="off" aria-keyshortcuts="/">
     <button type="button" id="group-plan-open" aria-haspopup="dialog">Group plan</button>
+    <button type="button" id="transfers-open" aria-haspopup="dialog" aria-controls="item-desk">Transfers</button>
     <button type="button" id="stock-open" aria-haspopup="dialog" aria-controls="item-desk">Fleet stock</button>
     <button type="button" id="session-open" aria-haspopup="dialog">Activity</button>
     <button type="button" id="desk-layout" aria-pressed="false">Cards</button>

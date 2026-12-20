@@ -66,7 +66,7 @@ function commandItems() {
 
 export async function itemMetadata() {
     const { notes, stackable, worn, twoHanded } = await commandItems();
-    return { notes: Object.fromEntries(notes), stackable: [...stackable], worn: Object.fromEntries(worn), twoHanded: [...twoHanded] };
+    return { transfers: true, notes: Object.fromEntries(notes), stackable: [...stackable], worn: Object.fromEntries(worn), twoHanded: [...twoHanded] };
 }
 
 export function resolveCommandItems(source: (InventoryItem | BankItem)[], requested: CommandItem[], withdraw: boolean,
@@ -171,7 +171,7 @@ async function openNearestBank({ name, bot, sdk }: Session, report: CommandRepor
 }
 
 async function bank(session: Session, action: 'deposit' | 'withdraw', items: CommandItem[], notes: Map<number, number>,
-    effects: () => void, { report, log }: CommandExecution, bankOnly?: true): Promise<CommandOutcome> {
+    effects: () => void, { report, log }: CommandExecution, bankOnly?: true, reserve?: number): Promise<CommandOutcome> {
     const { bot, sdk } = session;
     const withdraw = action === 'withdraw';
     const completed: string[] = [];
@@ -192,6 +192,9 @@ async function bank(session: Session, action: 'deposit' | 'withdraw', items: Com
             const before = countInventoryById(sdk.getInventory()).get(carriedId)?.count ?? 0;
             const entry = withdraw ? sdk.getState()?.bank.items.find(item => item.id === id) : sdk.getInventory().find(item => item.id === id);
             if (!entry) throw new Error(`${name} is no longer available.`);
+            if (reserve !== undefined && entry.count - quantity < reserve) {
+                throw new Error(`${session.name} needs to keep ${reserve} × ${name}. Refresh Transfers before collecting.`);
+            }
             report(`${withdraw ? 'Withdrawing' : 'Depositing'} ${quantity} × ${name}.`, session.name);
             effects();
             const result = withdraw ? await bot.withdrawItem(entry, quantity, { asNote: id !== carriedId })
@@ -456,7 +459,7 @@ function describeTradeResult(result: PromiseSettledResult<TradeResult>): string 
 }
 
 export async function runFleetTrade(giver: Session, receiver: Session, items: CommandItem[], catalog: ItemCatalog,
-    effects: () => void, report: CommandReporter, bankRecipientItems = false, log: CommandReporter = () => {}): Promise<CommandOutcome> {
+    effects: () => void, report: CommandReporter, bankRecipientItems = false, log: CommandReporter = () => {}, exactPack = false): Promise<CommandOutcome> {
     const carried = giver.sdk.getInventory();
     const stackable = new Set(catalog.stackable);
     for (const item of [...carried, ...receiver.sdk.getInventory()]) if (item.count > 1) stackable.add(item.id);
@@ -496,7 +499,8 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
         if (!bankRecipientItems || !space.missingSlots) throw new Error(`${receiver.name} ${space.issue}`);
         await visitRecipientBank(prepared, true);
     }
-    const prepared = await prepareTrade(giver, items, catalog, stackable, ensureReceiverSpace, effects, report, log);
+    const prepared = exactPack ? resolveCommandItems(carried, items, false, catalog.notes)
+        : await prepareTrade(giver, items, catalog, stackable, ensureReceiverSpace, effects, report, log);
     log(`Prepared trade for ${receiver.name} · ${prepared.map(({ id, name, quantity }) => `${quantity} × ${name} (item ${id})`).join(', ')}.`, giver.name);
     await ensureReceiverSpace(prepared);
     if (!recipientBankVisited && !senderBank) await visitRecipientBank(prepared, false);
@@ -556,11 +560,41 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
 export async function runBankTransfer(sender: Session, recipient: Session, command: Extract<FleetCommand, { action: 'trade' }>,
     catalog: ItemCatalog, effects: () => void, execution: CommandExecution): Promise<CommandOutcome> {
     const { log, report } = execution;
-    const withdrawal = await bank(sender, 'withdraw', command.items, catalog.notes, effects, execution);
+    const rule = command.transfer;
+    if (rule?.reserve !== undefined) [sender, recipient] = [recipient, sender];
+    if (rule?.target !== undefined) {
+        // Check before withdrawing anything. Do not silently increase the reviewed quantity.
+        try {
+            await openNearestBank(recipient, report, log);
+            const state = recipient.sdk.getState();
+            if (!state?.bank.isOpen) throw new Error('Could not verify the recipient bank.');
+            const order = command.items[0]!;
+            const stock = state.bank.items.find(item => item.id === Number(order.item))?.count ?? 0;
+            if (stock + order.quantity > rule.target) {
+                throw new Error(`${recipient.name} already has ${stock}. Refresh Transfers to recalculate the target of ${rule.target}.`);
+            }
+        } finally {
+            if (recipient.sdk.getState()?.bank.isOpen && !(await recipient.bot.closeBank()).success) {
+                throw new Error('Could not close the recipient bank.');
+            }
+        }
+    }
+    if (rule) {
+        const incoming = command.items.map(item => ({ id: Number(item.item), name: item.item, quantity: item.quantity }));
+        const stacks = new Set(catalog.stackable);
+        for (const item of [...sender.sdk.getInventory(), ...recipient.sdk.getInventory()]) if (item.count > 1) stacks.add(item.id);
+        for (const account of rule.source === 'bank' ? [sender, recipient] : [recipient]) {
+            const issue = tradeCapacityIssue(account.sdk.getInventory(), incoming, stacks);
+            if (issue) throw new Error(account.name + ' ' + issue);
+        }
+    }
+    const withdrawal = rule?.source === 'pack' ? { status: 'succeeded' as const, message: 'Using carried items.' }
+        : await bank(sender, 'withdraw', command.items, catalog.notes, effects, execution, undefined, rule?.reserve);
     if (withdrawal.status !== 'succeeded') return withdrawal;
     log(withdrawal.message, sender.name);
-    const result = await runFleetTrade(sender, recipient, command.items, catalog, effects, report, command.bankRecipientItems, log);
+    const result = await runFleetTrade(sender, recipient, command.items, catalog, effects, report, command.bankRecipientItems, log, !!rule);
     if (result.status !== 'succeeded') return { ...result, message: withdrawal.message + ' ' + result.message };
+    if (rule?.destination === 'pack') return result;
     report(result.message, recipient.name);
     try {
         const deposit = await bank(recipient, 'deposit', command.items, catalog.notes, effects, execution);
@@ -799,7 +833,7 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
                 return runItemCommand(sessions[0]!, command, effects, execution);
             }
             const catalog = await commandItems();
-            if (command.action === 'trade' && command.bankTransfer) {
+            if (command.action === 'trade' && (command.bankTransfer || command.transfer)) {
                 return runBankTransfer(sessions[0]!, sessions[1]!, command, catalog, effects, execution);
             }
             return command.action === 'trade' ? command.manualRecipient
