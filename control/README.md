@@ -149,6 +149,36 @@ the original sequence. Expand **Technical log** for a single attempt or
 A failed trip links to a later success only when the destination and floor
 match. **View on map** opens that tile for a fresh preview.
 
+### Bot locations
+
+Select the location on a row or card to center **Fleet map** on that bot.
+If the live feed has no position, the map identifies the last snapshot and
+keeps travel disabled for that bot. Search the roster by name, task, place,
+bookmark, or coordinates. **Group by location** groups the filtered list by
+district and floor and shows a count for each group.
+
+The [shared SDK resolver](../sdk/location-resolver.ts) prefers a bookmark on
+the exact tile and floor, then a known footprint, then a landmark within
+12 tiles on the same floor, then an approximate district. Distance counts
+tile steps from the nearest edge or landmark and ignores obstacles. Exact
+coordinates remain visible. An unmapped tile includes the trip endpoints.
+Fleet Desk reads the starting tile from the current command's log and the
+destination from the travel command or a recent walking report. Missing
+endpoints appear as **Unknown**. Place labels do not validate travel.
+
+```ts
+import { createLocationResolver } from '../sdk/location-resolver';
+
+const places = createLocationResolver({
+    bookmarks: [{ name: 'My bank', x: 3185, z: 3436, level: 0 }],
+});
+const { location, route } = places.status(
+    { x: 3185, z: 3448, level: 0 },
+    { x: 3185, z: 3436, level: 0 },
+    { x: 2739, z: 9506, level: 0 },
+);
+```
+
 ### Fleet map
 
 Select **Travel** on a managed bot to start with that account. The map

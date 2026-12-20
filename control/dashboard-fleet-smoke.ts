@@ -1,10 +1,11 @@
 // bun control/dashboard-fleet-smoke.ts > /tmp/fleet-smoke.html
 // Open the file in a current browser at desktop and phone widths. A headless
 // browser can check data-smoke="passed" on the root element after load.
+import { buildFleetControls } from './dashboard-presentation';
 import { fleetPage } from './dashboard-fleet-page';
 
 const checkedAt = '2026-12-20T17:00:00Z';
-const controls = await Bun.file(new URL('public-status-controls.js', import.meta.url)).text();
+const controls = await buildFleetControls(import.meta.dir);
 const fleetStyle = await Bun.file(new URL('dashboard-fleet.css', import.meta.url)).text();
 const fixture = String.raw`
 const smoke = document.documentElement;
@@ -22,7 +23,13 @@ let invalid = true;
 const replies = {
     'fleet-data': [],
     quests: { scores: {}, journals: { Scout: { at, progress: { 1: 'complete', 2: 'not-started' } } } },
-    command: { canTravel: true, commands: [] },
+    command: { canTravel: true, commands: [
+        { bot: 'Walker', command: { id: 'b', bot: 'Walker', status: 'running', message: 'En route',
+            command: { action: 'travel', x: 2739, y: 9506, level: 0 } } },
+        { bot: 'Relay', command: { id: 'earlier', bot: 'Relay', issuedAt: Date.parse(at) - 1000,
+            sequence: { position: 2, total: 2 }, status: 'running', message: 'En route',
+            command: { action: 'travel', x: 3185, y: 3436 } } },
+    ] },
     updates: { bots: [] },
     'travel-map': { labels: [], sheets: [], banks: [], destinations: [] },
     'fleet-positions': { bots: [{ name: 'Scout', mode: 'managed', position: point }], canTravel: true, sampledAt: at },
@@ -38,6 +45,14 @@ window.fetch = async (url, options) => {
         view !== 'travel-route' ? replies[view] : invalid ? { status: 'invalid', from: point } :
         { status: 'requirements', from: point, needs: ['Bring 30 more gp.'],
             checklist: { coins: 0, baseFare: 30, fare: 30, skills: [] } };
+    if (view === 'diagnostics' && ['Walker', 'Relay'].includes(query.get('bot'))) {
+        const walker = query.get('bot') === 'Walker';
+        return new Response(JSON.stringify({ commandEvents: [
+            { at, commandId: walker ? 'b' : 'next', action: 'travel', kind: 'diagnostic',
+                message: walker ? 'Game client ready at (3185, 3436) on floor 0.' : 'Game client ready at (3012, 3355) on floor 0.' },
+            { at, commandId: 'previous', action: 'travel', kind: 'diagnostic', message: 'Game client ready at (5, 6) on floor 0.' },
+        ] }));
+    }
     return new Response(JSON.stringify(reply ?? {}));
 };
 `;
@@ -53,6 +68,29 @@ const checks = String.raw`
     }
     await tick();
     check(document.body.scrollWidth <= innerWidth, 'Roster overflow');
+    const position = '#desk-rows [data-show-position="Scout"]';
+    check(find(position).textContent.includes('My bank') && find(position).textContent.includes('3185, 3436 · Floor 0'), 'Bookmark + coordinates');
+    const walker = find('[data-account="Walker"]');
+    check(walker.innerText.includes('From My bank → To Brimhaven Dungeon') &&
+        walker.innerText.includes('712, 1201 · Floor 1'), 'Travel and current tile');
+    check(find('[data-account="Relay"]').innerText.includes('From Falador East Bank → To My bank'), 'Sequence origin');
+    check(find('[data-account="Second"] [data-show-position]').disabled, 'No fabricated position');
+    find('#desk-order').value = 'location';
+    find('#desk-order').dispatchEvent(new Event('change'));
+    check(find('[data-account="Scout"] .desk-district').textContent === 'Varrock · 1 bot', 'Location grouping');
+    for (const query of ['varrock', 'my bank', '3185']) {
+        find('#search').value = query;
+        find('#search').dispatchEvent(new Event('input'));
+        check(find(position) && !find('[data-account="Walker"]'), 'Location search ' + query);
+    }
+    find('#search').value = '';
+    find('#search').dispatchEvent(new Event('input'));
+    click(position);
+    await tick();
+    check(find('#map-origin').textContent.includes('My bank') && find('#map-apply').disabled, 'Map focus');
+    click('#map-close');
+    find('#desk-order').value = 'status';
+    find('#desk-order').dispatchEvent(new Event('change'));
     click('#desk-layout');
     check(find('[data-name="Scout"]').offsetWidth, 'Card view');
     click('#desk-layout');
@@ -99,6 +137,8 @@ process.stdout.write(fleetPage({
     controls: [fixture, controls, checks].join('\n'),
     data: { checkedAt, supportsTemporaryCommands: true, bots: [
         { name: 'Scout', status: 'Online', activity: 'Mining', location: 'X 3185, Z 3436 · Plane 0', lastActivity: null },
+        { name: 'Walker', status: 'Online', activity: 'Moving', location: 'X 712, Z 1201 · Plane 1', lastActivity: null },
+        { name: 'Relay', status: 'Online', activity: 'Moving', location: 'X 3012, Z 3355 · Plane 0', lastActivity: null },
         { name: 'Second', status: 'Offline', activity: '—', lastActivity: null },
     ] },
     questCatalog: [{ id: 1, name: 'Dragon Slayer' }, { id: 2, name: 'Waterfall Quest' }],

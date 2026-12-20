@@ -5,6 +5,25 @@ import { pathToFileURL } from 'node:url';
 type PresentationModule = typeof import('./dashboard-presentation-entry');
 type Presentation = PresentationModule & { revision: string; fleetStyle: string; controls: string };
 
+// Bundle the SDK resolver and the controls from the same revision as the HTML.
+export async function buildFleetControls(directory: string, source = (path: string) => readFile(path, 'utf8')) {
+    const build = await Bun.build({
+        entrypoints: [join(directory, 'public-status-controls.js')],
+        target: 'browser',
+        format: 'iife',
+        plugins: [{
+            name: 'fleet-controls',
+            setup(builder) {
+                builder.onLoad({ filter: /\.[jt]s$/ }, async ({ path }) =>
+                    ({ contents: await source(path), loader: path.endsWith('.ts') ? 'ts' : 'js' }));
+            },
+        }],
+    });
+    const output = build.outputs[0];
+    if (!build.success || build.outputs.length !== 1 || !output) throw new Error('Fleet controls did not build as one script');
+    return (await output.text()).replace(/<\/script/gi, '<\\/script');
+}
+
 export function dashboardPresentation(sourceDirectory: string, runtimeDirectory: string) {
     const root = dirname(sourceDirectory);
     const gitDirectory = join(root, '.git');
@@ -39,7 +58,7 @@ export function dashboardPresentation(sourceDirectory: string, runtimeDirectory:
         const source = (file: string) => git('show', `${revision}:${relative(root, file)}`);
         const [fleetStyle, controls, build] = await Promise.all([
             source(join(sourceDirectory, 'dashboard-fleet.css')),
-            source(join(sourceDirectory, 'public-status-controls.js')),
+            buildFleetControls(sourceDirectory, source),
             Bun.build({
                 entrypoints: [entry],
                 target: 'bun',

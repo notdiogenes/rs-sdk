@@ -1,3 +1,5 @@
+import { createLocationResolver } from '../sdk/location-resolver';
+
 (() => {
     const controlsScript = document.currentScript;
     const refreshMs = Number(controlsScript.dataset.refresh) * 1000;
@@ -28,7 +30,7 @@
     let setupCode = /^#setup=([a-f0-9]{64})$/.exec(window.location.hash)?.[1];
     if (setupCode) history.replaceState(null, '', window.location.pathname + window.location.search);
 
-    const { rows: initialRoster, skills, questCatalog } = JSON.parse(document.querySelector('#fleet-roster').textContent);
+    const { rows: initialRoster, skills, questCatalog, miningLocations } = JSON.parse(document.querySelector('#fleet-roster').textContent);
     let roster = initialRoster;
     const tabs = [...document.querySelectorAll('#fleet-tab, #stats-tab, #quests-tab')];
     const search = document.querySelector('#search');
@@ -157,10 +159,45 @@
         });
     }
 
-    function deskPosition(card) {
-        const text = card.querySelector('.location-line strong').textContent;
-        const match = /X\s*(\d+),\s*Z\s*(\d+).*?(?:Plane|Floor)\s*(\d+)/i.exec(text);
-        return match && { x: +match[1], z: +match[2], level: +match[3] };
+    const mines = miningLocations.map(mine => ({ ...mine, level: 0 }));
+    let bookmarks = [], mapLandmarks = [], bookmarkRevision = 0;
+    let locations = createLocationResolver({ landmarks: mines });
+    const descriptions = new Map();
+    const deskPosition = card => roster.find(row => row.name === card.dataset.name)?.position;
+    function refreshPlaces() {
+        locations = createLocationResolver({ bookmarks, landmarks: [...mines, ...mapLandmarks] });
+        descriptions.clear();
+        if (view === 'fleet-panel') renderView();
+    }
+    function useBookmarks(next) {
+        bookmarkRevision++;
+        bookmarks = next;
+        refreshPlaces();
+    }
+    async function loadPlaces() {
+        const revision = bookmarkRevision;
+        void readMapIndex().then(world => {
+            if (!signedIn) return;
+            mapLandmarks = world.labels.map(({ name, x, z }) => ({ name, x, z, level: 0 }));
+            refreshPlaces();
+        }).catch(() => {}); // Built-in places work without map sheets.
+        const data = await request('/bots/activity?view=map-bookmarks').catch(() => null);
+        if (signedIn && revision === bookmarkRevision && Array.isArray(data?.bookmarks)) useBookmarks(data.bookmarks);
+    }
+    function describe(tile) {
+        const place = locations.resolve(tile);
+        return place.kind === 'coordinates' ? place.coordinates : place.label + ' · ' + place.coordinates;
+    }
+    function showPosition(button, name) {
+        const place = descriptions.get(name);
+        const fallback = roster.find(row => row.name === name)?.rawLocation || 'Location unavailable';
+        const label = place?.label ?? fallback;
+        const detail = place && place.kind !== 'coordinates' ? place.coordinates : '';
+        button.disabled = !place;
+        setText(button.firstElementChild, label);
+        setText(button.lastElementChild, detail);
+        button.title = place ? 'Locate ' + name + ' on map · ' + [label, detail].filter(Boolean).join(' · ') : fallback;
+        button.setAttribute('aria-label', button.title);
     }
 
     // The overview uses exactly the same map sheets as the travel picker.
@@ -218,11 +255,19 @@
 
     function updateDeskRows() {
         if (deskCards || view !== 'fleet-panel') return;
-        const previous = new Map([...deskRows.children].map(row => [row.dataset.selectBot, row]));
+        const previous = new Map([...deskRows.children].map(row => [row.dataset.account, row]));
         const visible = cards.filter(card => !card.hidden);
         const focused = deskRows.contains(document.activeElement) ? document.activeElement : null;
         const position = deskRows.scrollTop;
         if (deskOrder.value === 'name') visible.sort((a, b) => a.dataset.name.localeCompare(b.dataset.name));
+        const groupOf = card => descriptions.get(card.dataset.name)?.group ?? 'Location unavailable';
+        const grouped = deskOrder.value === 'location';
+        const counts = new Map();
+        if (grouped) {
+            for (const card of visible) counts.set(groupOf(card), (counts.get(groupOf(card)) ?? 0) + 1);
+            visible.sort((a, b) => groupOf(a).localeCompare(groupOf(b)) || a.dataset.name.localeCompare(b.dataset.name));
+        }
+        let lastGroup;
         if (!visible.some(card => card.dataset.name === deskSelected)) {
             deskSelected = visible[0]?.dataset.name;
             desk.classList.remove('show-detail');
@@ -232,15 +277,21 @@
             const { name, status } = card.dataset;
             let row = previous.get(name);
             if (!row) {
-                row = document.createElement('button');
-                row.type = 'button';
-                row.dataset.selectBot = name;
-                row.className = 'desk-row';
-                row.setAttribute('aria-controls', 'desk-detail');
-                row.innerHTML = '<strong></strong><span class="desk-state"></span><span class="desk-job"><b></b><small></small></span>' +
-                    '<span class="desk-position"></span><span aria-hidden="true">›</span>';
+                row = document.createElement('div');
+                row.dataset.account = name;
+                row.innerHTML = '<div class="desk-district" hidden></div><div class="desk-row">' +
+                    '<button type="button" aria-controls="desk-detail"><strong></strong></button>' +
+                    '<span class="desk-state"></span><span class="desk-job"><b></b><small></small></span>' +
+                    '<button type="button" class="desk-position"><b></b><small></small></button><span aria-hidden="true">›</span></div>';
                 row.querySelector('strong').textContent = name;
+                row.querySelector('button').dataset.selectBot = name;
+                row.querySelector('.desk-position').dataset.showPosition = name;
             }
+            const heading = row.firstElementChild;
+            const group = groupOf(card);
+            heading.hidden = !grouped || lastGroup === group;
+            if (!heading.hidden) setText(heading, group + ' · ' + counts.get(group) + (counts.get(group) === 1 ? ' bot' : ' bots'));
+            lastGroup = group;
             previous.delete(name);
             const monitor = card.querySelector('[data-command-monitor]:not([hidden])');
             const label = monitor?.querySelector('[data-command-label]') ?? card.querySelector('.task-line');
@@ -248,20 +299,25 @@
             const recent = status === 'active' && card.querySelector('.card-task').dataset.managedRunning !== 'true';
             const state = monitor?.querySelector('[data-command-state]').textContent ??
                 (recent ? 'Recent activity' : card.querySelector('.bot-status').textContent);
-            const p = deskPosition(card);
-            row.dataset.status = status;
-            row.setAttribute('aria-pressed', String(name === deskSelected));
+            row.lastElementChild.dataset.status = status;
+            const select = row.querySelector('[data-select-bot]');
+            select.setAttribute('aria-pressed', String(name === deskSelected));
+            row.lastElementChild.classList.toggle('selected', name === deskSelected);
             setText(row.querySelector('.desk-state'), state);
-            setText(row.querySelector('.desk-job b'), label?.textContent || 'No task reported');
-            setText(row.querySelector('.desk-job small'), detail.textContent);
-            setText(row.querySelector('.desk-position'), p ? p.x + ', ' + p.z + '\nFloor ' + p.level : 'Unavailable');
-            row.title = [name, state, label?.textContent, detail.textContent].filter(Boolean).join(' · ');
+            const route = card.querySelector('.desk-journey').textContent;
+            const travelling = monitor && latestCommands.get(name)?.command.action === 'travel' && route;
+            setText(row.querySelector('.desk-job b'), travelling ? 'Travel' : label?.textContent || 'No task reported');
+            setText(row.querySelector('.desk-job small'), route || detail.textContent);
+            row.querySelector('.desk-job small').classList.toggle('travel', !!route);
+            showPosition(row.querySelector('.desk-position'), name);
+            select.title = [name, state, label?.textContent, route, detail.textContent].filter(Boolean).join(' · ');
+            select.setAttribute('aria-label', select.title);
             if (row !== point) deskRows.insertBefore(row, point);
             point = row.nextElementSibling;
         }
         for (const row of previous.values()) row.remove();
         if (focused && document.activeElement !== focused) {
-            (focused.isConnected ? focused : deskRows.firstElementChild ?? search).focus({ preventScroll: true });
+            (focused.isConnected ? focused : deskRows.querySelector('[data-select-bot]') ?? search).focus({ preventScroll: true });
         }
         deskRows.scrollTop = position;
     }
@@ -281,7 +337,7 @@
         const time = document.querySelector('.brand time')?.textContent;
         setText(document.querySelector('#desk-totals'), online + ' of ' + cards.length + ' online' + (time ? ' · Snapshot ' + time : ''));
         document.querySelector('#commands-open').disabled = !cards.length;
-        search.placeholder = fleet ? 'Find a bot or task' : 'Search accounts';
+        search.placeholder = fleet ? 'Find a bot, task or place' : 'Search accounts';
         questSearch.hidden = questScope.hidden = view !== 'quests-panel';
         skillPreset.hidden = view !== 'stats-panel';
         if (view === 'quests-panel') syncQuestScope();
@@ -316,7 +372,7 @@
         deskSelected = saved?.selectedBot;
         deskCards = saved?.cards === true;
         if ([...skillPreset.options].some(option => option.value === saved?.preset)) skillPreset.value = saved.preset;
-        if (saved?.order === 'name') deskOrder.value = 'name';
+        if (['name', 'location'].includes(saved?.order)) deskOrder.value = saved.order;
         deskLayout.onclick = () => {
             deskCards = !deskCards;
             deskStatus = 'all';
@@ -336,8 +392,9 @@
         deskRows.onkeydown = event => {
             const row = event.target.closest('[data-select-bot]');
             if (!row) return;
+            const item = row.closest('[data-account]');
             const next = { Home: deskRows.firstElementChild, End: deskRows.lastElementChild,
-                ArrowUp: row.previousElementSibling, ArrowDown: row.nextElementSibling }[event.key];
+                ArrowUp: item.previousElementSibling, ArrowDown: item.nextElementSibling }[event.key]?.querySelector('[data-select-bot]');
             if (!next) return;
             event.preventDefault();
             next.focus();
@@ -380,8 +437,9 @@
 
     function matches(name) {
         const query = search.value.trim().toLowerCase();
-        return name.toLowerCase().includes(query) || (view === 'fleet-panel' &&
-            cards.find(card => card.dataset.name === name)?.querySelector('.card-task').textContent.toLowerCase().includes(query));
+        return name.toLowerCase().includes(query) || (view === 'fleet-panel' && (
+            descriptions.get(name)?.search.toLowerCase().includes(query) ||
+            cards.find(card => card.dataset.name === name)?.querySelector('.card-task').textContent.toLowerCase().includes(query)));
     }
 
     function matchingRows() {
@@ -434,7 +492,6 @@
             setText(fact, facts[index].textContent);
             if (fact.className !== facts[index].className) fact.className = facts[index].className;
         });
-        setText(card.querySelector('.location-line strong'), incoming.querySelector('.location-line strong').textContent);
 
         const monitor = card.querySelector('[data-command-monitor]');
         const nextMonitor = incoming.querySelector('[data-command-monitor]');
@@ -489,6 +546,7 @@
         for (const card of previousCards.values()) card.remove();
         for (const group of previousGroups.values()) group.remove();
         roster = nextRoster;
+        descriptions.clear();
         updateCards();
         renderCommandCards();
         refreshCommands();
@@ -506,6 +564,8 @@
     function updateCards() {
         for (const card of cards) {
             const { name } = card.dataset;
+            updateJourney(card);
+            showPosition(card.querySelector('[data-show-position]'), name);
             setHidden(card, !matches(name) || (!deskCards && view === 'fleet-panel' &&
                 deskStatus !== 'all' && deskStatus !== card.dataset.status));
             const stored = stats.get(name);
@@ -1428,6 +1488,7 @@
         signedIn = value;
         account.textContent = value ? 'Sign out' : 'Sign in';
         if (value) {
+            void loadPlaces();
             fleetDataReady = loadFleetData();
             void loadActivityUpdates();
             refreshCommands();
@@ -4742,8 +4803,8 @@
     function commandLabel(bot, record, allItems = false) {
         if (record.command.action === 'travel') {
             const { x, y, bank, level } = record.command;
-            const preset = bank && Array.from(commandTravelBank.options).find(option => option.value === x + ',' + y);
-            return 'Travel to ' + (preset?.textContent || '(' + x + ', ' + y + ')' + (level === undefined ? '' : ' on floor ' + level));
+            if (bank || level != null) return 'Travel to ' + describe({ x, z: y, level: bank ? 0 : level });
+            return 'Travel to (' + x + ', ' + y + ')';
         }
         const { action, items, partner } = record.command;
         const visibleItems = allItems ? items : items.slice(0, 1);
@@ -4755,8 +4816,63 @@
         return (action === 'deposit' ? 'Deposit ' : 'Withdraw ') + contents;
     }
 
+    // Command IDs change on later steps. Never use a previous attempt's origin
+    // (or the bot's moving position) as the starting tile.
+    const origins = new Map();
+    function recordedOrigin(events) {
+        for (const event of events) {
+            const match = /^Game client ready at \((\d+), (\d+)\) on floor ([0-3])\b/.exec(event.message);
+            if (match) return { x: +match[1], z: +match[2], level: +match[3] };
+        }
+    }
+    function updateJourney(card) {
+        const name = card.dataset.name;
+        const line = card.querySelector('.desk-journey');
+        const record = latestCommands.get(name);
+        const active = commandIsActive(record) && !record.resuming && record.command.action === 'travel';
+        const step = record?.sequence?.position ?? 1;
+        const key = active && JSON.stringify([record.id, step]);
+        let origin = origins.get(name);
+        if (origin && origin.key !== key) {
+            origin.request?.abort();
+            origins.delete(name);
+            origin = undefined;
+        }
+        let to;
+        if (active) {
+            const { x, y, level, bank } = record.command;
+            if (!origin) {
+                origin = { key, attempts: 0 };
+                origins.set(name, origin);
+            }
+            if (record.status === 'running' && !origin.tile && !origin.request && origin.attempts < 4) {
+                origin.attempts++;
+                const controller = origin.request = new AbortController();
+                request('/bots/activity?view=diagnostics&bot=' + encodeURIComponent(name), undefined, controller.signal)
+                    .then(({ commandEvents = [] }) => {
+                        if (controller.signal.aborted || origins.get(name) !== origin) return;
+                        const id = step === 1 ? record.id : commandEvents[0]?.commandId;
+                        const events = commandEvents.filter(e => e.commandId === id && e.action === 'travel' &&
+                            (step === 1 || Date.parse(e.at) >= record.issuedAt));
+                        if (events.some(e => ['failed', 'stopped', 'uncertain', 'succeeded'].includes(e.kind))) return;
+                        origin.tile = recordedOrigin(events);
+                        if (origin.tile) renderCommandCards();
+                    }).catch(() => {}).finally(() => { origin.request = undefined; });
+            }
+            const floor = bank ? 0 : level ?? origin.tile?.level;
+            to = floor == null ? x + ', ' + y + ' · Floor unknown' : { x, z: y, level: floor };
+        } else if (!commandIsActive(record)) {
+            to = roster.find(row => row.name === name)?.walkingTo;
+        }
+        const { route, location } = locations.status(deskPosition(card), origin?.tile, to);
+        if (location) descriptions.set(name, location);
+        setText(line, route);
+        line.hidden = !route;
+    }
+
     function renderCommandCards() {
         for (const card of cards) {
+            updateJourney(card);
             const monitor = card.querySelector('[data-command-monitor]');
             if (!monitor) continue;
             const bot = card.dataset.name;
@@ -5072,7 +5188,10 @@
             }
             const bookmark = tile && marks.find(m => m.x === tile[0] && m.z === tile[1] && m.level === tile[2]);
             const destination = tile && (tile[0] + ', ' + tile[1] + ' · Floor ' + tile[2]);
-            const title = bookmark?.name || destination || labels[action] || action;
+            const endpoint = tile && { x: tile[0], z: tile[1], level: tile[2] };
+            const departure = recordedOrigin(entries);
+            const title = bookmark?.name || (endpoint && locations.resolve(endpoint).label) || labels[action] || action;
+            const route = action === 'travel' && (departure || endpoint) ? locations.journey(departure, endpoint) : '';
             const recovered = destination && status === 'failed' && trips.find(t =>
                 t.status === 'succeeded' && t.destination === destination && Date.parse(t.first.at) > Date.parse(last.at));
             const duration = auditDuration(Date.parse(last.at) - Date.parse(first.at));
@@ -5083,8 +5202,8 @@
                 ? 'Fleet Desk could not read the transport list.' : result;
             const lastPosition = entries.find(e => /^(Game client ready at|Landed at) \(\d+, \d+\) on floor \d/.test(e.message))?.message;
             trips.push({ id, entries, title, status, first, duration, message, milestones, destination, recovered, lastPosition,
-                tile: tile && { x: tile[0], z: tile[1], level: tile[2] },
-                text: [title, destination, action, ...events.map(e => e.message)].join(' ').toLowerCase() });
+                tile: endpoint, route,
+                text: [title, destination, action, route, ...events.map(e => e.message)].join(' ').toLowerCase() });
         }
         return trips;
     }
@@ -5115,6 +5234,7 @@
             detail.dataset.status = trip.status;
             detail.replaceChildren(node('h3', trip.title), node('small', labelTime(trip.first.at) + ' · ' + trip.duration + ' recorded'),
                 node('strong', commandStatuses[trip.status] ?? 'Outcome unknown', 'trip-state'), node('p', trip.message, 'trip-result'));
+            if (trip.route) detail.append(node('p', trip.route, 'desk-journey'));
             if (trip.status === 'failed' || trip.status === 'uncertain') {
                 const at = trip.milestones.at(-1);
                 if (at) detail.append(node('p', 'Last recorded step · ' + at.message));
@@ -5646,6 +5766,7 @@
             loadingPlaces = false;
             if (Array.isArray(marks.value?.bookmarks)) {
                 saved = marks.value.bookmarks;
+                useBookmarks(saved);
                 if (map.open) { refreshBookmark(); draw(); }
             }
             pickerMessage = !marks.value ? 'Could not refresh bookmarks. Reopen to retry.' :
@@ -5731,12 +5852,12 @@
             save.disabled = !atlas || !canSave || !!view?.writing;
             setText(save, entry ? '★ Saved' : !target && tile ? '☆ Save bot location' : '☆ Bookmark tile');
             save.title = entry?.name || (tile ? coords(tile) : 'Choose a tile on the map');
-            if (view && target) setText(destination, (entry ? entry.name + ' · ' : '') + coords(target));
+            if (view && target) setText(destination, describe(target));
             const info = field('tile-info');
             info.hidden = field('clear-tile').hidden = !overview || !target;
             if (!info.hidden) {
                 info.dataset.status = tileStatus;
-                setText(info, (entry ? entry.name + ' · ' : '') + coords(target) + ' · ' + tileMessage);
+                setText(info, describe(target) + ' · ' + tileMessage);
             }
         }
 
@@ -5810,6 +5931,7 @@
                 if (current.signal.aborted) return;
                 if (!Array.isArray(data.bookmarks)) throw Error('Bookmarks are unavailable. Reopen the map to try again.');
                 saved = data.bookmarks;
+                useBookmarks(saved);
                 refreshBookmark();
                 draw();
                 if (show && library.open && form.hidden) listBookmarks();
@@ -5843,6 +5965,7 @@
             try {
                 const data = await request(bookmarkPath, payload);
                 saved = data.bookmarks;
+                useBookmarks(saved);
                 refreshBookmark();
                 draw();
                 if (payload.action === 'add') library.close();
@@ -5982,7 +6105,7 @@
                 const button = list.children[i];
                 button.disabled = !position;
                 button.classList.toggle('on-map', !!here(position));
-                const detail = position ? coords(position) : status === 'offline' ? 'Offline' : 'Position unavailable';
+                const detail = position ? describe(position) : status === 'offline' ? 'Offline' : 'Position unavailable';
                 setText(button.lastElementChild, detail + (mode === 'managed' ? '' : ' · ' + mode));
             });
         }
@@ -6068,7 +6191,7 @@
                 : !fleet.canTravel ? 'Travel is unavailable on this runtime.'
                 : commandIsActive(latestCommands.get(view.bot)) ? 'This bot already has a temporary command.' : '';
             const moved = target && from && live && coords(from) !== coords(live);
-            setText(origin, view.bot + (live ? ' · ' + coords(live) : ' · No live position'));
+            setText(origin, view.bot + (live ? ' · ' + describe(live) : ' · No live position'));
             origin.disabled = !live;
             field('all').disabled = !!view.writing;
             field('refresh').disabled = !!view.writing || !target || status.dataset.status === 'loading';
@@ -6085,7 +6208,15 @@
                 const account = fleet.focus;
                 fleet.focus = undefined;
                 if (data.bots.find(row => row.name === account)?.position) pickBot(account);
-                else field('instructions').textContent = account + ' has no live position. Choose a located bot.';
+                else {
+                    const snapshot = roster.find(row => row.name === account)?.position;
+                    if (snapshot && !fleet.tile) {
+                        centre(snapshot, 4);
+                        fleet.fitted = true;
+                    }
+                    field('instructions').textContent = account + ' has no live position.' +
+                        (snapshot && !fleet.tile ? ' Showing the last snapshot · ' + describe(snapshot) : ' Choose a located bot.');
+                }
                 if (fleet.tile) {
                     centre(fleet.tile, 4);
                     void select(fleet.tile);
@@ -6141,8 +6272,8 @@
         field('all').onclick = browseFleet;
         field('fit-fleet').onclick = () => fitFleet();
         openFleet.onclick = () => openFleetMap();
-        onButtonClick('[data-travel-bot], [data-locate]', button =>
-            openFleetMap(button.dataset.travelBot ?? button.dataset.locate));
+        onButtonClick('[data-travel-bot], [data-locate], [data-show-position]', button =>
+            openFleetMap(button.dataset.travelBot ?? button.dataset.locate ?? button.dataset.showPosition));
 
         async function openFleetMap(focus, tile) {
             const trigger = document.activeElement;
@@ -6411,7 +6542,7 @@
             apply.disabled = !canApply();
             field('refresh').disabled = !target || kind === 'loading';
             destination.disabled = !target;
-            destination.textContent = target ? coords(target) : 'Select a tile';
+            destination.textContent = target ? describe(target) : 'Select a tile';
             origin.textContent = view.bot + (from ? ' · ' + coords(from) : ' · No live position');
             origin.disabled = !from;
             syncTravel();

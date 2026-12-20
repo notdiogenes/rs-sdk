@@ -3,6 +3,7 @@ import { fleetActionIcon, fleetSkillIcon, type FleetActionIcon } from './dashboa
 import { pickpocketActiveLabels, pickpocketResting } from './dashboard-pickpocket-activity';
 import { questHiscore, type QuestColumn } from './dashboard-quests';
 import { activity, activityIds } from './dashboard-task-catalog';
+import { miningLocations } from './mining-routes';
 import { maxTileCoordinate, travelBankPresets } from './bank-locations';
 import type { Bot, ControlActivity, Snapshot } from './public-status';
 import type { LastActivity } from './dashboard-last-activity';
@@ -118,6 +119,12 @@ function cardAction(label: string, icon: FleetActionIcon, attributes: string) {
     return `<button type="button" class="card-action" ${attributes} aria-label="${escape(label)}" title="${escape(label)}">${fleetActionIcon(icon)}<span>${escape(short[label] ?? label)}</span></button>`;
 }
 
+function positionFor(bot: Bot) {
+    const raw = bot.location ?? bot.worldLocation ?? '';
+    const match = /^X\s*(\d+),\s*Z\s*(\d+).*?(?:Plane|Floor)\s*([0-3])\b/i.exec(raw);
+    return match ? { x: Number(match[1]), z: Number(match[2]), level: Number(match[3]) } : null;
+}
+
 function card(bot: Bot, category: Group, reason: string, managed: ControlActivity | undefined, now: number,
     reportedActivity: LastActivity | undefined, supportsManualControl: boolean, supportsAgentControl: boolean, supportsTemporaryCommands: boolean) {
     const name = escape(bot.name);
@@ -188,7 +195,10 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
       ${fact('Client', bot.clientLocation && bot.status === 'Online' ? bot.clientLocation : bot.status, 'status-' + bot.status.toLowerCase())}
       ${bot.worldPresence ? fact('In game', bot.worldPresence, 'status-' + bot.worldPresence.toLowerCase()) : ''}
     </dl>
-    <div class="location-line"><strong>${escape(bot.location ?? bot.worldLocation ?? 'Location unavailable')}</strong><small data-card-xp hidden></small></div>
+    <div class="location-line"><button type="button" data-show-position="${name}" disabled>
+        <strong>${escape(bot.location ?? bot.worldLocation ?? 'Location unavailable')}</strong><span></span></button>
+        <small data-card-xp hidden></small></div>
+    <div class="desk-journey" hidden></div>
     <div class="skills" data-card-skills role="group" aria-label="Combat skills" hidden>
       ${fleetSkills.slice(0, 7).map(([skill]) => `<span class="skill-badge" data-card-skill="${escape(skill)}" hidden>
         ${fleetSkillIcon(skill)}<span class="visually-hidden">${escape(skill)} </span><span data-skill-level></span>
@@ -245,8 +255,12 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
             card(bot, category, reason, managed, now, reportedActivity, data?.supportsManualControl === true,
                 data?.supportsAgentControl === true, data?.supportsTemporaryCommands === true)).join('')}</div></section>`;
     }).join('');
-    const rowList = roster.map(({ bot, category }) => ({
-        name: bot.name, category, hiscore: questHiscore(bot.name), hasPlan: !!bot.plan?.length,
+    const rowList = roster.map(({ bot, category, managed, reportedActivity, reason }) => ({
+        name: bot.name, category, position: positionFor(bot), rawLocation: bot.location ?? bot.worldLocation,
+        walkingTo: managed?.running && reportedActivity && (category === 'active' || category === 'idle') &&
+            (now - Date.parse(reportedActivity.at) < recentActivityMs || reason === reportedActivity.reason)
+            ? /^(?:Walking|Travelling|Traveling) to (.+?)(?: to bank loot)?$/.exec(reportedActivity.reason)?.[1] : undefined,
+        hiscore: questHiscore(bot.name), hasPlan: !!bot.plan?.length,
     }));
     // Bot names and skill names are allowlisted without markup characters.
     return `<!doctype html>
@@ -283,7 +297,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
 <main>
   <div class="desk-heading">
     <h1 id="desk-title">Fleet</h1><span id="desk-totals"></span>
-    <input id="search" type="search" aria-label="Search accounts" placeholder="Find a bot or task" autocomplete="off" aria-keyshortcuts="/">
+    <input id="search" type="search" aria-label="Search accounts" placeholder="Find a bot, task or place" autocomplete="off" aria-keyshortcuts="/">
     <button type="button" id="desk-layout" aria-pressed="false">Cards</button>
     <select id="skill-preset" aria-label="Skills to compare" hidden><option value="all">All skills</option>
       <option value="combat">Combat</option><option value="gathering">Gathering</option><option value="artisan">Production</option><option value="other">Other skills</option></select>
@@ -302,9 +316,9 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
       <div class="desk-filters" role="group" aria-label="Filter fleet">
         <button type="button" data-status-filter="all" aria-pressed="true">All <b></b></button>
         ${Object.entries(groups).map(([id, label]) => `<button type="button" data-status-filter="${id}" aria-pressed="false">${label} <b></b></button>`).join('')}
-        <select id="desk-order" aria-label="Order roster"><option value="status">By status</option><option value="name">By name</option></select>
+        <select id="desk-order" aria-label="Order roster"><option value="status">By status</option><option value="name">By name</option><option value="location">Group by location</option></select>
       </div>
-      <div class="desk-columns" aria-hidden="true"><span>Account</span><span>Activity</span><span>Task &amp; last action</span><span>Position</span></div>
+      <div class="desk-columns" aria-hidden="true"><span>Account</span><span>Activity</span><span>Task &amp; last action</span><span>Location</span></div>
       <div id="desk-rows" aria-label="Select a bot" role="group"></div>
       <p class="empty" id="desk-empty" hidden></p>
     </div>
@@ -819,7 +833,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <button type="button" id="audit-older" hidden>Load older</button>
   </div>
 </div></dialog>
-<script nonce="${nonce}" type="application/json" id="fleet-roster">${JSON.stringify({ rows: rowList, skills: fleetSkills, questCatalog }).replaceAll('<', '\\u003c')}</script>
+<script nonce="${nonce}" type="application/json" id="fleet-roster">${JSON.stringify({ rows: rowList, skills: fleetSkills, questCatalog, miningLocations }).replaceAll('<', '\\u003c')}</script>
 <script nonce="${nonce}" data-revision="${revision}" data-refresh="${refreshSeconds}" data-time-zone="${displayTimeZone}">${controls}</script>
 </body></html>`;
 }

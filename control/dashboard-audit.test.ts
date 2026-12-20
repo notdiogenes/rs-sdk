@@ -670,7 +670,7 @@ test('reloads a committed Fleet Desk presentation while the same audit writer ke
             'woodcutting-routes.ts', 'fletching-selection.ts', 'crafting-selection.ts', 'ranged-training-ammo.ts', 'dashboard-supply-finish.ts',
         ]) copyFileSync(join(import.meta.dir, file), join(source, file));
         mkdirSync(join(directory, 'sdk'));
-        for (const file of ['production.ts', 'item-requirements.ts', 'mining-tools.ts', 'mining-resources.ts', 'bronze.ts']) {
+        for (const file of ['location-resolver.ts', 'production.ts', 'item-requirements.ts', 'mining-tools.ts', 'mining-resources.ts', 'bronze.ts']) {
             copyFileSync(join(import.meta.dir, '../sdk', file), join(directory, 'sdk', file));
         }
         git('init', '-q');
@@ -688,7 +688,7 @@ test('reloads a committed Fleet Desk presentation while the same audit writer ke
         });
 
         writeFileSync(join(source, 'dashboard-fleet.css'), '/* second presentation */');
-        writeFileSync(join(source, 'public-status-controls.js'), '/* second controls */');
+        writeFileSync(join(source, 'public-status-controls.js'), 'document.title = "second controls";');
         const template = join(source, 'dashboard-fleet-page.ts');
         writeFileSync(template, readFileSync(template, 'utf8').replace('Activity audit</h2>', 'Updated audit</h2>'));
         expect(await fixture()).toBe(first);
@@ -700,7 +700,8 @@ test('reloads a committed Fleet Desk presentation while the same audit writer ke
         expect(second.revision).not.toBe(first.revision);
         expect(second.fleetPage({ ...inputs, ...second })).toContain('Updated audit');
         expect(second.fleetStyle).toBe('/* second presentation */');
-        expect(second.controls).toBe('/* second controls */');
+        expect(second.controls).toContain('second controls');
+        expect(second.controls).not.toContain('uncommitted edit');
         audit.append(run, { kind: 'milestone', name: 'pickpocket-attempt-succeeded', xpGained: 50 });
         expect(second.readDashboardAudit(reports, Date.now(), new URLSearchParams(`run=${run}`))).toMatchObject({
             run: { status: 'running' }, signals: [expect.objectContaining({ name: 'pickpocket-attempt-succeeded', count: 1 })],

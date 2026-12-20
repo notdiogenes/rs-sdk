@@ -50,6 +50,8 @@ const sites: MiningSite[] = [
     { mine: place('Wizard Cromperty’s house', 2684, 3322), bank: miningBanks.ardougne, rocks: { essence: 1 }, teleport: 'Wizard Cromperty' },
 ];
 
+export const miningLocations = sites.map(({ mine }) => mine);
+
 export const miningDistance = (a: Tile, b: Tile) => Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z));
 
 export const guildLadder = place('Mining Guild ladders', 3019, 3339);

@@ -38,3 +38,20 @@ test('navigation, map, command review and original logs keep unique controls', (
     }
     expect(html).toContain('id="map-apply" class="workspace-primary" disabled');
 });
+
+test('location snapshots preserve the plane and only expose current reported destinations', () => {
+    const reason = 'Walking to Ardougne South Bank to bank loot';
+    const html = fleetPage({
+        nonce: 'fixture', controls: '', fleetStyle: '', displayTimeZone: 'UTC', refreshSeconds: 15, questCatalog: [],
+        taskActivity: new Map([['Scout', { at: checkedAt, reason }], ['Old', { at: '2026-12-20T16:00:00Z', reason }]]),
+        data: { checkedAt, bots: [scout,
+            { ...scout, name: 'Old', control: { bot: 'Old', running: true }, location: 'X 100, Z 200' },
+            { ...scout, name: 'Upper', location: undefined, worldLocation: 'X 1, Z 2 · Plane 3', control: undefined },
+        ] },
+    });
+    const { rows } = JSON.parse(html.match(/id="fleet-roster">(.+?)<\/script>/)![1]!);
+    expect(rows[0]).toMatchObject({ position: { x: 3185, z: 3436, level: 0 }, walkingTo: 'Ardougne South Bank' });
+    expect(rows[1].position).toBeNull();
+    expect(rows[1].walkingTo).toBeUndefined();
+    expect(rows[2].position).toEqual({ x: 1, z: 2, level: 3 });
+});
