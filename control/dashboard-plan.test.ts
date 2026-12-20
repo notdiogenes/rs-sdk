@@ -883,6 +883,7 @@ test('holds one activity at a time, pauses, and resumes with the saved cursor', 
 test('appends mining without stopping runecrafting and starts after confirmed essence exhaustion', async () => {
     const directory = mkdtempSync(join(process.cwd(), '.plan-test-'));
     const game = world(1, 99);
+    game.skills.push({ name: 'Mining', baseLevel: 15, level: 15, experience: 2411 });
     const status: ReturnType<PlanBackend['status']> = { bot: 'Pirate', tasks: [], client: null, task: null };
     const started: string[] = [];
     const backend: PlanBackend = {
@@ -1070,6 +1071,7 @@ test('keeps the active child and credited time through plan edits and completed 
 test('an edit during task launch restarts only after the old child stops when launch arguments change', async () => {
     const directory = mkdtempSync(join(process.cwd(), '.plan-test-'));
     const game = world(80, 99, true);
+    game.skills.push({ name: 'Mining', baseLevel: 15, level: 15, experience: 2411 });
     const status: ReturnType<PlanBackend['status']> = { bot: 'Bot', tasks: [], client: null, task: null };
     const entering = Promise.withResolvers<void>();
     const ready = Promise.withResolvers<void>();
@@ -1345,4 +1347,75 @@ test('mining site preference survives saved settings and reaches the launched ta
     });
     expect(parseSteps([{ task: 'mine-coal-bank', finish: { type: 'forever' }, options: { miningSite: 'Automatic' } }])[0]?.options).toBeUndefined();
     expect(() => parseSteps([{ task: 'mine-iron-bank', finish: { type: 'forever' }, options: { miningSite: 'Coal Trucks' } }])).toThrow('valid option value');
+});
+
+test('Mining prerequisites use banked copper then iron and preserve the requested coal site', () => {
+    const [coal] = parseSteps([{ task: 'mine-coal-bank', options: { miningSite: 'Coal Trucks' },
+        finish: { type: 'bank-stock', quantity: 50 } }]);
+    const [quest] = parseSteps([{ task: 'knights-sword', finish: { type: 'complete' } }]);
+    const state = world(1, 10);
+    state.questJournal![7346] = 'not-started';
+    const mining = { name: 'Mining', level: 31, baseLevel: 1, experience: 0 };
+    state.skills.push(mining);
+    expect(nextWork(quest!, state)).toMatchObject({ task: 'mine-copper-bank',
+        finish: { type: 'level', skill: 'Mining', level: 10 }, inserted: true });
+    expect(nextWork(coal!, state)).toMatchObject({ task: 'mine-copper-bank',
+        finish: { type: 'level', skill: 'Mining', level: 15 } });
+    mining.baseLevel = 15;
+    expect(nextWork(coal!, state)).toMatchObject({ task: 'mine-iron-bank',
+        finish: { type: 'level', skill: 'Mining', level: 30 } });
+    expect(nextWork(coal!, state)?.options).toBeUndefined();
+    mining.baseLevel = 30;
+    expect(nextWork(coal!, state)).toMatchObject({ task: 'mine-coal-bank', inserted: false,
+        options: { miningSite: 'Coal Trucks' }, finish: { type: 'bank-stock', quantity: 50 } });
+});
+
+test('Falador resolves only verified shortages, preserving bank targets and existing moulds', () => {
+    const [cast, steel] = parseSteps(['make-cannonballs-falador', 'smelt-steel-falador'].map(task =>
+        ({ task, finish: { type: 'bank-stock', quantity: 1000 } })));
+    const state = world(1, 10);
+    state.player!.worldX = 3012;
+    state.player!.worldZ = 3355;
+    state.inventory = [];
+    state.bank = { isOpen: false, items: [] } as unknown as BotWorldState['bank'];
+    const stock = (id: number, count = 1) => ({ id, count, slot: 0, name: String(id) });
+    const smithing = { name: 'Smithing', level: 35, baseLevel: 1, experience: 0 };
+    const mining = { name: 'Mining', level: 30, baseLevel: 1, experience: 0 };
+    state.skills.push(mining, smithing);
+    state.questJournal![7356] = 'not-started';
+    // A stale closed bank observation must not send the bot off to train or quest.
+    expect(nextWork(cast!, state)).toMatchObject({ task: cast!.task, inserted: false });
+    state.bank.isOpen = true;
+    state.bank.items = [stock(2, 1000)];
+    expect(nextWork(cast!, state)).toBeNull();
+    state.bank.items = [stock(2, 999), stock(2353)];
+    expect(nextWork(cast!, state)).toMatchObject({ task: 'train-smithing', finish: { type: 'level', level: 35 } });
+    expect(nextWork(steel!, state)).toMatchObject({ task: 'train-smithing', finish: { type: 'level', level: 30 } });
+    const envFor = (step: NonNullable<typeof cast>) => builtInPolicy.taskEnvironment('Smithing', undefined, nextWork(step, state)?.options);
+    expect(envFor(cast!)).toMatchObject({ RS_ACTIVITY_SMITHING_LEVEL: '35', RS_ACTIVITY_IRON_RESERVE: '0' });
+    expect(envFor(steel!)).toMatchObject({ RS_ACTIVITY_SMITHING_LEVEL: '30', RS_ACTIVITY_IRON_RESERVE: '999' });
+    state.bank.items = [stock(2, 995), stock(2353)];
+    expect(envFor(cast!).RS_ACTIVITY_IRON_RESERVE).toBe('1');
+    expect(builtInPolicy.taskEnvironment('Smithing')).toMatchObject({
+        RS_ACTIVITY_SMITHING_LEVEL: '', RS_ACTIVITY_IRON_RESERVE: '',
+    });
+    state.bank.items = [stock(2, 999), stock(2353)];
+    smithing.baseLevel = 35;
+    expect(nextWork(cast!, state)).toMatchObject({ task: 'dwarf-cannon', inserted: true });
+    state.questJournal![7356] = 'in-progress';
+    expect(nextWork(cast!, state)?.task).toBe(cast!.task);
+    state.questJournal![7356] = 'complete';
+    expect(nextWork(cast!, state)?.task).toBe(cast!.task);
+    state.questJournal![7356] = 'not-started';
+    state.bank.items.push(stock(4));
+    expect(nextWork(cast!, state)).toMatchObject({ task: cast!.task, finish: { type: 'bank-stock', quantity: 1000 } });
+    state.bank.items = [stock(453, 2)];
+    state.inventory = [{ ...stock(4), optionsWithIndex: [] }];
+    expect(nextWork(cast!, state)).toMatchObject({ task: 'mine-copper-bank', finish: { level: 15 } });
+    mining.baseLevel = 15;
+    expect(nextWork(cast!, state)?.task).toBe(cast!.task);
+    state.bank.items = [stock(440), stock(453)];
+    expect(nextWork(cast!, state)).toMatchObject({ task: 'mine-iron-bank', finish: { level: 30 } });
+    state.bank.items = [stock(440), stock(453, 2)];
+    expect(nextWork(cast!, state)?.task).toBe(cast!.task);
 });

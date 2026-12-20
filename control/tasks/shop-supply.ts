@@ -6,11 +6,16 @@ import { travel, type QuestContext } from './quests/shared';
 export type ShopSupply = {
     id: string;
     npc: RegExp;
+    /** Pin the exact NPC when merchants share a display name. */
+    npcId?: number;
+    level?: number;
     tile: readonly [number, number];
     itemId: number;
     /** A stack needs one slot only if the player does not already carry it. */
     stackable?: boolean;
     tolerance?: number;
+    /** Some merchants only open a stock row through quest-specific dialogue. */
+    open?: (ctx: QuestContext) => Promise<void>;
 };
 
 type FailureReason = 'unreachable' | 'shop-unavailable' | 'missing-row' | 'zero-stock' | 'invalid-price' |
@@ -32,9 +37,14 @@ type PurchaseReceipt = {
     message: string;
 };
 
-type PurchaseOptions = {
+export type PurchaseFunding = {
     /** Called with the total balance needed after the shop closes. */
-    fund?: (targetCoins: number) => Promise<void>;
+    fund: (targetCoins: number) => Promise<void>;
+    /** Leave this much of the carried balance available to the parent goal. */
+    reserveCoins?: number;
+};
+
+type PurchaseOptions = Partial<PurchaseFunding> & {
     /** Limit the order using the observed unit price. The receipt records the actual spend. */
     budget?: number;
     maxUnitPrice?: number;
@@ -47,7 +57,7 @@ const noPurchase: PurchaseReceipt = {
 };
 
 export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit: () => number,
-    { fund, budget, maxUnitPrice, auditFamily, onPurchase }: PurchaseOptions = {}): Promise<PurchaseReceipt> {
+    { fund, budget, reserveCoins = 0, maxUnitPrice, auditFamily, onPurchase }: PurchaseOptions = {}): Promise<PurchaseReceipt> {
     const { sdk, bot } = ctx;
     const { id: source, itemId } = shop;
     const life = sdk.getState()?.player?.lifeId;
@@ -70,7 +80,7 @@ export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit
         return quantity;
     }
 
-    for (const [name, value] of [['budget', budget], ['unit price limit', maxUnitPrice]] as const) {
+    for (const [name, value] of [['budget', budget], ['unit price limit', maxUnitPrice], ['coin reserve', reserveCoins]] as const) {
         if (value !== undefined && (!Number.isSafeInteger(value) || value < 0)) throw new Error('Invalid shop ' + name);
     }
 
@@ -85,7 +95,7 @@ export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit
     while (needed()) {
         await close();
         try {
-            await travel(ctx, ...shop.tile, shop.tolerance ?? 3);
+            await travel(ctx, ...shop.tile, shop.tolerance ?? 3, shop.level ?? 0);
         } catch (error) {
             current();
             if (!(error instanceof Error) || !error.message.startsWith('Could not travel to ')) throw error;
@@ -94,11 +104,23 @@ export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit
         current();
         let cost: number;
         try {
-            const opened = await bot.openShop(shop.npc);
+            const live = current();
+            if (shop.level !== undefined && live.player?.level !== shop.level)
+                throw new ShopSupplyError('unreachable', 'Wrong floor for ' + source);
+            let openMessage: string | undefined;
+            if (shop.open) {
+                await shop.open(ctx);
+            } else {
+                const vendor = shop.npcId === undefined ? shop.npc : live.nearbyNpcs?.find(n =>
+                    n.id === shop.npcId && shop.npc.test(n.name) && n.reachable !== false &&
+                    !n.inCombat && n.hp !== 0 && n.optionsWithIndex.some(op => /^trade$/i.test(op.text)));
+                if (!vendor) throw new ShopSupplyError('shop-unavailable', 'Requested merchant is no longer available.');
+                openMessage = (await bot.openShop(vendor)).message;
+            }
             const state = current();
             if (!state.shop.isOpen) {
                 const label = auditFamily === 'food' ? 'Food' : auditFamily === 'tool' ? 'Tool' : 'Supply';
-                throw new ShopSupplyError('shop-unavailable', opened.message || label + ' shop did not open.');
+                throw new ShopSupplyError('shop-unavailable', openMessage || label + ' shop did not open.');
             }
             const row = state.shop.shopItems.find(item => item.id === itemId);
             const requested = needed(), coins = count(995);
@@ -121,10 +143,19 @@ export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit
             if (!capacity) throw new ShopSupplyError('no-space', 'No space for ' + itemId);
             const available = Math.min(requested, row.count, capacity, Math.floor((budget ?? Infinity) / price));
             if (available < 1) throw new ShopSupplyError('price-limit', 'Budget is insufficient to buy ' + itemId);
-            const quantity = Math.min(available, Math.floor(coins / price));
+            const quantity = Math.min(available, Math.floor((coins - reserveCoins) / price));
             if (quantity > 0) {
                 const stock = row.count;
                 const bought = await bot.buyFromShop(row, quantity);
+                // The shop and inventory can publish different halves of the
+                // receipt on successive frames. A debit alone must never send
+                // the resolver to a second merchant.
+                const incomplete = () => (count(itemId) > before) !== (count(995) < coins);
+                if (incomplete() && sdk.waitForCondition) {
+                    await sdk.waitForCondition(s => !s.inGame || !s.player || s.player.lifeId !== life ||
+                        s.player.isDead || (countItems(s.inventory, itemId) > before && countItems(s.inventory, 995) < coins));
+                    current();
+                }
                 const acquired = count(itemId) - before;
                 const coinsSpent = coins - count(995);
                 const receipt = { requested, quantity, acquired, coinsSpent, stock, price, message: bought.message };
@@ -139,7 +170,7 @@ export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit
                 onPurchase?.(receipt);
                 return receipt;
             }
-            cost = available * price;
+            cost = available * price + reserveCoins;
         } finally {
             await close();
         }

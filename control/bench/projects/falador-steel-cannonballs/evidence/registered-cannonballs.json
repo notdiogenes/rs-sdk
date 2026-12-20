@@ -1,0 +1,158 @@
+{
+  "tickMs": 100,
+  "case": "cannonballs",
+  "melee": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 99,
+    "Hitpoints": 99
+  },
+  "seed": {
+    "position": {
+      "x": 3012,
+      "z": 3355,
+      "level": 0
+    },
+    "skills": {
+      "Smithing": 34,
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [],
+    "bank": [
+      {
+        "id": 4,
+        "count": 1
+      },
+      {
+        "id": 2353,
+        "count": 1
+      },
+      {
+        "id": 440,
+        "count": 1
+      },
+      {
+        "id": 453,
+        "count": 2
+      },
+      {
+        "id": 2,
+        "count": 1
+      },
+      {
+        "id": 436,
+        "count": 9
+      },
+      {
+        "id": 438,
+        "count": 9
+      }
+    ],
+    "equipment": [],
+    "varps": {}
+  },
+  "version": {
+    "revision": 289
+  },
+  "bag": {},
+  "worn": {},
+  "bank": {
+    "2": 9,
+    "436": 3,
+    "438": 3,
+    "2349": 6,
+    "4": 1
+  },
+  "providers": [
+    "train-smithing"
+  ],
+  "furnace": [
+    "cast",
+    "steel",
+    "cast"
+  ],
+  "before": [
+    {
+      "name": "Smithing",
+      "level": 34,
+      "baseLevel": 34,
+      "experience": 10047
+    },
+    {
+      "name": "Mining",
+      "level": 1,
+      "baseLevel": 1,
+      "experience": 0
+    }
+  ],
+  "after": [
+    {
+      "name": "Smithing",
+      "level": 37,
+      "baseLevel": 37,
+      "experience": 13289
+    },
+    {
+      "name": "Mining",
+      "level": 1,
+      "baseLevel": 1,
+      "experience": 0
+    }
+  ],
+  "events": [
+    {
+      "kind": "decision",
+      "name": "production-prerequisite",
+      "requirements": [
+        {
+          "type": "level",
+          "skill": "Smithing",
+          "level": 35
+        }
+      ],
+      "work": {
+        "task": "train-smithing",
+        "finish": {
+          "type": "level",
+          "skill": "Smithing",
+          "level": 35
+        },
+        "reason": "Requires Smithing 35",
+        "inserted": true,
+        "options": {
+          "smithingGoal": {
+            "level": 35,
+            "reserveIron": 1
+          }
+        }
+      }
+    },
+    {
+      "kind": "milestone",
+      "name": "smithing-training-progress",
+      "metal": "bronze",
+      "made": 6,
+      "before": 10047,
+      "after": 10977,
+      "level": 35,
+      "targetLevel": 35
+    },
+    {
+      "kind": "milestone",
+      "name": "falador-finish",
+      "product": "cannonballs",
+      "target": 8,
+      "banked": 9
+    },
+    {
+      "kind": "milestone",
+      "name": "script-finish",
+      "outcome": "complete",
+      "elapsedMs": 34788
+    }
+  ],
+  "saveSha256": "12bbb18db32a74db00c5731de25f86cf5adbb7c8e56fce594fbcddcf3c85db0f"
+}

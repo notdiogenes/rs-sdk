@@ -1,5 +1,7 @@
+import type { ActivityRequirement } from '../sdk/activity-requirements';
+import { productionLevels, productionOutput, type Product } from '../sdk/production';
 import { baseLevelRange, meleeStylePreference, meleeStylePreferences, meleeTargetSkills, type MeleeLevels, type MeleeStylePreference } from './melee-training';
-import { miningResources, miningSelection, miningSiteChoices, type MiningTask } from './mining-routes';
+import { miningResources, miningSelection, miningSiteChoices, miningTrainers, type MiningTask } from './mining-routes';
 import { woodcuttingBankItem, woodcuttingSelection, woodcuttingTrees, type WoodcuttingTask } from './woodcutting-routes';
 import { fletchingBankItem, fletchingProductName, fletchingProducts, fletchingSelection, fletchingStringingRecipe, fletchingTasks,
     minimumFletchingLevel, type FletchingTask } from './fletching-selection';
@@ -38,9 +40,8 @@ export const finishContract = {
 
 export type Finish = FinishCondition & { version?: typeof finishContract.version; anyOf?: FinishCondition[] };
 
-export type Requirement =
-    | { type: 'level'; skill: TrainingSkill; level: number }
-    | { type: 'quest'; task: string };
+export type Requirement = ActivityRequirement<TrainingSkill>;
+export type PrerequisiteProvider = 'mining' | 'smithing' | 'dwarf-cannon';
 
 type CheckboxOption = 'banking' | 'finishOnEssenceExhausted' | 'arravBlackArm' | 'rangedTraining' | 'tickManipulation';
 type ActivityOption = { id: CheckboxOption; type: 'checkbox'; label: string }
@@ -50,6 +51,8 @@ type ActivityOption = { id: CheckboxOption; type: 'checkbox'; label: string }
     | { id: 'blockedRangedAmmo' | 'allowedRangedAmmo'; type: 'multiple'; label: string;
         choices: readonly { value: string; label: string }[]; defaults: readonly string[] };
 export type ActivityOptions = Partial<Record<CheckboxOption, true>> & {
+    /** Derived for an inserted trainer only. Never read from saved user settings. */
+    smithingGoal?: { level: number; reserveIron: number };
     arravPartner?: string; meleeStyle?: MeleeStylePreference; miningSite?: string; blockedRangedAmmo?: string[]; allowedRangedAmmo?: string[];
 };
 export type ActivitySettingsContract = {
@@ -85,8 +88,11 @@ type Activity = ActivitySettingsContract & {
     finishAt?: 'gnome-lap-start' | { bank: keyof typeof bankLocations; depositOutput?: true }
         | { bank?: keyof typeof bankLocations; depositItemIds: readonly number[] };
     requirements?: Requirement[];
+    production?: Product;
     trains?: readonly TrainingSkill[];
     prerequisiteTraining?: false;
+    /** Also executable at a bank checkpoint without starting a Fleet Desk task. */
+    provider?: PrerequisiteProvider;
     minimumFinishLevel?: number;
     journal?: number;
     verification?: 'unverified' | 'verified';
@@ -125,10 +131,12 @@ const miningTasks = Object.keys(miningResources).flatMap(resource =>
     (['bank', 'power'] as const).map(mode => `mine-${resource}-${mode}` as MiningTask));
 const miningActivities = Object.fromEntries<Activity>(miningTasks.map(id => {
     const { resource, mode } = miningSelection(id);
-    const name = miningResources[resource].label;
+    const { label: name, level: minimum } = miningResources[resource];
     return [id, {
         label: mode === 'bank' ? `Mine and bank ${name.toLowerCase()}` : `Powermine ${name.toLowerCase()}`,
         category: 'Mining', usage: 'repeatable', script: 'mine-resources.ts', trains: ['Mining'],
+        ...(minimum > 1 && { requirements: [level('Mining', minimum)] }),
+        ...(miningTrainers.includes(id) ? { provider: 'mining' as const } : { prerequisiteTraining: false as const }),
         selectors: [{ label: 'Resource', value: name }, { label: 'Method', value: mode === 'bank' ? 'Bank the yield' : 'Powermine' }],
         options: [{ id: 'miningSite', type: 'choice', label: 'Mining site', choices: ['Automatic', ...miningSiteChoices(resource)] }],
         ...(mode === 'bank' && { bankStockItem: ores.has(resource) ? `${resource} ore` : name.toLowerCase(),
@@ -225,6 +233,19 @@ export const activityCatalog = {
         label: 'Check Melzar’s Maze for dropped items', category: 'Setup', usage: 'once',
         script: 'quests/dragon-maze-recovery.ts',
     },
+    'heroes-quest': {
+        label: 'Heroes’ Quest', category: 'Quests', usage: 'once', script: 'quests/heroes-quest.ts', journal: 7363,
+        verification: 'unverified',
+        plannerNote: 'Run with an opposite-gang partner on the same Fleet Desk. Both players must select each other.',
+        options: [
+            { id: 'arravBlackArm', type: 'checkbox', label: 'Join the Black Arm Gang for Shield of Arrav' },
+            { id: 'arravPartner', type: 'player', label: 'Opposite-gang partner' },
+        ],
+        requirements: [
+            { type: 'quest', task: 'shield-of-arrav' }, { type: 'quest', task: 'lost-city' },
+            { type: 'quest', task: 'merlins-crystal' }, { type: 'quest', task: 'dragon-slayer' },
+        ],
+    },
     'dragon-slayer': {
         label: 'Dragon Slayer', category: 'Quests', usage: 'once', script: 'quests/dragon-slayer.ts', journal: 7383,
     },
@@ -251,7 +272,7 @@ export const activityCatalog = {
         verification: 'verified',
     },
     'dwarf-cannon': {
-        label: 'Dwarf Cannon', category: 'Quests', usage: 'once', script: 'quests/dwarf-cannon.ts', journal: 7356,
+        label: 'Dwarf Cannon', category: 'Quests', usage: 'once', script: 'quests/dwarf-cannon.ts', journal: 7356, provider: 'dwarf-cannon',
         verification: 'unverified',
     },
     'witchs-house': {
@@ -408,18 +429,22 @@ export const activityCatalog = {
         finishAt: { bank: 'draynor', depositItemIds: [563] },
     },
     ...miningActivities,
+    'train-smithing': {
+        label: 'Train Smithing', category: 'Setup', usage: 'repeatable', script: 'train-artisan.ts',
+        trains: ['Smithing'], provider: 'smithing', finishModes: ['level'], verification: 'unverified',
+    },
     'smelt-steel-falador': {
         label: 'Smelt steel bars in Falador', category: 'Smithing', usage: 'repeatable',
-        script: 'smelt-steel-falador.ts', bankStockItem: 'steel bars', bankStockIds: [2353],
+        script: 'smelt-steel-falador.ts', production: 'steel', bankStockItem: 'steel bars', bankStockIds: [productionOutput.steel],
         trains: ['Smithing'], prerequisiteTraining: false, finishModes: ['bank-stock'],
-        requirements: [level('Smithing', 30)], verification: 'unverified',
+        requirements: [level('Smithing', productionLevels.steel)], verification: 'unverified',
         finishAt: { bank: 'falador', depositOutput: true },
     },
     'make-cannonballs-falador': {
         label: 'Make cannonballs in Falador', category: 'Smithing', usage: 'repeatable',
-        script: 'make-cannonballs-falador.ts', bankStockItem: 'cannonballs', bankStockIds: [2],
+        script: 'make-cannonballs-falador.ts', production: 'cannonballs', bankStockItem: 'cannonballs', bankStockIds: [productionOutput.cannonballs],
         trains: ['Smithing'], prerequisiteTraining: false, finishModes: ['bank-stock'],
-        requirements: [level('Smithing', 35)], verification: 'unverified',
+        requirements: [level('Smithing', productionLevels.cannonballs)], verification: 'unverified',
         finishAt: { bank: 'falador', depositOutput: true },
     },
     'smelt-mithril-falador': {
@@ -498,7 +523,7 @@ export function finishModesFor(meta: Activity): readonly Finish['type'][] {
 export const planCatalog = activityIds.flatMap(id => {
     const entry = activity(id);
     if (entry.category === 'Legacy' || entry.category === 'Setup') return [];
-    const { script, settingsMigrations, prerequisiteTraining, ...meta } = entry;
+    const { script, settingsMigrations, prerequisiteTraining, provider, production, ...meta } = entry;
     const finishModes = finishModesFor(entry);
     const selectors = meta.selectors ?? (meta.category === 'Quests' ? [{ label: 'Quest', value: meta.label }]
         : meta.category === 'Combat' ? [{ label: 'Training activity', value: meta.label }] : []);

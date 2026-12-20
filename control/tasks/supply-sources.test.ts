@@ -64,3 +64,45 @@ test('a life change or cancellation prevents dispatching a fallback', async () =
     }))).rejects.toThrow('Stopped');
     expect(f.calls).toEqual([]);
 });
+
+test('price comparable sources only after the bank and use the remaining requirement', async () => {
+    const f = fixture();
+    const estimate = (risk: number) => (missing: number) => {
+        expect(missing).toBe(1);
+        return { work: 1, travel: risk ? 1 : 3, coins: 0, risk };
+    };
+    const result = await resolveItemSupply(f.ctx, {
+        name: 'Test stock', target: 3, count: f.count,
+        weights: { work: 1, travel: 1, coins: 1, risk: 4 },
+        sources: [f.source('bank', 2),
+            { ...f.source('blocked', 1), unavailable: () => 'No access', estimate: () => { throw new Error('blocked'); } },
+            { ...f.source('short', 1), estimate: estimate(2) },
+            { ...f.source('safe', 1), estimate: estimate(0) },
+            f.source('restock', 1)],
+    });
+    expect(f.calls).toEqual([['bank', 3], ['safe', 1]]);
+    expect(result.shortage).toBe(0);
+});
+
+test('exhaustion reports both unavailable and ineffective sources', async () => {
+    const f = fixture();
+    const result = await resolveItemSupply(f.ctx, {
+        name: 'Test stock', count: f.count, sources: [
+            { ...f.source('merchant', 1), unavailable: () => 'Missing access' }, f.source('spawn', 0),
+        ],
+    });
+    expect(result.blocker).toContain('merchant (Missing access)');
+    expect(result.blocker).toContain('spawn (No item gain observed)');
+    expect(f.calls).toEqual([['spawn', 1]]);
+});
+
+test('external stock at the checkpoint prevents a second dispatch after a lost reply', async () => {
+    const f = fixture();
+    let received = 0;
+    await resolveItemSupply(f.ctx, {
+        name: 'Test stock', count: () => received,
+        sources: [f.source('first', 0), f.source('fallback', 1)],
+        checkpoint: async () => { received = 1; },
+    });
+    expect(f.calls).toEqual([['first', 1]]);
+});

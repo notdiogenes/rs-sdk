@@ -4,12 +4,13 @@ import { activity, isActivity } from '../dashboard-task-catalog';
 import { isCraftingMethod } from '../crafting-selection';
 import { fletchingSelection, isFletchingTask } from '../fletching-selection';
 import { woodcuttingSelection } from '../woodcutting-routes';
+import { createSupplyResolver } from './supply-requirements';
 import { createArtisanTrainer } from './quests/artisan-training';
 import { withTaskUpdateCheckpoints } from './update-checkpoint';
 
 const task = process.env.RS_ACTIVITY;
 if (!isActivity(task) || activity(task).script !== 'train-artisan.ts') {
-    throw new Error('Choose a Woodcutting, Fletching, or Crafting activity as RS_ACTIVITY.');
+    throw new Error('Choose a Woodcutting, Fletching, Smithing, or Crafting activity as RS_ACTIVITY.');
 }
 
 const [skill] = activity(task).trains ?? [];
@@ -22,6 +23,12 @@ if (requestedSkill && requestedSkill !== skill) {
 reportTaskActivity(`Connect to the game for ${skill} training`);
 const result = await runScript(withTaskUpdateCheckpoints(async (ctx, checkpoint) => {
     await ctx.sdk.waitForReady();
+    if (skill === 'Smithing') {
+        // Inserted work carries its parent's reserve. Fleet Desk monitors direct training requests.
+        const level = Number(process.env.RS_ACTIVITY_SMITHING_LEVEL || 99);
+        const reserve = Number(process.env.RS_ACTIVITY_IRON_RESERVE || 0);
+        return createSupplyResolver(ctx, { checkpoint, continuous: true }).trainSmithing(level, reserve);
+    }
     const trainer = createArtisanTrainer(ctx, { checkpoint });
     // Fleet Desk monitors the finish condition for planned runs.
     const targetLevel = process.env.RS_PLANNED === '1' ? Infinity : 99;

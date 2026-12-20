@@ -1,6 +1,8 @@
+import { resolveProductionGoal, planSteelGathering } from '../../sdk/index';
 import { test } from 'bun:test';
 import { deepStrictEqual, equal, throws } from 'node:assert/strict';
-import { planFaladorBatch } from './falador-steel-plan.ts';
+import type { BotWorldState } from '../../sdk/types';
+import { planFaladorBatch, productionIronReserve } from './falador-steel-plan.ts';
 
 const iron = 440;
 const coal = 453;
@@ -90,4 +92,43 @@ test('reject malformed bank stock targets', () => {
     for (const target of [0, -1, NaN, Infinity, 2.5]) {
         throws(() => planFaladorBatch({ product: 'steel', target, bank: {}, inventory: {} }), RangeError);
     }
+});
+
+test('training reserves only the steel recipe deficit, including carried stock and a partial final cast', () => {
+    const state = { bank: { isOpen: true, items: [{ id: balls, count: 5 }, { id: steel, count: 1 }] },
+        inventory: [{ id: balls, count: 1 }, { id: steel, count: 1 }] } as unknown as BotWorldState;
+    equal(productionIronReserve('cannonballs', 14, state), 0);
+    equal(productionIronReserve('cannonballs', 15, state), 1);
+    equal(productionIronReserve('cannonballs', 19, state), 2);
+    equal(productionIronReserve('steel', 4, state), 2);
+    state.bank.isOpen = false;
+    throws(() => productionIronReserve('steel', 4, state), /Check the bank/);
+});
+
+test('SDK distinguishes an unknown bank, carried delivery and confirmed bank stock', () => {
+    const state = {
+        bank: { isOpen: false, items: [{ id: balls, count: 4 }] },
+        inventory: [{ id: balls, count: 4 }],
+    } as unknown as BotWorldState;
+    const goal = () => resolveProductionGoal('cannonballs', 4, state);
+    equal(goal().step, 'inspect-bank');
+    state.bank.isOpen = true;
+    state.bank.items = [];
+    deepStrictEqual(goal(), { step: 'deposit', requirements: [], reserveIron: 0 });
+    state.bank.items = [{ id: balls, count: 4 }] as typeof state.bank.items;
+    state.inventory = [];
+    deepStrictEqual(goal(), { step: 'complete', requirements: [], reserveIron: 0 });
+});
+
+test('the SDK protects the whole order while gathering only one feasible load', () => {
+    const state = {
+        bank: { isOpen: true, items: [{ id: balls, count: 3 }, { id: coal, count: 1 }] },
+        inventory: [{ id: mould, count: 1 }],
+    } as unknown as BotWorldState;
+    const plan = resolveProductionGoal('cannonballs', 1000, state);
+    equal(plan.reserveIron, 250);
+    if (plan.step !== 'gather') throw new Error('Expected an ore deficit');
+    equal(plan.bars, 9);
+    const gather = planSteelGathering(plan.bars, 30, state.bank.items);
+    deepStrictEqual(gather.ores.map(o => [o.id, o.target]), [[iron, 9], [coal, 17]]);
 });

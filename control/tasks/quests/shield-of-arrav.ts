@@ -1,3 +1,4 @@
+import { exactTradeOffer } from '../../../sdk/trade-helpers';
 import { hostedBotName } from '../../hosted-bot';
 import { changeFloor, continueDialog, itemNamed, lootFromNpc, prepareQuestStep, questPhase, talkAt, talkToReldo, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
@@ -73,8 +74,7 @@ async function tradeQuestItems(ctx: QuestContext, partner: RegExp, to: readonly 
     questPhase('arrav-trade', { partner: playerLabel }, `Trading quest items with ${playerLabel}`);
     const result = await bot.trade(partner, {
         give: itemsToGive,
-        accept: offer => offer.every(item => want.some(expected => item.id === expected.id)) &&
-            want.every(expected => offer.filter(item => item.id === expected.id).reduce((sum, item) => sum + item.count, 0) === expected.count),
+        accept: offer => exactTradeOffer(offer, want),
         retryOnBusy: true, requestTimeout: 45_000, timeout: 45_000,
     });
     if (!result.success) throw new Error(`Could not complete the quest trade with ${playerLabel}: ${result.message}`);

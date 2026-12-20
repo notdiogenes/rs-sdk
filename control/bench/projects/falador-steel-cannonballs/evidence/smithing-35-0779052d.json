@@ -1,0 +1,2665 @@
+{
+  "issue": 216,
+  "dateET": "2026-12-19",
+  "base": "b30140abe1a21bba157bacf59f71834618fc634b",
+  "trainer": "0779052ddeae8d6e37336197c7844c0ac38f08f5",
+  "code": "ce91f602636cc78437fb93d9ef0502804c33fd55",
+  "scope": "Disposable-world controller probes. No fresh qualification passes or hosted deployment. Script snapshots were taken from the working tree before the commit. Older variants are listed separately. The through-35 repeat used 0779052d training logic before dashboard-only edits. The planned case used the separate local trainer, without the hosted supervisor.",
+  "coreInputs": {
+    "early": {
+      "control/tasks/supply-requirements.ts": "7b4c5dba361c49f4dce5b6ef258a8d4d84ce7fa9485ce2ed618945d49e63eaf4",
+      "control/tasks/smithing-iron.ts": "29eed4c400d5b13e66be682dc09b44468722bba4d9f86f82755bb737ed2a9301",
+      "control/tasks/mithril-smithing-training.ts": "f3de70fa09caeaf5ab8c1b121ddf5541afcfb7d533f698536e43956c9e6f5f1c",
+      "control/tasks/falador-steel-cannonballs.ts": "8df62c3c6b39589bc1be794dcc4733c8b851ff8d50a5a52758470bc600d39ec0",
+      "control/tasks/falador-steel-plan.ts": "343f63fb4651121a1423118ebf09a2ba1c70069103bf5fdf3ae29df7b9f3acc9",
+      "control/tasks/resolve-activity.ts": "91942c35449f1ec945fb6f97600fc9da90d8b45a0a813e2bcf29e521d1d6673d"
+    },
+    "pickup": {
+      "control/tasks/supply-requirements.ts": "77961dbd39f9ca7f7ad8159b92328ba77ca40d0ce94b4fa2020d1a6a1d1f8404",
+      "control/tasks/smithing-iron.ts": "29eed4c400d5b13e66be682dc09b44468722bba4d9f86f82755bb737ed2a9301",
+      "control/tasks/mithril-smithing-training.ts": "f3de70fa09caeaf5ab8c1b121ddf5541afcfb7d533f698536e43956c9e6f5f1c",
+      "control/tasks/falador-steel-cannonballs.ts": "8df62c3c6b39589bc1be794dcc4733c8b851ff8d50a5a52758470bc600d39ec0",
+      "control/tasks/falador-steel-plan.ts": "343f63fb4651121a1423118ebf09a2ba1c70069103bf5fdf3ae29df7b9f3acc9",
+      "control/tasks/resolve-activity.ts": "91942c35449f1ec945fb6f97600fc9da90d8b45a0a813e2bcf29e521d1d6673d"
+    },
+    "trainer": {
+      "control/tasks/supply-requirements.ts": "a3f46f3a31b9e6671791f14abe61fafa8990e7513f22dddb5a162a8f62fa53de",
+      "control/tasks/smithing-iron.ts": "87137047881bb6aff0120e40005a579662293c4842670c9d0068b22b9db36db3",
+      "control/tasks/mithril-smithing-training.ts": "f3de70fa09caeaf5ab8c1b121ddf5541afcfb7d533f698536e43956c9e6f5f1c",
+      "control/tasks/falador-steel-cannonballs.ts": "8df62c3c6b39589bc1be794dcc4733c8b851ff8d50a5a52758470bc600d39ec0",
+      "control/tasks/falador-steel-plan.ts": "343f63fb4651121a1423118ebf09a2ba1c70069103bf5fdf3ae29df7b9f3acc9",
+      "control/tasks/resolve-activity.ts": "91942c35449f1ec945fb6f97600fc9da90d8b45a0a813e2bcf29e521d1d6673d"
+    },
+    "allowance": {
+      "control/tasks/supply-requirements.ts": "2a17661bb9984f72b2bc0cf14cf2aeb96857b772645bcffa071fcb8b602efcd5",
+      "control/tasks/smithing-iron.ts": "87137047881bb6aff0120e40005a579662293c4842670c9d0068b22b9db36db3",
+      "control/tasks/mithril-smithing-training.ts": "f3de70fa09caeaf5ab8c1b121ddf5541afcfb7d533f698536e43956c9e6f5f1c",
+      "control/tasks/falador-steel-cannonballs.ts": "8df62c3c6b39589bc1be794dcc4733c8b851ff8d50a5a52758470bc600d39ec0",
+      "control/tasks/falador-steel-plan.ts": "343f63fb4651121a1423118ebf09a2ba1c70069103bf5fdf3ae29df7b9f3acc9",
+      "control/tasks/resolve-activity.ts": "91942c35449f1ec945fb6f97600fc9da90d8b45a0a813e2bcf29e521d1d6673d"
+    }
+  },
+  "runtime": {
+    "bun": "1.3.14",
+    "tickMs": 400
+  },
+  "probes": {
+    "through-35": {
+      "case": "through-35",
+      "seed": {
+        "position": {
+          "x": 3012,
+          "z": 3355,
+          "level": 0
+        },
+        "skills": {
+          "Smithing": 1,
+          "Mining": 1
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 436,
+            "count": 12
+          },
+          {
+            "id": 438,
+            "count": 12
+          },
+          {
+            "id": 440,
+            "count": 80
+          },
+          {
+            "id": 453,
+            "count": 2
+          },
+          {
+            "id": 4,
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "varps": {}
+      },
+      "target": 4,
+      "outcome": "pass",
+      "version": {
+        "revision": 289
+      },
+      "bag": {},
+      "worn": {},
+      "bank": {
+        "440": 23,
+        "2349": 12,
+        "2351": 29,
+        "2": 4,
+        "4": 1
+      },
+      "saveSHA256": "ea96a836d61690092072cbba70dd4bfa620036020c80045056825433c31a0abc",
+      "before": {
+        "Smithing": [
+          1,
+          0
+        ],
+        "Mining": [
+          1,
+          0
+        ]
+      },
+      "after": {
+        "Smithing": [
+          36,
+          12297
+        ],
+        "Mining": [
+          1,
+          0
+        ]
+      },
+      "providers": [
+        "train-smithing"
+      ],
+      "loads": [
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "bank",
+          "amount": 28,
+          "reserveIron": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "bank",
+          "amount": 28,
+          "reserveIron": 1
+        }
+      ],
+      "progress": [
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "bronze",
+          "before": 0,
+          "after": 1395,
+          "level": 12,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "bronze",
+          "before": 1395,
+          "after": 1860,
+          "level": 15,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 1860,
+          "after": 6235,
+          "level": 27,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 6235,
+          "after": 10922,
+          "level": 35,
+          "targetLevel": 35
+        }
+      ],
+      "furnace": [
+        "steel",
+        "cast"
+      ],
+      "ironBars": 29,
+      "impure": 27,
+      "mined": 0,
+      "auditSHA256": "262f6127eb663ea2afc602f9e84fa8d4ddcc6b5dbc8ed9606e60d2e69fea4e81",
+      "variant": "early",
+      "durationSeconds": 335.97,
+      "mineHandoffs": [],
+      "ironActions": [
+        {
+          "tick": 271,
+          "outcome": "impure",
+          "before": 28,
+          "remaining": 27,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 285,
+          "outcome": "impure",
+          "before": 27,
+          "remaining": 26,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 290,
+          "outcome": "impure",
+          "before": 26,
+          "remaining": 25,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 295,
+          "outcome": "bar",
+          "before": 25,
+          "remaining": 24,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 302,
+          "outcome": "impure",
+          "before": 24,
+          "remaining": 23,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 307,
+          "outcome": "impure",
+          "before": 23,
+          "remaining": 22,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 312,
+          "outcome": "impure",
+          "before": 22,
+          "remaining": 21,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 317,
+          "outcome": "bar",
+          "before": 21,
+          "remaining": 20,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 324,
+          "outcome": "impure",
+          "before": 20,
+          "remaining": 19,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 329,
+          "outcome": "bar",
+          "before": 19,
+          "remaining": 18,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 336,
+          "outcome": "impure",
+          "before": 18,
+          "remaining": 17,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 341,
+          "outcome": "bar",
+          "before": 17,
+          "remaining": 16,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 348,
+          "outcome": "bar",
+          "before": 16,
+          "remaining": 15,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 355,
+          "outcome": "impure",
+          "before": 15,
+          "remaining": 14,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 360,
+          "outcome": "bar",
+          "before": 14,
+          "remaining": 13,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 365,
+          "outcome": "impure",
+          "before": 13,
+          "remaining": 12,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 370,
+          "outcome": "bar",
+          "before": 12,
+          "remaining": 11,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 377,
+          "outcome": "bar",
+          "before": 11,
+          "remaining": 10,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 384,
+          "outcome": "bar",
+          "before": 10,
+          "remaining": 9,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 391,
+          "outcome": "bar",
+          "before": 9,
+          "remaining": 8,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 398,
+          "outcome": "impure",
+          "before": 8,
+          "remaining": 7,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 403,
+          "outcome": "impure",
+          "before": 7,
+          "remaining": 6,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 408,
+          "outcome": "bar",
+          "before": 6,
+          "remaining": 5,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 415,
+          "outcome": "bar",
+          "before": 5,
+          "remaining": 4,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 420,
+          "outcome": "impure",
+          "before": 4,
+          "remaining": 3,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 425,
+          "outcome": "bar",
+          "before": 3,
+          "remaining": 2,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 432,
+          "outcome": "bar",
+          "before": 2,
+          "remaining": 1,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 437,
+          "outcome": "impure",
+          "before": 1,
+          "remaining": 0,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 499,
+          "outcome": "bar",
+          "before": 28,
+          "remaining": 27,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 514,
+          "outcome": "bar",
+          "before": 27,
+          "remaining": 26,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 521,
+          "outcome": "impure",
+          "before": 26,
+          "remaining": 25,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 526,
+          "outcome": "impure",
+          "before": 25,
+          "remaining": 24,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 531,
+          "outcome": "bar",
+          "before": 24,
+          "remaining": 23,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 536,
+          "outcome": "bar",
+          "before": 23,
+          "remaining": 22,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 543,
+          "outcome": "impure",
+          "before": 22,
+          "remaining": 21,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 548,
+          "outcome": "bar",
+          "before": 21,
+          "remaining": 20,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 553,
+          "outcome": "bar",
+          "before": 20,
+          "remaining": 19,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 560,
+          "outcome": "impure",
+          "before": 19,
+          "remaining": 18,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 565,
+          "outcome": "impure",
+          "before": 18,
+          "remaining": 17,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 570,
+          "outcome": "impure",
+          "before": 17,
+          "remaining": 16,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 575,
+          "outcome": "bar",
+          "before": 16,
+          "remaining": 15,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 580,
+          "outcome": "impure",
+          "before": 15,
+          "remaining": 14,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 585,
+          "outcome": "impure",
+          "before": 14,
+          "remaining": 13,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 590,
+          "outcome": "bar",
+          "before": 13,
+          "remaining": 12,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 597,
+          "outcome": "impure",
+          "before": 12,
+          "remaining": 11,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 602,
+          "outcome": "impure",
+          "before": 11,
+          "remaining": 10,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 607,
+          "outcome": "bar",
+          "before": 10,
+          "remaining": 9,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 612,
+          "outcome": "bar",
+          "before": 9,
+          "remaining": 8,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 619,
+          "outcome": "impure",
+          "before": 8,
+          "remaining": 7,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 624,
+          "outcome": "impure",
+          "before": 7,
+          "remaining": 6,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 629,
+          "outcome": "bar",
+          "before": 6,
+          "remaining": 5,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 634,
+          "outcome": "bar",
+          "before": 5,
+          "remaining": 4,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 639,
+          "outcome": "bar",
+          "before": 4,
+          "remaining": 3,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 646,
+          "outcome": "bar",
+          "before": 3,
+          "remaining": 2,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 651,
+          "outcome": "impure",
+          "before": 2,
+          "remaining": 1,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 656,
+          "outcome": "bar",
+          "before": 1,
+          "remaining": 0,
+          "bars": 1,
+          "xp": 312
+        }
+      ]
+    },
+    "replenish": {
+      "case": "replenish",
+      "seed": {
+        "position": {
+          "x": 3012,
+          "z": 3355,
+          "level": 0
+        },
+        "skills": {
+          "Smithing": 34,
+          "Mining": 15
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 440,
+            "count": 2
+          },
+          {
+            "id": 453,
+            "count": 2
+          },
+          {
+            "id": 1265,
+            "count": 1
+          },
+          {
+            "id": 4,
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "varps": {}
+      },
+      "target": 4,
+      "outcome": "pass",
+      "version": {
+        "revision": 289
+      },
+      "bag": {},
+      "worn": {},
+      "bank": {
+        "2351": 3,
+        "1265": 1,
+        "2": 4,
+        "4": 1
+      },
+      "saveSHA256": "35f4c62ee960b1801a5ad90c6f2ae5fd782d35f8776e06c6b2ca1ce0b549f44b",
+      "before": {
+        "Smithing": [
+          34,
+          10047
+        ],
+        "Mining": [
+          15,
+          1860
+        ]
+      },
+      "after": {
+        "Smithing": [
+          36,
+          12359
+        ],
+        "Mining": [
+          34,
+          10610
+        ]
+      },
+      "providers": [
+        "train-smithing"
+      ],
+      "loads": [
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "bank",
+          "amount": 1,
+          "reserveIron": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "mine",
+          "amount": 2,
+          "target": 2,
+          "reserveIron": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "mine",
+          "amount": 1,
+          "target": 1,
+          "reserveIron": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "mine",
+          "amount": 1,
+          "target": 1,
+          "reserveIron": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "mine",
+          "amount": 1,
+          "target": 1,
+          "reserveIron": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "mine",
+          "amount": 1,
+          "target": 1,
+          "reserveIron": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "mine",
+          "amount": 1,
+          "target": 1,
+          "reserveIron": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "mine",
+          "amount": 1,
+          "target": 1,
+          "reserveIron": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "mine",
+          "amount": 1,
+          "target": 1,
+          "reserveIron": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "mine",
+          "amount": 1,
+          "target": 1,
+          "reserveIron": 1
+        }
+      ],
+      "progress": [
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10047,
+          "after": 10359,
+          "level": 34,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10359,
+          "after": 10672,
+          "level": 34,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10672,
+          "after": 10672,
+          "level": 34,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10672,
+          "after": 10672,
+          "level": 34,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10672,
+          "after": 10672,
+          "level": 34,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10672,
+          "after": 10672,
+          "level": 34,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10672,
+          "after": 10672,
+          "level": 34,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10672,
+          "after": 10672,
+          "level": 34,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10672,
+          "after": 10672,
+          "level": 34,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10672,
+          "after": 10984,
+          "level": 35,
+          "targetLevel": 35
+        }
+      ],
+      "furnace": [
+        "steel",
+        "cast"
+      ],
+      "ironBars": 3,
+      "impure": 8,
+      "mined": 10,
+      "auditSHA256": "0c8765a9267d8c9dbf90fb14ca42c0275673a4353a7e61a0b40c9fe8ffaff368",
+      "variant": "early",
+      "durationSeconds": 1024.66,
+      "mineHandoffs": [
+        {
+          "x": 2970,
+          "z": 3239,
+          "ore": "Iron ore",
+          "carried": 2
+        },
+        {
+          "x": 2904,
+          "z": 3354,
+          "ore": "Iron ore",
+          "carried": 1
+        },
+        {
+          "x": 2904,
+          "z": 3354,
+          "ore": "Iron ore",
+          "carried": 1
+        },
+        {
+          "x": 2904,
+          "z": 3354,
+          "ore": "Iron ore",
+          "carried": 1
+        },
+        {
+          "x": 2904,
+          "z": 3354,
+          "ore": "Iron ore",
+          "carried": 1
+        },
+        {
+          "x": 2904,
+          "z": 3354,
+          "ore": "Iron ore",
+          "carried": 1
+        },
+        {
+          "x": 2904,
+          "z": 3354,
+          "ore": "Iron ore",
+          "carried": 1
+        },
+        {
+          "x": 2904,
+          "z": 3354,
+          "ore": "Iron ore",
+          "carried": 1
+        },
+        {
+          "x": 2904,
+          "z": 3354,
+          "ore": "Iron ore",
+          "carried": 1
+        }
+      ],
+      "ironActions": [
+        {
+          "tick": 44,
+          "outcome": "bar",
+          "before": 1,
+          "remaining": 0,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 392,
+          "outcome": "bar",
+          "before": 2,
+          "remaining": 1,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 406,
+          "outcome": "impure",
+          "before": 1,
+          "remaining": 0,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 640,
+          "outcome": "impure",
+          "before": 1,
+          "remaining": 0,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 888,
+          "outcome": "impure",
+          "before": 1,
+          "remaining": 0,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 1144,
+          "outcome": "impure",
+          "before": 1,
+          "remaining": 0,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 1389,
+          "outcome": "impure",
+          "before": 1,
+          "remaining": 0,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 1626,
+          "outcome": "impure",
+          "before": 1,
+          "remaining": 0,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 1866,
+          "outcome": "impure",
+          "before": 1,
+          "remaining": 0,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 2119,
+          "outcome": "impure",
+          "before": 1,
+          "remaining": 0,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 2359,
+          "outcome": "bar",
+          "before": 1,
+          "remaining": 0,
+          "bars": 1,
+          "xp": 312
+        }
+      ]
+    },
+    "ret-replenish": {
+      "case": "replenish",
+      "seed": {
+        "position": {
+          "x": 3012,
+          "z": 3355,
+          "level": 0
+        },
+        "skills": {
+          "Smithing": 34,
+          "Mining": 15
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 440,
+            "count": 2
+          },
+          {
+            "id": 453,
+            "count": 2
+          },
+          {
+            "id": 1265,
+            "count": 1
+          },
+          {
+            "id": 4,
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "varps": {}
+      },
+      "target": 4,
+      "outcome": "pass",
+      "version": {
+        "revision": 289
+      },
+      "bag": {},
+      "worn": {},
+      "bank": {
+        "2351": 3,
+        "1265": 1,
+        "2": 4,
+        "4": 1
+      },
+      "saveSHA256": "5c5fae08c908d1969c1f331dad1547ffc99abf0b69fccb0c327aa5102c5f2911",
+      "before": {
+        "Smithing": [
+          34,
+          10047
+        ],
+        "Mining": [
+          15,
+          1860
+        ]
+      },
+      "after": {
+        "Smithing": [
+          36,
+          12359
+        ],
+        "Mining": [
+          27,
+          6235
+        ]
+      },
+      "providers": [
+        "train-smithing"
+      ],
+      "loads": [
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "bank",
+          "amount": 1,
+          "reserveIron": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "mine",
+          "amount": 3,
+          "target": 3,
+          "reserveIron": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "mine",
+          "amount": 1,
+          "target": 1,
+          "reserveIron": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "mine",
+          "amount": 1,
+          "target": 1,
+          "reserveIron": 1
+        }
+      ],
+      "progress": [
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10047,
+          "after": 10047,
+          "level": 34,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10047,
+          "after": 10672,
+          "level": 34,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10672,
+          "after": 10672,
+          "level": 34,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10672,
+          "after": 10984,
+          "level": 35,
+          "targetLevel": 35
+        }
+      ],
+      "furnace": [
+        "steel",
+        "cast"
+      ],
+      "ironBars": 3,
+      "impure": 3,
+      "mined": 5,
+      "auditSHA256": "269fcd67f57258864b5e6c09788d1ccd2589a3939cec7e01e76af2b50d0b6770",
+      "variant": "pickup",
+      "durationSeconds": 413.89,
+      "mineHandoffs": [
+        {
+          "x": 2904,
+          "z": 3354,
+          "ore": "Iron ore",
+          "carried": 3
+        },
+        {
+          "x": 2904,
+          "z": 3354,
+          "ore": "Iron ore",
+          "carried": 1
+        },
+        {
+          "x": 2904,
+          "z": 3354,
+          "ore": "Iron ore",
+          "carried": 1
+        }
+      ],
+      "ironActions": [
+        {
+          "tick": 45,
+          "outcome": "impure",
+          "before": 1,
+          "remaining": 0,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 353,
+          "outcome": "impure",
+          "before": 3,
+          "remaining": 2,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 367,
+          "outcome": "bar",
+          "before": 2,
+          "remaining": 1,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 372,
+          "outcome": "bar",
+          "before": 1,
+          "remaining": 0,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 602,
+          "outcome": "impure",
+          "before": 1,
+          "remaining": 0,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 843,
+          "outcome": "bar",
+          "before": 1,
+          "remaining": 0,
+          "bars": 1,
+          "xp": 312
+        }
+      ]
+    },
+    "ret-through": {
+      "case": "through-35",
+      "seed": {
+        "position": {
+          "x": 3012,
+          "z": 3355,
+          "level": 0
+        },
+        "skills": {
+          "Smithing": 1,
+          "Mining": 1
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 436,
+            "count": 12
+          },
+          {
+            "id": 438,
+            "count": 12
+          },
+          {
+            "id": 440,
+            "count": 80
+          },
+          {
+            "id": 453,
+            "count": 2
+          },
+          {
+            "id": 4,
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "varps": {}
+      },
+      "target": 4,
+      "outcome": "pass",
+      "version": {
+        "revision": 289
+      },
+      "bag": {},
+      "worn": {},
+      "bank": {
+        "440": 19,
+        "2349": 12,
+        "2351": 29,
+        "2": 4,
+        "4": 1
+      },
+      "saveSHA256": "2e205890c7b4ea12c2dcd1368905e3396af4cb1de73edc8416e9d1e414586b3a",
+      "before": {
+        "Smithing": [
+          1,
+          0
+        ],
+        "Mining": [
+          1,
+          0
+        ]
+      },
+      "after": {
+        "Smithing": [
+          36,
+          12297
+        ],
+        "Mining": [
+          1,
+          0
+        ]
+      },
+      "providers": [
+        "train-smithing"
+      ],
+      "loads": [
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "bank",
+          "amount": 28,
+          "reserveIron": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "bank",
+          "amount": 28,
+          "reserveIron": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "bank",
+          "amount": 6,
+          "reserveIron": 1
+        }
+      ],
+      "progress": [
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "bronze",
+          "before": 0,
+          "after": 1395,
+          "level": 12,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "bronze",
+          "before": 1395,
+          "after": 1860,
+          "level": 15,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 1860,
+          "after": 6235,
+          "level": 27,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 6235,
+          "after": 9985,
+          "level": 33,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 9985,
+          "after": 10922,
+          "level": 35,
+          "targetLevel": 35
+        }
+      ],
+      "furnace": [
+        "steel",
+        "cast"
+      ],
+      "ironBars": 29,
+      "impure": 31,
+      "mined": 0,
+      "auditSHA256": "3b79c36097bd4a1a476e59a08c423fe391c059f05ecd9189000bf9a560b84339",
+      "variant": "trainer",
+      "durationSeconds": 364.95,
+      "mineHandoffs": [],
+      "ironActions": [
+        {
+          "tick": 268,
+          "outcome": "impure",
+          "before": 28,
+          "remaining": 27,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 282,
+          "outcome": "impure",
+          "before": 27,
+          "remaining": 26,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 287,
+          "outcome": "bar",
+          "before": 26,
+          "remaining": 25,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 294,
+          "outcome": "impure",
+          "before": 25,
+          "remaining": 24,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 299,
+          "outcome": "bar",
+          "before": 24,
+          "remaining": 23,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 307,
+          "outcome": "impure",
+          "before": 23,
+          "remaining": 22,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 312,
+          "outcome": "impure",
+          "before": 22,
+          "remaining": 21,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 317,
+          "outcome": "impure",
+          "before": 21,
+          "remaining": 20,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 322,
+          "outcome": "impure",
+          "before": 20,
+          "remaining": 19,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 327,
+          "outcome": "bar",
+          "before": 19,
+          "remaining": 18,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 334,
+          "outcome": "impure",
+          "before": 18,
+          "remaining": 17,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 339,
+          "outcome": "impure",
+          "before": 17,
+          "remaining": 16,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 344,
+          "outcome": "impure",
+          "before": 16,
+          "remaining": 15,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 349,
+          "outcome": "bar",
+          "before": 15,
+          "remaining": 14,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 356,
+          "outcome": "bar",
+          "before": 14,
+          "remaining": 13,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 363,
+          "outcome": "impure",
+          "before": 13,
+          "remaining": 12,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 368,
+          "outcome": "impure",
+          "before": 12,
+          "remaining": 11,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 373,
+          "outcome": "bar",
+          "before": 11,
+          "remaining": 10,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 378,
+          "outcome": "bar",
+          "before": 10,
+          "remaining": 9,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 385,
+          "outcome": "bar",
+          "before": 9,
+          "remaining": 8,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 392,
+          "outcome": "impure",
+          "before": 8,
+          "remaining": 7,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 397,
+          "outcome": "bar",
+          "before": 7,
+          "remaining": 6,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 404,
+          "outcome": "bar",
+          "before": 6,
+          "remaining": 5,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 411,
+          "outcome": "bar",
+          "before": 5,
+          "remaining": 4,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 418,
+          "outcome": "impure",
+          "before": 4,
+          "remaining": 3,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 423,
+          "outcome": "bar",
+          "before": 3,
+          "remaining": 2,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 428,
+          "outcome": "bar",
+          "before": 2,
+          "remaining": 1,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 435,
+          "outcome": "bar",
+          "before": 1,
+          "remaining": 0,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 497,
+          "outcome": "impure",
+          "before": 28,
+          "remaining": 27,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 511,
+          "outcome": "impure",
+          "before": 27,
+          "remaining": 26,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 516,
+          "outcome": "impure",
+          "before": 26,
+          "remaining": 25,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 521,
+          "outcome": "impure",
+          "before": 25,
+          "remaining": 24,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 526,
+          "outcome": "bar",
+          "before": 24,
+          "remaining": 23,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 532,
+          "outcome": "bar",
+          "before": 23,
+          "remaining": 22,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 539,
+          "outcome": "impure",
+          "before": 22,
+          "remaining": 21,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 545,
+          "outcome": "impure",
+          "before": 21,
+          "remaining": 20,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 550,
+          "outcome": "impure",
+          "before": 20,
+          "remaining": 19,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 555,
+          "outcome": "impure",
+          "before": 19,
+          "remaining": 18,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 560,
+          "outcome": "impure",
+          "before": 18,
+          "remaining": 17,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 565,
+          "outcome": "bar",
+          "before": 17,
+          "remaining": 16,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 570,
+          "outcome": "bar",
+          "before": 16,
+          "remaining": 15,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 577,
+          "outcome": "bar",
+          "before": 15,
+          "remaining": 14,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 582,
+          "outcome": "bar",
+          "before": 14,
+          "remaining": 13,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 589,
+          "outcome": "bar",
+          "before": 13,
+          "remaining": 12,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 594,
+          "outcome": "impure",
+          "before": 12,
+          "remaining": 11,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 599,
+          "outcome": "impure",
+          "before": 11,
+          "remaining": 10,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 604,
+          "outcome": "bar",
+          "before": 10,
+          "remaining": 9,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 611,
+          "outcome": "impure",
+          "before": 9,
+          "remaining": 8,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 616,
+          "outcome": "bar",
+          "before": 8,
+          "remaining": 7,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 621,
+          "outcome": "bar",
+          "before": 7,
+          "remaining": 6,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 628,
+          "outcome": "impure",
+          "before": 6,
+          "remaining": 5,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 633,
+          "outcome": "impure",
+          "before": 5,
+          "remaining": 4,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 638,
+          "outcome": "bar",
+          "before": 4,
+          "remaining": 3,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 643,
+          "outcome": "impure",
+          "before": 3,
+          "remaining": 2,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 648,
+          "outcome": "bar",
+          "before": 2,
+          "remaining": 1,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 653,
+          "outcome": "impure",
+          "before": 1,
+          "remaining": 0,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 715,
+          "outcome": "bar",
+          "before": 6,
+          "remaining": 5,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 731,
+          "outcome": "bar",
+          "before": 5,
+          "remaining": 4,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 736,
+          "outcome": "impure",
+          "before": 4,
+          "remaining": 3,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 741,
+          "outcome": "bar",
+          "before": 3,
+          "remaining": 2,
+          "bars": 1,
+          "xp": 312
+        }
+      ]
+    },
+    "planned": {
+      "case": "planned",
+      "seed": {
+        "position": {
+          "x": 3012,
+          "z": 3355,
+          "level": 0
+        },
+        "skills": {
+          "Smithing": 34,
+          "Mining": 15
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 440,
+            "count": 16
+          },
+          {
+            "id": 453,
+            "count": 2
+          },
+          {
+            "id": 1265,
+            "count": 1
+          },
+          {
+            "id": 4,
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "varps": {}
+      },
+      "script": "control/tasks/train-artisan.ts",
+      "env": {
+        "RS_ACTIVITY": "train-smithing",
+        "RS_PLANNED": "1",
+        "RS_ACTIVITY_SKILL": "Smithing",
+        "RS_ACTIVITY_SMITHING_LEVEL": "35",
+        "RS_ACTIVITY_IRON_RESERVE": "1"
+      },
+      "outcome": "pass",
+      "version": {
+        "revision": 289
+      },
+      "bag": {
+        "2351": 3
+      },
+      "worn": {},
+      "bank": {
+        "440": 10,
+        "453": 2,
+        "1265": 1,
+        "4": 1
+      },
+      "saveSHA256": "5a4d675970bfd93a89390f4d1c3c24d52c6c60dd0972f0cee7b4e654b86af1fa",
+      "before": {
+        "Smithing": [
+          34,
+          10047
+        ],
+        "Mining": [
+          15,
+          1860
+        ]
+      },
+      "after": {
+        "Smithing": [
+          35,
+          10984
+        ],
+        "Mining": [
+          15,
+          1860
+        ]
+      },
+      "providers": [],
+      "loads": [
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "bank",
+          "amount": 6,
+          "reserveIron": 1
+        }
+      ],
+      "progress": [
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10047,
+          "after": 10984,
+          "level": 35,
+          "targetLevel": 35
+        }
+      ],
+      "furnace": [],
+      "ironBars": 3,
+      "impure": 3,
+      "mined": 0,
+      "auditSHA256": "1c11e71c0ab3e52b18548e52c271dba957c0f579f83c3ab1763cef25d2103b13",
+      "variant": "trainer",
+      "durationSeconds": 51.4,
+      "mineHandoffs": [],
+      "ironActions": [
+        {
+          "tick": 41,
+          "outcome": "impure",
+          "before": 6,
+          "remaining": 5,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 55,
+          "outcome": "bar",
+          "before": 5,
+          "remaining": 4,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 60,
+          "outcome": "impure",
+          "before": 4,
+          "remaining": 3,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 65,
+          "outcome": "bar",
+          "before": 3,
+          "remaining": 2,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 70,
+          "outcome": "impure",
+          "before": 2,
+          "remaining": 1,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 75,
+          "outcome": "bar",
+          "before": 1,
+          "remaining": 0,
+          "bars": 1,
+          "xp": 312
+        }
+      ]
+    },
+    "reserve": {
+      "case": "replenish",
+      "seed": {
+        "position": {
+          "x": 3012,
+          "z": 3355,
+          "level": 0
+        },
+        "skills": {
+          "Smithing": 34,
+          "Mining": 15
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 440,
+            "count": 2
+          },
+          {
+            "id": 453,
+            "count": 2
+          },
+          {
+            "id": 1265,
+            "count": 1
+          },
+          {
+            "id": 4,
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "varps": {}
+      },
+      "script": "control/tasks/make-cannonballs-falador.ts",
+      "env": {
+        "RS_ACTIVITY_BANK_TARGET": "4"
+      },
+      "outcome": "pass",
+      "version": {
+        "revision": 289
+      },
+      "bag": {},
+      "worn": {},
+      "bank": {
+        "2351": 3,
+        "1265": 1,
+        "2": 4,
+        "4": 1
+      },
+      "saveSHA256": "902c7ae240730cf9546a7056162862010eb5c828b236f276520ebd3d2d32e421",
+      "before": {
+        "Smithing": [
+          34,
+          10047
+        ],
+        "Mining": [
+          15,
+          1860
+        ]
+      },
+      "after": {
+        "Smithing": [
+          36,
+          12359
+        ],
+        "Mining": [
+          26,
+          5360
+        ]
+      },
+      "providers": [
+        "train-smithing"
+      ],
+      "loads": [
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "bank",
+          "amount": 1,
+          "reserveIron": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "mine",
+          "amount": 2,
+          "desired": 2,
+          "allowance": 0,
+          "target": 2,
+          "reserveIron": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-iron-load",
+          "source": "mine",
+          "amount": 2,
+          "desired": 1,
+          "allowance": 1,
+          "target": 2,
+          "reserveIron": 1
+        }
+      ],
+      "progress": [
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10047,
+          "after": 10359,
+          "level": 34,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10359,
+          "after": 10672,
+          "level": 34,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10672,
+          "after": 10984,
+          "level": 35,
+          "targetLevel": 35
+        }
+      ],
+      "furnace": [
+        "steel",
+        "cast"
+      ],
+      "ironBars": 3,
+      "impure": 2,
+      "mined": 4,
+      "auditSHA256": "fd129363c3b037edaf30dfa74bd7394df68cb4b20f9e63a9175569fc96eb7bfc",
+      "variant": "allowance",
+      "durationSeconds": 312.51,
+      "mineHandoffs": [
+        {
+          "x": 2904,
+          "z": 3354,
+          "ore": "Iron ore",
+          "carried": 2
+        },
+        {
+          "x": 2904,
+          "z": 3354,
+          "ore": "Iron ore",
+          "carried": 2
+        }
+      ],
+      "ironActions": [
+        {
+          "tick": 44,
+          "outcome": "bar",
+          "before": 1,
+          "remaining": 0,
+          "bars": 1,
+          "xp": 312
+        },
+        {
+          "tick": 323,
+          "outcome": "bar",
+          "before": 2,
+          "remaining": 1,
+          "bars": 1,
+          "xp": 313
+        },
+        {
+          "tick": 337,
+          "outcome": "impure",
+          "before": 1,
+          "remaining": 0,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 591,
+          "outcome": "impure",
+          "before": 2,
+          "remaining": 1,
+          "bars": 0,
+          "xp": 0
+        },
+        {
+          "tick": 605,
+          "outcome": "bar",
+          "before": 1,
+          "remaining": 0,
+          "bars": 1,
+          "xp": 312
+        }
+      ]
+    }
+  },
+  "regressions": {
+    "cannonballs": {
+      "case": "cannonballs",
+      "version": {
+        "revision": 289
+      },
+      "bag": {},
+      "worn": {},
+      "bank": {
+        "2": 9,
+        "436": 3,
+        "438": 3,
+        "2349": 6,
+        "4": 1
+      },
+      "providers": [
+        "train-smithing"
+      ],
+      "furnace": [
+        "cast",
+        "steel",
+        "cast"
+      ],
+      "before": [
+        {
+          "name": "Smithing",
+          "level": 34,
+          "baseLevel": 34,
+          "experience": 10047
+        },
+        {
+          "name": "Mining",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        }
+      ],
+      "after": [
+        {
+          "name": "Smithing",
+          "level": 37,
+          "baseLevel": 37,
+          "experience": 13289
+        },
+        {
+          "name": "Mining",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        }
+      ],
+      "variant": "pickup",
+      "saveSHA256": "4596ca2291602dab883326f11224524a0b7c5fe2684835180df6a757b72c866c",
+      "auditSHA256": "0ac5ecee3de3eeffac9aa70004e35476d8e1dd26626324300cc54afc120cdae2",
+      "outcome": "pass"
+    },
+    "smithing-start": {
+      "case": "smithing-start",
+      "version": {
+        "revision": 289
+      },
+      "bag": {
+        "1265": 1,
+        "2349": 1,
+        "436": 8,
+        "438": 8
+      },
+      "worn": {},
+      "bank": {},
+      "providers": [
+        "train-smithing"
+      ],
+      "furnace": [],
+      "before": [
+        {
+          "name": "Smithing",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        },
+        {
+          "name": "Mining",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        }
+      ],
+      "after": [
+        {
+          "name": "Smithing",
+          "level": 2,
+          "baseLevel": 2,
+          "experience": 155
+        },
+        {
+          "name": "Mining",
+          "level": 5,
+          "baseLevel": 5,
+          "experience": 437
+        }
+      ],
+      "variant": "trainer",
+      "saveSHA256": "632951fa422fb508b68fa87266631475a54f2668c0d7bf6606758e0b8351660a",
+      "auditSHA256": "49b1074dee4e9dafcab82f875bcf57e6d21298639c9af183f7c3db2608e7cfd4",
+      "outcome": "pass"
+    }
+  },
+  "tests": {
+    "focused": "bun test control/requirements.test.ts control/mining-service.test.ts control/tasks/gather-ore.test.ts control/tasks/supply-*.test.ts control/tasks/mithril-smithing-training.test.ts control/tasks/smithing-iron.test.ts control/tasks/falador-*.test.ts",
+    "passed": 86,
+    "selectedDashboard": "bun test control/dashboard-plan.test.ts -t 'Mining prerequisites|Falador resolves'",
+    "selectedPassed": 2,
+    "broader": "bun test control/requirements.test.ts control/mining-service.test.ts control/tasks/gather-ore.test.ts control/tasks/supply-*.test.ts control/tasks/mithril-smithing-training.test.ts control/tasks/smithing-iron.test.ts control/tasks/falador-*.test.ts control/tasks/quests/dwarf-cannon.test.ts control/dashboard-activity-compatibility.test.ts control/dashboard-plan.test.ts",
+    "broaderPassed": 182,
+    "broaderFailed": 1,
+    "knownFailure": "advances opted-in Runecraft steps on verified exhaustion while preserving the target and live task",
+    "types": "node --max-old-space-size=6100 node_modules/typescript/bin/tsc --noEmit",
+    "diagnostics": [
+      "control/bench/projects/falador-steel-cannonballs/navigation-stairs.ts(24,52) TS7006",
+      "control/bench/projects/falador-steel-cannonballs/navigation-stairs.ts(33,48) TS7006",
+      "control/bench/projects/falador-steel-cannonballs/navigation-stairs.ts(34,43) TS7006",
+      "control/bench/projects/falador-steel-cannonballs/navigation-stairs.ts(38,12) TS7006",
+      "control/manual-recipient-trade.test.ts(18,47) TS2352",
+      "control/manual-recipient-trade.test.ts(32,47) TS2352",
+      "sdk/navgrid/travel-executor.ts(193,76) TS2345"
+    ]
+  },
+  "snapshotAddition": "server/content/pack/obj.pack",
+  "changedFileSHA256": {
+    "control/bench/projects/falador-steel-cannonballs/smithing_35.py": "378e0006d8d72df11d85edc1de82fe6e473c3a2e752df52c1d22004ce7e80849",
+    "control/bench/projects/falador-steel-cannonballs/smithing_checks.py": "285578d734966ff8f100efc81fbb72ba0de9d0fb57fe3bf23d2d49d6af58b751",
+    "control/dashboard-plan.test.ts": "efd33ae17075add08d887673da28cf9f43b6faf0e08d524b4e074247be1cb7ae",
+    "control/dashboard-plan.ts": "3e9fc59f37b4a6b94ff384238a7c06fe3b8c8b060e7f2fba38f67882dae2cd09",
+    "control/dashboard-task-catalog.ts": "b3c79c99a6f87764d6fb6b384e2112dd6e918033cf8ae6a0c0960499dacf0805",
+    "control/dashboard-task-policy.ts": "67896ffedd198712f3b91f31c417092a025af20b3d11743fba4d9975cdb6f42c",
+    "control/tasks/falador-steel-cannonballs.ts": "8df62c3c6b39589bc1be794dcc4733c8b851ff8d50a5a52758470bc600d39ec0",
+    "control/tasks/falador-steel-plan.test.ts": "dc0ae5b81819ed9176a3d74074f5e0e9bb7b85143328b0a0c0586d1e7b16944e",
+    "control/tasks/falador-steel-plan.ts": "343f63fb4651121a1423118ebf09a2ba1c70069103bf5fdf3ae29df7b9f3acc9",
+    "control/tasks/mithril-smithing-training.ts": "f3de70fa09caeaf5ab8c1b121ddf5541afcfb7d533f698536e43956c9e6f5f1c",
+    "control/tasks/resolve-activity.ts": "91942c35449f1ec945fb6f97600fc9da90d8b45a0a813e2bcf29e521d1d6673d",
+    "control/tasks/smithing-iron.test.ts": "a7c09ec351c95b0cb2981daea8b123d76982aac201d4e854a5b8933bb4e639f6",
+    "control/tasks/smithing-iron.ts": "87137047881bb6aff0120e40005a579662293c4842670c9d0068b22b9db36db3",
+    "control/tasks/supply-requirements.ts": "2a17661bb9984f72b2bc0cf14cf2aeb96857b772645bcffa071fcb8b602efcd5",
+    "control/tasks/train-artisan.ts": "fcc7753880edac3f261ac5ed98ea3d6b68318f487baef3330dfad1b801062a7b"
+  },
+  "recheck": {
+    "cast": [
+      "control/dashboard-plan.ts#<module>",
+      "control/dashboard-task-catalog.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs",
+      "control/tasks/falador-steel-plan.ts#productionIronReserve",
+      "control/tasks/resolve-activity.ts#advanceBankedRequirement",
+      "control/tasks/smithing-iron.ts#<module>",
+      "control/tasks/smithing-iron.ts#ironOre,ironBar",
+      "control/tasks/smithing-iron.ts#smeltIronOre",
+      "control/tasks/smithing-iron.ts#smithingXpForLevel",
+      "control/tasks/supply-requirements.ts#<module>",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+      "control/tasks/supply-requirements.ts#readyMiningTool"
+    ],
+    "cast--cast": [
+      "control/dashboard-plan.ts#<module>",
+      "control/dashboard-task-catalog.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs",
+      "control/tasks/falador-steel-plan.ts#productionIronReserve",
+      "control/tasks/resolve-activity.ts#advanceBankedRequirement",
+      "control/tasks/smithing-iron.ts#<module>",
+      "control/tasks/smithing-iron.ts#ironOre,ironBar",
+      "control/tasks/smithing-iron.ts#smeltIronOre",
+      "control/tasks/smithing-iron.ts#smithingXpForLevel",
+      "control/tasks/supply-requirements.ts#<module>",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+      "control/tasks/supply-requirements.ts#readyMiningTool",
+      "parent/cast"
+    ],
+    "cast--deposit": [
+      "control/dashboard-plan.ts#<module>",
+      "control/dashboard-task-catalog.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs",
+      "control/tasks/falador-steel-plan.ts#productionIronReserve",
+      "control/tasks/resolve-activity.ts#advanceBankedRequirement",
+      "control/tasks/smithing-iron.ts#<module>",
+      "control/tasks/smithing-iron.ts#ironOre,ironBar",
+      "control/tasks/smithing-iron.ts#smeltIronOre",
+      "control/tasks/smithing-iron.ts#smithingXpForLevel",
+      "control/tasks/supply-requirements.ts#<module>",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+      "control/tasks/supply-requirements.ts#readyMiningTool",
+      "parent/cast",
+      "parent/deposit"
+    ],
+    "deposit": [
+      "control/dashboard-plan.ts#<module>",
+      "control/dashboard-task-catalog.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs",
+      "control/tasks/falador-steel-plan.ts#productionIronReserve",
+      "control/tasks/resolve-activity.ts#advanceBankedRequirement",
+      "control/tasks/smithing-iron.ts#<module>",
+      "control/tasks/smithing-iron.ts#ironOre,ironBar",
+      "control/tasks/smithing-iron.ts#smeltIronOre",
+      "control/tasks/smithing-iron.ts#smithingXpForLevel",
+      "control/tasks/supply-requirements.ts#<module>",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+      "control/tasks/supply-requirements.ts#readyMiningTool"
+    ],
+    "deposit--finish": [
+      "control/dashboard-plan.ts#<module>",
+      "control/dashboard-task-catalog.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs",
+      "control/tasks/falador-steel-plan.ts#productionIronReserve",
+      "control/tasks/resolve-activity.ts#advanceBankedRequirement",
+      "control/tasks/smithing-iron.ts#<module>",
+      "control/tasks/smithing-iron.ts#ironOre,ironBar",
+      "control/tasks/smithing-iron.ts#smeltIronOre",
+      "control/tasks/smithing-iron.ts#smithingXpForLevel",
+      "control/tasks/supply-requirements.ts#<module>",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+      "control/tasks/supply-requirements.ts#readyMiningTool",
+      "parent/deposit",
+      "parent/finish"
+    ],
+    "deposit--load": [
+      "control/dashboard-plan.ts#<module>",
+      "control/dashboard-task-catalog.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs",
+      "control/tasks/falador-steel-plan.ts#productionIronReserve",
+      "control/tasks/resolve-activity.ts#advanceBankedRequirement",
+      "control/tasks/smithing-iron.ts#<module>",
+      "control/tasks/smithing-iron.ts#ironOre,ironBar",
+      "control/tasks/smithing-iron.ts#smeltIronOre",
+      "control/tasks/smithing-iron.ts#smithingXpForLevel",
+      "control/tasks/supply-requirements.ts#<module>",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+      "control/tasks/supply-requirements.ts#readyMiningTool",
+      "parent/deposit",
+      "parent/load"
+    ],
+    "finish": [
+      "control/dashboard-plan.ts#<module>",
+      "control/dashboard-task-catalog.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs",
+      "control/tasks/falador-steel-plan.ts#productionIronReserve",
+      "control/tasks/resolve-activity.ts#advanceBankedRequirement",
+      "control/tasks/smithing-iron.ts#<module>",
+      "control/tasks/smithing-iron.ts#ironOre,ironBar",
+      "control/tasks/smithing-iron.ts#smeltIronOre",
+      "control/tasks/smithing-iron.ts#smithingXpForLevel",
+      "control/tasks/supply-requirements.ts#<module>",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+      "control/tasks/supply-requirements.ts#readyMiningTool"
+    ],
+    "load": [
+      "control/dashboard-plan.ts#<module>",
+      "control/dashboard-task-catalog.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs",
+      "control/tasks/falador-steel-plan.ts#productionIronReserve",
+      "control/tasks/resolve-activity.ts#advanceBankedRequirement",
+      "control/tasks/smithing-iron.ts#<module>",
+      "control/tasks/smithing-iron.ts#ironOre,ironBar",
+      "control/tasks/smithing-iron.ts#smeltIronOre",
+      "control/tasks/smithing-iron.ts#smithingXpForLevel",
+      "control/tasks/supply-requirements.ts#<module>",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+      "control/tasks/supply-requirements.ts#readyMiningTool"
+    ],
+    "load--cast": [
+      "control/dashboard-plan.ts#<module>",
+      "control/dashboard-task-catalog.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs",
+      "control/tasks/falador-steel-plan.ts#productionIronReserve",
+      "control/tasks/resolve-activity.ts#advanceBankedRequirement",
+      "control/tasks/smithing-iron.ts#<module>",
+      "control/tasks/smithing-iron.ts#ironOre,ironBar",
+      "control/tasks/smithing-iron.ts#smeltIronOre",
+      "control/tasks/smithing-iron.ts#smithingXpForLevel",
+      "control/tasks/supply-requirements.ts#<module>",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+      "control/tasks/supply-requirements.ts#readyMiningTool",
+      "parent/cast",
+      "parent/load"
+    ],
+    "load--finish": [
+      "control/dashboard-plan.ts#<module>",
+      "control/dashboard-task-catalog.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs",
+      "control/tasks/falador-steel-plan.ts#productionIronReserve",
+      "control/tasks/resolve-activity.ts#advanceBankedRequirement",
+      "control/tasks/smithing-iron.ts#<module>",
+      "control/tasks/smithing-iron.ts#ironOre,ironBar",
+      "control/tasks/smithing-iron.ts#smeltIronOre",
+      "control/tasks/smithing-iron.ts#smithingXpForLevel",
+      "control/tasks/supply-requirements.ts#<module>",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+      "control/tasks/supply-requirements.ts#readyMiningTool",
+      "parent/finish",
+      "parent/load"
+    ],
+    "load--steel": [
+      "control/dashboard-plan.ts#<module>",
+      "control/dashboard-task-catalog.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs",
+      "control/tasks/falador-steel-plan.ts#productionIronReserve",
+      "control/tasks/resolve-activity.ts#advanceBankedRequirement",
+      "control/tasks/smithing-iron.ts#<module>",
+      "control/tasks/smithing-iron.ts#ironOre,ironBar",
+      "control/tasks/smithing-iron.ts#smeltIronOre",
+      "control/tasks/smithing-iron.ts#smithingXpForLevel",
+      "control/tasks/supply-requirements.ts#<module>",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+      "control/tasks/supply-requirements.ts#readyMiningTool",
+      "parent/load",
+      "parent/steel"
+    ],
+    "steel": [
+      "control/dashboard-plan.ts#<module>",
+      "control/dashboard-task-catalog.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs",
+      "control/tasks/falador-steel-plan.ts#productionIronReserve",
+      "control/tasks/resolve-activity.ts#advanceBankedRequirement",
+      "control/tasks/smithing-iron.ts#<module>",
+      "control/tasks/smithing-iron.ts#ironOre,ironBar",
+      "control/tasks/smithing-iron.ts#smeltIronOre",
+      "control/tasks/smithing-iron.ts#smithingXpForLevel",
+      "control/tasks/supply-requirements.ts#<module>",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+      "control/tasks/supply-requirements.ts#readyMiningTool"
+    ],
+    "steel--cast": [
+      "control/dashboard-plan.ts#<module>",
+      "control/dashboard-task-catalog.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs",
+      "control/tasks/falador-steel-plan.ts#productionIronReserve",
+      "control/tasks/resolve-activity.ts#advanceBankedRequirement",
+      "control/tasks/smithing-iron.ts#<module>",
+      "control/tasks/smithing-iron.ts#ironOre,ironBar",
+      "control/tasks/smithing-iron.ts#smeltIronOre",
+      "control/tasks/smithing-iron.ts#smithingXpForLevel",
+      "control/tasks/supply-requirements.ts#<module>",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+      "control/tasks/supply-requirements.ts#readyMiningTool",
+      "parent/cast",
+      "parent/steel"
+    ],
+    "steel--deposit": [
+      "control/dashboard-plan.ts#<module>",
+      "control/dashboard-task-catalog.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs",
+      "control/tasks/falador-steel-plan.ts#productionIronReserve",
+      "control/tasks/resolve-activity.ts#advanceBankedRequirement",
+      "control/tasks/smithing-iron.ts#<module>",
+      "control/tasks/smithing-iron.ts#ironOre,ironBar",
+      "control/tasks/smithing-iron.ts#smeltIronOre",
+      "control/tasks/smithing-iron.ts#smithingXpForLevel",
+      "control/tasks/supply-requirements.ts#<module>",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+      "control/tasks/supply-requirements.ts#readyMiningTool",
+      "parent/deposit",
+      "parent/steel"
+    ],
+    "steel--steel": [
+      "control/dashboard-plan.ts#<module>",
+      "control/dashboard-task-catalog.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#<module>",
+      "control/tasks/falador-steel-cannonballs.ts#faladorSteelCannonballs",
+      "control/tasks/falador-steel-plan.ts#productionIronReserve",
+      "control/tasks/resolve-activity.ts#advanceBankedRequirement",
+      "control/tasks/smithing-iron.ts#<module>",
+      "control/tasks/smithing-iron.ts#ironOre,ironBar",
+      "control/tasks/smithing-iron.ts#smeltIronOre",
+      "control/tasks/smithing-iron.ts#smithingXpForLevel",
+      "control/tasks/supply-requirements.ts#<module>",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+      "control/tasks/supply-requirements.ts#readyMiningTool",
+      "parent/steel"
+    ]
+  }
+}

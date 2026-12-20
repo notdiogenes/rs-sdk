@@ -1,0 +1,82 @@
+{
+  "case": "replacement",
+  "tickMs": 100,
+  "melee": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 99,
+    "Hitpoints": 99
+  },
+  "seed": {
+    "position": {
+      "x": 3012,
+      "z": 3355,
+      "level": 0
+    },
+    "skills": {
+      "Smithing": 35,
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 3,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 2353,
+        "count": 1
+      }
+    ],
+    "equipment": [],
+    "varps": {
+      "0": 10
+    }
+  },
+  "plan": {
+    "step": "acquire",
+    "provider": "ammo-mould",
+    "deficits": [
+      {
+        "itemId": 4,
+        "carried": 0,
+        "banked": 0,
+        "missing": 1
+      }
+    ],
+    "prerequisites": []
+  },
+  "proof": {
+    "tick": 194,
+    "count": 1,
+    "visits": [
+      {
+        "event": "talk",
+        "tick": 194,
+        "notes": 1,
+        "moulds": 0
+      }
+    ],
+    "npc": 209
+  },
+  "loadTick": 331,
+  "reloaded": {
+    "bag": {
+      "2353": 1,
+      "4": 1
+    },
+    "worn": {},
+    "bank": {
+      "3": 1
+    },
+    "tile": [
+      3011,
+      3355,
+      0
+    ]
+  }
+}

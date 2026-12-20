@@ -80,3 +80,42 @@ test('distinguishes an absent shop row, zero stock, and a quote over the limit b
         expect(data.shopOpen).toBe(false);
     }
 });
+
+test('a purchase funds the current quote plus the parent reserve and leaves that reserve intact', async () => {
+    const { ctx, data, buys } = fixture(8);
+    data.coins = 3;
+    const targets: number[] = [];
+    const receipt = await buyShopSupply(ctx, merchant, () => 1, {
+        reserveCoins: 2, fund: async target => {
+            expect(data.shopOpen).toBe(false);
+            targets.push(target);
+            data.coins = target;
+        },
+    });
+    expect(targets).toEqual([4]);
+    expect(buys).toEqual([1]);
+    expect([receipt.coinsSpent, data.coins]).toEqual([2, 2]);
+    await expect(buyShopSupply(ctx, merchant, () => 1, { reserveCoins: -1 })).rejects.toThrow('Invalid shop coin reserve');
+});
+
+for (const first of ['coins', 'items']) {
+    test('a delayed shop receipt with ' + first + ' first never dispatches twice', async () => {
+        const { ctx, data } = fixture(4);
+        let purchases = 0, waits = 0;
+        Object.assign(ctx.bot, { async buyFromShop() {
+            purchases++;
+            if (first === 'coins') data.coins -= 2;
+            else data.arrows++;
+            return { success: false, message: 'late' };
+        } });
+        Object.assign(ctx.sdk, { async waitForCondition(ready: (s: unknown) => boolean) {
+            waits++;
+            expect(ready(ctx.sdk.getState())).toBe(false);
+            data.arrows = 1;
+            data.coins = 248;
+            expect(ready(ctx.sdk.getState())).toBe(true);
+        } });
+        expect(await buyShopSupply(ctx, merchant, () => 1 - data.arrows)).toMatchObject({ acquired: 1, coinsSpent: 2 });
+        expect([purchases, waits]).toEqual([1, 1]);
+    });
+}

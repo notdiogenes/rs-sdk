@@ -15,10 +15,10 @@ const catalog = { notes: new Map<number, number>(), stackable: new Set<number>()
 
 test('world lookup coalesces an in-flight roster read, normalizes names, and does not claim offline after failure', async () => {
     let calls = 0, now = 1000;
-    const reader = createPlayerLocationReader((async () => {
+    const reader = createPlayerLocationReader(async () => {
         calls++;
         return calls === 1 ? Response.json([pirate]) : new Response(null, { status: 503 });
-    }) as typeof fetch, 'https://example.test/playerpositions', () => now);
+    }, 'https://example.test/playerpositions', () => now);
     const [active, absent] = await Promise.all([reader.getPlayerLocation(' a PIRATE '), reader.getPlayerLocation('Other')]);
     assert.deepEqual(active, { status: 'online', sampledAt: 1000, position: pirate });
     assert.deepEqual(absent, { status: 'offline', sampledAt: 1000 });
@@ -29,7 +29,7 @@ test('world lookup coalesces an in-flight roster read, normalizes names, and doe
 });
 
 test('malformed world records return unknown instead of reporting a player offline', async () => {
-    const reader = createPlayerLocationReader((async () => Response.json([{ ...pirate, level: 9 }])) as typeof fetch);
+    const reader = createPlayerLocationReader(async () => Response.json([{ ...pirate, level: 9 }]));
     assert.deepEqual(await reader.getPlayerLocation(pirate.name), { status: 'unknown' });
 });
 

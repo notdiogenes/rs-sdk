@@ -1,3 +1,4 @@
+import { startRequirement, reobserveReward, confirmRequirement, failPointSource, type ResolverProgress } from './resolver-progress';
 import { randomUUID } from 'node:crypto';
 import { Database } from 'bun:sqlite';
 import { join } from 'node:path';
@@ -20,6 +21,7 @@ export type Plan = {
     elapsedMs: number;
     status: 'running' | 'paused' | 'blocked' | 'complete';
     work?: Work;
+    resolution?: ResolverProgress;
     message?: string;
     repeat?: PlanRepeat;
     routine?: RoutineLink;
@@ -228,6 +230,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             routine: link,
             revision: randomUUID(),
             elapsedMs: keepsActivity ? plan.elapsedMs : 0,
+            resolution: keepsActivity ? plan.resolution : undefined,
             finishBaselines: keepsActivity ? plan.finishBaselines : undefined,
             work: keepsActivity || status === 'running' ? plan.work : undefined,
             message: status === plan.status && steps[index] === plan.steps[plan.index] && sameRepeat ? plan.message : undefined,
@@ -335,6 +338,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             plan.cycleWorked = false;
             if (plan.repeat.type !== 'cycles' || plan.cycles < plan.repeat.cycles) next = 0;
         }
+        plan.resolution = undefined;
         plan.index = next;
         plan.elapsedMs = 0;
         plan.finishBaselines = undefined;
@@ -612,6 +616,12 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     if (step.finish.version && release && release.value.finishRulesVersion !== step.finish.version) {
                         throw new PlanConfigurationConflict('The activity release does not support this finish rule version. Review Activity updates.');
                     }
+                    if (snapshot?.player?.isDead || snapshot?.inGame === false) {
+                        setEvidenceWait(plan, 'Waiting for a living player before resolving prerequisites.');
+                        if (!backend.status().client) await backend.prepare(signal);
+                        await Bun.sleep(interval);
+                        continue;
+                    }
                     if (snapshot?.player) {
                         state = snapshot;
                         completionReason = repeatGoalReached(plan, state);
@@ -621,14 +631,19 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                             setEvidenceWait(plan, 'Checking the live bank total before starting the activity.');
                             const bank = await backend.readBank(signal);
                             const live = bank ?? await backend.observe();
-                            if (!live?.player) throw new Error('Waiting for fresh game state after checking the bank.');
+                            if (!live?.player || live.player.isDead || live.inGame === false || live.player.lifeId !== state.player?.lifeId) {
+                                throw new Error('Waiting for fresh game state after checking the bank.');
+                            }
                             evidence = live;
                         }
                         signal.throwIfAborted();
                         syncRoutine(plan);
                         if (step !== plan.steps[plan.index]) continue;
                         plan.finishBaselines = captureFinishBaselines({ ...step, inserted: false }, evidence, plan.finishBaselines);
-                        decision = (release?.value.evaluateStep ?? evaluateStep)(step, evidence, plan.elapsedMs, plan.finishBaselines);
+                        if (plan.resolution?.root !== step.task) plan.resolution = undefined;
+                        const resume = plan.resolution && reobserveReward(plan.resolution, evidence);
+                        decision = (release?.value.evaluateStep ?? evaluateStep)(step, evidence, plan.elapsedMs, plan.finishBaselines,
+                            plan.resolution?.failed.map(f => f.task), resume);
                     } else {
                         const continuation = nextLaunch?.continuation;
                         if (continuation?.step !== step) {
@@ -658,6 +673,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 let work = decision.work;
                 setEvidenceWait(plan);
                 plan.work = work;
+                if (work.inserted) plan.resolution = startRequirement(step, work, plan.resolution);
                 save(plan);
                 signal.throwIfAborted();
                 if (backend.status().task) throw new Error('Stop the current activity before running a plan.');
@@ -808,6 +824,10 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     }
                     const exit = status.lastTask;
                     if (done && safe && (done.condition.type !== 'complete' || successfulExit(work, status, runId))) {
+                        if (work.inserted && plan.resolution) {
+                            if (!work.pointRoute) confirmRequirement(plan.resolution, work.task, state);
+                            save(plan);
+                        }
                         if (!work.inserted) finishing = { step, completion: { verified: done, at: now, runId } };
                         completionReason = repeatDone;
                         break;
@@ -841,7 +861,12 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                                 break;
                             }
                             if (snapshot.tick === previousTick) continue;
-                            throw new Error(`${(release?.value.activity ?? activity)(work.task).label} exited with code ${exit.exitCode}.`);
+                            const reason = `${(release?.value.activity ?? activity)(work.task).label} exited with code ${exit.exitCode}.`;
+                            if (plan.resolution && failPointSource(plan.resolution, work, state, reason)) {
+                                save(plan);
+                                break;
+                            }
+                            throw new Error(reason);
                         }
                         if (exit?.name === work.task && exit.exitCode === 0) {
                             if (exit.completion && isSupplyFinishType(exit.completion) && !finishConditionOf(work.finish, exit.completion)) {
@@ -1001,6 +1026,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             proposed.cycles = undefined;
             proposed.repeatElapsedMs = undefined;
             proposed.cycleWorked = nextRepeat && job?.backend?.status().task ? true : undefined;
+            proposed.resolution = undefined;
             proposed.lastFinished = undefined;
         }
         if (current?.task !== revised?.task) {

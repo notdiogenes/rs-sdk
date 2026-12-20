@@ -5,7 +5,7 @@ import type { BotWorldState } from '../../sdk/types';
 import { bankLocations, place, type NamedTile } from '../bank-locations';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { reportBankStockTarget } from './bank-stock';
-import { planFaladorBatch } from './falador-steel-plan';
+import { planProductionBatch, productionLevels, productionOutput, type Product } from '../../sdk/production';
 import { ensureFaladorSupplies } from './falador-supplies';
 import { eligibleMiningPickaxes } from './supply-requirements';
 import { resolveItemSupply } from './supply-sources';
@@ -15,7 +15,6 @@ const bank = bankLocations.falador;
 const furnace = { ...place('Falador furnace', 2975, 3368), id: 2781 };
 const iron = 440, coal = 453, steel = 2353, mould = 4, notes = 3, balls = 2;
 type Stock = Record<number, number>;
-type Product = 'steel' | 'cannonballs';
 type Action = 'steel' | 'cast';
 
 function stock(items: readonly { id: number; count: number }[]): Stock {
@@ -224,7 +223,7 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
         throw new Error('Choose a bank target between 1 and 100,000.');
     }
     const { sdk, bot } = ctx;
-    const output = product === 'steel' ? steel : balls;
+    const output = productionOutput[product];
     const stopCount = Number(process.env.RS_BENCH_STOP_COUNT ?? 1);
     if (stopCount !== 1 && stopCount !== 2) throw new Error('Expected one or two furnace steps.');
     let steelSteps = 0, castSteps = 0;
@@ -239,7 +238,7 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
             const entry = live(ctx);
             life = entry.player.lifeId;
             const resume = target === undefined && near(entry, furnace, 2) && !entry.bank.isOpen;
-            const carried = resume ? planFaladorBatch({ product, inventory: stock(entry.inventory), bank: {} }) : undefined;
+            const carried = resume ? planProductionBatch({ product, inventory: stock(entry.inventory), bank: {} }) : undefined;
             auditEvent('decision', 'falador-resume', {
                 product, target, lifeId: life, state: auditEnabled && auditState(entry),
                 step: carried?.count ? (carried.kind === 'cast' ? 'cast' : 'steel') : 'bank',
@@ -255,7 +254,7 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
                 if (pendingDeposit !== undefined && (initial.bank[output] !== pendingDeposit || initial.inventory[output])) {
                     pendingDeposit = undefined;
                 }
-                batch = planFaladorBatch({ product, target, ...initial });
+                batch = planProductionBatch({ product, target, ...initial });
                 // Preserve tools the next source actually needs. A successful replan
                 // deposits them again before loading a full batch.
                 if (target !== undefined && batch.reason) {
@@ -283,12 +282,10 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
                 const banked = confirmed[output] ?? 0;
                 const complete = target !== undefined && banked >= target;
                 const exhausted = batch.kind === 'blocked' && batch.reason === 'exhausted';
-                if (!complete && target !== undefined && batch.reason) {
-                    requireSmithing(ctx, product === 'steel' ? 30 : 35);
-                    if (await ensureFaladorSupplies(ctx, { product, target, reason: batch.reason, checkpoint })) {
-                        live(ctx, life);
-                        continue;
-                    }
+                if (!complete && target !== undefined && await ensureFaladorSupplies(ctx,
+                    { product, target, returnTo: bank, checkpoint })) {
+                    live(ctx, life);
+                    continue;
                 }
                 if (complete || batch.kind === 'blocked' || batch.kind === 'finish') {
                     if (complete && !creditedDeposit && !(entry.bank.isOpen && near(entry, bank, 4))) {
@@ -307,7 +304,7 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
                     if (target !== undefined) reportBankStockTarget(banked, target, { item: output });
                     return;
                 }
-                requireSmithing(ctx, product === 'steel' ? 30 : 35);
+                requireSmithing(ctx, productionLevels[product]);
                 await loadBatch(ctx, life, batch.load);
                 const remaining = atBank(ctx, life).bank;
                 await requireAction(bot.closeBank());
@@ -315,7 +312,7 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
                 if (process.env.RS_BENCH_STOP === 'load') return;
                 await checkpoint?.();
             } else {
-                requireSmithing(ctx, product === 'steel' ? 30 : 35);
+                requireSmithing(ctx, productionLevels[product]);
             }
             if (batch.kind !== 'cast') {
                 for (let i = 0; i < batch.count; i++) {

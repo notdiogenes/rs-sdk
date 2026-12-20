@@ -1,0 +1,3087 @@
+{
+  "issue": 216,
+  "dateET": "2026-12-19",
+  "scope": "Disposable-world checks only. No fresh gate credit. Replays used the indicated working files before commit.",
+  "revision": "3d665c0c443050d7ee4237254626ac5000b5f013",
+  "before": "b4d1006db33657ad0fa142b438b20b789b7d6d9a",
+  "bun": "1.3.14",
+  "tests": {
+    "focused": 76,
+    "selectedDashboard": 2,
+    "broaderPassed": 172,
+    "broaderFailed": 1,
+    "alsoFailedOnBaseline": "advances opted-in Runecraft steps on verified exhaustion while preserving the target and live task",
+    "typecheck": [
+      "control/bench/projects/falador-steel-cannonballs/navigation-stairs.ts(24,52) TS7006",
+      "control/bench/projects/falador-steel-cannonballs/navigation-stairs.ts(33,48) TS7006",
+      "control/bench/projects/falador-steel-cannonballs/navigation-stairs.ts(34,43) TS7006",
+      "control/bench/projects/falador-steel-cannonballs/navigation-stairs.ts(38,12) TS7006",
+      "control/manual-recipient-trade.test.ts(18,47) TS2352",
+      "control/manual-recipient-trade.test.ts(32,47) TS2352",
+      "sdk/navgrid/travel-executor.ts(193,76) TS2345"
+    ],
+    "broaderCommand": "bun test control/requirements.test.ts control/mining-service.test.ts control/tasks/gather-ore.test.ts control/tasks/supply-*.test.ts control/tasks/mithril-smithing-training.test.ts control/tasks/falador-*.test.ts control/tasks/quests/dwarf-cannon.test.ts control/dashboard-activity-compatibility.test.ts control/dashboard-plan.test.ts",
+    "typecheckCommand": "node --max-old-space-size=6100 node_modules/typescript/bin/tsc --noEmit"
+  },
+  "impact": {
+    "cast": {
+      "status": "recheck",
+      "changed": [
+        "control/tasks/gather-ore.ts#gatherOre",
+        "control/tasks/mine-resources.ts#mineResources",
+        "control/tasks/supply-requirements.ts#<module>",
+        "control/tasks/supply-requirements.ts#ensureSupply",
+        "control/tasks/supply-requirements.ts#gatherSteelDeficit"
+      ]
+    },
+    "cast--cast": {
+      "status": "recheck",
+      "changed": [
+        "control/tasks/gather-ore.ts#gatherOre",
+        "control/tasks/mine-resources.ts#mineResources",
+        "control/tasks/supply-requirements.ts#<module>",
+        "control/tasks/supply-requirements.ts#ensureSupply",
+        "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+        "parent/cast"
+      ]
+    },
+    "cast--deposit": {
+      "status": "recheck",
+      "changed": [
+        "control/tasks/gather-ore.ts#gatherOre",
+        "control/tasks/mine-resources.ts#mineResources",
+        "control/tasks/supply-requirements.ts#<module>",
+        "control/tasks/supply-requirements.ts#ensureSupply",
+        "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+        "parent/cast",
+        "parent/deposit"
+      ]
+    },
+    "deposit": {
+      "status": "recheck",
+      "changed": [
+        "control/tasks/gather-ore.ts#gatherOre",
+        "control/tasks/mine-resources.ts#mineResources",
+        "control/tasks/supply-requirements.ts#<module>",
+        "control/tasks/supply-requirements.ts#ensureSupply",
+        "control/tasks/supply-requirements.ts#gatherSteelDeficit"
+      ]
+    },
+    "deposit--finish": {
+      "status": "recheck",
+      "changed": [
+        "control/tasks/gather-ore.ts#gatherOre",
+        "control/tasks/mine-resources.ts#mineResources",
+        "control/tasks/supply-requirements.ts#<module>",
+        "control/tasks/supply-requirements.ts#ensureSupply",
+        "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+        "parent/deposit",
+        "parent/finish"
+      ]
+    },
+    "deposit--load": {
+      "status": "recheck",
+      "changed": [
+        "control/tasks/gather-ore.ts#gatherOre",
+        "control/tasks/mine-resources.ts#mineResources",
+        "control/tasks/supply-requirements.ts#<module>",
+        "control/tasks/supply-requirements.ts#ensureSupply",
+        "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+        "parent/deposit",
+        "parent/load"
+      ]
+    },
+    "finish": {
+      "status": "recheck",
+      "changed": [
+        "control/tasks/gather-ore.ts#gatherOre",
+        "control/tasks/mine-resources.ts#mineResources",
+        "control/tasks/supply-requirements.ts#<module>",
+        "control/tasks/supply-requirements.ts#ensureSupply",
+        "control/tasks/supply-requirements.ts#gatherSteelDeficit"
+      ]
+    },
+    "load": {
+      "status": "recheck",
+      "changed": [
+        "control/tasks/gather-ore.ts#gatherOre",
+        "control/tasks/mine-resources.ts#mineResources",
+        "control/tasks/supply-requirements.ts#<module>",
+        "control/tasks/supply-requirements.ts#ensureSupply",
+        "control/tasks/supply-requirements.ts#gatherSteelDeficit"
+      ]
+    },
+    "load--cast": {
+      "status": "recheck",
+      "changed": [
+        "control/tasks/gather-ore.ts#gatherOre",
+        "control/tasks/mine-resources.ts#mineResources",
+        "control/tasks/supply-requirements.ts#<module>",
+        "control/tasks/supply-requirements.ts#ensureSupply",
+        "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+        "parent/cast",
+        "parent/load"
+      ]
+    },
+    "load--finish": {
+      "status": "recheck",
+      "changed": [
+        "control/tasks/gather-ore.ts#gatherOre",
+        "control/tasks/mine-resources.ts#mineResources",
+        "control/tasks/supply-requirements.ts#<module>",
+        "control/tasks/supply-requirements.ts#ensureSupply",
+        "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+        "parent/finish",
+        "parent/load"
+      ]
+    },
+    "load--steel": {
+      "status": "recheck",
+      "changed": [
+        "control/tasks/gather-ore.ts#gatherOre",
+        "control/tasks/mine-resources.ts#mineResources",
+        "control/tasks/supply-requirements.ts#<module>",
+        "control/tasks/supply-requirements.ts#ensureSupply",
+        "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+        "parent/load",
+        "parent/steel"
+      ]
+    },
+    "steel": {
+      "status": "recheck",
+      "changed": [
+        "control/tasks/gather-ore.ts#gatherOre",
+        "control/tasks/mine-resources.ts#mineResources",
+        "control/tasks/supply-requirements.ts#<module>",
+        "control/tasks/supply-requirements.ts#ensureSupply",
+        "control/tasks/supply-requirements.ts#gatherSteelDeficit"
+      ]
+    },
+    "steel--cast": {
+      "status": "recheck",
+      "changed": [
+        "control/tasks/gather-ore.ts#gatherOre",
+        "control/tasks/mine-resources.ts#mineResources",
+        "control/tasks/supply-requirements.ts#<module>",
+        "control/tasks/supply-requirements.ts#ensureSupply",
+        "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+        "parent/cast",
+        "parent/steel"
+      ]
+    },
+    "steel--deposit": {
+      "status": "recheck",
+      "changed": [
+        "control/tasks/gather-ore.ts#gatherOre",
+        "control/tasks/mine-resources.ts#mineResources",
+        "control/tasks/supply-requirements.ts#<module>",
+        "control/tasks/supply-requirements.ts#ensureSupply",
+        "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+        "parent/deposit",
+        "parent/steel"
+      ]
+    },
+    "steel--steel": {
+      "status": "recheck",
+      "changed": [
+        "control/tasks/gather-ore.ts#gatherOre",
+        "control/tasks/mine-resources.ts#mineResources",
+        "control/tasks/supply-requirements.ts#<module>",
+        "control/tasks/supply-requirements.ts#ensureSupply",
+        "control/tasks/supply-requirements.ts#gatherSteelDeficit",
+        "parent/steel"
+      ]
+    }
+  },
+  "snapshotAddition": "server/content/pack/obj.pack",
+  "loadReplays": [
+    {
+      "cohort": "load",
+      "campaignSeed": 216,
+      "caseDigest": "61a8d025ae40a4c6da9c87c44a10b8a609363e71c074628c8cb026051084a7e4",
+      "gameVersion": {
+        "revision": 289
+      },
+      "startedAt": "2026-12-20T02:12:38.317063+00:00",
+      "finishedAt": "2026-12-20T02:14:39.786485+00:00",
+      "saveSha256": "9f4cc48cb4e337f8b891c5208f9d433f1e5e893be7fe32797275d40d50a721f3",
+      "checkpointSaveSha256": "cc57e132ab5c9544678b50b8512eb295f06385931dde737ad351ec6a93837f9b",
+      "outcome": "pass",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "bag": {
+            "2353": 1,
+            "4": 1
+          },
+          "worn": {},
+          "bank": {
+            "3": 1
+          },
+          "tile": [
+            3011,
+            3355,
+            0
+          ]
+        }
+      },
+      "candidate": "b4d1006db33657ad0fa142b438b20b789b7d6d9a",
+      "receiptSHA256": "c981d2e95639a3b0e8663eaf42b5f86ed8bf84132578d411ce1950c64a79eb97",
+      "gate": "replay",
+      "freshGatePasses": 0,
+      "fixture": {
+        "id": "item-4-replacement",
+        "outcome": "pass",
+        "fixture": {
+          "start": "bank",
+          "product": "cannonballs",
+          "inventory": {
+            "3": 1
+          },
+          "bank": {
+            "2353": 1
+          },
+          "expected": [
+            {
+              "bag": {
+                "2353": 1,
+                "4": 1
+              },
+              "bank": {
+                "3": 1
+              }
+            }
+          ],
+          "target": 4,
+          "varps": {
+            "0": 10
+          },
+          "group": "dialogue"
+        },
+        "scenarios": [
+          "I02"
+        ],
+        "checks": [
+          "handoff-1",
+          "source-replacement",
+          "required-items",
+          "acquisition"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "supplyTarget": {
+          "id": 4,
+          "count": 1,
+          "source": "replacement"
+        },
+        "values": {},
+        "seed": 11090461084878,
+        "steps": [
+          "load"
+        ]
+      },
+      "scopeDigest": "5d3275d7b61d3a5e5e30648711262cc219a7fe47ce52e920fa0d5db7d5b83472",
+      "checks": {
+        "handoff-1": {
+          "tile": [
+            3011,
+            3355,
+            0
+          ],
+          "lifeId": 1,
+          "bag": {
+            "4": 1,
+            "2353": 1
+          },
+          "bank": {
+            "3": 1
+          }
+        },
+        "source-replacement": {
+          "kind": "milestone",
+          "name": "falador-source",
+          "id": 4,
+          "itemId": 4,
+          "source": "replacement",
+          "count": 1,
+          "tick": 141,
+          "lifeId": 1,
+          "tile": [
+            3013,
+            3453,
+            0
+          ]
+        },
+        "acquisition": {
+          "tick": 131,
+          "count": 1,
+          "visits": [
+            {
+              "event": "talk",
+              "tick": 131,
+              "notes": 1,
+              "moulds": 0
+            }
+          ],
+          "npc": 209
+        },
+        "required-items": {
+          "id": 4,
+          "count": 1
+        }
+      },
+      "exits": [
+        {
+          "log": "task.log",
+          "code": 0
+        },
+        {
+          "log": "logout.log",
+          "code": 0
+        }
+      ],
+      "seconds": 121.47
+    },
+    {
+      "cohort": "load",
+      "campaignSeed": 216,
+      "caseDigest": "3d067af88855299eedad3e13c514fd45ac7be27bb637b1c49c53e979372e8ced",
+      "gameVersion": {
+        "revision": 289
+      },
+      "startedAt": "2026-12-20T02:12:37.034997+00:00",
+      "finishedAt": "2026-12-20T02:14:38.739808+00:00",
+      "saveSha256": "923bbdafb26caa756b15fd8723c9ab6ca081a986e3fd31ad2ae5f7b6d6ded713",
+      "checkpointSaveSha256": "fd788b1df2710ae31dd828a58394ddc69f0fb62bd124f1e43eda2b711ceb3fb0",
+      "outcome": "pass",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "bag": {
+            "4": 1,
+            "2353": 1
+          },
+          "worn": {},
+          "bank": {},
+          "tile": [
+            3011,
+            3355,
+            0
+          ]
+        }
+      },
+      "candidate": "b4d1006db33657ad0fa142b438b20b789b7d6d9a",
+      "receiptSHA256": "4a28a4e8af73daf03e2910211e392a1140b9c5fb27653dda1172cfabf72dd8ba",
+      "gate": "replay",
+      "freshGatePasses": 0,
+      "fixture": {
+        "id": "item-4-shop",
+        "outcome": "pass",
+        "fixture": {
+          "start": "bank",
+          "product": "cannonballs",
+          "inventory": {},
+          "bank": {
+            "2353": 1,
+            "995": 1
+          },
+          "expected": [
+            {
+              "bag": {
+                "2353": 1,
+                "4": 1
+              },
+              "bank": {}
+            }
+          ],
+          "target": 4,
+          "varps": {
+            "0": 11
+          },
+          "group": "contention"
+        },
+        "scenarios": [
+          "I02"
+        ],
+        "checks": [
+          "handoff-1",
+          "source-shop",
+          "required-items",
+          "acquisition"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "supplyTarget": {
+          "id": 4,
+          "count": 1,
+          "source": "shop"
+        },
+        "values": {},
+        "seed": 81237077989307,
+        "steps": [
+          "load"
+        ]
+      },
+      "scopeDigest": "5d3275d7b61d3a5e5e30648711262cc219a7fe47ce52e920fa0d5db7d5b83472",
+      "checks": {
+        "handoff-1": {
+          "tile": [
+            3011,
+            3355,
+            0
+          ],
+          "lifeId": 1,
+          "bag": {
+            "4": 1,
+            "2353": 1
+          },
+          "bank": {}
+        },
+        "source-shop": {
+          "kind": "milestone",
+          "name": "falador-source",
+          "id": 4,
+          "itemId": 4,
+          "source": "shop",
+          "count": 1,
+          "tick": 136,
+          "lifeId": 1,
+          "tile": [
+            3012,
+            3454,
+            0
+          ]
+        },
+        "acquisition": {
+          "npc": 209,
+          "coinsSpent": 1,
+          "bought": 4,
+          "clickTick": 132,
+          "tick": 134,
+          "coinsAtShop": 1,
+          "quoteTick": 132
+        },
+        "required-items": {
+          "id": 4,
+          "count": 1
+        }
+      },
+      "exits": [
+        {
+          "log": "task.log",
+          "code": 0
+        },
+        {
+          "log": "logout.log",
+          "code": 0
+        }
+      ],
+      "seconds": 121.7
+    },
+    {
+      "cohort": "load",
+      "campaignSeed": 216,
+      "caseDigest": "1f0e931f5754d6917cdd203188883ae2e8be97516b32961417c4bca7e2aacddd",
+      "gameVersion": {
+        "revision": 289
+      },
+      "startedAt": "2026-12-20T02:19:22.492179+00:00",
+      "finishedAt": "2026-12-20T02:21:23.127168+00:00",
+      "saveSha256": "2457dc7fd40bbf808b5c248dbd6883b7b9ea4dfa02b54cf7de0f4aa4c533c259",
+      "checkpointSaveSha256": "81fa6dc37f795b9e662f35a4411049bc1403635976d8c1ca1aa22d664debac09",
+      "outcome": "pass",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "bag": {
+            "2353": 1,
+            "4": 1
+          },
+          "worn": {},
+          "bank": {
+            "3": 1
+          },
+          "tile": [
+            3011,
+            3355,
+            0
+          ]
+        }
+      },
+      "candidate": "41b2456a451a1684d2c2b766626e4df802541441",
+      "receiptSHA256": "a84555334af16a5ba8d72c478874bfe3b2ca01afa1882a70c9a78d37c8f333f9",
+      "gate": "replay",
+      "freshGatePasses": 0,
+      "fixture": {
+        "id": "item-4-replacement",
+        "outcome": "pass",
+        "fixture": {
+          "start": "bank",
+          "product": "cannonballs",
+          "inventory": {
+            "3": 1
+          },
+          "bank": {
+            "2353": 1
+          },
+          "expected": [
+            {
+              "bag": {
+                "2353": 1,
+                "4": 1
+              },
+              "bank": {
+                "3": 1
+              }
+            }
+          ],
+          "target": 4,
+          "varps": {
+            "0": 10
+          },
+          "group": "dialogue"
+        },
+        "scenarios": [
+          "I02"
+        ],
+        "checks": [
+          "handoff-1",
+          "source-replacement",
+          "required-items",
+          "acquisition"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "supplyTarget": {
+          "id": 4,
+          "count": 1,
+          "source": "replacement"
+        },
+        "values": {},
+        "seed": 11090461084878,
+        "steps": [
+          "load"
+        ]
+      },
+      "scopeDigest": "e0f94a0f0f93ac29b238adc986e7f3c52bf24a7fede77a41d1143116a0bd571f",
+      "checks": {
+        "handoff-1": {
+          "tile": [
+            3011,
+            3355,
+            0
+          ],
+          "lifeId": 1,
+          "bag": {
+            "4": 1,
+            "2353": 1
+          },
+          "bank": {
+            "3": 1
+          }
+        },
+        "source-replacement": {
+          "kind": "milestone",
+          "name": "falador-source",
+          "id": 4,
+          "itemId": 4,
+          "source": "replacement",
+          "count": 1,
+          "tick": 146,
+          "lifeId": 1,
+          "tile": [
+            3012,
+            3453,
+            0
+          ]
+        },
+        "acquisition": {
+          "tick": 136,
+          "count": 1,
+          "visits": [
+            {
+              "event": "talk",
+              "tick": 136,
+              "notes": 1,
+              "moulds": 0
+            }
+          ],
+          "npc": 209
+        },
+        "required-items": {
+          "id": 4,
+          "count": 1
+        }
+      },
+      "exits": [
+        {
+          "log": "task.log",
+          "code": 0
+        },
+        {
+          "log": "logout.log",
+          "code": 0
+        }
+      ],
+      "seconds": 120.63
+    },
+    {
+      "cohort": "load",
+      "campaignSeed": 216,
+      "caseDigest": "1e2a3e46e1b64fa6b93d47222b4da962f985df8ae9965b7c78458fd959710153",
+      "gameVersion": {
+        "revision": 289
+      },
+      "startedAt": "2026-12-20T02:19:21.898540+00:00",
+      "finishedAt": "2026-12-20T02:21:16.122624+00:00",
+      "saveSha256": "bd170c19033c8b78e2c3a12efe2007cc9128eb69fb4dcedf1422563ec50a5d29",
+      "checkpointSaveSha256": "4c6ff5048c333193ab82ff6a28701478c619fe3d67e93e19eb16d40013f8c5f6",
+      "outcome": "pass",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "bag": {
+            "4": 1,
+            "2353": 1
+          },
+          "worn": {},
+          "bank": {},
+          "tile": [
+            3011,
+            3355,
+            0
+          ]
+        }
+      },
+      "candidate": "41b2456a451a1684d2c2b766626e4df802541441",
+      "receiptSHA256": "4e41b37cc75bf73e5ace4605893fd11861e123c1d47dfbc544300f7767d478e2",
+      "gate": "replay",
+      "freshGatePasses": 0,
+      "fixture": {
+        "id": "item-4-shop",
+        "outcome": "pass",
+        "fixture": {
+          "start": "bank",
+          "product": "cannonballs",
+          "inventory": {},
+          "bank": {
+            "2353": 1,
+            "995": 1
+          },
+          "expected": [
+            {
+              "bag": {
+                "2353": 1,
+                "4": 1
+              },
+              "bank": {}
+            }
+          ],
+          "target": 4,
+          "varps": {
+            "0": 11
+          },
+          "group": "contention"
+        },
+        "scenarios": [
+          "I02"
+        ],
+        "checks": [
+          "handoff-1",
+          "source-shop",
+          "required-items",
+          "acquisition"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "supplyTarget": {
+          "id": 4,
+          "count": 1,
+          "source": "shop"
+        },
+        "values": {},
+        "seed": 81237077989307,
+        "steps": [
+          "load"
+        ]
+      },
+      "scopeDigest": "e0f94a0f0f93ac29b238adc986e7f3c52bf24a7fede77a41d1143116a0bd571f",
+      "checks": {
+        "handoff-1": {
+          "tile": [
+            3011,
+            3355,
+            0
+          ],
+          "lifeId": 1,
+          "bag": {
+            "4": 1,
+            "2353": 1
+          },
+          "bank": {}
+        },
+        "source-shop": {
+          "kind": "milestone",
+          "name": "falador-source",
+          "id": 4,
+          "itemId": 4,
+          "source": "shop",
+          "count": 1,
+          "tick": 138,
+          "lifeId": 1,
+          "tile": [
+            3012,
+            3453,
+            0
+          ]
+        },
+        "acquisition": {
+          "npc": 209,
+          "coinsSpent": 1,
+          "bought": 4,
+          "clickTick": 134,
+          "tick": 136,
+          "coinsAtShop": 1,
+          "quoteTick": 134
+        },
+        "required-items": {
+          "id": 4,
+          "count": 1
+        }
+      },
+      "exits": [
+        {
+          "log": "task.log",
+          "code": 0
+        },
+        {
+          "log": "logout.log",
+          "code": 0
+        }
+      ],
+      "seconds": 114.22
+    },
+    {
+      "cohort": "load",
+      "campaignSeed": 216,
+      "caseDigest": "bc1eb824826ea3427838f90d0aba14c311fd7464f5bac042705d6b3915f27d28",
+      "gameVersion": {
+        "revision": 289
+      },
+      "startedAt": "2026-12-20T02:27:38.966801+00:00",
+      "finishedAt": "2026-12-20T02:29:42.339025+00:00",
+      "saveSha256": "58771d178f8233cbd858d495f9a92be39520956649ad4cb2d10bb973aac6a9d6",
+      "checkpointSaveSha256": "8d9b2fba2d21498ece6a26f374100f5d9ef04e23d4850dece68c0098cc803f46",
+      "outcome": "pass",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "bag": {
+            "2353": 1,
+            "4": 1
+          },
+          "worn": {},
+          "bank": {
+            "3": 1
+          },
+          "tile": [
+            3011,
+            3355,
+            0
+          ]
+        }
+      },
+      "candidate": "3d665c0c443050d7ee4237254626ac5000b5f013",
+      "receiptSHA256": "26584fea6370cc8c952aa85061ad9fbde5266c655bd4a3e40d9cf271b2a23090",
+      "gate": "replay",
+      "freshGatePasses": 0,
+      "fixture": {
+        "id": "item-4-replacement",
+        "outcome": "pass",
+        "fixture": {
+          "start": "bank",
+          "product": "cannonballs",
+          "inventory": {
+            "3": 1
+          },
+          "bank": {
+            "2353": 1
+          },
+          "expected": [
+            {
+              "bag": {
+                "2353": 1,
+                "4": 1
+              },
+              "bank": {
+                "3": 1
+              }
+            }
+          ],
+          "target": 4,
+          "varps": {
+            "0": 10
+          },
+          "group": "dialogue"
+        },
+        "scenarios": [
+          "I02"
+        ],
+        "checks": [
+          "handoff-1",
+          "source-replacement",
+          "required-items",
+          "acquisition"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "supplyTarget": {
+          "id": 4,
+          "count": 1,
+          "source": "replacement"
+        },
+        "values": {},
+        "seed": 11090461084878,
+        "steps": [
+          "load"
+        ]
+      },
+      "scopeDigest": "05d067fdb7ff85226a5c60f04b79c63ca94c2069ca5b7cc15509da613848625d",
+      "checks": {
+        "handoff-1": {
+          "tile": [
+            3011,
+            3355,
+            0
+          ],
+          "lifeId": 1,
+          "bag": {
+            "4": 1,
+            "2353": 1
+          },
+          "bank": {
+            "3": 1
+          }
+        },
+        "source-replacement": {
+          "kind": "milestone",
+          "name": "falador-source",
+          "id": 4,
+          "itemId": 4,
+          "source": "replacement",
+          "count": 1,
+          "tick": 147,
+          "lifeId": 1,
+          "tile": [
+            3013,
+            3454,
+            0
+          ]
+        },
+        "acquisition": {
+          "tick": 137,
+          "count": 1,
+          "visits": [
+            {
+              "event": "talk",
+              "tick": 137,
+              "notes": 1,
+              "moulds": 0
+            }
+          ],
+          "npc": 209
+        },
+        "required-items": {
+          "id": 4,
+          "count": 1
+        }
+      },
+      "exits": [
+        {
+          "log": "task.log",
+          "code": 0
+        },
+        {
+          "log": "logout.log",
+          "code": 0
+        }
+      ],
+      "seconds": 123.37
+    },
+    {
+      "cohort": "load",
+      "campaignSeed": 216,
+      "caseDigest": "20e153d305c19fc58ecb28851a5bc4ec42aa0c978071ab6cf0aed1d8f50c1c0e",
+      "gameVersion": {
+        "revision": 289
+      },
+      "startedAt": "2026-12-20T02:27:35.906832+00:00",
+      "finishedAt": "2026-12-20T02:29:38.470346+00:00",
+      "saveSha256": "618f18f50f2f154af87776a28f57ed31dd47b05ac406e1eec4940fb07de60ce4",
+      "checkpointSaveSha256": "ac937d196d0cfd2a92bce42f203fe748ca1cbd2bbdffc543b3fc5fe167e3329d",
+      "outcome": "pass",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "bag": {
+            "4": 1,
+            "2353": 1
+          },
+          "worn": {},
+          "bank": {},
+          "tile": [
+            3011,
+            3355,
+            0
+          ]
+        }
+      },
+      "candidate": "3d665c0c443050d7ee4237254626ac5000b5f013",
+      "receiptSHA256": "1089908869d9030bdf0ea49fa84054c3bd719d405ea3f676c3dc937dcbff785d",
+      "gate": "replay",
+      "freshGatePasses": 0,
+      "fixture": {
+        "id": "item-4-shop",
+        "outcome": "pass",
+        "fixture": {
+          "start": "bank",
+          "product": "cannonballs",
+          "inventory": {},
+          "bank": {
+            "2353": 1,
+            "995": 1
+          },
+          "expected": [
+            {
+              "bag": {
+                "2353": 1,
+                "4": 1
+              },
+              "bank": {}
+            }
+          ],
+          "target": 4,
+          "varps": {
+            "0": 11
+          },
+          "group": "contention"
+        },
+        "scenarios": [
+          "I02"
+        ],
+        "checks": [
+          "handoff-1",
+          "source-shop",
+          "required-items",
+          "acquisition"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "supplyTarget": {
+          "id": 4,
+          "count": 1,
+          "source": "shop"
+        },
+        "values": {},
+        "seed": 81237077989307,
+        "steps": [
+          "load"
+        ]
+      },
+      "scopeDigest": "05d067fdb7ff85226a5c60f04b79c63ca94c2069ca5b7cc15509da613848625d",
+      "checks": {
+        "handoff-1": {
+          "tile": [
+            3011,
+            3355,
+            0
+          ],
+          "lifeId": 1,
+          "bag": {
+            "4": 1,
+            "2353": 1
+          },
+          "bank": {}
+        },
+        "source-shop": {
+          "kind": "milestone",
+          "name": "falador-source",
+          "id": 4,
+          "itemId": 4,
+          "source": "shop",
+          "count": 1,
+          "tick": 138,
+          "lifeId": 1,
+          "tile": [
+            3012,
+            3453,
+            0
+          ]
+        },
+        "acquisition": {
+          "npc": 209,
+          "coinsSpent": 1,
+          "bought": 4,
+          "clickTick": 134,
+          "tick": 136,
+          "coinsAtShop": 1,
+          "quoteTick": 134
+        },
+        "required-items": {
+          "id": 4,
+          "count": 1
+        }
+      },
+      "exits": [
+        {
+          "log": "task.log",
+          "code": 0
+        },
+        {
+          "log": "logout.log",
+          "code": 0
+        }
+      ],
+      "seconds": 122.56
+    }
+  ],
+  "controllerProbes": {
+    "mould-resume": {
+      "source": "b4d1006db33657ad0fa142b438b20b789b7d6d9a",
+      "probeSHA256": "8240b31fafbb6e7364d298879addc024d0588a89fabc48c15e35449acec128a6",
+      "seed": {
+        "position": {
+          "x": 3012,
+          "z": 3355,
+          "level": 0
+        },
+        "skills": {
+          "Smithing": 35,
+          "Hitpoints": 60,
+          "Defence": 60,
+          "Attack": 60,
+          "Strength": 60
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 2353,
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "varps": {
+          "0": 1,
+          "1": 2016
+        }
+      },
+      "target": 4,
+      "started": 1797732787.7061672,
+      "outcome": "pass",
+      "version": {
+        "revision": 289
+      },
+      "task.log": {
+        "phases": [
+          "report-railings",
+          "watchtower"
+        ],
+        "journal": [
+          "I have spoken to the Commander, he recruited me into the Black Guard and asked me to help the dwarves. I have repaired all the broken railings, I should report back to the Commander.",
+          "I have spoken to the Commander, he recruited me into the Black Guard and asked me to help the dwarves. I have repaired all the broken railings, The Commander has asked me to check up on his guards at the watchtower to the South of his camp."
+        ],
+        "tile": [
+          2570,
+          3463,
+          0
+        ],
+        "tick": 449,
+        "plannedStop": 143,
+        "auditSHA256": "aa00113bcf6e37ea9c20469d5c3c0b4b6dce317a9019bc8a8f7be60315b77ab0"
+      },
+      "saved": {
+        "bank": {
+          "2353": 1
+        },
+        "bag": {},
+        "tile": [
+          2570,
+          3460,
+          0
+        ],
+        "sha256": "9a5820441a9d58b6e772db8e7bca93c10b11942dac134c65557fcc85654f5a71"
+      },
+      "resume.log": {
+        "phases": [
+          "watchtower"
+        ],
+        "journal": [
+          "I have spoken to the Commander, he recruited me into the Black Guard and asked me to help the dwarves. I have repaired all the broken railings, The Commander has asked me to check up on his guards at the watchtower to the South of his camp."
+        ],
+        "tile": [
+          3011,
+          3355,
+          0
+        ],
+        "tick": 407,
+        "plannedStop": 143,
+        "auditSHA256": "7e0a793e3f53854a086ac0495e3a8f68a378c6b62d8ca7ede723e2148c2f8aea"
+      },
+      "finished": 1797733141.603095
+    },
+    "fresh-mining": {
+      "case": "fresh-mining",
+      "version": {
+        "revision": 289
+      },
+      "bag": {
+        "1265": 1
+      },
+      "worn": {},
+      "bank": {
+        "436": 3
+      },
+      "providers": [],
+      "furnace": [],
+      "before": [
+        {
+          "name": "Smithing",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        },
+        {
+          "name": "Mining",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        }
+      ],
+      "after": [
+        {
+          "name": "Smithing",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        },
+        {
+          "name": "Mining",
+          "level": 12,
+          "baseLevel": 12,
+          "experience": 1312
+        }
+      ],
+      "audit": [
+        {
+          "kind": "milestone",
+          "name": "mining-bank-target-progress",
+          "banked": 0,
+          "remaining": 3,
+          "target": 3,
+          "resource": "copper"
+        },
+        {
+          "kind": "intent",
+          "name": "requirement-source-outcome",
+          "before": {
+            "tick": 245,
+            "revision": 299,
+            "player": {
+              "x": 3269,
+              "z": 3164,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 0,
+            "questPoints": 0
+          },
+          "outcome": "pending"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source",
+          "need": "pickaxe",
+          "source": "pickaxe-spawn",
+          "goal": "pickaxe",
+          "remaining": 1
+        },
+        {
+          "kind": "result",
+          "name": "requirement-source-outcome",
+          "need": "pickaxe",
+          "source": "pickaxe-spawn",
+          "goal": "pickaxe",
+          "before": 1,
+          "after": {
+            "tick": 481,
+            "player": {
+              "x": 3229,
+              "z": 3223,
+              "plane": 2,
+              "hp": 10,
+              "inCombat": false
+            }
+          },
+          "remaining": 0,
+          "elapsedMs": 94469,
+          "outcome": "satisfied"
+        },
+        {
+          "kind": "milestone",
+          "name": "mining-pickaxe-ready",
+          "id": 1265,
+          "level": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "mining-site-reached",
+          "site": "Varrock southeast mine"
+        },
+        {
+          "kind": "milestone",
+          "name": "mining-product-confirmed",
+          "resource": "copper",
+          "quantity": 1,
+          "xp": 437
+        },
+        {
+          "kind": "milestone",
+          "name": "mining-product-confirmed",
+          "resource": "copper",
+          "quantity": 1,
+          "xp": 438
+        },
+        {
+          "kind": "milestone",
+          "name": "mining-product-confirmed",
+          "resource": "copper",
+          "quantity": 1,
+          "xp": 437
+        },
+        {
+          "kind": "milestone",
+          "name": "mining-bank-target-confirmed",
+          "banked": 3,
+          "remaining": 0,
+          "target": 3,
+          "resource": "copper"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "elapsedMs": 298794,
+          "outcome": "complete"
+        }
+      ],
+      "seed": {
+        "position": {
+          "x": 3222,
+          "z": 3218,
+          "level": 0
+        },
+        "skills": {
+          "Mining": 1
+        },
+        "inventory": [],
+        "bank": []
+      },
+      "digests": {
+        "task.log": "0663387fa80b0b6db3e7a05e68d7078bc63223d3a32680fb58177470989b4770",
+        "initial.sav": "0716056e86d199210fa0fcf60b760fe5ec9c84a71b690210a4aa4b2ff6d8f77b",
+        "checkpoint.sav": "408617bf01c6cc4c631b48d9dc23be3022187c16373e2618c57d65165809988e",
+        "result.json": "ff9343b3c2eb84b5dd6b53a8966b90b386952ae1a101e0983e45038183d6e131"
+      },
+      "target": "3 banked copper",
+      "controllerSource": "41b2456a451a1684d2c2b766626e4df802541441",
+      "outcome": "pass"
+    },
+    "tool-loss": {
+      "case": "tool-loss",
+      "version": {
+        "revision": 289
+      },
+      "bag": {
+        "1265": 1
+      },
+      "worn": {},
+      "bank": {
+        "436": 2
+      },
+      "providers": [],
+      "furnace": [],
+      "before": [
+        {
+          "name": "Smithing",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        },
+        {
+          "name": "Mining",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        }
+      ],
+      "after": [
+        {
+          "name": "Smithing",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        },
+        {
+          "name": "Mining",
+          "level": 9,
+          "baseLevel": 9,
+          "experience": 875
+        }
+      ],
+      "audit": [
+        {
+          "kind": "milestone",
+          "name": "mining-bank-target-progress",
+          "banked": 0,
+          "remaining": 2,
+          "target": 2,
+          "resource": "copper"
+        },
+        {
+          "kind": "milestone",
+          "name": "mining-pickaxe-ready",
+          "id": 1267,
+          "level": 1
+        },
+        {
+          "kind": "milestone",
+          "name": "mining-site-reached",
+          "site": "Varrock southeast mine"
+        },
+        {
+          "kind": "milestone",
+          "name": "mining-product-confirmed",
+          "resource": "copper",
+          "quantity": 1,
+          "xp": 437
+        },
+        {
+          "kind": "milestone",
+          "name": "probe-dropped-pickaxe",
+          "id": 1267,
+          "tick": 88
+        },
+        {
+          "kind": "setback",
+          "name": "mining-pickaxe-lost",
+          "site": "Varrock southeast mine",
+          "id": 1267
+        },
+        {
+          "kind": "milestone",
+          "name": "mining-bank-target-progress",
+          "banked": 1,
+          "remaining": 1,
+          "target": 2,
+          "resource": "copper"
+        },
+        {
+          "kind": "milestone",
+          "name": "mining-pickaxe-replaced",
+          "site": "Varrock southeast mine",
+          "id": 1265
+        },
+        {
+          "kind": "milestone",
+          "name": "mining-site-reached",
+          "site": "Varrock southeast mine"
+        },
+        {
+          "kind": "milestone",
+          "name": "mining-product-confirmed",
+          "resource": "copper",
+          "quantity": 1,
+          "xp": 438
+        },
+        {
+          "kind": "milestone",
+          "name": "mining-bank-target-confirmed",
+          "banked": 2,
+          "remaining": 0,
+          "target": 2,
+          "resource": "copper"
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "elapsedMs": 110743,
+          "outcome": "complete"
+        }
+      ],
+      "seed": {
+        "position": {
+          "x": 3253,
+          "z": 3420,
+          "level": 0
+        },
+        "skills": {
+          "Mining": 1
+        },
+        "inventory": [
+          {
+            "id": 1267,
+            "count": 1
+          }
+        ],
+        "bank": [
+          {
+            "id": 1265,
+            "count": 1
+          }
+        ]
+      },
+      "digests": {
+        "task.log": "1794bc93917f6cfd654a10ced00fbe586f40cb60e0b42f7919614a6255563392",
+        "initial.sav": "56c47e6f5024e727fbd9f43549e423f8a0f87d2581f27a2520c637853ad688c8",
+        "checkpoint.sav": "aae7bac74bea9f3f282191beffbc8e081c056580d36de6a88e63c61187756ce3",
+        "result.json": "23cc8539270518e01bc49e96ec6c5dead65055184993ef751a144656473a771d"
+      },
+      "target": "2 banked copper",
+      "controllerSource": "41b2456a451a1684d2c2b766626e4df802541441",
+      "outcome": "pass"
+    },
+    "smithing-start": {
+      "case": "smithing-start",
+      "version": {
+        "revision": 289
+      },
+      "bag": {
+        "1265": 1,
+        "2349": 1,
+        "436": 8,
+        "438": 8
+      },
+      "worn": {},
+      "bank": {},
+      "providers": [
+        "train-smithing"
+      ],
+      "furnace": [],
+      "before": [
+        {
+          "name": "Smithing",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        },
+        {
+          "name": "Mining",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        }
+      ],
+      "after": [
+        {
+          "name": "Smithing",
+          "level": 2,
+          "baseLevel": 2,
+          "experience": 155
+        },
+        {
+          "name": "Mining",
+          "level": 5,
+          "baseLevel": 5,
+          "experience": 437
+        }
+      ],
+      "audit": [
+        {
+          "kind": "decision",
+          "name": "production-prerequisite",
+          "work": {
+            "task": "train-smithing",
+            "finish": {
+              "type": "level",
+              "skill": "Smithing",
+              "level": 2
+            },
+            "inserted": true,
+            "reason": "Requires Smithing 2"
+          }
+        },
+        {
+          "kind": "intent",
+          "name": "requirement-source-outcome",
+          "before": {
+            "tick": 26,
+            "revision": 28,
+            "player": {
+              "x": 3252,
+              "z": 3420,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 1,
+            "questPoints": 0
+          },
+          "outcome": "pending"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source",
+          "need": "9 × Bronze bar",
+          "source": "bank",
+          "goal": "9 × Bronze bar",
+          "remaining": 9
+        },
+        {
+          "kind": "result",
+          "name": "requirement-source-outcome",
+          "need": "9 × Bronze bar",
+          "source": "bank",
+          "goal": "9 × Bronze bar",
+          "before": 9,
+          "after": {
+            "tick": 38,
+            "player": {
+              "x": 3252,
+              "z": 3420,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            }
+          },
+          "remaining": 9,
+          "elapsedMs": 4769,
+          "outcome": "partial"
+        },
+        {
+          "kind": "intent",
+          "name": "requirement-source-outcome",
+          "before": {
+            "tick": 38,
+            "revision": 45,
+            "player": {
+              "x": 3252,
+              "z": 3420,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 1,
+            "questPoints": 0
+          },
+          "outcome": "pending"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source",
+          "need": "9 × Copper ore",
+          "source": "mine",
+          "goal": "9 × Bronze bar",
+          "remaining": 1
+        },
+        {
+          "kind": "result",
+          "name": "requirement-source-outcome",
+          "need": "9 × Copper ore",
+          "source": "mine",
+          "goal": "9 × Bronze bar",
+          "before": 1,
+          "after": {
+            "tick": 145,
+            "player": {
+              "x": 3287,
+              "z": 3364,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            }
+          },
+          "remaining": 0,
+          "elapsedMs": 43060,
+          "outcome": "satisfied"
+        },
+        {
+          "kind": "intent",
+          "name": "requirement-source-outcome",
+          "before": {
+            "tick": 145,
+            "revision": 191,
+            "player": {
+              "x": 3287,
+              "z": 3364,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 48,
+            "questPoints": 0
+          },
+          "outcome": "pending"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source",
+          "need": "9 × Bronze bar",
+          "source": "smelt",
+          "goal": "9 × Bronze bar",
+          "remaining": 9
+        },
+        {
+          "kind": "result",
+          "name": "requirement-source-outcome",
+          "need": "9 × Bronze bar",
+          "source": "smelt",
+          "goal": "9 × Bronze bar",
+          "before": 9,
+          "after": {
+            "tick": 254,
+            "player": {
+              "x": 3226,
+              "z": 3254,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            }
+          },
+          "remaining": 0,
+          "elapsedMs": 43410,
+          "outcome": "satisfied"
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "level": 2,
+          "before": 0,
+          "after": 155,
+          "targetLevel": 2
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "elapsedMs": 100163,
+          "outcome": "complete"
+        }
+      ],
+      "seed": {
+        "position": {
+          "x": 3253,
+          "z": 3420,
+          "level": 0
+        },
+        "skills": {
+          "Mining": 1,
+          "Smithing": 1
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 1265,
+            "count": 1
+          },
+          {
+            "id": 436,
+            "count": 8
+          },
+          {
+            "id": 438,
+            "count": 9
+          }
+        ]
+      },
+      "digests": {
+        "task.log": "c64fbbc1a889d7786fb69dc26db2d70546b0706236887c12d562cb5349a1bd0d",
+        "initial.sav": "6cb6df56d3e407060524f94c227efe77d6360eeae2d38df5105a87520b22ba56",
+        "checkpoint.sav": "287ccec706deb64fb02df29eac99a8bed324f424e2f2583add47db5edcc3870e",
+        "result.json": "97d63f84e923cfb1e23f81ebb4873eb5513dcbd3ae7783b825ef96338f807699"
+      },
+      "target": "Smithing 2",
+      "controllerSource": "41b2456a451a1684d2c2b766626e4df802541441",
+      "providerProbe": "2d06c0dd35f68aca640c763fea6c700b934e7929",
+      "exactOneBarAssertion": false,
+      "copperClicks": [
+        {
+          "tick": 93,
+          "x": 3287,
+          "z": 3365,
+          "locId": 2090,
+          "optionIndex": 1
+        },
+        {
+          "tick": 123,
+          "x": 3286,
+          "z": 3364,
+          "locId": 2090,
+          "optionIndex": 1
+        }
+      ],
+      "carriedAtMine": [
+        9
+      ],
+      "outcome": "original pass with duplicate click"
+    },
+    "smithing-repeat": {
+      "case": "smithing-start",
+      "version": {
+        "revision": 289
+      },
+      "bag": {
+        "1265": 1,
+        "2349": 1,
+        "436": 9,
+        "438": 8
+      },
+      "worn": {},
+      "bank": {},
+      "providers": [
+        "train-smithing"
+      ],
+      "furnace": [],
+      "before": [
+        {
+          "name": "Smithing",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        },
+        {
+          "name": "Mining",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        }
+      ],
+      "after": [
+        {
+          "name": "Smithing",
+          "level": 2,
+          "baseLevel": 2,
+          "experience": 155
+        },
+        {
+          "name": "Mining",
+          "level": 9,
+          "baseLevel": 9,
+          "experience": 875
+        }
+      ],
+      "audit": [
+        {
+          "kind": "decision",
+          "name": "production-prerequisite",
+          "work": {
+            "task": "train-smithing",
+            "finish": {
+              "type": "level",
+              "skill": "Smithing",
+              "level": 2
+            },
+            "inserted": true,
+            "reason": "Requires Smithing 2"
+          }
+        },
+        {
+          "kind": "intent",
+          "name": "requirement-source-outcome",
+          "before": {
+            "tick": 20,
+            "revision": 22,
+            "player": {
+              "x": 3252,
+              "z": 3420,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 1,
+            "questPoints": 0
+          },
+          "outcome": "pending"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source",
+          "need": "9 × Bronze bar",
+          "source": "bank",
+          "goal": "9 × Bronze bar",
+          "remaining": 9
+        },
+        {
+          "kind": "result",
+          "name": "requirement-source-outcome",
+          "need": "9 × Bronze bar",
+          "source": "bank",
+          "goal": "9 × Bronze bar",
+          "before": 9,
+          "after": {
+            "tick": 32,
+            "player": {
+              "x": 3252,
+              "z": 3420,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            }
+          },
+          "remaining": 9,
+          "elapsedMs": 4785,
+          "outcome": "partial"
+        },
+        {
+          "kind": "intent",
+          "name": "requirement-source-outcome",
+          "before": {
+            "tick": 32,
+            "revision": 39,
+            "player": {
+              "x": 3252,
+              "z": 3420,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 1,
+            "questPoints": 0
+          },
+          "outcome": "pending"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source",
+          "need": "9 × Copper ore",
+          "source": "mine",
+          "goal": "9 × Bronze bar",
+          "remaining": 1
+        },
+        {
+          "kind": "result",
+          "name": "requirement-source-outcome",
+          "need": "9 × Copper ore",
+          "source": "mine",
+          "goal": "9 × Bronze bar",
+          "before": 1,
+          "after": {
+            "tick": 126,
+            "player": {
+              "x": 3287,
+              "z": 3364,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            }
+          },
+          "remaining": 0,
+          "elapsedMs": 37650,
+          "outcome": "satisfied"
+        },
+        {
+          "kind": "intent",
+          "name": "requirement-source-outcome",
+          "before": {
+            "tick": 126,
+            "revision": 172,
+            "player": {
+              "x": 3287,
+              "z": 3364,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": true,
+            "rejected": 33,
+            "questPoints": 0
+          },
+          "outcome": "pending"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source",
+          "need": "9 × Bronze bar",
+          "source": "smelt",
+          "goal": "9 × Bronze bar",
+          "remaining": 9
+        },
+        {
+          "kind": "result",
+          "name": "requirement-source-outcome",
+          "need": "9 × Bronze bar",
+          "source": "smelt",
+          "goal": "9 × Bronze bar",
+          "before": 9,
+          "after": {
+            "tick": 236,
+            "player": {
+              "x": 3226,
+              "z": 3254,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            }
+          },
+          "remaining": 0,
+          "elapsedMs": 44019,
+          "outcome": "satisfied"
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "level": 2,
+          "before": 0,
+          "after": 155,
+          "targetLevel": 2
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "elapsedMs": 93032,
+          "outcome": "complete"
+        }
+      ],
+      "seed": {
+        "position": {
+          "x": 3253,
+          "z": 3420,
+          "level": 0
+        },
+        "skills": {
+          "Mining": 1,
+          "Smithing": 1
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 1265,
+            "count": 1
+          },
+          {
+            "id": 436,
+            "count": 8
+          },
+          {
+            "id": 438,
+            "count": 9
+          }
+        ]
+      },
+      "digests": {
+        "task.log": "ad4df94f8ea26c65a31782e4091f0737a989753fe35c08a3f7c0f57e0ff00a0e",
+        "initial.sav": "ba9b86fc3accbd6caea2679b7bba6e1be3e9072573b88fd34d8543237b853941",
+        "checkpoint.sav": "3c75d966ed1b2c9746daf69ad3ec0c8f18e96472d7fdce1efaf3c20ecb1b74f3",
+        "result.json": "f05ba940c632ebe4ff9844fe306ab577ba3eb38a38cd04aefab7fbf981c47086"
+      },
+      "target": "Smithing 2",
+      "controllerSource": "41b2456a451a1684d2c2b766626e4df802541441",
+      "providerProbe": "2d06c0dd35f68aca640c763fea6c700b934e7929",
+      "exactOneBarAssertion": true,
+      "copperClicks": [
+        {
+          "tick": 86,
+          "x": 3287,
+          "z": 3365,
+          "locId": 2090,
+          "optionIndex": 1
+        },
+        {
+          "tick": 116,
+          "x": 3286,
+          "z": 3364,
+          "locId": 2090,
+          "optionIndex": 1
+        }
+      ],
+      "carriedAtMine": [
+        10
+      ],
+      "outcome": "failed saved copper assertion"
+    },
+    "smithing-fixed-1": {
+      "case": "smithing-start",
+      "version": {
+        "revision": 289
+      },
+      "bag": {
+        "1265": 1,
+        "2349": 1,
+        "436": 8,
+        "438": 8
+      },
+      "worn": {},
+      "bank": {},
+      "providers": [
+        "train-smithing"
+      ],
+      "furnace": [],
+      "before": [
+        {
+          "name": "Smithing",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        },
+        {
+          "name": "Mining",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        }
+      ],
+      "after": [
+        {
+          "name": "Smithing",
+          "level": 2,
+          "baseLevel": 2,
+          "experience": 155
+        },
+        {
+          "name": "Mining",
+          "level": 5,
+          "baseLevel": 5,
+          "experience": 437
+        }
+      ],
+      "audit": [
+        {
+          "kind": "decision",
+          "name": "production-prerequisite",
+          "work": {
+            "task": "train-smithing",
+            "finish": {
+              "type": "level",
+              "skill": "Smithing",
+              "level": 2
+            },
+            "inserted": true,
+            "reason": "Requires Smithing 2"
+          }
+        },
+        {
+          "kind": "intent",
+          "name": "requirement-source-outcome",
+          "before": {
+            "tick": 23,
+            "revision": 25,
+            "player": {
+              "x": 3252,
+              "z": 3420,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 1,
+            "questPoints": 0
+          },
+          "outcome": "pending"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source",
+          "need": "9 × Bronze bar",
+          "source": "bank",
+          "goal": "9 × Bronze bar",
+          "remaining": 9
+        },
+        {
+          "kind": "result",
+          "name": "requirement-source-outcome",
+          "need": "9 × Bronze bar",
+          "source": "bank",
+          "goal": "9 × Bronze bar",
+          "before": 9,
+          "after": {
+            "tick": 35,
+            "player": {
+              "x": 3252,
+              "z": 3420,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            }
+          },
+          "remaining": 9,
+          "elapsedMs": 4770,
+          "outcome": "partial"
+        },
+        {
+          "kind": "intent",
+          "name": "requirement-source-outcome",
+          "before": {
+            "tick": 35,
+            "revision": 42,
+            "player": {
+              "x": 3252,
+              "z": 3420,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 1,
+            "questPoints": 0
+          },
+          "outcome": "pending"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source",
+          "need": "9 × Copper ore",
+          "source": "mine",
+          "goal": "9 × Bronze bar",
+          "remaining": 1
+        },
+        {
+          "kind": "result",
+          "name": "requirement-source-outcome",
+          "need": "9 × Copper ore",
+          "source": "mine",
+          "goal": "9 × Bronze bar",
+          "before": 1,
+          "after": {
+            "tick": 99,
+            "player": {
+              "x": 3287,
+              "z": 3366,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            }
+          },
+          "remaining": 0,
+          "elapsedMs": 25885,
+          "outcome": "satisfied"
+        },
+        {
+          "kind": "intent",
+          "name": "requirement-source-outcome",
+          "before": {
+            "tick": 99,
+            "revision": 137,
+            "player": {
+              "x": 3287,
+              "z": 3366,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": true,
+            "rejected": 9,
+            "questPoints": 0
+          },
+          "outcome": "pending"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source",
+          "need": "9 × Bronze bar",
+          "source": "smelt",
+          "goal": "9 × Bronze bar",
+          "remaining": 9
+        },
+        {
+          "kind": "result",
+          "name": "requirement-source-outcome",
+          "need": "9 × Bronze bar",
+          "source": "smelt",
+          "goal": "9 × Bronze bar",
+          "before": 9,
+          "after": {
+            "tick": 207,
+            "player": {
+              "x": 3226,
+              "z": 3254,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            }
+          },
+          "remaining": 0,
+          "elapsedMs": 43077,
+          "outcome": "satisfied"
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "level": 2,
+          "before": 0,
+          "after": 155,
+          "targetLevel": 2
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "elapsedMs": 81601,
+          "outcome": "complete"
+        }
+      ],
+      "seed": {
+        "position": {
+          "x": 3253,
+          "z": 3420,
+          "level": 0
+        },
+        "skills": {
+          "Mining": 1,
+          "Smithing": 1
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 1265,
+            "count": 1
+          },
+          {
+            "id": 436,
+            "count": 8
+          },
+          {
+            "id": 438,
+            "count": 9
+          }
+        ]
+      },
+      "digests": {
+        "task.log": "0630b425eb520a8e0e0054882b1d317377f12b71d19c40a85698ce8defd0aff7",
+        "initial.sav": "74f154f12f8a0637ecf335db55ccf7bbb8c680624acfcaf39fa6a53a27f0f69a",
+        "checkpoint.sav": "0955e17e7a8072b7cc19ff7cc755df9b3dbd3b93d6095cf9589d3ce8a6316424",
+        "result.json": "97d63f84e923cfb1e23f81ebb4873eb5513dcbd3ae7783b825ef96338f807699"
+      },
+      "target": "Smithing 2",
+      "controllerSource": "3d665c0c443050d7ee4237254626ac5000b5f013",
+      "providerProbe": "2d06c0dd35f68aca640c763fea6c700b934e7929",
+      "exactOneBarAssertion": true,
+      "copperClicks": [
+        {
+          "tick": 89,
+          "x": 3287,
+          "z": 3365,
+          "locId": 2090,
+          "optionIndex": 1
+        }
+      ],
+      "carriedAtMine": [
+        9
+      ],
+      "outcome": "pass",
+      "clickCheck": "verified from audit after run"
+    },
+    "smithing-fixed-2": {
+      "case": "smithing-start",
+      "version": {
+        "revision": 289
+      },
+      "bag": {
+        "1265": 1,
+        "2349": 1,
+        "436": 8,
+        "438": 8
+      },
+      "worn": {},
+      "bank": {},
+      "providers": [
+        "train-smithing"
+      ],
+      "furnace": [],
+      "before": [
+        {
+          "name": "Smithing",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        },
+        {
+          "name": "Mining",
+          "level": 1,
+          "baseLevel": 1,
+          "experience": 0
+        }
+      ],
+      "after": [
+        {
+          "name": "Smithing",
+          "level": 2,
+          "baseLevel": 2,
+          "experience": 155
+        },
+        {
+          "name": "Mining",
+          "level": 5,
+          "baseLevel": 5,
+          "experience": 437
+        }
+      ],
+      "audit": [
+        {
+          "kind": "decision",
+          "name": "production-prerequisite",
+          "work": {
+            "task": "train-smithing",
+            "finish": {
+              "type": "level",
+              "skill": "Smithing",
+              "level": 2
+            },
+            "inserted": true,
+            "reason": "Requires Smithing 2"
+          }
+        },
+        {
+          "kind": "intent",
+          "name": "requirement-source-outcome",
+          "before": {
+            "tick": 19,
+            "revision": 21,
+            "player": {
+              "x": 3252,
+              "z": 3420,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 1,
+            "questPoints": 0
+          },
+          "outcome": "pending"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source",
+          "need": "9 × Bronze bar",
+          "source": "bank",
+          "goal": "9 × Bronze bar",
+          "remaining": 9
+        },
+        {
+          "kind": "result",
+          "name": "requirement-source-outcome",
+          "need": "9 × Bronze bar",
+          "source": "bank",
+          "goal": "9 × Bronze bar",
+          "before": 9,
+          "after": {
+            "tick": 31,
+            "player": {
+              "x": 3252,
+              "z": 3420,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            }
+          },
+          "remaining": 9,
+          "elapsedMs": 4754,
+          "outcome": "partial"
+        },
+        {
+          "kind": "intent",
+          "name": "requirement-source-outcome",
+          "before": {
+            "tick": 31,
+            "revision": 38,
+            "player": {
+              "x": 3252,
+              "z": 3420,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "rejected": 1,
+            "questPoints": 0
+          },
+          "outcome": "pending"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source",
+          "need": "9 × Copper ore",
+          "source": "mine",
+          "goal": "9 × Bronze bar",
+          "remaining": 1
+        },
+        {
+          "kind": "result",
+          "name": "requirement-source-outcome",
+          "need": "9 × Copper ore",
+          "source": "mine",
+          "goal": "9 × Bronze bar",
+          "before": 1,
+          "after": {
+            "tick": 95,
+            "player": {
+              "x": 3287,
+              "z": 3366,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": true
+            }
+          },
+          "remaining": 0,
+          "elapsedMs": 25638,
+          "outcome": "satisfied"
+        },
+        {
+          "kind": "intent",
+          "name": "requirement-source-outcome",
+          "before": {
+            "tick": 95,
+            "revision": 133,
+            "player": {
+              "x": 3287,
+              "z": 3366,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": true
+            },
+            "modal": -1,
+            "dialog": true,
+            "rejected": 9,
+            "questPoints": 0
+          },
+          "outcome": "pending"
+        },
+        {
+          "kind": "decision",
+          "name": "requirement-source",
+          "need": "9 × Bronze bar",
+          "source": "smelt",
+          "goal": "9 × Bronze bar",
+          "remaining": 9
+        },
+        {
+          "kind": "result",
+          "name": "requirement-source-outcome",
+          "need": "9 × Bronze bar",
+          "source": "smelt",
+          "goal": "9 × Bronze bar",
+          "before": 9,
+          "after": {
+            "tick": 203,
+            "player": {
+              "x": 3226,
+              "z": 3254,
+              "plane": 0,
+              "hp": 10,
+              "inCombat": false
+            }
+          },
+          "remaining": 0,
+          "elapsedMs": 43093,
+          "outcome": "satisfied"
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "level": 2,
+          "before": 0,
+          "after": 155,
+          "targetLevel": 2
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "elapsedMs": 79497,
+          "outcome": "complete"
+        }
+      ],
+      "seed": {
+        "position": {
+          "x": 3253,
+          "z": 3420,
+          "level": 0
+        },
+        "skills": {
+          "Mining": 1,
+          "Smithing": 1
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 1265,
+            "count": 1
+          },
+          {
+            "id": 436,
+            "count": 8
+          },
+          {
+            "id": 438,
+            "count": 9
+          }
+        ]
+      },
+      "digests": {
+        "task.log": "a689c832dd67324d9a1f7dce850c77a8d6665be26c024267373136dafb25ab2e",
+        "initial.sav": "99dfd365396a49ad94f738c91d5b5d76b991fed7a58fd2e032f475bc36a02981",
+        "checkpoint.sav": "81301a066701bcedda2f557a70c53d7e6d6cebcb778ab20a126891a89aba2309",
+        "result.json": "97d63f84e923cfb1e23f81ebb4873eb5513dcbd3ae7783b825ef96338f807699"
+      },
+      "target": "Smithing 2",
+      "controllerSource": "3d665c0c443050d7ee4237254626ac5000b5f013",
+      "providerProbe": "2d06c0dd35f68aca640c763fea6c700b934e7929",
+      "exactOneBarAssertion": true,
+      "copperClicks": [
+        {
+          "tick": 85,
+          "x": 3287,
+          "z": 3365,
+          "locId": 2090,
+          "optionIndex": 1
+        }
+      ],
+      "carriedAtMine": [
+        9
+      ],
+      "outcome": "pass",
+      "clickCheck": "verified from audit after run"
+    }
+  },
+  "loadInputs": {
+    "b4d1006d": {
+      "sha256": {
+        "control/tasks/falador-steel-cannonballs.ts": "2aedc6ed41905b7ac856887176ff4a95408aeca0fe09f0928390441bdb2913dc",
+        "control/bank-locations.ts": "d9b65c65f84aab0eb25cf8c6f35f7e23a83b2bde35467392bb208b9347f2bd30",
+        "control/mining-routes.ts": "f06fdb2162c61ec1ef901f545e21ee3808a0d3c2d0ff935a42c3c45f94473af7",
+        "server/content/pack/obj.pack": "3a7be3855a1559f249a43ba91f99f5295d013af7d70c39a4dae1641a73a9677f",
+        "control/tasks/quests/artisan-training.ts": "62cb9ff8730536a382d64ef16fcb2c9f4d1d8054156096ab4681c043a1509695",
+        "sdk/execution-context.ts": "877b7ac97588433150dfb69c2423c82972272b5497bd32592ce9f8cd61e1ad84",
+        "control/dashboard-plan-runner.ts": "59256b6e140cfa5f172dbe59111a230cb477b6988b098776c980e185cf90c675",
+        "control/dashboard-plan.ts": "3ad7cef4e027e73f78a8843ad4f040312ac288871afff37fb8759f4b0bf6dc7f",
+        "control/dashboard-revisions.ts": "25727d24901ad8fd5859ccdcd2f5b18bc99a430e25ae9aa5bcaae380df9badfb",
+        "control/dashboard-pathfinder.ts": "98ef0522932ea54b19d4259f5b944ac178d6b0823d2718e33fadf761e396677d",
+        "sdk/pathfinding-server.ts": "c9c4e44bc87617ce1a3fc0508a09e9714fdad96e9fb55fec71391e585a3ecd3c",
+        "sdk/pathfinding.ts": "8d65c64cab5aa296880c295c4991b0247fd274581fbaecff80488f4e739e2d72",
+        "sdk/pathfinding-transport.ts": "bfe6b66905bf50bc0f82120955752e3e9cffb1ba4b4eabb6d31c4c66f2c59b39",
+        "sdk/collision-data.json": "42aa3e46417bea40deef59bf11b925d9daa28f3d40808437a59ed70b60585972",
+        "sdk/pathfinding-doors.ts": "48ab8104b795c38d22e8e8d435f24da70ef2693fbfcab32f3392e7c9aef21768",
+        "sdk/types.ts": "a03ce90bd15248da55b999c2d1da81ff3b74138609be8e5fb5e61b89d4f94129",
+        "sdk/audit-trace.ts": "7726451966159a86a452a0f1c1ad3e8724e7d61f9709d43783638ff876e562aa",
+        "sdk/state-stream.ts": "daf59377533c1f31bd41794705d14ff1668f501c61d8a1abe9db22098247c6f2",
+        "sdk/combat-audit.ts": "59ddf0ce85c5016c8ec9b5ec785c1f3c3cf6576c8eebe2c8446d392958d791ab",
+        "sdk/market.ts": "911b0c812ad7f71b73e6a4e489109cdd7386f931e4791e9ae5807b8e09350cbb",
+        "sdk/chat-history.ts": "5935c27f0731c67874a71be798f716d17faa95dbb6400a5c37b63b2dd0d7b7fa",
+        "sdk/action-retry.ts": "d53d63ffbeb06ef1750564fad2894d40167a1815a05f549680b009b0b2e49b74",
+        "sdk/redact.ts": "7405d7b536757b2d7714cbcaaa97288b8b12fcb30afe36af1f8667c93c0a3756",
+        "sdk/pathfinding-protocol.ts": "380647ca620666bf5d62254b584df36d5610355c1a71087c89aff80c85dfc92e",
+        "sdk/action-quantity.ts": "35c9e2e8b5a158c19908b30c41ff4087a62e375b01a3f728f27b7e730eed07c0",
+        "sdk/chunking.ts": "8e09ddb174528ddddbfc50313154ac06c306024b52a0a73d6ab5398aaa27cb68",
+        "sdk/spells.ts": "d80f555332e080eb1d0b4df8b4f7e23279b1e40da19468b7c9cd6776eb512248",
+        "sdk/index.ts": "aaa714f1c3e9c712bf6441c6e1447fc7258e5066e868b70cebc73d092b2a288e",
+        "sdk/ge-actions.ts": "e84f5dc98cc57c8930bb40892867a3017f5e10f631c6a5fae251b4cf3599c1d7",
+        "sdk/al-kharid-toll.ts": "b5d7eaf95f74b2c5523eabdd6b85843760764755bdcdfe165161d19d8d343d7d",
+        "sdk/actions-helpers.ts": "8f229a915d37c75eeea5dcec979695016dd3b7ef59cde16c163480d17db492d4",
+        "sdk/travel-portals.ts": "0405d44eeec97bf5436755b0e4fbe0ecb1ef3be250e4a53abe8d9aceb28b5fb4",
+        "sdk/travel-route.ts": "c317b2634cbf34875e8b8b6369b0c766ba2e5da82a878022167e25cb80809065",
+        "sdk/essence-mine.ts": "4cada4ca3a1a9bd48a67eda09fcc1723231f47e1a8d6103ccea8455d489882a0",
+        "sdk/navgrid/collision-tables.ts": "ec054630edf06a449827bff52731ad1a84f3b9d72f80d418df107a4e227f395a",
+        "sdk/navgrid/diagonal-doors.json": "3241253679ee537dd4e98dfdabf8073b05f15743def2149de8dc6dd8cbbca49e",
+        "sdk/navgrid/unopenable-doors.json": "8b29a419642a4539dff52891bdf5c30f6cf21ef4c6a39ddad5d28b6e1cbb3ce6",
+        "sdk/navgrid/quest-gated-doors.json": "ed5749a92f69ecd504c42702cc470e794a0bfecd9b24e2eceed2e335fdd9da47",
+        "sdk/navgrid/blocked-tiles.ts": "ab368b05c715e97edfc6521f2fcadff53f0ab474e0dc2f8f096da546ce9e1e1a",
+        "sdk/navgrid/live-accepted-edges.json": "14787592878a407c7804c50ab7b00ba4274f060fc68cb25033bb2ea02c9dfe6c",
+        "sdk/navgrid/edge-blocks.ts": "3fb5a7bb7789e6bd17385f054fefed434761e150756b42547851188481ae83f8",
+        "sdk/navgrid/live-leaves.ts": "bbffc60b4b554f248b937951eb602276ad493701eeaf6ea83d16939957d0cd72",
+        "sdk/navgrid/format.ts": "2c53f4a26cf8663dcb0087f607bc206d918013b9d6e64b7c8ec9379811bdfb4d",
+        "sdk/navgrid/index.ts": "59c8a1d44025c20126bc798b1258b22fcadb45be5145112c6274e1ea7709153f",
+        "sdk/navgrid/routing-collision.ts": "b9ef4cefdbbeaf5451244c186fdc48f4ffafcaf3de8c5119a9b368517c79bc0b",
+        "sdk/navgrid/locmeta.ts": "b6db9721bddf08644eeb47b360107f4fdf9016b4f23b8bd336ac0e4e5ca84bbf",
+        "sdk/navgrid/portals.json": "eb1ed39d60dd6660b69ca6f8aeb8219dca33b2a79155690935e22cde9aeb669f",
+        "sdk/navgrid/manual-portals.json": "69f340b3bf616e22755209cb41aa1eedb93de6f8d2368f4f58ef8ee57cc859d5",
+        "sdk/navgrid/obj-tables.json": "b3651ffa07a48c9e6d728a3265ee5dd8fc4934e37759b6a50b259d42347d32a0",
+        "sdk/navgrid/requirements.ts": "ec16638b4a2a559d88aa081667e6d9cefd0bb6a1b95c033ee76f5074d0bd8e98",
+        "sdk/navgrid/portal-suspects.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "sdk/navgrid/teleports.ts": "c4808b9cf53b9967884c80a89c60272a8b6bde3b9ced5b6be89ad286ac0d9158",
+        "sdk/navgrid/transport-catalog.ts": "f06e01bcf495d9b014fd22764e65941d6e611bfee67de99a1201cb49a40c3f97",
+        "sdk/navgrid/reach.ts": "655e30a113218f3e14308d129f228d60f44067f2a3b74a063b06606d8aee087c",
+        "sdk/navgrid/levels.ts": "d6b9c05966c84bbcaad7b664c904b17ff04823bfbf47c5ecde9455bdb4d8aee6",
+        "sdk/navgrid/planner-client.ts": "a3515bfde5801a2b16160af1cc4a3b6c41d659c1982c0ec50e023362d667af60",
+        "sdk/navgrid/travel-capabilities.ts": "910b85f33cf9f91a55f690bd2b3c4f939704d854db582a8fdfe0e2fe289d0236",
+        "sdk/trade-helpers.ts": "3f8395de7cf2181dcb139ea63eb728391b7aa870df29c740f771da966f9194bb",
+        "sdk/navgrid/door-states.json": "cfdfcdfd3f53dd0f49d124b6f55fef100a0da25438d1869acc2624e87f42c2bc",
+        "sdk/navgrid/scripted-door-ids.json": "9232ddf78b33e82a6af0ad1763ec62705a285fcc422888c4c818ac55033a1b0a",
+        "sdk/navgrid/travel-executor.ts": "a7a0c061db13eb16d6e028865375d99f9a629b17d0a487678ea179b17573da34",
+        "sdk/actions.ts": "68a39a9cc53a30961861c1b4e835f2f10cc7974b3c98231ebcab77202ff75773",
+        "sdk/formatter.ts": "9b9ba0c301abfb9c1563aca01273ea8ac9fe61d11897571baeb206a61f2ad1ad",
+        "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
+        "control/dashboard-last-activity.ts": "4fcd598ecbe2a269c5b0b72743d88fcd4e86279cd6f408013c08191e15d0f0da",
+        "control/dashboard-task-activity.ts": "66fd88a00e4a88b3849f054a3884831bca70476bd5f6d4a5f4b98a46a102eddc",
+        "control/dashboard-supply-finish.ts": "2e891be5313d3d3e960ca19efe30384c5661f9af2b955ca87b63db319e1191ce",
+        "control/tasks/bank-stock.ts": "fd7885e7f31dbb993e1aae77cf096016800ed7bfcfbd60a6245d141153649f8d",
+        "control/woodcutting-routes.ts": "a88fc8b3a8a83d66f9f83208fd4de339856f586de2d47380984e9a35a7e7fa60",
+        "control/fletching-selection.ts": "6d71209dd2dbaf3397423c354d235eb7d18fd977eaef4c8afdb5f0d57a5accd1",
+        "control/melee-training.ts": "2d521b3232034b595932e1e59efeefb50792df514f497a7b8162dbe423d3cf0e",
+        "control/crafting-selection.ts": "247168f688310ad5eb27d895d96de9f5eba55ff39e48338cb1cbdaf4ea8b3d1b",
+        "control/fleet-gateway.ts": "0cc2062aec29e5ca94a407bac94177b4804ce54901751f209cc5e6ec618cd74e",
+        "control/hosted-bot.ts": "fed02c0059e98fe4de2f68e930f7fd630845d53e78414eef2ab5706b1d5ac11c",
+        "control/ranged-training-ammo.ts": "53cb41c2c138e59612552cffd2b7411955133ebdbbd9e09f932a3753f8053c1b",
+        "control/dashboard-task-catalog.ts": "0046843ba7d9f65e46a25e85b647dae57fda269298e4141cd88fe5d20117aec1",
+        "control/tasks/falador-steel-plan.ts": "370e148858a9df873606906560b311afa23c3a435fb97b1c76545e868e89d7cf",
+        "control/gnome-agility-course.ts": "95b45400e6474df0e875cc69aba5441cb77064696d31648611e4d6b16edf5d2d",
+        "control/dashboard-activity-compatibility.ts": "e3f2a07b73779b8c44bd0c711449fd3657a9b55c0f82890d7eb8b09a8b0f778d",
+        "control/requirements.ts": "d5a4c9b5a1ea223dac0229d705275c3f102eb126cd12fac132e197751a3b3d00",
+        "control/activity-requirements.ts": "266222a50cdff52b13c2fc3ec90feeb8c1424c8a3b5baa115633727e598491e4",
+        "control/task-update-safety.ts": "ef48f9b131722bea263edf5f5278d5dd4cec395c45ad7bad8ef8420695f1515a",
+        "control/tasks/update-checkpoint.ts": "dd8174e673c19e1e012a59cf88361b66018a67719beb525e2ae01295f8ff7d11",
+        "control/tasks/supply-sources.ts": "74969f317e67260763455c84f12643d97676c1612eeb3f6761caa8e163bb8eb7",
+        "control/tasks/quests/shared.ts": "31f2e4e7e720d9509dc0b838dcdc42d33c03adcb406dbf2008e955a04b9c9788",
+        "control/tasks/shop-supply.ts": "de2df04ede8a6db9dd230bbc077fe297a958a5f91867a44cebf8116612f5b206",
+        "control/tasks/bread-merchants.ts": "817619a44bad2223e685f425b68c2b1ba51ace79ec88290da93d9776b0a4daa2",
+        "control/tasks/quests/quest-combat.ts": "33bfae888fb28bf8d97ab89183b448a25d74d8148488a3bae79a86db8004699f",
+        "control/tasks/coin-supply.ts": "1923a56b991c3a836c2eabeb4a7fabbe1bb3c5f8705294b08eaab8e576f4632c",
+        "control/tasks/quests/flour.ts": "c083812c0deb74ccd473acd363c1588378370e5e073b82ff259941d7414fac3e",
+        "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+        "control/tasks/quests/quest-coins.ts": "31e0a0630c4d2056a7e3af63ad7bd313bbe2265b079194d69a5efafe9336f9fd",
+        "control/tasks/quests/quest-world-supplies.ts": "1001506a76bf0a59b918f540b0a90c6ab0c4757ac732a305aab829c39da56bfb",
+        "control/tasks/bread-baking.ts": "15e3093e75f03c030dd3e33687b53c5d8e1d876c6e401413dcb7a5f5a47d45f7",
+        "control/tasks/bread-loot.ts": "bd9a75e6c708bf12dc6bbb375e778ceb499a002d3ae565961dd49d1f4434bf26",
+        "control/tasks/bread-thieving.ts": "f23cc99c180a2e6397fb274f392bd384d3333670c6cb691ec0e626256c37ab25",
+        "control/tasks/bread.ts": "63d94e7f79945d17372e140f4c4ba86dc3d2f7cbe2285af4d3708f2f30c846e6",
+        "control/tasks/food-shop.ts": "f7c07eea153904491e6e940af70daf4e48add557f46d0f26d06de6d7f330ae2f",
+        "control/tasks/food-cooking.ts": "53cedf74bc8469f4030f9e206d8f751f9cac828c3732ba7322037b8f200bd7a5",
+        "control/tasks/food-cake.ts": "2270819f3bf743556a35c5f7626eb28fe85568c3ee8c26c0a10b40d70f985f01",
+        "control/tasks/food.ts": "e216195ef36462f1d5cbf5f85db1250f07af42b49b02f338c56eeef1488d4960",
+        "control/tasks/merlin-wax.ts": "57fe78ff13b96aeb549367439d564ab5fb8ded50afda446de44d523cff2cc357",
+        "control/tasks/tool-shop.ts": "5fa92f548caaf4e01c9a113e2c05b422addf27f2969bf1a02d9810efed5e01f3",
+        "control/tasks/merlin-tools.ts": "0472522498cbb4927b7bc0a54f5925049e8bfc5535b40eabd5ecd69ad0328267",
+        "control/tasks/gather-ore.ts": "b017f49ab2fea050ea6345b30bf1157b1f41f3a1c60d32d5ef4fe971321ebf3d",
+        "control/tasks/merlin-smith.ts": "c88694ab2287056e51df6789f338bce0f42376d72fa266c98ca4ca23b82634cd",
+        "control/tasks/merlin-gear.ts": "6a681001df8053acef1e1b1311f7eede856ca79faa970ae1307b0db9e011da31",
+        "control/tasks/merlin-bones.ts": "9035655f135790cac362a6c166334638c6521b2da214062f8bc099facf4dde18",
+        "control/dashboard-pickpocket-activity.ts": "715da19276b27cfbac26464a6221eacf991e92474ff2863896bc156b124cae29",
+        "control/tasks/adventure.ts": "7b421cf734029b160cf632a8f3ee2b154089d589b2644b2329c22894019361fb",
+        "control/tasks/train-cows.ts": "d86c008b1ec7287ab1e9800e52ebd616288b7f34c27e1f839404a0bc47cb6792",
+        "control/tasks/supply-requirements.ts": "7c528cf028b78fb14a732f61fd3e6b1c53eb394c9bc91bc27b3e5a83e3acc200",
+        "control/tasks/mine-resources.ts": "660a4758bcfc1b2487bbfb1297e7435aa27d1c800450c20ccd4d25eb4af1c982",
+        "control/tasks/quests/dwarf-cannon.ts": "96ebae7fb81098846bcb68ea12e1b0d144715f67dfc467cfa43b7aab062f6f96",
+        "control/tasks/resolve-activity.ts": "bb4386227d3c75d8b400673e23c4821894f1dca0b353b969c692b07ffc8e07e1",
+        "control/tasks/falador-supplies.ts": "32583daf6660600a94b11aee3e438785b520694f59e4b47887492ad8950efa69",
+        "control/tasks/artisan-bank.ts": "3b2cdf9f962ce3d0f139d459622284c9e08bfe98bc8719d8d87605a734aa5ef6",
+        "control/tasks/artisan-tools.ts": "b07e5dad4af6b0fd86f90b5de0e6c2d349a2ef4c681df0a2414bd0bc996ef03a",
+        "control/tasks/woodcutting-tick-chop.ts": "f68ac6dd5c926686189a39e5f1eeab1cda73377237f5110a4f7fecbcf0e10cea",
+        "control/tasks/woodcutting-training.ts": "19568306502ced7c19bb911b63ab01a202abf04508d07b76d9fcdc2ed49c97e9",
+        "control/tasks/quests/wool.ts": "a41b94b6d468292af92bc51618b9093cfe3ac89f67e7d2675339cce93719f934",
+        "control/dashboard-activity.ts": "f8f6bae2c1bc32141493c0f2e97c9e39023ca986fdc7038eac0e9d3c771ba6e6",
+        "control/dashboard-task-policy.ts": "c880fb2adf4abb278cc880f0270dac8d52cdbd2ce3847c1512182d8805e883e3",
+        "control/dashboard-task-policy-contract.ts": "f58319a7e888057abe7bf0c7c8ee9ad8390d75426176359540b6820ff735d62e",
+        "control/dashboard-task-update.ts": "baa2d05f0df859d6840e1ff64c6ec5975103eae94068ff5754b1a3b959397e8e",
+        "tsconfig.json": "a94dc765e40f3a534595767d467e92575a24ba1bbd1b9b44494861b8fa8bd361",
+        "bun.lock": "91e82cf4b5f609d560ce1186a56a60be34de4579aa5fc5609e7dc89b1af77686",
+        "package.json": "a03affebfbe1179ed681e3e19fb0027d4e44d9192a5c9850b8cb680a81fa6350"
+      },
+      "suiteSha256": {
+        "suite.json": "37a3b12328290d2a60dab736357e16e7f922081a0ee46cd9c4cc54d835fce04e",
+        "adapter.py": "1f5f571b513dcd08e5a4f37be090beba123d4271adc6df0faa126953dc1b3c2d",
+        "support.py": "d63aa2ad0258413e4f51b063c4f2ec558d91ea2d2ed44ff6372c36fa89a813eb",
+        "inspect-bank.ts": "81d962cbb4dca77a3d042db60ee5ed878beabd4ef105179d76f8482451393e29",
+        "supplies.py": "fc514c314ee247fd0b3ff877050fa8b45094bb9b5caa168a21691446ddfd30b6",
+        "standard.py": "ce2ed1650e8fba76f3fe729b7bd6d55e8762859c8d1533fa8f12ca31c892b8fc",
+        "stock_cases.py": "a8dabe71de8241e1ad9f27981c19c2af8c59b80711ecbb924b76c263eca19986",
+        "load_supplies.py": "584f96bb201a1b14d490d237326adf366c9cc84f9ec48687b447d1c6ecb6bd42",
+        "contention.py": "80694c22276356141be56b12110c08077a3de59f699e8d2f809313165ffe28c6",
+        "claim-pick.ts": "256140b4da30be383b964131d3905ce2306ab475a7f155ff0ebe10f79b8b8c93",
+        "contest-pick.ts": "80adefe8ae709aba56af2230341a4a2612c927d287c53de302346a700a270e41",
+        "dwarf-engine.ts": "d6eeb7fc0f7f4c646360cfdf11cf1e44d3e861406d5a525741edde6e03448720",
+        "dialogue.py": "081a9ff7f1d12aeb531ae5df03df9fe78581060bee4a3a36fe421c318e691cc4",
+        "dialogue-change.ts": "55c2c0dbf843c98cd03703099ac440d44d00b893a9ab2fb22104596c95a9251e",
+        "finish.py": "e8c6ca76a613ca644201398c9360d36c1a10ad11b93e1ab0bc21e1dd756622d2",
+        "finish-faults.mjs": "319eb14bead6b4d663131dbff790cee6efa0a314e6880366104876eeaf82258b",
+        "death-engine.ts": "b801ba16598a5610c2845d20c78d4ddad68862e4517c4db61cce66d313e07fef",
+        "death-sdk.ts": "2a63f34a7527c0d8e6179e68b22ee527af4ddb7772c2a9e24371bd18e6195757",
+        "action_faults.py": "91e341a3b5933833d467716a24dc015a0c23fc678cd11453cb2df426780bbf65",
+        "action-faults.ts": "6371135fd64f410ddb2c56350af44f43a303e976a459d189e4b9bf536baf5d99",
+        "faults.py": "13c2d54f84607a2c33f38b05eeb21d29df07108991314ffdb5cad34078536b73",
+        "finish_pairs.py": "fde3ad6013486d0750f8ecd9357e2977b8d2d30f4a9c3efb04a50b8d97e871f3",
+        "navigation.py": "6c34cd9f360783038fd5d4aa0060051bd731952bed050185493c9e1b15cb6deb",
+        "navigation-engine.ts": "c1a350b90c393db18825fdb3b6fa707c403757f2b7557fbc6f09bf8d760dd8fb",
+        "navigation-stairs.ts": "17e0bcc791338223a8ef46521afa3fb7a65d7e83e6a7decb6ba5ad810c045926",
+        "transition.py": "74136f4c2725ce5b797c6cdf7eb5ff9ae3b374dd69910248d0dde145bf7beeb0",
+        "transition-prior.ts": "988c67a68ef1993dd1b5df991fb0394bc79d1115f6f5918cb59ad7f33f04bc07",
+        "pair_loss.py": "7da2731743b756c240c13b936b235d2c3120fe09f2357fcbe9570609af5a7a3c",
+        "runtime.py": "b954f81e714efc61551af4856695bcde91a415f91a6abf130c0207a21005319d",
+        "action_pairs.py": "029b1af864983f34e6b38632b6e4112a635d6a7470e6cd5a48fa67f3f1f4953a",
+        "worker.py": "75f24e5872fdefd4ad5d89f31476d5b46333bb885886c523cc500ec6485873d2",
+        "worker.ts": "b99649d9f4e7651218aaf09cf1648aa4805abe0529d2012467005b80be99a50f",
+        "runner/main.py": "a4fd6aca3dbbac75d505b3f2617b942fa1bff25ce91d38d8e7e04da625582834",
+        "runner/suite.py": "892248191c0fbb6e9a3710508552aecff50ca98e24579bb4648384e50a9810d2",
+        "runner/local_game.py": "922dfdd92d559d716e4e4735c1c2390c21c0863cdcae8af3355e089eb51820d5",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed",
+        "runner/scopes.py": "fc552e40793e67f75647ec5e0bc67f0c71c75876389690d63b8c05a5682c6b0e",
+        "runner/dependency-graph.mjs": "6c517fa0505ec10e37ec9ad8c9bb7a867dba159649cc016de5ac7b5d2e5a5386",
+        "runner/observe-sdk.mjs": "28e5e25d0af43414ac5165088e7fe259d352c691b575a7440e55ff7c395c314d"
+      },
+      "scopeDigest": "5d3275d7b61d3a5e5e30648711262cc219a7fe47ce52e920fa0d5db7d5b83472"
+    },
+    "41b2456a": {
+      "sha256": {
+        "control/tasks/falador-steel-cannonballs.ts": "2aedc6ed41905b7ac856887176ff4a95408aeca0fe09f0928390441bdb2913dc",
+        "control/bank-locations.ts": "d9b65c65f84aab0eb25cf8c6f35f7e23a83b2bde35467392bb208b9347f2bd30",
+        "control/mining-routes.ts": "f06fdb2162c61ec1ef901f545e21ee3808a0d3c2d0ff935a42c3c45f94473af7",
+        "server/content/pack/obj.pack": "3a7be3855a1559f249a43ba91f99f5295d013af7d70c39a4dae1641a73a9677f",
+        "control/tasks/quests/artisan-training.ts": "62cb9ff8730536a382d64ef16fcb2c9f4d1d8054156096ab4681c043a1509695",
+        "sdk/execution-context.ts": "877b7ac97588433150dfb69c2423c82972272b5497bd32592ce9f8cd61e1ad84",
+        "control/dashboard-plan-runner.ts": "59256b6e140cfa5f172dbe59111a230cb477b6988b098776c980e185cf90c675",
+        "control/dashboard-plan.ts": "3ad7cef4e027e73f78a8843ad4f040312ac288871afff37fb8759f4b0bf6dc7f",
+        "control/dashboard-revisions.ts": "25727d24901ad8fd5859ccdcd2f5b18bc99a430e25ae9aa5bcaae380df9badfb",
+        "control/dashboard-pathfinder.ts": "98ef0522932ea54b19d4259f5b944ac178d6b0823d2718e33fadf761e396677d",
+        "sdk/pathfinding-server.ts": "c9c4e44bc87617ce1a3fc0508a09e9714fdad96e9fb55fec71391e585a3ecd3c",
+        "sdk/pathfinding.ts": "8d65c64cab5aa296880c295c4991b0247fd274581fbaecff80488f4e739e2d72",
+        "sdk/pathfinding-transport.ts": "bfe6b66905bf50bc0f82120955752e3e9cffb1ba4b4eabb6d31c4c66f2c59b39",
+        "sdk/collision-data.json": "42aa3e46417bea40deef59bf11b925d9daa28f3d40808437a59ed70b60585972",
+        "sdk/pathfinding-doors.ts": "48ab8104b795c38d22e8e8d435f24da70ef2693fbfcab32f3392e7c9aef21768",
+        "sdk/types.ts": "a03ce90bd15248da55b999c2d1da81ff3b74138609be8e5fb5e61b89d4f94129",
+        "sdk/audit-trace.ts": "7726451966159a86a452a0f1c1ad3e8724e7d61f9709d43783638ff876e562aa",
+        "sdk/state-stream.ts": "daf59377533c1f31bd41794705d14ff1668f501c61d8a1abe9db22098247c6f2",
+        "sdk/combat-audit.ts": "59ddf0ce85c5016c8ec9b5ec785c1f3c3cf6576c8eebe2c8446d392958d791ab",
+        "sdk/market.ts": "911b0c812ad7f71b73e6a4e489109cdd7386f931e4791e9ae5807b8e09350cbb",
+        "sdk/chat-history.ts": "5935c27f0731c67874a71be798f716d17faa95dbb6400a5c37b63b2dd0d7b7fa",
+        "sdk/action-retry.ts": "d53d63ffbeb06ef1750564fad2894d40167a1815a05f549680b009b0b2e49b74",
+        "sdk/redact.ts": "7405d7b536757b2d7714cbcaaa97288b8b12fcb30afe36af1f8667c93c0a3756",
+        "sdk/pathfinding-protocol.ts": "380647ca620666bf5d62254b584df36d5610355c1a71087c89aff80c85dfc92e",
+        "sdk/action-quantity.ts": "35c9e2e8b5a158c19908b30c41ff4087a62e375b01a3f728f27b7e730eed07c0",
+        "sdk/chunking.ts": "8e09ddb174528ddddbfc50313154ac06c306024b52a0a73d6ab5398aaa27cb68",
+        "sdk/spells.ts": "d80f555332e080eb1d0b4df8b4f7e23279b1e40da19468b7c9cd6776eb512248",
+        "sdk/index.ts": "aaa714f1c3e9c712bf6441c6e1447fc7258e5066e868b70cebc73d092b2a288e",
+        "sdk/ge-actions.ts": "e84f5dc98cc57c8930bb40892867a3017f5e10f631c6a5fae251b4cf3599c1d7",
+        "sdk/al-kharid-toll.ts": "b5d7eaf95f74b2c5523eabdd6b85843760764755bdcdfe165161d19d8d343d7d",
+        "sdk/actions-helpers.ts": "8f229a915d37c75eeea5dcec979695016dd3b7ef59cde16c163480d17db492d4",
+        "sdk/travel-portals.ts": "0405d44eeec97bf5436755b0e4fbe0ecb1ef3be250e4a53abe8d9aceb28b5fb4",
+        "sdk/travel-route.ts": "c317b2634cbf34875e8b8b6369b0c766ba2e5da82a878022167e25cb80809065",
+        "sdk/essence-mine.ts": "4cada4ca3a1a9bd48a67eda09fcc1723231f47e1a8d6103ccea8455d489882a0",
+        "sdk/navgrid/collision-tables.ts": "ec054630edf06a449827bff52731ad1a84f3b9d72f80d418df107a4e227f395a",
+        "sdk/navgrid/diagonal-doors.json": "3241253679ee537dd4e98dfdabf8073b05f15743def2149de8dc6dd8cbbca49e",
+        "sdk/navgrid/unopenable-doors.json": "8b29a419642a4539dff52891bdf5c30f6cf21ef4c6a39ddad5d28b6e1cbb3ce6",
+        "sdk/navgrid/quest-gated-doors.json": "ed5749a92f69ecd504c42702cc470e794a0bfecd9b24e2eceed2e335fdd9da47",
+        "sdk/navgrid/blocked-tiles.ts": "ab368b05c715e97edfc6521f2fcadff53f0ab474e0dc2f8f096da546ce9e1e1a",
+        "sdk/navgrid/live-accepted-edges.json": "14787592878a407c7804c50ab7b00ba4274f060fc68cb25033bb2ea02c9dfe6c",
+        "sdk/navgrid/edge-blocks.ts": "3fb5a7bb7789e6bd17385f054fefed434761e150756b42547851188481ae83f8",
+        "sdk/navgrid/live-leaves.ts": "bbffc60b4b554f248b937951eb602276ad493701eeaf6ea83d16939957d0cd72",
+        "sdk/navgrid/format.ts": "2c53f4a26cf8663dcb0087f607bc206d918013b9d6e64b7c8ec9379811bdfb4d",
+        "sdk/navgrid/index.ts": "59c8a1d44025c20126bc798b1258b22fcadb45be5145112c6274e1ea7709153f",
+        "sdk/navgrid/routing-collision.ts": "b9ef4cefdbbeaf5451244c186fdc48f4ffafcaf3de8c5119a9b368517c79bc0b",
+        "sdk/navgrid/locmeta.ts": "b6db9721bddf08644eeb47b360107f4fdf9016b4f23b8bd336ac0e4e5ca84bbf",
+        "sdk/navgrid/portals.json": "eb1ed39d60dd6660b69ca6f8aeb8219dca33b2a79155690935e22cde9aeb669f",
+        "sdk/navgrid/manual-portals.json": "69f340b3bf616e22755209cb41aa1eedb93de6f8d2368f4f58ef8ee57cc859d5",
+        "sdk/navgrid/obj-tables.json": "b3651ffa07a48c9e6d728a3265ee5dd8fc4934e37759b6a50b259d42347d32a0",
+        "sdk/navgrid/requirements.ts": "ec16638b4a2a559d88aa081667e6d9cefd0bb6a1b95c033ee76f5074d0bd8e98",
+        "sdk/navgrid/portal-suspects.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "sdk/navgrid/teleports.ts": "c4808b9cf53b9967884c80a89c60272a8b6bde3b9ced5b6be89ad286ac0d9158",
+        "sdk/navgrid/transport-catalog.ts": "f06e01bcf495d9b014fd22764e65941d6e611bfee67de99a1201cb49a40c3f97",
+        "sdk/navgrid/reach.ts": "655e30a113218f3e14308d129f228d60f44067f2a3b74a063b06606d8aee087c",
+        "sdk/navgrid/levels.ts": "d6b9c05966c84bbcaad7b664c904b17ff04823bfbf47c5ecde9455bdb4d8aee6",
+        "sdk/navgrid/planner-client.ts": "a3515bfde5801a2b16160af1cc4a3b6c41d659c1982c0ec50e023362d667af60",
+        "sdk/navgrid/travel-capabilities.ts": "910b85f33cf9f91a55f690bd2b3c4f939704d854db582a8fdfe0e2fe289d0236",
+        "sdk/trade-helpers.ts": "3f8395de7cf2181dcb139ea63eb728391b7aa870df29c740f771da966f9194bb",
+        "sdk/navgrid/door-states.json": "cfdfcdfd3f53dd0f49d124b6f55fef100a0da25438d1869acc2624e87f42c2bc",
+        "sdk/navgrid/scripted-door-ids.json": "9232ddf78b33e82a6af0ad1763ec62705a285fcc422888c4c818ac55033a1b0a",
+        "sdk/navgrid/travel-executor.ts": "a7a0c061db13eb16d6e028865375d99f9a629b17d0a487678ea179b17573da34",
+        "sdk/actions.ts": "68a39a9cc53a30961861c1b4e835f2f10cc7974b3c98231ebcab77202ff75773",
+        "sdk/formatter.ts": "9b9ba0c301abfb9c1563aca01273ea8ac9fe61d11897571baeb206a61f2ad1ad",
+        "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
+        "control/dashboard-last-activity.ts": "4fcd598ecbe2a269c5b0b72743d88fcd4e86279cd6f408013c08191e15d0f0da",
+        "control/dashboard-task-activity.ts": "66fd88a00e4a88b3849f054a3884831bca70476bd5f6d4a5f4b98a46a102eddc",
+        "control/dashboard-supply-finish.ts": "2e891be5313d3d3e960ca19efe30384c5661f9af2b955ca87b63db319e1191ce",
+        "control/tasks/bank-stock.ts": "fd7885e7f31dbb993e1aae77cf096016800ed7bfcfbd60a6245d141153649f8d",
+        "control/woodcutting-routes.ts": "a88fc8b3a8a83d66f9f83208fd4de339856f586de2d47380984e9a35a7e7fa60",
+        "control/fletching-selection.ts": "6d71209dd2dbaf3397423c354d235eb7d18fd977eaef4c8afdb5f0d57a5accd1",
+        "control/melee-training.ts": "2d521b3232034b595932e1e59efeefb50792df514f497a7b8162dbe423d3cf0e",
+        "control/crafting-selection.ts": "247168f688310ad5eb27d895d96de9f5eba55ff39e48338cb1cbdaf4ea8b3d1b",
+        "control/fleet-gateway.ts": "0cc2062aec29e5ca94a407bac94177b4804ce54901751f209cc5e6ec618cd74e",
+        "control/hosted-bot.ts": "fed02c0059e98fe4de2f68e930f7fd630845d53e78414eef2ab5706b1d5ac11c",
+        "control/ranged-training-ammo.ts": "53cb41c2c138e59612552cffd2b7411955133ebdbbd9e09f932a3753f8053c1b",
+        "control/dashboard-task-catalog.ts": "0046843ba7d9f65e46a25e85b647dae57fda269298e4141cd88fe5d20117aec1",
+        "control/tasks/falador-steel-plan.ts": "370e148858a9df873606906560b311afa23c3a435fb97b1c76545e868e89d7cf",
+        "control/gnome-agility-course.ts": "95b45400e6474df0e875cc69aba5441cb77064696d31648611e4d6b16edf5d2d",
+        "control/dashboard-activity-compatibility.ts": "e3f2a07b73779b8c44bd0c711449fd3657a9b55c0f82890d7eb8b09a8b0f778d",
+        "control/requirements.ts": "d5a4c9b5a1ea223dac0229d705275c3f102eb126cd12fac132e197751a3b3d00",
+        "control/activity-requirements.ts": "266222a50cdff52b13c2fc3ec90feeb8c1424c8a3b5baa115633727e598491e4",
+        "control/task-update-safety.ts": "ef48f9b131722bea263edf5f5278d5dd4cec395c45ad7bad8ef8420695f1515a",
+        "control/tasks/update-checkpoint.ts": "dd8174e673c19e1e012a59cf88361b66018a67719beb525e2ae01295f8ff7d11",
+        "control/tasks/supply-sources.ts": "74969f317e67260763455c84f12643d97676c1612eeb3f6761caa8e163bb8eb7",
+        "control/tasks/quests/shared.ts": "31f2e4e7e720d9509dc0b838dcdc42d33c03adcb406dbf2008e955a04b9c9788",
+        "control/tasks/shop-supply.ts": "de2df04ede8a6db9dd230bbc077fe297a958a5f91867a44cebf8116612f5b206",
+        "control/tasks/bread-merchants.ts": "817619a44bad2223e685f425b68c2b1ba51ace79ec88290da93d9776b0a4daa2",
+        "control/tasks/quests/quest-combat.ts": "33bfae888fb28bf8d97ab89183b448a25d74d8148488a3bae79a86db8004699f",
+        "control/tasks/coin-supply.ts": "1923a56b991c3a836c2eabeb4a7fabbe1bb3c5f8705294b08eaab8e576f4632c",
+        "control/tasks/quests/flour.ts": "c083812c0deb74ccd473acd363c1588378370e5e073b82ff259941d7414fac3e",
+        "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+        "control/tasks/quests/quest-coins.ts": "31e0a0630c4d2056a7e3af63ad7bd313bbe2265b079194d69a5efafe9336f9fd",
+        "control/tasks/quests/quest-world-supplies.ts": "1001506a76bf0a59b918f540b0a90c6ab0c4757ac732a305aab829c39da56bfb",
+        "control/tasks/bread-baking.ts": "15e3093e75f03c030dd3e33687b53c5d8e1d876c6e401413dcb7a5f5a47d45f7",
+        "control/tasks/bread-loot.ts": "bd9a75e6c708bf12dc6bbb375e778ceb499a002d3ae565961dd49d1f4434bf26",
+        "control/tasks/bread-thieving.ts": "f23cc99c180a2e6397fb274f392bd384d3333670c6cb691ec0e626256c37ab25",
+        "control/tasks/bread.ts": "63d94e7f79945d17372e140f4c4ba86dc3d2f7cbe2285af4d3708f2f30c846e6",
+        "control/tasks/food-shop.ts": "f7c07eea153904491e6e940af70daf4e48add557f46d0f26d06de6d7f330ae2f",
+        "control/tasks/food-cooking.ts": "53cedf74bc8469f4030f9e206d8f751f9cac828c3732ba7322037b8f200bd7a5",
+        "control/tasks/food-cake.ts": "2270819f3bf743556a35c5f7626eb28fe85568c3ee8c26c0a10b40d70f985f01",
+        "control/tasks/food.ts": "e216195ef36462f1d5cbf5f85db1250f07af42b49b02f338c56eeef1488d4960",
+        "control/tasks/merlin-wax.ts": "57fe78ff13b96aeb549367439d564ab5fb8ded50afda446de44d523cff2cc357",
+        "control/tasks/tool-shop.ts": "5fa92f548caaf4e01c9a113e2c05b422addf27f2969bf1a02d9810efed5e01f3",
+        "control/tasks/merlin-tools.ts": "0472522498cbb4927b7bc0a54f5925049e8bfc5535b40eabd5ecd69ad0328267",
+        "control/tasks/gather-ore.ts": "b017f49ab2fea050ea6345b30bf1157b1f41f3a1c60d32d5ef4fe971321ebf3d",
+        "control/tasks/merlin-smith.ts": "c88694ab2287056e51df6789f338bce0f42376d72fa266c98ca4ca23b82634cd",
+        "control/tasks/merlin-gear.ts": "6a681001df8053acef1e1b1311f7eede856ca79faa970ae1307b0db9e011da31",
+        "control/tasks/merlin-bones.ts": "9035655f135790cac362a6c166334638c6521b2da214062f8bc099facf4dde18",
+        "control/dashboard-pickpocket-activity.ts": "715da19276b27cfbac26464a6221eacf991e92474ff2863896bc156b124cae29",
+        "control/tasks/adventure.ts": "7b421cf734029b160cf632a8f3ee2b154089d589b2644b2329c22894019361fb",
+        "control/tasks/train-cows.ts": "d86c008b1ec7287ab1e9800e52ebd616288b7f34c27e1f839404a0bc47cb6792",
+        "control/tasks/supply-requirements.ts": "452b8bf4650f55ab072782b70aca110128cb4cf1cf99d041b99cb6f56bd2830e",
+        "control/tasks/mine-resources.ts": "a08fb78c008adfeebbb17aac630f25871ffd84ae9f70d7b8065144e1c715faeb",
+        "control/tasks/quests/dwarf-cannon.ts": "96ebae7fb81098846bcb68ea12e1b0d144715f67dfc467cfa43b7aab062f6f96",
+        "control/tasks/resolve-activity.ts": "bb4386227d3c75d8b400673e23c4821894f1dca0b353b969c692b07ffc8e07e1",
+        "control/tasks/falador-supplies.ts": "32583daf6660600a94b11aee3e438785b520694f59e4b47887492ad8950efa69",
+        "control/tasks/artisan-bank.ts": "3b2cdf9f962ce3d0f139d459622284c9e08bfe98bc8719d8d87605a734aa5ef6",
+        "control/tasks/artisan-tools.ts": "b07e5dad4af6b0fd86f90b5de0e6c2d349a2ef4c681df0a2414bd0bc996ef03a",
+        "control/tasks/woodcutting-tick-chop.ts": "f68ac6dd5c926686189a39e5f1eeab1cda73377237f5110a4f7fecbcf0e10cea",
+        "control/tasks/woodcutting-training.ts": "19568306502ced7c19bb911b63ab01a202abf04508d07b76d9fcdc2ed49c97e9",
+        "control/tasks/quests/wool.ts": "a41b94b6d468292af92bc51618b9093cfe3ac89f67e7d2675339cce93719f934",
+        "control/dashboard-activity.ts": "f8f6bae2c1bc32141493c0f2e97c9e39023ca986fdc7038eac0e9d3c771ba6e6",
+        "control/dashboard-task-policy.ts": "c880fb2adf4abb278cc880f0270dac8d52cdbd2ce3847c1512182d8805e883e3",
+        "control/dashboard-task-policy-contract.ts": "f58319a7e888057abe7bf0c7c8ee9ad8390d75426176359540b6820ff735d62e",
+        "control/dashboard-task-update.ts": "baa2d05f0df859d6840e1ff64c6ec5975103eae94068ff5754b1a3b959397e8e",
+        "tsconfig.json": "a94dc765e40f3a534595767d467e92575a24ba1bbd1b9b44494861b8fa8bd361",
+        "bun.lock": "91e82cf4b5f609d560ce1186a56a60be34de4579aa5fc5609e7dc89b1af77686",
+        "package.json": "a03affebfbe1179ed681e3e19fb0027d4e44d9192a5c9850b8cb680a81fa6350"
+      },
+      "suiteSha256": {
+        "suite.json": "37a3b12328290d2a60dab736357e16e7f922081a0ee46cd9c4cc54d835fce04e",
+        "adapter.py": "1f5f571b513dcd08e5a4f37be090beba123d4271adc6df0faa126953dc1b3c2d",
+        "support.py": "d63aa2ad0258413e4f51b063c4f2ec558d91ea2d2ed44ff6372c36fa89a813eb",
+        "inspect-bank.ts": "81d962cbb4dca77a3d042db60ee5ed878beabd4ef105179d76f8482451393e29",
+        "supplies.py": "fc514c314ee247fd0b3ff877050fa8b45094bb9b5caa168a21691446ddfd30b6",
+        "standard.py": "ce2ed1650e8fba76f3fe729b7bd6d55e8762859c8d1533fa8f12ca31c892b8fc",
+        "stock_cases.py": "a8dabe71de8241e1ad9f27981c19c2af8c59b80711ecbb924b76c263eca19986",
+        "load_supplies.py": "584f96bb201a1b14d490d237326adf366c9cc84f9ec48687b447d1c6ecb6bd42",
+        "contention.py": "80694c22276356141be56b12110c08077a3de59f699e8d2f809313165ffe28c6",
+        "claim-pick.ts": "256140b4da30be383b964131d3905ce2306ab475a7f155ff0ebe10f79b8b8c93",
+        "contest-pick.ts": "80adefe8ae709aba56af2230341a4a2612c927d287c53de302346a700a270e41",
+        "dwarf-engine.ts": "d6eeb7fc0f7f4c646360cfdf11cf1e44d3e861406d5a525741edde6e03448720",
+        "dialogue.py": "081a9ff7f1d12aeb531ae5df03df9fe78581060bee4a3a36fe421c318e691cc4",
+        "dialogue-change.ts": "55c2c0dbf843c98cd03703099ac440d44d00b893a9ab2fb22104596c95a9251e",
+        "finish.py": "e8c6ca76a613ca644201398c9360d36c1a10ad11b93e1ab0bc21e1dd756622d2",
+        "finish-faults.mjs": "319eb14bead6b4d663131dbff790cee6efa0a314e6880366104876eeaf82258b",
+        "death-engine.ts": "b801ba16598a5610c2845d20c78d4ddad68862e4517c4db61cce66d313e07fef",
+        "death-sdk.ts": "2a63f34a7527c0d8e6179e68b22ee527af4ddb7772c2a9e24371bd18e6195757",
+        "action_faults.py": "91e341a3b5933833d467716a24dc015a0c23fc678cd11453cb2df426780bbf65",
+        "action-faults.ts": "6371135fd64f410ddb2c56350af44f43a303e976a459d189e4b9bf536baf5d99",
+        "faults.py": "13c2d54f84607a2c33f38b05eeb21d29df07108991314ffdb5cad34078536b73",
+        "finish_pairs.py": "fde3ad6013486d0750f8ecd9357e2977b8d2d30f4a9c3efb04a50b8d97e871f3",
+        "navigation.py": "6c34cd9f360783038fd5d4aa0060051bd731952bed050185493c9e1b15cb6deb",
+        "navigation-engine.ts": "c1a350b90c393db18825fdb3b6fa707c403757f2b7557fbc6f09bf8d760dd8fb",
+        "navigation-stairs.ts": "17e0bcc791338223a8ef46521afa3fb7a65d7e83e6a7decb6ba5ad810c045926",
+        "transition.py": "74136f4c2725ce5b797c6cdf7eb5ff9ae3b374dd69910248d0dde145bf7beeb0",
+        "transition-prior.ts": "988c67a68ef1993dd1b5df991fb0394bc79d1115f6f5918cb59ad7f33f04bc07",
+        "pair_loss.py": "7da2731743b756c240c13b936b235d2c3120fe09f2357fcbe9570609af5a7a3c",
+        "runtime.py": "b954f81e714efc61551af4856695bcde91a415f91a6abf130c0207a21005319d",
+        "action_pairs.py": "029b1af864983f34e6b38632b6e4112a635d6a7470e6cd5a48fa67f3f1f4953a",
+        "worker.py": "75f24e5872fdefd4ad5d89f31476d5b46333bb885886c523cc500ec6485873d2",
+        "worker.ts": "b99649d9f4e7651218aaf09cf1648aa4805abe0529d2012467005b80be99a50f",
+        "runner/main.py": "a4fd6aca3dbbac75d505b3f2617b942fa1bff25ce91d38d8e7e04da625582834",
+        "runner/suite.py": "892248191c0fbb6e9a3710508552aecff50ca98e24579bb4648384e50a9810d2",
+        "runner/local_game.py": "922dfdd92d559d716e4e4735c1c2390c21c0863cdcae8af3355e089eb51820d5",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed",
+        "runner/scopes.py": "fc552e40793e67f75647ec5e0bc67f0c71c75876389690d63b8c05a5682c6b0e",
+        "runner/dependency-graph.mjs": "6c517fa0505ec10e37ec9ad8c9bb7a867dba159649cc016de5ac7b5d2e5a5386",
+        "runner/observe-sdk.mjs": "28e5e25d0af43414ac5165088e7fe259d352c691b575a7440e55ff7c395c314d"
+      },
+      "scopeDigest": "e0f94a0f0f93ac29b238adc986e7f3c52bf24a7fede77a41d1143116a0bd571f"
+    },
+    "3d665c0c": {
+      "sha256": {
+        "control/tasks/falador-steel-cannonballs.ts": "2aedc6ed41905b7ac856887176ff4a95408aeca0fe09f0928390441bdb2913dc",
+        "control/bank-locations.ts": "d9b65c65f84aab0eb25cf8c6f35f7e23a83b2bde35467392bb208b9347f2bd30",
+        "control/mining-routes.ts": "f06fdb2162c61ec1ef901f545e21ee3808a0d3c2d0ff935a42c3c45f94473af7",
+        "server/content/pack/obj.pack": "3a7be3855a1559f249a43ba91f99f5295d013af7d70c39a4dae1641a73a9677f",
+        "control/tasks/quests/artisan-training.ts": "62cb9ff8730536a382d64ef16fcb2c9f4d1d8054156096ab4681c043a1509695",
+        "sdk/execution-context.ts": "877b7ac97588433150dfb69c2423c82972272b5497bd32592ce9f8cd61e1ad84",
+        "control/dashboard-plan-runner.ts": "59256b6e140cfa5f172dbe59111a230cb477b6988b098776c980e185cf90c675",
+        "control/dashboard-plan.ts": "3ad7cef4e027e73f78a8843ad4f040312ac288871afff37fb8759f4b0bf6dc7f",
+        "control/dashboard-revisions.ts": "25727d24901ad8fd5859ccdcd2f5b18bc99a430e25ae9aa5bcaae380df9badfb",
+        "control/dashboard-pathfinder.ts": "98ef0522932ea54b19d4259f5b944ac178d6b0823d2718e33fadf761e396677d",
+        "sdk/pathfinding-server.ts": "c9c4e44bc87617ce1a3fc0508a09e9714fdad96e9fb55fec71391e585a3ecd3c",
+        "sdk/pathfinding.ts": "8d65c64cab5aa296880c295c4991b0247fd274581fbaecff80488f4e739e2d72",
+        "sdk/pathfinding-transport.ts": "bfe6b66905bf50bc0f82120955752e3e9cffb1ba4b4eabb6d31c4c66f2c59b39",
+        "sdk/collision-data.json": "42aa3e46417bea40deef59bf11b925d9daa28f3d40808437a59ed70b60585972",
+        "sdk/pathfinding-doors.ts": "48ab8104b795c38d22e8e8d435f24da70ef2693fbfcab32f3392e7c9aef21768",
+        "sdk/types.ts": "a03ce90bd15248da55b999c2d1da81ff3b74138609be8e5fb5e61b89d4f94129",
+        "sdk/audit-trace.ts": "7726451966159a86a452a0f1c1ad3e8724e7d61f9709d43783638ff876e562aa",
+        "sdk/state-stream.ts": "daf59377533c1f31bd41794705d14ff1668f501c61d8a1abe9db22098247c6f2",
+        "sdk/combat-audit.ts": "59ddf0ce85c5016c8ec9b5ec785c1f3c3cf6576c8eebe2c8446d392958d791ab",
+        "sdk/market.ts": "911b0c812ad7f71b73e6a4e489109cdd7386f931e4791e9ae5807b8e09350cbb",
+        "sdk/chat-history.ts": "5935c27f0731c67874a71be798f716d17faa95dbb6400a5c37b63b2dd0d7b7fa",
+        "sdk/action-retry.ts": "d53d63ffbeb06ef1750564fad2894d40167a1815a05f549680b009b0b2e49b74",
+        "sdk/redact.ts": "7405d7b536757b2d7714cbcaaa97288b8b12fcb30afe36af1f8667c93c0a3756",
+        "sdk/pathfinding-protocol.ts": "380647ca620666bf5d62254b584df36d5610355c1a71087c89aff80c85dfc92e",
+        "sdk/action-quantity.ts": "35c9e2e8b5a158c19908b30c41ff4087a62e375b01a3f728f27b7e730eed07c0",
+        "sdk/chunking.ts": "8e09ddb174528ddddbfc50313154ac06c306024b52a0a73d6ab5398aaa27cb68",
+        "sdk/spells.ts": "d80f555332e080eb1d0b4df8b4f7e23279b1e40da19468b7c9cd6776eb512248",
+        "sdk/index.ts": "aaa714f1c3e9c712bf6441c6e1447fc7258e5066e868b70cebc73d092b2a288e",
+        "sdk/ge-actions.ts": "e84f5dc98cc57c8930bb40892867a3017f5e10f631c6a5fae251b4cf3599c1d7",
+        "sdk/al-kharid-toll.ts": "b5d7eaf95f74b2c5523eabdd6b85843760764755bdcdfe165161d19d8d343d7d",
+        "sdk/actions-helpers.ts": "8f229a915d37c75eeea5dcec979695016dd3b7ef59cde16c163480d17db492d4",
+        "sdk/travel-portals.ts": "0405d44eeec97bf5436755b0e4fbe0ecb1ef3be250e4a53abe8d9aceb28b5fb4",
+        "sdk/travel-route.ts": "c317b2634cbf34875e8b8b6369b0c766ba2e5da82a878022167e25cb80809065",
+        "sdk/essence-mine.ts": "4cada4ca3a1a9bd48a67eda09fcc1723231f47e1a8d6103ccea8455d489882a0",
+        "sdk/navgrid/collision-tables.ts": "ec054630edf06a449827bff52731ad1a84f3b9d72f80d418df107a4e227f395a",
+        "sdk/navgrid/diagonal-doors.json": "3241253679ee537dd4e98dfdabf8073b05f15743def2149de8dc6dd8cbbca49e",
+        "sdk/navgrid/unopenable-doors.json": "8b29a419642a4539dff52891bdf5c30f6cf21ef4c6a39ddad5d28b6e1cbb3ce6",
+        "sdk/navgrid/quest-gated-doors.json": "ed5749a92f69ecd504c42702cc470e794a0bfecd9b24e2eceed2e335fdd9da47",
+        "sdk/navgrid/blocked-tiles.ts": "ab368b05c715e97edfc6521f2fcadff53f0ab474e0dc2f8f096da546ce9e1e1a",
+        "sdk/navgrid/live-accepted-edges.json": "14787592878a407c7804c50ab7b00ba4274f060fc68cb25033bb2ea02c9dfe6c",
+        "sdk/navgrid/edge-blocks.ts": "3fb5a7bb7789e6bd17385f054fefed434761e150756b42547851188481ae83f8",
+        "sdk/navgrid/live-leaves.ts": "bbffc60b4b554f248b937951eb602276ad493701eeaf6ea83d16939957d0cd72",
+        "sdk/navgrid/format.ts": "2c53f4a26cf8663dcb0087f607bc206d918013b9d6e64b7c8ec9379811bdfb4d",
+        "sdk/navgrid/index.ts": "59c8a1d44025c20126bc798b1258b22fcadb45be5145112c6274e1ea7709153f",
+        "sdk/navgrid/routing-collision.ts": "b9ef4cefdbbeaf5451244c186fdc48f4ffafcaf3de8c5119a9b368517c79bc0b",
+        "sdk/navgrid/locmeta.ts": "b6db9721bddf08644eeb47b360107f4fdf9016b4f23b8bd336ac0e4e5ca84bbf",
+        "sdk/navgrid/portals.json": "eb1ed39d60dd6660b69ca6f8aeb8219dca33b2a79155690935e22cde9aeb669f",
+        "sdk/navgrid/manual-portals.json": "69f340b3bf616e22755209cb41aa1eedb93de6f8d2368f4f58ef8ee57cc859d5",
+        "sdk/navgrid/obj-tables.json": "b3651ffa07a48c9e6d728a3265ee5dd8fc4934e37759b6a50b259d42347d32a0",
+        "sdk/navgrid/requirements.ts": "ec16638b4a2a559d88aa081667e6d9cefd0bb6a1b95c033ee76f5074d0bd8e98",
+        "sdk/navgrid/portal-suspects.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "sdk/navgrid/teleports.ts": "c4808b9cf53b9967884c80a89c60272a8b6bde3b9ced5b6be89ad286ac0d9158",
+        "sdk/navgrid/transport-catalog.ts": "f06e01bcf495d9b014fd22764e65941d6e611bfee67de99a1201cb49a40c3f97",
+        "sdk/navgrid/reach.ts": "655e30a113218f3e14308d129f228d60f44067f2a3b74a063b06606d8aee087c",
+        "sdk/navgrid/levels.ts": "d6b9c05966c84bbcaad7b664c904b17ff04823bfbf47c5ecde9455bdb4d8aee6",
+        "sdk/navgrid/planner-client.ts": "a3515bfde5801a2b16160af1cc4a3b6c41d659c1982c0ec50e023362d667af60",
+        "sdk/navgrid/travel-capabilities.ts": "910b85f33cf9f91a55f690bd2b3c4f939704d854db582a8fdfe0e2fe289d0236",
+        "sdk/trade-helpers.ts": "3f8395de7cf2181dcb139ea63eb728391b7aa870df29c740f771da966f9194bb",
+        "sdk/navgrid/door-states.json": "cfdfcdfd3f53dd0f49d124b6f55fef100a0da25438d1869acc2624e87f42c2bc",
+        "sdk/navgrid/scripted-door-ids.json": "9232ddf78b33e82a6af0ad1763ec62705a285fcc422888c4c818ac55033a1b0a",
+        "sdk/navgrid/travel-executor.ts": "a7a0c061db13eb16d6e028865375d99f9a629b17d0a487678ea179b17573da34",
+        "sdk/actions.ts": "68a39a9cc53a30961861c1b4e835f2f10cc7974b3c98231ebcab77202ff75773",
+        "sdk/formatter.ts": "9b9ba0c301abfb9c1563aca01273ea8ac9fe61d11897571baeb206a61f2ad1ad",
+        "sdk/runner.ts": "8b8071926a14a5185216c3cb0b67ccf20e42ad000dd25bb7326501fc67cd34c7",
+        "control/dashboard-last-activity.ts": "4fcd598ecbe2a269c5b0b72743d88fcd4e86279cd6f408013c08191e15d0f0da",
+        "control/dashboard-task-activity.ts": "66fd88a00e4a88b3849f054a3884831bca70476bd5f6d4a5f4b98a46a102eddc",
+        "control/dashboard-supply-finish.ts": "2e891be5313d3d3e960ca19efe30384c5661f9af2b955ca87b63db319e1191ce",
+        "control/tasks/bank-stock.ts": "fd7885e7f31dbb993e1aae77cf096016800ed7bfcfbd60a6245d141153649f8d",
+        "control/woodcutting-routes.ts": "a88fc8b3a8a83d66f9f83208fd4de339856f586de2d47380984e9a35a7e7fa60",
+        "control/fletching-selection.ts": "6d71209dd2dbaf3397423c354d235eb7d18fd977eaef4c8afdb5f0d57a5accd1",
+        "control/melee-training.ts": "2d521b3232034b595932e1e59efeefb50792df514f497a7b8162dbe423d3cf0e",
+        "control/crafting-selection.ts": "247168f688310ad5eb27d895d96de9f5eba55ff39e48338cb1cbdaf4ea8b3d1b",
+        "control/fleet-gateway.ts": "0cc2062aec29e5ca94a407bac94177b4804ce54901751f209cc5e6ec618cd74e",
+        "control/hosted-bot.ts": "fed02c0059e98fe4de2f68e930f7fd630845d53e78414eef2ab5706b1d5ac11c",
+        "control/ranged-training-ammo.ts": "53cb41c2c138e59612552cffd2b7411955133ebdbbd9e09f932a3753f8053c1b",
+        "control/dashboard-task-catalog.ts": "0046843ba7d9f65e46a25e85b647dae57fda269298e4141cd88fe5d20117aec1",
+        "control/tasks/falador-steel-plan.ts": "370e148858a9df873606906560b311afa23c3a435fb97b1c76545e868e89d7cf",
+        "control/gnome-agility-course.ts": "95b45400e6474df0e875cc69aba5441cb77064696d31648611e4d6b16edf5d2d",
+        "control/dashboard-activity-compatibility.ts": "e3f2a07b73779b8c44bd0c711449fd3657a9b55c0f82890d7eb8b09a8b0f778d",
+        "control/requirements.ts": "d5a4c9b5a1ea223dac0229d705275c3f102eb126cd12fac132e197751a3b3d00",
+        "control/activity-requirements.ts": "266222a50cdff52b13c2fc3ec90feeb8c1424c8a3b5baa115633727e598491e4",
+        "control/task-update-safety.ts": "ef48f9b131722bea263edf5f5278d5dd4cec395c45ad7bad8ef8420695f1515a",
+        "control/tasks/update-checkpoint.ts": "dd8174e673c19e1e012a59cf88361b66018a67719beb525e2ae01295f8ff7d11",
+        "control/tasks/supply-sources.ts": "74969f317e67260763455c84f12643d97676c1612eeb3f6761caa8e163bb8eb7",
+        "control/tasks/quests/shared.ts": "31f2e4e7e720d9509dc0b838dcdc42d33c03adcb406dbf2008e955a04b9c9788",
+        "control/tasks/shop-supply.ts": "de2df04ede8a6db9dd230bbc077fe297a958a5f91867a44cebf8116612f5b206",
+        "control/tasks/bread-merchants.ts": "817619a44bad2223e685f425b68c2b1ba51ace79ec88290da93d9776b0a4daa2",
+        "control/tasks/quests/quest-combat.ts": "33bfae888fb28bf8d97ab89183b448a25d74d8148488a3bae79a86db8004699f",
+        "control/tasks/coin-supply.ts": "1923a56b991c3a836c2eabeb4a7fabbe1bb3c5f8705294b08eaab8e576f4632c",
+        "control/tasks/quests/flour.ts": "c083812c0deb74ccd473acd363c1588378370e5e073b82ff259941d7414fac3e",
+        "control/tasks/quests/toolkit-quest.ts": "5566c71cc340d1f7a0f45531c94c18b220e82d7d99f4582b80f14816db5550c9",
+        "control/tasks/quests/quest-coins.ts": "31e0a0630c4d2056a7e3af63ad7bd313bbe2265b079194d69a5efafe9336f9fd",
+        "control/tasks/quests/quest-world-supplies.ts": "1001506a76bf0a59b918f540b0a90c6ab0c4757ac732a305aab829c39da56bfb",
+        "control/tasks/bread-baking.ts": "15e3093e75f03c030dd3e33687b53c5d8e1d876c6e401413dcb7a5f5a47d45f7",
+        "control/tasks/bread-loot.ts": "bd9a75e6c708bf12dc6bbb375e778ceb499a002d3ae565961dd49d1f4434bf26",
+        "control/tasks/bread-thieving.ts": "f23cc99c180a2e6397fb274f392bd384d3333670c6cb691ec0e626256c37ab25",
+        "control/tasks/bread.ts": "63d94e7f79945d17372e140f4c4ba86dc3d2f7cbe2285af4d3708f2f30c846e6",
+        "control/tasks/food-shop.ts": "f7c07eea153904491e6e940af70daf4e48add557f46d0f26d06de6d7f330ae2f",
+        "control/tasks/food-cooking.ts": "53cedf74bc8469f4030f9e206d8f751f9cac828c3732ba7322037b8f200bd7a5",
+        "control/tasks/food-cake.ts": "2270819f3bf743556a35c5f7626eb28fe85568c3ee8c26c0a10b40d70f985f01",
+        "control/tasks/food.ts": "e216195ef36462f1d5cbf5f85db1250f07af42b49b02f338c56eeef1488d4960",
+        "control/tasks/merlin-wax.ts": "57fe78ff13b96aeb549367439d564ab5fb8ded50afda446de44d523cff2cc357",
+        "control/tasks/tool-shop.ts": "5fa92f548caaf4e01c9a113e2c05b422addf27f2969bf1a02d9810efed5e01f3",
+        "control/tasks/merlin-tools.ts": "0472522498cbb4927b7bc0a54f5925049e8bfc5535b40eabd5ecd69ad0328267",
+        "control/tasks/gather-ore.ts": "d82e062e2f1d06c215f271894cd31c5a9aefa5ecf2e3a4002926fe9dced0b226",
+        "control/tasks/merlin-smith.ts": "c88694ab2287056e51df6789f338bce0f42376d72fa266c98ca4ca23b82634cd",
+        "control/tasks/merlin-gear.ts": "6a681001df8053acef1e1b1311f7eede856ca79faa970ae1307b0db9e011da31",
+        "control/tasks/merlin-bones.ts": "9035655f135790cac362a6c166334638c6521b2da214062f8bc099facf4dde18",
+        "control/dashboard-pickpocket-activity.ts": "715da19276b27cfbac26464a6221eacf991e92474ff2863896bc156b124cae29",
+        "control/tasks/adventure.ts": "7b421cf734029b160cf632a8f3ee2b154089d589b2644b2329c22894019361fb",
+        "control/tasks/train-cows.ts": "d86c008b1ec7287ab1e9800e52ebd616288b7f34c27e1f839404a0bc47cb6792",
+        "control/tasks/supply-requirements.ts": "452b8bf4650f55ab072782b70aca110128cb4cf1cf99d041b99cb6f56bd2830e",
+        "control/tasks/mine-resources.ts": "a08fb78c008adfeebbb17aac630f25871ffd84ae9f70d7b8065144e1c715faeb",
+        "control/tasks/quests/dwarf-cannon.ts": "96ebae7fb81098846bcb68ea12e1b0d144715f67dfc467cfa43b7aab062f6f96",
+        "control/tasks/resolve-activity.ts": "bb4386227d3c75d8b400673e23c4821894f1dca0b353b969c692b07ffc8e07e1",
+        "control/tasks/falador-supplies.ts": "32583daf6660600a94b11aee3e438785b520694f59e4b47887492ad8950efa69",
+        "control/tasks/artisan-bank.ts": "3b2cdf9f962ce3d0f139d459622284c9e08bfe98bc8719d8d87605a734aa5ef6",
+        "control/tasks/artisan-tools.ts": "b07e5dad4af6b0fd86f90b5de0e6c2d349a2ef4c681df0a2414bd0bc996ef03a",
+        "control/tasks/woodcutting-tick-chop.ts": "f68ac6dd5c926686189a39e5f1eeab1cda73377237f5110a4f7fecbcf0e10cea",
+        "control/tasks/woodcutting-training.ts": "19568306502ced7c19bb911b63ab01a202abf04508d07b76d9fcdc2ed49c97e9",
+        "control/tasks/quests/wool.ts": "a41b94b6d468292af92bc51618b9093cfe3ac89f67e7d2675339cce93719f934",
+        "control/dashboard-activity.ts": "f8f6bae2c1bc32141493c0f2e97c9e39023ca986fdc7038eac0e9d3c771ba6e6",
+        "control/dashboard-task-policy.ts": "c880fb2adf4abb278cc880f0270dac8d52cdbd2ce3847c1512182d8805e883e3",
+        "control/dashboard-task-policy-contract.ts": "f58319a7e888057abe7bf0c7c8ee9ad8390d75426176359540b6820ff735d62e",
+        "control/dashboard-task-update.ts": "baa2d05f0df859d6840e1ff64c6ec5975103eae94068ff5754b1a3b959397e8e",
+        "tsconfig.json": "a94dc765e40f3a534595767d467e92575a24ba1bbd1b9b44494861b8fa8bd361",
+        "bun.lock": "91e82cf4b5f609d560ce1186a56a60be34de4579aa5fc5609e7dc89b1af77686",
+        "package.json": "a03affebfbe1179ed681e3e19fb0027d4e44d9192a5c9850b8cb680a81fa6350"
+      },
+      "suiteSha256": {
+        "suite.json": "37a3b12328290d2a60dab736357e16e7f922081a0ee46cd9c4cc54d835fce04e",
+        "adapter.py": "1f5f571b513dcd08e5a4f37be090beba123d4271adc6df0faa126953dc1b3c2d",
+        "support.py": "d63aa2ad0258413e4f51b063c4f2ec558d91ea2d2ed44ff6372c36fa89a813eb",
+        "inspect-bank.ts": "81d962cbb4dca77a3d042db60ee5ed878beabd4ef105179d76f8482451393e29",
+        "supplies.py": "fc514c314ee247fd0b3ff877050fa8b45094bb9b5caa168a21691446ddfd30b6",
+        "standard.py": "ce2ed1650e8fba76f3fe729b7bd6d55e8762859c8d1533fa8f12ca31c892b8fc",
+        "stock_cases.py": "a8dabe71de8241e1ad9f27981c19c2af8c59b80711ecbb924b76c263eca19986",
+        "load_supplies.py": "584f96bb201a1b14d490d237326adf366c9cc84f9ec48687b447d1c6ecb6bd42",
+        "contention.py": "80694c22276356141be56b12110c08077a3de59f699e8d2f809313165ffe28c6",
+        "claim-pick.ts": "256140b4da30be383b964131d3905ce2306ab475a7f155ff0ebe10f79b8b8c93",
+        "contest-pick.ts": "80adefe8ae709aba56af2230341a4a2612c927d287c53de302346a700a270e41",
+        "dwarf-engine.ts": "d6eeb7fc0f7f4c646360cfdf11cf1e44d3e861406d5a525741edde6e03448720",
+        "dialogue.py": "081a9ff7f1d12aeb531ae5df03df9fe78581060bee4a3a36fe421c318e691cc4",
+        "dialogue-change.ts": "55c2c0dbf843c98cd03703099ac440d44d00b893a9ab2fb22104596c95a9251e",
+        "finish.py": "e8c6ca76a613ca644201398c9360d36c1a10ad11b93e1ab0bc21e1dd756622d2",
+        "finish-faults.mjs": "319eb14bead6b4d663131dbff790cee6efa0a314e6880366104876eeaf82258b",
+        "death-engine.ts": "b801ba16598a5610c2845d20c78d4ddad68862e4517c4db61cce66d313e07fef",
+        "death-sdk.ts": "2a63f34a7527c0d8e6179e68b22ee527af4ddb7772c2a9e24371bd18e6195757",
+        "action_faults.py": "91e341a3b5933833d467716a24dc015a0c23fc678cd11453cb2df426780bbf65",
+        "action-faults.ts": "6371135fd64f410ddb2c56350af44f43a303e976a459d189e4b9bf536baf5d99",
+        "faults.py": "13c2d54f84607a2c33f38b05eeb21d29df07108991314ffdb5cad34078536b73",
+        "finish_pairs.py": "fde3ad6013486d0750f8ecd9357e2977b8d2d30f4a9c3efb04a50b8d97e871f3",
+        "navigation.py": "6c34cd9f360783038fd5d4aa0060051bd731952bed050185493c9e1b15cb6deb",
+        "navigation-engine.ts": "c1a350b90c393db18825fdb3b6fa707c403757f2b7557fbc6f09bf8d760dd8fb",
+        "navigation-stairs.ts": "17e0bcc791338223a8ef46521afa3fb7a65d7e83e6a7decb6ba5ad810c045926",
+        "transition.py": "74136f4c2725ce5b797c6cdf7eb5ff9ae3b374dd69910248d0dde145bf7beeb0",
+        "transition-prior.ts": "988c67a68ef1993dd1b5df991fb0394bc79d1115f6f5918cb59ad7f33f04bc07",
+        "pair_loss.py": "7da2731743b756c240c13b936b235d2c3120fe09f2357fcbe9570609af5a7a3c",
+        "runtime.py": "b954f81e714efc61551af4856695bcde91a415f91a6abf130c0207a21005319d",
+        "action_pairs.py": "029b1af864983f34e6b38632b6e4112a635d6a7470e6cd5a48fa67f3f1f4953a",
+        "worker.py": "75f24e5872fdefd4ad5d89f31476d5b46333bb885886c523cc500ec6485873d2",
+        "worker.ts": "b99649d9f4e7651218aaf09cf1648aa4805abe0529d2012467005b80be99a50f",
+        "runner/main.py": "a4fd6aca3dbbac75d505b3f2617b942fa1bff25ce91d38d8e7e04da625582834",
+        "runner/suite.py": "892248191c0fbb6e9a3710508552aecff50ca98e24579bb4648384e50a9810d2",
+        "runner/local_game.py": "922dfdd92d559d716e4e4735c1c2390c21c0863cdcae8af3355e089eb51820d5",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed",
+        "runner/scopes.py": "fc552e40793e67f75647ec5e0bc67f0c71c75876389690d63b8c05a5682c6b0e",
+        "runner/dependency-graph.mjs": "6c517fa0505ec10e37ec9ad8c9bb7a867dba159649cc016de5ac7b5d2e5a5386",
+        "runner/observe-sdk.mjs": "28e5e25d0af43414ac5165088e7fe259d352c691b575a7440e55ff7c395c314d"
+      },
+      "scopeDigest": "05d067fdb7ff85226a5c60f04b79c63ca94c2069ca5b7cc15509da613848625d"
+    }
+  }
+}

@@ -27,8 +27,10 @@ function fixture(initial: readonly [number, number][], bank: readonly [number, n
     let drop: number | undefined;
     let canMine = false;
     let shopBars = 0;
+    const smithing = { name: 'Smithing', level: 1, baseLevel: 1, experience: 0 };
+    let grantXp = true;
     const state = () => ({ inGame: true, tick, player, inventory: inventory(), equipment: [],
-        skills: [{ name: 'Mining', level: 1 }], shop: { shopItems: shopBars > 0 ? [{ id: bronze, count: shopBars, buyPrice: 16 }] : [] } });
+        bank: { isOpen: false }, skills: [{ name: 'Mining', level: 1 }, smithing], shop: { shopItems: shopBars > 0 ? [{ id: bronze, count: shopBars, buyPrice: 16 }] : [] } });
     const success = { success: true, message: 'Applied' };
     const ctx = {
         sdk: {
@@ -48,7 +50,8 @@ function fixture(initial: readonly [number, number][], bank: readonly [number, n
                 }
                 return [{ id: 2781, ...here }];
             },
-            scanGroundItems: async () => drop === undefined ? [] : [{ id: drop, name: 'Bronze bar' }],
+            scanGroundItems: async () => drop === undefined ? [] :
+                [{ id: drop, name: drop === pickaxe ? 'Bronze pickaxe' : 'Bronze bar', x: 3229, z: 3223, reachable: true }],
         },
         bot: {
             travelTo: async (tile: { x: number; z: number; level: number }) => {
@@ -85,6 +88,10 @@ function fixture(initial: readonly [number, number][], bank: readonly [number, n
                     return { success: false, message: 'Consumed the materials' };
                 }
                 items.set(bronze, (items.get(bronze) ?? 0) + 1);
+                if (grantXp) {
+                    smithing.experience += 6;
+                    if (smithing.experience >= 12) smithing.baseLevel = 2;
+                }
                 return success;
             },
             pickupItem: async (item: { id: number }) => {
@@ -112,7 +119,7 @@ function fixture(initial: readonly [number, number][], bank: readonly [number, n
         }
         visit?.observeBank?.(snapshot());
     } };
-    return { ctx, options, actions, items, snapshot, stock, failNextSmelt: () => { failedSmelts++; },
+    return { ctx, options, actions, items, snapshot, stock, smithing, blockXp: () => { grantXp = false; }, failNextSmelt: () => { failedSmelts++; },
         setDrop: (id: number) => { drop = id; }, allowMining: () => { canMine = true; },
         setShopBars: (amount: number) => { shopBars = amount; } };
 }
@@ -196,6 +203,18 @@ test('purchases several bars without reopening the shop', async () => {
         'open shop', 'buy bar', 'buy bar', 'buy bar', 'close shop',
     ]);
     expect(f.items.get(bronze)).toBe(3);
+});
+
+test('the shared pickaxe provider checks the bank before using the castle landing', async () => {
+    const spare = fixture([], [[pickaxe, 1]]);
+    expect(await ensureMiningPickaxe(spare.ctx, spare.options)).toBe(pickaxe);
+    expect(spare.actions).toEqual(['open bank', 'bank 1267: 0', 'bank 1265: 1']);
+
+    const fresh = fixture([]);
+    fresh.setDrop(pickaxe);
+    expect(await ensureMiningPickaxe(fresh.ctx, fresh.options)).toBe(pickaxe);
+    expect(fresh.actions.slice(-2)).toEqual(['travel 3229,3223', 'pickup 1265']);
+    expect(fresh.ctx.sdk.getState()!.player!.level).toBe(2);
 });
 
 test('accepts an eligible pickaxe and propagates parent cancellation before doing work', async () => {
@@ -287,4 +306,42 @@ test('shared meals reject invalid targets without banking or travelling', async 
     const resolver = createSupplyResolver(f.ctx, f.options);
     for (const target of [0, NaN, 1.5, 29]) await expect(resolver.ensureFood(target)).rejects.toThrow('Invalid meal target');
     expect(f.actions).toEqual([]);
+});
+
+test('Smithing training uses ore, ignores finished bars and stops on the observed base level', async () => {
+    const f = fixture([[995, 500], [bronze, 2]], [[bronze, 50], [copper, 9], [tin, 9]]);
+    f.smithing.level = 10;
+    f.setShopBars(99);
+    const resolver = createSupplyResolver(f.ctx, f.options);
+    await resolver.trainSmithing(2);
+    expect(f.actions.filter(action => action === 'smelt')).toHaveLength(2);
+    expect(f.stock.get(bronze)).toBe(50);
+    expect(f.items.get(bronze)).toBe(4);
+    expect(f.items.get(995)).toBe(500);
+    expect(f.items.get(copper)).toBe(7);
+    const before = [...f.actions];
+    await resolver.trainSmithing(2);
+    expect(f.actions).toEqual(before);
+});
+
+test('Smithing training rejects a batch without a confirmed XP gain', async () => {
+    const f = fixture([[copper, 9], [tin, 9]]);
+    f.blockXp();
+    await expect(createSupplyResolver(f.ctx, f.options).trainSmithing(2)).rejects.toThrow('no verified Smithing XP');
+});
+
+test('Smithing mines only three more pairs after nine bronze bars earn 1,395 XP', async () => {
+    const f = fixture([[pickaxe, 1]]);
+    f.allowMining();
+    const smelt = f.ctx.bot.useItemOnLoc;
+    f.ctx.bot.useItemOnLoc = async (...args) => {
+        const result = await smelt(...args);
+        const xp = f.items.get(bronze)! * 155;
+        Object.assign(f.smithing, { experience: xp, baseLevel: xp >= 1860 ? 15 : xp >= 1395 ? 12 : 1 });
+        return result;
+    };
+    await createSupplyResolver(f.ctx, f.options).trainSmithing(15);
+    for (const ore of [copper, tin]) expect(f.actions.filter(a => a === `mine ${ore}`)).toHaveLength(12);
+    expect(f.items.get(bronze)).toBe(12);
+    expect(f.smithing.experience).toBe(1860);
 });

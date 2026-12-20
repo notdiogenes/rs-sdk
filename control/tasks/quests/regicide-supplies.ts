@@ -1,3 +1,5 @@
+import { gatherOre } from '../gather-ore';
+import { buyShopSupply, ShopSupplyError } from '../shop-supply';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { resolveItemSupply, type ItemSupplySource } from '../supply-sources';
 import { ensureQuestCoins } from './quest-world-supplies';
@@ -54,33 +56,23 @@ async function resolveSurfaceSupply(ctx: QuestContext, name: string, id: number 
     requireEffect(!result.shortage, `Regicide still needs ${result.shortage} × ${name}.`);
 }
 
-async function buy(ctx: QuestContext, source: typeof aemad, id: number, target: number) {
-    const qty = () => itemCount(ctx, id);
-    while (qty() < target) {
-        await travel(ctx, ...source.tile, 3);
-        const opened = await ctx.bot.openShop(source.npc);
-        requireEffect(opened.success, opened.message);
-        let price: number | undefined;
+export async function buyRegicideSupply(ctx: QuestContext, id: typeof items.wool | typeof items.pestle, target: number) {
+    const source = id === items.wool ? aemad : jatix;
+    const shop = { ...source, itemId: id, id: id === items.wool ? 'aemad-kortan-wool' : 'jatix-pestle' };
+    const remaining = () => Math.max(0, target - itemCount(ctx, id));
+    while (remaining()) {
+        const before = itemCount(ctx, id);
         try {
-            const stock = ctx.sdk.getState()?.shop.shopItems.find(item => item.id === id);
-            if (stock?.count) {
-                const amount = Math.min(target - qty(), stock.count);
-                price = Math.max(1, Math.ceil(stock.buyPrice * amount * 1.1));
-                if (itemCount(ctx, 995) >= price) {
-                    const before = qty();
-                    const result = await ctx.bot.buyFromShop(stock, amount);
-                    auditEvent('check', 'regicide-shop-supply', { id, before, bought: qty() - before, outstanding: target - qty(), result });
-                    requireEffect(qty() > before, `The shop did not provide item ${id}. ${result.message}`);
-                    continue;
-                }
-            }
-        } finally {
-            await ctx.bot.closeShop();
-        }
-        if (price) {
-            await ensureQuestCoins(ctx, price, { bank }, [[2614, 3318], [2567, 3384]], { revisitSources: true });
-        } else {
-            phase(ctx, 'restock', `Waiting for ${id} to restock`, { item: id, outstanding: target - qty(), source: source.tile });
+            const result = await buyShopSupply(ctx, shop, remaining, {
+                fund: async price => {
+                    await ensureQuestCoins(ctx, Math.ceil(price * 1.1), { bank },
+                        [[2614, 3318], [2567, 3384]], { revisitSources: true });
+                },
+            });
+            auditEvent('check', 'regicide-shop-supply', { id, before, bought: result.acquired, outstanding: remaining(), result });
+        } catch (error) {
+            if (!(error instanceof ShopSupplyError) || error.reason !== 'zero-stock') throw error;
+            phase(ctx, 'restock', `Waiting for ${id} to restock`, { item: id, outstanding: remaining(), source: source.tile });
             await ctx.sdk.waitForTicks(20);
         }
     }
@@ -126,7 +118,7 @@ export async function prepareJourney(ctx: QuestContext, needCloth: boolean) {
     if (wool) {
         if (itemCount(ctx, items.wool) >= 4) await bankProvider.acquire();
         await resolveSurfaceSupply(ctx, 'Ball of wool', items.wool, 4, () => itemCount(ctx, items.wool), [
-            bankProvider, { id: 'aemad-kortan-wool', acquire: () => buy(ctx, aemad, items.wool, 4) },
+            bankProvider, { id: 'aemad-kortan-wool', acquire: () => buyRegicideSupply(ctx, items.wool, 4) },
         ]);
     }
     await resolveSurfaceSupply(ctx, 'Antipoison doses', undefined, 3, () => doses(ctx), [
@@ -141,23 +133,19 @@ export async function prepareJourney(ctx: QuestContext, needCloth: boolean) {
     });
 }
 
-async function mine(ctx: QuestContext, id: number, target: number, tile: Tile, rocks: readonly number[], level: number) {
+export async function mineRegicideSupply(ctx: QuestContext, ore: 'limestone' | 'coal') {
+    const id = items[ore];
+    const target = ore === 'coal' ? stillCoal : 1;
+    const level = ore === 'coal' ? 30 : 10;
     if (itemCount(ctx, id) >= target) return;
     requireEffect(questSkill(ctx, 'Mining') >= level, `Mining item ${id} needs level ${level}.`);
     if (!held(ctx, items.pickaxe) && !worn(ctx, items.pickaxe) && !ctx.sdk.findInventoryItem(/pickaxe$/i)) {
         await groundSupply(ctx, items.pickaxe, [2963, 3216]);
     }
-    await travel(ctx, ...tile, 2);
-    while (itemCount(ctx, id) < target) {
-        const before = itemCount(ctx, id);
-        const rock = (await ctx.sdk.scanNearbyLocs(10)).find(entry => rocks.includes(entry.id) && entry.reachable !== false);
-        phase(ctx, 'mine-supply', `Mining quest supplies (${before}/${target})`, { id, before, target, tile });
-        if (rock) {
-            const result = await ctx.bot.mineRock(rock);
-            auditEvent('check', 'regicide-mined-supply', { id, before, obtained: itemCount(ctx, id) - before, target, result });
-        } else await ctx.sdk.waitForTicks(6);
-        requireEffect(ctx.sdk.getInventory().length < 28 || itemCount(ctx, id) >= target, `The backpack is full while mining item ${id}.`);
-    }
+    await gatherOre(ctx, ore, target, () => ctx.sdk.getInventory().length >= 28, {
+        preferredArea: ore === 'coal' ? [2606, 3225] : [3372, 3499],
+    });
+    requireEffect(itemCount(ctx, id) >= target, `The backpack is full while mining item ${id}.`);
 }
 
 export async function prepareCrafting(ctx: QuestContext) {
@@ -174,7 +162,7 @@ export async function prepareCrafting(ctx: QuestContext) {
     const slots = supplies.reduce((total, supply) => total + Math.max(0, supply.count - itemCount(ctx, supply.id)), 1);
     if (supplies.length) await surfaceSupplies(ctx, supplies, slots);
     if (needsPestle) await resolveSurfaceSupply(ctx, 'Pestle and mortar', items.pestle, 1, () => itemCount(ctx, items.pestle), [
-        { id: 'jatix-pestle', acquire: () => buy(ctx, jatix, items.pestle, 1) },
+        { id: 'jatix-pestle', acquire: () => buyRegicideSupply(ctx, items.pestle, 1) },
     ]);
     if (needsLime) await resolveSurfaceSupply(ctx, 'Pot', items.pot, 1, () => itemCount(ctx, items.pot), [
         { id: 'barbarian-village-pot-spawn', acquire: () => groundSupply(ctx, items.pot, [3074, 3431]) },
@@ -187,11 +175,11 @@ export async function prepareCrafting(ctx: QuestContext) {
     }
     if (needsLime && !held(ctx, items.quicklime)) {
         await resolveSurfaceSupply(ctx, 'Limestone', items.limestone, 1, () => itemCount(ctx, items.limestone), [
-            { id: 'mine-limestone', acquire: () => mine(ctx, items.limestone, 1, [3372, 3499], [4027, 4028, 4029], 10) },
+            { id: 'mine-limestone', acquire: () => mineRegicideSupply(ctx, 'limestone') },
         ]);
     }
     if (needsCoal) await resolveSurfaceSupply(ctx, 'Coal', items.coal, stillCoal, () => itemCount(ctx, items.coal), [
-        { id: 'mine-coal', acquire: () => mine(ctx, items.coal, stillCoal, [2606, 3225], [2096, 2097], 30) },
+        { id: 'mine-coal', acquire: () => mineRegicideSupply(ctx, 'coal') },
     ]);
 }
 

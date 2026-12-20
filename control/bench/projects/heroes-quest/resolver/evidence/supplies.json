@@ -1,0 +1,146 @@
+{
+  "stage": "supplies",
+  "tickMs": 100,
+  "seed": {
+    "position": {
+      "x": 3012,
+      "z": 3355,
+      "level": 0
+    },
+    "varps": {
+      "14": 7,
+      "146": 10,
+      "147": 6,
+      "176": 10,
+      "144": 100,
+      "62": 6,
+      "32": 3,
+      "80": 4,
+      "226": 7,
+      "178": 3,
+      "273": 110,
+      "0": 11,
+      "29": 2,
+      "31": 100,
+      "63": 6,
+      "67": 3,
+      "122": 7,
+      "160": 2,
+      "179": 22,
+      "71": 4,
+      "165": 29,
+      "68": 16,
+      "314": 80,
+      "101": 55,
+      "188": 6
+    },
+    "bank": [
+      {
+        "id": 1579,
+        "count": 1
+      },
+      {
+        "id": 1583,
+        "count": 1
+      },
+      {
+        "id": 2149,
+        "count": 1
+      }
+    ],
+    "inventory": [],
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Fishing": 53,
+      "Cooking": 53,
+      "Herblore": 25,
+      "Mining": 50,
+      "Crafting": 31,
+      "Woodcutting": 36
+    }
+  },
+  "proof": {
+    "outcome": "pass",
+    "checks": {
+      "handoff-1": 282
+    },
+    "before": {
+      "journal": "in-progress",
+      "points": 55,
+      "carried": [
+        0,
+        0,
+        0
+      ]
+    },
+    "events": [
+      {
+        "name": "heroes-reward-item",
+        "tick": 57,
+        "source": "bank",
+        "counts": [
+          1,
+          0,
+          0
+        ],
+        "questPoints": 55
+      },
+      {
+        "name": "heroes-reward-item",
+        "tick": 63,
+        "source": "bank",
+        "counts": [
+          1,
+          1,
+          0
+        ],
+        "questPoints": 55
+      },
+      {
+        "name": "heroes-reward-item",
+        "tick": 69,
+        "source": "bank",
+        "counts": [
+          1,
+          1,
+          1
+        ],
+        "questPoints": 55
+      },
+      {
+        "name": "heroes-reward-ready",
+        "tick": 282,
+        "source": "claim",
+        "counts": [
+          0,
+          0,
+          0
+        ],
+        "questPoints": 56
+      }
+    ],
+    "after": {
+      "journal": "complete",
+      "points": 56,
+      "carried": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "reload": {
+    "saved-checkpoint": {
+      "journal": "complete",
+      "points": 56,
+      "carried": [
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

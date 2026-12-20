@@ -4,6 +4,26 @@
 
 import type { TradeItem, TradeItemSpec } from './types';
 
+type TradeStack = Pick<TradeItem, 'id' | 'count'>;
+
+/** Match both sides of a fixed exchange, including split inventory slots.
+ * A gift must have an empty counteroffer. Never accept an extra item. */
+export function exactTradeOffer(offer: readonly TradeStack[], expected: readonly TradeStack[]): boolean {
+    const remaining = new Map<number, number>();
+    for (const { id, count } of expected) {
+        const total = (remaining.get(id) ?? 0) + count;
+        if (!Number.isSafeInteger(count) || count <= 0 || !Number.isSafeInteger(total)) return false;
+        remaining.set(id, total);
+    }
+    for (const { id, count } of offer) {
+        const wanted = remaining.get(id);
+        if (!wanted || !Number.isSafeInteger(count) || count <= 0 || count > wanted) return false;
+        if (count === wanted) remaining.delete(id);
+        else remaining.set(id, wanted - count);
+    }
+    return remaining.size === 0;
+}
+
 /** Total count matching an exact item ID or a name pattern. */
 export function countMatching(offer: TradeItem[], pattern: TradeItemSpec['item']): number {
     if (typeof pattern === 'number') return offer.reduce((sum, item) => sum + (item.id === pattern ? item.count : 0), 0);

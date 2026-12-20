@@ -1,3 +1,14 @@
+export { exactTradeOffer } from './trade-helpers';
+export { combineClaims, evaluateObjective, type Objective, type ObjectiveObservations, type StockClaim } from './objectives';
+export { planQuestPoints, type QuestSource, type RoutePolicy, type RouteCost } from './quest-route';
+export { planBronzeLoad, bronzeBar, bronzeOres, type BronzeMode } from './bronze';
+export { selectMiningPickaxe, eligibleMiningPickaxes, carriedMiningPickaxe, miningPickaxes } from './mining-tools';
+export { resolveItemRequirements, coinRequirement, type SupplyGoal, type ItemRequirement, type ItemPlan, type ItemAcquisition } from './item-requirements';
+export { createActivityResolver, type ActivityRequirement, type ActivityProvider, type ActivityStep } from './activity-requirements';
+export { nextRequirement, type RequirementSource, type RequirementPath } from './requirements';
+export { resolveProductionGoal, planProductionBatch, planSteelGathering, productionLevels, productionOutput,
+    type Product, type ProductionPlan, type ProductionRequirement, type ProductionBatch } from './production';
+export { miningResources, type MiningResource } from './mining-resources';
 import { dispatchObstacle } from './obstacle';
 import { dispatchNpc } from './npc-reach';
 import { auditAction, auditDispatch, auditEnabled, auditEvent, auditFeedback, auditFrame } from './audit-trace';
