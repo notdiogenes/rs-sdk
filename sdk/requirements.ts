@@ -1,3 +1,17 @@
+export type RouteCost = { work: number; travel: number; coins: number; risk: number };
+
+/** Compare quotes in one policy. Callers supply weights when the units differ. */
+export function routeCost(id: string, estimate: RouteCost, weights?: RouteCost) {
+    let score = 0;
+    for (const key of ['work', 'travel', 'coins', 'risk'] as const) {
+        const weight = weights?.[key] ?? 1;
+        if (![estimate[key], weight].every(n => Number.isFinite(n) && n >= 0)) throw new Error('Invalid cost for ' + id);
+        score += estimate[key] * weight;
+    }
+    if (!Number.isFinite(score)) throw new Error('Invalid cost for ' + id);
+    return score;
+}
+
 export interface RequirementSource<Goal, Work> {
     id: string;
     requires?: readonly Goal[];

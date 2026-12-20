@@ -1,11 +1,13 @@
 import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import type { ScriptContext } from '../../sdk/runner';
-import { nextRequirement } from '../requirements';
+import { nextRequirement, routeCost, type RouteCost } from '../requirements';
 import { TaskUpdateAccepted, type TaskCheckpoint } from './update-checkpoint';
 
 export type ItemSupplySource = {
     id: string;
+    /** Consecutive priced alternatives compete after earlier mandatory checks. */
+    estimate?(missing: number): RouteCost;
     acquire(missing: number): Promise<unknown>;
     unavailable?(): string | undefined;
     recover?(error: unknown): boolean;
@@ -18,6 +20,7 @@ type ItemSupplyOptions = {
     count(): number;
     sources: readonly ItemSupplySource[];
     checkpoint?: TaskCheckpoint;
+    weights?: RouteCost;
 };
 
 /**
@@ -25,12 +28,13 @@ type ItemSupplyOptions = {
  * local interactions, including waiting for a known respawn or restock.
  */
 export async function resolveItemSupply(ctx: ScriptContext, {
-    name, itemId, target = 1, count, sources, checkpoint,
+    name, itemId, target = 1, count, sources, checkpoint, weights,
 }: ItemSupplyOptions) {
     if (!Number.isSafeInteger(target) || target < 0) throw new Error('Invalid target for ' + name);
     const used = new Set<string>();
     const skipped = new Set<string>();
-    const ranked = sources.map(source => ({ ...source, work: source.acquire }));
+    const candidates = sources.map(source => ({ ...source, work: source.acquire }));
+    const excluded = new Map<string, string>();
     const failures: { source: string; reason: string }[] = [];
     const details = { goal: name, itemId, target };
     const entry = ctx.sdk.getState?.()?.player;
@@ -47,24 +51,41 @@ export async function resolveItemSupply(ctx: ScriptContext, {
     }
     let held = read();
     while (held < target) {
-        const reasons = new Map<string, string>();
-        const step = nextRequirement(name, {
-            key: goal => goal,
-            met: () => held >= target,
-            sources: () => ranked,
-            unavailable: (_goal, candidate) => {
-                if (used.has(candidate.id)) return true;
+        const ranked: typeof candidates = [];
+        const quotes: { id: string; estimate: RouteCost; score: number }[] = [];
+        // Inspect each group only when it is eligible to run. The bank may
+        // satisfy the entire need before a shop quote is available.
+        for (let i = 0; i < candidates.length && !ranked.length;) {
+            const start = i++;
+            if (candidates[start]!.estimate) while (candidates[i]?.estimate) i++;
+            for (const candidate of candidates.slice(start, i)) {
+                if (used.has(candidate.id)) continue;
                 const reason = candidate.unavailable?.();
-                if (reason === undefined) return false;
-                reasons.set(candidate.id, reason);
-                return true;
-            },
-            onSkip(path) {
-                const id = path.at(-1)?.source;
-                if (!id || skipped.has(id) || !reasons.has(id)) return;
-                skipped.add(id);
-                auditEvent('decision', 'requirement-source-skipped', { ...details, path, source: id, reason: reasons.get(id) });
-            },
+                if (reason !== undefined) {
+                    excluded.set(candidate.id, reason);
+                    if (!skipped.has(candidate.id)) {
+                        skipped.add(candidate.id);
+                        auditEvent('decision', 'requirement-source-skipped', { ...details, source: candidate.id,
+                            path: [{ goal: name, source: candidate.id }], reason });
+                    }
+                    continue;
+                }
+                excluded.delete(candidate.id);
+                if (candidate.estimate) {
+                    const estimate = candidate.estimate(target - held);
+                    quotes.push({ id: candidate.id, estimate, score: routeCost(candidate.id, estimate, weights) });
+                }
+                ranked.push(candidate);
+            }
+        }
+        if (quotes.length) {
+            const scores = new Map(quotes.map(q => [q.id, q.score]));
+            ranked.sort((a, b) => scores.get(a.id)! - scores.get(b.id)!);
+            auditEvent('decision', 'requirement-source-cost', { ...details, quotes, selected: ranked[0]!.id });
+        }
+        held = read();
+        const step = nextRequirement(name, {
+            key: goal => goal, met: () => held >= target, sources: () => ranked,
         });
         if (!step) break;
         const provider = step.source;
@@ -102,5 +123,10 @@ export async function resolveItemSupply(ctx: ScriptContext, {
             held = read();
         }
     }
-    return { count: held, shortage: Math.max(0, target - held), source, failures };
+    const blocker = held >= target ? undefined : [
+        ...failures.map(f => f.source + ' (' + f.reason + ')'),
+        ...[...excluded].map(([id, reason]) => id + ' (' + reason + ')'),
+        ...[...used].filter(id => !failures.some(f => f.source === id)).map(id => id + ' (partial)'),
+    ].join(', ') || 'no registered source';
+    return { count: held, ...(blocker && { blocker }), shortage: Math.max(0, target - held), source, failures };
 }

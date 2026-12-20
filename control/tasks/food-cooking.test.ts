@@ -10,14 +10,15 @@ const recipes = [
 
 function fixture(raw: number, carried: number[] = [], bank: number[] = []) {
     const inventory = [2309, 1895, 995, ...carried];
-    const player = { worldX: 3013, worldZ: 3225, level: 0, hp: 20, lifeId: 1, combat: { inCombat: false } };
+    const player = { worldX: 3013, worldZ: 3225, level: 0, hp: 99, maxHp: 99, lifeId: 1, combat: { inCombat: false } };
     const farm = { name: raw === 2132 ? 'Cow' : 'Chicken', hp: 3, optionsWithIndex: [{ text: 'Attack' }] };
     const events: string[] = [];
     const shop = { isOpen: false, shopItems: [{ id: raw, count: 1, buyPrice: 3 }] };
     const faults = { level: 99, death: false, stale: false, burn: false, lost: false, denied: false, delayed: false };
     let tick = 1, dropped = false, banking = false;
     const names: Record<number, string> = { 1895: 'Slice of cake', 2309: 'Bread', 995: 'Coins' };
-    const slots = () => inventory.map((id, slot) => ({ id, name: names[id] ?? 'Other', slot, count: id === 995 ? 100 : 1 }));
+    let coins = 100;
+    const slots = () => inventory.map((id, slot) => ({ id, name: names[id] ?? 'Other', slot, count: id === 995 ? coins : 1 }));
     const nearbyNpcs = [{ id: 558, reachable: true }];
     const state = () => ({ tick, inGame: true, player, shop, inventory: slots(), nearbyNpcs });
     const move = (x: number, z: number) => {
@@ -62,6 +63,7 @@ function fixture(raw: number, carried: number[] = [], bank: number[] = []) {
             closeShop: async () => { shop.isOpen = false; },
             buyFromShop: async ({ id }: { id: number }, n: number) => {
                 events.push('buy-' + id + '-' + n);
+                coins -= n * shop.shopItems.find(row => row.id === id)!.buyPrice;
                 inventory.push(id);
                 return { success: true };
             },
@@ -116,6 +118,7 @@ for (const [raw, cooked, level] of recipes) {
         expect(f.events).toEqual([vendor, 'buy-' + raw + '-1', 'cook-' + raw]);
         expect(f.inventory).toEqual([2309, 1895, 995, cooked]);
         expect(f.shop.isOpen).toBe(false);
+        expect(f.ctx.sdk.getInventory().find(i => i.id === 995)?.count).toBe(97);
     });
 }
 
@@ -124,7 +127,7 @@ for (const [source, raw, cooked] of [['cow', 2132, 2142], ['chicken', 2138, 2140
         const f = fixture(raw);
         f.player.hp = 3;
         expect(f.route(source).blocked?.()).toContain('Unsafe');
-        f.player.hp = 20;
+        f.player.hp = 99;
         await f.route(source).work();
         expect(f.events).toEqual([raw === 2132 ? 'attack-Cow' : 'attack-Chicken', 'pickup-' + raw, 'cook-' + raw]);
         expect(f.inventory).toEqual([2309, 1895, 995, cooked]);

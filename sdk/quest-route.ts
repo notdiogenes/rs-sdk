@@ -1,7 +1,8 @@
 import type { BotWorldState } from './types';
 import { evaluateObjective, type Objective } from './objectives';
 
-export type RouteCost = { work: number; travel: number; coins: number; risk: number };
+import { routeCost, type RouteCost } from './requirements';
+export type { RouteCost } from './requirements';
 export type QuestSource<Task extends string> = {
     task: Task;
     journal: number;
@@ -56,14 +57,7 @@ export function planQuestPoints<Task extends string>(sources: readonly QuestSour
             rejected.set(task, 'missing estimate');
             continue;
         }
-        if (estimate) {
-            cost = 0;
-            for (const key of ['work', 'travel', 'coins', 'risk'] as const) {
-                const weight = policy.weights?.[key] ?? 1;
-                if (![estimate[key], weight].every(n => Number.isFinite(n) && n >= 0)) throw new Error('Invalid cost for ' + task);
-                cost += estimate[key] * weight;
-            }
-        }
+        if (estimate) cost = routeCost(task, estimate, policy.weights);
         // Snapshot the previous frontier so one reward cannot be used twice.
         for (const [earned, path] of [...best]) {
             if (earned === need) continue;
