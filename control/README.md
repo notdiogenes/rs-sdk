@@ -641,6 +641,26 @@ activity in the selected group. If the card already shows a pending move,
 choose **Apply pending move** to request the handoff for the saved assignment.
 Clear the checkbox to request an immediate switch.
 
+### Move a managed bot between the VPS and a browser
+
+Choose **Browser** on the bot card to open the game in a new window.
+Finish any temporary command and release Manual or Agent control first.
+Fleet Desk loads the game, pauses the running plan or stops the standalone
+activity, then signs in and relaunches the script against the browser.
+The script runs on the server. The game runs in the window. A plan keeps
+its step and credited time. A standalone script restarts from current game
+state. Paused plans stay paused.
+
+Choose **Return to VPS** on the card or in the window, or close the window.
+Automatic return waits for eight seconds of confirmed disconnection.
+Refreshing the game gives it up to 45 seconds to reconnect. A stale frame
+or failed gateway request alone does not trigger a second login.
+
+The window exchanges a short-lived, single-use ticket bound to the bot
+and signed-in dashboard session. The authenticated login response contains
+the game credentials. The game password stays out of the window URL and
+session storage. Refresh uses a rotating key in that window's session storage.
+
 For manual play, take the bot offline before logging in from your PC.
 Sign out on the PC before starting its Fleet Desk client again.
 

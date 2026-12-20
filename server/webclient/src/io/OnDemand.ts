@@ -290,7 +290,7 @@ export default class OnDemand extends OnDemandProvider {
             return;
         }
 
-        const worker = new Worker(new URL('./ondemandworker.js', import.meta.url), { type: 'module' });
+        const worker = new Worker(process.env.FLEET_WORKER_URL || new URL('./ondemandworker.js', import.meta.url), { type: 'module' });
         this.worker = worker;
         this.lastIngame = this.app.ingame;
 

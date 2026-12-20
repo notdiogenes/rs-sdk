@@ -1,3 +1,4 @@
+import { handleBrowser, type BrowserService } from './dashboard-browser-api';
 import { fleetPositions } from './dashboard-fleet-positions';
 import { randomBytes } from 'node:crypto';
 import { checkStepCompatibility, parsePlanRepeat, parseSteps, type ActivityRoutine, type RoutineLink, type Step } from './dashboard-plan';
@@ -32,6 +33,7 @@ type RuntimeMethod<F> = F extends (...args: infer P) => infer R ? (...args: P) =
 export type RuntimeMethods<T> = { [K in keyof T]: RuntimeMethod<T[K]> };
 
 export type DashboardWorkerApiRuntime = {
+    browsers?: BrowserService;
     botProfile(name: string): Promise<ManagedProfile | null>;
     botRoster: Pick<ReturnType<typeof dashboardRoster>, 'create'> & Partial<Pick<ReturnType<typeof dashboardRoster>, 'register'>>;
     plans: RuntimeMethods<Pick<ReturnType<typeof createPlanManager>, 'get' | 'list' | 'pause' | 'resume' | 'start' | 'update' | 'queueMining' |
@@ -625,6 +627,7 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
         const session = await sessions.authenticate(request).catch(() => undefined);
         const view = searchParams.get('view');
         const bot = searchParams.get('bot');
+        if (view === 'browser') return handleBrowser(request, session, runtime.browsers);
         if (view === 'fleet-positions') {
             const headers = { 'Cache-Control': 'no-store' };
             if (request.method !== 'GET') return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET' } });

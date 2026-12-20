@@ -679,3 +679,6 @@ dialog h3{margin-top:12px}
   #map-bookmarks{margin-right:auto}
   #map-library-list button{padding:6px}
 }
+
+[data-client-switch]:empty{display:none}
+[data-client-switch] button{padding:4px 10px;font-size:12px;margin-top:8px;color:#c0dec2;border-color:#4e6854;background:#25362a;border-radius:7px}

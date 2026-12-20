@@ -12,6 +12,10 @@ export const runtimeProtocol = fleetRuntimeProtocol;
 export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNullable<DashboardWorkerApiRuntime['updateSource']>, stateDir?: string) {
     const deposits = stateDir ? deferredDeposits(stateDir, call) : undefined;
     const runtime = {
+        browsers: {
+            request: (bot, session, body) => call('browserControl', bot, session, body),
+            module: file => call('browserModule', file),
+        },
         botProfile: name => call('findBot', name),
         botRoster: {
             create: (name, reserved) => call('createBot', name, reserved),

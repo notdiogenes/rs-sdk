@@ -1,3 +1,5 @@
+import { browserBundle } from './dashboard-browser-bundle';
+import { browserHandoffs } from './dashboard-browser-runtime';
 import { dirname, join } from 'node:path';
 import { hostedBotName, hostedBotState, isFreshBotState } from './hosted-bot';
 import { controllerRequest, dashboardActivity, handleActivity, type ControllerStatus } from './dashboard-activity';
@@ -42,6 +44,7 @@ export type Bot = {
     inCombat?: boolean;
     manualControl?: true;
     controlMode?: ControlMode;
+    clientLocation?: string;
     control?: ControlActivity;
     plan?: Pick<Plan, 'index' | 'status' | 'message'> & { length: number; label?: string; routineName?: string };
 };
@@ -77,6 +80,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         configDir, nativeCacheDir: join(runtimeDir, 'native-lite-cache'),
     });
     const runtime: DashboardRuntimePlacement = {
+        browserAttached: bot => browsers.attached(bot),
         pools, assignment: groupStore.assignment, controlMode: controlModes.current,
         monitorSample: () => monitor.latest(),
         gameServer,
@@ -184,6 +188,19 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         return worker;
     }
 
+    const browsers = browserHandoffs({
+        plans, profile: botProfile, worker: profile => profile.worker ?? getWorker(profile),
+        blocked: bot => manualControlEnabled(bot) || commands.busy(bot) || takingOffline.has(bot),
+        primary: async profile => releaseIdlePrimary(profile, await primaryStatus(), AbortSignal.timeout(30_000)),
+        sequence: sequenceCommand, invalidate: () => { expiresAt = 0; },
+        async launch(worker, bot, task) {
+            const response = await worker.handleActivity(new Request('http://fleet-supervisor/bots/activity', {
+                method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: JSON.stringify({ action: 'start', bot, task }),
+            }), token, undefined, bot, manualControlEnabled);
+            if (!response.ok) throw new Error('Could not resume the browser activity.');
+        },
+    });
+
     function submitCommand(profile: ManagedProfile, command: FleetCommand, bankOnly?: true) {
         return submitCommandSteps(profile, [{ command, waitForBank: bankOnly }]);
     }
@@ -213,10 +230,11 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         const browserBots = new Set<string>();
         const participant = (entry: ManagedProfile) => {
             const { name } = entry;
-            if (manualControlEnabled(name) || takingOffline.has(name) || commands.busy(name) || botCommands.has(name.toLowerCase())) {
+            if (browsers.switching(name) || manualControlEnabled(name) || takingOffline.has(name) || commands.busy(name) || botCommands.has(name.toLowerCase())) {
                 throw new PlanEditConflict(`${name} is already under another command or control mode.`);
             }
             const worker = entry.worker ?? getWorker(entry);
+            if (worker.isBrowser()) browserBots.add(name);
             const controller = plans.active(name) ? plans : worker.status(name).task ? worker : undefined;
             try {
                 if (controller) {
@@ -314,6 +332,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
             const profile = await botProfile(name);
             if (!profile) return reply({ error: 'Bot profile not found.' }, 404);
             const body = request.method === 'POST' ? await request.clone().json().catch(() => null) : null;
+            if (request.method === 'POST' && browsers.switching(profile.name)) return reply({ error: 'Wait for the browser handoff.' }, 409);
             if (request.method === 'POST' && commands.busy(profile.name)) return reply({ error: 'A temporary command is active.' }, 409);
             if (controlModes.current(profile.name) === 'agent' && request.method === 'POST') {
                 return reply({ error: 'Manage this activity through Agent control.' }, 409);
@@ -443,6 +462,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     async function takeOffline(profile: ManagedProfile) {
         if (commands.busy(profile.name)) throw new PlanEditConflict('A temporary command is active.');
         if (manualControlEnabled(profile.name)) throw new Error('This bot is under Manual control.');
+        browsers.cancel(profile.name);
         takingOffline.add(profile.name);
         try {
             const worker = profile.worker ?? rosterControllers.get(profile.name.toLowerCase());
@@ -473,6 +493,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         const bot = profile.name;
         return sequenceCommand(bot, async () => {
             if (commands.busy(bot)) throw new PlanEditConflict('A temporary command is active.');
+            if (browsers.switching(bot)) throw new PlanEditConflict('Wait for the browser handoff.');
             const current = controlModes.current(bot);
             if (current !== expected) throw new PlanEditConflict('The control mode changed. Refresh Fleet Desk and try again.');
             if (mode === current) return;
@@ -505,9 +526,10 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     async function inventoryController(profile: ManagedProfile, status?: ControllerStatus | null) {
         if (commands.busy(profile.name)) return undefined;
         const local = profile.worker?.inventoryClient();
-        if (local) return (command: InventoryCommand) => sequenceCommand(profile.name, async () => {
+        const localProcess = local?.process;
+        if (local && localProcess) return (command: InventoryCommand) => sequenceCommand(profile.name, async () => {
             if (commands.busy(profile.name)) return Response.json({ error: 'A temporary command is active.' }, { status: 409 });
-            return inventoryActionResponse(await local.inventory.send(local.process, command));
+            return inventoryActionResponse(await local.inventory.send(localProcess, command));
         });
         const primary = status === undefined ? await primaryStatus().catch(() => null) : status;
         if (primary?.bot !== profile.name || !primary.client?.inventoryActions || primary.client.stopping) return undefined;
@@ -671,7 +693,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         const result = cached && Date.now() < expiresAt && Date.parse(cached.checkedAt) >= minimum ? cached : await refreshSnapshot();
         return { ...result, supportsManualControl: true, supportsAgentControl: true, supportsTemporaryCommands: true, bots: result.bots.map((bot): Bot => {
             const controlMode = controlModes.current(bot.name);
-            return controlMode === 'managed' ? bot : {
+            return controlMode === 'managed' ? { ...bot, clientLocation: browsers.location(bot.name) } : {
                 ...bot, controlMode, manualControl: true, status: 'Offline', activity: '—',
                 location: undefined, heartbeat: undefined, inCombat: undefined, control: undefined,
             };
@@ -704,6 +726,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         runNow: commands.runNow, submit: submitCommand, submitSteps: submitCommandSteps, editStep: commands.editStep,
         stop: commands.stopCommand };
     const apiRuntime = {
+        browsers: { ...browsers, module: browserBundle() },
         runtimeGroups: {
             store: groupStore,
             members: runtimeMembers,

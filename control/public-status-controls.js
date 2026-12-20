@@ -159,7 +159,7 @@
     function updateCardContent(card, incoming) {
         if (card.dataset.status !== incoming.dataset.status) card.dataset.status = incoming.dataset.status;
         if (card.dataset.controlMode !== incoming.dataset.controlMode) card.dataset.controlMode = incoming.dataset.controlMode;
-        for (const selector of ['.bot-status', '.card-task', '[data-plan-bot]']) {
+        for (const selector of ['.bot-status', '.card-task', '[data-plan-bot]', '[data-client-switch]']) {
             replaceChanged(card.querySelector(selector), incoming.querySelector(selector));
         }
         for (const selector of ['[data-manual-bot]', '[data-agent-bot]', '[data-agent-activity]', '[data-command-bot]']) {
@@ -4337,6 +4337,28 @@
         await sessionReady;
         if (!signedIn) { openSignIn(button); return; }
         openPlan(button.dataset.planBot || null);
+    });
+
+    onButtonClick('[data-open-game]', async button => {
+        if (!signedIn) { openSignIn(button); return; }
+        const endpoint = '/bots/activity?view=browser&bot=' + encodeURIComponent(button.dataset.openGame);
+        const returning = button.dataset.return === 'true';
+        const popup = returning ? null : window.open('about:blank', '_blank', 'popup,width=830,height=620');
+        button.disabled = true;
+        try {
+            if (returning) await request(endpoint, { action: 'return' });
+            else {
+                if (!popup) throw new Error('Allow Fleet Desk to open a game window.');
+                popup.opener = null;
+                const ticket = await request(endpoint, { action: 'ticket' });
+                popup.location.replace(endpoint + '#' + ticket.key);
+            }
+            await refreshFleet(true);
+        } catch (error) {
+            if (popup?.location.href === 'about:blank') popup.close();
+            setText(refreshStatus, error.message);
+            refreshStatus.hidden = false;
+        } finally { button.disabled = false; }
     });
 
     onButtonClick('[data-manual-bot],[data-agent-bot]', async button => {

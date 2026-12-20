@@ -21,6 +21,7 @@ export function dashboardRuntimeOperations(runtime: Execution) {
     }
 
     function checkPlanControl(bot: string, starting = false) {
+        if (runtime.browsers?.switching(bot)) throw new PlanEditConflict('Wait for the browser handoff.');
         if (commands.busy(bot)) throw new PlanEditConflict('A temporary command is active.');
         const mode = controlMode.current(bot);
         if (starting && mode !== 'managed') {
@@ -132,6 +133,8 @@ export function dashboardRuntimeOperations(runtime: Execution) {
             if (command.action !== 'withdraw') throw new Error('Only a withdrawal can use this bank handoff.');
             return commands.submit(await profile(bot), command, true);
         },
+        browserModule: runtime.browsers?.module,
+        browserControl: runtime.browsers?.request,
         controlMode: controlMode.current,
         setControlMode: async (bot: string, mode: Parameters<typeof controlMode.set>[1], expected: Parameters<typeof controlMode.set>[2]) =>
             controlMode.set(await profile(bot), mode, expected),

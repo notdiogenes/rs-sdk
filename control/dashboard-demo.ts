@@ -48,7 +48,10 @@ const digest = (value: string) => createHash('sha256').update(value).digest();
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 type Process = { bot: string; process: RuntimeProcess; startedAt: string; stopping?: boolean };
-type ManagedClient = Process & {
+type ManagedClient = Omit<Process, 'process'> & {
+    // Browser clients have no child process. Detaching must never kill a player-owned window.
+    process?: RuntimeProcess;
+    browser?: true;
     inventory: ReturnType<typeof inventoryControls>;
     feed: ReturnType<typeof dashboardClientFeed>;
     sender?: Awaited<ReturnType<DashboardGameServer['sample']>>;
@@ -79,14 +82,14 @@ type Task = Process & {
     release?: WorkerRelease;
 };
 
-async function stopProcess(handle: Process | undefined, signal: 'SIGINT' | 'SIGTERM') {
-    if (!handle || handle.process.exitCode !== null) return;
+async function stopProcess(handle: Process | ManagedClient | undefined, signal: 'SIGINT' | 'SIGTERM') {
+    if (!handle?.process || handle.process.exitCode !== null) return;
     let escalation: ReturnType<typeof setTimeout> | undefined;
     let timeout: ReturnType<typeof setTimeout> | undefined;
     if (!handle.stopping || handle.process.groupId) {
         handle.stopping = true;
         handle.process.kill(signal);
-        escalation = setTimeout(() => handle.process.kill('SIGKILL'), 4000);
+        escalation = setTimeout(() => handle.process?.kill('SIGKILL'), 4000);
     }
     try {
         if (handle.process.groupId) {
@@ -113,6 +116,7 @@ export type DashboardRuntimePlacement = {
     pools: DashboardRuntimePools;
     assignment(bot: string): RuntimeGroup | null;
     controlMode?(bot: string): ControlMode;
+    browserAttached?(bot: string): void;
     monitorSample?(): MonitorSample | undefined;
     gameServer?: DashboardGameServer;
 };
@@ -135,7 +139,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     let task: Task | undefined;
     let clientExit: Exit | null = null;
     let taskExit: (Exit & { name: DemoTaskName; runId: string; completion?: Task['completion']; proof?: Task['proof'];
-        updateId?: string; agentRun?: boolean }) | null = null;
+        updateId?: string; agentRun?: boolean; browserTask?: boolean }) | null = null;
     let busy = false;
     let taskStopped = false;
     let startingPlanTask = false;
@@ -162,8 +166,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     function clientEvidence(running = client) {
         const frame = running?.feed.state();
         return {
-            clientPid: running?.process.pid, clientBackend: running?.process.backend,
-            runtimeGroup: running?.process.groupId, clientStopping: running?.stopping === true,
+            clientPid: running?.process?.pid, clientBackend: running?.process?.backend,
+            runtimeGroup: running?.process?.groupId, clientStopping: running?.stopping === true,
             feedTick: frame?.state.tick, feedAgeMs: frame && Math.max(0, Date.now() - frame.at),
             packetEvidence: packetEvidence(running),
         };
@@ -347,7 +351,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             }
         };
         const cacheDir = join(writableDir, 'cache');
-        const child = group && runtime ? runtime.pools.startLite(group, { bot, envFile, cacheDir, receive,
+        const child: RuntimeProcess = group && runtime ? runtime.pools.startLite(group, { bot, envFile, cacheDir, receive,
             gatewayDir: agentRun || process.env.RS_FLEET_GATEWAY === 'hosted' ? undefined : runtimeDir })
             : Bun.spawn([process.execPath, '--no-env-file', join(webclient, 'src/lite/runner.ts'), bot], {
             cwd: webclient,
@@ -365,11 +369,23 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         running.settled = child.exited.then(async exitCode => {
             inventory.disconnect();
             clientExit = { exitCode, at: new Date().toISOString() };
-            workerEvent('client-exited', { exitCode, detail: running.process.exitDetail, ...clientEvidence(running) });
+            workerEvent('client-exited', { exitCode, detail: child.exitDetail, ...clientEvidence(running) });
             try { if (client === running) await stopTask('client exit'); }
             finally { if (client === running) client = undefined; }
         }).catch(() => { event('client-observer-failed'); });
         return running;
+    }
+
+    async function attachBrowser(bot: string) {
+        if (client || task || offlining || !canLaunch(bot)) throw new Error('The bot is busy.');
+        const epoch = clientEpoch;
+        await mkdir(writableDir, { recursive: true, mode: 0o700 });
+        if (epoch !== clientEpoch || client || task || offlining || !canLaunch(bot)) throw new Error('The bot changed during browser login.');
+        client = { bot, browser: true, startedAt: new Date().toISOString(), inventory: inventoryControls(),
+            feed: dashboardClientFeed((items, at) => recordBank(bot, items, at)) };
+        clientExit = null;
+        event('browser-attached', { bot });
+        runtime?.browserAttached?.(bot);
     }
 
     function takeOffline() {
@@ -389,20 +405,24 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             finally {
                 await stopProcess(stopping, 'SIGINT');
                 await stopping?.settled;
+                if (stopping?.browser && client === stopping) {
+                    client = undefined;
+                    event('browser-detached', { bot: stopping.bot });
+                }
             }
         }).finally(() => { offlining = undefined; });
         return offlining;
     }
 
     function requireCurrentClient(active: ManagedClient | undefined, epoch: number): asserts active is ManagedClient {
-        if (!active || client !== active || active.stopping || active.process.exitCode !== null || offlining || epoch !== clientEpoch) {
+        if (!active || client !== active || active.stopping || (active.process && active.process.exitCode !== null) || offlining || epoch !== clientEpoch) {
             throw new Error('The managed client stopped before the activity could start.');
         }
     }
 
     function matchesRuntime(handle: ManagedClient, group: RuntimeGroup | null) {
-        return (handle.process.groupId ?? null) === (group?.id ?? null)
-            && (handle.process.backend ?? 'bun') === (group?.backend ?? 'bun');
+        return handle.browser || (handle.process?.groupId ?? null) === (group?.id ?? null)
+            && (handle.process?.backend ?? 'bun') === (group?.backend ?? 'bun');
     }
 
     async function clientForTask(bot: string, active: ManagedClient, group: RuntimeGroup | null, epoch: number,
@@ -453,7 +473,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         const activeClient = client;
         const epoch = clientEpoch;
         await pathfinding?.ensureReady();
-        const credentials = await botCredentials(bot, workingDir);
+        const credentials = await gatewayCredentials(bot, workingDir);
         const selected = release ?? await updates?.load();
         const definition = (selected?.value.activity ?? activity)(name);
         const pinned = await updates?.pinTask(selected?.revision, definition.script);
@@ -481,12 +501,13 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             } while (!matchesRuntime(placedClient, group));
             if (!canLaunch(bot, agentRun)) throw new Error('This bot’s control mode does not allow this launch.');
             // Resolve after clientForTask: a handoff can start a new pool and rotate the session key.
-            const local = readFleetGateway(runtimeDir, bot, credentials.password);
+            const local = placedClient.browser ? undefined : readFleetGateway(runtimeDir, bot, credentials.password);
             auditId = audit?.begin(bot, name, launchRevision ?? null, scriptSha, [credentials.password, token, ...(local ? [local.password] : [])]);
             const activityEnv = (selected?.value.taskEnvironment ?? taskEnvironment)(skill, bankTarget, options, meleeGoal, sharkStockLimit);
             const env = {
                 ...process.env, ...activityEnv, BOT_USERNAME: credentials.username, PASSWORD: local?.password ?? credentials.password,
                 ...(local && { GATEWAY_URL: local.gatewayUrl }),
+                ...(placedClient.browser && { GATEWAY_URL: credentials.gatewayUrl }),
                 SERVER: 'rs-sdk.maxbittker.com', SHOW_CHAT: 'false', GATEWAY_DIRECT: 'false',
                 ...(pathfinding && { RS_PATHFINDING_SOCKET: pathfinding.socket }),
                 ...(pathfinding?.toolkit && { RS_TOOLKIT_PLANNER_SOCKET: toolkitSocket }),
@@ -532,7 +553,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             const checkpoint = running.update.state().checkpoint;
             const updateId = exitCode === 0 && checkpoint?.phase === 'accepted' ? checkpoint.id : undefined;
             taskExit = { name, exitCode, at: new Date().toISOString(), completion: running.completion, proof: running.proof,
-                runId: running.runId, updateId, agentRun: running.agentRun };
+                runId: running.runId, updateId, agentRun: running.agentRun, browserTask: !!running.standalone && activeClient.browser };
             if (task === running) task = undefined;
             event('task-exited', { exitCode, detail: running.process.exitDetail, ...evidence });
             if (auditId) {
@@ -548,7 +569,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     }
 
     async function state(bot: string | null, allowUnregistered = false) {
-        const sample = bot && await hostedBotState(bot, workingDir, allowUnregistered, runtimeDir);
+        const sample = bot && await hostedBotState(bot, workingDir, allowUnregistered, client?.browser ? undefined : runtimeDir);
         if (!sample || !sample.state?.inGame || !sample.state.player || sample.botStatus === 'dead') {
             return { bot, availability: 'offline' as const };
         }
@@ -604,7 +625,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 if (forDashboard) return json(current);
                 return json({
                     ...current, taskName,
-                    client: client ? { ...current.client, pid: client.process.pid } : null,
+                    client: client ? { ...current.client, pid: client.process?.pid } : null,
                     task: task ? { ...current.task, pid: task.process.pid } : null,
                     clientExit, taskExit,
                 });
@@ -622,7 +643,11 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 const bot = await provisionBot();
                 if (!canLaunch(bot, agentRun)) return json({ error: 'This bot’s control mode does not allow this launch.' }, 409);
                 await botCredentials(bot, workingDir);
-                if (roster && (await state(bot, roster.created)).availability === 'live') {
+                if ((roster || runtime?.browserAttached) && (await state(bot, roster?.created)).availability === 'live') {
+                    if (!agentRun && runtime?.browserAttached && !offlining && epoch === clientEpoch) {
+                        await attachBrowser(bot);
+                        return json({ bot, phase: 'browser' }, 202);
+                    }
                     return json({ error: 'This bot already has a live game client outside Fleet desk.' }, 409);
                 }
                 await mkdir(writableDir, { recursive: true, mode: 0o700 });
@@ -641,7 +666,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 if (bot && !canLaunch(bot, agentRun)) return json({ error: 'This bot’s control mode does not allow this launch.' }, 409);
                 const activeClient = client;
                 if (!bot || !activeClient || task || (await state(bot)).availability !== 'live' ||
-                    client !== activeClient || activeClient.stopping || activeClient.process.exitCode !== null) {
+                    client !== activeClient || activeClient.stopping || (activeClient.process && activeClient.process.exitCode !== null)) {
                     return json({ error: 'Start the demo client and wait for live state before starting a task' }, 409);
                 }
                 const options = agentRun && body.options ? activityOptionsFor(name, body.options) : undefined;
@@ -656,7 +681,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 standaloneUpdate.cancelled = true;
                 task?.update.cancel();
             }
-            if (task) taskStopped = true;
+            taskStopped = true;
             await stopTask(stopSource);
             return json({ ok: true });
         } catch {
@@ -727,7 +752,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     }
 
     async function standaloneUpdateSample(running: Task) {
-        const sample = await hostedBotState(running.bot, workingDir, false, runtimeDir);
+        const sample = await hostedBotState(running.bot, workingDir, false, client?.browser ? undefined : runtimeDir);
         return sample?.botStatus !== 'dead' && sample?.botStatus !== 'stale' ? sample : undefined;
     }
 
@@ -746,7 +771,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
 
     function checkIdleCommand(bot: string) {
         if (!canLaunch(bot) || busy || offlining || commandInProgress || startingPlanTask || standaloneUpdate ||
-            task || (client && (client.stopping || client.process.exitCode !== null)) || actions.dashboardActivity(status(bot)).starting) {
+            task || (client && (client.stopping || (client.process && client.process.exitCode !== null))) || actions.dashboardActivity(status(bot)).starting) {
             throw new Error(`${bot} has an activity or client operation in progress.`);
         }
     }
@@ -790,7 +815,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 }
             }
             signal.throwIfAborted();
-            await run(false);
+            await run(!!client?.browser);
         } finally {
             try {
                 if (temporary) {
@@ -948,7 +973,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 }
             },
             async observe() {
-                const sample = await hostedBotState(bot, workingDir, false, runtimeDir).catch(error => {
+                const sample = await hostedBotState(bot, workingDir, false, client?.browser ? undefined : runtimeDir).catch(error => {
                     gatewayEvidence = { gateway: 'request failed' };
                     throw error;
                 });
@@ -956,7 +981,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                     gateway: sample ? fleetAvailability(sample) : 'no state returned',
                     gatewayTick: sample?.state?.tick, gatewayAgeMs: Number.isFinite(sample?.stateAge) ? sample?.stateAge : undefined,
                 };
-                if (!client || client.stopping || client.process.exitCode !== null || !sample?.state?.inGame ||
+                if (!client || client.stopping || (client.process && client.process.exitCode !== null) || !sample?.state?.inGame ||
                     sample.botStatus === 'dead' || sample.botStatus === 'stale' || !isFreshBotState(sample.stateAge)) {
                     observation = undefined;
                     return null;
@@ -966,7 +991,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             },
             async readBank(signal: AbortSignal) {
                 const activeClient = client;
-                if (!activeClient || activeClient.stopping || activeClient.process.exitCode !== null ||
+                if (!activeClient || activeClient.stopping || (activeClient.process && activeClient.process.exitCode !== null) ||
                     task || busy || commandInProgress || startingPlanTask || offlining || !canLaunch(bot)) {
                     throw new Error('Waiting for the managed client to read the bank total.');
                 }
@@ -974,7 +999,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 let sdk: BotSDK | undefined;
                 let opened = false;
                 try {
-                    const { username, password, gatewayUrl } = await gatewayCredentials(bot, workingDir, runtimeDir);
+                    const { username, password, gatewayUrl } = await gatewayCredentials(bot, workingDir, activeClient.browser ? undefined : runtimeDir);
                     const session = sdk = new BotSDK({ botUsername: username, password, gatewayUrl,
                         connectionMode: 'control', autoLaunchBrowser: false, autoReconnect: false, showChat: false,
                         connectTimeout: 5_000, readyTimeout: 5_000 });
@@ -1115,12 +1140,12 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     }
 
     function fleetState() {
-        return client && !client.stopping && client.process.exitCode === null ? client.feed.state() : undefined;
+        return client && !client.stopping && client.process?.exitCode === null ? client.feed.state() : undefined;
     }
 
     function monitoredProcesses(): MonitorProcess[] {
         const handles = [['client', client], ['task', task]] as const;
-        return handles.flatMap(([kind, handle]) => handle?.process.exitCode === null
+        return handles.flatMap(([kind, handle]) => handle?.process?.exitCode === null
             && !handle.process.groupId
             ? [{ kind, bot: handle.bot, pid: handle.process.pid, startedAt: handle.startedAt }]
             : []);
@@ -1131,11 +1156,20 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     }
 
     return {
+        interruptedBrowserTask: () => client?.browser && !task && !taskStopped && taskExit?.exitCode &&
+            taskExit.browserTask && Date.now() - Date.parse(taskExit.at) < 30_000 ? taskExit.name : undefined,
+        attachBrowser, isBrowser: () => !!client?.browser,
+        async startVps(bot: string, replaceExternal: boolean) {
+            if (!replaceExternal) return planCommand(bot, 'client/start');
+            checkIdleCommand(bot);
+            if (client) throw new Error('Another game client is already active.');
+            startClient(bot);
+        },
         handle, profile, status, allowed, recentEvents, planBackend, inventoryClient, fleetState, packetEvidence,
         runtimeTaskGroupId: () => task?.process.exitCode === null ? task.process.groupId ?? null : undefined,
         livePlannerWorkers: () => task?.process.exitCode === null && task.plannerId !== undefined ? 1 : 0,
-        activeBackend: () => client?.process.backend ?? 'bun',
-        activeGroupId: () => client?.process.exitCode === null ? client.process.groupId ?? null : null,
+        activeBackend: () => client?.process?.backend ?? 'bun',
+        activeGroupId: () => client?.process?.exitCode === null ? client.process.groupId ?? null : null,
         takeOffline, handoffToAgent, runCommand, checkCommand: (bot: string) => { commandActivity(bot); },
         checkIdleCommand, runIdleCommand,
         monitoredProcesses, monitorTimeline, standaloneActivity, requestStandaloneRelaunch, requestStandaloneUpdate, cancelStandaloneUpdate, ...actions,

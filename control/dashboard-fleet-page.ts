@@ -161,6 +161,7 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     <div class="bot-header">
       <div class="bot-identity"><h3>${name}</h3><span class="badge bot-status ${category}" title="${escape(describeActivity(reason))}">${mode === 'agent' ? 'Agent control' : mode === 'manual' ? 'Manual control' : groups[category]}</span></div>
       <span class="quest-count" data-card-levels hidden></span></div>
+    <div data-client-switch>${mode === 'managed' && bot.clientLocation ? `<button type="button" data-open-game="${name}" data-return="${bot.clientLocation === 'Browser'}" ${['Opening', 'Returning'].includes(bot.clientLocation) ? 'disabled' : ''}>${bot.clientLocation === 'Browser' ? 'Return to VPS' : bot.clientLocation === 'VPS' ? 'Browser' : escape(bot.clientLocation) + '…'}</button>` : ''}</div>
     <div class="card-task">
       ${taskTitle ? `<p class="task-line" data-activity>${escape(taskTitle)}</p>` : ''}
       ${showReason ? `<p class="reason">${escape(reason)}</p>` : ''}
@@ -175,7 +176,7 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
       ${fact('Heartbeat', timeAgo(now, bot.heartbeat))}
       ${fact('Elapsed', elapsedTime(now, managed?.startedAt), 'elapsed-value')}
       ${fact('Last Action', timeAgo(now, bot.lastActivity ? Date.parse(bot.lastActivity.at) : undefined))}
-      ${fact('Client', bot.status, 'status-' + bot.status.toLowerCase())}
+      ${fact('Client', bot.clientLocation && bot.status === 'Online' ? bot.clientLocation : bot.status, 'status-' + bot.status.toLowerCase())}
       ${bot.worldPresence ? fact('In game', bot.worldPresence, 'status-' + bot.worldPresence.toLowerCase()) : ''}
     </dl>
     <div class="location-line"><strong>${escape(bot.location ?? bot.worldLocation ?? 'Location unavailable')}</strong><small data-card-xp hidden></small></div>

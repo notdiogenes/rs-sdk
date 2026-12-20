@@ -546,6 +546,7 @@ test('an immediate group move stops without fresh or safe state and starts exact
 
 test('a natural completed step launches the next step in the selected group instead of relaunching old work', async () => {
     const run = fixture();
+    run.game.skills = [{ name: 'Mining', baseLevel: 15, level: 15, experience: 2411 }];
     try {
         run.manager.start(bot, parseSteps([
             { task: 'mine-iron-bank', finish: { type: 'bank-stock', quantity: 20 } },
@@ -573,6 +574,7 @@ const bankPlan = () => parseSteps([
 
 test('bank completion drained by an immediate runtime stop is visible and advances the plan', async () => {
     const run = fixture();
+    run.game.skills = [{ name: 'Mining', baseLevel: 15, level: 15, experience: 2411 }];
     try {
         run.manager.start(bot, bankPlan());
         await until(() => run.started.length === 1);
@@ -588,6 +590,7 @@ test('bank completion drained by an immediate runtime stop is visible and advanc
 
 test('pause drains the in-flight runtime stop without a second stop or replaying completed work', async () => {
     const run = fixture();
+    run.game.skills = [{ name: 'Mining', baseLevel: 15, level: 15, experience: 2411 }];
     const gate = Promise.withResolvers<void>();
     try {
         run.manager.start(bot, bankPlan());
