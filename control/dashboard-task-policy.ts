@@ -16,6 +16,7 @@ export function taskEnvironment(skill?: string, bankTarget?: number, options?: A
         RS_ACTIVITY_ALLOWED_RANGED_AMMO: options?.allowedRangedAmmo ? JSON.stringify(options.allowedRangedAmmo) : '',
         RS_ACTIVITY_SKILL: skill ?? '',
         RS_ACTIVITY_BANK_TARGET: bankTarget === undefined ? '' : String(bankTarget),
+        RS_ACTIVITY_MINING_SITE: options?.miningSite ?? '',
         RS_ACTIVITY_PICKPOCKET_BANKING: options?.banking ? '1' : '',
         RS_ACTIVITY_SHARK_STOCK_LIMIT: sharkStockLimit === undefined ? '' : String(sharkStockLimit),
         RS_ACTIVITY_TICK_MANIPULATION: options?.tickManipulation ? '1' : '',

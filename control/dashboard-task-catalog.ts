@@ -1,5 +1,5 @@
 import { baseLevelRange, meleeStylePreference, meleeStylePreferences, meleeTargetSkills, type MeleeLevels, type MeleeStylePreference } from './melee-training';
-import { miningResources, miningSelection, type MiningTask } from './mining-routes';
+import { miningResources, miningSelection, miningSiteChoices, type MiningTask } from './mining-routes';
 import { woodcuttingBankItem, woodcuttingSelection, woodcuttingTrees, type WoodcuttingTask } from './woodcutting-routes';
 import { fletchingBankItem, fletchingProductName, fletchingProducts, fletchingSelection, fletchingStringingRecipe, fletchingTasks,
     minimumFletchingLevel, type FletchingTask } from './fletching-selection';
@@ -46,10 +46,11 @@ type CheckboxOption = 'banking' | 'finishOnEssenceExhausted' | 'arravBlackArm' |
 type ActivityOption = { id: CheckboxOption; type: 'checkbox'; label: string }
     | { id: 'arravPartner'; type: 'player'; label: string }
     | { id: 'meleeStyle'; type: 'choice'; label: string; choices: readonly MeleeStylePreference[] }
+    | { id: 'miningSite'; type: 'choice'; label: string; choices: readonly string[] }
     | { id: 'blockedRangedAmmo' | 'allowedRangedAmmo'; type: 'multiple'; label: string;
         choices: readonly { value: string; label: string }[]; defaults: readonly string[] };
 export type ActivityOptions = Partial<Record<CheckboxOption, true>> & {
-    arravPartner?: string; meleeStyle?: MeleeStylePreference; blockedRangedAmmo?: string[]; allowedRangedAmmo?: string[];
+    arravPartner?: string; meleeStyle?: MeleeStylePreference; miningSite?: string; blockedRangedAmmo?: string[]; allowedRangedAmmo?: string[];
 };
 export type ActivitySettingsContract = {
     settingsVersion?: number;
@@ -129,6 +130,7 @@ const miningActivities = Object.fromEntries<Activity>(miningTasks.map(id => {
         label: mode === 'bank' ? `Mine and bank ${name.toLowerCase()}` : `Powermine ${name.toLowerCase()}`,
         category: 'Mining', usage: 'repeatable', script: 'mine-resources.ts', trains: ['Mining'],
         selectors: [{ label: 'Resource', value: name }, { label: 'Method', value: mode === 'bank' ? 'Bank the yield' : 'Powermine' }],
+        options: [{ id: 'miningSite', type: 'choice', label: 'Mining site', choices: ['Automatic', ...miningSiteChoices(resource)] }],
         ...(mode === 'bank' && { bankStockItem: ores.has(resource) ? `${resource} ore` : name.toLowerCase(),
             bankStockIds: miningResources[resource].items }),
         ...(id === 'mine-iron-bank' && { defaultFinish: 'bank-stock' }),
@@ -204,6 +206,18 @@ function craftingActivity(method?: CraftingMethod): Activity {
 }
 
 export const activityCatalog = {
+    'inspect-slayer-assignment': {
+        label: 'Inspect Slayer assignment', category: 'Setup', usage: 'once', script: 'inspect-slayer-assignment.ts',
+    },
+    'chaeldar-assignment': {
+        label: 'Get Chaeldar Slayer assignment', category: 'Setup', usage: 'once', script: 'chaeldar-assignment.ts',
+    },
+    'slay-bronze-dragons': {
+        label: 'Finish bronze dragons Slayer task', category: 'Combat', usage: 'once', script: 'slay-bronze-dragons.ts',
+    },
+    'slay-otherworldly-beings': {
+        label: 'Finish otherworldly beings Slayer task', category: 'Combat', usage: 'once', script: 'slay-otherworldly-beings.ts',
+    },
     'lost-city': {
         label: 'Lost City', category: 'Quests', usage: 'once', script: 'quests/lost-city.ts', journal: 7367,
     },
@@ -436,8 +450,12 @@ export function activityOptionsFor(task: ActivityId, values?: Readonly<Record<st
         if (option.type === 'checkbox' && value === true) enabled[option.id] = true;
         if (option.type === 'player' && typeof value === 'string' && hostedBotName.test(value.trim())) enabled[option.id] = value.trim();
         if (option.type === 'choice') {
-            const choice = meleeStylePreference(value);
-            if (choice) enabled[option.id] = choice;
+            if (option.id === 'meleeStyle') {
+                const choice = meleeStylePreference(value);
+                if (choice) enabled.meleeStyle = choice;
+            } else if (typeof value === 'string' && value !== 'Automatic' && option.choices.includes(value)) {
+                enabled.miningSite = value;
+            }
         }
         if (option.type === 'multiple' && Array.isArray(value)) {
             enabled[option.id] = option.choices.filter(choice => value.includes(choice.value)).map(choice => choice.value);

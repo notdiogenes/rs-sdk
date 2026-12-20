@@ -9,7 +9,7 @@ export type CommandItem = { item: string; quantity: number; noted: boolean };
 export type TravelCommand = { action: 'travel'; x: number; y: number; bank?: true; level?: number };
 export type BankCommand = { action: 'deposit' | 'withdraw'; items: CommandItem[] };
 export type FleetCommand = TravelCommand | BankCommand |
-    { action: 'trade'; partner: string; items: CommandItem[]; bankRecipientItems?: true };
+    { action: 'trade'; partner: string; items: CommandItem[]; bankRecipientItems?: true; manualRecipient?: true };
 export type CommandStep = { command: FleetCommand; waitForBank?: true };
 export type CommandSequence = { id: string; position: number; total: number };
 
@@ -59,8 +59,9 @@ function isTileCoordinate(value: unknown): value is number {
 
 export function parseFleetCommand(value: unknown): FleetCommand | null {
     if (!value || typeof value !== 'object') return null;
-    const { action, items, partner, x, y, bank, level, bankRecipientItems } = value as Record<string, unknown>;
+    const { action, items, partner, x, y, bank, level, bankRecipientItems, manualRecipient } = value as Record<string, unknown>;
     if (bankRecipientItems !== undefined && (action !== 'trade' || typeof bankRecipientItems !== 'boolean')) return null;
+    if (manualRecipient !== undefined && (action !== 'trade' || typeof manualRecipient !== 'boolean' || (manualRecipient && bankRecipientItems))) return null;
     if (action === 'travel') {
         if (!isTileCoordinate(x) || !isTileCoordinate(y)) return null;
         if (bank !== undefined && (bank !== true || !travelBankPresets.some(tile => tile.x === x && tile.z === y))) return null;
@@ -80,13 +81,13 @@ export function parseFleetCommand(value: unknown): FleetCommand | null {
     }
     if (action !== 'trade') return { action, items: parsed };
     if (typeof partner !== 'string' || !hostedBotName.test(partner.trim())) return null;
-    return { action, items: parsed, partner: partner.trim(), ...(bankRecipientItems && { bankRecipientItems: true }) };
+    return { action, items: parsed, partner: partner.trim(), ...(bankRecipientItems && { bankRecipientItems: true }), ...(manualRecipient && { manualRecipient: true }) };
 }
 
 export function replaceCommandSettings(previous: FleetCommand, command: FleetCommand): FleetCommand {
     if (previous.action !== command.action || previous.action === 'trade' &&
-        (command.action !== 'trade' || previous.partner.toLowerCase() !== command.partner.toLowerCase())) {
-        throw new Error('The action type and trade recipient are fixed after submission.');
+        (command.action !== 'trade' || previous.partner.toLowerCase() !== command.partner.toLowerCase() || !!previous.manualRecipient !== !!command.manualRecipient)) {
+        throw new Error('The action type, trade recipient and recipient control mode are fixed after submission.');
     }
     // Keep the dispatch reference used by the supervisor to reconcile its queue.
     const { deferredDepositId } = previous as FleetCommand & { deferredDepositId?: string };

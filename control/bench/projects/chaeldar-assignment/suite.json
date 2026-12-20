@@ -1,0 +1,97 @@
+{
+  "slug": "chaeldar-assignment",
+  "title": "Request a Slayer assignment from Chaeldar",
+  "goal": "Safely request and verify a new assignment from Chaeldar in Zanaris.",
+  "kind": "activity",
+  "script": "control/tasks/chaeldar-assignment.ts",
+  "sources": [
+    "server/content/scripts/skill_slayer/scripts/slayer_master.rs2",
+    "control/tasks/inspect-slayer-assignment.ts"
+  ],
+  "itemFallbacks": [],
+  "checkpoints": [
+    {
+      "id": "assign",
+      "kind": "setup",
+      "entry": "Healthy out-of-combat player in Zanaris with enchanted gem and no active assignment",
+      "effect": "Chaeldar assigns a task, verified by the gem, and player returns to bank",
+      "resume": "If a task exists, preserve it and report it",
+      "next": []
+    }
+  ],
+  "version": 2,
+  "cohorts": {
+    "assign": {
+      "steps": [
+        "assign"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    }
+  }
+}

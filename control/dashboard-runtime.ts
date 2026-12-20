@@ -26,12 +26,16 @@ import { dashboardCommands, type CommandSequence, type CommandStep, type FleetCo
 import { executeFleetCommand } from './dashboard-command-actions';
 import { abortable } from '../sdk/execution-context';
 import type { DashboardGameServer } from './dashboard-game-server';
+import { getPlayerLocations, playerLocationFromSnapshot } from '../sdk/player-locations';
 
 export type Bot = {
     name: string;
     status: 'Online' | 'Offline' | 'Unknown';
     activity: string;
     location?: string;
+    worldPresence?: 'Online' | 'Offline' | 'Unknown';
+    worldLocation?: string;
+    worldSampledAt?: number;
     lastActivity: LastActivity | null;
     stats?: ReturnType<ReturnType<typeof dashboardFleetStats>>;
     heartbeat?: number;
@@ -186,9 +190,18 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
 
     async function submitCommandSteps(profile: ManagedProfile, steps: [CommandStep, ...CommandStep[]], sequence?: CommandSequence) {
         const partners = new Map<string, ManagedProfile>();
+        const manualPartners = new Set<string>();
         for (const { command } of steps) {
             if (command.action !== 'trade') continue;
             const key = command.partner.toLowerCase();
+            if (key === profile.name.toLowerCase()) throw new PlanEditConflict('Choose a different player as the trade recipient.');
+            // Explicit manual recipients are never reserved, connected, or controlled.
+            if (command.manualRecipient) {
+                if (partners.has(key)) throw new PlanEditConflict('Use one recipient control mode per action sequence.');
+                manualPartners.add(key);
+                continue;
+            }
+            if (manualPartners.has(key)) throw new PlanEditConflict('Use one recipient control mode per action sequence.');
             if (partners.has(key)) continue;
             const partner = await botProfile(command.partner);
             if (!partner || key === profile.name.toLowerCase()) {
@@ -225,7 +238,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         return commands.submitSteps(steps, [participant(profile), ...Array.from(partners.values(), participant)], async (step, execution) => {
             let command = step.command;
             const profiles: [ManagedProfile, ...ManagedProfile[]] = [profile];
-            if (command.action === 'trade') {
+            if (command.action === 'trade' && !command.manualRecipient) {
                 const partner = partners.get(command.partner.toLowerCase())!;
                 profiles.push(partner);
                 command = { ...command, partner: partner.name };
@@ -615,8 +628,8 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     }
 
     async function collect(): Promise<Snapshot> {
-        const [profiles, sampled, demoProfile] = await Promise.all([
-            botRoster.list(), primaryFleet(), demo.profile().catch(() => null),
+        const [profiles, sampled, demoProfile, world] = await Promise.all([
+            botRoster.list(), primaryFleet(), demo.profile().catch(() => null), gameServer ? getPlayerLocations() : Promise.resolve(null),
         ]);
         const primary = sampled?.status;
         const roster = new Map<string, BotProfile>(profiles.map(profile => [profile.name.toLowerCase(), profile]));
@@ -632,7 +645,15 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         const primaryReading = readings.find(({ bot }) => bot.name === primary?.bot);
         try { diagnostics.observe(primary ?? null, primaryReading?.result); }
         catch { console.error('Could not save dashboard diagnostics'); }
-        return { bots: readings.map(({ bot }) => bot), checkedAt: new Date().toISOString() };
+        return { bots: readings.map(({ bot }): Bot => {
+            if (!gameServer) return bot;
+            const observed = playerLocationFromSnapshot(world, bot.name);
+            if (observed.status === 'unknown') return { ...bot, worldPresence: 'Unknown' };
+            if (observed.status === 'offline') return { ...bot, worldPresence: 'Offline', worldSampledAt: observed.sampledAt };
+            const { x, z, level } = observed.position;
+            return { ...bot, worldPresence: 'Online', worldSampledAt: observed.sampledAt,
+                worldLocation: `X ${x}, Z ${z} · Plane ${level}` };
+        }), checkedAt: new Date().toISOString() };
     }
 
     async function snapshot(after?: number): Promise<Snapshot> {

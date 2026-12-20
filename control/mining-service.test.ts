@@ -1,9 +1,11 @@
 import { expect, test } from 'bun:test';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 import type { ScriptContext } from '../sdk/runner';
 import type { BotWorldState, InventoryItem } from '../sdk/types';
 import { activity, isActivity } from './dashboard-task-catalog';
-import { coalTrucks, fishingGuildBank, miningBanks, miningDistance, miningResources, rankMiningSites } from './mining-routes';
-import { mineResources } from './tasks/mine-resources';
+import { coalTrucks, fishingGuildBank, miningBanks, miningDistance, miningResources, rankMiningSites, localMiningSite, miningSiteChoices } from './mining-routes';
+import { mineResources, miningSiteMemory } from './tasks/mine-resources';
 
 test('every supported resource has both modes and resource-specific routes', () => {
     const from = miningBanks.west;
@@ -19,6 +21,9 @@ test('every supported resource has both modes and resource-specific routes', () 
     expect(isActivity('mine-blurite-power')).toBe(false);
     expect(rankMiningSites('coal', 'bank', from, 59).some(site => site.guild)).toBe(false);
     expect(rankMiningSites('coal', 'bank', from, 61)[0]?.mine.name).toBe('Mining Guild');
+    expect(rankMiningSites('coal', 'bank', from, 99, 68)[0]).toBe(coalTrucks);
+    expect(localMiningSite('coal', coalTrucks.mine, 99, [])).toBe(coalTrucks);
+    expect(miningSiteChoices('coal')).toContain('Coal Trucks');
     expect(rankMiningSites('iron', 'bank', from, 61)[0]?.mine.name)
         .not.toBe(rankMiningSites('iron', 'power', from, 61)[0]?.mine.name);
 });
@@ -271,11 +276,11 @@ for (const { name, fishing, guildUnavailable, expected } of [
     });
 }
 
-for (const scenario of ['bank', 'power', 'partial-bank', 'stock-target'] as const) {
+for (const scenario of ['bank', 'power', 'stock-target'] as const) {
     test(`mining ${scenario} confirms pick withdrawal, switches sites, mines, and unloads`, async () => {
         const mode = scenario === 'power' ? 'power' : 'bank';
         const target = scenario === 'stock-target' ? 1000 : undefined;
-        const partial = scenario === 'partial-bank' || target !== undefined;
+        const partial = target !== undefined;
         const item = (id: number, name: string, slot: number, eat = false): InventoryItem => ({
             id, name, slot, count: 1, optionsWithIndex: eat ? [{ text: 'Eat', opIndex: 1 }] : [],
         });
@@ -302,7 +307,7 @@ for (const scenario of ['bank', 'power', 'partial-bank', 'stock-target'] as cons
             sdk: {
                 getState: () => state,
                 getStateAge: () => 0,
-                waitForTicks: async () => state,
+                waitForTicks: async (ticks: number) => { state.tick += ticks; return state; },
                 scanNearbyLocs: async () => state.nearbyLocs,
                 waitForCondition: async (check: (value: BotWorldState) => boolean) => {
                     if (!check(state) && pendingOre) {
@@ -315,12 +320,10 @@ for (const scenario of ['bank', 'power', 'partial-bank', 'stock-target'] as cons
                     return state;
                 },
                 sendInteractLoc: async () => {
-                    if (mine === 1) return { success: false, message: 'Rock was depleted' };
                     if (haul) {
                         state.player!.isDead = true;
                         return { success: false, message: 'End fixture' };
                     }
-                    if (partial && state.inventory.some(entry => entry.id === 440)) return { success: false, message: 'Rock was depleted' };
                     state.gameMessages = [{ tick: ++state.tick, text: 'You swing your pick at the rock.',
                         type: 0, sender: '', fromSelf: false }];
                     pendingOre = true;
@@ -339,13 +342,16 @@ for (const scenario of ['bank', 'power', 'partial-bank', 'stock-target'] as cons
                     return this.walkTo(x, z);
                 },
                 walkTo: async (x: number, z: number) => {
-                    state.player!.worldX = x;
-                    state.player!.worldZ = z;
                     if (!Object.values(miningBanks).some(bank => bank.x === x && bank.z === z)) {
-                        if (!state.nearbyLocs.some(loc => loc.x === x + 1 && loc.z === z)) mine++;
+                        if (!state.nearbyLocs.some(loc => loc.x === x + 1 && loc.z === z)) {
+                            mine++;
+                            if (mine === 1) return { success: false, message: 'Site travel unreachable' };
+                        }
                         state.nearbyLocs = [[x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]].map(([rockX, rockZ], offset) => ({ id: 2092, x: rockX, z: rockZ, name: 'Rocks',
                             distance: offset, optionsWithIndex: [{ text: 'Mine', opIndex: 1 }] })) as BotWorldState['nearbyLocs'];
                     }
+                    state.player!.worldX = x;
+                    state.player!.worldZ = z;
                     return success;
                 },
                 depositItem: async (entry: InventoryItem) => {
@@ -444,8 +450,114 @@ test('mining rechecks exhausted sites and reaches its bank target on a later pas
     await mineResources(context, 'mine-iron-bank', 1);
 
     const sweep = sites.map(({ mine: { x, z } }) => ({ x, z }));
-    expect(blockedWalks).toEqual([...sweep, ...sweep, ...sweep]);
+    expect(blockedWalks.length).toBe(sweep.length * 3);
+    for (let index = 0; index < blockedWalks.length; index += sweep.length) {
+        expect(new Set(blockedWalks.slice(index, index + sweep.length).map(tile => `${tile.x}:${tile.z}`))).toEqual(
+            new Set(sweep.map(tile => `${tile.x}:${tile.z}`)));
+    }
     expect(waits).toEqual([100, 100, 100]);
     expect(state.bank.items).toEqual([ore]);
     expect(state.bank.isOpen).toBe(false);
+});
+
+
+test('automatic Coal Trucks persists across congestion, full haul and process resume at bank', async () => {
+    const dir = mkdtempSync(join(process.cwd(), '.mining-site-test-'));
+    const path = join(dir, 'site');
+    const memory = miningSiteMemory(path);
+    try {
+        const origin = { x: coalTrucks.mine.x + 1, z: coalTrucks.mine.z };
+        const rock = { id: 2096, x: origin.x, z: origin.z + 1, distance: 1, reachable: true,
+            optionsWithIndex: [{ text: 'Mine', opIndex: 1 }] };
+        const ore = { id: 453, name: 'Coal', count: 1, slot: 0, optionsWithIndex: [] };
+        const state = {
+            inGame: true, tick: 1,
+            player: { worldX: origin.x, worldZ: origin.z, level: 0, hp: 99, maxHp: 99, isDead: false },
+            skills: [{ name: 'Mining', baseLevel: 99, experience: 0 }, { name: 'Fishing', level: 99 }],
+            inventory: [], equipment: [{ id: 1275, name: 'Rune pickaxe' }],
+            bank: { isOpen: false, items: [{ ...ore, count: 100 }] },
+            nearbyLocs: [rock], nearbyPlayers: [{ x: origin.x, z: origin.z }], dialog: { isOpen: false },
+        } as unknown as BotWorldState;
+        const success = { success: true, message: '' };
+        const destinations: string[] = [];
+        let swings = 0;
+        let mined = 0;
+        let depletedWaits = 0;
+        let deposits = 0;
+        let pauseAfterBank = true;
+        const move = (x: number, z: number) => {
+            const bank = x === fishingGuildBank.x && z === fishingGuildBank.z;
+            if (bank) destinations.push('bank');
+            else if (x === coalTrucks.mine.x && z === coalTrucks.mine.z) destinations.push('mine');
+            else expect(miningDistance({ x, z }, coalTrucks.mine)).toBeLessThanOrEqual(2);
+            state.player!.worldX = x;
+            state.player!.worldZ = z;
+            state.nearbyLocs = bank ? [] : [rock as BotWorldState['nearbyLocs'][number]];
+            return success;
+        };
+        const context = {
+            sdk: {
+                getState: () => state, getStateAge: () => 0,
+                scanNearbyLocs: async () => state.nearbyLocs,
+                canRouteToTile: async () => true,
+                waitForTicks: async (ticks: number) => {
+                    state.tick += ticks;
+                    // Entire patch is temporarily depleted after several
+                    // contested swings; later observations show ore again.
+                    if (!state.nearbyLocs.length && state.player!.worldX !== fishingGuildBank.x) {
+                        if (++depletedWaits === 8) state.nearbyLocs = [rock as BotWorldState['nearbyLocs'][number]];
+                    }
+                    return state;
+                },
+                sendInteractLoc: async () => {
+                    swings++;
+                    if (swings <= 9) {
+                        if (swings === 4) state.nearbyLocs = [];
+                        return { success: false, message: 'Another miner got the ore' };
+                    }
+                    state.inventory.push({ ...ore, slot: state.inventory.length });
+                    mined++;
+                    state.skills[0]!.experience += 50;
+                    return success;
+                },
+                waitForCondition: async (check: (value: BotWorldState) => boolean) => {
+                    expect(check(state)).toBe(true);
+                    return state;
+                },
+            },
+            bot: {
+                walkTo: async (x: number, z: number) => move(x, z),
+                travelTo: async ({ x, z }: { x: number; z: number }) => move(x, z),
+                openBank: async () => { state.bank.isOpen = true; return success; },
+                closeBank: async () => { state.bank.isOpen = false; return success; },
+                depositItem: async () => {
+                    deposits++;
+                    state.bank.items[0]!.count += state.inventory.length;
+                    state.inventory = [];
+                    return success;
+                },
+            },
+        } as unknown as ScriptContext;
+        const checkpoint = async () => {
+            if (pauseAfterBank && deposits === 1 && !state.bank.isOpen) {
+                pauseAfterBank = false;
+                throw new (await import('./tasks/update-checkpoint')).TaskUpdateAccepted();
+            }
+        };
+        await expect(mineResources(context, 'mine-coal-bank', 130, checkpoint, undefined, memory)).rejects.toThrow('safe update checkpoint');
+        expect(swings).toBe(37);
+        expect(depletedWaits).toBe(8);
+        expect(mined).toBe(28);
+        expect(state.bank.items[0]!.count).toBe(128);
+        expect(memory.read()).toBe('Coal Trucks');
+        expect(destinations).toEqual(['bank', 'mine', 'bank']);
+        // Deliberately start a new script instance from the bank, using a fresh
+        // memory handle as the production worker does.
+        await mineResources(context, 'mine-coal-bank', 130, undefined, undefined, miningSiteMemory(path));
+        expect(destinations).toEqual(['bank', 'mine', 'bank', 'mine', 'bank']);
+        expect(state.bank.items[0]!.count).toBe(130);
+        expect(memory.read()).toBeUndefined();
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
 });

@@ -1,0 +1,94 @@
+## Agent handoff — start here
+
+**Next assignment** Monitor the user-directed live bronze dragon assignment, adjust safely from game evidence, and verify task completion. Full suite qualification remains pending.
+
+**Goal** Prepare safely, travel to Brimhaven, kill bronze dragons, verify the gem, and return to a bank.
+
+**Baseline** [main baseline](https://github.com/notdiogenes/rs-sdk/commit/c91b9fd08f14e4df73bb2f6296dd5a9713dbc664).
+
+**Working branch** `main`, user-directed live exploration; full suite qualification pending.
+
+**Acceptance criteria** Entry: Healthy player at a bank with bronze dragon task and gem
+
+Effect: Shield equipped and supplies confirmed
+
+Resume: Reuse gear and replenish supplies
+
+Verify the clean control and all applicable planned cases on matching inputs.
+
+**Local replay** Use Python 3 from the repository root to inspect `prepare`. Record the runnable seed and gameplay command after its cases are wired.
+
+```sh
+python3 control/bench/script-project/main.py list control/bench/projects/bronze-dragon-slayer/suite.json
+```
+
+**Required checks** Keep structured audit logs. Use no scheduled timeout. Prove same-run death and catastrophic loss recovery through the declared handoff without relaunch. Seed verified upstream work and exercise an adjacent pair when the handoff still needs proof. Qualify each representative I02 behavior through the normal controller. Force higher-priority sources unavailable when the case calls for it.
+
+**Update rule** Refresh the handoff and status table after every assignment and merge, including interrupted work. Preserve earlier receipts and results in Evidence and history.
+
+## Stage and pair status
+
+**As of** 2026-12-19 US Eastern.
+
+**Scope** 3 checkpoints · 3 adjacent pairs. Track end-to-end below.
+
+Preload one row for every checkpoint and every declared adjacent pair from the suite before publishing. Keep this table as the current status. Use 🟢 **Qualified**, 🟡 **Planned**, **Ready**, **Running**, or **Needs recheck**, and 🔴 **Failed** or **Blocked**. In **Verified / planned**, count current cases with a verified outcome, including any expected safe blocks. Name outstanding failures or prerequisites in the status or report. Use a dash when a current total is unavailable. Keep exploratory and historical receipts in Evidence and history.
+
+| Checkpoint or pair | Status | Required handoff or blocker | Verified / planned | Report |
+| --- | --- | --- | --- | --- |
+| `prepare` | 🟡 Planned | Shield equipped and supplies confirmed | — | — |
+| `fight` | 🟡 Planned | Credited bronze dragon kills with safety monitoring | — | — |
+| `finish` | 🟡 Planned | Player returns to bank | — | — |
+| `prepare--fight` | 🟡 Planned | Verify both handoffs. Credited bronze dragon kills with safety monitoring | — | — |
+| `fight--fight` | 🟡 Planned | Verify both handoffs. Credited bronze dragon kills with safety monitoring | — | — |
+| `fight--finish` | 🟡 Planned | Verify both handoffs. Player returns to bank | — | — |
+
+Seed a standalone stage at its own legal entry. For a pair, [verify both parents on their current inputs](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/scoped-validation.md#decide-what-to-rerun), seed the first stage, and verify both handoffs in one controller invocation. Use each pair row to describe what must carry through the transition.
+
+## Open test tasks and fallback gaps
+
+List the next tasks and unresolved cases. Use one case per observable condition. State what gameplay showed, the seeded starting state, the exact trigger or fault order, and what must pass live and after reload. Link the runnable suite case and its receipt. Give additional seeds a specific timing, combat, contention, or recovery purpose. [Write test tasks from gameplay](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#write-checkpoint-test-tasks-from-gameplay)
+
+| Checkpoint and case | Starting state and trigger | Required outcome and reload proof | Status or evidence |
+| --- | --- | --- | --- |
+| | | | |
+
+Link one ranked [item source index](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#specify-and-test-item-fallbacks). Give each open supply case a stable source ID, consuming checkpoint, required quantity, forced condition and expected handoff. Select one representative route for each distinct travel, acquisition or recovery behavior. Record candidates and why they are excluded or deferred. Test switching sources once when the controller has an alternate-source branch.
+
+| Source or behavior | Offline screen | Pickup evidence | Normal controller route |
+| --- | --- | --- | --- |
+| | Legal stage entry, plane, capabilities and graph result | Optional local teleport or position seed, item ID and inventory delta | Representative case, forced condition, next handoff and reload receipt |
+
+Keep full source eligibility and dependencies in the index. Mark shared helpers **reuse**, **extend**, or **new** and link their implementations and regressions.
+
+<details>
+<summary>Item source index</summary>
+
+| Item and ID | Source ID | Shared resolver and eligibility | Checkpoints, ranks and case selection |
+| --- | --- | --- | --- |
+| Item review pending | — | — | — |
+
+</details>
+
+## Release status
+
+| Check | Status | Evidence |
+| --- | --- | --- |
+| Exploratory gameplay | 🟡 Planned | — |
+| Local suite qualification | 🟡 Planned | See Stage and pair status |
+| End-to-end and completed-account rerun | 🟡 Planned | Full quest start or full activity cycle |
+| Deployment | 🟡 Planned | Link the deployed revision |
+| Live verification | 🟡 Planned | Link the observed live outcome |
+
+Track a full quest or activity run separately when the release scope or repository owner requires it. Before release sign-off, verify required stage and pair coverage, known failure replays, the item-source gates, same-run recovery, audit evidence, and safe completion and rerun. Record user-directed release work separately.
+
+## Evidence and history
+
+Link the pinned suite, controller, game sources, setup, and prior engineering work. Keep history and exploratory results here with their own revision and outcome. Link human-readable stage reports and the underlying test receipts from the current row. A report should say what was tested, what actually happened, and what remains open. Preserve prior receipts when the candidate or inputs change.
+
+- Suite manifest at `control/bench/projects/bronze-dragon-slayer/suite.json`
+- server/content/scripts/areas/area_karamja/scripts/metal_dragon.rs2
+- server/content/scripts/skill_slayer/scripts/slayer_task.rs2
+- sdk/navgrid/transports.json
+
+- Local exploration: bank setup succeeded; a separately seeded dungeon route reached the bronze area at 99 HP, and a shielded combat probe killed a dragon then teleported at 98 HP. Direct Zanaris and Varrock-to-room route planning failed; the live controller uses staged routes and an explicit Zanaris teleport. Full integration qualification is pending.

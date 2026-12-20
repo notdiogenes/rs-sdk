@@ -72,7 +72,7 @@ test('an exhausted shortcut search retries with broader toolkit bounds and falls
     const budgets: Array<number | undefined> = [];
     const search = spyOn(planner, 'requestToolkitRoute').mockImplementation(async (_from, _to, opts) => {
         budgets.push(opts.maxMs);
-        expect(opts.maxPortals).toBe(6);
+        expect(opts.maxPortals).toBe(budgets.length === 1 ? 6 : 12);
         return { id: 1, plan: null, reason: 'search_budget_exhausted', error: 'Search timed out.' };
     });
     try {
@@ -184,10 +184,14 @@ test('removal without a replacement leaves the stale transport untouched', async
         .mockResolvedValue({ id: 2, plan: null, hotTransportCatalog: true });
     const check = spyOn(planner, 'checkToolkitTransport').mockResolvedValue('changed');
     try {
-        await expect(fixture.bot.travelTo(fixture.destination)).resolves.toMatchObject({ success: false, reason: 'no_path' });
-        expect(search).toHaveBeenCalledTimes(2);
+        const diagnostics: string[] = [];
+        await expect(fixture.bot.travelTo(fixture.destination, { report: message => diagnostics.push(message) }))
+            .resolves.toMatchObject({ success: false, reason: 'no_path' });
+        expect(search).toHaveBeenCalledTimes(3); // original plan, then normal and broad replanning
         expect(fixture.walks).toEqual([]);
         expect(fixture.dispatched).toEqual([]);
+        expect(diagnostics.some(m => m.includes('Planning: toolkit search (6 transitions) found no route'))).toBe(true);
+        expect(diagnostics.some(m => m.includes('Planning: toolkit search (12 transitions) found no route; no legs of this search were executed'))).toBe(true);
     } finally {
         check.mockRestore();
         search.mockRestore();

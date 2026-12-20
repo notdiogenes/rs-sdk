@@ -1,0 +1,172 @@
+{
+  "slug": "slayer-assignment-inspection",
+  "title": "Inspect a Slayer assignment through the enchanted gem",
+  "goal": "Read and report the current Slayer target and remaining count from an enchanted gem without starting combat.",
+  "kind": "activity",
+  "script": "control/tasks/inspect-slayer-assignment.ts",
+  "sources": [
+    "server/content/scripts/skill_slayer/scripts/slayer_gem.rs2",
+    "control/dashboard-task-catalog.ts"
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "inspect",
+      "item": "Enchanted gem",
+      "itemId": 4155,
+      "count": 1,
+      "resolver": "Existing backpack item; bank and shop are external preparation",
+      "limits": "Do not consume or discard the gem",
+      "handoff": "Report the observed target and remaining count",
+      "sources": [
+        {
+          "id": "backpack",
+          "requires": "Gem in backpack",
+          "fault": "Gem absent",
+          "case": "gem-in-pack"
+        },
+        {
+          "id": "bank",
+          "requires": "Gem in bank and bank access",
+          "fault": "Gem absent from backpack",
+          "case": "gem-in-bank"
+        },
+        {
+          "id": "slayer-shop",
+          "requires": "Slayer master shop and coins",
+          "fault": "Gem absent from backpack and bank",
+          "case": "gem-in-shop"
+        }
+      ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "inspect",
+      "kind": "work",
+      "entry": "Fresh game state, out of combat, enchanted gem in backpack",
+      "effect": "Observed assignment target and remaining count or completion",
+      "resume": "Inspect the gem again",
+      "next": []
+    }
+  ],
+  "version": 2,
+  "cohorts": {
+    "inspect": {
+      "steps": [
+        "inspect"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "gem-in-pack",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-backpack",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "gem-in-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "gem-in-shop",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-slayer-shop",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+import { runScript, type ScriptContext } from '../../sdk/runner';
+import { auditEvent, auditFrame } from '../../sdk/audit-trace';
+import { reportTaskActivity } from '../dashboard-task-activity';
+import { inspectSlayerAssignment } from './inspect-slayer-assignment';
+import { talk, walk } from './quests/shared';
+
+export async function chaeldarAssignment(ctx: ScriptContext) {
+    const { sdk } = ctx;
+    await sdk.waitForReady();
+    const s = sdk.getState();
+    if (!s?.inGame || !s.player || s.player.isDead || s.player.combat.inCombat || sdk.getStateAge() > 10000 ||
+        s.player.level !== 0 || s.player.worldX < 3140 || s.player.worldX > 3270 ||
+        s.player.worldZ < 9536 || s.player.worldZ >= 9600 || s.player.hp < 65)
+        throw new Error('A fresh, healthy, out-of-combat player in Zanaris is required');
+    const prior = await inspectSlayerAssignment(ctx);
+    if (prior.remaining) {
+        auditEvent('milestone', 'existing-slayer-assignment', { ...prior, state: auditFrame(sdk.getState()) });
+        return;
+    }
+    reportTaskActivity('Requesting a Slayer assignment from Chaeldar');
+    await walk(ctx, 3212, 9551, 3);
+    await talk(ctx, /^chaeldar$/i, [/i need another assignment/i, /okay, great/i]);
+    const assigned = await inspectSlayerAssignment(ctx);
+    if (!assigned.remaining || !assigned.target) throw new Error('Chaeldar did not assign a task');
+    auditEvent('milestone', 'chaeldar-assignment', { ...assigned, state: auditFrame(sdk.getState()) });
+    console.log('Chaeldar assignment:', JSON.stringify(assigned));
+    await walk(ctx, 3152, 9578, 2);
+}
+
+if (import.meta.main) {
+    const result = await runScript(chaeldarAssignment, { printState: false });
+    if (!result.success) process.exitCode = 1;
+}

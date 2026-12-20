@@ -1,3 +1,5 @@
+import { readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import { exitEssenceMine, insideEssenceMine } from '../../sdk/essence-mine';
@@ -7,13 +9,32 @@ import type { BotWorldState, InventoryItem, NearbyLoc } from '../../sdk/types';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { reportBankStockTarget } from './bank-stock';
 import { eligibleMiningPickaxes, ensureMiningPickaxe } from './supply-requirements';
-import { coalTrucks, fishingGuildBank, guildLadder, inMiningGuild, miningBanks, miningDistance,
-    miningResources, miningSelection, miningSiteBanks,
+import { fishingGuildBank, guildLadder, inMiningGuild, miningBanks, miningDistance,
+    miningResources, miningSelection, miningSiteBanks, localMiningSite, miningSiteByName,
     rankMiningSites, type MiningSite, type Tile } from '../mining-routes';
 
 const runePickaxe = 1275;
 const capacity = 28;
 const siteRetryTicks = 100;
+const rockRetryTicks = 4;
+const localRockScanRadius = 25;
+export type MiningSiteMemory = { read(): string | undefined; write(site: string): void; clear(): void };
+
+/** The managed controller launches each bot in its own writable runtime
+ * directory, independently of the pinned task revision. */
+export function miningSiteMemory(path: string): MiningSiteMemory {
+    return {
+        read: () => {
+            try { return readFileSync(path, 'utf8').trim(); } catch { return undefined; }
+        },
+        write: site => {
+            writeFileSync(`${path}.tmp`, site, { mode: 0o600 });
+            renameSync(`${path}.tmp`, path);
+        },
+        clear: () => rmSync(path, { force: true }),
+    };
+}
+
 // Some essence teleports land beyond the client snapshot's 15-tile scan.
 const essenceRockScanRadius = 24;
 const canEat = (item: InventoryItem) => item.optionsWithIndex.some(option => /^eat$/i.test(option.text));
@@ -29,7 +50,8 @@ class MiningSuppliesError extends Error {}
 
 export async function mineResources({ bot, sdk }: ScriptContext, task = process.env.RS_ACTIVITY ?? 'mine-iron-bank',
     bankTarget = process.env.RS_ACTIVITY_BANK_TARGET ? Number(process.env.RS_ACTIVITY_BANK_TARGET) : undefined,
-    checkpoint?: TaskCheckpoint) {
+    checkpoint?: TaskCheckpoint, preference = process.env.RS_ACTIVITY_MINING_SITE || undefined,
+    memory?: MiningSiteMemory) {
     const selection = miningSelection(task);
     if (bankTarget !== undefined && (selection.mode !== 'bank' || !Number.isSafeInteger(bankTarget) || bankTarget < 1 || bankTarget > 100_000)) {
         throw new Error('A bank stock target must be between 1 and 100,000 and requires banking mode.');
@@ -67,6 +89,26 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         miningDistance(tile(current()), miningBanks.shilo) > 45) {
         throw new Error('Shilo Village must be complete to travel to its gem mine.');
     }
+
+    const explicit = preference && preference !== 'Automatic'
+        ? miningSiteByName(resource, preference, level) : undefined;
+    if (preference && preference !== 'Automatic' && !explicit) throw new Error(`Mining site ${preference} is unavailable for this resource or level.`);
+    const initial = current();
+    const local = localMiningSite(resource, tile(initial), level, initial.nearbyLocs ?? []);
+    const remembered = miningSiteByName(resource, memory?.read(), level);
+    let selectedSite = explicit ?? local ?? remembered ??
+        rankMiningSites(resource, selection.mode, tile(initial), level, fishingLevel(initial))[0];
+    const remember = (site: MiningSite, reason: string) => {
+        selectedSite = site;
+        try { memory?.write(site.mine.name); }
+        catch (error) { auditEvent('setback', 'mining-site-save-failed', { site: site.mine.name, message: String(error) }); }
+        auditEvent('milestone', 'mining-site-selected', { site: site.mine.name, reason, position: tile(current()) });
+    };
+    const completeTask = () => {
+        try { memory?.clear(); }
+        catch (error) { auditEvent('setback', 'mining-site-clear-failed', { message: String(error) }); }
+    };
+    if (selectedSite) remember(selectedSite, explicit ? 'explicit' : local ? 'local' : remembered ? 'remembered' : 'ranked');
 
     const availablePickaxes = (state: BotWorldState): number[] => eligibleMiningPickaxes(state).map(pick => pick.id);
     const hasPick = (state: BotWorldState) => availablePickaxes(state).some(id => carriesPickaxe(state, id));
@@ -152,8 +194,11 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         if (inMiningGuild(tile(current()))) await guildTransition(false);
         const state = current();
         const start = tile(state);
-        const preferred = resource === 'coal' && selection.mode === 'bank' && miningDistance(start, coalTrucks.mine) <= 25
-            ? miningSiteBanks(coalTrucks, fishingLevel(state)) : [];
+        // Use the mine's haul bank if we are already at that mine; do not
+        // reselect after a stock check moves the player to a bank.
+        const preferred = selectedSite && (local === selectedSite || remembered === selectedSite ||
+            miningDistance(start, selectedSite.mine) <= 25)
+            ? miningSiteBanks(selectedSite, fishingLevel(state)) : [];
         const nearby = Object.values(miningBanks).filter(bank => bank !== miningBanks.shilo || miningDistance(start, bank) < 75)
             .sort((a, b) => miningDistance(start, a) - miningDistance(start, b));
         await openFirstBank([...new Set([...preferred, ...nearby])]);
@@ -213,6 +258,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         await bankItems(item => item.id === preferred || canEat(item), 'Banking carried items before mining');
         if (checkStock()) {
             await closeBank();
+            completeTask();
             return;
         }
         if (preferred !== undefined) pickaxe = await readyPickaxe(preferred);
@@ -337,7 +383,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         return complete;
     }
 
-    async function travel(site: MiningSite) {
+    async function travel(site: MiningSite, preferLocal = false) {
         if (site.teleport && insideEssenceMine(tile(current()))) return;
         await leaveEssenceMine();
         phase('mining-travel', { site: site.mine.name });
@@ -346,7 +392,10 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
             await walk(guildLadder, 4, undefined, true);
             await guildTransition(true);
         } else if (!site.guild && underground) await guildTransition(false);
-        await walk(site.mine, site.teleport ? 4 : 8, undefined, !site.guild);
+        if (!(preferLocal && !site.teleport && miningDistance(tile(current()), site.mine) <= 25 &&
+            current().nearbyLocs.some(loc => isRock(loc) && miningDistance(loc, site.mine) <= 25))) {
+            await walk(site.mine, site.teleport ? 4 : 8, undefined, !site.guild);
+        }
         if (site.teleport) {
             reportTaskActivity(`Teleporting to the rune essence mine with ${site.teleport}`);
             const npc = sdk.findNearbyNpc(site.teleport);
@@ -367,21 +416,27 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
     const rockKey = (loc: NearbyLoc) => `${loc.x}:${loc.z}`;
     for (;;) {
         const visited = new Set<MiningSite>();
+        const sweepStart = selectedSite;
         let produced = false;
         for (;;) {
             const state = current();
-            const site = rankMiningSites(resource, selection.mode, tile(state), level, fishingLevel(state))
-                .find(candidate => !visited.has(candidate));
+            const candidates = explicit ? [explicit] : [
+                ...(selectedSite ? [selectedSite] : []),
+                ...rankMiningSites(resource, selection.mode, tile(state), level, fishingLevel(state)),
+            ];
+            const site = candidates.find(candidate => !visited.has(candidate));
             if (!site) break;
             visited.add(site);
             const siteName = site.teleport ? 'the rune essence mine' : site.guild ? 'the Mining Guild' : site.mine.name;
+            let reachedSite = false;
             try {
-                await travel(site);
+                remember(site, site === selectedSite ? 'retained' : 'route-fallback');
+                await travel(site, true);
+                reachedSite = true;
                 phase('mining-extract', { site: site.mine.name });
                 const failedRocks = new Set<string>();
                 let attemptsWithoutOre = 0;
-                let emptySince = 0;
-                let yieldedHere = false;
+                let waiting = false;
                 while (true) {
                     const state = current();
                     if (!hasPick(state)) throw new Error('No usable pickaxe is still available.');
@@ -392,75 +447,85 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
                         await act('mining-eat', 'Recover HP', {}, () => bot.eatFood(food));
                     }
                     if (state.inventory.length >= capacity || quantity(state) >= remaining) {
-                        if (await unload(site)) return;
+                        if (await unload(site)) { completeTask(); return; }
                         await checkpoint?.();
                         await travel(site);
                         phase('mining-extract', { site: site.mine.name });
                     }
                     const here = current();
-                    const now = Date.now();
+                    const now = here.tick;
                     const eligible = (loc: NearbyLoc) => isRock(loc) &&
                         (retryAfter.get(rockKey(loc)) ?? 0) <= now &&
                         (site.teleport || miningDistance(loc, site.mine) <= 25);
                     let candidates = here.nearbyLocs.filter(eligible);
-                    if (resource === 'essence' && candidates.length === 0) {
-                        candidates = (await sdk.scanNearbyLocs(essenceRockScanRadius)).filter(eligible);
+                    if (candidates.length === 0) {
+                        candidates = (await sdk.scanNearbyLocs(resource === 'essence' ? essenceRockScanRadius : localRockScanRadius)).filter(eligible);
                     }
                     candidates.sort((a, b) => a.distance - b.distance);
                     const proven = candidates.find(loc => productiveRocks.has(rockKey(loc)) && !failedRocks.has(rockKey(loc)));
-                    const tooManyMisses = failedRocks.size >= 3 || attemptsWithoutOre >= 6;
-                    const rock = proven ?? (tooManyMisses ? undefined : candidates[0]);
+                    const rock = proven ?? candidates[0];
                     if (!rock) {
-                        if (tooManyMisses) break;
-                        if (!emptySince) {
-                            emptySince = Date.now();
+                        if (!waiting) {
+                            waiting = true;
                             reportTaskActivity(`Waiting for a ${rockLabel} at ${siteName}`);
+                            auditEvent('milestone', 'mining-patch-wait', { site: site.mine.name, position: tile(here),
+                                nearbyPlayers: here.nearbyPlayers.filter(player => miningDistance(player, site.mine) <= 16).length,
+                                attemptsWithoutOre });
                         }
-                        const nearbyPlayers = here.nearbyPlayers.filter(player => miningDistance(player, site.mine) <= 16).length;
-                        const wait = nearbyPlayers && !yieldedHere ? 18_000 : Math.min(90_000, Math.max(24_000, settings.respawn * 1000));
-                        if (Date.now() - emptySince >= wait) {
-                            auditEvent('setback', 'mining-patch-depleted', {
-                                site: site.mine.name, position: tile(here), nearbyPlayers, yieldedHere, waitedMs: wait,
-                            });
-                            break;
-                        }
+                        // Depletion, competition, and stale rock snapshots
+                        // are not travel failures. Keep checking the patch.
+                        await checkpoint?.();
                         await sdk.waitForTicks(3);
                         continue;
                     }
-                    emptySince = 0;
+                    waiting = false;
                     const result = await auditOperation('mining-swing', `Mine ${settings.label}`, { rock: rock.id, x: rock.x, z: rock.z },
-                        () => sdk.getState(), () => mineRock(rock, siteName), value => value);
+                        () => sdk.getState(), async () => {
+                            try { return await mineRock(rock, siteName); }
+                            catch (error) {
+                                // A bad approach tile is a rock-level setback,
+                                // not a reason to abandon a whole mining area.
+                                if (error instanceof TaskUpdateAccepted || error instanceof MiningSuppliesError) throw error;
+                                current(); // propagates cancellation/death
+                                return { outcome: 'unconfirmed', message: error instanceof Error ? error.message : String(error) };
+                            }
+                        }, value => value);
                     if (result.outcome === 'complete') {
                         produced = true;
-                        yieldedHere = true;
                         attemptsWithoutOre = 0;
                         failedRocks.clear();
                         productiveRocks.add(rockKey(rock));
-                        if (resource !== 'essence') retryAfter.set(rockKey(rock), Date.now() + settings.respawn * 1000);
+                        if (resource !== 'essence') retryAfter.set(rockKey(rock), current().tick + rockRetryTicks);
                         // A banking run can recover this confirmed ore from its backpack on launch.
                         if (selection.mode === 'bank') await checkpoint?.();
                     } else {
                         attemptsWithoutOre++;
                         failedRocks.add(rockKey(rock));
-                        retryAfter.set(rockKey(rock), Date.now() + Math.min(24_000, settings.respawn * 1000));
+                        retryAfter.set(rockKey(rock), current().tick + rockRetryTicks);
                         auditEvent('setback', 'mining-swing-unconfirmed', { site: site.mine.name, x: rock.x, z: rock.z,
-                            failedRocks: failedRocks.size, message: result.message });
+                            failedRocks: failedRocks.size, attemptsWithoutOre, message: result.message });
                         await sdk.waitForTicks(2);
                     }
-                }
-                if (selection.mode === 'bank' && quantity(current()) > 0) {
-                    if (await unload(site)) return;
-                    await checkpoint?.();
                 }
             } catch (error) {
                 if (error instanceof TaskUpdateAccepted || error instanceof MiningSuppliesError) throw error;
                 if (!hasPick(current()) || current().player!.hp <= 8) throw error;
                 auditEvent('setback', 'mining-route-failed', { site: site.mine.name, message: error instanceof Error ? error.message : String(error) });
                 await closeBank();
+                if (reachedSite) {
+                    // Bank travel or a local recovery failure is not evidence
+                    // that the productive patch should be discarded.
+                    visited.delete(site);
+                    await checkpoint?.();
+                    await sdk.waitForTicks(10);
+                    continue;
+                }
             }
-            auditEvent('milestone', 'mining-switch-route', { from: site.mine.name, resource, mode: selection.mode });
+            if (!explicit) auditEvent('milestone', 'mining-switch-route', { from: site.mine.name, resource, mode: selection.mode });
         }
         if (!produced) {
+            selectedSite = sweepStart;
+            if (selectedSite) remember(selectedSite, 'retry-preferred-route');
             phase('mining-retry-sites', { sitesChecked: visited.size, retryTicks: siteRetryTicks });
             reportTaskActivity(`Waiting to recheck ${material} sites`);
             if (selection.mode === 'bank' || quantity(current()) === 0) await checkpoint?.();
@@ -472,5 +537,8 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
 if (import.meta.main) {
     reportTaskActivity('Connecting to the game to start mining');
     const { runScript } = await import('../../sdk/runner');
-    await runScript(withTaskUpdateCheckpoints((context, checkpoint) => mineResources(context, undefined, undefined, checkpoint)));
+    const task = process.env.RS_ACTIVITY ?? 'mine-iron-bank';
+    miningSelection(task); // validate before building a path
+    const memory = process.env.RS_PLANNED === '1' ? miningSiteMemory(join(process.cwd(), `.${task}-site`)) : undefined;
+    await runScript(withTaskUpdateCheckpoints((context, checkpoint) => mineResources(context, task, undefined, checkpoint, undefined, memory)));
 }

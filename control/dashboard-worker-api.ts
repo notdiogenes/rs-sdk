@@ -518,8 +518,8 @@ async function handleCommand(request: Request, bot: string | null, session: stri
             if (!command || (entry.queueAtBank === true && !isBankCommand(command))) {
                 return reply({ error: `Check the settings for action ${steps.length + 1}.` }, 400);
             }
-            if (command.action === 'trade' && (command.partner.toLowerCase() === profile.name.toLowerCase() || !await botProfile(command.partner))) {
-                return reply({ error: `Choose a different Fleet Desk bot for action ${steps.length + 1}.` }, 400);
+            if (command.action === 'trade' && (command.partner.toLowerCase() === profile.name.toLowerCase() || (!command.manualRecipient && !await botProfile(command.partner)))) {
+                return reply({ error: `Choose a different eligible player for action ${steps.length + 1}.` }, 400);
             }
             steps.push({ command, ...(entry.queueAtBank === true && { waitForBank: true }) });
         }

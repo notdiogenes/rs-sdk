@@ -26,7 +26,8 @@ export function ikovBowIds(ctx: QuestContext) {
 }
 
 const axeIds = [6739, 1359, 1357, 1355, 1361, 1353, 1349, 1351];
-const rootSites = [[2908, 3291], [2822, 3288]] as const;
+// Both camps are reachable on the mainland before completing Dragon Slayer.
+const rootSites = [[2908, 3291], [2445, 3359]] as const;
 const hobgoblins = [122, 123];
 const foodIds = [385, 373, 379, 329, 333, 361, 1891, 1893, 1895, 1901, 2309, 2142, 2140];
 const keepTemple = /^(?:(?:lit )?(?:candle|torch)|knife|.*pendant.*|boots of lightness|ice arrows|shiny key|staff of armadyl|lever|(?:yew|magic) (?:shortbow|longbow)|limpwurt root|lobster|swordfish|shark|salmon|trout|tuna|bread|cake|2\/3 cake|slice of cake|chocolate slice|cooked meat|cooked chicken)$/i;
@@ -285,8 +286,8 @@ async function gatherRoots(ctx: QuestContext, target: number, meals: number) {
         }
         const life = sdk.getState()?.player?.lifeId;
         let idle = 0;
-        let engagements = 0;
-        while (count(ctx, ikovItems.roots) < target && idle < 18 && engagements < 145) {
+        let engagementsWithoutRoot = 0;
+        while (count(ctx, ikovItems.roots) < target && idle < 18) {
             const p = sdk.getState()?.player;
             if (!p || p.isDead || p.lifeId !== life) throw new Error('Lost the character while collecting limpwurt roots.');
             if (p.hp < Math.ceil(p.maxHp * 0.6)) {
@@ -317,9 +318,11 @@ async function gatherRoots(ctx: QuestContext, target: number, meals: number) {
                 auditEvent('check', 'ikov-limpwurt-drop', { itemId: drop.id, tile: [drop.x, drop.z], before, after, target, pickup });
                 if (after > before) {
                     idle = 0;
+                    engagementsWithoutRoot = 0;
                     continue;
                 }
             }
+            if (engagementsWithoutRoot >= 145) break;
             const weapon = free(ctx) > target - count(ctx, ikovItems.roots) ? betterRootWeapon(ctx, drops) : undefined;
             if (weapon) {
                 const pickup = await bot.pickupItem(weapon);
@@ -331,7 +334,7 @@ async function gatherRoots(ctx: QuestContext, target: number, meals: number) {
             const targetNpc = nearby.filter(npc => hobgoblins.includes(npc.id) && npc.reachable !== false && !npc.inCombat && npc.hp !== 0)
                 .sort((a, b) => a.id - b.id || a.distance - b.distance)[0];
             if (targetNpc) {
-                engagements++;
+                engagementsWithoutRoot++;
                 const action = await bot.attack(targetNpc, 3_000);
                 auditEvent(action.success ? 'check' : 'setback', 'ikov-root-attack', {
                     site, index: targetNpc.index, weapon: sdk.getEquipment().find(item => item.slot === 3)?.name,

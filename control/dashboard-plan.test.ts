@@ -1332,3 +1332,17 @@ test('clears a running plan after its task stops and leaves no saved plan after 
         rmSync(directory, { recursive: true, force: true });
     }
 }, 20_000);
+
+test('mining site preference survives saved settings and reaches the launched task environment', () => {
+    const [step] = parseSteps([{ task: 'mine-coal-bank', finish: { type: 'bank-stock', quantity: 4000 },
+        options: { miningSite: 'Coal Trucks' } }]);
+    expect(step?.options).toEqual({ miningSite: 'Coal Trucks' });
+    expect(planCatalog.find(entry => entry.id === 'mine-coal-bank')?.options).toContainEqual({
+        id: 'miningSite', type: 'choice', label: 'Mining site', choices: expect.arrayContaining(['Automatic', 'Coal Trucks']),
+    });
+    expect(builtInPolicy.taskEnvironment(undefined, 4000, step?.options)).toMatchObject({
+        RS_ACTIVITY_MINING_SITE: 'Coal Trucks', RS_ACTIVITY_BANK_TARGET: '4000',
+    });
+    expect(parseSteps([{ task: 'mine-coal-bank', finish: { type: 'forever' }, options: { miningSite: 'Automatic' } }])[0]?.options).toBeUndefined();
+    expect(() => parseSteps([{ task: 'mine-iron-bank', finish: { type: 'forever' }, options: { miningSite: 'Coal Trucks' } }])).toThrow('valid option value');
+});

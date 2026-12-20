@@ -141,7 +141,7 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
         if (signal !== 'Moved') return signal;
         return bot.location ? `Moved to ${bot.location}` : 'Position changed';
     }).join(' · ')) ?? 'No activity observed';
-    const watch = mode === 'managed' && bot.status === 'Online'
+    const watch = bot.worldPresence === 'Online' || mode === 'managed' && bot.status === 'Online'
         ? `<a class="card-action" href="https://maxbittker.github.io/rs-world/?follow=${encodeURIComponent(bot.name)}" target="_blank" rel="noopener"
             aria-label="Watch live" title="Watch live in a new tab">${fleetActionIcon('watch')}</a>` : '';
     const pausePlan = bot.plan?.status === 'running';
@@ -176,8 +176,9 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
       ${fact('Elapsed', elapsedTime(now, managed?.startedAt), 'elapsed-value')}
       ${fact('Last Action', timeAgo(now, bot.lastActivity ? Date.parse(bot.lastActivity.at) : undefined))}
       ${fact('Client', bot.status, 'status-' + bot.status.toLowerCase())}
+      ${bot.worldPresence ? fact('In game', bot.worldPresence, 'status-' + bot.worldPresence.toLowerCase()) : ''}
     </dl>
-    <div class="location-line"><strong>${escape(bot.location ?? 'Location unavailable')}</strong><small data-card-xp hidden></small></div>
+    <div class="location-line"><strong>${escape(bot.location ?? bot.worldLocation ?? 'Location unavailable')}</strong><small data-card-xp hidden></small></div>
     <div class="skills" data-card-skills role="group" aria-label="Combat skills" hidden>
       ${fleetSkills.slice(0, 7).map(([skill]) => `<span class="skill-badge" data-card-skill="${escape(skill)}" hidden>
         ${fleetSkillIcon(skill)}<span class="visually-hidden">${escape(skill)} </span><span data-skill-level></span>
@@ -506,6 +507,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
           <label id="command-travel-floor-field">Floor <select id="command-travel-floor" disabled><option value="">Current floor</option><option value="0">0 (ground)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
         </div>
         <label id="command-partner-field" hidden>Recipient <input id="command-partner" list="command-bots" maxlength="12" autocomplete="off" disabled></label>
+        <label class="command-wait" id="command-manual-recipient-field" hidden><input type="checkbox" id="command-manual-recipient" disabled> Recipient plays manually (only control the delivering bot)</label>
         <label class="command-wait" id="command-bank-recipient-field" hidden><input type="checkbox" id="command-bank-recipient" disabled> Bank recipient items if needed</label>
         <datalist id="command-bots"></datalist>
         <div id="command-items"></div>
