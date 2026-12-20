@@ -1,0 +1,216 @@
+{
+  "implementation": "6bdd864aa9e7c84773c32a0222ee932571e2dcd3",
+  "tickMs": 100,
+  "checks": [
+    {
+      "skill": "Herblore",
+      "before": {
+        "name": "Herblore",
+        "level": 3,
+        "baseLevel": 3,
+        "experience": 167
+      },
+      "after": {
+        "name": "Herblore",
+        "level": 8,
+        "baseLevel": 8,
+        "experience": 792
+      },
+      "items": [
+        [
+          121,
+          1
+        ]
+      ]
+    },
+    {
+      "skill": "Firemaking",
+      "before": {
+        "name": "Firemaking",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      "after": {
+        "name": "Firemaking",
+        "level": 10,
+        "baseLevel": 10,
+        "experience": 1000
+      },
+      "items": [
+        [
+          590,
+          1
+        ],
+        [
+          1511,
+          1
+        ],
+        [
+          1511,
+          1
+        ]
+      ]
+    },
+    {
+      "skill": "Prayer",
+      "before": {
+        "name": "Prayer",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      "after": {
+        "name": "Prayer",
+        "level": 5,
+        "baseLevel": 5,
+        "experience": 375
+      },
+      "items": [
+        [
+          532,
+          1
+        ]
+      ]
+    },
+    {
+      "skill": "Magic",
+      "before": {
+        "name": "Magic",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      "after": {
+        "name": "Magic",
+        "level": 2,
+        "baseLevel": 2,
+        "experience": 137
+      },
+      "items": [
+        [
+          556,
+          19
+        ],
+        [
+          558,
+          19
+        ]
+      ]
+    },
+    {
+      "skill": "Slayer",
+      "before": {
+        "name": "Slayer",
+        "level": 1,
+        "baseLevel": 1,
+        "experience": 0
+      },
+      "after": {
+        "name": "Slayer",
+        "level": 7,
+        "baseLevel": 7,
+        "experience": 660
+      },
+      "items": [
+        [
+          4155,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ]
+      ]
+    }
+  ],
+  "packagedHerbloreReplay": {
+    "before": {
+      "name": "Herblore",
+      "level": 3,
+      "baseLevel": 3,
+      "experience": 167
+    },
+    "after": {
+      "name": "Herblore",
+      "level": 8,
+      "baseLevel": 8,
+      "experience": 792
+    },
+    "tickMs": 100,
+    "items": [
+      [
+        121,
+        1
+      ]
+    ]
+  }
+}
