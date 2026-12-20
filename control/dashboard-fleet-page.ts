@@ -543,6 +543,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
 <dialog id="travel-map" aria-labelledby="travel-map-title">
   <div class="map-toolbar">
     <h2 id="travel-map-title">Choose destination</h2>
+    <button type="button" id="map-bookmarks" aria-haspopup="dialog" aria-controls="map-library">★ Bookmarks</button>
     <label class="map-names"><input type="checkbox" id="map-names"> Place names</label>
     <select id="map-place" aria-label="Jump to a place"><option value="">Jump to…</option></select>
     <select id="map-region" aria-label="Map region"><option value="surface">Surface</option><option value="underground">Underground</option><option value="other">Other areas</option></select>
@@ -561,7 +562,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
       <div id="map-feed" hidden></div>
       <div id="map-browse" hidden>
         <div class="map-roster-title"><strong id="map-count">Locating bots…</strong><button type="button" id="map-show-all" hidden>Show all</button></div>
-        <p id="map-instructions">Choose a bot on the map or in this list to plan travel.</p>
+        <p id="map-instructions">Select a bot to plan travel or a tile to bookmark it.</p>
         <div id="map-roster" role="group" aria-label="Fleet positions"></div>
       </div>
       <div id="map-selection">
@@ -585,8 +586,27 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <div class="map-footer">
     <button type="button" id="map-all" hidden>All bots</button>
     <button type="button" id="map-fit-fleet" hidden>Fit fleet</button>
+    <span id="map-tile-info" role="status" hidden></span>
+    <button type="button" id="map-clear-tile" hidden>Clear</button>
+    <button type="button" id="map-save" disabled aria-haspopup="dialog" aria-controls="map-library">☆ Bookmark tile</button>
     <button type="button" id="map-refresh" disabled>Recheck route</button>
     <button type="button" id="map-apply" class="workspace-primary" disabled>Use coordinates</button>
+  </div>
+</dialog>
+<dialog id="map-library" aria-labelledby="map-library-title">
+  <div class="dialog-body">
+    <div class="dialog-header"><h2 id="map-library-title">Bookmarks</h2>
+      <button id="map-library-close" type="button" autofocus>Close</button></div>
+    <div id="map-library-list"></div>
+    <form id="map-bookmark-form" hidden>
+      <p id="map-bookmark-tile"></p>
+      <label id="map-bookmark-label">Bookmark name<input id="map-bookmark-name" required maxlength="64" autocomplete="off"></label>
+      <div class="dialog-actions">
+        <button type="button" id="map-bookmark-cancel">Cancel</button>
+        <button type="submit" class="workspace-primary" id="map-bookmark-submit">Save bookmark</button>
+      </div>
+    </form>
+    <p id="map-bookmark-error" role="alert" hidden></p>
   </div>
 </dialog>
 <dialog id="command-history" aria-labelledby="command-history-title"><div class="dialog-body">

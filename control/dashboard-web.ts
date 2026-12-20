@@ -10,7 +10,8 @@ import { readTaskActivity } from './dashboard-task-activity';
 import type { LastActivity } from './dashboard-last-activity';
 import { dashboardSessions } from './dashboard-session';
 import { worldMapImages } from './dashboard-travel-map';
-import { previewTravel, type TravelReading } from './dashboard-travel-route';
+import { previewTravel, travelTileProblem, type TravelReading } from './dashboard-travel-route';
+import { mapBookmarks } from './dashboard-map-bookmarks';
 import { inBounds } from '../sdk/navgrid/format';
 import { dashboardWorkerRestart } from './dashboard-worker-restart';
 
@@ -149,7 +150,8 @@ async function supervisorRequest(path: string, request?: Request) {
 
 export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPresentation,
     auditDatabase: () => Database, questCatalog: QuestColumn[], authenticate: Authenticate, readPlan: ReadPlan = () => null,
-    restartWorker?: ReturnType<typeof dashboardWorkerRestart>, plannerDirectory = '/run/rs-sdk-fleet-runtime') {
+    restartWorker?: ReturnType<typeof dashboardWorkerRestart>, plannerDirectory = '/run/rs-sdk-fleet-runtime',
+    bookmarks = mapBookmarks(':memory:')) {
     const call = async (path: string, request?: Request) => worker(await supervisorRequest(path, request));
 
     async function audit(request: Request, params: URLSearchParams) {
@@ -189,7 +191,12 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
             try {
                 const view = searchParams.get('view');
                 const dataView = !searchParams.has('demo') && !searchParams.get('session');
-                if (dataView && (view === 'travel-map' || view === 'travel-route')) {
+                if (dataView && view === 'map-bookmarks') {
+                    const session = await authenticate(request);
+                    if (!session) return jsonError('Sign in to use bookmarks.', 401);
+                    return await bookmarks(request, session, plannerDirectory);
+                }
+                if (dataView && (view === 'travel-map' || view === 'travel-route' || view === 'travel-tile')) {
                     if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
                     const session = await authenticate(request);
                     if (!session) return jsonError('Sign in to preview travel.', 401);
@@ -206,15 +213,19 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
                         }
                         return new Response(bytes, { headers: { ...headers, 'Content-Type': 'application/json', 'Content-Encoding': 'gzip' } });
                     }
-                    const bot = searchParams.get('bot');
-                    if (!bot) return jsonError('Choose a bot.', 400);
-                    const selecting = ['x', 'z', 'level'].some(key => searchParams.has(key));
+                    const selecting = view === 'travel-tile' || ['x', 'z', 'level'].some(key => searchParams.has(key));
                     const number = (key: string) => {
                         const raw = searchParams.get(key);
                         return raw && /^\d{1,5}$/.test(raw) ? Number(raw) : NaN;
                     };
                     const to = { x: number('x'), z: number('z'), level: number('level') };
                     if (selecting && !inBounds(to.x, to.z, to.level)) return jsonError('Invalid map coordinates or floor.', 400);
+                    if (view === 'travel-tile') {
+                        const problem = await travelTileProblem(to, plannerDirectory, request.signal);
+                        return Response.json(problem ? { status: 'invalid', message: problem } : { status: 'valid' }, { headers });
+                    }
+                    const bot = searchParams.get('bot');
+                    if (!bot) return jsonError('Choose a bot.', 400);
                     const state = await call('/internal/travel-state?bot=' + encodeURIComponent(bot) + (selecting ? '&gear=1' : ''));
                     if (!state.ok) return jsonError('Bot location unavailable.', state.status);
                     const reading = await state.json() as TravelReading;
@@ -336,7 +347,7 @@ export async function startDashboardWeb(runtimeDir: string, worker: CallSupervis
     }, join(import.meta.dir, 'dashboard-enrollment.json'));
     const handle = dashboardWebHandler(worker, presentation, () =>
         db ??= new Database(join(runtimeDir, 'activity-audit.sqlite'), { readonly: true }), questCatalog, authenticate, readPlan,
-        dashboardWorkerRestart(authenticate), plannerDirectory);
+        dashboardWorkerRestart(authenticate), plannerDirectory, mapBookmarks(join(runtimeDir, 'map-bookmarks.sqlite')));
     return Bun.serve({ hostname: '127.0.0.1', port: 3721, maxRequestBodySize: 16_384, fetch: handle });
 }
 

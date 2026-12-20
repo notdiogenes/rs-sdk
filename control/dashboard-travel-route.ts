@@ -101,14 +101,20 @@ function routeDetails(plan: Leg[], from: TravelTile) {
     });
 }
 
-export async function previewTravel(reading: TravelReading, to: TravelTile, directory: string, signal: AbortSignal) {
+export async function travelTileProblem(to: TravelTile, directory: string, signal: AbortSignal) {
     const terrain = (await travelAtlas()).terrain(to);
-    if (terrain) return { status: 'invalid', message: terrain };
+    if (terrain) return terrain;
+    const tile = await executionContext.run({ signal }, () =>
+        requestPathfinding(join(directory, 'pathfinding.sock'), { type: 'tile', ...to }));
+    return tile.walkable ? null : 'This tile is blocked.';
+}
+
+export async function previewTravel(reading: TravelReading, to: TravelTile, directory: string, signal: AbortSignal) {
+    const problem = await travelTileProblem(to, directory, signal);
+    if (problem) return { status: 'invalid', message: problem };
     const socket = join(directory, 'pathfinding.sock');
     const { from, pack, worn } = reading;
     return executionContext.run({ signal, toolkitPlannerSocket: join(directory, 'toolkit.sock') }, async () => {
-        const tile = await requestPathfinding(socket, { type: 'tile', ...to });
-        if (!tile.walkable) return { status: 'invalid', message: 'This tile is blocked.' };
         if (!from) return { status: 'unknown', message: 'No live bot position. Route and requirements unavailable.' };
         if (pack?.availability !== 'live' || worn?.availability !== 'live') {
             return { status: 'unknown', message: 'Live backpack or equipment unavailable.' };

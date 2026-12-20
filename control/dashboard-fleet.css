@@ -650,3 +650,31 @@ dialog h3{margin-top:12px}
   #map-all{margin-right:0}
   #travel-map .map-footer button{padding:7px}
 }
+
+/* Map bookmarks */
+#map-bookmarks,#map-save{color:#f4cf8c;border-color:#725b38;white-space:nowrap}
+#map-tile-info{font-size:13px;flex:1;overflow-wrap:anywhere;color:#e7ddce}
+#map-tile-info[data-status=invalid],#map-bookmark-error{color:#ffae97}
+#map-library{font-size:14px;max-width:min(490px,calc(100vw - 24px))}
+#map-library h2{font-size:19px}
+#map-library .dialog-header{align-items:center}
+#map-library-list{display:grid;gap:6px;color:#d9d1c4}
+#map-library-list>div{display:flex;align-items:center;gap:6px}
+#map-library-list button{padding:7px 9px;font-size:13px}
+#map-library-list button:first-child{flex:1;min-width:0;text-align:left;color:#f1cf94;font-weight:650;overflow-wrap:anywhere}
+#map-library-list button:first-child::before{content:"★ ";color:#ffdb7a}
+#map-library-list span{display:block;color:#c6bfb4;font-size:12px;font-weight:400;margin-top:2px}
+#map-bookmark-tile{overflow-wrap:anywhere;color:#d9d1c4}
+#map-bookmark-form .dialog-actions{margin:0}
+#map-bookmark-error{margin-top:12px}
+@media(max-width:980px){
+  #travel-map .map-toolbar,#travel-map .map-footer{flex-wrap:wrap}
+  #map-tile-info{order:-1;flex-basis:100%}
+}
+@media(max-width:520px){
+  #map-bookmarks,#travel-map .map-toolbar button{font-size:12px;padding:6px}
+  #travel-map .map-names{font-size:12px}
+  #travel-map .map-toolbar h2{flex-basis:100%}
+  #map-bookmarks{margin-right:auto}
+  #map-library-list button{padding:6px}
+}

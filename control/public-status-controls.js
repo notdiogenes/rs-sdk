@@ -4955,7 +4955,7 @@
     commandAction.addEventListener('change', commandActionChanged);
     function installTravelPicker() {
         const map = document.querySelector('#travel-map');
-        const field = id => map.querySelector('#map-' + id);
+        const field = id => document.querySelector('#map-' + id);
         const canvas = field('canvas');
         const ctx = canvas.getContext('2d');
         const place = field('place');
@@ -4988,6 +4988,214 @@
         const mapTitle = document.querySelector('#travel-map-title');
         let fleet;
 
+        const bookmarks = field('bookmarks');
+        const save = field('save');
+        const library = field('library');
+        const places = field('library-list');
+        const form = field('bookmark-form');
+        const input = field('bookmark-name');
+        const submit = field('bookmark-submit');
+        const feedback = field('bookmark-error');
+        const bookmarkPath = '/bots/activity?view=map-bookmarks';
+        const sameTile = (a, b) => a && b && a.x === b.x && a.z === b.z && a.level === b.level;
+        const at = tile => saved.find(entry => sameTile(entry, tile));
+        const bookmarkTile = () => target || (fleet ? currentBot()?.position : from);
+        let saved = [], edit, read, saving = false, tileStatus, tileMessage;
+
+        function refreshBookmark() {
+            const overview = fleet && !view;
+            const tile = bookmarkTile();
+            const entry = at(tile);
+            const canSave = target ? (overview ? tileStatus === 'valid' : canApply()) : !!tile;
+            bookmarks.disabled = !atlas || !!view?.writing || (!!view && status.dataset.status === 'opening');
+            save.disabled = !atlas || !canSave || !!view?.writing;
+            setText(save, entry ? '★ Saved' : !target && tile ? '☆ Save bot location' : '☆ Bookmark tile');
+            save.title = entry?.name || (tile ? coords(tile) : 'Choose a tile on the map');
+            if (view && target) setText(destination, (entry ? entry.name + ' · ' : '') + coords(target));
+            const info = field('tile-info');
+            info.hidden = field('clear-tile').hidden = !overview || !target;
+            if (!info.hidden) {
+                info.dataset.status = tileStatus;
+                setText(info, (entry ? entry.name + ' · ' : '') + coords(target) + ' · ' + tileMessage);
+            }
+        }
+
+        function libraryMode(title, editing) {
+            field('library-title').textContent = title;
+            places.hidden = editing;
+            form.hidden = !editing;
+            feedback.hidden = true;
+            if (!library.open) library.showModal();
+        }
+
+        function editBookmark(tile, entry, remove = false) {
+            const { x, z, level } = tile;
+            edit = entry ? { action: remove ? 'remove' : 'rename', id: entry.id, previous: entry.name }
+                : { action: 'add', x, z, level };
+            libraryMode(remove ? 'Remove bookmark?' : entry ? 'Rename bookmark' : 'Save bookmark', true);
+            field('bookmark-tile').textContent = (remove ? entry.name + ' · ' : '') + coords(tile);
+            field('bookmark-label').hidden = input.disabled = remove;
+            input.value = entry?.name || '';
+            submit.textContent = remove ? 'Remove bookmark' : entry ? 'Rename' : 'Save bookmark';
+            if (remove) field('bookmark-cancel').focus();
+            else { input.focus(); input.select(); }
+        }
+
+        function listBookmarks() {
+            libraryMode('Bookmarks', false);
+            if (!saved.length) {
+                places.textContent = 'No bookmarks yet. Select a tile on the map, then choose Bookmark tile.';
+                return;
+            }
+            places.replaceChildren(...saved.map(entry => {
+                const row = document.createElement('div');
+                const action = (text, click) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.textContent = text;
+                    button.onclick = click;
+                    row.append(button);
+                    return button;
+                };
+                const choose = action(entry.name, () => {
+                    const { x, z, level } = entry;
+                    library.close();
+                    centre(entry, Math.max(scale, 4));
+                    void select({ x, z, level });
+                });
+                const detail = document.createElement('span');
+                detail.textContent = coords(entry);
+                choose.append(detail);
+                action('Rename', () => editBookmark(entry, entry)).setAttribute('aria-label', 'Rename ' + entry.name);
+                action('Remove', () => editBookmark(entry, entry, true)).setAttribute('aria-label', 'Remove ' + entry.name);
+                return row;
+            }));
+        }
+
+        function showBookmarkError(error) {
+            if (error.status === 401) return showSignInPage();
+            feedback.textContent = error.message;
+            feedback.hidden = false;
+        }
+
+        async function loadBookmarks(show) {
+            read?.abort();
+            const current = read = new AbortController();
+            if (show) {
+                libraryMode('Bookmarks', false);
+                places.textContent = 'Loading bookmarks…';
+            }
+            try {
+                const data = await request(bookmarkPath, undefined, current.signal);
+                if (current.signal.aborted) return;
+                if (!Array.isArray(data.bookmarks)) throw Error('Bookmarks are unavailable. Reopen the map to try again.');
+                saved = data.bookmarks;
+                refreshBookmark();
+                draw();
+                if (show && library.open && form.hidden) listBookmarks();
+            } catch (error) {
+                if (!current.signal.aborted && show && library.open && form.hidden) {
+                    places.textContent = '';
+                    showBookmarkError(error);
+                }
+            }
+        }
+
+        bookmarks.onclick = () => loadBookmarks(true);
+        save.onclick = () => {
+            const tile = bookmarkTile();
+            if (tile && !save.disabled) editBookmark(tile, at(tile));
+        };
+        field('library-close').onclick = () => library.close();
+        field('bookmark-cancel').onclick = () => edit.action === 'add' ? library.close() : listBookmarks();
+        library.oncancel = event => { if (saving) event.preventDefault(); };
+        form.onsubmit = async event => {
+            event.preventDefault();
+            if (saving) return;
+            read?.abort();
+            feedback.hidden = true;
+            const payload = edit.action === 'remove' ? edit : { ...edit, name: input.value.trim() };
+            const busy = value => {
+                saving = submit.disabled = field('library-close').disabled = field('bookmark-cancel').disabled = value;
+                input.readOnly = value;
+            };
+            busy(true);
+            try {
+                const data = await request(bookmarkPath, payload);
+                saved = data.bookmarks;
+                refreshBookmark();
+                draw();
+                if (payload.action === 'add') library.close();
+                else listBookmarks();
+            } catch (error) {
+                showBookmarkError(error);
+            } finally {
+                busy(false);
+            }
+        };
+
+
+        field('clear-tile').onclick = () => {
+            check?.abort();
+            target = undefined;
+            refreshBookmark();
+            draw();
+        };
+
+        async function checkOverview(tile, signal) {
+            tileStatus = 'loading';
+            tileMessage = 'Checking tile…';
+            refreshBookmark();
+            draw();
+            try {
+                const data = await request('/bots/activity?view=travel-tile&' + new URLSearchParams(tile), undefined, signal);
+                if (signal.aborted) return;
+                tileStatus = data.status;
+                tileMessage = data.message || 'Valid tile · Choose a bot to preview travel';
+            } catch (error) {
+                if (signal.aborted) return;
+                tileStatus = 'invalid';
+                tileMessage = error.message;
+            }
+            refreshBookmark();
+            draw();
+        }
+
+        function pointerTile(x, y) {
+            let tile = lookup(x, y);
+            // At low zoom a star spans several tiles. Prefer the closest star
+            // under the pointer and leave precise selection to the tile grid.
+            let radius = scale < 10 ? 8 : 0;
+            for (const entry of saved) {
+                if (!here(entry) || sameTile(entry, target)) continue;
+                const distance = Math.hypot(screenX(entry.x) - x, screenY(entry.z) - y);
+                if (distance >= radius) continue;
+                radius = distance;
+                tile = { x: entry.x, z: entry.z, level: entry.level };
+            }
+            return tile;
+        }
+
+        function drawBookmarks(w, h) {
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = 'bold 21px system-ui';
+            ctx.strokeStyle = '#271c0e';
+            ctx.fillStyle = '#ffdb7a';
+            ctx.lineWidth = 3;
+            ctx.lineJoin = 'round';
+            for (const entry of saved) {
+                if (!here(entry) || sameTile(entry, target)) continue;
+                const x = screenX(entry.x), y = screenY(entry.z);
+                if (x < 0 || x >= w || y < 0 || y >= h) continue;
+                ctx.strokeText('★', x, y);
+                ctx.fillText('★', x, y);
+            }
+            ctx.restore();
+        }
+
+
         function mapMode() {
             const overview = !!fleet && !view;
             mapTitle.textContent = overview ? 'Fleet map' : fleet ? 'Plan travel' : 'Choose destination';
@@ -4997,6 +5205,7 @@
             field('selection').hidden = field('refresh').hidden = field('help').hidden = apply.hidden = overview;
             apply.textContent = fleet ? 'Review travel' : 'Use coordinates';
             note.hidden = true;
+            refreshBookmark();
             map.querySelector('.map-info').scrollTop = 0;
         }
 
@@ -5033,7 +5242,7 @@
             field('show-all').hidden = !group;
             setText(field('count'), group ? 'Choose a bot' : located + ' of ' + rows.length + ' located');
             setText(field('instructions'), group ? 'These bots share a label.' :
-                'Choose a marker or a name below to plan travel.');
+                'Select a bot to plan travel or a tile to bookmark it.');
             const visible = group ? rows.filter(row => group.includes(row.name)) : rows;
             // Keep focus and pointer targets stable while coordinates change.
             const key = JSON.stringify(visible.map(row => row.name));
@@ -5113,6 +5322,7 @@
             const bot = fleet.rows.find(row => row.name === name);
             if (!bot?.position) return;
             check?.abort();
+            const selectedTile = tileStatus !== 'invalid' ? target : undefined;
             view = { bot: name };
             target = undefined;
             from = bot.position;
@@ -5120,10 +5330,15 @@
             mapMode();
             centre(from, Math.max(3, scale));
             result('idle', 'Select a destination', 'Click a tile to check the route.');
+            if (selectedTile) {
+                centre(selectedTile, Math.max(3, scale));
+                void select(selectedTile);
+            }
             canvas.focus({ preventScroll: true });
         }
 
         function syncTravel() {
+            refreshBookmark();
             if (!fleet || !view) return;
             const bot = currentBot();
             const live = bot?.position;
@@ -5152,7 +5367,7 @@
             if (view) syncTravel();
             else {
                 if (fleet.group && !data.bots.some(row => fleet.group.includes(row.name))) fleet.group = undefined;
-                if (!fleet.fitted && data.bots.some(row => row.position)) {
+                if (!fleet.fitted && !target && data.bots.some(row => row.position)) {
                     fleet.fitted = true;
                     fitFleet(true);
                 }
@@ -5214,6 +5429,8 @@
                 const world = atlas ?? await request('/bots/activity?view=travel-map', undefined, load.signal);
                 if (load.signal.aborted) return;
                 if (!atlas) prepareMap(world);
+                refreshBookmark();
+                void loadBookmarks(false);
                 field('fit-fleet').disabled = false;
                 startTracking(load.signal);
                 draw();
@@ -5360,10 +5577,11 @@
                 ctx.strokeStyle = '#1118'; ctx.lineWidth = .7; ctx.stroke();
             }
             if (names.checked && floor.value === '0') drawLabels(w, h);
+            if (saved.length) drawBookmarks(w, h);
             drawRoute();
             if (fleet) drawBots(w, h);
             else marker(from, '#72daf9');
-            marker(target, status.dataset.status === 'invalid' ? '#ff715c' : '#ffca65', true);
+            marker(target, (view ? status.dataset.status : tileStatus) === 'invalid' ? '#ff715c' : '#ffca65', true);
             if (here(hover)) {
                 const size = Math.max(4, scale);
                 ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
@@ -5480,11 +5698,12 @@
 
         const endpoint = () => '/bots/activity?view=travel-route&bot=' + encodeURIComponent(view.bot);
         async function select(tile) {
-            if (!atlas || !view || view.writing || status.dataset.status === 'opening') return;
+            if (!atlas || (!fleet && !view) || view?.writing || (view && status.dataset.status === 'opening')) return;
             check?.abort();
             const current = check = new AbortController();
             target = tile;
             legs = [];
+            if (!view) return checkOverview(tile, current.signal);
             map.querySelector('.map-info').scrollTop = 0;
             if (tile.x < 1792 || tile.x >= 3648 || tile.z < 1280 || tile.z >= 10368) {
                 result('invalid', 'Invalid destination', 'Outside the mapped area.');
@@ -5555,8 +5774,9 @@
                 if (Math.hypot(dx, dy) > 4) drag.moved = true;
                 if (drag.moved) pan(drag.cx - dx / scale, drag.cz + dy / scale);
             }
-            hover = lookup(e.offsetX, e.offsetY);
-            field('pointer').textContent = coords(hover);
+            hover = pointerTile(e.offsetX, e.offsetY);
+            const entry = at(hover);
+            field('pointer').textContent = (entry ? entry.name + ' · ' : '') + coords(hover);
             draw();
         };
         canvas.onpointerup = e => {
@@ -5565,7 +5785,8 @@
                 const hits = fleet.rows.filter(({ position: p }) => here(p) &&
                     Math.hypot(screenX(p.x) - e.offsetX, screenY(p.z) - e.offsetY) <= 10);
                 if (hits.length) choosePins(hits.map(row => row.name));
-            } else if (!drag.moved) select(lookup(e.offsetX, e.offsetY));
+                else select(pointerTile(e.offsetX, e.offsetY));
+            } else if (!drag.moved) select(pointerTile(e.offsetX, e.offsetY));
             drag = undefined;
         };
         canvas.onlostpointercapture = () => { drag = undefined; };
@@ -5615,6 +5836,9 @@
         map.onclose = () => {
             active?.abort();
             check?.abort();
+            read?.abort();
+            saved = [];
+            if (library.open) library.close();
             for (const [id, entry] of images) releaseSheet(id, entry);
             if (fleet) {
                 pins.replaceChildren();
@@ -5642,6 +5866,7 @@
                 if (load.signal.aborted || view !== commandView) return;
                 if (!world.sheets) throw Error('Map update in progress. Reopen the map to try again.');
                 if (!atlas) prepareMap(world);
+                void loadBookmarks(false);
                 from = location.from;
                 const x = commandTravelX.valueAsNumber, z = commandTravelY.valueAsNumber;
                 if (Number.isInteger(x) && Number.isInteger(z)) {

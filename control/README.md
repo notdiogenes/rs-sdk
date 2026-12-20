@@ -146,6 +146,20 @@ if the bot moves. **Review travel** shows the bot, coordinates and floor.
 overview. Manual and agent control remain in effect until changed on the
 bot card.
 
+### Map bookmarks
+
+Click a valid tile in **Fleet map** or **Choose on map**, then select
+**☆ Bookmark tile** and enter a name. To save a bot's current position,
+select the bot and use **☆ Save bot location** before choosing a destination.
+The bookmark captures the position when you open the form.
+
+Fleet Desk stores the name, X, world Z and floor in the dashboard's
+`map-bookmarks.sqlite` file. All signed-in browsers share the list.
+Use **★ Bookmarks** to select, rename or remove a location. Gold stars mark
+saved tiles. Selecting a bookmark checks the tile again. Choose a bot before
+or after the bookmark to preview its route. Sending travel still requires
+confirmation.
+
 ### Temporary commands
 
 Open **Current inventory**, **Bank**, **Equipment**, or **Temporary command** on
