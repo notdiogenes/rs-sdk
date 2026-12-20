@@ -3,7 +3,7 @@ import { auditEnabled, auditEvent } from '../audit-trace';
 import { executionContext } from '../execution-context';
 import type { Coord, Leg, PlanOpts } from './levels';
 
-export type RouteRequest = { id: number; from: Coord; to: Coord; opts: PlanOpts & { npcSize?: number } };
+export type RouteRequest = { id: number; from: Coord; to: Coord; opts: PlanOpts & { npcSize?: number; npcRange?: number } };
 export type RouteReply = {
     id: number;
     plan: Leg[] | null;

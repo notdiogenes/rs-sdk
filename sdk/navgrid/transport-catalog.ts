@@ -75,13 +75,9 @@ function transportAction(value: unknown) {
 }
 
 function transportRow(value: unknown): value is Omit<ToolkitTransport, 'transportVersion'> {
-    if (record(value) && value.retryOnRespawn === true) {
-        if (!value.stand || !value.locId || value.action || value.altLocId || value.trust === 'estimate') return false;
-        if (record(value.req) && (value.req.coins || value.req.coinFare)) return false;
-    }
     return fields(value, { id, ...point, level: plane, dest: destination }, {
         locId: integer, altLocId: integer, op, trust: trust => matches(trust, 'exact', 'estimate'),
-        angle: upTo(3), shape: upTo(22), stand: tile, retryOnRespawn: boolean, action: transportAction, req: requirements,
+        angle: upTo(3), shape: upTo(22), stand: tile, action: transportAction, req: requirements,
         phase: integer, travel: boolean, cost: cost => typeof cost === 'number' && Number.isFinite(cost) && cost >= 0,
         label: string, cite: string, risk: string,
     });

@@ -1,3 +1,4 @@
+import { crossObstacle, singleObjectOperation } from '../obstacle';
 import { auditEvent } from '../audit-trace';
 import { abortable, executionContext, throwIfExecutionAborted } from '../execution-context';
 import type { BotSDK } from '../index';
@@ -269,10 +270,10 @@ class ToolkitRouteExecution {
             loc.reachable !== false && (locIds.length ? locIds.includes(loc.id) : loc.optionsWithIndex.some(op => /climb/i.test(op.text))));
     }
 
-    private async objectOp(portal: Portal, dispatch: Dispatch, item?: number): Promise<ActionResult> {
+    private async objectOp(portal: Portal, dispatch: Dispatch, item?: number, crossing = false): Promise<ActionResult> {
         const ids = [portal.locId, portal.altLocId].filter((id): id is number => id !== undefined);
         let loc = await this.lookup(portal.level, portal.x, portal.z, ids);
-        if (!loc) return fail(`No usable transition object at ${place(portal)}.`, 'portal_unavailable');
+        if (!loc) return fail(`No usable transition object at ${place(portal)}.`, crossing ? 'obstacle_missing' : 'portal_unavailable');
         if (item !== undefined) {
             const target = loc;
             return dispatch(async () => {
@@ -416,55 +417,26 @@ class ToolkitRouteExecution {
         }
     }
 
-    // Only reversible, exact-side crossings opt in. Another player can remove
-    // the object while our action is queued, silently cancelling that action.
-    private async crossRespawningObject(portal: Portal, from: Coord): Promise<ActionResult> {
-        if (!portal.stand || !portal.locId || portal.action || !matches(from, { ...portal.stand, level: portal.level })) {
-            return fail('Respawning crossing requires its exact starting tile.');
-        }
-        const label = portal.label ?? portal.id;
-        const atStart = (s: BotWorldState) => this.active(s) && matches(tile(s)!, from);
-        const present = (s: BotWorldState) => s.nearbyLocs.some(l => l.id === portal.locId &&
-            l.x === portal.x && l.z === portal.z && l.level === portal.level);
-        let attempts = 0;
-        let lastDispatch: number | undefined;
-        let missing = false;
-        for (;;) {
-            throwIfExecutionAborted();
-            const state = this.sdk.getState();
-            if (!this.active(state)) return fail('Player changed during crossing.');
-            if (matches(tile(state)!, portal.dest)) return done;
-            if (!atStart(state)) return fail(`Left the starting side of ${label} without reaching the landing.`);
-            if (!transportUsable(portal, travelCapabilities(state).transports)) {
-                return fail(`Requirements changed for ${label}.`, 'portal_unavailable');
-            }
-            const tick = state.tick;
-            const visible = present(state);
-            if (!visible && lastDispatch !== undefined) missing = true;
-            // An unsuccessful swing already queues another in the server script.
-            // Allow a full swing and its result to arrive if a despawn was missed.
-            const idle = (state.player!.animId ?? -1) === -1;
-            if (lastDispatch === undefined || (idle && ((missing && visible) || tick - lastDispatch >= 6))) {
+    private async cross(portal: Portal, from: Coord, landed: (s: BotWorldState) => boolean,
+        choices?: string[], item?: number, cleared?: (s: BotWorldState) => boolean): Promise<ActionResult> {
+        const beforePage = dialogPageKey(this.sdk.getState());
+        const result = await crossObstacle(this.sdk, {
+            from, obstacle: portal, landed, report: this.report, handleDialogue: true,
+            useItem: portal.action?.kind === 'useitem' ? portal.action.obj : undefined,
+            usable: s => transportUsable(portal, travelCapabilities(s).transports),
+            // Static collision still contains the cut obstacle. Let the live
+            // client cross the opened tile and observe the exact landing.
+            cleared, walkThrough: cleared ? ready => this.transportDispatch(portal, from)(() => ready() ?
+                this.sdk.sendWalk(portal.dest.x, portal.dest.z) : Promise.resolve(fail('Opening changed.', 'busy'))) : undefined,
+            send: ready => {
                 const dispatch = this.transportDispatch(portal, from);
-                const sent = await this.objectOp(portal, send => dispatch(async () => {
-                    const latest = this.sdk.getState();
-                    if (!latest || !atStart(latest)) return fail('Crossing position changed.');
-                    if (attempts && (latest.player!.animId ?? -1) !== -1) return fail('Crossing still active.', 'busy');
-                    if (attempts) this.report?.(`Retrying ${label} from ${place(from)} on tick ${latest.tick}.`);
-                    attempts++;
-                    return send();
-                }));
-                const latest = this.sdk.getState();
-                if (!this.active(latest)) return fail('Player changed during crossing.');
-                if (matches(tile(latest)!, portal.dest)) return done;
-                if (!atStart(latest)) return fail('Player moved off the crossing approach.');
-                if (!sent.success && !['portal_unavailable', 'invalid_target', 'target_not_found', 'client_rejected', 'busy'].includes(sent.reason ?? '')) return sent;
-                missing = !sent.success;
-                lastDispatch = tick;
-            }
-            const next = await this.observe(s => s.tick > tick || !atStart(s), Infinity);
-            if (!next) return fail('Player changed during crossing.');
-        }
+                return this.objectOp(portal, send => dispatch(() => ready() ? send() :
+                    Promise.resolve(fail('Crossing state changed before dispatch.', 'busy'))), item, true);
+            },
+        });
+        if (result.reason !== 'dialogue') return result;
+        return await this.drive(landed, { choices, beforePage }) ? done :
+            this.driveFailure ?? fail('Could not confirm landing after crossing dialogue.');
     }
 
     private async portal(portal: Portal, state: BotWorldState, from: Coord): Promise<ActionResult> {
@@ -477,7 +449,6 @@ class ToolkitRouteExecution {
             return fail(`Requirements changed for ${label}.`, 'portal_unavailable');
         }
         this.report?.(`Using ${label} from ${place(from)}.`);
-        if (portal.retryOnRespawn) return this.crossRespawningObject(portal, from);
         const dispatch = this.transportDispatch(portal, from);
         const action = portal.action;
         const radius = portal.trust === 'estimate' && distance(from, portal.dest) > 2 ? 2 : 0;
@@ -495,11 +466,10 @@ class ToolkitRouteExecution {
                 if (!current || !matches(current, stand)) return unconfirmed();
                 const next = action.steps[index + 1];
                 const expect = next ? { ...next.from, level: portal.level } : portal.dest;
-                const beforePage = dialogPageKey(this.sdk.getState());
-                const sent = await this.objectOp({ ...portal, x: step.x, z: step.z, locId: step.locId, op: step.op,
-                    altLocId: undefined }, dispatch);
-                if (!sent.success) return sent;
-                if (!await this.drive(s => this.landed(s, stand, expect), { choices: action.choose, beforePage })) return unconfirmed();
+                const edge = { ...portal, x: step.x, z: step.z, locId: step.locId, op: step.op,
+                    altLocId: undefined, dest: expect, stand: step.from };
+                const result = await this.cross(edge, stand, s => this.landed(s, stand, expect), action.choose);
+                if (!result.success) return result;
             }
             return done;
         }
@@ -512,7 +482,7 @@ class ToolkitRouteExecution {
                 if (!this.active(start)) return fail('Player changed before transport interaction.');
                 if (landed(start)) return done;
                 if (probe) {
-                    const checked = await this.objectOp(portal, dispatch);
+                    const checked = await singleObjectOperation(this.sdk, () => this.objectOp(portal, dispatch));
                     if (!checked.success) return checked;
                     const refused = (s: BotWorldState) => freshDialogue(start, s, action.admissionRefusal ?? []);
                     const observed = await this.observe(s => landed(s) || refused(s), 12_000);
@@ -548,14 +518,19 @@ class ToolkitRouteExecution {
             }
             beforePage = dialogPageKey(this.sdk.getState());
         }
-        const sent = await this.objectOp(portal, dispatch, action?.kind === 'useitem' ? action.obj :
-            action?.kind === 'walkafter' && !caps.worn?.some(id => slashWeapons.has(id)) ? action.knife : undefined);
-        if (!sent.success) return sent;
-        if (action?.kind === 'walkafter') {
-            const cleared = await this.observe(s => landed(s) || messages(s, action.doneMsgs), 8000);
-            if (!cleared) return unconfirmed();
-            return landed(cleared) ? done : this.walk(portal.dest, 0);
+        // Replay just the free object operation. Never replay a fare, NPC
+        // admission, item consumption or a dialogue choice on a missing landing.
+        if (!portal.req?.coins && !portal.req?.coinFare && action?.kind !== 'npc') {
+            if (action?.kind === 'useitem') return this.cross(portal, from, landed, undefined, action.obj);
+            if (action?.kind === 'walkafter') {
+                const knife = !caps.worn?.some(id => slashWeapons.has(id)) ? action.knife : undefined;
+                return this.cross(portal, from, landed, undefined, knife, s => messages(s, action.doneMsgs));
+            }
+            return this.cross(portal, from, landed, action?.kind === 'oploc' ? action.choose : undefined);
         }
+        const sent = await singleObjectOperation(this.sdk, () =>
+            this.objectOp(portal, dispatch, action?.kind === 'useitem' ? action.obj : undefined));
+        if (!sent.success) return sent;
         return await this.drive(landed, { choices: action?.kind === 'oploc' ? action.choose : undefined, beforePage }) ? done : unconfirmed();
     }
 

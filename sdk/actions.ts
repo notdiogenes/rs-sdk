@@ -3,6 +3,8 @@
 // Actions resolve when the EFFECT is complete (not just acknowledged)
 
 import { BotSDK } from './index';
+import { rangedStyle } from './npc-reach';
+import { crossObstacle } from './obstacle';
 import { auditEnabled, auditEvent } from './audit-trace';
 import { actionRetryTick, waitForActionRetry } from './action-retry';
 import { executionContext, executionWait, throwIfExecutionAborted, withExecutionDeadline } from './execution-context';
@@ -562,6 +564,7 @@ export class BotActions {
 
         // Use the item on the location
         const result = await this.sdk.sendUseItemOnLoc(resolvedItem.slot, locNow.x, locNow.z, locNow.id);
+        if (result.success && result.phase === 'completion') return { success: true, message: result.message };
         if (!result.success) {
             return { success: false, message: result.message };
         }
@@ -1013,15 +1016,6 @@ export class BotActions {
         if (!npcNow) {
             return { success: false, message: `${npc.name} no longer visible` };
         }
-        // Talk-to needs adjacency. Dispatching it at an NPC the client cannot
-        // route to (two tiles away behind a house wall) queues an interaction
-        // the server keeps retrying, which blocks every later action. Refuse
-        // up front instead - the name fallback in resolveNpc can pick such a
-        // target when no reachable match exists.
-        if (npcNow.reachable === false) {
-            return { success: false, message: `${npc.name} is not reachable from here (wall or closed door in the way) - walk closer or open the door first` };
-        }
-
         const startTick = this.sdk.getState()?.tick || 0;
         const msgBaseline = this.helpers.getMessageTick();
         let lastMoveTick = startTick;
@@ -1377,26 +1371,24 @@ export class BotActions {
             loc = locs.find(candidate => candidate.id === portal.locId);
         }
         if (!canInteract()) return { success: false, message: 'Player moved away from the transition approach.' };
-        const option = loc?.optionsWithIndex.find(candidate => candidate.opIndex === portal.op);
-        if (!loc || !option) return unavailable;
-        report?.(`${option.text} at (${location.x}, ${location.z}) on floor ${location.level}.`);
-        const sent = await this.sdk.sendInteractLoc(location.x, location.z, loc.id, option.opIndex);
-        if (!sent.success) return sent;
-        const landed = (state: BotWorldState) => state.player && confirmsTravelLanding(leg, {
-            level: state.player.level, x: state.player.worldX, z: state.player.worldZ,
+        let first = true;
+        return crossObstacle(this.sdk, {
+            from: approach, obstacle: { ...location, locId: portal.locId }, report,
+            timeout: portal.kind === 'observed' ? 12_000 : 7500,
+            landed: state => !!state.player && confirmsTravelLanding(leg, {
+                level: state.player.level, x: state.player.worldX, z: state.player.worldZ,
+            }),
+            send: async ready => {
+                if (!first) loc = (await inspect()).find(candidate => candidate.id === portal.locId);
+                first = false;
+                if (!loc) return { ...unavailable, reason: 'obstacle_missing' };
+                const option = loc.optionsWithIndex.find(candidate => candidate.opIndex === portal.op);
+                if (!option) return unavailable;
+                if (!ready() || !canInteract()) return { ...unavailable, reason: 'busy' };
+                report?.(`${option.text} at (${location.x}, ${location.z}) on floor ${location.level}.`);
+                return this.sdk.sendInteractLoc(location.x, location.z, loc.id, option.opIndex);
+            },
         });
-        try {
-            const timeout = portal.kind === 'observed' ? 12_000 : 7500;
-            const state = await this.sdk.waitForCondition(next => !isActive(next) || !!landed(next), timeout);
-            if (isActive(state) && landed(state)) return { success: true, message: 'Transition completed.' };
-        } catch (error) {
-            throwIfExecutionAborted();
-            if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
-        }
-        return { success: false, reason: 'unconfirmed_transition',
-            message: portal.kind === 'fixed'
-                ? `Could not confirm the landing at (${portal.landing.x}, ${portal.landing.z}) on floor ${portal.landing.level}.`
-                : `Could not confirm a landing from ${portal.label}.` };
     }
 
     private async _walkToRoute(x: number, z: number, tolerance: number, expectedLevel?: number,
@@ -3337,7 +3329,7 @@ export class BotActions {
         }
 
         // Walk near NPC first - this handles doors
-        if (npc.distance > 2) {
+        if (npc.distance > 2 && !rangedStyle(state)) {
             const walkResult = await this.walkTo(npc.x, npc.z, 2);
             if (!walkResult.success) {
                 return { success: false, message: `Cannot reach ${npc.name}: ${walkResult.message}`, reason: 'out_of_reach', targetType };
@@ -4604,6 +4596,7 @@ export class BotActions {
         const effectsObserved = (state: BotWorldState) => state.dialog.isOpen || Boolean(state.interface?.isOpen) ||
             (state.player != null && state.player.animId !== -1) || levelChanged(state) || teleported(state);
         const result = await this.sdk.sendInteractLoc(locNow.x, locNow.z, locNow.id, opIndex);
+        if (result.success && result.phase === 'completion') return { success: true, message: result.message };
         if (!result.success) {
             return { success: false, message: result.message, reason: 'timeout' };
         }
@@ -4714,7 +4707,8 @@ export class BotActions {
         }
 
         // Walk to the NPC first (handles doors)
-        if (npc.distance > 2) {
+        const rangedAttack = rangedStyle(this.sdk.getState()) && npc.optionsWithIndex.some(o => o.opIndex === opIndex && /^attack$/i.test(o.text));
+        if (npc.distance > 2 && !rangedAttack) {
             const walkResult = await this.walkTo(npc.x, npc.z, 2);
             if (!walkResult.success) {
                 return { success: false, message: `Cannot reach ${npc.name}: ${walkResult.message}`, reason: 'cant_reach' };

@@ -1,6 +1,6 @@
 import { allPortals, allTransports, areaPortals, genericLadders, planMultiLevel, withV3Cuts } from './levels';
 import { coinsForTransportRoute } from './requirements';
-import { findPathToLoc, reachedLoc } from './routing-collision';
+import { findPathToLoc, reachedLoc, inNpcSight } from './routing-collision';
 import { buildReach } from './reach';
 import type { RouteReply, RouteRequest } from './planner-client';
 
@@ -21,6 +21,15 @@ export function solveToolkitRoute({ id, from, to, opts }: RouteRequest): RouteRe
             const size = opts.npcSize;
             if (from.level !== to.level || !Number.isSafeInteger(size) || size < 1 || size > 64) return { id, plan: null };
             return withV3Cuts(() => {
+                if (opts.npcRange !== undefined) {
+                    const range = opts.npcRange;
+                    // Never move a ranged attacker out of cover to force a melee interaction.
+                    if (!Number.isInteger(range) || range < 1 || range > 10) return { id, plan: null };
+                    if (inNpcSight(from.level, from.x, from.z, to.x, to.z, size, range)) {
+                        return { id, plan: null, npcStand: from };
+                    }
+                    if (range > 2) return { id, plan: null };
+                }
                 const reached = (p: typeof from) =>
                     reachedLoc(p.level, p.x, p.z, to.x, to.z, size, size, 0, -2);
                 const stand = reached(from) ? from :
