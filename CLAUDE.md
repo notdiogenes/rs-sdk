@@ -1,5 +1,15 @@
 # RS-Agent Bot Guide
 
+## Account baseline
+
+Assume every bot has 99 Attack, 99 Strength, 99 Defence and 99 Hitpoints.
+Use these base levels for new scripts, implementations and gameplay tests.
+Verify them at login. A fresh account has the same melee levels. Seed other
+skills, quests, equipment and supplies only as the test requires. Skip
+low-melee and low-Hitpoints builds. Keep live health checks, damage,
+death and recovery tests on the maxed build.
+See [script project fixtures](docs/agents/script-project.md#account-baseline).
+
 **Fetch hosted bot status, logs, and audit evidence through the JSON API first.**
 If the user names a bot and asks what it ran, what happened, or why it is stuck,
 use an HTTP client to query that bot's live audit history. This applies when

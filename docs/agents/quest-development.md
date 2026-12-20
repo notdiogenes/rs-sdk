@@ -49,7 +49,7 @@ For each stage, list the failure branches in RuneScript and in the SDK actions i
 | Wandering or absent NPC, occupied target, open or closed door, wrong side or plane, late landing | Rescan the options and reachable approaches. Inspect the actual action and verify arrival. [Shared movement helpers](../../control/tasks/quests/shared.ts) |
 | Delayed, stale, unexpected, or interrupted dialogue | Match the current text. Re-read stale pages, cap repeats without progress, and reopen a handoff when its outcome is still missing. Exercise a retry prompt that arrives after the initial action. [Shared dialogue helpers](../../control/tasks/quests/shared.ts) |
 | Full backpack, empty bank, zero coins, duplicate item names, depleted shops, contested drops | Match exact IDs and counts. Preserve quest items and exercise the applicable acquisition and replacement paths. [Supply helpers](../../control/tasks/quests/shared.ts) |
-| Low stats or HP, depleted food or prayer, missing or delayed partner | Verify prerequisites and loadout before a dangerous commitment. Exercise supported fallback loadouts, retreat or resupply, and both roles for a partnered quest. [Combat planning](../../control/tasks/quests/quest-combat.ts) |
+| Missing non-melee prerequisites, damage during play, depleted food or prayer, missing or delayed partner | Verify prerequisites and loadout before a dangerous commitment. Exercise supported fallback loadouts, retreat or resupply, and both roles for a partnered quest. [Combat planning](../../control/tasks/quests/quest-combat.ts) |
 
 ### Verify death and catastrophic loss
 
@@ -90,8 +90,8 @@ Use the same checkout, engine, gateway, and 400 ms tick for comparable accounts.
 
 | Profile | Fixture and expected outcome |
 | --- | --- |
-| Starter | Verify combat level 3 and 10 HP. Expect completion on a supported starter route or a clear prerequisite or loadout failure before a dangerous commitment. |
-| Trained | Use a build eligible for the quest and record the actual stats and gear. |
+| All profiles | Verify 99 Attack, 99 Strength, 99 Defence and 99 Hitpoints as [base levels](script-project.md#account-baseline). Record current HP separately. |
+| Eligible entry | Seed only the other stats, journal progress and gear needed for the legal stage entry. |
 | Full backpack | Fill all 28 slots after preparing the account. Verify that the script banks clutter, preserves quest items and required supplies, and completes with enough room for later handoffs. |
 | Supply recovery (empty bank) | Start the targeted acquisition stage with an eligible build, an empty bank and backpack, empty equipment slots, and zero coins. Verify the baseline after login and before any acquisition. Use a partial-supply fixture when the stage needs an item carried forward from a previous handoff. |
 
@@ -99,7 +99,7 @@ In an empty-bank test, the preparation or quest script earns its own coins and a
 
 For a preparation-only run, audit each in-game source and the resulting loadout. Stop at the agreed journal stage, log out, and reload to verify the saved state.
 
-Where higher stats or prior quests are required, include a deliberately ineligible fixture to verify the expected prerequisite block. Use eligible builds for stage completion. For partnered quests, cover both roles and missing or delayed partners. [Combat planning](../../control/tasks/quests/quest-combat.ts)
+Where other skills or prior quests are required, omit one of those prerequisites to verify the expected block while retaining maxed melee. Use eligible builds for stage completion. For partnered quests, cover both roles and missing or delayed partners. [Combat planning](../../control/tasks/quests/quest-combat.ts)
 
 Force the applicable depleted or unaffordable shops, contested spawns or drops, and consumed or lost items after a stage transition. Use a separate case when the controller takes a different travel, acquisition, or recovery path. Screen candidate locations offline from the seeded stage entry. A local teleport or position seed can verify a pickup separately. Qualify the representative with normal gameplay travel, the exact acquisition and the saved handoff. Record each observed acquisition and the exact ID and quantity held before the next handoff. Track the time spent searching, banking, traveling, and returning to the same unproductive source. [Shared regressions](../../control/tasks/quests/shared.test.ts)
 

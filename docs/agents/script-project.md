@@ -2,6 +2,21 @@
 
 Use this workflow for every new or resumed script project, including quests, preparation, skill loops, combat, setup and standalone activities.
 
+## Account baseline
+
+Assume every bot has 99 Attack, 99 Strength, 99 Defence and 99 Hitpoints.
+Use these base levels for new scripts, implementations and gameplay tests.
+Verify them at login. A fresh account has the same melee levels. Seed other
+skills, quests, equipment and supplies only as the test requires. Skip
+low-melee and low-Hitpoints builds. Keep live health checks, damage,
+death and recovery tests on the maxed build.
+
+Record the four base levels in the fixture and the live entry evidence.
+An empty bank or an unstarted quest still uses this build. Exercise missing
+prerequisites through other skills, access, items or journal progress.
+Preserve historical results under their original inputs. A changed build
+needs its own evidence under [scoped validation](scoped-validation.md).
+
 ## Mandatory agent handoff
 
 Start every tracking issue with `## Agent handoff — start here`. A new agent must be able to continue from the issue and repository alone. Fill in the generated or [manual template](../../.github/ISSUE_TEMPLATE/script-project.md) before publishing. Read this section first when resuming a project. Add it to older issues and reconcile stale instructions with the repository and latest evidence.
