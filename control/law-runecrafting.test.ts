@@ -2,12 +2,12 @@ import { expect, test } from 'bun:test';
 import { BotSDK } from '../sdk/index';
 import type { ScriptContext } from '../sdk/runner';
 import type { BotWorldState, InventoryItem } from '../sdk/types';
-import { craftLawRunes } from './tasks/craft-law-runes';
+import { craftLawRunes, leaveLawRoute } from './tasks/craft-law-runes';
 import { craftBodyRunes } from './tasks/craft-body-runes';
 
 test.each([
     [false, false, true, ''], [true, false, true, ''], [false, true, true, ''], [false, false, false, ''],
-    [false, false, true, 'short-walk'], [false, false, true, 'talk'],
+    [false, false, true, 'resume'], [false, false, true, 'short-walk'], [false, false, true, 'talk'],
     [false, false, true, 'late-talk'], [false, false, true, 'late-crossing'], [false, false, true, 'repeat-talk'],
 ] as const)(
     'Law rune ferry handoff (changed dialogue: %s, banked talisman: %s, feedback: %s, return failure: %s)',
@@ -83,7 +83,7 @@ test.each([
             talkTo: async () => {
                 if (state.player!.worldX < 3000) {
                     returnTalkTicks.push(state.tick);
-                    if (returnFailure && returnTalkTicks.length <= (returnFailure === 'repeat-talk' ? 4 : 1)) {
+                    if (returnFailure && returnFailure !== 'resume' && returnTalkTicks.length <= (returnFailure === 'repeat-talk' ? 4 : 1)) {
                         const stalled = returnFailure === 'short-walk' ? ': Stuck at (2837, 3335): the same route made no lasting progress.' : '';
                         return { success: false, message: `Cannot reach Monk of Entrana${stalled}` };
                     }
@@ -147,6 +147,16 @@ test.each([
         }),
     } as unknown as ScriptContext;
 
+    if (returnFailure === 'resume') {
+        move(2464, 4830);
+        state.inventory = [talisman, { ...law, count: 23 }];
+        state.equipment = [];
+        await leaveLawRoute(ctx);
+        await leaveLawRoute(ctx);
+        expect(actions).toEqual(['sail to Port Sarim']);
+        expect(state.inventory[1]!.count).toBe(23);
+        return;
+    }
     await craftLawRunes(ctx);
     if (returnFailure === 'repeat-talk') {
         expect(returnTalkTicks.map((tick, index) => tick - returnTalkTicks[Math.max(0, index - 1)]!)).toEqual([0, 3, 6, 12, 24]);

@@ -1,4 +1,5 @@
-import { expect, test } from 'bun:test';
+import * as mining from './mine-resources';
+import { expect, spyOn, test } from 'bun:test';
 import type { ScriptContext } from '../../sdk/runner';
 import { advanceBankedRequirement } from './resolve-activity';
 import { createSupplyResolver } from './supply-requirements';
@@ -176,4 +177,21 @@ test('iron item production rejects a changed life and restricted inventory', asy
     const f = training(['death']);
     await expect(createSupplyResolver(f.ctx, { withdraw: false }).ensureIronBar()).rejects.toThrow('bankable');
     await expect(createSupplyResolver(f.ctx).ensureIronBar()).rejects.toThrow('Lost player');
+});
+
+test('multi-load Smithing training protects order stock and checks XP on return', async () => {
+    const f = training(['bar']);
+    const mine = spyOn(mining, 'mineResources').mockImplementation(async (_, task, target) => {
+        expect(task).toBe('mine-iron-bank');
+        expect(target).toBe(8 + 2 * Math.ceil((smithingXpForLevel(45) - f.skill.experience) / 312.5));
+        f.bank.set(ironOre, Number(target));
+        Object.assign(f.skill, { baseLevel: 45, level: 45, experience: smithingXpForLevel(45) });
+    });
+    try {
+        await createSupplyResolver(f.ctx).trainSmithing(45, 8);
+        expect(mine).toHaveBeenCalledTimes(1);
+        expect(f.actions).toEqual([]);
+    } finally {
+        mine.mockRestore();
+    }
 });

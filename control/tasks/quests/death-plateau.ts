@@ -1,3 +1,5 @@
+import { combineClaims } from '../../../sdk/item-requirements';
+import { troutSupplies } from '../../../sdk/supply-planning';
 import { createSupplyResolver } from '../supply-requirements';
 import { advanceBankedRequirement } from '../resolve-activity';
 import { enterGnomeStronghold, inGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
@@ -6,7 +8,7 @@ import { auditEvent } from '../../../sdk/audit-trace';
 import { crossAt, hasItem, inTenzingHut, leaveTenzingHut, openTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
 import { deathPlateauProgress } from './death-plateau-progress';
 import { questSkill } from './quest-combat';
-import { changeFloor, continueDialog, lootFromNpc, openNearestQuestBank, prepareQuestStep, questPhase, talk, type QuestContext } from './shared';
+import { changeFloor, continueDialog, openNearestQuestBank, prepareQuestStep, questPhase, talk, type QuestContext } from './shared';
 import { executeToolkitQuest, runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 
 const journal = 8438;
@@ -174,7 +176,7 @@ async function prepareFishingTackle(ctx: QuestContext, minimum: number) {
     }
     if (count(ctx, items.feather) < minimum) {
         questPhase('death-plateau-gather-feathers', 'Collect feathers from the chickens near Hemenster');
-        await lootFromNpc(ctx, /^feather$/i, /^chicken$/i, ...chickenFarm, 30);
+        await createSupplyResolver(ctx).ensureFeathers(troutSupplies(minimum, 0, 0).feathers);
     }
 }
 
@@ -244,12 +246,25 @@ async function makeTrout(ctx: QuestContext, reload: () => Promise<void>) {
     }
 }
 
-async function loadMapKit(ctx: QuestContext, stage: number, allowResume: boolean) {
+// Preserve the existing wager cushion. Fold earlier purchases into the same
+// bank withdrawal, without forcing an earning trip before the map is ready.
+export function plateauPurse(equipment: number, buyRod: boolean, buyAle: boolean, buySpecial: boolean) {
+    const expenses = [buyRod ? 20 : 0, equipment <= 4 && buyAle ? 10 : 0, equipment <= 5 && buySpecial ? 50 : 0];
+    const claims = expenses.filter(n => n > 0).map(quantity =>
+        ({ itemId: items.coins, quantity, location: 'inventory' as const, use: 'consume' as const }));
+    return combineClaims([...claims, ...(equipment <= 5 ? [{
+        itemId: items.coins, quantity: 3450, location: 'inventory' as const, use: 'reserve' as const,
+    }] : [])])[0]?.quantity ?? 0;
+}
+
+async function loadMapKit(ctx: QuestContext, stage: number, allowResume: boolean, equipment: number) {
     const rawTrout = count(ctx, items.rawTrout);
     const missingTrout = Math.max(0, 10 - rawTrout - count(ctx, items.trout));
     const missingBread = Math.max(0, 10 - count(ctx, items.bread));
+    const purse = (fish: number, owns: (id: number) => boolean) => plateauPurse(equipment,
+        fish > 0 && !owns(items.flyRod), !owns(items.ale), !owns(items.premadeSpecial));
     const withdraw = [
-        { name: 'Coins', id: items.coins, count: 3500 },
+        { name: 'Coins', id: items.coins, count: purse(missingTrout, id => hasItem(ctx, id)) },
         { name: 'Spiked boots', id: items.spikedBoots, count: Number(stage >= 2) },
         { name: 'Iron bar', id: items.iron, count: Number(!hasItem(ctx, items.spikedBoots)) },
         { name: 'Trout', id: items.trout, count: Math.max(0, 10 - rawTrout) },
@@ -257,7 +272,7 @@ async function loadMapKit(ctx: QuestContext, stage: number, allowResume: boolean
         { name: 'Climbing boots', id: items.boots, count: Number(stage >= 2 && !hasItem(ctx, items.spikedBoots)) },
         { name: 'Certificate', id: items.certificate, count: Number(stage === 4) },
         { name: 'Fly fishing rod', id: items.flyRod, count: Number(missingTrout > 0) },
-        { name: 'Feather', id: items.feather, count: missingTrout > 0 ? 60 : 0 },
+        { name: 'Feather', id: items.feather, count: troutSupplies(missingTrout, 0, 0).feathers },
     ];
     const carriedSlots = ctx.sdk.getInventory().length;
     const hasCoreSupplies = hasItem(ctx, items.iron) && hasItem(ctx, items.coins);
@@ -273,13 +288,19 @@ async function loadMapKit(ctx: QuestContext, stage: number, allowResume: boolean
             const cooked = stock.find(i => i.id === items.trout)?.count ?? 0;
             const rawNeeded = Math.max(0, 10 - count(ctx, items.trout) - cooked);
             const spiked = stage >= 2 && stock.some(i => i.id === items.spikedBoots && i.count);
-            return [...withdraw.filter(i => !spiked || (i.id !== items.iron && i.id !== items.boots)),
+            const raw = stock.find(i => i.id === items.rawTrout)?.count ?? 0;
+            const tackle = troutSupplies(10, cooked + count(ctx, items.trout), raw + rawTrout);
+            const planned = withdraw.filter(i => !spiked || (i.id !== items.iron && i.id !== items.boots));
+            const coins = purse(tackle.missing, id => hasItem(ctx, id));
+            return [...planned.map(i => i.id === items.coins ? { ...i, count: coins } :
+                i.id === items.feather ? { ...i, count: tackle.feathers } :
+                i.id === items.flyRod ? { ...i, count: tackle.rod } : i),
                 { name: 'Raw trout', id: items.rawTrout, count: rawNeeded }];
         },
     });
 }
 
-export async function prepareMapSupplies(ctx: QuestContext, stage: number) {
+export async function prepareMapSupplies(ctx: QuestContext, stage: number, equipment = 1) {
     const resolver = createSupplyResolver(ctx);
     const life = ctx.sdk.getState()?.player?.lifeId;
     // Training and production may bank the entire loadout. Rebuild it from
@@ -288,7 +309,7 @@ export async function prepareMapSupplies(ctx: QuestContext, stage: number) {
         for (;;) {
             const player = ctx.sdk.getState()?.player;
             if (!player || player.isDead || player.lifeId !== life) throw new Error('Lost player during Death Plateau supplies.');
-            await loadMapKit(ctx, stage, allowResume);
+            await loadMapKit(ctx, stage, allowResume, equipment);
             allowResume = false;
             const cooked = count(ctx, items.trout);
             const need = cooked < 10 && questSkill(ctx, 'Cooking') < 15 ? { skill: 'Cooking', level: 15 } as const :
@@ -425,7 +446,7 @@ async function prepareHaroldWager(ctx: QuestContext) {
         await prepareQuestStep(ctx, {
             bank: catherbyBank, slots: 3, keep: questItems,
             withdraw: [
-                { name: 'Coins', id: items.coins, count: 3500 },
+                { name: 'Coins', id: items.coins, count: plateauPurse(5, false, false, !hasItem(ctx, items.premadeSpecial)) },
                 { name: 'Premade blurb’ sp.', id: items.premadeSpecial, count: 1 },
             ],
         });
@@ -638,7 +659,7 @@ async function stagesForQuest(ctx: QuestContext) {
     if (stage.secretWay < 6) {
         questPhase('death-plateau-supplies', 'Prepare the supplies for Tenzing and Dunstan');
         await surface(ctx);
-        await prepareMapSupplies(ctx, stage.secretWay);
+        await prepareMapSupplies(ctx, stage.secretWay, stage.equipment);
     }
     await findSecretWay(ctx, stage.secretWay);
 

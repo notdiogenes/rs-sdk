@@ -42,7 +42,7 @@ const parts = {
     1271: { head: 488, broken: 476, fee: 107 }, 1275: { head: 490, broken: 478, fee: 1100 },
 } as const;
 const handle = 466, coins = 995;
-const nurmof = { id: 'nurmof', npc: /^Nurmof$/i, tile: [2998, 9844] } as const;
+export const nurmof = { id: 'nurmof', npc: /^Nurmof$/i, tile: [2998, 9844] } as const;
 type Shop = { id: string; npc: RegExp; tile: Tile; eligible?: (ctx: QuestContext) => boolean };
 const stores: Shop[] = [
     { id: 'arhein', npc: /^Arhein$/i, tile: [2803, 3430] },

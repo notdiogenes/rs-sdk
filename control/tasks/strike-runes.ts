@@ -2,9 +2,13 @@ import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import { itemCount } from '../../sdk/item-requirements';
 import { nextStrikeStep, runeEssence, runeMysteriesJournal, strikeRunes } from '../../sdk/strike-runes';
-import { castCost, lawTalisman, nextMagicStep, strikesLeft, type MagicStep } from '../../sdk/magic-training';
+import { airStaff, camelotCasts, camelotDemand, eligibleTeleports, castCost, lawTalisman,
+    nextMagicStep, strikesLeft, type MagicStep } from '../../sdk/magic-training';
+import { buyShopSupply, ShopSupplyError } from './shop-supply';
+import { CoinSourcesExhausted } from './coin-supply';
+import { fundPurchase } from './item-providers';
 import { bankLocations } from '../bank-locations';
-import { craftLawRunes } from './craft-law-runes';
+import { craftLawRunes, leaveLawRoute } from './craft-law-runes';
 import type { ScriptContext } from '../../sdk/runner';
 import { depositArtisanSurplus, withArtisanBank } from './artisan-bank';
 import { craftRuneBatch, leaveStrikeTemple } from './craft-body-runes';
@@ -22,6 +26,7 @@ const talismanSources = {
 /** Use only from a checkpoint where the backpack may be banked. */
 export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskCheckpoint, magicGoal?: number) {
     const { sdk, bot } = ctx;
+    const rejected = new Set<number>();
     const life = sdk.getState()?.player?.lifeId;
     const current = () => {
         throwIfExecutionAborted();
@@ -46,16 +51,26 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
         let step: MagicStep | undefined;
         await withArtisanBank(ctx, 'Magic supplies', () => openNearestQuestBank(ctx), async () => {
             const s = current();
-            const plan = magicGoal === undefined ? nextStrikeStep(s) : nextMagicStep(s, magicGoal);
+            const plan = magicGoal === undefined ? nextStrikeStep(s) : nextMagicStep(s, magicGoal, rejected);
+            if (magicGoal !== undefined && eligibleTeleports(s)[0]?.id === 'camelot')
+                auditEvent('decision', 'camelot-demand', camelotDemand(s, magicGoal, rejected));
             step = plan;
             auditEvent('decision', 'strike-rune-source', { source: plan.kind, plan });
-            if (plan.kind === 'law-quest') {
+            if (plan.kind === 'buy-staff') {
+                await depositArtisanSurplus(ctx, id => id === 995 ? Infinity : 0);
+                await load(995, Math.min(plan.price, held(995) + itemCount(current().bank.items, 995)));
+            } else if (plan.kind === 'equip-staff') {
+                if (s.inventory.length >= 27) await depositArtisanSurplus(ctx, id => id === plan.id ? 1 : 0);
+                await load(plan.id, 1);
+            } else if (plan.kind === 'law-quest') {
                 await advanceBankedRequirement(ctx, [{ type: 'quest', task: 'troll-stronghold' }], bankLocations.draynor, checkpoint);
             } else if (plan.kind === 'ready' || plan.kind === 'teleport') {
                 const costs = plan.kind === 'teleport' ? castCost(s, plan.spell)
                     : [{ obj: air.rune, count: 1 }, { obj: mind.rune, count: 1 }];
+                const casts = plan.kind === 'teleport' && plan.spell === 'camelot' && magicGoal !== undefined
+                    ? camelotCasts(s, magicGoal) : 50;
                 const want = costs.map(({ obj: id, count }) => ({
-                    id, count: Math.min(50 * count, held(id) + itemCount(s.bank.items, id)),
+                    id, count: Math.min(casts * count, held(id) + itemCount(s.bank.items, id)),
                 }));
                 if (28 - s.inventory.length < want.filter(item => !held(item.id)).length)
                     await depositArtisanSurplus(ctx, id => want.some(item => item.id === id) ? Infinity : 0);
@@ -75,6 +90,7 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
     }
 
     current();
+    if (magicGoal !== undefined) await leaveLawRoute(ctx);
     await leaveStrikeTemple(ctx);
     if (ready() && (magicGoal === undefined || (current().skills.find(s => s.name === 'Magic')?.baseLevel ?? 1) < 25)) return;
     for (;;) {
@@ -90,6 +106,36 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
                 if (!castCost(current(), plan.spell).every(r => held(r.obj) >= r.count))
                     throw new Error('Missing runes for ' + plan.spell);
                 return plan.spell;
+            case 'buy-staff': {
+                try {
+                    const receipt = await buyShopSupply(ctx, {
+                        id: 'zaff', npc: /^zaff$/i, tile: [3203, 3433], itemId: airStaff,
+                    }, () => Number(!held(airStaff)), {
+                        maxUnitPrice: plan.price,
+                        fund: async target => {
+                            await checkpoint?.();
+                            await fundPurchase(ctx, target);
+                        },
+                    });
+                    if (!held(airStaff) || receipt.acquired !== 1 || receipt.coinsSpent !== receipt.price)
+                        throw new Error('Unconfirmed Air staff purchase.');
+                } catch (error) {
+                    current();
+                    if (!(error instanceof CoinSourcesExhausted ||
+                        (error instanceof ShopSupplyError && error.reason !== 'no-effect'))) throw error;
+                    rejected.add(airStaff);
+                    auditEvent('setback', 'air-staff-unavailable', { reason: error.message });
+                }
+                break;
+            }
+            case 'equip-staff': {
+                const result = await bot.equipItem(current().inventory.find(i => i.id === plan.id)!);
+                if (!current().equipment.some(i => i.id === plan.id)) {
+                    rejected.add(plan.id);
+                    auditEvent('setback', 'air-staff-equip-failed', { id: plan.id, reason: result.message });
+                }
+                break;
+            }
             case 'law-quest':
                 break; // One verified journal or skill effect. Recheck the reward before reclaiming.
             case 'reclaim-law':

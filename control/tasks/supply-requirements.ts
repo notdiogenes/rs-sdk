@@ -1,5 +1,6 @@
 import { bronzeBar as bronze, bronzeOres, planBronzeLoad, type BronzeMode } from '../../sdk/bronze';
 import type { Ore } from '../../sdk/item-requirements';
+import { productionPlan } from '../../sdk/supply-planning';
 import { planSteelGathering } from '../../sdk/production';
 import { miningResources } from '../../sdk/mining-resources';
 import { carriedMiningPickaxe, eligibleMiningPickaxes, miningPickaxes, selectMiningPickaxe } from '../../sdk/mining-tools';
@@ -141,6 +142,16 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
                 const capacity = 28 - current().inventory.length;
                 const xpLeft = smithingXpForLevel(targetLevel) - skill().experience;
                 const desired = bars ? bars - count(ironBar) : Math.min(capacity, Math.max(1, Math.ceil(xpLeft / ironXp)));
+                // Keep production reserves untouched. Estimate one impurity per bar
+                // for long level goals, then use actual XP and losses on the tail.
+                const trainingOre = bars ? 0 : 2 * Math.max(1, Math.ceil(xpLeft / ironXp));
+                const miningLevel = current().skills.find(s => s.name === 'Mining')?.baseLevel ?? 1;
+                if (!bars && miningLevel >= 15 && productionPlan(trainingOre, available, 27).trips > 1 &&
+                    reserveIron + trainingOre <= 100_000) {
+                    const { mineResources } = await import('./mine-resources');
+                    await mineResources(ctx, 'mine-iron-bank', reserveIron + trainingOre, options.checkpoint, 'Automatic');
+                    return true;
+                }
                 if (available) {
                     // Allow for ordinary impurity losses in a bank trip.
                     const amount = Math.min(capacity, available, bars ? desired : 2 * desired);
@@ -260,6 +271,15 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
             if (stock && !stock.get(530)) tracked.unavailable.set('bank', 'Already observed without bat bones');
             return ensureBatBones(ctx, { beforeTravel: options.beforeTravel, checkpoint: options.checkpoint,
                 withdrawBones, ...supply, ...tracked });
+        },
+        async ensureFeathers(target: number) {
+            const held = () => countItems(ctx.sdk.getInventory(), 314);
+            if (!Number.isSafeInteger(target) || target < 0) throw new Error('Invalid feather target.');
+            if (held() >= target) return;
+            await options.beforeTravel?.();
+            await lootFromNpc(ctx, /^feather$/i, /^chicken$/i, 2650, 3441, target,
+                { itemId: 314, beforeAttack: options.checkpoint });
+            if (held() < target) throw new Error('Feather collection did not cover the fishing plan.');
         },
         ensureBread(target = 1, supply: BreadOptions = {}) {
             const unavailable = new Map(supply.unavailable);

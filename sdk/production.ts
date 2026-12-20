@@ -1,5 +1,6 @@
 import { ammoMould as mould, itemCount, resolveItemRequirements, type ItemRequirement, type ItemPrerequisite } from './item-requirements';
 import type { BotWorldState } from './types';
+import { productionPlan } from './supply-planning';
 import { miningResources } from './mining-resources';
 
 // Match Player.getExpByLevel in the engine. XP exposed by the SDK is in whole points.
@@ -130,10 +131,16 @@ export function resolveProductionGoal(product: Product, target: number, state: B
     if (batch.reason === 'missing-mould') {
         return { step: 'obtain-mould', ...needs({ itemId: mould, quantity: 1, location: 'available' }) };
     }
-    if (batch.reason === 'exhausted') {
-        const capacity = Math.min(steelCapacity(product), reserveIron);
+    const level = state.skills?.find(skill => skill.name === 'Mining')?.baseLevel ?? 0;
+    // When both ores are mineable, stage the order before shuttling to the
+    // furnace. Bound each ore target by the mining provider's bank limit.
+    const order = Math.min(reserveIron, 50_000);
+    const shortage = (stock[iron] ?? 0) < order || (stock[coal] ?? 0) < order * coalPerBar;
+    const bulk = level >= miningResources.coal.level && shortage &&
+        productionPlan(order, 0, steelCapacity(product)).trips > 1;
+    if (batch.reason === 'exhausted' || bulk) {
+        const capacity = bulk ? order : Math.min(steelCapacity(product), reserveIron);
         // Consume usable coal before requiring a higher Mining level for a full load.
-        const level = state.skills?.find(skill => skill.name === 'Mining')?.baseLevel ?? 0;
         const stocked = Math.floor((stock[coal] ?? 0) / coalPerBar);
         const bars = stocked && level < miningResources.coal.level ? Math.min(capacity, stocked) : capacity;
         return { step: 'gather', bars, ...needs(

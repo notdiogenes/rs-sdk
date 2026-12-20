@@ -40,6 +40,20 @@ function inLawTemple(state: BotWorldState) {
 export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpoint, batchSize?: number) {
     if (batchSize !== undefined && (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > lawBatch))
         throw new Error('Invalid Law rune batch size.');
+    return runLawRoute(ctx, checkpoint, batchSize);
+}
+
+/** Recover an interrupted altar or ferry leg before looking for a mainland bank. */
+export async function leaveLawRoute(ctx: ScriptContext) {
+    const state = ctx.sdk.getState();
+    if (state?.player && (inLawTemple(state) || onEntrana(state) ||
+        (state.player.level === 1 && near(state.player, portSarim.plank, 12)))) {
+        await runLawRoute(ctx, undefined, 'exit');
+    }
+}
+
+async function runLawRoute(ctx: ScriptContext, checkpoint?: TaskCheckpoint, request?: number | 'exit') {
+    const batchSize = typeof request === 'number' ? request : undefined;
     const { bot, sdk } = ctx;
     const current = () => {
         const state = sdk.getState();
@@ -61,6 +75,7 @@ export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpo
         return result;
     }, result => ({ outcome: 'complete', message: result.message }));
 
+    if (request === 'exit') return returnToMainland();
     const level = skill(current())?.baseLevel;
     if (level === undefined) throw new Error('Waiting for live Runecraft stats.');
     if (level < lawLevel) throw new Error(`Crafting Law runes requires level ${lawLevel} Runecraft. Current level: ${level}.`);

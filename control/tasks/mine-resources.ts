@@ -9,7 +9,8 @@ import type { BotWorldState, InventoryItem, NearbyLoc } from '../../sdk/types';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { reportBankStockTarget } from './bank-stock';
 import { ensureMiningPickaxe } from './supply-requirements';
-import { carriesPickaxe, eligibleMiningPickaxes, selectMiningPickaxe } from '../../sdk/mining-tools';
+import { buyShopSupply, ShopSupplyError } from './shop-supply';
+import { carriesPickaxe, miningUpgrade, eligibleMiningPickaxes, selectMiningPickaxe } from '../../sdk/mining-tools';
 import { fishingGuildBank, guildLadder, inMiningGuild, miningBanks, miningDistance,
     miningResources, miningSelection, miningSiteBanks, localMiningSite, miningSiteByName,
     rankMiningSites, type MiningSite, type Tile } from '../mining-routes';
@@ -49,7 +50,7 @@ class MiningSuppliesError extends Error {}
 export async function mineResources({ bot, sdk }: ScriptContext, task = process.env.RS_ACTIVITY ?? 'mine-iron-bank',
     goal: number | { level: number; returnTo: Tile } | undefined = process.env.RS_ACTIVITY_BANK_TARGET ? Number(process.env.RS_ACTIVITY_BANK_TARGET) : undefined,
     checkpoint?: TaskCheckpoint, preference = process.env.RS_ACTIVITY_MINING_SITE || undefined,
-    memory?: MiningSiteMemory) {
+    memory?: MiningSiteMemory, reserveCoins = 0) {
     const training = typeof goal === 'object' ? goal : undefined;
     const bankTarget = typeof goal === 'number' ? goal : undefined;
     if (training) preference = undefined;
@@ -254,6 +255,38 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
     const bestEligible = availablePickaxes(bag)[0]!;
     const keep = (item: InventoryItem) => item.id === bestEligible || canEat(item);
     let pickaxe = bestEligible;
+    let attemptedUpgrade = false;
+    async function considerUpgrade() {
+        if (attemptedUpgrade || !bankTarget) return;
+        const offer = miningUpgrade(current(), remaining, reserveCoins);
+        if (!offer || current().inventory.length > 26) return;
+        attemptedUpgrade = true;
+        const { id, price } = offer;
+        const life = current().player!.lifeId;
+        const coins = current().bank.items.find(i => i.id === 995)!;
+        auditEvent('decision', 'mining-upgrade', { remaining, ...offer });
+        await checkpoint?.();
+        await bot.withdrawItem(coins, price, { asNote: false });
+        if (current().inventory.find(i => i.id === 995)?.count !== price)
+            throw new Error('Unconfirmed pickaxe funding.');
+        await closeBank();
+        const { nurmof } = await import('./mining-pickaxes');
+        try {
+            const receipt = await buyShopSupply({ bot, sdk }, { ...nurmof, itemId: id },
+                () => Number(!carriesPickaxe(current(), id)), { maxUnitPrice: price });
+            if (receipt.acquired !== 1 || receipt.coinsSpent !== receipt.price || !carriesPickaxe(current(), id))
+                throw new Error('Unconfirmed pickaxe upgrade.');
+        } catch (error) {
+            if (!(error instanceof ShopSupplyError) || error.reason === 'no-effect') throw error;
+            auditEvent('setback', 'mining-upgrade-skipped', { id, reason: error.reason });
+        }
+        if (current().player!.lifeId !== life) throw new Error('Lost player during pickaxe upgrade.');
+        await openSetupBank();
+        const best = bestPickaxe(current());
+        await bankItems(item => item.id === best || canEat(item), 'Banking spare tools and change');
+        pickaxe = await readyPickaxe(best);
+    }
+
     async function restockPickaxe() {
         await openSetupBank();
         const preferred = bestPickaxe(current());
@@ -263,7 +296,10 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
             completeTask();
             return true;
         }
-        if (preferred !== undefined) pickaxe = await readyPickaxe(preferred);
+        if (preferred !== undefined) {
+            pickaxe = await readyPickaxe(preferred);
+            await considerUpgrade();
+        }
         await closeBank();
         if (preferred === undefined) {
             pickaxe = await ensureMiningPickaxe({ bot, sdk }, { withdraw: false, continuous: true, checkpoint });
@@ -382,6 +418,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
                     await bankItems(item => item.id === pickaxe || !availablePickaxes(current()).includes(item.id),
                         'Banking the previous pickaxe');
                 }
+                await considerUpgrade();
             }
             await closeBank();
         } else {

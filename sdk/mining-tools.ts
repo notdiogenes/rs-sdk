@@ -1,3 +1,4 @@
+import { supplyCost } from './supply-planning';
 import type { BotWorldState } from './types';
 
 export const miningPickaxes = [
@@ -40,4 +41,30 @@ export function selectMiningPickaxe(state: ToolState, preference: 'keep' | 'upgr
         }
     }
     return { source: 'replacement' } as const;
+}
+
+// skill_mining/configs/pickaxes.obj and wiki/shops/nurmofs-pickaxe-shop.md
+const quotes = {
+    1265: [7, 1], 1267: [6, 140], 1269: [5, 500],
+    1273: [4, 1300], 1271: [3, 3200], 1275: [2, 32000],
+} as const;
+
+/** Optional upgrades spend only observed free cash. Never replace a better owned pick. */
+export function miningUpgrade(state: ToolState, remaining: number, reserve = 0) {
+    if (!state.bank?.isOpen || !Number.isSafeInteger(remaining) || remaining < 1) return;
+    const owned = selectMiningPickaxe(state, 'upgrade').pickaxe;
+    if (!owned) return;
+    const budget = (state.bank.items.find(i => i.id === 995)?.count ?? 0) - reserve;
+    let best = supplyCost(remaining * quotes[owned.id][0], 0);
+    let result: { id: number; price: number; saving: number } | undefined;
+    for (const tool of eligibleMiningPickaxes(state)) {
+        if (tool.id === owned.id) break;
+        const [rate, price] = quotes[tool.id];
+        if (price > budget) continue;
+        const cost = supplyCost(remaining * rate, 1, price, budget, 2);
+        if (cost >= best) continue;
+        result = { id: tool.id, price, saving: remaining * quotes[owned.id][0] - cost };
+        best = cost;
+    }
+    return result;
 }

@@ -10,6 +10,7 @@ import { nextActivityRequirement } from '../activity-requirements';
 import { hasActivityProvider } from './activity-providers';
 import { advanceBankedRequirement } from './resolve-activity';
 import { trainSkill } from './skill-training';
+import * as strike from './strike-runes';
 import * as fishing from './fish-sharks';
 import * as agility from './train-agility-gnome';
 import * as ritual from './quests/druidic-ritual';
@@ -252,4 +253,36 @@ test.each(['no-xp', 'no-cost', 'wrong-tile', 'confirmed'])('Camelot checks a new
     if (effect === 'confirmed') await run;
     else await expect(run).rejects.toThrow('did not confirm');
     expect(clicks).toBe(1);
+});
+
+test('Train Magic checks partial carried supplies on resume, then casts through the loaded stack', async () => {
+    const { ctx, state, skill } = fixture();
+    Object.assign(skill('Magic'), { level: 69, baseLevel: 69, experience: 125150 });
+    Object.assign(state.player!, { worldX: 2757, worldZ: 3478 });
+    state.inventory = [{ id: 556, count: 180 }, { id: 563, count: 13 }] as BotWorldState['inventory'];
+    const plan = spyOn(strike, 'ensureStrikeRunes').mockImplementation(async (_, _checkpoint, goal) => {
+        expect(goal).toBe(99);
+        state.inventory = [{ id: 563, count: 630 }] as BotWorldState['inventory'];
+        state.equipment = [{ id: 1381, slot: 3 }] as BotWorldState['equipment'];
+        return 'camelot';
+    });
+    let clicks = 0;
+    Object.assign(ctx.sdk, {
+        sendClickComponent: async () => {
+            clicks++;
+            state.inventory[0]!.count--;
+            skill('Magic').experience += 1387;
+            if (clicks === 2) skill('Magic').baseLevel = 99;
+            return { success: true };
+        },
+        waitForCondition: async (check: (s: BotWorldState) => boolean) => { expect(check(state)).toBeTrue(); },
+        waitForTicks: async () => {},
+    });
+    try {
+        await trainSkill(ctx, 'train-magic', 'Magic', 99);
+        expect(clicks).toBe(2);
+        expect(plan).toHaveBeenCalledTimes(1);
+    } finally {
+        plan.mockRestore();
+    }
 });

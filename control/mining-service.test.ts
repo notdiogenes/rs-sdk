@@ -1,4 +1,6 @@
-import { expect, test } from 'bun:test';
+import { miningUpgrade } from '../sdk/mining-tools';
+import * as shops from './tasks/shop-supply';
+import { expect, spyOn, test } from 'bun:test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ScriptContext } from '../sdk/runner';
@@ -582,5 +584,51 @@ test('automatic Coal Trucks persists across congestion, full haul and process re
         expect(memory.read()).toBeUndefined();
     } finally {
         rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+test.each([true, false])('a long order quotes an affordable upgrade once and keeps a usable kit (stock %s)', async stock => {
+    const stack = (id: number, count = 1) => ({ id, count, name: String(id), slot: 0, optionsWithIndex: [] });
+    const state = {
+        inGame: true, player: { lifeId: 1, hp: 99, worldX: miningBanks.east.x, worldZ: miningBanks.east.z, level: 0 },
+        inventory: [stack(1265)], equipment: [], bank: { isOpen: true, items: [stack(995, 500), stack(440, 20)] },
+        skills: ['Mining', 'Attack', 'Strength', 'Defence', 'Hitpoints'].map(name => ({ name, baseLevel: 99, level: 99 })),
+    } as unknown as BotWorldState;
+    expect(miningUpgrade(state, 5)).toBeUndefined();
+    expect(miningUpgrade(state, 480, 500)).toBeUndefined();
+    expect(miningUpgrade(state, 480)).toMatchObject({ id: 1269, price: 500 });
+    const ok = { success: true, message: '' };
+    const ctx = {
+        sdk: { getState: () => state, getStateAge: () => 0 },
+        bot: {
+            withdrawItem: async (item: InventoryItem, n: number) => {
+                expect([item.id, n]).toEqual([995, 500]);
+                state.inventory.push(stack(995, n));
+                state.bank.items = state.bank.items.filter(i => i.id !== 995);
+                return ok;
+            },
+            closeBank: async () => { state.bank.isOpen = false; return ok; },
+            openBank: async () => { state.bank.isOpen = true; return ok; },
+            depositItem: async (item: InventoryItem) => {
+                state.bank.items.push(item);
+                state.inventory = state.inventory.filter(i => i.id !== item.id);
+                return ok;
+            },
+        },
+    } as unknown as ScriptContext;
+    const shop = spyOn(shops, 'buyShopSupply').mockImplementation(async (_, source, _need, opts) => {
+        expect([source.id, source.itemId, opts?.maxUnitPrice]).toEqual(['nurmof', 1269, 500]);
+        if (!stock) throw new shops.ShopSupplyError('zero-stock', 'Sold out');
+        state.inventory = [stack(1265), stack(1269)];
+        return { acquired: 1, quantity: 1, requested: 1, stock: 1, coinsSpent: 500, price: 500, message: '' };
+    });
+    try {
+        await expect(mineResources(ctx, 'mine-iron-bank', 500, async () => {
+            if (!state.bank.isOpen) throw new Error('Ready at mine handoff');
+        })).rejects.toThrow('Ready at mine handoff');
+        expect(state.inventory).toEqual([stack(stock ? 1269 : 1265)]);
+        expect(shop).toHaveBeenCalledTimes(1);
+    } finally {
+        shop.mockRestore();
     }
 });

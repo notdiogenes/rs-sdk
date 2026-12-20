@@ -1,8 +1,9 @@
+export { productionPlan, supplyCost, troutSupplies } from './supply-planning';
 export { exactTradeOffer } from './trade-helpers';
 export { combineClaims, evaluateObjective, type Objective, type ObjectiveObservations, type StockClaim } from './objectives';
 export { planQuestPoints, type QuestSource, type RoutePolicy, type RouteCost } from './quest-route';
 export { planBronzeLoad, bronzeBar, bronzeOres, type BronzeMode } from './bronze';
-export { selectMiningPickaxe, eligibleMiningPickaxes, carriedMiningPickaxe, miningPickaxes } from './mining-tools';
+export { miningUpgrade, selectMiningPickaxe, eligibleMiningPickaxes, carriedMiningPickaxe, miningPickaxes } from './mining-tools';
 export { resolveItemRequirements, coinRequirement, type SupplyGoal, type ItemRequirement, type ItemPlan, type ItemAcquisition } from './item-requirements';
 export { nextStrikeStep, strikeRunes, runeEssence, runeMysteriesJournal, type StrikeRune, type StrikeStep } from './strike-runes';
 export { nextGuamStep, slayerTrainer, trainingItems } from './training-supplies';

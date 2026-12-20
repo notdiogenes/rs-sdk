@@ -1,6 +1,7 @@
 import { skillLevel } from './activity-requirements';
 import { itemCount } from './item-requirements';
-import { freeRunes, RUNE, teleportById } from './navgrid/teleports';
+import { freeRunes, STAFF_RUNES, RUNE, teleportById } from './navgrid/teleports';
+import { productionPlan, supplyCost } from './supply-planning';
 import { skillXpForLevel } from './production';
 import { nextStrikeStep, runeEssence, runeMysteriesJournal, strikeRunes, type StrikeStep } from './strike-runes';
 import type { BotWorldState } from './types';
@@ -10,6 +11,7 @@ export const lawLevel = 54;
 export const lawBatch = 27;
 const trainingTeleports = ['camelot', 'falador', 'lumbridge', 'varrock'].map(id => teleportById(id)!);
 export type MagicStep = StrikeStep | { kind: 'teleport'; spell: string }
+    | { kind: 'buy-staff'; price: number } | { kind: 'equip-staff'; id: number }
     | { kind: 'law-quest' | 'reclaim-law' } | { kind: 'law-batch'; essence: number };
 
 // Wind Strike awards at least 5.5 XP, Camelot 55.5 before the world multiplier.
@@ -38,37 +40,83 @@ export function stockedTeleport(state: BotWorldState, bank = false) {
         itemCount(state.inventory, r.obj) + (bank && state.bank.isOpen ? itemCount(state.bank.items, r.obj) : 0) >= r.count));
 }
 
-/** Decide at a bank. Existing spells take precedence over unlocking a new supply route. */
-export function nextMagicStep(state: BotWorldState, goal: number): MagicStep {
-    const stocked = stockedTeleport(state, true);
-    if (stocked) return { kind: 'teleport', spell: stocked.id };
-    if (!state.bank.isOpen) return { kind: 'inspect' };
-    if (eligibleTeleports(state)[0]?.id !== 'camelot') return nextStrikeStep(state);
+export const airStaff = 1381;
+const staffPrice = 1500;
+export const camelotCasts = (state: BotWorldState, goal: number) => Math.max(1, castsLeft(state, goal, 55.5));
+
+export function needsCamelotRestock(state: BotWorldState, goal: number) {
+    const casts = camelotCasts(state, goal);
+    return casts > lawBatch && castCost(state, 'camelot').some(r => itemCount(state.inventory, r.obj) < casts * r.count);
+}
+
+/** Recalculate at every open bank, including the return from each altar.
+ * A staff is useful for casting but cannot replace Runecraft training. */
+export function camelotDemand(state: BotWorldState, goal: number, rejected: ReadonlySet<number> = new Set()) {
+    if (!state.bank.isOpen) throw new Error('Inspect the bank before planning Camelot supplies.');
     const owns = (id: number) => itemCount(state.inventory, id) + itemCount(state.bank.items, id);
-    const laws = owns(RUNE.law);
-    const casts = Math.max(1, castsLeft(state, goal, 55.5));
+    const casts = camelotCasts(state, goal);
     const rc = skillLevel(state, 'Runecraft');
+    const laws = productionPlan(casts, owns(RUNE.law), lawBatch);
     const unlocked = state.questJournal?.[runeMysteriesJournal] === 'complete';
+    const canCraft = rc >= lawLevel && !!owns(lawTalisman);
+    // Use stocked Laws before opening a new prerequisite chain.
+    const planned = canCraft || !owns(RUNE.law) ? casts : Math.min(casts, owns(RUNE.law));
+    const worn = freeRunes(state.equipment?.map(i => i.id)).has(RUNE.air);
+    const staff = [...STAFF_RUNES].find(([id, runes]) =>
+        runes.includes(RUNE.air) && !rejected.has(id) && owns(id))?.[0];
+    const air = productionPlan(planned * 5, owns(RUNE.air), lawBatch, 1 + Math.floor(rc / strikeRunes.air.multiplier));
     const essence = owns(runeEssence);
-    if (!laws) {
-        // Avoid a quest chain or a Runecraft grind for a small remaining goal.
+    const lawInputs = canCraft ? laws.inputs : 0;
+    const extra = productionPlan(air.inputs, Math.max(0, essence - lawInputs), lawBatch);
+    const craftCost = supplyCost(extra.inputs + air.trips, extra.trips + air.trips);
+    const purchaseCost = supplyCost(1, 1, staffPrice, owns(995), 2);
+    const buy = (canCraft || owns(RUNE.law) > 0) && !worn && !staff &&
+        !rejected.has(airStaff) && purchaseCost < craftCost;
+    const airInputs = worn || staff || buy ? 0 : air.inputs;
+    return { casts, laws, planned, canCraft, unlocked, rc, worn, staff, buy, craftCost, purchaseCost,
+        airInputs, essence, target: lawInputs + airInputs };
+}
+
+export function nextMagicStep(state: BotWorldState, goal: number, rejected?: ReadonlySet<number>): MagicStep {
+    const stocked = stockedTeleport(state, true);
+    if (!state.bank.isOpen || eligibleTeleports(state)[0]?.id !== 'camelot') {
+        if (stocked) return { kind: 'teleport', spell: stocked.id };
+        return state.bank.isOpen ? nextStrikeStep(state) : { kind: 'inspect' };
+    }
+    const owns = (id: number) => itemCount(state.inventory, id) + itemCount(state.bank.items, id);
+    const { casts, laws, canCraft, unlocked, rc, worn, staff, buy, airInputs, essence, target } =
+        camelotDemand(state, goal, rejected);
+    const airAccess = (): MagicStep | undefined => {
+        if (owns(strikeRunes.air.talisman)) return;
+        return unlocked ? { kind: 'drops', target: 'air-talisman' } : { kind: 'quest' };
+    };
+    if (!owns(RUNE.law) && !canCraft) {
         if (owns(RUNE.air) && owns(RUNE.mind)) return { kind: 'ready' };
         const reclaim = state.questJournal?.[191] === 'complete';
-        if (casts < lawBatch && (rc < lawLevel || (!owns(lawTalisman) && !reclaim))) return nextStrikeStep(state);
-        if (!owns(lawTalisman)) return reclaim
-            ? { kind: 'reclaim-law' } : { kind: 'law-quest' };
-        if (rc >= lawLevel) {
-            const target = Math.min(lawBatch, casts);
-            if (!essence) return unlocked ? { kind: 'mine', target } : { kind: 'quest' };
-            return { kind: 'law-batch', essence: Math.min(essence, target) };
-        }
+        if (casts < lawBatch && (rc < lawLevel || !reclaim)) return nextStrikeStep(state);
+        if (!owns(lawTalisman)) return reclaim ? { kind: 'reclaim-law' } : { kind: 'law-quest' };
+        const access = airAccess();
+        if (access) return access;
+        const xp = state.skills.find(s => s.name === 'Runecraft')!.experience;
+        const rate = Number(process.env.NODE_XPRATE) || 25;
+        const training = Math.max(1, Math.ceil((skillXpForLevel(lawLevel) - xp) / Math.max(1, 5 * rate)));
+        if (essence < training && unlocked) return { kind: 'mine', target: training };
+        if (!essence) return { kind: 'quest' };
+        return { kind: 'craft', rune: 'air', essence: Math.min(lawBatch, training, essence) };
     }
-    // Train with the Air batches needed for Camelot even without a Body talisman.
-    if (!unlocked && (!owns(strikeRunes.air.talisman) || !essence)) return { kind: 'quest' };
-    if (!owns(strikeRunes.air.talisman)) return { kind: 'drops', target: 'air-talisman' };
-    const multiplier = 1 + Math.floor(rc / strikeRunes.air.multiplier);
-    const airNeeded = 5 * Math.min(casts, laws) - owns(RUNE.air);
-    const target = laws ? Math.min(27, Math.ceil(airNeeded / multiplier)) : 27;
-    if (!essence) return { kind: 'mine', target };
-    return { kind: 'craft', rune: 'air', essence: Math.min(target, essence) };
+    if (stocked && !unlocked && !staff) return { kind: 'teleport', spell: stocked.id };
+    if (buy) return { kind: 'buy-staff', price: staffPrice };
+    if (target > essence && unlocked) return { kind: 'mine', target };
+    if (laws.inputs && canCraft) {
+        if (!essence) return { kind: 'quest' };
+        return { kind: 'law-batch', essence: Math.min(essence, laws.load) };
+    }
+    if (!worn && staff) return { kind: 'equip-staff', id: staff };
+    if (airInputs) {
+        const access = airAccess();
+        if (access) return access;
+        if (!essence) return { kind: 'quest' };
+        return { kind: 'craft', rune: 'air', essence: Math.min(lawBatch, airInputs, essence) };
+    }
+    return { kind: 'teleport', spell: 'camelot' };
 }

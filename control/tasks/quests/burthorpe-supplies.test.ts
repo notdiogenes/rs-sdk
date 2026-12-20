@@ -4,7 +4,7 @@ import * as activity from '../resolve-activity';
 import * as shared from './shared';
 import * as route from './burthorpe-quest';
 import { prepareDeparture } from './troll-stronghold';
-import { prepareMapSupplies } from './death-plateau';
+import { plateauPurse, prepareMapSupplies } from './death-plateau';
 
 afterEach(() => mock.restore());
 
@@ -131,4 +131,39 @@ test.each(['carried', 'banked'] as const)('Troll Stronghold equips eligible %s s
     expect(equipment.find(item => item.slot === 3)?.name).toBe('Steel claws');
     expect(prepare.mock.calls.every(([, options]) => options.keep?.test('Steel claws'))).toBeTrue();
     expect(open).toHaveBeenCalledTimes(source === 'banked' ? 1 : 0);
+});
+
+test('the map kit combines later expenses and credits cooked and raw trout before loading tackle', async () => {
+    const { ctx, inventory } = fixture();
+    expect(plateauPurse(1, true, true, true)).toBe(3530);
+    expect(plateauPurse(5, false, true, true)).toBe(3500);
+    expect(plateauPurse(6, false, true, true)).toBe(0);
+    spyOn(shared, 'prepareQuestStep').mockImplementation(async (_, options) => {
+        const select = options!.selectWithdrawals!;
+        if (!select) return;
+        const food = [{ id: 333, count: 4 }, { id: 335, count: 3 }];
+        const target = (id: number) => select(food).find(i => i.id === id)?.count;
+        expect(target(314)).toBe(9);
+        expect(target(309)).toBe(1);
+        expect(target(995)).toBe(3530);
+        food[1]!.count = 6;
+        expect(target(314)).toBe(0);
+        expect(target(309)).toBe(0);
+        expect(target(995)).toBe(3510);
+        inventory.push({ id: 333, name: 'Trout', count: 10 });
+    });
+    inventory.push({ id: 2309, name: 'Bread', count: 10 }, { id: 2351, name: 'Iron bar', count: 1 });
+    await prepareMapSupplies(ctx, 0);
+});
+
+test('feather collection stops at the forecast stack and reuses it on resume', async () => {
+    const { inventory, resolver } = fixture();
+    inventory.push({ name: 'Feather', id: 314, count: 5 });
+    const loot = spyOn(shared, 'lootFromNpc').mockImplementation(async (_, _item, _npc, _x, _z, target) => {
+        expect(target).toBe(9);
+        inventory[0]!.count = 9;
+    });
+    await resolver.ensureFeathers(9);
+    await resolver.ensureFeathers(9);
+    expect(loot).toHaveBeenCalledTimes(1);
 });

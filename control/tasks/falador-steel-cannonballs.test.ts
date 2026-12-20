@@ -461,28 +461,29 @@ test('one empty-bank request reaches 1,000, verifies a late conversion and skips
         return true;
     });
     const miner = spyOn(mining, 'mineResources').mockImplementation(async (_, task, goal) => {
+        if (typeof goal === 'number') {
+            equal(f.miner.baseLevel, 30);
+            equal(f.state().bank.isOpen, true);
+            equal(f.calls.length, 0);
+            const id = task === 'mine-iron-bank' ? 440 : 453;
+            legs.push(task + ':' + goal);
+            totals.set(id, (totals.get(id) ?? 0) + goal - (f.bank[id] ?? 0));
+            f.bank[id] = goal;
+            await f.ctx.bot.closeBank();
+            return;
+        }
         ok(goal && typeof goal === 'object');
         legs.push(task + ':' + goal.level);
         f.miner.baseLevel = f.miner.level = goal.level;
     });
-    const gather = spyOn(supply, 'gatherOreDeficits').mockImplementation(async (_, ores) => {
-        equal(f.miner.baseLevel, 30);
-        equal(f.state().bank.isOpen, true);
-        await f.ctx.bot.closeBank();
-        for (const { id, target } of ores) {
-            const missing = target - (f.bag[id] ?? 0);
-            ok(missing > 0);
-            totals.set(id, (totals.get(id) ?? 0) + missing);
-            f.bag[id] = target;
-        }
-        return true;
-    });
+    const gather = spyOn(supply, 'gatherOreDeficits').mockRejectedValue(new Error('Unexpected single-load request'));
     try {
         for (let run = 0; run < 2; run++) {
             await faladorSteelCannonballs(f.ctx, undefined, 'cannonballs', 1000);
             equal(f.bank[2], 1000);
             equal(f.bank[4], 1);
-            deepStrictEqual(legs, ['smithing', 'quest', 'mould', 'mine-copper-bank:15', 'mine-iron-bank:30']);
+            deepStrictEqual(legs, ['smithing', 'quest', 'mould', 'mine-copper-bank:15', 'mine-iron-bank:30',
+                'mine-iron-bank:250', 'mine-coal-bank:500']);
             deepStrictEqual([totals.get(440), totals.get(453)], [250, 500]);
             equal(f.calls.filter(id => id === 453).length, 250);
             equal(f.calls.filter(id => id === 2353).length, 250);

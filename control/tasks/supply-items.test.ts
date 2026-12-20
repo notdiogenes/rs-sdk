@@ -1,3 +1,5 @@
+import * as mining from './mine-resources';
+import { ensureFaladorSupplies } from './falador-supplies';
 import { expect, spyOn, test } from 'bun:test';
 import { planBronzeLoad, coinRequirement, selectMiningPickaxe, resolveItemRequirements, resolveProductionGoal, type ItemRequirement } from '../../sdk/index';
 import type { BotWorldState } from '../../sdk/types';
@@ -382,4 +384,25 @@ test('the acquisition caller keeps parent reserves and shares one retained tool'
     expect(await advanceItemRequirements(ctx, goals)).toBe('recheck');
     expect(await advanceItemRequirements(ctx, goals)).toBe('satisfied');
     expect(transfers).toBe(1);
+});
+
+test('bulk steel stages both ore targets despite one ready load and resumes from partial stock', async () => {
+    const { ctx, state } = fixture();
+    Object.assign(ctx.sdk, { getSkill: (name: string) => state.skills.find(s => s.name === name) });
+    state.bank.items = [stack(iron, 12), stack(coal, 18), stack(2353, 10)];
+    const calls: unknown[] = [];
+    const mine = spyOn(mining, 'mineResources').mockImplementation(async (_, task, target) => {
+        calls.push([task, target]);
+        const id = task === 'mine-iron-bank' ? iron : coal;
+        state.bank.items.find(i => i.id === id)!.count = Number(target);
+    });
+    try {
+        const run = () => ensureFaladorSupplies(ctx, { product: 'steel', target: 100, reason: 'exhausted' });
+        expect(await run()).toBeTrue();
+        expect(await run()).toBeTrue();
+        expect(await run()).toBeFalse();
+        expect(calls).toEqual([['mine-iron-bank', 90], ['mine-coal-bank', 180]]);
+    } finally {
+        mine.mockRestore();
+    }
 });

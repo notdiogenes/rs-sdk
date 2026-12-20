@@ -2,7 +2,7 @@ import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import { itemCount } from '../../sdk/item-requirements';
 import type { ScriptContext } from '../../sdk/runner';
-import { castCost, eligibleTeleports, stockedTeleport } from '../../sdk/magic-training';
+import { needsCamelotRestock, castCost, eligibleTeleports, stockedTeleport } from '../../sdk/magic-training';
 import { teleportById } from '../../sdk/navgrid/teleports';
 import { Spells } from '../../sdk/spells';
 import { nextGuamStep, slayerTrainer, trainingItems as ids } from '../../sdk/training-supplies';
@@ -136,7 +136,9 @@ export async function trainAdditionalSkill(ctx: ScriptContext, skill: Skill, lev
         if (!atPen || !held(ids.air) || !held(ids.mind) || tier !== lastTier) {
             atPen = false;
             const carried = stockedTeleport(current());
-            const spell = carried && (lastTier === tier || carried.id === tier) ? carried.id :
+            // On resume a handful of carried Laws can conceal a large order.
+            const forecast = tier === 'camelot' && lastTier !== tier && needsCamelotRestock(current(), level);
+            const spell = !forecast && carried && (lastTier === tier || carried.id === tier) ? carried.id :
                 await createSupplyResolver(ctx, { checkpoint }).ensureStrikeRunes(level);
             lastTier = tier;
             if (stat().baseLevel >= level) return;

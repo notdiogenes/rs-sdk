@@ -1,5 +1,5 @@
 import { afterEach, expect, mock, spyOn, test } from 'bun:test';
-import { nextMagicStep, strikesLeft } from '../../sdk/magic-training';
+import { camelotDemand, needsCamelotRestock, nextMagicStep, strikesLeft } from '../../sdk/magic-training';
 import { skillXpForLevel } from '../../sdk/production';
 import { nextStrikeStep } from '../../sdk/strike-runes';
 import type { BankItem, BotWorldState, InventoryItem } from '../../sdk/types';
@@ -11,6 +11,7 @@ import * as law from './craft-law-runes';
 import * as mining from './mine-resources';
 import * as craft from './craft-body-runes';
 import * as quest from './quests/rune-mysteries';
+import * as shops from './shop-supply';
 import * as shared from './quests/shared';
 import { createSupplyResolver } from './supply-requirements';
 
@@ -295,6 +296,9 @@ test.each([
 
 function magicFixture(level: number, rc = 2) {
     const f = setup(rc);
+    f.rc.experience = skillXpForLevel(rc);
+    for (const name of ['Hitpoints', 'Attack', 'Strength', 'Defence'])
+        f.state.skills.push({ name, baseLevel: 99, level: 99, experience: skillXpForLevel(99) });
     f.state.skills.push({ name: 'Magic', baseLevel: level, level, experience: skillXpForLevel(level) });
     f.state.equipment = [];
     return f;
@@ -346,12 +350,15 @@ test('short goals skip a Law unlock, long goals reuse Air training and recheck t
     state.questJournal![191] = 'complete';
     expect(nextMagicStep(state, 99)).toEqual({ kind: 'reclaim-law' });
     state.bank.items.push(stack(1458), stack(1438));
-    expect(nextMagicStep(state, 99)).toEqual({ kind: 'mine', target: 27 });
-    state.bank.items.push(stack(1436, 50));
+    const training = Math.ceil((skillXpForLevel(54) - rc.experience) / 125);
+    expect(nextMagicStep(state, 99)).toEqual({ kind: 'mine', target: training });
+    state.bank.items.push(stack(1436, training));
     expect(nextMagicStep(state, 99)).toEqual({ kind: 'craft', rune: 'air', essence: 27 });
     rc.baseLevel = 54;
     expect(nextMagicStep(state, 46)).toEqual({ kind: 'law-batch', essence: 2 });
     state.bank.items.push(stack(563, 2));
+    expect(nextMagicStep(state, 46)).toEqual({ kind: 'craft', rune: 'air', essence: 1 });
+    state.bank.items[0]!.count = 10;
     expect(nextMagicStep(state, 46)).toEqual({ kind: 'teleport', spell: 'camelot' });
     state.bank.items.shift();
     expect(nextMagicStep(state, 46)).toEqual({ kind: 'craft', rune: 'air', essence: 2 });
@@ -380,6 +387,10 @@ test.each([{ done: false }, { done: true }])('Magic resumes after Law prerequisi
         order.push('troll');
         journal[191] = 'complete';
         state.inventory.push(stack(1458));
+        // Re-evaluate the level target after a long prerequisite chain.
+        Object.assign(state.skills.find(s => s.name === 'Magic')!, {
+            level: 98, baseLevel: 98, experience: skillXpForLevel(99) - 2000,
+        });
     });
     spyOn(law, 'craftLawRunes').mockImplementation(async (_, _checkpoint, batch) => {
         expect(batch).toBe(2);
@@ -414,4 +425,109 @@ test('non-members training excludes Camelot and its Law unlock even for long goa
         if (previous === undefined) delete process.env.NODE_MEMBERS;
         else process.env.NODE_MEMBERS = previous;
     }
+});
+
+test('A Nomad buys once, mines the deficit, chains Law loads and equips only after the last return', async () => {
+    const { ctx, state, resolver } = magicFixture(69, 58);
+    state.skills.find(s => s.name === 'Magic')!.experience = 125150;
+    state.inventory = [stack(563, 13), stack(556, 180), stack(1458)];
+    state.bank.items = [stack(995, 1500), stack(1436, 30)];
+    const loads: number[] = [];
+    Object.assign(state, { shop: { isOpen: false, shopItems: [{ id: 1381, count: 3, buyPrice: 1500 }] } });
+    const travel = spyOn(shared, 'travel').mockResolvedValue(undefined);
+    const shop = mock(async (row: { id: number }, n: number) => {
+        expect([row.id, n]).toEqual([1381, 1]);
+        expect(state.inventory).toEqual([stack(995, 1500)]);
+        state.inventory = [stack(1381)];
+        return { success: true, message: 'Bought one' };
+    });
+    Object.assign(ctx.bot, {
+        openShop: async (npc: RegExp) => {
+            expect(state.bank.isOpen).toBeFalse();
+            expect(npc.test('Zaff')).toBeTrue();
+            state.shop.isOpen = true;
+            return { success: true };
+        },
+        closeShop: async () => { state.shop.isOpen = false; return { success: true }; },
+        buyFromShop: shop,
+    });
+    const stored = (id: number) => state.bank.items.find(i => i.id === id)!;
+    const mine = spyOn(mining, 'mineResources').mockImplementation(async (_, task, goal) => {
+        expect(task).toBe('mine-essence-bank');
+        expect(goal).toBe(617);
+        expect(stored(1436).count).toBe(30);
+        state.bank.items.push(stack(1381));
+        state.inventory = [];
+        stored(1436).count = 617;
+    });
+    spyOn(law, 'craftLawRunes').mockImplementation(async (_, _checkpoint, load) => {
+        expect(state.equipment).toHaveLength(0);
+        expect(state.bank.isOpen).toBeFalse();
+        loads.push(load!);
+        expect(loads.length).toBeLessThanOrEqual(23);
+        stored(563).count += state.inventory.find(i => i.id === 563)?.count ?? 0;
+        stored(1436).count -= load!;
+        state.inventory = [stack(563, load!)];
+    });
+    Object.assign(ctx.bot, { equipItem: async (item: InventoryItem) => {
+        expect(loads).toEqual([...Array(22).fill(27), 23]);
+        expect(item.id).toBe(1381);
+        state.inventory = state.inventory.filter(i => i.id !== item.id);
+        state.equipment = [item] as unknown as BotWorldState['equipment'];
+        return { success: true };
+    } });
+    expect(await resolver.ensureStrikeRunes(99)).toBe('camelot');
+    expect(shop).toHaveBeenCalledTimes(1);
+    expect(mine).toHaveBeenCalledTimes(1);
+    expect(travel.mock.calls[0]?.slice(1, 3)).toEqual([3203, 3433]);
+    expect(state.shop.isOpen).toBeFalse();
+    expect(state.inventory).toEqual([stack(563, 630)]);
+    expect(stored(556).count).toBe(180);
+});
+
+test('stock, reusable staves, a rejected upgrade and level gains change the remaining workload', () => {
+    const { state, rc } = magicFixture(69, 58);
+    state.skills.find(s => s.name === 'Magic')!.experience = 125150;
+    state.bank.items = [stack(1458), stack(563, 13), stack(556, 180)];
+    expect(camelotDemand(state, 99)).toMatchObject({ buy: true, casts: 630, target: 617 });
+    expect(nextMagicStep(state, 99, new Set([1381]))).toEqual({ kind: 'mine', target: 617 + 495 });
+    rc.baseLevel = 66;
+    expect(nextMagicStep(state, 99, new Set([1381]))).toEqual({ kind: 'mine', target: 617 + 425 });
+    state.bank.items.push(stack(1397), stack(1436, 617));
+    expect(nextMagicStep(state, 99)).toEqual({ kind: 'law-batch', essence: 27 });
+    state.bank.items[1]!.count = 630;
+    expect(nextMagicStep(state, 99)).toEqual({ kind: 'equip-staff', id: 1397 });
+    state.bank.items.pop();
+    state.bank.items.pop();
+    state.bank.items[2]!.count = 3150;
+    expect(nextMagicStep(state, 99)).toEqual({ kind: 'teleport', spell: 'camelot' });
+});
+
+test('Zaff stockout falls back once and consumes existing essence before casting', async () => {
+    const { state, resolver } = magicFixture(69, 58);
+    state.bank.items = [stack(563, 630), stack(1438), stack(1436, 525)];
+    state.skills.find(s => s.name === 'Magic')!.experience = 125150;
+    const shop = spyOn(shops, 'buyShopSupply').mockRejectedValue(new shops.ShopSupplyError('zero-stock', 'Sold out'));
+    const altar = spyOn(craft, 'craftRuneBatch').mockImplementation(async (_, rune) => {
+        expect(rune).toBe('air');
+        const raw = state.inventory.find(i => i.id === 1436)!;
+        state.inventory = [stack(1438), stack(556, raw.count * 6)];
+    });
+    expect(await resolver.ensureStrikeRunes(99)).toBe('camelot');
+    expect(shop).toHaveBeenCalledTimes(1);
+    expect(altar).toHaveBeenCalledTimes(20);
+    expect(state.inventory).toContainEqual(stack(556, 3150));
+});
+
+test('a carried Law stack still requires an Air forecast unless equipped or fully supplied', () => {
+    const { state } = magicFixture(69, 58);
+    state.skills.find(s => s.name === 'Magic')!.experience = 125150;
+    state.inventory = [stack(563, 630), stack(556, 5)];
+    expect(needsCamelotRestock(state, 99)).toBeTrue();
+    state.inventory[1]!.count = 3150;
+    expect(needsCamelotRestock(state, 99)).toBeFalse();
+    expect(nextMagicStep(state, 99)).toEqual({ kind: 'teleport', spell: 'camelot' });
+    state.inventory.pop();
+    state.equipment = [stack(1381)] as unknown as BotWorldState['equipment'];
+    expect(needsCamelotRestock(state, 99)).toBeFalse();
 });

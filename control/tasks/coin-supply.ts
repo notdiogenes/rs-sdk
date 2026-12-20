@@ -199,6 +199,8 @@ function varrockCoins(ctx: QuestContext, state: () => BotWorldState) {
     };
 }
 
+export class CoinSourcesExhausted extends Error {}
+
 export async function ensureCoins(ctx: QuestContext, target: number, bank: QuestStepSupplies = {},
     nearbySpots: readonly Tile[] = [], options: CoinSupplyOptions = {}) {
     if (!Number.isSafeInteger(target) || target < 0) throw new Error('Invalid quest coin target.');
@@ -448,7 +450,7 @@ export async function ensureCoins(ctx: QuestContext, target: number, bank: Quest
                 // waiting indefinitely when its pile is contested or the route is lost.
                 const groundOnly = options.revisitSources === 'ground';
                 if (!options.revisitSources || !reached || (groundOnly && (!repeatable.size || ++dryRetries > 11)))
-                    throw new Error(`Still need ${missing()} quest coins. ${[...skipped].join(', ')}`);
+                    throw new CoinSourcesExhausted(`Still need ${missing()} quest coins. ${[...skipped].join(', ')}`);
                 questPhase('quest-coins-waiting', { ...root, requested, failures: Object.fromEntries(failed) }, 'Waiting for quest coins');
                 await sdk.waitForTicks(10);
                 reached = false;

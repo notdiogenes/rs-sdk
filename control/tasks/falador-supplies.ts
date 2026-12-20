@@ -36,6 +36,6 @@ export async function ensureFaladorSupplies(ctx: ScriptContext, { product, targe
             tile: [player.worldX, player.worldZ, player.level],
         });
     };
-    const result = await advanceItemRequirements(ctx, plan.items, { returnTo, report, checkpoint, reserveIron: plan.reserveIron });
+    const result = await advanceItemRequirements(ctx, plan.items, { returnTo, report, checkpoint, bankBulk: true, reserveIron: plan.reserveIron });
     return result !== 'blocked';
 }

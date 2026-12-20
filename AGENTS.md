@@ -29,6 +29,11 @@ other objectives through the shared resolver.
   supplies, plan only deficits and account for rewards. Recheck after each
   effect, interruption or death. Prevent cycles and explain exhausted options
   with the unmet goal and attempted sources.
+- Forecast supplies through the next skill, order or quest milestone with
+  [shared supply planning](sdk/supply-planning.ts). Combine compatible claims,
+  credit held and banked stock, and compare reusable tools with repeated
+  gathering, travel and banking. Separate the total stock target from each
+  inventory load. Recalculate at verified handoffs and on resume.
 - **Quests are the exception to thin scripts.** Keep each bespoke journal
   stage, dialogue, puzzle, unique interaction and safe restart in the quest
   controller. Request reusable work at legal checkpoints with protected

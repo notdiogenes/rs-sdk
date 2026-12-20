@@ -17,6 +17,8 @@ type Options = {
     report?: SupplyReport;
     reserveIron?: number;
     reserveCoins?: number;
+    /** Only at a checkpoint where the whole pack may be deposited. */
+    bankBulk?: boolean;
 };
 
 type Acquire = (ctx: ScriptContext, plan: ItemAcquisition, state: BotWorldState,
@@ -79,7 +81,7 @@ function observe(ctx: ScriptContext, life?: number) {
 /** Run one action. A gain, partial load or journal advance is a reason to
  * inspect stock again, never proof that the parent order has been delivered. */
 export async function advanceItemRequirements(ctx: ScriptContext, goals: readonly SupplyGoal[],
-    { returnTo, report = () => {}, checkpoint, reserveIron, reserveCoins }: Options = {}) {
+    { returnTo, report = () => {}, checkpoint, reserveIron, reserveCoins, bankBulk }: Options = {}) {
     if (reserveCoins !== undefined && (!Number.isSafeInteger(reserveCoins) || reserveCoins < 0)) {
         throw new RangeError('Invalid shop coin reserve.');
     }
@@ -109,6 +111,17 @@ export async function advanceItemRequirements(ctx: ScriptContext, goals: readonl
     if (nextActivityRequirement(plan.prerequisites, state)) {
         if (!returnTo) return 'blocked';
         if (await advanceBankedRequirement(ctx, plan.prerequisites, returnTo, checkpoint, reserveIron)) return 'recheck';
+    }
+    if (bankBulk && plan.provider === 'mine') {
+        const bulk = plan.deficits.find(d => d.missing > 27 && d.banked + d.carried + d.missing <= 100_000);
+        if (bulk) {
+            const { mineResources } = await import('./mine-resources');
+            const target = bulk.banked + bulk.carried + bulk.missing;
+            await mineResources(ctx, 'mine-' + bulk.ore + '-bank', target, checkpoint, 'Automatic', undefined, reserveCoins);
+            observe(ctx, life);
+            report(bulk.itemId, 'mine-bank', target);
+            return 'recheck';
+        }
     }
     const status = state.questJournal?.[7356];
     auditEvent('decision', 'item-acquisition', { goals, plan });
