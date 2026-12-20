@@ -176,16 +176,25 @@ async function restoreBeforeClimb(ctx: QuestContext) {
     const { sdk, bot } = ctx;
     if (needsPrayerRefill(ctx)) {
         questPhase('troll-stronghold-prayer', 'Recharge Prayer at the Burthorpe altar');
-        const [x, z] = [2932, 3513];
-        await travel(ctx, [x, z], 2);
-        const altar = await toolkitLoc(ctx, x, z, [411]);
-        const before = prayerPoints(ctx);
-        const action = await bot.interactLoc(altar, /^pray-at$/i);
-        const restored = await sdk.waitForCondition(() => prayerPoints(ctx) > before, 8000, { expectedTimeout: true })
-            .catch(() => null);
-        const after = prayerPoints(ctx);
-        auditEvent('check', 'troll-stronghold-prayer-restored', { before, after, outcome: restored ? 'complete' : 'failed', message: action.message });
-        if (!restored || needsPrayerRefill(ctx)) throw new Error('The Burthorpe altar did not replenish enough Prayer for the route.');
+        const altars: readonly { tile: Tile; id: number }[] = [
+            { tile: [2932, 3513], id: 411 },
+            { tile: [2925, 3483], id: 410 },
+        ];
+        for (const { tile, id } of altars) {
+            const [x, z] = tile;
+            await travel(ctx, tile, 2);
+            const altar = await toolkitLoc(ctx, x, z, [id]);
+            const before = prayerPoints(ctx);
+            const action = await bot.interactLoc(altar, /^pray-at$/i);
+            await sdk.waitForCondition(() => !needsPrayerRefill(ctx), 8000, { expectedTimeout: true })
+                .catch(() => null);
+            const restored = !needsPrayerRefill(ctx);
+            auditEvent('check', 'troll-stronghold-prayer-restored', {
+                altarId: id, before, after: prayerPoints(ctx), outcome: restored ? 'complete' : 'failed', message: action.message,
+            });
+            if (restored) break;
+        }
+        if (needsPrayerRefill(ctx)) throw new Error('The Burthorpe altars did not replenish enough Prayer for the route.');
     }
 
     questPhase('troll-stronghold-heal', 'Restore hitpoints before climbing');
