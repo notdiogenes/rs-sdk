@@ -1,4 +1,4 @@
-import { productionLevels } from './tasks/falador-steel-plan';
+import { productionLevels, productionOutput, type Product } from '../sdk/production';
 import { baseLevelRange, meleeStylePreference, meleeStylePreferences, meleeTargetSkills, type MeleeLevels, type MeleeStylePreference } from './melee-training';
 import { miningResources, miningSelection, miningSiteChoices, miningTrainers, type MiningTask } from './mining-routes';
 import { woodcuttingBankItem, woodcuttingSelection, woodcuttingTrees, type WoodcuttingTask } from './woodcutting-routes';
@@ -88,7 +88,7 @@ type Activity = ActivitySettingsContract & {
     finishAt?: 'gnome-lap-start' | { bank: keyof typeof bankLocations; depositOutput?: true }
         | { bank?: keyof typeof bankLocations; depositItemIds: readonly number[] };
     requirements?: Requirement[];
-    production?: 'steel' | 'cannonballs';
+    production?: Product;
     trains?: readonly TrainingSkill[];
     prerequisiteTraining?: false;
     minimumFinishLevel?: number;
@@ -420,14 +420,14 @@ export const activityCatalog = {
     },
     'smelt-steel-falador': {
         label: 'Smelt steel bars in Falador', category: 'Smithing', usage: 'repeatable',
-        script: 'smelt-steel-falador.ts', production: 'steel', bankStockItem: 'steel bars', bankStockIds: [2353],
+        script: 'smelt-steel-falador.ts', production: 'steel', bankStockItem: 'steel bars', bankStockIds: [productionOutput.steel],
         trains: ['Smithing'], prerequisiteTraining: false, finishModes: ['bank-stock'],
         requirements: [level('Smithing', productionLevels.steel)], verification: 'unverified',
         finishAt: { bank: 'falador', depositOutput: true },
     },
     'make-cannonballs-falador': {
         label: 'Make cannonballs in Falador', category: 'Smithing', usage: 'repeatable',
-        script: 'make-cannonballs-falador.ts', production: 'cannonballs', bankStockItem: 'cannonballs', bankStockIds: [2],
+        script: 'make-cannonballs-falador.ts', production: 'cannonballs', bankStockItem: 'cannonballs', bankStockIds: [productionOutput.cannonballs],
         trains: ['Smithing'], prerequisiteTraining: false, finishModes: ['bank-stock'],
         requirements: [level('Smithing', productionLevels.cannonballs)], verification: 'unverified',
         finishAt: { bank: 'falador', depositOutput: true },

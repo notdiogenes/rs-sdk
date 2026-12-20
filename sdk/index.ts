@@ -1,3 +1,7 @@
+export { nextRequirement, type RequirementSource, type RequirementPath } from './requirements';
+export { resolveProductionGoal, planProductionBatch, planSteelGathering, productionLevels, productionOutput,
+    type Product, type ProductionPlan, type ProductionRequirement, type ProductionBatch } from './production';
+export { miningResources, type MiningResource } from './mining-resources';
 import { auditAction, auditDispatch, auditEnabled, auditEvent, auditFeedback, auditFrame } from './audit-trace';
 import { StateReceiver, type StatePatch } from './state-stream';
 import { createCombatAudit } from './combat-audit';

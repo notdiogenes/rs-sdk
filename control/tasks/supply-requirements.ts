@@ -1,3 +1,4 @@
+import { planSteelGathering } from '../../sdk/production';
 import { resolveItemSupply } from './supply-sources';
 import { buyShopSupply } from './shop-supply';
 import { ensureCoins } from './coin-supply';
@@ -673,22 +674,13 @@ async function readyMiningTool(ctx: ScriptContext, bank: readonly { id: number; 
 /** Acquire only the ore missing from a verified bank snapshot. Caller rechecks bank before use. */
 export async function gatherSteelDeficit(ctx: ScriptContext, bars: number, bank: readonly { id: number; count: number }[],
     report: SupplyReport, checkpoint?: TaskCheckpoint) {
-    if (!Number.isSafeInteger(bars) || bars < 1 || bars > 9) throw new Error('Invalid steel batch.');
-    const { current, count, leaveBank } = smithingState(ctx);
-    const available = (id: number) => bank.find(row => row.id === id)?.count ?? 0;
+    const { current, count } = smithingState(ctx);
     const level = current().skills.find(skill => skill.name === 'Mining')?.level ?? 0;
-    // A low-level miner can still use banked coal. Never attempt an impossible recipe.
-    const feasible = Math.min(bars, level >= 15 ? bars : available(440), level >= 30 ? bars : Math.floor(available(453) / 2));
+    const { feasible, ores, iron, coal } = planSteelGathering(bars, level, bank);
     if (feasible < 1) {
-        auditEvent('decision', 'requirement-source-skipped', {
-            source: 'mine', reason: 'Mining level', level, iron: available(440), coal: available(453),
-        });
+        auditEvent('decision', 'requirement-source-skipped', { source: 'mine', reason: 'Mining level', level, iron, coal });
         return false;
     }
-    const ores = [
-        { id: 440, ore: 'iron', target: feasible - available(440) },
-        { id: 453, ore: 'coal', target: feasible * 2 - available(453) },
-    ] as const;
     if (ores.every(o => count(o.id) >= o.target)) return true;
     await readyMiningTool(ctx, bank, checkpoint, report);
     for (const { id, target, ore } of ores) {
