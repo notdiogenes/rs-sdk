@@ -3,7 +3,7 @@ import { auditEnabled, auditEvent } from '../audit-trace';
 import { executionContext } from '../execution-context';
 import type { Coord, Leg, PlanOpts } from './levels';
 
-export type RouteRequest = { id: number; from: Coord; to: Coord; opts: PlanOpts };
+export type RouteRequest = { id: number; from: Coord; to: Coord; opts: PlanOpts & { npcSize?: number; npcRange?: number } };
 export type RouteReply = {
     id: number;
     plan: Leg[] | null;
@@ -11,6 +11,7 @@ export type RouteReply = {
     reason?: 'search_budget_exhausted' | 'route_search_unavailable' | 'insufficient_transport_funds';
     shared?: { pid: number; queueMs: number; searchMs: number };
     hotTransportCatalog?: true;
+    npcStand?: Coord;
 };
 
 export type TransportCheck = 'current' | 'changed' | 'unavailable';
@@ -71,7 +72,7 @@ async function requestSharedRoute(socket: string, query: RouteRequest, signal?: 
     const navTravel = process.env.NAV_TRAVEL?.toLowerCase();
     const graph = process.env.NAV_GRAPH;
     const teleports = opts.teleports;
-    const routeOpts: PlanOpts = {
+    const routeOpts: RouteRequest['opts'] = {
         ...opts,
         graph: opts.graph ?? (graph === 'v3' || graph === 'v2' ? graph : 'base'),
         reachGate: opts.reachGate ?? process.env.NAV_REACH_GATE === '1',
@@ -109,7 +110,7 @@ async function requestSharedRoute(socket: string, query: RouteRequest, signal?: 
     }
 }
 
-export function requestToolkitRoute(from: Coord, to: Coord, opts: PlanOpts, signal?: AbortSignal): Promise<RouteReply> {
+export function requestToolkitRoute(from: Coord, to: Coord, opts: RouteRequest['opts'], signal?: AbortSignal): Promise<RouteReply> {
     const id = ++nextId;
     if (signal?.aborted) return Promise.resolve({ id, plan: null });
     const socket = toolkitSocket();

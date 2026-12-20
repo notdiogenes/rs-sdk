@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import * as rsmod from '../../server/vendor/rsmod-pathfinder';
 import { CollisionType } from '../../server/vendor/rsmod-pathfinder';
-import { loadCollisionTables } from './collision-tables';   // NOT the JSON import: Bun pins an imported JSON for the process lifetime
+import { loadCollisionTables, projectileFlags } from './collision-tables';   // NOT the JSON import: Bun pins an imported JSON for the process lifetime
 import diagonalDoors from './diagonal-doors.json';
 import unopenableDoors from './unopenable-doors.json';
 import questGatedDoors from './quest-gated-doors.json';   // hand-kept: doors a quest script locks/keys (not in the generated set)
@@ -155,7 +155,11 @@ export function init(): void {
     // flat tables (collision-store.ts), local: the 20 MB tile table is dropped after init
     const { zones: Z, tiles: T, doors: D } = loadCollisionTables();
     for (let i = 0; i < Z.length; i += 3) rsmod.allocateIfAbsent(Z[i + 1]!, Z[i + 2]!, Z[i]!);
-    for (let i = 0; i < T.length; i += 4) rsmod.__set(T[i + 1]!, T[i + 2]!, T[i]!, T[i + 3]!);
+    const sight = projectileFlags();
+    for (let i = 0; i < T.length; i += 4) {
+        const level = T[i]!, x = T[i + 1]!, z = T[i + 2]!;
+        rsmod.__set(x, z, level, T[i + 3]! | sight(level, x, z));
+    }
 
     // Unmask doors so routes can pass through them, but keep one-way + SCRIPTLESS doors shut
     // (scriptless = op "Open" with no handler -> never opens live; see sdk/pathfinding.ts).

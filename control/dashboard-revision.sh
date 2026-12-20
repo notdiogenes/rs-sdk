@@ -14,6 +14,9 @@ case "$role" in
     web)
         files=(
             "$source_dir/dashboard-web.ts" "$source_dir/dashboard-presentation.ts" "$source_dir/dashboard-quests.ts"
+            "$source_dir/dashboard-travel-map.ts" "$source_dir/dashboard-travel-route.ts" "$source_dir/world-map/"*.bin
+            "$source_dir/../sdk/navgrid/"{navgrid.bin.gz,format.ts,requirements.ts,obj-tables.json,travel-capabilities.ts,planner-client.ts,transports.json}
+            "$source_dir/../server/content/maps/"{labels.txt,*.jm2}
             "$source_dir/../server/content/scripts/player/interfaces/questlist.if" "$source_dir/../server/content/pack/interface.pack"
         )
         ;;
@@ -43,6 +46,7 @@ case "$role" in
             "$source_dir/dashboard-demo.ts" "$source_dir/dashboard-roster.ts" "$source_dir/dashboard-plan-runner.ts"
             "$source_dir/dashboard-commands.ts" "$source_dir/dashboard-command-actions.ts" "$source_dir/bank-locations.ts"
             "$source_dir/../sdk/actions.ts" "$source_dir/../sdk/index.ts" "$source_dir/../sdk/trade-helpers.ts"
+            "$source_dir/../sdk/npc-reach.ts" "$source_dir/../sdk/obstacle.ts"
             "$source_dir/../server/content/pack/obj.pack"
             "$source_dir/dashboard-runtime-groups.ts" "$source_dir/dashboard-runtime-pools.ts"
             "$source_dir/runtime-task-host.ts" "$source_dir/runtime-task-worker.ts"

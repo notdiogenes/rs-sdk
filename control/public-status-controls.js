@@ -4948,6 +4948,417 @@
         }
     }
     commandAction.addEventListener('change', commandActionChanged);
+    function installTravelPicker() {
+        const map = document.querySelector('#travel-map');
+        const field = id => map.querySelector('#map-' + id);
+        const canvas = field('canvas');
+        const ctx = canvas.getContext('2d');
+        const place = field('place');
+        const region = field('region');
+        const floor = field('floor');
+        const status = field('status');
+        const apply = field('apply');
+        const origin = field('origin');
+        const destination = field('destination');
+        const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+        const band = z => z >= 6400 ? 'underground' : z >= 4000 || z < 2688 ? 'other' : 'surface';
+        const here = p => p && p.level === Number(floor.value) && band(p.z) === region.value;
+        const coords = p => p.x + ', ' + p.z + ' · Floor ' + p.level;
+        const bounds = { surface: [2688, 4031], underground: [9088, 10367], other: [4416, 4991] };
+        let atlas, view, active, check, from, target, hover, drag;
+        let legs = [], scale = 3, cx = 3222, cz = 3218;
+        const screenX = x => canvas.clientWidth / 2 + (x - cx) * scale;
+        const screenY = z => canvas.clientHeight / 2 + (cz - z) * scale;
+        const lookup = (x, y) => ({
+            x: Math.round(cx + (x - canvas.clientWidth / 2) / scale),
+            z: Math.round(cz - (y - canvas.clientHeight / 2) / scale), level: Number(floor.value),
+        });
+
+        const images = new Map();
+        const imageState = field('image-state');
+        const names = field('names');
+        names.onchange = draw;
+
+        async function loadSheet(id, entry) {
+            const signal = AbortSignal.any([entry.controller.signal, AbortSignal.timeout(15000)]);
+            try {
+                const response = await fetch('/bots/activity?view=travel-map&sheet=' + id, { signal });
+                if (!response.ok) throw Error('Map image unavailable');
+                const image = await createImageBitmap(await response.blob());
+                if (images.get(id) !== entry) return image.close();
+                entry.image = image;
+            } catch {
+                if (images.get(id) !== entry) return;
+                entry.failed = true;
+            }
+            draw();
+        }
+
+        function releaseSheet(id, entry) {
+            images.delete(id);
+            entry.controller.abort();
+            entry.image?.close();
+        }
+
+        imageState.onclick = () => {
+            for (const [id, entry] of images) if (entry.failed) releaseSheet(id, entry);
+            draw();
+        };
+
+        function drawSheets(w, h, dpr) {
+            const size = scale <= 1 ? 1024 : 256;
+            const [south, north] = bounds[region.value];
+            let loading = false, failed = false;
+            const visible = new Set();
+            const align = v => Math.round(v * dpr) / dpr;
+            ctx.imageSmoothingEnabled = scale * dpr < 1024 / size;
+            ctx.imageSmoothingQuality = 'high';
+            for (const sheet of atlas.sheets) {
+                if (sheet.level !== Number(floor.value) || sheet.size !== size) continue;
+                if (sheet.z + size <= south || sheet.z > north) continue;
+                // A sheet is anchored at the southwest corner. Its top row is north.
+                // Round shared edges once in device pixels to avoid seams at fractional zoom.
+                const left = align(screenX(sheet.x - .5)), top = align(screenY(sheet.z + size - .5));
+                const right = align(screenX(sheet.x + size - .5)), bottom = align(screenY(sheet.z - .5));
+                if (left >= w || top >= h || right <= 0 || bottom <= 0) continue;
+                const id = sheet.id;
+                visible.add(id);
+                let entry = images.get(id);
+                if (!entry) {
+                    entry = { controller: new AbortController() };
+                    images.set(id, entry);
+                    loadSheet(id, entry);
+                }
+                if (entry.image) ctx.drawImage(entry.image, left, top, right - left, bottom - top);
+                else if (entry.failed) failed = true;
+                else loading = true;
+            }
+            // Retain nearby images across short pans. HTTP caching covers revisits.
+            for (const [id, entry] of images) {
+                if (!visible.has(id) && (!entry.image || images.size > 12)) releaseSheet(id, entry);
+            }
+            imageState.hidden = !failed && !loading;
+            if (imageState.hidden) return;
+            imageState.disabled = !failed;
+            const message = failed ? 'Map incomplete · Retry' : 'Loading map…';
+            if (imageState.textContent !== message) imageState.textContent = message;
+        }
+
+        function marker(p, fill, diamond) {
+            if (!here(p)) return;
+            ctx.save();
+            ctx.translate(screenX(p.x), screenY(p.z));
+            ctx.beginPath();
+            if (diamond) { ctx.rotate(Math.PI / 4); ctx.rect(-6, -6, 12, 12); }
+            else ctx.arc(0, 0, 7, 0, Math.PI * 2);
+            ctx.fillStyle = fill;
+            ctx.strokeStyle = '#142029';
+            ctx.lineWidth = 3;
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function draw() {
+            if (!map.open || !atlas) return;
+            const w = canvas.clientWidth, h = canvas.clientHeight;
+            const dpr = window.devicePixelRatio || 1;
+            if (canvas.width !== Math.round(w * dpr)) canvas.width = Math.round(w * dpr);
+            if (canvas.height !== Math.round(h * dpr)) canvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, w, h);
+            drawSheets(w, h, dpr);
+            if (scale >= 10) {
+                ctx.beginPath();
+                for (let x = screenX(Math.floor(cx) - .5) % scale; x < w; x += scale) {
+                    ctx.moveTo(x, 0); ctx.lineTo(x, h);
+                }
+                for (let y = screenY(Math.floor(cz) + .5) % scale; y < h; y += scale) {
+                    ctx.moveTo(0, y); ctx.lineTo(w, y);
+                }
+                ctx.strokeStyle = '#1118'; ctx.lineWidth = .7; ctx.stroke();
+            }
+            if (names.checked && floor.value === '0') drawLabels(w, h);
+            drawRoute();
+            marker(from, '#72daf9');
+            marker(target, status.dataset.status === 'invalid' ? '#ff715c' : '#ffca65', true);
+            if (here(hover)) {
+                const size = Math.max(4, scale);
+                ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+                ctx.strokeRect(screenX(hover.x) - size / 2, screenY(hover.z) - size / 2, size, size);
+            }
+        }
+
+
+        function drawLabels(w, h) {
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineJoin = 'round';
+            const placed = [];
+            for (const label of atlas.labels) {
+                if (band(label.z) !== region.value || scale < [2.7, .85, .35][label.size]) continue;
+                const x = screenX(label.x), y = screenY(label.z);
+                if (x < 0 || x > w || y < 10 || y > h - 10) continue;
+                ctx.font = label.size === 2 ? 'bold 15px Georgia, serif' : '600 ' + (label.size ? 13 : 11) + 'px system-ui';
+                const radius = ctx.measureText(label.name).width / 2 + 4;
+                if (x < radius || x > w - radius) continue;
+                if (placed.some(p => Math.abs(p.y - y) < 19 && Math.abs(p.x - x) < radius + p.radius)) continue;
+                placed.push({ x, y, radius });
+                ctx.strokeStyle = '#17201bd9';
+                ctx.lineWidth = 3;
+                ctx.strokeText(label.name, x, y);
+                ctx.fillStyle = label.size === 2 ? '#ffe3a7' : '#fff9e9';
+                ctx.fillText(label.name, x, y);
+            }
+        }
+
+        function prepareMap(world) {
+            atlas = world;
+            atlas.labels.sort((a, b) => b.size - a.size);
+            for (const [title, places] of [['Banks', atlas.banks], ['Places', world.labels]]) {
+                const group = document.createElement('optgroup');
+                group.label = title;
+                for (const p of [...places].sort((a, b) => a.name.localeCompare(b.name))) {
+                    const option = document.createElement('option');
+                    option.textContent = p.name;
+                    option.value = p.x + ',' + p.z;
+                    group.append(option);
+                }
+                place.append(group);
+            }
+            atlas.labels.push(...atlas.banks.map(bank => ({ ...bank, size: 0 })));
+        }
+
+        place.onchange = () => {
+            if (!place.value) return;
+            const [x, z] = place.value.split(',').map(Number);
+            centre({ x, z, level: 0 }, 4);
+            place.value = '';
+        };
+
+        function drawRoute() {
+            ctx.lineCap = ctx.lineJoin = 'round';
+            for (const leg of legs) {
+                if (!here(leg.start)) continue;
+                ctx.beginPath();
+                ctx.moveTo(screenX(leg.start.x), screenY(leg.start.z));
+                for (const [x, z] of leg.points) ctx.lineTo(screenX(x), screenY(z));
+                ctx.lineWidth = 6; ctx.strokeStyle = '#202319df'; ctx.stroke();
+                ctx.lineWidth = 3; ctx.strokeStyle = '#ffe064'; ctx.stroke();
+                if (leg.landing) {
+                    const [x, z] = leg.points.at(-1);
+                    if (here(leg.landing)) {
+                        ctx.beginPath();
+                        ctx.moveTo(screenX(x), screenY(z));
+                        ctx.lineTo(screenX(leg.landing.x), screenY(leg.landing.z));
+                        ctx.setLineDash([5, 6]); ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]);
+                    }
+                    marker({ x, z, level: leg.start.level }, '#fff');
+                }
+            }
+            for (const leg of legs) marker(leg.landing, '#fff');
+        }
+
+        function centre(p, zoom = scale) {
+            if (!p) return;
+            region.value = band(p.z);
+            floor.value = p.level;
+            cx = p.x; cz = p.z; scale = zoom;
+            hover = undefined;
+            field('pointer').textContent = '';
+            draw();
+        }
+
+        function fit(parts) {
+            const points = parts.flatMap(leg => [[leg.start.x, leg.start.z], ...leg.points,
+                ...(leg.landing && here(leg.landing) ? [[leg.landing.x, leg.landing.z]] : [])]);
+            if (!points.length) return centre(target);
+            const xs = points.map(p => p[0]), zs = points.map(p => p[1]);
+            const x = Math.min(...xs), z = Math.min(...zs);
+            const dx = Math.max(...xs) - x, dz = Math.max(...zs) - z;
+            centre({ x: x + dx / 2, z: z + dz / 2, level: parts[0].start.level },
+                Math.min(10, (canvas.clientWidth - 72) / (dx || 1), (canvas.clientHeight - 72) / (dz || 1)));
+        }
+
+        function result(kind, title, message = '') {
+            status.dataset.status = kind;
+            status.textContent = title;
+            field('message').textContent = message;
+            field('route').hidden = !legs.length;
+            field('needs').hidden = true;
+            apply.disabled = !['ready', 'requirements', 'unknown', 'unrouted'].includes(kind);
+            field('refresh').disabled = !target || kind === 'loading';
+            destination.disabled = !target;
+            destination.textContent = target ? coords(target) : 'Select a tile';
+            origin.textContent = view.bot + (from ? ' · ' + coords(from) : ' · No live position');
+            origin.disabled = !from;
+            draw();
+        }
+
+        const endpoint = () => '/bots/activity?view=travel-route&bot=' + encodeURIComponent(view.bot);
+        async function select(tile) {
+            if (!atlas || !view || status.dataset.status === 'opening') return;
+            check?.abort();
+            const current = check = new AbortController();
+            target = tile;
+            legs = [];
+            map.querySelector('.map-info').scrollTop = 0;
+            if (tile.x < 1792 || tile.x >= 3648 || tile.z < 1280 || tile.z >= 10368) {
+                result('invalid', 'Invalid destination', 'Outside the mapped area.');
+                return;
+            }
+            result('loading', 'Checking tile and route…');
+            try {
+                const data = await request(endpoint() + '&' + new URLSearchParams(tile), undefined, current.signal);
+                if (current.signal.aborted || !map.open) return;
+                from = data.from;
+                legs = data.legs ?? [];
+                const titles = { invalid: 'Invalid destination', ready: 'Valid tile · Route found',
+                    requirements: 'Valid tile · Requirements missing', unknown: 'Valid tile · Route unknown',
+                    unrouted: 'Valid tile · Route unconfirmed' };
+                result(data.status, titles[data.status], data.message ?? (data.needs.length
+                    ? 'For the route shown' : 'No missing requirements found.'));
+                field('needs').replaceChildren(...(data.needs ?? []).map(text => {
+                    const li = document.createElement('li');
+                    li.textContent = text;
+                    return li;
+                }));
+                field('needs').hidden = !data.needs?.length;
+                field('legs').replaceChildren(...legs.map(leg => {
+                    const li = document.createElement('li');
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.textContent = leg.via ?? 'Walk to destination';
+                    button.onclick = () => { centre(leg.start); fit([leg]); };
+                    li.append(button);
+                    return li;
+                }));
+                const visible = legs.filter(leg => here(leg.start));
+                if (visible.some(leg => leg.points.some(([x, z]) => screenX(x) < 12 || screenY(z) < 12 ||
+                    screenX(x) > canvas.clientWidth - 12 || screenY(z) > canvas.clientHeight - 12))) fit(visible);
+            } catch (error) {
+                if (!current.signal.aborted) result('error', 'Could not check destination', error.message);
+            }
+        }
+
+
+        function pan(x, z) {
+            const [min, max] = bounds[region.value];
+            cx = clamp(x, 1792, 3647);
+            cz = clamp(z, min, max);
+            draw();
+        }
+
+        function zoom(factor, x = canvas.clientWidth / 2, y = canvas.clientHeight / 2) {
+            const next = clamp(scale * factor, .25, 32);
+            const shift = 1 / scale - 1 / next;
+            scale = next;
+            pan(cx + (x - canvas.clientWidth / 2) * shift, cz - (y - canvas.clientHeight / 2) * shift);
+        }
+
+        canvas.addEventListener('wheel', event => {
+            event.preventDefault();
+            zoom(event.deltaY < 0 ? 1.35 : 1 / 1.35, event.offsetX, event.offsetY);
+        }, { passive: false });
+        canvas.onpointerdown = e => {
+            if (e.button !== 0 || !e.isPrimary || !atlas || !view || status.dataset.status === 'opening') return;
+            canvas.setPointerCapture(e.pointerId);
+            drag = { id: e.pointerId, x: e.clientX, y: e.clientY, cx, cz };
+        };
+        canvas.onpointermove = e => {
+            if (!e.isPrimary) return;
+            if (drag?.id === e.pointerId) {
+                const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+                if (Math.hypot(dx, dy) > 4) drag.moved = true;
+                if (drag.moved) pan(drag.cx - dx / scale, drag.cz + dy / scale);
+            }
+            hover = lookup(e.offsetX, e.offsetY);
+            field('pointer').textContent = coords(hover);
+            draw();
+        };
+        canvas.onpointerup = e => {
+            if (drag?.id !== e.pointerId) return;
+            if (!drag.moved) select(lookup(e.offsetX, e.offsetY));
+            drag = undefined;
+        };
+        canvas.onlostpointercapture = () => { drag = undefined; };
+        canvas.onpointerleave = () => { hover = undefined; field('pointer').textContent = ''; draw(); };
+        canvas.onkeydown = e => {
+            if (e.key === 'Enter') { e.preventDefault(); return select(hover ?? lookup(canvas.clientWidth / 2, canvas.clientHeight / 2)); }
+            const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+            if (!delta) return;
+            e.preventDefault();
+            const p = hover ?? lookup(canvas.clientWidth / 2, canvas.clientHeight / 2);
+            pan(p.x + delta[0], p.z + delta[1]);
+            hover = lookup(canvas.clientWidth / 2, canvas.clientHeight / 2);
+            field('pointer').textContent = coords(hover);
+            draw();
+        };
+        field('plus').onclick = () => zoom(1.6);
+        field('minus').onclick = () => zoom(1 / 1.6);
+        field('fit').onclick = () => fit(legs.filter(leg => here(leg.start)));
+        field('refresh').onclick = () => select(target);
+        field('close').onclick = () => map.close();
+        origin.onclick = () => centre(from, Math.max(scale, 3));
+        destination.onclick = () => centre(target, Math.max(scale, 6));
+        floor.onchange = () => centre({ x: cx, z: cz, level: Number(floor.value) });
+        region.onchange = () => {
+            const [min, max] = bounds[region.value];
+            const focus = [target, from].find(p => p && band(p.z) === region.value);
+            centre(focus ?? { x: 2752, z: (min + max) / 2, level: 0 }, focus ? 3 : Math.max(.25, canvas.clientWidth / 1856));
+        };
+        new ResizeObserver(draw).observe(canvas);
+        apply.onclick = () => {
+            if (!target || view !== commandView || view.writing || commandComposer.hidden || commandAction.value !== 'travel') return;
+            commandTravelBank.value = '';
+            commandTravelX.value = target.x;
+            commandTravelY.value = target.z;
+            commandTravelFloor.value = target.level;
+            commandActionChanged();
+            map.close();
+        };
+        map.onclose = () => {
+            active?.abort();
+            check?.abort();
+            for (const [id, entry] of images) releaseSheet(id, entry);
+            view = drag = hover = undefined;
+        };
+        commandDialog.addEventListener('close', () => map.close());
+        document.querySelector('#command-open-map').onclick = async () => {
+            const load = active = new AbortController();
+            view = commandView;
+            from = target = undefined;
+            legs = [];
+            result('opening', 'Loading map…');
+            map.showModal();
+            try {
+                const [world, location] = await Promise.all([
+                    atlas ?? request('/bots/activity?view=travel-map', undefined, load.signal),
+                    request(endpoint(), undefined, load.signal),
+                ]);
+                if (load.signal.aborted || view !== commandView) return;
+                if (!world.sheets) throw Error('Map update in progress. Reopen the map to try again.');
+                if (!atlas) prepareMap(world);
+                from = location.from;
+                const x = commandTravelX.valueAsNumber, z = commandTravelY.valueAsNumber;
+                if (Number.isInteger(x) && Number.isInteger(z)) {
+                    const level = commandTravelBank.value ? 0 : Number(commandTravelFloor.value || from?.level || 0);
+                    centre({ x, z, level });
+                    result('idle', 'Checking tile…');
+                    await select({ x, z, level });
+                } else {
+                    centre(from ?? { x: 3222, z: 3218, level: 0 }, from ? 3 : .8);
+                    result('idle', 'Select a destination', from ? 'Click a tile to check the route.' : 'No live position. You can still check tiles.');
+                }
+            } catch (error) {
+                if (!load.signal.aborted) result('error', 'Map unavailable', error.message);
+            }
+        };
+    }
+    installTravelPicker();
+
+
     commandTravelBank.addEventListener('change', () => {
         if (commandTravelBank.value) {
             const [x, y] = commandTravelBank.value.split(',');

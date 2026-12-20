@@ -9,6 +9,8 @@ export { nextRequirement, type RequirementSource, type RequirementPath } from '.
 export { resolveProductionGoal, planProductionBatch, planSteelGathering, productionLevels, productionOutput,
     type Product, type ProductionPlan, type ProductionRequirement, type ProductionBatch } from './production';
 export { miningResources, type MiningResource } from './mining-resources';
+import { dispatchObstacle } from './obstacle';
+import { dispatchNpc } from './npc-reach';
 import { auditAction, auditDispatch, auditEnabled, auditEvent, auditFeedback, auditFrame } from './audit-trace';
 import { StateReceiver, type StatePatch } from './state-stream';
 import { createCombatAudit } from './combat-audit';
@@ -18,8 +20,8 @@ import { MarketClient, type GEAvailability, type MarketItems, type MarketQuote, 
 export { MarketClient, GEUnavailableError } from './market';
 export type { GEAvailability, MarketItems, MarketQuote, MarketHistory, MarketSort, MarketDays, MarketItemsOptions, MarketItemOptions, MarketHistoryOptions } from './market';
 // Bot SDK - Standalone client for remote bot control
-// Low-level WebSocket API that maps 1:1 to the action protocol
-// Raw actions resolve when the browser validates/routes and dispatches them.
+// Low-level WebSocket API. NPC dispatch checks reach first. Recognized
+// crossings can retry and return a confirmed movement or landing.
 // Use BotActions when the caller needs observation of the resulting game effect.
 
 import type {
@@ -1145,6 +1147,7 @@ export class BotSDK {
     }
 
     private async dispatchAction(action: BotAction): Promise<ActionResult> {
+        const initial = this.getState();
         if (this.connectionState === 'reconnecting') {
             console.log(`[BotSDK] Waiting for reconnection before sending action: ${action.type}`);
             await this.waitForConnection();
@@ -1159,6 +1162,13 @@ export class BotSDK {
             if (!this.isConnected()) throw new Error(`Not connected (state: ${this.connectionState})`);
         }
 
+        if ('npcIndex' in action) return dispatchNpc(this, action, initial, () => this.sendPacket(action));
+        if (action.type === 'interactLoc' || action.type === 'useItemOnLoc')
+            return dispatchObstacle(this, action, initial, () => this.sendPacket(action));
+        return this.sendPacket(action);
+    }
+
+    private async sendPacket(action: BotAction): Promise<ActionResult> {
         const actionId = `act-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
         try {

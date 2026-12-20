@@ -15,6 +15,7 @@ test('an invalid candidate leaves every installed record unchanged', () => {
     expect(() => installToolkitTransports([{ ...ship,
         action: { kind: 'npc', npc: 381, npcOp: 1, then: 'land', choose: ['['] },
     }])).toThrow('Invalid toolkit transport');
+    expect(() => installToolkitTransports([{ ...ship, retryOnRespawn: true }])).toThrow('Invalid toolkit transport');
     expect(allTransports()).toBe(before);
 });
 

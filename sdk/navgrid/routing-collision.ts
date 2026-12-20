@@ -29,6 +29,14 @@ export function reachedLoc(level: number, fromX: number, fromZ: number, x: numbe
     return rsmod.reached(level, fromX, fromZ, x, z, width, height, 1, angle, shape, force);
 }
 
+/** Player approach triggers use sight to the target footprint. Standing under it never qualifies. */
+export function inNpcSight(level: number, x: number, z: number, tx: number, tz: number, size: number, range: number) {
+    const distance = Math.max(tx - x, tz - z, x - tx - size + 1, z - tz - size + 1);
+    if (distance <= 0 || distance > range) return false;
+    init();
+    return rsmod.hasLineOfSight(level, x, z, tx, tz, 1, 1, size, size, rsmod.CollisionFlag.PLAYER);
+}
+
 export function isTileWalkable(level: number, x: number, z: number): boolean {
     return !isFlagged(x, z, level, rsmod.CollisionFlag.WALK_BLOCKED);
 }

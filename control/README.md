@@ -143,7 +143,28 @@ sequence stays in view when switching tabs. Inventory's immediate **Eat** and
 Choose a bank deposit, bank withdrawal, trade, or **Travel to**.
 For travel, enter X and Y (world Z) and optionally choose a floor, or pick
 a ground-floor bank preset. Custom coordinates default to the bot's current
-floor. Fleet Desk can use known stairs, ladders, and portals. For a trip out
+floor. **Choose on map** opens the game map at the bot or the coordinates
+already in the form. Fleet Desk serves the [RS World](https://maxbittker.github.io/rs-world/)
+map rendered from the revision 289 cache. Turn on **Place names** to add
+town and bank labels. See the [map build guide](world-map/README.md) for
+the source revision and regeneration steps.
+
+Drag to pan, zoom with the wheel or +/−, or use **Jump
+to…** for a town or bank. Select a tile by clicking or using the arrow keys
+and Enter. Choose the region and floor separately for underground or upstairs
+destinations.
+
+The picker checks the exact tile. A valid tile can still lack a confirmed
+route. Gold lines show walking, dashed lines show crossings, and the steps
+let you inspect each region or floor. The preview uses the current position
+and carried gear with the last observed skill levels and quest journal.
+If a route requires preparation, the checklist applies to the displayed
+route. **Recheck route** refreshes those readings. An offline bot can still
+have a tile selected. **Use coordinates** copies X, world Z and the floor
+into the draft. Sending the command still requires review. Travel plans
+again at execution, including after any earlier actions in the queue.
+
+Fleet Desk can use known stairs, ladders, and portals. For a trip out
 of the rune essence mine, the planner routes to a reachable portal, confirms
 one of the five return areas, and replans from the observed tile. Fleet Desk
 verifies arrival on the exact tile and floor

@@ -582,6 +582,23 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
         const after = requestedAfter && /^\d{13}$/.test(requestedAfter) ? Number(requestedAfter) : undefined;
         return Response.json(await snapshot(after, searchParams.get('fresh') === '1'));
     }
+    if (pathname === '/internal/travel-state' && request.method === 'GET') {
+        // The web service authenticates the picker. Keep item and journal
+        // data on the private socket, and never take control of the client.
+        const name = searchParams.get('bot');
+        const profile = name && await botProfile(name);
+        if (!profile) return Response.json({ error: 'Bot profile not found.' }, { status: 404 });
+        const report = await botDiagnostics(profile.name) as {
+            reading?: { game?: { availability: string; player?: { x: number; z: number; plane: number } } };
+        } | null;
+        const game = report?.reading?.game;
+        const player = game?.availability === 'live' && game.player;
+        if (!player || ![player.x, player.z, player.plane].every(Number.isSafeInteger)) return Response.json({ from: null });
+        const from = { x: player.x, z: player.z, level: player.plane };
+        if (!searchParams.has('gear')) return Response.json({ from });
+        const [pack, worn, stats] = await Promise.all([inventory(profile), equipment(profile), recordStats(profile.name)]);
+        return Response.json({ from, pack, worn, levels: stats.skills?.levels, journal: stats.journal?.progress });
+    }
     if (pathname === '/internal/audit-access') {
         if (request.method === 'POST') return sessions.handle(request, 'login', { programmatic: true });
         if (request.method !== 'GET') return new Response(null, { status: 405 });

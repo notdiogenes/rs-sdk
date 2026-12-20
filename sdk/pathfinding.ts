@@ -1,3 +1,4 @@
+import { projectileFlags } from './navgrid/collision-tables';
 // Local pathfinding using bundled collision data
 import * as rsmod from '../server/vendor/rsmod-pathfinder';
 import { CollisionType, CollisionFlag } from '../server/vendor/rsmod-pathfinder';
@@ -81,8 +82,9 @@ export function initPathfinding(): void {
     }
 
     // Set collision flags for tiles that have them (includes wall flags)
+    const sight = projectileFlags();
     for (const [level, x, z, flags] of data.tiles) {
-        rsmod.__set(x, z, level, flags);
+        rsmod.__set(x, z, level, flags | sight(level, x, z));
         // Track which zones have at least one collision tile (likely land, not ocean)
         populatedZones.add(`${level},${x & ~7},${z & ~7}`);
     }

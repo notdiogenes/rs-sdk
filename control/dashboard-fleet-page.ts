@@ -500,6 +500,10 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
         <div id="command-travel-fields" hidden>
           <label>Bank preset <select id="command-travel-bank" disabled><option value="">Custom coordinates</option>${[...travelBankPresets]
               .sort((a, b) => a.name.localeCompare(b.name)).map(({ name, x, z }) => `<option value="${x},${z}">${escape(name)}</option>`).join('')}</select></label>
+          <button type="button" id="command-open-map" aria-haspopup="dialog" aria-controls="travel-map">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg>
+            Choose on map
+          </button>
           <div class="command-coordinates">
             <label>X <input id="command-travel-x" type="number" min="0" max="${maxTileCoordinate}" step="1" required disabled></label>
             <label>Y (world Z) <input id="command-travel-y" type="number" min="0" max="${maxTileCoordinate}" step="1" required disabled></label>
@@ -533,6 +537,43 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
         </div>
       </div>
     </form>
+  </div>
+</dialog>
+<dialog id="travel-map" aria-labelledby="travel-map-title">
+  <div class="map-toolbar">
+    <h2 id="travel-map-title">Choose destination</h2>
+    <label class="map-names"><input type="checkbox" id="map-names"> Place names</label>
+    <select id="map-place" aria-label="Jump to a place"><option value="">Jump to…</option></select>
+    <select id="map-region" aria-label="Map region"><option value="surface">Surface</option><option value="underground">Underground</option><option value="other">Other areas</option></select>
+    <select id="map-floor" aria-label="Map floor"><option value="0">Floor 0</option><option value="1">Floor 1</option><option value="2">Floor 2</option><option value="3">Floor 3</option></select>
+    <button type="button" id="map-close" autofocus>Close</button>
+  </div>
+  <div class="map-layout">
+    <div class="map-view">
+      <canvas id="map-canvas" tabindex="0" aria-label="World map. Drag to pan, scroll to zoom, click to select. Use arrow keys to move and Enter to select."></canvas>
+      <div class="map-zoom"><button type="button" id="map-plus" aria-label="Zoom in">+</button><button type="button" id="map-minus" aria-label="Zoom out">−</button></div>
+      <button type="button" id="map-image-state" hidden>Loading map…</button>
+      <output id="map-pointer" aria-live="off"></output>
+    </div>
+    <div class="map-info">
+      <div class="map-positions">
+        <button type="button" id="map-origin" disabled title="Centre on bot"></button>
+        <button type="button" id="map-destination" disabled title="Centre on destination">Select a tile</button>
+      </div>
+      <div role="status" aria-live="polite">
+        <strong id="map-status">Loading map…</strong>
+        <p id="map-message"></p>
+        <ul id="map-needs" hidden></ul>
+      </div>
+      <div id="map-route" hidden><div class="map-route-heading"><strong>Route</strong><button type="button" id="map-fit">Fit route</button></div>
+        <ol id="map-legs"></ol>
+      </div>
+      <p class="map-help">Drag to pan. Zoom in to pick an exact tile. Select a route step to see it on the map.</p>
+    </div>
+  </div>
+  <div class="map-footer">
+    <button type="button" id="map-refresh" disabled>Recheck route</button>
+    <button type="button" id="map-apply" class="workspace-primary" disabled>Use coordinates</button>
   </div>
 </dialog>
 <dialog id="command-history" aria-labelledby="command-history-title"><div class="dialog-body">
