@@ -701,3 +701,19 @@ Start bank for steel, target 1. Bag empty. Bank 1 × item 440, 2 × item 453. Fi
 [I02](../test-reports/I02.md) · [Run 89651308732138](../evidence/load-89651308732138.json) · Seed `125734238594866` · 96.65 s
 
 Start bank for steel, target 1. Bag empty. Bank 2 × item 453. Fixture group/mode `contention`. load at tick 208; checks handoff-1, source-equipped, acquisition, required-items. Reloaded bag 1 × item 440, 2 × item 453, bank empty. Fault proof `{"I02":{"id":1265,"carried":0,"equipped":1,"banked":0,"source":"equipped"}}`.
+
+## [#216](https://github.com/notdiogenes/rs-sdk/issues/216) · 2026-12-19 · Mould acquisition and restart
+
+Verify one mould and one steel bar after reload at Falador East. Both targeted load fixtures passed on [b4d1006d](https://github.com/notdiogenes/rs-sdk/commit/b4d1006db33657ad0fa142b438b20b789b7d6d9a), [41b2456a](https://github.com/notdiogenes/rs-sdk/commit/41b2456a451a1684d2c2b766626e4df802541441) and [3d665c0c](https://github.com/notdiogenes/rs-sdk/commit/3d665c0c443050d7ee4237254626ac5000b5f013) with zero fresh passes. The [controller](../../../../tasks/falador-steel-cannonballs.ts) requested the missing mould before the furnace. The [replay records](../evidence/resolver-3d665c0c.json) retain the six replay results and separate restart evidence. All five stages and ten pairs need a recheck following the shared Mining and supply changes.
+
+### Delivery with notes
+
+With one set of notes and no mould during delivery, the [replacement case](../test-reports/I02.md) required a free replacement. The controller talked to NPC 209, brought back the mould and banked the notes. The saved backpack contained both requested items.
+
+### Completed quest
+
+With one coin after the quest, the [shop case](../test-reports/I02.md) required a purchase. The controller spent that coin with NPC 209. The bank was empty after reload and both items were in the bag.
+
+### Earlier quest journal
+
+The [restart case](../test-reports/R02.md) checked whether the [quest controller](../../../../tasks/quests/dwarf-cannon.ts) would repeat the railing report after logout. It selected watchtower on the second request. Rechecking the bank required a return trip from the quest area to Falador East. Further quest progression remains open.

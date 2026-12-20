@@ -21,3 +21,20 @@ Each result links to the campaign checksums, fixture inputs, observed actions an
 - [A01](A01.md) covers missing effects and rejected dispatches.
 - [C01](C01.md) covers death and kit replacement.
 - [S01](S01.md) covers production across trips and the completed-account rerun.
+
+## [#216](https://github.com/notdiogenes/rs-sdk/issues/216) · Shared prerequisites
+
+Use the [project setup](../README.md) in a packed checkout of [3d665c0c](https://github.com/notdiogenes/rs-sdk/commit/3d665c0c443050d7ee4237254626ac5000b5f013). The [Mining](../stage-reports/resolver-mining.md), [Smithing](../stage-reports/resolver-smithing.md) and [load](../stage-reports/load.md) reports cover [supply recovery](I02.md) and [journal resume](R02.md). The [replay records](../evidence/resolver-3d665c0c.json) include checksums and outcomes. Run these commands from the repository root. Each load replay should verify one fixture with zero fresh gate passes. The journal probe deliberately stops twice at the watchtower phase.
+
+```sh
+project=control/bench/projects/falador-steel-cannonballs
+for case_name in fresh-mining tool-loss smithing-start; do
+    python3 "$project/resolver_probe.py" "$case_name" || exit 1
+done
+python3 "$project/mould_resume.py" || exit 1
+runs=$(mktemp -d)
+for seed in 11090461084878 81237077989307; do
+    python3 control/bench/script-project/main.py run "$project/suite.json" load "$runs/$seed" \
+        --engine . --seed 216 --fixture-seed "$seed" || exit 1
+done
+```
