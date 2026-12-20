@@ -542,6 +542,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
 <dialog id="travel-map" aria-labelledby="travel-map-title">
   <div class="map-toolbar">
     <h2 id="travel-map-title">Choose destination</h2>
+    <label class="map-names"><input type="checkbox" id="map-names"> Place names</label>
     <select id="map-place" aria-label="Jump to a place"><option value="">Jump to…</option></select>
     <select id="map-region" aria-label="Map region"><option value="surface">Surface</option><option value="underground">Underground</option><option value="other">Other areas</option></select>
     <select id="map-floor" aria-label="Map floor"><option value="0">Floor 0</option><option value="1">Floor 1</option><option value="2">Floor 2</option><option value="3">Floor 3</option></select>
@@ -551,6 +552,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <div class="map-view">
       <canvas id="map-canvas" tabindex="0" aria-label="World map. Drag to pan, scroll to zoom, click to select. Use arrow keys to move and Enter to select."></canvas>
       <div class="map-zoom"><button type="button" id="map-plus" aria-label="Zoom in">+</button><button type="button" id="map-minus" aria-label="Zoom out">−</button></div>
+      <button type="button" id="map-image-state" hidden>Loading map…</button>
       <output id="map-pointer" aria-live="off"></output>
     </div>
     <div class="map-info">

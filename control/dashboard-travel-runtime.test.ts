@@ -50,6 +50,33 @@ test('travel map and route are authenticated, read-only and validate the bot and
     expect(await (await call('travel-route&bot=A%20Scout')).json()).toEqual({ from: tile(3166, 3222) });
 });
 
+test('RS World sheets cover surface, underground and upper floors with a matching overview', async () => {
+    const { call } = fixture();
+    const index = await call('travel-map');
+    const { sheets } = JSON.parse(gunzipSync(await index.arrayBuffer()).toString()) as {
+        sheets: { level: number; x: number; z: number; size: number; id: string }[];
+    };
+    for (const position of [tile(3011, 3355), tile(3152, 9578), tile(3222, 3218, 2)]) {
+        for (const size of [256, 1024]) {
+            const matches = sheets.filter(sheet => sheet.size === size && sheet.level === position.level &&
+                sheet.x === Math.floor(position.x / size) * size && sheet.z === Math.floor(position.z / size) * size);
+            expect(matches).toHaveLength(1);
+            const path = 'travel-map&sheet=' + matches[0]!.id;
+            expect((await call(path, 'GET', false)).status).toBe(401);
+            const image = await call(path);
+            expect(image.headers.get('Content-Type')).toBe('image/webp');
+            expect(image.headers.get('Cache-Control')).toContain('private');
+            const data = Buffer.from(await image.arrayBuffer());
+            expect(data.toString('ascii', 8, 16)).toBe('WEBPVP8L');
+            expect(data.readUInt32LE(4) + 8).toBe(data.length);
+            // VP8L encodes width and height minus one in two 14-bit fields.
+            const dimensions = data.readUInt32LE(21);
+            expect([dimensions & 16383, (dimensions >>> 14) & 16383]).toEqual([1023, 1023]);
+        }
+    }
+    expect((await call('travel-map&sheet=../dashboard-web.ts')).status).toBe(404);
+});
+
 test('bridge flags move the playable deck down one floor without creating floors from roof flags', () => {
     const layers = readMapSquare('==== MAP ====\n0 3 4: o6 f1 u48\n1 3 4: o35 f2\n2 3 4: f24\n==== LOC ====\n0 3 4: 11 10');
     expect(layers.map(layer => layer[4 * 64 + 3])).toEqual([35, 0, 0, 0]);
@@ -60,7 +87,7 @@ test('the game map distinguishes ocean, off-map space and a mapped bank', async 
     const response = await call('travel-map');
     const atlas = JSON.parse(gunzipSync(await response.arrayBuffer()).toString());
     expect(atlas.labels).toContainEqual(expect.objectContaining({ name: 'Lumbridge', x: 3239, z: 3233 }));
-    expect(atlas.layers.some(([level, x, z]: number[]) => level === 0 && x === 49 && z === 149)).toBe(true);
+    expect(atlas.sheets).toContainEqual(expect.objectContaining({ level: 0, x: 3072, z: 9472, size: 256 }));
     expect(await preview(2700, 3000)).toMatchObject({ status: 'invalid', message: 'Water or lava blocks this tile.' });
     expect(await preview(3222, 8100)).toMatchObject({ status: 'invalid' });
     expect(await preview(3222, 3218, 3)).toMatchObject({ status: 'invalid' });

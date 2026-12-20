@@ -9,7 +9,7 @@ import { loadQuestCatalog, type QuestColumn } from './dashboard-quests';
 import { readTaskActivity } from './dashboard-task-activity';
 import type { LastActivity } from './dashboard-last-activity';
 import { dashboardSessions } from './dashboard-session';
-import { travelAtlas } from './dashboard-travel-map';
+import { worldMapImages } from './dashboard-travel-map';
 import { previewTravel, type TravelReading } from './dashboard-travel-route';
 import { inBounds } from '../sdk/navgrid/format';
 import { dashboardWorkerRestart } from './dashboard-worker-restart';
@@ -195,7 +195,15 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
                     if (!session) return jsonError('Sign in to preview travel.', 401);
                     const headers = { ...noStore, 'Set-Cookie': session };
                     if (view === 'travel-map') {
-                        const { bytes } = await travelAtlas();
+                        const { bytes, images } = await worldMapImages();
+                        const id = searchParams.get('sheet');
+                        if (id !== null) {
+                            const image = images.get(id);
+                            if (!image) return jsonError('Unknown map image.', 404);
+                            return new Response(image, { headers: {
+                                'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=31536000, immutable',
+                            } });
+                        }
                         return new Response(bytes, { headers: { ...headers, 'Content-Type': 'application/json', 'Content-Encoding': 'gzip' } });
                     }
                     const bot = searchParams.get('bot');

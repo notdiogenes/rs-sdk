@@ -144,7 +144,12 @@ Choose a bank deposit, bank withdrawal, trade, or **Travel to**.
 For travel, enter X and Y (world Z) and optionally choose a floor, or pick
 a ground-floor bank preset. Custom coordinates default to the bot's current
 floor. **Choose on map** opens the game map at the bot or the coordinates
-already in the form. Drag to pan, zoom with the wheel or +/−, or use **Jump
+already in the form. Fleet Desk serves the [RS World](https://maxbittker.github.io/rs-world/)
+map rendered from the revision 289 cache. Turn on **Place names** to add
+town and bank labels. See the [map build guide](world-map/README.md) for
+the source revision and regeneration steps.
+
+Drag to pan, zoom with the wheel or +/−, or use **Jump
 to…** for a town or bank. Select a tile by clicking or using the arrow keys
 and Enter. Choose the region and floor separately for underground or upstairs
 destinations.

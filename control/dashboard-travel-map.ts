@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { readFile, readdir } from 'node:fs/promises';
 import { gzip, gunzipSync } from 'node:zlib';
 import { promisify } from 'node:util';
 import { cellClearance, decodeNavgrid, NAVGRID_PATH } from '../sdk/navgrid/format';
@@ -10,8 +11,7 @@ const area = 64 * 64;
 const water = new Set([6, 7, 19]); // One-based overlay IDs in the game maps.
 const blocked = 128;
 
-// The game stores 64 × 64 squares in local X/Z order. Keep the floor ID
-// for colour, with a separate high bit for collision shading at close zoom.
+// Terrain and collision remain authoritative even when a map icon covers the tile.
 export function readMapSquare(source: string) {
     const floors = Array.from({ length: 4 }, () => new Uint8Array(area));
     const bridges = new Uint8Array(area);
@@ -38,7 +38,6 @@ export function readMapSquare(source: string) {
 async function loadAtlas() {
     const grid = decodeNavgrid(gunzipSync(await readFile(NAVGRID_PATH)));
     const squares = new Map<string, Uint8Array[]>();
-    const layers: [number, number, number, string][] = [];
     // Read each game file once, yielding between squares. The web process
     // never needs to load the planner's full collision world or build a graph.
     for (const { mx, mz } of grid.dir) {
@@ -56,14 +55,8 @@ async function loadAtlas() {
         for (let i = 0; i < area; i++) {
             if (cells[i] && !cellClearance(grid.cells[slot * area + i]!)) cells[i] = cells[i]! | blocked;
         }
-        layers.push([level, mx, mz, Buffer.from(cells).toString('base64')]);
     });
-    const names = await readFile(new URL('labels.txt', maps), 'utf8');
-    const labels = [...names.matchAll(/^=(.+),(\d+),(\d+),(\d+)/gm)].map(([, name, x, z, size]) =>
-        ({ name: name!.replaceAll('/', ' '), x: Number(x), z: Number(z), size: Number(size) }));
-    const bytes = await promisify(gzip)(JSON.stringify({ layers, labels, banks: travelBankPresets }));
     return {
-        bytes,
         terrain({ level, x, z }: TravelTile) {
             const tile = squares.get((x >> 6) + ',' + (z >> 6))?.[level]?.[(z & 63) * 64 + (x & 63)] ?? 0;
             if (!tile) return 'No mapped floor here.';
@@ -76,4 +69,44 @@ async function loadAtlas() {
 let loading: ReturnType<typeof loadAtlas> | undefined;
 export function travelAtlas() {
     return loading ??= loadAtlas().catch(error => { loading = undefined; throw error; });
+}
+
+// The map index is tiny. Decode only the visible WebP sheets in the browser.
+// Content IDs double as cache keys and never become filesystem paths.
+function unpackSheets(pack: Buffer, images: Map<string, Buffer>) {
+    const end = pack.indexOf(10);
+    const index: { level: number; x: number; z: number; size: number; length: number }[] =
+        JSON.parse(pack.toString('utf8', 0, end));
+    let offset = end + 1;
+    const sheets = index.map(({ length, ...position }) => {
+        const image = pack.subarray(offset, offset + length);
+        offset += length;
+        if (image.length !== length || image.toString('ascii', 8, 12) !== 'WEBP') throw Error('Invalid world map image');
+        const id = createHash('sha256').update(image).digest('hex').slice(0, 24);
+        images.set(id, image);
+        return { ...position, id };
+    });
+    if (offset !== pack.length) throw Error('Invalid world map index');
+    return sheets;
+}
+
+async function loadImages() {
+    const directory = new URL('./world-map/', import.meta.url);
+    const packs = (await readdir(directory)).filter(name => name.endsWith('.bin')).sort();
+    if (!packs.length) throw Error('Missing world map images');
+    const images = new Map<string, Buffer>();
+    const sheets = [];
+    for (const name of packs) {
+        sheets.push(...unpackSheets(await readFile(new URL(name, directory)), images));
+    }
+    const names = await readFile(new URL('labels.txt', maps), 'utf8');
+    const labels = [...names.matchAll(/^=(.+),(\d+),(\d+),(\d+)/gm)].map(([, name, x, z, size]) =>
+        ({ name: name!.replaceAll('/', ' '), x: Number(x), z: Number(z), size: Number(size) }));
+    const bytes = await promisify(gzip)(JSON.stringify({ sheets, labels, banks: travelBankPresets }));
+    return { bytes, images };
+}
+
+let packed: ReturnType<typeof loadImages> | undefined;
+export function worldMapImages() {
+    return packed ??= loadImages().catch(error => { packed = undefined; throw error; });
 }

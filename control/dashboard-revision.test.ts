@@ -27,6 +27,8 @@ function rolloutFixture(run: (fixture: {
             if (file.isFile()) symlinkSync(join(import.meta.dir, file.name), join(source, file.name));
         }
         symlinkSync(join(import.meta.dir, '../server'), join(directory, 'server'));
+        mkdirSync(join(source, 'world-map'));
+        writeFileSync(join(source, 'world-map', 'overview.bin'), 'original map');
         for (const path of ['sdk', 'sdk/navgrid']) {
             const original = join(import.meta.dir, '..', path);
             const copy = join(directory, path);
@@ -102,6 +104,11 @@ test('only process-owner changes match the worker restart condition after activa
         ]) update(path);
         expect(worker('changed')).toBe(1);
         expect(web('changed')).toBe(1);
+
+        update('world-map/overview.bin');
+        expect(web('changed')).toBe(0);
+        expect(worker('changed')).toBe(1);
+        expect(web('record')).toBe(0);
 
         update('dashboard-web.ts');
         expect(web('changed')).toBe(0);

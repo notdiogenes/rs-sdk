@@ -4974,38 +4974,74 @@
             z: Math.round(cz - (y - canvas.clientHeight / 2) / scale), level: Number(floor.value),
         });
 
-        // Game floor IDs (flo.pack + 1). Render a square once at native tile
-        // resolution and retain its pixels across pans, zooms and later opens.
-        const palette = new Map();
-        function colour(code) {
-            if (palette.has(code)) return palette.get(code);
-            const id = code & 127;
-            const rgb = id === 0 ? 0 :
-                [6, 7, 39, 41].includes(id) ? 0x225069 : id === 19 ? 0xbb5731 :
-                [10, 11, 34, 44].includes(id) ? 0xb2a78b : [14, 15, 16, 17].includes(id) ? 0xa68a5f :
-                [48, 49, 50, 51, 52, 29, 93, 99, 100].includes(id) ? 0x608357 :
-                [53, 54, 103].includes(id) ? 0x465e4b : [58, 59, 60, 30, 33].includes(id) ? 0xc4d2d0 :
-                [61, 62, 68, 76, 77, 78, 21, 25].includes(id) ? 0xc8ad74 :
-                [5, 35, 45].includes(id) ? 0x97734b : [42, 43, 37, 72].includes(id) ? 0x242724 :
-                id >= 63 && id <= 71 ? 0x765e43 : id <= 4 || id >= 55 && id <= 57 ? 0x77766e : 0x917f65;
-            const shade = code & 128 && ![6, 7, 19].includes(id) ? 0.54 : 1;
-            const rgba = [(rgb >> 16) * shade, ((rgb >> 8) & 255) * shade, (rgb & 255) * shade, id ? 255 : 0];
-            palette.set(code, rgba);
-            return rgba;
+        const images = new Map();
+        const imageState = field('image-state');
+        const names = field('names');
+        names.onchange = draw;
+
+        async function loadSheet(id, entry) {
+            const signal = AbortSignal.any([entry.controller.signal, AbortSignal.timeout(15000)]);
+            try {
+                const response = await fetch('/bots/activity?view=travel-map&sheet=' + id, { signal });
+                if (!response.ok) throw Error('Map image unavailable');
+                const image = await createImageBitmap(await response.blob());
+                if (images.get(id) !== entry) return image.close();
+                entry.image = image;
+            } catch {
+                if (images.get(id) !== entry) return;
+                entry.failed = true;
+            }
+            draw();
         }
 
-        function raster(square) {
-            if (square.image) return square.image;
-            const image = document.createElement('canvas');
-            image.width = image.height = 64;
-            const context = image.getContext('2d');
-            const data = context.createImageData(64, 64);
-            const raw = atob(square[3]);
-            for (let i = 0; i < raw.length; i++) {
-                data.data.set(colour(raw.charCodeAt(i)), (i ^ 4032) * 4);
+        function releaseSheet(id, entry) {
+            images.delete(id);
+            entry.controller.abort();
+            entry.image?.close();
+        }
+
+        imageState.onclick = () => {
+            for (const [id, entry] of images) if (entry.failed) releaseSheet(id, entry);
+            draw();
+        };
+
+        function drawSheets(w, h, dpr) {
+            const size = scale <= 1 ? 1024 : 256;
+            const [south, north] = bounds[region.value];
+            let loading = false, failed = false;
+            const visible = new Set();
+            const align = v => Math.round(v * dpr) / dpr;
+            ctx.imageSmoothingEnabled = scale * dpr < 1024 / size;
+            ctx.imageSmoothingQuality = 'high';
+            for (const sheet of atlas.sheets) {
+                if (sheet.level !== Number(floor.value) || sheet.size !== size) continue;
+                if (sheet.z + size <= south || sheet.z > north) continue;
+                // A sheet is anchored at the southwest corner. Its top row is north.
+                // Round shared edges once in device pixels to avoid seams at fractional zoom.
+                const left = align(screenX(sheet.x - .5)), top = align(screenY(sheet.z + size - .5));
+                const right = align(screenX(sheet.x + size - .5)), bottom = align(screenY(sheet.z - .5));
+                if (left >= w || top >= h || right <= 0 || bottom <= 0) continue;
+                const id = sheet.id;
+                visible.add(id);
+                let entry = images.get(id);
+                if (!entry) {
+                    entry = { controller: new AbortController() };
+                    images.set(id, entry);
+                    loadSheet(id, entry);
+                }
+                if (entry.image) ctx.drawImage(entry.image, left, top, right - left, bottom - top);
+                else if (entry.failed) failed = true;
+                else loading = true;
             }
-            context.putImageData(data, 0, 0);
-            return square.image = image;
+            // Retain nearby images across short pans. HTTP caching covers revisits.
+            for (const [id, entry] of images) {
+                if (!visible.has(id) && (!entry.image || images.size > 12)) releaseSheet(id, entry);
+            }
+            imageState.hidden = !failed && !loading;
+            if (imageState.hidden) return;
+            imageState.disabled = !failed;
+            const message = failed ? 'Map incomplete · Retry' : 'Loading map…';
+            if (imageState.textContent !== message) imageState.textContent = message;
         }
 
         function marker(p, fill, diamond) {
@@ -5030,16 +5066,9 @@
             if (canvas.width !== Math.round(w * dpr)) canvas.width = Math.round(w * dpr);
             if (canvas.height !== Math.round(h * dpr)) canvas.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.fillStyle = region.value === 'surface' && floor.value === '0' ? '#204b64' : '#182122';
+            ctx.fillStyle = '#000';
             ctx.fillRect(0, 0, w, h);
-            ctx.imageSmoothingEnabled = scale < 1;
-            for (const square of atlas.layers) {
-                const [level, mx, mz] = square;
-                if (level !== Number(floor.value) || band(mz * 64) !== region.value) continue;
-                const left = screenX(mx * 64 - .5), top = screenY(mz * 64 + 63.5);
-                if (left > w || top > h || left + 64 * scale < 0 || top + 64 * scale < 0) continue;
-                ctx.drawImage(raster(square), left, top, 64 * scale, 64 * scale);
-            }
+            drawSheets(w, h, dpr);
             if (scale >= 10) {
                 ctx.beginPath();
                 for (let x = screenX(Math.floor(cx) - .5) % scale; x < w; x += scale) {
@@ -5050,7 +5079,7 @@
                 }
                 ctx.strokeStyle = '#1118'; ctx.lineWidth = .7; ctx.stroke();
             }
-            if (floor.value === '0') drawLabels(w, h);
+            if (names.checked && floor.value === '0') drawLabels(w, h);
             drawRoute();
             marker(from, '#72daf9');
             marker(target, status.dataset.status === 'invalid' ? '#ff715c' : '#ffca65', true);
@@ -5292,6 +5321,7 @@
         map.onclose = () => {
             active?.abort();
             check?.abort();
+            for (const [id, entry] of images) releaseSheet(id, entry);
             view = drag = hover = undefined;
         };
         commandDialog.addEventListener('close', () => map.close());
@@ -5308,6 +5338,7 @@
                     request(endpoint(), undefined, load.signal),
                 ]);
                 if (load.signal.aborted || view !== commandView) return;
+                if (!world.sheets) throw Error('Map update in progress. Reopen the map to try again.');
                 if (!atlas) prepareMap(world);
                 from = location.from;
                 const x = commandTravelX.valueAsNumber, z = commandTravelY.valueAsNumber;
@@ -5317,7 +5348,7 @@
                     result('idle', 'Checking tile…');
                     await select({ x, z, level });
                 } else {
-                    centre(from ?? { x: 3222, z: 3218, level: 0 }, from ? 2 : .8);
+                    centre(from ?? { x: 3222, z: 3218, level: 0 }, from ? 3 : .8);
                     result('idle', 'Select a destination', from ? 'Click a tile to check the route.' : 'No live position. You can still check tiles.');
                 }
             } catch (error) {
