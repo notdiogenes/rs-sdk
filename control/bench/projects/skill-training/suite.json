@@ -10,7 +10,9 @@
     "control/dashboard-task-catalog.ts",
     "server/content/pack/obj.pack",
     "control/bench/projects/bronze-dragon-slayer/suite.json",
-    "control/bench/projects/slay-otherworldly-beings/suite.json"
+    "control/bench/projects/slay-otherworldly-beings/suite.json",
+    "server/content/scripts/skill_runecraft/configs/runecraft.dbrow",
+    "server/content/scripts/drop tables/scripts/wizard.rs2"
   ],
   "checksumFiles": [
     "sdk/training-supplies.ts",
@@ -19,7 +21,15 @@
     "control/dashboard-task-catalog.ts",
     "control/tasks/activity-providers.ts",
     "control/tasks/skill-training.ts",
-    "control/tasks/training-supplies.ts"
+    "control/tasks/training-supplies.ts",
+    "sdk/strike-runes.ts",
+    "sdk/npc-reach.ts",
+    "control/tasks/strike-runes.ts",
+    "control/tasks/supply-requirements.ts",
+    "control/tasks/craft-body-runes.ts",
+    "control/tasks/mine-resources.ts",
+    "control/tasks/quests/rune-mysteries.ts",
+    "control/tasks/quests/shared.ts"
   ],
   "itemFallbacks": [
     {
@@ -72,8 +82,8 @@
       "itemId": 556,
       "item": "Air rune",
       "count": 1,
-      "resolver": "training-supplies",
-      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "resolver": "strike-runes",
+      "limits": "Use existing stock first. No automatic rune purchases.",
       "handoff": "Observe Air rune before use",
       "sourceCoverage": "behavior",
       "sources": [
@@ -85,11 +95,18 @@
           "case": "item-556-bank"
         },
         {
-          "id": "aubury",
-          "behavior": "aubury",
-          "requires": "aubury coin-funded shop",
+          "id": "altar",
+          "behavior": "altar",
+          "requires": "Air talisman and rune essence",
           "fault": "Remove carried and higher ranked sources for Air rune",
-          "case": "item-556-aubury"
+          "case": "item-556-altar"
+        },
+        {
+          "id": "wizard",
+          "behavior": "wizard",
+          "requires": "Wizard drop when the Air talisman is missing",
+          "fault": "Remove carried and higher ranked sources for Air rune",
+          "case": "item-556-wizard"
         }
       ]
     },
@@ -98,8 +115,8 @@
       "itemId": 558,
       "item": "Mind rune",
       "count": 1,
-      "resolver": "training-supplies",
-      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "resolver": "strike-runes",
+      "limits": "Use existing stock first. No automatic rune purchases.",
       "handoff": "Observe Mind rune before use",
       "sourceCoverage": "behavior",
       "sources": [
@@ -111,37 +128,96 @@
           "case": "item-558-bank"
         },
         {
-          "id": "aubury",
-          "behavior": "aubury",
-          "requires": "aubury coin-funded shop",
+          "id": "altar",
+          "behavior": "altar",
+          "requires": "Runecraft 2, Mind talisman and rune essence",
           "fault": "Remove carried and higher ranked sources for Mind rune",
-          "case": "item-558-aubury"
+          "case": "item-558-altar"
+        },
+        {
+          "id": "wizard",
+          "behavior": "wizard",
+          "requires": "Wizard drop when Mind crafting is unavailable",
+          "fault": "Remove carried and higher ranked sources for Mind rune",
+          "case": "item-558-wizard"
         }
       ]
     },
     {
       "cohort": "magic",
-      "itemId": 995,
-      "item": "Coins",
+      "itemId": 1436,
+      "item": "Rune essence",
       "count": 1,
-      "resolver": "training-supplies",
-      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
-      "handoff": "Observe Coins before use",
+      "resolver": "strike-runes",
+      "limits": "Use existing stock first. No automatic rune purchases.",
+      "handoff": "Observe Rune essence before use",
       "sourceCoverage": "behavior",
       "sources": [
         {
           "id": "bank",
           "behavior": "bank",
-          "requires": "Available Coins stock",
-          "fault": "Remove carried and higher ranked sources for Coins",
-          "case": "item-995-bank"
+          "requires": "Available Rune essence stock",
+          "fault": "Remove carried and higher ranked sources for Rune essence",
+          "case": "item-1436-bank"
         },
         {
-          "id": "funding",
-          "behavior": "funding",
-          "requires": "funding coin-supply using observed shop price",
-          "fault": "Remove carried and higher ranked sources for Coins",
-          "case": "item-995-funding"
+          "id": "mine",
+          "behavior": "mine",
+          "requires": "Rune Mysteries and an eligible pickaxe. Use the shared essence miner and its pickaxe sources.",
+          "fault": "Remove carried and higher ranked sources for Rune essence",
+          "case": "item-1436-mine"
+        }
+      ]
+    },
+    {
+      "cohort": "magic",
+      "itemId": 1438,
+      "item": "Air talisman",
+      "count": 1,
+      "resolver": "strike-runes",
+      "limits": "Use existing stock first. No automatic rune purchases.",
+      "handoff": "Observe Air talisman before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Air talisman stock",
+          "fault": "Remove carried and higher ranked sources for Air talisman",
+          "case": "item-1438-bank"
+        },
+        {
+          "id": "quest",
+          "behavior": "quest",
+          "requires": "Rune Mysteries completion reward before first mining trip",
+          "fault": "Remove carried and higher ranked sources for Air talisman",
+          "case": "item-1438-quest"
+        }
+      ]
+    },
+    {
+      "cohort": "magic",
+      "itemId": 1448,
+      "item": "Mind talisman",
+      "count": 1,
+      "resolver": "strike-runes",
+      "limits": "Use existing stock first. No automatic rune purchases.",
+      "handoff": "Observe Mind talisman before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Mind talisman stock",
+          "fault": "Remove carried and higher ranked sources for Mind talisman",
+          "case": "item-1448-bank"
+        },
+        {
+          "id": "wizard",
+          "behavior": "wizard",
+          "requires": "Wizard drop before the first Mind rune appears",
+          "fault": "Remove carried and higher ranked sources for Mind talisman",
+          "case": "item-1448-wizard"
         }
       ]
     },
@@ -834,14 +910,29 @@
           ]
         },
         {
-          "id": "item-556-aubury",
+          "id": "item-556-altar",
           "outcome": "pass",
           "fixture": null,
           "scenarios": [
             "I02"
           ],
           "checks": [
-            "source-aubury",
+            "source-altar",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-556-wizard",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-wizard",
             "required-items"
           ],
           "reloadChecks": [
@@ -864,14 +955,14 @@
           ]
         },
         {
-          "id": "item-558-aubury",
+          "id": "item-558-altar",
           "outcome": "pass",
           "fixture": null,
           "scenarios": [
             "I02"
           ],
           "checks": [
-            "source-aubury",
+            "source-altar",
             "required-items"
           ],
           "reloadChecks": [
@@ -879,7 +970,22 @@
           ]
         },
         {
-          "id": "item-995-bank",
+          "id": "item-558-wizard",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-wizard",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1436-bank",
           "outcome": "pass",
           "fixture": null,
           "scenarios": [
@@ -894,14 +1000,74 @@
           ]
         },
         {
-          "id": "item-995-funding",
+          "id": "item-1436-mine",
           "outcome": "pass",
           "fixture": null,
           "scenarios": [
             "I02"
           ],
           "checks": [
-            "source-funding",
+            "source-mine",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1438-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1438-quest",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-quest",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1448-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1448-wizard",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-wizard",
             "required-items"
           ],
           "reloadChecks": [

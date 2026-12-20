@@ -4,6 +4,7 @@ export { planQuestPoints, type QuestSource, type RoutePolicy, type RouteCost } f
 export { planBronzeLoad, bronzeBar, bronzeOres, type BronzeMode } from './bronze';
 export { selectMiningPickaxe, eligibleMiningPickaxes, carriedMiningPickaxe, miningPickaxes } from './mining-tools';
 export { resolveItemRequirements, coinRequirement, type SupplyGoal, type ItemRequirement, type ItemPlan, type ItemAcquisition } from './item-requirements';
+export { nextStrikeStep, strikeRunes, runeEssence, runeMysteriesJournal, type StrikeRune, type StrikeStep } from './strike-runes';
 export { nextGuamStep, slayerTrainer, trainingItems } from './training-supplies';
 export { createActivityResolver, type ActivityRequirement, type ActivityProvider, type ActivityStep } from './activity-requirements';
 export { nextRequirement, type RequirementSource, type RequirementPath } from './requirements';

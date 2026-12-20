@@ -122,3 +122,11 @@ test('Heroes stage releases affect just the Heroes controller', () => {
     expect(activityAffected('heroes-quest', paths)).toBe(true);
     expect(activityAffected('shield-of-arrav', paths)).toBe(false);
 });
+
+test('Magic follows its essence, quest and altar dependencies', () => {
+    for (const path of ['mining-routes.ts', 'tasks/mine-resources.ts', 'tasks/craft-body-runes.ts',
+        'tasks/quests/rune-mysteries.ts', 'tasks/quests/wizards-tower.ts']) {
+        expect(activityAffected('train-magic', ['control/' + path])).toBeTrue();
+        expect(activityAffected('train-prayer', ['control/' + path])).toBeFalse();
+    }
+});

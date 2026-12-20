@@ -42,7 +42,7 @@ export const finishContract = {
 export type Finish = FinishCondition & { version?: typeof finishContract.version; anyOf?: FinishCondition[] };
 
 export type Requirement = ActivityRequirement<TrainingSkill>;
-export type PrerequisiteProvider = 'mining' | 'smithing' | 'dwarf-cannon' | 'druidic-ritual' | 'skill';
+export type PrerequisiteProvider = 'mining' | 'smithing' | 'dwarf-cannon' | 'druidic-ritual' | 'rune-mysteries' | 'skill';
 
 type CheckboxOption = 'banking' | 'finishOnEssenceExhausted' | 'arravBlackArm' | 'rangedTraining' | 'tickManipulation';
 type ActivityOption = { id: CheckboxOption; type: 'checkbox'; label: string }
@@ -227,7 +227,7 @@ function skillTrainer(skill: 'Prayer' | 'Magic' | 'Herblore' | 'Firemaking' | 'S
 
 export const activityCatalog = {
     'train-prayer': skillTrainer('Prayer', 'Train Prayer by burying bones', 'Uses regular and big bones, then collects bones from cows.'),
-    'train-magic': skillTrainer('Magic', 'Train Magic with Wind Strike', 'Uses air and mind runes against chickens in Lumbridge.'),
+    'train-magic': skillTrainer('Magic', 'Train Magic with Wind Strike', 'Uses stored runes, mines essence and crafts Air and Mind runes for Wind Strike. Wizards can supply missing runes or a Mind talisman.'),
     'train-firemaking': skillTrainer('Firemaking', 'Train Firemaking with logs', 'Uses a tinderbox and ordinary logs in Lumbridge.'),
     'train-herblore': skillTrainer('Herblore', 'Train Herblore with guam', 'Requires Druidic Ritual. Uses stored guam, vials of water and eyes of newt.'),
     'train-slayer': skillTrainer('Slayer', 'Train Slayer on assigned monsters', 'Requires an enchanted gem and an assignment for bronze dragons or otherworldly beings. Start otherworldly beings in Zanaris.'),
@@ -315,7 +315,7 @@ export const activityCatalog = {
         verification: 'verified',
     },
     'rune-mysteries': {
-        label: 'Rune Mysteries', category: 'Quests', usage: 'once', script: 'quests/rune-mysteries.ts', journal: 7335,
+        label: 'Rune Mysteries', category: 'Quests', usage: 'once', script: 'quests/rune-mysteries.ts', provider: 'rune-mysteries', journal: 7335,
         verification: 'verified',
     },
     'witchs-potion': {

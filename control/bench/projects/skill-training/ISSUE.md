@@ -7,7 +7,7 @@ The issue’s first section is the current handoff. See [PR #218](https://github
 | Checkpoint | Local observation | Repeat and return pairs |
 | --- | --- | --- |
 | [Prayer](stage-reports/prayer.md) | Banked big bones | prayer → prayer and prayer → return pending |
-| [Magic](stage-reports/magic.md) | Wind Strike | magic → magic and magic → return pending |
+| [Magic](stage-reports/magic.md) | [Mining, both altars and Wizard fallback](test-reports/I02.md) | magic → magic and magic → return pending |
 | [Firemaking](stage-reports/firemaking.md) | Ordinary logs | firemaking → firemaking and firemaking → return pending |
 | [Herblore](stage-reports/herblore.md) | Attack potion | herblore → herblore and herblore → return pending |
 | [Slayer](stage-reports/slayer.md) | Otherworldly Beings | slayer → slayer and slayer → return pending |
@@ -18,4 +18,4 @@ The issue’s first section is the current handoff. See [PR #218](https://github
 
 - [Herblore](../../../../sdk/training-supplies.ts) can use stored unfinished potions, identify guam and buy eyes of newt. With insufficient stock it still needs guam and a vial of water.
 - [Slayer](../../../tasks/training-supplies.ts) needs an enchanted gem and an existing supported assignment. Start Otherworldly Beings in Zanaris. The other registered assignment is Bronze Dragons.
-- The [clean controls](test-reports/clean.md) exercised the five level changes. The suite’s fallback, interruption and pair cases remain open. The replay adapter accepts only the five isolated clean controls. Integration and deployment remain pending.
+- The [clean controls](test-reports/clean.md) exercised the five level changes. Full qualification of fallback, interruption and pair cases remains open. The replay adapter accepts only the five isolated clean controls. Integration and deployment remain pending.

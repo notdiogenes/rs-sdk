@@ -1,0 +1,727 @@
+{
+  "tickMs": 100,
+  "runs": {
+    "mine": {
+      "entry": "mineResources:2",
+      "seed": {
+        "position": {
+          "x": 3253,
+          "z": 3420,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 99,
+          "Strength": 99,
+          "Defence": 99,
+          "Hitpoints": 99,
+          "Runecraft": 1,
+          "Magic": 1
+        },
+        "inventory": [
+          {
+            "id": 1265,
+            "count": 1
+          }
+        ],
+        "bank": [],
+        "varps": {
+          "63": 6
+        }
+      },
+      "events": [
+        {
+          "name": "mining-essence-exited",
+          "kind": "milestone"
+        },
+        {
+          "name": "mining-bank-target-confirmed",
+          "kind": "milestone",
+          "target": 2,
+          "banked": 2
+        },
+        {
+          "name": "script-finish",
+          "kind": "milestone",
+          "outcome": "complete",
+          "elapsedMs": 26629
+        }
+      ],
+      "reloaded": {
+        "skills": [
+          {
+            "name": "Magic",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Mining",
+            "level": 3,
+            "baseLevel": 3,
+            "experience": 250
+          },
+          {
+            "name": "Runecraft",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          }
+        ],
+        "inventory": [
+          [
+            "Bronze pickaxe",
+            1
+          ]
+        ],
+        "x": 3252,
+        "z": 3420
+      }
+    },
+    "mind": {
+      "entry": "craftRuneBatch:mind",
+      "seed": {
+        "position": {
+          "x": 2980,
+          "z": 3511,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 99,
+          "Strength": 99,
+          "Defence": 99,
+          "Hitpoints": 99,
+          "Runecraft": 2,
+          "Magic": 1
+        },
+        "inventory": [
+          {
+            "id": 1448,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 1
+          }
+        ],
+        "bank": [],
+        "varps": {
+          "63": 6
+        }
+      },
+      "events": [
+        {
+          "name": "runecraft-batch-confirmed",
+          "kind": "milestone",
+          "rune": "Mind",
+          "essenceUsed": 2,
+          "runesCrafted": 2,
+          "xpGained": 275,
+          "level": 4
+        },
+        {
+          "name": "script-finish",
+          "kind": "milestone",
+          "outcome": "complete",
+          "elapsedMs": 7238
+        }
+      ],
+      "reloaded": {
+        "skills": [
+          {
+            "name": "Magic",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Mining",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Runecraft",
+            "level": 4,
+            "baseLevel": 4,
+            "experience": 355
+          }
+        ],
+        "inventory": [
+          [
+            "Mind talisman",
+            1
+          ],
+          [
+            "Mind rune",
+            2
+          ]
+        ],
+        "x": 2980,
+        "z": 3511
+      }
+    },
+    "drop": {
+      "entry": "train-magic:2",
+      "seed": {
+        "position": {
+          "x": 3092,
+          "z": 3243,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 99,
+          "Strength": 99,
+          "Defence": 99,
+          "Hitpoints": 99,
+          "Runecraft": 2,
+          "Magic": 1
+        },
+        "inventory": [
+          {
+            "id": 556,
+            "count": 1
+          }
+        ],
+        "bank": [
+          {
+            "id": 1436,
+            "count": 4
+          }
+        ],
+        "varps": {
+          "63": 6
+        }
+      },
+      "events": [
+        {
+          "name": "strike-rune-source",
+          "kind": "drops",
+          "rune": "mind"
+        },
+        {
+          "name": "pickupItem",
+          "kind": "action",
+          "outcome": "dispatched",
+          "message": "Picking up item 558",
+          "elapsedMs": 21,
+          "itemId": 558
+        },
+        {
+          "name": "training-effect",
+          "kind": "check",
+          "before": 0,
+          "after": 237
+        },
+        {
+          "name": "script-finish",
+          "kind": "milestone",
+          "outcome": "complete",
+          "elapsedMs": 80062
+        }
+      ],
+      "reloaded": {
+        "skills": [
+          {
+            "name": "Magic",
+            "level": 3,
+            "baseLevel": 3,
+            "experience": 237
+          },
+          {
+            "name": "Mining",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Runecraft",
+            "level": 2,
+            "baseLevel": 2,
+            "experience": 80
+          }
+        ],
+        "inventory": [
+          [
+            "Mind rune",
+            4
+          ]
+        ],
+        "x": 3232,
+        "z": 3296
+      }
+    },
+    "chain": {
+      "entry": "train-magic:2",
+      "seed": {
+        "position": {
+          "x": 3253,
+          "z": 3420,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 99,
+          "Strength": 99,
+          "Defence": 99,
+          "Hitpoints": 99,
+          "Runecraft": 1,
+          "Magic": 1
+        },
+        "inventory": [
+          {
+            "id": 1265,
+            "count": 1
+          }
+        ],
+        "bank": [
+          {
+            "id": 1438,
+            "count": 1
+          },
+          {
+            "id": 1448,
+            "count": 1
+          }
+        ],
+        "varps": {
+          "63": 6
+        }
+      },
+      "events": [
+        {
+          "name": "strike-rune-source",
+          "kind": "mine",
+          "target": 26
+        },
+        {
+          "name": "mining-essence-exited",
+          "kind": "milestone"
+        },
+        {
+          "name": "mining-bank-target-confirmed",
+          "kind": "milestone",
+          "target": 26,
+          "banked": 26
+        },
+        {
+          "name": "strike-rune-source",
+          "kind": "craft",
+          "rune": "air",
+          "essence": 13
+        },
+        {
+          "name": "runecraft-batch-confirmed",
+          "kind": "milestone",
+          "rune": "Air",
+          "essenceUsed": 13,
+          "runesCrafted": 13,
+          "xpGained": 1625,
+          "level": 13
+        },
+        {
+          "name": "strike-rune-source",
+          "kind": "craft",
+          "rune": "mind",
+          "essence": 13
+        },
+        {
+          "name": "runecraft-effect-unconfirmed",
+          "kind": "setback",
+          "effect": "Mind temple entry"
+        },
+        {
+          "name": "script-finish",
+          "kind": "failure",
+          "outcome": "failed",
+          "message": "The game did not confirm Mind temple entry.",
+          "elapsedMs": 208770
+        }
+      ]
+    },
+    "approach": {
+      "entry": "craftRuneBatch:mind",
+      "seed": {
+        "position": {
+          "x": 2978,
+          "z": 3504,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 99,
+          "Strength": 99,
+          "Defence": 99,
+          "Hitpoints": 99,
+          "Runecraft": 13,
+          "Magic": 1
+        },
+        "inventory": [
+          {
+            "id": 1448,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 1
+          }
+        ],
+        "bank": [],
+        "varps": {
+          "63": 6
+        }
+      },
+      "events": [
+        {
+          "name": "mind-ruins-warning",
+          "kind": "setback",
+          "modal": 1908
+        },
+        {
+          "name": "runecraft-batch-confirmed",
+          "kind": "milestone",
+          "rune": "Mind",
+          "essenceUsed": 13,
+          "runesCrafted": 13,
+          "xpGained": 1787,
+          "level": 20
+        },
+        {
+          "name": "script-finish",
+          "kind": "milestone",
+          "outcome": "complete",
+          "elapsedMs": 7393
+        }
+      ],
+      "reloaded": {
+        "skills": [
+          {
+            "name": "Magic",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Mining",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Runecraft",
+            "level": 20,
+            "baseLevel": 20,
+            "experience": 3258
+          }
+        ],
+        "inventory": [
+          [
+            "Mind talisman",
+            1
+          ],
+          [
+            "Mind rune",
+            13
+          ]
+        ],
+        "x": 2980,
+        "z": 3511
+      }
+    },
+    "retry": {
+      "entry": "train-magic:2",
+      "seed": {
+        "position": {
+          "x": 3011,
+          "z": 3355,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 99,
+          "Strength": 99,
+          "Defence": 99,
+          "Hitpoints": 99,
+          "Runecraft": 13,
+          "Magic": 1
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 556,
+            "count": 13
+          },
+          {
+            "id": 1448,
+            "count": 1
+          },
+          {
+            "id": 1436,
+            "count": 13
+          }
+        ],
+        "varps": {
+          "63": 6
+        }
+      },
+      "events": [
+        {
+          "name": "strike-rune-source",
+          "kind": "decision",
+          "plan": {
+            "kind": "craft",
+            "rune": "mind",
+            "essence": 13
+          }
+        },
+        {
+          "name": "mind-ruins-warning",
+          "kind": "setback",
+          "modal": 1908
+        },
+        {
+          "name": "runecraft-batch-confirmed",
+          "kind": "milestone",
+          "rune": "Mind",
+          "essenceUsed": 13,
+          "runesCrafted": 13,
+          "xpGained": 1787,
+          "level": 20
+        },
+        {
+          "name": "strike-rune-source",
+          "kind": "decision",
+          "plan": {
+            "kind": "ready"
+          }
+        },
+        {
+          "name": "training-effect",
+          "kind": "check",
+          "before": 0,
+          "after": 237
+        },
+        {
+          "name": "script-finish",
+          "kind": "milestone",
+          "outcome": "complete",
+          "elapsedMs": 60521
+        }
+      ],
+      "reloaded": {
+        "skills": [
+          {
+            "name": "Magic",
+            "level": 3,
+            "baseLevel": 3,
+            "experience": 237
+          },
+          {
+            "name": "Mining",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Runecraft",
+            "level": 20,
+            "baseLevel": 20,
+            "experience": 3258
+          }
+        ],
+        "inventory": [
+          [
+            "Mind talisman",
+            1
+          ],
+          [
+            "Mind rune",
+            12
+          ],
+          [
+            "Air rune",
+            12
+          ]
+        ],
+        "x": 3232,
+        "z": 3296
+      }
+    },
+    "dual": {
+      "entry": "train-magic:2",
+      "seed": {
+        "position": {
+          "x": 3092,
+          "z": 3243,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 99,
+          "Strength": 99,
+          "Defence": 99,
+          "Hitpoints": 99,
+          "Runecraft": 1,
+          "Magic": 1
+        },
+        "inventory": [],
+        "bank": [
+          {
+            "id": 1436,
+            "count": 2
+          },
+          {
+            "id": 1438,
+            "count": 1
+          },
+          {
+            "id": 1448,
+            "count": 1
+          }
+        ],
+        "varps": {
+          "63": 6
+        }
+      },
+      "events": [
+        {
+          "name": "strike-rune-source",
+          "kind": "decision",
+          "plan": {
+            "kind": "craft",
+            "rune": "air",
+            "essence": 1
+          }
+        },
+        {
+          "name": "runecraft-batch-confirmed",
+          "kind": "milestone",
+          "rune": "Air",
+          "essenceUsed": 1,
+          "runesCrafted": 1,
+          "xpGained": 125,
+          "level": 2
+        },
+        {
+          "name": "strike-rune-source",
+          "kind": "decision",
+          "plan": {
+            "kind": "craft",
+            "rune": "mind",
+            "essence": 1
+          }
+        },
+        {
+          "name": "mind-ruins-warning",
+          "kind": "setback",
+          "modal": 1908
+        },
+        {
+          "name": "runecraft-batch-confirmed",
+          "kind": "milestone",
+          "rune": "Mind",
+          "essenceUsed": 1,
+          "runesCrafted": 1,
+          "xpGained": 137,
+          "level": 4
+        },
+        {
+          "name": "strike-rune-source",
+          "kind": "decision",
+          "plan": {
+            "kind": "ready"
+          }
+        },
+        {
+          "name": "training-effect",
+          "kind": "check",
+          "before": 0,
+          "after": 237
+        },
+        {
+          "name": "script-finish",
+          "kind": "milestone",
+          "outcome": "complete",
+          "elapsedMs": 75146
+        }
+      ],
+      "reloaded": {
+        "skills": [
+          {
+            "name": "Magic",
+            "level": 3,
+            "baseLevel": 3,
+            "experience": 237
+          },
+          {
+            "name": "Mining",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Runecraft",
+            "level": 4,
+            "baseLevel": 4,
+            "experience": 262
+          }
+        ],
+        "inventory": [
+          [
+            "Mind talisman",
+            1
+          ]
+        ],
+        "x": 3233,
+        "z": 3297
+      }
+    }
+  }
+}

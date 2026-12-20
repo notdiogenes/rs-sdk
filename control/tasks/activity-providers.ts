@@ -3,6 +3,7 @@ import type { nextActivityRequirement } from '../activity-requirements';
 import type { Tile } from '../bank-locations';
 import { activity, type ActivityId, type PrerequisiteProvider } from '../dashboard-task-catalog';
 import { mineResources } from './mine-resources';
+import { runeMysteries } from './quests/rune-mysteries';
 import { druidicRitual } from './quests/druidic-ritual';
 import { trainSkill } from './skill-training';
 import { dwarfCannon } from './quests/dwarf-cannon';
@@ -19,6 +20,9 @@ const providers: Record<PrerequisiteProvider, Bind> = {
     skill({ task, finish }, _, checkpoint) {
         if (finish.type !== 'level' || !activity(task).trains?.includes(finish.skill)) return;
         return ctx => trainSkill(ctx, task, finish.skill, finish.level, checkpoint);
+    },
+    'rune-mysteries'({ finish }) {
+        if (finish.type === 'complete') return runeMysteries;
     },
     'druidic-ritual'({ finish }) {
         if (finish.type === 'complete') return druidicRitual;

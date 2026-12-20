@@ -16,6 +16,7 @@ import { openNearestQuestBank, prepareQuestStep, travel } from './quests/shared'
 import { buyShopSupply } from './shop-supply';
 import { slayBronzeDragons } from './slay-bronze-dragons';
 import { slayOtherworldlyBeings } from './slay-otherworldly-beings';
+import { createSupplyResolver } from './supply-requirements';
 import { trainCows } from './train-cows';
 import type { TaskCheckpoint } from './update-checkpoint';
 
@@ -107,14 +108,9 @@ export async function trainAdditionalSkill(ctx: ScriptContext, skill: Skill, lev
     let atPen = false;
     const rejected = new Map<number, number>();
     async function magic() {
-        if (!held(ids.air) || !held(ids.mind)) {
+        if (!atPen || !held(ids.air) || !held(ids.mind)) {
             atPen = false;
-            await prepareQuestStep(ctx, { bank: 'nearest', keep: /^(air rune|mind rune|coins)$/i,
-                withdraw: [{ id: ids.air, name: 'Air rune', count: 50 }, { id: ids.mind, name: 'Mind rune', count: 50 }] });
-            for (const itemId of [ids.air, ids.mind]) {
-                if (!held(itemId)) await buyShopSupply(ctx, { id: 'aubury-' + itemId, npc: /^aubury$/i, tile: [3253, 3402],
-                    itemId, stackable: true }, () => Math.max(0, 50 - held(itemId)), { fund });
-            }
+            await createSupplyResolver(ctx, { checkpoint }).ensureStrikeRunes();
         }
         if (!held(ids.air) || !held(ids.mind)) throw new Error('Wind Strike needs air and mind runes.');
         if (!atPen) {
