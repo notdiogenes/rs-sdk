@@ -7374,7 +7374,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (data.error) return data.error;
         if (data.manualControl || data.controlMode === 'agent') return 'Return to managed control first.';
         if (!p?.revision) return 'Create a plan first.';
-        if (p.routine || p.repeat) return 'Edit shared or repeating work in the individual plan.';
+        if (p.routine && (!data.routineLinks || !data.routines?.some(r => r.name === p.routine.name && r.revision === p.routine.revision))) {
+            return 'The linked routine changed. Reopen Group plan.';
+        }
+        if (p.repeat && step?.finish.type === 'forever') return 'Choose an activity with a finish condition for repeating work.';
         if (!['running', 'paused', 'complete'].includes(p.status)) return 'Review the blocked plan first.';
         const steps = [...p.steps.slice(0, mode === 'append' ? p.steps.length : p.index), step];
         if (steps.length > 12) return 'Remove earlier steps to stay within 12 activities.';
@@ -7419,6 +7422,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const step = activity.value ? defaultStep(activity.value) : null;
             if (step && sharedFinish) saveFinishRules(step, editableRules(step));
             const changes = [];
+            const copies = new Map();
             let blocked = false;
             for (const row of rows) {
                 const { name, plan } = row;
@@ -7434,6 +7438,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 const line = node('label', '', 'daily-line');
                 const detail = node('div');
                 detail.append(node('b', name + ' · ' + (plan?.status ?? 'No plan')));
+                if (plan?.repeat) detail.append(node('small', repeatLabel(plan.repeat)));
                 const queue = plan?.steps.slice(plan.index).map(s => labelFor(s.task)).join(' → ');
                 if (queue) detail.append(node(input.checked && step && mode.value === 'replace' ? 'del' : 'small', queue));
                 if (input.checked) {
@@ -7444,7 +7449,25 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     } else if (step) {
                         const result = node('strong', '→ ' + labelFor(step.task) + ' · ' + stepFinishLabel(step));
                         detail.append(result);
-                        changes.push({ name, payload, result });
+                        let copy;
+                        if (plan.routine) {
+                            // A shared routine can also belong to accounts outside this selection.
+                            const key = JSON.stringify([plan.routine, payload.steps, plan.repeat]);
+                            copy = copies.get(key);
+                            if (!copy) {
+                                const base = plan.routine.name.slice(0, 42) + ' · Group ';
+                                let index = 1;
+                                const taken = candidate => rows.some(r => r.routines?.some(item =>
+                                    item.name.toLowerCase() === candidate.toLowerCase())) ||
+                                    [...copies.values()].some(item => item.name.toLowerCase() === candidate.toLowerCase());
+                                while (taken(base + index)) index++;
+                                copy = { name: base + index, repeat: plan.repeat };
+                                copies.set(key, copy);
+                            }
+                            detail.append(node('small', 'Switch to a new copy · ' + copy.name +
+                                (plan.repeat ? ' · Repeat counters restart' : '') + '. The original stays unchanged.'));
+                        }
+                        changes.push({ name, payload, result, copy });
                     }
                 }
                 line.append(input, detail);
@@ -7457,10 +7480,16 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 dailyClose.disabled = true;
                 body.querySelectorAll('button,input,select').forEach(el => el.disabled = true);
                 let saved = 0;
-                for (const { name, payload, result } of changes) {
+                for (const { name, payload, result, copy } of changes) {
                     result.textContent = 'Saving…';
                     try {
-                        await request(planUrl(name), payload);
+                        if (copy) {
+                            copy.pending ??= request(planUrl(null), { action: 'save-routine', name: copy.name,
+                                expectedRoutineRevision: null, steps: payload.steps, repeat: copy.repeat });
+                            const { routine } = await copy.pending;
+                            await request(planUrl(name), { action: 'update', expectedRevision: payload.expectedRevision,
+                                routine: { name: routine.name, revision: routine.revision } });
+                        } else await request(planUrl(name), payload);
                         selectedPlans.delete(name);
                         result.textContent = 'Saved';
                         saved++;
