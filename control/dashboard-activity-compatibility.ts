@@ -73,6 +73,7 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (changed === 'falador-steel-plan.ts' || changed === 'falador-steel-cannonballs.ts') return faladorSteel.has(script);
         if (changed === 'activity-providers.ts' || changed === 'resolve-activity.ts') return faladorSteel.has(script);
         if (changed === 'quests/dragon-slayer.ts') return dragonScripts.has(script);
+        if (changed.startsWith('quests/heroes-quest')) return script === 'quests/heroes-quest.ts';
         if (scripts.has(changed)) return false;
         if (changed === 'chaos-druid-respawns.ts' || changed === 'chaos-druid-tower.ts') return script === 'kill-chaos-druids.ts';
         if (changed === 'bank-stock.ts') {

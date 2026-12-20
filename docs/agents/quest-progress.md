@@ -28,7 +28,7 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Goblin Diplomacy | Existing script | — | — | Listed | — |
 | Haunted Mine | Untracked | — | — | — | — |
 | Hazeel Cult | Untracked | — | — | — | — |
-| Hero's Quest | Untracked | — | — | — | — |
+| Hero's Quest | [Resolver integration](../../control/bench/projects/heroes-quest/resolver/README.md) | 5 handoff probes | Pending | Unverified | [#201](https://github.com/notdiogenes/rs-sdk/issues/201) · [#216](https://github.com/notdiogenes/rs-sdk/issues/216) |
 | Holy Grail | Untracked | — | — | — | — |
 | Horror from the Deep | Untracked | — | — | — | — |
 | Imp Catcher | Existing script | — | — | Verified | — |

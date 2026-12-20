@@ -26,6 +26,11 @@ def run(case):
                   'inventory': [{'id': 1265, 'count': 1}]}
         script = 'control/tasks/mine-resources.ts'
         env = {'RS_ACTIVITY': 'mine-copper-bank', 'RS_ACTIVITY_BANK_TARGET': '1'}
+    elif case == 'mining-ten':
+        config = {'position': {'x': 3253, 'z': 3420, 'level': 0}, 'skills': {'Mining': 1},
+                  'inventory': [{'id': 1265, 'count': 1}, {'id': 1623, 'count': 1}]}
+        script = 'control/tasks/mine-resources.ts'
+        env = {'RS_ACTIVITY': 'mine-copper-bank', 'RS_ACTIVITY_BANK_TARGET': '3'}
     elif case == 'tool-loss':
         config = {'position': {'x': 3253, 'z': 3420, 'level': 0}, 'skills': {'Mining': 1},
                   'inventory': [{'id': 1267, 'count': 1}], 'bank': [{'id': 1265, 'count': 1}]}
@@ -73,6 +78,10 @@ def run(case):
         if case == 'mining':
             require(any(s['name'] == 'Mining' and s['baseLevel'] > 1 for s in result['after']), 'No Mining level gain')
             require(bank[436] == 1 and bag[1265] == 1, 'Expected banked copper and a retained bronze pickaxe')
+        elif case == 'mining-ten':
+            require(any(s['name'] == 'Mining' and s['baseLevel'] >= 10 for s in result['after']), 'Mining below 10')
+            require(bank[436] == 3 and bank[1623] >= 1 and bag == {1265: 1}, 'Expected ore and gem banked, pick retained')
+            require(initial['player']['lifeId'] == game_life, 'Mining crossed lives')
         elif case == 'tool-loss':
             sequence = ['probe-dropped-pickaxe', 'mining-pickaxe-lost', 'mining-pickaxe-replaced']
             require([e['name'] for e in trace if e.get('name') in sequence] == sequence, 'Missing tool recovery')

@@ -13,7 +13,7 @@ import { activity, activityOptionsFor, finishContract, finishModesFor, initialSe
 
 export type { Finish } from './dashboard-task-catalog';
 export type Step = { task: ActivityId; finish: Finish; requirements: Requirement[]; options?: ActivityOptions; configurationVersion?: number };
-export type Work = { task: ActivityId; finish: Finish; inserted: boolean; reason?: string; options?: ActivityOptions };
+export type Work = { pointRoute?: { target: number; before: number; tasks: ActivityId[] }; task: ActivityId; finish: Finish; inserted: boolean; reason?: string; options?: ActivityOptions };
 export type VerifiedFinish = { condition: FinishCondition; observed: FinishObservation; source: string; items?: readonly number[] };
 export type FinishBaselines = Record<string, FinishObservation>;
 type StepDecision = { work: Work } | { completion: VerifiedFinish };
@@ -299,7 +299,8 @@ export function finished(work: Work, state: BotWorldState, elapsedMs: number) {
     return !!evaluateFinish(work, state, elapsedMs);
 }
 
-export function evaluateStep(saved: Step, state: BotWorldState, elapsedMs = 0, baselines?: FinishBaselines): StepDecision {
+export function evaluateStep(saved: Step, state: BotWorldState, elapsedMs = 0, baselines?: FinishBaselines, failed?: readonly ActivityId[],
+    resume?: Work['pointRoute']): StepDecision {
     const compatibility = checkStepCompatibility(saved);
     if (compatibility.status === 'review') throw new PlanConfigurationConflict(compatibility.reason);
     const { step } = compatibility;
@@ -315,12 +316,24 @@ export function evaluateStep(saved: Step, state: BotWorldState, elapsedMs = 0, b
     const completion = evaluateFinish(requested, state, elapsedMs, baselines, true);
     if (completion) return { completion };
 
+    const active = resume?.tasks[0];
+    if (active && state.questJournal?.[activity(active).journal!] === 'in-progress') {
+        return { work: { task: active, finish: { type: 'complete' }, inserted: true, pointRoute: resume,
+            reason: 'Resume ' + activity(active).label, options: activityOptionsFor(active, step.options) } };
+    }
     const meta = activity(step.task);
     const production = meta.production && finish.type === 'bank-stock'
         ? resolveProductionGoal(meta.production, finish.quantity, state)
         : undefined;
-    const fixed = production?.requirements ?? meta.requirements ?? [];
-    const prerequisite = nextActivityRequirement([...fixed, ...step.requirements], state, { reserveIron: production?.reserveIron });
+    const heroes = step.task === 'heroes-quest';
+    const joined = heroes && state.questJournal?.[7363] === 'in-progress';
+    const normalize = (name?: string) => name?.trim().replace(/_/g, ' ').toLowerCase();
+    const partner = normalize(step.options?.arravPartner);
+    if (heroes && !joined && (!partner || partner === normalize(player.name))) {
+        throw new Error('Heroes’ Quest requires an opposite-gang partner before starting prerequisite quests.');
+    }
+    const fixed = joined ? [] : production?.requirements ?? meta.requirements ?? [];
+    const prerequisite = nextActivityRequirement([...fixed, ...step.requirements], state, { reserveIron: production?.reserveIron, root: step.task, failed });
     if (!prerequisite) return { work: requested };
     let task = prerequisite.task;
     if (task === 'train-woodcutting' && activity(step.task).category === 'Woodcutting' &&

@@ -116,3 +116,9 @@ test('Falador follows changes to its inline providers across revisions', () => {
         expect(activityAffected('smelt-steel-falador', [path])).toBe(true);
     }
 });
+
+test('Heroes stage releases affect just the Heroes controller', () => {
+    const paths = ['control/tasks/quests/heroes-quest/gang-partner-sync.ts'];
+    expect(activityAffected('heroes-quest', paths)).toBe(true);
+    expect(activityAffected('shield-of-arrav', paths)).toBe(false);
+});

@@ -145,3 +145,17 @@ cd control/bench/projects/falador-steel-cannonballs
 python3 item_handoffs.py bronze
 python3 -c 'import resolver_probe, local_game; local_game.TICK_MS=100; resolver_probe.run("smithing-start")'
 ```
+
+## Resolver target handoffs
+
+Both diagnostics used local clients at 100 ms per tick with 99 Attack, Strength, Defence and Hitpoints.
+
+- [Mining](../evidence/mining-ten.json) started at level 1 with a bronze pickaxe and a gem. After reload, Mining was 12, the bank held three copper ore and the gem, and only the pickaxe remained in inventory.
+- [Final cannonball batch](../evidence/last-batch.json) requested 1,000 from 996 banked with one steel bar, one coin, no mould and Dwarf Cannon complete. The controller bought one mould, cast once and banked 1,000. The repeat inspected the bank and closed the interface without further purchases or production.
+
+Replay each checkpoint from this project directory.
+
+```sh
+python3 -c 'import resolver_probe, local_game; local_game.TICK_MS = 100; resolver_probe.run("mining-ten")'
+python3 mould_only.py --last-batch --tick-ms 100
+```

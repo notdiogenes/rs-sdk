@@ -233,6 +233,19 @@ export const activityCatalog = {
         label: 'Check Melzar’s Maze for dropped items', category: 'Setup', usage: 'once',
         script: 'quests/dragon-maze-recovery.ts',
     },
+    'heroes-quest': {
+        label: 'Heroes’ Quest', category: 'Quests', usage: 'once', script: 'quests/heroes-quest.ts', journal: 7363,
+        verification: 'unverified',
+        plannerNote: 'Run with an opposite-gang partner on the same Fleet Desk. Both players must select each other.',
+        options: [
+            { id: 'arravBlackArm', type: 'checkbox', label: 'Join the Black Arm Gang for Shield of Arrav' },
+            { id: 'arravPartner', type: 'player', label: 'Opposite-gang partner' },
+        ],
+        requirements: [
+            { type: 'quest', task: 'shield-of-arrav' }, { type: 'quest', task: 'lost-city' },
+            { type: 'quest', task: 'merlins-crystal' }, { type: 'quest', task: 'dragon-slayer' },
+        ],
+    },
     'dragon-slayer': {
         label: 'Dragon Slayer', category: 'Quests', usage: 'once', script: 'quests/dragon-slayer.ts', journal: 7383,
     },

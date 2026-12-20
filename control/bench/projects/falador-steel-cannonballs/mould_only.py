@@ -18,18 +18,25 @@ def skills(state):
             if s['name'] in ('Mining', 'Smithing')}
 
 
-def run():
+def run(last_batch=False):
     config = seed_config({'fixture': {'start': 'bank', 'product': 'cannonballs', 'inventory': {4: 1},
                                       'skills': {'Smithing': 1, 'Mining': 1}}})
+    if last_batch:
+        config = seed_config({'fixture': {'start': 'bank', 'product': 'cannonballs', 'varps': {'0': 11},
+                                          'bank': {2: 996, 2353: 1, 995: 1}}})
     directory = Path(tempfile.mkdtemp(prefix='mould-only-')).resolve()
     print(directory, flush=True)
     game = LocalGame(ROOT, ROOT, str(Path(shutil.which('bun')).resolve()), directory, None, 'ur' + secrets.token_hex(4))
-    env = {'RS_ACTIVITY_BANK_TARGET': '4'}
+    target = 1000 if last_batch else 4
+    env = {'RS_ACTIVITY_BANK_TARGET': str(target)}
     result = dict(seed=config, melee=MELEE, script=TASK, env=env, tickMs=local_game.TICK_MS, runs=[])
     with start_resolver(game, config) as initial:
         result.update(before=skills(initial), version=game.version)
-        require(saved(game.save) == ({4: 1}, {}, {}), 'Unexpected starting stock')
-        require(skills(initial) == {'Mining': [1, 0], 'Smithing': [1, 0]}, 'Unexpected levels')
+        if last_batch:
+            require(saved(game.save) == ({}, {}, {2: 996, 2353: 1, 995: 1}), 'Unexpected starting stock')
+        else:
+            require(saved(game.save) == ({4: 1}, {}, {}), 'Unexpected starting stock')
+            require(skills(initial) == {'Mining': [1, 0], 'Smithing': [1, 0]}, 'Unexpected levels')
         for log in ('task.log', 'repeat.log'):
             trial = dict(log=log, started=time.time())
             result['runs'].append(trial)
@@ -54,7 +61,26 @@ def run():
                          seconds=round(time.time() - trial['started'], 2))
             write(directory / 'result.json', result)
             print(log, trial['after'], bank, flush=True)
-            require(bank[2] == 4 and bank[4] == 1, 'Missing output or mould')
+            require(bank[2] == target and bank[4] == 1, 'Missing output or mould')
+    if last_batch:
+        from load_supplies import purchase, coins
+        first, repeat = result['runs']
+        require(first['bank'] == {2: 1000, 4: 1} and not first['bag'], 'Unexpected final stock')
+        trace = events(game)
+        receipt = purchase(trace, initial)
+        result['funding'] = coins(trace, 'bank', receipt['clickTick'])
+        result['receipt'] = receipt
+        actions = [e['action'] for e in trace if e.get('name') == 'falador-furnace' and e['kind'] == 'intent']
+        require(actions == ['cast'], 'Expected one cast from existing steel')
+        require(all(first[k] == repeat[k] for k in ('after', 'bag', 'worn', 'bank')), 'Repeat changed XP or stock')
+        forbidden = {'item-acquisition', 'production-prerequisite', 'falador-furnace', 'falador-deposit',
+                     'pickupItem', 'bankDeposit', 'bankWithdraw', 'useItemOnLoc', 'shopBuy'}
+        trace = events(game, 'repeat.log')
+        require(not any(e['name'] in forbidden or e.get('option') == 'Mine' for e in trace), 'Repeated work')
+        result['repeatActions'] = [e['name'] for e in trace if e['kind'] == 'action']
+        write(directory / 'result.json', result)
+        print('Verified last batch and repeat', flush=True)
+        return
     from mould_checks import verify
     verify(directory)
 
@@ -63,5 +89,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--tick-ms', type=int, choices=(100, local_game.TICK_MS), default=local_game.TICK_MS,
                         help='Use 100 to replay the accelerated diagnostic. Defaults to the standard bench clock.')
-    local_game.TICK_MS = parser.parse_args().tick_ms
-    run()
+    parser.add_argument('--last-batch', action='store_true', help='Check a 1,000 target from 996 with one bar and no mould.')
+    args = parser.parse_args()
+    local_game.TICK_MS = args.tick_ms
+    run(args.last_batch)

@@ -1,0 +1,95 @@
+{
+  "stage": "prepare",
+  "tickMs": 100,
+  "seed": {
+    "position": {
+      "x": 2903,
+      "z": 3509,
+      "level": 0
+    },
+    "varps": {
+      "14": 7,
+      "146": 10,
+      "147": 6,
+      "176": 10,
+      "144": 100,
+      "62": 6,
+      "32": 3,
+      "80": 4,
+      "226": 7,
+      "178": 3,
+      "273": 110,
+      "0": 11,
+      "29": 2,
+      "31": 100,
+      "63": 6,
+      "67": 3,
+      "122": 7,
+      "160": 2,
+      "179": 22,
+      "71": 4,
+      "165": 29,
+      "68": 16,
+      "314": 80,
+      "101": 55,
+      "188": 0
+    },
+    "bank": [],
+    "inventory": [],
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Fishing": 53,
+      "Cooking": 53,
+      "Herblore": 25,
+      "Mining": 50,
+      "Crafting": 31,
+      "Woodcutting": 36
+    }
+  },
+  "proof": {
+    "outcome": "pass",
+    "checks": {
+      "handoff-1": 31
+    },
+    "before": {
+      "journal": "not-started",
+      "points": 55,
+      "carried": [
+        0,
+        0,
+        0
+      ]
+    },
+    "events": [
+      {
+        "name": "heroes-preflight-result",
+        "tick": 31,
+        "step": "eligible",
+        "questPoints": 55
+      }
+    ],
+    "after": {
+      "journal": "not-started",
+      "points": 55,
+      "carried": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "reload": {
+    "saved-checkpoint": {
+      "journal": "not-started",
+      "points": 55,
+      "carried": [
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

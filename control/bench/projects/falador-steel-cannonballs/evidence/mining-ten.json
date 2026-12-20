@@ -1,0 +1,74 @@
+{
+  "case": "mining-ten",
+  "melee": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 99,
+    "Hitpoints": 99
+  },
+  "seed": {
+    "position": {
+      "x": 3253,
+      "z": 3420,
+      "level": 0
+    },
+    "skills": {
+      "Mining": 1,
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 1265,
+        "count": 1
+      },
+      {
+        "id": 1623,
+        "count": 1
+      }
+    ]
+  },
+  "version": {
+    "revision": 289
+  },
+  "bag": {
+    "1265": 1
+  },
+  "worn": {},
+  "bank": {
+    "1623": 1,
+    "436": 3
+  },
+  "providers": [],
+  "furnace": [],
+  "before": [
+    {
+      "name": "Smithing",
+      "level": 1,
+      "baseLevel": 1,
+      "experience": 0
+    },
+    {
+      "name": "Mining",
+      "level": 1,
+      "baseLevel": 1,
+      "experience": 0
+    }
+  ],
+  "after": [
+    {
+      "name": "Smithing",
+      "level": 1,
+      "baseLevel": 1,
+      "experience": 0
+    },
+    {
+      "name": "Mining",
+      "level": 12,
+      "baseLevel": 12,
+      "experience": 1312
+    }
+  ]
+}

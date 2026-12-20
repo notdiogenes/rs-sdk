@@ -1,0 +1,130 @@
+{
+  "seed": {
+    "position": {
+      "x": 3012,
+      "z": 3355,
+      "level": 0
+    },
+    "skills": {
+      "Smithing": 35,
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [],
+    "bank": [
+      {
+        "id": 2,
+        "count": 996
+      },
+      {
+        "id": 2353,
+        "count": 1
+      },
+      {
+        "id": 995,
+        "count": 1
+      }
+    ],
+    "equipment": [],
+    "varps": {
+      "0": 11
+    }
+  },
+  "melee": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 99,
+    "Hitpoints": 99
+  },
+  "script": "control/tasks/make-cannonballs-falador.ts",
+  "env": {
+    "RS_ACTIVITY_BANK_TARGET": "1000"
+  },
+  "tickMs": 100,
+  "runs": [
+    {
+      "log": "task.log",
+      "started": 1797776658.365407,
+      "exit": 0,
+      "auditSHA256": "0a5419f72488a661e044a20cbd752efa1fdc083bda853aa72171f69173ce6fda",
+      "bag": {},
+      "worn": {},
+      "bank": {
+        "2": 1000,
+        "4": 1
+      },
+      "saveSHA256": "34aeb1d9f24c39b8fe3f0fa627bdba8b3dee7e4ae0fe9c3402a1208457dc421d",
+      "after": {
+        "Smithing": [
+          36,
+          11784
+        ],
+        "Mining": [
+          1,
+          0
+        ]
+      },
+      "seconds": 44.99
+    },
+    {
+      "log": "repeat.log",
+      "started": 1797776703.3518696,
+      "exit": 0,
+      "auditSHA256": "9412e4dc86775d27514330104cb4a2b307cf9029cff3b2ea50275c0d9aab0082",
+      "bag": {},
+      "worn": {},
+      "bank": {
+        "2": 1000,
+        "4": 1
+      },
+      "saveSHA256": "e066fb4d02830f2b75abba6d969e91786e05cc9385c78e4d30c1b5726c392a64",
+      "after": {
+        "Smithing": [
+          36,
+          11784
+        ],
+        "Mining": [
+          1,
+          0
+        ]
+      },
+      "seconds": 5.89
+    }
+  ],
+  "before": {
+    "Smithing": [
+      35,
+      10847
+    ],
+    "Mining": [
+      1,
+      0
+    ]
+  },
+  "version": {
+    "revision": 289
+  },
+  "funding": {
+    "tick": 195,
+    "count": 1,
+    "transfer": {
+      "slot": 2,
+      "amount": 1
+    }
+  },
+  "receipt": {
+    "npc": 209,
+    "coinsSpent": 1,
+    "bought": 4,
+    "clickTick": 195,
+    "tick": 197,
+    "coinsAtShop": 1,
+    "quoteTick": 195
+  },
+  "repeatActions": [
+    "interactLoc",
+    "closeModal"
+  ]
+}
