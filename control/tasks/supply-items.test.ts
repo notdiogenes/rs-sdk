@@ -1,0 +1,163 @@
+import { expect, spyOn, test } from 'bun:test';
+import { resolveItemRequirements, resolveProductionGoal, type ItemRequirement } from '../../sdk/index';
+import type { BotWorldState } from '../../sdk/types';
+import type { ScriptContext } from '../../sdk/runner';
+import { advanceItemRequirements } from './item-providers';
+import * as supply from './supply-requirements';
+
+const iron = 440, coal = 453, mould = 4;
+const need = (itemId: number, quantity = 1, location: ItemRequirement['location'] = 'available') =>
+    ({ itemId, quantity, location });
+const stack = (id: number, count = 1) => ({ id, count, name: String(id), slot: 0, optionsWithIndex: [] });
+
+function fixture() {
+    const state = {
+        inGame: true, player: { lifeId: 1, hp: 99, isDead: false },
+        inventory: [], equipment: [], bank: { isOpen: true, items: [] }, questJournal: { 7356: 'complete' },
+        skills: ['Mining', 'Smithing', 'Attack', 'Strength', 'Defence', 'Hitpoints'].map(name =>
+            ({ name, level: 99, baseLevel: 99, experience: 0 })),
+    } as unknown as BotWorldState;
+    const ctx = {
+        sdk: { getState: () => state, getStateAge: () => 0 },
+        bot: {},
+    } as unknown as ScriptContext;
+    return { ctx, state };
+}
+
+test('a closed bank cannot justify mining or buying, even with stale bank rows', async () => {
+    const { state, ctx } = fixture();
+    state.bank.isOpen = false;
+    state.bank.items = [stack(mould)];
+    for (const item of [iron, coal, mould]) {
+        expect(await advanceItemRequirements(ctx, [need(item)])).toBe('inspect-bank');
+    }
+    state.inventory = [stack(mould)];
+    expect(await advanceItemRequirements(ctx, [need(mould)])).toBe('satisfied');
+    expect(await advanceItemRequirements(ctx, [need(mould, 1, 'bank')])).toBe('inspect-bank');
+});
+
+test('combined stock includes separate bag slots, while a bank target requires a verified transfer', async () => {
+    const { state, ctx } = fixture();
+    state.bank.items = [stack(coal, 2)];
+    state.inventory = [stack(coal), stack(coal)];
+    expect(await advanceItemRequirements(ctx, [need(coal, 4)])).toBe('satisfied');
+    const goal = [need(coal, 3, 'bank')];
+    Object.assign(ctx.bot, { depositItem: async (_: unknown, quantity: number) => {
+        expect(quantity).toBe(1);
+        state.inventory.pop();
+        state.bank.items[0]!.count++;
+        return { success: true };
+    } });
+    expect(await advanceItemRequirements(ctx, goal)).toBe('recheck');
+    expect(await advanceItemRequirements(ctx, goal)).toBe('satisfied');
+});
+
+test('inventory-only requests withdraw exactly the shortage and reject a false bank acknowledgement', async () => {
+    const { state, ctx } = fixture();
+    state.bank.items = [stack(mould)];
+    const goal = [need(mould, 1, 'inventory')];
+    Object.assign(ctx.bot, { withdrawItem: async () => ({ success: true }) });
+    await expect(advanceItemRequirements(ctx, goal)).rejects.toThrow('Unverified transfer');
+    Object.assign(ctx.bot, { withdrawItem: async (_: unknown, n: number, options: { asNote: boolean }) => {
+        expect([n, options.asNote]).toEqual([1, false]);
+        state.bank.items = [];
+        state.inventory.push(stack(mould));
+        return { success: true };
+    } });
+    expect(await advanceItemRequirements(ctx, goal)).toBe('recheck');
+    expect(await advanceItemRequirements(ctx, goal)).toBe('satisfied');
+});
+
+test('one banked coal pair permits a smaller load without forcing Mining 30', () => {
+    const { state } = fixture();
+    state.skills[0]!.baseLevel = 15;
+    state.bank.items = [stack(coal, 3)];
+    const plan = resolveProductionGoal('steel', 9, state);
+    expect(plan).toMatchObject({ step: 'gather', bars: 1, reserveIron: 9 });
+    expect(resolveItemRequirements(plan.items!, state)).toMatchObject({
+        provider: 'mine', deficits: [{ itemId: iron, missing: 1, ore: 'iron' }],
+        prerequisites: [{ type: 'level', skill: 'Mining', level: 15 }],
+    });
+    state.bank.items = [stack(iron), stack(coal)];
+    const next = resolveProductionGoal('steel', 9, state);
+    expect(next.requirements).toContainEqual({ type: 'level', skill: 'Mining', level: 30 });
+});
+
+test('the mould requests Dwarf Cannon only for a confirmed missing tool and unstarted quest', () => {
+    const { state } = fixture();
+    state.questJournal![7356] = 'not-started';
+    expect(resolveItemRequirements([need(mould)], state)).toMatchObject({
+        provider: 'ammo-mould', prerequisites: [{ type: 'quest', task: 'dwarf-cannon' }],
+    });
+    state.bank.items = [stack(mould)];
+    expect(resolveItemRequirements([need(mould)], state)).toEqual({ step: 'satisfied' });
+    state.bank.items = [];
+    for (const status of ['in-progress', 'complete'] as const) {
+        state.questJournal![7356] = status;
+        expect(resolveItemRequirements([need(mould)], state)).toMatchObject({ provider: 'ammo-mould', prerequisites: [] });
+    }
+});
+
+test('a partial ore trip is replanned from the next open bank and cannot repeat the same ore', async () => {
+    const { state, ctx } = fixture();
+    state.bank.items = [stack(iron), stack(coal)];
+    state.inventory = [stack(coal)];
+    const goals = [need(iron, 2), need(coal, 4)];
+    const gather = spyOn(supply, 'gatherOreDeficits').mockImplementation(async (_, ores) => {
+        expect(ores).toEqual([{ id: iron, ore: 'iron', target: 1 }, { id: coal, ore: 'coal', target: 3 }]);
+        state.inventory.push(stack(iron));
+        state.bank.isOpen = false;
+        return true;
+    });
+    try {
+        expect(await advanceItemRequirements(ctx, goals)).toBe('recheck');
+        expect(await advanceItemRequirements(ctx, goals)).toBe('inspect-bank');
+        state.bank.isOpen = true;
+        expect(resolveItemRequirements(goals, state)).toMatchObject({
+            provider: 'mine', deficits: [{ itemId: coal, missing: 2, carried: 1, banked: 1 }],
+        });
+        expect(gather).toHaveBeenCalledTimes(1);
+    } finally {
+        gather.mockRestore();
+    }
+});
+
+test('a provider reply without a tool or a journal transition cannot confirm a mould', async () => {
+    const { ctx } = fixture();
+    const get = spyOn(supply, 'ensureSmithingMould').mockResolvedValue(true);
+    try {
+        await expect(advanceItemRequirements(ctx, [need(mould)])).rejects.toThrow(/No item gain.*ammo-mould.*4/);
+    } finally {
+        get.mockRestore();
+    }
+});
+
+test('a satisfied item needs no registered source and a real shortage names the missing quantity', () => {
+    const { state } = fixture();
+    state.bank.items = [stack(995, 2)];
+    expect(resolveItemRequirements([need(995, 2)], state)).toEqual({ step: 'satisfied' });
+    expect(() => resolveItemRequirements([need(995, 5)], state)).toThrow(/995.*missing 3 of 5/);
+    expect(() => resolveItemRequirements([need(coal, 0)], state)).toThrow('positive quantity');
+});
+
+test('a delayed bank row is observed before confirming the transfer', async () => {
+    const { ctx, state } = fixture();
+    state.inventory = [stack(coal)];
+    Object.assign(ctx.bot, { depositItem: async () => {
+        state.inventory = [];
+        return { success: true };
+    } });
+    Object.assign(ctx.sdk, { waitForCondition: async (check: (s: BotWorldState) => boolean) => {
+        expect(check(state)).toBe(false);
+        state.bank.items = [stack(coal)];
+        expect(check(state)).toBe(true);
+    } });
+    expect(await advanceItemRequirements(ctx, [need(coal, 1, 'bank')])).toBe('recheck');
+});
+
+test('drained Mining does not spend a bank action or attempt an inaccessible rock', async () => {
+    const { ctx, state } = fixture();
+    state.skills[0]!.level = 29;
+    expect(await advanceItemRequirements(ctx, [need(coal)])).toBe('blocked');
+    expect(state.bank.isOpen).toBe(true);
+});

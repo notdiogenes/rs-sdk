@@ -398,9 +398,9 @@ test('one request dispatches each prerequisite and returns to steel and casting 
         legs.push(task + ':' + goal.level);
         f.miner.baseLevel = f.miner.level = goal.level;
     });
-    const gather = spyOn(supply, 'gatherSteelDeficit').mockImplementation(async (_, bars, bank) => {
+    const gather = spyOn(supply, 'gatherOreDeficits').mockImplementation(async (_, ores, bank) => {
         equal(f.state().bank.isOpen, true);
-        equal(bars, 1);
+        deepStrictEqual(ores, [{ id: 453, ore: 'coal', target: 2 }]);
         equal(bank.find(i => i.id === 440)?.count, 1);
         legs.push('coal');
         await f.ctx.bot.closeBank();

@@ -1,0 +1,65 @@
+{
+  "case": "storage",
+  "tickMs": 100,
+  "melee": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 99,
+    "Hitpoints": 99
+  },
+  "seed": {
+    "position": {
+      "x": 3012,
+      "z": 3355,
+      "level": 0
+    },
+    "skills": {
+      "Smithing": 35,
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 453,
+        "count": 1
+      },
+      {
+        "id": 453,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 453,
+        "count": 2
+      },
+      {
+        "id": 4,
+        "count": 1
+      }
+    ],
+    "equipment": [],
+    "varps": {}
+  },
+  "actions": [
+    "bankDeposit",
+    "bankWithdraw"
+  ],
+  "reloaded": {
+    "bag": {
+      "4": 1,
+      "453": 1
+    },
+    "worn": {},
+    "bank": {
+      "453": 3
+    },
+    "tile": [
+      3011,
+      3355,
+      0
+    ]
+  }
+}

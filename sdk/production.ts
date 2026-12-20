@@ -1,3 +1,4 @@
+import { ammoMould as mould, itemCount, resolveItemRequirements, type ItemRequirement, type ItemPrerequisite } from './item-requirements';
 import type { BotWorldState } from './types';
 import { miningResources } from './mining-resources';
 
@@ -18,7 +19,6 @@ export type ProductionBatch = {
 const iron = miningResources.iron.items[0];
 const coal = miningResources.coal.items[0];
 const steel = 2353;
-const mould = 4;
 const cannonball = 2;
 const inventorySlots = 28;
 const coalPerBar = 2;
@@ -84,15 +84,16 @@ export function planProductionBatch({ product, target, bank, inventory }: {
 }
 
 export type ProductionRequirement =
-    | { type: 'level'; skill: 'Smithing' | 'Mining'; level: number }
-    | { type: 'quest'; task: 'dwarf-cannon' };
+    | { type: 'level'; skill: 'Smithing'; level: number }
+    | ItemPrerequisite;
 
 export type ProductionPlan = {
     requirements: ProductionRequirement[];
     reserveIron: number;
 } & (
-    | { step: 'inspect-bank' | 'deposit' | 'complete' | 'produce' | 'obtain-mould' }
-    | { step: 'gather'; bars: number }
+    | { step: 'inspect-bank' | 'deposit' | 'complete' | 'produce'; items?: never }
+    | { step: 'obtain-mould'; items: ItemRequirement[] }
+    | { step: 'gather'; bars: number; items: ItemRequirement[] }
 );
 
 /** Resolve one banked goal. Only banked output satisfies it. Carried output,
@@ -113,14 +114,24 @@ export function resolveProductionGoal(product: Product, target: number, state: B
     }
     const reserveIron = steelNeeded(product, target, stock);
     requirements.push({ type: 'level', skill: 'Smithing', level: productionLevels[product] });
+    function needs(...items: ItemRequirement[]) {
+        const plan = resolveItemRequirements(items, state);
+        if (plan.step === 'acquire') requirements.push(...plan.prerequisites);
+        return { requirements, reserveIron, items };
+    }
     if (batch.reason === 'missing-mould') {
-        if (state.questJournal?.[7356] === 'not-started') requirements.push({ type: 'quest', task: 'dwarf-cannon' });
-        return { step: 'obtain-mould', requirements, reserveIron };
+        return { step: 'obtain-mould', ...needs({ itemId: mould, quantity: 1, location: 'available' }) };
     }
     if (batch.reason === 'exhausted') {
-        const level = (stock[coal] ?? 0) < coalPerBar ? miningResources.coal.level : miningResources.iron.level;
-        requirements.push({ type: 'level', skill: 'Mining', level });
-        return { step: 'gather', bars: Math.min(steelCapacity(product), reserveIron), requirements, reserveIron };
+        const capacity = Math.min(steelCapacity(product), reserveIron);
+        // Consume usable coal before requiring a higher Mining level for a full load.
+        const level = state.skills?.find(skill => skill.name === 'Mining')?.baseLevel ?? 0;
+        const stocked = Math.floor((stock[coal] ?? 0) / coalPerBar);
+        const bars = stocked && level < miningResources.coal.level ? Math.min(capacity, stocked) : capacity;
+        return { step: 'gather', bars, ...needs(
+            { itemId: iron, quantity: bars, location: 'available' },
+            { itemId: coal, quantity: bars * coalPerBar, location: 'available' },
+        ) };
     }
     return { step: 'produce', requirements, reserveIron };
 }
@@ -129,7 +140,7 @@ export function resolveProductionGoal(product: Product, target: number, state: B
  * carried quantities after crediting the bank, so callers can resume mid-trip. */
 export function planSteelGathering(bars: number, level: number, bank: readonly { id: number; count: number }[]) {
     if (!Number.isSafeInteger(bars) || bars < 1 || bars > steelCapacity('steel')) throw new Error('Invalid steel batch.');
-    const available = (id: number) => bank.find(row => row.id === id)?.count ?? 0;
+    const available = (id: number) => itemCount(bank, id);
     const feasible = Math.min(bars,
         level >= miningResources.iron.level ? bars : available(iron),
         level >= miningResources.coal.level ? bars : Math.floor(available(coal) / coalPerBar));

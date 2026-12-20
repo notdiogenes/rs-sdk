@@ -84,3 +84,24 @@ done
 ```
 
 [Controller tests](../../../../tasks/resolve-activity.test.ts) simulate quest and training effects to check dispatch, interrupted work and protection of quest items. Dwarf Cannon resume was simulated. These checks do not qualify a gameplay campaign.
+
+## Item acquisition handoffs
+
+These [#216](https://github.com/notdiogenes/rs-sdk/issues/216) checks use [disposable worlds](../item_handoffs.py) at Falador East Bank with 99 Attack, Strength, Defence and Hitpoints and 100 ms ticks. The three production runs stop at the next verified load. The storage probe calls the same item resolver at the bank. Each result includes the starting stock and the observed inventory and bank after logout and reload.
+
+| Request | Observed actions | Saved result |
+| --- | --- | --- |
+| [Two steel recipes](../evidence/acquire-ores.json) with one iron and one coal in the bank | Acquired one iron and three coal in one provider call | Two iron and four coal carried, pickaxe banked |
+| [One mould during notes delivery](../evidence/acquire-replacement.json) | Received a free replacement from Nulodion without a purchase | One mould and one steel bar carried, notes banked |
+| [One mould after Dwarf Cannon](../evidence/acquire-shop.json) | Bought one mould for one banked coin | One mould and one steel bar carried, bank empty |
+| [Three banked coal and one carried mould](../evidence/acquire-storage.json) | One deposit, one withdrawal and no additional transfer on repeat | Three coal banked, one coal and one mould carried |
+
+Use the [local setup](../README.md) and run only the cases affected by a change.
+
+```sh
+for goal in ores replacement shop storage; do
+    python3 control/bench/projects/falador-steel-cannonballs/item_handoffs.py "$goal" || exit 1
+done
+```
+
+The [focused tests](../../../../tasks/supply-items.test.ts) also cover closed and stale bank snapshots, partial gains, delayed bank counts, drained Mining and unverified provider replies. These checks do not qualify the full production campaign.

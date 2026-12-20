@@ -1,4 +1,5 @@
 import { planSteelGathering } from '../../sdk/production';
+import { miningResources } from '../../sdk/mining-resources';
 import { resolveItemSupply } from './supply-sources';
 import { buyShopSupply } from './shop-supply';
 import { ensureCoins } from './coin-supply';
@@ -631,7 +632,7 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
     }, attempts => ({ ...root, outcome: 'satisfied', attempts }));
 }
 
-type SupplyReport = (id: number, source: string, count: number) => void;
+export type SupplyReport = (id: number, source: string, count: number) => void;
 
 function smithingState(ctx: ScriptContext) {
     const life = ctx.sdk.getState()?.player?.lifeId;
@@ -674,14 +675,24 @@ async function readyMiningTool(ctx: ScriptContext, bank: readonly { id: number; 
 /** Acquire only the ore missing from a verified bank snapshot. Caller rechecks bank before use. */
 export async function gatherSteelDeficit(ctx: ScriptContext, bars: number, bank: readonly { id: number; count: number }[],
     report: SupplyReport, checkpoint?: TaskCheckpoint) {
-    const { current, count } = smithingState(ctx);
+    const { current } = smithingState(ctx);
     const level = current().skills.find(skill => skill.name === 'Mining')?.level ?? 0;
     const { feasible, ores, iron, coal } = planSteelGathering(bars, level, bank);
     if (feasible < 1) {
         auditEvent('decision', 'requirement-source-skipped', { source: 'mine', reason: 'Mining level', level, iron, coal });
         return false;
     }
+    return gatherOreDeficits(ctx, ores, bank, report, checkpoint);
+}
+
+/** Targets are amounts to carry, including any ore already in the bag. */
+export async function gatherOreDeficits(ctx: ScriptContext,
+    ores: readonly { id: number; ore: 'iron' | 'coal'; target: number }[],
+    bank: readonly { id: number; count: number }[], report: SupplyReport, checkpoint?: TaskCheckpoint) {
+    const { current, count } = smithingState(ctx);
     if (ores.every(o => count(o.id) >= o.target)) return true;
+    const level = current().skills.find(skill => skill.name === 'Mining')?.level ?? 0;
+    if (ores.some(o => count(o.id) < o.target && level < miningResources[o.ore].level)) return false;
     await readyMiningTool(ctx, bank, checkpoint, report);
     for (const { id, target, ore } of ores) {
         if (count(id) >= target) continue;

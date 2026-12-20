@@ -1,9 +1,9 @@
 import { auditEvent } from '../../sdk/audit-trace';
 import type { ScriptContext } from '../../sdk/runner';
 import { resolveProductionGoal, productionLevels, type Product } from '../../sdk/production';
-import { advanceBankedRequirement, resumeQuestRequirement } from './resolve-activity';
+import { advanceBankedRequirement } from './resolve-activity';
 import type { Tile } from '../bank-locations';
-import { ensureSmithingMould, gatherSteelDeficit } from './supply-requirements';
+import { advanceItemRequirements } from './item-providers';
 import type { TaskCheckpoint } from './update-checkpoint';
 
 type Request = {
@@ -16,14 +16,14 @@ type Request = {
 export async function ensureFaladorSupplies(ctx: ScriptContext, { product, target, returnTo, checkpoint }: Request) {
     const initial = ctx.sdk.getState();
     if (!initial?.bank.isOpen || !initial.player) throw new Error('Supply recovery requires an open bank.');
-    const bank = initial.bank.items;
     const plan = resolveProductionGoal(product, target, initial);
     if (plan.step === 'complete' || plan.step === 'deposit') return true;
     if (returnTo && await advanceBankedRequirement(ctx, plan.requirements, returnTo, checkpoint, plan.reserveIron)) {
         return true;
     }
 
-    if (returnTo && (plan.step === 'obtain-mould' || plan.step === 'gather')) {
+    if (!plan.items) return false;
+    if (returnTo) {
         const level = ctx.sdk.getSkill('Smithing')?.level ?? 0;
         if (level < productionLevels[product]) throw new Error('Requires Smithing ' + productionLevels[product] + '.');
     }
@@ -36,7 +36,6 @@ export async function ensureFaladorSupplies(ctx: ScriptContext, { product, targe
             tile: [player.worldX, player.worldZ, player.level],
         });
     };
-    if (plan.step === 'obtain-mould') return ensureSmithingMould(ctx, report, checkpoint, () => resumeQuestRequirement(ctx, 'dwarf-cannon'));
-    if (plan.step === 'gather') return gatherSteelDeficit(ctx, plan.bars, bank, report, checkpoint);
-    return false;
+    const result = await advanceItemRequirements(ctx, plan.items, { returnTo, report, checkpoint, reserveIron: plan.reserveIron });
+    return result !== 'blocked';
 }

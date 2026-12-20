@@ -1,0 +1,109 @@
+{
+  "case": "ores",
+  "tickMs": 100,
+  "melee": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 99,
+    "Hitpoints": 99
+  },
+  "seed": {
+    "position": {
+      "x": 3012,
+      "z": 3355,
+      "level": 0
+    },
+    "skills": {
+      "Smithing": 30,
+      "Mining": 30,
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [],
+    "bank": [
+      {
+        "id": 1265,
+        "count": 1
+      },
+      {
+        "id": 440,
+        "count": 1
+      },
+      {
+        "id": 453,
+        "count": 1
+      }
+    ],
+    "equipment": [],
+    "varps": {}
+  },
+  "plan": {
+    "step": "acquire",
+    "provider": "mine",
+    "deficits": [
+      {
+        "itemId": 440,
+        "carried": 0,
+        "banked": 1,
+        "missing": 1,
+        "ore": "iron"
+      },
+      {
+        "itemId": 453,
+        "carried": 0,
+        "banked": 1,
+        "missing": 3,
+        "ore": "coal"
+      }
+    ],
+    "prerequisites": [
+      {
+        "type": "level",
+        "skill": "Mining",
+        "level": 30
+      }
+    ]
+  },
+  "proof": {
+    "440": {
+      "rock": {
+        "x": 2904,
+        "z": 3354,
+        "locId": 2093,
+        "optionIndex": 1
+      },
+      "clickTick": 145,
+      "gainTick": 154,
+      "count": 1
+    },
+    "453": {
+      "rock": {
+        "x": 2909,
+        "z": 3363,
+        "locId": 2097,
+        "optionIndex": 1
+      },
+      "clickTick": 162,
+      "gainTick": 331,
+      "count": 3
+    }
+  },
+  "loadTick": 435,
+  "reloaded": {
+    "bag": {
+      "440": 2,
+      "453": 4
+    },
+    "worn": {},
+    "bank": {
+      "1265": 1
+    },
+    "tile": [
+      3011,
+      3355,
+      0
+    ]
+  }
+}
