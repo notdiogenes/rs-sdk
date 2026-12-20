@@ -35,6 +35,11 @@ def run(case):
                   'inventory': [], 'bank': []}
         script = 'control/tasks/mine-resources.ts'
         env = {'RS_ACTIVITY': 'mine-copper-bank', 'RS_ACTIVITY_BANK_TARGET': '3'}
+    elif case == 'smithing-start':
+        config = {'position': {'x': 3253, 'z': 3420, 'level': 0}, 'skills': {'Mining': 1, 'Smithing': 1},
+                  'inventory': [], 'bank': [{'id': 1265, 'count': 1}, {'id': 436, 'count': 8}, {'id': 438, 'count': 9}]}
+        script = HERE / 'smithing-start.ts'
+        env = {}
     elif case == 'steel':
         config = seed_config({'fixture': {'start': 'bank', 'product': 'steel',
                               'skills': {'Mining': 14}, 'bank': {1265: 1, 453: 2}}})
@@ -80,6 +85,14 @@ def run(case):
             require(bank[436] == 3 and bag[1265] == 1, 'Expected three copper ore and a retained pickaxe')
             require(any(e.get('name') == 'requirement-source' and e.get('source') == 'pickaxe-spawn'
                         for e in trace), 'Did not select the shared pickaxe spawn')
+        elif case == 'smithing-start':
+            require(providers == ['train-smithing'], 'Unexpected Smithing provider')
+            require(any(e['name'] == 'requirement-source' and e.get('source') == 'mine' for e in trace),
+                    'Missing ore did not trigger Mining')
+            require(any(s['name'] == 'Smithing' and s['baseLevel'] >= 2 for s in result['after']), 'No Smithing level')
+            require(bag[2349] == 1 and bag[436] == bag[438] == 8 and bag[1265] == 1 and not bank,
+                    'Expected one mined copper, matching pairs consumed and a retained pickaxe')
+            require(initial['player']['lifeId'] == game_life, 'Training crossed lives')
         elif case == 'steel':
             require(providers == ['mine-copper-bank'] and furnace == ['steel'], 'Unexpected steel route')
             require(any(s['name'] == 'Mining' and s['baseLevel'] >= 15 for s in result['after']),
