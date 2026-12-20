@@ -130,6 +130,22 @@ Use a dashboard session or a control Bearer credential. Per-bot diagnostics
 and the plan API also report `controlMode`. Agent-run activity starts and
 handoffs are recorded in the audit.
 
+### Fleet map
+
+Open **Fleet map** in the Fleet Desk toolbar. While the map is open and
+visible, Fleet Desk checks positions about once a second. The map starts on
+the region and floor with the most bots. **Fit fleet** brings the bots on
+the current floor and region into view. The list includes other floors,
+offline bots and bots without a confirmed position.
+
+Click a marker or select a name in the list. If a label covers several
+bots, choose one from the shorter list. For a managed bot, select a tile
+to preview the route and any missing requirements. Use **Recheck route**
+if the bot moves. **Review travel** shows the bot, coordinates and floor.
+**Send action** issues the temporary command. **All bots** returns to the
+overview. Manual and agent control remain in effect until changed on the
+bot card.
+
 ### Temporary commands
 
 Open **Current inventory**, **Bank**, **Equipment**, or **Temporary command** on

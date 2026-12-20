@@ -4879,6 +4879,7 @@
     commandReviewSend.addEventListener('click', async () => {
         const review = reviewedCommand;
         commandReview.close();
+        if (review?.onSend) return review.onSend();
         if (!review || review.view !== commandView) return;
         if (commandSubmit.disabled || review.view.writing) {
             commandStatus.textContent = 'The bot already has a temporary command.';
@@ -4916,6 +4917,10 @@
         await writeCommand(view, { action: 'run-now', commandId: record.id });
     });
 
+    function submitTemporaryCommand(bot, payload) {
+        return request('/bots/activity?view=command&bot=' + encodeURIComponent(bot), payload);
+    }
+
     async function writeCommand(view, payload) {
         view.writing = true;
         commandSubmit.disabled = true;
@@ -4925,7 +4930,7 @@
         commandRunNow.disabled = true;
         commandStop.disabled = true;
         try {
-            const { command } = await request(view.path, payload);
+            const { command } = await submitTemporaryCommand(view.bot, payload);
             acceptCommand(command);
             view.writing = false;
             if (view === commandView && payload.action === 'edit-command-step') {
@@ -4973,6 +4978,281 @@
             x: Math.round(cx + (x - canvas.clientWidth / 2) / scale),
             z: Math.round(cz - (y - canvas.clientHeight / 2) / scale), level: Number(floor.value),
         });
+
+        const canApply = () => ['ready', 'requirements', 'unknown', 'unrouted'].includes(status.dataset.status);
+        const pins = field('pins');
+        const list = field('roster');
+        const feed = field('feed');
+        const note = field('live-note');
+        const openFleet = document.querySelector('#fleet-map-open');
+        const mapTitle = document.querySelector('#travel-map-title');
+        let fleet;
+
+        function mapMode() {
+            const overview = !!fleet && !view;
+            mapTitle.textContent = overview ? 'Fleet map' : fleet ? 'Plan travel' : 'Choose destination';
+            feed.hidden = pins.hidden = !fleet;
+            field('browse').hidden = field('fit-fleet').hidden = !overview;
+            field('all').hidden = !fleet || overview;
+            field('selection').hidden = field('refresh').hidden = field('help').hidden = apply.hidden = overview;
+            apply.textContent = fleet ? 'Review travel' : 'Use coordinates';
+            note.hidden = true;
+            map.querySelector('.map-info').scrollTop = 0;
+        }
+
+        function fitFleet(initial = false) {
+            const located = fleet.rows.filter(row => row.position);
+            if (initial) {
+                const layers = new Map();
+                for (const { position: p } of located) {
+                    const key = band(p.z) + p.level;
+                    if (!layers.has(key)) layers.set(key, { ...p, count: 0 });
+                    layers.get(key).count++;
+                }
+                const focus = [...layers.values()].sort((a, b) => b.count - a.count || a.level - b.level)[0];
+                region.value = focus ? band(focus.z) : 'surface';
+                floor.value = focus?.level ?? 0;
+            }
+            const points = located.map(row => row.position).filter(here);
+            if (!points.length) {
+                const [low, high] = bounds[region.value];
+                centre({ x: 2752, z: (low + high) / 2, level: Number(floor.value) }, Math.max(.25, canvas.clientWidth / 1856));
+                return;
+            }
+            const xs = points.map(p => p.x), zs = points.map(p => p.z);
+            const x = Math.min(...xs), z = Math.min(...zs);
+            const dx = Math.max(...xs) - x, dz = Math.max(...zs) - z;
+            const zoom = Math.min(3, (canvas.clientWidth - 150) / (dx || 1), (canvas.clientHeight - 112) / (dz || 1));
+            centre({ x: x + dx / 2, z: z + dz / 2, level: Number(floor.value) }, Math.max(.1, zoom));
+        }
+
+        function showRoster() {
+            const rows = fleet.rows;
+            const group = fleet.group;
+            const located = rows.filter(row => row.position).length;
+            field('show-all').hidden = !group;
+            setText(field('count'), group ? 'Choose a bot' : located + ' of ' + rows.length + ' located');
+            setText(field('instructions'), group ? 'These bots share a label.' :
+                'Choose a marker or a name below to plan travel.');
+            const visible = group ? rows.filter(row => group.includes(row.name)) : rows;
+            // Keep focus and pointer targets stable while coordinates change.
+            const key = JSON.stringify(visible.map(row => row.name));
+            if (list.dataset.key !== key) {
+                list.dataset.key = key;
+                list.replaceChildren(...visible.map(({ name }) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    const title = document.createElement('strong');
+                    title.textContent = name;
+                    button.append(title, document.createElement('span'));
+                    button.onclick = () => pickBot(name);
+                    return button;
+                }));
+            }
+            visible.forEach(({ position, status, mode }, i) => {
+                const button = list.children[i];
+                button.disabled = !position;
+                button.classList.toggle('on-map', !!here(position));
+                const detail = position ? coords(position) : status === 'offline' ? 'Offline' : 'Position unavailable';
+                setText(button.lastElementChild, detail + (mode === 'managed' ? '' : ' · ' + mode));
+            });
+        }
+
+        function choosePins(names) {
+            if (names.length === 1) return pickBot(names[0]);
+            fleet.group = names;
+            showRoster();
+            map.querySelector('.map-info').scrollTop = 0;
+            list.querySelector('button:enabled')?.focus({ preventScroll: true });
+        }
+
+        function drawBots(w, h) {
+            const groups = [];
+            for (const { name, position } of fleet.rows) {
+                if (!here(position)) continue;
+                const x = screenX(position.x), y = screenY(position.z);
+                if (x < 0 || y < 0 || x >= w || y >= h) continue;
+                if (view && view.bot !== name) continue;
+                marker(position, '#72daf9');
+                if (view) continue;
+                const nearby = groups.find(group => Math.abs(group.x - x) < 112 && Math.abs(group.y - y) < 38);
+                if (nearby) nearby.names.push(name);
+                else groups.push({ x, y, names: [name] });
+            }
+            const key = JSON.stringify(groups.map(group => group.names));
+            if (pins.dataset.key !== key) {
+                pins.dataset.key = key;
+                pins.replaceChildren(...groups.map(({ names }) => {
+                    const pin = document.createElement('button');
+                    pin.type = 'button';
+                    pin.className = names.length > 1 ? 'grouped' : '';
+                    pin.textContent = names.length === 1 ? names[0] : names.length + ' bots';
+                    pin.title = names.join(', ');
+                    pin.onclick = () => choosePins(names);
+                    return pin;
+                }));
+            }
+            groups.forEach(({ x, y }, i) => {
+                const pin = pins.children[i];
+                pin.style.left = x + 'px';
+                pin.style.top = y + 'px';
+            });
+        }
+
+        function browseFleet() {
+            check?.abort();
+            target = from = view = hover = fleet.group = undefined;
+            legs = [];
+            mapMode();
+            showRoster();
+            fitFleet(true);
+        }
+
+        const currentBot = () => fleet?.rows.find(row => row.name === view?.bot);
+        function pickBot(name) {
+            const bot = fleet.rows.find(row => row.name === name);
+            if (!bot?.position) return;
+            check?.abort();
+            view = { bot: name };
+            target = undefined;
+            from = bot.position;
+            legs = [];
+            mapMode();
+            centre(from, Math.max(3, scale));
+            result('idle', 'Select a destination', 'Click a tile to check the route.');
+            canvas.focus({ preventScroll: true });
+        }
+
+        function syncTravel() {
+            if (!fleet || !view) return;
+            const bot = currentBot();
+            const live = bot?.position;
+            const problem = view.writing ? 'Sending travel command…'
+                : !live ? 'Waiting for a live position.'
+                : bot.mode !== 'managed' ? 'Turn off ' + bot.mode + ' control on the bot card to issue travel.'
+                : !fleet.canTravel ? 'Travel is unavailable on this runtime.'
+                : commandIsActive(latestCommands.get(view.bot)) ? 'This bot already has a temporary command.' : '';
+            const moved = target && from && live && coords(from) !== coords(live);
+            setText(origin, view.bot + (live ? ' · ' + coords(live) : ' · No live position'));
+            origin.disabled = !live;
+            field('all').disabled = !!view.writing;
+            field('refresh').disabled = !!view.writing || !target || status.dataset.status === 'loading';
+            apply.disabled = !!problem || !target || !canApply();
+            const message = problem || (moved ? 'The bot moved after this preview. Recheck the route for its latest position.' : '');
+            note.hidden = !message || status.dataset.status === 'sent';
+            setText(note, message);
+        }
+
+        function renderFleet(data) {
+            fleet.rows = data.bots;
+            fleet.canTravel = data.canTravel;
+            feed.dataset.live = String(!!data.sampledAt);
+            setText(feed, data.sampledAt ? (data.source === 'world' ? 'Live' : 'Client positions') + ' · ' +
+                new Date(data.sampledAt).toLocaleTimeString() : 'Positions unavailable · Retrying');
+            if (view) syncTravel();
+            else {
+                if (fleet.group && !data.bots.some(row => fleet.group.includes(row.name))) fleet.group = undefined;
+                if (!fleet.fitted && data.bots.some(row => row.position)) {
+                    fleet.fitted = true;
+                    fitFleet(true);
+                }
+                showRoster();
+            }
+            draw();
+        }
+
+        function startTracking(signal) {
+            let timer, stale, reading;
+            const unavailable = () => {
+                if (!signal.aborted) renderFleet({ bots: fleet.rows.map(({ name, mode }) => ({ name, mode, status: 'unknown' })) });
+            };
+            async function tick() {
+                if (signal.aborted || document.hidden || reading) return;
+                reading = true;
+                try {
+                    const data = await request('/bots/activity?view=fleet-positions', undefined, signal);
+                    if (signal.aborted) return;
+                    clearTimeout(stale);
+                    renderFleet(data);
+                    stale = setTimeout(unavailable, 5000);
+                } catch (error) {
+                    if (signal.aborted) return;
+                    if (error.status === 401) return showSignInPage();
+                    unavailable();
+                } finally {
+                    reading = false;
+                    if (!signal.aborted && !document.hidden) timer = setTimeout(tick, 1000);
+                }
+            }
+            document.addEventListener('visibilitychange', () => {
+                clearTimeout(timer);
+                if (!document.hidden) void tick();
+            }, { signal });
+            signal.addEventListener('abort', () => { clearTimeout(timer); clearTimeout(stale); }, { once: true });
+            void tick();
+        }
+
+        field('show-all').onclick = () => { fleet.group = undefined; showRoster(); };
+        field('all').onclick = browseFleet;
+        field('fit-fleet').onclick = () => fitFleet();
+        openFleet.onclick = async () => {
+            await sessionReady;
+            if (!signedIn) return openSignIn(openFleet);
+            const load = active = new AbortController();
+            fleet = { rows: [], fitted: false };
+            mapMode();
+            list.replaceChildren();
+            delete list.dataset.key;
+            field('show-all').hidden = true;
+            field('count').textContent = 'Locating bots…';
+            feed.textContent = 'Connecting…';
+            feed.dataset.live = 'false';
+            field('fit-fleet').disabled = true;
+            map.showModal();
+            centre({ x: 2752, z: 3328, level: 0 }, .6);
+            try {
+                const world = atlas ?? await request('/bots/activity?view=travel-map', undefined, load.signal);
+                if (load.signal.aborted) return;
+                if (!atlas) prepareMap(world);
+                field('fit-fleet').disabled = false;
+                startTracking(load.signal);
+                draw();
+            } catch (error) {
+                if (load.signal.aborted) return;
+                feed.textContent = 'Map unavailable';
+                field('count').textContent = error.message;
+            }
+        };
+
+        function reviewTravel() {
+            syncTravel();
+            if (apply.disabled) return;
+            const selected = view;
+            const tile = target;
+            const travel = { action: 'travel', x: tile.x, y: tile.z, level: tile.level };
+            reviewActions(selected, [travel], async () => {
+                if (!fleet || !map.open || view !== selected || tile !== target || selected.writing) return;
+                syncTravel();
+                if (apply.disabled) return;
+                selected.writing = true;
+                syncTravel();
+                try {
+                    const { command } = await submitTemporaryCommand(selected.bot, travel);
+                    acceptCommand(command);
+                    if (view !== selected) return;
+                    selected.writing = false;
+                    target = undefined;
+                    legs = [];
+                    result('sent', 'Travel command issued', commandLabel(selected.bot, command));
+                } catch (error) {
+                    if (view !== selected) return;
+                    selected.writing = false;
+                    result('error', 'Could not issue travel', error.message);
+                    refreshCommands();
+                }
+            });
+        }
+
 
         const images = new Map();
         const imageState = field('image-state');
@@ -5081,7 +5361,8 @@
             }
             if (names.checked && floor.value === '0') drawLabels(w, h);
             drawRoute();
-            marker(from, '#72daf9');
+            if (fleet) drawBots(w, h);
+            else marker(from, '#72daf9');
             marker(target, status.dataset.status === 'invalid' ? '#ff715c' : '#ffca65', true);
             if (here(hover)) {
                 const size = Math.max(4, scale);
@@ -5187,18 +5468,19 @@
             field('message').textContent = message;
             field('route').hidden = !legs.length;
             field('needs').hidden = true;
-            apply.disabled = !['ready', 'requirements', 'unknown', 'unrouted'].includes(kind);
+            apply.disabled = !canApply();
             field('refresh').disabled = !target || kind === 'loading';
             destination.disabled = !target;
             destination.textContent = target ? coords(target) : 'Select a tile';
             origin.textContent = view.bot + (from ? ' · ' + coords(from) : ' · No live position');
             origin.disabled = !from;
+            syncTravel();
             draw();
         }
 
         const endpoint = () => '/bots/activity?view=travel-route&bot=' + encodeURIComponent(view.bot);
         async function select(tile) {
-            if (!atlas || !view || status.dataset.status === 'opening') return;
+            if (!atlas || !view || view.writing || status.dataset.status === 'opening') return;
             check?.abort();
             const current = check = new AbortController();
             target = tile;
@@ -5262,7 +5544,7 @@
             zoom(event.deltaY < 0 ? 1.35 : 1 / 1.35, event.offsetX, event.offsetY);
         }, { passive: false });
         canvas.onpointerdown = e => {
-            if (e.button !== 0 || !e.isPrimary || !atlas || !view || status.dataset.status === 'opening') return;
+            if (e.button !== 0 || !e.isPrimary || !atlas || (!fleet && (!view || status.dataset.status === 'opening'))) return;
             canvas.setPointerCapture(e.pointerId);
             drag = { id: e.pointerId, x: e.clientX, y: e.clientY, cx, cz };
         };
@@ -5279,7 +5561,11 @@
         };
         canvas.onpointerup = e => {
             if (drag?.id !== e.pointerId) return;
-            if (!drag.moved) select(lookup(e.offsetX, e.offsetY));
+            if (!drag.moved && fleet && !view) {
+                const hits = fleet.rows.filter(({ position: p }) => here(p) &&
+                    Math.hypot(screenX(p.x) - e.offsetX, screenY(p.z) - e.offsetY) <= 10);
+                if (hits.length) choosePins(hits.map(row => row.name));
+            } else if (!drag.moved) select(lookup(e.offsetX, e.offsetY));
             drag = undefined;
         };
         canvas.onlostpointercapture = () => { drag = undefined; };
@@ -5300,16 +5586,24 @@
         field('fit').onclick = () => fit(legs.filter(leg => here(leg.start)));
         field('refresh').onclick = () => select(target);
         field('close').onclick = () => map.close();
-        origin.onclick = () => centre(from, Math.max(scale, 3));
+        origin.onclick = () => centre(fleet ? currentBot()?.position : from, Math.max(scale, 3));
         destination.onclick = () => centre(target, Math.max(scale, 6));
-        floor.onchange = () => centre({ x: cx, z: cz, level: Number(floor.value) });
+        floor.onchange = () => {
+            if (fleet && !view && fleet.rows.some(row => here(row.position))) return fitFleet();
+            centre({ x: cx, z: cz, level: Number(floor.value) });
+        };
         region.onchange = () => {
+            if (fleet && !view) {
+                const match = fleet.rows.find(row => row.position && band(row.position.z) === region.value);
+                if (match) { floor.value = match.position.level; return fitFleet(); }
+            }
             const [min, max] = bounds[region.value];
             const focus = [target, from].find(p => p && band(p.z) === region.value);
             centre(focus ?? { x: 2752, z: (min + max) / 2, level: 0 }, focus ? 3 : Math.max(.25, canvas.clientWidth / 1856));
         };
         new ResizeObserver(draw).observe(canvas);
         apply.onclick = () => {
+            if (fleet) return reviewTravel();
             if (!target || view !== commandView || view.writing || commandComposer.hidden || commandAction.value !== 'travel') return;
             commandTravelBank.value = '';
             commandTravelX.value = target.x;
@@ -5322,12 +5616,20 @@
             active?.abort();
             check?.abort();
             for (const [id, entry] of images) releaseSheet(id, entry);
-            view = drag = hover = undefined;
+            if (fleet) {
+                pins.replaceChildren();
+                delete pins.dataset.key;
+                list.replaceChildren();
+                delete list.dataset.key;
+            }
+            fleet = view = drag = hover = target = from = undefined;
+            legs = [];
         };
-        commandDialog.addEventListener('close', () => map.close());
+        commandDialog.addEventListener('close', () => { if (!fleet) map.close(); });
         document.querySelector('#command-open-map').onclick = async () => {
             const load = active = new AbortController();
             view = commandView;
+            mapMode();
             from = target = undefined;
             legs = [];
             result('opening', 'Loading map…');
@@ -5407,7 +5709,11 @@
         if (includeDraft && !commandForm.reportValidity()) return;
         const steps = [...view.staged];
         if (includeDraft) steps.push(readCommandDraft());
-        reviewedCommand = { view, steps };
+        reviewActions(view, steps);
+    });
+
+    function reviewActions(view, steps, onSend) {
+        reviewedCommand = { view, steps, onSend };
         commandReview.querySelector('#command-review-bot').textContent = view.bot + ' · ' + steps.length + (steps.length === 1 ? ' action' : ' actions');
         commandReviewList.replaceChildren(...steps.map(step => {
             const row = document.createElement('li');
@@ -5418,7 +5724,7 @@
         }));
         commandReviewSend.textContent = steps.length === 1 ? 'Send action' : 'Send actions';
         commandReview.showModal();
-    });
+    }
 
     const agentActivityDialog = document.querySelector('#agent-activity-dialog');
     const agentActivityForm = document.querySelector('#agent-activity-form');

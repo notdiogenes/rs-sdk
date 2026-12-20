@@ -251,6 +251,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   </div></div>
   <div class="toolbar">
     <nav role="tablist" aria-label="Dashboard views">${tab('fleet', 'Fleet')}${tab('stats', 'Stats')}${tab('quests', 'Quests')}</nav>
+    <button type="button" id="fleet-map-open" aria-haspopup="dialog" aria-controls="travel-map"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15"/></svg>Fleet map</button>
     <input id="search" type="search" aria-label="Search accounts" placeholder="Search accounts" autocomplete="off">
     <button type="button" id="updates-open" aria-haspopup="dialog" aria-controls="updates-dialog">Updates <span id="updates-count" hidden></span></button>
     <button type="button" id="monitor-open" aria-haspopup="dialog">Monitor</button>
@@ -551,11 +552,19 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <div class="map-layout">
     <div class="map-view">
       <canvas id="map-canvas" tabindex="0" aria-label="World map. Drag to pan, scroll to zoom, click to select. Use arrow keys to move and Enter to select."></canvas>
+      <div id="map-pins" hidden></div>
       <div class="map-zoom"><button type="button" id="map-plus" aria-label="Zoom in">+</button><button type="button" id="map-minus" aria-label="Zoom out">−</button></div>
       <button type="button" id="map-image-state" hidden>Loading map…</button>
       <output id="map-pointer" aria-live="off"></output>
     </div>
     <div class="map-info">
+      <div id="map-feed" hidden></div>
+      <div id="map-browse" hidden>
+        <div class="map-roster-title"><strong id="map-count">Locating bots…</strong><button type="button" id="map-show-all" hidden>Show all</button></div>
+        <p id="map-instructions">Choose a bot on the map or in this list to plan travel.</p>
+        <div id="map-roster" role="group" aria-label="Fleet positions"></div>
+      </div>
+      <div id="map-selection">
       <div class="map-positions">
         <button type="button" id="map-origin" disabled title="Centre on bot"></button>
         <button type="button" id="map-destination" disabled title="Centre on destination">Select a tile</button>
@@ -568,10 +577,14 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
       <div id="map-route" hidden><div class="map-route-heading"><strong>Route</strong><button type="button" id="map-fit">Fit route</button></div>
         <ol id="map-legs"></ol>
       </div>
-      <p class="map-help">Drag to pan. Zoom in to pick an exact tile. Select a route step to see it on the map.</p>
+      </div>
+      <p id="map-live-note" hidden></p>
+      <p id="map-help" class="map-help">Drag to pan. Zoom in to pick an exact tile. Select a route step to see it on the map.</p>
     </div>
   </div>
   <div class="map-footer">
+    <button type="button" id="map-all" hidden>All bots</button>
+    <button type="button" id="map-fit-fleet" hidden>Fit fleet</button>
     <button type="button" id="map-refresh" disabled>Recheck route</button>
     <button type="button" id="map-apply" class="workspace-primary" disabled>Use coordinates</button>
   </div>

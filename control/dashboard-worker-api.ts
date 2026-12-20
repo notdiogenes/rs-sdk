@@ -1,3 +1,4 @@
+import { fleetPositions } from './dashboard-fleet-positions';
 import { randomBytes } from 'node:crypto';
 import { checkStepCompatibility, parsePlanRepeat, parseSteps, type ActivityRoutine, type RoutineLink, type Step } from './dashboard-plan';
 import { handleActivityUpdates, type ActivityUpdateSource, type StandaloneUpdates } from './dashboard-activity-updates';
@@ -624,6 +625,12 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
         const session = await sessions.authenticate(request).catch(() => undefined);
         const view = searchParams.get('view');
         const bot = searchParams.get('bot');
+        if (view === 'fleet-positions') {
+            const headers = { 'Cache-Control': 'no-store' };
+            if (request.method !== 'GET') return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET' } });
+            if (!session) return Response.json({ error: 'Sign in to see fleet positions.' }, { status: 401, headers });
+            return Response.json(await fleetPositions(runtime), { headers: { ...headers, 'Set-Cookie': session } });
+        }
         if (view === 'command') return handleCommand(request, bot, session, runtime);
         if (view === 'manual-control' || view === 'control-mode' || view === 'agent-activity') {
             return handleControlMode(request, bot, session, view, runtime);
