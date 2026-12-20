@@ -1,0 +1,1698 @@
+{
+  "issue": 216,
+  "dateET": "2026-12-19",
+  "scope": "Disposable world, 100 ms ticks, normal task. No fresh campaign result or hosted rollout. The first reload logs were archived by the observer. The replay now does this in-process.",
+  "baseline": {
+    "initialSHA256": "046fca83f3e7017967f4722e6bc7f023b5add94387c1fce53ddcc5ad69bb7dee",
+    "resume": [
+      [
+        37,
+        1
+      ],
+      [
+        4350,
+        2
+      ],
+      [
+        5498,
+        3
+      ],
+      [
+        7825,
+        4
+      ]
+    ],
+    "progress": [
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "bronze",
+        "before": 0,
+        "after": 1395,
+        "level": 12,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "bronze",
+        "before": 1395,
+        "after": 1860,
+        "level": 15,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "bronze",
+        "before": 1860,
+        "after": 2790,
+        "level": 18,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "iron",
+        "before": 2790,
+        "after": 2790,
+        "level": 18,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "iron",
+        "before": 2790,
+        "after": 3102,
+        "level": 19,
+        "targetLevel": 35
+      }
+    ],
+    "code": "b7775785b538686941f793c9fec5c867e3510ad9",
+    "scope": "Pre-fix excerpt through the third death and first subsequent completed iron batch. Not a pass."
+  },
+  "comparison": {
+    "seed": {
+      "position": {
+        "x": 3012,
+        "z": 3355,
+        "level": 0
+      },
+      "skills": {
+        "Smithing": 1,
+        "Mining": 1
+      },
+      "inventory": [
+        {
+          "id": 4,
+          "count": 1
+        }
+      ],
+      "bank": [],
+      "equipment": [],
+      "varps": {}
+    },
+    "script": "control/tasks/make-cannonballs-falador.ts",
+    "env": {
+      "RS_ACTIVITY_BANK_TARGET": "4"
+    },
+    "tickMs": 100,
+    "runs": [
+      {
+        "log": "task.log",
+        "started": 1797738776.5271368,
+        "exit": 0,
+        "auditSHA256": "42e0692f05415ef2c7a50ffc6f977d549a93657f83d4336c41fb92b0119465d8",
+        "bag": {},
+        "worn": {},
+        "bank": {
+          "2349": 18,
+          "2351": 26,
+          "1265": 1,
+          "2": 4,
+          "4": 1
+        },
+        "saveSHA256": "05f909bd5bd68eeed7faa3179a7f3edeaa14b8716d9ec849ca6ed10da7c6ad0d",
+        "after": {
+          "Smithing": [
+            36,
+            12290
+          ],
+          "Mining": [
+            59,
+            63750
+          ]
+        },
+        "seconds": 622.22
+      },
+      {
+        "log": "repeat.log",
+        "started": 1797739398.7485068,
+        "exit": 0,
+        "auditSHA256": "66ead1bec81c6b2ca0e3ad1080f66451b473805e4320f423047c9808c0f1842c"
+      }
+    ],
+    "before": {
+      "Smithing": [
+        1,
+        0
+      ],
+      "Mining": [
+        1,
+        0
+      ]
+    },
+    "version": {
+      "revision": 289
+    },
+    "initialSHA256": "fc21ba7252ab3a77311f341af3501242a581760667e4fe322b9297db360bf3c3",
+    "resume": [
+      [
+        38,
+        1
+      ],
+      [
+        5595,
+        1
+      ],
+      [
+        5774,
+        1
+      ],
+      [
+        5945,
+        1
+      ]
+    ],
+    "toolPickups": [
+      [
+        515,
+        1265
+      ]
+    ],
+    "gains": [
+      [
+        "Copper ore",
+        3285,
+        3365,
+        9
+      ],
+      [
+        "Tin ore",
+        3285,
+        3365,
+        9
+      ],
+      [
+        "Copper ore",
+        3285,
+        3365,
+        9
+      ],
+      [
+        "Tin ore",
+        3285,
+        3365,
+        9
+      ],
+      [
+        "Iron ore",
+        2904,
+        3354,
+        26
+      ],
+      [
+        "Iron ore",
+        2904,
+        3354,
+        11
+      ],
+      [
+        "Iron ore",
+        2904,
+        3354,
+        4
+      ],
+      [
+        "Iron ore",
+        2904,
+        3354,
+        5
+      ],
+      [
+        "Iron ore",
+        2904,
+        3354,
+        6
+      ],
+      [
+        "Coal",
+        2910,
+        3364,
+        2
+      ]
+    ],
+    "losses": [
+      [
+        "Iron ore",
+        3303,
+        3301,
+        "Under attack at mining site"
+      ],
+      [
+        "Iron ore",
+        3286,
+        3368,
+        "Under attack at mining site"
+      ],
+      [
+        "Iron ore",
+        3178,
+        3371,
+        "Under attack at mining site"
+      ],
+      [
+        "Iron ore",
+        2970,
+        3239,
+        "Under attack at mining site"
+      ]
+    ],
+    "iron": [
+      [
+        3757,
+        "bar",
+        312
+      ],
+      [
+        3776,
+        "bar",
+        313
+      ],
+      [
+        3786,
+        "impure",
+        0
+      ],
+      [
+        3792,
+        "impure",
+        0
+      ],
+      [
+        3798,
+        "bar",
+        312
+      ],
+      [
+        3804,
+        "bar",
+        313
+      ],
+      [
+        3814,
+        "bar",
+        312
+      ],
+      [
+        3827,
+        "bar",
+        313
+      ],
+      [
+        3837,
+        "impure",
+        0
+      ],
+      [
+        3843,
+        "bar",
+        312
+      ],
+      [
+        3852,
+        "bar",
+        313
+      ],
+      [
+        3858,
+        "impure",
+        0
+      ],
+      [
+        3865,
+        "bar",
+        312
+      ],
+      [
+        3873,
+        "impure",
+        0
+      ],
+      [
+        3879,
+        "bar",
+        313
+      ],
+      [
+        3887,
+        "bar",
+        312
+      ],
+      [
+        3892,
+        "bar",
+        313
+      ],
+      [
+        3900,
+        "bar",
+        312
+      ],
+      [
+        3910,
+        "bar",
+        313
+      ],
+      [
+        3916,
+        "bar",
+        312
+      ],
+      [
+        3926,
+        "impure",
+        0
+      ],
+      [
+        3932,
+        "bar",
+        313
+      ],
+      [
+        3939,
+        "impure",
+        0
+      ],
+      [
+        3945,
+        "bar",
+        312
+      ],
+      [
+        3955,
+        "impure",
+        0
+      ],
+      [
+        3961,
+        "impure",
+        0
+      ],
+      [
+        4423,
+        "impure",
+        0
+      ],
+      [
+        4438,
+        "impure",
+        0
+      ],
+      [
+        4443,
+        "impure",
+        0
+      ],
+      [
+        4449,
+        "impure",
+        0
+      ],
+      [
+        4454,
+        "bar",
+        313
+      ],
+      [
+        4460,
+        "bar",
+        312
+      ],
+      [
+        4468,
+        "bar",
+        313
+      ],
+      [
+        4474,
+        "impure",
+        0
+      ],
+      [
+        4479,
+        "bar",
+        312
+      ],
+      [
+        4489,
+        "impure",
+        0
+      ],
+      [
+        4494,
+        "bar",
+        313
+      ],
+      [
+        4831,
+        "impure",
+        0
+      ],
+      [
+        4846,
+        "bar",
+        312
+      ],
+      [
+        4852,
+        "impure",
+        0
+      ],
+      [
+        4858,
+        "impure",
+        0
+      ],
+      [
+        5198,
+        "impure",
+        0
+      ],
+      [
+        5213,
+        "impure",
+        0
+      ],
+      [
+        5218,
+        "impure",
+        0
+      ],
+      [
+        5223,
+        "impure",
+        0
+      ],
+      [
+        5228,
+        "impure",
+        0
+      ],
+      [
+        5558,
+        "bar",
+        313
+      ],
+      [
+        5574,
+        "bar",
+        312
+      ],
+      [
+        5580,
+        "impure",
+        0
+      ],
+      [
+        5585,
+        "impure",
+        0
+      ],
+      [
+        5590,
+        "bar",
+        313
+      ]
+    ],
+    "progress": [
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "bronze",
+        "before": 0,
+        "after": 1395,
+        "level": 12,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "bronze",
+        "before": 1395,
+        "after": 1860,
+        "level": 15,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "bronze",
+        "before": 1860,
+        "after": 2790,
+        "level": 18,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "iron",
+        "before": 2790,
+        "after": 8102,
+        "level": 31,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "iron",
+        "before": 8102,
+        "after": 9665,
+        "level": 33,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "iron",
+        "before": 9665,
+        "after": 9977,
+        "level": 33,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "iron",
+        "before": 9977,
+        "after": 9977,
+        "level": 33,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "iron",
+        "before": 9977,
+        "after": 10915,
+        "level": 35,
+        "targetLevel": 35
+      }
+    ],
+    "code": "cc351b667406cca61103232587c26d470766eca7",
+    "status": "First save passed. Repeat confirmed four banked. Second logout interrupted by FileExistsError on logout.log.",
+    "checkpointReplay": {
+      "outcome": "pass",
+      "initialSHA256": "05f909bd5bd68eeed7faa3179a7f3edeaa14b8716d9ec849ca6ed10da7c6ad0d",
+      "afterSHA256": "4d8179b730fa969a987a292c1f102786e448b8514816113e7f2a2dc921558c64",
+      "auditSHA256": "837598bedbfc1a21662e656a2fe3324b9be6daf79d0afc07038158fce3c7b898",
+      "bank": {
+        "2349": 18,
+        "2351": 26,
+        "1265": 1,
+        "2": 4,
+        "4": 1
+      },
+      "skills": {
+        "Smithing": [
+          36,
+          12290
+        ],
+        "Mining": [
+          59,
+          63750
+        ]
+      },
+      "actions": [
+        "interactLoc",
+        "closeModal"
+      ],
+      "code": "cf52572c987a127134889f4afd05a6168c3205a2",
+      "scope": "Separate world, seeded from the first save"
+    }
+  },
+  "current": {
+    "seed": {
+      "position": {
+        "x": 3012,
+        "z": 3355,
+        "level": 0
+      },
+      "skills": {
+        "Smithing": 1,
+        "Mining": 1
+      },
+      "inventory": [
+        {
+          "id": 4,
+          "count": 1
+        }
+      ],
+      "bank": [],
+      "equipment": [],
+      "varps": {}
+    },
+    "script": "control/tasks/make-cannonballs-falador.ts",
+    "env": {
+      "RS_ACTIVITY_BANK_TARGET": "4"
+    },
+    "tickMs": 100,
+    "runs": [
+      {
+        "log": "task.log",
+        "started": 1797738964.0829506,
+        "exit": 0,
+        "auditSHA256": "225c9453988001119effb61f12d50123f3408b2075c24dd2de2bf9b76164f6ac",
+        "bag": {},
+        "worn": {},
+        "bank": {
+          "2349": 12,
+          "2351": 29,
+          "1265": 1,
+          "2": 4,
+          "4": 1
+        },
+        "saveSHA256": "3163a3e80c0a37cff309ed60d9c3fa59648e5152c33d8eb60b62225c596191c1",
+        "after": {
+          "Smithing": [
+            36,
+            12297
+          ],
+          "Mining": [
+            59,
+            62000
+          ]
+        },
+        "seconds": 621.33
+      },
+      {
+        "log": "repeat.log",
+        "started": 1797739585.4146864,
+        "exit": 0,
+        "auditSHA256": "0a66f779f29b4a1ffe058b306f4eb33bbaca19738461af3a85fc4d47dea9d35f",
+        "bag": {},
+        "worn": {},
+        "bank": {
+          "2349": 12,
+          "2351": 29,
+          "1265": 1,
+          "2": 4,
+          "4": 1
+        },
+        "saveSHA256": "d583be5ccedf1f3d4a84a64609fe1d8b432076485180ff03de107253ca2a42d4",
+        "after": {
+          "Smithing": [
+            36,
+            12297
+          ],
+          "Mining": [
+            59,
+            62000
+          ]
+        },
+        "seconds": 8.61
+      }
+    ],
+    "before": {
+      "Smithing": [
+        1,
+        0
+      ],
+      "Mining": [
+        1,
+        0
+      ]
+    },
+    "version": {
+      "revision": 289
+    },
+    "repeatActions": [
+      "interactLoc",
+      "closeModal"
+    ],
+    "outcome": "pass",
+    "gains": [
+      {
+        "operationId": 4,
+        "intent": "Use mine to satisfy 9 × Copper ore",
+        "kind": "milestone",
+        "name": "gather-ore-mined",
+        "ore": "Copper ore",
+        "id": 436,
+        "x": 3285,
+        "z": 3365,
+        "carried": 9
+      },
+      {
+        "operationId": 4,
+        "intent": "Use mine to satisfy 9 × Copper ore",
+        "kind": "milestone",
+        "name": "gather-ore-mined",
+        "ore": "Tin ore",
+        "id": 438,
+        "x": 3285,
+        "z": 3365,
+        "carried": 9
+      },
+      {
+        "operationId": 7,
+        "intent": "Use mine to satisfy 3 × Copper ore",
+        "kind": "milestone",
+        "name": "gather-ore-mined",
+        "ore": "Copper ore",
+        "id": 436,
+        "x": 3285,
+        "z": 3365,
+        "carried": 3
+      },
+      {
+        "operationId": 7,
+        "intent": "Use mine to satisfy 3 × Copper ore",
+        "kind": "milestone",
+        "name": "gather-ore-mined",
+        "ore": "Tin ore",
+        "id": 438,
+        "x": 3285,
+        "z": 3365,
+        "carried": 3
+      },
+      {
+        "kind": "milestone",
+        "name": "gather-ore-mined",
+        "ore": "Iron ore",
+        "id": 440,
+        "x": 2970,
+        "z": 3239,
+        "carried": 27
+      },
+      {
+        "kind": "milestone",
+        "name": "gather-ore-mined",
+        "ore": "Iron ore",
+        "id": 440,
+        "x": 2904,
+        "z": 3354,
+        "carried": 15
+      },
+      {
+        "kind": "milestone",
+        "name": "gather-ore-mined",
+        "ore": "Iron ore",
+        "id": 440,
+        "x": 2904,
+        "z": 3354,
+        "carried": 7
+      },
+      {
+        "kind": "milestone",
+        "name": "gather-ore-mined",
+        "ore": "Iron ore",
+        "id": 440,
+        "x": 2904,
+        "z": 3354,
+        "carried": 4
+      },
+      {
+        "kind": "milestone",
+        "name": "gather-ore-mined",
+        "ore": "Iron ore",
+        "id": 440,
+        "x": 2904,
+        "z": 3354,
+        "carried": 1
+      },
+      {
+        "kind": "milestone",
+        "name": "gather-ore-mined",
+        "ore": "Iron ore",
+        "id": 440,
+        "x": 2904,
+        "z": 3354,
+        "carried": 2
+      },
+      {
+        "kind": "milestone",
+        "name": "gather-ore-mined",
+        "ore": "Coal",
+        "id": 453,
+        "x": 2910,
+        "z": 3364,
+        "carried": 2
+      }
+    ],
+    "batches": [
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "bronze",
+        "made": 9,
+        "before": 0,
+        "after": 1395,
+        "level": 12,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "bronze",
+        "made": 3,
+        "before": 1395,
+        "after": 1860,
+        "level": 15,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "iron",
+        "before": 1860,
+        "after": 6235,
+        "level": 27,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "iron",
+        "before": 6235,
+        "after": 8735,
+        "level": 32,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "iron",
+        "before": 8735,
+        "after": 9672,
+        "level": 33,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "iron",
+        "before": 9672,
+        "after": 10610,
+        "level": 34,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "iron",
+        "before": 10610,
+        "after": 10610,
+        "level": 34,
+        "targetLevel": 35
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-training-progress",
+        "metal": "iron",
+        "before": 10610,
+        "after": 10922,
+        "level": 35,
+        "targetLevel": 35
+      }
+    ],
+    "ironLoads": [
+      {
+        "kind": "milestone",
+        "name": "smithing-iron-load",
+        "source": "mine",
+        "amount": 27,
+        "desired": 27,
+        "allowance": 0,
+        "target": 27,
+        "reserveIron": 1
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-iron-load",
+        "source": "mine",
+        "amount": 15,
+        "desired": 15,
+        "allowance": 0,
+        "target": 15,
+        "reserveIron": 1
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-iron-load",
+        "source": "mine",
+        "amount": 7,
+        "desired": 7,
+        "allowance": 0,
+        "target": 7,
+        "reserveIron": 1
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-iron-load",
+        "source": "mine",
+        "amount": 4,
+        "desired": 4,
+        "allowance": 0,
+        "target": 4,
+        "reserveIron": 1
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-iron-load",
+        "source": "mine",
+        "amount": 1,
+        "desired": 1,
+        "allowance": 0,
+        "target": 1,
+        "reserveIron": 1
+      },
+      {
+        "kind": "milestone",
+        "name": "smithing-iron-load",
+        "source": "mine",
+        "amount": 2,
+        "desired": 1,
+        "allowance": 1,
+        "target": 2,
+        "reserveIron": 1
+      }
+    ],
+    "ironBars": 29,
+    "impure": 26,
+    "steel": {
+      "kind": "milestone",
+      "name": "falador-steel",
+      "tick": 5866,
+      "lifeId": 1,
+      "startTick": 5851,
+      "before": {
+        "4": 1,
+        "440": 1,
+        "453": 2
+      },
+      "after": {
+        "4": 1,
+        "2353": 1
+      }
+    },
+    "cast": {
+      "kind": "milestone",
+      "name": "falador-cast",
+      "tick": 5877,
+      "lifeId": 1,
+      "startTick": 5866,
+      "before": {
+        "4": 1,
+        "2353": 1
+      },
+      "after": {
+        "2": 4,
+        "4": 1
+      }
+    },
+    "deposited": {
+      "kind": "milestone",
+      "name": "falador-deposit",
+      "id": 2,
+      "amount": 4,
+      "banked": 4,
+      "tick": 5915
+    },
+    "coal": {
+      "kind": "milestone",
+      "name": "falador-source",
+      "id": 453,
+      "itemId": 453,
+      "source": "mine",
+      "count": 2,
+      "tick": 5706,
+      "lifeId": 1,
+      "tile": [
+        2910,
+        3365,
+        0
+      ]
+    },
+    "finish": {
+      "kind": "milestone",
+      "name": "falador-finish",
+      "product": "cannonballs",
+      "target": 4,
+      "banked": 4
+    },
+    "resumes": [
+      {
+        "life": 1,
+        "tick": 62
+      },
+      {
+        "life": 1,
+        "tick": 5516
+      },
+      {
+        "life": 1,
+        "tick": 5706
+      },
+      {
+        "life": 1,
+        "tick": 5877
+      }
+    ],
+    "sources": [
+      {
+        "ore": "Copper ore",
+        "x": 3285,
+        "z": 3365
+      },
+      {
+        "ore": "Tin ore",
+        "x": 3285,
+        "z": 3365
+      },
+      {
+        "ore": "Copper ore",
+        "x": 3285,
+        "z": 3365
+      },
+      {
+        "ore": "Tin ore",
+        "x": 3285,
+        "z": 3365
+      },
+      {
+        "ore": "Iron ore",
+        "x": 3303,
+        "z": 3301
+      },
+      {
+        "ore": "Iron ore",
+        "x": 3286,
+        "z": 3368
+      },
+      {
+        "ore": "Iron ore",
+        "x": 3178,
+        "z": 3371
+      },
+      {
+        "ore": "Iron ore",
+        "x": 2970,
+        "z": 3239
+      },
+      {
+        "ore": "Iron ore",
+        "x": 2904,
+        "z": 3354
+      },
+      {
+        "ore": "Iron ore",
+        "x": 2904,
+        "z": 3354
+      },
+      {
+        "ore": "Iron ore",
+        "x": 2904,
+        "z": 3354
+      },
+      {
+        "ore": "Iron ore",
+        "x": 2904,
+        "z": 3354
+      },
+      {
+        "ore": "Iron ore",
+        "x": 2904,
+        "z": 3354
+      },
+      {
+        "ore": "Coal",
+        "x": 2910,
+        "z": 3364
+      }
+    ],
+    "code": "cf52572c987a127134889f4afd05a6168c3205a2",
+    "audit": {
+      "initialSHA256": "42b15b289921fbc59ddafb5bc05152fe1af21ba8d1e9007fedc2e71dbc1dd7a8",
+      "resume": [
+        [
+          62,
+          1
+        ],
+        [
+          5516,
+          1
+        ],
+        [
+          5706,
+          1
+        ],
+        [
+          5877,
+          1
+        ]
+      ],
+      "toolPickups": [
+        [
+          423,
+          1265
+        ]
+      ],
+      "gains": [
+        [
+          "Copper ore",
+          3285,
+          3365,
+          9
+        ],
+        [
+          "Tin ore",
+          3285,
+          3365,
+          9
+        ],
+        [
+          "Copper ore",
+          3285,
+          3365,
+          3
+        ],
+        [
+          "Tin ore",
+          3285,
+          3365,
+          3
+        ],
+        [
+          "Iron ore",
+          2970,
+          3239,
+          27
+        ],
+        [
+          "Iron ore",
+          2904,
+          3354,
+          15
+        ],
+        [
+          "Iron ore",
+          2904,
+          3354,
+          7
+        ],
+        [
+          "Iron ore",
+          2904,
+          3354,
+          4
+        ],
+        [
+          "Iron ore",
+          2904,
+          3354,
+          1
+        ],
+        [
+          "Iron ore",
+          2904,
+          3354,
+          2
+        ],
+        [
+          "Coal",
+          2910,
+          3364,
+          2
+        ]
+      ],
+      "losses": [
+        [
+          "Iron ore",
+          3303,
+          3301,
+          "Under attack at mining site"
+        ],
+        [
+          "Iron ore",
+          3286,
+          3368,
+          "Under attack at mining site"
+        ],
+        [
+          "Iron ore",
+          3178,
+          3371,
+          "Under attack at mining site"
+        ]
+      ],
+      "iron": [
+        [
+          3212,
+          "bar",
+          312
+        ],
+        [
+          3230,
+          "impure",
+          0
+        ],
+        [
+          3237,
+          "bar",
+          313
+        ],
+        [
+          3245,
+          "bar",
+          312
+        ],
+        [
+          3255,
+          "bar",
+          313
+        ],
+        [
+          3265,
+          "bar",
+          312
+        ],
+        [
+          3273,
+          "impure",
+          0
+        ],
+        [
+          3279,
+          "impure",
+          0
+        ],
+        [
+          3285,
+          "bar",
+          313
+        ],
+        [
+          3291,
+          "bar",
+          312
+        ],
+        [
+          3301,
+          "bar",
+          313
+        ],
+        [
+          3310,
+          "impure",
+          0
+        ],
+        [
+          3316,
+          "bar",
+          312
+        ],
+        [
+          3324,
+          "impure",
+          0
+        ],
+        [
+          3330,
+          "bar",
+          313
+        ],
+        [
+          3340,
+          "impure",
+          0
+        ],
+        [
+          3346,
+          "impure",
+          0
+        ],
+        [
+          3352,
+          "bar",
+          312
+        ],
+        [
+          3361,
+          "impure",
+          0
+        ],
+        [
+          3367,
+          "impure",
+          0
+        ],
+        [
+          3373,
+          "impure",
+          0
+        ],
+        [
+          3379,
+          "bar",
+          313
+        ],
+        [
+          3384,
+          "impure",
+          0
+        ],
+        [
+          3389,
+          "impure",
+          0
+        ],
+        [
+          3395,
+          "impure",
+          0
+        ],
+        [
+          3401,
+          "bar",
+          312
+        ],
+        [
+          3411,
+          "bar",
+          313
+        ],
+        [
+          3967,
+          "impure",
+          0
+        ],
+        [
+          3982,
+          "impure",
+          0
+        ],
+        [
+          3988,
+          "bar",
+          312
+        ],
+        [
+          3996,
+          "impure",
+          0
+        ],
+        [
+          4002,
+          "impure",
+          0
+        ],
+        [
+          4008,
+          "bar",
+          313
+        ],
+        [
+          4018,
+          "bar",
+          312
+        ],
+        [
+          4024,
+          "impure",
+          0
+        ],
+        [
+          4030,
+          "bar",
+          313
+        ],
+        [
+          4041,
+          "bar",
+          312
+        ],
+        [
+          4047,
+          "bar",
+          313
+        ],
+        [
+          4057,
+          "bar",
+          312
+        ],
+        [
+          4063,
+          "impure",
+          0
+        ],
+        [
+          4069,
+          "impure",
+          0
+        ],
+        [
+          4075,
+          "bar",
+          313
+        ],
+        [
+          4477,
+          "bar",
+          312
+        ],
+        [
+          4483,
+          "impure",
+          0
+        ],
+        [
+          4489,
+          "impure",
+          0
+        ],
+        [
+          4495,
+          "impure",
+          0
+        ],
+        [
+          4501,
+          "bar",
+          313
+        ],
+        [
+          4511,
+          "impure",
+          0
+        ],
+        [
+          4517,
+          "bar",
+          312
+        ],
+        [
+          4865,
+          "impure",
+          0
+        ],
+        [
+          4880,
+          "bar",
+          313
+        ],
+        [
+          4886,
+          "bar",
+          312
+        ],
+        [
+          4895,
+          "bar",
+          313
+        ],
+        [
+          5191,
+          "impure",
+          0
+        ],
+        [
+          5501,
+          "bar",
+          312
+        ]
+      ],
+      "progress": [
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "bronze",
+          "made": 9,
+          "before": 0,
+          "after": 1395,
+          "level": 12,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "bronze",
+          "made": 3,
+          "before": 1395,
+          "after": 1860,
+          "level": 15,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 1860,
+          "after": 6235,
+          "level": 27,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 6235,
+          "after": 8735,
+          "level": 32,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 8735,
+          "after": 9672,
+          "level": 33,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 9672,
+          "after": 10610,
+          "level": 34,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10610,
+          "after": 10610,
+          "level": 34,
+          "targetLevel": 35
+        },
+        {
+          "kind": "milestone",
+          "name": "smithing-training-progress",
+          "metal": "iron",
+          "before": 10610,
+          "after": 10922,
+          "level": 35,
+          "targetLevel": 35
+        }
+      ]
+    }
+  },
+  "replayFiles": {
+    "mould_only.py": "fe65edf2f416fe1c426018c4a0a6c6a4158b28222578452d2e592fb14d5e205c",
+    "mould_checks.py": "b2c4afaba1760ffa1fbaf7ab03d98db9f6a9f8c95c0fe5d9f31fe122665c19d5",
+    "support.py": "d63aa2ad0258413e4f51b063c4f2ec558d91ea2d2ed44ff6372c36fa89a813eb",
+    "resolver_probe.py": "6d70251d94dd073956c6d6243de03110517126a8eca78061f23a78a565497388",
+    "smithing_35.py": "378e0006d8d72df11d85edc1de82fe6e473c3a2e752df52c1d22004ce7e80849"
+  },
+  "tests": {
+    "focused": 89,
+    "planner": 2,
+    "broaderPassed": 185,
+    "broaderFailed": 1,
+    "knownFailure": "advances opted-in Runecraft steps on verified exhaustion while preserving the target and live task",
+    "diagnostics": [
+      "control/bench/projects/falador-steel-cannonballs/navigation-stairs.ts(24,52) TS7006",
+      "control/bench/projects/falador-steel-cannonballs/navigation-stairs.ts(33,48) TS7006",
+      "control/bench/projects/falador-steel-cannonballs/navigation-stairs.ts(34,43) TS7006",
+      "control/bench/projects/falador-steel-cannonballs/navigation-stairs.ts(38,12) TS7006",
+      "control/manual-recipient-trade.test.ts(18,47) TS2352",
+      "control/manual-recipient-trade.test.ts(32,47) TS2352",
+      "sdk/navgrid/travel-executor.ts(193,76) TS2345"
+    ]
+  },
+  "recheck": {
+    "cast": [
+      "control/tasks/gather-ore.ts#gatherOre",
+      "control/tasks/supply-requirements.ts#createSupplyResolver"
+    ],
+    "cast--cast": [
+      "control/tasks/gather-ore.ts#gatherOre",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "parent/cast"
+    ],
+    "cast--deposit": [
+      "control/tasks/gather-ore.ts#gatherOre",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "parent/cast",
+      "parent/deposit"
+    ],
+    "deposit": [
+      "control/tasks/gather-ore.ts#gatherOre",
+      "control/tasks/supply-requirements.ts#createSupplyResolver"
+    ],
+    "deposit--finish": [
+      "control/tasks/gather-ore.ts#gatherOre",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "parent/deposit",
+      "parent/finish"
+    ],
+    "deposit--load": [
+      "control/tasks/gather-ore.ts#gatherOre",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "parent/deposit",
+      "parent/load"
+    ],
+    "finish": [
+      "control/tasks/gather-ore.ts#gatherOre",
+      "control/tasks/supply-requirements.ts#createSupplyResolver"
+    ],
+    "load": [
+      "control/tasks/gather-ore.ts#gatherOre",
+      "control/tasks/supply-requirements.ts#createSupplyResolver"
+    ],
+    "load--cast": [
+      "control/tasks/gather-ore.ts#gatherOre",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "parent/cast",
+      "parent/load"
+    ],
+    "load--finish": [
+      "control/tasks/gather-ore.ts#gatherOre",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "parent/finish",
+      "parent/load"
+    ],
+    "load--steel": [
+      "control/tasks/gather-ore.ts#gatherOre",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "parent/load",
+      "parent/steel"
+    ],
+    "steel": [
+      "control/tasks/gather-ore.ts#gatherOre",
+      "control/tasks/supply-requirements.ts#createSupplyResolver"
+    ],
+    "steel--cast": [
+      "control/tasks/gather-ore.ts#gatherOre",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "parent/cast",
+      "parent/steel"
+    ],
+    "steel--deposit": [
+      "control/tasks/gather-ore.ts#gatherOre",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "parent/deposit",
+      "parent/steel"
+    ],
+    "steel--steel": [
+      "control/tasks/gather-ore.ts#gatherOre",
+      "control/tasks/supply-requirements.ts#createSupplyResolver",
+      "parent/steel"
+    ]
+  }
+}

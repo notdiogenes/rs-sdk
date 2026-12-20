@@ -54,3 +54,13 @@ done
 ```
 
 The first two requests must bank four cannonballs using the protected recipe. The separate trainer must stop at Smithing 35 and leave the recipe available. The last two commands recheck a partial bronze batch and casting from mixed stock.
+
+## [#216](https://github.com/notdiogenes/rs-sdk/issues/216) · Four cannonballs from an empty bank
+
+Use the [project setup](../README.md). This [diagnostic](mould-only.md) starts a disposable account at Falador East with one ammo mould in its backpack, Mining and Smithing 1, no equipment and an empty bank. Run the [usual cannonball task](../../../../tasks/make-cannonballs-falador.ts) twice through the [probe](../mould_only.py) with a logout and reload after each invocation.
+
+```sh
+python3 control/bench/projects/falador-steel-cannonballs/mould_only.py --tick-ms 100
+```
+
+Omit the flag for the standard 400 ms bench clock. The [checks](../mould_checks.py) inspect both saves and the action logs. A pass writes `checked.json` in the printed directory. The saved quantity, supplies and XP must be unchanged on the second request. Timings and iron losses can vary. This targeted replay earns no stage or pair credit.
