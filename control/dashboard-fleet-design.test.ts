@@ -56,3 +56,22 @@ test('location snapshots preserve the plane and only expose current reported des
     expect(rows[1].walkingTo).toBeUndefined();
     expect(rows[2].position).toEqual({ x: 1, z: 2, level: 3 });
 });
+
+test('plan cards offer Pause while running and Resume while paused or blocked', () => {
+    const render = (status: 'running' | 'paused' | 'blocked' | 'complete', manualControl = false) => fleetPage({
+        nonce: 'fixture', controls: '', fleetStyle: '', displayTimeZone: 'UTC', refreshSeconds: 15, questCatalog: [],
+        data: { checkedAt, bots: [{ ...scout, manualControl, control: { bot: 'Scout', running: status === 'running' },
+            plan: { status, index: 0, length: 1, label: 'Mine coal' } }] },
+    });
+    const running = render('running');
+    expect(running).toContain('data-bot="Scout" data-action="pause"');
+    expect(running).not.toContain('data-resume-plan=');
+    for (const status of ['paused', 'blocked'] as const) {
+        const html = render(status);
+        expect(html).toContain('data-resume-plan="Scout" aria-label="Resume plan"');
+        expect(html).not.toContain('data-action="pause"');
+    }
+    expect(render('paused')).toContain('Paused · Mine coal');
+    expect(render('complete')).not.toContain('data-resume-plan=');
+    expect(render('paused', true)).not.toContain('data-resume-plan=');
+});

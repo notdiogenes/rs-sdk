@@ -155,11 +155,12 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
         ? `<a class="card-action" href="https://maxbittker.github.io/rs-world/?follow=${encodeURIComponent(bot.name)}" target="_blank" rel="noopener"
             aria-label="Watch live" title="Watch live in a new tab">${fleetActionIcon('watch')}<span>Watch live</span></a>` : '';
     const pausePlan = bot.plan?.status === 'running';
+    const canResume = mode === 'managed' && !managed?.running && (bot.plan?.status === 'paused' || bot.plan?.status === 'blocked');
     const routineName = mode === 'managed' && pausePlan ? bot.plan?.routineName : undefined;
-    const taskTitle = routineName ?? (bot.activity === '—' ? '' : bot.activity);
+    const taskTitle = canResume && bot.plan?.status === 'paused' ? 'Paused · ' + (bot.plan.label ?? 'Saved plan') : routineName ?? (bot.activity === '—' ? '' : bot.activity);
     const activityButton = mode === 'managed' && managed?.running
-        ? cardAction(pausePlan ? 'Pause plan' : 'Stop activity', pausePlan ? 'pause' : 'stop', `data-bot="${name}" data-action="stop"`)
-        : mode === 'managed' && bot.plan?.status === 'paused' ? cardAction('Resume plan', 'plan', `data-resume-plan="${name}"`) : '';
+        ? cardAction(pausePlan ? 'Pause plan' : 'Stop activity', pausePlan ? 'pause' : 'stop', `data-bot="${name}" data-action="${pausePlan ? 'pause' : 'stop'}"`)
+        : canResume ? cardAction('Resume plan', 'resume', `data-resume-plan="${name}"`) : '';
     const planButton = cardAction(bot.plan ? 'View plan' : 'Plan activities', 'plan', `data-plan-bot="${name}"`);
     const manualButton = supportsManualControl ? cardAction(mode === 'manual' ? 'Return control' : 'Take over', 'manual',
         `data-manual-bot="${name}" aria-pressed="${mode === 'manual'}"`) : '';

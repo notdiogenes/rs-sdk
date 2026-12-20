@@ -1018,3 +1018,12 @@ main{max-width:1920px;margin:auto;padding:23px clamp(16px,2.4vw,42px) 28px}
  .desk-heading #stock-open{grid-column:2;grid-row:3}
  .desk-heading #session-open{grid-column:3;grid-row:3}
 }
+
+/* Keep the plan controls distinguishable in compact cards and in the roster. */
+.card-primary-actions [data-action=pause]{color:#ffcf9a}
+.card-primary-actions [data-resume-plan],.desk-row [data-resume-plan]{color:var(--green);background:#203b30;border:1px solid #38604c}
+.card-primary-actions :is([data-action=pause],[data-resume-plan]) span{display:inline}
+#desk-fleet:not(.split) .card-primary-actions :is([data-action=pause],[data-resume-plan]){display:flex;align-items:center;gap:5px;width:auto;padding:0 9px;font-size:13px}
+.desk-state:has([data-resume-plan]):before{display:none}
+.desk-row [data-resume-plan]{position:relative;padding:7px 6px;font-size:12px;white-space:nowrap}
+.desk-row [data-resume-plan]:enabled:hover{background:#30513e}

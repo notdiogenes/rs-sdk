@@ -315,7 +315,19 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const select = row.querySelector('[data-select-bot]');
             select.setAttribute('aria-pressed', String(name === deskSelected));
             row.lastElementChild.classList.toggle('selected', name === deskSelected);
-            setText(row.querySelector('.desk-state'), state);
+            const badge = row.querySelector('.desk-state');
+            if (!monitor && card.querySelector('[data-resume-plan]')) {
+                if (!badge.firstElementChild) {
+                    const resume = node('button', '▶ Resume');
+                    resume.type = 'button';
+                    resume.dataset.resumePlan = name;
+                    resume.setAttribute('aria-label', 'Resume plan for ' + name);
+                    badge.replaceChildren(resume);
+                }
+            } else {
+                if (badge.firstElementChild) badge.replaceChildren();
+                setText(badge, state);
+            }
             const route = card.querySelector('.desk-journey').textContent;
             const travelling = monitor && latestCommands.get(name)?.command.action === 'travel' && route;
             setText(row.querySelector('.desk-job b'), travelling ? 'Travel' : label?.textContent || 'No task reported');
@@ -3406,10 +3418,14 @@ import { createLocationResolver } from '../sdk/location-resolver';
         event.preventDefault();
         if (submit.disabled) return;
         submit.disabled = close.disabled = true;
-        message.textContent = 'Stopping activity…';
+        const pause = selected.dataset.action === 'pause';
+        message.textContent = pause ? 'Pausing plan…' : 'Stopping activity…';
         try {
             const bot = selected.dataset.bot;
-            await request('/bots/activity?bot=' + encodeURIComponent(bot), { bot, action: 'stop' });
+            if (pause) {
+                await request(planUrl(bot), { action: 'pause' });
+                keepPlanVisible(bot);
+            } else await request('/bots/activity?bot=' + encodeURIComponent(bot), { bot, action: 'stop' });
             dialog.close();
             void refreshFleet(true);
         } catch (error) {
@@ -7281,6 +7297,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const data = await request(planUrl(), payload);
             if (version !== planVersion) return;
             planBot = data.bot;
+            if (action === 'pause' || action === 'resume') keepPlanVisible(planBot);
             planState = data.plan;
             planCanRemoveCompleted = data.canRemoveCompleted === true;
             planChanged = true;
@@ -7630,21 +7647,33 @@ import { createLocationResolver } from '../sdk/location-resolver';
         drawActivity();
     }
 
+    function keepPlanVisible(bot) {
+        if (deskSelected === bot && view === 'fleet-panel' && !deskCards) deskStatus = 'all';
+    }
+
+    const resumingPlans = new Set();
     onButtonClick('#group-plan-open, #stock-open, #session-open, [data-resume-plan]', async button => {
         await sessionReady;
         if (!signedIn) return openSignIn(button);
         if (button === groupOpen) return groupPlans();
         if (button.id === 'stock-open') return openBanks();
         if (button.id === 'session-open') return sessionActivity();
-        if (button.disabled) return;
-        button.disabled = true;
+        const bot = button.dataset.resumePlan;
+        if (button.disabled || resumingPlans.has(bot)) return;
+        resumingPlans.add(bot);
+        const controls = [...document.querySelectorAll('[data-resume-plan]')].filter(el => el.dataset.resumePlan === bot);
+        controls.forEach(el => el.disabled = true);
         try {
-            await request(planUrl(button.dataset.resumePlan), { action: 'resume' });
+            await request(planUrl(bot), { action: 'resume' });
+            keepPlanVisible(bot);
             await refreshFleet(true);
         } catch (error) {
             refreshStatus.hidden = false;
             refreshStatus.textContent = error.message;
-        } finally { button.disabled = false; }
+        } finally {
+            resumingPlans.delete(bot);
+            controls.forEach(el => el.disabled = false);
+        }
     });
 
     installFleet();
