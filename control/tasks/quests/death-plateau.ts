@@ -136,13 +136,13 @@ async function buy(ctx: QuestContext, at: Tile, merchant: RegExp, supplies: read
                 const price = listing?.buyPrice;
                 auditEvent('check', 'death-plateau-shop-stock', { merchant: merchant.source, item: supply.id, needed, stock, price });
                 if (!listing || stock <= 0 || !(listing.buyPrice <= supply.max)) {
-                    if (supply.allowShort) break;
-                    if (listing && stock === 0 && !waitedForRestock) {
+                    if (listing && stock === 0 && listing.buyPrice <= supply.max && !waitedForRestock) {
                         waitedForRestock = true;
                         await sdk.waitForCondition(state => state.shop.shopItems.some(item => item.id === supply.id && item.count > 0),
                             75_000, { expectedTimeout: true }).catch(() => null);
                         continue;
                     }
+                    if (supply.allowShort) break;
                     throw new Error('Shop cannot supply item ' + supply.id + ' (stock ' + stock + ', price ' + (price ?? 'unknown') + ').');
                 }
                 const amount = Math.min(stock, needed);
