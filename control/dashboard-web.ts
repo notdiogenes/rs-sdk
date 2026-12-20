@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { Database } from 'bun:sqlite';
 import type { Snapshot } from './dashboard-runtime';
 import type { ControllerStatus } from './dashboard-activity';
@@ -9,6 +9,9 @@ import { loadQuestCatalog, type QuestColumn } from './dashboard-quests';
 import { readTaskActivity } from './dashboard-task-activity';
 import type { LastActivity } from './dashboard-last-activity';
 import { dashboardSessions } from './dashboard-session';
+import { travelAtlas } from './dashboard-travel-map';
+import { previewTravel, type TravelReading } from './dashboard-travel-route';
+import { inBounds } from '../sdk/navgrid/format';
 import { dashboardWorkerRestart } from './dashboard-worker-restart';
 
 type CallSupervisor = (request: Request) => Promise<Response>;
@@ -146,7 +149,7 @@ async function supervisorRequest(path: string, request?: Request) {
 
 export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPresentation,
     auditDatabase: () => Database, questCatalog: QuestColumn[], authenticate: Authenticate, readPlan: ReadPlan = () => null,
-    restartWorker?: ReturnType<typeof dashboardWorkerRestart>) {
+    restartWorker?: ReturnType<typeof dashboardWorkerRestart>, plannerDirectory = '/run/rs-sdk-fleet-runtime') {
     const call = async (path: string, request?: Request) => worker(await supervisorRequest(path, request));
 
     async function audit(request: Request, params: URLSearchParams) {
@@ -186,6 +189,31 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
             try {
                 const view = searchParams.get('view');
                 const dataView = !searchParams.has('demo') && !searchParams.get('session');
+                if (dataView && (view === 'travel-map' || view === 'travel-route')) {
+                    if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
+                    const session = await authenticate(request);
+                    if (!session) return jsonError('Sign in to preview travel.', 401);
+                    const headers = { ...noStore, 'Set-Cookie': session };
+                    if (view === 'travel-map') {
+                        const { bytes } = await travelAtlas();
+                        return new Response(bytes, { headers: { ...headers, 'Content-Type': 'application/json', 'Content-Encoding': 'gzip' } });
+                    }
+                    const bot = searchParams.get('bot');
+                    if (!bot) return jsonError('Choose a bot.', 400);
+                    const selecting = ['x', 'z', 'level'].some(key => searchParams.has(key));
+                    const number = (key: string) => {
+                        const raw = searchParams.get(key);
+                        return raw && /^\d{1,5}$/.test(raw) ? Number(raw) : NaN;
+                    };
+                    const to = { x: number('x'), z: number('z'), level: number('level') };
+                    if (selecting && !inBounds(to.x, to.z, to.level)) return jsonError('Invalid map coordinates or floor.', 400);
+                    const state = await call('/internal/travel-state?bot=' + encodeURIComponent(bot) + (selecting ? '&gear=1' : ''));
+                    if (!state.ok) return jsonError('Bot location unavailable.', state.status);
+                    const reading = await state.json() as TravelReading;
+                    const result = selecting ? await previewTravel(reading, to, plannerDirectory,
+                        AbortSignal.any([request.signal, AbortSignal.timeout(12_000)])) : {};
+                    return Response.json({ from: reading.from, ...result }, { headers });
+                }
                 if (dataView && view === 'audit') return await audit(request, searchParams);
                 if (dataView && view === 'worker-restart' && restartWorker) return await restartWorker(request);
 
@@ -280,7 +308,7 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
     };
 }
 
-export async function startDashboardWeb(runtimeDir: string, worker: CallSupervisor) {
+export async function startDashboardWeb(runtimeDir: string, worker: CallSupervisor, plannerDirectory?: string) {
     const presentation = dashboardPresentation(import.meta.dir, runtimeDir);
     const questCatalog = await loadQuestCatalog();
     await presentation();
@@ -300,12 +328,13 @@ export async function startDashboardWeb(runtimeDir: string, worker: CallSupervis
     }, join(import.meta.dir, 'dashboard-enrollment.json'));
     const handle = dashboardWebHandler(worker, presentation, () =>
         db ??= new Database(join(runtimeDir, 'activity-audit.sqlite'), { readonly: true }), questCatalog, authenticate, readPlan,
-        dashboardWorkerRestart(authenticate));
+        dashboardWorkerRestart(authenticate), plannerDirectory);
     return Bun.serve({ hostname: '127.0.0.1', port: 3721, maxRequestBodySize: 16_384, fetch: handle });
 }
 
 if (import.meta.main) {
     const [runtimeDir, socket] = process.argv.slice(2);
     if (!runtimeDir || !socket) throw new Error('Expected the dashboard runtime directory and private supervisor socket');
-    await startDashboardWeb(runtimeDir, request => fetch(request, { unix: socket, redirect: 'manual' }));
+    const planners = dirname(socket) === '/run/rs-sdk-fleet-supervisor' ? '/run/rs-sdk-fleet-runtime' : dirname(socket);
+    await startDashboardWeb(runtimeDir, request => fetch(request, { unix: socket, redirect: 'manual' }), planners);
 }

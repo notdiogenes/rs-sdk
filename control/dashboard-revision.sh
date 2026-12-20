@@ -14,6 +14,9 @@ case "$role" in
     web)
         files=(
             "$source_dir/dashboard-web.ts" "$source_dir/dashboard-presentation.ts" "$source_dir/dashboard-quests.ts"
+            "$source_dir/dashboard-travel-map.ts" "$source_dir/dashboard-travel-route.ts"
+            "$source_dir/../sdk/navgrid/"{navgrid.bin.gz,format.ts,requirements.ts,obj-tables.json,travel-capabilities.ts,planner-client.ts,transports.json}
+            "$source_dir/../server/content/maps/"{labels.txt,*.jm2}
             "$source_dir/../server/content/scripts/player/interfaces/questlist.if" "$source_dir/../server/content/pack/interface.pack"
         )
         ;;
