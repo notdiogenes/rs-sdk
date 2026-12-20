@@ -5,12 +5,18 @@
 Prepare the accounts and attach their local Lite clients. From the repository root, pass the quest script basename without `.ts`, followed by one `account:offset-seconds` argument per account. Choose offsets for the contention being tested.
 
 ~~~bash
-bash control/bench/run-quest-cohort.sh biohazard questlow:0 questtrained:0 questfull:20
+bash control/bench/run-quest-cohort.sh biohazard questempty:0 queststocked:0 questfull:20
 ~~~
 
 The launcher prints the log directory before starting the controllers. Each account log records its assigned offset, actual start and finish times, and process exit code. The launcher exits nonzero if any controller exits nonzero. Inspect each result against its fixture's expected outcome. [Launcher](../../control/bench/run-quest-cohort.sh)
 
 ## Fixture setup
+
+Use [maxed melee](script-project.md#account-baseline) for every profile, including empty and full backpacks. Set the following base levels in the save generator and verify them on login.
+
+```json
+{"skills": {"Attack": 99, "Strength": 99, "Defence": 99, "Hitpoints": 99}}
+```
 
 Use the save generator for synthetic checkpoints. Use staff commands only on an isolated non-production engine and record the exact state they change. The default debug prefix is `~`. Standalone logins start at staff level 0. Provision staff on the disposable engine when a fixture needs it. The commands `::~maxme` and `::~quests` are available at staff level 4. Prefer narrow commands such as `::setstat <skill> <level>`, `::give <item-debugname> <amount>`, and `::tele <plane>,<map-x>,<map-z>,<tile-x>,<tile-z>`. [Save generator](../../sdk/test/utils/save-generator.ts) · [Command handler](../../server/engine/src/network/game/client/handler/ClientCheatHandler.ts) · [Default prefix](../../server/engine/src/util/WorldConfig.ts) · [Standalone login](../../server/engine/src/server/login/LoginThread.ts) · [Quest commands](../../server/content/scripts/_test/scripts/cheats/cheat_quest.rs2)
 

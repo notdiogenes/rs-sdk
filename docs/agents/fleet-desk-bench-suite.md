@@ -4,6 +4,14 @@ The suite covers every quest, prep, skill, combat, setup, and legacy task, inclu
 
 ## Applying the suite
 
+Assume every bot has 99 Attack, 99 Strength, 99 Defence and 99 Hitpoints.
+Use these base levels for new scripts, implementations and gameplay tests.
+Verify them at login. A fresh account has the same melee levels. Seed other
+skills, quests, equipment and supplies only as the test requires. Skip
+low-melee and low-Hitpoints builds. Keep live health checks, damage,
+death and recovery tests on the maxed build.
+See the [account baseline](script-project.md#account-baseline).
+
 For a new quest or activity, use [Start a script project](script-project.md) to initialize the issue, checkpoint matrix, and local runner. Start every issue with the [mandatory agent handoff](script-project.md#mandatory-agent-handoff). Verify it when resuming and refresh it after each assignment and merge.
 
 Use [observed gameplay to write checkpoint test tasks](script-project.md#write-checkpoint-test-tasks-from-gameplay). Use audit events to choose replays for navigation, supplies, rejected actions, stale interfaces, and interrupted tasks. Regicide documents the applicable scenarios, fixture inputs, and results in [Issue #182](https://github.com/notdiogenes/rs-sdk/issues/182) and provides a [runnable implementation](https://github.com/notdiogenes/rs-sdk/blob/cae3de92ada49432cb7af4c61be1888370ac796a/control/bench/regicide-182/README.md).

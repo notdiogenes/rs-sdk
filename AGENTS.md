@@ -1,5 +1,15 @@
 # RS-Agent Bot Guide
 
+## Account baseline
+
+Assume every bot has 99 Attack, 99 Strength, 99 Defence and 99 Hitpoints.
+Use these base levels for new scripts, implementations and gameplay tests.
+Verify them at login. A fresh account has the same melee levels. Seed other
+skills, quests, equipment and supplies only as the test requires. Skip
+low-melee and low-Hitpoints builds. Keep live health checks, damage,
+death and recovery tests on the maxed build.
+See [script project fixtures](docs/agents/script-project.md#account-baseline).
+
 ## Shared resolver and script ownership
 
 Follow the [universal resolver roadmap](https://github.com/notdiogenes/rs-sdk/issues/216).
@@ -24,7 +34,7 @@ other objectives through the shared resolver.
   controller. Request reusable work at legal checkpoints with protected
   inventory. Verify the stage transition before advancing or resuming.
 - Test a provider independently and through its caller. Include a fresh
-  account, partial and satisfied goals, unavailable preferred sources and
+  maxed-melee account, partial and satisfied goals, unavailable preferred sources and
   recovery. Record missing providers and unverified handoffs in the issue.
   Apply the gameplay qualification rules below to each affected checkpoint.
 

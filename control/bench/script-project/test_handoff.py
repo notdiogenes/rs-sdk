@@ -29,6 +29,7 @@ class HandoffTest(unittest.TestCase):
             opening, rest = body.split("## Stage and pair status", 1)
             self.assertEqual(re.findall(r"^\*\*([^*]+)\*\*", opening, re.M), list(HANDOFF_FIELDS))
             self.assertIn("## Evidence and history", rest)
+            self.assertIn("99 Attack, 99 Strength, 99 Defence and 99 Hitpoints", opening)
             self.assertIn("Keep structured audit logs", opening)
             with self.assertRaisesRegex(ValueError, "TODO|Baseline|Next assignment"):
                 validate_handoff(body)
@@ -60,6 +61,23 @@ class HandoffTest(unittest.TestCase):
                         body.replace("## Release status", "## Stage and pair status")):
             with self.subTest(first_line=invalid.splitlines()[0]), self.assertRaises(ValueError):
                 validate_handoff(invalid)
+
+    def test_new_adapter_preserves_non_melee_inputs_and_checks_login(self):
+        from main import load_adapter
+        with TemporaryDirectory(dir=ROOT) as folder:
+            project = bootstrap(specification("quest"), Path(folder))
+            adapter = load_adapter(project / "adapter.py")
+            fixture = {"skills": {"Attack": 1, "Smithing": 15}, "bank": []}
+            adapter.checkpoint_config = lambda case: fixture
+            self.assertEqual(adapter.seed_config({}), {"skills": {
+                "Attack": 99, "Strength": 99, "Defence": 99, "Hitpoints": 99, "Smithing": 15}, "bank": []})
+            self.assertEqual(fixture["skills"]["Attack"], 1)
+            skills = [{"name": name, "baseLevel": 99, "level": 80} for name in adapter.MELEE]
+            with self.assertRaises(NotImplementedError):
+                adapter.exercise(None, {}, {"skills": skills})
+            skills[0]["baseLevel"] = 1
+            with self.assertRaisesRegex(ValueError, "maxed melee"):
+                adapter.exercise(None, {}, {"skills": skills})
 
     def test_status_rows_cover_the_entire_suite(self):
         spec = specification("quest")
