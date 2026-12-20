@@ -1,0 +1,309 @@
+{
+  "kind": "exploratory",
+  "freshGatePasses": 0,
+  "stage": "cast",
+  "base": "4d10e78c6b1835c273a09eab07c905deb0ce945a",
+  "controllerSha256": "115cfbb36a405f32aba9cf0b11981c5ceb1c2d5444de73ffe6c187e00741e975",
+  "engine": "local members world, 400 ms ticks",
+  "initial": {
+    "position": {
+      "x": 2974,
+      "z": 3368,
+      "level": 0
+    },
+    "skills": {
+      "Smithing": 35
+    },
+    "inventory": [
+      {
+        "id": 2353,
+        "count": 1
+      },
+      {
+        "id": 4,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 2353,
+        "count": 1
+      },
+      {
+        "id": 4,
+        "count": 1
+      }
+    ],
+    "equipment": [],
+    "varps": {}
+  },
+  "invocations": 1,
+  "exit": 0,
+  "check": {
+    "outcome": "pass",
+    "checks": {
+      "handoff-1": {
+        "item": 2353,
+        "furnace": 2781,
+        "dispatchTick": 304,
+        "tile": [
+          2974,
+          3370,
+          0
+        ],
+        "lifeId": 2,
+        "before": {
+          "4": 1,
+          "2353": 1
+        },
+        "after": {
+          "2": 4,
+          "4": 1
+        }
+      },
+      "native-death": [
+        {
+          "dispatched": {
+            "tick": 25,
+            "life": 1,
+            "dead": false,
+            "hp": 10,
+            "tile": [
+              2974,
+              3368,
+              0
+            ],
+            "bag": {
+              "4": 1,
+              "2353": 1
+            },
+            "worn": {},
+            "action": "useItemOnLoc"
+          },
+          "dead": {
+            "tick": 28,
+            "life": 1,
+            "dead": true,
+            "hp": 0,
+            "tile": [
+              2974,
+              3368,
+              0
+            ],
+            "bag": {
+              "4": 1,
+              "2353": 1
+            },
+            "worn": {}
+          },
+          "respawn": {
+            "tick": 34,
+            "life": 2,
+            "dead": false,
+            "hp": 10,
+            "tile": [
+              3223,
+              3218,
+              0
+            ],
+            "bag": {},
+            "worn": {}
+          },
+          "engine": {
+            "tick": 86,
+            "attempt": 1,
+            "item": 2353,
+            "skull": true,
+            "tile": [
+              2974,
+              3368,
+              0
+            ],
+            "modal": -1,
+            "furnace": 2781,
+            "slot": 0
+          },
+          "lost": {
+            "4": 1,
+            "2353": 1
+          }
+        }
+      ],
+      "source-bank": {
+        "tick": 280,
+        "lifeId": 2,
+        "bag": {
+          "4": 1,
+          "2353": 1
+        },
+        "bank": {},
+        "tile": [
+          3011,
+          3355,
+          0
+        ]
+      },
+      "required-items": {
+        "id": 2353,
+        "count": 1,
+        "tick": 304
+      }
+    },
+    "handoffs": [
+      {
+        "step": "cast",
+        "tick": 324,
+        "evidence": {
+          "item": 2353,
+          "furnace": 2781,
+          "dispatchTick": 304,
+          "tile": [
+            2974,
+            3370,
+            0
+          ],
+          "lifeId": 2,
+          "before": {
+            "4": 1,
+            "2353": 1
+          },
+          "after": {
+            "2": 4,
+            "4": 1
+          }
+        }
+      }
+    ],
+    "faults": {
+      "C01": [
+        {
+          "dispatched": {
+            "tick": 25,
+            "life": 1,
+            "dead": false,
+            "hp": 10,
+            "tile": [
+              2974,
+              3368,
+              0
+            ],
+            "bag": {
+              "4": 1,
+              "2353": 1
+            },
+            "worn": {},
+            "action": "useItemOnLoc"
+          },
+          "dead": {
+            "tick": 28,
+            "life": 1,
+            "dead": true,
+            "hp": 0,
+            "tile": [
+              2974,
+              3368,
+              0
+            ],
+            "bag": {
+              "4": 1,
+              "2353": 1
+            },
+            "worn": {}
+          },
+          "respawn": {
+            "tick": 34,
+            "life": 2,
+            "dead": false,
+            "hp": 10,
+            "tile": [
+              3223,
+              3218,
+              0
+            ],
+            "bag": {},
+            "worn": {}
+          },
+          "engine": {
+            "tick": 86,
+            "attempt": 1,
+            "item": 2353,
+            "skull": true,
+            "tile": [
+              2974,
+              3368,
+              0
+            ],
+            "modal": -1,
+            "furnace": 2781,
+            "slot": 0
+          },
+          "lost": {
+            "4": 1,
+            "2353": 1
+          }
+        }
+      ],
+      "I02": {
+        "4": 1,
+        "2353": 1
+      }
+    }
+  },
+  "saveSha256": "4d1a4da720274ea06facfa56a55b8764668810cee912a7d51398d5e005c81562",
+  "reload": {
+    "bag": {
+      "4": 1,
+      "2": 4
+    },
+    "worn": {},
+    "bank": {},
+    "tile": [
+      2974,
+      3370,
+      0
+    ]
+  },
+  "note": "Native skull death in flight. No worn gear was seeded in this initial observation. The full fixture adds a worn bronze pickaxe.",
+  "withdrawals": [
+    {
+      "tick": 273,
+      "life": 2,
+      "dead": false,
+      "hp": 10,
+      "tile": [
+        3011,
+        3355,
+        0
+      ],
+      "bag": {},
+      "worn": {},
+      "bank": {
+        "4": 1,
+        "2353": 1
+      },
+      "action": "bankWithdraw"
+    },
+    {
+      "tick": 275,
+      "life": 2,
+      "dead": false,
+      "hp": 10,
+      "tile": [
+        3011,
+        3355,
+        0
+      ],
+      "bag": {
+        "4": 1
+      },
+      "worn": {},
+      "bank": {
+        "2353": 1
+      },
+      "action": "bankWithdraw"
+    }
+  ],
+  "deadDispatches": 0,
+  "initialSaveSha256": "8481e42aa83350458c95d8494e64bfaa02d857cec756e41e1f3febc26ae262fb",
+  "runnerOutputTick": 327
+}

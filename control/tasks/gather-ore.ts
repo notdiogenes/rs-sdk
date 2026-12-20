@@ -17,13 +17,21 @@ const deposits = {
 } as const;
 
 export async function gatherOre(ctx: ScriptContext, ore: keyof typeof deposits, target = 1, stop = () => false,
-    routing?: { nearbyOre?: keyof typeof deposits }) {
+    routing?: { nearbyOre?: keyof typeof deposits; preferredArea?: readonly [number, number]; avoidCombat?: boolean }) {
     const { bot, sdk } = ctx;
     const { name, id, rocks, sites } = deposits[ore];
     const count = () => countItems(sdk.getInventory(), id);
     const held = () => count() >= target || stop();
     if (held()) return;
     const life = sdk.getState()?.player?.lifeId;
+    // A scan, path check or UI update can resolve on the same tick as a death.
+    function livingPlayer() {
+        const player = sdk.getState()?.player;
+        if (!player || player.isDead || player.hp <= 0 || player.lifeId !== life) {
+            throw new Error(`Lost player while looking for ${name}.`);
+        }
+        return player;
+    }
     const rockIds: readonly number[] = rocks;
     let feedback = 'No reachable active rock';
     const start = sdk.getState()?.player;
@@ -31,17 +39,24 @@ export async function gatherOre(ctx: ScriptContext, ore: keyof typeof deposits, 
         Math.max(Math.abs(x - ox), Math.abs(z - oz));
     const nearbySites = routing?.nearbyOre && deposits[routing.nearbyOre].sites;
     const shared = (site: readonly [number, number]) => nearbySites && nearbySites.some(other => distance(site, other) <= 12);
-    const orderedSites = routing && start ? [...sites].sort((a, b) =>
+    const origin = routing?.preferredArea ?? (start && [start.worldX, start.worldZ] as const);
+    const orderedSites = routing && origin ? [...sites].sort((a, b) =>
         Number(!!shared(b)) - Number(!!shared(a)) ||
-        distance(a, [start.worldX, start.worldZ]) - distance(b, [start.worldX, start.worldZ])) : sites;
+        distance(a, origin) - distance(b, origin)) : sites;
+    function attacked() {
+        if (!routing?.avoidCombat || !livingPlayer().combat?.inCombat) return false;
+        feedback = 'Under attack at mining site';
+        return true;
+    }
     for (const [x, z] of orderedSites) {
         if (held()) return;
+        livingPlayer();
         questPhase('gather-ore', { ore: name, x, z }, `Looking for ${name.toLowerCase()} rocks near (${x}, ${z})`);
         try {
             await travel(ctx, x, z, 3);
         } catch (error) {
-            const player = sdk.getState()?.player;
-            if (!(error instanceof Error) || !player || player.isDead || player.lifeId !== life) throw error;
+            livingPlayer();
+            if (!(error instanceof Error)) throw error;
             feedback = error.message;
             auditEvent('setback', 'gather-ore-site-unreachable', { ore: name, x, z, message: feedback });
             continue;
@@ -50,11 +65,13 @@ export async function gatherOre(ctx: ScriptContext, ore: keyof typeof deposits, 
         const siteDeadline = (sdk.getState()?.tick ?? 0) + 120;
         const attempted = new Map<string, number>();
         const key = (rock: { x: number; z: number }) => `${rock.x},${rock.z}`;
-        while (!held() && (sdk.getState()?.tick ?? siteDeadline) < siteDeadline) {
-            const player = sdk.getState()?.player;
-            if (!player || player.isDead || player.lifeId !== life) throw new Error(`Lost player while looking for ${name}.`);
+        mining: while (!held() && (sdk.getState()?.tick ?? siteDeadline) < siteDeadline) {
+            livingPlayer();
+            if (attacked()) break;
             const candidates = (await sdk.scanNearbyLocs(10)).filter(rock => rockIds.includes(rock.id) && rock.reachable !== false)
                 .sort((a, b) => (attempted.get(key(a)) ?? -1) - (attempted.get(key(b)) ?? -1) || a.distance - b.distance);
+            const player = livingPlayer();
+            if (attacked()) break;
             const rock = candidates[0];
             if (rock) {
                 const tile = key(rock);
@@ -62,13 +79,23 @@ export async function gatherOre(ctx: ScriptContext, ore: keyof typeof deposits, 
                 const sides: [number, number][] = [[rock.x + 1, rock.z], [rock.x - 1, rock.z], [rock.x, rock.z + 1], [rock.x, rock.z - 1]];
                 const distance = ([sx, sz]: [number, number]) => Math.abs(sx - player.worldX) + Math.abs(sz - player.worldZ);
                 for (const [sx, sz] of sides.sort((a, b) => distance(a) - distance(b))) {
-                    if (distance([sx, sz]) && (!await sdk.canRouteToTile(player.level, player.worldX, player.worldZ, sx, sz, 50) ||
-                        !(await bot.walkTo(sx, sz, 0, { timeout: 5_000 })).success)) continue;
+                    if (distance([sx, sz])) {
+                        const reachable = await sdk.canRouteToTile(player.level, player.worldX, player.worldZ, sx, sz, 50);
+                        livingPlayer();
+                        if (attacked()) break mining;
+                        if (!reachable) continue;
+                        const moved = await bot.walkTo(sx, sz, 0, { timeout: 5_000 });
+                        livingPlayer();
+                        if (!moved.success) continue;
+                    }
                     const live = (await sdk.scanNearbyLocs(5)).find(candidate => key(candidate) === tile && rockIds.includes(candidate.id));
+                    livingPlayer();
+                    if (attacked()) break mining;
                     if (!live) {
                         feedback = `Rock (${tile}) was depleted before the mining action`;
                     } else {
                         const mined = await bot.mineRock(live, { timeout: 9_000 });
+                        livingPlayer();
                         feedback = `${mined.message} at rock (${tile})`;
                     }
                     break;

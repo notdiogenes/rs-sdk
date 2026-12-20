@@ -173,6 +173,8 @@ export class ActionHelpers {
             .filter(l => {
                 const x = l.x - player.worldX;
                 const z = l.z - player.worldZ;
+                // A wall gate can share the blocked walker's tile.
+                if (x === 0 && z === 0) return /^(?:gate|door)$/i.test(l.name);
                 const along = (x * dx + z * dz) / length;
                 return along > 0 && along <= length && Math.abs(x * dz - z * dx) <= length;
             })
@@ -412,10 +414,11 @@ export class ActionHelpers {
         targetZ: number,
         tolerance: number,
         lastPos: { x: number; z: number }
-    ): Promise<{ status: 'arrived' | 'progress' | 'stuck'; pos: { x: number; z: number } }> {
+    ): Promise<{ status: 'arrived' | 'progress' | 'stuck'; pos: { x: number; z: number }; clientRejected?: boolean }> {
         const before = this.sdk.getState();
         const dispatch = await this.sdk.sendWalk(targetX, targetZ, true);
-        if (!dispatch.success) return { status: 'stuck', pos: lastPos };
+        if (!dispatch.success) return { status: 'stuck', pos: lastPos,
+            clientRejected: dispatch.phase === 'validation' && dispatch.reason === 'client_rejected' };
         let moveResult = await this.waitForMovementComplete(targetX, targetZ, tolerance, true);
         if (moveResult.stoppedMoving && !moveResult.arrived) {
             const retryTick = actionRetryTick(before, this.sdk.getState());

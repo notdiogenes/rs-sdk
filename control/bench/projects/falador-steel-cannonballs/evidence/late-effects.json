@@ -1,0 +1,432 @@
+{
+  "scope": "Four independent local gameplay diagnostics. No campaign credit.",
+  "cases": [
+    {
+      "id": "furnace-steel",
+      "outcome": "pass",
+      "initial": {
+        "bag": {
+          "440": 2,
+          "453": 4
+        },
+        "bank": {},
+        "target": null,
+        "tile": [
+          2974,
+          3368,
+          0
+        ],
+        "xp": 7345
+      },
+      "transactions": [
+        {
+          "tick": 13,
+          "action": "useItemOnLoc",
+          "item": 453,
+          "outcome": "dispatched"
+        }
+      ],
+      "handoff": {
+        "step": "steel",
+        "tick": 44,
+        "bag": {
+          "440": 1,
+          "453": 2,
+          "2353": 1
+        },
+        "tile": [
+          2974,
+          3368,
+          0
+        ],
+        "lifeId": 1
+      },
+      "reloaded": {
+        "tick": 3,
+        "life": 1,
+        "tile": [
+          2974,
+          3368,
+          0
+        ],
+        "bag": {
+          "2353": 1,
+          "440": 1,
+          "453": 2
+        },
+        "worn": {},
+        "xp": 7782
+      },
+      "savedBank": {},
+      "hashes": {
+        "initial.sav": "320d234e7701558f02e2fa0f91890f2aded36e39591c72c118ece70182600d38",
+        "checkpoint.sav": "3e655cb0aac113589486c54ab8d7f60e78534b57884b1f0cb71dc57c18350924",
+        "task.log": "dafbd709c403dffa29cc2a3e4b6801f05df42bca0532a805e8af765d89b40119",
+        "late-effect.jsonl": "beeaceddefc02ba7d64ac014c5ea742ec98febac6c1426b1d205919a2c703621",
+        "diagnostic.json": "bb5da48b73ff3f0c7daf846bf507d638b6006500449ff728b17f587e5aa09a53"
+      },
+      "delayedObservation": {
+        "acknowledged": 13,
+        "expired": {
+          "event": "observation-expired",
+          "tick": 13,
+          "life": 1,
+          "tile": [
+            2974,
+            3368,
+            0
+          ],
+          "age": 12065,
+          "bag": {
+            "440": 2,
+            "453": 4
+          },
+          "bank": null,
+          "xp": 7345,
+          "timeout": 12000,
+          "frames": 31,
+          "elapsed": 12001
+        },
+        "released": {
+          "event": "release",
+          "tick": 44,
+          "life": 1,
+          "tile": [
+            2974,
+            3368,
+            0
+          ],
+          "age": 17,
+          "bag": {
+            "440": 1,
+            "453": 2,
+            "2353": 1
+          },
+          "bank": null,
+          "xp": 7782,
+          "frames": 32
+        }
+      }
+    },
+    {
+      "id": "furnace-cast",
+      "outcome": "pass",
+      "initial": {
+        "bag": {
+          "2353": 2,
+          "4": 1
+        },
+        "bank": {},
+        "target": null,
+        "tile": [
+          2974,
+          3368,
+          0
+        ],
+        "xp": 10847
+      },
+      "transactions": [
+        {
+          "tick": 10,
+          "action": "useItemOnLoc",
+          "item": 2353,
+          "outcome": "dispatched"
+        }
+      ],
+      "handoff": {
+        "step": "cast",
+        "tick": 41,
+        "bag": {
+          "2": 4,
+          "4": 1,
+          "2353": 1
+        },
+        "tile": [
+          2974,
+          3368,
+          0
+        ],
+        "lifeId": 1
+      },
+      "reloaded": {
+        "tick": 3,
+        "life": 1,
+        "tile": [
+          2974,
+          3368,
+          0
+        ],
+        "bag": {
+          "2": 4,
+          "2353": 1,
+          "4": 1
+        },
+        "worn": {},
+        "xp": 11784
+      },
+      "savedBank": {},
+      "hashes": {
+        "initial.sav": "e47eaa5df7dd38fb498b879dce5d3a20dac298320e79e883d5e7926fbaec8198",
+        "checkpoint.sav": "3dbc7373722a6e6901d41176b5714c396f64f7e73c014e67f740121a5d87b676",
+        "task.log": "c0707d0060e3e0add98fadf2550854a37711f00c762b4eb78b57101ef6845faf",
+        "late-effect.jsonl": "9fc755dab9a53cc3363482b1421f799fdc6bf0747d11fde6aa8d76dadaac0e2c",
+        "diagnostic.json": "ce8cb0c9dab3780094888fe4494e141f9e903a1c206d9e1bc73ffb9dfe5d585f"
+      },
+      "delayedObservation": {
+        "acknowledged": 10,
+        "expired": {
+          "event": "observation-expired",
+          "tick": 10,
+          "life": 1,
+          "tile": [
+            2974,
+            3368,
+            0
+          ],
+          "age": 12050,
+          "bag": {
+            "4": 1,
+            "2353": 2
+          },
+          "bank": null,
+          "xp": 10847,
+          "timeout": 12000,
+          "frames": 30,
+          "elapsed": 12002
+        },
+        "released": {
+          "event": "release",
+          "tick": 41,
+          "life": 1,
+          "tile": [
+            2974,
+            3368,
+            0
+          ],
+          "age": 32,
+          "bag": {
+            "2": 4,
+            "4": 1,
+            "2353": 1
+          },
+          "bank": null,
+          "xp": 11784,
+          "frames": 31
+        }
+      }
+    },
+    {
+      "id": "deposit-steel",
+      "outcome": "pass",
+      "initial": {
+        "bag": {
+          "2353": 1
+        },
+        "bank": {
+          "440": 1,
+          "453": 2
+        },
+        "target": 2,
+        "tile": [
+          3012,
+          3355,
+          0
+        ],
+        "xp": 7345
+      },
+      "transactions": [
+        {
+          "tick": 17,
+          "action": "bankDeposit",
+          "item": 2353,
+          "outcome": "dispatched"
+        }
+      ],
+      "handoff": {
+        "step": "deposit",
+        "tick": 21,
+        "bag": {},
+        "bank": {
+          "440": 1,
+          "453": 2,
+          "2353": 1
+        },
+        "tile": [
+          3011,
+          3355,
+          0
+        ],
+        "lifeId": 1
+      },
+      "reloaded": {
+        "tick": 3,
+        "life": 1,
+        "tile": [
+          3011,
+          3355,
+          0
+        ],
+        "bag": {},
+        "worn": {},
+        "xp": 7345
+      },
+      "savedBank": {
+        "440": 1,
+        "453": 2,
+        "2353": 1
+      },
+      "hashes": {
+        "initial.sav": "38f0c19756f1bf0e2c87bf0338365a10e0bb7e107af12eeb3d9618ccfb044f78",
+        "checkpoint.sav": "c252c2b071ebe7bf3f277d6e0d338196110099748b102964e4acf192b82f4380",
+        "task.log": "cf724a8fc3af1f0907a56c682d9d2b68abfa51ab33326e28e8a8dfc537628602",
+        "late-effect.jsonl": "94d06b2d295df614fb9b7b02ce3b242bc6d214db658f770147bbf03802a8a169",
+        "diagnostic.json": "b4d4d838fb46d518ce1c6c2c332e97d577dda8bbd8b92cd0a7508392a497944d"
+      },
+      "lostReply": {
+        "afterTransfer": {
+          "event": "lost-deposit-reply",
+          "tick": 20,
+          "life": 1,
+          "tile": [
+            3011,
+            3355,
+            0
+          ],
+          "age": 3,
+          "bag": {},
+          "bank": {
+            "440": 1,
+            "453": 2,
+            "2353": 1
+          },
+          "xp": 7345,
+          "itemId": 2353,
+          "transferred": 1
+        },
+        "reconciliation": {
+          "tick": 20,
+          "message": "Action timed out"
+        }
+      }
+    },
+    {
+      "id": "deposit-cast",
+      "outcome": "pass",
+      "initial": {
+        "bag": {
+          "2": 4,
+          "946": 1
+        },
+        "bank": {
+          "2353": 1,
+          "4": 1
+        },
+        "target": 8,
+        "tile": [
+          3012,
+          3355,
+          0
+        ],
+        "xp": 10847
+      },
+      "transactions": [
+        {
+          "tick": 17,
+          "action": "bankDeposit",
+          "item": 2,
+          "outcome": "dispatched"
+        },
+        {
+          "tick": 21,
+          "action": "bankDeposit",
+          "item": 946,
+          "outcome": "dispatched"
+        }
+      ],
+      "handoff": {
+        "step": "deposit",
+        "tick": 23,
+        "bag": {},
+        "bank": {
+          "2": 4,
+          "4": 1,
+          "946": 1,
+          "2353": 1
+        },
+        "tile": [
+          3011,
+          3355,
+          0
+        ],
+        "lifeId": 1
+      },
+      "reloaded": {
+        "tick": 3,
+        "life": 1,
+        "tile": [
+          3011,
+          3355,
+          0
+        ],
+        "bag": {},
+        "worn": {},
+        "xp": 10847
+      },
+      "savedBank": {
+        "2353": 1,
+        "4": 1,
+        "2": 4,
+        "946": 1
+      },
+      "hashes": {
+        "initial.sav": "35633f58d2dd272743edeb9519f71f8c94ff2113cb12646a14d41263126b96e2",
+        "checkpoint.sav": "d67771ed26460f95f9fde6c4a0a1cccf2f2429ad6a51246969a2438c9c2c8817",
+        "task.log": "e6b1553e66ba024899ade64d58e5764052a9ce451979cc58bff357a97903f365",
+        "late-effect.jsonl": "828e496f5fa8d5aa751494ce1a3260e62bd1b4e7463f90de973503d304949e08",
+        "diagnostic.json": "6660d4e5541276016de0a04b7438872013a86e63919155e5bf503f69ffab848b"
+      },
+      "lostReply": {
+        "afterTransfer": {
+          "event": "lost-deposit-reply",
+          "tick": 20,
+          "life": 1,
+          "tile": [
+            3011,
+            3355,
+            0
+          ],
+          "age": 1,
+          "bag": {
+            "946": 1
+          },
+          "bank": {
+            "2": 4,
+            "4": 1,
+            "2353": 1
+          },
+          "xp": 10847,
+          "itemId": 2,
+          "transferred": 4
+        },
+        "reconciliation": {
+          "tick": 20,
+          "message": "Action timed out"
+        }
+      }
+    }
+  ],
+  "candidate": "db5e8124fbbca1ea4cee8b3a73c6d8792f77e9e7",
+  "engine": "e3b95144002a088bfb90ad05059970122ac3e6da",
+  "tickMs": 400,
+  "bun": "1.3.14",
+  "sourceHashes": {
+    "control/tasks/falador-steel-cannonballs.ts": "51bc9ad14679fadb4d510f402aa39e57768f042ad4b332c5f509e7b3f829287f",
+    "sdk/index.ts": "aaa714f1c3e9c712bf6441c6e1447fc7258e5066e868b70cebc73d092b2a288e",
+    "sdk/actions.ts": "9c1c89c150ca23294d93c2a3f8ff671dbb572f10f2f3d0208a547a0a1c3a0bf6",
+    "control/bench/projects/falador-steel-cannonballs/standard.py": "ce2ed1650e8fba76f3fe729b7bd6d55e8762859c8d1533fa8f12ca31c892b8fc",
+    "control/bench/projects/falador-steel-cannonballs/support.py": "d63aa2ad0258413e4f51b063c4f2ec558d91ea2d2ed44ff6372c36fa89a813eb",
+    "control/bench/script-project/local_game.py": "922dfdd92d559d716e4e4735c1c2390c21c0863cdcae8af3355e089eb51820d5",
+    "late_effect.py": "34bd41a097f86cdec1c45fc77fbf1ff1bd19b91a5f2b0916c3d56e494a1c7577",
+    "late-effect.ts": "974f40adfea1674e79c26007f141a0059aa13a7538bd8daa13c73ca7e9ac46a2"
+  }
+}
