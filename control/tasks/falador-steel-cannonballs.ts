@@ -6,7 +6,7 @@ import { bankLocations, place, type NamedTile } from '../bank-locations';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { reportBankStockTarget } from './bank-stock';
 import { advanceBankedRequirement } from './resolve-activity';
-import { planFaladorBatch, productionRequirements, productionLevels } from './falador-steel-plan';
+import { planFaladorBatch, productionIronReserve, productionRequirements, productionLevels } from './falador-steel-plan';
 import { ensureFaladorSupplies } from './falador-supplies';
 import { eligibleMiningPickaxes } from './supply-requirements';
 import { resolveItemSupply } from './supply-sources';
@@ -285,7 +285,8 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
                 const complete = target !== undefined && banked >= target;
                 const exhausted = batch.kind === 'blocked' && batch.reason === 'exhausted';
                 if (!complete && target !== undefined && await advanceBankedRequirement(ctx,
-                    productionRequirements(product, target, live(ctx, life)), bank, checkpoint)) {
+                    productionRequirements(product, target, live(ctx, life)), bank, checkpoint,
+                    productionIronReserve(product, target, live(ctx, life)))) {
                     live(ctx, life);
                     continue;
                 }

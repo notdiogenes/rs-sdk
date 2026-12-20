@@ -11,7 +11,7 @@ import type { TaskCheckpoint } from './update-checkpoint';
 /** Run one provider at a checkpoint where the entire bag may be banked.
  * The parent must reobserve its goal before selecting any more work. */
 export async function advanceBankedRequirement(ctx: ScriptContext, requirements: readonly Requirement[],
-    returnTo: Tile, checkpoint?: TaskCheckpoint) {
+    returnTo: Tile, checkpoint?: TaskCheckpoint, reserveIron = 0) {
     const initial = ctx.sdk.getState();
     if (!initial?.bank.isOpen || !initial.player || initial.player.isDead || ctx.sdk.getStateAge() > 10_000) {
         throw new Error('Prerequisite resolution requires a fresh open bank.');
@@ -28,7 +28,7 @@ export async function advanceBankedRequirement(ctx: ScriptContext, requirements:
     } else if (finish.type === 'level' && finish.skill === 'Mining') {
         await mineResources(ctx, work.task, { level: finish.level, returnTo }, checkpoint);
     } else if (finish.type === 'level' && work.task === 'train-smithing') {
-        await createSupplyResolver(ctx, { continuous: true, checkpoint }).trainSmithing(finish.level);
+        await createSupplyResolver(ctx, { continuous: true, checkpoint }).trainSmithing(finish.level, reserveIron);
     } else {
         throw new Error(`No inline provider for ${work.task} (${work.reason}).`);
     }

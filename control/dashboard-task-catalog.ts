@@ -51,6 +51,8 @@ type ActivityOption = { id: CheckboxOption; type: 'checkbox'; label: string }
     | { id: 'blockedRangedAmmo' | 'allowedRangedAmmo'; type: 'multiple'; label: string;
         choices: readonly { value: string; label: string }[]; defaults: readonly string[] };
 export type ActivityOptions = Partial<Record<CheckboxOption, true>> & {
+    /** Derived for an inserted trainer only. Never read from saved user settings. */
+    smithingGoal?: { level: number; reserveIron: number };
     arravPartner?: string; meleeStyle?: MeleeStylePreference; miningSite?: string; blockedRangedAmmo?: string[]; allowedRangedAmmo?: string[];
 };
 export type ActivitySettingsContract = {

@@ -69,6 +69,14 @@ export function planFaladorBatch({ product, target, bank, inventory }: {
     return batch(casting ? 'combined' : 'steel', count, load);
 }
 
+// Do not spend the parent recipe's iron on training. Count carried output too.
+export function productionIronReserve(product: keyof typeof productionLevels, target: number, state: BotWorldState) {
+    if (!state.bank.isOpen) throw new Error('Check the bank before reserving iron.');
+    const count = (id: number) => [...state.bank.items, ...state.inventory].reduce((n, i) => n + (i.id === id ? i.count : 0), 0);
+    const bars = product === 'steel' ? target : Math.ceil((target - count(cannonball)) / ballsPerBar);
+    return Math.max(0, bars - count(steel));
+}
+
 /** Only an open bank can establish a deficit. Otherwise dispatch the parent
  * to inspect stock and ask again after depositing any carried output. */
 export function productionRequirements(product: keyof typeof productionLevels, target: number, state: BotWorldState): Requirement[] {

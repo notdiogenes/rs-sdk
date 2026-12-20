@@ -1,7 +1,7 @@
 import { fletchingSelection, isFletchingTask } from './fletching-selection';
 import { woodcuttingSelection } from './woodcutting-routes';
 import { nextActivityRequirement, questComplete, skillLevel } from './activity-requirements';
-import { productionRequirements } from './tasks/falador-steel-plan';
+import { productionIronReserve, productionRequirements } from './tasks/falador-steel-plan';
 import { gnomeAgilityObstacle, gnomeCourse } from './gnome-agility-course';
 import { bankLocations } from './bank-locations';
 import type { BotWorldState } from '../sdk/types';
@@ -329,7 +329,12 @@ export function evaluateStep(saved: Step, state: BotWorldState, elapsedMs = 0, b
     if (task === 'train-fletching' && isFletchingTask(step.task) && fletchingSelection(step.task).mode === 'drop') {
         task = 'fletch-auto-auto-drop';
     }
-    const options = activityOptionsFor(task, step.options);
+    let options = activityOptionsFor(task, step.options);
+    if (task === 'train-smithing' && prerequisite.finish.type === 'level') {
+        const reserveIron = meta.production && finish.type === 'bank-stock' && state.bank?.isOpen
+            ? productionIronReserve(meta.production, finish.quantity, state) : 0;
+        options = { ...options, smithingGoal: { level: prerequisite.finish.level, reserveIron } };
+    }
     return { work: { ...prerequisite, task, ...(options && { options }) } };
 }
 

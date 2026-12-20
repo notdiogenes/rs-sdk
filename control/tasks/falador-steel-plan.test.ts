@@ -1,6 +1,7 @@
 import { test } from 'bun:test';
 import { deepStrictEqual, equal, throws } from 'node:assert/strict';
-import { planFaladorBatch } from './falador-steel-plan.ts';
+import type { BotWorldState } from '../../sdk/types';
+import { planFaladorBatch, productionIronReserve } from './falador-steel-plan.ts';
 
 const iron = 440;
 const coal = 453;
@@ -90,4 +91,15 @@ test('reject malformed bank stock targets', () => {
     for (const target of [0, -1, NaN, Infinity, 2.5]) {
         throws(() => planFaladorBatch({ product: 'steel', target, bank: {}, inventory: {} }), RangeError);
     }
+});
+
+test('training reserves only the steel recipe deficit, including carried stock and a partial final cast', () => {
+    const state = { bank: { isOpen: true, items: [{ id: balls, count: 5 }, { id: steel, count: 1 }] },
+        inventory: [{ id: balls, count: 1 }, { id: steel, count: 1 }] } as unknown as BotWorldState;
+    equal(productionIronReserve('cannonballs', 14, state), 0);
+    equal(productionIronReserve('cannonballs', 15, state), 1);
+    equal(productionIronReserve('cannonballs', 19, state), 2);
+    equal(productionIronReserve('steel', 4, state), 2);
+    state.bank.isOpen = false;
+    throws(() => productionIronReserve('steel', 4, state), /Check the bank/);
 });

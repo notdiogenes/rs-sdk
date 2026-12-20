@@ -3,6 +3,7 @@ import type { ScriptContext } from '../../sdk/runner';
 import { bankLocations, place, type NamedTile } from '../bank-locations';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { miningResources } from '../mining-routes';
+import { ironOre, ironBar, smeltIronOre, smithingXpForLevel } from './smithing-iron';
 import { resolveItemSupply } from './supply-sources';
 
 type TrainingOps = {
@@ -13,12 +14,10 @@ type TrainingOps = {
     walk(place: NamedTile, tolerance: number): Promise<void>;
 };
 
-const ironOre = 440;
-const ironBar = 2351;
 const hammer = 2347;
 const runePickaxe = 1275;
 const smithingGoal = 50;
-const smithingGoalXp = 32_619; // Matches the engine's levelExperience table for this revision.
+const smithingGoalXp = smithingXpForLevel(smithingGoal);
 const furnace = place('the Falador furnace', 2975, 3368);
 const ironMine = place('the Falador west surface mine', 2903, 3353);
 const doricAnvil = place("Doric's anvil", 2951, 3451);
@@ -64,24 +63,9 @@ export async function trainSmithingWithIron(ctx: ScriptContext, ops: TrainingOps
         await ops.walk(furnace, 2);
         const loc = (await sdk.scanNearbyLocs(8)).find(loc => loc.id === 2781 && loc.x === furnace.x && loc.z === furnace.z);
         if (!loc) throw new Error('The Falador furnace was not visible while training Smithing.');
-        let misses = 0;
         while (inventory(ironOre) && needsMoreBars()) {
-            const before = inventory(ironOre);
-            await bot.dismissBlockingUI();
-            const ore = sdk.getInventory().find(item => item.id === ironOre);
-            if (!ore) break;
             reportTaskActivity('Smelting iron at the Falador furnace');
-            const action = await sdk.sendUseItemOnLoc(ore.slot, loc.x, loc.z, loc.id);
-            if (action.success) {
-                try {
-                    await sdk.waitForCondition(state => oreCount(state.inventory, ironOre) < before, 8_000);
-                } catch (error) {
-                    if (!(error instanceof Error && error.message === 'waitForCondition timed out')) throw error;
-                }
-            }
-            // Iron may burn. Confirm the ore was consumed even when no bar was produced.
-            if (inventory(ironOre) < before) misses = 0;
-            else if (++misses >= 3) throw new Error(`The Falador furnace did not consume the iron ore. ${action.message}`);
+            await smeltIronOre(ctx, loc);
         }
     }
 

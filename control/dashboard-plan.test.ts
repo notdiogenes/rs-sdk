@@ -1391,6 +1391,15 @@ test('Falador resolves only verified shortages, preserving bank targets and exis
     state.bank.items = [stock(2, 999), stock(2353)];
     expect(nextWork(cast!, state)).toMatchObject({ task: 'train-smithing', finish: { type: 'level', level: 35 } });
     expect(nextWork(steel!, state)).toMatchObject({ task: 'train-smithing', finish: { type: 'level', level: 30 } });
+    const envFor = (step: NonNullable<typeof cast>) => builtInPolicy.taskEnvironment('Smithing', undefined, nextWork(step, state)?.options);
+    expect(envFor(cast!)).toMatchObject({ RS_ACTIVITY_SMITHING_LEVEL: '35', RS_ACTIVITY_IRON_RESERVE: '0' });
+    expect(envFor(steel!)).toMatchObject({ RS_ACTIVITY_SMITHING_LEVEL: '30', RS_ACTIVITY_IRON_RESERVE: '999' });
+    state.bank.items = [stock(2, 995), stock(2353)];
+    expect(envFor(cast!).RS_ACTIVITY_IRON_RESERVE).toBe('1');
+    expect(builtInPolicy.taskEnvironment('Smithing')).toMatchObject({
+        RS_ACTIVITY_SMITHING_LEVEL: '', RS_ACTIVITY_IRON_RESERVE: '',
+    });
+    state.bank.items = [stock(2, 999), stock(2353)];
     smithing.baseLevel = 35;
     expect(nextWork(cast!, state)).toMatchObject({ task: 'dwarf-cannon', inserted: true });
     state.questJournal![7356] = 'in-progress';

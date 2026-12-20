@@ -15,6 +15,8 @@ export function taskEnvironment(skill?: string, bankTarget?: number, options?: A
         RS_ACTIVITY_BLOCKED_RANGED_AMMO: options?.blockedRangedAmmo ? JSON.stringify(options.blockedRangedAmmo) : '',
         RS_ACTIVITY_ALLOWED_RANGED_AMMO: options?.allowedRangedAmmo ? JSON.stringify(options.allowedRangedAmmo) : '',
         RS_ACTIVITY_SKILL: skill ?? '',
+        RS_ACTIVITY_SMITHING_LEVEL: options?.smithingGoal ? String(options.smithingGoal.level) : '',
+        RS_ACTIVITY_IRON_RESERVE: options?.smithingGoal ? String(options.smithingGoal.reserveIron) : '',
         RS_ACTIVITY_BANK_TARGET: bankTarget === undefined ? '' : String(bankTarget),
         RS_ACTIVITY_MINING_SITE: options?.miningSite ?? '',
         RS_ACTIVITY_PICKPOCKET_BANKING: options?.banking ? '1' : '',

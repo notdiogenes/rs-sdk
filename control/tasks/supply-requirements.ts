@@ -15,8 +15,9 @@ import { ensureMerlinTool, type MerlinToolOptions } from './merlin-tools';
 import { ensureMerlinGear, type MerlinGearOptions } from './merlin-gear';
 import { ensureBatBones, type BatBonesOptions } from './merlin-bones';
 import { adventure } from './adventure';
+import { ironOre, smeltIronOre, smithingXpForLevel } from './smithing-iron';
 import { gatherOre } from './gather-ore';
-import { journalText, lootFromNpc, prepareQuestStep, talk, travel, type QuestBankVisit } from './quests/shared';
+import { journalText, lootFromNpc, openNearestQuestBank, prepareQuestStep, talk, travel, type QuestBankVisit } from './quests/shared';
 import { questFood } from './quests/quest-combat';
 import { trainCows } from './train-cows';
 import { TaskUpdateAccepted, type TaskCheckpoint } from './update-checkpoint';
@@ -172,26 +173,88 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
             return carriedMiningPickaxe(ctx.sdk.getState()!)!.id;
         },
         /** Only smelting earns XP. Existing bars and purchases satisfy item goals separately. */
-        async trainSmithing(targetLevel: number) {
+        async trainSmithing(targetLevel: number, reserveIron = 0) {
             if (!Number.isInteger(targetLevel) || targetLevel < 1 || targetLevel > 99) throw new Error('Invalid Smithing target.');
+            if (!Number.isSafeInteger(reserveIron) || reserveIron < 0) throw new Error('Invalid iron reserve.');
             const { current, count, leaveBank } = smithingState(ctx);
             const skill = () => {
                 const value = current().skills.find(entry => entry.name === 'Smithing');
                 if (!value?.baseLevel) throw new Error('Waiting for Smithing game data.');
                 return value;
             };
+            let ironXp = 312.5; // Default 25x world. Re-estimate from verified bars.
+            async function trainIron() {
+                await openNearestQuestBank(ctx);
+                try {
+                    // Bank complete stacks including any coal, which would make the furnace select steel.
+                    const keep = carriedMiningPickaxe(current())?.id;
+                    for (const id of new Set(current().inventory.map(i => i.id))) {
+                        if (id === keep) continue;
+                        const entry = current().inventory.find(i => i.id === id);
+                        if (!entry) continue;
+                        const deposited = await ctx.bot.depositItem(entry, -1);
+                        if (count(id)) throw new Error('Could not bank ' + entry.name + ': ' + deposited.message);
+                    }
+                    observeBank(ctx.sdk.getBankItems());
+                    const available = Math.max(0, (stock?.get(ironOre) ?? 0) - reserveIron);
+                    const capacity = 28 - current().inventory.length;
+                    const xpLeft = smithingXpForLevel(targetLevel) - skill().experience;
+                    const desired = Math.min(capacity, Math.max(1, Math.ceil(xpLeft / ironXp)));
+                    if (available) {
+                        // Allow for ordinary impurity losses in a bank trip. Mine only the confirmed deficit.
+                        const amount = Math.min(capacity, available, 2 * desired);
+                        const entry = ctx.sdk.getBankItems().find(item => item.id === ironOre)!;
+                        const taken = await ctx.bot.withdrawItem(entry, amount, { asNote: false });
+                        if (count(ironOre) !== amount) throw new Error('Iron withdrawal was not confirmed: ' + taken.message);
+                        auditEvent('milestone', 'smithing-iron-load', { source: 'bank', amount, reserveIron });
+                    } else {
+                        const mining = current().skills.find(s => s.name === 'Mining')?.baseLevel ?? 1;
+                        if (mining < 15 || (stock?.get(copper) && stock.get(tin))) return false;
+                        await readyMiningTool(ctx, ctx.sdk.getBankItems(), options.checkpoint, options.onPickaxe);
+                        const target = Math.min(desired, 28 - current().inventory.length);
+                        if (!target) throw new Error('No space for iron ore.');
+                        await gatherOre(ctx, 'iron', target, () => !carriedMiningPickaxe(current()) ||
+                            current().inventory.length >= 28, { avoidCombat: true });
+                        auditEvent('milestone', 'smithing-iron-load', { source: 'mine', amount: count(ironOre), target, reserveIron });
+                    }
+                } finally {
+                    await leaveBank();
+                }
+                if (!count(ironOre)) return true; // Lost tool or full bag. Reinspect at the bank.
+                const { worldX, worldZ } = current().player!;
+                const distance = ([x, z]: readonly [number, number]) => Math.max(Math.abs(x - worldX), Math.abs(z - worldZ));
+                for (const [x, z] of [...furnaces].sort((a, b) => distance(a) - distance(b))) {
+                    await travel(ctx, x, z, 2);
+                    const furnace = (await ctx.sdk.scanNearbyLocs(8)).find(loc => loc.id === 2781 && loc.x === x && loc.z === z);
+                    if (!furnace) continue;
+                    const before = skill().experience;
+                    while (count(ironOre) && skill().baseLevel < targetLevel) {
+                        await options.checkpoint?.();
+                        const smelt = await smeltIronOre(ctx, furnace);
+                        if (smelt.outcome === 'bar') ironXp = smelt.xp;
+                    }
+                    auditEvent('milestone', 'smithing-training-progress', {
+                        metal: 'iron', before, after: skill().experience, level: skill().baseLevel, targetLevel,
+                    });
+                    return true;
+                }
+                throw new Error('No furnace visible while training Smithing with iron.');
+            }
             while (skill().baseLevel < targetLevel) {
                 await options.checkpoint?.();
                 await leaveBank();
-                // Reserve room for nine pairs, a pickaxe and a replacement tool.
+                if (skill().baseLevel >= 15 && await trainIron()) continue;
+                // Re-evaluate the recipe as soon as iron becomes available.
+                const stopAt = skill().baseLevel < 15 ? Math.min(15, targetLevel) : targetLevel;
                 await prepareQuestStep(ctx, { bank: 'nearest', keep: /pickaxe$/i, slots: 20, observeBank });
                 const before = skill().experience;
-                const target = count(bronze) + 9;
-                await ensureSupply(ctx, item(bronze, target), options, bank, targetLevel);
+                const pairs = Math.min(stock?.get(copper) ?? 0, stock?.get(tin) ?? 0);
+                const target = count(bronze) + Math.min(9, pairs || 9);
+                await ensureSupply(ctx, item(bronze, target), options, bank, stopAt);
                 const after = skill();
                 if (after.experience <= before) throw new Error('Smelting bronze produced no verified Smithing XP.');
                 auditEvent('milestone', 'smithing-training-progress', {
-                    before, after: after.experience, level: after.baseLevel, targetLevel,
+                    metal: 'bronze', before, after: after.experience, level: after.baseLevel, targetLevel,
                 });
             }
         },
@@ -575,6 +638,24 @@ function smithingState(ctx: ScriptContext) {
     return { current, count, leaveBank };
 }
 
+async function readyMiningTool(ctx: ScriptContext, bank: readonly { id: number; count: number }[],
+    checkpoint?: TaskCheckpoint, report?: SupplyReport) {
+    const { current, leaveBank } = smithingState(ctx);
+    const held = carriedMiningPickaxe(current());
+    if (held) report?.(held.id, 'carried', 1);
+    else {
+        const resolver = createSupplyResolver(ctx, {
+            checkpoint, continuous: true, beforeTravel: leaveBank, onPickaxe: report,
+            withdraw: (items, slots, any, visit) => prepareQuestStep(ctx, {
+                ...visit, bank: 'nearest', keep: /.*/, slots, withdrawAny: any, withdraw: items,
+            }),
+        });
+        resolver.observeBank(bank);
+        await resolver.ensureMiningPickaxe();
+    }
+    await leaveBank();
+}
+
 /** Acquire only the ore missing from a verified bank snapshot. Caller rechecks bank before use. */
 export async function gatherSteelDeficit(ctx: ScriptContext, bars: number, bank: readonly { id: number; count: number }[],
     report: SupplyReport, checkpoint?: TaskCheckpoint) {
@@ -595,19 +676,7 @@ export async function gatherSteelDeficit(ctx: ScriptContext, bars: number, bank:
         { id: 453, ore: 'coal', target: feasible * 2 - available(453) },
     ] as const;
     if (ores.every(o => count(o.id) >= o.target)) return true;
-    const held = carriedMiningPickaxe(current());
-    if (held) report(held.id, 'carried', 1);
-    else {
-        const resolver = createSupplyResolver(ctx, {
-            checkpoint, continuous: true, beforeTravel: leaveBank, onPickaxe: report,
-            withdraw: (items, slots, any, visit) => prepareQuestStep(ctx, {
-                ...visit, bank: 'nearest', keep: /.*/, slots, withdrawAny: any, withdraw: items,
-            }),
-        });
-        resolver.observeBank(bank);
-        await resolver.ensureMiningPickaxe();
-    }
-    await leaveBank();
+    await readyMiningTool(ctx, bank, checkpoint, report);
     for (const { id, target, ore } of ores) {
         if (count(id) >= target) continue;
         const result = await resolveItemSupply(ctx, {
