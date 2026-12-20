@@ -500,8 +500,11 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
         <h4 id="command-edit-title" tabindex="-1" hidden></h4>
         <label>Action <select id="command-action"><option value="deposit">Deposit at bank</option><option value="withdraw">Withdraw from bank</option><option value="trade">Trade with a bot</option><option value="travel" id="command-travel-option" hidden disabled>Travel to</option></select></label>
         <div id="command-travel-fields" hidden>
-          <label>Bank preset <select id="command-travel-bank" disabled><option value="">Custom coordinates</option>${[...travelBankPresets]
-              .sort((a, b) => a.name.localeCompare(b.name)).map(({ name, x, z }) => `<option value="${x},${z}">${escape(name)}</option>`).join('')}</select></label>
+          <label>Destination
+            <button type="button" class="destination-trigger" id="command-place" aria-haspopup="dialog" aria-controls="destination-picker">Search destinations…</button>
+          </label>
+          <select id="command-travel-bank" hidden disabled><option value="">Custom coordinates</option>${[...travelBankPresets]
+              .sort((a, b) => a.name.localeCompare(b.name)).map(({ name, x, z }) => `<option value="${x},${z}">${escape(name)}</option>`).join('')}</select>
           <button type="button" id="command-open-map" aria-haspopup="dialog" aria-controls="travel-map">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg>
             Choose on map
@@ -546,7 +549,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <h2 id="travel-map-title">Choose destination</h2>
     <button type="button" id="map-bookmarks" aria-haspopup="dialog" aria-controls="map-library">★ Bookmarks</button>
     <label class="map-names"><input type="checkbox" id="map-names"> Place names</label>
-    <select id="map-place" aria-label="Jump to a place"><option value="">Jump to…</option></select>
+    <button type="button" id="map-place" class="destination-trigger" aria-haspopup="dialog" aria-controls="destination-picker" disabled>Jump to…</button>
     <select id="map-region" aria-label="Map region"><option value="surface">Surface</option><option value="underground">Underground</option><option value="other">Other areas</option></select>
     <select id="map-floor" aria-label="Map floor"><option value="0">Floor 0</option><option value="1">Floor 1</option><option value="2">Floor 2</option><option value="3">Floor 3</option></select>
     <button type="button" id="map-close" autofocus>Close</button>
@@ -593,6 +596,17 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <button type="button" id="map-refresh" disabled>Recheck route</button>
     <button type="button" id="map-apply" class="workspace-primary" disabled>Use coordinates</button>
   </div>
+</dialog>
+<dialog id="destination-picker" aria-label="Find a destination">
+  <div class="destination-search">
+    <input id="destination-query" type="search" role="combobox" aria-label="Search destinations" aria-autocomplete="list"
+      aria-expanded="true" aria-controls="destination-results" placeholder="Search by name or coordinates" autocomplete="off" autofocus>
+    <button type="button" id="destination-close" aria-label="Close destinations">×</button>
+  </div>
+  <div id="destination-groups" role="group" aria-label="Destination categories"></div>
+  <p id="destination-feedback" role="status" hidden></p>
+  <div id="destination-results" role="listbox" aria-label="Destinations"></div>
+  <button type="button" id="destination-custom">Enter custom coordinates</button>
 </dialog>
 <dialog id="map-library" aria-labelledby="map-library-title">
   <div class="dialog-body">

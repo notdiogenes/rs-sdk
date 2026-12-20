@@ -90,6 +90,71 @@ function unpackSheets(pack: Buffer, images: Map<string, Buffer>) {
     return sheets;
 }
 
+// The artwork positions text over water, buildings and other blocked squares. Keep
+// those anchors for rendering. Travel uses checked arrival tiles, keyed by the
+// original anchor because some labels (e.g. Chaos Temple) occur more than once.
+const arrivalTiles: Record<string, [number, number] | null> = {
+    '3239,3233': [3221, 3218], // Lumbridge, standard teleport landing
+    '3211,3450': [3213, 3424], // Varrock
+    '2989,3355': [2965, 3378], // Falador
+    '3217,3321': [3217, 3322], // Kingdom Of Misthalin
+    '3105,3099': [3104, 3098], // Tutorial Island
+    '3047,3221': [3041, 3228], // Port Sarim
+    '2860,3059': [2859, 3058], // Karamja
+    '2839,3271': [2838, 3270], // Crandor
+    '3090,3252': [3089, 3251], // Market
+    '3170,3038': [3171, 3037], // Bedabin Camp
+    '3137,3437': [3136, 3436], // Cooks' Guild
+    '3016,3441': [3017, 3442], // Dwarven Mine
+    '2963,3502': [2962, 3503], // Goblin Village
+    '2961,3345': [2960, 3344], // White Knights' Castle
+    '2931,3248': [2931, 3249], // Melzar's Maze
+    '2990,3055': [2988, 3052], // Ship Yard
+    '3246,3746': [3245, 3745], // Bone Yard
+    '2934,3526': [2928, 3520], // Chaos Temple
+    '2849,3492': [2848, 3491], // White Wolf Mountain
+    '2821,3432': [2817, 3435], // Catherby
+    '2770,3399': [2768, 3397], // Keep Le Faye
+    '2655,3438': [2654, 3437], // Hemenster
+    '2647,3480': [2646, 3481], // McGrubor's Wood
+    '2600,3491': [2599, 3491], // Coal Trucks
+    '2433,3454': [2432, 3453], // Tree Gnome Stronghold
+    '2419,3513': [2418, 3512], // Swamp
+    '2528,3174': [2527, 3173], // Tree Gnome Village
+    '2594,3162': [2594, 3160], // Fight Arena
+    '2659,3189': [2661, 3189], // Port Khazard
+    '2589,3077': [2588, 3076], // Wizards' Guild
+    '2440,3151': [2439, 3150], // Observatory
+    '2669,3243': [2668, 3242], // Necromancer
+    '2528,3046': [2527, 3045], // Gu'Tanoth
+    '2614,3273': [2613, 3272], // Zoo
+    '3469,3443': [3471, 3446], // Morytania
+    '3439,3383': [3437, 3381], // Mort Myre Swamp
+    '3167,3350': [3169, 3349], // River Lum
+    '3421,3489': [3421, 3491], // Temple
+    '2815,3193': [2816, 3192], // Agility Arena
+    '2196,3256': [2195, 3255], // Elf Camp
+    '2835,3681': [2839, 3677], // Troll Stronghold
+    '3500,3384': [3499, 3383], // The Hollows
+    '2241,3098': [2243, 3096], // Poison Waste
+    '2765,3608': [2764, 3607], // Golden Apple Tree
+    '3567,3488': [3566, 3489], // Haunted Woods
+    '3548,3553': null, // Fenkenstrain's Castle
+};
+const settlements = new Set([
+    'Al Kharid', 'Barbarian Village', 'Brimhaven', 'Burthorpe', 'Canifis', 'Catherby', 'Draynor Village',
+    'East Ardougne', 'Edgeville', 'Falador', 'Goblin Village', "Gu'Tanoth", 'Hemenster', 'Lumbridge', "Mort'ton",
+    'Port Khazard', 'Port Sarim', 'Prifddinas', 'Rellekka', 'Rimmington', "Seers' Village", 'Shilo Village',
+    'Tai Bwo Wannai', 'Taverley', 'Tree Gnome Stronghold', 'Tree Gnome Village', 'Varrock', 'West Ardougne', 'Yanille',
+]);
+
+function destination({ name, x, z, size }: { name: string; x: number; z: number; size: number }) {
+    const arrival = arrivalTiles[x + ',' + z];
+    const group = settlements.has(name) ? 'Cities & towns' : size === 2 ? 'Regions' :
+        name.endsWith(' Guild') ? 'Guilds' : 'Landmarks';
+    return { name, x: arrival?.[0] ?? x, z: arrival?.[1] ?? z, level: 0, group, mapOnly: arrival === null };
+}
+
 async function loadImages() {
     const directory = new URL('./world-map/', import.meta.url);
     const packs = (await readdir(directory)).filter(name => name.endsWith('.bin')).sort();
@@ -102,7 +167,7 @@ async function loadImages() {
     const names = await readFile(new URL('labels.txt', maps), 'utf8');
     const labels = [...names.matchAll(/^=(.+),(\d+),(\d+),(\d+)/gm)].map(([, name, x, z, size]) =>
         ({ name: name!.replaceAll('/', ' '), x: Number(x), z: Number(z), size: Number(size) }));
-    const bytes = await promisify(gzip)(JSON.stringify({ sheets, labels, banks: travelBankPresets }));
+    const bytes = await promisify(gzip)(JSON.stringify({ sheets, labels, banks: travelBankPresets, destinations: labels.map(destination) }));
     return { bytes, images };
 }
 

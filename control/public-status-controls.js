@@ -4395,6 +4395,7 @@
     const commandAction = commandDialog.querySelector('#command-action');
     const commandTravelOption = commandDialog.querySelector('#command-travel-option');
     const commandTravelFields = commandDialog.querySelector('#command-travel-fields');
+    const commandPlace = commandDialog.querySelector('#command-place');
     const commandTravelBank = commandDialog.querySelector('#command-travel-bank');
     const commandTravelX = commandDialog.querySelector('#command-travel-x');
     const commandTravelY = commandDialog.querySelector('#command-travel-y');
@@ -4612,6 +4613,7 @@
 
     function resetCommandDraft() {
         commandForm.reset();
+        commandPlace.textContent = 'Search destinations…';
         if (commandView) commandView.itemRow = undefined;
         commandItems.replaceChildren();
         addCommandRow();
@@ -4784,6 +4786,7 @@
             commandTravelY.value = command.y;
             commandTravelBank.value = command.bank ? command.x + ',' + command.y : '';
             commandTravelFloor.value = command.level ?? '';
+            commandPlace.textContent = commandTravelBank.value ? commandTravelBank.selectedOptions[0].textContent : 'Custom coordinates';
         } else {
             commandPartner.value = command.partner ?? '';
             commandManualRecipient.checked = command.manualRecipient === true;
@@ -5024,12 +5027,186 @@
         const bookmarkTile = () => target || (fleet ? currentBot()?.position : from);
         let saved = [], edit, read, saving = false, tileStatus, tileMessage;
 
+        // One searchable menu for both map navigation and the manual command.
+        const picker = document.querySelector('#destination-picker');
+        const query = picker.querySelector('#destination-query');
+        const groups = picker.querySelector('#destination-groups');
+        const results = picker.querySelector('#destination-results');
+        const notice = picker.querySelector('#destination-feedback');
+        const custom = picker.querySelector('#destination-custom');
+        const categories = ['All', 'Bookmarks', 'Cities & towns', 'Banks', 'Guilds', 'Landmarks', 'Regions'];
+        const bankEntries = Array.from(commandTravelBank.options).slice(1).map(option => {
+            const [x, z] = option.value.split(',').map(Number);
+            return { name: option.textContent, x, z, level: 0, group: 'Banks' };
+        });
+        const normalize = text => text.normalize('NFKD').toLowerCase().replace(/[’'\u0300-\u036f]/g, '')
+            .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+        let category, source, options, highlighted, pickerLoad, pickerMessage, loadingPlaces;
+        const byName = (a, b) => a.name.localeCompare(b.name) || a.x - b.x || a.z - b.z || a.level - b.level;
+
+        function highlight(index) {
+            const previous = options[highlighted];
+            if (previous) previous.setAttribute('aria-selected', 'false');
+            highlighted = index;
+            const row = options[index];
+            if (!row) return query.removeAttribute('aria-activedescendant');
+            row.setAttribute('aria-selected', 'true');
+            query.setAttribute('aria-activedescendant', row.id);
+            row.scrollIntoView({ block: 'nearest' });
+        }
+
+        function chooseDestination(entry) {
+            picker.close();
+            const { x, z, level } = entry;
+            if (source === place) {
+                centre(entry, 4);
+                // Even an unmapped label must clear an earlier route and disable its Apply button.
+                void select({ x, z, level });
+                return;
+            }
+            if (commandAction.value !== 'travel' || commandView?.writing) return;
+            commandTravelBank.value = entry.group === 'Banks' ? x + ',' + z : '';
+            commandTravelX.value = x;
+            commandTravelY.value = z;
+            commandTravelFloor.value = level;
+            commandPlace.textContent = (entry.group === 'Bookmarks' ? '★ ' : '') + entry.name;
+            commandActionChanged();
+        }
+
+        function renderDestinations() {
+            const words = normalize(query.value).split(' ');
+            const entries = loadingPlaces ? [] : [
+                ...saved.map(entry => ({ ...entry, group: 'Bookmarks' })),
+                ...bankEntries, ...(atlas?.destinations ?? []),
+            ].filter(entry => {
+                if (entry.mapOnly && source !== place) return false;
+                if (category !== 'All' && category !== entry.group) return false;
+                const label = entry.group === 'Cities & towns' ? 'city town' : entry.group;
+                const text = normalize(entry.name + ' ' + label + ' ' + coords(entry));
+                return words.every(word => text.includes(word));
+            });
+            for (const button of groups.children) button.setAttribute('aria-pressed', String(button.dataset.group === category));
+            results.replaceChildren();
+            options = [];
+            highlighted = -1;
+            query.removeAttribute('aria-activedescendant');
+            for (const group of categories.slice(1)) {
+                const matches = entries.filter(entry => entry.group === group).sort(byName);
+                if (!matches.length) continue;
+                const section = node('div');
+                section.setAttribute('role', 'group');
+                section.setAttribute('aria-label', group);
+                section.append(node('div', group + ' · ' + matches.length, 'destination-heading'));
+                for (const entry of matches) {
+                    const row = node('div', '', 'destination-option');
+                    row.id = 'destination-' + options.length;
+                    row.setAttribute('role', 'option');
+                    row.setAttribute('aria-selected', 'false');
+                    row.append(node('span', (group === 'Bookmarks' ? '★ ' : '') + entry.name),
+                        node('small', entry.mapOnly ? 'Map only' : coords(entry)));
+                    row.onmousedown = event => event.preventDefault();
+                    row.onclick = () => chooseDestination(entry);
+                    options.push(row);
+                    section.append(row);
+                }
+                results.append(section);
+            }
+            results.scrollTop = 0;
+            notice.textContent = pickerMessage || (options.length ? '' : category === 'Bookmarks' && !saved.length
+                ? 'No bookmarks yet. Select a tile on the map and choose Bookmark tile.' : 'No matches. Try another name or category.');
+            notice.hidden = !notice.textContent;
+            if (query.value && options.length) highlight(0);
+        }
+
+        for (const name of categories) {
+            const button = node('button', name === 'Bookmarks' ? '★ Bookmarks' : name);
+            button.type = 'button';
+            button.dataset.group = name;
+            button.onclick = () => {
+                category = name;
+                renderDestinations();
+                query.focus();
+            };
+            groups.append(button);
+        }
+        query.oninput = () => renderDestinations();
+        query.onkeydown = event => {
+            if (event.isComposing || !options.length) return;
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                const next = event.key === 'ArrowDown' ? highlighted + 1 : highlighted <= 0 ? options.length - 1 : highlighted - 1;
+                highlight(next % options.length);
+            } else if (event.key === 'Enter') {
+                event.preventDefault();
+                options[highlighted]?.click();
+            }
+        };
+        custom.onclick = () => {
+            picker.close();
+            commandTravelBank.value = commandTravelX.value = commandTravelY.value = commandTravelFloor.value = '';
+            commandPlace.textContent = 'Custom coordinates';
+            commandActionChanged();
+            commandTravelX.focus();
+        };
+        picker.querySelector('#destination-close').onclick = () => picker.close();
+        picker.onclick = event => {
+            const rect = picker.getBoundingClientRect();
+            if (event.target === picker && (event.clientX < rect.left || event.clientX > rect.right ||
+                event.clientY < rect.top || event.clientY > rect.bottom)) picker.close();
+        };
+        picker.onclose = () => {
+            if (picker.open) return;
+            pickerLoad?.abort();
+            source.setAttribute('aria-expanded', 'false');
+        };
+
+        async function openDestinations(trigger) {
+            const load = pickerLoad = new AbortController();
+            source = trigger;
+            category = 'All';
+            query.value = '';
+            custom.hidden = source === place;
+            source.setAttribute('aria-expanded', 'true');
+            loadingPlaces = true;
+            pickerMessage = 'Loading destinations…';
+            renderDestinations();
+            picker.showModal();
+            const rect = trigger.getBoundingClientRect();
+            picker.style.left = clamp(rect.left, 8, window.innerWidth - picker.offsetWidth - 8) + 'px';
+            const space = window.innerHeight - picker.offsetHeight - 8;
+            const top = rect.top > picker.offsetHeight + 12 && rect.bottom + 5 > space
+                ? rect.top - picker.offsetHeight - 5 : rect.bottom + 5;
+            picker.style.top = clamp(top, 8, space) + 'px';
+
+            read?.abort();
+            const [world, marks] = await Promise.allSettled([
+                atlas ?? request('/bots/activity?view=travel-map', undefined, load.signal),
+                request(bookmarkPath, undefined, load.signal),
+            ]);
+            if (load.signal.aborted || !picker.open || load !== pickerLoad) return;
+            if (world.reason?.status === 401 || marks.reason?.status === 401) {
+                picker.close();
+                return showSignInPage();
+            }
+            if (!atlas && world.value?.sheets) prepareMap(world.value);
+            loadingPlaces = false;
+            if (Array.isArray(marks.value?.bookmarks)) {
+                saved = marks.value.bookmarks;
+                if (map.open) { refreshBookmark(); draw(); }
+            }
+            pickerMessage = !marks.value ? 'Could not refresh bookmarks. Reopen to retry.' :
+                !atlas?.destinations ? 'Named places unavailable. Reopen to retry.' : '';
+            renderDestinations();
+        }
+        commandPlace.onclick = () => openDestinations(commandPlace);
+        place.onclick = () => openDestinations(place);
+
         function refreshBookmark() {
             const overview = fleet && !view;
             const tile = bookmarkTile();
             const entry = at(tile);
             const canSave = target ? (overview ? tileStatus === 'valid' : canApply()) : !!tile;
-            bookmarks.disabled = !atlas || !!view?.writing || (!!view && status.dataset.status === 'opening');
+            place.disabled = bookmarks.disabled = !atlas || !!view?.writing || (!!view && status.dataset.status === 'opening');
             save.disabled = !atlas || !canSave || !!view?.writing;
             setText(save, entry ? '★ Saved' : !target && tile ? '☆ Save bot location' : '☆ Bookmark tile');
             save.title = entry?.name || (tile ? coords(tile) : 'Choose a tile on the map');
@@ -5637,26 +5814,8 @@
         function prepareMap(world) {
             atlas = world;
             atlas.labels.sort((a, b) => b.size - a.size);
-            for (const [title, places] of [['Banks', atlas.banks], ['Places', world.labels]]) {
-                const group = document.createElement('optgroup');
-                group.label = title;
-                for (const p of [...places].sort((a, b) => a.name.localeCompare(b.name))) {
-                    const option = document.createElement('option');
-                    option.textContent = p.name;
-                    option.value = p.x + ',' + p.z;
-                    group.append(option);
-                }
-                place.append(group);
-            }
             atlas.labels.push(...atlas.banks.map(bank => ({ ...bank, size: 0 })));
         }
-
-        place.onchange = () => {
-            if (!place.value) return;
-            const [x, z] = place.value.split(',').map(Number);
-            centre({ x, z, level: 0 }, 4);
-            place.value = '';
-        };
 
         function drawRoute() {
             ctx.lineCap = ctx.lineJoin = 'round';
@@ -5852,10 +6011,14 @@
             commandTravelX.value = target.x;
             commandTravelY.value = target.z;
             commandTravelFloor.value = target.level;
+            const bookmark = at(target);
+            const named = atlas.destinations?.find(entry => !entry.mapOnly && sameTile(entry, target));
+            commandPlace.textContent = bookmark ? '★ ' + bookmark.name : named?.name ?? 'Custom coordinates';
             commandActionChanged();
             map.close();
         };
         map.onclose = () => {
+            if (source === place) picker.close();
             active?.abort();
             check?.abort();
             read?.abort();
@@ -5871,7 +6034,11 @@
             fleet = view = drag = hover = target = from = undefined;
             legs = [];
         };
-        commandDialog.addEventListener('close', () => { if (!fleet) map.close(); });
+        commandDialog.addEventListener('close', () => {
+            if (source === commandPlace) picker.close();
+            if (!fleet) map.close();
+            if (!map.open) saved = [];
+        });
         document.querySelector('#command-open-map').onclick = async () => {
             const load = active = new AbortController();
             view = commandView;
@@ -5908,18 +6075,10 @@
     installTravelPicker();
 
 
-    commandTravelBank.addEventListener('change', () => {
-        if (commandTravelBank.value) {
-            const [x, y] = commandTravelBank.value.split(',');
-            commandTravelX.value = x;
-            commandTravelY.value = y;
-        }
-        commandActionChanged();
-    });
     commandTravelFields.addEventListener('input', event => {
-        if ((event.target === commandTravelX || event.target === commandTravelY) &&
-            commandTravelBank.value && commandTravelBank.value !== commandTravelX.valueAsNumber + ',' + commandTravelY.valueAsNumber) {
+        if ([commandTravelX, commandTravelY, commandTravelFloor].includes(event.target)) {
             commandTravelBank.value = '';
+            commandPlace.textContent = 'Custom coordinates';
             commandActionChanged();
         }
     });

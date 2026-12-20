@@ -93,6 +93,29 @@ test('the game map distinguishes ocean, off-map space and a mapped bank', async 
     expect(await preview(3222, 3218, 3)).toMatchObject({ status: 'invalid' });
 }, 20_000);
 
+test('all named travel destinations and banks have valid arrival tiles independent of map lettering', async () => {
+    initPathfinding();
+    const { call } = fixture();
+    const index = await call('travel-map');
+    const { labels, destinations, banks } = JSON.parse(gunzipSync(await index.arrayBuffer()).toString());
+    expect(destinations).toHaveLength(labels.length);
+    expect(destinations).toContainEqual(expect.objectContaining({ name: 'Varrock', group: 'Cities & towns', ...tile(3213, 3424) }));
+    expect(destinations).toContainEqual(expect.objectContaining({ name: 'Fishing Guild', group: 'Guilds' }));
+    expect(destinations).toContainEqual(expect.objectContaining({ name: 'Karamja', group: 'Regions' }));
+    expect(destinations).toContainEqual(expect.objectContaining({ name: 'Coal Trucks', group: 'Landmarks' }));
+    const intercept = async (...[url, init]: Parameters<typeof globalThis.fetch>) => handlePathfindingRequest(new Request(url, init));
+    const transport = spyOn(globalThis, 'fetch').mockImplementation(Object.assign(intercept, { preconnect: globalThis.fetch.preconnect }));
+    try {
+        const mapOnly = [];
+        for (const { name, x, z, level = 0, mapOnly: unavailable } of [...destinations, ...banks]) {
+            if (unavailable) { mapOnly.push(name); continue; }
+            const response = await call('travel-tile&x=' + x + '&z=' + z + '&level=' + level);
+            expect(await response.json(), name).toEqual({ status: 'valid' });
+        }
+        expect(mapOnly).toEqual(["Fenkenstrain's Castle"]);
+    } finally { transport.mockRestore(); }
+}, 30_000);
+
 test('route preview checks live gear, a quest gate and the exact endpoint without issuing a command', async () => {
     initPathfinding();
     warmToolkitPlanner();
