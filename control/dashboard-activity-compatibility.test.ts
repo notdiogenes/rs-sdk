@@ -132,3 +132,11 @@ test('Magic follows its essence, quest and altar dependencies', () => {
         expect(activityAffected('train-prayer', ['control/' + path])).toBeFalse();
     }
 });
+
+test('Death Plateau and Magic include supply trainer updates', () => {
+    for (const task of ['death-plateau', 'train-magic'] as const) {
+        for (const path of ['fish-sharks', 'mine-resources', 'resolve-activity', 'activity-providers', 'smithing-iron']) {
+            expect(activityAffected(task, ['control/tasks/' + path + '.ts'])).toBeTrue();
+        }
+    }
+});

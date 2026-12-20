@@ -1,3 +1,4 @@
+import { createSupplyResolver } from '../supply-requirements';
 import { resolveItemSupply } from '../supply-sources';
 import { leaveGnomeStronghold } from '../gnome-stronghold';
 import { auditEvent } from '../../../sdk/audit-trace';
@@ -293,7 +294,9 @@ async function freeGodric(ctx: QuestContext) {
     if (!(await journalState(ctx)).godricFreed) throw new Error('The journal did not confirm that Godric was freed.');
 }
 
-async function prepareDeparture(ctx: QuestContext) {
+const departureItems = /climbing boots|coins|key|rune|weapon|lobster|shark|swordfish|tuna|trout|salmon|cake|bread|cooked meat|cooked chicken|prayer potion/i;
+
+export async function prepareDeparture(ctx: QuestContext) {
     const { sdk } = ctx;
     questPhase('troll-stronghold-supplies', 'Prepare climbing boots and combat supplies');
     const coins = sdk.getEquipment().some(item => item.id === boots) || hasItem(ctx, boots) ? 0 : 12;
@@ -305,7 +308,7 @@ async function prepareDeparture(ctx: QuestContext) {
     await leaveGnomeStronghold(ctx);
     await prepareQuestStep(ctx, {
         bank: [2809, 3441], slots: 4 + foodNeeded + Number(bankForPotion),
-        keep: /climbing boots|coins|key|rune|weapon|lobster|shark|swordfish|tuna|trout|salmon|cake|prayer potion/i,
+        keep: departureItems,
         withdraw: [
             { name: 'Coins', id: 995, count: coins },
             { name: 'Climbing boots', id: boots, count: Number(coins > 0) },
@@ -315,7 +318,17 @@ async function prepareDeparture(ctx: QuestContext) {
             { name: 'Prayer potion(3)', count: Number(bankForPotion) },
         ].filter(supply => supply.count > 0),
     });
-    if (sdk.countInventoryItems(questFood) < 8) throw new Error('Bring at least eight pieces of suitable food before leaving Burthorpe.');
+    const resolver = createSupplyResolver(ctx);
+    const bank = { bank: 'nearest' as const, keep: departureItems };
+    if (sdk.countInventoryItems(questFood) < 8) {
+        await resolver.ensureFood(8 - sdk.countInventoryItems(/^bread$/i), bank);
+    }
+    // Food purchases can spend the coins originally set aside for Tenzing.
+    if (!hasItem(ctx, boots) && !sdk.getEquipment().some(item => item.id === boots)) {
+        await resolver.ensureCoins(12, { ...bank, slots: 2 });
+    }
+    if (sdk.countInventoryItems(questFood) < 8) throw new Error('Food lost while preparing climbing boots.');
+    await prepareQuestStep(ctx, { ...bank, slots: 4 });
     await readyBoots(ctx, true);
 }
 

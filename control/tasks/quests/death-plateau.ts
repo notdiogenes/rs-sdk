@@ -1,3 +1,5 @@
+import { createSupplyResolver } from '../supply-requirements';
+import { advanceBankedRequirement } from '../resolve-activity';
 import { collectBakeryBread } from '../bread-thieving';
 import { enterGnomeStronghold, inGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
 import { resolveItemSupply } from '../supply-sources';
@@ -5,7 +7,7 @@ import { auditEvent } from '../../../sdk/audit-trace';
 import { crossAt, hasItem, inTenzingHut, leaveTenzingHut, openTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
 import { deathPlateauProgress } from './death-plateau-progress';
 import { questSkill } from './quest-combat';
-import { changeFloor, continueDialog, lootFromNpc, prepareQuestStep, questPhase, talk, type QuestContext } from './shared';
+import { changeFloor, continueDialog, lootFromNpc, openNearestQuestBank, prepareQuestStep, questPhase, talk, type QuestContext } from './shared';
 import { executeToolkitQuest, runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 
 const journal = 8438;
@@ -179,13 +181,16 @@ async function prepareFishingTackle(ctx: QuestContext, minimum: number) {
     }
 }
 
-async function makeTrout(ctx: QuestContext) {
+async function makeTrout(ctx: QuestContext, reload: () => Promise<void>) {
     const { bot, sdk } = ctx;
     if (count(ctx, items.trout) >= 10) return;
-    if (questSkill(ctx, 'Cooking') < 15) throw new Error('Bring ten cooked trout or reach 15 Cooking.');
     const fish = async (target: number) => {
         if (count(ctx, items.rawTrout) >= target) return;
-        if (questSkill(ctx, 'Fishing') < 20) throw new Error('Bring enough trout or reach 20 Fishing.');
+        // Burnt banked trout may create the first need to fish.
+        if (questSkill(ctx, 'Fishing') < 20) {
+            await reload();
+            return;
+        }
         await prepareFishingTackle(ctx, target - count(ctx, items.rawTrout));
         questPhase('death-plateau-fish-trout', 'Fly-fish for trout at Seers’ Village');
         await travel(ctx, [2716, 3531]);
@@ -244,12 +249,13 @@ async function makeTrout(ctx: QuestContext) {
 
 const bakerShop: Tile = [2669, 3310];
 
-async function prepareMapSupplies(ctx: QuestContext, stage: number) {
+async function loadMapKit(ctx: QuestContext, stage: number, allowResume: boolean) {
     const rawTrout = count(ctx, items.rawTrout);
     const missingTrout = Math.max(0, 10 - rawTrout - count(ctx, items.trout));
     const missingBread = Math.max(0, 10 - count(ctx, items.bread));
     const withdraw = [
         { name: 'Coins', id: items.coins, count: 3500 },
+        { name: 'Spiked boots', id: items.spikedBoots, count: Number(stage >= 2) },
         { name: 'Iron bar', id: items.iron, count: Number(!hasItem(ctx, items.spikedBoots)) },
         { name: 'Trout', id: items.trout, count: Math.max(0, 10 - rawTrout) },
         { name: 'Bread', id: items.bread, count: 10 },
@@ -263,27 +269,61 @@ async function prepareMapSupplies(ctx: QuestContext, stage: number) {
     const resumingTackle = carriedSlots <= 4 && [gerrantShop, guildShop, chickenFarm].some(tile => nearTile(ctx, tile));
     const readyForFood = missingTrout === 0 && (rawTrout > 0 || nearTile(ctx, bakerShop)) &&
         28 - carriedSlots >= missingBread + 4;
-    const resume = stage === 0 && hasCoreSupplies && (resumingTackle || readyForFood);
-    let prepared = false;
-    async function prepareLoadout() {
-        if (prepared) return;
-        if (resume) {
-            auditEvent('check', 'death-plateau-supply-resume', { rawTrout, missingTrout, missingBread, resumingTackle, readyForFood });
-        } else {
-            await prepareQuestStep(ctx, { bank: catherbyBank, keep: questItems, withdraw,
-                slots: Math.min(24, missingBread + missingTrout + 4 + Number(!hasItem(ctx, items.coins)) + Number(!hasItem(ctx, items.iron))) });
-        }
-        if (!hasItem(ctx, items.spikedBoots) && !hasItem(ctx, items.iron)) throw new Error('Dunstan needs an iron bar. Pack one or put one in the bank.');
-        prepared = true;
+    if (allowResume && stage === 0 && hasCoreSupplies && (resumingTackle || readyForFood)) {
+        auditEvent('check', 'death-plateau-supply-resume', { rawTrout, missingTrout, missingBread, resumingTackle, readyForFood });
+        return;
     }
-    const bank = { id: 'bank', acquire: prepareLoadout, unavailable: () => prepared ? 'Combined loadout already checked' : resume ? 'Resuming carried loadout' : undefined };
-    await resolveItemSupply(ctx, { name: 'Trout', itemId: items.trout, target: 10, count: () => count(ctx, items.trout), sources: [
-        bank, { id: 'fish-and-cook', acquire: async () => { await prepareLoadout(); await makeTrout(ctx); } },
+    await prepareQuestStep(ctx, { bank: catherbyBank, keep: questItems, withdraw,
+        slots: Math.min(24, missingBread + missingTrout + 4 + Number(!hasItem(ctx, items.coins)) + Number(!hasItem(ctx, items.iron))),
+        selectWithdrawals(stock) {
+            const cooked = stock.find(i => i.id === items.trout)?.count ?? 0;
+            const rawNeeded = Math.max(0, 10 - count(ctx, items.trout) - cooked);
+            const spiked = stage >= 2 && stock.some(i => i.id === items.spikedBoots && i.count);
+            return [...withdraw.filter(i => !spiked || (i.id !== items.iron && i.id !== items.boots)),
+                { name: 'Raw trout', id: items.rawTrout, count: rawNeeded }];
+        },
+    });
+}
+
+export async function prepareMapSupplies(ctx: QuestContext, stage: number) {
+    const resolver = createSupplyResolver(ctx);
+    const life = ctx.sdk.getState()?.player?.lifeId;
+    // Training and production may bank the entire loadout. Rebuild it from
+    // observed stock, including the boots and certificate for a resumed stage.
+    async function prepare(allowResume = false) {
+        for (;;) {
+            const player = ctx.sdk.getState()?.player;
+            if (!player || player.isDead || player.lifeId !== life) throw new Error('Lost player during Death Plateau supplies.');
+            await loadMapKit(ctx, stage, allowResume);
+            allowResume = false;
+            const cooked = count(ctx, items.trout);
+            const need = cooked < 10 && questSkill(ctx, 'Cooking') < 15 ? { skill: 'Cooking', level: 15 } as const :
+                cooked + count(ctx, items.rawTrout) < 10 && questSkill(ctx, 'Fishing') < 20 ?
+                    { skill: 'Fishing', level: 20 } as const : undefined;
+            if (need) {
+                await openNearestQuestBank(ctx);
+                await advanceBankedRequirement(ctx, [{ type: 'level', ...need }], { x: catherbyBank[0], z: catherbyBank[1] });
+                continue;
+            }
+            if (!hasItem(ctx, items.spikedBoots) && !hasItem(ctx, items.iron)) {
+                questPhase('death-plateau-iron', 'Obtain an iron bar for Dunstan');
+                await resolver.ensureIronBar();
+                continue;
+            }
+            const funding = (hasItem(ctx, items.flyRod) || cooked + count(ctx, items.rawTrout) >= 10 ? 0 : 20)
+                + Math.max(0, 10 - count(ctx, items.bread)) * 25;
+            if (count(ctx, items.coins) < funding) await resolver.ensureCoins(funding, { bank: 'nearest', keep: questItems });
+            return;
+        }
+    }
+    await prepare(true);
+    const trout = await resolveItemSupply(ctx, { name: 'Trout', itemId: items.trout, target: 10, count: () => count(ctx, items.trout), sources: [
+        { id: 'fish-and-cook', acquire: () => makeTrout(ctx, prepare) },
     ] });
+    if (trout.shortage) throw new Error('Missing trout for Tenzing after fishing and cooking.');
     const canStealBread = () => questSkill(ctx, 'Thieving') >= 5;
     const bread = await resolveItemSupply(ctx, { name: 'Bread', itemId: items.bread, target: 10, count: () => count(ctx, items.bread), sources: [
-        bank, { id: 'baker', acquire: async () => {
-            await prepareLoadout();
+        { id: 'baker', acquire: async () => {
             questPhase('death-plateau-buy-bread', 'Buy bread from the Ardougne baker');
             await buy(ctx, bakerShop, /^baker$/i, [{ id: items.bread, count: 10, max: 25, allowShort: canStealBread() }]);
         } }, { id: 'bakery-stall', unavailable: () => canStealBread() ? undefined : 'Requires Thieving 5', acquire: async () => {
@@ -292,7 +332,6 @@ async function prepareMapSupplies(ctx: QuestContext, stage: number) {
         } },
     ] });
     if (bread.shortage) throw new Error(`Still need ${bread.shortage} bread for Tenzing.`);
-    await prepareLoadout();
 }
 
 function onSecretPath(ctx: QuestContext) {
@@ -389,7 +428,7 @@ async function visitHarold(ctx: QuestContext) {
 }
 
 async function prepareHaroldWager(ctx: QuestContext) {
-    if (count(ctx, items.coins) < 1000) {
+    if (count(ctx, items.coins) < (hasItem(ctx, items.premadeSpecial) ? 1000 : 1050)) {
         questPhase('death-plateau-gambling-coins', 'Withdraw coins for Harold’s dice game');
         await surface(ctx);
         await leaveGnomeStronghold(ctx);
@@ -400,7 +439,7 @@ async function prepareHaroldWager(ctx: QuestContext) {
                 { name: 'Premade blurb’ sp.', id: items.premadeSpecial, count: 1 },
             ],
         });
-        if (count(ctx, items.coins) < 101) throw new Error('Bring enough coins for the premade cocktail and Harold’s wager.');
+        await createSupplyResolver(ctx).ensureCoins(hasItem(ctx, items.premadeSpecial) ? 1000 : 1050, { bank: 'nearest', keep: questItems });
     }
     const existing = ctx.sdk.getInventory().find(item => item.id === items.premadeSpecial);
     if (!existing) {
@@ -434,12 +473,14 @@ async function gamble(ctx: QuestContext, purse: number | undefined) {
     await prepareHaroldWager(ctx);
     questPhase('death-plateau-harold-dice', 'Roll dice with Harold for the IOU');
     for (let rounds = 0; rounds < 20 && !hasItem(ctx, items.iou); rounds++) {
+        const bet = purse === undefined ? 1000 : purse < 1000 ? purse + 1 : Math.min(1000, purse - 999);
+        if (count(ctx, items.coins) < bet) {
+            await surface(ctx);
+            await createSupplyResolver(ctx).ensureCoins(bet, { bank: 'nearest', keep: questItems });
+            await visitHarold(ctx);
+        }
         const coins = count(ctx, items.coins);
-        if (coins < 1) throw new Error('Ran out of coins gambling with Harold.');
         await talk(ctx, harold, [gambleChoice], 35);
-        const bet = purse === undefined ? Math.min(coins, 1000)
-            : purse < 1000 ? purse + 1 : Math.min(1000, purse - 999);
-        if (bet > coins) throw new Error('The next wager needs ' + bet + ' coins, but only ' + coins + ' remain.');
         const amount = await sdk.sendCountDialog(bet);
         auditEvent('check', 'death-plateau-wager-submitted', { bet, outcome: amount.success ? 'complete' : 'failed', message: amount.message });
         if (!amount.success) throw new Error(amount.message);
@@ -613,8 +654,7 @@ async function stagesForQuest(ctx: QuestContext) {
 
     if (stage.equipment < 5 && count(ctx, items.coins) < 101) {
         await surface(ctx);
-        await prepareQuestStep(ctx, { bank: catherbyBank, slots: 3, keep: questItems,
-            withdraw: [{ name: 'Coins', id: items.coins, count: 3500 }] });
+        await createSupplyResolver(ctx).ensureCoins(101, { bank: catherbyBank, slots: 3, keep: questItems });
     }
     await findCombination(ctx, stage.equipment, stage.equipment < 5);
     questPhase('death-plateau-report', 'Report to Denulth');

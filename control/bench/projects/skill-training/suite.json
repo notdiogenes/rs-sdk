@@ -38,7 +38,13 @@
     "control/tasks/craft-law-runes.ts",
     "control/tasks/quests/toolkit-quest.ts",
     "control/tasks/quests/death-plateau.ts",
-    "control/tasks/quests/troll-stronghold.ts"
+    "control/tasks/quests/troll-stronghold.ts",
+    "control/tasks/smithing-iron.ts",
+    "control/tasks/gather-ore.ts",
+    "control/tasks/fish-sharks.ts",
+    "control/tasks/food.ts",
+    "control/tasks/coin-supply.ts",
+    "control/tasks/resolve-activity.ts"
   ],
   "itemFallbacks": [
     {
@@ -831,6 +837,131 @@
           "case": "item-139-bank"
         }
       ]
+    },
+    {
+      "cohort": "magic",
+      "itemId": 2351,
+      "item": "Iron bar",
+      "count": 1,
+      "resolver": "supply-requirements",
+      "limits": "Before Dunstan makes spiked boots. Production may bank the quest kit.",
+      "handoff": "Observe one bar and rebuild the map kit before resuming Death Plateau.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Banked iron bar",
+          "fault": "Remove carried and higher ranked sources for Iron bar",
+          "case": "item-2351-bank"
+        },
+        {
+          "id": "smelt",
+          "behavior": "smelt",
+          "requires": "Smithing 15 and banked iron ore. Retry impurities.",
+          "fault": "Remove carried and higher ranked sources for Iron bar",
+          "case": "item-2351-smelt"
+        },
+        {
+          "id": "mine",
+          "behavior": "mine",
+          "requires": "Mining and Smithing 15, usable pickaxe and no iron stock. Verify bar and XP.",
+          "fault": "Remove carried and higher ranked sources for Iron bar",
+          "case": "item-2351-mine"
+        }
+      ]
+    },
+    {
+      "cohort": "magic",
+      "itemId": 333,
+      "item": "Trout",
+      "count": 10,
+      "resolver": "death-plateau",
+      "limits": "Before handing food to Tenzing. Count cooked trout first.",
+      "handoff": "Observe ten cooked trout after any training and kit reload.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Banked cooked trout",
+          "fault": "Remove carried and higher ranked sources for Trout",
+          "case": "item-333-bank"
+        },
+        {
+          "id": "cook",
+          "behavior": "cook",
+          "requires": "Raw trout and Cooking 15",
+          "fault": "Remove carried and higher ranked sources for Trout",
+          "case": "item-333-cook"
+        },
+        {
+          "id": "fish",
+          "behavior": "fish",
+          "requires": "Fishing 20, rod, feathers and Cooking 15. Replace burnt trout.",
+          "fault": "Remove carried and higher ranked sources for Trout",
+          "case": "item-333-fish"
+        }
+      ]
+    },
+    {
+      "cohort": "magic",
+      "itemId": 2309,
+      "item": "Bread",
+      "count": 10,
+      "resolver": "death-plateau",
+      "limits": "Tenzing needs ten loaves. Fund only the shortfall.",
+      "handoff": "Observe ten bread alongside the trout.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Banked bread",
+          "fault": "Remove carried and higher ranked sources for Bread",
+          "case": "item-2309-bank"
+        },
+        {
+          "id": "baker",
+          "behavior": "baker",
+          "requires": "Coins and Ardougne baker stock",
+          "fault": "Remove carried and higher ranked sources for Bread",
+          "case": "item-2309-baker"
+        },
+        {
+          "id": "stall",
+          "behavior": "stall",
+          "requires": "Short shop stock and Thieving 5",
+          "fault": "Remove carried and higher ranked sources for Bread",
+          "case": "item-2309-stall"
+        }
+      ]
+    },
+    {
+      "cohort": "magic",
+      "itemId": 3105,
+      "item": "Climbing boots",
+      "count": 1,
+      "resolver": "troll-stronghold",
+      "limits": "After Death Plateau. Count worn boots first.",
+      "handoff": "Observe equipped boots and eight meals before departure.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Banked climbing boots",
+          "fault": "Remove carried and higher ranked sources for Climbing boots",
+          "case": "item-3105-bank"
+        },
+        {
+          "id": "tenzing",
+          "behavior": "tenzing",
+          "requires": "Restore twelve coins after provisioning meals and buy boots from Tenzing",
+          "fault": "Remove carried and higher ranked sources for Climbing boots",
+          "case": "item-3105-tenzing"
+        }
+      ]
     }
   ],
   "checkpoints": [
@@ -1313,6 +1444,171 @@
           ],
           "checks": [
             "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2351-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2351-smelt",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-smelt",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2351-mine",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-mine",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-333-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-333-cook",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-cook",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-333-fish",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-fish",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2309-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2309-baker",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-baker",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-2309-stall",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-stall",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-3105-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-3105-tenzing",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-tenzing",
             "required-items"
           ],
           "reloadChecks": [

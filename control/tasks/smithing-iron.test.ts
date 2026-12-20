@@ -13,14 +13,14 @@ function training(outcomes: string[]) {
     const actions: string[] = [];
     const inventory = () => bag.map((id, slot) => ({ id, name: String(id), count: 1, slot }));
     const stock = () => [...bank].filter(([, n]) => n).map(([id, count]) => ({ id, count }));
-    const player = { lifeId: 1, worldX: 3012, worldZ: 3355, level: 0, hp: 10, isDead: false };
+    const player = { lifeId: 1, worldX: 3012, worldZ: 3355, level: 0, hp: 99, isDead: false };
     const skill = { name: 'Smithing', baseLevel: 15, level: 15, experience: 1860 };
     const gameMessages = [{ tick: 1, type: 0, text: 'The ore is too impure and you fail to refine it.' }];
     let tick = 2;
     let isOpen = true;
     const state = () => ({
         inGame: true, tick, player, inventory: inventory(), equipment: [], gameMessages,
-        bank: { isOpen, items: stock() }, skills: [skill, { name: 'Mining', level: 15, baseLevel: 15 }],
+        bank: { isOpen, items: stock() }, skills: [skill, ...['Attack', 'Strength', 'Defence', 'Hitpoints'].map(name => ({ name, level: 99, baseLevel: 99 })), { name: 'Mining', level: 15, baseLevel: 15 }],
     });
     const ctx = {
         sdk: {
@@ -52,6 +52,12 @@ function training(outcomes: string[]) {
             openBank: async () => { isOpen = true; return ok; },
             closeBank: async () => { isOpen = false; return ok; },
             dismissBlockingUI: async () => {},
+            depositItem: async ({ id }: { id: number }) => {
+                expect(isOpen).toBeTrue();
+                bank.set(id, (bank.get(id) ?? 0) + bag.filter(i => i === id).length);
+                bag.splice(0, bag.length, ...bag.filter(i => i !== id));
+                return ok;
+            },
             withdrawItem: async ({ id }: { id: number }, n: number) => {
                 expect(isOpen).toBe(true);
                 actions.push('withdraw ' + id);
@@ -130,4 +136,44 @@ test('a replacement trip keeps the spare ore unspent once the level is met', asy
     expect(f.actions.slice(-3)).toEqual(['mine', 'mine', 'bar']);
     expect(f.bag).toEqual([pick, ironOre, ironBar]);
     expect(f.bank.get(ironOre)).toBe(1);
+});
+
+test('iron item goals reuse held and banked bars even below the Smithing gate', async () => {
+    const f = training([]);
+    f.skill.baseLevel = 1;
+    f.bag.push(ironBar, 333);
+    f.bank.set(ironBar, 3);
+    const resolver = createSupplyResolver(f.ctx);
+    await resolver.ensureIronBar();
+    expect(f.actions).toEqual([]);
+    await resolver.ensureIronBar(2);
+    expect(f.bag).toEqual([ironBar, 333, ironBar]);
+    expect(f.bank.get(ironBar)).toBe(2);
+    expect(f.actions).toEqual(['withdraw 2351']);
+});
+
+test('iron item goal banks coal, mines after impurities and stops on the requested bar', async () => {
+    const f = training(['impure', 'impure', 'bar']);
+    f.bag.push(453, 453);
+    await createSupplyResolver(f.ctx).ensureIronBar();
+    expect(f.bank.get(453)).toBe(4);
+    expect(f.actions).toEqual(['withdraw 440', 'impure', 'withdraw 440', 'impure',
+        'withdraw 1265', 'mine', 'mine', 'bar']);
+    expect(f.bag).toContain(ironBar);
+    expect(f.ctx.sdk.isBankOpen()).toBeFalse();
+});
+
+test('a partial iron bar order spends only the missing quantity and keeps the existing bar', async () => {
+    const f = training(['bar']);
+    f.bank.set(ironBar, 1);
+    await createSupplyResolver(f.ctx).ensureIronBar(2);
+    expect(f.bag).toEqual([ironBar, ironBar]);
+    expect(f.bank.get(ironOre)).toBe(1);
+    expect(f.actions).toEqual(['withdraw 2351', 'withdraw 440', 'bar']);
+});
+
+test('iron item production rejects a changed life and restricted inventory', async () => {
+    const f = training(['death']);
+    await expect(createSupplyResolver(f.ctx, { withdraw: false }).ensureIronBar()).rejects.toThrow('bankable');
+    await expect(createSupplyResolver(f.ctx).ensureIronBar()).rejects.toThrow('Lost player');
 });

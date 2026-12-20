@@ -41,13 +41,18 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (/\.test\.[cm]?[jt]sx?$/.test(path) || path.startsWith('sdk/test/') || path.startsWith('sdk/docs/')) return false;
         if (path.startsWith('sdk/') || path.startsWith('server/vendor/rsmod-pathfinder/')) return true;
         if (['package.json', 'bun.lock', 'bun.lockb'].includes(path)) return true;
+        if ((task === 'train-magic' || task === 'death-plateau') && [
+            'control/tasks/fish-sharks.ts', 'control/tasks/mine-resources.ts', 'control/mining-routes.ts',
+            'control/tasks/resolve-activity.ts', 'control/tasks/activity-providers.ts', 'control/tasks/bank-stock.ts',
+            'control/tasks/skill-training.ts', 'control/dashboard-task-catalog.ts', 'control/bank-locations.ts',
+        ].includes(path)) return true;
         if (task === 'train-magic' && [
-            'control/tasks/mine-resources.ts', 'control/tasks/craft-body-runes.ts', 'control/tasks/quests/rune-mysteries.ts',
+            'control/tasks/craft-body-runes.ts', 'control/tasks/quests/rune-mysteries.ts',
             'control/tasks/craft-law-runes.ts', 'control/tasks/quests/death-plateau.ts', 'control/tasks/quests/troll-stronghold.ts',
             'control/tasks/quests/burthorpe-quest.ts', 'control/tasks/quests/death-plateau-progress.ts',
             'control/tasks/quests/troll-stronghold-pass.ts', 'control/tasks/quests/toolkit-quest.ts',
             'control/tasks/train-agility-gnome.ts', 'control/gnome-agility-course.ts', 'control/tasks/gnome-stronghold.ts',
-            'control/tasks/quests/wizards-tower.ts', 'control/mining-routes.ts', 'control/tasks/bank-stock.ts',
+            'control/tasks/quests/wizards-tower.ts',
         ].includes(path)) return true;
         if (script === 'train-skill.ts' && [
             'control/tasks/train-cows.ts', 'control/tasks/slay-bronze-dragons.ts', 'control/tasks/slay-otherworldly-beings.ts',
