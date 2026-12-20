@@ -1,3 +1,4 @@
+import { itemArt } from './dashboard-item-art';
 import { transferDraft, transferSteps, transferView } from './dashboard-transfers';
 import { itemOrders } from './dashboard-item-orders';
 import { fleetActionIcon } from './dashboard-fleet-icons';
@@ -94,20 +95,55 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             notify('Browser storage unavailable. Changes last for this session.');
         }
     }
+    let sheet, loadingArt;
+    const blank = new Set(itemArt.blank);
     function img(k, w = 32) {
-        const suffix = +k === 995 ? '-10000' : '';
         return (
-            '<img loading="lazy" alt="' +
-            N(k) +
-            '" width="' +
-            w +
-            '" height="' +
-            w +
-            '" src="https://rs-sdk.maxbittker.com/sprite/item/' +
-            Number(k) +
-            suffix +
-            '.png">'
+            '<span role="img" class="item-art" aria-label="' + N(k) + '" title="' + N(k) +
+            '" style="width:' + w + 'px;height:' + w + 'px" data-art="' + Number(k) + '">' + I('bag', Math.min(w, 24)) + '</span>'
         );
+    }
+    // Paint in place so the asynchronous decode never resets focus, scroll, or a pending edit.
+    function paintArt(container) {
+        if (!sheet && loadingArt) return;
+        for (const tile of container.querySelectorAll('[data-art]')) {
+            const id = Number(tile.dataset.art);
+            if (!Number.isSafeInteger(id) || id < 0 || blank.has(id)) continue;
+            if (sheet && id < itemArt.count) {
+                const canvas = document.createElement('canvas');
+                canvas.width = canvas.height = 32;
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                    ctx.drawImage(sheet, (id % itemArt.columns) * 32, Math.floor(id / itemArt.columns) * 32, 32, 32, 0, 0, 32, 32);
+                    tile.replaceChildren(canvas);
+                    continue;
+                }
+            }
+            // Keep the individual sprite service for new items and unavailable sheets.
+            const image = new Image();
+            image.alt = '';
+            image.loading = 'lazy';
+            image.onerror = () => image.remove();
+            image.onload = () => image.previousElementSibling?.remove();
+            image.src = 'https://rs-sdk.maxbittker.com/sprite/item/' + id + (id === 995 ? '-10000' : '') + '.png';
+            tile.append(image);
+        }
+    }
+    async function loadArt() {
+        if (sheet || loadingArt) return;
+        loadingArt = true;
+        try {
+            const response = await fetch('/bots/activity?view=item-art&v=' + itemArt.version, { signal: AbortSignal.timeout(10000) });
+            if (!response.ok) throw Error('Item sheet unavailable');
+            const art = await createImageBitmap(await response.blob());
+            if (art.width === itemArt.columns * 32 && art.height === Math.ceil(itemArt.count / itemArt.columns) * 32) sheet = art;
+            else art.close();
+        } catch {
+            // Retry the sheet when the workspace opens again.
+        } finally {
+            loadingArt = false;
+            paintArt(root);
+        }
     }
     function snapshot(row, pack, worn, bank, previous) {
         let f = {
@@ -176,6 +212,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             accounts = next;
             names = next.map((r) => r.name);
         }
+        void loadArt();
         if (!host.open) host.showModal();
         if (!refresh) app.innerHTML = '<header>Loading items… ' + B('exit', 'Close') + '</header>';
         else notify('Refreshing fleet…');
@@ -392,6 +429,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             '</div><div class="pad stack">' +
             body +
             '</div>';
+        paintArt(modal);
         if (!modal.open) modal.showModal();
         modal.scrollTop = 0;
     }
@@ -1497,6 +1535,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             (page === 'items' ? workspace() : page === 'stock' ? stockPage() : page === 'transfers' ? transferPage() : logPage()) +
             '</main>' +
             (page === 'transfers' && tx.partner != null ? '' : tray());
+        paintArt(app);
         if (keep)
             ['bankBody', 'stockList', 'tx-grid'].forEach((s, i) => {
                 if ($('#' + s)) $('#' + s).scrollTop = pos[i];

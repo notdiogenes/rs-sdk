@@ -1,3 +1,4 @@
+import { itemArt } from './dashboard-item-art';
 import { expect, test } from 'bun:test';
 import { Database } from 'bun:sqlite';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -158,6 +159,17 @@ test('withholds the fleet snapshot and roster until a dashboard session is authe
         expect(login.status).toBe(200);
         const cookie = login.headers.get('Set-Cookie')!;
         const signedIn = { Cookie: cookie.split(';')[0]! };
+        const getArt = (headers?: HeadersInit, version = itemArt.version, method = 'GET') =>
+            handle(new Request(origin + '/bots/activity?view=item-art&v=' + version, { headers, method }));
+        expect((await getArt()).status).toBe(401);
+        expect((await getArt(signedIn, 'old')).status).toBe(404);
+        expect((await getArt(signedIn, itemArt.version, 'POST')).status).toBe(405);
+        const art = await getArt(signedIn);
+        expect(art.status).toBe(200);
+        expect(art.headers.get('Content-Type')).toBe('image/webp');
+        expect(art.headers.get('Cache-Control')).toBe('private, max-age=31536000, immutable');
+        const bytes = new Uint8Array(await art.arrayBuffer());
+        expect(new Bun.CryptoHasher('sha256').update(bytes).digest('hex').slice(0, 16)).toBe(itemArt.version);
         const fleet = await getFleet(signedIn);
         expect(fleet.status).toBe(200);
         expect(fleet.headers.get('Cache-Control')).toBe('no-store');
@@ -664,14 +676,14 @@ test('reloads a committed Fleet Desk presentation while the same audit writer ke
     try {
         for (const file of [
             'dashboard-presentation-entry.ts', 'dashboard-fleet-page.ts', 'dashboard-fleet-icons.ts', 'dashboard-fleet.css',
-            'dashboard-item-desk.js', 'dashboard-transfers.js', 'dashboard-item-orders.js', 'dashboard-item-style.js',
+            'dashboard-item-desk.js', 'dashboard-item-art.js', 'dashboard-transfers.js', 'dashboard-item-orders.js', 'dashboard-item-style.js',
             'public-status-controls.js', 'dashboard-fleet-stats.ts', 'dashboard-quests.ts', 'dashboard-task-catalog.ts', 'mining-routes.ts',
             'dashboard-audit-report.ts', 'dashboard-audit-insights-report.ts', 'dashboard-audit-schema.ts', 'bank-locations.ts',
             'dashboard-pickpocket-activity.ts', 'melee-training.ts', 'hosted-bot.ts', 'fleet-gateway.ts',
             'woodcutting-routes.ts', 'fletching-selection.ts', 'crafting-selection.ts', 'ranged-training-ammo.ts', 'dashboard-supply-finish.ts',
         ]) copyFileSync(join(import.meta.dir, file), join(source, file));
         mkdirSync(join(directory, 'sdk'));
-        for (const file of ['location-resolver.ts', 'production.ts', 'item-requirements.ts', 'mining-tools.ts', 'mining-resources.ts', 'bronze.ts']) {
+        for (const file of ['location-resolver.ts', 'production.ts', 'supply-planning.ts', 'requirements.ts', 'item-requirements.ts', 'mining-tools.ts', 'mining-resources.ts', 'bronze.ts']) {
             copyFileSync(join(import.meta.dir, '../sdk', file), join(directory, 'sdk', file));
         }
         git('init', '-q');

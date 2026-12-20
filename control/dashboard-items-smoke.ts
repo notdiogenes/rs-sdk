@@ -2,11 +2,13 @@
 // Open locally in Chromium. All reads and writes are intercepted by this fixture.
 import { buildFleetControls } from './dashboard-presentation';
 import { fleetPage } from './dashboard-fleet-page';
+const art = Buffer.from(await Bun.file(new URL('./dashboard-items.webp', import.meta.url)).arrayBuffer()).toString('base64');
 const names = ['Scout', 'Mage', 'Drifter', 'Thief', 'Second', 'Third', 'Miner', 'Smith', 'Fisher'];
 const controls = await buildFleetControls(import.meta.dir);
 const fixture = String.raw`
 const names = ${JSON.stringify(names)};
 const orders = [], instant = [];
+let artRequests=0;
 let issued, testingTransfers=false;
 const smoke = document.documentElement;
 function fail(error) { smoke.dataset.smoke='failed'; document.title='FAIL · '+String(error) }
@@ -18,6 +20,10 @@ const caps={canEditCommand:true,canStopCommand:true,canRunNow:true,canTravel:tru
     catalog:{transfers:true,notes:{2353:2354},stackable:[563],worn:{1275:'righthand',1265:'righthand',1061:'feet'},twoHanded:[]}};
 window.fetch=async (url,options)=>{
  const query=new URL(url,'https://fixture.invalid').searchParams, bot=query.get('bot'), view=query.get('view');
+ if(view==='item-art'){
+    artRequests++;
+    return new Response(Uint8Array.from(atob('${art}'),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/webp'}});
+ }
  if(options?.method==='POST'){
     if(view==='inventory'){ instant.push({bot,...JSON.parse(options.body)});return Response.json({inventory:{}}); }
     if(view!=='command')throw Error('Unexpected write');
@@ -59,6 +65,10 @@ const checks = String.raw`
     check(!el('dialog').open,'Submission failed');
  }
  check(el('tbody').rows.length===9,'Fleet count');
+ for(let i=0;i<60&&!el('[data-art="563"] canvas');i++)await tick();
+ const rune=el('[data-art="563"] canvas');
+ check(rune?.getContext('2d').getImageData(0,0,32,32).data.some((v,i)=>i%4===3&&v),'Missing law rune art');
+ check(rune.parentElement.getAttribute('aria-label')==='Law rune','Missing accessible item name');
  click('locate:0');click('part:pack');click('pick:pack:1515');click('amount:qty:8');click('stage:Deposit');click('undo');
  check(el('[data-a="review"]').disabled,'Undo');
  click('stage:Deposit');await send();
@@ -206,7 +216,7 @@ const checks = String.raw`
  window.confirm=()=>true;hit('#command-run-now');await tick();window.confirm=confirmBefore;
  check(orders[10]?.body.action==='run-now'&&orders[10].body.commandId==='wait','Run now identifies command');
  hit('#action-editor [data-close]');await tick();
- if(!smoke.dataset.smoke){smoke.dataset.smoke='passed';document.title='PASS · Items'}
+ if(!smoke.dataset.smoke){check(artRequests===1,'Artwork reload');smoke.dataset.smoke='passed';document.title='PASS · Items'}
 })().catch(fail);
 `;
 process.stdout.write(

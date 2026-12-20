@@ -9,6 +9,7 @@ import { loadQuestCatalog, type QuestColumn } from './dashboard-quests';
 import { readTaskActivity } from './dashboard-task-activity';
 import type { LastActivity } from './dashboard-last-activity';
 import { dashboardSessions } from './dashboard-session';
+import { itemArt } from './dashboard-item-art';
 import { worldMapImages } from './dashboard-travel-map';
 import { previewTravel, travelTileProblem, type TravelReading } from './dashboard-travel-route';
 import { mapBookmarks } from './dashboard-map-bookmarks';
@@ -191,6 +192,16 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
             try {
                 const view = searchParams.get('view');
                 const dataView = !searchParams.has('demo') && !searchParams.get('session');
+                if (dataView && view === 'item-art') {
+                    if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
+                    if (!await authenticate(request)) return jsonError('Sign in to view item art.', 401);
+                    if (searchParams.get('v') !== itemArt.version) return jsonError('Unknown item art version.', 404);
+                    const sheet = Bun.file(new URL('./dashboard-items.webp', import.meta.url));
+                    return new Response(sheet, { headers: {
+                        'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=31536000, immutable',
+                        'X-Content-Type-Options': 'nosniff',
+                    } });
+                }
                 if (dataView && view === 'map-bookmarks') {
                     const session = await authenticate(request);
                     if (!session) return jsonError('Sign in to use bookmarks.', 401);
