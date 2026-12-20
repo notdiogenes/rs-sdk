@@ -722,6 +722,136 @@
         "x": 3233,
         "z": 3297
       }
+    },
+    "wizard-talisman": {
+      "entry": "train-magic:2",
+      "seed": {
+        "position": {
+          "x": 3092,
+          "z": 3243,
+          "level": 0
+        },
+        "skills": {
+          "Attack": 99,
+          "Strength": 99,
+          "Defence": 99,
+          "Hitpoints": 99,
+          "Magic": 1,
+          "Runecraft": 2
+        },
+        "inventory": [
+          {
+            "id": 556,
+            "count": 1
+          }
+        ],
+        "bank": [
+          {
+            "id": 1436,
+            "count": 4
+          }
+        ],
+        "varps": {
+          "63": 6
+        }
+      },
+      "wizardDefeats": 14,
+      "events": [
+        {
+          "kind": "decision",
+          "name": "strike-rune-source",
+          "plan": {
+            "kind": "drops",
+            "target": "mind-talisman"
+          }
+        },
+        {
+          "kind": "milestone",
+          "name": "strike-wizard-drop",
+          "itemId": 1448,
+          "count": 1
+        },
+        {
+          "kind": "decision",
+          "name": "strike-rune-source",
+          "plan": {
+            "kind": "craft",
+            "rune": "mind",
+            "essence": 1
+          }
+        },
+        {
+          "kind": "setback",
+          "name": "mind-ruins-warning"
+        },
+        {
+          "kind": "milestone",
+          "name": "runecraft-batch-confirmed",
+          "rune": "Mind",
+          "essenceUsed": 1,
+          "runesCrafted": 1,
+          "xpGained": 137,
+          "level": 3
+        },
+        {
+          "kind": "decision",
+          "name": "strike-rune-source",
+          "plan": {
+            "kind": "ready"
+          }
+        },
+        {
+          "kind": "action",
+          "name": "spellOnNpc",
+          "parameters": {
+            "npcIndex": 2940,
+            "spellComponent": 1152
+          },
+          "elapsedMs": 21,
+          "outcome": "dispatched"
+        },
+        {
+          "kind": "check",
+          "name": "training-effect",
+          "skill": "Magic",
+          "before": 0,
+          "after": 187
+        },
+        {
+          "kind": "milestone",
+          "name": "script-finish",
+          "outcome": "complete",
+          "elapsedMs": 207105
+        }
+      ],
+      "reloaded": {
+        "skills": [
+          {
+            "name": "Magic",
+            "level": 3,
+            "baseLevel": 3,
+            "experience": 187
+          },
+          {
+            "name": "Mining",
+            "level": 1,
+            "baseLevel": 1,
+            "experience": 0
+          },
+          {
+            "name": "Runecraft",
+            "level": 3,
+            "baseLevel": 3,
+            "experience": 217
+          }
+        ],
+        "inventoryIds": [
+          [
+            1448,
+            1
+          ]
+        ]
+      }
     }
   }
 }

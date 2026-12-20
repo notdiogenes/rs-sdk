@@ -52,5 +52,9 @@ with game.started(config) as initial:
                   items=[(i['id'], i['count']) for i in reloaded['inventory']])
     if args.runes:
         result.update(fixture=args.runes, mining=stat(reloaded, 'Mining'), runecraft=stat(reloaded, 'Runecraft'))
+    if args.runes == 'wizard':
+        require(dict(result['items']).get(1448, 0) > 0, 'Mind talisman missing after reload')
+        require(result['runecraft']['experience'] > stat(initial, 'Runecraft')['experience'],
+                'Wizard drops must lead to Runecrafting before Magic resumes')
     (args.output / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
     print(result)

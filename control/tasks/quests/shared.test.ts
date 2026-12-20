@@ -206,6 +206,34 @@ test('quest combat checks for a drop after the last wait', async () => {
     expect(held).toBe(1);
 });
 
+test('rare loot retries stop on failed attacks and honour a checkpoint before the next attack', async () => {
+    const player = { worldX: 3111, worldZ: 3166, level: 0, lifeId: 1, combat: { inCombat: false } };
+    let attempts = 0;
+    const ctx = {
+        sdk: {
+            countInventoryItems: () => 0,
+            getState: () => ({ tick: 0, player }),
+            getNearbyNpcs: () => [{ name: 'Wizard', optionsWithIndex: [{ text: 'Attack' }] }],
+            scanGroundItems: async () => [],
+            waitForCondition: async () => {},
+            waitForTicks: async () => {},
+        },
+        bot: {
+            walkTo: async () => ({ success: true }),
+            attack: async () => {
+                if (++attempts > 35) throw new Error('Exceeded search limit');
+                return { success: false };
+            },
+        },
+    } as unknown as QuestContext;
+    const hunt = (beforeAttack?: () => Promise<void>) => lootFromNpc(ctx, /^mind talisman$/i, /^wizard$/i,
+        player.worldX, player.worldZ, 1, { renewOnAttack: true, beforeAttack });
+    await expect(hunt()).rejects.toThrow('Could not obtain');
+    expect(attempts).toBe(35);
+    await expect(hunt(async () => { throw new Error('Cancelled'); })).rejects.toThrow('Cancelled');
+    expect(attempts).toBe(35);
+});
+
 function snapeGrassFixture(magic = 1) {
     const state = { inGame: true, tick: 0, player: { isDead: false, lifeId: 1, worldX: 2656, worldZ: 3283, level: 0 } };
     const inventory: { id: number; count: number }[] = magic >= 33 ? [{ id: 556, count: 1 }, { id: 563, count: 1 }] : [];

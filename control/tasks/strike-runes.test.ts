@@ -102,27 +102,79 @@ test('quest reward, mining, Air level gain and Mind production return a usable p
     expect(state.inventory).toEqual(expect.arrayContaining([stack(556, 13), stack(558, 13)]));
 });
 
-test.each(['runes', 'talisman'] as const)('missing Mind talisman can recover from Wizard %s and reobserve stock', async drop => {
-    const { state, resolver } = setup(2);
-    state.bank.items = [stack(556, 3), stack(1436, 4)];
+test('Wizard rune fallbacks stay separate from the reusable Mind talisman goal', () => {
+    const { state, rc } = setup(1);
+    expect(nextStrikeStep(state)).toEqual({ kind: 'drops', target: 'air' });
+    state.inventory.push(stack(556));
+    expect(nextStrikeStep(state)).toEqual({ kind: 'drops', target: 'mind-talisman' });
+    state.bank.items.push(stack(1448));
+    expect(nextStrikeStep(state)).toEqual({ kind: 'drops', target: 'mind' });
+    rc.baseLevel = 2;
+    expect(nextStrikeStep(state)).toEqual({ kind: 'mine', target: 1 });
+});
+
+test('a dry Wizard streak and loose Mind runes cannot end the talisman hunt, then the altar reuses it', async () => {
+    const { ctx, state, resolver } = setup(2);
+    state.bank.items = [stack(556, 3), stack(1436, 6)];
+    Object.assign(state.player!, { worldX: 3111, worldZ: 3166, level: 0, combat: { inCombat: false } });
     const go = spyOn(shared, 'travel').mockResolvedValue(undefined);
-    const loot = spyOn(shared, 'lootFromNpc').mockImplementation(async (_, _item, monster, _x, _z, _count, options) => {
-        expect(monster.test('Wizard')).toBeTrue();
-        expect(options?.priorityItemId).toBe(1448);
-        expect(options?.stop?.()).toBeFalse();
-        state.inventory.push(drop === 'runes' ? stack(558, 5) : stack(1448));
-        expect(options?.stop?.()).toBeTrue();
+    let attacks = 0;
+    const taken: number[] = [];
+    const wizard = { name: 'Wizard', hp: 9, optionsWithIndex: [{ text: 'Attack' }] };
+    const runes = { id: 558, name: 'Mind rune' };
+    const talisman = { id: 1448, name: 'Mind talisman' };
+    Object.assign(ctx.sdk, {
+        getNearbyNpcs: () => [wizard],
+        scanGroundItems: async () => attacks >= 40 ? [runes, talisman] : attacks ? [runes] : [],
+        waitForCondition: async () => state,
+        waitForTicks: async () => {},
+    });
+    Object.assign(ctx.bot, {
+        walkTo: async () => ({ success: true }),
+        attack: async () => {
+            if (++attacks > 40) throw new Error('Missed the talisman');
+            return { success: true };
+        },
+        pickupItem: async ({ id }: { id: number }) => {
+            taken.push(id);
+            state.inventory.push(stack(id));
+            return { success: true };
+        },
     });
     const altar = spyOn(craft, 'craftRuneBatch').mockImplementation(async (_, kind) => {
+        expect(state.bank.isOpen).toBeFalse();
         expect(kind).toBe('mind');
+        expect(state.inventory).toEqual([stack(1448), stack(1436, 3)]);
         state.inventory = [stack(1448), stack(558, 3)];
     });
     await resolver.ensureStrikeRunes();
+    expect(attacks).toBe(40);
+    expect(taken).toEqual([1448]);
+    expect(state.inventory).toEqual(expect.arrayContaining([stack(556, 3), stack(558, 3)]));
+    expect(state.bank.items).toEqual([stack(1436, 3)]);
+    // Bank the reusable tool and spend the Mind stack before the next request.
+    state.inventory = [stack(556, 3)];
+    state.bank.items.push(stack(1448));
+    await resolver.ensureStrikeRunes();
+    expect(altar).toHaveBeenCalledTimes(2);
     expect(go).toHaveBeenCalledTimes(1);
-    expect(loot).toHaveBeenCalledTimes(1);
-    expect(altar).toHaveBeenCalledTimes(drop === 'runes' ? 0 : 1);
-    expect(state.inventory.some(i => i.id === 556)).toBeTrue();
-    expect(state.inventory.some(i => i.id === 558)).toBeTrue();
+});
+
+test('a Wizard hunt cannot report success with only dropped runes or in a new life', async () => {
+    const { state, resolver } = setup(2);
+    state.bank.items = [stack(556), stack(1436)];
+    spyOn(shared, 'travel').mockResolvedValue(undefined);
+    const loot = spyOn(shared, 'lootFromNpc').mockImplementation(async (_, _item, _npc, _x, _z, _count, options) => {
+        state.inventory.push(stack(558));
+        expect(options?.stop?.()).toBeFalse();
+    });
+    await expect(resolver.ensureStrikeRunes()).rejects.toThrow('No verified Wizard drop');
+    state.inventory = [];
+    loot.mockImplementation(async () => {
+        state.player!.lifeId++;
+        state.inventory.push(stack(1448));
+    });
+    await expect(resolver.ensureStrikeRunes()).rejects.toThrow('same life');
 });
 
 test('banked essence permits crafting before the mine quest, a missing journal cannot start mining', async () => {

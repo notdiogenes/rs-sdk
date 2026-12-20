@@ -433,8 +433,10 @@ export async function useTogether({ sdk }: QuestContext, first: RegExp, second: 
 }
 
 export async function lootFromNpc(ctx: QuestContext, item: RegExp, npc: RegExp, x: number, z: number, count = 1,
-    { stop = () => false, beforeAttack, itemId, priorityItemId }: {
+    { stop = () => false, beforeAttack, itemId, priorityItemId, renewOnAttack }: {
         stop?: () => boolean; beforeAttack?: () => Promise<void>; itemId?: number; priorityItemId?: number;
+        /** Bound stalled searches without limiting fights for a rare drop. */
+        renewOnAttack?: boolean;
     } = {}) {
     const { bot, sdk } = ctx;
     const matches = (entry: { id: number; name: string }) => itemId === undefined ? item.test(entry.name) : entry.id === itemId;
@@ -450,7 +452,9 @@ export async function lootFromNpc(ctx: QuestContext, item: RegExp, npc: RegExp, 
         if (drop) await bot.pickupItem(drop);
         return !!drop;
     };
-    for (let attempt = 0; attempt < 35 && !complete(); attempt++) {
+    const searchLimit = 35;
+    let remaining = searchLimit;
+    while (remaining-- > 0 && !complete()) {
         const state = sdk.getState();
         if (state?.player && (state.player.isDead || (life !== undefined && state.player.lifeId !== life))) {
             throw new Error(`Player died while looking for ${item}`);
@@ -465,7 +469,8 @@ export async function lootFromNpc(ctx: QuestContext, item: RegExp, npc: RegExp, 
         if (target && !fighting) {
             await beforeAttack?.();
             if (complete()) return;
-            await bot.attack(target);
+            const attack = await bot.attack(target);
+            if (renewOnAttack && attack.success) remaining = searchLimit;
         }
         if (target || fighting) {
             const approachTick = state?.tick ?? 0;

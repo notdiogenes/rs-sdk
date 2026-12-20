@@ -11,6 +11,11 @@ import { lootFromNpc, openNearestQuestBank, travel } from './quests/shared';
 import type { TaskCheckpoint } from './update-checkpoint';
 
 const { air, mind } = strikeRunes;
+const wizardDrops = {
+    air: { id: air.rune, item: /^air rune$/i },
+    mind: { id: mind.rune, item: /^mind rune$/i },
+    'mind-talisman': { id: mind.talisman, item: /^mind talisman$/i },
+};
 
 /** Use only from a checkpoint where the backpack may be banked. */
 export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskCheckpoint) {
@@ -56,9 +61,13 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
                 await load(runeEssence, plan.essence);
                 if (held(runeEssence) !== plan.essence) throw new Error('Unexpected essence load before crafting.');
             } else if (plan.kind === 'drops') {
-                // Keep the other rune so a usable drop can go straight to the caller.
+                // Return to the bank with the talisman before loading an altar batch.
+                if (plan.target === 'mind-talisman') {
+                    await depositArtisanSurplus(ctx, () => 0);
+                    return;
+                }
                 await depositArtisanSurplus(ctx, id => id === air.rune || id === mind.rune ? Infinity : 0);
-                const other = plan.rune === 'air' ? mind.rune : air.rune;
+                const other = plan.target === 'air' ? mind.rune : air.rune;
                 if (!held(other) && itemCount(current().bank.items, other)) await load(other, Math.min(50, itemCount(current().bank.items, other)));
             }
         });
@@ -90,14 +99,14 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
                 if (!held(strikeRunes[plan.rune].rune)) throw new Error('Missing crafted ' + plan.rune + ' runes.');
                 break;
             case 'drops': {
-                const id = strikeRunes[plan.rune].rune;
-                const satisfied = () => held(id) > 0 || (plan.acceptTalisman && held(mind.talisman) > 0);
+                const { id, item } = wizardDrops[plan.target];
                 await travel(ctx, 3111, 3166, 2);
-                await lootFromNpc(ctx, plan.rune === 'air' ? /^air rune$/i : /^mind rune$/i, /^wizard$/i, 3111, 3166, 1, {
-                    itemId: id, priorityItemId: plan.acceptTalisman ? mind.talisman : undefined,
-                    stop: satisfied, beforeAttack: checkpoint,
+                await lootFromNpc(ctx, item, /^wizard$/i, 3111, 3166, 1, {
+                    itemId: id, renewOnAttack: plan.target === 'mind-talisman',
+                    stop: () => held(id) > 0, beforeAttack: checkpoint,
                 });
-                if (!satisfied()) throw new Error('No verified Wizard drop for ' + plan.rune + ' runes.');
+                if (!held(id)) throw new Error('No verified Wizard drop for ' + plan.target + '.');
+                auditEvent('milestone', 'strike-wizard-drop', { itemId: id, count: held(id) });
                 break;
             }
         }

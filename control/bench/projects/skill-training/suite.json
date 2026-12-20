@@ -137,7 +137,7 @@
         {
           "id": "wizard",
           "behavior": "wizard",
-          "requires": "Wizard drop when Mind crafting is unavailable",
+          "requires": "Air runes and a Mind talisman, but Runecraft 1 with no Air talisman after Rune Mysteries",
           "fault": "Remove carried and higher ranked sources for Mind rune",
           "case": "item-558-wizard"
         }
@@ -215,7 +215,7 @@
         {
           "id": "wizard",
           "behavior": "wizard",
-          "requires": "Wizard drop before the first Mind rune appears",
+          "requires": "Keep hunting Wizards through rune drops until item 1448 is held, then recheck essence and craft Mind runes at Runecraft 2 or higher",
           "fault": "Remove carried and higher ranked sources for Mind talisman",
           "case": "item-1448-wizard"
         }

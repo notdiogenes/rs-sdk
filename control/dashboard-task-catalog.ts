@@ -227,7 +227,7 @@ function skillTrainer(skill: 'Prayer' | 'Magic' | 'Herblore' | 'Firemaking' | 'S
 
 export const activityCatalog = {
     'train-prayer': skillTrainer('Prayer', 'Train Prayer by burying bones', 'Uses regular and big bones, then collects bones from cows.'),
-    'train-magic': skillTrainer('Magic', 'Train Magic with Wind Strike', 'Uses stored runes, mines essence and crafts Air and Mind runes for Wind Strike. Wizards can supply missing runes or a Mind talisman.'),
+    'train-magic': skillTrainer('Magic', 'Train Magic with Wind Strike', 'Uses stored runes, mines essence and crafts Air and Mind runes for Wind Strike. If the Mind talisman is missing, hunts Wizards until it gets one.'),
     'train-firemaking': skillTrainer('Firemaking', 'Train Firemaking with logs', 'Uses a tinderbox and ordinary logs in Lumbridge.'),
     'train-herblore': skillTrainer('Herblore', 'Train Herblore with guam', 'Requires Druidic Ritual. Uses stored guam, vials of water and eyes of newt.'),
     'train-slayer': skillTrainer('Slayer', 'Train Slayer on assigned monsters', 'Requires an enchanted gem and an assignment for bronze dragons or otherworldly beings. Start otherworldly beings in Zanaris.'),
