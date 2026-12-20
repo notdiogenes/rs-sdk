@@ -84,9 +84,9 @@ bash ~/rs-sdk-sync/control/install-public-status.sh
 
 The installer prints the Fleet Desk `/bots` URL. Sign in to view bot names,
 game status, activity, and current locations. The page lists bots with a
-`bot.env` in the controller's `bots/` directory. The Location column shows
-world X and Z and the map plane when available. It shows a dash for offline bots, stale data,
-or missing coordinates. Activity comes from a running task managed by the
+`bot.env` in the controller's `bots/` directory. The roster shows
+world X and Z and the map floor when available. Missing coordinates appear
+as **Unavailable**. Activity comes from a running task managed by the
 control API or from combat reported by the game client. If neither is
 available, the page says so. Stale or failed game checks appear as **Unknown**.
 **Last activity** shows the latest action and timestamp reported by a running
@@ -100,6 +100,16 @@ A dash means no activity has been observed since tracking started.
 The dashboard refreshes every 15 seconds while open. Signed-out visitors see
 the sign-in form. The dashboard runs in a separate service from the control API
 and gameplay processes.
+
+Select a row to inspect a bot. Press **/** to search by account or task.
+Use the arrow keys to move between rows and **Card view** to see all the
+original bot cards. On a small screen, **All bots** or Escape returns to
+the list. **Client & control mode** contains the browser, runtime, manual
+and agent controls. Use **Tools** for monitoring, bank snapshots, audit
+history and sign-out. Narrow screens also put New bot, Refresh and Auto there.
+
+**Stats** compares all skills or a selected group. **Quests** can search
+quest names and list incomplete or unreported quests for one account.
 
 The Fleet desk groups bots by recent game activity and connection or task
 issues. **Running** means combat is in progress or movement, XP gain, or
@@ -130,7 +140,22 @@ Use a dashboard session or a control Bearer credential. Per-bot diagnostics
 and the plan API also report `controlMode`. Agent-run activity starts and
 handoffs are recorded in the audit.
 
+### Command history
+
+Open **Commands** in the toolbar or **History** on a bot. Select a recorded
+attempt, filter by outcome or search the messages. **Issued actions** keeps
+the original sequence. Expand **Technical log** for a single attempt or
+**All technical logs** for the complete event list returned by diagnostics.
+A failed trip links to a later success only when the destination and floor
+match. **View on map** opens that tile for a fresh preview.
+
 ### Fleet map
+
+Select **Travel** on a managed bot to start with that account. The map
+lists saved bookmarks, cities and banks before a tile is selected. Use
+**Jump to…** for all destinations and coordinate search. The route checklist
+separates carried coins, fares and conditional admission. A bank check
+means the command still needs to verify stock.
 
 Open **Fleet map** in the Fleet Desk toolbar. While the map is open and
 visible, Fleet Desk checks positions about once a second. The map starts on

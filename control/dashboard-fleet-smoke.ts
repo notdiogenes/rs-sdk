@@ -1,0 +1,105 @@
+// bun control/dashboard-fleet-smoke.ts > /tmp/fleet-smoke.html
+// Open the file in a current browser at desktop and phone widths. A headless
+// browser can check data-smoke="passed" on the root element after load.
+import { fleetPage } from './dashboard-fleet-page';
+
+const checkedAt = '2026-12-20T17:00:00Z';
+const controls = await Bun.file(new URL('public-status-controls.js', import.meta.url)).text();
+const fleetStyle = await Bun.file(new URL('dashboard-fleet.css', import.meta.url)).text();
+const fixture = String.raw`
+const smoke = document.documentElement;
+const failures = [];
+function fail(error) {
+    failures.push(String(error));
+    smoke.dataset.smoke = 'failed';
+    document.title = 'FAIL · ' + failures.join(' · ');
+}
+window.addEventListener('error', event => fail(event.message));
+window.addEventListener('unhandledrejection', event => fail(event.reason));
+const point = { x: 3185, z: 3436, level: 0 };
+const at = '2026-12-20T17:00:00Z';
+let invalid = true;
+const replies = {
+    'fleet-data': [],
+    quests: { scores: {}, journals: { Scout: { at, progress: { 1: 'complete', 2: 'not-started' } } } },
+    command: { canTravel: true, commands: [] },
+    updates: { bots: [] },
+    'travel-map': { labels: [], sheets: [], banks: [], destinations: [] },
+    'fleet-positions': { bots: [{ name: 'Scout', mode: 'managed', position: point }], canTravel: true, sampledAt: at },
+    'map-bookmarks': { bookmarks: [{ name: 'My bank', ...point }] },
+    diagnostics: { commandEvents: [{ at, commandId: 'a', action: 'travel', kind: 'succeeded',
+        message: 'Arrived at Varrock West Bank (3185, 3436) on floor 0.' }] },
+};
+window.fetch = async (url, options) => {
+    if (options?.method === 'POST') { fail('Unexpected write'); throw Error('Unexpected write'); }
+    const query = new URL(url, 'https://fixture.invalid').searchParams;
+    const view = query.get('view');
+    const reply = query.has('session') ? { signedIn: true, configured: true } :
+        view !== 'travel-route' ? replies[view] : invalid ? { status: 'invalid', from: point } :
+        { status: 'requirements', from: point, needs: ['Bring 30 more gp.'],
+            checklist: { coins: 0, baseFare: 30, fare: 30, skills: [] } };
+    return new Response(JSON.stringify(reply ?? {}));
+};
+`;
+const checks = String.raw`
+(async () => {
+    const find = selector => document.querySelector(selector);
+    const tick = () => new Promise(resolve => setTimeout(resolve, 30));
+    function check(condition, name) { if (!condition) throw Error(name); }
+    function click(selector) {
+        const button = find(selector);
+        check(button?.offsetWidth && !button.disabled, 'Unavailable ' + selector);
+        button.click();
+    }
+    await tick();
+    check(document.body.scrollWidth <= innerWidth, 'Roster overflow');
+    click('#desk-layout');
+    check(find('[data-name="Scout"]').offsetWidth, 'Card view');
+    click('#desk-layout');
+    click('#stats-tab');
+    find('#skill-preset').value = 'combat';
+    find('#skill-preset').dispatchEvent(new Event('change'));
+    check(find('#stats-panel [aria-label="Attack"]') && !find('#stats-panel [aria-label="Mining"]'), 'Skill filter');
+    click('#quests-tab');
+    find('#quest-scope').value = 'Scout';
+    find('#quest-scope').dispatchEvent(new Event('change'));
+    check(!find('#quests-panel').innerText.includes('Dragon Slayer') &&
+        find('#quests-panel').innerText.includes('Waterfall Quest'), 'Quest filter');
+    click('#fleet-tab');
+    click('[data-select-bot="Scout"]');
+    click('.inspected [data-history-bot]');
+    await tick();
+    check(find('.trip-detail h3').textContent === 'My bank', 'Bookmark in history');
+    click('.trip-map');
+    await tick();
+    check(find('#map-apply').disabled && find('#map-status').dataset.status === 'invalid', 'Invalid tile');
+    click('#map-close');
+    click('#command-history-close');
+    invalid = false;
+    click('.inspected [data-travel-bot]');
+    await tick();
+    const saved = [...document.querySelectorAll('#map-quick button')].find(b => b.textContent.includes('My bank'));
+    check(saved?.offsetWidth, 'Rapid map reopen');
+    saved.click();
+    await tick();
+    click('#map-apply');
+    check(find('#command-review').open && find('#desk-review-route').innerText.includes('30 gp'), 'Travel review');
+    click('#command-review-back');
+    click('#map-close');
+    await tick();
+    check(!find('dialog[open]'), 'Cancel travel');
+    if (!failures.length) {
+        smoke.dataset.smoke = 'passed';
+        document.title = 'PASS · Fleet Desk';
+    }
+})().catch(fail);
+`;
+process.stdout.write(fleetPage({
+    nonce: 'smoke', refreshSeconds: 60, displayTimeZone: 'UTC', fleetStyle,
+    controls: [fixture, controls, checks].join('\n'),
+    data: { checkedAt, supportsTemporaryCommands: true, bots: [
+        { name: 'Scout', status: 'Online', activity: 'Mining', location: 'X 3185, Z 3436 · Plane 0', lastActivity: null },
+        { name: 'Second', status: 'Offline', activity: '—', lastActivity: null },
+    ] },
+    questCatalog: [{ id: 1, name: 'Dragon Slayer' }, { id: 2, name: 'Waterfall Quest' }],
+}));

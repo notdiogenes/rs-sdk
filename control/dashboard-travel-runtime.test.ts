@@ -7,7 +7,7 @@ import { handleToolkitPlannerRequest } from '../sdk/navgrid/planner-service';
 import { dashboardWebHandler } from './dashboard-web';
 import { handleWorkerRequest, type DashboardWorkerApiRuntime } from './dashboard-worker-api';
 import { readMapSquare } from './dashboard-travel-map';
-import { outstanding } from './dashboard-travel-route';
+import { outstanding, routeReadiness } from './dashboard-travel-route';
 
 const tile = (x: number, z: number, level = 0) => ({ x, z, level });
 
@@ -171,9 +171,25 @@ test('the checklist totals fares, keeps the highest skill and omits satisfied re
     const p = { ...tile(1, 2), dest: tile(3, 4) };
     expect(outstanding([{ waypoints: [], portal: { ...p, req: { quests: ['dragon'] } } }], {},
         { from: null, journal: { 7350: 'complete' } })).toEqual(['Verify Dragon Slayer completion (journal unreported).']);
-    expect(outstanding([
+    const { needs, checklist } = routeReadiness([
         { waypoints: [], portal: { ...p, req: { coins: 30, items: [1590], stats: { woodcutting: 10 }, questsStarted: ['troll'] } } },
         { waypoints: [], portal: { ...p, req: { coins: 875, stats: { woodcutting: 34 }, questsStarted: ['waterfall'] } } },
-    ], { coins: 50, items: [1590], stats: { woodcutting: 8 }, questsStarted: ['troll'] }, { from: null, journal: { 7350: 'not-started' } }))
-        .toEqual(['Bring 855 more gp (905 gp total).', 'Start Waterfall Quest.', 'Woodcutting 34 (currently 8).']);
+    ], { coins: 50, items: [1590], stats: { woodcutting: 8 }, questsStarted: ['troll'] }, { from: null, journal: { 7350: 'not-started' } });
+    expect(checklist).toEqual({
+        baseFare: 905, fare: 905, coins: 50, skills: [{ name: 'woodcutting', required: 34, current: 8 }],
+    });
+    expect(needs).toEqual(['Bring 855 more gp (905 gp total).', 'Start Waterfall Quest.', 'Woodcutting 34 (currently 8).']);
+});
+
+test('route preview separates the fare from conditional admission and reports unknown skills', () => {
+    const p = { ...tile(1, 2), dest: tile(3, 4) };
+    const result = routeReadiness([
+        { waypoints: [], portal: { ...p, req: { coins: 30 } } },
+        { waypoints: [], portal: { ...p, req: { coins: 875, stats: { agility: 12 } },
+            action: { kind: 'npc', npc: 1, npcOp: 1, then: 'land', probeAdmission: true } } },
+    ], { coins: 30 }, { from: null });
+    expect(result.checklist).toEqual({
+        baseFare: 30, fare: 905, coins: 30, skills: [{ name: 'agility', required: 12, current: null }],
+    });
+    expect(result.needs).toEqual(['Bring 875 more gp (905 gp total) if admission is unpaid.', 'Agility 12 (level unknown).']);
 });

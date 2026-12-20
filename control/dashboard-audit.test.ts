@@ -669,8 +669,12 @@ test('reloads a committed Fleet Desk presentation while the same audit writer ke
             'dashboard-pickpocket-activity.ts', 'melee-training.ts', 'hosted-bot.ts', 'fleet-gateway.ts',
             'woodcutting-routes.ts', 'fletching-selection.ts', 'crafting-selection.ts', 'ranged-training-ammo.ts', 'dashboard-supply-finish.ts',
         ]) copyFileSync(join(import.meta.dir, file), join(source, file));
+        mkdirSync(join(directory, 'sdk'));
+        for (const file of ['production.ts', 'item-requirements.ts', 'mining-tools.ts', 'mining-resources.ts', 'bronze.ts']) {
+            copyFileSync(join(import.meta.dir, '../sdk', file), join(directory, 'sdk', file));
+        }
         git('init', '-q');
-        git('add', 'control');
+        git('add', 'control', 'sdk');
         git('commit', '-qm', 'First presentation');
 
         const run = audit.begin('Scout', 'pickpocket-knights', null, null, []);

@@ -112,7 +112,10 @@ function fact(label: string, value: string, className = '') {
 }
 
 function cardAction(label: string, icon: FleetActionIcon, attributes: string) {
-    return `<button type="button" class="card-action" ${attributes} aria-label="${escape(label)}" title="${escape(label)}">${fleetActionIcon(icon)}</button>`;
+    const short = { 'Temporary command': 'Command', 'Current inventory': 'Inventory', 'View skill stats': 'Skills',
+        'Diagnostics and audit history': 'Diagnostics', 'Runtime group': 'Runtime', 'Command history': 'History',
+        'View plan': 'Plan', 'Plan activities': 'Plan', 'Manual control': 'Manual', 'Agent control': 'Agent' } as Record<string, string>;
+    return `<button type="button" class="card-action" ${attributes} aria-label="${escape(label)}" title="${escape(label)}">${fleetActionIcon(icon)}<span>${escape(short[label] ?? label)}</span></button>`;
 }
 
 function card(bot: Bot, category: Group, reason: string, managed: ControlActivity | undefined, now: number,
@@ -143,7 +146,7 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     }).join(' · ')) ?? 'No activity observed';
     const watch = bot.worldPresence === 'Online' || mode === 'managed' && bot.status === 'Online'
         ? `<a class="card-action" href="https://maxbittker.github.io/rs-world/?follow=${encodeURIComponent(bot.name)}" target="_blank" rel="noopener"
-            aria-label="Watch live" title="Watch live in a new tab">${fleetActionIcon('watch')}</a>` : '';
+            aria-label="Watch live" title="Watch live in a new tab">${fleetActionIcon('watch')}<span>Watch live</span></a>` : '';
     const pausePlan = bot.plan?.status === 'running';
     const routineName = mode === 'managed' && pausePlan ? bot.plan?.routineName : undefined;
     const taskTitle = routineName ?? (bot.activity === '—' ? '' : bot.activity);
@@ -161,8 +164,13 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     <div class="bot-header">
       <div class="bot-identity"><h3>${name}</h3><span class="badge bot-status ${category}" title="${escape(describeActivity(reason))}">${mode === 'agent' ? 'Agent control' : mode === 'manual' ? 'Manual control' : groups[category]}</span></div>
       <span class="quest-count" data-card-levels hidden></span></div>
-    <div data-client-switch>${mode === 'managed' && bot.clientLocation ? `<button type="button" data-open-game="${name}" data-return="${bot.clientLocation === 'Browser'}" ${['Opening', 'Returning'].includes(bot.clientLocation) ? 'disabled' : ''}>${bot.clientLocation === 'Browser' ? 'Return to VPS' : bot.clientLocation === 'VPS' ? 'Browser' : escape(bot.clientLocation) + '…'}</button>` : ''}</div>
-    <div class="card-task">
+    <div class="card-links" role="group" aria-label="Account views">
+        ${planButton}
+        ${cardAction('Current inventory', 'inventory', `data-inventory="${name}" aria-haspopup="dialog" aria-controls="command-dialog"`)}
+        ${cardAction('View skill stats', 'skills', `data-skill-stats="${name}" aria-haspopup="dialog"`)}
+        ${supportsTemporaryCommands ? cardAction('Command history', 'audit', `data-history-bot="${name}" aria-haspopup="dialog"`) : ''}
+    </div>
+    <div class="card-task" data-managed-running="${!!managed?.running}">
       ${taskTitle ? `<p class="task-line" data-activity>${escape(taskTitle)}</p>` : ''}
       ${showReason ? `<p class="reason">${escape(reason)}</p>` : ''}
     </div>
@@ -172,6 +180,7 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     ${supportsTemporaryCommands ? `<button type="button" class="command-card-status" data-command-monitor="${name}" aria-haspopup="dialog" aria-controls="command-dialog" hidden>
       <span data-command-label></span><strong data-command-state></strong><span data-command-detail></span>
     </button>` : ''}
+    <button type="button" class="desk-map" data-locate="${name}" aria-label="Locate ${name} on fleet map" hidden><canvas width="720" height="228" aria-hidden="true"></canvas><span>Open map ↗</span></button>
     <dl class="facts">
       ${fact('Heartbeat', timeAgo(now, bot.heartbeat))}
       ${fact('Elapsed', elapsedTime(now, managed?.startedAt), 'elapsed-value')}
@@ -187,21 +196,25 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     </div>
     <div class="card-footer">
       <div class="card-actions">
-        ${cardAction('Current inventory', 'inventory', `data-inventory="${name}" aria-haspopup="dialog" aria-controls="command-dialog"`)}
-        ${cardAction('View skill stats', 'skills', `data-skill-stats="${name}" aria-haspopup="dialog"`)}
-        ${cardAction('Runtime group', 'runtime', `data-runtime-bot="${name}" aria-haspopup="dialog" aria-controls="runtime-dialog"`)}
         ${cardAction('Diagnostics and audit history', 'audit', `data-audit-bot="${name}" aria-haspopup="dialog" aria-controls="audit-dialog"`)}
         ${cardAction('Bank', 'bank', `data-bank="${name}" aria-haspopup="dialog" aria-controls="command-dialog"`)}
         ${cardAction('Equipment', 'equipment', `data-equipment="${name}" aria-haspopup="dialog" aria-controls="command-dialog"`)}
         ${supportsTemporaryCommands && mode === 'managed' ? cardAction('Temporary command', 'command',
             `data-command-bot="${name}" aria-haspopup="dialog" aria-controls="command-dialog"`) : ''}
-        ${planButton}
+        ${supportsTemporaryCommands && mode === 'managed' ? cardAction('Travel', 'plan', `data-travel-bot="${name}" aria-haspopup="dialog"`) : ''}
+      </div>
+      ${activityButton || watch ? `<div class="card-actions card-primary-actions">${activityButton}${watch}</div>` : ''}
+    </div>
+    <details class="card-controls" open>
+      <summary>Client &amp; control mode <span>${mode}</span></summary>
+      <div class="mode-actions">
+        <div data-client-switch>${mode === 'managed' && bot.clientLocation ? `<button type="button" data-open-game="${name}" data-return="${bot.clientLocation === 'Browser'}" ${['Opening', 'Returning'].includes(bot.clientLocation) ? 'disabled' : ''}>${bot.clientLocation === 'Browser' ? 'Return to VPS' : bot.clientLocation === 'VPS' ? 'Browser' : escape(bot.clientLocation) + '…'}</button>` : ''}</div>
+        ${cardAction('Runtime group', 'runtime', `data-runtime-bot="${name}" aria-haspopup="dialog" aria-controls="runtime-dialog"`)}
         ${manualButton}
         ${agentButton}
         ${agentActivity}
       </div>
-      ${activityButton || watch ? `<div class="card-actions card-primary-actions">${activityButton}${watch}</div>` : ''}
-    </div>
+    </details>
     </article>`;
 }
 
@@ -246,26 +259,37 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
 </head>
 <body>
 <header>
-  <div class="brand"><strong>Fleet desk</strong><div>
+  <div class="brand"><svg width="31" height="33" viewBox="0 0 32 34" aria-hidden="true"><path fill="#edc485" d="M2 2h28v22L16 33 2 24z"/><path fill="#152220" d="m16 5 4 9 7 3-7 2-4 9-4-9-7-2 7-3z"/><path fill="#f7deae" d="m16 12 3 5-3 4-3-4z"/></svg><strong>Fleet Desk</strong><div class="snapshot">
     <p>${counts.active} running, ${counts.attention} need attention, ${counts.offline} offline</p>
     ${data ? `<small>Snapshot <time datetime="${data.checkedAt}">${clock.format(new Date(now))}</time></small>` : ''}
   </div></div>
   <div class="toolbar">
     <nav role="tablist" aria-label="Dashboard views">${tab('fleet', 'Fleet')}${tab('stats', 'Stats')}${tab('quests', 'Quests')}</nav>
     <button type="button" id="fleet-map-open" aria-haspopup="dialog" aria-controls="travel-map"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15"/></svg>Fleet map</button>
-    <input id="search" type="search" aria-label="Search accounts" placeholder="Search accounts" autocomplete="off">
-    <button type="button" id="updates-open" aria-haspopup="dialog" aria-controls="updates-dialog">Updates <span id="updates-count" hidden></span></button>
-    <button type="button" id="monitor-open" aria-haspopup="dialog">Monitor</button>
+    <button type="button" id="commands-open" aria-haspopup="dialog" aria-controls="command-history">Commands</button>
     <button type="button" id="new-bot">New bot</button>
+    <button type="button" id="updates-open" aria-haspopup="dialog" aria-controls="updates-dialog">Updates <span id="updates-count" hidden></span></button>
+    <details id="desk-tools"><summary>Tools</summary><div>
+    <button type="button" id="monitor-open" aria-haspopup="dialog">Monitor</button>
     <button type="button" id="banks">Check banks</button>
     <button type="button" id="audit-open" aria-haspopup="dialog" aria-controls="audit-dialog">Audit history</button>
+    <button type="button" id="dashboard-account">Sign in</button>
+    </div></details>
     <button type="button" id="refresh" aria-keyshortcuts="Control+R">Refresh</button>
     <button type="button" id="auto" aria-pressed="true">Auto</button>
-    <button type="button" id="dashboard-account">Sign in</button>
     <small id="fleet-refresh-status" role="status" hidden></small>
   </div>
 </header>
 <main>
+  <div class="desk-heading">
+    <h1 id="desk-title">Fleet</h1><span id="desk-totals"></span>
+    <input id="search" type="search" aria-label="Search accounts" placeholder="Find a bot or task" autocomplete="off" aria-keyshortcuts="/">
+    <button type="button" id="desk-layout" aria-pressed="false">Cards</button>
+    <select id="skill-preset" aria-label="Skills to compare" hidden><option value="all">All skills</option>
+      <option value="combat">Combat</option><option value="gathering">Gathering</option><option value="artisan">Production</option><option value="other">Other skills</option></select>
+    <input id="quest-search" type="search" aria-label="Search quests" placeholder="Find a quest" hidden>
+    <select id="quest-scope" aria-label="Quest progress view" hidden><option value="">All accounts</option></select>
+  </div>
   <div class="summary" aria-label="Fleet summary">
     ${metric(groups.active, counts.active, 'Recent game activity', 'active')}
     ${metric('Online', online, `of ${roster.length} accounts`, 'swarm')}
@@ -273,9 +297,24 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     ${metric('Idle', counts.idle, 'Waiting or no recent activity', 'paused')}
     ${metric('Quest points', '—', 'Game snapshots or hiscores', 'points', 'id="quest-total"')}
   </div>
-  <div id="fleet-panel" role="tabpanel" aria-labelledby="fleet-tab">
+  <div id="desk-fleet">
+    <div id="desk-list" hidden>
+      <div class="desk-filters" role="group" aria-label="Filter fleet">
+        <button type="button" data-status-filter="all" aria-pressed="true">All <b></b></button>
+        ${Object.entries(groups).map(([id, label]) => `<button type="button" data-status-filter="${id}" aria-pressed="false">${label} <b></b></button>`).join('')}
+        <select id="desk-order" aria-label="Order roster"><option value="status">By status</option><option value="name">By name</option></select>
+      </div>
+      <div class="desk-columns" aria-hidden="true"><span>Account</span><span>Activity</span><span>Task &amp; last action</span><span>Position</span></div>
+      <div id="desk-rows" aria-label="Select a bot" role="group"></div>
+      <p class="empty" id="desk-empty" hidden></p>
+    </div>
+    <div id="desk-detail">
+    <button type="button" id="desk-back" hidden>← All bots</button>
+    <div id="fleet-panel" role="tabpanel" aria-labelledby="fleet-tab">
     ${sections}<p class="empty" id="fleet-empty"${sections ? ' hidden' : ''}>${!data
         ? 'Bot status is temporarily unavailable.' : roster.length ? 'No bots match your filters.' : 'No bots configured.'}</p>
+  </div>
+    </div>
   </div>
   <div id="stats-panel" role="tabpanel" aria-labelledby="stats-tab" hidden></div>
   <div id="quests-panel" role="tabpanel" aria-labelledby="quests-tab" hidden></div>
@@ -574,12 +613,14 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
         <button type="button" id="map-origin" disabled title="Centre on bot"></button>
         <button type="button" id="map-destination" disabled title="Centre on destination">Select a tile</button>
       </div>
+      <div id="map-quick" hidden></div>
       <div role="status" aria-live="polite">
         <strong id="map-status">Loading map…</strong>
         <p id="map-message"></p>
+        <div id="map-checks" hidden></div>
         <ul id="map-needs" hidden></ul>
       </div>
-      <div id="map-route" hidden><div class="map-route-heading"><strong>Route</strong><button type="button" id="map-fit">Fit route</button></div>
+      <div id="map-route" hidden><div class="map-route-heading"><strong id="map-route-count">Route</strong><button type="button" id="map-fit">Fit route</button></div>
         <ol id="map-legs"></ol>
       </div>
       </div>
@@ -627,20 +668,28 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
 <dialog id="command-history" aria-labelledby="command-history-title"><div class="dialog-body">
   <div class="dialog-header"><div><h2 id="command-history-title">Command history</h2><p id="command-history-bot"></p></div>
     <button type="button" id="command-history-close" autofocus>Close</button></div>
-  <section id="command-history-issued" aria-labelledby="command-history-issued-title" hidden>
-    <h3 id="command-history-issued-title">Issued actions</h3>
+  <div class="history-filters">
+    <select id="history-account" aria-label="Command account"></select>
+    <input id="history-search" aria-label="Search commands" type="search" placeholder="Search commands">
+    <select id="history-outcome" aria-label="Command outcome"><option value="">All outcomes</option><option value="failed">Failed</option><option value="succeeded">Succeeded</option><option value="stopped">Stopped</option><option value="uncertain">Uncertain</option></select>
+    <button type="button" id="history-command">Open commands</button>
+  </div>
+  <details id="command-history-issued" hidden>
+    <summary>Issued actions</summary>
     <p id="command-history-result"></p>
     <ol id="command-history-steps" class="command-action-list"></ol>
-  </section>
+  </details>
   <section aria-labelledby="command-history-logs-title">
     <h3 id="command-history-logs-title">Recent command logs</h3>
     <p id="command-history-status" role="status"></p>
-    <div id="command-history-logs"></div>
+    <div id="history-trips"></div>
+    <details id="history-raw"><summary>All technical logs</summary><div id="command-history-logs"></div></details>
   </section>
 </div></dialog>
 <dialog id="command-review" aria-labelledby="command-review-title"><div class="dialog-body">
   <div class="dialog-header"><h2 id="command-review-title">Review actions</h2></div>
   <p id="command-review-bot"></p>
+  <p id="desk-review-route" hidden></p>
   <ol id="command-review-actions" aria-label="Actions in order"></ol>
   <p id="command-review-travel" hidden>Travel checks the bank for missing runes, fares and route items. It may equip required gear. It never uses teleport jewellery.</p>
   <div class="dialog-actions"><button type="button" id="command-review-back" autofocus>Back</button>

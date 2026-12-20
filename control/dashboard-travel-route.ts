@@ -46,9 +46,17 @@ function diagnosticCaps(entrana = false): TransportCaps {
 }
 
 export function outstanding(plan: Leg[], caps: TransportCaps, reading: TravelReading) {
+    return routeReadiness(plan, caps, reading).needs;
+}
+
+// A quote describes the carried loadout. Never treat a previous bank snapshot
+// or the speculative capabilities used for route discovery as verified stock.
+export function routeReadiness(plan: Leg[], caps: TransportCaps, reading: TravelReading) {
     const needs = new Set<string>();
     const levels = new Map<string, number>();
     const fare = coinsForTransportRoute(plan);
+    const baseFare = coinsForTransportRoute(plan.filter(({ portal }) =>
+        !(portal?.action?.kind === 'npc' && portal.action.probeAdmission)));
     const coins = caps.coins ?? 0;
     if (fare > coins) {
         const admission = plan.some(leg => leg.portal?.action?.kind === 'npc' && leg.portal.action.probeAdmission);
@@ -86,7 +94,10 @@ export function outstanding(plan: Leg[], caps: TransportCaps, reading: TravelRea
         if (current === undefined || current < level) needs.add(skill[0]!.toUpperCase() + skill.slice(1) + ' ' + level +
             (current === undefined ? ' (level unknown).' : ' (currently ' + current + ').'));
     }
-    return [...needs];
+    const skills = [...levels].map(([name, required]) => ({
+        name, required, current: caps.stats?.[name] ?? null,
+    }));
+    return { needs: [...needs], checklist: { baseFare, fare, coins, skills } };
 }
 
 function routeDetails(plan: Leg[], from: TravelTile) {
@@ -161,7 +172,7 @@ export async function previewTravel(reading: TravelReading, to: TravelTile, dire
             }
             last.points.push(...tail.waypoints.map(p => [p.x, p.z]));
         }
-        const needs = outstanding(plan, caps.transports, reading);
-        return { status: needs.length ? 'requirements' : 'ready', legs, needs };
+        const { needs, checklist } = routeReadiness(plan, caps.transports, reading);
+        return { status: needs.length ? 'requirements' : 'ready', legs, needs, checklist };
     });
 }
