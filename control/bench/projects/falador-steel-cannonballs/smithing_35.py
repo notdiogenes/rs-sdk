@@ -7,6 +7,7 @@ import tempfile
 import time
 
 from resolver_probe import ROOT, LocalGame, events, require, saved, seed_config, write
+from resolver_build import MELEE, start_resolver
 from local_game import digest
 from smithing_checks import check
 
@@ -30,9 +31,9 @@ def run(case):
         script = 'control/tasks/train-artisan.ts'
         env = {'RS_ACTIVITY': 'train-smithing', 'RS_PLANNED': '1', 'RS_ACTIVITY_SKILL': 'Smithing',
                'RS_ACTIVITY_SMITHING_LEVEL': '35', 'RS_ACTIVITY_IRON_RESERVE': '1'}
-    result = {'case': case, 'seed': config, 'script': script, 'env': env, 'started': time.time(), 'outcome': 'incomplete'}
+    result = {'case': case, 'seed': config, 'melee': MELEE, 'script': script, 'env': env, 'started': time.time(), 'outcome': 'incomplete'}
     try:
-        with game.started(config) as initial:
+        with start_resolver(game, config) as initial:
             result['version'] = game.version
             process = game.start_script(script, env=env)
             require(process.wait() == 0, 'Controller exit. See task.log')

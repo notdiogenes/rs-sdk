@@ -7,6 +7,7 @@ import tempfile
 import time
 
 from resolver_probe import ROOT, LocalGame, events, require, saved, seed_config, write
+from resolver_build import MELEE, start_resolver
 import local_game
 from local_game import digest
 from smithing_35 import TASK
@@ -24,8 +25,8 @@ def run():
     print(directory, flush=True)
     game = LocalGame(ROOT, ROOT, str(Path(shutil.which('bun')).resolve()), directory, None, 'ur' + secrets.token_hex(4))
     env = {'RS_ACTIVITY_BANK_TARGET': '4'}
-    result = dict(seed=config, script=TASK, env=env, tickMs=local_game.TICK_MS, runs=[])
-    with game.started(config) as initial:
+    result = dict(seed=config, melee=MELEE, script=TASK, env=env, tickMs=local_game.TICK_MS, runs=[])
+    with start_resolver(game, config) as initial:
         result.update(before=skills(initial), version=game.version)
         require(saved(game.save) == ({4: 1}, {}, {}), 'Unexpected starting stock')
         require(skills(initial) == {'Mining': [1, 0], 'Smithing': [1, 0]}, 'Unexpected levels')

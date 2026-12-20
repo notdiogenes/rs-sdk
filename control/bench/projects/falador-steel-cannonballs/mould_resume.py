@@ -15,13 +15,13 @@ sys.path.insert(0, str(ROOT / 'control/bench/script-project'))
 from local_game import LocalGame, digest, stop
 from suite import require, write
 from support import counts, saved, seed_config, tile
+from resolver_build import MELEE, start_resolver
 
 TASK = 'control/tasks/make-cannonballs-falador.ts'
 JOURNAL = 7356
 TARGET = {'RS_ACTIVITY_BANK_TARGET': '4'}
 # Quest 1, all six railing bits set. No ammo mould or notes.
 CONFIG = seed_config({'fixture': {'start': 'bank', 'product': 'cannonballs', 'bank': {2353: 1},
-                     'skills': {'Hitpoints': 60, 'Defence': 60, 'Attack': 60, 'Strength': 60},
                      'varps': {0: 1, 1: 63 << 5}}})
 
 
@@ -76,9 +76,9 @@ def main():
     folder = Path(tempfile.mkdtemp(prefix='mould-resume-')).resolve()
     print(folder, flush=True)
     game = LocalGame(ROOT, ROOT, str(Path(shutil.which('bun')).resolve()), folder, None, 'ur' + secrets.token_hex(4))
-    report = {'seed': CONFIG, 'target': 4, 'started': time.time(), 'outcome': 'incomplete'}
+    report = {'seed': CONFIG, 'melee': MELEE, 'target': 4, 'started': time.time(), 'outcome': 'incomplete'}
     try:
-        with game.started(CONFIG) as initial:
+        with start_resolver(game, CONFIG) as initial:
             report['version'] = game.version
             run_until_watchtower(game, initial, False, report)
             reloaded = game.reload()

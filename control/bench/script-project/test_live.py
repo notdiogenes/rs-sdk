@@ -12,7 +12,15 @@ import unittest
 from suite import ROOT, bootstrap, load, write
 
 
-DORIC_ADAPTER = '''
+MELEE_SETUP = '''
+MELEE = dict.fromkeys(("Attack", "Strength", "Defence", "Hitpoints"), 99)
+
+def verify_melee(initial):
+    assert {s["name"]: s["baseLevel"] for s in initial["skills"] if s["name"] in MELEE} == MELEE
+'''
+
+
+DORIC_ADAPTER = MELEE_SETUP + '''
 from collections import Counter
 
 ORE = {434: 6, 436: 4, 440: 2}
@@ -22,10 +30,11 @@ def counts(state):
                     for item_id in ORE})
 
 def seed_config(case):
-    return {"position": {"x": 2953, "z": 3451, "level": 0},
+    return {"skills": MELEE, "position": {"x": 2953, "z": 3451, "level": 0},
             "inventory": [{"id": item_id, "count": 1} for item_id, count in ORE.items() for _ in range(count)]}
 
 def exercise(game, case, initial):
+    verify_melee(initial)
     assert initial["questJournal"]["7336"] == "not-started"
     assert counts(initial) == ORE
     task = game.start_script("control/tasks/quests/dorics-quest.ts")
@@ -45,12 +54,12 @@ def verify_reload(game, case, live, reloaded):
 '''
 
 
-TUTORIAL_ADAPTER = '''
+TUTORIAL_ADAPTER = MELEE_SETUP + '''
 STARTS = {"fresh": (3094, 0), "designed-west": (3093, 1), "designed-east": (3095, 1)}
 
 def seed_config(case):
     x, progress = STARTS[case["values"]["start"]]
-    return {"position": {"x": x, "z": 3106, "level": 0}, "varps": {"281": progress}}
+    return {"skills": MELEE, "position": {"x": x, "z": 3106, "level": 0}, "varps": {"281": progress}}
 
 def tile(state):
     return [state["player"][key] for key in ("worldX", "worldZ", "level")]
@@ -60,6 +69,7 @@ def arrived(state):
     return 3200 <= x <= 3255 and 3190 <= z <= 3250 and plane == 0
 
 def exercise(game, case, initial):
+    verify_melee(initial)
     x, _ = STARTS[case["values"]["start"]]
     assert tile(initial) == [x, 3106, 0], f"Unexpected tutorial entry tile {tile(initial)}"
     assert game.start_script("control/tasks/skip-tutorial.ts", env={"RS_BENCH_STOP": case["steps"][-1]}).wait() == 0, "See task.log"

@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / 'control/bench/script-project'))
 from local_game import LocalGame
 from suite import require, write
 from support import events, saved, seed_config
+from resolver_build import MELEE, start_resolver
 
 
 def run(case):
@@ -53,7 +54,7 @@ def run(case):
         env = {'RS_ACTIVITY_BANK_TARGET': '8'}
     else:
         raise ValueError(case)
-    with game.started(config) as initial:
+    with start_resolver(game, config) as initial:
         worker = game.start_script(script, env=env)
         require(worker.wait() == 0, 'Controller failed. Inspect task.log')
         trace = events(game)
@@ -64,7 +65,7 @@ def run(case):
         game_life = game.state()['player']['lifeId']
         reloaded = game.reload()
         bag, worn, bank = saved(directory / 'checkpoint.sav')
-        result = {'case': case, 'version': game.version, 'bag': bag, 'worn': worn, 'bank': bank,
+        result = {'case': case, 'melee': MELEE, 'seed': config, 'version': game.version, 'bag': bag, 'worn': worn, 'bank': bank,
                   'providers': providers, 'furnace': furnace}
         for frame, key in [(initial, 'before'), (reloaded, 'after')]:
             result[key] = [s for s in frame['skills'] if s['name'] in ('Smithing', 'Mining')]
