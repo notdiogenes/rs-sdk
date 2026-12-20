@@ -38,3 +38,19 @@ for seed in 11090461084878 81237077989307; do
         --engine . --seed 216 --fixture-seed "$seed" || exit 1
 done
 ```
+
+## [#216](https://github.com/notdiogenes/rs-sdk/issues/216) · Smithing through level 35
+
+Use the [project setup](../README.md) and [ce91f602](https://github.com/notdiogenes/rs-sdk/commit/ce91f602636cc78437fb93d9ef0502804c33fd55). The [Smithing report](../stage-reports/resolver-smithing.md) and [supply recovery cases](I02.md) link to the [saved results and input checksums](../evidence/smithing-35-0779052d.json). The level and material checks use the reloaded account. The game rolls each impurity, so the number of attempts can vary. These are diagnostic probes and earn zero fresh passes.
+
+```sh
+project=control/bench/projects/falador-steel-cannonballs
+for scenario in through-35 replenish planned; do
+    python3 "$project/smithing_35.py" "$scenario" || exit 1
+done
+for scenario in smithing-start cannonballs; do
+    python3 "$project/resolver_probe.py" "$scenario" || exit 1
+done
+```
+
+The first two requests must bank four cannonballs using the protected recipe. The separate trainer must stop at Smithing 35 and leave the recipe available. The last two commands recheck a partial bronze batch and casting from mixed stock.
