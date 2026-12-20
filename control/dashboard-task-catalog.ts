@@ -1,5 +1,5 @@
 import { baseLevelRange, meleeStylePreference, meleeStylePreferences, meleeTargetSkills, type MeleeLevels, type MeleeStylePreference } from './melee-training';
-import { miningResources, miningSelection, miningSiteChoices, type MiningTask } from './mining-routes';
+import { miningResources, miningSelection, miningSiteChoices, miningTrainers, type MiningTask } from './mining-routes';
 import { woodcuttingBankItem, woodcuttingSelection, woodcuttingTrees, type WoodcuttingTask } from './woodcutting-routes';
 import { fletchingBankItem, fletchingProductName, fletchingProducts, fletchingSelection, fletchingStringingRecipe, fletchingTasks,
     minimumFletchingLevel, type FletchingTask } from './fletching-selection';
@@ -125,10 +125,12 @@ const miningTasks = Object.keys(miningResources).flatMap(resource =>
     (['bank', 'power'] as const).map(mode => `mine-${resource}-${mode}` as MiningTask));
 const miningActivities = Object.fromEntries<Activity>(miningTasks.map(id => {
     const { resource, mode } = miningSelection(id);
-    const name = miningResources[resource].label;
+    const { label: name, level: minimum } = miningResources[resource];
     return [id, {
         label: mode === 'bank' ? `Mine and bank ${name.toLowerCase()}` : `Powermine ${name.toLowerCase()}`,
         category: 'Mining', usage: 'repeatable', script: 'mine-resources.ts', trains: ['Mining'],
+        ...(minimum > 1 && { requirements: [level('Mining', minimum)] }),
+        ...(!miningTrainers.includes(id) && { prerequisiteTraining: false }),
         selectors: [{ label: 'Resource', value: name }, { label: 'Method', value: mode === 'bank' ? 'Bank the yield' : 'Powermine' }],
         options: [{ id: 'miningSite', type: 'choice', label: 'Mining site', choices: ['Automatic', ...miningSiteChoices(resource)] }],
         ...(mode === 'bank' && { bankStockItem: ores.has(resource) ? `${resource} ore` : name.toLowerCase(),

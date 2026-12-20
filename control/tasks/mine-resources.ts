@@ -71,9 +71,6 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
     const { resource } = selection;
     const settings = miningResources[resource];
     const level = skill(current())?.baseLevel;
-    if (resource !== 'essence' && (level === undefined || level < 41)) {
-        throw new Error('Mining level 41 is required to use the rune pickaxe.');
-    }
     const material = settings.label.toLowerCase();
     reportTaskActivity(`Preparing to mine ${material}`);
     const rockLabel = resource === 'gems' ? 'gem rock' : `${material} rock`;
@@ -322,6 +319,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         if (!earned(after)) {
             return { outcome: 'unconfirmed', message: refusal(after) || 'The swing started but did not yield ore and XP.' };
         }
+        if (resource !== 'essence' && miningLevelUp(after)) await bot.dismissBlockingUI();
         // The essence rock queues more swings server-side after the first yield.
         while (resource === 'essence') {
             if (miningLevelUp(after)) {
@@ -365,7 +363,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
             await openFirstBank(miningSiteBanks(site, fishingLevel(current())), count);
             await bankItems(keepMiningKit, `Banking ${material} and other items`);
             complete = checkStock();
-            if (resource === 'essence' && !complete) {
+            if (!complete) {
                 const preferred = bestPickaxe(current());
                 if (preferred !== pickaxe) {
                     pickaxe = await readyPickaxe(preferred);

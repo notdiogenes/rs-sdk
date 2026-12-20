@@ -20,6 +20,10 @@ export const miningResources = {
 export type MiningResource = keyof typeof miningResources;
 export type MiningMode = 'power' | 'bank';
 export type MiningTask = `mine-${MiningResource}-${MiningMode}`;
+// Only use ordinary bank routes for inserted training. Access-gated rocks,
+// explicit sites and power mining remain choices for the requested activity.
+export const miningTrainers: readonly MiningTask[] = ['mine-copper-bank', 'mine-iron-bank'];
+
 export type MiningSite = {
     mine: NamedTile;
     bank: NamedTile;

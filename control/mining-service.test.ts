@@ -397,17 +397,21 @@ for (const scenario of ['bank', 'power', 'stock-target'] as const) {
     });
 }
 
-test('mining rechecks exhausted sites and reaches its bank target on a later pass', async () => {
-    const sites = rankMiningSites('iron', 'bank', miningBanks.west, 61);
+test.each([
+    ['iron', 61, 1275, 'Rune pickaxe', 440, 2092],
+    ['copper', 1, 1265, 'Bronze pickaxe', 436, 2090],
+] as const)('%s mining rechecks exhausted sites and reaches its bank target on a later pass',
+async (resource, level, pick, name, id, rockId) => {
+    const sites = rankMiningSites(resource, 'bank', miningBanks.west, level);
     const firstMine = sites[0]!.mine;
-    const ore = { id: 440, name: 'Iron ore', slot: 0, count: 1, optionsWithIndex: [] };
-    const rock = { id: 2092, x: firstMine.x + 1, z: firstMine.z, distance: 1,
+    const ore = { id, name: `${resource} ore`, slot: 0, count: 1, optionsWithIndex: [] };
+    const rock = { id: rockId, x: firstMine.x + 1, z: firstMine.z, distance: 1,
         optionsWithIndex: [{ text: 'Mine', opIndex: 1 }] };
     const state = {
         inGame: true, tick: 1,
         player: { worldX: miningBanks.west.x, worldZ: miningBanks.west.z, level: 0, hp: 99, maxHp: 99, isDead: false },
-        skills: [{ name: 'Mining', baseLevel: 61, experience: 300000 }],
-        inventory: [], equipment: [{ id: 1275, name: 'Rune pickaxe' }],
+        skills: [{ name: 'Mining', baseLevel: level, level, experience: 0 }],
+        inventory: [], equipment: [{ id: pick, name }],
         bank: { isOpen: true, items: [] }, nearbyLocs: [], nearbyPlayers: [],
     } as unknown as BotWorldState;
     const success = { success: true, message: '' };
@@ -459,7 +463,7 @@ test('mining rechecks exhausted sites and reaches its bank target on a later pas
         },
     } as unknown as ScriptContext;
 
-    await mineResources(context, 'mine-iron-bank', 1);
+    await mineResources(context, `mine-${resource}-bank`, 1);
 
     const sweep = sites.map(({ mine: { x, z } }) => ({ x, z }));
     expect(blockedWalks.length).toBe(sweep.length * 3);

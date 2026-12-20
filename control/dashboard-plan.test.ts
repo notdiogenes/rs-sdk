@@ -883,6 +883,7 @@ test('holds one activity at a time, pauses, and resumes with the saved cursor', 
 test('appends mining without stopping runecrafting and starts after confirmed essence exhaustion', async () => {
     const directory = mkdtempSync(join(process.cwd(), '.plan-test-'));
     const game = world(1, 99);
+    game.skills.push({ name: 'Mining', baseLevel: 15, level: 15, experience: 2411 });
     const status: ReturnType<PlanBackend['status']> = { bot: 'Pirate', tasks: [], client: null, task: null };
     const started: string[] = [];
     const backend: PlanBackend = {
@@ -1070,6 +1071,7 @@ test('keeps the active child and credited time through plan edits and completed 
 test('an edit during task launch restarts only after the old child stops when launch arguments change', async () => {
     const directory = mkdtempSync(join(process.cwd(), '.plan-test-'));
     const game = world(80, 99, true);
+    game.skills.push({ name: 'Mining', baseLevel: 15, level: 15, experience: 2411 });
     const status: ReturnType<PlanBackend['status']> = { bot: 'Bot', tasks: [], client: null, task: null };
     const entering = Promise.withResolvers<void>();
     const ready = Promise.withResolvers<void>();
@@ -1345,4 +1347,25 @@ test('mining site preference survives saved settings and reaches the launched ta
     });
     expect(parseSteps([{ task: 'mine-coal-bank', finish: { type: 'forever' }, options: { miningSite: 'Automatic' } }])[0]?.options).toBeUndefined();
     expect(() => parseSteps([{ task: 'mine-iron-bank', finish: { type: 'forever' }, options: { miningSite: 'Coal Trucks' } }])).toThrow('valid option value');
+});
+
+test('Mining prerequisites use banked copper then iron and preserve the requested coal site', () => {
+    const [coal] = parseSteps([{ task: 'mine-coal-bank', options: { miningSite: 'Coal Trucks' },
+        finish: { type: 'bank-stock', quantity: 50 } }]);
+    const [quest] = parseSteps([{ task: 'knights-sword', finish: { type: 'complete' } }]);
+    const state = world(1, 10);
+    state.questJournal![7346] = 'not-started';
+    const mining = { name: 'Mining', level: 31, baseLevel: 1, experience: 0 };
+    state.skills.push(mining);
+    expect(nextWork(quest!, state)).toMatchObject({ task: 'mine-copper-bank',
+        finish: { type: 'level', skill: 'Mining', level: 10 }, inserted: true });
+    expect(nextWork(coal!, state)).toMatchObject({ task: 'mine-copper-bank',
+        finish: { type: 'level', skill: 'Mining', level: 15 } });
+    mining.baseLevel = 15;
+    expect(nextWork(coal!, state)).toMatchObject({ task: 'mine-iron-bank',
+        finish: { type: 'level', skill: 'Mining', level: 30 } });
+    expect(nextWork(coal!, state)?.options).toBeUndefined();
+    mining.baseLevel = 30;
+    expect(nextWork(coal!, state)).toMatchObject({ task: 'mine-coal-bank', inserted: false,
+        options: { miningSite: 'Coal Trucks' }, finish: { type: 'bank-stock', quantity: 50 } });
 });
