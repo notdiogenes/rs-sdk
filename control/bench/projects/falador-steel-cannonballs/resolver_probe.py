@@ -90,6 +90,9 @@ def run(case):
             require(any(e['name'] == 'requirement-source' and e.get('source') == 'mine' for e in trace),
                     'Missing ore did not trigger Mining')
             require(any(s['name'] == 'Smithing' and s['baseLevel'] >= 2 for s in result['after']), 'No Smithing level')
+            clicks = [e for e in trace if e.get('name') == 'interactLoc' and e.get('option') == 'Mine'
+                      and e.get('parameters', {}).get('locId') in (2090, 2091)]
+            require(len(clicks) == 1, f'Expected one copper interaction, got {len(clicks)}')
             require(bag[2349] == 1 and bag[436] == bag[438] == 8 and bag[1265] == 1 and not bank,
                     'Expected one mined copper, matching pairs consumed and a retained pickaxe')
             require(initial['player']['lifeId'] == game_life, 'Training crossed lives')

@@ -29,3 +29,38 @@ for (const mutation of [{ hp: 0, isDead: true }, { hp: 0 }, { lifeId: 3 }]) {
         expect(clicked).toBeFalse();
     });
 }
+
+// #216. A swing timed out locally, then the ore arrived during a retry.
+for (const delivery of ['scan', 'route', 'walk', 'rescan']) {
+    test(`a late copper award during ${delivery} cancels the next mining click`, async () => {
+        const player = { worldX: 3285, worldZ: 3365, level: 0, hp: 10, lifeId: 1, isDead: false };
+        let clicks = 0;
+        const bag: { id: number; count: number }[] = [];
+        function deliver(step: string) {
+            if (clicks === 1 && step === delivery) bag.push({ id: 436, count: 1 });
+        }
+        const ctx = {
+            sdk: {
+                getState: () => ({ tick: 86, inGame: true, player }),
+                getInventory: () => bag,
+                waitForTicks: async () => {},
+                scanNearbyLocs: async (radius: number) => {
+                    deliver(radius === 10 ? 'scan' : 'rescan');
+                    return [{ id: 2090, x: 3287, z: 3365, distance: 2, reachable: true }];
+                },
+                canRouteToTile: async () => { deliver('route'); return true; },
+            },
+            bot: {
+                travelTo: async () => ({ success: true }),
+                walkTo: async () => { deliver('walk'); return { success: true }; },
+                mineRock: async () => {
+                    if (++clicks > 1) throw new Error('Duplicate mining dispatch');
+                    return { success: false, reason: 'timeout', message: 'Still mining' };
+                },
+            },
+        } as unknown as ScriptContext;
+        await gatherOre(ctx, 'copper', 1, () => false, {});
+        expect(clicks).toBe(1);
+        expect(bag).toEqual([{ id: 436, count: 1 }]);
+    });
+}
