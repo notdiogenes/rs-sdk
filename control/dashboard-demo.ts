@@ -751,7 +751,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         }
     }
 
-    async function runIdleCommand(bot: string, signal: AbortSignal, run: () => Promise<void>, primaryClient: boolean) {
+    async function runIdleCommand(bot: string, signal: AbortSignal, run: (external: boolean) => Promise<void>, primaryClient: boolean) {
         signal.throwIfAborted();
         checkIdleCommand(bot);
         commandInProgress = true;
@@ -759,9 +759,15 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         let temporary: ManagedClient | undefined;
         try {
             if (!client && !primaryClient) {
-                const sample = await hostedBotState(bot, workingDir, !!roster?.created, runtimeDir);
-                if (sample?.state?.inGame && sample.botStatus !== 'dead' && sample.botStatus !== 'stale' && isFreshBotState(sample.stateAge)) {
-                    throw new Error(`${bot} already has a live game client outside Fleet Desk.`);
+                // A browser belongs to the player. Only borrow its SDK connection.
+                const sample = await abortable(hostedBotState(bot, workingDir, !!roster?.created), signal);
+                signal.throwIfAborted();
+                if (offlining || epoch !== clientEpoch) throw new Error(`${bot} is being taken offline.`);
+                if (sample && sample.botStatus !== 'dead') {
+                    if (fleetAvailability(sample) !== 'live') {
+                        throw new Error(`${bot} has a connected client without fresh game state. Wait for it to update and retry.`);
+                    }
+                    return await run(true);
                 }
                 await mkdir(writableDir, { recursive: true, mode: 0o700 });
                 signal.throwIfAborted();
@@ -784,7 +790,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 }
             }
             signal.throwIfAborted();
-            await run();
+            await run(false);
         } finally {
             try {
                 if (temporary) {

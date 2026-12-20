@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Database } from 'bun:sqlite';
@@ -61,7 +61,7 @@ test('Manual and Agent control exclude the bot from fleet recovery and block ord
         }), runtime);
     const page = (mode: ControlMode, running = false) => fleetPage({
         nonce: 'fixture', questCatalog: [], fleetStyle: '', controls: '', refreshSeconds: 15, displayTimeZone: 'America/New_York',
-        data: { checkedAt: new Date().toISOString(), supportsManualControl: true, supportsAgentControl: true, supportsBrowserControl: true, supportsTemporaryCommands: true, bots: [{
+        data: { checkedAt: new Date().toISOString(), supportsManualControl: true, supportsAgentControl: true, supportsTemporaryCommands: true, bots: [{
             name: 'Scout', status: running ? 'Online' : 'Unknown', activity: running ? 'Train melee on cows' : 'Plan blocked', lastActivity: null,
             controlMode: mode, manualControl: mode !== 'managed' ? true : undefined,
             control: { bot: 'Scout', running, failed: !running },
@@ -99,16 +99,11 @@ test('Manual and Agent control exclude the bot from fleet recovery and block ord
         expect(agent).not.toContain('data-group="attention"');
         expect(agent).not.toContain('data-group="active"');
     }
-    expect((await call('control-mode', 'Scout', { mode: 'browser', expectedMode: 'agent' })).status).toBe(200);
-    const browser = page(currentMode, true);
-    expect(browser).toContain('data-browser-bot="Scout" aria-pressed="true"');
-    expect(browser).toContain('data-command-bot="Scout"');
-    expect(browser).toContain('data-status="idle" data-control-mode="browser"');
-    expect((await call('manual-control', 'Scout', { enabled: false })).status).toBe(409);
-    expect((await call('agent-activity', 'Scout', start)).status).toBe(409);
-    await call('control-mode', 'Scout', { mode: 'manual', expectedMode: 'browser' });
+    await call('control-mode', 'Scout', { mode: 'manual', expectedMode: 'agent' });
     expect(await (await call('manual-control', 'Scout', { enabled: false })).json()).toMatchObject({ manualControl: false });
     expect(page(currentMode)).toContain('data-name="Scout" data-status="attention"');
+    expect(page(currentMode)).not.toContain('data-browser-bot');
+    expect(page(currentMode)).toContain('data-command-bot="Scout"');
 });
 
 test('control modes migrate and persist existing Manual control accounts', async () => {
@@ -477,23 +472,52 @@ test('runtime API negotiates Rust support with the running store before changing
     } finally { await fixture.close(); }
 });
 
-test('Browser control upgrades the two-mode database without losing Agent or Manual accounts', async () => {
+test('a connected external client handles idle commands without a mode switch or owned process', async () => {
+    const directory = await mkdtemp(join(process.cwd(), '.external-session-'));
+    const bot = 'A Pirate';
+    const worker = dashboardDemo(directory, directory, directory, 'a'.repeat(64), () => {}, { name: bot, directory });
+    let age = 20;
+    const query = async (url: Parameters<typeof fetch>[0]) => {
+        expect(String(url)).toContain('/state/A%20Pirate');
+        return Response.json({ state: { inGame: true, player: {} }, botStatus: 'active', stateAge: age });
+    };
+    const mock = spyOn(globalThis, 'fetch').mockImplementation(Object.assign(query, { preconnect: globalThis.fetch.preconnect }));
+    try {
+        await Bun.write(join(directory, 'bot.env'), 'BOT_USERNAME=A Pirate\nPASSWORD=fixture\nSERVER=rs-sdk.maxbittker.com\n');
+        const command = async (external: boolean) => {
+            expect(external).toBe(true);
+            expect(worker.status(bot).client).toBeNull();
+            expect(() => worker.checkIdleCommand(bot)).toThrow('in progress');
+        };
+        const signal = new AbortController().signal;
+        await worker.runIdleCommand(bot, signal, command, false);
+        await expect(worker.runIdleCommand(bot, signal, async external => {
+            await command(external);
+            throw new Error('Stopped by request.');
+        }, false)).rejects.toThrow('Stopped by request.');
+        await worker.runIdleCommand(bot, signal, command, false);
+        age = 20_000;
+        await expect(worker.runIdleCommand(bot, signal, command, false)).rejects.toThrow('without fresh game state');
+        expect(worker.status(bot).client).toBeNull();
+        expect(mock).toHaveBeenCalledTimes(4);
+    } finally {
+        mock.mockRestore();
+        await rm(directory, { recursive: true, force: true });
+    }
+});
+
+test('retired Browser control accounts return to managed without disturbing other modes', async () => {
     const directory = await mkdtemp(join(process.cwd(), '.browser-mode-test-'));
     const path = join(directory, 'manual-control.sqlite');
     try {
         const db = new Database(path);
         db.exec(`CREATE TABLE manual_control (bot TEXT PRIMARY KEY COLLATE NOCASE, mode TEXT NOT NULL
-            DEFAULT 'manual' CHECK (mode IN ('manual','agent')));
-            INSERT INTO manual_control VALUES ('Scout','manual'),('Ranger','agent')`);
+            DEFAULT 'manual' CHECK (mode IN ('manual','agent','browser')));
+            INSERT INTO manual_control VALUES ('Scout','manual'),('Ranger','agent'),('Miner','browser')`);
         db.close();
-        const modes = dashboardControlModes(path);
-        modes.set('Miner', 'browser');
-        modes.close();
         const saved = dashboardControlModes(path);
         try {
-            expect(['scout','ranger','miner'].map(saved.current)).toEqual(['manual','agent','browser']);
-            saved.set('miner', 'managed');
-            expect(saved.current('Miner')).toBe('managed');
+            expect(['scout', 'ranger', 'miner'].map(saved.current)).toEqual(['manual', 'agent', 'managed']);
         } finally { saved.close(); }
     } finally { await rm(directory, { recursive: true, force: true }); }
 });

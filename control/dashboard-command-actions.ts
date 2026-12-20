@@ -588,6 +588,7 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
         }
         for (const profile of profiles) {
             signal.throwIfAborted();
+            if (browserBots?.has(profile.name)) log('Using the existing external game client.', profile.name);
             const { username, password, gatewayUrl } = await gatewayCredentials(profile.name, profile.directory, browserBots?.has(profile.name) ? undefined : runtimeDir);
             const sdk = new BotSDK({ botUsername: username, password, gatewayUrl,
                 connectionMode: 'control', autoLaunchBrowser: false, autoReconnect: false, showChat: false, pathfindingSocket,

@@ -12,7 +12,7 @@ export type BankQueueRecord = CommandRecord & {
     waitingForBank?: true;
     bankQueueLocked?: true;
 };
-type QueueEntry = BankQueueRecord & { dispatchKey?: string; browserBots?: string[] };
+type QueueEntry = BankQueueRecord & { dispatchKey?: string };
 type Row = { data: string; dispatching: number };
 type Commands = { bot: string; command: BankQueueRecord }[];
 const submissionTimeout = 120_000;
@@ -43,25 +43,10 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
             message: step.waitForBank ? 'Queued until bank is available.' : 'Waiting to start the next action.' };
     }
 
-    function participants(bot: string, steps: CommandStep[]) {
-        // Keep a queued action tied to the selected client type, including both sides of a trade.
-        const names = new Set([bot.toLowerCase()]);
-        for (const { command } of steps) {
-            if (command.action === 'trade' && !command.manualRecipient) names.add(command.partner.toLowerCase());
-        }
-        return names;
-    }
-
     async function enqueueSteps(bot: string, steps: CommandStep[], sequence: boolean): Promise<BankQueueRecord> {
         if (await call('commandBusy', bot)) throw new Error('This bot already has a temporary command.');
-        const browserBots: string[] = [];
-        for (const name of participants(bot, steps)) {
-            const mode = await call('controlMode', name);
-            if (mode === 'browser') browserBots.push(name);
-            else if (mode !== 'managed') throw new Error(`Choose Managed or Browser control for ${name} before queuing actions.`);
-        }
         const id = crypto.randomUUID();
-        const record = queued({ bot, id, browserBots, command: steps[0]!.command, status: 'waiting', message: '', steps,
+        const record = queued({ bot, id, command: steps[0]!.command, status: 'waiting', message: '', steps,
             editRevision: crypto.randomUUID(), issuedAt: Date.now(),
             ...(sequence && { sequence: { id, position: 1, total: steps.length } }) }, steps[0]!);
         const saved = store(db => db.run(`INSERT INTO deferred_deposit (bot, id, data) VALUES (?, ?, ?)
@@ -72,7 +57,7 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
         return publicRecord(record);
     }
 
-    function publicRecord({ dispatchKey: _dispatchKey, browserBots: _browserBots, ...record }: QueueEntry): BankQueueRecord {
+    function publicRecord({ dispatchKey: _dispatchKey, ...record }: QueueEntry): BankQueueRecord {
         return record;
     }
 
@@ -235,15 +220,7 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
                 return;
             }
             if (await call('commandBusy', bot)) return;
-            for (const name of participants(bot, record.steps ?? [{ command: record.command }])) {
-                const mode = await call('controlMode', name);
-                if (mode !== 'managed' && mode !== 'browser') return;
-                if ((mode === 'browser') !== !!record.browserBots?.includes(name)) {
-                    replace(row, { ...record, waitingForBank: undefined, status: 'stopped',
-                        message: 'Control mode changed. Submit the command again.' });
-                    return;
-                }
-            }
+            if (await call('controlMode', bot) !== 'managed') return;
             if (record.waitingForBank && !await bankAvailable(bot)) return;
             const dispatching = Date.now();
             const dispatch = { ...record, dispatchKey: crypto.randomUUID() };
@@ -253,13 +230,13 @@ export function deferredDeposits(directory: string, call: RuntimeCall, observe =
                 // The queue ID lets a replacement supervisor identify a submission it did not acknowledge.
                 if (record.sequence && record.steps) {
                     const [first, ...remaining] = record.steps.slice(record.sequence.position - 1).map(step => ({
-                        ...step, command: { ...step.command, deferredDepositId: keyFor(dispatch), browserBots: record.browserBots ?? [] },
+                        ...step, command: { ...step.command, deferredDepositId: keyFor(dispatch) },
                     }));
                     if (!first) throw new Error('The sequence has no remaining actions.');
                     await call('submitCommandSequence', bot, [first, ...remaining], record.sequence);
                     return;
                 }
-                const command = { ...record.command, deferredDepositId: keyFor(dispatch), browserBots: record.browserBots ?? [] };
+                const command = { ...record.command, deferredDepositId: keyFor(dispatch) };
                 const operation = !record.waitingForBank ? 'submitCommand'
                     : command.action === 'withdraw' ? 'submitBankWithdrawal' : 'submitBankDeposit';
                 await call(operation, bot, command);

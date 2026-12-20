@@ -117,29 +117,12 @@ Use **Audit history** and **Diagnostics** to monitor the script and investigate
 failures while the card is offline. Once the activity ends, turn off Agent
 control to return the bot to Fleet Desk and resume its saved plan when ready.
 
-Use **Browser control** to issue temporary commands while playing in the
-SDK-enabled web client. If Fleet Desk already runs a game client for that
-account, take it offline in Fleet Desk first. Log in through the web client,
-select **Browser control** on the bot card, then open **Temporary command**
-or select the player on **Fleet map**. The mode persists across restarts.
-A live browser appears under **Idle** and keeps its position and inventory.
-Saved plans stay paused. Browser control uses the account's external SDK
-gateway session. The gateway identifies the account, not a specific tab.
-A missing or stale session fails the command without starting a new login.
-
-Use **Stop action** or **Stop queue** to end a command and return to play.
-Fleet Desk detaches its controller and leaves the game client connected.
-If an item action was already sent, check inventory and bank before retrying.
-For trades, select Browser control on both accounts to control both browsers,
-or choose **Recipient plays manually** to control only the sender.
-Turn off Browser control before starting or resuming a managed plan.
-
 Use `GET /bots/activity?view=manual-control&bot=NAME` to read `manualControl`,
 or POST `{ "enabled": true }` or `{ "enabled": false }` to set Manual control.
-All three non-managed modes report `manualControl: true` to existing clients.
+Both control modes report `manualControl: true` to existing clients.
 Use `view=control-mode` to read the current mode, or POST
 `{ "mode": "agent", "expectedMode": "manual" }` for a direct handoff from
-Manual control. Supported modes are `managed`, `manual`, `browser`, and `agent`.
+Manual control. Supported modes are `managed`, `manual`, and `agent`.
 Use `view=agent-activity` to read activity status, POST
 `{ "bot": "NAME", "action": "start", "task": "plague-city" }` to start an
 activity, or send `action: "stop"` to stop the current agent activity.
@@ -252,7 +235,14 @@ confirmed.
 
 Participating bots can be running, idle, or logged out. Fleet Desk waits for
 running activities to yield at a safe checkpoint and relaunches them afterward.
-Idle bots use the client they already have. Fleet Desk logs in a logged-out bot
+Idle bots use the client they already have. If you are logged in through the
+SDK-enabled game browser, send a temporary command or choose a destination
+on **Fleet map** as usual. Fleet Desk automatically connects to your live
+session without a separate toggle. It checks each trade participant separately.
+**Stop action** and **Stop queue** release control without logging you out.
+An item transfer already sent to the game can still complete. Check the bank
+and backpacks before retrying an uncertain command. If the connected client
+is stale, wait for fresh game state and retry. Fleet Desk logs in a logged-out bot
 for the action and logs it out afterward. A **Wait for bank** action remains
 queued until Fleet Desk observes a usable bank near the bot. A plan keeps its step
 and credited time. Banking tries a

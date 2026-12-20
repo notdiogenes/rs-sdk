@@ -50,7 +50,6 @@ const activityClock = new Intl.DateTimeFormat('en-US', {
 function classify(bot: Bot, managed: ControlActivity | undefined, now: number,
     reportedActivity?: LastActivity): { category: Group; reason: string } {
     if (bot.controlMode === 'agent') return { category: 'offline', reason: 'Agent control' };
-    if (bot.controlMode === 'browser') return { category: bot.status === 'Online' ? 'idle' : 'offline', reason: 'Browser control' };
     if (bot.manualControl) return { category: 'offline', reason: 'Manual control' };
     if (managed?.failed) return { category: 'attention', reason: bot.activity };
     if (bot.status === 'Unknown') return { category: 'attention', reason: 'Game state is unavailable' };
@@ -117,7 +116,7 @@ function cardAction(label: string, icon: FleetActionIcon, attributes: string) {
 }
 
 function card(bot: Bot, category: Group, reason: string, managed: ControlActivity | undefined, now: number,
-    reportedActivity: LastActivity | undefined, supportsManualControl: boolean, supportsAgentControl: boolean, supportsBrowserControl: boolean, supportsTemporaryCommands: boolean) {
+    reportedActivity: LastActivity | undefined, supportsManualControl: boolean, supportsAgentControl: boolean, supportsTemporaryCommands: boolean) {
     const name = escape(bot.name);
     const mode = bot.controlMode ?? (bot.manualControl ? 'manual' : 'managed');
     const waiting = category === 'idle' && (managed?.waiting === reason || passivePickpocketActivity(reason));
@@ -153,8 +152,6 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     const planButton = cardAction(bot.plan ? 'View plan' : 'Plan activities', 'plan', `data-plan-bot="${name}"`);
     const manualButton = supportsManualControl ? cardAction('Manual control', 'manual',
         `data-manual-bot="${name}" aria-pressed="${mode === 'manual'}"`) : '';
-    const browserButton = supportsBrowserControl ? cardAction('Browser control', 'browser',
-        `data-browser-bot="${name}" aria-pressed="${mode === 'browser'}"`) : '';
     const agentButton = supportsAgentControl ? cardAction('Agent control', 'agent',
         `data-agent-bot="${name}" aria-pressed="${mode === 'agent'}"`) : '';
     const agentActivity = mode === 'agent' ? cardAction('Agent activity', 'plan',
@@ -162,7 +159,7 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     const showReason = category === 'attention' && reason !== (routineName ?? bot.activity);
     return `<article class="bot" data-bot-row data-name="${name}" data-status="${category}" data-control-mode="${mode}">
     <div class="bot-header">
-      <div class="bot-identity"><h3>${name}</h3><span class="badge bot-status ${category}" title="${escape(describeActivity(reason))}">${mode === 'browser' ? 'Browser control' : mode === 'agent' ? 'Agent control' : mode === 'manual' ? 'Manual control' : groups[category]}</span></div>
+      <div class="bot-identity"><h3>${name}</h3><span class="badge bot-status ${category}" title="${escape(describeActivity(reason))}">${mode === 'agent' ? 'Agent control' : mode === 'manual' ? 'Manual control' : groups[category]}</span></div>
       <span class="quest-count" data-card-levels hidden></span></div>
     <div class="card-task">
       ${taskTitle ? `<p class="task-line" data-activity>${escape(taskTitle)}</p>` : ''}
@@ -195,11 +192,10 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
         ${cardAction('Diagnostics and audit history', 'audit', `data-audit-bot="${name}" aria-haspopup="dialog" aria-controls="audit-dialog"`)}
         ${cardAction('Bank', 'bank', `data-bank="${name}" aria-haspopup="dialog" aria-controls="command-dialog"`)}
         ${cardAction('Equipment', 'equipment', `data-equipment="${name}" aria-haspopup="dialog" aria-controls="command-dialog"`)}
-        ${supportsTemporaryCommands && (mode === 'managed' || mode === 'browser') ? cardAction('Temporary command', 'command',
+        ${supportsTemporaryCommands && mode === 'managed' ? cardAction('Temporary command', 'command',
             `data-command-bot="${name}" aria-haspopup="dialog" aria-controls="command-dialog"`) : ''}
         ${planButton}
         ${manualButton}
-        ${browserButton}
         ${agentButton}
         ${agentActivity}
       </div>
@@ -220,7 +216,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     });
     const counts = { attention: 0, active: 0, idle: 0, offline: 0 };
     for (const { category } of roster) counts[category]++;
-    const online = roster.filter(({ bot }) => bot.status === 'Online' && (!bot.manualControl || bot.controlMode === 'browser') && bot.controlMode !== 'agent').length;
+    const online = roster.filter(({ bot }) => bot.status === 'Online' && !bot.manualControl && bot.controlMode !== 'agent').length;
     const metric = (label: string, value: number | string, detail: string, className = '', attributes = '') =>
         `<div class="metric"><span>${label}</span><strong class="${className}" ${attributes}>${value}</strong><small>${detail}</small></div>`;
     const tab = (id: string, label: string) => `<button type="button" id="${id}-tab" role="tab"
@@ -233,7 +229,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
           ${id === 'attention' ? '<small>Review activity and connection status</small>' : ''}
           </div><div class="grid">${members.map(({ bot, category, reason, managed, reportedActivity }) =>
             card(bot, category, reason, managed, now, reportedActivity, data?.supportsManualControl === true,
-                data?.supportsAgentControl === true, data?.supportsBrowserControl === true, data?.supportsTemporaryCommands === true)).join('')}</div></section>`;
+                data?.supportsAgentControl === true, data?.supportsTemporaryCommands === true)).join('')}</div></section>`;
     }).join('');
     const rowList = roster.map(({ bot, category }) => ({
         name: bot.name, category, hiscore: questHiscore(bot.name), hasPlan: !!bot.plan?.length,

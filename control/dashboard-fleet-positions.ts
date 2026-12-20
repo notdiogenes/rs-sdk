@@ -21,7 +21,7 @@ export async function fleetPositions(runtime: Reader, readWorld = getPlayerLocat
 
         // Keep managed bots visible during a feed outage. Never turn a stale
         // dashboard location into a live marker or infer an external logout.
-        if (mode === 'managed' || mode === 'browser') {
+        if (mode === 'managed') {
             const report = await runtime.botDiagnostics(bot.name).catch(() => null) as {
                 reading?: { game?: { availability: string; player?: { x: number; z: number; plane: number } } };
             } | null;

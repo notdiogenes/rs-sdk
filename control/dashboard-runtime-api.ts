@@ -24,7 +24,7 @@ export function dashboardRuntimeOperations(runtime: Execution) {
         if (commands.busy(bot)) throw new PlanEditConflict('A temporary command is active.');
         const mode = controlMode.current(bot);
         if (starting && mode !== 'managed') {
-            throw new PlanEditConflict(`Turn off ${mode === 'browser' ? 'Browser' : mode === 'agent' ? 'Agent' : 'Manual'} control on the bot card before starting a plan.`);
+            throw new PlanEditConflict(`Turn off ${mode === 'agent' ? 'Agent' : 'Manual'} control on the bot card before starting a plan.`);
         }
     }
 
