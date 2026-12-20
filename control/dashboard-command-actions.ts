@@ -483,6 +483,24 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
     return { status: 'uncertain', message: 'Both bots could not verify the exact trade. Check their backpacks before issuing it again.' };
 }
 
+export async function runBankTransfer(sender: Session, recipient: Session, command: Extract<FleetCommand, { action: 'trade' }>,
+    catalog: ItemCatalog, effects: () => void, execution: CommandExecution): Promise<CommandOutcome> {
+    const { log, report } = execution;
+    const withdrawal = await bank(sender, 'withdraw', command.items, catalog.notes, effects, execution);
+    if (withdrawal.status !== 'succeeded') return withdrawal;
+    log(withdrawal.message, sender.name);
+    const result = await runFleetTrade(sender, recipient, command.items, catalog, effects, report, command.bankRecipientItems, log);
+    if (result.status !== 'succeeded') return { ...result, message: withdrawal.message + ' ' + result.message };
+    report(result.message, recipient.name);
+    try {
+        const deposit = await bank(recipient, 'deposit', command.items, catalog.notes, effects, execution);
+        return { ...deposit, message: result.message + ' ' + deposit.message };
+    } catch (error) {
+        return { status: 'uncertain', message: result.message + ' Check the recipient bank and backpack before retrying. ' +
+            (error instanceof Error ? error.message : 'Deposit unconfirmed.') };
+    }
+}
+
 /** Deliver a gift to a player controlled outside Fleet Desk. Never connect to the recipient. */
 export async function runManualRecipientTrade(giver: Session, partner: string, items: CommandItem[], catalog: ItemCatalog,
     effects: () => void, report: CommandReporter, log: CommandReporter = () => {},
@@ -707,6 +725,9 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
             if (command.action === 'travel') return runFleetTravel(sessions[0]!, command,
                 message => report(message, sessions[0]!.name), { stock: travelStock, effects, log });
             const catalog = await commandItems();
+            if (command.action === 'trade' && command.bankTransfer) {
+                return runBankTransfer(sessions[0]!, sessions[1]!, command, catalog, effects, execution);
+            }
             return command.action === 'trade' ? command.manualRecipient
                 ? runManualRecipientTrade(sessions[0]!, command.partner, command.items, catalog, effects, report, log)
                 : runFleetTrade(sessions[0]!, sessions[1]!, command.items, catalog, effects, report, command.bankRecipientItems, log)

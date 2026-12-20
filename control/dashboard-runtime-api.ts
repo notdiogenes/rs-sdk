@@ -118,6 +118,7 @@ export function dashboardRuntimeOperations(runtime: Execution) {
         cancelStandaloneUpdate: standaloneUpdates.cancel,
         command: commands.latest,
         commands: commands.list,
+        dailyCommands: () => true,
         commandBusy: commands.busy,
         runCommandNow: commands.runNow,
         editCommandStep: commands.editStep,

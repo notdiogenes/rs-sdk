@@ -275,10 +275,22 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                     return undefined;
                 }) ?? Promise.resolve(undefined), execution.signal) ?? null;
             }
-            return executeFleetCommand(command, profiles, execution, {
+            const arrival = command.action === 'travel' && command.coalPlanRevision;
+            if (arrival) plans.checkCoalArrival(profile.name, arrival);
+            const result = await executeFleetCommand(command, profiles, execution, {
                 pathfindingSocket: pathfinding?.socket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots,
                 travelStock: command.action === 'travel' ? recordStats(profile.name).bank?.items : undefined,
             });
+            if (arrival && result.status === 'succeeded') {
+                try {
+                    execution.signal?.throwIfAborted();
+                    plans.applyCoalArrival(profile.name, arrival);
+                    return { ...result, message: result.message + ' Switched to mining and banking coal at Coal Trucks.' };
+                } catch {
+                    return { status: 'failed' as const, message: result.message + ' Arrived, but the plan could not be switched. Check the saved plan.' };
+                }
+            }
+            return result;
         }, sequence);
     }
 
@@ -722,7 +734,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         try { audit.prune(); } catch { console.error('Activity audit retention check failed'); }
     }, 15 * 60_000).unref();
 
-    const commandOperations = { supportsTravel: true as const, latest: commands.latest, busy: commands.busy, list: commands.list,
+    const commandOperations = { supportsDailyCommands: () => true, supportsTravel: true as const, latest: commands.latest, busy: commands.busy, list: commands.list,
         runNow: commands.runNow, submit: submitCommand, submitSteps: submitCommandSteps, editStep: commands.editStep,
         stop: commands.stopCommand };
     const apiRuntime = {

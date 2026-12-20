@@ -287,6 +287,17 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 row.querySelector('strong').textContent = name;
                 row.querySelector('button').dataset.selectBot = name;
                 row.querySelector('.desk-position').dataset.showPosition = name;
+                const check = node('input');
+                check.type = 'checkbox';
+                check.dataset.groupName = name;
+                check.checked = selectedPlans.has(name);
+                check.setAttribute('aria-label', 'Include ' + name + ' in group plan');
+                check.onchange = () => {
+                    if (check.checked) selectedPlans.add(name);
+                    else selectedPlans.delete(name);
+                    syncSelection();
+                };
+                row.querySelector('.desk-row').append(check);
             }
             const heading = row.firstElementChild;
             const group = groupOf(card);
@@ -328,6 +339,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const grid = fleet && !deskCards;
         desk.hidden = !fleet;
         desk.classList.toggle('split', grid);
+        for (const button of document.querySelectorAll('#group-plan-open,#session-open,#stock-open')) button.hidden = !fleet;
         deskLayout.hidden = !fleet;
         document.querySelector('#desk-list').hidden = !grid;
         deskLayout.setAttribute('aria-pressed', String(deskCards));
@@ -358,7 +370,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const controls = card.querySelector('.card-controls');
             if (controls.dataset.layout !== String(deskCards)) {
                 controls.dataset.layout = String(deskCards);
-                controls.open = deskCards;
+                controls.open = true;
             }
         }
         document.querySelector('#desk-detail').hidden = grid && !current;
@@ -468,7 +480,14 @@ import { createLocationResolver } from '../sdk/location-resolver';
         for (const selector of ['[data-manual-bot]', '[data-agent-bot]', '[data-agent-activity]', '[data-command-bot]', '[data-travel-bot]', '[data-history-bot]']) {
             const current = card.querySelector(selector);
             const next = incoming.querySelector(selector);
-            if (current && next?.hasAttribute('aria-pressed')) current.setAttribute('aria-pressed', next.getAttribute('aria-pressed'));
+            if (current && next?.hasAttribute('aria-pressed')) {
+                current.setAttribute('aria-pressed', next.getAttribute('aria-pressed'));
+                if (current.hasAttribute('data-manual-bot')) {
+                    current.setAttribute('aria-label', next.getAttribute('aria-label'));
+                    current.title = next.title;
+                    setText(current.querySelector('span'), next.querySelector('span').textContent);
+                }
+            }
             else if (current && !next) current.remove();
             else if (!current && next) card.querySelector('.' + next.parentElement.className).append(next);
         }
@@ -986,6 +1005,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         clearTimeout(refresh);
         banksDialog.showModal();
         void showBankOverview();
+        void loadFleetStock();
     }
 
     const backpackSlots = 28;
@@ -2216,6 +2236,16 @@ import { createLocationResolver } from '../sdk/location-resolver';
             error.code = result.code;
             if (result.profileCreated && typeof result.bot === 'string') error.createdBot = result.bot;
             throw error;
+        }
+        if (payload && typeof path === 'string') {
+            const params = new URL(path, location.href).searchParams;
+            const name = params.get('bot');
+            const kind = params.get('view');
+            if (name && ['command', 'control-mode', 'manual-control', 'plan', 'browser'].includes(kind)) {
+                sessionEvents.unshift({ names: [name, payload.partner].filter(Boolean), time: new Date().toLocaleTimeString(),
+                    label: kind + ' · ' + (payload.action || payload.mode || 'updated') });
+                sessionEvents.length = Math.min(100, sessionEvents.length);
+            }
         }
         return result;
     }
@@ -4757,6 +4787,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
     const commandTravelFloor = commandDialog.querySelector('#command-travel-floor');
     const commandTravelFloorField = commandDialog.querySelector('#command-travel-floor-field');
     const commandPartner = commandDialog.querySelector('#command-partner');
+    let canUseDailyCommands = false;
+    const bankTransfer = commandDialog.querySelector('#bank-transfer');
     const commandBankRecipient = commandDialog.querySelector('#command-bank-recipient');
     const commandManualRecipient = commandDialog.querySelector('#command-manual-recipient');
     const commandStatus = commandDialog.querySelector('#command-status');
@@ -4804,6 +4836,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     function commandLabel(bot, record, allItems = false) {
         if (record.command.action === 'travel') {
             const { x, y, bank, level } = record.command;
+            if (record.command.coalPlanRevision) return 'Travel to ' + describe({ x, z: y, level }) + ' → Mine and bank coal';
             if (bank || level != null) return 'Travel to ' + describe({ x, z: y, level: bank ? 0 : level });
             return 'Travel to (' + x + ', ' + y + ')';
         }
@@ -4812,6 +4845,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const contents = visibleItems.map(({ quantity, noted, item, label }) =>
             quantity.toLocaleString() + ' × ' + (noted ? 'noted ' : '') + (label || item)).join(', ') +
             (visibleItems.length < items.length ? ' + ' + (items.length - visibleItems.length) + ' more' : '');
+        if (action === 'trade' && record.command.bankTransfer) return 'Bank transfer · ' + record.bot + ' → ' + partner + ' · ' + contents;
         if (action === 'trade') return record.bot === bot
             ? 'Trade ' + contents + ' to ' + partner : 'Receive ' + contents + ' from ' + record.bot;
         return (action === 'deposit' ? 'Deposit ' : 'Withdraw ') + contents;
@@ -4911,12 +4945,20 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const version = commandVersion;
         commandRead = request('/bots/activity?view=command').then(data => {
             if (!signedIn || version !== commandVersion || !Array.isArray(data.commands)) return;
+            canUseDailyCommands = data.canUseDailyCommands === true;
             canRunCommandNow = data.canRunNow === true;
             canEditCommand = data.canEditCommand === true;
             canStopCommand = data.canStopCommand === true;
             maxCommandSteps = data.maxCommandSteps || 0;
             setBankQueueAvailability(data.canQueueAtBank === true);
             setTravelAvailability(data.canTravel === true);
+            for (const { bot, command } of data.commands) {
+                const previous = latestCommands.get(bot);
+                if (command?.bot !== bot || !commandIsActive(previous) || commandIsActive(command) || previous.id !== command.id) continue;
+                sessionEvents.unshift({ names: [bot, command.command.partner].filter(Boolean), time: new Date().toLocaleTimeString(),
+                    label: commandLabel(bot, command) + ' · ' + command.status });
+                sessionEvents.length = Math.min(100, sessionEvents.length);
+            }
             latestCommands.clear();
             for (const { bot, command } of data.commands) latestCommands.set(bot, command);
             renderCommandCards();
@@ -4970,6 +5012,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
         commandDialog.querySelector('#command-manual-recipient-field').hidden = !trade;
         commandManualRecipient.disabled = !trade || !!commandView?.editing;
         commandDialog.querySelector('#command-bank-recipient-field').hidden = !trade || commandManualRecipient.checked;
+        bankTransfer.parentElement.hidden = bankTransfer.disabled = !trade || commandManualRecipient.checked || !canUseDailyCommands;
+        if (bankTransfer.disabled) bankTransfer.checked = false;
         commandBankRecipient.disabled = !trade || commandManualRecipient.checked;
         if (commandManualRecipient.checked) commandBankRecipient.checked = false;
         commandTravelFields.hidden = !travel;
@@ -5038,6 +5082,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     function readCommandDraft() {
         const action = commandAction.value;
         if (action === 'travel') return { action, x: commandTravelX.valueAsNumber, y: commandTravelY.valueAsNumber,
+            ...(commandView?.editing?.coalPlanRevision && { coalPlanRevision: commandView.editing.coalPlanRevision }),
             ...(commandTravelBank.value ? { bank: true } :
                 commandTravelFloor.value !== '' ? { level: Number(commandTravelFloor.value) } : {}) };
         const items = Array.from(commandItems.children, row => {
@@ -5049,6 +5094,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 noted: row.querySelector('[data-command-noted]').checked };
         });
         return { action, items, ...(action === 'trade' && { partner: commandPartner.value.trim(),
+            ...(bankTransfer.checked && { bankTransfer: true }),
             ...(commandManualRecipient.checked ? { manualRecipient: true } : commandBankRecipient.checked ? { bankRecipientItems: true } : {}) }),
             ...(commandCanWaitForBank(action) && !commandWaitBank.disabled && commandWaitBank.checked && { queueAtBank: true }) };
     }
@@ -5357,6 +5403,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         resetCommandDraft();
         commandAction.value = command.action;
         if (command.action === 'travel') {
+            if (command.coalPlanRevision) view.editing.coalPlanRevision = command.coalPlanRevision;
             commandTravelX.value = command.x;
             commandTravelY.value = command.y;
             commandTravelBank.value = command.bank ? command.x + ',' + command.y : '';
@@ -5365,6 +5412,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         } else {
             commandPartner.value = command.partner ?? '';
             commandManualRecipient.checked = command.manualRecipient === true;
+            bankTransfer.checked = command.bankTransfer === true;
             commandBankRecipient.checked = command.bankRecipientItems === true;
             commandItems.replaceChildren();
             for (const item of command.items) {
@@ -5452,6 +5500,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const version = commandVersion;
             const data = await request(view.path);
             if (view !== commandView || version !== commandVersion) return;
+            canUseDailyCommands = data.canUseDailyCommands === true;
             canRunCommandNow = data.canRunNow === true;
             canEditCommand = data.canEditCommand === true;
             canStopCommand = data.canStopCommand === true;
@@ -6311,12 +6360,19 @@ import { createLocationResolver } from '../sdk/location-resolver';
             }
         };
 
-        function reviewTravel() {
+        async function reviewTravel() {
             syncTravel();
             if (apply.disabled) return;
             const selected = view;
             const tile = target;
             const travel = { action: 'travel', x: tile.x, y: tile.z, level: tile.level };
+            const mine = mines.find(m => m.name === 'Coal Trucks');
+            const nearCoal = mine && tile.level === 0 && Math.max(Math.abs(tile.x - mine.x), Math.abs(tile.z - mine.z)) <= 20;
+            const data = await request(planUrl(selected.bot)).catch(() => null);
+            if (!fleet || !map.open || view !== selected || tile !== target || selected.writing || commandReview.open) return;
+            const plan = data?.plan;
+            const current = plan?.steps[plan.index];
+            const label = data?.catalog?.find(entry => entry.id === current?.task)?.label ?? current?.task;
             reviewActions(selected, [travel], async () => {
                 if (!fleet || !map.open || view !== selected || tile !== target || selected.writing) return;
                 syncTravel();
@@ -6338,6 +6394,23 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     refreshCommands();
                 }
             });
+            const arrival = document.querySelector('#arrival-plan');
+            arrival.hidden = false;
+            arrival.replaceChildren(node('p', 'After arrival · ' + (plan?.status === 'running' && label ? 'Resume ' + label :
+                plan?.status === 'paused' ? 'Keep plan paused' : 'Keep existing plan settings')));
+            if (nearCoal && canUseDailyCommands && current && plan.revision && plan.status === 'running' &&
+                !plan.repeat && !plan.routine && plan.index === plan.steps.length - 1) {
+                const toggle = node('input');
+                toggle.type = 'checkbox';
+                const choice = node('label', '', 'command-wait');
+                choice.append(toggle, 'Replace ' + label + ' with mining and banking coal at Coal Trucks indefinitely');
+                toggle.onchange = () => {
+                    if (toggle.checked) travel.coalPlanRevision = plan.revision;
+                    else delete travel.coalPlanRevision;
+                    arrival.firstChild.textContent = 'After arrival · ' + (toggle.checked ? 'Mine and bank coal' : 'Resume ' + label);
+                };
+                arrival.append(choice);
+            }
         }
 
 
@@ -6803,6 +6876,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     });
 
     function reviewActions(view, steps, onSend) {
+        document.querySelector('#arrival-plan').hidden = true;
         reviewedCommand = { view, steps, onSend };
         commandReview.querySelector('#command-review-travel').hidden = !steps.some(step => step.action === 'travel');
         commandReview.querySelector('#command-review-bot').textContent = view.bot + ' · ' + steps.length + (steps.length === 1 ? ' action' : ' actions');
@@ -6817,6 +6891,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const row = document.createElement('li');
             row.textContent = commandLabel(view.bot, { bot: view.bot, command: step }, true) +
                 (step.queueAtBank ? ' · Wait for bank' : '') +
+                (step.bankTransfer ? ' · Withdraw, trade and deposit on receipt' : '') +
                 (step.manualRecipient ? ' · Manual recipient' : step.bankRecipientItems ? ' · Bank recipient items if needed' : '');
             return row;
         }));
@@ -7263,6 +7338,285 @@ import { createLocationResolver } from '../sdk/location-resolver';
             }
         }
     }
+
+    const daily = document.querySelector('#daily-dialog');
+    const dailyBody = daily.querySelector('#daily-body');
+    const dailyClose = daily.querySelector('[data-daily-close]');
+    const groupOpen = document.querySelector('#group-plan-open');
+    const selectedPlans = new Set();
+    const sessionEvents = [];
+    dailyClose.onclick = () => daily.close();
+    daily.oncancel = event => { if (dailyClose.disabled) event.preventDefault(); };
+    daily.onclose = scheduleRefresh;
+
+    function dailyPanel(title) {
+        daily.querySelector('h2').textContent = title;
+        const body = node('div', '', 'daily-stack');
+        dailyBody.replaceChildren(body);
+        daily.showModal();
+        return body;
+    }
+
+    function syncSelection() {
+        for (const input of deskRows.querySelectorAll('[data-group-name]')) input.checked = selectedPlans.has(input.dataset.groupName);
+        groupOpen.textContent = 'Group plan' + (selectedPlans.size ? ' (' + selectedPlans.size + ')' : '');
+    }
+
+    function dailySelect(entries) {
+        const select = node('select');
+        for (const [value, label] of entries) select.add(new Option(label, value));
+        if (entries.length) select.value = entries[0][0];
+        return select;
+    }
+
+    function groupChange(data, mode, step) {
+        const p = data.plan;
+        if (data.error) return data.error;
+        if (data.manualControl || data.controlMode === 'agent') return 'Return to managed control first.';
+        if (!p?.revision) return 'Create a plan first.';
+        if (p.routine || p.repeat) return 'Edit shared or repeating work in the individual plan.';
+        if (!['running', 'paused', 'complete'].includes(p.status)) return 'Review the blocked plan first.';
+        const steps = [...p.steps.slice(0, mode === 'append' ? p.steps.length : p.index), step];
+        if (steps.length > 12) return 'Remove earlier steps to stay within 12 activities.';
+        if (steps.slice(0, -1).some(s => s.finish.type === 'forever')) return 'Set an end to the indefinite activity first.';
+        return { action: 'update', expectedRevision: p.revision, steps };
+    }
+
+    async function groupPlans() {
+        const body = dailyPanel('Group plan');
+        body.textContent = 'Reading saved plans…';
+        const rows = await Promise.all(cards.map(async ({ dataset: { name } }) => {
+            try { return { name, ...await request(planUrl(name)) }; }
+            catch (error) { return { name, error: error.message }; }
+        }));
+        if (!daily.open || !body.isConnected) return;
+        const source = rows.find(row => row.catalog?.length);
+        if (!source) { body.textContent = rows[0]?.error || 'No activities available.'; return; }
+        planCatalog = source.catalog;
+        planSkills = source.skills;
+        sharedFinish = source.finishContract;
+        const activity = dailySelect([['', 'Choose activity'], ...planCatalog.map(a => [a.id, displayActivityLabel(a)])]);
+        const mode = dailySelect([['append', 'Add to end'], ['replace', 'Replace remaining plan']]);
+        const controls = node('div', '', 'daily-flex');
+        controls.append(planField('Activity', activity), planField('Order', mode));
+        const list = node('div');
+        const tools = node('div', '', 'daily-flex');
+        function choose(filter) {
+            selectedPlans.clear();
+            rows.filter(filter).forEach(row => selectedPlans.add(row.name));
+            drawGroup();
+        }
+        tools.append(planButton('All accounts', () => choose(() => true)),
+            planButton('Visible accounts', () => choose(row => cards.some(c => !c.hidden && c.dataset.name === row.name))),
+            planButton('Clear', () => choose(() => false)));
+        const save = node('button', '', 'primary');
+        const status = node('p');
+        status.setAttribute('role', 'status');
+        body.replaceChildren(tools, controls, node('small', 'Completed steps are retained. Paused plans stay paused. Replacing work can interrupt the current activity.'), list, status, save);
+        function drawGroup() {
+            syncSelection();
+            list.replaceChildren();
+            const step = activity.value ? defaultStep(activity.value) : null;
+            if (step && sharedFinish) saveFinishRules(step, editableRules(step));
+            const changes = [];
+            let blocked = false;
+            for (const row of rows) {
+                const { name, plan } = row;
+                const input = node('input');
+                input.type = 'checkbox';
+                input.checked = selectedPlans.has(name);
+                input.onchange = () => {
+                    if (input.checked) selectedPlans.add(name);
+                    else selectedPlans.delete(name);
+                    drawGroup();
+                    list.children[rows.indexOf(row)].firstChild.focus();
+                };
+                const line = node('label', '', 'daily-line');
+                const detail = node('div');
+                detail.append(node('b', name + ' · ' + (plan?.status ?? 'No plan')));
+                const queue = plan?.steps.slice(plan.index).map(s => labelFor(s.task)).join(' → ');
+                if (queue) detail.append(node(input.checked && step && mode.value === 'replace' ? 'del' : 'small', queue));
+                if (input.checked) {
+                    const payload = commandIsActive(latestCommands.get(name)) ? 'Finish the temporary command first.' : groupChange(row, mode.value, step);
+                    if (typeof payload === 'string') {
+                        detail.append(node('strong', payload));
+                        blocked = true;
+                    } else if (step) {
+                        const result = node('strong', '→ ' + labelFor(step.task) + ' · ' + stepFinishLabel(step));
+                        detail.append(result);
+                        changes.push({ name, payload, result });
+                    }
+                }
+                line.append(input, detail);
+                list.append(line);
+            }
+            status.textContent = selectedPlans.size + ' selected';
+            save.disabled = blocked || !changes.length;
+            save.textContent = (mode.value === 'append' ? 'Add to ' : 'Replace work in ') + changes.length + (changes.length === 1 ? ' plan' : ' plans');
+            save.onclick = async () => {
+                dailyClose.disabled = true;
+                body.querySelectorAll('button,input,select').forEach(el => el.disabled = true);
+                let saved = 0;
+                for (const { name, payload, result } of changes) {
+                    result.textContent = 'Saving…';
+                    try {
+                        await request(planUrl(name), payload);
+                        selectedPlans.delete(name);
+                        result.textContent = 'Saved';
+                        saved++;
+                    } catch (error) { result.textContent = error.message; }
+                }
+                syncSelection();
+                save.hidden = true;
+                status.textContent = saved + ' of ' + changes.length + ' saved.' + (saved < changes.length ? ' Reopen to review unsaved plans.' : '');
+                dailyClose.disabled = false;
+                void refreshFleet(true);
+            };
+        }
+        mode.onchange = activity.onchange = drawGroup;
+        drawGroup();
+    }
+
+    async function loadFleetStock() {
+        const panel = node('div', '', 'daily-stack');
+        document.querySelector('#stock-search').replaceChildren(panel);
+        panel.textContent = 'Reading item snapshots…';
+        const rows = await Promise.all(cards.map(async card => {
+            const name = card.dataset.name;
+            const data = await request('/bots/activity?view=bank&bot=' + encodeURIComponent(name)).catch(() => null);
+            return { name, bank: data?.bank, managed: !!card.querySelector('[data-command-bot]') };
+        }));
+        if (!panel.isConnected || !banksDialog.open) return;
+        const catalog = new Map();
+        for (const { bank } of rows) for (const item of bank?.items ?? []) catalog.set(item.id, item);
+        const query = node('input');
+        query.type = 'search';
+        query.placeholder = 'Find an item across all banks';
+        query.setAttribute('aria-label', query.placeholder);
+        const matches = node('div', '', 'daily-flex');
+        const details = node('div', '', 'daily-stack');
+        panel.replaceChildren(query, matches, details);
+        query.oninput = () => {
+            details.replaceChildren();
+            matches.replaceChildren();
+            const text = query.value.trim().toLowerCase();
+            if (!text) return;
+            const found = [...catalog.values()].filter(item => item.name.toLowerCase().includes(text) || String(item.id) === text)
+                .sort((a, b) => a.name.localeCompare(b.name));
+            if (!found.length) matches.textContent = 'No match in observed banks.';
+            for (const item of found.slice(0, 20)) matches.append(planButton(item.name + ' · ' + item.id, () => stock(item)));
+            if (found.length > 20) matches.append(node('small', 'Narrow your search for more results.'));
+            if (found.length === 1) stock(found[0]);
+        };
+        function stock(item) {
+            const counts = new Map(rows.map(({ name, bank }) => [name, bank?.items ?
+                bank.items.filter(i => i.id === item.id).reduce((n, i) => n + i.count, 0) : null]));
+            const accounts = rows.filter(row => row.managed && counts.get(row.name) !== null && !commandIsActive(latestCommands.get(row.name))).map(({ name }) => [name, name]);
+            const from = dailySelect(accounts.filter(([name]) => counts.get(name) > 0));
+            if (accounts.some(([name]) => name === deskSelected && counts.get(name))) from.value = deskSelected;
+            const to = dailySelect(accounts);
+            to.value = accounts.find(([name]) => name !== from.value)?.[0] ?? '';
+            const quantity = node('input');
+            quantity.type = 'number';
+            quantity.min = quantity.value = '1';
+            quantity.required = true;
+            const controls = node('div', '', 'daily-flex');
+            controls.append(planField('From', from), planField('To', to), planField('Quantity', quantity));
+            const balances = node('div');
+            const note = node('small');
+            const review = planButton('Review transfer', () => {
+                const bot = from.value, partner = to.value;
+                const command = { action: 'trade', partner, bankTransfer: true, items: [
+                    { item: String(item.id), label: item.name, quantity: quantity.valueAsNumber, noted: false },
+                ] };
+                reviewActions({ bot }, [command], async () => {
+                    if (!banksDialog.open || !review.isConnected || review.disabled) return;
+                    panel.inert = true;
+                    try {
+                        const { command: record } = await submitTemporaryCommand(bot, command);
+                        acceptCommand(record);
+                        banksDialog.close();
+                        await openCommandWorkspace(bot, 'bank', true, true);
+                    } catch (error) { note.textContent = error.message; }
+                    finally { panel.inert = false; }
+                });
+            });
+            const total = [...counts.values()].reduce((sum, n) => sum + (n ?? 0), 0);
+            details.replaceChildren(node('h3', item.name + ' · ' + number(total) + ' observed'), controls, balances, note, review);
+            function preview() {
+                const qty = quantity.valueAsNumber;
+                const names = [from.value, to.value];
+                const issue = !canUseDailyCommands ? 'Update the bot runtime for bank transfers.'
+                    : !from.value || !to.value || from.value === to.value ? 'Select two different managed bots with bank snapshots.'
+                    : names.some(n => commandIsActive(latestCommands.get(n))) ? 'Finish the active command first.'
+                    : !Number.isSafeInteger(qty) || qty < 1 || qty > counts.get(from.value) ? 'Enter a whole quantity within the sender’s balance.' : '';
+                balances.replaceChildren(...rows.map(({ name, bank }) => {
+                    const count = counts.get(name);
+                    const line = node('div', '', 'daily-line');
+                    line.append(node('b', name), node('small', labelTime(bank?.at)), node('span', count === null ? 'Unknown' : number(count)));
+                    if (!issue && names.includes(name)) line.append(node('strong', '→ ' + number(count + (name === from.value ? -qty : qty))));
+                    return line;
+                }));
+                note.textContent = issue || 'Estimated balances after withdrawal, trade and deposit. Both bots need backpack space.';
+                review.disabled = !!issue;
+            }
+            from.onchange = to.onchange = quantity.oninput = preview;
+            preview();
+        }
+    }
+
+    function sessionActivity() {
+        const body = dailyPanel('Session activity');
+        const filter = dailySelect([['', 'All accounts'], ...cards.map(({ dataset: { name } }) => [name, name])]);
+        const list = node('div');
+        const log = node('div');
+        const tools = node('div', '', 'daily-flex');
+        tools.append(planField('Account', filter), planButton('Check supplies', () => { daily.close(); openBanks(); }),
+            planButton('Audit runs', () => { daily.close(); openAudit(new URLSearchParams({ mode: 'runs', bot: filter.value })); }));
+        body.append(tools, node('h3', cards.filter(c => c.querySelector('.card-task').dataset.managedRunning === 'true').length +
+            ' of ' + cards.length + ' running'), list, node('h3', 'Changes in this tab'), log);
+        function drawActivity() {
+            list.replaceChildren();
+            log.replaceChildren();
+            for (const card of cards) {
+                const name = card.dataset.name;
+                if (filter.value && name !== filter.value) continue;
+                const line = node('div', '', 'daily-line');
+                const detail = node('div');
+                const record = latestCommands.get(name);
+                detail.append(node('b', name + ' · ' + card.querySelector('.bot-status').textContent),
+                    node('small', card.querySelector('.task-line, .reason, .last-activity strong')?.textContent));
+                if (record) detail.append(node('small', commandLabel(name, record) + ' · ' + record.status));
+                line.append(detail, planButton('Plan', () => { daily.close(); openPlan(name); }));
+                if (card.querySelector('[data-history-bot]')) line.append(planButton('History', () => { daily.close(); openHistory(name); }));
+                list.append(line);
+            }
+            for (const event of sessionEvents) {
+                if (filter.value && !event.names.includes(filter.value)) continue;
+                log.append(node('p', event.time + ' · ' + event.names.join(' → ') + ' · ' + event.label));
+            }
+            if (!log.childElementCount) log.textContent = 'No changes recorded in this tab.';
+        }
+        filter.onchange = drawActivity;
+        drawActivity();
+    }
+
+    onButtonClick('#group-plan-open, #stock-open, #session-open, [data-resume-plan]', async button => {
+        await sessionReady;
+        if (!signedIn) return openSignIn(button);
+        if (button === groupOpen) return groupPlans();
+        if (button.id === 'stock-open') return openBanks();
+        if (button.id === 'session-open') return sessionActivity();
+        if (button.disabled) return;
+        button.disabled = true;
+        try {
+            await request(planUrl(button.dataset.resumePlan), { action: 'resume' });
+            await refreshFleet(true);
+        } catch (error) {
+            refreshStatus.hidden = false;
+            refreshStatus.textContent = error.message;
+        } finally { button.disabled = false; }
+    });
 
     installFleet();
 })();

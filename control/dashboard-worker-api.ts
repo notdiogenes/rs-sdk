@@ -52,6 +52,7 @@ export type DashboardWorkerApiRuntime = {
     updateSource?: ActivityUpdateSource;
     commands?: {
         supportsTravel?: true;
+        supportsDailyCommands?: () => Awaitable<boolean>;
         latest(bot: string): Awaitable<BankQueueRecord | null>;
         busy(bot: string): Awaitable<boolean>;
         list?(): Awaitable<{ bot: string; command: BankQueueRecord }[]>;
@@ -477,6 +478,7 @@ async function handleCommand(request: Request, bot: string | null, session: stri
     if (!session && !await demo.allowed(request)) return reply({ error: 'Sign in to send temporary commands.' }, 401);
     if (!commands) return reply({ error: 'Restart the Fleet Desk worker from Updates to enable temporary commands.' }, 503);
     const capabilities = { canRunNow: !!commands.runNow, canEditCommand: !!commands.editStep, canStopCommand: !!commands.stop,
+        canUseDailyCommands: await commands.supportsDailyCommands?.() === true,
         canTravel: commands.supportsTravel === true, canQueueAtBank: !!commands.queueAtBank,
         maxCommandSteps: commands.queueSequence ? maxCommandSteps : 0 };
     if (request.method === 'GET' && bot === null) {
@@ -490,6 +492,11 @@ async function handleCommand(request: Request, bot: string | null, session: stri
         return reply({ error: 'Send the temporary command as JSON.' }, 415);
     }
     const body = await request.json().catch(() => null);
+    const entries = body?.action === 'sequence' && Array.isArray(body.steps) ? body.steps :
+        [body?.action === 'edit-command-step' ? body.command : body];
+    if (!capabilities.canUseDailyCommands && entries.some((entry: any) => entry?.bankTransfer || entry?.coalPlanRevision)) {
+        return reply({ error: 'Update the bot runtime before using bank transfers or arrival activities.' }, 503);
+    }
     if (body?.action === 'edit-command-step' || body?.action === 'stop-command') {
         if (typeof body.commandId !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(body.commandId)) {
             return reply({ error: 'Choose an issued command.' }, 400);

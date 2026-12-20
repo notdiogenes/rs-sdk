@@ -1388,7 +1388,7 @@ export class BotActions {
         }
         if (!canInteract()) return { success: false, message: 'Player moved away from the transition approach.' };
         let first = true;
-        return crossObstacle(this.sdk, {
+        const crossed = await crossObstacle(this.sdk, {
             from: approach, obstacle: { ...location, locId: portal.locId }, report,
             timeout: portal.kind === 'observed' ? 12_000 : 7500,
             landed: state => !!state.player && confirmsTravelLanding(leg, {
@@ -1405,6 +1405,10 @@ export class BotActions {
                 return this.sdk.sendInteractLoc(location.x, location.z, loc.id, option.opIndex);
             },
         });
+        if (portal.kind === 'observed' && crossed.reason === 'unconfirmed_transition') {
+            return { ...crossed, message: `Could not confirm a landing from ${portal.label}. ${crossed.message}` };
+        }
+        return crossed;
     }
 
     private async _walkToRoute(x: number, z: number, tolerance: number, expectedLevel?: number,

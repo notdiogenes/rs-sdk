@@ -30,7 +30,8 @@ test('the new roster reuses one actionable card per account and respects its con
 
 test('navigation, map, command review and original logs keep unique controls', () => {
     const html = page(true);
-    for (const id of ['desk-layout', 'desk-rows', 'desk-detail', 'fleet-panel', 'skill-preset', 'quest-scope',
+    for (const id of ['daily-dialog', 'stock-open', 'group-plan-open', 'session-open', 'stock-search', 'bank-transfer', 'arrival-plan',
+        'desk-layout', 'desk-rows', 'desk-detail', 'fleet-panel', 'skill-preset', 'quest-scope',
         'commands-open', 'command-history', 'command-history-logs', 'history-trips', 'command-history-issued',
         'fleet-map-open', 'travel-map', 'map-quick', 'map-checks', 'map-apply', 'destination-picker',
         'map-library', 'command-review', 'desk-review-route', 'command-review-send', 'plan-dialog', 'audit-dialog']) {

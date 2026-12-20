@@ -158,9 +158,10 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     const routineName = mode === 'managed' && pausePlan ? bot.plan?.routineName : undefined;
     const taskTitle = routineName ?? (bot.activity === '—' ? '' : bot.activity);
     const activityButton = mode === 'managed' && managed?.running
-        ? cardAction(pausePlan ? 'Pause plan' : 'Stop activity', pausePlan ? 'pause' : 'stop', `data-bot="${name}" data-action="stop"`) : '';
+        ? cardAction(pausePlan ? 'Pause plan' : 'Stop activity', pausePlan ? 'pause' : 'stop', `data-bot="${name}" data-action="stop"`)
+        : mode === 'managed' && bot.plan?.status === 'paused' ? cardAction('Resume plan', 'plan', `data-resume-plan="${name}"`) : '';
     const planButton = cardAction(bot.plan ? 'View plan' : 'Plan activities', 'plan', `data-plan-bot="${name}"`);
-    const manualButton = supportsManualControl ? cardAction('Manual control', 'manual',
+    const manualButton = supportsManualControl ? cardAction(mode === 'manual' ? 'Return control' : 'Take over', 'manual',
         `data-manual-bot="${name}" aria-pressed="${mode === 'manual'}"`) : '';
     const agentButton = supportsAgentControl ? cardAction('Agent control', 'agent',
         `data-agent-bot="${name}" aria-pressed="${mode === 'agent'}"`) : '';
@@ -298,6 +299,9 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <div class="desk-heading">
     <h1 id="desk-title">Fleet</h1><span id="desk-totals"></span>
     <input id="search" type="search" aria-label="Search accounts" placeholder="Find a bot, task or place" autocomplete="off" aria-keyshortcuts="/">
+    <button type="button" id="group-plan-open" aria-haspopup="dialog">Group plan</button>
+    <button type="button" id="stock-open" aria-haspopup="dialog">Banks</button>
+    <button type="button" id="session-open" aria-haspopup="dialog">Activity</button>
     <button type="button" id="desk-layout" aria-pressed="false">Cards</button>
     <select id="skill-preset" aria-label="Skills to compare" hidden><option value="all">All skills</option>
       <option value="combat">Combat</option><option value="gathering">Gathering</option><option value="artisan">Production</option><option value="other">Other skills</option></select>
@@ -468,8 +472,13 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <div class="skill-stat skill-stat-total"><dt>Total level</dt><dd id="skill-stats-total">—</dd></div>
   </dl>
 </div></dialog>
+<dialog id="daily-dialog" aria-labelledby="daily-title"><div class="dialog-body">
+  <div class="dialog-header"><h2 id="daily-title"></h2><button type="button" data-daily-close>Close</button></div>
+  <div id="daily-body"></div>
+</div></dialog>
 <dialog id="banks-dialog" aria-labelledby="bank-title"><div class="dialog-body">
   <div class="dialog-header"><h2 id="bank-title" tabindex="-1">Bank snapshots</h2><button type="button" data-close>Close</button></div>
+  <div id="stock-search"></div>
   <p id="banks-status" role="status"></p>
   <div id="banks-panel"></div>
 </div></dialog>
@@ -570,6 +579,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
         </div>
         <label id="command-partner-field" hidden>Recipient <input id="command-partner" list="command-bots" maxlength="12" autocomplete="off" disabled></label>
         <label class="command-wait" id="command-manual-recipient-field" hidden><input type="checkbox" id="command-manual-recipient" disabled> Recipient plays manually (only control the delivering bot)</label>
+        <label class="command-wait" hidden><input type="checkbox" id="bank-transfer" disabled> Bank to bank · Withdraw the full quantity, trade, then deposit it on receipt (unnoted only)</label>
         <label class="command-wait" id="command-bank-recipient-field" hidden><input type="checkbox" id="command-bank-recipient" disabled> Bank recipient items if needed</label>
         <datalist id="command-bots"></datalist>
         <div id="command-items"></div>
@@ -705,6 +715,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <p id="command-review-bot"></p>
   <p id="desk-review-route" hidden></p>
   <ol id="command-review-actions" aria-label="Actions in order"></ol>
+  <div id="arrival-plan" hidden></div>
   <p id="command-review-travel" hidden>Travel checks the bank for missing runes, fares and route items. It may equip required gear. It never uses teleport jewellery.</p>
   <div class="dialog-actions"><button type="button" id="command-review-back" autofocus>Back</button>
     <button type="button" id="command-review-send" class="workspace-primary">Send</button></div>

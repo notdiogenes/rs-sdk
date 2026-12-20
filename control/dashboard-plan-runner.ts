@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import type { BotWorldState } from '../sdk/types';
 import type { ControllerStatus } from './dashboard-activity';
 import { atFinishPoint, captureFinishBaselines, evaluateFinish, evaluateStep, finishConditionOf, finishEvidence,
-    parsePlanRepeat, PlanConfigurationConflict, type ActivityRoutine, type FinishBaselines, type PlanRepeat,
+    parseSteps, parsePlanRepeat, PlanConfigurationConflict, type ActivityRoutine, type FinishBaselines, type PlanRepeat,
     type RoutineLink, type Step, type VerifiedFinish, type Work } from './dashboard-plan';
 import { activity, finishContract, type ActivityId, type ActivityOptions, type FinishCondition } from './dashboard-task-catalog';
 import type { DashboardWorkerUpdates, WorkerRelease } from './dashboard-task-policy-contract';
@@ -1051,6 +1051,25 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         return plan;
     }
 
+    function checkCoalArrival(bot: string, revision: string) {
+        const job = jobs.get(bot.toLowerCase());
+        const plan = job?.plan;
+        if (!job?.commandActive || job.cancel.signal.aborted || !plan || plan.revision !== revision ||
+            plan.status !== 'running' || plan.repeat || plan.routine || plan.index !== plan.steps.length - 1) {
+            throw new PlanEditConflict('Review the final activity again before switching to coal mining.');
+        }
+        return plan;
+    }
+
+    function applyCoalArrival(bot: string, revision: string) {
+        const plan = checkCoalArrival(bot, revision);
+        const steps = parseSteps([{ task: 'mine-coal-bank', options: { miningSite: 'Coal Trucks' }, finish: { type: 'forever' } }]);
+        const next: Plan = { ...plan, steps: [...plan.steps.slice(0, plan.index), ...steps], elapsedMs: 0,
+            finishBaselines: undefined, work: undefined, message: undefined, resolution: undefined, evidenceWait: undefined };
+        saveRevision(next);
+        Object.assign(plan, next);
+    }
+
     function queueMining(bot: string, next: Step) {
         const job = jobs.get(bot.toLowerCase());
         const plan = job?.plan;
@@ -1132,7 +1151,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
 
     return { get, list, listRoutines, saveRoutine, finishRulesVersion: () => finishContract.version, routineLinks: () => true as const,
         active, activeUpdate, requestUpdate, requestRuntimeMove, cancelUpdate, start, resume, update, pause, handoffToAgent, clear, queueMining, restore,
-        runCommand, checkCommand: (bot: string) => { commandRun(bot); },
+        runCommand, checkCoalArrival, applyCoalArrival, checkCommand: (bot: string) => { commandRun(bot); },
         supportsCompletedRemoval: true as const, supportsFinishOnEssenceExhausted: true as const,
         close() { clearTimeout(auditRetry); db.close(); } };
 }

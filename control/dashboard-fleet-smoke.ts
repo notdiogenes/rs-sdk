@@ -23,7 +23,11 @@ let invalid = true;
 const replies = {
     'fleet-data': [],
     quests: { scores: {}, journals: { Scout: { at, progress: { 1: 'complete', 2: 'not-started' } } } },
-    command: { canTravel: true, commands: [
+    plan: { catalog: [{ id: 'pickpocket-men', label: 'Pickpocket Men', finishModes: ['minutes'] }], skills: [],
+        plan: { status: 'paused', revision: 'rev', index: 0, steps: [{ task: 'pickpocket-men', finish: { type: 'minutes', minutes: 10 } }] } },
+    banks: [],
+    bank: { bank: { at, items: [{ id: 563, name: 'Law rune', count: 200 }] } },
+    command: { canTravel: true, canUseDailyCommands: true, commands: [
         { bot: 'Walker', command: { id: 'b', bot: 'Walker', status: 'running', message: 'En route',
             command: { action: 'travel', x: 2739, y: 9506, level: 0 } } },
         { bot: 'Relay', command: { id: 'earlier', bot: 'Relay', issuedAt: Date.parse(at) - 1000,
@@ -69,6 +73,37 @@ const checks = String.raw`
     }
     await tick();
     check(document.body.scrollWidth <= innerWidth, 'Roster overflow');
+    click('[data-group-name="Scout"]');
+    click('[data-group-name="Miner"]');
+    click('#group-plan-open');
+    await tick();
+    const choice = find('#daily-body select');
+    choice.value = 'pickpocket-men';
+    choice.dispatchEvent(new Event('change'));
+    check(find('#daily-body button.primary').textContent === 'Add to 2 plans', 'Group preview');
+    click('[data-daily-close]');
+    click('#stock-open');
+    await tick();
+    const searchStock = find('#stock-search input');
+    searchStock.value = 'Law rune';
+    searchStock.dispatchEvent(new Event('input'));
+    find('#stock-search [aria-label="From"]').value = 'Scout';
+    find('#stock-search [aria-label="To"]').value = 'Miner';
+    const quantity = find('#stock-search [type=number]');
+    quantity.value = '201';
+    quantity.dispatchEvent(new Event('input'));
+    check(find('#stock-search .daily-stack .daily-stack > button').disabled, 'Overdraft blocked');
+    quantity.value = '50';
+    quantity.dispatchEvent(new Event('input'));
+    check(find('#stock-search').textContent.includes('→ 150') && find('#stock-search').textContent.includes('→ 250'), 'Both balances');
+    click('#stock-search .daily-stack .daily-stack > button');
+    check(find('#command-review-actions').textContent.includes('Scout → Miner'), 'Transfer review');
+    click('#command-review-back');
+    click('#banks-dialog [data-close]');
+    click('#session-open');
+    check(find('#daily-body').textContent.includes('of 5 running'), 'Session roster');
+    click('[data-daily-close]');
+    await tick();
     const position = '#desk-rows [data-show-position="Scout"]';
     check(find(position).textContent.includes('My bank') && find(position).textContent.includes('3185, 3436 · Floor 0'), 'Bookmark + coordinates');
     const walker = find('[data-account="Walker"]');
@@ -124,6 +159,7 @@ const checks = String.raw`
     saved.click();
     await tick();
     click('#map-apply');
+    await tick();
     check(find('#command-review').open && find('#desk-review-route').innerText.includes('30 gp'), 'Travel review');
     click('#command-review-back');
     click('#map-close');

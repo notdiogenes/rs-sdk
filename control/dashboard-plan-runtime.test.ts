@@ -746,3 +746,31 @@ test('Run now cancels the checkpoint request, drains the exact child, and relaun
         await run.close();
     }
 }, 22_000);
+
+test('a verified Coal Trucks arrival replaces only the held final activity under its original revision', async () => {
+    const run = fixture();
+    try {
+        run.game.skills = [{ name: 'Mining', baseLevel: 80, level: 80, experience: 2_000_000 }];
+        run.manager.start(bot, parseSteps([{ task: 'pickpocket-men', finish: { type: 'minutes', minutes: 30 } }]));
+        await until(() => run.started.length === 1);
+        const revision = run.manager.get(bot)!.revision;
+        expect(() => run.manager.applyCoalArrival(bot, revision)).toThrow(PlanEditConflict);
+        run.channel.receive({ type: 'fleet-update-supported' });
+        run.settings.safe = true;
+        const command = run.manager.runCommand(bot, AbortSignal.timeout(20_000), async () => {
+            expect(() => run.manager.applyCoalArrival(bot, 'changed')).toThrow(PlanEditConflict);
+            expect(run.manager.get(bot)!.steps[0]?.task).toBe('pickpocket-men');
+            run.manager.applyCoalArrival(bot, revision);
+            expect(() => run.manager.applyCoalArrival(bot, revision)).toThrow(PlanEditConflict);
+        });
+        await until(() => run.messages.length === 1);
+        const id = run.messages[0]!.id;
+        run.channel.receive({ type: 'fleet-update-ready', id });
+        await until(() => run.messages.length === 2);
+        run.channel.receive({ type: 'fleet-update-accepted', id });
+        run.end({ updateId: id });
+        await command;
+        expect(run.started[1]?.task).toBe('mine-coal-bank');
+        expect(run.manager.get(bot)?.steps[0]?.options).toEqual({ miningSite: 'Coal Trucks' });
+    } finally { await run.close(); }
+}, 25_000);

@@ -3,13 +3,14 @@ import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { MAX_BANK_ACTION_QUANTITY } from '../sdk/action-quantity';
 import { maxTileCoordinate, travelBankPresets } from './bank-locations';
+import { coalTrucks } from './mining-routes';
 import { hostedBotName } from './hosted-bot';
 
 export type CommandItem = { item: string; quantity: number; noted: boolean };
-export type TravelCommand = { action: 'travel'; x: number; y: number; bank?: true; level?: number };
+export type TravelCommand = { action: 'travel'; x: number; y: number; bank?: true; level?: number; coalPlanRevision?: string };
 export type BankCommand = { action: 'deposit' | 'withdraw'; items: CommandItem[] };
 export type FleetCommand = TravelCommand | BankCommand |
-    { action: 'trade'; partner: string; items: CommandItem[]; bankRecipientItems?: true; manualRecipient?: true };
+    { action: 'trade'; partner: string; items: CommandItem[]; bankRecipientItems?: true; bankTransfer?: true; manualRecipient?: true };
 export type CommandStep = { command: FleetCommand; waitForBank?: true };
 export type CommandSequence = { id: string; position: number; total: number };
 
@@ -59,14 +60,18 @@ function isTileCoordinate(value: unknown): value is number {
 
 export function parseFleetCommand(value: unknown): FleetCommand | null {
     if (!value || typeof value !== 'object') return null;
-    const { action, items, partner, x, y, bank, level, bankRecipientItems, manualRecipient } = value as Record<string, unknown>;
+    const { action, items, partner, x, y, bank, level, coalPlanRevision, bankTransfer, bankRecipientItems, manualRecipient } = value as Record<string, unknown>;
+    if (coalPlanRevision !== undefined && (action !== 'travel' || bank || level !== 0 ||
+        typeof coalPlanRevision !== 'string' || !coalPlanRevision || coalPlanRevision.length > 100 ||
+        !isTileCoordinate(x) || !isTileCoordinate(y) || Math.max(Math.abs(x - coalTrucks.mine.x), Math.abs(y - coalTrucks.mine.z)) > 20)) return null;
+    if (bankTransfer !== undefined && (action !== 'trade' || typeof bankTransfer !== 'boolean' || (bankTransfer && manualRecipient))) return null;
     if (bankRecipientItems !== undefined && (action !== 'trade' || typeof bankRecipientItems !== 'boolean')) return null;
     if (manualRecipient !== undefined && (action !== 'trade' || typeof manualRecipient !== 'boolean' || (manualRecipient && bankRecipientItems))) return null;
     if (action === 'travel') {
         if (!isTileCoordinate(x) || !isTileCoordinate(y)) return null;
         if (bank !== undefined && (bank !== true || !travelBankPresets.some(tile => tile.x === x && tile.z === y))) return null;
         if (level !== undefined && (!isTileCoordinate(level) || level > 3 || (bank === true && level !== 0))) return null;
-        return { action, x, y, ...(bank && { bank: true }), ...(level !== undefined && { level }) };
+        return { action, x, y, ...(coalPlanRevision && { coalPlanRevision }), ...(bank && { bank: true }), ...(level !== undefined && { level }) };
     }
     if (action !== 'deposit' && action !== 'withdraw' && action !== 'trade') return null;
     if (!Array.isArray(items) || !items.length || items.length > 28) return null;
@@ -81,7 +86,8 @@ export function parseFleetCommand(value: unknown): FleetCommand | null {
     }
     if (action !== 'trade') return { action, items: parsed };
     if (typeof partner !== 'string' || !hostedBotName.test(partner.trim())) return null;
-    return { action, items: parsed, partner: partner.trim(), ...(bankRecipientItems && { bankRecipientItems: true }), ...(manualRecipient && { manualRecipient: true }) };
+    if (bankTransfer && parsed.some(item => item.noted)) return null;
+    return { action, items: parsed, ...(bankTransfer && { bankTransfer: true }), partner: partner.trim(), ...(bankRecipientItems && { bankRecipientItems: true }), ...(manualRecipient && { manualRecipient: true }) };
 }
 
 export function replaceCommandSettings(previous: FleetCommand, command: FleetCommand): FleetCommand {

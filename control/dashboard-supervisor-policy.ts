@@ -66,6 +66,10 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
         },
         commands: {
             supportsTravel: true,
+            supportsDailyCommands: async () => {
+                try { return await call('dailyCommands') === true; }
+                catch { return false; }
+            },
             latest: async bot => {
                 const command = await call('command', bot);
                 return deposits ? deposits.latest(bot, command) : command;

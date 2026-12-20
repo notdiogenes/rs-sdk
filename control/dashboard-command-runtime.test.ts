@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { BotActions } from '../sdk/actions';
 import { BotSDK } from '../sdk';
 import type { BotWorldState } from '../sdk/types';
-import { exactTradeOffer, resolveCommandItems, runFleetTrade, runFleetTravel, tradeCapacityIssue } from './dashboard-command-actions';
+import { exactTradeOffer, resolveCommandItems, runBankTransfer, runFleetTrade, runFleetTravel, tradeCapacityIssue } from './dashboard-command-actions';
 import { dashboardCommands, parseFleetCommand, type CommandSequence, type CommandStep, type FleetCommand } from './dashboard-commands';
 import { deferredDeposits } from './dashboard-deferred-deposits';
 import type { RuntimeCall } from './dashboard-runtime-transport';
@@ -730,4 +730,57 @@ test('trade diagnostics preserve each client view when the partner check times o
     expect(diagnostics).toContainEqual({ actor: sendName, message: expect.stringContaining('tick 104, revision 120, state age 20 ms') });
     expect(diagnostics).toContainEqual({ actor: receiveName, message: expect.stringContaining('Trade check passed. Latest observation for A Bohemian · ready') });
     expect(diagnostics).toContainEqual({ actor: receiveName, message: expect.stringContaining('tick 99, revision 120, state age 800 ms') });
+});
+
+test('daily command settings reject manual, noted and off-site requests', () => {
+    const transfer = { action: 'trade', partner: 'Scout', items: [{ item: '563', quantity: 50 }], bankTransfer: true };
+    expect(parseFleetCommand(transfer)).toMatchObject({ bankTransfer: true });
+    expect(parseFleetCommand({ ...transfer, manualRecipient: true })).toBeNull();
+    expect(parseFleetCommand({ ...transfer, items: [{ ...transfer.items[0], noted: true }] })).toBeNull();
+    const trip = { action: 'travel', level: 0, x: 2599, y: 3491, coalPlanRevision: 'saved' } as const;
+    expect(parseFleetCommand(trip)).toEqual(trip);
+    expect(parseFleetCommand({ ...trip, level: 1 })).toBeNull();
+    expect(parseFleetCommand({ ...trip, x: 3185 })).toBeNull();
+    expect(parseFleetCommand({ ...trip, coalPlanRevision: '' })).toBeNull();
+});
+
+test.each(['success', 'withdraw', 'trade', 'deposit'])('bank transfer verifies each leg · %s', async stop => {
+    const item = { id: 563, name: 'Law rune', slot: 0, count: 50 };
+    const events: string[] = [];
+    function player(name: string, giving: boolean) {
+        const state = { ...tradeObservation, player: { worldX: 3185, worldZ: 3436, level: 0 },
+            bank: { isOpen: false, items: [item] }, interface: { isOpen: false } };
+        const stack = { ...item, count: 7 };
+        return { name, sdk: {
+            getState: () => state, getStateAge: () => 0, findNearbyPlayer: () => ({ distance: 1 }),
+            getInventory: () => [stack], async waitForCondition(ready: (s: typeof state) => boolean) { expect(ready(state)).toBe(true); },
+        }, bot: {
+            async openBank() { state.bank.isOpen = true; return { success: true }; },
+            async closeBank() { state.bank.isOpen = false; return { success: true }; },
+            async withdrawItem(_: unknown, amount: number) {
+                events.push('withdraw ' + amount);
+                if (stop !== 'withdraw') stack.count += amount;
+                return { success: true };
+            },
+            async trade() {
+                events.push(name);
+                if (stop === 'trade') return { success: false, message: 'Declined', reason: 'declined', gave: [], received: [] };
+                stack.count += giving ? -50 : 50;
+                return { success: true, message: 'OK', gave: giving ? [item] : [], received: giving ? [] : [item] };
+            },
+            async depositItem(_: unknown, amount: number) {
+                events.push('deposit ' + amount);
+                if (stop !== 'deposit') stack.count -= amount;
+                return { success: true };
+            },
+        } } as unknown as Parameters<typeof runFleetTrade>[0];
+    }
+    const sender = player('Scout', true), recipient = player('Miner', false);
+    const result = await runBankTransfer(sender, recipient, { action: 'trade', partner: 'Miner', bankTransfer: true,
+        items: [{ item: '563', quantity: 50, noted: false }] }, { notes: new Map(), stackable: new Set([563]) },
+        () => {}, { immediate: true, log() {}, report() {} });
+    expect(events).toEqual(stop === 'withdraw' ? ['withdraw 50'] :
+        ['withdraw 50', 'Scout', 'Miner', ...stop === 'trade' ? [] : ['deposit 50']]);
+    expect(result.status).toBe(stop === 'success' ? 'succeeded' : stop === 'trade' ? 'failed' : 'uncertain');
+    if (stop === 'success') expect(recipient.sdk.getInventory()[0]?.count).toBe(7);
 });
