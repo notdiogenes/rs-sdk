@@ -16,7 +16,7 @@ import { ensureMerlinGear, type MerlinGearOptions } from './merlin-gear';
 import { ensureBatBones, type BatBonesOptions } from './merlin-bones';
 import { adventure } from './adventure';
 import { gatherOre } from './gather-ore';
-import { groundItem, journalText, lootFromNpc, prepareQuestStep, talk, travel, type QuestBankVisit } from './quests/shared';
+import { journalText, lootFromNpc, prepareQuestStep, talk, travel, type QuestBankVisit } from './quests/shared';
 import { questFood } from './quests/quest-combat';
 import { trainCows } from './train-cows';
 import { TaskUpdateAccepted, type TaskCheckpoint } from './update-checkpoint';
@@ -44,7 +44,6 @@ type Options = {
     withdraw?: false | ((items: readonly Withdrawal[], slots: number, any?: boolean, visit?: QuestBankVisit) => Promise<void>);
     beforeTravel?: () => Promise<void>;
     checkpoint?: TaskCheckpoint;
-    pickaxeRoute?: 'castle';
     /** Leave long-running acquisition under controller cancellation and live observations. */
     continuous?: boolean;
     onPickaxe?: (id: number, source: string, count: number) => void;
@@ -365,30 +364,18 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
                 work: () => withdraw(picks.map(pick => request(pick.id, 1)), 1, true,
                     { observeBank: bankState.observeBank }),
             }];
-            const ground: Source = { id: 'pickaxe-spawn', timeout: 90_000, work: async stop => {
+            const ground: Source = { id: 'pickaxe-spawn', work: async stop => {
                 await options.beforeTravel?.();
-                if (options.pickaxeRoute === 'castle') {
-                    // The surface picks are on blocked tiles. The castle landing is walkable.
-                    await travel(ctx, 3229, 3223, 0, 2);
-                    state();
-                    const spawn = (await sdk.scanGroundItems(3)).find(row =>
-                        row.id === bronzePickaxe && row.x === 3229 && row.z === 3223 && row.reachable !== false);
-                    if (!spawn) throw new Error('No pickaxe at the Lumbridge castle landing');
-                    const pickup = await bot.pickupItem(spawn);
-                    if (!carriedMiningPickaxe(state())) throw new Error(pickup.message);
-                    return;
-                }
-                let lastError: unknown;
-                for (const [x, z] of [[2963, 3216], [3081, 3429], [3009, 3342]] as const) {
-                    if (stop()) return;
-                    try {
-                        await groundItem(ctx, /^bronze pickaxe$/i, x, z);
-                    } catch (error) {
-                        state();
-                        lastError = error;
-                    }
-                }
-                if (!stop()) throw lastError;
+                // The three surface spawns are blocked. All callers can use
+                // the same walkable landing on Lumbridge Castle's upper floor.
+                await travel(ctx, 3229, 3223, 0, 2);
+                if (stop()) return;
+                const spawn = (await sdk.scanGroundItems(3)).find(row =>
+                    row.id === bronzePickaxe && row.x === 3229 && row.z === 3223 && row.reachable !== false);
+                if (stop()) return;
+                if (!spawn) throw new Error('No pickaxe at the Lumbridge castle landing');
+                const pickup = await bot.pickupItem(spawn);
+                if (!carriedMiningPickaxe(state())) throw new Error(pickup.message);
             } };
             const purchase: Source = { id: 'bob', requires: [item(coins, 12)], work: () => buy(bronzePickaxe, 3231, 3203, /^Bob$/i, 0) };
             return [...banked, ground, purchase, dwarfDrop(bronzePickaxe, 1)];
@@ -612,7 +599,7 @@ export async function gatherSteelDeficit(ctx: ScriptContext, bars: number, bank:
     if (held) report(held.id, 'carried', 1);
     else {
         const resolver = createSupplyResolver(ctx, {
-            checkpoint, continuous: true, beforeTravel: leaveBank, pickaxeRoute: 'castle', onPickaxe: report,
+            checkpoint, continuous: true, beforeTravel: leaveBank, onPickaxe: report,
             withdraw: (items, slots, any, visit) => prepareQuestStep(ctx, {
                 ...visit, bank: 'nearest', keep: /.*/, slots, withdrawAny: any, withdraw: items,
             }),

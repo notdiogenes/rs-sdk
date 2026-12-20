@@ -25,6 +25,16 @@ def run(case):
                   'inventory': [{'id': 1265, 'count': 1}]}
         script = 'control/tasks/mine-resources.ts'
         env = {'RS_ACTIVITY': 'mine-copper-bank', 'RS_ACTIVITY_BANK_TARGET': '1'}
+    elif case == 'tool-loss':
+        config = {'position': {'x': 3253, 'z': 3420, 'level': 0}, 'skills': {'Mining': 1},
+                  'inventory': [{'id': 1267, 'count': 1}], 'bank': [{'id': 1265, 'count': 1}]}
+        script = HERE / 'mining-loss.ts'
+        env = {}
+    elif case == 'fresh-mining':
+        config = {'position': {'x': 3222, 'z': 3218, 'level': 0}, 'skills': {'Mining': 1},
+                  'inventory': [], 'bank': []}
+        script = 'control/tasks/mine-resources.ts'
+        env = {'RS_ACTIVITY': 'mine-copper-bank', 'RS_ACTIVITY_BANK_TARGET': '3'}
     elif case == 'steel':
         config = seed_config({'fixture': {'start': 'bank', 'product': 'steel',
                               'skills': {'Mining': 14}, 'bank': {1265: 1, 453: 2}}})
@@ -46,6 +56,7 @@ def run(case):
                 'No successful completion in the controller audit')
         furnace = [e['action'] for e in trace if e.get('name') == 'falador-furnace' and e['kind'] == 'intent']
         providers = [e['work']['task'] for e in trace if e.get('name') == 'production-prerequisite']
+        game_life = game.state()['player']['lifeId']
         reloaded = game.reload()
         bag, worn, bank = saved(directory / 'checkpoint.sav')
         result = {'case': case, 'version': game.version, 'bag': bag, 'worn': worn, 'bank': bank,
@@ -56,6 +67,19 @@ def run(case):
         if case == 'mining':
             require(any(s['name'] == 'Mining' and s['baseLevel'] > 1 for s in result['after']), 'No Mining level gain')
             require(bank[436] == 1 and bag[1265] == 1, 'Expected banked copper and a retained bronze pickaxe')
+        elif case == 'tool-loss':
+            sequence = ['probe-dropped-pickaxe', 'mining-pickaxe-lost', 'mining-pickaxe-replaced']
+            require([e['name'] for e in trace if e.get('name') in sequence] == sequence, 'Missing tool recovery')
+            require(bank[436] == 2 and bag[1265] == 1 and not bag[1267], 'Lost the partial haul or spare')
+            require(initial['player']['lifeId'] == game_life, 'Recovery crossed lives')
+        elif case == 'fresh-mining':
+            require(not initial['inventory'] and not any(i['id'] == 1265 for i in initial['equipment']),
+                    'Unexpected starting supplies')
+            require(any(s['name'] == 'Mining' and s['baseLevel'] >= 10 for s in result['after']),
+                    'Mining 10 was not saved')
+            require(bank[436] == 3 and bag[1265] == 1, 'Expected three copper ore and a retained pickaxe')
+            require(any(e.get('name') == 'requirement-source' and e.get('source') == 'pickaxe-spawn'
+                        for e in trace), 'Did not select the shared pickaxe spawn')
         elif case == 'steel':
             require(providers == ['mine-copper-bank'] and furnace == ['steel'], 'Unexpected steel route')
             require(any(s['name'] == 'Mining' and s['baseLevel'] >= 15 for s in result['after']),

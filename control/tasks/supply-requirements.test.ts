@@ -50,7 +50,8 @@ function fixture(initial: readonly [number, number][], bank: readonly [number, n
                 }
                 return [{ id: 2781, ...here }];
             },
-            scanGroundItems: async () => drop === undefined ? [] : [{ id: drop, name: 'Bronze bar' }],
+            scanGroundItems: async () => drop === undefined ? [] :
+                [{ id: drop, name: drop === pickaxe ? 'Bronze pickaxe' : 'Bronze bar', x: 3229, z: 3223, reachable: true }],
         },
         bot: {
             travelTo: async (tile: { x: number; z: number; level: number }) => {
@@ -202,6 +203,18 @@ test('purchases several bars without reopening the shop', async () => {
         'open shop', 'buy bar', 'buy bar', 'buy bar', 'close shop',
     ]);
     expect(f.items.get(bronze)).toBe(3);
+});
+
+test('the shared pickaxe provider checks the bank before using the castle landing', async () => {
+    const spare = fixture([], [[pickaxe, 1]]);
+    expect(await ensureMiningPickaxe(spare.ctx, spare.options)).toBe(pickaxe);
+    expect(spare.actions).toEqual(['open bank', 'bank 1267: 0', 'bank 1265: 1']);
+
+    const fresh = fixture([]);
+    fresh.setDrop(pickaxe);
+    expect(await ensureMiningPickaxe(fresh.ctx, fresh.options)).toBe(pickaxe);
+    expect(fresh.actions.slice(-2)).toEqual(['travel 3229,3223', 'pickup 1265']);
+    expect(fresh.ctx.sdk.getState()!.player!.level).toBe(2);
 });
 
 test('accepts an eligible pickaxe and propagates parent cancellation before doing work', async () => {

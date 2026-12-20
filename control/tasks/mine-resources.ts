@@ -257,20 +257,27 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
     const bestEligible = availablePickaxes(bag)[0]!;
     const keep = (item: InventoryItem) => item.id === bestEligible || canEat(item);
     let pickaxe = bestEligible;
-    if (bankTarget !== undefined || bag.bank.isOpen || !carriesPickaxe(bag, bestEligible) || bag.inventory.some(item => !keep(item))) {
+    async function restockPickaxe() {
         await openSetupBank();
         const preferred = bestPickaxe(current());
         await bankItems(item => item.id === preferred || canEat(item), 'Banking carried items before mining');
-        if (checkStock()) {
+        if (checkStock() || trained()) {
             await closeBank();
             completeTask();
-            return;
+            return true;
         }
         if (preferred !== undefined) pickaxe = await readyPickaxe(preferred);
         await closeBank();
-        if (preferred === undefined) pickaxe = await ensureMiningPickaxe({ bot, sdk }, { withdraw: false, checkpoint });
+        if (preferred === undefined) {
+            pickaxe = await ensureMiningPickaxe({ bot, sdk }, { withdraw: false, continuous: true, checkpoint });
+        }
+        if (!hasPick(current())) throw new MiningSuppliesError(`The game did not confirm possession of ${pickaxeName}.`);
+        return false;
     }
-    if (!hasPick(current())) throw new Error(`The game did not confirm possession of ${pickaxeName}.`);
+
+    if (bankTarget !== undefined || bag.bank.isOpen || !carriesPickaxe(bag, bestEligible) || bag.inventory.some(item => !keep(item))) {
+        if (await restockPickaxe()) return;
+    }
     auditEvent('milestone', 'mining-pickaxe-ready', { id: pickaxe, level });
     await checkpoint?.();
 
@@ -373,7 +380,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
             complete = checkStock();
             if (!complete) {
                 const preferred = bestPickaxe(current());
-                if (preferred !== pickaxe) {
+                if (preferred !== undefined && preferred !== pickaxe) {
                     pickaxe = await readyPickaxe(preferred);
                     await bankItems(item => item.id === pickaxe || !availablePickaxes(current()).includes(item.id),
                         'Banking the previous pickaxe');
@@ -449,7 +456,14 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
                 let waiting = false;
                 while (true) {
                     const state = current();
-                    if (!hasPick(state)) throw new Error('No usable pickaxe is still available.');
+                    if (!hasPick(state)) {
+                        auditEvent('setback', 'mining-pickaxe-lost', { id: pickaxe, site: site.mine.name });
+                        if (await restockPickaxe()) return;
+                        auditEvent('milestone', 'mining-pickaxe-replaced', { id: pickaxe, site: site.mine.name });
+                        await checkpoint?.();
+                        await travel(site);
+                        continue;
+                    }
                     if (state.player!.hp <= Math.max(8, Math.floor(state.player!.maxHp / 3))) {
                         const food = state.inventory.find(canEat);
                         if (!food) throw new MiningSuppliesError('Low HP and no food in the backpack.');

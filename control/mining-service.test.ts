@@ -400,10 +400,11 @@ for (const scenario of ['bank', 'power', 'stock-target'] as const) {
 }
 
 test.each([
-    ['iron', 61, 1275, 'Rune pickaxe', 440, 2092],
-    ['copper', 1, 1265, 'Bronze pickaxe', 436, 2090],
-] as const)('%s mining rechecks exhausted sites and reaches its bank target on a later pass',
-async (resource, level, pick, name, id, rockId) => {
+    ['iron', 61, 1275, 'Rune pickaxe', 440, 2092, false],
+    ['copper', 1, 1265, 'Bronze pickaxe', 436, 2090, false],
+    ['copper', 1, 1265, 'Bronze pickaxe', 436, 2090, true],
+] as const)('%s mining rechecks exhausted sites and reaches its bank target on a later pass (case %#)',
+async (resource, level, pick, name, id, rockId, losePick) => {
     const sites = rankMiningSites(resource, 'bank', miningBanks.west, level);
     const firstMine = sites[0]!.mine;
     const ore = { id, name: `${resource} ore`, slot: 0, count: 1, optionsWithIndex: [] };
@@ -465,7 +466,11 @@ async (resource, level, pick, name, id, rockId) => {
         },
     } as unknown as ScriptContext;
 
-    await mineResources(context, `mine-${resource}-bank`, 1);
+    // Banking the final ore already completes the goal, even if the tool was lost.
+    await mineResources(context, `mine-${resource}-bank`, 1, async () => {
+        if (losePick && state.inventory.some(item => item.id === id)) state.equipment = [];
+    });
+    expect(state.equipment).toHaveLength(losePick ? 0 : 1);
 
     const sweep = sites.map(({ mine: { x, z } }) => ({ x, z }));
     expect(blockedWalks.length).toBe(sweep.length * 3);
