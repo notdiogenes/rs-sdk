@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { countItems } from '../../../../sdk/action-quantity';
 import { auditEvent, auditState } from '../../../../sdk/audit-trace';
-import type { TradeItem } from '../../../../sdk/types';
+import { exactTradeOffer } from '../../../../sdk/trade-helpers';
 import type { QuestContext } from '../shared';
 import { canonicalPlayer, inView, type PartnerRead, type PartnerState, type Rendezvous, partnerLink } from './gang-partner-sync';
 import { observeHeroesTick } from './quest-credit';
@@ -13,7 +13,6 @@ export const trades = {
     'share-candle': { id: 1577, before: 2, after: 1, journal: 12, peer: 'receive-candle', next: 'black-arm-return' },
 } as const;
 
-const exact = (items: TradeItem[], id: number) => items.length === 1 && items[0]?.id === id && items[0].count === 1;
 export const amount = (s: PartnerState, id: number) => countItems(s.inventory, id);
 // Adjacent pathable tiles outside the mansion and restaurant on m43_49.
 export const tradeMeeting = (give: boolean) => ({ x: give ? 2784 : 2785, z: 3185, level: 0 });
@@ -66,7 +65,7 @@ export async function tradeHeroesItem(ctx: QuestContext, current: PartnerRead, s
             }
             const ours = give ? t.myOffer : t.theirOffer;
             const theirs = give ? t.theirOffer : t.myOffer;
-            const valid = exact(ours, id) && !theirs.length;
+            const valid = exactTradeOffer(ours, [{ id, count: 1 }]) && !theirs.length;
             const identity = !!t.partner && canonicalPlayer(t.partner) === link.partner;
             const changed = theirs.length > 0 || (!valid && (acceptedOffer || !!ours.length || t.screen === 'confirm'));
             // trade.rs2 moves both offers before closing tradeconfirm. Lite

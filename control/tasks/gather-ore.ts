@@ -5,6 +5,7 @@ import { miningResources } from '../mining-routes';
 import { questPhase, travel } from './quests/shared';
 
 const deposits = {
+    limestone: { name: 'Limestone', id: 3211, rocks: [4027, 4028, 4029], sites: [[3372, 3499]] },
     clay: { name: 'Clay', id: 434, rocks: miningResources.clay.rocks, sites: [[2986, 3239], [3178, 3371], [2939, 3286]] },
     copper: { name: 'Copper ore', id: 436, rocks: miningResources.copper.rocks, sites: [[2978, 3246], [3285, 3365], [3298, 3316]] },
     tin: { name: 'Tin ore', id: 438, rocks: miningResources.tin.rocks, sites: [[2984, 3237], [3285, 3365], [3174, 3365]] },

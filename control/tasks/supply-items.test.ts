@@ -364,3 +364,22 @@ test('only newly acquired bars count toward a registered deficit', async () => {
         make.mockRestore();
     }
 });
+
+test('the acquisition caller keeps parent reserves and shares one retained tool', async () => {
+    const { ctx, state } = fixture();
+    const budget = [{ ...coinRequirement(1), use: 'consume' }, { ...coinRequirement(3), use: 'reserve' }] as const;
+    state.inventory = [stack(995, 2), stack(mould)];
+    state.bank.items = [stack(995, 2)];
+    const goals = [need(mould), ...budget, need(mould)];
+    let transfers = 0;
+    Object.assign(ctx.bot, { withdrawItem: async (_: unknown, quantity: number) => {
+        expect(quantity).toBe(2);
+        transfers++;
+        state.bank.items = [];
+        state.inventory[0]!.count = 4;
+        return { success: true };
+    } });
+    expect(await advanceItemRequirements(ctx, goals)).toBe('recheck');
+    expect(await advanceItemRequirements(ctx, goals)).toBe('satisfied');
+    expect(transfers).toBe(1);
+});

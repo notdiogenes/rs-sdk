@@ -147,6 +147,15 @@ export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit
             if (quantity > 0) {
                 const stock = row.count;
                 const bought = await bot.buyFromShop(row, quantity);
+                // The shop and inventory can publish different halves of the
+                // receipt on successive frames. A debit alone must never send
+                // the resolver to a second merchant.
+                const incomplete = () => (count(itemId) > before) !== (count(995) < coins);
+                if (incomplete() && sdk.waitForCondition) {
+                    await sdk.waitForCondition(s => !s.inGame || !s.player || s.player.lifeId !== life ||
+                        s.player.isDead || (countItems(s.inventory, itemId) > before && countItems(s.inventory, 995) < coins));
+                    current();
+                }
                 const acquired = count(itemId) - before;
                 const coinsSpent = coins - count(995);
                 const receipt = { requested, quantity, acquired, coinsSpent, stock, price, message: bought.message };

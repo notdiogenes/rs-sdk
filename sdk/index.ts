@@ -1,3 +1,4 @@
+export { exactTradeOffer } from './trade-helpers';
 export { combineClaims, evaluateObjective, type Objective, type ObjectiveObservations, type StockClaim } from './objectives';
 export { planQuestPoints, type QuestSource, type RoutePolicy, type RouteCost } from './quest-route';
 export { planBronzeLoad, bronzeBar, bronzeOres, type BronzeMode } from './bronze';

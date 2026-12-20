@@ -1,8 +1,8 @@
-import { itemCount, type ItemRequirement } from './item-requirements';
+import { combineClaims, itemCount, type StockClaim } from './item-requirements';
 import { carriedMiningPickaxe } from './mining-tools';
 import type { BotWorldState } from './types';
 
-export type StockClaim = ItemRequirement & { use?: 'consume' | 'retain' | 'reserve' };
+export { combineClaims, type StockClaim } from './item-requirements';
 export type ObjectiveLeaf =
     | { type: 'level'; skill: string; level: number }
     | { type: 'quest'; journal: number; stage?: string }
@@ -22,24 +22,6 @@ export type ObjectiveResult = {
     status: 'satisfied' | 'missing' | 'unknown';
     unmet: ObjectiveLeaf[];
 };
-
-/** One reusable tool may be shared. Consumables and protected allocations
- * each need distinct units. Combine claims before selecting a provider. */
-export function combineClaims(claims: readonly StockClaim[]): ItemRequirement[] {
-    const groups = new Map<number, { location: ItemRequirement['location']; spent: number; kept: number }>();
-    for (const { itemId, quantity, location, use = 'retain' } of claims) {
-        if (!Number.isSafeInteger(quantity) || quantity <= 0 || !Number.isSafeInteger(itemId) || itemId < 0) {
-            throw new RangeError('Expected a valid item and a positive claim.');
-        }
-        const group = groups.get(itemId) ?? { location, spent: 0, kept: 0 };
-        if (group.location !== location) throw new Error('Split storage claims for item ' + itemId + ' require separate handoffs.');
-        if (use === 'retain') group.kept = Math.max(group.kept, quantity);
-        else group.spent += quantity;
-        if (!Number.isSafeInteger(group.kept + group.spent)) throw new RangeError('Combined quantity exceeds the safe range.');
-        groups.set(itemId, group);
-    }
-    return [...groups].map(([itemId, g]) => ({ itemId, quantity: g.spent + g.kept, location: g.location }));
-}
 
 function observed(goal: ObjectiveLeaf, state: BotWorldState, facts: ObjectiveObservations): boolean | undefined {
     switch (goal.type) {

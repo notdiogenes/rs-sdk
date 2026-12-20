@@ -9,7 +9,27 @@ export type ItemRequirement = {
     location: 'available' | 'bank' | 'inventory';
 };
 
-export type SupplyGoal = ItemRequirement | { tool: 'pickaxe' };
+export type StockClaim = ItemRequirement & { use?: 'consume' | 'retain' | 'reserve' };
+
+/** One reusable tool may be shared. Consumables and protected allocations
+ * each need distinct units. Combine claims before selecting a provider. */
+export function combineClaims(claims: readonly StockClaim[]): ItemRequirement[] {
+    const groups = new Map<number, { location: ItemRequirement['location']; spent: number; kept: number }>();
+    for (const { itemId, quantity, location, use = 'retain' } of claims) {
+        if (!Number.isSafeInteger(quantity) || quantity <= 0 || !Number.isSafeInteger(itemId) || itemId < 0) {
+            throw new RangeError('An item goal needs a valid item ID and positive quantity.');
+        }
+        const group = groups.get(itemId) ?? { location, spent: 0, kept: 0 };
+        if (group.location !== location) throw new Error('Split storage claims for item ' + itemId + ' require separate handoffs.');
+        if (use === 'retain') group.kept = Math.max(group.kept, quantity);
+        else group.spent += quantity;
+        if (!Number.isSafeInteger(group.kept + group.spent)) throw new RangeError('Combined quantity exceeds the safe range.');
+        groups.set(itemId, group);
+    }
+    return [...groups].map(([itemId, g]) => ({ itemId, quantity: g.spent + g.kept, location: g.location }));
+}
+
+export type SupplyGoal = StockClaim | { tool: 'pickaxe' };
 export const coins = 995;
 export function coinRequirement(target: number): ItemRequirement {
     return { itemId: coins, quantity: target, location: 'inventory' };
@@ -70,7 +90,9 @@ export function itemCount(items: readonly Stack[], itemId: number) {
  * one trip. After each action the caller must inspect the original goals again. */
 export function resolveItemRequirements(goals: readonly SupplyGoal[], state: ItemState): ItemPlan {
     const ores: (ItemDeficit & { ore: Ore })[] = [];
-    const seen = new Set<number>();
+    // Preserve tool priority and coalesce claims before making any transfer.
+    const grouped = new Map(combineClaims(goals.filter((goal): goal is StockClaim => !('tool' in goal)))
+        .map(claim => [claim.itemId, claim]));
     for (const goal of goals) {
         if ('tool' in goal) {
             if (!state.skills || !state.equipment) throw new Error('Waiting for skills and equipment before choosing a pickaxe.');
@@ -82,12 +104,10 @@ export function resolveItemRequirements(goals: readonly SupplyGoal[], state: Ite
             }
             return { step: 'acquire', provider: 'pickaxe', deficits: [], prerequisites: [] };
         }
-        const { itemId, quantity, location } = goal;
-        if (!Number.isSafeInteger(itemId) || itemId < 0 || !Number.isSafeInteger(quantity) || quantity < 1) {
-            throw new RangeError('An item goal needs a valid item ID and positive quantity.');
-        }
-        if (seen.has(itemId)) throw new Error(`Combine duplicate goals for item ${itemId} before resolving.`);
-        seen.add(itemId);
+        const claim = grouped.get(goal.itemId);
+        if (!claim) continue;
+        grouped.delete(goal.itemId);
+        const { itemId, quantity, location } = claim;
         const carried = itemCount(state.inventory, itemId);
         if (location !== 'bank' && carried >= quantity) continue;
         if (!state.bank?.isOpen) return { step: 'inspect-bank' };

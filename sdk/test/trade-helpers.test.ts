@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { countInventoryById, countMatching, diffInventories, missingFromOffer, offerSatisfies, shortfall } from '../trade-helpers';
+import { exactTradeOffer, countInventoryById, countMatching, diffInventories, missingFromOffer, offerSatisfies, shortfall } from '../trade-helpers';
 import type { TradeItem } from '../types';
 
 const offer = (...items: Array<[string, number]>): TradeItem[] =>
@@ -88,4 +88,16 @@ describe('shortfall', () => {
         expect(shortfall([it(995, 'Coins', 250)], [it(995, 'Coins', 250)])).toEqual([]);
         expect(shortfall([], [it(995, 'Coins', 5)])).toEqual([]);
     });
+});
+
+test('exact quest trades reject extras, missing halves, malformed counts and unwanted counteroffers', () => {
+    const bow = { id: 767, count: 1 }, half = { id: 763, count: 1 };
+    const wanted = [{ ...bow, count: 2 }, half];
+    expect(exactTradeOffer([bow, half, bow], wanted)).toBe(true);
+    expect(exactTradeOffer([bow, bow], wanted)).toBe(false);
+    expect(exactTradeOffer([...wanted, bow], wanted)).toBe(false);
+    expect(exactTradeOffer([...wanted, { id: 995, count: 1 }], wanted)).toBe(false);
+    expect(exactTradeOffer([{ ...bow, count: -1 }, { ...bow, count: 3 }, half], wanted)).toBe(false);
+    expect(exactTradeOffer([half], [])).toBe(false);
+    expect(exactTradeOffer([], [])).toBe(true);
 });
