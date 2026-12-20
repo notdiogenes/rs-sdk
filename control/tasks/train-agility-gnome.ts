@@ -3,7 +3,7 @@ import { runScript, type ScriptContext } from '../../sdk/runner';
 import { gnomeAgilityObstacle, gnomeCourse, type CourseStep } from '../gnome-agility-course';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { enterGnomeStronghold, leaveGnomeStronghold } from './gnome-stronghold';
-import { withTaskUpdateCheckpoints } from './update-checkpoint';
+import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
 // The east pipe has its own server-side occupancy check.
 const alternatePipe: Pick<CourseStep, 'approach' | 'locations'> = {
@@ -60,12 +60,9 @@ async function attemptObstacle({ bot, sdk }: ScriptContext, step: CourseStep, ro
     return !!landed && gained > 0;
 }
 
-reportTaskActivity('Connect to the game for Gnome Stronghold Agility');
-const result = await runScript(withTaskUpdateCheckpoints(async (ctx, checkpoint) => {
+export async function trainAgility(ctx: ScriptContext, targetLevel: number, checkpoint?: TaskCheckpoint) {
     const { sdk, bot } = ctx;
     await sdk.waitForReady();
-    // The plan manager handles its own configured level target.
-    const targetLevel = process.env.RS_PLANNED === '1' ? Infinity : 15;
     const start = sdk.getState()?.player;
     if ((sdk.getSkill('Agility')?.baseLevel ?? 0) < targetLevel && start?.level === 0) {
         reportTaskActivity('Travel to the Gnome Stronghold');
@@ -98,5 +95,11 @@ const result = await runScript(withTaskUpdateCheckpoints(async (ctx, checkpoint)
     reportTaskActivity('Leave Gnome Stronghold after the final lap');
     await leaveGnomeStronghold(ctx);
     auditEvent('milestone', 'gnome-agility-target-reached', { level: sdk.getSkill('Agility')?.baseLevel, targetLevel });
-}), { printState: false });
-if (!result.success) process.exitCode = 1;
+}
+
+if (import.meta.main) {
+    reportTaskActivity('Connect to the game for Gnome Stronghold Agility');
+    const level = process.env.RS_PLANNED === '1' ? Infinity : 15;
+    const result = await runScript(withTaskUpdateCheckpoints((ctx, checkpoint) => trainAgility(ctx, level, checkpoint)), { printState: false });
+    if (!result.success) process.exitCode = 1;
+}

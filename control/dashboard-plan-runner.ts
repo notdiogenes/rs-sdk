@@ -703,6 +703,8 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     signal.throwIfAborted();
                     await Bun.sleep(interval);
                     signal.throwIfAborted();
+                    // Some backends refresh a shared state object in place.
+                    const previousTick = state.tick;
                     const snapshot = await backend.observe().catch(() => null);
                     signal.throwIfAborted();
                     const now = Date.now();
@@ -748,7 +750,6 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                         continue;
                     }
                     if (reportedStateLoss) backend.recordStateRecovery?.(now - lastLive);
-                    const previousTick = state.tick;
                     state = snapshot;
                     lastLive = now;
                     if (revised !== step) {
@@ -823,7 +824,10 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                         if (now - missingFinishSince > 20_000) throw error;
                     }
                     const exit = status.lastTask;
-                    if (done && safe && (done.condition.type !== 'complete' || successfulExit(work, status, runId))) {
+                    // A Slayer level can arrive mid-fight. Let the assignment controller
+                    // retreat, turn off protection and return to the bank before yielding.
+                    const requiresExit = work.task === 'train-slayer' || done?.condition.type === 'complete';
+                    if (done && safe && (!requiresExit || successfulExit(work, status, runId))) {
                         if (work.inserted && plan.resolution) {
                             if (!work.pointRoute) confirmRequirement(plan.resolution, work.task, state);
                             save(plan);

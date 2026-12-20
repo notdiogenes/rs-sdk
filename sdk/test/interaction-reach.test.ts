@@ -97,3 +97,31 @@ test('a wall blocks the shot between two adjacent walkable tiles', () => {
     expect(solveToolkitRoute({ id: 2, from, to, opts: { npcSize: 1, npcRange: 10 } }).npcStand).toBeUndefined();
     expect(solveToolkitRoute({ id: 3, from, to, opts: { npcSize: 1 } }).npcStand).not.toEqual(from);
 }, 30000);
+
+test('arrival during NPC planning discards the stale stand and sends one interaction', async () => {
+    const { sdk, route, state, sent, walk } = fixture();
+    route.mockImplementationOnce(async () => {
+        state.player!.worldZ++;
+        return { id: 1, plan: null, npcStand: here };
+    });
+    expect((await sdk.sendInteractNpc(3)).success).toBeTrue();
+    expect(route.mock.calls[1]![0]).toEqual({ ...here, z: here.z + 1 });
+    expect(walk).toHaveBeenCalledTimes(1);
+    expect(walk).toHaveBeenCalledWith(stand.x, stand.z, 0);
+    expect(sent.map(a => a.type)).toEqual(['interactNpc']);
+});
+
+test.each(['death', 'replacement', 'floor'] as const)('arrival cannot retarget after %s during planning', async mode => {
+    const { sdk, route, state, npc, sent, walk } = fixture();
+    route.mockImplementationOnce(async () => {
+        state.player!.worldZ++;
+        if (mode === 'death') state.player!.lifeId++;
+        if (mode === 'replacement') npc.id++;
+        if (mode === 'floor') state.player!.level++;
+        return { id: 1, plan: null, npcStand: here };
+    });
+    expect((await sdk.sendInteractNpc(3)).success).toBeFalse();
+    expect(route).toHaveBeenCalledTimes(1);
+    expect(walk).not.toHaveBeenCalled();
+    expect(sent).toHaveLength(0);
+});

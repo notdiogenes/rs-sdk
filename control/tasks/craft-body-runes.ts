@@ -1,15 +1,14 @@
 import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
+import { runeEssence as essenceId, strikeRunes, type StrikeRune } from '../../sdk/strike-runes';
 import type { ScriptContext } from '../../sdk/runner';
 import type { BotWorldState, NearbyLoc } from '../../sdk/types';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { restockRunecraftSupply } from './runecrafting-supplies';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
-const essenceId = 1436;
 const bank = { x: 3185, z: 3436 };
 const airBank = { x: 3092, z: 3243 };
 const bodyLevel = 20;
-const goal = 99;
 const backpackSize = 28;
 // The client publishes integer XP. The hosted curve reaches level 20 at 3,105 XP.
 const level20Xp = 3105;
@@ -17,8 +16,12 @@ const airXp = 5;
 
 // runecraft.dbrow and loc.pack use 64-tile map squares and concrete location IDs.
 const air = {
-    name: 'Air', rune: 556, talisman: 1438, ruins: 2452, altar: 2478, portal: 2465,
+    name: 'Air', ...strikeRunes.air, ruins: 2452, altar: 2478, portal: 2465,
     outside: { x: 2985, z: 3292 }, square: { x: 44, z: 75 },
+};
+const mind = {
+    name: 'Mind', ...strikeRunes.mind, ruins: 2453, altar: 2479, portal: 2466,
+    outside: { x: 2982, z: 3514 }, square: { x: 43, z: 75 },
 };
 const body = {
     name: 'Body', rune: 559, talisman: 1446, ruins: 2457, altar: 2483, portal: 2470,
@@ -47,7 +50,23 @@ function inTemple(state: BotWorldState, rune: Rune) {
         && Math.floor(p.worldZ / 64) === rune.square.z;
 }
 
-export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckpoint) {
+export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckpoint, goal = 99) {
+    return craftRunes(ctx, checkpoint, goal);
+}
+
+/** A supply caller loads only the essence to bind and keeps the output after exiting. */
+export async function craftRuneBatch(ctx: ScriptContext, kind: StrikeRune, checkpoint?: TaskCheckpoint) {
+    return craftRunes(ctx, checkpoint, kind === 'air' ? air : mind);
+}
+
+/** A resumed Magic goal may already own the output while still inside an altar. */
+export async function leaveStrikeTemple(ctx: ScriptContext) {
+    const state = ctx.sdk.getState();
+    if (state && (inTemple(state, air) || inTemple(state, mind))) await craftRunes(ctx, undefined, 'exit');
+}
+
+async function craftRunes(ctx: ScriptContext, checkpoint: TaskCheckpoint | undefined, request: number | Rune | 'exit') {
+    const batch = typeof request === 'object' ? request : undefined;
     const { bot, sdk } = ctx;
     reportTaskActivity('Preparing to craft runes');
     const current = () => {
@@ -193,12 +212,17 @@ export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckp
         return true;
     }
 
+    let clearedMindWarning = false;
     for (;;) {
         const state = current();
         const level = runecraft(state).baseLevel;
-        const rune = level < bodyLevel ? air : body;
-        const temple = [air, body].find(candidate => inTemple(state, candidate));
-        if (level >= goal) {
+        const rune = batch ?? (level < bodyLevel ? air : body);
+        const temple = [air, mind, body].find(candidate => inTemple(state, candidate));
+        if (request === 'exit') {
+            if (temple) await exit(temple);
+            return;
+        }
+        if (typeof request === 'number' && level >= request) {
             if (temple) await exit(temple);
             if ([air, body].some(product => count(current().inventory, product.rune))) {
                 try {
@@ -211,12 +235,15 @@ export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckp
             return;
         }
         const essence = count(state.inventory, essenceId);
-        if (temple && (temple !== rune || !essence || (rune === air && essence > airNeeded(state)))) {
+        const surplus = !batch && rune === air && essence > airNeeded(state);
+        if (batch && (!essence || (!temple && !count(state.inventory, rune.talisman)) || (rune === mind && level < 2)))
+            throw new Error(`Missing ${rune.name} runecrafting supplies or level.`);
+        if (temple && (temple !== rune || !essence || surplus)) {
             await exit(temple);
             continue;
         }
         if (!temple) {
-            if (!essence || !count(state.inventory, rune.talisman) || (rune === air && essence > airNeeded(state))) {
+            if (!essence || !count(state.inventory, rune.talisman) || surplus) {
                 if (!await restock(rune)) {
                     return;
                 }
@@ -232,7 +259,19 @@ export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckp
             // This SDK helper observes general action feedback. The map-square change confirms entry.
             const entered = await bot.useItemOnLoc(talisman, ruins, { timeout: 5500 });
             auditEvent('action', 'use-runecraft-talisman', { rune: rune.name, id: ruins.id, success: entered.success, message: entered.message });
-            await observe(`${rune.name} temple entry`, next => inTemple(next, rune));
+            // The first approach to the Mind ruins can queue a warning that stops
+            // the talisman action. Only retry after observing and closing that modal.
+            const entry = await observe(`${rune.name} temple entry`, next =>
+                inTemple(next, rune) || (rune === mind && next.modalInterface === 1908));
+            if (!inTemple(entry, rune)) {
+                if (clearedMindWarning || !near(current(), mind.outside, 6))
+                    throw new Error('Mind temple entry interrupted by the Wilderness warning.');
+                clearedMindWarning = true;
+                auditEvent('setback', 'mind-ruins-warning', { state: auditFrame(entry) });
+                if (current().modalInterface === 1908) await sdk.sendCloseModal();
+                await observe('Mind ruins warning closed', next => next.modalInterface !== 1908);
+                continue;
+            }
         }
         phase('runecraft-craft', rune);
         reportTaskActivity(`Crafting ${rune.name} runes at the ${rune.name} altar`);
@@ -258,6 +297,11 @@ export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckp
         });
         // All rune altars award runes and XP before the four-tick action delay clears.
         await sdk.waitForTicks(4);
+        if (batch) {
+            await bot.dismissBlockingUI();
+            await exit(batch);
+            return;
+        }
     }
 }
 

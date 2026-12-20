@@ -11,7 +11,8 @@ import { defaultBlockedRangedAmmo, rangedAmmoChoices } from './ranged-training-a
 import { bankStockFinishRule, supplyFinishRules, type SupplyFinish } from './dashboard-supply-finish';
 import type { bankLocations } from './bank-locations';
 
-export const trainingSkills = ['Hitpoints', 'Thieving', 'Attack', 'Strength', 'Defence', 'Ranged', 'Runecraft', 'Mining', 'Fishing', 'Cooking', 'Agility', 'Fletching', 'Smithing', 'Woodcutting', 'Crafting'] as const;
+export const trainingSkills = ['Hitpoints', 'Thieving', 'Attack', 'Strength', 'Defence', 'Ranged', 'Runecraft', 'Mining', 'Fishing', 'Cooking', 'Agility', 'Fletching', 'Smithing', 'Woodcutting', 'Crafting',
+    'Prayer', 'Magic', 'Firemaking', 'Herblore', 'Slayer'] as const;
 export type TrainingSkill = typeof trainingSkills[number];
 export type FinishCondition =
     | (MeleeLevels & { style?: MeleeStylePreference })
@@ -41,7 +42,7 @@ export const finishContract = {
 export type Finish = FinishCondition & { version?: typeof finishContract.version; anyOf?: FinishCondition[] };
 
 export type Requirement = ActivityRequirement<TrainingSkill>;
-export type PrerequisiteProvider = 'mining' | 'smithing' | 'dwarf-cannon';
+export type PrerequisiteProvider = 'mining' | 'smithing' | 'dwarf-cannon' | 'druidic-ritual' | 'rune-mysteries' | 'skill';
 
 type CheckboxOption = 'banking' | 'finishOnEssenceExhausted' | 'arravBlackArm' | 'rangedTraining' | 'tickManipulation';
 type ActivityOption = { id: CheckboxOption; type: 'checkbox'; label: string }
@@ -52,6 +53,7 @@ type ActivityOption = { id: CheckboxOption; type: 'checkbox'; label: string }
         choices: readonly { value: string; label: string }[]; defaults: readonly string[] };
 export type ActivityOptions = Partial<Record<CheckboxOption, true>> & {
     /** Derived for an inserted trainer only. Never read from saved user settings. */
+    trainingLevel?: number;
     smithingGoal?: { level: number; reserveIron: number };
     arravPartner?: string; meleeStyle?: MeleeStylePreference; miningSite?: string; blockedRangedAmmo?: string[]; allowedRangedAmmo?: string[];
 };
@@ -76,7 +78,7 @@ const meleeStyleOption = { id: 'meleeStyle', type: 'choice', label: 'Melee style
 
 type Activity = ActivitySettingsContract & {
     label: string;
-    category: 'Quests' | 'Combat' | 'Thieving' | 'Runecraft' | 'Mining' | 'Fishing' | 'Smithing' | 'Agility' | 'Woodcutting' | 'Crafting' | 'Fletching' | 'Setup' | 'Legacy';
+    category: 'Quests' | 'Combat' | 'Thieving' | 'Runecraft' | 'Mining' | 'Fishing' | 'Smithing' | 'Agility' | 'Woodcutting' | 'Crafting' | 'Fletching' | 'Firemaking' | 'Herblore' | 'Setup' | 'Legacy';
     usage: 'once' | 'repeatable';
     script: string;
     selectors?: readonly { label: string; value: string }[];
@@ -103,7 +105,7 @@ const level = (skill: TrainingSkill, minimum: number): Requirement => ({ type: '
 
 function pickpocket(target: string, ...requirements: Requirement[]): Activity {
     return {
-        label: `Pickpocket ${target}`, category: 'Thieving', usage: 'repeatable', script: 'pickpocket.ts',
+        label: `Pickpocket ${target}`, category: 'Thieving', usage: 'repeatable', script: 'pickpocket.ts', provider: 'skill',
         trains: ['Thieving'], options: pickpocketOptions, selectors: [{ label: 'Target', value: target }],
         finishModes: ['minutes', 'level', 'shark-stock-low', 'forever'],
         ...(requirements.length > 0 && { requirements }),
@@ -117,7 +119,7 @@ function sharkFishing(label: string, location: 'Catherby' | 'Fishing Guild', coo
         if (cook) requirements.push(level('Cooking', 10));
     }
     return {
-        label, category: 'Fishing', usage: 'repeatable', script: 'fish-sharks.ts',
+        label, category: 'Fishing', usage: 'repeatable', script: 'fish-sharks.ts', provider: 'skill',
         trains: cook ? ['Fishing', 'Cooking'] : ['Fishing'],
         bankStockItem: cook ? 'cooked sharks' : 'raw sharks',
         bankStockIds: [cook ? 385 : 383],
@@ -168,7 +170,7 @@ function woodcuttingActivity(task: WoodcuttingTask | 'train-woodcutting'): Activ
         ...(settings && settings.level > 1 && {
             requirements: [level('Woodcutting', settings.level)], minimumFinishLevel: settings.level + 1,
         }),
-        ...(task !== 'train-woodcutting' && { prerequisiteTraining: false }),
+        ...(task === 'train-woodcutting' ? { provider: 'skill' } : { prerequisiteTraining: false }),
     };
 }
 
@@ -194,7 +196,7 @@ function fletchingActivity(task: FletchingTask | 'train-fletching'): Activity {
         options: tickManipulationOptions,
         selectors: [{ label: 'Logs', value: logs }, { label: 'Product', value: result }, { label: 'Method', value: method }],
         ...(minimum > 1 && { requirements: [level('Fletching', minimum)], minimumFinishLevel: minimum + 1 }),
-        ...(!automatic && { prerequisiteTraining: false }),
+        ...(automatic ? { provider: 'skill' } : { prerequisiteTraining: false }),
     };
 }
 
@@ -208,12 +210,27 @@ function craftingActivity(method?: CraftingMethod): Activity {
         category: 'Crafting', usage: 'repeatable', script: 'train-artisan.ts', trains: ['Crafting'],
         selectors: [{ label: 'Method', value: selected ? selected.label : 'Automatic' }],
         finishModes: ['level', 'minutes', ...(selected ? ['bank-stock'] as const : []), 'forever'],
-        ...(selected && { bankStockItem: selected.item.name, bankStockIds: [selected.item.id], prerequisiteTraining: false }),
+        ...(selected ? { bankStockItem: selected.item.name, bankStockIds: [selected.item.id], prerequisiteTraining: false }
+            : { provider: 'skill' }),
         ...(selected && selected.level > 1 && { requirements: [level('Crafting', selected.level)], minimumFinishLevel: selected.level + 1 }),
     };
 }
 
+function skillTrainer(skill: 'Prayer' | 'Magic' | 'Herblore' | 'Firemaking' | 'Slayer', label: string, plannerNote: string): Activity {
+    return {
+        label, category: skill === 'Firemaking' || skill === 'Herblore' ? skill : 'Combat',
+        usage: 'repeatable', script: 'train-skill.ts', provider: 'skill', verification: 'unverified',
+        trains: [skill], finishModes: ['level'], plannerNote,
+        ...(skill === 'Herblore' && { requirements: [{ type: 'quest', task: 'druidic-ritual' }] }),
+    };
+}
+
 export const activityCatalog = {
+    'train-prayer': skillTrainer('Prayer', 'Train Prayer by burying bones', 'Uses regular and big bones, then collects bones from cows.'),
+    'train-magic': skillTrainer('Magic', 'Train Magic with Wind Strike', 'Uses stored runes, mines essence and crafts Air and Mind runes for Wind Strike. Wizards can supply missing runes or a Mind talisman.'),
+    'train-firemaking': skillTrainer('Firemaking', 'Train Firemaking with logs', 'Uses a tinderbox and ordinary logs in Lumbridge.'),
+    'train-herblore': skillTrainer('Herblore', 'Train Herblore with guam', 'Requires Druidic Ritual. Uses stored guam, vials of water and eyes of newt.'),
+    'train-slayer': skillTrainer('Slayer', 'Train Slayer on assigned monsters', 'Requires an enchanted gem and an assignment for bronze dragons or otherworldly beings. Start otherworldly beings in Zanaris.'),
     'inspect-slayer-assignment': {
         label: 'Inspect Slayer assignment', category: 'Setup', usage: 'once', script: 'inspect-slayer-assignment.ts',
     },
@@ -268,7 +285,7 @@ export const activityCatalog = {
         label: 'Goblin Diplomacy', category: 'Quests', usage: 'once', script: 'quests/goblin-diplomacy.ts', journal: 7338,
     },
     'druidic-ritual': {
-        label: 'Druidic Ritual', category: 'Quests', usage: 'once', script: 'quests/druidic-ritual.ts', journal: 7355,
+        label: 'Druidic Ritual', category: 'Quests', usage: 'once', script: 'quests/druidic-ritual.ts', provider: 'druidic-ritual', journal: 7355,
         verification: 'verified',
     },
     'dwarf-cannon': {
@@ -298,7 +315,7 @@ export const activityCatalog = {
         verification: 'verified',
     },
     'rune-mysteries': {
-        label: 'Rune Mysteries', category: 'Quests', usage: 'once', script: 'quests/rune-mysteries.ts', journal: 7335,
+        label: 'Rune Mysteries', category: 'Quests', usage: 'once', script: 'quests/rune-mysteries.ts', provider: 'rune-mysteries', journal: 7335,
         verification: 'verified',
     },
     'witchs-potion': {
@@ -382,21 +399,21 @@ export const activityCatalog = {
     'spin-wool-bank': craftingActivity('spin-wool-bank'),
     'spin-flax-bank': craftingActivity('spin-flax-bank'),
     'train-agility-gnome': {
-        label: 'Train Agility at Gnome Stronghold', category: 'Agility', usage: 'repeatable', script: 'train-agility-gnome.ts',
+        label: 'Train Agility at Gnome Stronghold', category: 'Agility', usage: 'repeatable', script: 'train-agility-gnome.ts', provider: 'skill',
         trains: ['Agility'], finishModes: ['level', 'minutes', 'forever'],
         finishAt: 'gnome-lap-start',
     },
     'train-hitpoints': {
-        label: 'Train Hitpoints', category: 'Combat', usage: 'repeatable', script: 'train-hitpoints.ts', trains: ['Hitpoints'],
+        label: 'Train Hitpoints', category: 'Combat', usage: 'repeatable', script: 'train-hitpoints.ts', provider: 'skill', trains: ['Hitpoints'],
     },
     'train-cows': {
-        label: 'Train melee on cows', category: 'Combat', usage: 'repeatable', script: 'train-cows.ts',
+        label: 'Train melee on cows', category: 'Combat', usage: 'repeatable', script: 'train-cows.ts', provider: 'skill',
         finishModes: ['minutes', 'level', 'melee-levels', 'forever'],
         requirements: [level('Hitpoints', 15)], trains: ['Attack', 'Strength', 'Defence'],
         options: [meleeStyleOption],
     },
     'train-hill-giants': {
-        label: 'Train combat on Hill Giants', category: 'Combat', usage: 'repeatable', script: 'train-hill-giants.ts',
+        label: 'Train combat on Hill Giants', category: 'Combat', usage: 'repeatable', script: 'train-hill-giants.ts', provider: 'skill',
         finishModes: ['minutes', 'level', 'melee-levels', 'forever'],
         requirements: [level('Hitpoints', 15)], trains: ['Attack', 'Strength', 'Defence', 'Ranged'],
         options: [
@@ -407,7 +424,7 @@ export const activityCatalog = {
         ],
     },
     'kill-chaos-druids': {
-        label: 'Kill Chaos druids in Ardougne', category: 'Combat', usage: 'repeatable', script: 'kill-chaos-druids.ts',
+        label: 'Kill Chaos druids in Ardougne', category: 'Combat', usage: 'repeatable', script: 'kill-chaos-druids.ts', provider: 'skill',
         finishModes: ['minutes', 'level', 'melee-levels', 'forever'],
         requirements: [level('Thieving', 46)], trains: ['Attack', 'Strength', 'Defence'], options: [meleeStyleOption],
     },
@@ -417,7 +434,7 @@ export const activityCatalog = {
     'pickpocket-paladins': pickpocket('Paladins', level('Thieving', 70)),
     'pickpocket-heroes': pickpocket('Heroes', level('Thieving', 80), level('Hitpoints', 80)),
     'craft-body-runes': {
-        label: 'Craft Body runes', category: 'Runecraft', usage: 'repeatable', script: 'craft-body-runes.ts', trains: ['Runecraft'],
+        label: 'Craft Body runes', category: 'Runecraft', usage: 'repeatable', script: 'craft-body-runes.ts', provider: 'skill', trains: ['Runecraft'],
         finishModes: ['minutes', 'level', 'essence-exhausted', 'forever'],
         finishAt: { depositItemIds: [556, 559] },
         options: [{ id: 'finishOnEssenceExhausted', type: 'checkbox', label: 'Also finish when rune essence runs out' }],

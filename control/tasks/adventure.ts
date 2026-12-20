@@ -526,7 +526,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
         }
     }
 
-    async function pickpocket(focus: PickpocketTarget, banking = false, goal?: { coins: number; stop(): boolean }, sharkStockLimit?: number) {
+    async function pickpocket(focus: PickpocketTarget, banking = false, goal?: { coins: number; stop(): boolean }, sharkStockLimit?: number, targetLevel?: number) {
         let nextScan = 0;
         let knightWaypoint: number | undefined;
         let knightLegs = 0;
@@ -633,7 +633,8 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
         const hasBankableItems = (items: InventoryItem[]) => banking
             ? items.some(item => !food(item)) || items.length > foodTarget
             : items.some(item => !isPickpocketSupply(item));
-        while (!goal?.stop() && (!goal || countItems(sdk.getInventory(), coins) < goal.coins)) {
+        while ((targetLevel === undefined || (sdk.getSkill('Thieving')?.baseLevel ?? 0) < targetLevel) &&
+            !goal?.stop() && (!goal || countItems(sdk.getInventory(), coins) < goal.coins)) {
             const respawnRequired = !!world()?.player?.isDead;
             if (respawnRequired) phase('thieving-respawn', 'Waiting to respawn');
             await waitAlive(auditing);

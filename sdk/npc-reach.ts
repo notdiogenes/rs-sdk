@@ -72,12 +72,14 @@ export async function dispatchNpc(sdk: BotSDK, action: NpcAction, initial: BotWo
         const { npcStand, error } = await plan(at, to, size, range);
         throwIfExecutionAborted();
         if (error) return fail(error, 'route_search_unavailable');
-        if (!npcStand) return fail('No valid interaction tile for ' + npc.name + '.');
         const current = sdk.getState();
-        if (!active(current) || !same(at, playerTile(current.player))) return fail('Player moved during NPC planning.');
+        if (!active(current)) return fail('Player changed during NPC planning.');
         const observed = live(current);
         if (!observed) return fail('NPC or option changed.', 'target_not_found');
-        if (!same(to, position(observed, at.level)) || size !== (observed.size ?? 1)) continue;
+        // Travel may return within tolerance while the last step is still in flight.
+        // Replan from the new origin before walking or sending any NPC action.
+        if (!same(at, playerTile(current.player)) || !same(to, position(observed, at.level)) || size !== (observed.size ?? 1)) continue;
+        if (!npcStand) return fail('No valid interaction tile for ' + npc.name + '.');
         if (!same(at, npcStand)) {
             const { BotActions }: typeof import('./actions') = require('./actions');
             const walked = await new BotActions(sdk).walkTo(npcStand.x, npcStand.z, 0);

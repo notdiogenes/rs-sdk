@@ -1,0 +1,2096 @@
+{
+  "title": "Shared skill training",
+  "slug": "skill-training",
+  "goal": "Satisfy an outstanding skill level and return to the original activity after verifying the base level.",
+  "kind": "activity",
+  "script": "control/tasks/train-skill.ts",
+  "sources": [
+    "[Shared resolver](https://github.com/notdiogenes/rs-sdk/issues/216)",
+    "control/tasks/training-supplies.ts",
+    "control/dashboard-task-catalog.ts",
+    "server/content/pack/obj.pack",
+    "control/bench/projects/bronze-dragon-slayer/suite.json",
+    "control/bench/projects/slay-otherworldly-beings/suite.json",
+    "server/content/scripts/skill_runecraft/configs/runecraft.dbrow",
+    "server/content/scripts/drop tables/scripts/wizard.rs2"
+  ],
+  "checksumFiles": [
+    "sdk/training-supplies.ts",
+    "sdk/activity-requirements.ts",
+    "control/activity-requirements.ts",
+    "control/dashboard-task-catalog.ts",
+    "control/tasks/activity-providers.ts",
+    "control/tasks/skill-training.ts",
+    "control/tasks/training-supplies.ts",
+    "sdk/strike-runes.ts",
+    "sdk/npc-reach.ts",
+    "control/tasks/strike-runes.ts",
+    "control/tasks/supply-requirements.ts",
+    "control/tasks/craft-body-runes.ts",
+    "control/tasks/mine-resources.ts",
+    "control/tasks/quests/rune-mysteries.ts",
+    "control/tasks/quests/shared.ts"
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "prayer",
+      "itemId": 532,
+      "item": "Big bones",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Big bones before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Big bones stock",
+          "fault": "Remove carried and higher ranked sources for Big bones",
+          "case": "item-532-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "prayer",
+      "itemId": 526,
+      "item": "Bones",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Bones before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Bones stock",
+          "fault": "Remove carried and higher ranked sources for Bones",
+          "case": "item-526-bank"
+        },
+        {
+          "id": "cow",
+          "behavior": "cow",
+          "requires": "cow kill and loot",
+          "fault": "Remove carried and higher ranked sources for Bones",
+          "case": "item-526-cow"
+        }
+      ]
+    },
+    {
+      "cohort": "magic",
+      "itemId": 556,
+      "item": "Air rune",
+      "count": 1,
+      "resolver": "strike-runes",
+      "limits": "Use existing stock first. No automatic rune purchases.",
+      "handoff": "Observe Air rune before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Air rune stock",
+          "fault": "Remove carried and higher ranked sources for Air rune",
+          "case": "item-556-bank"
+        },
+        {
+          "id": "altar",
+          "behavior": "altar",
+          "requires": "Air talisman and rune essence",
+          "fault": "Remove carried and higher ranked sources for Air rune",
+          "case": "item-556-altar"
+        },
+        {
+          "id": "wizard",
+          "behavior": "wizard",
+          "requires": "Wizard drop when the Air talisman is missing",
+          "fault": "Remove carried and higher ranked sources for Air rune",
+          "case": "item-556-wizard"
+        }
+      ]
+    },
+    {
+      "cohort": "magic",
+      "itemId": 558,
+      "item": "Mind rune",
+      "count": 1,
+      "resolver": "strike-runes",
+      "limits": "Use existing stock first. No automatic rune purchases.",
+      "handoff": "Observe Mind rune before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Mind rune stock",
+          "fault": "Remove carried and higher ranked sources for Mind rune",
+          "case": "item-558-bank"
+        },
+        {
+          "id": "altar",
+          "behavior": "altar",
+          "requires": "Runecraft 2, Mind talisman and rune essence",
+          "fault": "Remove carried and higher ranked sources for Mind rune",
+          "case": "item-558-altar"
+        },
+        {
+          "id": "wizard",
+          "behavior": "wizard",
+          "requires": "Wizard drop when Mind crafting is unavailable",
+          "fault": "Remove carried and higher ranked sources for Mind rune",
+          "case": "item-558-wizard"
+        }
+      ]
+    },
+    {
+      "cohort": "magic",
+      "itemId": 1436,
+      "item": "Rune essence",
+      "count": 1,
+      "resolver": "strike-runes",
+      "limits": "Use existing stock first. No automatic rune purchases.",
+      "handoff": "Observe Rune essence before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Rune essence stock",
+          "fault": "Remove carried and higher ranked sources for Rune essence",
+          "case": "item-1436-bank"
+        },
+        {
+          "id": "mine",
+          "behavior": "mine",
+          "requires": "Rune Mysteries and an eligible pickaxe. Use the shared essence miner and its pickaxe sources.",
+          "fault": "Remove carried and higher ranked sources for Rune essence",
+          "case": "item-1436-mine"
+        }
+      ]
+    },
+    {
+      "cohort": "magic",
+      "itemId": 1438,
+      "item": "Air talisman",
+      "count": 1,
+      "resolver": "strike-runes",
+      "limits": "Use existing stock first. No automatic rune purchases.",
+      "handoff": "Observe Air talisman before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Air talisman stock",
+          "fault": "Remove carried and higher ranked sources for Air talisman",
+          "case": "item-1438-bank"
+        },
+        {
+          "id": "quest",
+          "behavior": "quest",
+          "requires": "Rune Mysteries completion reward before first mining trip",
+          "fault": "Remove carried and higher ranked sources for Air talisman",
+          "case": "item-1438-quest"
+        }
+      ]
+    },
+    {
+      "cohort": "magic",
+      "itemId": 1448,
+      "item": "Mind talisman",
+      "count": 1,
+      "resolver": "strike-runes",
+      "limits": "Use existing stock first. No automatic rune purchases.",
+      "handoff": "Observe Mind talisman before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Mind talisman stock",
+          "fault": "Remove carried and higher ranked sources for Mind talisman",
+          "case": "item-1448-bank"
+        },
+        {
+          "id": "wizard",
+          "behavior": "wizard",
+          "requires": "Wizard drop before the first Mind rune appears",
+          "fault": "Remove carried and higher ranked sources for Mind talisman",
+          "case": "item-1448-wizard"
+        }
+      ]
+    },
+    {
+      "cohort": "firemaking",
+      "itemId": 590,
+      "item": "Tinderbox",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Tinderbox before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Tinderbox stock",
+          "fault": "Remove carried and higher ranked sources for Tinderbox",
+          "case": "item-590-bank"
+        },
+        {
+          "id": "shop",
+          "behavior": "shop",
+          "requires": "shop merlinToolSources(590) with coins",
+          "fault": "Remove carried and higher ranked sources for Tinderbox",
+          "case": "item-590-shop"
+        },
+        {
+          "id": "pickup",
+          "behavior": "pickup",
+          "requires": "pickup manor spawn after shop exhaustion",
+          "fault": "Remove carried and higher ranked sources for Tinderbox",
+          "case": "item-590-pickup"
+        }
+      ]
+    },
+    {
+      "cohort": "firemaking",
+      "itemId": 1511,
+      "item": "Logs",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Logs before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Logs stock",
+          "fault": "Remove carried and higher ranked sources for Logs",
+          "case": "item-1511-bank"
+        },
+        {
+          "id": "tree",
+          "behavior": "tree",
+          "requires": "tree reachable ordinary tree with an eligible axe",
+          "fault": "Remove carried and higher ranked sources for Logs",
+          "case": "item-1511-tree"
+        }
+      ]
+    },
+    {
+      "cohort": "firemaking",
+      "itemId": 1351,
+      "item": "Bronze axe",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Bronze axe before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Bronze axe stock",
+          "fault": "Remove carried and higher ranked sources for Bronze axe",
+          "case": "item-1351-bank"
+        },
+        {
+          "id": "bob",
+          "behavior": "bob",
+          "requires": "bob when no eligible axe is available",
+          "fault": "Remove carried and higher ranked sources for Bronze axe",
+          "case": "item-1351-bob"
+        }
+      ]
+    },
+    {
+      "cohort": "firemaking",
+      "itemId": 995,
+      "item": "Coins",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Coins before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Coins stock",
+          "fault": "Remove carried and higher ranked sources for Coins",
+          "case": "item-995-bank"
+        },
+        {
+          "id": "funding",
+          "behavior": "funding",
+          "requires": "funding coin-supply using observed shop price",
+          "fault": "Remove carried and higher ranked sources for Coins",
+          "case": "item-995-funding"
+        }
+      ]
+    },
+    {
+      "cohort": "herblore",
+      "itemId": 91,
+      "item": "Unfinished guam potion",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Unfinished guam potion before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Unfinished guam potion stock",
+          "fault": "Remove carried and higher ranked sources for Unfinished guam potion",
+          "case": "item-91-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "herblore",
+      "itemId": 249,
+      "item": "Guam leaf",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Guam leaf before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Guam leaf stock",
+          "fault": "Remove carried and higher ranked sources for Guam leaf",
+          "case": "item-249-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "herblore",
+      "itemId": 199,
+      "item": "Unidentified guam",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Unidentified guam before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Unidentified guam stock",
+          "fault": "Remove carried and higher ranked sources for Unidentified guam",
+          "case": "item-199-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "herblore",
+      "itemId": 227,
+      "item": "Vial of water",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Vial of water before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Vial of water stock",
+          "fault": "Remove carried and higher ranked sources for Vial of water",
+          "case": "item-227-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "herblore",
+      "itemId": 221,
+      "item": "Eye of newt",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Eye of newt before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Eye of newt stock",
+          "fault": "Remove carried and higher ranked sources for Eye of newt",
+          "case": "item-221-bank"
+        },
+        {
+          "id": "jatix",
+          "behavior": "jatix",
+          "requires": "jatix coin-funded shop",
+          "fault": "Remove carried and higher ranked sources for Eye of newt",
+          "case": "item-221-jatix"
+        }
+      ]
+    },
+    {
+      "cohort": "herblore",
+      "itemId": 995,
+      "item": "Coins",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Coins before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Coins stock",
+          "fault": "Remove carried and higher ranked sources for Coins",
+          "case": "item-995-bank"
+        },
+        {
+          "id": "funding",
+          "behavior": "funding",
+          "requires": "funding coin-supply using observed shop price",
+          "fault": "Remove carried and higher ranked sources for Coins",
+          "case": "item-995-funding"
+        }
+      ]
+    },
+    {
+      "cohort": "slayer",
+      "itemId": 4155,
+      "item": "Enchanted gem",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Enchanted gem before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Enchanted gem stock",
+          "fault": "Remove carried and higher ranked sources for Enchanted gem",
+          "case": "item-4155-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "slayer",
+      "itemId": 1305,
+      "item": "Dragon longsword",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Dragon longsword before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Dragon longsword stock",
+          "fault": "Remove carried and higher ranked sources for Dragon longsword",
+          "case": "item-1305-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "slayer",
+      "itemId": 1127,
+      "item": "Rune platebody",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Rune platebody before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Rune platebody stock",
+          "fault": "Remove carried and higher ranked sources for Rune platebody",
+          "case": "item-1127-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "slayer",
+      "itemId": 1079,
+      "item": "Rune platelegs",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Rune platelegs before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Rune platelegs stock",
+          "fault": "Remove carried and higher ranked sources for Rune platelegs",
+          "case": "item-1079-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "slayer",
+      "itemId": 1201,
+      "item": "Rune kiteshield",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Rune kiteshield before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Rune kiteshield stock",
+          "fault": "Remove carried and higher ranked sources for Rune kiteshield",
+          "case": "item-1201-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "slayer",
+      "itemId": 385,
+      "item": "Shark",
+      "count": 18,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Shark before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Shark stock",
+          "fault": "Remove carried and higher ranked sources for Shark",
+          "case": "item-385-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "slayer",
+      "itemId": 1359,
+      "item": "Rune axe",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Rune axe before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Rune axe stock",
+          "fault": "Remove carried and higher ranked sources for Rune axe",
+          "case": "item-1359-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "slayer",
+      "itemId": 1540,
+      "item": "Dragonfire shield",
+      "count": 1,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Dragonfire shield before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Dragonfire shield stock",
+          "fault": "Remove carried and higher ranked sources for Dragonfire shield",
+          "case": "item-1540-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "slayer",
+      "itemId": 995,
+      "item": "Coins",
+      "count": 5000,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Coins before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Coins stock",
+          "fault": "Remove carried and higher ranked sources for Coins",
+          "case": "item-995-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "slayer",
+      "itemId": 556,
+      "item": "Air rune",
+      "count": 100,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Air rune before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Air rune stock",
+          "fault": "Remove carried and higher ranked sources for Air rune",
+          "case": "item-556-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "slayer",
+      "itemId": 554,
+      "item": "Fire rune",
+      "count": 20,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Fire rune before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Fire rune stock",
+          "fault": "Remove carried and higher ranked sources for Fire rune",
+          "case": "item-554-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "slayer",
+      "itemId": 563,
+      "item": "Law rune",
+      "count": 20,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Law rune before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Law rune stock",
+          "fault": "Remove carried and higher ranked sources for Law rune",
+          "case": "item-563-bank"
+        }
+      ]
+    },
+    {
+      "cohort": "slayer",
+      "itemId": 139,
+      "item": "Prayer potion(3)",
+      "count": 3,
+      "resolver": "training-supplies",
+      "limits": "Use eligible carried or equipped stock before acquisition. Verify each transfer.",
+      "handoff": "Observe Prayer potion(3) before use",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "Available Prayer potion(3) stock",
+          "fault": "Remove carried and higher ranked sources for Prayer potion(3)",
+          "case": "item-139-bank"
+        }
+      ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "prayer",
+      "kind": "work",
+      "entry": "Bury a bone or collect one on cows",
+      "effect": "Prayer XP increases",
+      "resume": "Recheck base level and supplies. Preserve any completed work.",
+      "next": [
+        "prayer",
+        "return"
+      ]
+    },
+    {
+      "id": "magic",
+      "kind": "work",
+      "entry": "Have or obtain the two strike runes",
+      "effect": "Wind Strike grants Magic XP",
+      "resume": "Recheck base level and supplies. Preserve any completed work.",
+      "next": [
+        "magic",
+        "return"
+      ]
+    },
+    {
+      "id": "firemaking",
+      "kind": "work",
+      "entry": "Recover a tinderbox and logs",
+      "effect": "Lighting a log grants Firemaking XP",
+      "resume": "Recheck base level and supplies. Preserve any completed work.",
+      "next": [
+        "firemaking",
+        "return"
+      ]
+    },
+    {
+      "id": "herblore",
+      "kind": "work",
+      "entry": "Druidic Ritual complete, eligible to brew",
+      "effect": "Identify guam or mix an attack potion and observe XP",
+      "resume": "Recheck base level and supplies. Preserve any completed work.",
+      "next": [
+        "herblore",
+        "return"
+      ]
+    },
+    {
+      "id": "slayer",
+      "kind": "work",
+      "entry": "Have a supported assignment and required gear",
+      "effect": "Observe Slayer XP and a safe return from combat",
+      "resume": "Recheck base level and supplies. Preserve any completed work.",
+      "next": [
+        "slayer",
+        "return"
+      ]
+    },
+    {
+      "id": "return",
+      "kind": "finish",
+      "entry": "Requested base level reached",
+      "effect": "Original plan resumes without restarting the trainer",
+      "resume": "Reload the goal and skip completed training",
+      "next": []
+    }
+  ],
+  "version": 2,
+  "cohorts": {
+    "prayer": {
+      "steps": [
+        "prayer"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "skill": "Prayer"
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-532-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-526-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-526-cow",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-cow",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "magic": {
+      "steps": [
+        "magic"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "skill": "Magic"
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-556-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-556-altar",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-altar",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-556-wizard",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-wizard",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-558-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-558-altar",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-altar",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-558-wizard",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-wizard",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1436-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1436-mine",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-mine",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1438-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1438-quest",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-quest",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1448-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1448-wizard",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-wizard",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "firemaking": {
+      "steps": [
+        "firemaking"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "skill": "Firemaking"
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-590-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-590-shop",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-shop",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-590-pickup",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-pickup",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1511-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1511-tree",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-tree",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1351-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1351-bob",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bob",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-995-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-995-funding",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-funding",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "herblore": {
+      "steps": [
+        "herblore"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "skill": "Herblore"
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-91-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-249-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-199-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-227-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-221-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-221-jatix",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-jatix",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-995-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-995-funding",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-funding",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "slayer": {
+      "steps": [
+        "slayer"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "skill": "Slayer"
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-4155-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1305-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1127-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1079-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1201-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-385-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1359-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-1540-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-995-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-556-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-554-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-563-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "item-139-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "return": {
+      "steps": [
+        "return"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "prayer--prayer": {
+      "steps": [
+        "prayer",
+        "prayer"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "prayer--return": {
+      "steps": [
+        "prayer",
+        "return"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "magic--magic": {
+      "steps": [
+        "magic",
+        "magic"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "magic--return": {
+      "steps": [
+        "magic",
+        "return"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "firemaking--firemaking": {
+      "steps": [
+        "firemaking",
+        "firemaking"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "firemaking--return": {
+      "steps": [
+        "firemaking",
+        "return"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "herblore--herblore": {
+      "steps": [
+        "herblore",
+        "herblore"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "herblore--return": {
+      "steps": [
+        "herblore",
+        "return"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "slayer--slayer": {
+      "steps": [
+        "slayer",
+        "slayer"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "slayer--return": {
+      "steps": [
+        "slayer",
+        "return"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    }
+  }
+}

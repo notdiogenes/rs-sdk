@@ -43,7 +43,8 @@ const samePile = (a: GroundItem, b: Pick<GroundItem, 'id' | 'x' | 'z'>) => a.id 
 export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskCheckpoint,
     goal = process.env.RS_ACTIVITY_MELEE_GOAL ? parseMeleeGoal(JSON.parse(process.env.RS_ACTIVITY_MELEE_GOAL)) : undefined,
     rangedTraining = !goal && (process.env.RS_ACTIVITY_SKILL === 'Ranged' ||
-        (!process.env.RS_ACTIVITY_SKILL && process.env.RS_ACTIVITY_RANGED_TRAINING === '1'))) {
+        (!process.env.RS_ACTIVITY_SKILL && process.env.RS_ACTIVITY_RANGED_TRAINING === '1')),
+    rangedLevel?: number) {
     const { sdk, bot } = context;
     await sdk.waitForReady();
     const equipment = meleeEquipmentUpgrades(context, rangedTraining);
@@ -372,7 +373,9 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
     }
 
     const finishGoal = goal ?? (ranged || process.env.RS_PLANNED === '1' ? undefined : defaultGoal);
-    const metGoal = () => finishGoal && meleeGoalMet(finishGoal, sdk.getState()?.skills ?? []);
+    const metGoal = () => rangedLevel !== undefined
+        ? (sdk.getSkill('Ranged')?.baseLevel ?? 0) >= rangedLevel
+        : finishGoal && meleeGoalMet(finishGoal, sdk.getState()?.skills ?? []);
     if (metGoal()) return;
     await buryBones();
     if (!underground(currentPlayer()) || food.carried().length < food.target || sdk.getInventory().length >= 27 ||
@@ -406,7 +409,10 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
                 continue;
             }
         }
-        if (metGoal()) return;
+        if (metGoal()) {
+            if (rangedLevel !== undefined) await leaveDungeon();
+            return;
+        }
         const healthy = await recoverHealth();
         if (healthy && ranged && !ranged.projectile()) await ranged.equip(reportEquipment);
         if (!healthy || sdk.getInventory().length >= 27 || (ranged && !ranged.projectile())) {

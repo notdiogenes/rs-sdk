@@ -21,7 +21,7 @@ const scripts = new Set(activityIds.map(task => activity(task).script));
 const usesAdventure = (script: string) => ['pickpocket.ts', 'train-hitpoints.ts', 'train-hp-pickpocket.ts'].includes(script);
 const faladorSteel = new Set(['smelt-steel-falador.ts', 'make-cannonballs-falador.ts']);
 const checkpointScripts = new Set([
-    ...faladorSteel,
+    ...faladorSteel, 'train-skill.ts',
     'craft-body-runes.ts', 'fish-sharks.ts', 'kill-chaos-druids.ts', 'mine-resources.ts', 'pickpocket.ts', 'smelt-mithril-falador.ts',
     'train-agility-gnome.ts', 'train-artisan.ts', 'train-cows.ts', 'train-hill-giants.ts', 'train-hitpoints.ts', 'train-hp-pickpocket.ts',
 ]);
@@ -41,6 +41,16 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (/\.test\.[cm]?[jt]sx?$/.test(path) || path.startsWith('sdk/test/') || path.startsWith('sdk/docs/')) return false;
         if (path.startsWith('sdk/') || path.startsWith('server/vendor/rsmod-pathfinder/')) return true;
         if (['package.json', 'bun.lock', 'bun.lockb'].includes(path)) return true;
+        if (task === 'train-magic' && [
+            'control/tasks/mine-resources.ts', 'control/tasks/craft-body-runes.ts', 'control/tasks/quests/rune-mysteries.ts',
+            'control/tasks/quests/wizards-tower.ts', 'control/mining-routes.ts', 'control/tasks/bank-stock.ts',
+        ].includes(path)) return true;
+        if (script === 'train-skill.ts' && [
+            'control/tasks/train-cows.ts', 'control/tasks/slay-bronze-dragons.ts', 'control/tasks/slay-otherworldly-beings.ts',
+            'control/tasks/inspect-slayer-assignment.ts', 'control/tasks/quests/quest-combat.ts',
+            'control/tasks/quests/shared.ts', 'control/tasks/quests/artisan-training.ts', 'control/dashboard-task-catalog.ts',
+            'control/bank-locations.ts', 'control/melee-training.ts',
+        ].includes(path)) return true;
         if (path === 'control/gnome-agility-course.ts') return script === 'train-agility-gnome.ts';
         if (path === 'control/melee-training.ts') return ['train-cows.ts', 'train-hill-giants.ts'].includes(script);
         if (path === 'control/melee-equipment.ts' || path === 'control/melee-food.ts') return usesMeleeEquipment(script);

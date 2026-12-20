@@ -95,6 +95,13 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
     const defaults = { beforeTravel: options.beforeTravel, checkpoint: options.checkpoint, stock: bank.stock };
     return {
         observeBank,
+        async ensureStrikeRunes() {
+            if (options.withdraw !== undefined) throw new Error('Strike runes need a bankable backpack.');
+            await options.beforeTravel?.();
+            const { ensureStrikeRunes } = await import('./strike-runes');
+            try { await ensureStrikeRunes(ctx, options.checkpoint); }
+            finally { stock = undefined; }
+        },
         ensureCoins(target: number, bankOptions?: Parameters<typeof ensureCoins>[2],
             nearbySpots?: Parameters<typeof ensureCoins>[3], coinOptions: Parameters<typeof ensureCoins>[4] = {}) {
             const withdraw = options.withdraw;

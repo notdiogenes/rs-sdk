@@ -37,7 +37,7 @@ async function findStage(ctx: QuestContext) {
     throw new Error('Could not determine the current Rune Mysteries step from its quest journal.');
 }
 
-async function runeMysteries(ctx: QuestContext) {
+export async function runeMysteries(ctx: QuestContext) {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
     questPhase('quest-journal-preflight', 'Checking the quest journal');
