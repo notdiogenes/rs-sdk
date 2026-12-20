@@ -1,0 +1,90 @@
+{
+  "case": "bronze",
+  "tickMs": 100,
+  "melee": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 99,
+    "Hitpoints": 99
+  },
+  "seed": {
+    "position": {
+      "x": 3012,
+      "z": 3355,
+      "level": 0
+    },
+    "skills": {
+      "Smithing": 1,
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [],
+    "bank": [
+      {
+        "id": 2349,
+        "count": 1
+      },
+      {
+        "id": 436,
+        "count": 1
+      },
+      {
+        "id": 438,
+        "count": 1
+      }
+    ],
+    "equipment": [],
+    "varps": {}
+  },
+  "plan": {
+    "step": "acquire",
+    "provider": "bronze",
+    "deficits": [
+      {
+        "itemId": 2349,
+        "carried": 0,
+        "banked": 1,
+        "missing": 1
+      }
+    ],
+    "prerequisites": []
+  },
+  "ores": [
+    {
+      "itemId": 436,
+      "quantity": 1,
+      "location": "inventory",
+      "withdraw": 1,
+      "missing": 0
+    },
+    {
+      "itemId": 438,
+      "quantity": 1,
+      "location": "inventory",
+      "withdraw": 1,
+      "missing": 0
+    }
+  ],
+  "smithing": {
+    "name": "Smithing",
+    "level": 2,
+    "baseLevel": 2,
+    "experience": 155
+  },
+  "reloaded": {
+    "bag": {
+      "2349": 1
+    },
+    "worn": {},
+    "bank": {
+      "2349": 1
+    },
+    "tile": [
+      2974,
+      3370,
+      0
+    ]
+  }
+}

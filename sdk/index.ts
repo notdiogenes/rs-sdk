@@ -1,3 +1,4 @@
+export { planBronzeLoad, bronzeBar, bronzeOres, type BronzeMode } from './bronze';
 export { selectMiningPickaxe, eligibleMiningPickaxes, carriedMiningPickaxe, miningPickaxes } from './mining-tools';
 export { resolveItemRequirements, coinRequirement, type SupplyGoal, type ItemRequirement, type ItemPlan, type ItemAcquisition } from './item-requirements';
 export { createActivityResolver, type ActivityRequirement, type ActivityProvider, type ActivityStep } from './activity-requirements';

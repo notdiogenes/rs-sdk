@@ -1,5 +1,5 @@
 import { expect, spyOn, test } from 'bun:test';
-import { coinRequirement, selectMiningPickaxe, resolveItemRequirements, resolveProductionGoal, type ItemRequirement } from '../../sdk/index';
+import { planBronzeLoad, coinRequirement, selectMiningPickaxe, resolveItemRequirements, resolveProductionGoal, type ItemRequirement } from '../../sdk/index';
 import type { BotWorldState } from '../../sdk/types';
 import type { ScriptContext } from '../../sdk/runner';
 import * as coinSupply from './coin-supply';
@@ -309,5 +309,58 @@ test('failed funding and invalid reserves stop before an unverified payment', as
         await expect(fundPurchase(ctx, NaN)).rejects.toThrow('funding target');
     } finally {
         earn.mockRestore();
+    }
+});
+
+test('bronze stock, already credited bars and XP require different loads', () => {
+    const stock = new Map([[2349, 3], [436, 8], [438, 9]]);
+    const bank = (id: number) => stock.get(id) ?? 0;
+    expect(planBronzeLoad(3, 'stock', () => 0, bank, 28, true)).toMatchObject({ bars: 3, pairs: 0, takeTool: false });
+    for (const mode of ['deficit', 'training'] as const) {
+        const result = planBronzeLoad(9, mode, () => 0, bank, 28, true);
+        expect(result).toMatchObject({ pairs: 9, bars: 0, takeTool: true });
+        expect(result.ores.map(o => [o.itemId, o.withdraw, o.missing])).toEqual([[436, 8, 1], [438, 9, 0]]);
+    }
+    expect(planBronzeLoad(9, 'training', () => 0, () => 0, 18, true).pairs).toBe(8);
+});
+
+test('registered copper and tin coalesce only missing ore and return to the original goals', async () => {
+    const { ctx, state } = fixture();
+    state.skills[0]!.level = state.skills[0]!.baseLevel = 1;
+    state.bank.items = [stack(436, 2), stack(438)];
+    state.inventory = [stack(438)];
+    const goals = [need(436, 3), need(438, 4)];
+    const gather = spyOn(supply, 'gatherOreDeficits').mockImplementation(async (_, ores) => {
+        expect(ores).toEqual([{ id: 436, ore: 'copper', target: 1 }, { id: 438, ore: 'tin', target: 3 }]);
+        state.inventory.push(stack(436), stack(438), stack(438));
+        return true;
+    });
+    try {
+        expect(await advanceItemRequirements(ctx, goals)).toBe('recheck');
+        expect(await advanceItemRequirements(ctx, goals)).toBe('satisfied');
+        expect(gather).toHaveBeenCalledTimes(1);
+    } finally {
+        gather.mockRestore();
+    }
+});
+
+test('only newly acquired bars count toward a registered deficit', async () => {
+    const { ctx, state } = fixture();
+    state.bank.items = [stack(2349, 7)];
+    state.inventory = [stack(2349)];
+    const goal = [need(2349, 9)];
+    const make = spyOn(supply, 'acquireBronzeDeficit').mockImplementation(async (_, target) => {
+        expect(target).toBe(2);
+        state.inventory.push(stack(2349));
+    });
+    try {
+        state.bank.isOpen = false;
+        expect(await advanceItemRequirements(ctx, goal)).toBe('inspect-bank');
+        state.bank.isOpen = true;
+        expect(await advanceItemRequirements(ctx, goal)).toBe('recheck');
+        expect(await advanceItemRequirements(ctx, goal)).toBe('satisfied');
+        expect(make).toHaveBeenCalledTimes(1);
+    } finally {
+        make.mockRestore();
     }
 });

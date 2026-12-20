@@ -1,0 +1,82 @@
+{
+  "case": "smithing-start",
+  "melee": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 99,
+    "Hitpoints": 99
+  },
+  "seed": {
+    "position": {
+      "x": 3253,
+      "z": 3420,
+      "level": 0
+    },
+    "skills": {
+      "Mining": 1,
+      "Smithing": 1,
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [],
+    "bank": [
+      {
+        "id": 1265,
+        "count": 1
+      },
+      {
+        "id": 436,
+        "count": 8
+      },
+      {
+        "id": 438,
+        "count": 9
+      }
+    ]
+  },
+  "version": {
+    "revision": 289
+  },
+  "bag": {
+    "1265": 1,
+    "2349": 1,
+    "436": 8,
+    "438": 8
+  },
+  "worn": {},
+  "bank": {},
+  "providers": [
+    "train-smithing"
+  ],
+  "furnace": [],
+  "before": [
+    {
+      "name": "Smithing",
+      "level": 1,
+      "baseLevel": 1,
+      "experience": 0
+    },
+    {
+      "name": "Mining",
+      "level": 1,
+      "baseLevel": 1,
+      "experience": 0
+    }
+  ],
+  "after": [
+    {
+      "name": "Smithing",
+      "level": 2,
+      "baseLevel": 2,
+      "experience": 155
+    },
+    {
+      "name": "Mining",
+      "level": 5,
+      "baseLevel": 5,
+      "experience": 437
+    }
+  ]
+}

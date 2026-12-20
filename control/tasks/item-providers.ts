@@ -7,7 +7,7 @@ import type { Tile } from '../bank-locations';
 import { advanceBankedRequirement, resumeQuestRequirement } from './resolve-activity';
 import { openNearestQuestBank } from './quests/shared';
 import { ensureCoins } from './coin-supply';
-import { carriedMiningPickaxe, ensureSmithingMould, gatherOreDeficits, readyMiningTool, type SupplyReport } from './supply-requirements';
+import { acquireBronzeDeficit, carriedMiningPickaxe, ensureSmithingMould, gatherOreDeficits, readyMiningTool, type SupplyReport } from './supply-requirements';
 import type { PurchaseFunding } from './shop-supply';
 import type { TaskCheckpoint } from './update-checkpoint';
 
@@ -29,6 +29,14 @@ const providers: Record<ItemAcquisition['provider'], Acquire> = {
             id: itemId, ore, target: carried + missing,
         }));
         return gatherOreDeficits(ctx, ores, state.bank.items, report, checkpoint, funding);
+    },
+    async bronze(ctx, plan, state, report, checkpoint, funding) {
+        if (plan.provider !== 'bronze') throw new Error('Expected a bronze requirement.');
+        const { carried, missing } = plan.deficits[0];
+        const capacity = 28 - state.inventory.length;
+        if (capacity < 1) throw new Error('No space to acquire a bronze bar.');
+        await acquireBronzeDeficit(ctx, carried + Math.min(missing, capacity, 9), checkpoint, funding, report);
+        return true;
     },
     async pickaxe(ctx, _, state, report, checkpoint, funding) {
         await readyMiningTool(ctx, state.bank.items, checkpoint, report, funding);

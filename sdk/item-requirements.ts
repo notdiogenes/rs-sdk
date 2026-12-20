@@ -1,3 +1,4 @@
+import { bronzeBar } from './bronze';
 import { selectMiningPickaxe } from './mining-tools';
 import { miningResources } from './mining-resources';
 import type { BotWorldState } from './types';
@@ -28,9 +29,12 @@ export type ItemPrerequisite =
     | { type: 'quest'; task: 'dwarf-cannon' };
 
 export const ammoMould = 4;
-type Ore = 'iron' | 'coal';
-type Source = { provider: 'mine'; ore: Ore } | { provider: 'ammo-mould' | 'coins' };
+export type Ore = 'copper' | 'tin' | 'iron' | 'coal';
+type Source = { provider: 'mine'; ore: Ore } | { provider: 'ammo-mould' | 'coins' | 'bronze' };
 const sources = new Map<number, Source>([
+    [miningResources.copper.items[0], { provider: 'mine', ore: 'copper' }],
+    [miningResources.tin.items[0], { provider: 'mine', ore: 'tin' }],
+    [bronzeBar, { provider: 'bronze' }],
     [miningResources.iron.items[0], { provider: 'mine', ore: 'iron' }],
     [miningResources.coal.items[0], { provider: 'mine', ore: 'coal' }],
     [ammoMould, { provider: 'ammo-mould' }],
@@ -47,6 +51,7 @@ export type ItemDeficit = {
 export type ItemAcquisition = { prerequisites: ItemPrerequisite[] } & (
     | { provider: 'mine'; deficits: (ItemDeficit & { ore: Ore })[] }
     | { provider: 'ammo-mould'; deficits: [ItemDeficit] }
+    | { provider: 'bronze'; deficits: [ItemDeficit] }
     | { provider: 'coins'; deficits: [ItemDeficit] }
     | { provider: 'pickaxe'; deficits: [] }
 );
@@ -101,6 +106,9 @@ export function resolveItemRequirements(goals: readonly SupplyGoal[], state: Ite
             continue;
         }
         if (ores.length) break;
+        if (source.provider === 'bronze') {
+            return { step: 'acquire', provider: 'bronze', deficits: [deficit], prerequisites: [] };
+        }
         if (source.provider === 'coins') {
             // Spendable balance is an inventory target. Draw down partial bank
             // stock before earning, then observe the new balance on the next pass.

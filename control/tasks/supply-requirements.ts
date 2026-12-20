@@ -1,3 +1,5 @@
+import { bronzeBar as bronze, bronzeOres, planBronzeLoad, type BronzeMode } from '../../sdk/bronze';
+import type { Ore } from '../../sdk/item-requirements';
 import { planSteelGathering } from '../../sdk/production';
 import { miningResources } from '../../sdk/mining-resources';
 import { carriedMiningPickaxe, eligibleMiningPickaxes, miningPickaxes, selectMiningPickaxe } from '../../sdk/mining-tools';
@@ -33,9 +35,7 @@ export { ensureCoins, coinSupplySourceIds, type CoinSupplyOptions } from './coin
 export { collectFlour, fillQuestWater, ensureWaterContainer };
 
 const coins = 995;
-const bronze = 2349;
-const copper = 436;
-const tin = 438;
+const [copper, tin] = bronzeOres;
 const bronzePickaxe = 1265;
 type Supply = { item: number; count: number } | 'pickaxe' | 'dwarf-readiness';
 type Withdrawal = { id: number; name: string; count: number };
@@ -260,8 +260,8 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
                 });
             }
         },
-        ensureBronzeBar(target = 1) {
-            return ensureSupply(ctx, item(bronze, target), options, bank);
+        ensureBronzeBar(target = 1, mode: Exclude<BronzeMode, 'training'> = 'stock') {
+            return ensureSupply(ctx, item(bronze, target), options, bank, undefined, mode);
         },
     };
 }
@@ -277,7 +277,7 @@ export function ensureBronzeBar(ctx: ScriptContext, options?: Options, target = 
 async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, bankState: {
     stock: () => ReadonlyMap<number, number> | undefined;
     observeBank: NonNullable<QuestBankVisit['observeBank']>;
-}, trainingLevel?: number) {
+}, trainingLevel?: number, bronzeMode: BronzeMode = trainingLevel === undefined ? 'stock' : 'training') {
     const { bot, sdk } = ctx;
     const life = sdk.getState()?.player?.lifeId;
     function state() {
@@ -330,7 +330,7 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
         const ores = [copper, tin];
         const picks = carriedMiningPickaxe(state()) || ores.every(id => count(id) >= batch)
             ? [] : eligibleMiningPickaxes(state()).map(pick => pick.id);
-        const available = () => (trainingLevel === undefined && mayHave(bronze)) || ores.some(id => count(id) < batch && mayHave(id))
+        const available = () => (bronzeMode === 'stock' && mayHave(bronze)) || ores.some(id => count(id) < batch && mayHave(id))
             || picks.some(mayHave);
         return [{
             id: 'bank', available,
@@ -341,21 +341,13 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
                 observeBank: bankState.observeBank,
                 selectWithdrawals: stock => {
                     const banked = (id: number) => stock.find(entry => entry.id === id)?.count ?? 0;
-                    const before = count(bronze);
-                    const bars = trainingLevel === undefined ? Math.min(target - before, banked(bronze), freeSlots()) : 0;
-                    const withdrawals = bars ? [request(bronze, before + bars)] : [];
-                    const slots = freeSlots() - bars;
-                    const left = target - before - bars;
-                    if (!left || !slots) return withdrawals;
-
                     const pick = picks.find(id => banked(id) > 0);
-                    const pairsWithoutPick = Math.min(left, pairsThatFit(slots));
-                    const needsMining = ores.some(id => count(id) + banked(id) < pairsWithoutPick);
-                    const pickSlot = Number(pick !== undefined && needsMining);
-                    const pairs = Math.min(left, pairsThatFit(slots - pickSlot));
-                    if (pick !== undefined && pickSlot) withdrawals.push(request(pick, 1));
-                    for (const id of ores) {
-                        if (pairs > count(id)) withdrawals.push(request(id, pairs));
+                    const load = planBronzeLoad(target, bronzeMode, count, banked, freeSlots(), pick !== undefined);
+                    auditEvent('decision', 'bronze-load', { mode: bronzeMode, target, ...load });
+                    const withdrawals = load.bars ? [request(bronze, count(bronze) + load.bars)] : [];
+                    if (pick !== undefined && load.takeTool) withdrawals.push(request(pick, 1));
+                    for (const ore of load.ores) {
+                        if (ore.withdraw) withdrawals.push(request(ore.itemId, count(ore.itemId) + ore.withdraw));
                     }
                     return withdrawals;
                 },
@@ -477,7 +469,13 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
             case bronze: {
                 const reserve = state().player.worldX < 3268 ? 10 : 0;
                 const batch = Math.min(target - count(bronze), Math.max(1, pairsThatFit(freeSlots())));
-                const purchase: Source = {
+                const funding = options.funding;
+                const purchase: Source = funding ? { id: 'shantay', work: async () => {
+                    await options.beforeTravel?.();
+                    await buyShopSupply(ctx, {
+                        id: 'shantay', npc: /^Shantay$/i, tile: [3304, 3124], itemId: bronze,
+                    }, () => remaining(need), { ...funding, reserveCoins: reserve + (funding.reserveCoins ?? 0) });
+                } } : {
                     id: 'shantay', requires: [item(coins, 16 + reserve)],
                     work: () => buy(bronze, 3304, 3124, /^Shantay$/i, reserve, target),
                 };
@@ -668,6 +666,20 @@ export async function readyMiningTool(ctx: ScriptContext, bank: readonly { id: n
     if (!carriedMiningPickaxe(current())) throw new Error('No eligible pickaxe after bank handoff.');
 }
 
+export async function acquireBronzeDeficit(ctx: ScriptContext, target: number, checkpoint: TaskCheckpoint | undefined,
+    funding: PurchaseFunding, report: SupplyReport) {
+    const { current, leaveBank } = smithingState(ctx);
+    const resolver = createSupplyResolver(ctx, {
+        continuous: true, checkpoint, funding, beforeTravel: leaveBank, onPickaxe: report,
+        withdraw: (items, slots, any, visit) => prepareQuestStep(ctx, {
+            ...visit, bank: 'nearest', keep: /.*/, slots, withdrawAny: any, withdraw: items,
+        }),
+    });
+    resolver.observeBank(current().bank.items);
+    await resolver.ensureBronzeBar(target, 'deficit');
+    await leaveBank();
+}
+
 /** Acquire only the ore missing from a verified bank snapshot. Caller rechecks bank before use. */
 export async function gatherSteelDeficit(ctx: ScriptContext, bars: number, bank: readonly { id: number; count: number }[],
     report: SupplyReport, checkpoint?: TaskCheckpoint) {
@@ -683,7 +695,7 @@ export async function gatherSteelDeficit(ctx: ScriptContext, bars: number, bank:
 
 /** Targets are amounts to carry, including any ore already in the bag. */
 export async function gatherOreDeficits(ctx: ScriptContext,
-    ores: readonly { id: number; ore: 'iron' | 'coal'; target: number }[],
+    ores: readonly { id: number; ore: Ore; target: number }[],
     bank: readonly { id: number; count: number }[], report: SupplyReport, checkpoint?: TaskCheckpoint,
     funding?: PurchaseFunding) {
     const { current, count } = smithingState(ctx);
@@ -700,9 +712,8 @@ export async function gatherOreDeficits(ctx: ScriptContext,
                 const room = 28 - current().inventory.length;
                 if (room > 0) await gatherOre(ctx, ore, Math.min(target, count(id) + room),
                     () => !carriedMiningPickaxe(current()) || current().inventory.length >= 28,
-                    // Both ores occur west of Falador. Ranking from the tool
-                    // pickup instead sends a fresh respawn to Al Kharid's scorpions.
-                    { preferredArea: [2907, 3359], avoidCombat: true });
+                    ore === 'iron' || ore === 'coal' ? { preferredArea: [2907, 3359], avoidCombat: true } :
+                        { nearbyOre: ores.find(other => other.id !== id && count(other.id) < other.target)?.ore });
             } }],
         });
         if (result.source) report(id, result.source, result.count);

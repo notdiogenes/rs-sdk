@@ -128,3 +128,20 @@ for goal in pickaxe ores unfunded shop replacement storage; do
     python3 control/bench/projects/falador-steel-cannonballs/item_handoffs.py "$goal" || exit 1
 done
 ```
+
+## Bronze stock and training
+
+Both disposable worlds used the 99/99/99/99 baseline at 100 ms per tick. The [shared load calculation](../../../../../sdk/bronze.ts) distinguishes stored bars, a shortage after counting stored bars and smelts for training.
+
+| Check | Observed handoff after reload |
+| --- | --- |
+| [Two bars requested, one banked](../evidence/bronze-stock.json) | Withdrew one copper and one tin. The existing bar stayed banked. A new bar was carried and Smithing gained 155 XP. |
+| [Smithing 1 with eight copper and nine tin](../evidence/bronze-training.json) | The inserted trainer mined one copper and smelted one bar. Smithing reached level 2. Eight pairs and the pickaxe remained in the bag. |
+
+From the repository root with the [local setup](../README.md), run either checkpoint.
+
+```sh
+cd control/bench/projects/falador-steel-cannonballs
+python3 item_handoffs.py bronze
+python3 -c 'import resolver_probe, local_game; local_game.TICK_MS=100; resolver_probe.run("smithing-start")'
+```

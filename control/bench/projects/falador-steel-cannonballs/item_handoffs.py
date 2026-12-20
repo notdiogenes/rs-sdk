@@ -17,6 +17,7 @@ from load_supplies import CASTLE, NOTES, coins, dispatched, mine, purchase
 from dialogue import replacement
 
 CASES = {
+    'bronze': dict(product='steel', skills={'Smithing': 1}, bank={2349: 1, 436: 1, 438: 1}),
     'pickaxe': dict(product='steel', bank={}),
     'storage': dict(product='cannonballs', bank={COAL: 2, MOULD: 1}, inventory={COAL: 2}),
     'ores': dict(product='steel', skills={'Mining': 30}, target=2, bank={PICK: 1, IRON: 1, COAL: 1}),
@@ -42,6 +43,27 @@ def run(name):
         'env': {'RS_BENCH_DIALOGUE': str(journal), 'RS_BENCH_ADVANCE': '0'},
     }
     with start_resolver(game, config) as initial:
+        if name == 'bronze':
+            require(game.start_script(HERE / 'item-storage.ts', env={'RS_BENCH_BRONZE': '1'}).wait() == 0,
+                    'Bronze acquisition failed')
+            trace = events(game)
+            plans = [e['plan'] for e in trace if e.get('name') == 'item-acquisition']
+            require(len(plans) == 1 and plans[0]['provider'] == 'bronze' and
+                    plans[0]['deficits'] == [dict(itemId=2349, banked=1, carried=0, missing=1)], 'Wrong bar deficit')
+            loads = [e for e in trace if e.get('name') == 'bronze-load']
+            require(len(loads) == 1 and loads[0]['pairs'] == 1 and not loads[0]['bars'], 'Incorrect load')
+            require(not dispatched(trace, 'shopBuy') and len(dispatched(trace, 'bankWithdraw')) == 2, 'Extra work')
+            live = game.state()
+            require(initial['player']['lifeId'] == live['player']['lifeId'], 'Life changed')
+            saved = game.reload()
+            reload = check_reload(game, case, live, saved)
+            require(reload['bag'] == reload['bank'] == stock({2349: 1}), 'Expected one new bar and one stored')
+            smithing = next(s for s in saved['skills'] if s['name'] == 'Smithing')
+            require(smithing['experience'] > 0, 'Missing smelting XP')
+            write(directory / 'result.json', dict(case=name, tickMs=local_game.TICK_MS, melee=MELEE,
+                  seed=config, plan=plans[0], ores=loads[0]['ores'], smithing=smithing, reloaded=reload))
+            print(name, 'passed', flush=True)
+            return
         if name == 'pickaxe':
             require(game.start_script(HERE / 'item-storage.ts', env={'RS_BENCH_TOOL': '1'}).wait() == 0,
                     'Pickaxe handoff failed')
