@@ -1369,3 +1369,44 @@ test('Mining prerequisites use banked copper then iron and preserve the requeste
     expect(nextWork(coal!, state)).toMatchObject({ task: 'mine-coal-bank', inserted: false,
         options: { miningSite: 'Coal Trucks' }, finish: { type: 'bank-stock', quantity: 50 } });
 });
+
+test('Falador resolves only verified shortages, preserving bank targets and existing moulds', () => {
+    const [cast, steel] = parseSteps(['make-cannonballs-falador', 'smelt-steel-falador'].map(task =>
+        ({ task, finish: { type: 'bank-stock', quantity: 1000 } })));
+    const state = world(1, 10);
+    state.player!.worldX = 3012;
+    state.player!.worldZ = 3355;
+    state.inventory = [];
+    state.bank = { isOpen: false, items: [] } as unknown as BotWorldState['bank'];
+    const stock = (id: number, count = 1) => ({ id, count, slot: 0, name: String(id) });
+    const smithing = { name: 'Smithing', level: 35, baseLevel: 1, experience: 0 };
+    const mining = { name: 'Mining', level: 30, baseLevel: 1, experience: 0 };
+    state.skills.push(mining, smithing);
+    state.questJournal![7356] = 'not-started';
+    // A stale closed bank observation must not send the bot off to train or quest.
+    expect(nextWork(cast!, state)).toMatchObject({ task: cast!.task, inserted: false });
+    state.bank.isOpen = true;
+    state.bank.items = [stock(2, 1000)];
+    expect(nextWork(cast!, state)).toBeNull();
+    state.bank.items = [stock(2, 999), stock(2353)];
+    expect(nextWork(cast!, state)).toMatchObject({ task: 'train-smithing', finish: { type: 'level', level: 35 } });
+    expect(nextWork(steel!, state)).toMatchObject({ task: 'train-smithing', finish: { type: 'level', level: 30 } });
+    smithing.baseLevel = 35;
+    expect(nextWork(cast!, state)).toMatchObject({ task: 'dwarf-cannon', inserted: true });
+    state.questJournal![7356] = 'in-progress';
+    expect(nextWork(cast!, state)?.task).toBe(cast!.task);
+    state.questJournal![7356] = 'complete';
+    expect(nextWork(cast!, state)?.task).toBe(cast!.task);
+    state.questJournal![7356] = 'not-started';
+    state.bank.items.push(stock(4));
+    expect(nextWork(cast!, state)).toMatchObject({ task: cast!.task, finish: { type: 'bank-stock', quantity: 1000 } });
+    state.bank.items = [stock(453, 2)];
+    state.inventory = [{ ...stock(4), optionsWithIndex: [] }];
+    expect(nextWork(cast!, state)).toMatchObject({ task: 'mine-copper-bank', finish: { level: 15 } });
+    mining.baseLevel = 15;
+    expect(nextWork(cast!, state)?.task).toBe(cast!.task);
+    state.bank.items = [stock(440), stock(453)];
+    expect(nextWork(cast!, state)).toMatchObject({ task: 'mine-iron-bank', finish: { level: 30 } });
+    state.bank.items = [stock(440), stock(453, 2)];
+    expect(nextWork(cast!, state)?.task).toBe(cast!.task);
+});

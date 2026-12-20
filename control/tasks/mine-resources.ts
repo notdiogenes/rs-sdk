@@ -49,10 +49,16 @@ const carriesPickaxe = (state: BotWorldState, id: number) =>
 class MiningSuppliesError extends Error {}
 
 export async function mineResources({ bot, sdk }: ScriptContext, task = process.env.RS_ACTIVITY ?? 'mine-iron-bank',
-    bankTarget = process.env.RS_ACTIVITY_BANK_TARGET ? Number(process.env.RS_ACTIVITY_BANK_TARGET) : undefined,
+    goal: number | { level: number; returnTo: Tile } | undefined = process.env.RS_ACTIVITY_BANK_TARGET ? Number(process.env.RS_ACTIVITY_BANK_TARGET) : undefined,
     checkpoint?: TaskCheckpoint, preference = process.env.RS_ACTIVITY_MINING_SITE || undefined,
     memory?: MiningSiteMemory) {
+    const training = typeof goal === 'object' ? goal : undefined;
+    const bankTarget = typeof goal === 'number' ? goal : undefined;
+    if (training) preference = undefined;
     const selection = miningSelection(task);
+    if (training && (selection.mode !== 'bank' || !Number.isInteger(training.level) || training.level < 1 || training.level > 99)) {
+        throw new Error('Mining training needs a valid level and banking mode.');
+    }
     if (bankTarget !== undefined && (selection.mode !== 'bank' || !Number.isSafeInteger(bankTarget) || bankTarget < 1 || bankTarget > 100_000)) {
         throw new Error('A bank stock target must be between 1 and 100,000 and requires banking mode.');
     }
@@ -71,6 +77,8 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
     const { resource } = selection;
     const settings = miningResources[resource];
     const level = skill(current())?.baseLevel;
+    const trained = () => training && (skill(current())?.baseLevel ?? 0) >= training.level;
+    if (trained()) return;
     const material = settings.label.toLowerCase();
     reportTaskActivity(`Preparing to mine ${material}`);
     const rockLabel = resource === 'gems' ? 'gem rock' : `${material} rock`;
@@ -94,7 +102,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
     const local = localMiningSite(resource, tile(initial), level, initial.nearbyLocs ?? []);
     const remembered = miningSiteByName(resource, memory?.read(), level);
     let selectedSite = explicit ?? local ?? remembered ??
-        rankMiningSites(resource, selection.mode, tile(initial), level, fishingLevel(initial))[0];
+        rankMiningSites(resource, selection.mode, tile(initial), level, fishingLevel(initial), training?.returnTo)[0];
     const remember = (site: MiningSite, reason: string) => {
         selectedSite = site;
         try { memory?.write(site.mine.name); }
@@ -424,7 +432,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
             const state = current();
             const candidates = explicit ? [explicit] : [
                 ...(selectedSite ? [selectedSite] : []),
-                ...rankMiningSites(resource, selection.mode, tile(state), level, fishingLevel(state)),
+                ...rankMiningSites(resource, selection.mode, tile(state), level, fishingLevel(state), training?.returnTo),
             ];
             const site = candidates.find(candidate => !visited.has(candidate));
             if (!site) break;
@@ -447,6 +455,11 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
                         if (!food) throw new MiningSuppliesError('Low HP and no food in the backpack.');
                         reportTaskActivity('Eating to recover before mining');
                         await act('mining-eat', 'Recover HP', {}, () => bot.eatFood(food));
+                    }
+                    if (trained()) {
+                        if (quantity(state)) await unload(site);
+                        completeTask();
+                        return;
                     }
                     if (state.inventory.length >= capacity || quantity(state) >= remaining) {
                         if (await unload(site)) { completeTask(); return; }

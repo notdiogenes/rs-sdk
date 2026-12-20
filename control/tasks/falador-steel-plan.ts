@@ -1,3 +1,9 @@
+import type { BotWorldState } from '../../sdk/types';
+import type { Requirement } from '../dashboard-task-catalog';
+import { miningResources } from '../mining-routes';
+
+export const productionLevels = { steel: 30, cannonballs: 35 } as const;
+
 type Stock = Record<number, number>;
 
 export type FaladorBatch = {
@@ -61,4 +67,25 @@ export function planFaladorBatch({ product, target, bank, inventory }: {
     const load: Stock = { [iron]: count, [coal]: count * coalPerBar };
     if (casting) load[mould] = 1;
     return batch(casting ? 'combined' : 'steel', count, load);
+}
+
+/** Only an open bank can establish a deficit. Otherwise dispatch the parent
+ * to inspect stock and ask again after depositing any carried output. */
+export function productionRequirements(product: keyof typeof productionLevels, target: number, state: BotWorldState): Requirement[] {
+    if (!state.bank?.isOpen) return [];
+    const stock: Stock = {};
+    for (const item of [...state.bank.items, ...state.inventory]) stock[item.id] = (stock[item.id] ?? 0) + item.count;
+    const batch = planFaladorBatch({ product, target, bank: stock, inventory: {} });
+    if (batch.kind === 'finish') return [];
+    const needs: Requirement[] = [{ type: 'level', skill: 'Smithing', level: productionLevels[product] }];
+    if (batch.reason === 'missing-mould' && state.questJournal?.[7356] === 'not-started') {
+        needs.push({ type: 'quest', task: 'dwarf-cannon' });
+    }
+    if (batch.reason === 'exhausted') {
+        // Use the next complete recipe first. Train only for ingredients
+        // missing from that recipe, even when the ultimate target is large.
+        const level = (stock[coal] ?? 0) < coalPerBar ? miningResources.coal.level : miningResources.iron.level;
+        needs.push({ type: 'level', skill: 'Mining', level });
+    }
+    return needs;
 }

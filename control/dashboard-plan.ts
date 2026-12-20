@@ -1,12 +1,13 @@
 import { fletchingSelection, isFletchingTask } from './fletching-selection';
 import { woodcuttingSelection } from './woodcutting-routes';
-import { nextRequirement, type RequirementSource } from './requirements';
+import { nextActivityRequirement, questComplete, skillLevel } from './activity-requirements';
+import { productionRequirements } from './tasks/falador-steel-plan';
 import { gnomeAgilityObstacle, gnomeCourse } from './gnome-agility-course';
 import { bankLocations } from './bank-locations';
 import type { BotWorldState } from '../sdk/types';
 import { meleeGoalMet, parseMeleeGoal } from './melee-training';
 import { upgradeActivityOptions } from './dashboard-activity-compatibility';
-import { activity, activityIds, activityOptionsFor, finishContract, finishModesFor, initialSettingsVersion, isActivity, inTutorialDestination,
+import { activity, activityOptionsFor, finishContract, finishModesFor, initialSettingsVersion, isActivity, inTutorialDestination,
     onTutorial, parseActivityOptions, trainingSkills,
     type ActivityId, type ActivityOptions, type Finish, type FinishCondition, type Requirement, type TrainingSkill } from './dashboard-task-catalog';
 
@@ -255,19 +256,6 @@ export function checkStepCompatibility(saved: Step): { status: 'compatible'; ste
     }
 }
 
-function skillLevel(state: BotWorldState, name: TrainingSkill) {
-    const result = state.skills.find(skill => skill.name === name)?.baseLevel;
-    if (result === undefined || result < 1) throw new Error(`Waiting for ${name} game data.`);
-    return result;
-}
-
-function questComplete(state: BotWorldState, id: ActivityId) {
-    const journal = activity(id).journal;
-    const progress = journal && state.questJournal?.[journal];
-    if (!progress) throw new Error(`Waiting for the journal entry for ${activity(id).label}.`);
-    return progress === 'complete';
-}
-
 export function finishEvidence(condition: FinishCondition, observed: FinishObservation, items?: readonly number[]): VerifiedFinish {
     const rule = finishContract.conditions[condition.type];
     return { condition, observed, source: 'evidence' in rule ? rule.evidence : 'activity state', ...(items && { items }) };
@@ -311,11 +299,6 @@ export function finished(work: Work, state: BotWorldState, elapsedMs: number) {
     return !!evaluateFinish(work, state, elapsedMs);
 }
 
-function met(req: Requirement, state: BotWorldState) {
-    return req.type === 'level' ? skillLevel(state, req.skill) >= req.level
-        : isActivity(req.task) && questComplete(state, req.task);
-}
-
 export function evaluateStep(saved: Step, state: BotWorldState, elapsedMs = 0, baselines?: FinishBaselines): StepDecision {
     const compatibility = checkStepCompatibility(saved);
     if (compatibility.status === 'review') throw new PlanConfigurationConflict(compatibility.reason);
@@ -332,50 +315,12 @@ export function evaluateStep(saved: Step, state: BotWorldState, elapsedMs = 0, b
     const completion = evaluateFinish(requested, state, elapsedMs, baselines, true);
     if (completion) return { completion };
 
-    function sources(req: Requirement, visited: ReadonlySet<string>): RequirementSource<Requirement, Work>[] {
-        if (req.type === 'quest') {
-            if (!isActivity(req.task) || visited.has(req.task)) throw new Error('These quest requirements cannot be resolved.');
-            const meta = activity(req.task);
-            return [{ id: req.task, requires: meta.requirements,
-                work: { task: req.task, finish: { type: 'complete' }, inserted: true, reason: `Requires ${meta.label}` },
-            }];
-        }
-        const providers = activityIds.filter(id => {
-            const meta = activity(id);
-            return !visited.has(id) && meta.prerequisiteTraining !== false && meta.trains?.includes(req.skill);
-        });
-        const threshold = (id: ActivityId) => activity(id).requirements?.reduce((max, entry) =>
-            entry.type === 'level' && entry.skill === req.skill ? Math.max(max, entry.level) : max, 1) ?? 1;
-        const candidates = providers.filter(id => threshold(id) < req.level).sort((a, b) => threshold(b) - threshold(a));
-        const best = candidates.find(id => (activity(id).requirements ?? []).every(entry => met(entry, state)));
-        if (!best) {
-            const fallback = candidates.at(-1);
-            if (!fallback) throw new Error(`No activity can train ${req.skill} to ${req.level}.`);
-            const earlier = activity(fallback).requirements?.find(requirement => !met(requirement, state));
-            if (!earlier) throw new Error(`Cannot satisfy ${req.skill} ${req.level}.`);
-            return [{ id: fallback, requires: [earlier],
-                work: { task: fallback, finish: { type: 'level', skill: req.skill, level: req.level }, inserted: true,
-                    reason: `Requires ${req.skill} ${req.level}` },
-            }];
-        }
-        const unlocks = candidates.filter(id => threshold(id) > threshold(best) &&
-            (activity(id).requirements ?? []).every(entry => entry.type === 'level' && entry.skill === req.skill || met(entry, state)))
-            .map(threshold);
-        const level = Math.min(req.level, ...unlocks);
-        return [{ id: best,
-            work: { task: best, finish: { type: 'level', skill: req.skill, level }, inserted: true,
-                reason: `Requires ${req.skill} ${req.level}` },
-        }];
-    }
-
-    // Meet fixed requirements in catalog order, then any requirements added by the user.
-    const missing = [...(activity(step.task).requirements ?? []), ...step.requirements].find(req => !met(req, state));
-    if (!missing) return { work: requested };
-    const prerequisite = nextRequirement(missing, {
-        key: req => req.type === 'level' ? `${req.skill}:${req.level}` : `quest:${req.task}`,
-        met: req => met(req, state), sources,
-    })?.source.work;
-    if (!prerequisite) throw new Error('These quest or level requirements cannot be resolved.');
+    const meta = activity(step.task);
+    const fixed = meta.production && finish.type === 'bank-stock'
+        ? productionRequirements(meta.production, finish.quantity, state)
+        : meta.requirements ?? [];
+    const prerequisite = nextActivityRequirement([...fixed, ...step.requirements], state);
+    if (!prerequisite) return { work: requested };
     let task = prerequisite.task;
     if (task === 'train-woodcutting' && activity(step.task).category === 'Woodcutting' &&
         woodcuttingSelection(step.task).mode === 'drop') {

@@ -27,8 +27,10 @@ function fixture(initial: readonly [number, number][], bank: readonly [number, n
     let drop: number | undefined;
     let canMine = false;
     let shopBars = 0;
+    const smithing = { name: 'Smithing', level: 1, baseLevel: 1, experience: 0 };
+    let grantXp = true;
     const state = () => ({ inGame: true, tick, player, inventory: inventory(), equipment: [],
-        skills: [{ name: 'Mining', level: 1 }], shop: { shopItems: shopBars > 0 ? [{ id: bronze, count: shopBars, buyPrice: 16 }] : [] } });
+        bank: { isOpen: false }, skills: [{ name: 'Mining', level: 1 }, smithing], shop: { shopItems: shopBars > 0 ? [{ id: bronze, count: shopBars, buyPrice: 16 }] : [] } });
     const success = { success: true, message: 'Applied' };
     const ctx = {
         sdk: {
@@ -85,6 +87,10 @@ function fixture(initial: readonly [number, number][], bank: readonly [number, n
                     return { success: false, message: 'Consumed the materials' };
                 }
                 items.set(bronze, (items.get(bronze) ?? 0) + 1);
+                if (grantXp) {
+                    smithing.experience += 6;
+                    if (smithing.experience >= 12) smithing.baseLevel = 2;
+                }
                 return success;
             },
             pickupItem: async (item: { id: number }) => {
@@ -112,7 +118,7 @@ function fixture(initial: readonly [number, number][], bank: readonly [number, n
         }
         visit?.observeBank?.(snapshot());
     } };
-    return { ctx, options, actions, items, snapshot, stock, failNextSmelt: () => { failedSmelts++; },
+    return { ctx, options, actions, items, snapshot, stock, smithing, blockXp: () => { grantXp = false; }, failNextSmelt: () => { failedSmelts++; },
         setDrop: (id: number) => { drop = id; }, allowMining: () => { canMine = true; },
         setShopBars: (amount: number) => { shopBars = amount; } };
 }
@@ -287,4 +293,26 @@ test('shared meals reject invalid targets without banking or travelling', async 
     const resolver = createSupplyResolver(f.ctx, f.options);
     for (const target of [0, NaN, 1.5, 29]) await expect(resolver.ensureFood(target)).rejects.toThrow('Invalid meal target');
     expect(f.actions).toEqual([]);
+});
+
+test('Smithing training uses ore, ignores finished bars and stops on the observed base level', async () => {
+    const f = fixture([[995, 500], [bronze, 2]], [[bronze, 50], [copper, 9], [tin, 9]]);
+    f.smithing.level = 10;
+    f.setShopBars(99);
+    const resolver = createSupplyResolver(f.ctx, f.options);
+    await resolver.trainSmithing(2);
+    expect(f.actions.filter(action => action === 'smelt')).toHaveLength(2);
+    expect(f.stock.get(bronze)).toBe(50);
+    expect(f.items.get(bronze)).toBe(4);
+    expect(f.items.get(995)).toBe(500);
+    expect(f.items.get(copper)).toBe(7);
+    const before = [...f.actions];
+    await resolver.trainSmithing(2);
+    expect(f.actions).toEqual(before);
+});
+
+test('Smithing training rejects a batch without a confirmed XP gain', async () => {
+    const f = fixture([[copper, 9], [tin, 9]]);
+    f.blockXp();
+    await expect(createSupplyResolver(f.ctx, f.options).trainSmithing(2)).rejects.toThrow('no verified Smithing XP');
 });

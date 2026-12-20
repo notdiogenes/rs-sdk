@@ -27,7 +27,7 @@ function fixture(bank: Stock, bag: Stock = {}, members = true,
     const dialog = { isOpen: false, options: [] as { text: string }[] };
     const gameMessages: { type: number; tick: number; text: string }[] = [];
     const state = () => ({ inGame: true, tick, player, dialog, gameMessages, inventory: inventory(),
-        skills: [{ name: 'Smithing', level: 35 }, { name: 'Mining', level: 1 }], equipment: [],
+        skills: [{ name: 'Smithing', level: 35, baseLevel: 35 }, { name: 'Mining', level: 1, baseLevel: 1 }], equipment: [],
         bank: { isOpen, items: items(bank) }, shop: { isOpen: false }, interface: { isOpen: false } });
     const success = { success: true, message: 'ok' };
     const move = (src: Stock, dst: Stock, id: number, amount: number) => {

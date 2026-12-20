@@ -1,0 +1,76 @@
+"""Replay one resolver handoff on a disposable world. These probes do not qualify a cohort."""
+
+from pathlib import Path
+import secrets
+import shutil
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[3]
+sys.path.insert(0, str(ROOT / 'control/bench/script-project'))
+from local_game import LocalGame
+from suite import require, write
+from support import events, saved, seed_config
+
+
+def run(case):
+    bun = shutil.which('bun')
+    require(bun, 'Install Bun first')
+    directory = Path(tempfile.mkdtemp(prefix=f'resolver-{case}-')).resolve()
+    print(directory, flush=True)
+    game = LocalGame(ROOT, ROOT, str(Path(bun).resolve()), directory, None, 'ur' + secrets.token_hex(4))
+    if case == 'mining':
+        config = {'position': {'x': 3253, 'z': 3420, 'level': 0}, 'skills': {'Mining': 1},
+                  'inventory': [{'id': 1265, 'count': 1}]}
+        script = 'control/tasks/mine-resources.ts'
+        env = {'RS_ACTIVITY': 'mine-copper-bank', 'RS_ACTIVITY_BANK_TARGET': '1'}
+    elif case == 'steel':
+        config = seed_config({'fixture': {'start': 'bank', 'product': 'steel',
+                              'skills': {'Mining': 14}, 'bank': {1265: 1, 453: 2}}})
+        script = 'control/tasks/smelt-steel-falador.ts'
+        env = {'RS_ACTIVITY_BANK_TARGET': '1'}
+    elif case == 'cannonballs':
+        config = seed_config({'fixture': {'start': 'bank', 'product': 'cannonballs',
+                              'skills': {'Smithing': 34},
+                              'bank': {4: 1, 2353: 1, 440: 1, 453: 2, 2: 1, 436: 9, 438: 9}}})
+        script = 'control/tasks/make-cannonballs-falador.ts'
+        env = {'RS_ACTIVITY_BANK_TARGET': '8'}
+    else:
+        raise ValueError(case)
+    with game.started(config) as initial:
+        worker = game.start_script(script, env=env)
+        require(worker.wait() == 0, 'Controller failed. Inspect task.log')
+        trace = events(game)
+        require(any(e.get('name') == 'script-finish' and e.get('outcome') == 'complete' for e in trace),
+                'No successful completion in the controller audit')
+        furnace = [e['action'] for e in trace if e.get('name') == 'falador-furnace' and e['kind'] == 'intent']
+        providers = [e['work']['task'] for e in trace if e.get('name') == 'production-prerequisite']
+        reloaded = game.reload()
+        bag, worn, bank = saved(directory / 'checkpoint.sav')
+        result = {'case': case, 'version': game.version, 'bag': bag, 'worn': worn, 'bank': bank,
+                  'providers': providers, 'furnace': furnace}
+        for frame, key in [(initial, 'before'), (reloaded, 'after')]:
+            result[key] = [s for s in frame['skills'] if s['name'] in ('Smithing', 'Mining')]
+        write(directory / 'result.json', result)
+        if case == 'mining':
+            require(any(s['name'] == 'Mining' and s['baseLevel'] > 1 for s in result['after']), 'No Mining level gain')
+            require(bank[436] == 1 and bag[1265] == 1, 'Expected banked copper and a retained bronze pickaxe')
+        elif case == 'steel':
+            require(providers == ['mine-copper-bank'] and furnace == ['steel'], 'Unexpected steel route')
+            require(any(s['name'] == 'Mining' and s['baseLevel'] >= 15 for s in result['after']),
+                    'Mining prerequisite was not saved')
+            require(bank[2353] == 1 and bank[436] > 0 and not bank[453] and not bank[440] and bank[1265] == 1,
+                    'Expected training copper, the pickaxe and a steel bar')
+        else:
+            require(providers == ['train-smithing'] and furnace == ['cast', 'steel', 'cast'], 'Unexpected cast route')
+            require(any(s['name'] == 'Smithing' and s['baseLevel'] >= 35 for s in result['after']),
+                    'Smithing prerequisite was not saved')
+            require(0 < bank[2349] <= 9 and bank[436] == bank[438] == 9 - bank[2349], 'Unexpected bronze usage')
+            require(bank[2] == 9 and bank[4] == 1 and not any(bank[i] for i in (440, 453, 2353)),
+                    'Expected a cast from stock then one combined batch')
+        print(result, flush=True)
+
+
+if __name__ == '__main__':
+    run(sys.argv[1])

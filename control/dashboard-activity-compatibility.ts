@@ -50,6 +50,11 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
             path === 'control/tasks/woodcutting-tick-chop.ts' || path === 'control/fletching-selection.ts') {
             return category === 'Woodcutting' || category === 'Fletching';
         }
+        if (faladorSteel.has(script) && [
+            'control/dashboard-task-catalog.ts', 'control/mining-routes.ts', 'control/tasks/mine-resources.ts',
+            'control/tasks/quests/dwarf-cannon.ts', 'control/tasks/quests/quest-combat.ts',
+            'control/tasks/quests/toolkit-quest.ts', 'control/tasks/quests/shared.ts',
+        ].includes(path)) return true;
         if (path === 'control/mining-routes.ts') return category === 'Mining' || script === 'smelt-mithril-falador.ts';
         if (path === 'control/dashboard-task-activity.ts') return true;
         if (path === 'control/dashboard-pickpocket-activity.ts') return usesAdventure(script);

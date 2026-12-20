@@ -1,5 +1,6 @@
 import { auditEvent } from '../../sdk/audit-trace';
 import type { ScriptContext } from '../../sdk/runner';
+import { dwarfCannon } from './quests/dwarf-cannon';
 import { ensureSmithingMould, gatherSteelDeficit } from './supply-requirements';
 import type { TaskCheckpoint } from './update-checkpoint';
 
@@ -28,7 +29,7 @@ export async function ensureFaladorSupplies(ctx: ScriptContext, { product, targe
             tile: [player.worldX, player.worldZ, player.level],
         });
     };
-    if (reason === 'missing-mould') return ensureSmithingMould(ctx, report, checkpoint);
+    if (reason === 'missing-mould') return ensureSmithingMould(ctx, report, checkpoint, () => dwarfCannon(ctx));
 
     const bars = Math.min(9, casting ? Math.ceil(remaining / 4) : remaining);
     return gatherSteelDeficit(ctx, bars, bank, report, checkpoint);

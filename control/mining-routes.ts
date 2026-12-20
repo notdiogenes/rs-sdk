@@ -91,7 +91,7 @@ export function localMiningSite(resource: MiningResource, from: Tile, level: num
     return (observed.length ? observed : local).sort((a, b) => miningDistance(from, a.mine) - miningDistance(from, b.mine))[0];
 }
 
-export function rankMiningSites(resource: MiningResource, mode: MiningMode, from: Tile, level: number, fishingLevel = 0) {
+export function rankMiningSites(resource: MiningResource, mode: MiningMode, from: Tile, level: number, fishingLevel = 0, returnTo?: Tile) {
     const respawn = miningResources[resource].respawn;
     const score = (site: MiningSite) => {
         const stock = site.rocks[resource]!;
@@ -99,6 +99,10 @@ export function rankMiningSites(resource: MiningResource, mode: MiningMode, from
         const origin = inMiningGuild(from) ? guildLadder : from;
         const ladder = site.guild ? 25 : 0;
         const bank = miningSiteBanks(site, fishingLevel)[0];
+        // A short prerequisite ends back at its caller. Rank the full trip
+        // instead of amortizing the approach over repeated 27-ore loads.
+        if (returnTo) return miningDistance(origin, start) + miningDistance(start, bank) +
+            miningDistance(bank, returnTo) + 2 * ladder;
         const banking = mode === 'bank' ? 2 * (miningDistance(start, bank) + ladder) / 27 : 0;
         return Math.max(0, respawn / stock - 2) + banking + (miningDistance(origin, start) + ladder) / 55;
     };

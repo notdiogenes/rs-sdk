@@ -172,6 +172,30 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
             await ensureSupply(ctx, 'pickaxe', options, bank);
             return carriedMiningPickaxe(ctx.sdk.getState()!)!.id;
         },
+        /** Only smelting earns XP. Existing bars and purchases satisfy item goals separately. */
+        async trainSmithing(targetLevel: number) {
+            if (!Number.isInteger(targetLevel) || targetLevel < 1 || targetLevel > 99) throw new Error('Invalid Smithing target.');
+            const { current, count, leaveBank } = smithingState(ctx);
+            const skill = () => {
+                const value = current().skills.find(entry => entry.name === 'Smithing');
+                if (!value?.baseLevel) throw new Error('Waiting for Smithing game data.');
+                return value;
+            };
+            while (skill().baseLevel < targetLevel) {
+                await options.checkpoint?.();
+                await leaveBank();
+                // Reserve room for nine pairs, a pickaxe and a replacement tool.
+                await prepareQuestStep(ctx, { bank: 'nearest', keep: /pickaxe$/i, slots: 20, observeBank });
+                const before = skill().experience;
+                const target = count(bronze) + 9;
+                await ensureSupply(ctx, item(bronze, target), options, bank, targetLevel);
+                const after = skill();
+                if (after.experience <= before) throw new Error('Smelting bronze produced no verified Smithing XP.');
+                auditEvent('milestone', 'smithing-training-progress', {
+                    before, after: after.experience, level: after.baseLevel, targetLevel,
+                });
+            }
+        },
         ensureBronzeBar(target = 1) {
             return ensureSupply(ctx, item(bronze, target), options, bank);
         },
@@ -189,7 +213,7 @@ export function ensureBronzeBar(ctx: ScriptContext, options?: Options, target = 
 async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, bankState: {
     stock: () => ReadonlyMap<number, number> | undefined;
     observeBank: NonNullable<QuestBankVisit['observeBank']>;
-}) {
+}, trainingLevel?: number) {
     const { bot, sdk } = ctx;
     const life = sdk.getState()?.player?.lifeId;
     function state() {
@@ -201,6 +225,8 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
     }
     const count = (id: number) => countItems(state().inventory, id);
     const remaining = (need: Supply) => {
+        if (trainingLevel !== undefined && need === goal &&
+            (state().skills.find(entry => entry.name === 'Smithing')?.baseLevel ?? 0) >= trainingLevel) return 0;
         if (need === 'pickaxe') return Number(!carriedMiningPickaxe(state()));
         if (need === 'dwarf-readiness') {
             const { player } = state();
@@ -215,7 +241,8 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
     let permitTraining = false;
     const withdraw = options.withdraw === undefined
         ? (items: readonly Withdrawal[], slots: number, any?: boolean, visit?: QuestBankVisit) =>
-            prepareQuestStep(ctx, { slots, withdraw: items, keep: /.*/, withdrawAny: any, ...visit })
+            prepareQuestStep(ctx, { slots, withdraw: items, keep: /.*/, withdrawAny: any,
+                ...(trainingLevel !== undefined && { bank: 'nearest' as const }), ...visit })
         : options.withdraw;
     const mayHave = (id: number) => bankState.stock() === undefined || (bankState.stock()?.get(id) ?? 0) > 0;
     const freeSlots = () => 28 - state().inventory.length;
@@ -239,7 +266,7 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
         const ores = [copper, tin];
         const picks = carriedMiningPickaxe(state()) || ores.every(id => count(id) >= batch)
             ? [] : eligibleMiningPickaxes(state()).map(pick => pick.id);
-        const available = () => mayHave(bronze) || ores.some(id => count(id) < batch && mayHave(id))
+        const available = () => (trainingLevel === undefined && mayHave(bronze)) || ores.some(id => count(id) < batch && mayHave(id))
             || picks.some(mayHave);
         return [{
             id: 'bank', available,
@@ -251,7 +278,7 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
                 selectWithdrawals: stock => {
                     const banked = (id: number) => stock.find(entry => entry.id === id)?.count ?? 0;
                     const before = count(bronze);
-                    const bars = Math.min(target - before, banked(bronze), freeSlots());
+                    const bars = trainingLevel === undefined ? Math.min(target - before, banked(bronze), freeSlots()) : 0;
                     const withdrawals = bars ? [request(bronze, before + bars)] : [];
                     const slots = freeSlots() - bars;
                     const left = target - before - bars;
@@ -407,6 +434,7 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
                             const furnace = (await sdk.scanNearbyLocs(8)).find(loc => loc.id === 2781 && loc.x === x && loc.z === z);
                             if (!furnace) continue;
                             for (let remaining = batch; remaining > 0 && !stop(); remaining--) {
+                                if (trainingLevel !== undefined && state().dialog?.isOpen) await bot.dismissBlockingUI();
                                 const ore = state().inventory.find(entry => entry.id === copper);
                                 if (!ore || !count(tin)) return;
                                 const before = count(bronze);
@@ -424,6 +452,7 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
                     }
                     throw new Error(feedback);
                 } };
+                if (trainingLevel !== undefined) return [...bankBronzeSupplies(target, batch), smelt];
                 const readyToBuy = count(coins) >= 16 + reserve && !(met(item(copper, batch)) && met(item(tin, batch)));
                 return [...bankBronzeSupplies(target, batch), ...(readyToBuy ? [purchase, smelt] : [smelt, purchase]), dwarfDrop(bronze, target)];
             }
@@ -613,7 +642,8 @@ export async function gatherSteelDeficit(ctx: ScriptContext, bars: number, bank:
 }
 
 /** A replacement is free during delivery. Trading requires completed Dwarf Cannon. */
-export async function ensureSmithingMould(ctx: ScriptContext, report: SupplyReport, checkpoint?: TaskCheckpoint) {
+export async function ensureSmithingMould(ctx: ScriptContext, report: SupplyReport, checkpoint?: TaskCheckpoint,
+    resumeQuest?: () => Promise<void>) {
     const { current, count, leaveBank } = smithingState(ctx);
     const status = current().questJournal?.[7356];
     if (count(4)) return true;
@@ -628,7 +658,14 @@ export async function ensureSmithingMould(ctx: ScriptContext, report: SupplyRepo
     await leaveBank();
     if (status === 'in-progress') {
         const text = await journalText(ctx, 7356, /^Dwarf Cannon$/i);
-        if (!/He gave me an ammo mould and notes/i.test(text)) return false;
+        if (!/He gave me an ammo mould and notes/i.test(text)) {
+            // Earlier stages belong to the bespoke controller. Reinspect stock
+            // before buying anything after its journal-confirmed completion.
+            if (!resumeQuest) return false;
+            await checkpoint?.();
+            await resumeQuest();
+            return current().questJournal?.[7356] === 'complete';
+        }
         if (!count(3)) {
             await prepareQuestStep(ctx, { bank: 'nearest', keep: /.*/,
                 withdraw: [{ name: "Nulodion's notes.", id: 3, count: 1 }] });

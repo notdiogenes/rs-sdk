@@ -17,6 +17,8 @@ test('every supported resource has both modes and resource-specific routes', () 
             expect(rankMiningSites(resource, mode, from, 99).length).toBeGreaterThan(0);
         }
     }
+    expect(rankMiningSites('copper', 'bank', miningBanks.falador, 14, 0, miningBanks.falador)[0]?.mine.name)
+        .toBe('Falador west surface mine');
     expect(isActivity('mine-runite-bank')).toBe(false);
     expect(isActivity('mine-blurite-power')).toBe(false);
     expect(rankMiningSites('coal', 'bank', from, 59).some(site => site.guild)).toBe(false);

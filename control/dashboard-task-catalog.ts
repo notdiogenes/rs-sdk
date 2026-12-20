@@ -1,3 +1,4 @@
+import { productionLevels } from './tasks/falador-steel-plan';
 import { baseLevelRange, meleeStylePreference, meleeStylePreferences, meleeTargetSkills, type MeleeLevels, type MeleeStylePreference } from './melee-training';
 import { miningResources, miningSelection, miningSiteChoices, miningTrainers, type MiningTask } from './mining-routes';
 import { woodcuttingBankItem, woodcuttingSelection, woodcuttingTrees, type WoodcuttingTask } from './woodcutting-routes';
@@ -85,6 +86,7 @@ type Activity = ActivitySettingsContract & {
     finishAt?: 'gnome-lap-start' | { bank: keyof typeof bankLocations; depositOutput?: true }
         | { bank?: keyof typeof bankLocations; depositItemIds: readonly number[] };
     requirements?: Requirement[];
+    production?: 'steel' | 'cannonballs';
     trains?: readonly TrainingSkill[];
     prerequisiteTraining?: false;
     minimumFinishLevel?: number;
@@ -410,18 +412,22 @@ export const activityCatalog = {
         finishAt: { bank: 'draynor', depositItemIds: [563] },
     },
     ...miningActivities,
+    'train-smithing': {
+        label: 'Train Smithing', category: 'Setup', usage: 'repeatable', script: 'train-artisan.ts',
+        trains: ['Smithing'], finishModes: ['level'], verification: 'unverified',
+    },
     'smelt-steel-falador': {
         label: 'Smelt steel bars in Falador', category: 'Smithing', usage: 'repeatable',
-        script: 'smelt-steel-falador.ts', bankStockItem: 'steel bars', bankStockIds: [2353],
+        script: 'smelt-steel-falador.ts', production: 'steel', bankStockItem: 'steel bars', bankStockIds: [2353],
         trains: ['Smithing'], prerequisiteTraining: false, finishModes: ['bank-stock'],
-        requirements: [level('Smithing', 30)], verification: 'unverified',
+        requirements: [level('Smithing', productionLevels.steel)], verification: 'unverified',
         finishAt: { bank: 'falador', depositOutput: true },
     },
     'make-cannonballs-falador': {
         label: 'Make cannonballs in Falador', category: 'Smithing', usage: 'repeatable',
-        script: 'make-cannonballs-falador.ts', bankStockItem: 'cannonballs', bankStockIds: [2],
+        script: 'make-cannonballs-falador.ts', production: 'cannonballs', bankStockItem: 'cannonballs', bankStockIds: [2],
         trains: ['Smithing'], prerequisiteTraining: false, finishModes: ['bank-stock'],
-        requirements: [level('Smithing', 35)], verification: 'unverified',
+        requirements: [level('Smithing', productionLevels.cannonballs)], verification: 'unverified',
         finishAt: { bank: 'falador', depositOutput: true },
     },
     'smelt-mithril-falador': {
@@ -500,7 +506,7 @@ export function finishModesFor(meta: Activity): readonly Finish['type'][] {
 export const planCatalog = activityIds.flatMap(id => {
     const entry = activity(id);
     if (entry.category === 'Legacy' || entry.category === 'Setup') return [];
-    const { script, settingsMigrations, prerequisiteTraining, ...meta } = entry;
+    const { script, settingsMigrations, prerequisiteTraining, production, ...meta } = entry;
     const finishModes = finishModesFor(entry);
     const selectors = meta.selectors ?? (meta.category === 'Quests' ? [{ label: 'Quest', value: meta.label }]
         : meta.category === 'Combat' ? [{ label: 'Training activity', value: meta.label }] : []);

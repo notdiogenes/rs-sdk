@@ -107,3 +107,12 @@ test('the Trollheim crossing helper only affects Troll Stronghold', () => {
     expect(activityAffected('death-plateau', release)).toBe(false);
     expect(activityAffected('fish-sharks', release)).toBe(false);
 });
+
+test('Falador follows changes to its inline providers across revisions', () => {
+    for (const path of ['control/activity-requirements.ts', 'control/dashboard-task-catalog.ts',
+        'control/tasks/resolve-activity.ts', 'control/tasks/mine-resources.ts', 'control/mining-routes.ts',
+        'control/tasks/quests/dwarf-cannon.ts', 'control/tasks/quests/shared.ts', 'control/tasks/supply-requirements.ts']) {
+        expect(activityAffected('make-cannonballs-falador', [path])).toBe(true);
+        expect(activityAffected('smelt-steel-falador', [path])).toBe(true);
+    }
+});
