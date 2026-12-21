@@ -1147,3 +1147,67 @@ body:has(#item-desk[open]){overflow:hidden}
  #visible-count{width:100%}
  .desk-presets{justify-content:space-between;gap:2px}
 }
+
+/* Compact views use the same controls and validation as the full workspace. */
+#item-desk.bank-overlay{background:transparent;pointer-events:none}
+#item-desk.bank-overlay::backdrop{background:transparent}
+#item-desk.bank-overlay>div{pointer-events:auto}
+#desk-tools>div{max-height:78dvh;overflow:auto;z-index:12}
+#desk-tools #new-bot{margin:0}
+#desk-tools #commands-open{padding:9px 12px;color:inherit}
+@media(min-width:951px){
+ .toolbar #group-plan-open{margin-left:auto}
+ .toolbar #stats-tab{margin-left:12px}
+ .toolbar #stats-tab,.toolbar #quests-tab{font-size:13px}
+}
+.split .bot:not(:has(.desk-inspector[data-tab=plan])) .card-footer:has(:is([data-travel-bot],[data-command-bot])):not(:has([data-action=stop])){display:none}
+.split .bot:has(.assign-plan) .card-footer:has([data-travel-bot]){grid-template-columns:1.4fr 1fr 1fr}
+.split .card-footer .assign-plan{font-weight:700;background:var(--gold);color:#241c10}
+.split .bot:not(:has(.desk-inspector[data-tab=plan])) .desk-map{display:none}
+#daily-dialog:has(.group-editor){max-width:min(600px,96vw)}
+.group-editor>.daily-flex:first-child{justify-content:space-between;overflow-wrap:anywhere}
+.group-editor .daily-flex label{flex-basis:205px}
+.group-save{position:sticky;bottom:-1px;background:var(--paper);border-top:1px solid var(--line);justify-content:space-between;padding:10px 0;box-shadow:0 15px var(--paper)}
+.group-save p{font-size:13px;color:var(--muted)}
+#plan-dialog.finish-only{width:min(530px,95vw);max-height:90dvh}
+.finish-only #plan-steps,.finish-only #plan-repeat,.finish-only .plan-family-nav,
+.finish-only .plan-controls>:not(.finish-editor,.plan-detail-header),
+.finish-only .plan-toolbar>button,.finish-only #plan-clear,.finish-only #plan-new{display:none}
+.finish-only .plan-editor:has(#plan-step-details){display:block}
+.finish-only #plan-step-details .plan-layout:not([hidden]){display:block;padding:0;border:0;background:transparent}
+.finish-only .plan-toolbar-actions{flex-wrap:wrap}
+.finish-only .plan-end{flex-wrap:wrap}
+.finish-only .plan-section{margin-top:15px}
+.finish-only .plan-toolbar-actions button{font-size:13px}
+#map-browse .party-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 5px}
+.party-tools strong{margin-right:auto;color:var(--gold);font-size:13px}
+.party-tools button{padding:5px 7px;font-size:12px}
+#map-browse small{font-size:12px;color:var(--muted)}
+#map-roster .party-member{min-width:0;display:grid;grid-template-columns:21px minmax(0,1fr);align-items:center;gap:5px}
+.party-member input{width:17px;height:17px;margin:0;accent-color:var(--gold);cursor:pointer}
+#travel-map #map-roster .party-member button{min-width:0;padding:6px 9px}
+#map-roster .party-member:has(input:checked) button{border-color:var(--gold);background:#352f25}
+#map-roster .party-member strong{overflow-wrap:anywhere}
+.map-info:has(#map-selection:not([hidden])) #map-roster{max-height:min(24dvh,225px);overflow:auto}
+#travel-map .map-info:has(#map-selection:not([hidden])) #map-instructions{display:none}
+@media(min-width:951px){
+ #travel-map .map-layout:has(#map-browse:not([hidden])){grid-template-columns:clamp(330px,31vw,430px) minmax(0,1fr)}
+ #travel-map .map-layout:has(#map-browse:not([hidden])) .map-info{grid-row:1;grid-column:1}
+}
+@media(max-width:700px){
+ .toolbar #stats-tab,.toolbar #quests-tab{grid-column:span 6}
+ .toolbar:has(>#commands-open) :is(#stats-tab,#quests-tab){grid-column:span 4}
+ .map-info:has(#map-selection:not([hidden])) #map-roster{max-height:140px}
+}
+
+
+#daily-dialog:has(.activity-timeline){width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border:0;border-radius:0}
+.activity-timeline .event-row{padding:15px 0}
+.activity-timeline .event-label small{display:block;color:var(--muted);margin-top:4px}
+.activity-timeline details{margin-top:16px;border-top:1px solid var(--line);padding:12px 0}
+.activity-timeline summary{color:var(--gold);cursor:pointer}
+@media(min-width:1100px){
+ .activity-timeline .event-row{grid-template-columns:148px 110px 1fr 1.7fr 100px 86px}
+ .activity-timeline .daily-flex label:first-child{flex:2 1 255px}
+ .activity-timeline .daily-flex label:not(:first-child){flex:1 1 140px}
+}

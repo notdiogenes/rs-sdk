@@ -229,6 +229,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             names = next.map((r) => r.name);
         }
         void loadArt();
+        if (!refresh) host.classList.toggle('bank-overlay', view === 'banking');
         if (!host.open) host.showModal();
         if (!refresh) app.innerHTML = '<header>Loading items… ' + B('exit', 'Close') + '</header>';
         else notify('Refreshing fleet…');
@@ -275,6 +276,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             if (page === 'stock' && !fleet.some((f) => f.bank[id] || f.pack[id] || f.worn[id])) ensureStock();
             notify('Snapshots refreshed');
         }
+        app.hidden = host.classList.contains('bank-overlay');
         render(refresh);
         if (!refresh) host.scrollTo(0, 0);
         if (view === 'tray' && q.length) review();
@@ -803,7 +805,8 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         let title =
             '<div class="heading spread wrap"><h1>Fleet stock</h1><p>' +
             group.length +
-            ' accounts · Observed totals · — unavailable</p>' + (comparing ? B('everyone','Show all') : '') + '</div>';
+            ' accounts · Observed totals · — unavailable</p>' + (comparing ? B('everyone','Show all') : '') +
+            B('page:transfers', I('trade') + ' Open Transfers') + '</div>';
         if (!valid)
             return (
                 title +
@@ -826,7 +829,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             sum(group.map((f) => amt(f, id, 'gear'))) +
             ' worn</small></div><strong class="total gold">' +
             fmt(sum(group.map(counts))) +
-            '</strong></div><div class="scroll"><table><thead><tr><th>Account</th><th>Bag</th><th>Gear</th><th>Bank</th><th>Send</th></tr></thead><tbody>' +
+            '</strong></div><div class="scroll"><table><thead><tr><th>Account</th><th>Bank</th><th>Pack</th><th>Worn</th><th>Send</th></tr></thead><tbody>' +
             group
                 .map(f => {
                     const i = fleet.indexOf(f);
@@ -834,16 +837,16 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
                     const source = n ? 'bank' : 'pack';
                     return (
                         '<tr><td>' +
-                        B('locate:' + i, f.name, 'plain') +
+                        B('inspect-stock:' + i, esc(f.name), 'plain gold') +
                         '<small>' +
                         (f.known ? stamp(f) : 'Not observed') +
                         '</small></td><td>' +
+                        (f.known ? fmt(n) : '—') + '</td><td>' +
                         (f.live ? fmt(amt(f, id, 'pack')) : '—') +
                         '</td><td>' +
                         (f.equipped ? amt(f, id, 'gear') : '—') +
                         '</td><td>' +
-                        (f.known ? fmt(n) : '—') +
-                        '</td><td>' +
+                        B('locate:' + i, 'Manage', 'tiny plain', false, 'aria-label="Manage items for ' + esc(f.name) + '"') +
                         B('supply:' + i + ':' + source, 'Transfer', 'tiny', !f.managed || !amt(f,id,source)) +
                         '</td></tr>'
                     );
@@ -1093,6 +1096,22 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         render();
         notify(actions.length === 1 ? describe(actions[0]) + ' staged' : actions.length + ' actions staged');
     }
+    function transferSummary() {
+        const totals = new Map();
+        const routes = new Set();
+        for (const {step, b} of q) {
+            if (step?.action !== 'trade' || !step.transfer) continue;
+            const route = step.transfer.reserve != null ? [step.partner, names[b]] : [names[b], step.partner];
+            routes.add(route.join(' → '));
+            for (const row of step.items) {
+                const k = Number(row.item);
+                totals.set(k, (totals.get(k) || 0) + row.quantity);
+            }
+        }
+        if (!totals.size) return '';
+        return '<strong class="gold">' + [...totals].map(([k,n]) => fmt(n) + ' × ' + N(k)).join(' · ') +
+            ' · ' + (routes.size === 1 ? esc([...routes][0]) : routes.size + ' routes') + '</strong>';
+    }
     function review() {
         let { rows, blocked } = simulate();
         let issue = '';
@@ -1105,7 +1124,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         dialog(
             'Review actions',
             q.length
-                ? '<small>Estimated changes in order for each sender. Bots pause their work for commands. Completed actions stay applied if a later step fails.</small><p class="warn">' +
+                ? transferSummary() + '<small>Estimated changes in order for each sender. Bots pause their work for commands. Completed actions stay applied if a later step fails.</small><p class="warn">' +
                       issue +
                       '</p>' +
                       q
@@ -1181,6 +1200,8 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
                     B('history', 'Command history'),
             );
         }
+        host.classList.remove('bank-overlay');
+        app.hidden = false;
         modal.close();
         page = 'log';
         accountLog = -1;
@@ -1518,6 +1539,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             };
             return;
         }
+        if (key === 'unselect') tx.chooseRecipient = true;
         if (key === 'use') {
             tx.selected = selection().map(name => names.indexOf(name)).filter(i => i !== tx.owner && fleet[i]?.managed);
             tx.edited = true;
@@ -1769,6 +1791,12 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             host.scrollTo(0, 0);
             return render();
         }
+        if (a === 'inspect-stock') {
+            const f = fleet[i];
+            const view = f.bank[id] ? 'bank' : f.pack[id] ? 'inventory' : f.worn[id] ? 'equipment' : 'bank';
+            host.close();
+            return navigate('inspect', f.name, view, items[id]?.name || String(id));
+        }
         if (a === 'bot' || a === 'locate') {
             host.scrollTo(0, 0);
             let k = id;
@@ -1959,6 +1987,14 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
     root.addEventListener('change', (e) => {
         let el = e.target,
             v = el.value;
+        if (el.dataset.recipient != null && el.checked) {
+            const i = Number(el.dataset.recipient);
+            if (tx.delivery || i === tx.owner || !fleet[i]?.managed) return;
+            Object.assign(tx, { partner:i, chooseRecipient:false, edited:true });
+            render(true);
+            $('[data-recipient="' + i + '"]')?.focus({preventScroll:true});
+            return;
+        }
         if (el.dataset.worker!=null) {
             const i=+el.dataset.worker;
             tx.selected=el.checked?[...tx.selected,i]:tx.selected.filter(j=>j!==i);
@@ -2061,11 +2097,17 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
     host.addEventListener('cancel', (e) => {
         if (sending) e.preventDefault();
     });
+    modal.addEventListener('close', () => {
+        // Review and edit can replace the dialog in the same task.
+        if (host.open && host.classList.contains('bank-overlay') && !modal.open) host.close();
+    });
     modal.addEventListener('cancel', (e) => {
         if (sending) e.preventDefault();
     });
     host.addEventListener('close', () => {
         if (host.open) return;
+        host.classList.remove('bank-overlay');
+        app.hidden = false;
         version++;
         modal.close();
         clearTimeout(timer);

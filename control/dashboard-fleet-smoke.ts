@@ -115,6 +115,12 @@ const checks = String.raw`
     click('#group-plan-open');
     await tick();
     for(let i=0; i<100 && !find('#daily-body select'); i++) await tick();
+    const groupRows = () => document.querySelectorAll('#daily-body .daily-line').length;
+    check(groupRows() === 2 && find('.group-save .primary'), 'Selected accounts with persistent save action');
+    find('.group-editor button').click();
+    check(groupRows() === 5, 'Expand selection to all accounts');
+    find('.group-editor button').click();
+    check(groupRows() === 2, 'Collapse without losing selection');
     const choice = find('#daily-body select');
     choice.value = 'pickpocket-men';
     choice.dispatchEvent(new Event('change'));
@@ -144,6 +150,7 @@ const checks = String.raw`
     category.value='trade';searchLog.value='law rune';searchLog.dispatchEvent(new Event('input'));
     check(find('#daily-body').textContent.includes('Scout → Miner'),'Only the observed transfer pair');
     check(find('#daily-body').textContent.includes('Law rune') && !find('#daily-body').textContent.includes('Arrived at'),'Named transfer search');
+    check(find('.event-label strong')?.textContent === '50 × Law rune' && find('.event-label [data-art]'), 'Named item with quantity and art');
     const people = [...find('.event-people').querySelectorAll('button')];
     check(people.length===2 && people[1].textContent==='Miner','Separate participants');
     people[1].click();await tick();

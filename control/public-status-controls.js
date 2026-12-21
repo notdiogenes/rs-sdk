@@ -228,7 +228,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     }
 
     const detailViews = {plan:'Plan', inventory:'Backpack', bank:'Bank', equipment:'Equipment'};
-    let detailView = 'plan', detailRead;
+    let detailView = 'plan', detailRead, stockLookup;
     function deskState(card) {
         const {controlMode, status, planState} = card.dataset;
         if (controlMode !== 'managed') return 'control';
@@ -296,19 +296,24 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const prev = byId.get(item.id);
             byId.set(item.id, {...item, count:(prev?.count || 0) + item.count});
         }
-        const summary = node('small', byId.size + (byId.size === 1 ? ' item type' : ' item types') +
+        const summary = node('small', byId.size + (byId.size === 1 ? ' item type' : ' item types · A–Z') +
             (snapshot.at ? ' · Observed ' + labelTime(snapshot.at) : ''));
         const searchBox = node('input');
         searchBox.type = 'search';
         searchBox.placeholder = 'Search ' + detailViews[tab].toLowerCase();
         searchBox.setAttribute('aria-label', searchBox.placeholder);
+        if (stockLookup?.name === name && stockLookup.tab === tab) {
+            searchBox.value = stockLookup.query;
+            stockLookup = undefined;
+        }
         const list = node('div', '', 'inspection-items');
+        const sorted = [...byId.values()].sort((a,b) => a.name.localeCompare(b.name));
         const canAct = !!card.querySelector('[data-command-bot]');
         const empty = node('small', byId.size ? 'No matching items.' : 'Empty');
         function draw() {
             const term = searchBox.value.trim().toLowerCase();
             const rows = [];
-            for (const item of byId.values()) {
+            for (const item of sorted) {
                 if (term && !item.name.toLowerCase().includes(term) && String(item.id) !== term) continue;
                 const row = node('div', '', 'inspect-item');
                 const art = stepIcon({bankStockIds:[item.id]}, true);
@@ -344,11 +349,13 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const id = button.dataset.planBot ? 'plan' : Object.keys(detailViews).find(k => button.dataset[k]);
             if (id) button.setAttribute('aria-pressed', String(id === tab));
         }
+        card.querySelector('.card-footer .assign-plan')?.remove();
         const isPlan = tab === 'plan';
         panel.dataset.tab = tab;
         let focusStep;
         const open = planButton(isPlan ? 'Edit plan' : 'Manage items', () => isPlan ? openPlan(name, undefined, focusStep) :
             itemDesk.open(name, {inventory:'pack',equipment:'gear',bank:'bank'}[tab]));
+        if (!isPlan) open.title = 'Open the full Backpack & bank workspace';
         const heading = node('div', '', 'daily-flex');
         heading.append(node('b', detailViews[tab]), open);
         const content = node('div', 'Reading…', 'inspection-body');
@@ -370,8 +377,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     content.append(node('strong', p ? 'No remaining steps.' : 'Available for work', 'step-title'),
                         node('small', 'Assign a new activity or include this bot in a group.', 'step-reason'));
                     const assign = planButton('＋ Assign plan', () => openPlan(name, undefined, { newPlan:true }));
-                    assign.className = 'assign-plan';
-                    content.append(assign);
+                    assign.className = 'card-action assign-plan';
+                    if (!card.querySelector('.card-primary-actions')) card.querySelector('.card-footer').prepend(assign);
+                    else content.append(assign);
                     open.hidden = !p;
                 }
                 const bank = upcoming.some(s => catalog.get(s.task)?.bankStockIds?.length) ?
@@ -393,7 +401,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                         continue;
                     }
                     if (i === 1) content.append(node('b', 'Up next · ' + (upcoming.length - 1), 'queue-label'));
-                    const row = planButton('', () => openPlan(name, undefined, focus), 'Edit step ' + (focus.index + 1) + ' · ' + label);
+                    const row = planButton('', () => openPlan(name, undefined, {...focus, finishOnly:true}), 'Edit step ' + (focus.index + 1) + ' · ' + label);
                     row.className = 'plan-next';
                     const details = node('span');
                     details.append(node('strong', label));
@@ -592,8 +600,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
         cardSearch.hidden = !wide || grid;
         for (const action of fleetActions) action.hidden = !fleet;
         if (wide) {
-            const tray = document.querySelector('#commands-open');
-            if (tray.nextElementSibling !== fleetActions[0]) tray.after(...fleetActions);
+            const mapButton = document.querySelector('#fleet-map-open');
+            if (mapButton.nextElementSibling !== fleetActions[0]) mapButton.after(...fleetActions);
             const target = grid ? document.querySelector('.desk-filters') : cardSearch;
             if (search.parentElement !== target) target.append(search, deskLayout);
         } else if (search.parentElement !== heading) {
@@ -708,19 +716,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
         deskWide.addEventListener('change', () => renderDesk());
         deskMobile.addEventListener('change', () => { desk.classList.remove('show-detail'); renderDesk(); });
         const tools = document.querySelector('#desk-tools');
-        const compact = window.matchMedia('(max-width: 700px)');
-        const newBot = document.querySelector('#new-bot');
-        const auto = document.querySelector('#auto');
-        const refreshButton = document.querySelector('#refresh');
-        function arrangeTools() {
-            if (compact.matches) tools.querySelector('div').prepend(newBot, refreshButton, auto);
-            else {
-                document.querySelector('#updates-open').before(newBot);
-                tools.after(refreshButton, auto);
-            }
-        }
-        compact.addEventListener('change', arrangeTools);
-        arrangeTools();
+        const menu = tools.querySelector('div');
+        menu.prepend(...['commands-open','new-bot','refresh','auto'].map(id => document.getElementById(id)));
         document.addEventListener('click', event => {
             if (!tools.contains(event.target) || event.target.closest('button')) tools.open = false;
         });
@@ -4074,6 +4071,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             })));
         }
         renderCombatSettings(panel, step, index, meta);
+        const optionsEnd = panel.children.length;
         if (sharedFinish && meta.usage === 'repeatable') renderSharedFinish(panel, step, index, meta);
         else if (meta.usage === 'repeatable' || !finishModes(meta).includes(step.finish.type)) {
             const stopRow = node('div', '', 'plan-end');
@@ -4143,6 +4141,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         } else if (meta.usage === 'once') {
             panel.append(node('p', 'Finishes when the Quest Journal confirms completion.', 'plan-quantity-hint'));
         }
+        for (const el of [...panel.children].slice(optionsEnd)) el.classList.add('finish-editor');
         if (ammo) panel.append(ammo);
         panel.addEventListener('input', () => { summary.textContent = stepFinishLabel(step); });
         panel.addEventListener('change', () => { summary.textContent = stepFinishLabel(step); });
@@ -4209,12 +4208,25 @@ import { createLocationResolver } from '../sdk/location-resolver';
         planRepeat.append(fields);
     }
 
+    let finishOnly = false;
+    const planFull = planDialog.querySelector('#plan-full');
+    function compactPlan(enabled) {
+        finishOnly = enabled;
+        planFull.hidden = !enabled;
+        planDialog.classList.toggle('finish-only', enabled);
+    }
+    planFull.onclick = () => {
+        compactPlan(false);
+        placePlanDetails();
+        renderPlanActions();
+        planForm.querySelector('.plan-layout:not([hidden]) select')?.focus();
+    };
     function placePlanDetails() {
         for (const layout of planForm.querySelectorAll('.plan-layout')) {
             const row = layout.id === 'plan-activity-choice' && !activityChoice?.replacing
                 ? planSteps.querySelector('#plan-pending-step')
                 : planSteps.querySelector(`[data-index="${layout.dataset.stepIndex ?? activityChoice?.index}"]`);
-            const parent = widePlan.matches ? planStepDetails : row;
+            const parent = widePlan.matches || finishOnly ? planStepDetails : row;
             if (parent && layout.parentElement !== parent) parent.append(layout);
         }
     }
@@ -4341,7 +4353,11 @@ import { createLocationResolver } from '../sdk/location-resolver';
             (!!editing && (invalidSteps || invalidRepeat)) ||
             (planControlMode && (editing === 'new' || !editing && planState?.status !== 'running')) || planConflict ||
             (editing === 'update' && !planDraftDirty() && !planReview);
-        planSave.textContent = changesRoutine() ? 'Update shared routine'
+        if (finishOnly && (!editing || planConflict || planForm.querySelector('.plan-layout:not([hidden]) input:invalid:not(.finish-editor input)'))) {
+            compactPlan(false);
+            placePlanDetails();
+        }
+        planSave.textContent = finishOnly ? 'Save finish' : changesRoutine() ? 'Update shared routine'
             : appliesRoutine() ? editing === 'update' ? 'Apply routine' : planBot ? 'Start routine' : 'Create bot and start'
             : editing === 'update' ? planReview ? 'Save reviewed settings' : clearingPlan ? 'Clear plan' : 'Save changes' : editing ? planBot ? 'Start plan' : 'Create bot and start'
             : planState?.status === 'running' ? 'Pause plan' : 'Resume plan';
@@ -4491,7 +4507,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 if (initialLoad && focusStep && planState && !planControlMode &&
                     planState.revision === focusStep.revision && focusStep.index >= planState.index &&
                     planState.steps[focusStep.index]?.task === focusStep.task && !planState.routine) {
+                    compactPlan(!!focusStep.finishOnly && metaFor(focusStep.task)?.usage === 'repeatable');
                     beginPlanEdit(false, focusStep.index);
+                    if (finishOnly) planForm.querySelector('.plan-layout:not([hidden]) .finish-editor :is(input, select)')?.focus();
                     if (focusStep.append && !planAdd.disabled) planAdd.click();
                     return;
                 }
@@ -4521,6 +4539,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     }
 
     function openPlan(bot, review, focusStep) {
+        compactPlan(false);
         clearTimeout(refresh);
         planBot = bot;
         planReview = review;
@@ -4697,13 +4716,31 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     const itemDesk = createItemDesk({
         host: document.querySelector('#item-desk'), request, submit: submitTemporaryCommand, accept: acceptCommand,
-        countChanged: n => setText(document.querySelector('#commands-open'), n ? 'Command tray (' + n + ')' : 'Command tray'),
+        countChanged: n => {
+            const tray = document.querySelector('#commands-open');
+            setText(tray, n ? 'Command tray (' + n + ')' : 'Command tray');
+            if (n) document.querySelector('#updates-open').before(tray);
+            else document.querySelector('#desk-tools>div').prepend(tray);
+        },
         compose: (bot, draft, save) => openActionEditor(bot, { draft, save }),
         inspect: bot => openActionEditor(bot),
         label: (bot, command) => commandLabel(bot, { bot, command }, true),
         timeline: () => sessionActivity(),
         selection: () => [...selectedPlans],
-        navigate: page => {
+        navigate: (page, name, tab, query) => {
+            if (page === 'inspect') {
+                stockLookup = {name,tab,query};
+                detailRead?.abort();
+                detailRead = undefined;
+                deskCards = false;
+                deskSelected = name;
+                detailView = tab;
+                deskStatus = 'all';
+                search.value = '';
+                selectTab(tabs[0]);
+                chooseBot(name);
+                return;
+            }
             selectTab(tabs[0]);
             if (page === 'map') openTripOnMap();
         },
@@ -5961,7 +5998,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
             field('workspaces').hidden = !fleet;
             mapTitle.textContent = overview ? 'Fleet map' : 'Travel · ' + view.bot;
             feed.hidden = pins.hidden = !fleet;
-            field('browse').hidden = field('fit-fleet').hidden = !overview;
+            field('browse').hidden = !fleet;
+            field('fit-fleet').hidden = !overview;
             field('all').hidden = !fleet || overview;
             field('party').hidden = !fleet;
             field('party').textContent = 'Travel party' + (fleet?.party ? ' · ' + fleet.party.length : '');
@@ -6002,10 +6040,13 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const rows = fleet.rows;
             const group = fleet.group;
             const located = rows.filter(row => row.position).length;
+            setText(field('party'), 'Travel party · ' + travelers().length);
+            field('party-clear').disabled = !travelers().length || !!view?.writing;
+            field('party-all').disabled = !rows.some(row => row.mode === 'managed' && row.position) || !!view?.writing;
             field('show-all').hidden = !group;
             setText(field('count'), group ? 'Choose a bot' : located + ' of ' + rows.length + ' located');
             setText(field('instructions'), group ? 'These bots share a label.' :
-                'Select a bot to plan travel or a tile to bookmark it.');
+                'Check travelers or select a name for a solo trip. Select a tile to bookmark it.');
             const visible = group ? rows.filter(row => group.includes(row.name)) : rows;
             // Keep focus and pointer targets stable while coordinates change.
             const key = JSON.stringify(visible.map(row => row.name));
@@ -6017,13 +6058,33 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     const title = document.createElement('strong');
                     title.textContent = name;
                     button.append(title, document.createElement('span'));
-                    button.onclick = () => pickBot(name);
-                    return button;
+                    const line = node('div','','party-member');
+                    const box = node('input');
+                    box.type = 'checkbox';
+                    box.setAttribute('aria-label','Include ' + name + ' in travel party');
+                    box.onchange = () => {
+                        const next = new Set(travelers());
+                        if (box.checked) next.add(name);
+                        else next.delete(name);
+                        changeTravelers([...next]);
+                        box.focus({preventScroll:true});
+                    };
+                    button.onclick = () => {
+                        fleet.party = undefined;
+                        pickBot(name);
+                        showRoster();
+                    };
+                    line.append(box,button);
+                    return line;
                 }));
             }
             visible.forEach(({ position, status, mode }, i) => {
-                const button = list.children[i];
-                button.disabled = !position;
+                const line = list.children[i];
+                const box = line.firstElementChild;
+                const button = line.lastElementChild;
+                box.checked = travelers().includes(visible[i].name);
+                box.disabled = !!view?.writing || (!box.checked && (!position || mode !== 'managed'));
+                button.disabled = !position || !!view?.writing;
                 button.classList.toggle('on-map', !!here(position));
                 const detail = position ? describe(position) : status === 'offline' ? 'Offline' : 'Position unavailable';
                 setText(button.lastElementChild, detail + (mode === 'managed' ? '' : ' · ' + mode));
@@ -6073,7 +6134,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
         function browseFleet() {
             check?.abort();
-            target = from = view = hover = fleet.group = undefined;
+            target = from = view = hover = fleet.group = fleet.party = undefined;
             legs = [];
             mapMode();
             showRoster();
@@ -6081,7 +6142,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
 
         const currentBot = () => fleet?.rows.find(row => row.name === view?.bot);
-        function pickBot(name) {
+        function pickBot(name, keepView = false) {
             const bot = fleet.rows.find(row => row.name === name);
             if (!bot?.position) return;
             if (fleet.party && !fleet.party.includes(name)) fleet.party = undefined;
@@ -6092,12 +6153,13 @@ import { createLocationResolver } from '../sdk/location-resolver';
             from = bot.position;
             legs = [];
             mapMode();
-            centre(from, Math.max(3, scale));
+            if (!keepView || from.level !== Number(floor.value)) centre(from, Math.max(3, scale));
             result('idle', 'Select a destination', 'Click a tile to check the route.');
             if (selectedTile) {
                 centre(selectedTile, Math.max(3, scale));
                 void select(selectedTile);
             }
+            showRoster();
             canvas.focus({ preventScroll: true });
         }
 
@@ -6147,7 +6209,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             feed.dataset.live = String(!!data.sampledAt);
             setText(feed, data.sampledAt ? (data.source === 'world' ? 'Live' : 'Client positions') + ' · ' +
                 new Date(data.sampledAt).toLocaleTimeString() : 'Positions unavailable · Retrying');
-            if (view) syncTravel();
+            if (view) { syncTravel(); showRoster(); }
             else {
                 if (fleet.group && !data.bots.some(row => fleet.group.includes(row.name))) fleet.group = undefined;
                 if (!fleet.fitted && !target && data.bots.some(row => row.position)) {
@@ -6198,41 +6260,24 @@ import { createLocationResolver } from '../sdk/location-resolver';
             selectTab(tabs[0]);
             if (page !== 'fleet') void itemDesk.open(deskSelected, page);
         };
-        field('party').onclick = () => {
-            if (!fleet) return;
-            const body = dailyPanel('Travel party');
-            const members = new Set(fleet.party || (view ? [view.bot] : []));
-            const use = planButton('Use party', () => {
-                const anchor = fleet.rows.find(row => members.has(row.name) && row.position && row.mode === 'managed');
-                if (!anchor) return;
-                fleet.party = [...members];
-                daily.close();
-                pickBot(members.has(view?.bot) ? view.bot : anchor.name);
-                syncTravel();
-                draw();
-            });
-            const choices = fleet.rows.map(row => {
-                const line = node('label','','daily-line');
-                const box = node('input');
-                box.type = 'checkbox';
-                box.disabled = !row.position || row.mode !== 'managed';
-                box.checked = members.has(row.name);
-                if (box.disabled) { members.delete(row.name); box.checked = false; }
-                box.onchange = () => {
-                    if (box.checked) members.add(row.name);
-                    else members.delete(row.name);
-                    use.disabled = !members.size;
-                };
-                line.append(box,node('b',row.name),node('small',row.position ? describe(row.position) : 'Location unavailable'));
-                body.append(line);
-                return box;
-            });
-            use.disabled = !members.size;
-            body.prepend(planButton('Select all available', () => {
-                for (const box of choices) if (!box.disabled && !box.checked) box.click();
-            }));
-            body.append(node('small','Dashed lines show direction only. Review checks each route.'),use);
-        };
+        function travelers() {
+            return fleet.party ?? (currentBot()?.mode === 'managed' ? [view.bot] : []);
+        }
+        function changeTravelers(names) {
+            if (!fleet || view?.writing) return;
+            if (!names.length) return browseFleet();
+            const anchor = fleet.rows.find(row => names.includes(row.name) && row.position && row.mode === 'managed');
+            if (!anchor) return browseFleet();
+            const keep = names.includes(view?.bot) && currentBot()?.position;
+            fleet.party = names;
+            if (!keep) pickBot(anchor.name, true);
+            syncTravel();
+            showRoster();
+            draw();
+        }
+        field('party-all').onclick = () => changeTravelers(fleet.rows.filter(row =>
+            row.position && row.mode === 'managed').map(row => row.name));
+        field('party-clear').onclick = browseFleet;
         field('all').onclick = browseFleet;
         field('fit-fleet').onclick = () => fitFleet();
         openFleet.onclick = () => openFleetMap();
@@ -6247,7 +6292,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             if (active) disposeMap();
             const load = active = new AbortController();
             fleet = { rows: [], fitted: false, focus, tile, party };
-            field('instructions').textContent = 'Select a bot to plan travel or a tile to bookmark it.';
+            field('instructions').textContent = 'Check travelers or select a name for a solo trip. Select a tile to bookmark it.';
             mapMode();
             list.replaceChildren();
             delete list.dataset.key;
@@ -7143,6 +7188,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     planNew.addEventListener('click', () => beginPlanEdit(true));
     planCancelEdit.addEventListener('click', async () => {
         if (planSubmitting) return;
+        if (finishOnly) { planDialog.close(); return; }
         editing = planEditBase = null;
         removedCompletedIndexes = [];
         planReview = undefined;
@@ -7227,6 +7273,12 @@ import { createLocationResolver } from '../sdk/location-resolver';
             planCanRemoveCompleted = data.canRemoveCompleted === true;
             planChanged = true;
             planSaved = action === 'update';
+            if (planSaved) rowProgress.delete(planBot);
+            if (planSaved && finishOnly && !data.awaitingCheckpoint) {
+                editing = planEditBase = null;
+                planDialog.close();
+                return;
+            }
             planTitle.textContent = `Activity plan · ${planBot}`;
             editing = action === 'clear' ? 'new' : null;
             planEditBase = null;
@@ -7325,6 +7377,13 @@ import { createLocationResolver } from '../sdk/location-resolver';
         setText(document.querySelector('#selected-names'), [...selectedPlans].join(' · '));
         for (const input of deskRows.querySelectorAll('[data-group-name]')) input.checked = selectedPlans.has(input.dataset.groupName);
         setText(document.querySelector('#selection-count'), selectedPlans.size ? selectedPlans.size + ' selected' : '');
+        const managed = cards.filter(c => selectedPlans.has(c.dataset.name) && c.dataset.controlMode === 'managed' &&
+            !commandIsActive(latestCommands.get(c.dataset.name)));
+        for (const [action, states] of [['pause',['running']], ['resume',['paused','blocked']]]) {
+            const button = document.querySelector('[data-team="' + action + '"]');
+            button.disabled = !managed.some(c => states.includes(c.dataset.planState));
+            button.title = button.disabled ? 'No selected plan can ' + action : '';
+        }
         groupOpen.textContent = 'Group plan' + (selectedPlans.size ? ' (' + selectedPlans.size + ')' : '');
     }
 
@@ -7335,6 +7394,12 @@ import { createLocationResolver } from '../sdk/location-resolver';
             for (const card of cards) {
                 if (!card.hidden && (action === 'all' || action === 'fishers' && /\b(fish|fishing|fisher|sharks)\b/i.test(card.querySelector('.card-task').textContent) || action === 'miners' && /\b(mining|mine|miner)\b/i.test(card.querySelector('.card-task').textContent)))
                     selectedPlans.add(card.dataset.name);
+            }
+            if ((action === 'miners' || action === 'fishers') && selectedPlans.size) {
+                deskSelected = selectedPlans.values().next().value;
+                detailView = 'plan';
+                renderDesk();
+                saveView();
             }
             return syncSelection();
         }
@@ -7538,12 +7603,24 @@ import { createLocationResolver } from '../sdk/location-resolver';
         tools.append(planButton('All accounts', () => choose(() => true)),
             planButton('Visible accounts', () => choose(row => cards.some(c => !c.hidden && c.dataset.name === row.name))),
             planButton('Clear', () => choose(() => false)));
+        let choosing = !selectedPlans.size;
+        const toggle = planButton('', () => { choosing = !choosing; drawGroup(); });
+        const summary = node('div', '', 'daily-flex');
+        const members = node('b');
+        summary.append(members,toggle);
         const save = node('button', '', 'primary');
         const status = node('p');
         status.setAttribute('role', 'status');
-        body.replaceChildren(tools, controls, node('small', 'Accounts without a plan start immediately. Completed steps are retained. Paused plans stay paused. Replacing work can interrupt the current activity.'), list, status, save);
+        const footer = node('div','','group-save daily-flex');
+        footer.append(status,save);
+        body.classList.add('group-editor');
+        body.replaceChildren(summary, tools, controls, node('small', 'Accounts without a plan start immediately. Completed steps are retained. Paused plans stay paused. Replacing work can interrupt the current activity.'), list, footer);
         function drawGroup() {
             syncSelection();
+            daily.querySelector('h2').textContent = 'Group plan · ' + selectedPlans.size + ' selected';
+            members.textContent = [...selectedPlans].join(' · ') || 'Select accounts';
+            toggle.textContent = choosing ? 'Done selecting' : 'Change selection';
+            tools.hidden = !choosing;
             additional.hidden = mode.value !== 'append' || !rows.some(r => selectedPlans.has(r.name) &&
                 r.plan?.steps.some(s => s.finish.type === 'forever' && metaFor(s.task)?.bankStockIds));
             list.replaceChildren();
@@ -7555,6 +7632,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             let blocked = false;
             for (const row of rows) {
                 const { name, plan } = row;
+                if (!choosing && !selectedPlans.has(name)) continue;
                 const input = node('input');
                 input.type = 'checkbox';
                 input.checked = selectedPlans.has(name);
@@ -7562,9 +7640,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     if (input.checked) selectedPlans.add(name);
                     else selectedPlans.delete(name);
                     drawGroup();
-                    list.children[rows.indexOf(row)].firstChild.focus();
+                    list.children[rows.indexOf(row)]?.firstChild.focus();
                 };
-                const line = node('label', '', 'daily-line');
+                const line = node(choosing ? 'label' : 'div', '', 'daily-line');
                 const detail = node('div');
                 detail.append(node('b', name + ' · ' + (plan?.status ?? 'No plan')));
                 if (plan?.repeat) detail.append(node('small', repeatLabel(plan.repeat)));
@@ -7577,7 +7655,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
                         blocked = true;
                     } else if (step) {
                         payload.steps.slice(0,-1).forEach((s,i) => {
-                            if (s !== plan.steps[i]) detail.append(node('small', stepFinishLabel(s) + ' · observed ' + labelTime(row.bank.at)));
+                            if (s !== plan.steps[i]) detail.append(node('small', number(s.finish.quantity - extra.valueAsNumber) +
+                                ' → ' + stepFinishLabel(s) + ' · observed ' + labelTime(row.bank.at)));
                         });
                         const result = node('strong', '→ ' + labelFor(step.task) + ' · ' + stepFinishLabel(step));
                         detail.append(result);
@@ -7602,6 +7681,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                         changes.push({ name, payload, result, copy });
                     }
                 }
+                input.hidden = !choosing;
                 line.append(input, detail);
                 list.append(line);
             }
@@ -7653,12 +7733,16 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const type = dailySelect([['','All actions'],['trade','Transfer'],['travel','Travel'],['items','Items'],['bank','Bank'],['gear','Gear'],['plan','Plan'],['other','Control']]);
         const outcome = dailySelect([['','All outcomes'], ...['running','waiting','queued','accepted','succeeded','failed','stopped','uncertain','unknown'].map(s => [s,s])]);
         const logs = new Map();
+        const itemIds = new Map();
         body.setAttribute('aria-busy','true');
         const read = new AbortController();
         const load = async () => {
             const metadata = await request('/bots/activity?view=command&itemMetadata=1', undefined, read.signal).catch(() => null);
             if (read.signal.aborted) return;
             activityNames = metadata?.catalog?.names ?? activityNames;
+            for (const [id, name] of Object.entries(activityNames)) {
+                if (name) itemIds.set(name.toLowerCase(), Number(id));
+            }
             await Promise.all(cards.map(async card => {
                 const name = card.dataset.name;
                 const data = await request('/bots/activity?view=diagnostics&bot=' + encodeURIComponent(name), undefined, read.signal).catch(() => null);
@@ -7679,6 +7763,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     const label = current ? commandLabel(current.bot, current, true) : trip.title;
                     logs.set(trip.id, {id:trip.id, names:participants, exact:!!pair,
                         kind:trip.first.action, status:trip.status, at:Date.parse(trip.first.at),
+                        item:command?.items?.[0]?.item ?? command?.item,
                         label:label + ' · ' + trip.message, text:trip.text});
                 }
             }));
@@ -7698,8 +7783,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 drawActivity();
             }), planButton('Check supplies', () => { daily.close(); openBanks(); }),
             planButton('Audit runs', () => { daily.close(); openAudit(new URLSearchParams({ mode: 'runs', bot: filter.value })); }));
-        body.append(tools, node('h3', cards.filter(c => c.querySelector('.card-task').dataset.managedRunning === 'true').length +
-            ' of ' + cards.length + ' running'), log, list);
+        const accounts = node('details');
+        accounts.append(node('summary', 'Account controls'), list);
+        body.append(tools, node('h3', cards.filter(c => c.dataset.planState === 'running' || c.querySelector('.card-task').dataset.managedRunning === 'true').length +
+            ' of ' + cards.length + ' running'), log, accounts);
         function drawActivity() {
             list.replaceChildren();
             log.replaceChildren();
@@ -7730,7 +7817,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     kind:record.command.action, at:record.issuedAt, item:record.command.items?.[0]?.item ?? record.command.item,
                     label:commandLabel(name,record,true)});
             }
-            const resolveNames = text => text.replace(/(?:item |× )(\d+)\b/gi, (all, id) => activityNames[id] ? all.replace(id,activityNames[id]) : all);
+            const resolveNames = text => text.replace(/(?:item |× )(\d+)\b/gi, (all, id) => activityNames[id] ? (all.startsWith('×') ? '× ' : '') + activityNames[id] : all);
             for (const event of rows.sort((a,b) => b.at - a.at)) {
                 const kind = ['trade','transfer'].includes(event.kind) ? 'trade' : ['travel','plan'].includes(event.kind) ? event.kind :
                     ['deposit','withdraw','visit-bank'].includes(event.kind) ? 'bank' :
@@ -7761,9 +7848,22 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 category.innerHTML = fleetActionIcon(icon);
                 category.append({trade:'Transfer',travel:'Travel',gear:'Gear',items:'Items',bank:'Bank',plan:'Plan'}[kind] || 'Control');
                 const details = node('div','','event-label');
-                const id = event.item ?? /(?:item |× )(\d+)\b/i.exec(event.label)?.[1];
+                // Keep the complete log searchable, including repeated quantities in confirmations.
+                const amounts = [...label.matchAll(/(\d[\d,]*) × (noted )?([^·;]+?)(?= to | from | ·|;|, \d[\d,]* × |[.]?$)/gi)];
+                const first = amounts[0];
+                const id = event.item ?? itemIds.get(first?.[3].trim().toLowerCase()) ??
+                    /(?:item |× )(\d+)\b/i.exec(event.label)?.[1];
                 if (id != null && Number.isSafeInteger(Number(id))) details.append(stepIcon({bankStockIds:[Number(id)]},true));
-                details.append(label);
+                const sameItem = first && amounts.every(m => m[0].replaceAll(',', '') === first[0].replaceAll(',', ''));
+                if (sameItem && amounts.length <= 2 && (amounts.length === 1 || label.includes(' · '))) {
+                    const copy = node('div');
+                    const summary = label.replaceAll(first[0], '').replace(amounts.at(-1)[0], '')
+                        .replace(/^(equip|unequip|trade|deposit|withdraw|eat|drop)\s*·\s*/i, '')
+                        .replace(/ +/g, ' ').replace(/ ([.;])/g, '$1').replace(/^\s*· | ·\s*$/g, '').trim();
+                    copy.append(node('strong', first[0]));
+                    if (summary) copy.append(node('small', summary));
+                    details.append(copy);
+                } else details.append(label);
                 const state = node('span',event.status,'event-outcome');
                 state.dataset.result = event.status;
                 line.append(node('small', event.at ? labelTime(event.at) : ''),category,participants,details,state);

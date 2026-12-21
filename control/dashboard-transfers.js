@@ -26,7 +26,7 @@ export function transferDraft(fleet, bot, item) {
     };
 }
 
-// Shared by the matrix, collection diagram, target cards and the actual orders.
+// Use the same quantities for comparison rows and submitted orders.
 export function allocations(d, fleet) {
     const share = d.split ? Math.floor(d.amount / Math.max(1, d.selected.length)) : d.amount;
     return fleet.flatMap((f, i) => {
@@ -293,6 +293,52 @@ export function transferView(
                 );
             })
             .join('');
+        if (!d.delivery) {
+            // Several offered stacks can resolve to one bank item (notes and originals).
+            const totals = new Map();
+            for (const [k, n] of d.cart) {
+                const id = d.destination === 'bank' ? baseId[k] ?? k : k;
+                totals.set(id, (totals.get(id) || 0) + (n || 0));
+            }
+            const compare = [...totals];
+            if (!compare.length && keys.length) compare.push([keys.includes(d.key) ? d.key : keys[0], 0]);
+            const recipients = owners.filter(([i]) => i !== d.owner).map(([i, name]) => {
+                const f = fleet[i], active = !d.chooseRecipient && i === d.partner;
+                const known = d.destination === 'bank' ? f.known : f.live;
+                const lines = compare.map(([k, n]) => {
+                    const current = qty(f,k,d.destination);
+                    return '<span class="tx-values">' +
+                        (compare.length > 1 ? '<span class="tx-kind">' + img(k,20) + N(k) + '</span>' : '') +
+                        '<span>' + (known ? fmt(current) : '—') + '</span><b class="green">' +
+                        (active && n ? '+' + fmt(n) : '—') + '</b><b>' +
+                        (known ? fmt(current + (active ? n : 0)) : '—') + '</b></span>';
+                }).join('');
+                return '<label class="tx-line tx-recipient ' + (active ? 'tx-on' : '') +
+                    '"><span class="flex gap"><input type="radio" name="tx-to" data-recipient="' + i +
+                    '" aria-label="Send to ' + esc(name) + '" ' + (active ? 'checked' : '') +
+                    '><span>' + esc(name) + '</span></span><span class="tx-balances">' + lines + '</span></label>';
+            }).join('');
+            const source = account('owner', 'Send from', d.partner) + side('source') +
+                '<input type="search" placeholder="Find an item or ID" aria-label="Search sender" id="tx-search" value="' +
+                esc(d.search) + '"><div id="tx-grid">' + (grid || '<small>No matching items</small>') +
+                '</div><small>Click or drag stacks to add them to the offer.</small>';
+            const target = d.destination === 'bank' ? 'Banked' : 'Carried';
+            return '<div class="tx-direct tx-matrix"><div class="stack">' +
+                panel('Send items',source) +
+                panel('Offer · ' + d.cart.length, (offer || '<small>Choose a stack to set its quantity.</small>') +
+                    (d.chooseRecipient ? '' : btn('swap', I('swap') + ' Swap bots', 'tiny')), 'tx-offer') +
+                '</div><section class="panel tx-workers"><div class="pad stack">' +
+                '<div class="spread wrap"><h2>Recipients · ' + (d.chooseRecipient ? 0 : 1) + '</h2>' +
+                btn('unselect','Clear','tiny',d.chooseRecipient) + '</div>' +
+                '<div class="spread wrap"><span>' + (compare.length === 1 ? img(compare[0][0],24) + ' ' + N(compare[0][0]) : 'Destination') +
+                '</span>' + side('destination') + '</div></div>' +
+                '<div class="tx-line muted"><span>Account</span><span>' + target + '</span><span>Receive</span><span>After</span></div>' +
+                recipients + '<div class="foot"><small>' + (d.chooseRecipient ? 'Choose one recipient.' :
+                    esc(to.name) + ' · ' + (to.live ? (28 - used(to)) + ' free slots' : 'Backpack unknown') +
+                    ' · ' + (to.known ? stamp(to) : 'Bank unknown')) + ' ' +
+                    (d.destination === 'bank' ? 'Deposit each delivery after trading.' : 'Keep the delivery in the backpack.') +
+                    '</small></div></section></div>';
+        }
         const changes = d.cart
             .map(([k, n]) => {
                 const dest = d.destination === 'bank' ? (baseId[k] ?? k) : k;
@@ -324,22 +370,18 @@ export function transferView(
             ) +
             panel(
                 'Offer · ' + d.cart.length,
-                (offer || '<p>Choose a stack from ' + esc(from.name) + '.</p>') +
-                    (d.delivery || d.chooseRecipient ? '' : btn('swap', I('swap') + ' Swap bots', 'tiny')),
+                offer || '<p>Choose a stack from ' + esc(from.name) + '.</p>',
                 'tx-offer',
             ) +
             panel(
                 'To',
                 account('partner', 'Recipient', d.owner) +
-                    (d.delivery ? '<strong>Backpack · stay here</strong>' : side('destination')) +
+                    '<strong>Backpack · stay here</strong>' +
                     '<div><small>Recipient balance</small>' +
                     (d.chooseRecipient || to.manual ? '—' : changes) +
                     '</div><p class="muted">' +
-                    (d.delivery ? (to.manual ? 'Accept manually. The supplier uses carried items first, then the bank.' :
-                        'Only the supplier travels. If the recipient moves or lacks space, the handoff stops.') :
-                        d.destination === 'bank'
-                        ? 'Deposit each delivery after trading.'
-                        : 'Keep the delivery in the backpack.') +
+                    (to.manual ? 'Accept manually. The supplier uses carried items first, then the bank.' :
+                        'Only the supplier travels. If the recipient moves or lacks space, the handoff stops.') +
                     '</p>',
             ) +
             '</div>'
@@ -362,39 +404,15 @@ export function transferView(
                     current = f.known ? fmt(stock) : 'Unknown';
                 const who =
                     '<label class="flex gap">' + flags(i, selected) + '<span>' + esc(f.name) + '</span></label>';
-                const max = Math.max(1, stock + (collect ? 0 : n), restock ? target || 0 : stock);
-                const meter =
-                    '<div class="tx-meter"><i style="width:' +
-                    (100 * (stock - (collect ? n : 0))) / max +
-                    '%"></i><i style="width:' +
-                    (100 * n) / max +
-                    '%"></i></div>';
-                if (restock)
-                    return (
-                        '<div class="panel pad stack tx-goal ' +
-                        (selected ? 'tx-on' : '') +
-                        '">' +
-                        who +
-                        '<div class="spread"><span><small>Banked</small>' +
-                        current +
-                        '</span><label><small>Target</small>' +
-                        field('goal-' + i, target, 'Target for ' + esc(f.name)) +
-                        '</label></div>' +
-                        meter +
-                        '<div class="spread">' +
-                        (d.key != null ? img(d.key, 24) : '') +
-                        '<b class="gold">' +
-                        (!selected ? 'Excluded' : !f.known ? 'Unknown' : n ? 'Request ' + fmt(n) : 'Supplied') +
-                        '</b></div></div>'
-                    );
+                const goal = restock ? field('goal-' + i, target, 'Target for ' + esc(f.name)) : '';
                 return (
-                    '<div class="tx-line ' +
+                    '<div class="tx-line ' + (restock ? 'tx-target ' : '') +
                     (selected ? 'tx-on' : '') +
                     '">' +
                     who +
                     '<span>' +
                     current +
-                    '</span><b class="gold">' +
+                    '</span>' + goal + '<b class="green">' +
                     (n ? (collect ? '−' : '+') + fmt(n) : '—') +
                     '</b><b>' +
                     (f.known ? fmt(stock + (collect ? -n : n)) : '—') +
@@ -402,30 +420,22 @@ export function transferView(
                 );
             })
             .join('');
-        if (restock)
-            return (
-                '<div class="panel pad tx-strip">' +
-                settings +
-                '<label><small>Default target</small>' +
-                field('target', d.target, 'Default target') +
-                '</label>' +
-                btn('apply', 'Set all', 'tiny') +
-                '</div>' +
-                group +
-                '<div class="tx-goals">' +
-                members +
-                '</div>'
-            );
         const list =
             '<div class="panel tx-workers"><div class="pad">' +
             group +
-            '</div><div class="tx-line muted"><span>Bot</span><span>Banked</span><span>' +
-            (collect ? 'Send' : 'Delivery') +
+            '</div><div class="tx-line muted ' + (restock ? 'tx-target' : '') +
+            '"><span>Account</span><span>Banked</span>' + (restock ? '<span>Target</span>' : '') + '<span>' +
+            (collect ? 'Send' : 'Receive') +
             '</span><span>' +
-            (collect ? 'Keep' : 'After') +
+            'After' +
             '</span></div>' +
             members +
             '</div>';
+        if (restock) return '<div class="tx-dist">' +
+            panel('Top up to a target', settings + '<label>Default target' +
+                field('target', d.target, 'Default target') + '</label>' +
+                btn('apply', 'Set all', 'tiny') + '<small>Override a target in any row. Only the shortfall is sent.</small>') +
+            list + '</div>';
         if (collect) {
             const paths = rows
                 .map(
@@ -447,22 +457,16 @@ export function transferView(
                 .join('');
             return (
                 '<div class="tx-collect">' +
-                list +
+                panel('Collect into one bank', settings + '<label>Keep on each worker' +
+                    field('reserve', d.reserve, 'Keep on each worker') +
+                    '</label><small>Only the excess moves. Each reserve is checked at withdrawal.</small><h2 class="gold">Incoming · ' +
+                    fmt(total) + '</h2>', 'tx-hub') +
                 '<div class="tx-flow"><svg viewBox="0 0 100 ' +
                 rows.length +
                 '" preserveAspectRatio="none" aria-hidden="true">' +
                 paths +
                 '</svg></div>' +
-                panel(
-                    'Collect into one bank',
-                    settings +
-                        '<label>Keep on each worker' +
-                        field('reserve', d.reserve, 'Keep on each worker') +
-                        '</label><small>Only the excess moves. Each sender’s reserve is checked again at withdrawal.</small><h2 class="gold">Incoming · ' +
-                        fmt(total) +
-                        '</h2>',
-                    'tx-hub',
-                ) +
+                list +
                 '</div>'
             );
         }
@@ -491,7 +495,8 @@ export function transferView(
         '<div class="tx stack"><div class="heading spread wrap"><h1>Transfers</h1>' +
         (dirty(d) ? '<small class="gold">' + (persisted ? '✓ Draft saved on this device' : 'Draft kept for this session') +
             '</small>' + btn('discard','Discard draft','tiny') : '') +
-        (d.delivery ? '' : btn('advanced', 'Advanced trade')) +
+        '<div class="flex gap">' + B('page:stock', I('inventory') + ' Check fleet stock', 'tiny') +
+        (d.delivery ? '' : btn('advanced', 'Advanced trade', 'tiny')) + '</div>' +
         '</div><div class="tabs">' +
         modes
             .map((label, i) =>
@@ -512,7 +517,8 @@ export function transferView(
         (issue ? 'warn' : 'gold') +
         '">' +
         (issue ||
-            (d.mode ? fmt(total) + ' × ' + N(d.key) : esc(from.name) + ' → ' + esc(to.name)) +
+            (d.mode ? fmt(total) + ' × ' + N(d.key) : d.cart.map(([k,n]) => fmt(n) + ' × ' + N(k)).join(', ') +
+                ' · ' + esc(from.name) + ' → ' + esc(to.name)) +
                 ' · ' +
                 count +
                 ' handoff' +

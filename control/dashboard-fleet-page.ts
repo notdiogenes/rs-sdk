@@ -113,7 +113,7 @@ function fact(label: string, value: string, className = '') {
 
 function cardAction(label: string, icon: FleetActionIcon, attributes: string) {
     const short = { 'View skill stats': 'Skills',
-        'Diagnostics and audit history': 'Diagnostics', 'Runtime group': 'Runtime', 'Command history': 'History',
+        'Diagnostics and audit history': 'Diagnostics', 'Runtime group': 'Runtime', 'Command history': 'Command history',
         'View plan': 'Plan', 'Plan activities': 'Plan', 'Manual control': 'Manual', 'Agent control': 'Agent' } as Record<string, string>;
     return `<button type="button" class="card-action" ${attributes} aria-label="${escape(label)}" title="${escape(label)}">${fleetActionIcon(icon)}<span>${escape(short[label] ?? label)}</span></button>`;
 }
@@ -220,7 +220,7 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
       <details class="card-controls">
         <summary>Client &amp; diagnostics <span>${mode}</span><small class="client-caption"></small></summary>
         <div class="mode-actions">
-          <button type="button" data-view-events>View activity</button>
+          <button type="button" data-view-events>Fleet activity</button>
           ${supportsTemporaryCommands ? cardAction('Command history', 'audit', `data-history-bot="${name}" aria-haspopup="dialog"`) : ''}
           ${cardAction('Diagnostics and audit history', 'audit', `data-audit-bot="${name}" aria-haspopup="dialog" aria-controls="audit-dialog"`)}
           <div data-client-switch>${mode === 'managed' && bot.clientLocation ? `<button type="button" data-open-game="${name}" data-return="${bot.clientLocation === 'Browser'}" ${['Opening', 'Returning'].includes(bot.clientLocation) ? 'disabled' : ''}>${bot.clientLocation === 'Browser' ? 'Return to VPS' : bot.clientLocation === 'VPS' ? 'Browser' : escape(bot.clientLocation) + '…'}</button>` : ''}</div>
@@ -607,6 +607,11 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
       <div id="map-browse" hidden>
         <div class="map-roster-title"><strong id="map-count">Locating bots…</strong><button type="button" id="map-show-all" hidden>Show all</button></div>
         <p id="map-instructions">Select a bot to plan travel or a tile to bookmark it.</p>
+        <div class="party-tools"><strong id="map-party">Travel party</strong>
+          <button type="button" id="map-party-all">Select all available</button>
+          <button type="button" id="map-party-clear">Clear</button>
+        </div>
+        <small>Dashed lines show direction. Review checks each route.</small>
         <div id="map-roster" role="group" aria-label="Fleet positions"></div>
       </div>
       <div id="map-selection">
@@ -630,7 +635,6 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     </div>
   </div>
   <div class="map-footer">
-    <button type="button" id="map-party" hidden>Travel party</button>
     <button type="button" id="map-all" hidden>All bots</button>
     <button type="button" id="map-fit-fleet" hidden>Fit fleet</button>
     <span id="map-tile-info" role="status" hidden></span>
@@ -735,6 +739,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <button type="button" id="plan-load-routine" aria-haspopup="dialog" aria-controls="plan-copy-dialog" hidden>Load routine</button>
     <button type="button" id="plan-save-routine" aria-haspopup="dialog" aria-controls="plan-routine-dialog" hidden>Save as routine</button>
     <div class="plan-toolbar-actions">
+      <button type="button" id="plan-full" hidden>Full plan</button>
       <button type="button" id="plan-cancel-edit" hidden>Cancel edits</button>
       <button type="button" id="plan-clear" hidden>Clear plan</button>
       <button type="button" id="plan-edit" hidden>Edit plan</button>

@@ -85,6 +85,13 @@ const checks = `
     check(card.scrollWidth <= card.clientWidth && document.body.scrollWidth <= innerWidth, 'Horizontal overflow');
     card.querySelectorAll('.plan-next')[1].click();
     await wait('#plan-dialog[open] [data-index="2"] .plan-step-label[aria-expanded=true]');
+    check(find('#plan-dialog').classList.contains('finish-only') && find('#plan-save').textContent==='Save finish', 'Compact goal');
+    const amount = find('.plan-layout:not([hidden]) .finish-editor input[type=number]');
+    check(amount?.offsetWidth && amount.value==='10000' && !find('#plan-steps').offsetWidth, 'Correct finish and no extra panes');
+    amount.value='11000';amount.dispatchEvent(new Event('input',{bubbles:true}));
+    find('#plan-full').click();
+    check(find('#plan-steps').offsetWidth && amount.value==='11000', 'Full editor retains finish');
+    amount.value='10000';amount.dispatchEvent(new Event('input',{bubbles:true}));
     find('#plan-close').click();
     check(!find('#plan-dialog[open]'), 'Unchanged plan did not close');
     const bank = replies.bank;
@@ -109,12 +116,15 @@ const checks = `
     await wait('.inspected .step-goal canvas');
     find('#fleet-map-open').click();
     await wait('#travel-map[open] #map-roster button');
-    find('#map-party').click();
-    const boxes = document.querySelectorAll('#daily-dialog input');
+    const boxes = document.querySelectorAll('#map-roster input');
     check(boxes.length === 2, 'Travel party candidates');
     boxes.forEach(box => box.click());
-    find('#daily-body .daily-stack > button:last-child').click();
-    check(find('#map-party').textContent.includes('2'), 'Travel party count');
+    check(!find('#daily-dialog').open && find('#map-party').textContent.includes('2'), 'Inline travel party count');
+    find('#map-party-clear').click();
+    check(!find('#map-roster input:checked'), 'Clear party');
+    find('#map-party-all').click();
+    check(document.querySelectorAll('#map-roster input:checked').length===2, 'Select all travelers');
+    check(find('#travel-map').scrollWidth<=find('#travel-map').clientWidth,'Map overflow');
     find('#map-close').click();
     if (!document.documentElement.dataset.smoke) {
         document.documentElement.dataset.smoke = 'passed';
