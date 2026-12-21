@@ -53,7 +53,7 @@ function readList(key) {
     }
 }
 
-export function createItemDesk({ host, roster, request, submit, accept, busy, compose, inspect, label: describeStep, activity, countChanged }) {
+export function createItemDesk({ host, roster, request, submit, accept, busy, compose, inspect, label: describeStep, activity, timeline, countChanged }) {
     const root = host.firstElementChild.attachShadow({ mode: 'open' });
     root.innerHTML =
         '<style>' +
@@ -73,7 +73,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         list = false,
         sort = 'Slot order',
         layouts = [...presets, ...readList('layouts').filter((l) => l?.name && l.gear && l.pack)];
-    let bot, page, tab, src, id, qty, term, cat, marks, part, stockText, sendFrom, targets, sendQty, batch, timer, edit;
+    let bot, page, tab, src, id, qty, term, cat, marks, part, stockText, timer, edit;
     let version = 0,
         sending = false,
         caps = {},
@@ -195,15 +195,23 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         if (f.known && previous?.known) f.changed = f.bankOrder.filter((k) => f.bank[k] !== previous.bank[k]);
         return f;
     }
-    async function load(name, view = 'pack', refresh = false) {
+    async function load(name, view = 'pack', refresh = false, context = {}) {
         if (sending) return;
         const v = ++version;
         const next = roster();
         if (!next.length) return;
         if (!refresh) {
             // Keep tray account indices stable across dashboard reordering.
-            next.sort((a, b) => names.indexOf(a.name) - names.indexOf(b.name));
+            let order = names;
+            if (!names.length) {
+                try {
+                    const previous = JSON.parse(sessionStorage.getItem(storageKey))?.roster;
+                    if (Array.isArray(previous)) order = previous;
+                } catch {}
+            }
+            next.sort((a,b) => order.indexOf(a.name) - order.indexOf(b.name));
             if (names.join('|') !== next.map((r) => r.name).join('|')) {
+                restoreDrafts(next.map(r => r.name));
                 q = [];
                 history = [];
                 fleet = [];
@@ -246,8 +254,10 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
                 src = 'bank';
                 id = fleet[bot].bankOrder[0] ?? null;
             }
+            comparing = view === 'stock' ? context.selection : undefined;
             if (view === 'stock') openStock();
-            if (view === 'trade') openTransfers();
+            if (view === 'trade') openTransfers(context.fromCard ? {owner:bot,mode:0} : context);
+            if (view === 'deliver') openTransfers({delivery:bot});
         } else {
             if (page === 'items' && !amt(fleet[bot], id, src)) id = null;
             if (page === 'stock' && !fleet.some((f) => f.bank[id] || f.pack[id] || f.worn[id])) ensureStock();
@@ -255,17 +265,15 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         }
         render(refresh);
         if (!refresh) host.scrollTo(0, 0);
-        if (view === 'tray') q.length ? review() : addMenu();
+        if (view === 'tray' && q.length) review();
 
         return true;
     }
     function openStock() {
         page = 'stock';
-        stockText = '';
-        batch = false;
-        targets = [];
-        sendQty = 1;
-        chooseStock(ids.find((k) => fleet[bot].bank[k]) ?? ids[0]);
+        stockText = workspaceState.stockText || '';
+        id = workspaceState.stockId ?? ids.find((k) => fleet[bot].bank[k]) ?? ids[0];
+        ensureStock();
     }
     function top() {
         return (
@@ -276,13 +284,13 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
                 ['items', 'Backpack & bank'],
                 ['stock', 'Fleet stock'],
                 ['transfers', 'Transfers'],
-                ['log', 'Activity'],
             ]
                 .map(([k, t]) => B('page:' + k, t, k === page ? 'active' : ''))
                 .join('') +
             '</nav><div class="grow"></div><small class="wide">Read at ' +
             lastRead +
             '</small>' +
+            B('timeline', 'Activity', 'plain') +
             B('refresh', I('reset') + ' Refresh', 'plain') +
             B('exit', 'Close') +
             '</header>'
@@ -304,7 +312,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
                 'mobile',
             ) +
             B('loadouts', I('equipment') + ' Loadouts') +
-            (f.managed ? B('compose:trade', 'Advanced trade') + (caps.canTravel ? B('compose:travel', 'Travel') : '') : '') +
+            (f.managed ? B('compose:trade', 'Trade') + (caps.canTravel ? B('compose:travel', 'Travel') : '') : '') +
             B('inspect-order:' + bot, 'Manage queue', 'soft', false, busy(names[bot]) ? '' : 'hidden') +
             '</div></div>'
         );
@@ -392,7 +400,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
     let selectedSlot, bagTerm = '';
     function switchBot(i) {
         selectedSlot = undefined;
-        bagTerm = '';
+        bagTerm = workspaceState.bags[i] || '';
         bot = i;
         src = 'pack';
         id = fleet[i].slots.find((k) => k != null) ?? null;
@@ -400,18 +408,9 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         page = 'items';
         part = 'pack';
         tab = 'pack';
-        term = '';
+        term = workspaceState.banks[i] || '';
         cat = 'All';
         marks = [];
-    }
-    function stock(item, from, to, n) {
-        page = 'stock';
-        stockText = '';
-        id = item;
-        sendFrom = from;
-        targets = names[to] ? [to] : [];
-        sendQty = n;
-        batch = false;
     }
     function notify(msg) {
         clearTimeout(timer);
@@ -759,8 +758,9 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         );
     }
     function stockPage() {
+        const group = fleet.filter(f => !comparing || comparing.includes(f.name));
         const supply = ids.filter(
-                (k) => matches(k, stockText) && fleet.some((f) => amt(f, k, 'pack') + amt(f, k, 'bank') + amt(f, k, 'gear')),
+                (k) => matches(k, stockText) && group.some((f) => amt(f, k, 'pack') + amt(f, k, 'bank') + amt(f, k, 'gear')),
             ),
             valid = supply.includes(id);
         const counts = (f) => amt(f, id, 'pack') + amt(f, id, 'gear') + amt(f, id, 'bank');
@@ -778,7 +778,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
                             '<span class="grow">' +
                             N(k) +
                             '</span><small>' +
-                            short(sum(fleet.map((f) => amt(f, k, 'pack') + amt(f, k, 'gear') + amt(f, k, 'bank')))) +
+                            short(sum(group.map((f) => amt(f, k, 'pack') + amt(f, k, 'gear') + amt(f, k, 'bank')))) +
                             '</small>',
                         'listitem ' + (k === id ? 'selected' : ''),
                     ),
@@ -787,8 +787,8 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             '</div></section>';
         let title =
             '<div class="heading spread wrap"><h1>Fleet stock</h1><p>' +
-            fleet.length +
-            ' accounts · Observed totals · — unavailable</p></div>';
+            group.length +
+            ' accounts · Observed totals · — unavailable</p>' + (comparing ? B('everyone','Show all') : '') + '</div>';
         if (!valid)
             return (
                 title +
@@ -798,117 +798,44 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
                 B('clearstock', 'Clear search', 'plain') +
                 '</div></div>'
             );
-        let total = sendQty * targets.length,
-            available = amt(fleet[sendFrom], id, 'bank'),
-            issue = [sendFrom, ...targets].some((i) => !fleet[i]?.known || !fleet[i].managed)
-                ? 'Select managed accounts with observed banks.'
-                : sendQty === 0
-                  ? 'Enter a quantity to preview a new transfer.'
-                  : !targets.length
-                    ? 'Choose at least one recipient.'
-                    : sendQty <= 0 || !Number.isInteger(sendQty)
-                      ? 'Enter a positive whole number.'
-                      : total > available
-                        ? 'Insufficient stock. ' + names[sendFrom] + ' has ' + fmt(available) + ' banked.'
-                        : !stack(id) && sendQty > 28
-                          ? 'Send 28 or fewer unstackable items per bot.'
-                          : '';
         let balances =
             '<section class="balances panel"><div class="head flex">' +
             img(id, 43) +
             '<div class="grow"><h2 class="name">' +
             N(id) +
             '</h2><small>' +
-            fmt(sum(fleet.map((f) => amt(f, id, 'bank')))) +
+            fmt(sum(group.map((f) => amt(f, id, 'bank')))) +
             ' banked · ' +
-            fmt(sum(fleet.map((f) => amt(f, id, 'pack')))) +
+            fmt(sum(group.map((f) => amt(f, id, 'pack')))) +
             ' carried · ' +
-            sum(fleet.map((f) => amt(f, id, 'gear'))) +
+            sum(group.map((f) => amt(f, id, 'gear'))) +
             ' worn</small></div><strong class="total gold">' +
-            fmt(sum(fleet.map(counts))) +
-            '</strong></div><div class="scroll"><table><thead><tr><th>Account</th><th>Bag</th><th>Gear</th><th>Bank</th><th>After</th></tr></thead><tbody>' +
-            fleet
-                .map((f, i) => {
-                    let n = amt(f, id, 'bank'),
-                        d = issue ? 0 : i === sendFrom ? -total : targets.includes(i) ? sendQty : 0;
+            fmt(sum(group.map(counts))) +
+            '</strong></div><div class="scroll"><table><thead><tr><th>Account</th><th>Bag</th><th>Gear</th><th>Bank</th><th>Send</th></tr></thead><tbody>' +
+            group
+                .map(f => {
+                    const i = fleet.indexOf(f);
+                    const n = amt(f, id, 'bank');
+                    const source = n ? 'bank' : 'pack';
                     return (
-                        '<tr class="' +
-                        (i === sendFrom ? 'picked' : '') +
-                        '"><td>' +
+                        '<tr><td>' +
                         B('locate:' + i, f.name, 'plain') +
                         '<small>' +
-                        (i === sendFrom
-                            ? 'Sender'
-                            : targets.includes(i)
-                              ? 'Recipient'
-                              : f.known
-                                ? stamp(f)
-                                : 'Not observed') +
+                        (f.known ? stamp(f) : 'Not observed') +
                         '</small></td><td>' +
                         (f.live ? fmt(amt(f, id, 'pack')) : '—') +
                         '</td><td>' +
                         (f.equipped ? amt(f, id, 'gear') : '—') +
                         '</td><td>' +
                         (f.known ? fmt(n) : '—') +
-                        '</td><td class="' +
-                        (d > 0 ? 'green' : d < 0 ? 'gold' : 'muted') +
-                        '">' +
-                        (d ? fmt(n + d) : '—') +
+                        '</td><td>' +
+                        B('supply:' + i + ':' + source, 'Transfer', 'tiny', !f.managed || !amt(f,id,source)) +
                         '</td></tr>'
                     );
                 })
                 .join('') +
-            '</tbody></table></div><div class="foot"><small>After shows the estimated bank balance for this transfer. Select an account to inspect its items.</small></div></section>';
-        let choices = names.map((n, i) => [i, n]).filter(([i]) => i !== sendFrom);
-        let right =
-            '<aside class="panel send"><div class="head"><h2>' +
-            I('swap') +
-            ' Bank transfer</h2></div><div class="pad stack"><div class="segment">' +
-            B('mode:one', 'One bot', batch ? '' : 'active') +
-            B('mode:many', 'Distribute', batch ? 'active' : '') +
-            '</div><label class="stack gap sm">From' +
-            select(
-                'from',
-                names.map((n, i) => [i, n + ' · ' + (fleet[i].known ? fmt(amt(fleet[i], id, 'bank')) : '—')]),
-                sendFrom,
-                'Sender',
-            ) +
-            '</label><div class="stack gap"><span class="sm">' +
-            (batch ? 'Recipients · ' + targets.length : 'To') +
-            '</span>' +
-            (batch
-                ? choices
-                      .map(
-                          ([i, n]) =>
-                              '<label class="check"><input type="checkbox" data-target="' +
-                              i +
-                              '" ' +
-                              (targets.includes(i) ? 'checked' : '') +
-                              '>' +
-                              n +
-                              '</label>',
-                      )
-                      .join('')
-                : select('to', choices, targets[0], 'Recipient')) +
-            '</div>' +
-            (batch ? '<small>Quantity per recipient</small>' : '') +
-            picker(sendQty, Math.floor(available / Math.max(1, targets.length)), 'sendQty') +
-            '<div class="note ' +
-            (issue ? 'warn' : '') +
-            '">' +
-            (issue ||
-                fmt(total) +
-                    ' × ' +
-                    N(id) +
-                    ' to ' +
-                    targets.length +
-                    ' bank' +
-                    (targets.length === 1 ? '' : 's') +
-                    '. Withdraw, trade, then deposit.') +
-            '</div>' +
-            B('stage:Transfer', 'Stage transfer', 'main', !!issue) +
-            '<small>Estimated balances. Free slots are checked at review.</small></div></aside>';
-        return title + '<div class="stock">' + left + balances + right + '</div>';
+            '</tbody></table></div><div class="foot"><small>Select an account to inspect its items or transfer from its bank or backpack.</small></div></section>';
+        return title + '<div class="stock">' + left + balances + '</div>';
     }
     function addMenu() {
         const options = names.map((name, i) => [i, name]).filter(([i]) => fleet[i].managed);
@@ -1215,7 +1142,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
                 for (const a of accepted)
                     history.unshift({
                         ...a,
-                        time,
+                        at:Date.now(), time,
                         command: command.sequence?.id ?? command.id,
                         status: command.status,
                         message: command.message,
@@ -1248,7 +1175,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
     function logPage() {
         const shown = history.filter((a) => accountLog === -1 || a.b === accountLog || a.to?.includes(accountLog));
         return (
-            '<div class="heading spread wrap"><h1>Activity</h1>' +
+            '<div class="heading spread wrap"><h1>Command receipts</h1>' +
             select('logfilter', [[-1, 'All accounts'], ...names.map((n, i) => [i, n])], accountLog, 'Filter activity') +
             B('history', 'Command history') +
             '</div>' + names.map((name, i) => busy(name) && (accountLog === -1 || accountLog === i)
@@ -1370,13 +1297,55 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             '</div></div>'
         );
     }
-    let tx, draggedTransfer;
-    function openTransfers(item) {
+    let tx, draggedTransfer, workspaceState, comparing;
+    const storageKey = 'fleet-desk:workspace:1';
+    function restoreDrafts(roster) {
+        tx = undefined;
+        workspaceState = { roster, drafts:{}, bags:{}, banks:{} };
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(storageKey));
+            if (JSON.stringify(saved?.roster) === JSON.stringify(roster) && saved?.drafts && saved.bags && saved.banks)
+                workspaceState = saved;
+        } catch {}
+    }
+    function remember() {
+        if (!workspaceState) return;
+        if (page === 'stock') Object.assign(workspaceState, {stockText, stockId:id});
+        if (page === 'items') {
+            workspaceState.bags[bot] = bagTerm;
+        }
+        try { sessionStorage.setItem(storageKey, JSON.stringify(workspaceState)); } catch {}
+    }
+    function openTransfers(context = {}) {
         page = 'transfers';
-        tx = transferDraft(fleet, bot, item);
+        const { delivery, owner, item, selection, source, quantity } = context;
+        const key = delivery != null ? 'deliver-' + delivery : context.mode ?? (owner == null ? workspaceState.last ?? 0 : 0);
+        const saved = workspaceState.drafts[key];
+        const recipient = delivery ?? (saved?.delivery ? saved.partner : undefined);
+        const start = owner ?? (recipient == null ? bot : fleet.findIndex((f,i) => f.managed && i !== recipient));
+        tx = saved && fleet[saved.owner]?.managed && (owner == null || saved.owner === owner) &&
+            (saved.delivery ? fleet[saved.partner]?.managed || fleet[saved.partner]?.manual : fleet[saved.partner]?.managed)
+            ? saved : transferDraft(fleet, start, item);
+        tx.mode = Number(key) || 0;
+        if (recipient != null && fleet[recipient] && (fleet[recipient].managed || fleet[recipient].manual)) {
+            Object.assign(tx, { delivery:true, partner:recipient, destination:'pack', chooseRecipient:false });
+        } else if (tx !== saved || item != null) {
+            tx.chooseRecipient = !tx.mode;
+        }
+        if (item != null) Object.assign(tx, {cart:[[item, quantity ?? 1]], source, search:'', key:item});
+        if (selection) {
+            const indices = selection.map(n => names.indexOf(n)).filter(i => fleet[i]?.managed);
+            const outside = fleet.findIndex((f,i) => f.managed && !indices.includes(i));
+            if (indices.includes(tx.owner) && outside >= 0) tx.owner = outside;
+            tx.selected = indices.filter(i => i !== tx.owner);
+        }
+        workspaceState.last = key;
+        workspaceState.drafts[key] = tx;
     }
     function projectTransfer(fs, b, to, step) {
-        const { source, destination, reserve, target } = step.transfer;
+        const { source, destination:requested, reserve, target } = step.transfer;
+        if (requested === 'here' && !caps.catalog?.deliverHere) throw Error('Update the bot runtime to enable Deliver to.');
+        const destination = requested === 'here' ? 'pack' : requested;
         if (!caps.catalog?.transfers) throw Error('Update the bot runtime to enable Transfers.');
         const [from, recipient] = reserve != null ? [fs[to], fs[b]] : [fs[b], fs[to]];
         if (!from.live || !recipient.live) throw Error('Refresh both backpacks first.');
@@ -1444,6 +1413,8 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         const base = simulate();
         try {
             if (!caps.catalog?.transfers) throw Error('Update the bot runtime to enable Transfers.');
+            if (tx.delivery && !fleet[tx.partner]?.manual && !caps.catalog.deliverHere)
+                throw Error('Update the bot runtime to enable Deliver to.');
             if (base.blocked) throw Error('Resolve the existing tray actions first.');
             const actions = transferSteps(tx, base.fs, stack, used, caps.maxCommandSteps).map((step) => {
                 step.items.forEach((row) => (row.label = items[row.item]?.name));
@@ -1459,7 +1430,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         }
     }
     function transferPage() {
-        if (tx.partner == null)
+        if (tx.partner == null || tx.owner == null || tx.owner === tx.partner)
             return (
                 '<div class="heading"><h1>Transfers</h1><p>Select two managed bots for fleet transfers.</p></div>' +
                 (tx.owner != null ? B('tx:advanced', 'Advanced trade') : '')
@@ -1484,7 +1455,9 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
     }
     function transferAction([key, x, y]) {
         const i = Number(x);
-        if (key === 'advanced') return editStep({ action: 'trade', items: [{ item: '' }] }, tx.owner);
+        if (key === 'advanced' && tx.delivery) return;
+        if (key === 'advanced') return editStep({ action: 'trade', items: tx.cart.length ? tx.cart.map(([k,quantity]) =>
+            ({ item:String(k), label:items[k]?.name, quantity, noted:false })) : [{ item: '' }] }, tx.owner);
         if (key === 'review') {
             const p = planTransfers();
             if (p.issue) return render(true);
@@ -1494,7 +1467,23 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             render(true);
             return review();
         }
-        if (key === 'mode') tx.mode = i;
+        if (key === 'mode') {
+            const previous = tx;
+            const fresh = !workspaceState.drafts[i];
+            openTransfers({mode:i});
+            if (fresh && i && !previous.mode && !previous.delivery && previous.cart.length === 1) {
+                const [[item, quantity]] = previous.cart;
+                Object.assign(tx, {owner:previous.owner, key:item, amount:quantity, reserve:item === 995 ? 20000 : 1});
+            }
+        }
+        if (key === 'delivery' && !tx.delivery) {
+            const previous = tx;
+            const fresh = !workspaceState.drafts['deliver-' + previous.partner];
+            openTransfers({delivery:previous.partner});
+            if (fresh && !previous.mode && !previous.chooseRecipient) {
+                Object.assign(tx, {owner:previous.owner, cart:previous.cart.map(row => [...row]), source:previous.source});
+            }
+        }
         if (key === 'source' && tx.source !== x) {
             tx.source = x;
             tx.cart = [];
@@ -1526,6 +1515,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         render(true);
     }
     function render(keep = false) {
+        remember();
         countChanged(q.length);
         let pos = keep ? ['bankBody', 'stockList', 'tx-grid'].map((s) => $('#' + s)?.scrollTop || 0) : [];
         app.innerHTML =
@@ -1543,17 +1533,13 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
     }
     function ensureStock() {
         let avail = ids.filter(
-            (k) => fleet.some((f) => amt(f, k, 'bank') + amt(f, k, 'pack') + amt(f, k, 'gear')) && matches(k, stockText),
+            (k) => fleet.some((f) => (!comparing || comparing.includes(f.name)) && (amt(f, k, 'bank') + amt(f, k, 'pack') + amt(f, k, 'gear'))) && matches(k, stockText),
         );
         if (!avail.includes(id)) id = avail[0] ?? null;
         if (id != null) chooseStock(id);
     }
     function chooseStock(k) {
         id = k;
-        sendFrom = fleet.reduce((best, f, i) => (amt(f, k, 'bank') > amt(fleet[best], k, 'bank') ? i : best), 0);
-        targets = names.length > 1 ? [sendFrom === 0 ? 1 : 0] : [];
-        batch = false;
-        sendQty = 1;
     }
     function bulk(except = false) {
         let keys = Object.keys(fleet[bot].pack)
@@ -1589,12 +1575,8 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         if (matchMedia('(max-width:700px)').matches) $('.inspector').scrollIntoView({ block: 'nearest' });
     }
     function stageKind(kind) {
-        if (src === 'gear' && kind !== 'Transfer') qty = fleet[bot].worn[id] || 1;
-        stage([
-            kind === 'Transfer'
-                ? { kind, k: id, n: sendQty, b: sendFrom, source: 'bank', to: [...targets] }
-                : action(kind, id, kind === 'Eat' || (kind === 'Equip' && !stack(id)) ? 1 : qty),
-        ]);
+        if (src === 'gear') qty = fleet[bot].worn[id] || 1;
+        stage([action(kind, id, kind === 'Eat' || (kind === 'Equip' && !stack(id)) ? 1 : qty)]);
     }
     function menu(s, k) {
         src = s;
@@ -1631,11 +1613,22 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             ] }, row.b, i);
         }
         if (a === 'revise') return editStep(q[i].step, q[i].b, i);
+        if (a === 'supply' || (x === 'trade' && (a === 'options' || a === 'compose'))) {
+            const owner = a === 'supply' ? i : modal.open && $('#sender') ? +$('#sender').value : bot;
+            modal.close();
+            openTransfers({owner, ...(a !== 'compose' && {item:id, source:a === 'supply' ? y : src, quantity:a === 'supply' ? 1 : qty})});
+            host.scrollTo(0, 0);
+            return render();
+        }
         if (a === 'compose' || a === 'options') {
             const row = a === 'options' ? { label: items[id].name, item: String(id), quantity: qty, noted: false } : { item: '' };
             return editStep({ action: x, items: [row] }, modal.open && $('#sender') ? +$('#sender').value : bot);
         }
         if (a === 'exit') return host.close();
+        if (a === 'timeline') {
+            host.close();
+            return timeline();
+        }
         if (a === 'history') {
             modal.close();
             return activity(accountLog === -1 ? names[bot] : names[accountLog]);
@@ -1704,12 +1697,12 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             persist('stars', stars);
         }
         if (a === 'clearsearch') {
-            term = '';
+            workspaceState.banks[bot] = term = '';
             cat = 'All';
         }
         if (a === 'amount') {
             if (x === 'qty') qty = j;
-            else sendQty = j;
+
         }
         if (a === 'stage') return stageKind(x);
         if (a === 'drop')
@@ -1722,19 +1715,16 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             );
         if (a === 'find') {
             modal.close();
-            stock(id, bot, bot === 0 ? 1 : 0, 1);
-            if (!fleet[bot].bank[id]) chooseStock(id);
+            page = 'stock';
+            stockText = '';
             host.scrollTo(0, 0);
             return render();
         }
+        if (a === 'everyone') { comparing = undefined; ensureStock(); }
         if (a === 'stockitem') chooseStock(i);
         if (a === 'clearstock') {
             stockText = '';
             ensureStock();
-        }
-        if (a === 'mode') {
-            batch = x === 'many';
-            if (!batch && names.length > 1) targets = [targets[0] ?? (sendFrom ? 0 : 1)];
         }
         if (a === 'loadouts') return loadouts();
         if (a === 'preset') return compare(i);
@@ -1827,10 +1817,11 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             if (selectionStart!=null) field.setSelectionRange(selectionStart,selectionStart);
             return;
         }
-        if (!['bagTerm', 'term', 'stockText', 'qty', 'sendQty'].includes(key)) return;
+        if (!['bagTerm', 'term', 'stockText', 'qty'].includes(key)) return;
         if (key === 'bagTerm') bagTerm = value;
         if (key === 'term') {
-            term = value;
+            // Fleet stock applies a temporary filter. Only persist deliberate searches.
+            workspaceState.banks[bot] = term = value;
             if (src === 'bank' && !bankIds(fleet[bot]).includes(id)) id = null;
         }
         if (key === 'stockText') {
@@ -1838,8 +1829,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             ensureStock();
         }
         if (key === 'qty') qty = Number(value);
-        if (key === 'sendQty') sendQty = Number(value);
-        render(key === 'qty' || key === 'sendQty');
+        render(key === 'qty');
         let el = $('#' + key);
         if (el) {
             el.focus({ preventScroll: true });
@@ -1856,7 +1846,9 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         }
         if (el.id.startsWith('tx-') && el.tagName==='SELECT') {
             const key=el.id.slice(3);
-            tx[key]=+v;
+            if (key==='partner' && tx.delivery) { openTransfers({delivery:+v}); return render(true); }
+            if (key==='partner') tx.chooseRecipient = +v < 0;
+            if (+v >= 0) tx[key]=+v;
             if (key==='key') { tx.goals={};tx.reserve=tx.key===995?20000:1; }
             if (key==='owner') {
                 tx.cart=[];tx.search='';
@@ -1871,15 +1863,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             if (src === 'bank' && !bankIds(fleet[bot]).includes(id)) id = null;
         } else if (el.id === 'sort') sort = v;
         else if (el.id === 'logfilter') accountLog = +v;
-        else if (el.id === 'from') {
-            sendFrom = +v;
-            targets = targets.filter((i) => i !== sendFrom);
-            if (!batch && names.length > 1 && !targets.length) targets = [sendFrom ? 0 : 1];
-        } else if (el.id === 'to') targets = [+v];
-        else if (el.dataset.target != null) {
-            let i = +el.dataset.target;
-            targets = el.checked ? [...targets, i] : targets.filter((j) => j !== i);
-        } else return;
+        else return;
         render(true);
     });
     root.addEventListener('dragstart',e=>{
@@ -1990,6 +1974,8 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
     }
     function clear() {
         version++;
+        workspaceState = tx = undefined;
+        try { sessionStorage.removeItem(storageKey); } catch {}
         host.close();
         q = [];
         history = [];
@@ -2005,5 +1991,12 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             stage([custom(step, bot)]);
         } catch (error) { notify(error.message); }
     }
-    return { open: load, sync, clear, addStep };
+    function receipts() {
+        return history.map(a => ({
+            names:[names[a.b], ...(a.to || []).map(i => names[i]), ...(a.step?.manualRecipient ? [a.step.partner] : [])],
+            at:a.at, status:a.status, id:a.command, kind:a.step?.action || a.kind.toLowerCase(),
+            label:a.step ? describeStep(names[a.b], a.step) : a.kind + (a.k != null ? ' · ' + fmt(a.n) + ' × ' + (items[a.k]?.name || a.k) : '')
+        }));
+    }
+    return { receipts, open: (name, view, context) => load(name, view, false, context), sync, clear, addStep };
 }

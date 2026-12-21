@@ -201,6 +201,98 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
     }
 
+    const detailViews = {plan:'Plan', inventory:'Backpack', bank:'Bank', equipment:'Equipment'};
+    let detailView = 'plan', detailRead;
+    function deskState(card) {
+        const {controlMode, status, planState} = card.dataset;
+        if (controlMode !== 'managed') return 'control';
+        if (planState === 'paused') return 'paused';
+        if (planState === 'blocked' || status === 'attention') return 'attention';
+        if (commandIsActive(latestCommands.get(card.dataset.name))) return 'busy';
+        if (status === 'offline') return 'offline';
+        if (planState === 'running' || card.querySelector('.card-task').dataset.managedRunning === 'true') return 'active';
+        return 'idle';
+    }
+    function inspectView(next) {
+        detailView = next;
+        detailRead?.abort();
+        detailRead = undefined;
+        renderDesk();
+    }
+    async function inspectCard(card) {
+        const tab = detailView;
+        const name = card?.dataset.name;
+        const key = name && JSON.stringify([name, tab, card.dataset.planState, card.querySelector('.task-line')?.textContent]);
+        if (key && detailRead?.key === key && Date.now() - detailRead.at < 15000) return;
+        detailRead?.abort();
+        detailRead = undefined;
+        if (!signedIn || !card) return;
+        const read = detailRead = Object.assign(new AbortController(), {key, at: Date.now()});
+        const panel = card.querySelector('.desk-inspector');
+        for (const button of card.querySelectorAll('.card-links button')) {
+            const id = button.dataset.planBot ? 'plan' : Object.keys(detailViews).find(k => button.dataset[k]);
+            if (id) button.setAttribute('aria-pressed', String(id === tab));
+        }
+        const isPlan = tab === 'plan';
+        const open = planButton(isPlan ? 'Edit plan' : 'Manage items', () => isPlan ? openPlan(name) :
+            itemDesk.open(name, {inventory:'pack',equipment:'gear',bank:'bank'}[tab]));
+        const heading = node('div', '', 'daily-flex');
+        heading.append(node('b', detailViews[tab]), open);
+        const content = node('div', 'Reading…', 'inspection-body');
+        panel.hidden = false;
+        if (panel.dataset.key !== key) panel.replaceChildren(heading, content);
+        panel.dataset.key = key;
+        const get = view => request('/bots/activity?view=' + view + '&bot=' + encodeURIComponent(name), undefined, read.signal);
+        try {
+            const data = await get(tab);
+            if (read.signal.aborted) return;
+            content.replaceChildren();
+            if (isPlan) {
+                const p = data.plan;
+                const upcoming = p?.steps.slice(p.index) || [];
+                heading.firstChild.textContent = 'Plan · ' + (p?.status || 'Available');
+                if (!upcoming.length) content.textContent = p ? 'No remaining steps.' : 'No saved plan.';
+                const bank = upcoming.some(s => [s.finish, ...s.finish.anyOf || []].some(r => r.type === 'bank-stock')) ?
+                    (await get('bank').catch(() => null))?.bank : null;
+                if (read.signal.aborted) return;
+                for (const [i, step] of upcoming.entries()) {
+                    const meta = data.catalog?.find(entry => entry.id === step.task);
+                    const row = node('div');
+                    row.append(node('b', (i ? 'Next ' + i : p.status === 'paused' ? 'Paused' : 'Current') + ' · ' + (meta?.label || step.task)));
+                    for (const rule of [step.finish, ...step.finish.anyOf || []]) {
+                        const stock = rule.type === 'bank-stock';
+                        const observed = stock && bank?.items && meta?.bankStockIds ?
+                            bank.items.reduce((n, item) => n + (meta.bankStockIds.includes(item.id) ? item.count : 0), 0) :
+                            rule.type === 'level' ? data.observed?.levels?.[rule.skill] : undefined;
+                        const goal = stock ? rule.quantity : rule.level;
+                        if (Number.isFinite(observed) && goal > 0) {
+                            const label = observed.toLocaleString() + ' / ' + goal.toLocaleString() + ' ' +
+                                (stock ? bankItem(meta) + ' banked' : rule.skill);
+                            const bar = node('progress');
+                            bar.max = goal;
+                            bar.value = observed;
+                            bar.setAttribute('aria-label', label);
+                            row.append(node('small', label), bar);
+                        } else row.append(node('small', conditionLabel(rule, bankItem(meta)) + (stock ? ' · No reading' : '')));
+                    }
+                    content.append(row);
+                }
+                if (bank?.at) content.append(node('small', 'Bank observed ' + labelTime(bank.at)));
+            } else {
+                const snapshot = tab === 'bank' ? data.bank : data;
+                if (!snapshot?.items || tab !== 'bank' && snapshot.availability !== 'live') content.textContent = 'No current reading.';
+                else {
+                    const counts = new Map();
+                    for (const item of snapshot.items) counts.set(item.name, (counts.get(item.name) || 0) + item.count);
+                    if (!counts.size) content.textContent = 'Empty';
+                    if (snapshot.at) content.append(node('small', 'Observed ' + labelTime(snapshot.at)));
+                    for (const [name,n] of counts) content.append(node('div', n.toLocaleString() + ' × ' + name));
+                }
+            }
+        } catch (error) { content.textContent = error.message; }
+        if (!read.signal.aborted) panel.replaceChildren(heading, content);
+    }
+
     function chooseBot(name) {
         deskSelected = name;
         desk.classList.toggle('show-detail', deskMobile.matches);
@@ -270,17 +362,26 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const monitor = card.querySelector('[data-command-monitor]:not([hidden])');
             const label = monitor?.querySelector('[data-command-label]') ?? card.querySelector('.task-line');
             const detail = monitor?.querySelector('[data-command-detail]') ?? card.querySelector('.reason, .last-activity strong');
-            const recent = status === 'active' && card.querySelector('.card-task').dataset.managedRunning !== 'true';
-            const state = monitor?.querySelector('[data-command-state]').textContent ??
-                (recent ? 'Recent activity' : card.querySelector('.bot-status').textContent);
-            row.lastElementChild.dataset.status = status;
+            const category = deskState(card);
+            const state = {busy:'Busy', active:'Running', paused:'Paused', idle:'Available', attention:'Attention',
+                control:card.dataset.controlMode === 'manual' ? 'Manual' : 'Agent', offline:'Offline'}[category];
+            const cardStatus = card.querySelector('.bot-status');
+            if (card.dataset.controlMode === 'managed') setText(cardStatus, state);
+            row.lastElementChild.dataset.status = category;
+            let client = row.querySelector('.desk-client');
+            if (!client) {
+                client = node('small', '', 'desk-client');
+                row.querySelector('[data-select-bot]').append(client);
+            }
+            const liveAction = monitor?.querySelector('[data-command-state]')?.textContent;
+            setText(client, [card.dataset.client, liveAction && 'Command · ' + liveAction].filter(Boolean).join(' · '));
             const select = row.querySelector('[data-select-bot]');
             select.setAttribute('aria-pressed', String(name === deskSelected));
             row.lastElementChild.classList.toggle('selected', name === deskSelected);
             const badge = row.querySelector('.desk-state');
             if (!monitor && card.querySelector('[data-resume-plan]')) {
-                if (!badge.firstElementChild) {
-                    const resume = node('button', '▶ Resume');
+                if (badge.firstElementChild?.textContent !== state + ' · ▶') {
+                    const resume = node('button', state + ' · ▶');
                     resume.type = 'button';
                     resume.dataset.resumePlan = name;
                     resume.setAttribute('aria-label', 'Resume plan for ' + name);
@@ -349,23 +450,34 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (view === 'quests-panel') syncQuestScope();
         const counts = new Map();
         for (const card of cards) {
-            if (matches(card.dataset.name)) counts.set(card.dataset.status, (counts.get(card.dataset.status) ?? 0) + 1);
+            if (matches(card.dataset.name)) counts.set(deskState(card), (counts.get(deskState(card)) ?? 0) + 1);
         }
         for (const button of deskFilters) {
             const id = button.dataset.statusFilter;
             button.setAttribute('aria-pressed', String(id === deskStatus));
+            button.querySelector('b').toggleAttribute('data-empty', id !== 'all' && !counts.has(id));
             setText(button.querySelector('b'), String(id === 'all' ? [...counts.values()].reduce((a,b) => a + b, 0) : counts.get(id) ?? 0));
         }
         updateDeskRows();
         const current = grid && cards.find(card => !card.hidden && card.dataset.name === deskSelected);
         for (const card of cards) {
+            for (const button of card.querySelectorAll('.card-links button:not([data-skill-stats])')) {
+                if (grid) {
+                    button.removeAttribute('aria-haspopup');
+                    button.removeAttribute('aria-controls');
+                } else {
+                    button.setAttribute('aria-haspopup','dialog');
+                    button.removeAttribute('aria-pressed');
+                }
+            }
             card.classList.toggle('inspected', card === current);
             const controls = card.querySelector('.card-controls');
             if (controls.dataset.layout !== String(deskCards)) {
                 controls.dataset.layout = String(deskCards);
-                controls.open = true;
+                controls.open = false;
             }
         }
+        void inspectCard(current || null);
         document.querySelector('#desk-detail').hidden = grid && !current;
         deskBack.hidden = !grid || !deskMobile.matches;
         const empty = document.querySelector('#desk-empty');
@@ -468,12 +580,14 @@ import { createLocationResolver } from '../sdk/location-resolver';
     }
 
     function updateCardContent(card, incoming) {
+        card.dataset.planState = incoming.dataset.planState;
+        card.dataset.client = incoming.dataset.client;
         if (card.dataset.status !== incoming.dataset.status) card.dataset.status = incoming.dataset.status;
         if (card.dataset.controlMode !== incoming.dataset.controlMode) card.dataset.controlMode = incoming.dataset.controlMode;
-        for (const selector of ['.bot-status', '.card-task', '[data-plan-bot]', '[data-client-switch]', '.card-controls summary span']) {
+        for (const selector of ['.bot-status', '.card-task', '[data-client-switch]', '.card-controls summary span']) {
             replaceChanged(card.querySelector(selector), incoming.querySelector(selector));
         }
-        for (const selector of ['[data-manual-bot]', '[data-agent-bot]', '[data-agent-activity]', '[data-command-bot]', '[data-travel-bot]', '[data-history-bot]']) {
+        for (const selector of ['[data-manual-bot]', '[data-agent-bot]', '[data-agent-activity]', '[data-command-bot]', '[data-deliver]', '[data-travel-bot]', '[data-history-bot]']) {
             const current = card.querySelector(selector);
             const next = incoming.querySelector(selector);
             if (current && next?.hasAttribute('aria-pressed')) {
@@ -562,6 +676,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
         for (const card of previousCards.values()) card.remove();
         for (const group of previousGroups.values()) group.remove();
         roster = nextRoster;
+        for (const name of selectedPlans) if (!roster.some(row => row.name === name)) selectedPlans.delete(name);
+        syncSelection();
         descriptions.clear();
         updateCards();
         renderCommandCards();
@@ -583,7 +699,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             updateJourney(card);
             showPosition(card.querySelector('[data-show-position]'), name);
             setHidden(card, !matches(name) || (!deskCards && view === 'fleet-panel' &&
-                deskStatus !== 'all' && deskStatus !== card.dataset.status));
+                deskStatus !== 'all' && deskStatus !== deskState(card)));
             const stored = stats.get(name);
             const levels = card.querySelector('[data-card-levels]');
             const badges = card.querySelector('[data-card-skills]');
@@ -847,7 +963,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
         clearTimeout(refresh);
         banksDialog.showModal();
         void showBankOverview();
-        void loadFleetStock();
+        document.querySelector('#stock-search').replaceChildren(planButton('Search fleet stock and transfer', () => {
+            banksDialog.close();
+            void itemDesk.open(deskSelected,'stock');
+        }));
     }
 
     function showSkillStats(name) {
@@ -949,6 +1068,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
             if (!signedIn) {
                 openSignIn(button.hasAttribute('data-unlock') ? undefined : button);
                 return;
+            }
+            if (button.closest('.split .bot') && !button.dataset.skillStats) {
+                return inspectView(button.dataset.bank ? 'bank' : button.dataset.equipment ? 'equipment' : 'inventory');
             }
             if (button.dataset.inventory) {
                 void itemDesk.open(button.dataset.inventory);
@@ -1062,6 +1184,11 @@ import { createLocationResolver } from '../sdk/location-resolver';
             dataVersion++;
             updating = false;
             stats.clear();
+            activityNames = {};
+            sessionEvents.length = 0;
+            selectedPlans.clear();
+            syncSelection();
+            for (const panel of document.querySelectorAll('.desk-inspector')) panel.replaceChildren();
             quests = {};
             journals = {};
             questsLoading = false;
@@ -1771,7 +1898,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const name = params.get('bot');
             const kind = params.get('view');
             if (name && ['command', 'control-mode', 'manual-control', 'plan', 'browser'].includes(kind)) {
-                sessionEvents.unshift({ names: [name, payload.partner].filter(Boolean), time: new Date().toLocaleTimeString(),
+                sessionEvents.unshift({ names: [name, payload.partner].filter(Boolean), at: Date.now(), kind, status:'accepted', id:result.command?.id,
                     label: kind + ' · ' + (payload.action || payload.mode || 'updated') });
                 sessionEvents.length = Math.min(100, sessionEvents.length);
             }
@@ -4254,6 +4381,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     onButtonClick('#new-bot, [data-plan-bot]', async button => {
         await sessionReady;
         if (!signedIn) { openSignIn(button); return; }
+        if (button.closest('.split .bot')) return inspectView('plan');
         openPlan(button.dataset.planBot || null);
     });
 
@@ -4369,14 +4497,18 @@ import { createLocationResolver } from '../sdk/location-resolver';
         compose: (bot, draft, save) => openActionEditor(bot, { draft, save }),
         inspect: bot => openActionEditor(bot),
         label: (bot, command) => commandLabel(bot, { bot, command }, true),
+        timeline: () => sessionActivity(),
         activity: bot => openHistory(bot ?? deskSelected ?? cards[0]?.dataset.name),
         busy: name => commandIsActive(latestCommands.get(name)),
         roster: () => cards.map(card => ({
             name: card.dataset.name, status: card.querySelector('.bot-status').textContent,
             job: card.querySelector('[data-activity]')?.textContent ?? '',
+            manual: card.dataset.controlMode === 'manual',
+            location: card.querySelector('.location-line strong').textContent,
             managed: !!card.querySelector('[data-command-bot]') && card.dataset.controlMode === 'managed',
         })),
     });
+    let activityNames = {};
     const itemVerbs = { equip: 'Equip', unequip: 'Unequip', eat: 'Eat', drop: 'Drop', 'visit-bank': 'Visit bank' };
 
     function commandLabel(bot, record, allItems = false) {
@@ -4390,11 +4522,12 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (action === 'visit-bank') return 'Visit bank and refresh';
         const visibleItems = allItems ? items : items.slice(0, 1);
         const contents = visibleItems.map(({ quantity, noted, item, label }) =>
-            quantity.toLocaleString() + ' × ' + (noted ? 'noted ' : '') + (label || item)).join(', ') +
+            quantity.toLocaleString() + ' × ' + (noted ? 'noted ' : '') + (label || activityNames[item] || item)).join(', ') +
             (visibleItems.length < items.length ? ' + ' + (items.length - visibleItems.length) + ' more' : '');
         if (action === 'trade' && record.command.transfer) {
             const {source, destination, reserve, target} = record.command.transfer;
             const [from, to] = reserve != null ? [partner, record.bot] : [record.bot, partner];
+            if (destination === 'here') return 'Deliver to ' + to + ' · ' + from + ' (' + source + ') → current location · ' + contents;
             const rule = reserve != null ? 'Collect · keep ' + reserve : target != null ? 'Restock to ' + target : 'Transfer';
             return rule + ' · ' + from + ' (' + source + ') → ' + to + ' (' + destination + ') · ' + contents;
         }
@@ -4455,8 +4588,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
         const { route, location } = locations.status(deskPosition(card), origin?.tile, to);
         if (location) descriptions.set(name, location);
-        setText(line, route);
-        line.hidden = !route;
+        const useful = /unknown.*unknown|unavailable.*unavailable/i.test(route) ? '' :
+            route.replace(/^From Unknown → /, '').replace(/ → To Unknown$/, '');
+        setText(line, useful);
+        line.hidden = !useful;
     }
 
     function renderCommandCards() {
@@ -4475,7 +4610,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 : record.status === 'waiting' && record.immediate ? 'Interrupting' : commandStatuses[record.status]);
             setText(monitor.querySelector('[data-command-detail]'), commandMessage(record));
         }
-        updateDeskRows();
+        if (view === 'fleet-panel') renderView();
         refreshActivity?.();
     }
 
@@ -4509,7 +4644,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             for (const { bot, command } of data.commands) {
                 const previous = latestCommands.get(bot);
                 if (command?.bot !== bot || !commandIsActive(previous) || commandIsActive(command) || previous.id !== command.id) continue;
-                sessionEvents.unshift({ names: [bot, command.command.partner].filter(Boolean), time: new Date().toLocaleTimeString(),
+                sessionEvents.unshift({ names: [bot, command.command.partner].filter(Boolean), at: Date.now(), kind:command.command.action, status:command.status, id:command.id,
                     label: commandLabel(bot, command) + ' · ' + command.status });
                 sessionEvents.length = Math.min(100, sessionEvents.length);
             }
@@ -5040,11 +5175,13 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
     }
 
-    onButtonClick('[data-command-bot], [data-command-monitor], #commands-open', async button => {
+    onButtonClick('[data-deliver], [data-command-bot], [data-command-monitor], #commands-open', async button => {
         await sessionReady;
         if (!signedIn) return openSignIn(button);
         if (button.dataset.commandMonitor) return openActionEditor(button.dataset.commandMonitor);
-        await itemDesk.open(button.dataset.commandBot ?? deskSelected, button.id === 'commands-open' ? 'tray' : 'trade');
+        if (button.dataset.deliver) return itemDesk.open(button.dataset.deliver, 'deliver');
+        await itemDesk.open(button.dataset.commandBot ?? deskSelected, button.id === 'commands-open' ? 'tray' : 'trade',
+            button.dataset.commandBot ? {fromCard:true} : {});
     });
     commandDialog.addEventListener('close', () => {
         if (commandDialog.open) return;
@@ -5749,6 +5886,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             if (!fleet || !view) return;
             const bot = currentBot();
             const live = bot?.position;
+            if (fleet.party) apply.textContent = 'Review travel · ' + fleet.party.length;
             const problem = view.writing ? 'Sending travel command…'
                 : !live ? 'Waiting for a live position.'
                 : bot.mode !== 'managed' ? 'Turn off ' + bot.mode + ' control on the bot card to issue travel.'
@@ -5839,14 +5977,14 @@ import { createLocationResolver } from '../sdk/location-resolver';
         onButtonClick('[data-travel-bot], [data-locate], [data-show-position]', button =>
             openFleetMap(button.dataset.travelBot ?? button.dataset.locate ?? button.dataset.showPosition));
 
-        async function openFleetMap(focus, tile) {
+        async function openFleetMap(focus, tile, party) {
             const trigger = document.activeElement;
             await sessionReady;
             if (!signedIn) return openSignIn(trigger);
             if (map.open) return;
             if (active) disposeMap();
             const load = active = new AbortController();
-            fleet = { rows: [], fitted: false, focus, tile };
+            fleet = { rows: [], fitted: false, focus, tile, party };
             field('instructions').textContent = 'Select a bot to plan travel or a tile to bookmark it.';
             mapMode();
             list.replaceChildren();
@@ -5877,6 +6015,12 @@ import { createLocationResolver } from '../sdk/location-resolver';
         async function reviewTravel() {
             syncTravel();
             if (apply.disabled) return;
+            if (fleet.party) {
+                const party = fleet.party;
+                const destination = target;
+                map.close();
+                return reviewTeam(party, 'travel', destination);
+            }
             const selected = view;
             const tile = target;
             const travel = { action: 'travel', x: tile.x, y: tile.z, level: tile.level };
@@ -6881,7 +7025,78 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     function syncSelection() {
         for (const input of deskRows.querySelectorAll('[data-group-name]')) input.checked = selectedPlans.has(input.dataset.groupName);
+        setText(document.querySelector('#selection-count'), selectedPlans.size ? selectedPlans.size + ' selected' : '');
         groupOpen.textContent = 'Group plan' + (selectedPlans.size ? ' (' + selectedPlans.size + ')' : '');
+    }
+
+    onButtonClick('[data-team]', async button => {
+        const action = button.dataset.team;
+        if (['clear','miners','all'].includes(action)) {
+            selectedPlans.clear();
+            for (const card of cards) {
+                if (!card.hidden && (action === 'all' || action === 'miners' && /\b(mining|mine|miner)\b/i.test(card.querySelector('.card-task').textContent)))
+                    selectedPlans.add(card.dataset.name);
+            }
+            return syncSelection();
+        }
+        await sessionReady;
+        if (!signedIn) return openSignIn(button);
+        const names = [...selectedPlans];
+        if (!names.length) return;
+        if (action === 'plan') return groupPlans();
+        if (action === 'travel') return openTripOnMap(names[0], undefined, names);
+        if (action === 'compare') return itemDesk.open(names[0], 'stock', {selection:names});
+        if (Number(action)) return itemDesk.open(names[0], 'trade', {mode:Number(action),selection:names});
+        return reviewTeam(names, action);
+    });
+
+    async function reviewTeam(names, action, tile) {
+        const label = {travel:'Travel to ' + (tile ? describe(tile) : ''), pause:'Pause plans', resume:'Resume plans', bank:'Visit bank'}[action];
+        const body = dailyPanel(label);
+        body.textContent = 'Checking each account…';
+        const command = tile ? {action:'travel',x:tile.x,y:tile.z,level:tile.level} : action === 'bank' ? {action:'visit-bank',items:[]} : null;
+        const rows = await Promise.all(names.map(async name => {
+            const card = cards.find(c => c.dataset.name === name);
+            const row = {name, line:node('div', '', 'daily-line'), detail:node('small')};
+            row.line.append(node('b',name), row.detail);
+            try {
+                if (card?.dataset.controlMode !== 'managed' || commandIsActive(latestCommands.get(name))) throw Error('Busy or outside managed control.');
+                if (tile) {
+                    const route = await request('/bots/activity?view=travel-route&bot=' + encodeURIComponent(name) + '&' + new URLSearchParams(tile));
+                    row.detail.textContent = [route.status, route.message, ...route.needs || []].filter(Boolean).join(' · ');
+                    if (!['ready','requirements'].includes(route.status)) return row;
+                } else if (!command) {
+                    const {plan} = await request(planUrl(name));
+                    if (action === 'pause' ? plan?.status !== 'running' : !['paused','blocked'].includes(plan?.status))
+                        throw Error('No matching plan to ' + action + '.');
+                    row.revision = plan.revision;
+                    row.detail.textContent = plan.status;
+                } else row.detail.textContent = 'Visit the nearest bank and refresh stock.';
+                row.ready = true;
+            } catch (error) { row.detail.textContent = error.message; }
+            return row;
+        }));
+        if (!body.isConnected || !daily.open) return;
+        const ready = rows.filter(r => r.ready);
+        const confirm = planButton(label + ' · ' + ready.length + ' of ' + names.length, async () => {
+            confirm.disabled = dailyClose.disabled = true;
+            for (const {name, detail, revision} of ready) {
+                try {
+                    if (command) acceptCommand((await submitTemporaryCommand(name, command)).command);
+                    else {
+                        if ((await request(planUrl(name))).plan?.revision !== revision) throw Error('Plan changed. Review again.');
+                        await request(planUrl(name), {action});
+                    }
+                    detail.textContent = 'Accepted';
+                    selectedPlans.delete(name);
+                } catch (error) { detail.textContent = error.message; }
+            }
+            dailyClose.disabled = false;
+            syncSelection();
+            void refreshFleet(true);
+        });
+        confirm.disabled = !ready.length;
+        body.replaceChildren(...rows.map(r => r.line), confirm);
     }
 
     function dailySelect(entries) {
@@ -6891,7 +7106,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         return select;
     }
 
-    function groupChange(data, mode, step) {
+    function groupChange(data, mode, step, extra) {
         const p = data.plan;
         if (data.error) return data.error;
         if (data.manualControl || data.controlMode === 'agent') return 'Return to managed control first.';
@@ -6903,7 +7118,17 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (!['running', 'paused', 'complete'].includes(p.status)) return 'Review the blocked plan first.';
         const steps = [...p.steps.slice(0, mode === 'append' ? p.steps.length : p.index), step];
         if (steps.length > 12) return 'Remove earlier steps to stay within 12 activities.';
-        if (steps.slice(0, -1).some(s => s.finish.type === 'forever')) return 'Set an end to the indefinite activity first.';
+        for (let i = 0; i < steps.length - 1; i++) {
+            if (steps[i].finish.type !== 'forever') continue;
+            const meta = metaFor(steps[i].task);
+            if (!meta?.bankStockIds || !finishModes(meta).includes('bank-stock')) return 'Set an end to the indefinite activity first.';
+            if (!Number.isSafeInteger(extra) || extra < 1) return 'Enter how many more to bank before the next step.';
+            if (!data.bank?.items) return 'Visit a bank for a stock reading first.';
+            const start = data.bank.items.reduce((n, item) => n + (meta.bankStockIds.includes(item.id) ? item.count : 0), 0);
+            const quantity = extra + start;
+            if (quantity > (sharedFinish?.conditions['bank-stock']?.quantity?.max ?? 2147483646)) return 'Bank target exceeds the limit.';
+            steps[i] = {...steps[i], finish:{type:'bank-stock', quantity, ...(sharedFinish && {version:sharedFinish.version})}};
+        }
         return { action: 'update', expectedRevision: p.revision, steps };
     }
 
@@ -6911,7 +7136,12 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const body = dailyPanel('Group plan');
         body.textContent = 'Reading saved plans…';
         const rows = await Promise.all(cards.map(async ({ dataset: { name } }) => {
-            try { return { name, ...await request(planUrl(name)) }; }
+            try {
+                const data = await request(planUrl(name));
+                const bank = data.plan?.steps.some(s => s.finish.type === 'forever') ?
+                    (await request('/bots/activity?view=bank&bot=' + encodeURIComponent(name)).catch(() => null))?.bank : null;
+                return { name, ...data, bank };
+            }
             catch (error) { return { name, error: error.message }; }
         }));
         if (!daily.open || !body.isConnected) return;
@@ -6923,7 +7153,12 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const activity = dailySelect([['', 'Choose activity'], ...planCatalog.map(a => [a.id, displayActivityLabel(a)])]);
         const mode = dailySelect([['append', 'Add to end'], ['replace', 'Replace remaining plan']]);
         const controls = node('div', '', 'daily-flex');
-        controls.append(planField('Activity', activity), planField('Order', mode));
+        const extra = node('input');
+        extra.type = 'number';
+        extra.min = '1';
+        extra.oninput = drawGroup;
+        const additional = planField('Additional units to bank per bot', extra);
+        controls.append(planField('Activity', activity), planField('Order', mode), additional);
         const list = node('div');
         const tools = node('div', '', 'daily-flex');
         function choose(filter) {
@@ -6940,6 +7175,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
         body.replaceChildren(tools, controls, node('small', 'Completed steps are retained. Paused plans stay paused. Replacing work can interrupt the current activity.'), list, status, save);
         function drawGroup() {
             syncSelection();
+            additional.hidden = mode.value !== 'append' || !rows.some(r => selectedPlans.has(r.name) &&
+                r.plan?.steps.some(s => s.finish.type === 'forever' && metaFor(s.task)?.bankStockIds));
             list.replaceChildren();
             const step = activity.value ? defaultStep(activity.value) : null;
             if (step && sharedFinish) saveFinishRules(step, editableRules(step));
@@ -6964,11 +7201,14 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 const queue = plan?.steps.slice(plan.index).map(s => labelFor(s.task)).join(' → ');
                 if (queue) detail.append(node(input.checked && step && mode.value === 'replace' ? 'del' : 'small', queue));
                 if (input.checked) {
-                    const payload = commandIsActive(latestCommands.get(name)) ? 'Finish the temporary command first.' : groupChange(row, mode.value, step);
+                    const payload = commandIsActive(latestCommands.get(name)) ? 'Finish the temporary command first.' : groupChange(row, mode.value, step, extra.valueAsNumber);
                     if (typeof payload === 'string') {
                         detail.append(node('strong', payload));
                         blocked = true;
                     } else if (step) {
+                        payload.steps.slice(0,-1).forEach((s,i) => {
+                            if (s !== plan.steps[i]) detail.append(node('small', stepFinishLabel(s) + ' · observed ' + labelTime(row.bank.at)));
+                        });
                         const result = node('strong', '→ ' + labelFor(step.task) + ' · ' + stepFinishLabel(step));
                         detail.append(result);
                         let copy;
@@ -7028,116 +7268,56 @@ import { createLocationResolver } from '../sdk/location-resolver';
         drawGroup();
     }
 
-    async function loadFleetStock() {
-        const panel = node('div', '', 'daily-stack');
-        document.querySelector('#stock-search').replaceChildren(panel);
-        panel.textContent = 'Reading item snapshots…';
-        const rows = await Promise.all(cards.map(async card => {
-            const name = card.dataset.name;
-            const data = await request('/bots/activity?view=bank&bot=' + encodeURIComponent(name)).catch(() => null);
-            return { name, bank: data?.bank, managed: !!card.querySelector('[data-command-bot]') };
-        }));
-        if (!panel.isConnected || !banksDialog.open) return;
-        const catalog = new Map();
-        for (const { bank } of rows) for (const item of bank?.items ?? []) catalog.set(item.id, item);
+    function sessionActivity() {
+        const body = dailyPanel('Activity');
         const query = node('input');
         query.type = 'search';
-        query.placeholder = 'Find an item across all banks';
-        query.setAttribute('aria-label', query.placeholder);
-        const matches = node('div', '', 'daily-flex');
-        const details = node('div', '', 'daily-stack');
-        panel.replaceChildren(query, matches, details);
-        query.oninput = () => {
-            details.replaceChildren();
-            matches.replaceChildren();
-            const text = query.value.trim().toLowerCase();
-            if (!text) return;
-            const found = [...catalog.values()].filter(item => item.name.toLowerCase().includes(text) || String(item.id) === text)
-                .sort((a, b) => a.name.localeCompare(b.name));
-            if (!found.length) matches.textContent = 'No match in observed banks.';
-            for (const item of found.slice(0, 20)) matches.append(planButton(item.name + ' · ' + item.id, () => stock(item)));
-            if (found.length > 20) matches.append(node('small', 'Narrow your search for more results.'));
-            if (found.length === 1) stock(found[0]);
-        };
-        function stock(item) {
-            const counts = new Map(rows.map(({ name, bank }) => [name, bank?.items ?
-                bank.items.filter(i => i.id === item.id).reduce((n, i) => n + i.count, 0) : null]));
-            const accounts = rows.filter(row => row.managed && counts.get(row.name) !== null && !commandIsActive(latestCommands.get(row.name))).map(({ name }) => [name, name]);
-            const from = dailySelect(accounts.filter(([name]) => counts.get(name) > 0));
-            if (accounts.some(([name]) => name === deskSelected && counts.get(name))) from.value = deskSelected;
-            const to = dailySelect(accounts);
-            to.value = accounts.find(([name]) => name !== from.value)?.[0] ?? '';
-            const quantity = node('input');
-            quantity.type = 'number';
-            quantity.min = quantity.value = '1';
-            quantity.required = true;
-            const controls = node('div', '', 'daily-flex');
-            controls.append(planField('From', from), planField('To', to), planField('Quantity', quantity));
-            const balances = node('div');
-            const note = node('small');
-            const review = planButton('Review transfer', () => {
-                const bot = from.value, partner = to.value;
-                const command = { action: 'trade', partner, bankTransfer: true, items: [
-                    { item: String(item.id), label: item.name, quantity: quantity.valueAsNumber, noted: false },
-                ] };
-                reviewActions({ bot }, [command], async () => {
-                    if (!banksDialog.open || !review.isConnected || review.disabled) return;
-                    panel.inert = true;
-                    try {
-                        const { command: record } = await submitTemporaryCommand(bot, command);
-                        acceptCommand(record);
-                        banksDialog.close();
-                        await openActionEditor(bot);
-                    } catch (error) { note.textContent = error.message; }
-                    finally { panel.inert = false; }
-                });
-                reviewStage.hidden = false;
-                reviewStage.onclick = () => {
-                    commandReview.close();
-                    banksDialog.close();
-                    void itemDesk.addStep(bot, command);
-                };
-            });
-            const total = [...counts.values()].reduce((sum, n) => sum + (n ?? 0), 0);
-            details.replaceChildren(node('h3', item.name + ' · ' + number(total) + ' observed'), controls, balances, note, review);
-            function preview() {
-                const qty = quantity.valueAsNumber;
-                const names = [from.value, to.value];
-                const issue = !canUseDailyCommands ? 'Update the bot runtime for bank transfers.'
-                    : !from.value || !to.value || from.value === to.value ? 'Select two different managed bots with bank snapshots.'
-                    : names.some(n => commandIsActive(latestCommands.get(n))) ? 'Finish the active command first.'
-                    : !Number.isSafeInteger(qty) || qty < 1 || qty > counts.get(from.value) ? 'Enter a whole quantity within the sender’s balance.' : '';
-                balances.replaceChildren(...rows.map(({ name, bank }) => {
-                    const count = counts.get(name);
-                    const line = node('div', '', 'daily-line');
-                    line.append(node('b', name), node('small', labelTime(bank?.at)), node('span', count === null ? 'Unknown' : number(count)));
-                    if (!issue && names.includes(name)) line.append(node('strong', '→ ' + number(count + (name === from.value ? -qty : qty))));
-                    return line;
-                }));
-                note.textContent = issue || 'Estimated balances after withdrawal, trade and deposit. Both bots need backpack space.';
-                review.disabled = !!issue;
+        query.placeholder = 'Search items, places or actions';
+        const type = dailySelect([['','All actions'],['trade','Transfer'],['travel','Travel'],['items','Items'],['plan','Plan'],['other','Control']]);
+        const outcome = dailySelect([['','All outcomes'], ...['running','waiting','queued','accepted','succeeded','failed','stopped','uncertain','unknown'].map(s => [s,s])]);
+        const logs = new Map();
+        body.setAttribute('aria-busy','true');
+        const read = new AbortController();
+        const load = async () => {
+            const metadata = await request('/bots/activity?view=command&itemMetadata=1', undefined, read.signal).catch(() => null);
+            if (read.signal.aborted) return;
+            activityNames = metadata?.catalog?.names ?? activityNames;
+            await Promise.all(cards.map(async card => {
+                const name = card.dataset.name;
+                const data = await request('/bots/activity?view=diagnostics&bot=' + encodeURIComponent(name), undefined, read.signal).catch(() => null);
+                if (read.signal.aborted) return;
+                const latest = latestCommands.get(name);
+                for (const trip of commandAttempts(data?.commandEvents || [], latest, [])) {
+                    const current = trip.id === latest?.id ? latest : undefined;
+                    const command = current?.command;
+                    const label = current ? commandLabel(name, current, true) : trip.title;
+                    const row = logs.get(trip.id);
+                    if (row) { if (!row.names.includes(name)) row.names.push(name); continue; }
+                    logs.set(trip.id, {id:trip.id, names:[...new Set([name,command?.partner,current?.bot].filter(Boolean))],
+                        kind:trip.first.action, status:trip.status, at:Date.parse(trip.first.at),
+                        label:label + ' · ' + trip.message, text:trip.text});
+                }
+            }));
+            if (!read.signal.aborted) {
+                body.setAttribute('aria-busy','false');
+                drawActivity();
             }
-            from.onchange = to.onchange = quantity.oninput = preview;
-            preview();
-        }
-    }
-
-    function sessionActivity() {
-        const body = dailyPanel('Session activity');
+        };
         const filter = dailySelect([['', 'All accounts'], ...cards.map(({ dataset: { name } }) => [name, name])]);
         const list = node('div');
         const log = node('div');
         const tools = node('div', '', 'daily-flex');
-        tools.append(planField('Account', filter), planButton('Check supplies', () => { daily.close(); openBanks(); }),
+        tools.append(planField('Search', query), planField('Type', type), planField('Outcome', outcome), planField('Account', filter), planButton('Check supplies', () => { daily.close(); openBanks(); }),
             planButton('Audit runs', () => { daily.close(); openAudit(new URLSearchParams({ mode: 'runs', bot: filter.value })); }));
         body.append(tools, node('h3', cards.filter(c => c.querySelector('.card-task').dataset.managedRunning === 'true').length +
-            ' of ' + cards.length + ' running'), list, node('h3', 'Changes in this tab'), log);
+            ' of ' + cards.length + ' running'), log, list);
         function drawActivity() {
             list.replaceChildren();
             log.replaceChildren();
             for (const card of cards) {
                 const name = card.dataset.name;
                 if (filter.value && name !== filter.value) continue;
+                if (query.value || outcome.value || type.value) continue;
                 const line = node('div', '', 'daily-line');
                 const detail = node('div');
                 const record = latestCommands.get(name);
@@ -7145,16 +7325,50 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     node('small', card.querySelector('.task-line, .reason, .last-activity strong')?.textContent));
                 if (record) detail.append(node('small', commandLabel(name, record) + ' · ' + record.status));
                 line.append(detail, planButton('Plan', () => { daily.close(); openPlan(name); }));
-                if (commandIsActive(record)) line.append(planButton('Manage queue', () => openActionEditor(name)));
+                if (commandIsActive(record)) line.append(planButton('Manage queue', () => { daily.close(); openActionEditor(name); }));
                 if (card.querySelector('[data-history-bot]')) line.append(planButton('History', () => { daily.close(); openHistory(name); }));
                 list.append(line);
             }
-            for (const event of sessionEvents) {
-                if (filter.value && !event.names.includes(filter.value)) continue;
-                log.append(node('p', event.time + ' · ' + event.names.join(' → ') + ' · ' + event.label));
+            const receipts = itemDesk.receipts();
+            const receiptIds = new Set(receipts.map(r => r.id));
+            const seen = new Set([...logs.keys(), ...receiptIds]);
+            const rows = [...receipts, ...[...logs.values()].filter(r => !receiptIds.has(r.id)),
+                ...sessionEvents.filter(r => !r.id || !seen.has(r.id))];
+            for (const [name,record] of latestCommands) {
+                if (!record || seen.has(record.id)) continue;
+                seen.add(record.id);
+                rows.push({names:[record.bot || name,record.command.partner].filter(Boolean), status:record.status,
+                    kind:record.command.action, at:record.issuedAt, label:commandLabel(name,record,true)});
             }
-            if (!log.childElementCount) log.textContent = 'No changes recorded in this tab.';
+            const resolveNames = text => text.replace(/(?:item |× )(\d+)\b/gi, (all, id) => activityNames[id] ? all.replace(id,activityNames[id]) : all);
+            for (const event of rows.sort((a,b) => b.at - a.at)) {
+                const kind = ['trade','transfer'].includes(event.kind) ? 'trade' : ['travel','plan'].includes(event.kind) ? event.kind :
+                    ['deposit','withdraw','visit-bank','eat','drop','equip','unequip'].includes(event.kind) ? 'items' : 'other';
+                const label = resolveNames(event.label);
+                if (filter.value && !event.names.includes(filter.value) || type.value && type.value !== kind ||
+                    outcome.value && outcome.value !== event.status || !resolveNames([label, ...event.names, event.text || ''].join(' '))
+                        .toLowerCase().includes(query.value.trim().toLowerCase())) continue;
+                const line = node('div', '', 'daily-line');
+                const detail = node('div');
+                const name = event.names[0];
+                const focus = planButton(event.names.join(' → '), () => {
+                    daily.close();
+                    search.value = '';
+                    deskStatus = 'all';
+                    deskCards = false;
+                    updateCards();
+                    detailView = 'plan';
+                    chooseBot(name);
+                });
+                detail.append(focus, node('small', (event.at ? labelTime(event.at) + ' · ' : '') + event.status), node('div', label));
+                line.append(detail);
+                if (kind !== 'plan' && kind !== 'other') line.append(planButton('History', () => {daily.close(); openHistory(name);}));
+                log.append(line);
+            }
+            if (!log.childElementCount) log.textContent = body.getAttribute('aria-busy') === 'true' ? 'Reading recent commands…' : 'No matching activity.';
         }
+        void load();
+        query.oninput = type.onchange = outcome.onchange = drawActivity;
         let previous;
         refreshActivity = () => {
             const state = JSON.stringify([...latestCommands].map(([bot, record]) =>
@@ -7162,7 +7376,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             if (body.isConnected && daily.open && state !== previous) drawActivity();
             previous = state;
         };
-        daily.addEventListener('close', () => { refreshActivity = undefined; }, { once: true });
+        daily.addEventListener('close', () => { read.abort(); refreshActivity = undefined; }, { once: true });
         filter.onchange = drawActivity;
         drawActivity();
     }

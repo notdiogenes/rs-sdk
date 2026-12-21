@@ -94,6 +94,7 @@ test('bulk commands, equipment swaps and distributed bank transfers retain exact
 
 test('catalog reads worn positions, notes and stackability from game content', async () => {
     const catalog = await itemMetadata();
+    expect(catalog.names[563]).toBe('Law rune');
     expect(catalog.worn[1275]).toBe('righthand');
     expect(catalog.stackable).toContain(563);
     expect(catalog.stackable).not.toContain(385);
@@ -271,6 +272,17 @@ function planned(patch: object, occupied = 0, max = 8, fleet = transferFleet) {
         max,
     ) as any[];
 }
+test('delivery pins the receiver, respects one backpack and separates manual acceptance', () => {
+    const offer = { delivery: true, partner: 1, cart: [[385, 3]] };
+    expect(planned(offer)[0]).toMatchObject({partner:names[1], transfer:{source:'bank',destination:'here'}});
+    expect(() => planned(offer, 26)).toThrow('Free backpack space');
+    const manual = transferFleet.map((f,i) => ({...f,managed:i!==1,manual:i===1}));
+    const [step] = planned(offer, 0, 8, manual);
+    expect(step.manualRecipient).toBe(true);
+    expect(step.transfer).toBeUndefined();
+    expect(step.partner).toBe(names[1]);
+});
+
 test('distribution shares a total, restock fills deficits, collection protects reserves', () => {
     const amounts = (patch: object) => planned(patch).map((s) => s.items[0].quantity);
     expect(amounts({ mode: 1, amount: 10 })).toEqual([10, 10, 10]);
@@ -344,14 +356,14 @@ test('collection stays one queue with an explicit direction and cannot turn into
 });
 
 test('worker rejects transfer batches until the runtime can enforce stock rules', async () => {
-    let transfers = false;
+    let transfers = false, deliverHere = false;
     const queued: unknown[] = [];
     const api = {
         sessions: { authenticate: async () => 'test-session' },
         demo: { allowed: async () => false },
         botProfile: async (name: string) => ({ name }),
         commands: {
-            itemMetadata: async () => ({ transfers }),
+            itemMetadata: async () => ({ transfers, deliverHere }),
             queueSequence: async (_name: string, steps: unknown[]) => {
                 queued.push(...steps);
                 return { id: 'test' };
@@ -370,8 +382,16 @@ test('worker rejects transfer batches until the runtime can enforce stock rules'
         );
     expect((await submit(orders)).status).toBe(503);
     transfers = true;
+    const delivery = { ...orders[0], transfer: { source:'bank', destination:'here' } };
+    expect((await submit([orders[1], delivery])).status).toBe(503);
+    expect(parseFleetCommand(delivery)).toMatchObject({transfer: delivery.transfer});
+    expect(parseFleetCommand({...delivery, transfer:{...delivery.transfer, reserve:1}})).toBeNull();
+    expect(parseFleetCommand({...delivery, bankRecipientItems:true})).toBeNull();
+    deliverHere = true;
     expect((await submit([...orders, { ...orders[0], partner: 'Scout' }])).status).toBe(400);
     expect(queued).toEqual([]);
     expect((await submit(orders)).status).toBe(202);
     expect(queued).toEqual(orders.map((order) => ({ command: { ...order, action: 'trade' } })));
+    expect((await submit([orders[1], delivery])).status).toBe(202);
+    expect(queued.at(-1)).toMatchObject({command:{action:'trade',transfer:delivery.transfer}});
 });

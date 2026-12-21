@@ -11,7 +11,7 @@ export type TravelCommand = { action: 'travel'; x: number; y: number; bank?: tru
 export type BankCommand = { action: 'deposit' | 'withdraw'; items: CommandItem[] };
 export type ItemCommand = { action: 'equip' | 'unequip' | 'eat' | 'drop' | 'visit-bank'; items: CommandItem[] };
 // The queue owner is the recipient only for a collection (including a zero reserve).
-export type Transfer = { source: 'bank' | 'pack'; destination: 'bank' | 'pack'; reserve?: number; target?: number };
+export type Transfer = { source: 'bank' | 'pack'; destination: 'bank' | 'pack' | 'here'; reserve?: number; target?: number };
 export type FleetCommand = TravelCommand | BankCommand | ItemCommand |
     { action: 'trade'; partner: string; items: CommandItem[]; transfer?: Transfer; bankRecipientItems?: true; bankTransfer?: true; manualRecipient?: true };
 export type CommandStep = { command: FleetCommand; waitForBank?: true };
@@ -103,7 +103,7 @@ export function parseFleetCommand(value: unknown): FleetCommand | null {
     if (transfer) {
         const { source, destination, reserve, target } = transfer as Transfer;
         const valid = (n: number) => Number.isSafeInteger(n) && n >= 0 && n <= MAX_BANK_ACTION_QUANTITY;
-        if ((source !== 'bank' && source !== 'pack') || (destination !== 'bank' && destination !== 'pack') ||
+        if ((source !== 'bank' && source !== 'pack') || (destination !== 'bank' && destination !== 'pack' && destination !== 'here') ||
             parsed.some(i => i.noted || !/^\d{1,5}$/.test(i.item) || Number(i.item) > 65535) ||
             new Set(parsed.map(i => Number(i.item))).size !== parsed.length) return null;
         if (reserve !== undefined || target !== undefined) {

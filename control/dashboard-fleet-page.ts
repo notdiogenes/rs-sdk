@@ -112,7 +112,7 @@ function fact(label: string, value: string, className = '') {
 }
 
 function cardAction(label: string, icon: FleetActionIcon, attributes: string) {
-    const short = { 'Current inventory': 'Inventory', 'View skill stats': 'Skills',
+    const short = { 'View skill stats': 'Skills',
         'Diagnostics and audit history': 'Diagnostics', 'Runtime group': 'Runtime', 'Command history': 'History',
         'View plan': 'Plan', 'Plan activities': 'Plan', 'Manual control': 'Manual', 'Agent control': 'Agent' } as Record<string, string>;
     return `<button type="button" class="card-action" ${attributes} aria-label="${escape(label)}" title="${escape(label)}">${fleetActionIcon(icon)}<span>${escape(short[label] ?? label)}</span></button>`;
@@ -168,16 +168,18 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     const agentActivity = mode === 'agent' ? cardAction('Agent activity', 'plan',
         `data-agent-activity="${name}" aria-haspopup="dialog" aria-controls="agent-activity-dialog"`) : '';
     const showReason = category === 'attention' && reason !== (routineName ?? bot.activity);
-    return `<article class="bot" data-bot-row data-name="${name}" data-status="${category}" data-control-mode="${mode}">
+    return `<article class="bot" data-bot-row data-name="${name}" data-status="${category}" data-control-mode="${mode}" data-plan-state="${bot.plan?.status ?? ''}" data-client="${escape(bot.clientLocation || bot.status)}">
     <div class="bot-header">
       <div class="bot-identity"><h3>${name}</h3><span class="badge bot-status ${category}" title="${escape(describeActivity(reason))}">${mode === 'agent' ? 'Agent control' : mode === 'manual' ? 'Manual control' : groups[category]}</span></div>
       <span class="quest-count" data-card-levels hidden></span></div>
     <div class="card-links" role="group" aria-label="Account views">
         ${planButton}
-        ${cardAction('Current inventory', 'inventory', `data-inventory="${name}" aria-haspopup="dialog" aria-controls="item-desk"`)}
+        ${cardAction('Backpack', 'inventory', `data-inventory="${name}" aria-haspopup="dialog" aria-controls="item-desk"`)}
+        ${cardAction('Bank', 'bank', `data-bank="${name}" aria-haspopup="dialog" aria-controls="item-desk"`)}
+        ${cardAction('Equipment', 'equipment', `data-equipment="${name}" aria-haspopup="dialog" aria-controls="item-desk"`)}
         ${cardAction('View skill stats', 'skills', `data-skill-stats="${name}" aria-haspopup="dialog"`)}
-        ${supportsTemporaryCommands ? cardAction('Command history', 'audit', `data-history-bot="${name}" aria-haspopup="dialog"`) : ''}
     </div>
+    <section class="desk-inspector" hidden></section>
     <div class="card-task" data-managed-running="${!!managed?.running}">
       ${taskTitle ? `<p class="task-line" data-activity>${escape(taskTitle)}</p>` : ''}
       ${showReason ? `<p class="reason">${escape(reason)}</p>` : ''}
@@ -207,18 +209,18 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     </div>
     <div class="card-footer">
       <div class="card-actions">
-        ${cardAction('Diagnostics and audit history', 'audit', `data-audit-bot="${name}" aria-haspopup="dialog" aria-controls="audit-dialog"`)}
-        ${cardAction('Bank', 'bank', `data-bank="${name}" aria-haspopup="dialog" aria-controls="item-desk"`)}
-        ${cardAction('Equipment', 'equipment', `data-equipment="${name}" aria-haspopup="dialog" aria-controls="item-desk"`)}
+        ${supportsTemporaryCommands && mode !== 'agent' ? cardAction('Deliver to', 'inventory', `data-deliver="${name}" aria-haspopup="dialog"`) : ''}
         ${supportsTemporaryCommands && mode === 'managed' ? cardAction('Trade', 'command',
             `data-command-bot="${name}" aria-haspopup="dialog" aria-controls="item-desk"`) : ''}
         ${supportsTemporaryCommands && mode === 'managed' ? cardAction('Travel', 'plan', `data-travel-bot="${name}" aria-haspopup="dialog"`) : ''}
       </div>
       ${activityButton || watch ? `<div class="card-actions card-primary-actions">${activityButton}${watch}</div>` : ''}
     </div>
-    <details class="card-controls" open>
-      <summary>Client &amp; control mode <span>${mode}</span></summary>
+    <details class="card-controls">
+      <summary>Client &amp; diagnostics <span>${mode}</span></summary>
       <div class="mode-actions">
+        ${supportsTemporaryCommands ? cardAction('Command history', 'audit', `data-history-bot="${name}" aria-haspopup="dialog"`) : ''}
+        ${cardAction('Diagnostics and audit history', 'audit', `data-audit-bot="${name}" aria-haspopup="dialog" aria-controls="audit-dialog"`)}
         <div data-client-switch>${mode === 'managed' && bot.clientLocation ? `<button type="button" data-open-game="${name}" data-return="${bot.clientLocation === 'Browser'}" ${['Opening', 'Returning'].includes(bot.clientLocation) ? 'disabled' : ''}>${bot.clientLocation === 'Browser' ? 'Return to VPS' : bot.clientLocation === 'VPS' ? 'Browser' : escape(bot.clientLocation) + '…'}</button>` : ''}</div>
         ${cardAction('Runtime group', 'runtime', `data-runtime-bot="${name}" aria-haspopup="dialog" aria-controls="runtime-dialog"`)}
         ${manualButton}
@@ -302,7 +304,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <button type="button" id="group-plan-open" aria-haspopup="dialog">Group plan</button>
     <button type="button" id="transfers-open" aria-haspopup="dialog" aria-controls="item-desk">Transfers</button>
     <button type="button" id="stock-open" aria-haspopup="dialog" aria-controls="item-desk">Fleet stock</button>
-    <button type="button" id="session-open" aria-haspopup="dialog">Activity</button>
+    <button type="button" id="session-open" aria-haspopup="dialog" title="Activity" aria-label="Activity"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8"/><path d="M10 5v5l4 2"/></svg></button>
     <button type="button" id="desk-layout" aria-pressed="false">Cards</button>
     <select id="skill-preset" aria-label="Skills to compare" hidden><option value="all">All skills</option>
       <option value="combat">Combat</option><option value="gathering">Gathering</option><option value="artisan">Production</option><option value="other">Other skills</option></select>
@@ -321,11 +323,26 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <div id="desk-list" hidden>
       <div class="desk-filters" role="group" aria-label="Filter fleet">
         <button type="button" data-status-filter="all" aria-pressed="true">All <b></b></button>
-        ${Object.entries(groups).map(([id, label]) => `<button type="button" data-status-filter="${id}" aria-pressed="false">${label} <b></b></button>`).join('')}
+        ${Object.entries({active:'Running', paused:'Paused', idle:'Available', busy:'Busy', attention:'Attention', offline:'Offline', control:'Controlled'}).map(([id, label]) => `<button type="button" data-status-filter="${id}" aria-pressed="false">${label} <b></b></button>`).join('')}
         <select id="desk-order" aria-label="Order roster"><option value="status">By status</option><option value="name">By name</option><option value="location">Group by location</option></select>
       </div>
-      <div class="desk-columns" aria-hidden="true"><span>Account</span><span>Activity</span><span>Task &amp; last action</span><span>Location</span></div>
+      <div class="desk-columns" aria-hidden="true"><span>Account</span><span>Plan / state</span><span>Task &amp; last action</span><span>Location</span></div>
       <div id="desk-rows" aria-label="Select a bot" role="group"></div>
+      <div id="selection-tools" class="daily-flex">
+        <button type="button" data-team="miners">Select miners</button>
+        <span id="selection-count" aria-live="polite"></span>
+        <button type="button" data-team="all">Select visible</button>
+        <button type="button" data-team="clear">Clear</button>
+        <button type="button" data-team="plan">Plan</button>
+        <button type="button" data-team="pause">Pause</button>
+        <button type="button" data-team="resume">Resume</button>
+        <button type="button" data-team="travel">Travel</button>
+        <button type="button" data-team="bank">Visit bank</button>
+        <button type="button" data-team="compare">Compare</button>
+        <button type="button" data-team="1">Distribute</button>
+        <button type="button" data-team="2">Collect</button>
+        <button type="button" data-team="3">Restock</button>
+      </div>
       <p class="empty" id="desk-empty" hidden></p>
     </div>
     <div id="desk-detail">

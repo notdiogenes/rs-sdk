@@ -971,3 +971,29 @@ body:has(#item-desk[open]){overflow:hidden}
  .wide-fleet .toolbar button,.wide-fleet #desk-tools summary{padding-inline:5px}
  .wide-fleet .desk-filters select{width:112px}
 }
+
+/* Roster and inline account views */
+.desk-client,.desk-inspector small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.desk-row[data-status=paused] .desk-state,.desk-state [data-resume-plan]{color:var(--gold)}
+.desk-inspector{display:none}
+.split .card-links svg{display:block;width:20px;height:20px}
+.split .card-links .card-action{flex-direction:column;gap:4px;font-size:11px}
+.split .card-links [aria-pressed=true]{box-shadow:inset 0 -2px var(--gold);color:var(--gold);background:#302e24}
+.split .desk-inspector:not([hidden]){display:grid;gap:7px;order:1}
+.split .card-links{order:0}
+.split .card-task,.split .command-card-status,.split .bot-header,.split .location-line,.split .desk-journey{order:-3}
+.split .card-footer{order:2}
+.split .facts,.split .last-activity,.split .skills,.split .desk-map,.split .card-controls{order:3}
+.split .card-footer :is([data-deliver],[data-travel-bot],[data-command-bot]){grid-column:span 2;order:-3;font-size:13px;min-height:39px}
+.desk-inspector .daily-flex{justify-content:space-between}
+.inspection-body{max-height:220px;overflow:auto;display:grid;gap:7px;font-size:13px;scrollbar-width:thin}
+.inspection-body>div{padding:7px 10px;background:var(--field);border-radius:7px;overflow-wrap:anywhere}
+.inspection-body progress{width:100%;height:6px;accent-color:var(--gold)}
+#selection-tools{padding:9px 13px;gap:5px;border-top:1px solid var(--line);align-items:center;flex-wrap:wrap}
+#selection-tools button,.desk-inspector button{font-size:12px;padding:6px 9px}
+#selection-count{font-size:13px;color:var(--gold);margin-right:auto}
+#selection-tools:has(#selection-count:empty) button:not([data-team=miners],[data-team=all]){display:none}
+#session-open svg{vertical-align:middle}
+.desk-filters button:not([aria-pressed=true]):has(b[data-empty]){display:none}
+@media(min-width:1280px){.wide-fleet .desk-filters button{padding-inline:5px}.wide-fleet .desk-filters{gap:1px}}
+@media(max-width:480px){.split .card-footer .card-action svg{display:none}}

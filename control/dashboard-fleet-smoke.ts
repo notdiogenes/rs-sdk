@@ -23,11 +23,16 @@ let invalid = true;
 const replies = {
     'fleet-data': [],
     quests: { scores: {}, journals: { Scout: { at, progress: { 1: 'complete', 2: 'not-started' } } } },
-    plan: { catalog: [{ id: 'pickpocket-men', label: 'Pickpocket Men', finishModes: ['minutes'] }], skills: [],
-        plan: { status: 'paused', revision: 'rev', index: 0, steps: [{ task: 'pickpocket-men', finish: { type: 'minutes', minutes: 10 } }] } },
+    plan: { observed:{levels:{Magic:70}}, catalog: [
+        {id:'mine-coal-bank',label:'Mine coal',bankStockIds:[453],bankStockItem:'coal',finishModes:['bank-stock','forever']},
+        { id: 'pickpocket-men', label: 'Pickpocket Men', finishModes: ['minutes'] }], skills: [],
+        plan: { status: 'paused', revision: 'rev', index: 0, steps: [
+            {task:'mine-coal-bank',finish:{type:'bank-stock',quantity:400}},
+            {task:'pickpocket-men',finish:{type:'level',skill:'Magic',level:99}},
+            {task:'mine-coal-bank',finish:{type:'forever'}}] } },
     banks: [],
-    bank: { bank: { at, items: [{ id: 563, name: 'Law rune', count: 200 }] } },
-    command: { canTravel: true, canUseDailyCommands: true, commands: [
+    bank: { bank: { at, items: [{ id: 563, name: 'Law rune', count: 200 },{id:453,name:'Coal',count:120}] } },
+    command: { catalog:{names:{563:'Law rune'}}, canTravel: true, canUseDailyCommands: true, commands: [
         { bot: 'Walker', command: { id: 'b', bot: 'Walker', status: 'running', message: 'En route',
             command: { action: 'travel', x: 2739, y: 9506, level: 0 } } },
         { bot: 'Relay', command: { id: 'earlier', bot: 'Relay', issuedAt: Date.parse(at) - 1000,
@@ -39,8 +44,10 @@ const replies = {
         sheets: [], banks: [], destinations: [] },
     'fleet-positions': { bots: [{ name: 'Scout', mode: 'managed', position: point }], canTravel: true, sampledAt: at },
     'map-bookmarks': { bookmarks: [{ name: 'My bank', ...point }] },
-    diagnostics: { commandEvents: [{ at, commandId: 'a', action: 'travel', kind: 'succeeded',
-        message: 'Arrived at Varrock West Bank (3185, 3436) on floor 0.' }] },
+    diagnostics: { commandEvents: [
+        { at, commandId: 'a', action: 'travel', kind: 'succeeded',
+        message: 'Arrived at Varrock West Bank (3185, 3436) on floor 0.' },
+        {at,commandId:'transfer',action:'trade',kind:'succeeded',message:'Gave 50 × item 563'}] },
 };
 window.fetch = async (url, options) => {
     if (options?.method === 'POST') { fail('Unexpected write'); throw Error('Unexpected write'); }
@@ -82,6 +89,19 @@ const checks = String.raw`
         check(find('.desk-filters #search') && find('.desk-filters').offsetHeight < 70, 'Single filter row');
     }
     checkRosterTools();
+    check(find('[data-account="Walker"] .desk-state').textContent === 'Busy', 'Active command not available');
+    click('[data-status-filter="paused"]');
+    check(find('[data-account="Miner"]')&&!find('[data-account="Scout"]'),'Paused filter');
+    click('[data-status-filter="idle"]');
+    check(find('[data-account="Scout"]')&&!find('[data-account="Walker"]'),'Available filter');
+    click('[data-status-filter="all"]');
+    click('[data-select-bot="Scout"]');await tick();
+    check(find('.inspected .desk-inspector').textContent.includes('120 / 400')&&
+        find('.inspected .desk-inspector').textContent.includes('70 / 99'),'Stock and skill targets');
+    if (find('#desk-back').offsetWidth) click('#desk-back');
+    click('[data-team="miners"]');
+    check(find('#selection-count').textContent==='2 selected','Select miners');
+    click('[data-team="clear"]');
     click('[data-group-name="Scout"]');
     click('[data-group-name="Miner"]');
     click('#group-plan-open');
@@ -89,39 +109,27 @@ const checks = String.raw`
     const choice = find('#daily-body select');
     choice.value = 'pickpocket-men';
     choice.dispatchEvent(new Event('change'));
+    check(find('#daily-body button.primary').disabled,'Must finish open-ended work');
+    const extra = find('#daily-body input[type=number]');
+    extra.value='75';extra.dispatchEvent(new Event('input'));
+    check(find('#daily-body').textContent.includes('195 coal'),'Additional bank stock');
     check(find('#daily-body button.primary').textContent === 'Add to 2 plans', 'Group preview');
     click('[data-daily-close]');
     find('#desk-tools').open = true;
     click('#banks');
     find('#desk-tools').open = false;
     await tick();
-    const searchStock = find('#stock-search input');
-    searchStock.value = 'Law rune';
-    searchStock.dispatchEvent(new Event('input'));
-    find('#stock-search [aria-label="From"]').value = 'Scout';
-    find('#stock-search [aria-label="To"]').value = 'Miner';
-    const quantity = find('#stock-search [type=number]');
-    quantity.value = '201';
-    quantity.dispatchEvent(new Event('input'));
-    check(find('#stock-search .daily-stack .daily-stack > button').disabled, 'Overdraft blocked');
-    quantity.value = '50';
-    quantity.dispatchEvent(new Event('input'));
-    check(find('#stock-search').textContent.includes('→ 150') && find('#stock-search').textContent.includes('→ 250'), 'Both balances');
-    click('#stock-search .daily-stack .daily-stack > button');
-    check(find('#command-review-actions').textContent.includes('Scout → Miner'), 'Transfer review');
-    click('#command-review-back');
-    click('#stock-search .daily-stack .daily-stack > button');
-    click('#review-stage');
-    await tick();
-    const stockDesk = find('#item-desk>div').shadowRoot;
-    stockDesk.querySelector('[data-a="review"]').click();
-    check(stockDesk.querySelector('dialog').innerText.includes('Scout → Miner'), 'Bank transfer in shared tray');
-    stockDesk.querySelector('[data-a="clear"]').click();
-    stockDesk.querySelector('[data-a="exit"]').click();
+    check(find('#stock-search button').textContent.includes('Search fleet stock'),'Shared stock entry');
+    find('#banks-dialog').close();
     await tick();
     click('#session-open');
     await tick();
     check(find('#daily-body').textContent.includes('of 5 running'), 'Session roster');
+    for (let i=0; i<50 && find('#daily-body [aria-busy=true]'); i++) await tick();
+    const searchLog=find('#daily-body input[type=search]');
+    const category=find('#daily-body [aria-label="Type"]');
+    category.value='trade';searchLog.value='law rune';searchLog.dispatchEvent(new Event('input'));
+    check(find('#daily-body').textContent.includes('Law rune') && !find('#daily-body').textContent.includes('Arrived at'),'Named transfer search');
     click('[data-daily-close]');
     await tick();
     const position = '#desk-rows [data-show-position="Scout"]';
@@ -168,6 +176,8 @@ const checks = String.raw`
     click('#fleet-tab');
     checkRosterTools();
     click('[data-select-bot="Scout"]');
+    check(!find('.inspected .card-controls').open,'Diagnostics collapsed');
+    click('.inspected .card-controls summary');
     click('.inspected [data-history-bot]');
     await tick();
     check(find('.trip-detail h3').textContent === 'My bank', 'Bookmark in history');
@@ -217,7 +227,7 @@ process.stdout.write(fleetPage({
         { name: 'Scout', status: 'Online', activity: 'Mining', location: 'X 3185, Z 3436 · Plane 0', lastActivity: null },
         { name: 'Walker', status: 'Online', activity: 'Moving', location: 'X 712, Z 1201 · Plane 1', lastActivity: null },
         { name: 'Relay', status: 'Online', activity: 'Moving', location: 'X 3012, Z 3355 · Plane 0', lastActivity: null },
-        { name: 'Miner', status: 'Online', activity: 'Mining', location: 'X 2575, Z 3448 · Plane 0', lastActivity: null },
+        { name: 'Miner', status: 'Online', activity: 'Mining', plan:{status:'paused',length:3,index:0,label:'Mining'}, location: 'X 2575, Z 3448 · Plane 0', lastActivity: null },
         { name: 'Second', status: 'Offline', activity: '—', lastActivity: null },
     ] },
     questCatalog: [{ id: 1, name: 'Dragon Slayer' }, { id: 2, name: 'Waterfall Quest' }],

@@ -8,6 +8,8 @@ const controls = await buildFleetControls(import.meta.dir);
 const fixture = String.raw`
 const names = ${JSON.stringify(names)};
 const orders = [], instant = [];
+for (const key of ['stars','layouts']) localStorage.removeItem('fleet-items:' + key);
+sessionStorage.removeItem('fleet-desk:workspace:1');
 let artRequests=0;
 let issued, testingTransfers=false;
 const smoke = document.documentElement;
@@ -17,7 +19,7 @@ window.addEventListener('unhandledrejection', e=>fail(e.reason));
 const item = (id,name,count=1,slot=0)=>({id,name,count,slot,canDrop:true,canEat:id===385});
 const bank=[item(563,'Law rune',200),item(385,'Shark',100,1),item(1275,'Rune pickaxe',1,2),item(2353,'Steel bar',100,3),item(1515,'Yew logs',22,4),item(1061,'Leather boots',1,5)];
 const caps={canEditCommand:true,canStopCommand:true,canRunNow:true,canTravel:true,canQueueAtBank:true,canUseDailyCommands:true,canUseItemCommands:true,maxCommandSteps:8,
-    catalog:{transfers:true,notes:{2353:2354},stackable:[563],worn:{1275:'righthand',1265:'righthand',1061:'feet'},twoHanded:[]}};
+    catalog:{transfers:true,deliverHere:true,notes:{2353:2354},stackable:[563],worn:{1275:'righthand',1265:'righthand',1061:'feet'},twoHanded:[]}};
 window.fetch=async (url,options)=>{
  const query=new URL(url,'https://fixture.invalid').searchParams, bot=query.get('bot'), view=query.get('view');
  if(view==='item-art'){
@@ -72,15 +74,20 @@ const checks = String.raw`
  click('locate:0');click('part:pack');click('pick:pack:1515');click('amount:qty:8');click('stage:Deposit');click('undo');
  check(el('[data-a="review"]').disabled,'Undo');
  click('stage:Deposit');await send();
- click('page:stock');set('#stockText','563');set('#from','0');set('#to','1');set('#sendQty','201');
- check(el('[data-a="stage:Transfer"]').disabled,'Overdraft');
- set('#sendQty','50');click('stage:Transfer');await send();
+ click('page:stock');set('#stockText','563');click('supply:0:bank');
+ check(el('#tx-partner').value==='-1' && el('[data-a="tx:review"]').disabled,'Explicit recipient');
+ set('#tx-partner','1');set('#tx-qty-563','201');
+ check(el('[data-a="tx:review"]').disabled,'Overdraft');
+ set('#tx-qty-563','50');click('page:stock');
+ check(el('#stockText').value==='563','Stock search retained');
+ click('page:transfers');click('tx:mode:2');click('tx:mode:0');
+ check(el('#tx-partner').value==='1'&&el('#tx-qty-563').value==='50','Offer retained');
+ click('tx:review');click('run');await tick();
  click('page:stock');click('locate:2');click('part:bank');set('#term','');click('pick:bank:1275');click('stage:Equip');await send();
- click('page:stock');click('stockitem:385');set('#from','8');click('mode:many');
- for(const i of [0,1,2,3,4,5,6,7]){
-    const box=el('[data-target="'+i+'"]');if(box.checked!==[3,4,5].includes(i))box.click();
- }
- set('#sendQty','10');click('stage:Transfer');await send();
+ click('page:stock');set('#stockText','');click('stockitem:385');click('supply:8:bank');click('tx:mode:1');
+ set('#tx-owner','8');set('#tx-key','385');
+ for(const i of [3,4,5])el('[data-worker="'+i+'"]').click();
+ set('#tx-amount','10');click('tx:review');click('run');await tick();
  click('page:stock');click('locate:6');click('loadouts');click('preset:0');click('applypreset');await send();
  click('page:stock');click('locate:7');click('part:bank');set('#term','');click('pick:bank:2353');
  set('#qty','100');check(el('[data-a="stage:Withdraw"]').disabled,'Capacity');
@@ -88,9 +95,9 @@ const checks = String.raw`
  check(orders.length===6,'Duplicate request');
  const [logs,runes,pick,food,kit,bars]=orders.map(x=>x.body);
  check(logs.action==='deposit'&&logs.items[0].quantity===8,'Logs');
- check(runes.bankTransfer&&runes.partner==='Mage'&&runes.items[0].quantity===50,'Runes');
+ check(runes.transfer.destination==='bank'&&runes.partner==='Mage'&&runes.items[0].quantity===50,'Runes');
  check(pick.steps.map(s=>s.action).join()==='withdraw,equip','Gear');
- check(food.steps.map(s=>s.partner).join()==='Thief,Second,Third'&&food.steps.every(s=>s.bankTransfer&&s.items[0].quantity===10),'Distribution');
+ check(food.steps.map(s=>s.partner).join()==='Thief,Second,Third'&&food.steps.every(s=>s.transfer.destination==='bank'&&s.items[0].quantity===10),'Distribution');
  check(kit.steps.map(s=>s.action).join()==='withdraw,equip,withdraw'&&kit.steps.at(-1).items[0].quantity===4,'Loadout');
  check(bars.action==='withdraw'&&bars.items[0].quantity===12,'Bars');
  check(el('#app').scrollWidth<=innerWidth,'Overflow');
@@ -109,7 +116,19 @@ const checks = String.raw`
  check(el('dialog').open,'Drop confirmation');click('close');
  check(orders.length===6,'No writes from drafts');
  click('exit');await tick();
+ document.querySelector('[data-select-bot="Scout"]').click();await tick();
+ const detail=()=>document.querySelector('.inspected .desk-inspector');
+ check(document.querySelectorAll('.inspected .card-links svg').length===5,'Five account icons');
+ document.querySelector('[data-inventory="Scout"]').click();await tick();
+ check(detail().textContent.includes('8 × Yew logs')&&!document.querySelector('#item-desk').open,'Inline bag');
+ document.querySelector('[data-select-bot="Mage"]').click();await tick();
+ check(detail().textContent.includes('Empty'),'Account switch preserves tab');
+ document.querySelector('[data-select-bot="Scout"]').click();await tick();
+ document.querySelector('[data-bank="Scout"]').click();await tick();
+ check(detail().textContent.includes('200 × Law rune'),'Inline bank');
  document.querySelector('[data-equipment="Scout"]').click();await tick();
+ check(detail().textContent.includes('Bronze pickaxe'),'Inline gear');
+ detail().querySelector('button').click();await tick();
  check(el('.gear')?.innerText.includes('Weapon'),'Equipment shortcut');
  const find=s=>document.querySelector(s), hit=s=>find(s).click();
  check(!find('#command-dialog')&&!el('[data-a="commands"]'),'Legacy workspace removed');
@@ -131,7 +150,7 @@ const checks = String.raw`
  click('compose:travel');await tick();
  find('#command-travel-x').value=3185;find('#command-travel-y').value=3436;
  find('#command-travel-floor').value='0';hit('#command-submit');await tick();
- click('compose:trade');await tick();
+ click('compose:trade');click('tx:advanced');await tick();
  find('#command-partner').value='My player';hit('#command-manual-recipient');
  find('[data-command-item]').value='Steel bar';find('[data-command-quantity]').value='4';hit('[data-command-noted]');
  hit('#command-submit');await tick();
@@ -148,7 +167,7 @@ const checks = String.raw`
  mixed[1].action==='travel'&&mixed[1].x===3185&&mixed[1].level===0&&mixed[2].manualRecipient&&
  mixed[2].partner==='My player'&&mixed[2].items[0].quantity===5,'Mixed tray');
  click('exit');await tick();hit('#commands-open');await tick();
- check(el('#sender')&&el('dialog').open,'Tray shortcut');
+ check(!el('dialog').open,'No nested empty tray');click('add');check(el('#sender'),'Add action');
  click('close');click('exit');await tick();
  hit('[data-command-bot="Scout"]');await tick();
  check(el('.tx-direct'),'Transfers shortcut');
@@ -191,6 +210,20 @@ const checks = String.raw`
  check(el('dialog').textContent.includes('Mage (bank) → Scout (bank)'),'Collector direction');
  click('run');await tick();
  check(orders[start+3].bot==='Scout'&&orders[start+3].body.steps.length===8&&orders[start+3].body.steps.every(x=>x.transfer.reserve===185&&x.items[0].quantity===15),'8 workers in one queue');
+ click('exit');await tick();
+ hit('[data-group-name="Thief"]');hit('[data-group-name="Second"]');
+ hit('[data-team="compare"]');await tick();
+ check(el('tbody').rows.length===2,'Compare selected stock');
+ click('exit');await tick();
+ hit('[data-team="1"]');await tick();
+ check(el('[data-worker="3"]').checked && el('[data-worker="4"]').checked,'Selection to distribute');
+ click('exit');await tick();hit('[data-team="clear"]');
+ hit('[data-deliver="Mage"]');await tick();fits();
+ check(el('#tx-partner').value==='1' && !el('[data-a="tx:swap"]'),'Pinned recipient');
+ set('#tx-owner','0');click('tx:pick:563');set('#tx-qty-563','12');click('tx:review');
+ check(el('dialog').textContent.includes('Deliver to Mage'),'Delivery review');
+ click('run');await tick();
+ check(orders.at(-1).bot==='Scout'&&orders.at(-1).body.transfer.destination==='here','Delivery direction');
  click('exit');await tick();orders.splice(start);testingTransfers=false;
  issued={id:'live',editRevision:'a',bot:'Scout',status:'running',message:'Travelling',sequence:{id:'s',position:1,total:2},
     command:mixed[1],steps:[{command:mixed[1]},{command:orders[7].body}]};
@@ -205,7 +238,7 @@ const checks = String.raw`
  const manage=[...document.querySelectorAll('#daily-body button')].find(b=>b.textContent==='Manage queue');
  check(manage,'Activity route');manage.click();await tick();
  hit('#command-stop');await tick();check(orders[9]?.body.action==='stop-command'&&find('#command-stop').hidden,'Stop queue');
- hit('#action-editor [data-close]');await tick();hit('[data-daily-close]');await tick();
+ hit('#action-editor [data-close]');await tick();
  check(!document.querySelector('dialog[open]'),'No leftover dialogs');
  issued={id:'wait',bot:'Scout',status:'waiting',message:'Waiting',command:mixed[1]};
  hit('[data-command-monitor="Scout"]');await tick();

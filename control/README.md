@@ -604,8 +604,19 @@ Single-task HTTPS controls still work. A roster bot running a client outside
 Fleet desk must sign out of that client before Fleet desk can launch one.
 
 Open **Fleet stock** to search observed backpack, worn and bank items across accounts.
-Select an account to inspect its items. The card inventory, bank and equipment
-buttons open that account directly. **Command tray** holds mixed sequences
+In the roster, select an account and choose **Plan**, **Backpack**, **Bank**
+or **Equipment** to inspect it in place. Switch accounts to compare the same
+view. **Skills** opens the skill popup. Choose **Manage items** for the full
+workspace. **Client & diagnostics** contains the client controls and logs.
+
+Select accounts with the roster checkboxes or **Select miners**. The same
+selection works for planning, pausing, resuming, comparing stock, travel, bank
+visits and group transfers. Review who qualifies before confirming. To append
+a task after open-ended mining, enter the additional units to bank per bot.
+Check each target against its dated snapshot before saving.
+
+The header clock opens **Activity**. Search by item name or filter by account,
+type and outcome. Open **History** for the detailed command log. **Command tray** holds mixed sequences
 across Items and Travel. **Tools → Check
 banks** keeps the balance overview. A dash means the reading is unavailable.
 **Refresh** reads snapshots. **Visit bank & refresh** stages a real bank visit.
@@ -613,8 +624,19 @@ banks** keeps the balance overview. A dash means the reading is unavailable.
 Open **Transfers** from Fleet Desk, Items, or a bot’s Trade button.
 **Direct trade** builds a multi-item offer from one bank or backpack. Choose
 where the recipient keeps it. **Advanced trade** retains manual recipients,
-noted items and optional banking to make space. Fleet stock still offers
-quick bank transfers. The other Transfers tabs use bank balances.
+noted items and optional banking to make space. In **Fleet stock**, select **Transfer** next to
+a supplier to start an offer with that item, then choose the recipient.
+Transfer drafts and searches stay in this browser tab while switching views.
+Sign-out clears them. Staged actions stay in the open page until sent or cleared.
+
+For an in-place handoff, select **Deliver to** on the receiving account.
+Choose a supplier, stock source, items and quantities. Only the supplier travels.
+The managed recipient must have space in its backpack and remain at the tile
+observed when the command starts. The handoff stops if those checks fail.
+A manually controlled recipient accepts the trade in game. The supplier uses
+carried items first for manual trades and withdraws a shortfall if needed.
+
+The group tabs use bank balances.
 
 - **Distribute** sends an amount per bot or divides a total equally. The
   sender keeps any remainder.

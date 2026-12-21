@@ -47,6 +47,14 @@ export function transferSteps(d, fleet, stack, used, maxSteps) {
     const steps = [];
     function handoff(i, orders, transfer) {
         const partner = fleet[i];
+        if (d.delivery && partner?.manual) {
+            if (i === d.owner || orders.some(([k,n]) => !amount(n, 1) || n > qty(primary, k, d.source)))
+                throw Error('Check the supplier and available quantities.');
+            steps.push({action:'trade', partner:partner.name, manualRecipient:true,
+                items:orders.map(([k, quantity]) => ({item:String(k), quantity, noted:false}))});
+            return;
+        }
+        if (d.chooseRecipient) throw Error('Choose a recipient.');
         if (!partner?.managed || i === d.owner) throw Error('Choose a different managed bot.');
         const [from, to] = transfer.reserve != null ? [partner, primary] : [primary, partner];
         const { source, destination } = transfer;
@@ -77,7 +85,7 @@ export function transferSteps(d, fleet, stack, used, maxSteps) {
                 const takesSlot = !(stack(k) && qty(to, k, 'pack'));
                 let space = Math.min(sendsSlot ? sendFree : limit, takesSlot ? receiveFree : limit);
                 if (!space) {
-                    if (!step.items.length || destination === 'pack')
+                    if (!step.items.length || destination !== 'bank')
                         throw Error(
                             'Free backpack space on ' + (sendsSlot && !sendFree ? from.name : to.name) + ' first.',
                         );
@@ -95,7 +103,7 @@ export function transferSteps(d, fleet, stack, used, maxSteps) {
     }
     if (!d.mode) {
         if (!d.cart.length) throw Error('Select items to add to the offer.');
-        handoff(d.partner, d.cart, { source: d.source, destination: d.destination });
+        handoff(d.partner, d.cart, { source: d.source, destination: d.delivery ? 'here' : d.destination });
     } else {
         if (d.key == null) throw Error('Choose a banked item.');
         if (!d.selected.length) throw Error(d.mode === 2 ? 'Select workers.' : 'Select recipients.');
@@ -163,14 +171,16 @@ export function transferView(
             '</small>' +
             select(
                 'tx-' + key,
-                owners.filter(([i]) => i !== except),
-                d[key],
+                [...(key === 'partner' && d.chooseRecipient ? [[-1, 'Choose recipient…']] : []),
+                    ...owners.filter(([i]) => i !== except || (key === 'owner' && d.chooseRecipient)),
+                    ...(key === 'partner' && d.delivery ? fleet.flatMap((r, i) => r.manual ? [[i, r.name + ' · manual']] : []) : [])],
+                key === 'partner' && d.chooseRecipient ? -1 : d[key],
                 label,
             ) +
             '<small>' +
-            (28 - used(f)) +
+            (key === 'partner' && d.chooseRecipient ? 'Select a destination' : (f.live ? (28 - used(f)) : '—') +
             ' free slots · ' +
-            (f.known ? 'Bank ' + stamp(f) : 'Bank unknown') +
+            (f.known ? 'Bank ' + stamp(f) : 'Bank unknown')) +
             '</small></div>'
         );
     };
@@ -314,17 +324,19 @@ export function transferView(
             panel(
                 'Offer · ' + d.cart.length,
                 (offer || '<p>Choose a stack from ' + esc(from.name) + '.</p>') +
-                    btn('swap', I('swap') + ' Swap bots', 'tiny'),
+                    (d.delivery || d.chooseRecipient ? '' : btn('swap', I('swap') + ' Swap bots', 'tiny')),
                 'tx-offer',
             ) +
             panel(
                 'To',
                 account('partner', 'Recipient', d.owner) +
-                    side('destination') +
+                    (d.delivery ? '<strong>Backpack · stay here</strong>' : side('destination')) +
                     '<div><small>Recipient balance</small>' +
-                    changes +
+                    (d.chooseRecipient || to.manual ? '—' : changes) +
                     '</div><p class="muted">' +
-                    (d.destination === 'bank'
+                    (d.delivery ? (to.manual ? 'Accept manually. The supplier uses carried items first, then the bank.' :
+                        'Only the supplier travels. If the recipient moves or lacks space, the handoff stops.') :
+                        d.destination === 'bank'
                         ? 'Deposit each delivery after trading.'
                         : 'Keep the delivery in the backpack.') +
                     '</p>',
@@ -476,20 +488,22 @@ export function transferView(
     }
     return (
         '<div class="tx stack"><div class="heading spread wrap"><h1>Transfers</h1>' +
-        btn('advanced', 'Advanced trade') +
+        (d.delivery ? '' : btn('advanced', 'Advanced trade')) +
         '</div><div class="tabs">' +
         modes
             .map((label, i) =>
                 btn(
                     'mode:' + i,
                     I(['swap', 'users', 'bank', 'grid'][i]) + label,
-                    i === d.mode ? 'active' : '',
+                    !d.delivery && i === d.mode ? 'active' : '',
                     false,
-                    'aria-pressed="' + (i === d.mode) + '"',
+                    'aria-pressed="' + (!d.delivery && i === d.mode) + '"',
                 ),
             )
             .join('') +
+        btn('delivery', 'Deliver to', d.delivery ? 'active' : '', false, 'aria-pressed="' + !!d.delivery + '"') +
         '</div>' +
+        (d.delivery ? '<h2>Deliver to ' + esc(to.name) + ' · ' + esc(to.location || 'Current location') + '</h2>' : '') +
         (d.mode ? groupView() : direct()) +
         '<div class="tray"><div class="traybody flex"><div class="grow"><b role="status" class="' +
         (issue ? 'warn' : 'gold') +
@@ -505,7 +519,7 @@ export function transferView(
         (!issue || !staged
             ? btn(
                   'review',
-                  'Review ' + ['trade', 'distribution', 'collection', 'restock'][d.mode] + ' →',
+                  'Review ' + (d.delivery ? 'delivery' : ['trade', 'distribution', 'collection', 'restock'][d.mode]) + ' →',
                   'main',
                   !!issue,
               )
