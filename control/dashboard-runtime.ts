@@ -24,8 +24,8 @@ import { dashboardRuntimeGroups, type RuntimeGroup } from './dashboard-runtime-g
 import { createDashboardRuntimePools } from './dashboard-runtime-pools';
 import { dashboardRoster, type BotProfile } from './dashboard-roster';
 import { dashboardControlModes, type ControlMode } from './dashboard-control-mode';
-import { dashboardCommands, type CommandSequence, type CommandStep, type FleetCommand } from './dashboard-commands';
-import { executeFleetCommand, itemMetadata } from './dashboard-command-actions';
+import { dashboardCommands, independentTransfers, parallelCollectionDelivery, type CommandExecution, type CommandSequence, type CommandStep, type FleetCommand } from './dashboard-commands';
+import { executeFleetCommand, collectionDeliveryTarget, itemMetadata, type TradeTile } from './dashboard-command-actions';
 import { abortable } from '../sdk/execution-context';
 import type { DashboardGameServer } from './dashboard-game-server';
 import { getPlayerLocations, playerLocationFromSnapshot } from '../sdk/player-locations';
@@ -228,35 +228,74 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         }
         const primary = await primaryStatus().catch(() => null);
         const browserBots = new Set<string>();
+        const resolveParticipant = (entry: ManagedProfile, primary: ControllerStatus | null) => {
+            const { name } = entry;
+            const worker = entry.worker ?? getWorker(entry);
+            if (worker.isBrowser()) browserBots.add(name);
+            else browserBots.delete(name);
+            const controller = plans.active(name) ? plans : worker.status(name).task ? worker : undefined;
+            if (controller) {
+                controller.checkCommand(name);
+                return { name, idle: false, hold: (signal: AbortSignal, run: () => Promise<void>, force: AbortSignal) =>
+                    controller.runCommand(name, signal, run, force, name === profile.name ? steps[0].waitForBank : undefined) };
+            }
+            const remote = primary?.bot?.toLowerCase() === name.toLowerCase() ? dashboardActivity(primary) : undefined;
+            if (remote?.task || remote?.starting || remote?.client?.stopping) {
+                throw new Error(name + ' has an activity or client operation in progress on the primary controller.');
+            }
+            worker.checkIdleCommand(name);
+            return { name, idle: true, hold: (signal: AbortSignal, run: () => Promise<void>, _force: AbortSignal) =>
+                worker.runIdleCommand(name, signal, external => {
+                    if (external) browserBots.add(name);
+                    return run();
+                }, !!remote?.client) };
+        };
         const participant = (entry: ManagedProfile) => {
             const { name } = entry;
             if (browsers.switching(name) || manualControlEnabled(name) || takingOffline.has(name) || commands.busy(name) || botCommands.has(name.toLowerCase())) {
-                throw new PlanEditConflict(`${name} is already under another command or control mode.`);
+                throw new PlanEditConflict(name + ' is already under another command or control mode.');
             }
-            const worker = entry.worker ?? getWorker(entry);
-            if (worker.isBrowser()) browserBots.add(name);
-            const controller = plans.active(name) ? plans : worker.status(name).task ? worker : undefined;
             try {
-                if (controller) {
-                    controller.checkCommand(name);
-                    return { name, hold: (signal: AbortSignal, run: () => Promise<void>, force: AbortSignal) =>
-                        controller.runCommand(name, signal, run, force, name === profile.name ? steps[0].waitForBank : undefined) };
-                }
-                const remote = primary?.bot?.toLowerCase() === name.toLowerCase() ? dashboardActivity(primary) : undefined;
-                if (remote?.task || remote?.starting || remote?.client?.stopping) {
-                    throw new Error(`${name} has an activity or client operation in progress on the primary controller.`);
-                }
-                worker.checkIdleCommand(name);
-                return { name, idle: true, hold: (signal: AbortSignal, run: () => Promise<void>) =>
-                    worker.runIdleCommand(name, signal, external => {
-                        if (external) browserBots.add(name);
-                        return run();
-                    }, !!remote?.client) };
+                const checked = resolveParticipant(entry, primary);
+                if (!sequence || !independentTransfers(steps)) return checked;
+                // A reserved donor may complete its activity or advance its plan
+                // before its turn. Re-evaluate the controller on actual acquisition.
+                return { ...checked, hold: async (signal: AbortSignal, run: () => Promise<void>, force: AbortSignal) => {
+                    signal.throwIfAborted();
+                    const now = await primaryStatus().catch(() => null);
+                    const current = resolveParticipant(entry, now);
+                    await current.hold(signal, run, force);
+                } };
             } catch (error) {
-                throw new PlanEditConflict(error instanceof Error ? error.message : `${name} is not available for commands.`);
+                throw new PlanEditConflict(error instanceof Error ? error.message : name + ' is not available for commands.');
             }
         };
-        // Reserve each bot once, including recipients used by a later action.
+        // Reserve each bot once, but pure transfer queues acquire partners
+        // only when needed. For stationary collection, prepare donors against
+        // one recipient tile; each trade reconnects to the owner serially.
+        let deliveryTarget: Promise<TradeTile> | undefined;
+        const target = () => deliveryTarget ??= collectionDeliveryTarget(profile, steps.flatMap(({ command }) =>
+            command.action === 'trade' ? command.items : []), browserBots.has(profile.name) ? undefined : runtimeDir);
+        async function planner(execution: CommandExecution, bankOnly?: true) {
+            if (bankOnly || !pathfinding) return null;
+            execution.log('Checking that the shared pathfinder is ready.');
+            await abortable(pathfinding.ensureReady(), execution.signal);
+            return await abortable(pathfinding.toolkit?.socketFor(revision).catch(error => {
+                console.error('[fleet-toolkit-planner] Could not compare command and planner releases.', error);
+                return undefined;
+            }) ?? Promise.resolve(undefined), execution.signal) ?? null;
+        }
+        const prepare = sequence && parallelCollectionDelivery(steps) ? async (step: CommandStep, execution: CommandExecution) => {
+            const command = step.command;
+            if (command.action !== 'trade' || command.transfer?.reserve === undefined) throw new Error('Expected a collection delivery.');
+            const partner = partners.get(command.partner.toLowerCase())!;
+            const tile = await abortable(target(), execution.signal);
+            const toolkitPlannerSocket = await planner(execution);
+            return executeFleetCommand({ action: 'withdraw', items: command.items }, [partner], execution, {
+                pathfindingSocket: pathfinding?.socket, toolkitPlannerSocket, runtimeDir, browserBots,
+                deliveryPreparation: { target: tile, reserve: command.transfer.reserve },
+            });
+        } : undefined;
         return commands.submitSteps(steps, [participant(profile), ...Array.from(partners.values(), participant)], async (step, execution) => {
             let command = step.command;
             const profiles: [ManagedProfile, ...ManagedProfile[]] = [profile];
@@ -264,22 +303,20 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                 const partner = partners.get(command.partner.toLowerCase())!;
                 profiles.push(partner);
                 command = { ...command, partner: partner.name };
+                if (execution.preparedDelivery && command.transfer) {
+                    // The donor already withdrew the exact reviewed amount
+                    // under its reserve rule. Never withdraw it a second time.
+                    command = { ...command, transfer: { ...command.transfer, source: 'pack' } };
+                }
             }
             const bankOnly = step.waitForBank;
-            let toolkitPlannerSocket: string | null = null;
-            if (!bankOnly && pathfinding) {
-                execution.log('Checking that the shared pathfinder is ready.');
-                await abortable(pathfinding.ensureReady(), execution.signal);
-                toolkitPlannerSocket = await abortable(pathfinding.toolkit?.socketFor(revision).catch(error => {
-                    console.error('[fleet-toolkit-planner] Could not compare command and planner releases.', error);
-                    return undefined;
-                }) ?? Promise.resolve(undefined), execution.signal) ?? null;
-            }
+            const toolkitPlannerSocket = await planner(execution, bankOnly);
             const arrival = command.action === 'travel' && command.coalPlanRevision;
             if (arrival) plans.checkCoalArrival(profile.name, arrival);
             const result = await executeFleetCommand(command, profiles, execution, {
                 pathfindingSocket: pathfinding?.socket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots,
                 recordBank: recordStats.recordBank,
+                expectedDelivery: execution.preparedDelivery ? await target() : undefined,
                 travelStock: command.action === 'travel' ? recordStats(profile.name).bank?.items : undefined,
             });
             if (arrival && result.status === 'succeeded') {
@@ -292,7 +329,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                 }
             }
             return result;
-        }, sequence);
+        }, sequence, prepare);
     }
 
     async function releaseIdlePrimary(profile: BotProfile, primary: ControllerStatus | null, signal: AbortSignal) {
@@ -782,3 +819,4 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
 
     return { runtimeDir, execution: apiRuntime };
 }
+

@@ -36,6 +36,7 @@ export type CommandRecord = {
     stopping?: true;
     resuming?: true;
     resumeFailed?: true;
+    parallelDelivery?: true;
     retryAtBank?: true;
 };
 
@@ -46,7 +47,19 @@ type Participant = {
 };
 
 export type CommandReporter = (message: string, actor?: string) => void;
-export type CommandExecution = { immediate: boolean; report: CommandReporter; log: CommandReporter; signal?: AbortSignal };
+export type CommandExecution = { immediate: boolean; report: CommandReporter; log: CommandReporter; signal?: AbortSignal; preparedDelivery?: true };
+type ExecuteStep = (step: CommandStep, execution: CommandExecution) => Promise<CommandOutcome>;
+type PrepareDelivery = (step: CommandStep, execution: CommandExecution) => Promise<CommandOutcome>;
+
+export function independentTransfers(steps: readonly CommandStep[]) {
+    return steps.length > 1 && steps.every(({ command, waitForBank }) =>
+        !waitForBank && command.action === 'trade' && !!command.transfer && !command.manualRecipient);
+}
+export function parallelCollectionDelivery(steps: readonly CommandStep[]) {
+    return independentTransfers(steps) && steps.every(({ command }) =>
+        command.action === 'trade' && command.transfer?.reserve !== undefined && command.transfer.destination === 'here') &&
+        new Set(steps.map(({ command }) => command.action === 'trade' && command.partner.toLowerCase())).size === steps.length;
+}
 type CommandEvent = {
     at: string;
     commandId: string;
@@ -215,6 +228,9 @@ export function dashboardCommands(directory: string) {
         const record = entry?.record;
         if (!entry || !record || record.bot.toLowerCase() !== bot.toLowerCase() || record.stopping ||
             record.status !== 'waiting' && record.status !== 'running') throw new Error('This command can no longer be edited.');
+        if (record.parallelDelivery && record.status === 'running') {
+            throw new Error('Delivery preparation has started. Stop the queue before changing quantities.');
+        }
         if (record.editRevision !== expectedRevision) throw new Error('The action settings changed. Reopen the action before editing.');
         const current = record.sequence?.position ?? 1;
         const offset = position - ((record.sequence?.total ?? 1) - (record.steps?.length ?? 1) + 1);
@@ -253,7 +269,7 @@ export function dashboardCommands(directory: string) {
     }
 
     function submitSteps(steps: [CommandStep, ...CommandStep[]], participants: [Participant, ...Participant[]],
-        execute: (step: CommandStep, execution: CommandExecution) => Promise<CommandOutcome>, sequence?: CommandSequence) {
+        execute: ExecuteStep, sequence?: CommandSequence, prepareDelivery?: PrepareDelivery) {
         const bots = participants.map(({ name }) => name);
         if (bots.some(busy)) throw new Error('A participating bot already has a temporary command.');
         const idle = participants.filter(participant => participant.idle).length;
@@ -261,7 +277,10 @@ export function dashboardCommands(directory: string) {
             : idle ? 'Preparing game clients and waiting for safe checkpoints.'
                 : 'Waiting for the running activities to reach safe checkpoints.';
         const { command, waitForBank: bankOnly } = steps[0];
+        const independent = !!sequence && independentTransfers(steps);
+        const parallel = independent && !!prepareDelivery && parallelCollectionDelivery(steps);
         const record: CommandRecord = { id: randomUUID(), bot: participants[0].name, command, sequence, steps,
+            ...(parallel && { parallelDelivery: true as const }),
             editRevision: randomUUID(), issuedAt: Date.now(), status: 'waiting', message };
         for (const bot of bots) pruneEvents.run(bot, bot);
         save(bots, record, { kind: 'queued', message });
@@ -269,11 +288,242 @@ export function dashboardCommands(directory: string) {
         const force = new AbortController();
         const stop = new AbortController();
         active.set(record.id, { bots, record, force, stop, bankOnly });
-        void dispatch(bots, record, participants, force.signal, stop.signal, steps, execute).finally(() => {
+        const work = independent
+            ? dispatchTransfers(bots, record, participants, force.signal, stop.signal, steps, execute, parallel ? prepareDelivery : undefined)
+            : dispatch(bots, record, participants, force.signal, stop.signal, steps, execute);
+        void work.finally(() => {
             active.delete(record.id);
             for (const bot of bots) releaseBot(bot, record.id);
         }).catch(() => console.error('Could not save the Fleet Desk command outcome.'));
         return record;
+    }
+
+    // A pure transfer queue has one owner but independent partners. Never hold
+    // a later bank partner just because it was reserved at submission. Delivery
+    // collection can prepare all unique donors concurrently; the owner trades
+    // only after a donor arrives, and only with one donor at a time.
+    async function dispatchTransfers(bots: string[], record: CommandRecord, participants: Participant[],
+        force: AbortSignal, stop: AbortSignal, steps: CommandStep[], execute: ExecuteStep, prepareDelivery?: PrepareDelivery) {
+        const sequence = record.sequence!;
+        const owner = participants[0]!;
+        const byName = new Map(participants.map(p => [p.name.toLowerCase(), p]));
+        const remaining = new Set(bots);
+        const releases = new Map<string, { release: () => void; ready: Promise<void>; done: Promise<string | undefined> }>();
+        const resumes: Promise<void>[] = [];
+        const ids = new Map(steps.map((step, i) => [step, i === 0 ? record.id : randomUUID()]));
+        // EditStep replaces a step object while it is still waiting; IDs are
+        // allocated on first use as well as for the original reviewed steps.
+        const eventFor = (step: CommandStep) => {
+            let id = ids.get(step);
+            if (!id) { id = randomUUID(); ids.set(step, id); }
+            return { ...record, id, command: step.command };
+        };
+        const partnerFor = (step: CommandStep) => {
+            if (step.command.action !== 'trade') throw new Error('Expected a managed transfer.');
+            return byName.get(step.command.partner.toLowerCase())!;
+        };
+        function acquire(participant: Participant, step: CommandStep, waitingSignal = stop) {
+            if (releases.has(participant.name)) return releases.get(participant.name)!.ready;
+            const ready = Promise.withResolvers<void>(), release = Promise.withResolvers<void>();
+            const cancel = new AbortController();
+            const timeout = setTimeout(() => cancel.abort(new Error('The activity did not reach a safe checkpoint in time.')), 90_000);
+            const onStop = () => cancel.abort(waitingSignal.reason);
+            const onAbort = () => ready.reject(cancel.signal.reason);
+            waitingSignal.addEventListener('abort', onStop, { once: true });
+            cancel.signal.addEventListener('abort', onAbort, { once: true });
+            if (waitingSignal.aborted) onStop();
+            let yielded = false;
+            const done = Promise.resolve().then(() => participant.hold(cancel.signal, async () => {
+                cancel.signal.throwIfAborted();
+                yielded = true;
+                appendEvent([participant.name, ...(participant === owner ? [] : [owner.name])], eventFor(step),
+                    { kind: 'diagnostic', actor: participant.name, message: 'Released game control to the command.' });
+                ready.resolve();
+                await release.promise;
+            }, force)).then(() => {
+                if (!yielded) ready.reject(new Error(participant.name + ' did not yield to the command.'));
+                return undefined;
+            }, error => {
+                if (!yielded) { ready.reject(error); return undefined; }
+                return error instanceof Error ? error.message : 'The prior activity could not resume.';
+            });
+            const waiting = ready.promise.finally(() => {
+                clearTimeout(timeout);
+                waitingSignal.removeEventListener('abort', onStop);
+                cancel.signal.removeEventListener('abort', onAbort);
+            });
+            releases.set(participant.name, { release: release.resolve, ready: waiting, done });
+            return waiting;
+        }
+        function finish(participant: Participant, completed: CommandRecord, step: CommandStep) {
+            const name = participant.name;
+            if (!remaining.delete(name)) return;
+            // Stop/update commands must never overwrite a donor which has
+            // already completed this queue and may have started a new command.
+            const entry = active.get(record.id);
+            if (entry) entry.bots = entry.bots.filter(bot => bot !== name);
+            const held = releases.get(name);
+            save([name], { ...completed, ...(held && { resuming: true as const }) });
+            held?.release();
+            const resume = (async () => {
+                const failure = await held?.done;
+                const result = failure ? { ...completed, resumeFailed: true as const,
+                    message: completed.message + ' Could not resume ' + name + '. ' + failure } : completed;
+                save([name], result);
+                if (held) appendEvent([name], eventFor(step), { kind: 'diagnostic', actor: name,
+                    message: failure ? 'Could not resume the activity. ' + failure : 'Released temporary command control.' });
+                if (failure) appendEvent([owner.name], eventFor(step),
+                    { kind: 'diagnostic', actor: name, message: 'Could not resume the activity. ' + failure });
+                releaseBot(name, record.id);
+                return;
+            })();
+            resumes.push(resume);
+            void resume.catch(() => {});
+        }
+        function stepExecution(step: CommandStep, signal: AbortSignal, preparedDelivery?: true): CommandExecution {
+            const partner = partnerFor(step);
+            const event = eventFor(step);
+            const targets = [owner.name, partner.name];
+            const report: CommandReporter = (message, actor) => {
+                if (signal.aborted || !remaining.has(partner.name)) return;
+                // Parallel preparation reports to its own history rather than
+                // overwriting the shared queue owner's current trading step.
+                if (record.command === step.command) {
+                    record.message = actor ? actor + ' · ' + message : message;
+                    save([owner.name], record);
+                }
+                save([partner.name], { ...record, command: step.command, status: 'running', message: actor ? actor + ' · ' + message : message });
+                appendEvent(targets, event, { kind: 'progress', message, actor });
+            };
+            return { immediate: force.aborted, signal, report,
+                log: (message, actor) => appendEvent(targets, event, { kind: 'diagnostic', message, actor }),
+                ...(preparedDelivery && { preparedDelivery }) };
+        }
+        let offset = 0;
+        let current = steps[0]!;
+        let executing = false;
+        let outcome: CommandOutcome = { status: 'failed', message: 'The command did not start.' };
+        const succeeded = new Set<CommandStep>();
+        const prepared = new Set<CommandStep>();
+        const failed = new Map<CommandStep, CommandOutcome>();
+        const loggedFailures = new Set<CommandStep>();
+        const batchAbort = new AbortController();
+        const signal = AbortSignal.any([stop, batchAbort.signal]);
+        function begin(step: CommandStep, waiting = false) {
+            // The reviewed order is retained for bank transfers. For delivery
+            // the completed prefix reflects actual arrival/trade order.
+            if (prepareDelivery) {
+                const index = steps.indexOf(step);
+                if (index !== offset) [steps[offset], steps[index]] = [steps[index]!, steps[offset]!];
+            }
+            current = step;
+            record.command = step.command;
+            record.sequence = { ...sequence, position: sequence.position + offset };
+            record.status = waiting ? 'waiting' : 'running';
+            record.message = waiting ? 'Waiting for the next partner to reach a safe checkpoint.' : 'Connecting to the game client.';
+            save([owner.name, partnerFor(step).name], record);
+        }
+        function endLeg(step: CommandStep, result: CommandOutcome) {
+            const partner = partnerFor(step);
+            appendEvent([owner.name, partner.name], eventFor(step), { kind: result.status, message: result.message });
+            if (result.status === 'succeeded') {
+                succeeded.add(step);
+                offset++;
+                // A repeated partner is released only after its last use.
+                if (!steps.slice(offset).some(next => partnerFor(next) === partner)) {
+                    finish(partner, { ...record, command: step.command, ...result, stopping: undefined }, step);
+                }
+            } else { failed.set(step, result); loggedFailures.add(step); }
+        }
+        try {
+            await acquire(owner, current);
+            stop.throwIfAborted();
+            if (prepareDelivery) {
+                record.status = 'running';
+                record.message = 'Preparing deliveries in parallel.';
+                save([owner.name], record);
+                // Snapshot all legs before the actual trade order is established.
+                const legs = [...steps];
+                let turn = Promise.resolve();
+                const jobs = legs.map(async step => {
+                    const partner = partnerFor(step);
+                    let ownsTurn: (() => void) | undefined;
+                    try {
+                        await acquire(partner, step, signal);
+                        signal.throwIfAborted();
+                        const prep = await prepareDelivery(step, stepExecution(step, signal));
+                        if (prep.status !== 'succeeded') { failed.set(step, prep); batchAbort.abort(); return; }
+                        prepared.add(step);
+                        const previous = turn;
+                        const next = Promise.withResolvers<void>();
+                        turn = next.promise;
+                        ownsTurn = next.resolve;
+                        // A donor joins the trade line only after its preparation
+                        // and travel are complete, allowing arrival-order service.
+                        await previous;
+                        signal.throwIfAborted();
+                        begin(step);
+                        const result = await execute(step, stepExecution(step, stop, true));
+                        endLeg(step, result);
+                        if (result.status !== 'succeeded') batchAbort.abort();
+                    } catch (error) {
+                        failed.set(step, { status: prepared.has(step) ? 'uncertain' : stop.aborted ? 'stopped' : 'failed',
+                            message: error instanceof Error ? error.message : 'Delivery did not complete.' });
+                        batchAbort.abort();
+                    } finally {
+                        ownsTurn?.();
+                    }
+                });
+                await Promise.all(jobs);
+                if (failed.size) {
+                    const unfinished = legs.filter(step => prepared.has(step) && !succeeded.has(step));
+                    const first = failed.entries().next().value!;
+                    const step = first[0];
+                    begin(step);
+                    outcome = { status: unfinished.length || [...failed.values()].some(r => r.status === 'uncertain') ? 'uncertain' : first[1].status,
+                        message: first[1].message + (unfinished.length ? ' Check the backpacks of prepared donors before retrying.' : '') };
+                    for (const [leg, result] of failed) if (!loggedFailures.has(leg)) appendEvent([owner.name, partnerFor(leg).name], eventFor(leg),
+                        { kind: result.status, message: result.message });
+                } else outcome = { status: 'succeeded', message: 'Completed all ' + sequence.total + ' actions.' };
+            } else {
+                for (let i = 0; i < steps.length; i++) {
+                    const step = steps[i]!;
+                    stop.throwIfAborted();
+                    begin(step, true);
+                    await acquire(partnerFor(step), step);
+                    stop.throwIfAborted();
+                    // Quantity edits are allowed while a bank leg is waiting.
+                    const readyStep = steps[i]!;
+                    begin(readyStep);
+                    executing = true;
+                    outcome = await execute(readyStep, stepExecution(readyStep, stop));
+                    executing = false;
+                    endLeg(readyStep, outcome);
+                    if (outcome.status !== 'succeeded') break;
+                }
+                if (outcome.status === 'succeeded') outcome = { status: 'succeeded', message: 'Completed all ' + sequence.total + ' actions.' };
+            }
+        } catch (error) {
+            outcome = { status: executing ? 'uncertain' : stop.aborted ? 'stopped' : 'failed', message: error instanceof Error ? error.message : 'The transfer stopped unexpectedly.' };
+            failed.set(current, outcome);
+            appendEvent([owner.name, partnerFor(current).name], eventFor(current), { kind: outcome.status, message: outcome.message });
+        } finally {
+            if (outcome.status !== 'succeeded' && succeeded.size < steps.length) outcome.message += ' Remaining actions skipped.';
+            const completed = { ...record, ...outcome, stopping: undefined };
+            record.status = outcome.status;
+            for (const participant of participants) if (participant !== owner && remaining.has(participant.name)) {
+                const leg = steps.find(step => partnerFor(step) === participant && !succeeded.has(step)) ?? current;
+                const result = prepared.has(leg) ? { status: 'uncertain' as const, message: (failed.get(leg)?.message ?? 'Prepared delivery did not trade.') + ' Check the backpack.' } : failed.get(leg) ?? (
+                    outcome.status === 'succeeded' ? outcome : { status: 'stopped' as const, message: 'Transfer skipped.' });
+                finish(participant, { ...completed, command: leg.command, ...result }, leg);
+            }
+            // The queue cannot be reconciled or replayed while individual
+            // handoffs are still completing.
+            save([owner.name], { ...completed, resuming: true });
+            await Promise.allSettled(resumes);
+            finish(owner, completed, current);
+            await Promise.allSettled(resumes);
+        }
     }
 
     async function dispatch(bots: string[], record: CommandRecord, participants: Participant[], force: AbortSignal, stop: AbortSignal,
@@ -358,7 +608,7 @@ export function dashboardCommands(directory: string) {
             const results = await Promise.allSettled(holds.map(async (hold, index) => {
                 const failure = await hold;
                 const name = participants[index]!.name;
-                const result = failure ? { ...completed, resumeFailed: true, message: `${completed.message} Could not resume ${name}. ${failure}` }
+                const result = failure ? { ...completed, resumeFailed: true as const, message: `${completed.message} Could not resume ${name}. ${failure}` }
                     : completed;
                 save([name], result);
                 if (failure) appendEvent(bots, record, { kind: 'diagnostic', message: `Could not resume the activity. ${failure}`, actor: name });
@@ -370,3 +620,4 @@ export function dashboardCommands(directory: string) {
 
     return { latest, list, busy, submit, submitSteps, runNow, editStep, stopCommand, recentEvents: (bot: string) => readEvents.all(bot) };
 }
+

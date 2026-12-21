@@ -282,10 +282,13 @@ the action returns to the queue and later actions keep waiting. The queue
 survives a supervisor restart and stays visible on the bot card.
 Use **Add to tray** to stage a draft. **Review actions** shows all staged
 actions and lets you reorder, edit or remove them before **Send**.
-Fleet Desk waits for a safe checkpoint from each participating bot
-before starting the sequence and keeps control until the last action succeeds
-or an action fails or cannot be confirmed. Each action starts from the game
-state left by the preceding action. Fleet Desk then resumes the prior activities.
+For mixed action sequences, Fleet Desk waits for safe checkpoints from
+the participating bots and keeps control until the last action succeeds or an
+action fails or cannot be confirmed. Each action starts from the game state
+left by the preceding action. Pure transfer queues reserve all participants
+but acquire each partner only when needed and release it after its last
+verified transfer. The queue owner remains under command control until the
+queue completes.
 **Wait for bank** on the first action defers the sequence until a nearby bank
 is available. A later action with **Wait for bank** requires a usable bank at
 the handoff from the preceding action and stops the sequence if none is nearby.
@@ -646,15 +649,21 @@ bank the goods. With delivery on, each recipient keeps the goods in its backpack
 - **Distribute** sends an amount per bot or divides a total equally. The
   sender keeps any remainder.
 - **Collect** moves each selected worker’s excess to the collector. The
-  collector owns one queue and each worker sends in turn. The runtime checks
-  the bank reserve before withdrawing. For delivery, the combined excess must fit
-  in the collector’s backpack.
+  collector owns one queue and checks each donor's bank reserve before
+  withdrawing. For bank collection, later donors continue their activities
+  until their turn; completed donors resume independently. With delivery
+  enabled and distinct donors, the collector stays at one location, donors
+  withdraw and travel independently, and verified trades occur one at a time
+  in arrival order. The combined excess must fit in the collector’s backpack;
+  once delivery preparation has started, stop rather than edit the queue.
+  If a prepared delivery stops, check donors' backpacks before retrying.
 - **Restock** fills the gap to a default or per-bot target once. Delivery
   uses carried quantities instead of bank balances. If live stock would make a delivery exceed its target, the queue stops before
   withdrawal. Refresh and review the remaining need.
 
 Review stages the proposed handoffs in the shared command tray. Only **Send**
-issues them. Participants are reserved for the sequence. Allow up to eight
+issues them. Participants are reserved until their last needed handoff (or
+queue completion for mixed sequences). Allow up to eight
 actions per queue, including separate trips for non-stackable items.
 The supervisor and bot runtime must both support Transfers. After deployment
 restart the old bot runtime from Updates to activate the new command rules.
@@ -1242,3 +1251,4 @@ service restart ends both processes and clears the event buffer. The demo's
 credentials stay on the host in the dashboard's private runtime directory
 so the same demo character can be started again. Each start returns `202`.
 Use the state and events responses to verify login and in-game effects.
+

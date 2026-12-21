@@ -12,7 +12,7 @@ import { getPlayerLocation } from '../sdk/player-locations';
 import type { BankItem, BotWorldState, InventoryItem, TradeItem, TradeResult } from '../sdk/types';
 import { fleetBanks, nearbyCommandBank, travelBankPresets } from './bank-locations';
 import type { CommandExecution, CommandItem, CommandOutcome, CommandReporter, FleetCommand, TravelCommand } from './dashboard-commands';
-import { gatewayCredentials } from './hosted-bot';
+import { gatewayCredentials, hostedBotState } from './hosted-bot';
 import { isSafeTaskUpdateState } from './task-update-safety';
 
 type Profile = { name: string; directory: string };
@@ -100,7 +100,7 @@ export function resolveCommandItems(source: (InventoryItem | BankItem)[], reques
     return [...prepared.values()];
 }
 
-type TradeTile = Pick<NonNullable<BotWorldState['player']>, 'worldX' | 'worldZ' | 'level'>;
+export type TradeTile = Pick<NonNullable<BotWorldState['player']>, 'worldX' | 'worldZ' | 'level'>;
 
 async function reachTradeMeeting({ bot, sdk, name }: Session, tile: TradeTile, report: CommandReporter, delivery = false) {
     const attempted = new Set<string>();
@@ -587,7 +587,7 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
 }
 
 export async function runBankTransfer(sender: Session, recipient: Session, command: Extract<FleetCommand, { action: 'trade' }>,
-    catalog: ItemCatalog, effects: () => void, execution: CommandExecution): Promise<CommandOutcome> {
+    catalog: ItemCatalog, effects: () => void, execution: CommandExecution, expectedDelivery?: TradeTile): Promise<CommandOutcome> {
     const { log, report } = execution;
     const rule = command.transfer;
     if (rule?.reserve !== undefined) [sender, recipient] = [recipient, sender];
@@ -602,6 +602,9 @@ export async function runBankTransfer(sender: Session, recipient: Session, comma
             throw new Error(recipient.name + ' needs a live location for delivery.');
         }
         const { worldX, worldZ, level } = player;
+        if (expectedDelivery && (expectedDelivery.worldX !== worldX || expectedDelivery.worldZ !== worldZ || expectedDelivery.level !== level)) {
+            throw new Error(recipient.name + ' moved during delivery preparation. Review delivery and check the donor backpack.');
+        }
         delivery = { worldX, worldZ, level, target: rule.target };
         const issue = deliveryTargetIssue(recipient, command.items[0]!, rule.target);
         if (issue) throw new Error(recipient.name + ' ' + issue);
@@ -819,10 +822,52 @@ export async function runFleetTravel(session: Session | {
     return { status: 'succeeded', message: `Arrived at ${destination} on floor ${destinationLevel}.` };
 }
 
+// The owner is already at a safe checkpoint and reserved for this collection.
+// Observe its exact tile and the aggregate capacity once, before any donor
+// withdraws. The serial trade phase rechecks this tile and live capacity.
+export async function collectionDeliveryTarget(profile: Profile, items: CommandItem[], runtimeDir?: string): Promise<TradeTile> {
+    const observed = await hostedBotState(profile.name, profile.directory, false, runtimeDir);
+    const state = observed?.state;
+    const player = state?.player;
+    if (!observed || !Number.isFinite(observed.stateAge) || observed.stateAge < 0 || observed.stateAge > 2000 ||
+        !state?.inGame || !player || player.isDead ||
+        ![player.worldX, player.worldZ, player.level].every(Number.isInteger) || state.trade?.isOpen) {
+        throw new Error(profile.name + ' needs a fresh stationary location for delivery.');
+    }
+    const { stackable } = await commandItems();
+    const totals = new Map<number, { id: number; name: string; quantity: number }>();
+    for (const item of items) {
+        const id = Number(item.item);
+        const before = totals.get(id);
+        totals.set(id, { id, name: item.item, quantity: (before?.quantity ?? 0) + item.quantity });
+    }
+    if ([...totals.values()].some(item => stackable.has(item.id) && item.quantity > 2_147_483_647)) {
+        throw new Error('Combined collection exceeds the maximum stack size.');
+    }
+    const issue = tradeCapacityIssue(state.inventory, [...totals.values()], stackable);
+    if (issue) throw new Error(profile.name + ' ' + issue);
+    return { worldX: player.worldX, worldZ: player.worldZ, level: player.level };
+}
+
+export async function prepareCollectionDonor(session: Session, items: CommandItem[], reserve: number, target: TradeTile,
+    catalog: ItemCatalog, effects: () => void, execution: CommandExecution): Promise<CommandOutcome> {
+    const { report, log } = execution;
+    const incoming = items.map(item => ({ id: Number(item.item), name: item.item, quantity: item.quantity }));
+    const issue = tradeCapacityIssue(session.sdk.getInventory(), incoming, catalog.stackable);
+    if (issue) throw new Error(session.name + ' ' + issue);
+    const withdrawal = await bank(session, 'withdraw', items, catalog.notes, effects, execution, undefined, reserve);
+    if (withdrawal.status !== 'succeeded') return withdrawal;
+    log(withdrawal.message, session.name);
+    report('Delivering to the collector at ' + position(target) + '.', session.name);
+    await reachTradeMeeting(session, target, report, true);
+    return { status: 'succeeded', message: withdrawal.message + ' Arrived for delivery.' };
+}
+
 export async function executeFleetCommand(command: FleetCommand, profiles: [Profile, ...Profile[]],
-    execution: CommandExecution, { pathfindingSocket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots, travelStock, recordBank }: {
+    execution: CommandExecution, { pathfindingSocket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots, travelStock, recordBank, deliveryPreparation, expectedDelivery }: {
         pathfindingSocket?: string; toolkitPlannerSocket: string | null; bankOnly?: true; runtimeDir?: string;
         browserBots?: ReadonlySet<string>; travelStock?: BankItem[];
+        deliveryPreparation?: { reserve: number; target: TradeTile }; expectedDelivery?: TradeTile;
         recordBank?: (name: string, items: BankItem[], at: number) => void;
     }): Promise<CommandOutcome> {
     const { immediate, report, log } = execution;
@@ -877,8 +922,12 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
                 return runItemCommand(sessions[0]!, command, effects, execution);
             }
             const catalog = await commandItems();
+            if (deliveryPreparation) {
+                if (command.action !== 'withdraw') throw new Error('Expected a donor withdrawal.');
+                return prepareCollectionDonor(sessions[0]!, command.items, deliveryPreparation.reserve, deliveryPreparation.target, catalog, effects, execution);
+            }
             if (command.action === 'trade' && (command.bankTransfer || command.transfer)) {
-                return runBankTransfer(sessions[0]!, sessions[1]!, command, catalog, effects, execution);
+                return runBankTransfer(sessions[0]!, sessions[1]!, command, catalog, effects, execution, expectedDelivery);
             }
             return command.action === 'trade' ? command.manualRecipient
                 ? runManualRecipientTrade(sessions[0]!, command.partner, command.items, catalog, effects, report, log)
@@ -913,3 +962,4 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
         }));
     }
 }
+

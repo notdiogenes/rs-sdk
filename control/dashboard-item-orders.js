@@ -1,5 +1,5 @@
 // Compile a reviewed tray into independent Fleet Desk sequences. The runtime
-// reserves a sender and all its managed recipients until that sequence ends.
+// reserves a sender and managed partners; pure transfers release finished partners.
 export function itemOrders(actions, names, maxSteps) {
     const owners = new Map(),
         orders = new Map();
@@ -78,3 +78,4 @@ export function itemOrders(actions, names, maxSteps) {
         payload: steps.length === 1 ? steps[0] : { action: 'sequence', steps },
     }));
 }
+
