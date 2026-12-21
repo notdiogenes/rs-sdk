@@ -96,6 +96,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         }
     }
     let sheet, loadingArt;
+    const artTargets = new Set();
     const blank = new Set(itemArt.blank);
     function img(k, w = 32) {
         return (
@@ -143,7 +144,14 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         } finally {
             loadingArt = false;
             paintArt(root);
+            for (const target of artTargets) if (target.isConnected) paintArt(target);
+            artTargets.clear();
         }
+    }
+    function paintItems(target) {
+        if (sheet) return paintArt(target);
+        artTargets.add(target);
+        void loadArt();
     }
     function snapshot(row, pack, worn, bank, previous) {
         let f = {
@@ -2000,5 +2008,5 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             label:a.step ? describeStep(names[a.b], a.step) : a.kind + (a.k != null ? ' · ' + fmt(a.n) + ' × ' + (items[a.k]?.name || a.k) : '')
         }));
     }
-    return { receipts, open: (name, view, context) => load(name, view, false, context), sync, clear, addStep };
+    return { paintItems, receipts, open: (name, view, context) => load(name, view, false, context), sync, clear, addStep };
 }

@@ -1,3 +1,4 @@
+import { fleetSkillIcon } from './dashboard-fleet-icons';
 import { createItemDesk } from './dashboard-item-desk';
 import { createLocationResolver } from '../sdk/location-resolver';
 
@@ -167,37 +168,62 @@ import { createLocationResolver } from '../sdk/location-resolver';
     // Load only sheets touching the small viewport and let the browser cache them.
     let miniRead;
     async function paintMini(card) {
-        const p = card && deskPosition(card);
-        const key = p && JSON.stringify([card.dataset.name, p]);
-        if (key && miniRead?.card === card && miniRead.key === key) return;
+        const name = card?.dataset.name;
+        const position = card && deskPosition(card);
+        const key = card && JSON.stringify([name, position, descriptions.get(name)?.label]);
+        if (card && miniRead?.card === card && miniRead.key === key &&
+            (position && miniRead.painted || Date.now() - miniRead.at < 15000)) return;
         miniRead?.abort();
         miniRead = undefined;
-        if (!card) return;
+        if (!card || !signedIn) return;
         const button = card.querySelector('.desk-map');
-        button.hidden = true;
-        if (!p || !signedIn) return;
-        const read = miniRead = Object.assign(new AbortController(), { card, key });
+        const canvas = button.querySelector('canvas');
+        const label = button.querySelector('.mini-place span');
+        const read = miniRead = Object.assign(new AbortController(), { card, key, at: Date.now() });
+        const caption = (text, detail = text) => {
+            setText(label, text);
+            button.title = detail;
+            button.setAttribute('aria-label', 'Locate ' + name + ' on fleet map · ' + detail);
+        };
+        button.hidden = false;
+        button.classList.remove('located');
+        caption('Reading map…');
         try {
-            const data = await readMapIndex();
+            const [data, live] = await Promise.all([readMapIndex(), position ? null :
+                request('/bots/activity?view=fleet-positions', undefined, read.signal).catch(() => null)]);
             if (read.signal.aborted) return;
-            const canvas = button.querySelector('canvas');
-            const context = canvas.getContext('2d');
-            const tiles = data.sheets.filter(s => s.level === p.level && s.size === 256 &&
-                s.x <= p.x + 90 && s.x + s.size > p.x - 90 && s.z <= p.z + 29 && s.z + s.size > p.z - 29);
-            if (!tiles.length) return;
-            context.fillStyle = '#101819';
-            context.fillRect(0, 0, canvas.width, canvas.height);
+            const p = position || live?.bots?.find(bot => bot.name === name)?.position;
+            // A regional overview without a marker is useful even when no client has a live tile.
+            const center = p ?? { x: 2900, z: 3420, level: 0 };
+            const scale = p ? 6 : .5;
+            const tiles = data.sheets.filter(s => s.level === center.level && s.size === (p ? 256 : 1024) &&
+                s.x <= center.x + 360 / scale && s.x + s.size > center.x - 360 / scale &&
+                s.z <= center.z + 114 / scale && s.z + s.size > center.z - 114 / scale);
+            if (!tiles.length) throw Error('No map coverage');
+            const buffer = document.createElement('canvas');
+            buffer.width = canvas.width;
+            buffer.height = canvas.height;
+            const context = buffer.getContext('2d');
             await Promise.all(tiles.map(async s => {
                 const response = await fetch('/bots/activity?view=travel-map&sheet=' + s.id, { signal: read.signal });
                 if (!response.ok) throw Error('Map unavailable');
                 const image = await createImageBitmap(await response.blob());
-                if (!read.signal.aborted) context.drawImage(image, 360 + (s.x - p.x - .5) * 4,
-                    114 + (p.z + .5 - s.z - s.size) * 4);
+                if (!read.signal.aborted) context.drawImage(image, Math.round(360 + (s.x - center.x - .5) * scale),
+                    Math.round(114 + (center.z + .5 - s.z - s.size) * scale), s.size * scale, s.size * scale);
                 image.close();
             }));
-            if (!read.signal.aborted) button.hidden = false;
+            if (read.signal.aborted) return;
+            const target = canvas.getContext('2d');
+            target.clearRect(0, 0, canvas.width, canvas.height);
+            target.drawImage(buffer, 0, 0);
+            read.painted = true;
+            button.classList.toggle('located', !!p);
+            if (p) caption(locations.resolve(p).label, describe(p));
+            else caption('Fleet map · Location unavailable');
         } catch {
-            if (read === miniRead) miniRead = undefined;
+            if (read.signal.aborted) return;
+            canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+            caption(position ? describe(position) : 'Location unavailable · Open fleet map');
         }
     }
 
@@ -219,6 +245,43 @@ import { createLocationResolver } from '../sdk/location-resolver';
         detailRead = undefined;
         renderDesk();
     }
+    function stepIcon(meta, item = false) {
+        const icon = node('span', '', 'step-icon');
+        icon.setAttribute('aria-hidden', 'true');
+        icon.innerHTML = fleetSkillIcon(meta?.trains?.[0] || meta?.category) || '◆';
+        if (item && meta?.bankStockIds?.length) icon.dataset.art = String(meta.bankStockIds[0]);
+        return icon;
+    }
+
+    function stepGoals(row, step, meta, bank, levels, primary) {
+        const ids = meta?.bankStockIds;
+        const count = bank?.items && ids?.length ?
+            bank.items.reduce((n, item) => n + (ids.includes(item.id) ? item.count : 0), 0) : undefined;
+        const item = bankItem(meta);
+        for (const rule of [step.finish, ...step.finish.anyOf || []]) {
+            const stock = rule.type === 'bank-stock';
+            const observed = stock ? count : rule.type === 'level' ? levels?.[rule.skill] : undefined;
+            const goal = stock ? rule.quantity : rule.level;
+            const line = node('span', '', 'step-goal');
+            if (bank?.at && (stock || rule.type === 'forever')) line.title = 'Bank observed ' + labelTime(bank.at);
+            if (primary && ids?.length && (stock || rule.type === 'forever')) line.append(stepIcon(meta, true));
+            if (Number.isFinite(observed) && goal > 0) {
+                const label = observed.toLocaleString() + ' / ' + goal.toLocaleString() + ' ' +
+                    (stock ? primary && item ? item : 'banked' : rule.skill);
+                const bar = node('progress');
+                bar.max = goal;
+                bar.value = observed;
+                bar.setAttribute('aria-label', label);
+                line.append(node('span', label), node('b', Math.min(100, observed / goal * 100).toFixed(1) + '%'), bar);
+            } else {
+                const prefix = rule.type === 'forever' && Number.isFinite(count) ?
+                    (item ? item + ' · ' : '') + count.toLocaleString() + ' banked · ' : '';
+                line.append(node('span', prefix + conditionLabel(rule, item) + (stock || rule.type === 'level' ? ' · No reading' : '')));
+            }
+            row.append(line);
+        }
+    }
+
     async function inspectCard(card) {
         const tab = detailView;
         const name = card?.dataset.name;
@@ -234,7 +297,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
             if (id) button.setAttribute('aria-pressed', String(id === tab));
         }
         const isPlan = tab === 'plan';
-        const open = planButton(isPlan ? 'Edit plan' : 'Manage items', () => isPlan ? openPlan(name) :
+        panel.dataset.tab = tab;
+        let focusStep;
+        const open = planButton(isPlan ? 'Edit plan' : 'Manage items', () => isPlan ? openPlan(name, undefined, focusStep) :
             itemDesk.open(name, {inventory:'pack',equipment:'gear',bank:'bank'}[tab]));
         const heading = node('div', '', 'daily-flex');
         heading.append(node('b', detailViews[tab]), open);
@@ -250,34 +315,37 @@ import { createLocationResolver } from '../sdk/location-resolver';
             if (isPlan) {
                 const p = data.plan;
                 const upcoming = p?.steps.slice(p.index) || [];
-                heading.firstChild.textContent = 'Plan · ' + (p?.status || 'Available');
+                const catalog = new Map(data.catalog?.map(entry => [entry.id, entry]));
+                heading.firstChild.textContent = upcoming.length ?
+                    ({ paused:'Paused step', blocked:'Blocked step' }[p.status] || 'Current step') : 'Plan';
                 if (!upcoming.length) content.textContent = p ? 'No remaining steps.' : 'No saved plan.';
-                const bank = upcoming.some(s => [s.finish, ...s.finish.anyOf || []].some(r => r.type === 'bank-stock')) ?
+                const bank = upcoming.some(s => catalog.get(s.task)?.bankStockIds?.length) ?
                     (await get('bank').catch(() => null))?.bank : null;
                 if (read.signal.aborted) return;
                 for (const [i, step] of upcoming.entries()) {
-                    const meta = data.catalog?.find(entry => entry.id === step.task);
-                    const row = node('div');
-                    row.append(node('b', (i ? 'Next ' + i : p.status === 'paused' ? 'Paused' : 'Current') + ' · ' + (meta?.label || step.task)));
-                    for (const rule of [step.finish, ...step.finish.anyOf || []]) {
-                        const stock = rule.type === 'bank-stock';
-                        const observed = stock && bank?.items && meta?.bankStockIds ?
-                            bank.items.reduce((n, item) => n + (meta.bankStockIds.includes(item.id) ? item.count : 0), 0) :
-                            rule.type === 'level' ? data.observed?.levels?.[rule.skill] : undefined;
-                        const goal = stock ? rule.quantity : rule.level;
-                        if (Number.isFinite(observed) && goal > 0) {
-                            const label = observed.toLocaleString() + ' / ' + goal.toLocaleString() + ' ' +
-                                (stock ? bankItem(meta) + ' banked' : rule.skill);
-                            const bar = node('progress');
-                            bar.max = goal;
-                            bar.value = observed;
-                            bar.setAttribute('aria-label', label);
-                            row.append(node('small', label), bar);
-                        } else row.append(node('small', conditionLabel(rule, bankItem(meta)) + (stock ? ' · No reading' : '')));
+                    const meta = catalog.get(step.task);
+                    const label = meta?.label || step.task;
+                    const focus = { revision:p.revision, index:p.index + i, task:step.task };
+                    if (!i) {
+                        focusStep = focus;
+                        const title = node('strong', '', 'step-title');
+                        title.append(stepIcon(meta), node('span', label));
+                        content.append(title);
+                        const reason = p.message || p.evidenceWait || card.querySelector('.reason')?.textContent ||
+                            (p.status === 'paused' ? 'Ready to resume' : card.querySelector('.task-line')?.textContent);
+                        if (reason && reason !== label && typeof reason === 'string') content.append(node('small', reason, 'step-reason'));
+                        stepGoals(content, step, meta, bank, data.observed?.levels, true);
+                        continue;
                     }
+                    if (i === 1) content.append(node('b', 'Up next · ' + (upcoming.length - 1), 'queue-label'));
+                    const row = planButton('', () => openPlan(name, undefined, focus), 'Edit step ' + (focus.index + 1) + ' · ' + label);
+                    row.className = 'plan-next';
+                    const details = node('span');
+                    details.append(node('strong', label));
+                    stepGoals(details, step, meta, bank, data.observed?.levels, false);
+                    row.append(stepIcon(meta, true), details, node('span', '›'));
                     content.append(row);
                 }
-                if (bank?.at) content.append(node('small', 'Bank observed ' + labelTime(bank.at)));
             } else {
                 const snapshot = tab === 'bank' ? data.bank : data;
                 if (!snapshot?.items || tab !== 'bank' && snapshot.availability !== 'live') content.textContent = 'No current reading.';
@@ -290,7 +358,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 }
             }
         } catch (error) { content.textContent = error.message; }
-        if (!read.signal.aborted) panel.replaceChildren(heading, content);
+        if (!read.signal.aborted) {
+            panel.replaceChildren(heading, content);
+            if (panel.querySelector('[data-art]')) itemDesk.paintItems(panel);
+        }
     }
 
     function chooseBot(name) {
@@ -479,6 +550,14 @@ import { createLocationResolver } from '../sdk/location-resolver';
             if (controls.dataset.layout !== String(deskCards)) {
                 controls.dataset.layout = String(deskCards);
                 controls.open = false;
+                // Move the original readings so live updates still target one copy.
+                const readings = card.querySelector('.health-readings');
+                const levels = card.querySelector('[data-card-levels]');
+                if (!deskCards) readings.append(levels, ...card.querySelectorAll('.last-activity,.facts,.location-line,.skills'));
+                else {
+                    card.querySelector('.bot-header').append(levels);
+                    card.querySelector('.card-footer').before(...readings.children);
+                }
             }
         }
         void inspectCard(current || null);
@@ -586,12 +665,13 @@ import { createLocationResolver } from '../sdk/location-resolver';
     function updateCardContent(card, incoming) {
         card.dataset.planState = incoming.dataset.planState;
         card.dataset.client = incoming.dataset.client;
+        card.dataset.connection = incoming.dataset.connection;
         if (card.dataset.status !== incoming.dataset.status) card.dataset.status = incoming.dataset.status;
         if (card.dataset.controlMode !== incoming.dataset.controlMode) card.dataset.controlMode = incoming.dataset.controlMode;
-        for (const selector of ['.bot-status', '.card-task', '[data-client-switch]', '.card-controls summary span']) {
+        for (const selector of ['.bot-status', '.card-task', '.card-shortcuts', '[data-client-switch]', '.card-controls summary span']) {
             replaceChanged(card.querySelector(selector), incoming.querySelector(selector));
         }
-        for (const selector of ['[data-manual-bot]', '[data-agent-bot]', '[data-agent-activity]', '[data-command-bot]', '[data-deliver]', '[data-travel-bot]', '[data-history-bot]']) {
+        for (const selector of ['[data-manual-bot]', '[data-agent-bot]', '[data-agent-activity]', '[data-travel-bot]', '[data-command-bot]', '[data-history-bot]']) {
             const current = card.querySelector(selector);
             const next = incoming.querySelector(selector);
             if (current && next?.hasAttribute('aria-pressed')) {
@@ -603,7 +683,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 }
             }
             else if (current && !next) current.remove();
-            else if (!current && next) card.querySelector('.' + next.parentElement.className).append(next);
+            else if (!current && next) {
+                const group = next.closest('.mode-actions') ? '.mode-actions' : '.card-actions:not(.card-primary-actions)';
+                card.querySelector(group).append(next);
+            }
         }
         const activity = card.querySelector('.last-activity');
         const nextActivity = incoming.querySelector('.last-activity');
@@ -629,14 +712,14 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
         const monitor = card.querySelector('[data-command-monitor]');
         const nextMonitor = incoming.querySelector('[data-command-monitor]');
-        if (!monitor && nextMonitor) activity.after(nextMonitor);
+        if (!monitor && nextMonitor) card.querySelector('.desk-map').before(nextMonitor);
         else if (monitor && !nextMonitor) monitor.remove();
 
         const primary = card.querySelector('.card-primary-actions');
         const nextPrimary = incoming.querySelector('.card-primary-actions');
         if (primary && nextPrimary) replaceChanged(primary, nextPrimary);
         else if (primary) primary.remove();
-        else if (nextPrimary) card.querySelector('.card-footer').append(nextPrimary);
+        else if (nextPrimary) card.querySelector('.card-footer').prepend(nextPrimary);
     }
 
     function updateFleetSnapshot(next) {
@@ -699,7 +782,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     function updateCards() {
         for (const card of cards) {
-            const { name } = card.dataset;
+            const { name, connection, client } = card.dataset;
+            setText(card.querySelector('.desk-connection'), connection === 'Online' && client !== connection ?
+                connection + ' · ' + client : connection);
             updateJourney(card);
             showPosition(card.querySelector('[data-show-position]'), name);
             setHidden(card, !matches(name) || (!deskCards && view === 'fleet-panel' &&
@@ -4263,7 +4348,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             observation !== undefined && `Verified ${observation}`, last.source, last.at && labelTime(last.at)].filter(Boolean).join(' · '));
     }
 
-    async function refreshPlan(version, initialLoad = false) {
+    async function refreshPlan(version, initialLoad = false, focusStep) {
         try {
             const data = await request(planUrl());
             if (version !== planVersion || !planDialog.open) return;
@@ -4296,6 +4381,13 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 draftRepeat = null;
                 draftRoutine = null;
                 planError.textContent = planBot && !planState ? 'No saved plan.' : '';
+                // A queue click can race a plan update. Only expand the exact step we displayed.
+                if (initialLoad && focusStep && planState && !planControlMode &&
+                    planState.revision === focusStep.revision && focusStep.index >= planState.index &&
+                    planState.steps[focusStep.index]?.task === focusStep.task && !planState.routine) {
+                    beginPlanEdit(false, focusStep.index);
+                    return;
+                }
                 if (planReview) {
                     if (planState?.revision === planReview.planRevision && planReview.index >= planState.index &&
                         planState.steps[planReview.index]) {
@@ -4321,7 +4413,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
     }
 
-    function openPlan(bot, review) {
+    function openPlan(bot, review, focusStep) {
         clearTimeout(refresh);
         planBot = bot;
         planReview = review;
@@ -4348,10 +4440,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
         planError.textContent = 'Loading activities…';
         renderPlan();
         planDialog.showModal();
-        void refreshPlan(++planVersion, true);
+        void refreshPlan(++planVersion, true, focusStep);
     }
 
-    function beginPlanEdit(replacing = false) {
+    function beginPlanEdit(replacing = false, focusIndex) {
         if (!planState || planSubmitting) return;
         clearTimeout(planWatch);
         planVersion++;
@@ -4360,6 +4452,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         planEditBase = replacing ? null : planState;
         draftRoutine = !replacing && !planReview && routineLinks && routines?.find(routine => routine.name === planState.routine?.name) || null;
         draft = replacing ? [] : structuredClone((draftRoutine ?? planState).steps);
+        if (focusIndex !== undefined) expandedPlanStep = draft[focusIndex];
         draftRepeat = replacing ? null : structuredClone((draftRoutine ?? planState).repeat ?? null);
         removedCompletedIndexes = [];
         if (planReview) {

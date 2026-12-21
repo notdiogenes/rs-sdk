@@ -168,10 +168,10 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     const agentActivity = mode === 'agent' ? cardAction('Agent activity', 'plan',
         `data-agent-activity="${name}" aria-haspopup="dialog" aria-controls="agent-activity-dialog"`) : '';
     const showReason = category === 'attention' && reason !== (routineName ?? bot.activity);
-    return `<article class="bot" data-bot-row data-name="${name}" data-status="${category}" data-control-mode="${mode}" data-plan-state="${bot.plan?.status ?? ''}" data-client="${escape(bot.clientLocation || bot.status)}">
+    return `<article class="bot" data-bot-row data-name="${name}" data-status="${category}" data-control-mode="${mode}" data-plan-state="${bot.plan?.status ?? ''}" data-client="${escape(bot.clientLocation || bot.status)}" data-connection="${escape(bot.status)}">
     <div class="bot-header">
       <div class="bot-identity"><h3>${name}</h3><span class="badge bot-status ${category}" title="${escape(describeActivity(reason))}">${mode === 'agent' ? 'Agent control' : mode === 'manual' ? 'Manual control' : groups[category]}</span></div>
-      <span class="quest-count" data-card-levels hidden></span></div>
+      <span class="desk-connection"></span><span class="quest-count" data-card-levels hidden></span></div>
     <div class="card-links" role="group" aria-label="Account views">
         ${planButton}
         ${cardAction('Backpack', 'inventory', `data-inventory="${name}" aria-haspopup="dialog" aria-controls="item-desk"`)}
@@ -179,7 +179,6 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
         ${cardAction('Equipment', 'equipment', `data-equipment="${name}" aria-haspopup="dialog" aria-controls="item-desk"`)}
         ${cardAction('View skill stats', 'skills', `data-skill-stats="${name}" aria-haspopup="dialog"`)}
     </div>
-    <section class="desk-inspector" hidden></section>
     <div class="card-task" data-managed-running="${!!managed?.running}">
       ${taskTitle ? `<p class="task-line" data-activity>${escape(taskTitle)}</p>` : ''}
       ${showReason ? `<p class="reason">${escape(reason)}</p>` : ''}
@@ -190,7 +189,9 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     ${supportsTemporaryCommands ? `<button type="button" class="command-card-status" data-command-monitor="${name}" aria-haspopup="dialog" aria-controls="action-editor" hidden>
       <span data-command-label></span><strong data-command-state></strong><span data-command-detail></span>
     </button>` : ''}
-    <button type="button" class="desk-map" data-locate="${name}" aria-label="Locate ${name} on fleet map" hidden><canvas width="720" height="228" aria-hidden="true"></canvas><span>Open map ↗</span></button>
+    <button type="button" class="desk-map" data-locate="${name}" aria-label="Locate ${name} on fleet map" hidden><canvas width="720" height="228" aria-hidden="true"></canvas>
+        <span class="mini-place"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 18S4 11 4 7a6 6 0 1 1 12 0c0 4-6 11-6 11Z"/><circle cx="10" cy="7" r="2"/></svg><span></span></span><span class="mini-open" aria-hidden="true">↗</span></button>
+    <section class="desk-inspector" hidden></section>
     <dl class="facts">
       ${fact('Heartbeat', timeAgo(now, bot.heartbeat))}
       ${fact('Elapsed', elapsedTime(now, managed?.startedAt), 'elapsed-value')}
@@ -208,26 +209,32 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
       </span>`).join('')}
     </div>
     <div class="card-footer">
+      ${activityButton ? `<div class="card-actions card-primary-actions">${activityButton}</div>` : ''}
       <div class="card-actions">
-        ${supportsTemporaryCommands && mode !== 'agent' ? cardAction('Deliver to', 'inventory', `data-deliver="${name}" aria-haspopup="dialog"`) : ''}
-        ${supportsTemporaryCommands && mode === 'managed' ? cardAction('Trade', 'command',
+        ${supportsTemporaryCommands && mode === 'managed' ? cardAction('Travel', 'travel', `data-travel-bot="${name}" aria-haspopup="dialog"`) : ''}
+        ${supportsTemporaryCommands && mode === 'managed' ? cardAction('Trade', 'trade',
             `data-command-bot="${name}" aria-haspopup="dialog" aria-controls="item-desk"`) : ''}
-        ${supportsTemporaryCommands && mode === 'managed' ? cardAction('Travel', 'plan', `data-travel-bot="${name}" aria-haspopup="dialog"`) : ''}
       </div>
-      ${activityButton || watch ? `<div class="card-actions card-primary-actions">${activityButton}${watch}</div>` : ''}
     </div>
-    <details class="card-controls">
-      <summary>Client &amp; diagnostics <span>${mode}</span></summary>
-      <div class="mode-actions">
-        ${supportsTemporaryCommands ? cardAction('Command history', 'audit', `data-history-bot="${name}" aria-haspopup="dialog"`) : ''}
-        ${cardAction('Diagnostics and audit history', 'audit', `data-audit-bot="${name}" aria-haspopup="dialog" aria-controls="audit-dialog"`)}
-        <div data-client-switch>${mode === 'managed' && bot.clientLocation ? `<button type="button" data-open-game="${name}" data-return="${bot.clientLocation === 'Browser'}" ${['Opening', 'Returning'].includes(bot.clientLocation) ? 'disabled' : ''}>${bot.clientLocation === 'Browser' ? 'Return to VPS' : bot.clientLocation === 'VPS' ? 'Browser' : escape(bot.clientLocation) + '…'}</button>` : ''}</div>
-        ${cardAction('Runtime group', 'runtime', `data-runtime-bot="${name}" aria-haspopup="dialog" aria-controls="runtime-dialog"`)}
-        ${manualButton}
-        ${agentButton}
-        ${agentActivity}
+    <div class="card-tools">
+      <details class="card-controls">
+        <summary>Client &amp; diagnostics <span>${mode}</span></summary>
+        <div class="mode-actions">
+          ${supportsTemporaryCommands ? cardAction('Command history', 'audit', `data-history-bot="${name}" aria-haspopup="dialog"`) : ''}
+          ${cardAction('Diagnostics and audit history', 'audit', `data-audit-bot="${name}" aria-haspopup="dialog" aria-controls="audit-dialog"`)}
+          <div data-client-switch>${mode === 'managed' && bot.clientLocation ? `<button type="button" data-open-game="${name}" data-return="${bot.clientLocation === 'Browser'}" ${['Opening', 'Returning'].includes(bot.clientLocation) ? 'disabled' : ''}>${bot.clientLocation === 'Browser' ? 'Return to VPS' : bot.clientLocation === 'VPS' ? 'Browser' : escape(bot.clientLocation) + '…'}</button>` : ''}</div>
+          ${cardAction('Runtime group', 'runtime', `data-runtime-bot="${name}" aria-haspopup="dialog" aria-controls="runtime-dialog"`)}
+          ${manualButton}
+          ${agentButton}
+          ${agentActivity}
+        </div>
+        <div class="health-readings"></div>
+      </details>
+      <div class="card-shortcuts">
+          ${supportsTemporaryCommands && mode !== 'agent' ? cardAction('Deliver to', 'inventory', `data-deliver="${name}" aria-haspopup="dialog"`) : ''}
+          ${watch}
       </div>
-    </details>
+    </div>
     </article>`;
 }
 
