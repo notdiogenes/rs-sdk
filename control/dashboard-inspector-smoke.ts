@@ -55,7 +55,16 @@ const checks = `
         check(find(selector), 'Missing ' + selector);
         return find(selector);
     };
-    (await wait('[data-select-bot="A Pirate"]')).click();
+    await wait('[data-select-bot="A Pirate"]');
+    find('#select-visible').click();
+    find('[data-team="compare"]').click();
+    const comparison = await wait('.compare-scroll');
+    check(comparison.querySelectorAll('thead th').length === 10, 'Skill and nine accounts');
+    check(innerWidth < 1280 || comparison.scrollWidth <= comparison.clientWidth, 'Desktop skill columns clipped');
+    check(document.body.scrollWidth <= innerWidth, 'Comparison overflow');
+    find('[data-daily-close]').click();
+    find('[data-team="clear"]').click();
+    find('[data-select-bot="A Pirate"]').click();
     const card = await wait('.inspected[data-name="A Pirate"]');
     const box = selector => card.querySelector(selector).getBoundingClientRect();
     await wait('.inspected .desk-map.located');

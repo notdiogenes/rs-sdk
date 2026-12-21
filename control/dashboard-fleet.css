@@ -1089,7 +1089,10 @@ body:has(#item-desk[open]){overflow:hidden}
 .event-outcome{color:var(--muted);text-transform:capitalize}
 .event-outcome[data-result=succeeded]{color:var(--green)}
 .event-outcome:is([data-result=failed],[data-result=uncertain]){color:var(--amber)}
-.compare-scroll{overflow:auto}
+#daily-dialog:has(.skill-comparison){width:max-content;max-width:96vw}
+.compare-scroll{max-width:100%;min-width:0;overflow:auto}
+.skill-comparison{width:max-content;min-width:100%;table-layout:auto}
+.skill-comparison thead th{background:var(--field);color:var(--muted);font-size:11px}
 .skill-comparison th:first-child{position:sticky;left:0;background:var(--paper);text-align:left}
 .skill-comparison svg{vertical-align:middle;margin-right:6px}
 .skill-comparison :is(td,th){padding:9px 13px;white-space:nowrap;text-align:right}
