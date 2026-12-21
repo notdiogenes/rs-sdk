@@ -67,12 +67,14 @@ test('shared catalog and custom prerequisites move once, preserving saved and qu
     expect(rows[1]).toMatchObject({state:'Planned',percent:'66.7%'});
     expect(rows[2].lines[0].label).toContain('Herblore');
     const queued = queueChildren(data,second,planCatalog.find(m => m.id === second.task),[]);
-    expect(queued.map(c => c.title)).toEqual(['Death Plateau']);
+    expect(queued[0]?.title).toBe('Death Plateau');
+    expect(queued.at(-1)).toMatchObject({title:'Report Godric’s rescue to Dunstan',status:'Planned'});
     const history = {0:{rows:[{title:'Druidic Ritual'},{title:'Agility 15'}]}};
     const restored = planMilestones({catalog:planCatalog,plan:{steps:[first,second],index:1,history}},{},() => 'Herblore 30');
     expect(restored.map(r => r.percent)).toEqual(['100%','100%','100%',undefined]);
     expect(restored[2].children.map((c:{title:string}) => c.title)).toEqual(['Herblore 30']);
-    expect(restored[3].children.map((c:{title:string}) => c.title)).toEqual(['Death Plateau']);
+    expect(restored[3].children[0].title).toBe('Death Plateau');
+    expect(restored[3].children.at(-1).status).toBe('Planned');
     expect(sharedPrerequisites({catalog:planCatalog,plan:{steps:[first]}}).size).toBe(0);
 });
 

@@ -19,6 +19,47 @@ Every selectable activity uses the same [objectives](../control/progression-spec
 | shark-stock-low | depletion | 5 |
 | forever | open | 122 |
 
+## Quest routes
+
+Stage numbers refer to the planned objectives below. The highlighted stage is the next objective after the latest confirmed progress. A gap in the journal stays unconfirmed. The active script action can change while that objective stays the same. Independent parts share one stage. Branches and optional discoveries only receive credit when observed.
+
+| Quest | Stages | Planned objectives |
+| --- | ---: | --- |
+| Lost City | 5 | Start the quest → Find the leprechaun → Defeat the tree spirit → Craft a Dramen staff → Enter Zanaris with the Dramen staff |
+| Heroes’ Quest | 3 | Start the quest → Complete the three guild trials → Return to Achietties at the Heroes’ Guild |
+| Dragon Slayer | 7 | Start the quest → Accept Oziach’s challenge → Recover the three map pieces → Buy the ship → Repair the ship → Recruit Captain Ned → Defeat Elvarg |
+| Sheep Shearer | 2 | Start the quest → Deliver 20 balls of wool to Fred |
+| Romeo & Juliet | 7 | Start the quest → Find Juliet → Deliver Juliet’s message → Consult Father Lawrence → Consult the Apothecary → Deliver the potion to Juliet → Tell Romeo what happened to Juliet |
+| Vampire Slayer | 4 | Start the quest → Speak to Dr Harlow → Get Dr Harlow’s advice → Defeat Count Draynor |
+| Ernest the Chicken | 3 | Start the quest → Learn what happened to Ernest → Return the machine parts to Dr Oddenstein |
+| Goblin Diplomacy | 4 | Start the quest → Show the generals orange armour → Show the generals blue armour → Show the generals the original brown armour |
+| Druidic Ritual | 4 | Start the quest → Learn the ritual from Sanfew → Deliver the enchanted meats → Report back to Kaqemeex |
+| Dwarf Cannon | 9 | Start the quest → Repair the railings → Investigate the watchtower → Report to the Commander → Locate the goblin base → Rescue the dwarf child → Fix the multicannon → Find Nulodion → Return the mould and notes to the Commander |
+| Witch’s House | 5 | Start the quest → Find the magnet → Solve the garden door → Defeat the shapeshifter → Return the ball to the boy |
+| Black Knight’s Fortress | 5 | Start the quest → Infiltrate the fortress → Discover the potion’s weakness → Sabotage the potion → Report to Sir Amik Varze |
+| Doric’s Quest | 2 | Start the quest → Bring the clay and ore to Doric |
+| Cook’s Assistant | 2 | Start the quest → Deliver the cake ingredients to the Cook |
+| The Restless Ghost | 5 | Start the quest → Find Father Urhney → Learn why the ghost cannot rest → Find the missing skull → Return the skull to the ghost’s coffin |
+| Imp Catcher | 2 | Start the quest → Return the four beads to Wizard Mizgog |
+| Rune Mysteries | 6 | Start the quest → Deliver the talisman to Sedridor → Accept the research package → Deliver the package to Aubury → Receive Aubury’s notes → Return the research notes to Sedridor |
+| Witch’s Potion | 3 | Start the quest → Deliver the ingredients to Hetty → Drink from Hetty’s cauldron |
+| Demon Slayer | 4 | Start the quest → Learn about the three keys → Recover Silverlight → Defeat Delrith with Silverlight |
+| The Knight’s Sword | 7 | Start the quest → Ask Reldo about the Imcando dwarves → Gain Thurgo’s trust → Learn about the portrait → Show Thurgo the portrait → Have Thurgo forge the replica → Return the replica sword to the Squire |
+| Pirate’s Treasure | 8 | Start the quest → Join the banana plantation → Conceal the rum → Arrange the shipment → Join Wydin’s store → Deliver the rum to Redbeard Frank → Open the Blue Moon Inn chest → Dig up the pirate’s treasure |
+| Prince Ali Rescue | 6 | Start the quest → Learn Osman’s rescue plan → Deal with the guard → Secure the jail → Free Prince Ali → Return to Hassan |
+| Shield of Arrav | 5 | Start the quest → Join the Phoenix Gang or Black Arm Gang → Search the gang headquarters → Authenticate the shield halves → Claim the reward from King Roald |
+| Plague City | 12 | Start the quest → Receive Alrena’s gas mask → Plan entry with Edmond → Soften the ground → Dig into the sewers → Attach the rope → Open the way into West Ardougne → Question Jethick → Question Milli → Gain clearance from Bravek → Rescue Elena → Report back to Edmond |
+| Biohazard | 11 | Start the quest → Arrange passage with Jerico → Distract the watchtower → Cross the wall → Poison the mourners → Recover the distillator → Return the distillator → Deliver the samples to Guidor → Learn Guidor’s findings → Tell Elena the results → Speak to King Lathas |
+| Underground Pass | 13 | Start the quest → Meet Koftik → Find the underground river → Cross the drawbridge → Discover the journal → Destroy the four orbs → Open the second well → Find the dwarfs → Distract the witch → Imbue the doll with all four elements → Complete the doll → Defeat Iban → Report Iban’s defeat to King Lathas |
+| Regicide | 15 | Start the quest → Receive King Lathas’s commission → Meet the elven scouts → Meet Lord Iorwerth → Meet the tracker → Show the pendant → Find tracks → Consult the tracker → Locate Tyras’s camp → Receive the book → Have the chemist interpret the book → Launch the barrel → Receive Lord Iorwerth’s message → Meet Arianwyn → Return to King Lathas |
+| Death Plateau | 17 | Start the quest → Ask Saba about the sherpa → Find Tenzing’s house → Arrange for spiked boots → Enlist Dunstan’s son → Give Dunstan the certificate → Deliver Tenzing’s supplies → Receive the secret route map → Verify the secret route → Locate the equipment room guard → Approach Harold → Ask Eohric how to win Harold over → Win Harold’s trust → Win the IOU → Discover the combination → Unlock the equipment room → Report to Denulth |
+| Tourist Trap | 17 | Start the quest → Find the suspicious guards → Defeat the Mercenary Captain → Enter the camp → Meet the escaping slave → Trade robes with the slave → Enter the underground mine → Learn what the guard wants → Accept Al Shabim’s assignment → Distract Captain Siad → Make the prototype tip → Make the prototype dart → Earn the Tenti pineapple → Bribe the mine guard → Find Ana → Get Ana out of the camp → Return Ana to Irena |
+| Temple of Ikov | 8 | Start the quest → Enter the chamber of fear → Disable the lever trap → Explore the Ice Cavern → Defeat the Fire Warrior → Cross the lava → Help the Guardians or recover the staff → Deliver the staff or defeat Lucien |
+| Troll Stronghold | 6 | Start the quest → Defeat the Troll Champion → Enter the stronghold → Enter the prison → Free Godric → Report Godric’s rescue to Dunstan |
+| Merlin’s Crystal | 9 | Start the quest → Question Gawain → Speak to Lancelot → Enter the keep → Spare Mordred and hear Morgan’s terms → Learn the binding words → Bind Thrantax → Free Merlin → Report to King Arthur |
+
+## Activity catalog
+
 | Activity | Category | Finish modes | Dependencies | Additional evidence |
 | --- | --- | --- | --- | --- |
 | train-prayer | Combat | level | — | — |

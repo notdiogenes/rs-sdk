@@ -245,3 +245,120 @@ export function questMilestones(component: number, state: string | undefined, ev
     if (complete) rows.push({id:'complete',title:'Quest complete'});
     return rows;
 }
+
+// Plan journal objectives separately from the evidence log. Order here is the
+// script's route, not the order in which the game prints lines. An alternative
+// needs one proof, a collection needs every proof, and optional observations
+// never enter the denominator.
+type Group = { title:string; ids:string[]; mode:'any'|'all' };
+type Route = { finish:string; steps:(string|Group)[]; optional:string[] };
+const any = (title:string,...ids:string[]):Group => ({title,ids,mode:'any'});
+const all = (title:string,...ids:string[]):Group => ({title,ids,mode:'all'});
+const route = (finish:string, steps:(string|Group)[] = [], optional:string[] = []):Route => ({finish,steps,optional});
+
+export const questRoutes:Readonly<Record<number,Route>> = {
+    191: route('Report Godric’s rescue to Dunstan',['champion','stronghold','prison','godric'],['challenge','eadgar']),
+    7332: route('Report to Sir Amik Varze',['disguise','plot','sabotage']),
+    7333: route('Deliver the cake ingredients to the Cook'),
+    7334: route('Defeat Delrith with Silverlight',['prysin','silverlight']),
+    7335: route('Return the research notes to Sedridor',['talisman','package','aubury','notes']),
+    7336: route('Bring the clay and ore to Doric'),
+    7337: route('Return the skull to the ghost’s coffin',['urhney','ghost','skull']),
+    7338: route('Show the generals the original brown armour',['orange','blue'],['generals','brown']),
+    7339: route('Return the machine parts to Dr Oddenstein',['doctor']),
+    7340: route('Return the four beads to Wizard Mizgog'),
+    7341: route('Dig up the pirate’s treasure',['farm','crate','ship','job','frank','chest']),
+    7342: route('Return to Hassan',['osman','guard','jail','prince']),
+    7343: route('Tell Romeo what happened to Juliet',['juliet','message','lawrence','apothecary','potion']),
+    7344: route('Deliver 20 balls of wool to Fred'),
+    7345: route('Claim the reward from King Roald',[
+        any('Join the Phoenix Gang or Black Arm Gang','phoenix','blackarm'),'search','museum',
+    ],['book','baraek','straven','jonny','tramp','katrine']),
+    7346: route('Return the replica sword to the Squire',['reldo','thurgo','picture','deliver','replica']),
+    7347: route('Defeat Count Draynor',['harlow','advice']),
+    7348: route('Drink from Hetty’s cauldron',['delivery']),
+    7351: route('Return the ball to the boy',['magnet','door','monster']),
+    7352: route('Speak to King Lathas',['jerico','birds','wall','mourners','distillator','elena','guidor','result','report']),
+    7355: route('Report back to Kaqemeex',['sanfew','ritual']),
+    7356: route('Return the mould and notes to the Commander',[
+        'railings','tower','remains','base','child','repair','nulodion',
+    ]),
+    7363: route('Return to Achietties at the Heroes’ Guild',[
+        all('Complete the three guild trials','bird','eel','armband'),
+    ],['priest','gerrant','katrine','straven','password','charlie','hartigen','grip']),
+    7367: route('Enter Zanaris with the Dramen staff',['leprechaun','spirit','staff']),
+    7368: route('Report to King Arthur',['gawain','lancelot','keep','morgan','words','spirit','merlin']),
+    7372: route('Report back to Edmond',[
+        'mask','edmond','garden','tunnel','grill','west','jethick','milli','bravek','elena',
+    ]),
+    7378: route('Deliver the staff or defeat Lucien',[
+        'fear','lever','ice','warrior','lava',any('Help the Guardians or recover the staff','guardians','staff'),
+    ]),
+    7379: route('Return Ana to Irena',[
+        'guards','captain','camp','slave','trade','mine','guard','plans','siad','tip','dart','pineapple','bribe','ana','escape',
+    ],['locks']),
+    7383: route('Defeat Elvarg',[
+        'oziach',all('Recover the three map pieces','maze','mine','wormbrain'),'ship','repairs','ned',
+    ],['oracle','shield','passage']),
+    8438: route('Report to Denulth',[
+        'saba','tenzing','dunstan','certificate','proof','delivery','map','route',
+        'eohric','harold','advice','drink','iou','combination','door',
+    ],['boots']),
+    8576: route('Return to King Lathas',[
+        'lathas','scouts','lord','tracker','trust','tracks','follow','camp','book','chemist','launch','letter','truth',
+    ],['courier']),
+    9927: route('Report Iban’s defeat to King Lathas',[
+        'koftik','river','bridge','journal','orbs','well','dwarfs','witch',
+        all('Imbue the doll with all four elements','flesh','blood','shadow','conscience'),'doll','iban',
+    ]),
+};
+
+type StageState = 'Completed' | 'Current' | 'Planned' | 'Unconfirmed';
+export type QuestStage = {
+    id:string; title:string; state:StageState; detail?:string; number?:number;
+    parts?:{id:string;title:string;done:boolean}[];
+};
+
+export function questStages(component:number, state:string | undefined, evidence?:QuestEvidence) {
+    const verified = questMilestones(component,state,evidence);
+    const proof = new Map(verified.map(row => [row.id,row.title]));
+    const route = questRoutes[component];
+    const journal = journals[component];
+    const confirmed = verified.map(row => ({...row,state:'Completed' as const}));
+    if (!route || !journal || proof.has('complete')) return {rows:confirmed as QuestStage[]};
+    const labels = new Map(journal.markers.map(([id,title]) => [id,title]));
+    const steps = ['started',...route.steps,'complete'];
+    const rows:QuestStage[] = steps.map((step,i) => {
+        const single = typeof step === 'string';
+        const ids = single ? [step] : step.ids;
+        const count = ids.filter(id => proof.has(id)).length;
+        const many = !single && step.mode === 'all';
+        const done = many ? count === ids.length : count > 0;
+        const id = single ? step : ids.join('+');
+        const title = !single ? step.title : step === 'started' ? 'Start the quest' :
+            step === 'complete' ? route.finish : labels.get(step)!;
+        const parts = many ? ids.map(key => ({id:key,title:labels.get(key)!,done:proof.has(key)})) : undefined;
+        return {id,title:single && done ? proof.get(id)! : title,number:i+1,parts,
+            detail:many ? count + ' / ' + ids.length + ' confirmed' : undefined,
+            state:done ? 'Completed' : 'Planned'};
+    });
+    // A later page may omit earlier lines. Never mark these 100%, and never
+    // tell the user that those steps are still ahead of the bot.
+    let index = 0;
+    for (const [i,row] of rows.entries()) {
+        if (row.state === 'Completed') index = i+1;
+        else if (row.parts?.some(p => p.done)) index = i;
+    }
+    for (const row of rows.slice(0,index)) if (row.state !== 'Completed') row.state = 'Unconfirmed';
+    const total = rows.length;
+    const current = proof.has('started') ? rows[index] : undefined;
+    if (current) current.state = 'Current';
+    const summary = current ? 'Stage ' + current.number + ' of ' + total + ' · ' + current.title :
+        total + ' planned stages';
+    // Keep observed side objectives and the actual branch label without
+    // requiring either a skipped detour or both sides of a decision.
+    const extra = confirmed.filter(row => route.optional.includes(row.id) ||
+        route.steps.some(step => typeof step !== 'string' && step.mode === 'any' && step.ids.includes(row.id)));
+    rows.splice(index,0,...extra);
+    return {rows,current,total,summary};
+}

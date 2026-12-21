@@ -1,4 +1,4 @@
-import { questMilestones } from './quest-progress';
+import { questMilestones, questStages } from './quest-progress';
 import { skillXpForLevel } from '../sdk/production';
 import { supplyFinishRules } from './dashboard-supply-finish';
 
@@ -85,9 +85,10 @@ export function progressLines(data, index, bank, conditionLabel) {
         }
         const label = { 'not-started':'Not started', 'in-progress':'In progress', complete:'Complete' }[status] || 'Awaiting journal';
         const milestones = questMilestones(meta.journal,status,plan.questEvidence).map(entry => entry.title);
+        const route = questStages(meta.journal,status,plan.questEvidence);
         const detail = [required.size && observed && completed.size + '/' + required.size + ' prerequisites met',
-            milestones.length && 'Verified · ' + milestones.at(-1)].filter(Boolean).join(' · ');
-        const text = milestones.length ? milestones.length + ' milestone' + (milestones.length === 1 ? '' : 's') : '';
+            route.summary || milestones.length && 'Verified · ' + milestones.at(-1)].filter(Boolean).join(' · ');
+        const text = route.summary ? '' : milestones.length ? milestones.length + ' milestone' + (milestones.length === 1 ? '' : 's') : '';
         add('Quest · ' + label, [label, text || detail].filter(Boolean).join(' · '), null, null,
             [text, detail].filter(Boolean).join(' · '));
         if (current) lines.at(-1).milestones = milestones;

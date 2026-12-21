@@ -347,7 +347,15 @@ import { createLocationResolver } from '../sdk/location-resolver';
     function stageChild(child,view,path) {
         const li = node('li', '', 'child-row');
         const body = node('span', '', 'child-title');
+        if (child.stageNumber) {
+            li.dataset.stageNumber = String(child.stageNumber);
+            if (child.currentStage) li.setAttribute('aria-current','step');
+            if (child.status === 'Planned') li.classList.add('stage-future');
+        }
         body.append(node('strong', child.title));
+        if (child.currentStage && child.stageNumber)
+            body.append(node('small', 'Stage ' + child.stageNumber + ' of ' + child.stageCount, 'stage-position'));
+        if (child.status && child.detail) body.append(node('small', child.detail, 'stage-position'));
         li.append(stageIcon(child.image), body);
         if (child.status) {
             const done = child.status === 'Complete';
@@ -363,10 +371,21 @@ import { createLocationResolver } from '../sdk/location-resolver';
             list.setAttribute('aria-label', child.title);
             for (const item of child.children) list.append(stageChild(item,view,path + '/' + (item.key || item.title)));
             li.classList.add('has-children');
-            if (child.children.length > 2) {
+            if (child.stageSummary || child.children.length > 2) {
                 const details = node('details', '', 'child-details');
                 details.open = view.open.has(path);
-                details.append(node('summary', child.children.length + ' milestones'),list);
+                const summary = node('summary', child.stageSummary || child.children.length + ' milestones');
+                if (child.stageCount) {
+                    const track = node('span', '', 'stage-track');
+                    track.setAttribute('aria-hidden','true');
+                    for (const stage of child.children) {
+                        if (!stage.stageNumber) continue;
+                        track.append(node('i','',stage.currentStage ? 'current' :
+                            stage.state === 'Completed' ? 'verified' : 'pending'));
+                    }
+                    summary.append(track);
+                }
+                details.append(summary,list);
                 details.ontoggle = () => {
                     if (!details.isConnected) return;
                     if (details.open) view.open.add(path);
@@ -531,7 +550,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 const { bank } = reading;
                 const rules = JSON.parse(controlsScript.dataset.magicRules);
                 const shared = sharedPrerequisites(data, rules);
-                const stages = planMilestones(data, {...reading,rules}, conditionLabel, shared);
+                const phase = card.querySelector('.last-activity[data-live-phase] strong')?.textContent;
+                const stages = planMilestones(data, {...reading,rules,phase}, conditionLabel, shared);
                 const queued = [];
                 for (const [i, step] of upcoming.entries()) {
                     const meta = catalog.get(step.task);

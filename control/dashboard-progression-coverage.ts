@@ -1,25 +1,29 @@
 import { activity, activityIds, planCatalog } from './dashboard-task-catalog';
 import { dependencies, measures, identity, routeTasks } from './progression-spec';
-import { journals } from './quest-progress';
+import { journals, questStages } from './quest-progress';
 
 export const journalPath = (source:string) =>
     'server/content/scripts/quests/quest_' + source + '/scripts/' + source + '_journal.rs2';
 
 export async function coverage() {
-    const rows:string[] = [], modes = planCatalog.flatMap(meta => meta.finishModes);
+    const rows:string[] = [], routes:string[] = [], modes = planCatalog.flatMap(meta => meta.finishModes);
     let quests = 0, readers = 0, markers = 0;
     for (const id of activityIds) {
         const meta = activity(id), plan = planCatalog.find(m => m.id === id);
         const details:string[] = [];
         if (meta.category === 'Quests') {
             const journal = meta.journal && journals[meta.journal];
-            if (!journal) throw Error('Missing journal for ' + id);
+            if (!meta.journal || !journal) throw Error('Missing journal for ' + id);
             const script = await Bun.file(import.meta.dir + '/tasks/' + meta.script).text();
             const reader = /\b(?:journalText|toolkitJournal)\(/.test(script);
             const delegate = script.match(/import\s*\{([^{}]*\bphase\b[^{}]*)\}\s*from\s*'(.+?)'/);
             if (!script.includes('questPhase(') && !(delegate && script.includes('phase(') &&
                 (await Bun.file(import.meta.dir + '/tasks/quests/' + delegate[2] + '.ts').text()).includes('questPhase(')))
                 throw Error('Missing phase reporter for ' + id);
+            const route = questStages(meta.journal, 'not-started');
+            if (!route.total) throw Error('Missing quest route for ' + id);
+            routes.push('| ' + meta.label + ' | ' + route.total + ' | ' +
+                route.rows.map(r => r.title).join(' → ') + ' |');
             quests++;
             markers += journal.markers.length;
             if (reader) readers++;
@@ -46,6 +50,12 @@ export async function coverage() {
         'The [coverage test](../control/dashboard-progression.test.ts) checks the catalog and source mappings, not a live playthrough of every route.','',
         '| Finish | Measurement | Activities |','| --- | --- | ---: |',
         ...Object.entries(measures).map(([mode,kind]) => '| ' + mode + ' | ' + kind + ' | ' + modes.filter(m => m === mode).length + ' |'),'',
+        '## Quest routes','',
+        'Stage numbers refer to the planned objectives below. The highlighted stage is the next objective after the latest confirmed progress. ' +
+        'A gap in the journal stays unconfirmed. The active script action can change while that objective stays the same. ' +
+        'Independent parts share one stage. Branches and optional discoveries only receive credit when observed.','',
+        '| Quest | Stages | Planned objectives |','| --- | ---: | --- |',...routes,'',
+        '## Activity catalog','',
         '| Activity | Category | Finish modes | Dependencies | Additional evidence |','| --- | --- | --- | --- | --- |',...rows,'',
     ].join('\n');
 }

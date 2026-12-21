@@ -232,6 +232,15 @@ const checks = `
     check(checkpoint && !checkpoint.open, 'Collapse longer milestone lists');
     checkpoint.querySelector('summary').click();
     check(checkpoint.open && document.body.scrollWidth<=innerWidth, 'Nested queue overflow');
+    const currentStage = checkpoint.querySelector('[aria-current="step"]');
+    check(currentStage?.textContent.includes('Verify the secret route') &&
+        currentStage.textContent.includes('Blocked') && checkpoint.querySelectorAll('.stage-track .current').length === 1,
+        'Current objective and stage position');
+    check(checkpoint.querySelector('.stage-future') && checkpoint.textContent.includes('Report to DenulthPlanned'),
+        'Next steps include the final hand-in');
+    const planned = children.querySelector('ul[aria-label="Troll Stronghold"]');
+    check(planned.querySelectorAll('.stage-future').length === 6 && !planned.querySelector('[aria-current]'),
+        'A future quest shows its whole route');
     more.click();
     check(rows().length > 4, 'Full forecast');
     rows()[0].click();

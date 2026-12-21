@@ -195,7 +195,8 @@ test('shared quests keep recursive supply paths, retry safely and retain proof a
     data.plan.status = 'running';
     feed({kind:'milestone',name:'requirement-source-outcome',need:'3 × Coins',goal:source.goal,remaining:0});
     feed({kind:'milestone',name:'requirement-satisfied',goal:source.goal});
-    expect(rows()[0].children[0]).toMatchObject({status:'Running',children:[]});
+    expect(rows()[0].children[0]).toMatchObject({status:'Running',stageCount:4});
+    expect(rows()[0].children[0].children.every((c:{status:string}) => c.status === 'Planned')).toBe(true);
     feed({kind:'milestone',name:'production-prerequisite-confirmed',task:quest.task});
     expect(rows()[0]).toMatchObject({percent:'100%',children:[{percent:'100%',children:[{percent:'100%'},{percent:'100%'}]}]});
     expect(JSON.stringify(rows())).not.toContain('No longer required');

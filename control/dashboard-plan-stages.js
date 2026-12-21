@@ -1,6 +1,6 @@
 import { skillXpForLevel } from '../sdk/production';
 import { dependencies, identity, measures, objectives, unlocks } from './progression-spec';
-import { questMilestones } from './quest-progress';
+import { questMilestones, questStages } from './quest-progress';
 import { progressLines } from './dashboard-progress';
 
 const fmt = n => n.toLocaleString('en-US');
@@ -44,7 +44,7 @@ export function sharedPrerequisites(data, rules) {
     return shared;
 }
 
-function context(data,shared) {
+function context(data,shared,phase) {
     const {plan,observed,catalog} = data;
     const byId = new Map(catalog.map(meta => [meta.id,meta]));
     const saved = Object.values(plan.history || {}).flatMap(h => flatten(h?.rows));
@@ -65,7 +65,8 @@ function context(data,shared) {
         const confirmed = verified.has(key) || verified.has(image + ':' + title) || verified.has(':' + title);
         const working = current && (active.some(r => r.task ? r.task === rule.task : r.title === title) ||
             work && (quest ? work.task === rule.task : identity(work.finish) === key));
-        const status = working && statusOf(plan);
+        const ownQuest = quest && current && !work && plan.steps[plan.index]?.task === rule.task;
+        const status = (working || ownQuest) && statusOf(plan);
         if (!quest) {
             const xp = observed?.experience?.[rule.skill], level = observed?.levels?.[rule.skill];
             const target = skillXpForLevel(rule.level);
@@ -77,11 +78,26 @@ function context(data,shared) {
         const journal = meta?.journal;
         const state = observed?.quests?.[journal];
         const done = confirmed || state === 'complete' || plan.questEvidence?.[journal]?.includes('complete');
-        const checkpoints = questMilestones(journal,done ? 'complete' : state,plan.questEvidence);
-        const children = checkpoints.map(c => ({...completed(c.title,'Quests'),key:key + ':' + c.id}));
-        const underway = checkpoints.length || saved.some(row => row.task === rule.task && row.state === 'In progress');
+        const route = questStages(journal,done ? 'complete' : state,plan.questEvidence);
+        const children = route.rows.map(c => {
+            const id = key + ':' + c.id;
+            const currentStage = c.state === 'Current' ||
+                c.id === 'started' && state === 'not-started' && running(status) && !route.current;
+            const stage = c.state === 'Completed' ? completed(c.title,'Quests') : {
+                title:c.title,image:'Quests',status:currentStage && running(status) ? status : c.state,
+                detail:[c.detail,currentStage && status === 'Running' && phase !== c.title && phase]
+                    .filter(Boolean).join(' · '),currentStage,
+            };
+            const parts = c.parts?.map(part => ({key:id + ':' + part.id,...(part.done ?
+                completed(part.title,'Quests') : {title:part.title,image:'Quests',
+                    status:c.state === 'Unconfirmed' ? 'Unconfirmed' : currentStage ? 'Pending' : 'Planned'})}));
+            return {...stage,key:id,children:parts,stageNumber:c.number,stageCount:route.total};
+        });
+        const underway = route.current || saved.some(row => row.task === rule.task && row.state === 'In progress');
         const fallback = underway ? 'In progress' : state === 'not-started' ? 'Planned' : 'No reading';
-        return {key,children,...(done ? completed(title,'Quests') : {title,image:'Quests',status:status || fallback})};
+        return {key,children,...(done ? completed(title,'Quests') : {title,image:'Quests',status:status || fallback,
+            stageSummary:children[0]?.currentStage ? 'Stage 1 of ' + route.total + ' · Start the quest' : route.summary,
+            stageCount:route.total})};
     }
     function childrenFor(spec,current) {
         return dependencies(spec.requires,catalog).filter(rule => !shared.has(identity(rule)))
@@ -95,7 +111,7 @@ function promote(row,key,title,image,children,waived) {
     const state = row.state || (running(status) ? status : waived ? 'No longer required' : status === 'In progress' ? status : 'Planned');
     const detail = state === 'No longer required' ? 'Supplies available' :
         row.detail || (status && status !== state ? status : undefined);
-    return {...rest,key,title,image,children,state,detail};
+    return {...rest,key,title,image,children,state,detail:status === 'No reading' ? status : row.stageSummary || detail};
 }
 
 function intermediate(spec,ctx,current) {
@@ -113,6 +129,9 @@ function intermediate(spec,ctx,current) {
         goal(spec.title,spec.image,value,total,'quests complete');
     row.status = [...quests,...children].find(c => running(c.status))?.status ||
         (quests.some(q => q.status === 'In progress') ? 'In progress' : undefined);
+    const quest = quests.find(q => running(q.status) && q.stageSummary) ||
+        quests.find(q => q.status === 'In progress' && q.stageSummary);
+    if (quest && (!spec.waived || running(quest.status))) row.detail = quest.title + ' · ' + quest.stageSummary;
     return promote(row,spec.key,spec.title,spec.image,children,spec.waived);
 }
 
@@ -152,7 +171,7 @@ export function planMilestones(data,reading = {},conditionLabel = rule => rule.t
     shared = sharedPrerequisites(data,reading.rules)) {
     const {plan,catalog} = data;
     if (!plan) return [];
-    const ctx = context(data,shared), rows = [];
+    const ctx = context(data,shared,reading.phase), rows = [];
     const status = statusOf(plan);
     for (const [index,step] of plan.steps.entries()) {
         const meta = ctx.byId.get(step.task);

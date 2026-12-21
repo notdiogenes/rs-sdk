@@ -1269,6 +1269,14 @@ body:has(#item-desk[open]){overflow:hidden}
 .desk-inspector .plan-next.leaf{cursor:default;box-sizing:border-box}
 .child-details{flex:0 0 100%;min-width:0}
 .child-details>summary{color:var(--gold);cursor:pointer;margin-left:33px}
+.child-details>summary{line-height:1.45;overflow-wrap:anywhere}
+.stage-track{display:flex;gap:3px;margin:6px 0 3px}
+.stage-track i{height:3px;flex:1;border-radius:2px;background:#465350}
+.stage-track .verified{background:#88c0b3}
+.stage-track .current{background:var(--gold)}
+.child-row[aria-current=step]{background:#302e23;box-shadow:inset 2px 0 var(--gold)}
+.child-row.stage-future :is(.child-title strong,.badge-state){color:var(--muted)}
+.stage-position{display:block;color:var(--gold);font-size:11px;margin-top:3px}
 .child-details>.breakdown{margin:6px 0 0;padding-left:32px}
 .child-details .child-title{overflow-wrap:anywhere}
 .child-row.has-children{flex-wrap:wrap}

@@ -8,7 +8,7 @@ import { planCatalog } from './dashboard-task-catalog';
 import { planMilestones, queueChildren } from './dashboard-plan-stages';
 import { progressLines } from './dashboard-progress';
 import { measures, routeTasks } from './progression-spec';
-import { journalEvidence, journals, normalizeJournal, questMilestones } from './quest-progress';
+import { journalEvidence, journals, normalizeJournal, questMilestones, questRoutes, questStages } from './quest-progress';
 
 test('catalog audit stays current and every offered finish renders in each plan state', async () => {
     expect(await coverage()).toBe(await Bun.file(import.meta.dir + '/../docs/fleet-progression-coverage.md').text());
@@ -86,4 +86,63 @@ test('old reads migrate once and survive eviction, failures, duplicate reports a
         expect(log.history.quests('A Nomad')).toEqual({});
         log.close();
     } finally { rmSync(dir,{recursive:true,force:true}); }
+});
+
+test('every quest previews its route, advances one objective at a time and closes only with game proof', () => {
+    expect(Object.keys(questRoutes).sort()).toEqual(Object.keys(journals).sort());
+    for (const [id,route] of Object.entries(questRoutes)) {
+        const journal = journals[+id]!;
+        const ids = route.steps.flatMap(step => typeof step === 'string' ? [step] : step.ids);
+        expect([...ids,...route.optional].sort()).toEqual(journal.markers.map(m => m[0]).sort());
+        const preview = questStages(+id,'not-started');
+        expect(preview.total).toBe(route.steps.length+2);
+        expect(preview.rows.every(r => r.state === 'Planned' && !!r.title)).toBe(true);
+        const keys = ['started'];
+        for (const [index,step] of [...route.steps,'complete'].entries()) {
+            const reading = questStages(+id,undefined,{[id]:keys});
+            expect(reading.current?.number).toBe(index+2);
+            expect(reading.rows.filter(r => r.state === 'Current')).toHaveLength(1);
+            expect(reading.rows.filter(r => r.state === 'Planned')).toHaveLength(route.steps.length-index);
+            expect(reading.rows.filter(r => r.state === 'Unconfirmed')).toHaveLength(0);
+            keys.push(...(typeof step === 'string' ? [step] : step.mode === 'any' ? step.ids.slice(0,1) : step.ids));
+        }
+        const completed = questStages(+id,undefined,{[id]:keys});
+        expect(completed.rows.every(r => r.state === 'Completed')).toBe(true);
+        expect(completed.current).toBeUndefined();
+    }
+});
+
+test('missing pages, parallel objectives and alternate paths do not create false completion', () => {
+    const missing = questStages(191,'in-progress',{191:['stronghold']});
+    expect(missing.rows.find(r => r.id === 'champion')?.state).toBe('Unconfirmed');
+    expect(missing.current?.title).toBe('Enter the prison');
+    const group = questStages(7383,'in-progress',{7383:['wormbrain','maze']});
+    expect(group.current?.detail).toBe('2 / 3 confirmed');
+    expect(group.current?.parts?.find(p => p.id === 'mine')?.done).toBe(false);
+    for (const path of ['phoenix','blackarm']) {
+        const branch = questStages(7345,'in-progress',{7345:[path]});
+        expect(branch.current?.id).toBe('search');
+        expect(branch.rows.filter(r => r.state === 'Planned').map(r => r.id)).toEqual(['museum','complete']);
+    }
+});
+
+test('A Vagrant shows the prison objective and future hand-in after reload, pause or a block', () => {
+    const steps = [{task:'train-magic',finish:{type:'level',skill:'Magic',level:99}}];
+    const history = {0:{rows:[{task:'troll-stronghold',title:'Troll Stronghold',state:'Running'}]}};
+    const questEvidence = {8438:['complete'],191:['started','champion','stronghold']};
+    for (const status of ['running','blocked','paused']) {
+        const plan = JSON.parse(JSON.stringify({status,steps,index:0,history,questEvidence}));
+        const phase = 'Get the prison key from a Troll General';
+        const rows = planMilestones({plan,catalog:planCatalog},{rules:{rate:25,members:true},phase});
+        const law = rows.find(r => r.key === 'law-quests')!;
+        expect(law.percent).toBe('50.0%');
+        expect(law.detail).toContain('Stage 4 of 6 · Enter the prison');
+        const troll = law.children.at(-1);
+        expect(troll.children.slice(0,3).map((c:{percent:string}) => c.percent)).toEqual(['100%','100%','100%']);
+        expect(troll.children[3].status.toLowerCase()).toBe(status);
+        expect(troll.children[3].detail).toBe(status === 'running' ? phase : '');
+        expect(troll.children.slice(-2)).toMatchObject([
+            {title:'Free Godric',status:'Planned'},{title:'Report Godric’s rescue to Dunstan',status:'Planned'},
+        ]);
+    }
 });
