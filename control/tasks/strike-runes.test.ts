@@ -1,5 +1,5 @@
 import { afterEach, expect, mock, spyOn, test } from 'bun:test';
-import { camelotDemand, needsCamelotRestock, nextMagicStep, strikesLeft } from '../../sdk/magic-training';
+import { camelotDemand, needsCamelotRestock, nextMagicStep, strikesLeft, windStrikeCasts, windStrikeCosts, windStrikeDemand } from '../../sdk/magic-training';
 import { skillXpForLevel } from '../../sdk/production';
 import { nextStrikeStep } from '../../sdk/strike-runes';
 import type { BankItem, BotWorldState, InventoryItem } from '../../sdk/types';
@@ -14,6 +14,7 @@ import * as quest from './quests/rune-mysteries';
 import * as shops from './shop-supply';
 import * as shared from './quests/shared';
 import { createSupplyResolver } from './supply-requirements';
+import { trainAdditionalSkill } from './training-supplies';
 
 afterEach(() => mock.restore());
 
@@ -139,7 +140,7 @@ test('Goblin replacement hands off to Air crafting without starting the complete
     expect(state.inventory).toEqual(expect.arrayContaining([stack(556), stack(558)]));
 });
 
-test('a 40-fight Wizard hunt collects partial Mind drops, keeps hunting and reuses the talisman', async () => {
+test('a 40-fight Wizard hunt collects partial Mind drops, credits them toward the forecast and reuses the talisman', async () => {
     const { ctx, state, resolver } = setup(2);
     state.skills.push({ name: 'Magic', level: 1, baseLevel: 1, experience: 0 });
     state.bank.items = [stack(556, 3), stack(1436, 6)];
@@ -168,25 +169,28 @@ test('a 40-fight Wizard hunt collects partial Mind drops, keeps hunting and reus
             return { success: true };
         },
     });
+    const loads: number[] = [];
     const altar = spyOn(craft, 'craftRuneBatch').mockImplementation(async (_, kind) => {
         expect(state.bank.isOpen).toBeFalse();
         expect(kind).toBe('mind');
-        expect(state.inventory).toEqual([stack(1448), stack(1436, 3)]);
-        state.inventory = [stack(1448), stack(558, 3)];
+        const amount = state.inventory.find(i => i.id === 1436)!.count;
+        loads.push(amount);
+        expect(state.inventory).toEqual([stack(1448), stack(1436, amount)]);
+        state.inventory = [stack(1448), stack(558, amount)];
     });
-    await resolver.ensureStrikeRunes(40);
+    // Three strikes reach level 5 on the 25x world; credit the one Wizard drop.
+    await resolver.ensureStrikeRunes(5);
     expect(attacks).toBe(40);
     expect(taken).toEqual([558, 1448]);
-    expect(state.inventory).toEqual(expect.arrayContaining([stack(556, 3), stack(558), stack(1448)]));
-    // Use the loose runes first, then craft from the talisman without another hunt.
-    state.inventory = state.inventory.filter(i => i.id !== 558);
-    await resolver.ensureStrikeRunes(40);
-    expect(state.inventory).toEqual(expect.arrayContaining([stack(556, 3), stack(558, 3)]));
-    expect(state.bank.items).toEqual([stack(1436, 3)]);
-    // Bank the reusable tool and spend the Mind stack before the next request.
+    expect(loads).toEqual([2]);
+    expect(state.inventory).toEqual(expect.arrayContaining([stack(556, 3), stack(558, 3), stack(1448)]));
+    // Spend the Mind stack and bank the reusable talisman before restocking.
     state.inventory = [stack(556, 3)];
     state.bank.items.push(stack(1448));
-    await resolver.ensureStrikeRunes();
+    await resolver.ensureStrikeRunes(5);
+    expect(loads).toEqual([2, 3]);
+    expect(state.inventory).toEqual(expect.arrayContaining([stack(556, 3), stack(558, 3)]));
+    expect(state.bank.items).toEqual([stack(1436)]);
     expect(altar).toHaveBeenCalledTimes(2);
     expect(go).toHaveBeenCalledTimes(1);
 });
@@ -335,7 +339,7 @@ test('Camelot uses a wielded Air staff, buys nothing and respects the base Magic
     const { state } = magicFixture(44);
     state.skills.find(s => s.name === 'Magic')!.level = 45;
     state.equipment = [stack(1381)] as unknown as BotWorldState['equipment'];
-    state.inventory = [stack(563), stack(556), stack(558)];
+    state.inventory = [stack(563), stack(556), stack(558, windStrikeCasts(state, 46))];
     expect(nextMagicStep(state, 46)).toEqual({ kind: 'ready' });
     state.skills.find(s => s.name === 'Magic')!.baseLevel = 45;
     expect(nextMagicStep(state, 46)).toEqual({ kind: 'teleport', spell: 'camelot' });
@@ -420,7 +424,7 @@ test('non-members training excludes Camelot and its Law unlock even for long goa
         state.bank.items = [stack(556, 5), stack(563), stack(555)];
         expect(nextMagicStep(state, 99)).toEqual({ kind: 'teleport', spell: 'falador' });
         state.bank.items = [stack(556, 5)];
-        expect(nextMagicStep(state, 99)).toEqual({ kind: 'drops', target: 'mind-talisman' });
+        expect(nextMagicStep(state, 99, new Set([1381]))).toEqual({ kind: 'drops', target: 'mind-talisman' });
     } finally {
         if (previous === undefined) delete process.env.NODE_MEMBERS;
         else process.env.NODE_MEMBERS = previous;
@@ -530,4 +534,91 @@ test('a carried Law stack still requires an Air forecast unless equipped or full
     state.inventory.pop();
     state.equipment = [stack(1381)] as unknown as BotWorldState['equipment'];
     expect(needsCamelotRestock(state, 99)).toBeFalse();
+});
+
+test('A Vagrant at Magic 38 and Runecraft 30 forecasts both shortages through Camelot, not one pair', async () => {
+    const { state, resolver } = magicFixture(38, 30);
+    state.skills.find(s => s.name === 'Magic')!.experience = 14037;
+    state.inventory = [stack(556)];
+    state.bank.items = [stack(1438), stack(1448), stack(1436, 100)];
+    const demand = windStrikeDemand(state, 99);
+    expect(demand).toMatchObject({ casts: 64, airInputs: 21, mind: { inputs: 22 }, target: 43, buy: false });
+    expect(nextMagicStep(state, 99)).toEqual({ kind: 'craft', rune: 'mind', essence: 22 });
+    const loads: [string, number][] = [];
+    const mine = spyOn(mining, 'mineResources');
+    const shop = spyOn(shops, 'buyShopSupply');
+    spyOn(craft, 'craftRuneBatch').mockImplementation(async (_, kind) => {
+        expect(state.bank.isOpen).toBeFalse();
+        const amount = state.inventory.find(i => i.id === 1436)!.count;
+        loads.push([kind, amount]);
+        state.inventory = [stack(kind === 'mind' ? 1448 : 1438), stack(kind === 'mind' ? 558 : 556, amount * 3)];
+    });
+    await resolver.ensureStrikeRunes(99);
+    expect(loads).toEqual([['mind', 22], ['air', 21]]);
+    expect(mine).not.toHaveBeenCalled();
+    expect(shop).not.toHaveBeenCalled();
+    expect(state.inventory.find(i => i.id === 558)?.count).toBe(64);
+    expect(state.bank.items.find(i => i.id === 558)?.count).toBe(2);
+    expect(state.inventory.find(i => i.id === 556)?.count).toBe(64);
+    expect(state.bank.items.find(i => i.id === 1436)?.count).toBe(57);
+});
+
+test('Wind Strike mines the combined raw-material stock and limits each altar load independently', () => {
+    const { state } = magicFixture(35, 2);
+    state.bank.items = [stack(1438), stack(1448), stack(1436, 4)];
+    state.inventory = [stack(556, 3), stack(558, 1)];
+    const rejected = new Set([1381]);
+    const demand = windStrikeDemand(state, 45, rejected);
+    expect(demand.target).toBe(demand.air.inputs + demand.mind.inputs);
+    expect(demand.target).toBeGreaterThan(54);
+    expect(nextMagicStep(state, 45, rejected)).toEqual({ kind: 'mine', target: demand.target });
+    state.bank.items.find(i => i.id === 1436)!.count = demand.target;
+    expect(nextMagicStep(state, 45, rejected)).toEqual({ kind: 'craft', rune: 'mind', essence: 27 });
+});
+
+test('Wind Strike compares acquisition with crafting, and a wielded Air staff requires only Mind runes', async () => {
+    const { ctx, state, resolver } = magicFixture(35, 2);
+    state.bank.items = [stack(995, 1500), stack(1438), stack(1448), stack(1436, 500)];
+    expect(nextMagicStep(state, 45)).toEqual({ kind: 'buy-staff', price: 1500 });
+    state.bank.items.push(stack(1381));
+    expect(nextMagicStep(state, 45)).toEqual({ kind: 'equip-staff', id: 1381 });
+    const casts = windStrikeCasts(state, 45);
+    state.bank.items.push(stack(558, casts));
+    Object.assign(ctx.bot, { equipItem: async (item: InventoryItem) => {
+        state.inventory = state.inventory.filter(i => i.id !== item.id);
+        state.equipment = [item] as unknown as BotWorldState['equipment'];
+        return { success: true };
+    } });
+    await resolver.ensureStrikeRunes(45);
+    expect(windStrikeCosts(state)).toEqual([{ obj: 558, count: 1 }]);
+    expect(state.inventory).toContainEqual(stack(558, casts));
+    expect(state.inventory.some(i => i.id === 556)).toBeFalse();
+    expect(nextMagicStep({ ...state, bank: { ...state.bank, isOpen: true } }, 45)).toEqual({ kind: 'ready' });
+});
+
+test('Wind Strike casts repeatedly with a wielded Air staff and no Air rune inventory', async () => {
+    const { ctx, state, open } = magicFixture(38, 30);
+    const magic = state.skills.find(s => s.name === 'Magic')!;
+    magic.experience = skillXpForLevel(39) - 275;
+    state.bank.isOpen = false;
+    state.bank.items = [stack(558, 2)];
+    state.equipment = [stack(1381)] as unknown as BotWorldState['equipment'];
+    state.nearbyNpcs = [{ id: 41, index: 1, hp: 3, reachable: true, inCombat: false, distance: 1 }] as BotWorldState['nearbyNpcs'];
+    spyOn(shared, 'travel').mockResolvedValue(undefined);
+    let casts = 0;
+    Object.assign(ctx.bot, {
+        dismissBlockingUI: async () => {},
+        castSpell: async () => {
+            expect(state.inventory.some(i => i.id === 556)).toBeFalse();
+            const i = state.inventory.findIndex(i => i.id === 558);
+            expect(i).toBeGreaterThanOrEqual(0);
+            if (--state.inventory[i]!.count === 0) state.inventory.splice(i, 1);
+            magic.experience += 138;
+            if (++casts === 2) magic.level = magic.baseLevel = 39;
+            return { success: true };
+        },
+    });
+    await trainAdditionalSkill(ctx, 'Magic', 39, async () => {}, () => state);
+    expect(casts).toBe(2);
+    expect(open).toHaveBeenCalledTimes(1);
 });

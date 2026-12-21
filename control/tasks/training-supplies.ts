@@ -2,7 +2,7 @@ import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import { itemCount } from '../../sdk/item-requirements';
 import type { ScriptContext } from '../../sdk/runner';
-import { needsCamelotRestock, castCost, eligibleTeleports, stockedTeleport } from '../../sdk/magic-training';
+import { needsCamelotRestock, castCost, eligibleTeleports, stockedTeleport, windStrikeCosts } from '../../sdk/magic-training';
 import { teleportById } from '../../sdk/navgrid/teleports';
 import { Spells } from '../../sdk/spells';
 import { nextGuamStep, slayerTrainer, trainingItems as ids } from '../../sdk/training-supplies';
@@ -131,9 +131,10 @@ export async function trainAdditionalSkill(ctx: ScriptContext, skill: Skill, lev
         await sdk.waitForTicks(4);
     }
     const rejected = new Map<number, number>();
+    const strikeReady = () => windStrikeCosts(current()).every(r => held(r.obj) >= r.count);
     async function magic() {
         const tier = eligibleTeleports(current())[0]?.id;
-        if (!atPen || !held(ids.air) || !held(ids.mind) || tier !== lastTier) {
+        if (!atPen || !strikeReady() || tier !== lastTier) {
             atPen = false;
             const carried = stockedTeleport(current());
             // On resume a handful of carried Laws can conceal a large order.
@@ -144,7 +145,7 @@ export async function trainAdditionalSkill(ctx: ScriptContext, skill: Skill, lev
             if (stat().baseLevel >= level) return;
             if (spell) return teleport(spell);
         }
-        if (!held(ids.air) || !held(ids.mind)) throw new Error('Wind Strike needs air and mind runes.');
+        if (!strikeReady()) throw new Error('Wind Strike needs its remaining runes.');
         if (!atPen) {
             await travel(ctx, 3233, 3297, 0);
             atPen = true;

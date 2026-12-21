@@ -3,7 +3,7 @@ import { itemCount } from './item-requirements';
 import { freeRunes, STAFF_RUNES, RUNE, teleportById } from './navgrid/teleports';
 import { productionPlan, supplyCost } from './supply-planning';
 import { skillXpForLevel } from './production';
-import { nextStrikeStep, runeEssence, runeMysteriesJournal, strikeRunes, type StrikeStep } from './strike-runes';
+import { runeEssence, runeMysteriesJournal, strikeRunes, type StrikeStep } from './strike-runes';
 import type { BotWorldState } from './types';
 
 export const lawTalisman = 1458;
@@ -90,11 +90,67 @@ export function airEssenceForTraining(state: BotWorldState) {
     return Math.max(0, Math.ceil((skillXpForLevel(lawLevel) - xp) / Math.max(1, 5 * rules(state).rate)));
 }
 
+/** Wind Strike is the bridge to the next sustainable training method. Limit
+ * non-Camelot orders to a legal essence-mining stock target (two inputs/cast). */
+export function windStrikeCasts(state: BotWorldState, goal: number) {
+    const level = skillLevel(state, 'Magic');
+    const milestone = rules(state).members && level < 45 ? Math.min(goal, 45) : goal;
+    return Math.max(1, Math.min(50_000, strikesLeft(state, milestone)));
+}
+
+export function windStrikeCosts(state: BotWorldState) {
+    const free = freeRunes(state.equipment?.map(i => i.id));
+    return [{ obj: RUNE.air, count: 1 }, { obj: RUNE.mind, count: 1 }].filter(r => !free.has(r.obj));
+}
+
+/** Forecast both rune deficits at once, crediting held and banked materials.
+ * An inventory-load limit is not a limit on the total stock order. */
+export function windStrikeDemand(state: BotWorldState, goal: number, rejected: ReadonlySet<number> = new Set()) {
+    if (!state.bank.isOpen) throw new Error('Inspect the bank before planning Wind Strike supplies.');
+    const owns = (id: number) => itemCount(state.inventory, id) + itemCount(state.bank.items, id);
+    const casts = windStrikeCasts(state, goal);
+    const rc = skillLevel(state, 'Runecraft');
+    const air = productionPlan(casts, owns(RUNE.air), lawBatch, 1 + Math.floor(rc / strikeRunes.air.multiplier));
+    const mind = productionPlan(casts, owns(RUNE.mind), lawBatch, 1 + Math.floor(rc / strikeRunes.mind.multiplier));
+    const essence = owns(runeEssence);
+    const worn = !windStrikeCosts(state).some(r => r.obj === RUNE.air);
+    const staff = [...STAFF_RUNES].find(([id, runes]) =>
+        runes.includes(RUNE.air) && !rejected.has(id) && owns(id))?.[0];
+    // Mind crafting is gated at level 2, even when a staff supplies Air runes.
+    const bootstrap = mind.inputs > 0 && rc < 2
+        ? Math.max(1, Math.ceil((skillXpForLevel(2) - (state.skills.find(s => s.name === 'Runecraft')?.experience ?? 0))
+            / Math.max(1, 5 * rules(state).rate))) : 0;
+    const extra = productionPlan(air.inputs, Math.max(0, essence - mind.inputs), lawBatch);
+    const craftCost = supplyCost(extra.inputs + air.trips, extra.trips + air.trips);
+    const purchaseCost = supplyCost(1, 1, staffPrice, owns(995), 2);
+    const buy = !worn && !staff && !rejected.has(airStaff) && purchaseCost < craftCost;
+    const airInputs = Math.max(bootstrap, worn || staff || buy ? 0 : air.inputs);
+    return { casts, rc, air, mind, airInputs, bootstrap, essence, worn, staff, buy, craftCost, purchaseCost,
+        target: Math.min(100_000, airInputs + mind.inputs) };
+}
+
+function nextWindStrikeStep(state: BotWorldState, goal: number, rejected?: ReadonlySet<number>): MagicStep {
+    if (!state.bank.isOpen) return { kind: 'inspect' };
+    const owns = (id: number) => itemCount(state.inventory, id) + itemCount(state.bank.items, id);
+    const { rc, mind, airInputs, bootstrap, essence, worn, staff, buy, target } = windStrikeDemand(state, goal, rejected);
+    if (buy) return { kind: 'buy-staff', price: staffPrice };
+    if (!worn && staff) return { kind: 'equip-staff', id: staff };
+    if (!airInputs && !mind.inputs) return { kind: 'ready' };
+    const rune = bootstrap || !mind.inputs ? 'air' : 'mind';
+    const unlocked = state.questJournal?.[runeMysteriesJournal] === 'complete';
+    if (!unlocked && (!essence || (rune === 'air' && !owns(strikeRunes.air.talisman)))) return { kind: 'quest' };
+    if (!owns(strikeRunes[rune].talisman)) return { kind: 'drops', target: rune === 'air' ? 'air-talisman' : 'mind-talisman' };
+    // Mine one combined deficit, then craft inventory-sized loads at each altar.
+    if (essence < target && unlocked) return { kind: 'mine', target };
+    const inputs = rune === 'air' ? (rc < 2 && bootstrap ? bootstrap : airInputs) : mind.inputs;
+    return { kind: 'craft', rune, essence: Math.min(lawBatch, inputs, essence) };
+}
+
 export function nextMagicStep(state: BotWorldState, goal: number, rejected?: ReadonlySet<number>): MagicStep {
     const stocked = stockedTeleport(state, true);
     if (!state.bank.isOpen || eligibleTeleports(state)[0]?.id !== 'camelot') {
         if (stocked) return { kind: 'teleport', spell: stocked.id };
-        return state.bank.isOpen ? nextStrikeStep(state) : { kind: 'inspect' };
+        return nextWindStrikeStep(state, goal, rejected);
     }
     const owns = (id: number) => itemCount(state.inventory, id) + itemCount(state.bank.items, id);
     const { casts, laws, canCraft, unlocked, rc, worn, staff, buy, airInputs, essence, target } =
@@ -104,9 +160,9 @@ export function nextMagicStep(state: BotWorldState, goal: number, rejected?: Rea
         return unlocked ? { kind: 'drops', target: 'air-talisman' } : { kind: 'quest' };
     };
     if (!owns(RUNE.law) && !canCraft) {
-        if (owns(RUNE.air) && owns(RUNE.mind)) return { kind: 'ready' };
         const reclaim = state.questJournal?.[191] === 'complete';
-        if (casts < lawBatch && (rc < lawLevel || !reclaim)) return nextStrikeStep(state);
+        if (casts < lawBatch && (rc < lawLevel || !reclaim)) return nextWindStrikeStep(state, goal, rejected);
+        if (windStrikeCosts(state).every(r => owns(r.obj) >= r.count)) return { kind: 'ready' };
         if (!owns(lawTalisman)) return reclaim ? { kind: 'reclaim-law' } : { kind: 'law-quest' };
         const access = airAccess();
         if (access) return access;
