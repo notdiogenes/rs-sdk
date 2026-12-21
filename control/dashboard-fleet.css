@@ -1279,3 +1279,12 @@ body:has(#item-desk[open]){overflow:hidden}
 .queue-action{text-align:right}
 .queue-action .queue-edit{background:none;color:var(--gold);border:none;font-size:12px;padding:7px 4px}
 .queue-action .queue-edit:hover{text-decoration:underline}
+
+.inspection-body>.plan-action{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:baseline;margin-top:9px;line-height:1.4}
+.plan-action>b,.milestone-status{color:var(--muted);font-size:11px;font-weight:600}
+.plan-action>b{color:var(--gold);text-transform:uppercase;letter-spacing:.06em}
+.plan-action>small{grid-column:2}
+.milestone-status{display:inline-block;margin-left:7px}
+[data-milestone="Completed"] .step-goal b,[data-milestone="Completed"]>span:nth-child(2)>strong,.child-row .step-goal:has(progress[value="1"][max="1"]) b{color:#99d2b9}
+[data-milestone="Running"] .milestone-status{color:var(--gold)}
+[data-milestone="Blocked"] .milestone-status{color:#f8ad94}

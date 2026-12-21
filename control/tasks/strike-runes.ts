@@ -129,6 +129,7 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
                     });
                     if (!held(airStaff) || receipt.acquired !== 1 || receipt.coinsSpent !== receipt.price)
                         throw new Error('Unconfirmed Air staff purchase.');
+                    auditEvent('milestone', 'air-staff-purchased', { coinsSpent:receipt.coinsSpent });
                 } catch (error) {
                     current();
                     if (!(error instanceof CoinSourcesExhausted ||

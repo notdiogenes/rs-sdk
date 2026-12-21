@@ -110,6 +110,22 @@ export function dashboardAudit(directory: string, clock = Date.now) {
             SELECT id FROM audit_events ORDER BY id DESC LIMIT 1 OFFSET ?
         )`).run(detailBudget);
     }
+    // Only the running, explicitly planned launch at migration can seed a legacy cursor.
+    const interrupted = db.query<{ bot:string; task:string; id:string }, []>(`
+        SELECT bot, task, id FROM audit_runs r WHERE status = 'running' AND EXISTS (
+            SELECT 1 FROM audit_events e WHERE e.run_id = r.id AND e.name = 'task-started'
+            AND e.kind = 'worker' AND json_extract(e.data, '$.planned') = 1)
+        ORDER BY started_at DESC`).all();
+    const timeline = db.query<{ id:number; at:number; data:string }, [string,number]>(`
+        SELECT id, at, data FROM audit_events WHERE run_id = ? AND id > ?
+        AND name IN ('production-prerequisite','air-staff-purchased','camelot-demand','wind-strike-demand','requirement-source','strike-rune-source','runecraft-batch-confirmed','requirement-satisfied',
+            'mining-product-confirmed','cooking-batch-completed','quest-ground-item-picked','dragon-slayer-maze-door-passed',
+            'heroes-accepted','production-prerequisite-confirmed') ORDER BY id`);
+    const history = {
+        previous: (bot:string, task:string) => interrupted.find(r =>
+            r.bot.toLowerCase() === bot.toLowerCase() && r.task === task)?.id,
+        events: (run:string, after:number) => timeline.all(run, after),
+    };
     db.query(`UPDATE audit_runs SET status = 'interrupted',
         ended_at = COALESCE((SELECT MAX(at) FROM audit_events WHERE run_id = audit_runs.id), started_at)
         WHERE status = 'running'`).run();
@@ -236,7 +252,7 @@ export function dashboardAudit(directory: string, clock = Date.now) {
         appendPlanFinish(record);
     }
 
-    return { begin, append, finish, recordPlanFinish, prune, close: () => db.close() };
+    return { begin, append, finish, history, recordPlanFinish, prune, close: () => db.close() };
 }
 
 export type DashboardAudit = ReturnType<typeof dashboardAudit>;

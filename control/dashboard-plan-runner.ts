@@ -1,3 +1,4 @@
+import { historyFor, observeMilestones, finishRequirement, closeAction, collectEvents, type StepHistory, type HistoryReader } from './dashboard-milestones';
 import { runProgress, type RunProgress } from './dashboard-run-progress';
 import { startRequirement, reobserveReward, confirmRequirement, failPointSource, type ResolverProgress } from './resolver-progress';
 import { randomUUID } from 'node:crypto';
@@ -30,6 +31,7 @@ export type Plan = {
     repeatElapsedMs?: number;
     cycleWorked?: boolean;
     lastFinished?: PlanFinishRecord;
+    history?: Record<number, StepHistory>;
     emptyCycleFinish?: true;
     finishBaselines?: FinishBaselines;
     evidenceWait?: string;
@@ -171,7 +173,7 @@ function assignmentMatches(check: () => boolean) {
 }
 
 export function createPlanManager(directory: string, backendFor: (bot: string, signal: AbortSignal) => Promise<PlanBackend>,
-    updates?: Pick<DashboardWorkerUpdates, 'load' | 'current'>, reportFinish?: (record: PlanFinishRecord) => void) {
+    updates?: Pick<DashboardWorkerUpdates, 'load' | 'current'>, reportFinish?: (record: PlanFinishRecord) => void, historyReader?: HistoryReader) {
     const db = new Database(join(directory, 'activity-plans.sqlite'), { create: true });
     db.exec('CREATE TABLE IF NOT EXISTS activity_plan (bot TEXT PRIMARY KEY COLLATE NOCASE, data TEXT NOT NULL)');
     db.exec('CREATE TABLE IF NOT EXISTS activity_routine (name TEXT PRIMARY KEY COLLATE NOCASE, data TEXT NOT NULL)');
@@ -199,6 +201,34 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         return row ? readPlan(row.data) : null;
     };
     const save = (plan: Plan) => write.run(plan.bot, JSON.stringify(plan));
+    function capture(plan: Plan, state?: BotWorldState) {
+        if (!plan.steps[plan.index]) return;
+        const history = plan.history?.[plan.index];
+        let changed = false;
+        try {
+            if (historyReader && history?.cursor) changed = collectEvents(history, historyReader);
+            if (state && observeMilestones(plan, state)) changed = true;
+        } catch (error) {
+            // History is descriptive. Never block a live activity on an audit read.
+            console.error('Could not read plan milestones.', error);
+        }
+        if (changed) save(plan);
+    }
+
+    function retainHistory(plan: Plan, steps: Step[], removed = new Set<number>()) {
+        if (!plan.history) return;
+        const retained: Record<number, StepHistory> = {};
+        let next = 0;
+        for (const [index, step] of plan.steps.entries()) {
+            if (removed.has(index)) continue;
+            const row = plan.history[index];
+            if (row && (sameStep(step, steps[next]) ||
+                index === plan.index && step.task === steps[next]?.task)) retained[next] = row;
+            next++;
+        }
+        return retained;
+    }
+
     function saveRevision(plan: Plan) {
         plan.revision = randomUUID();
         save(plan);
@@ -228,7 +258,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             !plan.repeat && plan.index > 0);
         return {
             ...plan,
-            steps, index, status, repeat,
+            steps, index, status, repeat, history: retainHistory(plan, steps),
             routine: link,
             revision: randomUUID(),
             elapsedMs: keepsActivity ? plan.elapsedMs : 0,
@@ -308,6 +338,13 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         }
     }
     const saveAdvance = db.transaction((plan: Plan, record?: PlanFinishRecord) => {
+        if (record) {
+            const history = (plan.history ??= {})[record.stepIndex] ??= { rows: [] };
+            closeAction(history);
+            delete history.cursor;
+            history.finish = record;
+            history.completions = (history.completions ?? 0) + 1;
+        }
         saveRevision(plan);
         if (reportFinish && record?.completionId && (record.runId || record.preflight)) {
             enqueueFinish.run(record.completionId, JSON.stringify(record));
@@ -643,6 +680,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                         if (step !== plan.steps[plan.index]) continue;
                         plan.finishBaselines = captureFinishBaselines({ ...step, inserted: false }, evidence, plan.finishBaselines);
                         if (plan.resolution?.root !== step.task) plan.resolution = undefined;
+                        capture(plan, evidence);
                         const resume = plan.resolution && reobserveReward(plan.resolution, evidence);
                         decision = (release?.value.evaluateStep ?? evaluateStep)(step, evidence, plan.elapsedMs, plan.finishBaselines,
                             plan.resolution?.failed.map(f => f.task), resume);
@@ -691,6 +729,11 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     release, workMeleeGoal(work), workSharkStockLimit(work)) ?? backend.activeUpdate?.()?.runId;
                 nextLaunch = undefined;
                 owned = true;
+                if (historyReader && runId && plan.steps[plan.index]?.task === step.task) {
+                    const history = historyFor(plan);
+                    history.cursor = { run:runId, id:0 };
+                    save(plan);
+                }
                 if (plan.repeat && !plan.cycleWorked) {
                     plan.cycleWorked = true;
                     save(plan);
@@ -719,6 +762,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     if (!job.pending && !job.commandActive) syncRoutine(plan);
                     const revised = plan.steps[plan.index];
                     if (!revised) break;
+                    if (revised === step) capture(plan, snapshot ?? undefined);
                     if (!snapshot?.player) {
                         missedReading = true;
                         setEvidenceWait(plan, 'Waiting for fresh game state to verify the finish condition.');
@@ -839,7 +883,10 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     const requiresExit = work.task === 'train-slayer' || done?.condition.type === 'complete';
                     if (done && safe && (!requiresExit || successfulExit(work, status, runId))) {
                         if (work.inserted && plan.resolution) {
-                            if (!work.pointRoute) confirmRequirement(plan.resolution, work.task, state);
+                            if (!work.pointRoute) {
+                                confirmRequirement(plan.resolution, work.task, state);
+                                finishRequirement(plan, work.task, now);
+                            }
                             save(plan);
                         }
                         if (!work.inserted) finishing = { step, completion: { verified: done, at: now, runId } };
@@ -905,6 +952,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 cancelPending(job);
                 if (backend.status().task) await backend.stop();
                 owned = false;
+                if (plan.steps[plan.index] === step) capture(plan);
                 if (finishing) {
                     syncRoutine(plan);
                     if (plan.steps[plan.index] === finishing.step) advance(plan, finishing.completion);
@@ -951,6 +999,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     return;
                 }
             }
+            capture(plan);
             plan.status = signal.aborted ? 'paused' : 'blocked';
             plan.evidenceWait = undefined;
             plan.message = signal.aborted ? undefined : error instanceof Error ? error.message : 'The plan stopped unexpectedly.';
@@ -1033,6 +1082,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             ...plan,
             revision: randomUUID(),
             index: nextIndex,
+            history: retainHistory(plan, steps, removed),
             steps: steps.map((step, index) => sameStep(step, retained[index]) ? retained[index]! : step),
             repeat: nextRepeat,
         };
@@ -1076,6 +1126,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         const steps = parseSteps([{ task: 'mine-coal-bank', options: { miningSite: 'Coal Trucks' }, finish: { type: 'forever' } }]);
         const next: Plan = { ...plan, steps: [...plan.steps.slice(0, plan.index), ...steps], elapsedMs: 0,
             finishBaselines: undefined, work: undefined, message: undefined, resolution: undefined, evidenceWait: undefined };
+        next.history = retainHistory(plan, next.steps);
         saveRevision(next);
         Object.assign(plan, next);
     }
@@ -1151,6 +1202,11 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             }
             if (!jobs.has(plan.bot.toLowerCase())) syncRoutine(plan);
             if (plan.status !== 'running' || jobs.has(plan.bot.toLowerCase())) continue;
+            if (!plan.history && plan.work && historyReader) {
+                const prior = historyReader.previous(plan.bot, plan.work.task);
+                if (prior) historyFor(plan).cursor = { run:prior, id:0 };
+            }
+            capture(plan);
             if (manualControlEnabled?.(plan.bot)) {
                 plan.status = 'paused';
                 plan.message = undefined;

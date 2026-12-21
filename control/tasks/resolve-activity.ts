@@ -42,6 +42,7 @@ async function advance(ctx: ScriptContext, requirements: readonly Requirement[],
     if (!verifiedActivityRequirement(live(life), work)) {
         throw new Error(`Could not verify ${work.reason} after ${work.task}.`);
     }
+    auditEvent('milestone', 'production-prerequisite-confirmed', { task: work.task, finish: work.finish });
     return true;
 }
 

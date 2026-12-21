@@ -58,7 +58,7 @@ window.fetch = async (url, options) => {
         return Response.json({...replies.plan, observed:{
             levels:{Magic:18,Runecraft:20,Agility:15},experience:{Magic:2762,Runecraft:3105},
             quests:{7335:'complete',8438:'complete',191:'not-started'}},
-            plan:{status:'running',revision:'magic',index:0,steps:[
+            plan:{status:'running',revision:'magic',index:0,history:{0:{rows:[{title:'Craft Mind runes',image:558,count:51,unit:'crafted'}]}},steps:[
                 {task:'train-magic',finish:{type:'level',skill:'Magic',level:99},requirements:[]},
                 replies.plan.plan.steps[1]
             ]}});
@@ -122,19 +122,19 @@ const checks = `
     await wait('.inspected [data-art] canvas');
     check(card.querySelectorAll('.card-links button').length === 5, 'Account views');
     check(box('.card-links').bottom < box('.desk-map').top && box('.desk-map').bottom < box('.step-title').top, 'Map order');
-    check(card.querySelectorAll('.plan-next').length === 3 && card.querySelectorAll('[data-art] canvas').length === 4, 'Queue art');
+    check(card.querySelectorAll('.plan-next').length === 4 && card.querySelectorAll('[data-art] canvas').length === 5, 'Queue art');
     check([...card.querySelectorAll('.step-goal b')].map(e => e.textContent).join() === '28.6%,3.3%,26.7%', 'Goal percentages');
     const body = card.querySelector('.inspection-body');
     check(body.clientHeight >= body.scrollHeight - 1 && body.textContent.includes('222 banked'), 'Clipped queue');
     const resume = box('[data-resume-plan]'), travel = box('[data-travel-bot]'), trade = box('[data-command-bot]');
     check(resume.left < travel.left && travel.left < trade.left && resume.top === trade.top &&
-        resume.top > card.querySelectorAll('.plan-next')[2].getBoundingClientRect().bottom, 'Actions');
+        resume.top > card.querySelectorAll('.plan-next')[3].getBoundingClientRect().bottom, 'Actions');
     check(!card.querySelector('.card-controls').open && box('[data-deliver]').width, 'Diagnostics and delivery');
     card.querySelector('summary').click();
     check(box('.health-readings').width && box('[data-history-bot]').width, 'Client controls');
     card.querySelector('summary').click();
     check(card.scrollWidth <= card.clientWidth && document.body.scrollWidth <= innerWidth, 'Horizontal overflow');
-    card.querySelectorAll('.plan-next')[1].click();
+    card.querySelectorAll('.plan-next')[2].click();
     const expanded = await wait('.inspected .plan-next[aria-expanded=true] + .breakdown:not([hidden])');
     check(expanded.querySelector('progress')?.value === 2667 && expanded.textContent.includes('7,333 remaining'), 'Remaining bank goal');
     expanded.querySelector('.queue-edit').click();
@@ -216,7 +216,7 @@ const checks = `
     law.click();
     const children = law.nextElementSibling;
     check(!children.hidden && children.querySelectorAll('.step-icon svg').length === 2 &&
-        children.textContent.includes('Death Plateau✓Complete') && children.textContent.includes('Troll StrongholdUp next'),
+        children.textContent.includes('Death PlateauCompleted100%') && children.textContent.includes('Troll StrongholdPlanned'),
         'Named nested quests');
     check(!children.querySelector('button') && !find('#plan-dialog[open]'), 'Forecast is read only');
     check(document.body.scrollWidth<=innerWidth, 'Nested queue overflow');
@@ -224,6 +224,7 @@ const checks = `
     check(rows().length > 4, 'Full forecast');
     rows()[0].click();
     check(children.hidden && rows()[0].getAttribute('aria-expanded') === 'true', 'One disclosure at a time');
+    check(rows()[0].nextElementSibling.textContent.includes('51 crafted100%'), 'Retained crafting evidence');
     more.click();
     rows().at(-1).click();
     check(rows().at(-1).nextElementSibling.querySelector('.queue-edit').title.includes('Edit step 2'), 'Saved step index');

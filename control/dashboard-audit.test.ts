@@ -676,6 +676,7 @@ test('reloads a committed Fleet Desk presentation while the same audit writer ke
     try {
         for (const file of [
             'dashboard-presentation-entry.ts', 'dashboard-fleet-page.ts', 'dashboard-fleet-icons.ts', 'dashboard-fleet.css',
+            'dashboard-plan-stages.js', 'dashboard-plan-readings.js', 'dashboard-progress.js',
             'dashboard-item-desk.js', 'dashboard-item-art.js', 'dashboard-transfers.js', 'dashboard-item-orders.js', 'dashboard-item-style.js',
             'public-status-controls.js', 'dashboard-fleet-stats.ts', 'dashboard-quests.ts', 'dashboard-task-catalog.ts', 'mining-routes.ts',
             'dashboard-audit-report.ts', 'dashboard-audit-insights-report.ts', 'dashboard-audit-schema.ts', 'bank-locations.ts',
@@ -683,7 +684,8 @@ test('reloads a committed Fleet Desk presentation while the same audit writer ke
             'woodcutting-routes.ts', 'fletching-selection.ts', 'crafting-selection.ts', 'ranged-training-ammo.ts', 'dashboard-supply-finish.ts',
         ]) copyFileSync(join(import.meta.dir, file), join(source, file));
         mkdirSync(join(directory, 'sdk'));
-        for (const file of ['location-resolver.ts', 'production.ts', 'supply-planning.ts', 'requirements.ts', 'item-requirements.ts', 'mining-tools.ts', 'mining-resources.ts', 'bronze.ts']) {
+        mkdirSync(join(directory, 'sdk/navgrid'));
+        for (const file of ['magic-training.ts', 'navgrid/teleports.ts', 'activity-requirements.ts', 'strike-runes.ts', 'training-supplies.ts', 'location-resolver.ts', 'production.ts', 'supply-planning.ts', 'requirements.ts', 'item-requirements.ts', 'mining-tools.ts', 'mining-resources.ts', 'bronze.ts']) {
             copyFileSync(join(import.meta.dir, '../sdk', file), join(directory, 'sdk', file));
         }
         git('init', '-q');

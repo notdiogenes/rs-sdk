@@ -1,4 +1,4 @@
-import { magicStages, magicTarget, queueChildren } from './dashboard-plan-stages';
+import { planMilestones, magicStages, magicTarget, queueChildren } from './dashboard-plan-stages';
 import { createPlanReadings } from './dashboard-plan-readings';
 import { cycleLabel, progressLines } from './dashboard-progress';
 import { fleetSkillIcon, fleetActionIcon } from './dashboard-fleet-icons';
@@ -378,9 +378,15 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 if (!wasOpen) entry.toggle(true);
             }, entry.title);
             row.className = 'plan-next';
+            if (entry.state) row.dataset.milestone = entry.state;
             const details = node('span');
             details.append(node('strong', entry.title));
-            showGoals(details, entry.lines || [entry.label ? entry : { label:entry.detail }]);
+            if (entry.state && entry.state !== 'Completed') {
+                const state = node('span', entry.state, 'milestone-status');
+                details.append(state);
+            }
+            if (entry.lines || entry.label || entry.detail)
+                showGoals(details, entry.lines || [entry.label ? entry : { label:entry.detail }]);
             const arrow = node('span', '›');
             arrow.setAttribute('aria-hidden', 'true');
             row.append(entry.meta ? stepIcon(entry.meta, true) : stageIcon(entry.image), details, arrow);
@@ -397,6 +403,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 list.hidden = !open;
                 if (open && !list.childElementCount) {
                     for (const child of entry.children) list.append(stageChild(child));
+                    if (!entry.children.length)
+                        list.append(stageChild({title:entry.label || entry.title, image:entry.image,
+                            detail:entry.detail || entry.state}));
                     if (entry.edit) {
                         const edit = planButton('Edit finish', entry.edit, entry.editLabel);
                         edit.className = 'queue-edit';
@@ -407,7 +416,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     if (list.isConnected && list.querySelector('[data-art]')) itemDesk.paintItems(list);
                 }
             };
-            if (group === 'forecast' && index >= 3) {
+            if (group === 'forecast' && index >= 3 && !['Running','Blocked','Paused'].includes(entry.state)) {
                 entries.push({ row, entry });
                 row.hidden = !view.all;
             }
@@ -415,8 +424,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
             if (!row.hidden && view.expanded === entry.key) entry.toggle(true);
         }
         if (stages.length) {
-            const label = node('b', 'Up next · ' + stages.length + ' · Forecast', 'queue-label');
-            if (stages.length > 3) {
+            const label = node('b', 'Goal progression', 'queue-label');
+            if (stages.slice(3).some(entry => !['Running','Blocked','Paused'].includes(entry.state))) {
                 const more = planButton('', () => {
                     view.all = !view.all;
                     update();
@@ -439,7 +448,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             stages.forEach((stage, i) => append(stage, 'forecast', i));
         }
         if (queued.length) {
-            content.append(node('b', (stages.length ? 'Queued steps · ' : 'Up next · ') + queued.length, 'queue-label'));
+            content.append(node('b', 'Queued steps · ' + queued.length, 'queue-label'));
             queued.forEach((entry, i) => append(entry, 'saved', i));
         }
     }
@@ -447,7 +456,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     async function inspectCard(card) {
         const tab = detailView;
         const name = card?.dataset.name;
-        const key = name && JSON.stringify([name, tab, card.dataset.planState, card.querySelector('.task-line')?.textContent]);
+        const key = name && JSON.stringify([name, tab, card.dataset.planState, card.querySelector('.task-line')?.textContent, card.querySelector('.last-activity')?.textContent]);
         const reading = tab === 'plan' && name ? planReadings.get(name) : undefined;
         if (key && detailRead?.key === key && (tab === 'plan' ? detailRead.reading === reading :
             Date.now() - detailRead.at < 15000 || card.querySelector('.desk-inspector :focus, .desk-inspector input:not(:placeholder-shown)') ||
@@ -483,12 +492,12 @@ import { createLocationResolver } from '../sdk/location-resolver';
             content.replaceChildren();
             if (isPlan) {
                 const p = data.plan;
-                const upcoming = p?.steps.slice(p.index) || [];
+                const upcoming = p?.status === 'complete' ? [] : p?.steps.slice(p.index) || [];
                 const catalog = new Map(data.catalog?.map(entry => [entry.id, entry]));
                 heading.firstChild.textContent = upcoming.length ?
                     ({ paused:'Paused step', blocked:'Blocked step' }[p.status] || 'Current step') : 'Plan';
                 if (!upcoming.length) {
-                    content.append(node('strong', p ? 'No remaining steps.' : 'Available for work', 'step-title'),
+                    content.append(node('strong', p ? 'Plan completed' : 'Available for work', 'step-title'),
                         node('small', 'Assign a new activity or include this bot in a group.', 'step-reason'));
                     const assign = planButton('＋ Assign plan', () => openPlan(name, undefined, { newPlan:true }));
                     assign.className = 'card-action assign-plan';
@@ -496,9 +505,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     else content.append(assign);
                     open.hidden = !p;
                 }
-                const magic = magicTarget(upcoming[0]) && !p.work?.inserted;
+                const magic = magicTarget(upcoming[0]);
                 const { bank, pack, gear } = reading;
-                const stages = magic ? magicStages(data, bank, pack, gear, JSON.parse(controlsScript.dataset.magicRules)) : [];
+                const stages = planMilestones(data, magic ?
+                    magicStages(data, bank, pack, gear, JSON.parse(controlsScript.dataset.magicRules)) : [], conditionLabel);
                 const queued = [];
                 for (const [i, step] of upcoming.entries()) {
                     const meta = catalog.get(step.task);
@@ -509,9 +519,20 @@ import { createLocationResolver } from '../sdk/location-resolver';
                         const title = node('strong', '', 'step-title');
                         title.append(stepIcon(meta), node('span', label));
                         content.append(title);
-                        const reason = p.message || p.evidenceWait || card.querySelector('.reason')?.textContent ||
-                            (p.status === 'paused' ? 'Ready to resume' : card.querySelector('.task-line')?.textContent);
-                        if (reason && reason !== label && typeof reason === 'string') content.append(node('small', reason, 'step-reason'));
+                        const last = card.querySelector('.last-activity');
+                        const child = p.work?.inserted && catalog.get(p.work.task)?.label;
+                        const action = p.history?.[p.index]?.rows.find(r => r.state === 'Running')?.title;
+                        const reason = p.message || p.evidenceWait || card.querySelector('.reason')?.textContent;
+                        const current = node('div', '', 'plan-action');
+                        const live = last?.querySelector('strong')?.textContent;
+                        const now = p.status === 'running' && !reason && (child || action ||
+                            last?.querySelector('span')?.textContent === 'Current activity' && live);
+                        current.append(node('b', now ? 'Now' : reason ? 'Status' : p.status === 'running' && live ?
+                            'Last activity' : 'Status'), node('span', now || reason ||
+                            (p.status === 'running' ? live || 'Running' : p.status === 'paused' ? 'Paused' : 'Blocked')));
+                        if (p.work?.reason || child || action)
+                            current.append(node('small', [p.work?.reason, 'For ' + label].filter(Boolean).join(' · ')));
+                        content.append(current);
                         showGoals(content, progressLines(data, p.index, bank, conditionLabel));
                         const cycle = cycleLabel(data);
                         if (cycle) content.append(node('small', cycle, 'step-cycle'));
@@ -519,13 +540,13 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     }
                     const lines = progressLines(data, p.index + i, bank, conditionLabel);
                     queued.push({
-                        key:'step-' + focus.index, title:label, meta, lines,
+                        key:'step-' + focus.index, title:label, meta, lines, state:'Planned',
                         children:queueChildren(data, step, meta, lines),
                         editLabel:'Edit step ' + (focus.index + 1) + ' · ' + label,
                         edit:() => openPlan(name, undefined, {...focus, finishOnly:true}),
                     });
                 }
-                if (upcoming.length) renderQueue(content, name, p, stages, queued);
+                if (p) renderQueue(content, name, p, stages, queued);
                 if (upcoming.length === 1) content.append(planButton('＋ Queue next activity', () =>
                     openPlan(name, undefined, {...focusStep, append:true})));
             } else {

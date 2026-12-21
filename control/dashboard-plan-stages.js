@@ -1,6 +1,6 @@
 import { skillXpForLevel } from '../sdk/production';
 import { airEssenceForTraining, airStaff, camelotDemand, castCost, lawBatch, lawLevel, lawTalisman, nextMagicStep,
-    strikesLeft, staffPrice, magicTrainingRules } from '../sdk/magic-training';
+    strikesLeft, windStrikeCosts, staffPrice, magicTrainingRules } from '../sdk/magic-training';
 import { runeEssence, strikeRunes } from '../sdk/strike-runes';
 import { RUNE, teleportById } from '../sdk/navgrid/teleports';
 import { itemCount } from '../sdk/item-requirements';
@@ -69,73 +69,72 @@ export function magicTarget(step) {
         return step.finish.level;
 }
 
-// No commands or plan mutations. These projections use snapshot quantities and are discarded
-// on refresh. A missing pack, bank or equipment reading cannot prove a shortage.
+// Only a confirmed observation can complete a milestone. Supply projections stay inside their parent.
+export function completed(title, image, label = 'Completed') {
+    return { title, image, label, value:1, max:1, percent:'100%', state:'Completed' };
+}
+
+export function historyChildren(history, status) {
+    return (history?.rows || []).map(row => {
+        if (row.state) return { title:row.title, image:row.image, parent:row.parent,
+            status:row.state === 'Running' && status !== 'running' ? ({paused:'Paused',blocked:'Blocked'}[status] || 'No longer required') : row.state };
+        return { ...completed(row.title, row.image, row.count ? fmt(row.count) + ' ' + row.unit : 'Completed'), parent:row.parent };
+    });
+}
+
 export function magicStages(data, bank, pack, worn, magicRules = magicTrainingRules()) {
     const { plan, observed } = data;
     const target = magicTarget(plan.steps[plan.index]);
-    const magic = observed?.levels?.Magic, rc = observed?.levels?.Runecraft;
+    if (!target) return [];
+    const history = plan.history?.[plan.index];
+    const recorded = historyChildren(history, plan.status);
+    const verified = title => recorded.some(r => r.title === title && r.state === 'Completed');
+    const levels = observed?.levels || {};
+    const magic = levels.Magic, rc = levels.Runecraft;
     const xp = observed?.experience?.Magic;
-    if (!target || !known(magic) || magic < 1 || !known(xp) || magic >= target || plan.work?.inserted) return [];
-    const levels = observed.levels;
+    const unlock = teleportById('camelot').magicLevel;
     const skills = Object.keys(levels).map(name => ({ name, level:levels[name], baseLevel:levels[name],
-        experience:observed.experience[name] }));
-    const state = { skills, magicRules, questJournal:observed.quests, bank:{ isOpen:true, items:bank?.items },
+        experience:observed.experience?.[name] }));
+    const state = { skills, magicRules, questJournal:observed?.quests, bank:{ isOpen:true, items:bank?.items },
         inventory:pack?.items, equipment:worn?.items };
-    const stockKnown = Array.isArray(bank?.items) && pack?.availability === 'live' && Array.isArray(pack.items)
+    const knownStock = Array.isArray(bank?.items) && pack?.availability === 'live' && Array.isArray(pack.items)
         && worn?.availability === 'live' && Array.isArray(worn.items);
-    const owns = id => stockKnown ? itemCount(state.bank.items, id) + itemCount(state.inventory, id) : undefined;
-    const stages = [];
-    function add(key, row, children) {
-        stages.push({ key, ...row, children });
-    }
-    const { members } = magicRules;
-    const camelot = teleportById('camelot');
-    const unlock = camelot.magicLevel;
-    const canPlan = stockKnown && known(rc) && rc > 0 && known(observed.experience.Runecraft);
-    if (!canPlan) return [];
-    const next = nextMagicStep(state, target);
-    if (next.kind === 'quest') {
-        const child = questRow(data, 'rune-mysteries');
-        add('quest', icon('Unlock rune essence', 'Quests', child.title), [child]);
-    }
-    if (next.kind === 'drops') {
-        const rune = next.target === 'air-talisman' ? 'air' : 'mind';
-        const id = strikeRunes[rune].talisman;
-        add('talisman', goal('Get the ' + rune + ' talisman', id, owns(id), 1, 'owned'),
-            [icon('Runecraft', 'Runecraft', 'Required for ' + rune + ' runes')]);
-    }
-    if (next.kind === 'mine') {
-        add('mine', goal('Mine rune essence', runeEssence, owns(runeEssence), next.target, 'essence'),
-            [icon('Bank', 'bank', fmt(itemCount(bank.items, runeEssence)) + ' banked'),
-                icon('Backpack', 'inventory', fmt(itemCount(pack.items, runeEssence)) + ' carried')]);
-    }
-    if (next.kind === 'craft') {
-        const id = strikeRunes[next.rune].rune;
-        add('craft', icon('Craft ' + next.rune + ' runes', id, fmt(next.essence) + ' essence this trip'),
-            [icon('Rune essence', runeEssence, fmt(owns(runeEssence)) + ' available'),
-                icon('Runecraft', 'Runecraft', 'Level ' + rc)]);
-    }
-    if (next.kind === 'teleport' && next.spell !== 'camelot') {
-        const spell = teleportById(next.spell);
-        const costs = castCost(state, spell.id);
-        const ready = Math.min(...costs.map(r => Math.floor(owns(r.obj) / r.count)));
-        add(spell.id, icon(spell.label, 'Magic', fmt(ready) + ' casts available'), costs.map(r =>
-            icon('Rune cost', r.obj, r.count + ' per cast · ' + fmt(owns(r.obj)) + ' available')));
-    }
-    // Project the long goal from the Camelot unlock, never charge pre-unlock XP to Camelot.
+    const canPlan = knownStock && magic > 0 && known(xp) && rc > 0 && known(observed?.experience?.Runecraft);
+    const owns = id => knownStock ? itemCount(bank.items, id) + itemCount(pack.items, id) : undefined;
+    const next = canPlan && magic < target && !plan.work?.inserted ? nextMagicStep(state, target) : {};
+    const potential = magicRules.members && target > unlock;
     const start = Math.max(xp, skillXpForLevel(unlock));
     const projected = { ...state, skills:skills.map(s => s.name === 'Magic' ? { ...s, experience:start } : s) };
-    const demand = members && target > unlock ? camelotDemand(projected, target) : undefined;
+    const demand = potential && canPlan ? camelotDemand(projected, target) : undefined;
     const laws = owns(RUNE.law);
-    const needsLaws = demand?.laws.inputs > 0;
-    const longGoal = needsLaws && (demand.casts >= lawBatch || demand.canCraft ||
-        rc >= lawLevel && observed.quests?.[191] === 'complete');
-    const camelotPlanned = demand && (longGoal || laws || demand.canCraft);
-    const firstGoal = camelotPlanned ? unlock : target;
-    if (magic < firstGoal && next.kind !== 'teleport') {
-        const end = firstGoal;
-        const casts = [];
+    const longGoal = potential && Math.ceil((skillXpForLevel(target) - skillXpForLevel(unlock)) /
+        Math.max(1, 55.5 * magicRules.rate)) >= lawBatch;
+    const camelot = longGoal || potential && (laws || demand?.canCraft);
+    const end = camelot ? unlock : target;
+    const stages = [];
+    const add = (key, row, children) => stages.push({key, ...row, children, state:row.state || 'Planned'});
+    const supplies = [];
+    if (next.kind === 'quest') supplies.push(questRow(data,'rune-mysteries'));
+    if (next.kind === 'drops') {
+        const rune = next.target === 'air-talisman' ? 'air' : 'mind';
+        supplies.push(icon('Get the ' + rune + ' talisman', strikeRunes[rune].talisman, 'Planned'));
+    }
+    if (next.kind === 'mine') supplies.push(goal('Mine rune essence', runeEssence, owns(runeEssence), next.target, 'essence'));
+    if (next.kind === 'craft') supplies.push(icon('Craft ' + next.rune + ' runes', strikeRunes[next.rune].rune,
+        'Forecast · ' + fmt(next.essence) + ' essence for the next load'));
+    if (next.kind === 'buy-staff') supplies.push(goal('Staff of air · coins available', airStaff, owns(995), staffPrice, 'coins'));
+    if (next.kind === 'equip-staff') supplies.push(icon('Equip air staff', next.id, 'Planned'));
+    if (next.kind === 'teleport' && next.spell !== 'camelot') {
+        const spell = teleportById(next.spell);
+        const ready = Math.min(...castCost(state, next.spell).map(r => Math.floor(owns(r.obj) / r.count)));
+        supplies.push(icon(spell.label, 'Magic', fmt(ready) + ' casts available'));
+    }
+    if (next.kind === 'ready') {
+        const costs = windStrikeCosts(state);
+        supplies.push(icon('Wind Strike', RUNE.air, fmt(Math.min(...costs.map(r => owns(r.obj)))) + ' casts available'));
+    }
+    const casts = [];
+    if (magic < end && known(xp)) {
         let from = magic, previous = 0;
         const milestones = ['varrock', 'lumbridge', 'falador'].map(id => teleportById(id).magicLevel);
         for (const level of [...milestones, end]) {
@@ -145,53 +144,126 @@ export function magicStages(data, bank, pack, worn, magicRules = magicTrainingRu
             previous = total;
             from = level;
         }
-        add('strike', goal('Cast Wind Strike to Magic ' + end, RUNE.air, xp, skillXpForLevel(end), 'XP'), casts);
     }
-    if (next.kind === 'ready' && magic >= firstGoal) {
-        const pairs = Math.min(owns(RUNE.air), owns(RUNE.mind));
-        add('strike', icon('Cast Wind Strike', RUNE.air, fmt(pairs) + ' casts available'),
-            [goal('Air runes', RUNE.air, owns(RUNE.air), pairs, 'Air runes'),
-                goal('Mind runes', RUNE.mind, owns(RUNE.mind), pairs, 'Mind runes')]);
+    const quests = ['death-plateau','troll-stronghold'].map(task => questRow(data,task));
+    const questNames = quests.map(q => q.title);
+    const first = [], access = [], training = [], stock = [], final = [];
+    for (const row of recorded) {
+        if (row.title === 'Magic ' + end || camelot && row.title === 'Runecraft ' + lawLevel) continue;
+        if (longGoal && questNames.includes(row.title)) continue;
+        if (camelot && row.title === 'Stock Law runes') continue;
+        if (camelot && (row.title === 'Craft Law runes' || row.parent === 'laws')) stock.push(row);
+        else if (longGoal && row.parent === 'runecraft') training.push(row);
+        else if (longGoal && row.parent === 'law-quests') access.push(row);
+        else first.push(row);
     }
-    if (!camelotPlanned) return stages;
+    const runeQuest = questRow(data, 'rune-mysteries');
+    if (runeQuest.status === 'Complete' && !verified(runeQuest.title)) first.unshift(completed(runeQuest.title,'Quests'));
+    const reached = magic >= end || verified('Magic ' + end);
+    const skill = (name, level, done) => done ? completed(name + ' ' + level, name) : skillGoal(observed, name, level);
+    const lawWork = reached && camelot && next.kind !== 'ready';
+    const preparing = lawWork ? (next.kind === 'law-quest' ? access :
+        longGoal && rc < lawLevel && !laws ? training : stock) : first;
+    for (const supply of supplies) {
+        if (!recorded.some(r => r.status === 'Running' && r.title.toLowerCase() === supply.title.toLowerCase()))
+            preparing.push(supply);
+    }
+    const firstRow = skill('Magic', end, reached);
+    add('strike', { ...firstRow, title:'Train Magic to ' + end }, [...first, ...casts]);
+    if (!camelot) return stages;
+    if (longGoal) {
+        const done = quests.map(q => q.status === 'Complete' || verified(q.title));
+        const count = done.filter(Boolean).length;
+        const journal = quests.every((q,i) => done[i] || q.status !== 'No reading');
+        const agility = data.catalog.find(a => a.id === 'troll-stronghold')?.requirements?.find(r => r.skill === 'Agility');
+        const needsAgility = agility && !done[1] && levels.Agility < agility.level;
+        quests.forEach((q,i) => {
+            if (i && needsAgility) access.push(skillGoal(observed, agility.skill, agility.level));
+            const action = recorded.find(row => row.title === q.title && row.status);
+            access.push(done[i] ? completed(q.title,q.image) : action || { ...q, status:q.status === 'Pending' ? 'Planned' : q.status });
+        });
+        if (next.kind === 'reclaim-law') access.push(icon('Reclaim Law talisman',lawTalisman,'Planned'));
+        const supplied = verified('Stock Law runes') || demand && !demand.laws.inputs;
+        const skipQuests = supplied || owns(lawTalisman) > 0;
+        const skipped = title => ({title,image:lawTalisman,state:'No longer required',detail:'Supplies available'});
+        add('law-quests', count === 2 ? completed('Unlock Law runes',lawTalisman) :
+            skipQuests ? skipped('Unlock Law runes') :
+            goal('Unlock Law runes',lawTalisman,journal ? count : undefined,2,'quests complete'), access);
+        const trained = rc >= lawLevel || verified('Runecraft ' + lawLevel);
+        const title = 'Train Runecraft to ' + lawLevel;
+        if (!trained && !supplied && canPlan) {
+            if (!training.some(r => r.title === 'Mine rune essence'))
+                training.push(goal('Rune essence available', runeEssence, owns(runeEssence), airEssenceForTraining(state), 'essence'));
+            training.push(icon('Craft Air runes', RUNE.air, 'Forecast · Runecraft ' + rc + ' → ' + lawLevel));
+        }
+        add('runecraft', trained ? completed(title,'Runecraft') : supplied ? skipped(title) :
+            { ...skillGoal(observed,'Runecraft',lawLevel), title }, training);
+    }
+    if (demand) {
+        if (demand.laws.inputs) {
+            stock.push(goal('Rune essence available',runeEssence,owns(runeEssence),demand.laws.inputs,'essence'));
+            stock.push(icon('Visit the Law altar',RUNE.law,'Forecast · ' + fmt(demand.laws.trips) + ' trips remaining'));
+        }
+        final.push(goal('Law runes available', RUNE.law, laws, demand.casts, 'Law runes'));
+        if (demand.worn || demand.staff || demand.buy)
+            final.push({ title:'Equip air staff', image:demand.staff || airStaff, status:demand.worn ? 'Equipped' : 'Planned' });
+        else final.push(goal('Air runes available',RUNE.air,owns(RUNE.air),demand.casts * 5,'Air runes'));
+        final.push(icon('Camelot Teleport','Magic','≈' + fmt(demand.casts) + ' casts'));
+    }
+    const stocked = verified('Stock Law runes') || demand && !demand.laws.inputs;
+    add('laws', stocked ? completed('Stock Law runes',RUNE.law) :
+        goal('Stock Law runes',RUNE.law,laws,demand?.casts,'Law runes'),stock);
+    add('camelot', { ...skill('Magic',target,magic >= target), title:'Cast Camelot Teleport to Magic ' + target },final);
+    return stages;
+}
 
-    if (longGoal && !owns(lawTalisman)) {
-        const quests = ['death-plateau','troll-stronghold'].map(task => questRow(data, task));
-        if (quests[1].status === 'Complete') {
-            add('reclaim', goal('Reclaim Law talisman', lawTalisman, 0, 1, 'owned'), [quests[1]]);
+// Keep saved step indexes for editing. Only the runner's advanced prefix or recorded
+// finish is proof of a completed activity, even when current inventory has changed.
+export function planMilestones(data, stages, conditionLabel) {
+    const { plan } = data;
+    if (!plan) return [];
+    const rows = [];
+    for (const [index,step] of plan.steps.entries()) {
+        const meta = data.catalog.find(a => a.id === step.task);
+        const title = meta?.label || step.task;
+        const history = plan.history?.[index];
+        const current = index === plan.index;
+        const children = historyChildren(history, plan.status);
+        const proof = history?.finish || (plan.lastFinished?.stepIndex === index ? plan.lastFinished : undefined);
+        const past = index < plan.index;
+        const count = history?.completions || (past ? 1 : 0);
+        if (past || count) {
+            const finish = proof?.finish || step.finish;
+            const detail = conditionLabel(finish, meta?.bankStockItem);
+            const achieved = finish.type === 'bank-stock' && known(proof?.observed) ?
+                fmt(proof.observed) + ' banked at completion' : detail;
+            const label = plan.repeat ? fmt(count) + (count === 1 ? ' completion' : ' completions') : 'Completed';
+            rows.push({ ...completed(title,meta?.category,label), key:'done-' + index, meta,
+                children:[completed(achieved,meta?.bankStockIds?.[0] || meta?.category), ...children.filter(r => r.status !== 'Running')] });
+        }
+        if (!current || plan.status === 'complete') continue;
+        const status = ({running:'Running',paused:'Paused',blocked:'Blocked'})[plan.status] || 'Planned';
+        const inserted = plan.work?.inserted && data.catalog.find(a => a.id === plan.work.task);
+        const live = inserted && { title:inserted.label, image:inserted.trains?.[0] || inserted.category, status };
+        if (stages.length) {
+            if (live) (stages.find(s => s.state === 'Planned') || stages[0]).children.unshift(live);
+            for (const stage of stages) {
+                if (stage.state === 'Planned' && stage.children.some(c => c.status === status)) stage.state = status;
+            }
+            rows.push(...stages);
         } else {
-            const knownJournal = quests.every(q => q.status !== 'No reading');
-            const count = knownJournal ? quests.filter(q => q.status === 'Complete').length : undefined;
-            const pending = quests.find(q => q.status === 'Pending');
-            const agility = data.catalog.find(a => a.id === 'troll-stronghold')?.requirements?.find(r => r.skill === 'Agility');
-            const needsAgility = agility && !(levels.Agility >= agility.level);
-            if (knownJournal && pending && (!needsAgility || pending === quests[0]) &&
-                !quests.some(q => q.status === 'In progress')) pending.status = 'Up next';
-            if (needsAgility) quests.splice(1, 0, skillGoal(observed, agility.skill, agility.level));
-            add('law-quests', goal('Unlock Law runes', lawTalisman, count, 2, 'quests complete'), quests);
+            const required = requirements(data,[...meta?.requirements || [], ...step.requirements || []]);
+            for (const child of required) {
+                if (children.some(r => r.title === child.title) || child.title === live?.title) continue;
+                children.push(child.status === 'Complete' ? completed(child.title,child.image) : child);
+            }
+            if (live) children.unshift(live);
+            if (!children.length) children.push(icon('Finish condition', meta?.category, conditionLabel(step.finish,meta?.bankStockItem)));
+            const objective = step.finish.type === 'bank-stock' ? 'Bank ' + fmt(step.finish.quantity) + ' ' + (meta?.bankStockItem || 'items') :
+                step.finish.type === 'level' ? 'Train ' + step.finish.skill + ' to ' + step.finish.level :
+                step.finish.type === 'complete' ? title : conditionLabel(step.finish, meta?.bankStockItem);
+            rows.push({ key:'active-' + index, title:objective, meta, state:status, detail:plan.work?.reason, children });
         }
     }
-    if (longGoal && rc < lawLevel) {
-        add('runecraft', { ...skillGoal(observed, 'Runecraft', lawLevel), title:'Train Runecraft to ' + lawLevel },
-            [goal('Mine rune essence', runeEssence, owns(runeEssence), airEssenceForTraining(state), 'essence'),
-                icon('Craft Air runes', RUNE.air, 'Runecraft ' + rc + ' → ' + lawLevel)]);
-    }
-    if (demand.buy) {
-        add('staff', goal('Buy a staff of air', airStaff, 0, 1, 'staff purchased'),
-            [goal('Coins available', 995, owns(995), staffPrice, 'coins'), { title:'Purchase staff', image:airStaff, status:'Pending' }]);
-    }
-    if (longGoal) {
-        add('laws', goal('Craft and bank Law runes', RUNE.law, laws, demand.casts, 'Law runes'),
-            [goal('Rune essence', runeEssence, owns(runeEssence), demand.laws.inputs, 'essence'),
-                icon('Visit the Law altar', RUNE.law, fmt(demand.laws.trips) + ' trips remaining')]);
-    }
-    const children = [];
-    if (magic < unlock) children.push(skillGoal(observed, 'Magic', unlock));
-    children.push(goal('Stock Law runes', RUNE.law, laws, demand.casts, 'Law runes'));
-    if (demand.worn || demand.staff || demand.buy)
-        children.push({ title:'Equip air staff', image:demand.staff || airStaff, status:demand.worn ? 'Complete' : 'Pending' });
-    else children.push(goal('Stock Air runes', RUNE.air, owns(RUNE.air), demand.casts * 5, 'Air runes'));
-    children.push(icon('Camelot Teleport', 'Magic', '≈' + fmt(demand.casts) + ' casts'));
-    add('camelot', goal('Cast Camelot Teleport to Magic ' + target, 'Magic', xp, skillXpForLevel(target), 'XP'), children);
-    return stages;
+    return rows;
 }

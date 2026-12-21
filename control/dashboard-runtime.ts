@@ -112,7 +112,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         // The compatibility search runs in a thread. Count the worker without adding a second PID.
         pathfinding?.toolkit?.monitoredProcess() || pathfinding?.toolkit?.compatibilityActive() ? 1 : 0));
     const botRoster = dashboardRoster(botsDir, runtimeDir);
-    const plans = createPlanManager(runtimeDir, planBackend, updates, audit.recordPlanFinish);
+    const plans = createPlanManager(runtimeDir, planBackend, updates, audit.recordPlanFinish, audit.history);
     const recordActivity = dashboardLastActivity(runtimeDir);
     const readState = dashboardStateReader(runtimeDir);
     const sessions = dashboardSessions(runtimeDir, async () => {

@@ -18,58 +18,62 @@ function model(magic = 18, rc = 20, goal = 99) {
 }
 const forecast = (data = model(), stock = bank) => magicStages(data, stock, pack, pack, rules);
 
-test('level 18 forecast shows Mining, spell bands, named quests and Runecraft supplies', () => {
+const keys = ['strike','law-quests','runecraft','laws','camelot'];
+test('Wind Strike preparation and a spare pair never change the roadmap', () => {
     const stages = forecast();
-    expect(stages.map(s => s.key)).toEqual(['mine','strike','law-quests','runecraft','laws','camelot']);
-    expect(stages[0].label).toBe('0 / 7 essence');
-    expect(stages[1].children.map(c => c.detail)).toEqual(
-        [17,23,34,73].map(n => '≈' + n + ' Wind Strikes'));
-    expect(stages[2]).toMatchObject({percent:'50.0%',children:[
-        {title:'Death Plateau',image:'Quests',status:'Complete'},
-        {title:'Troll Stronghold',image:'Quests',status:'Up next'}]});
-    expect(stages[3].children[0].max).toBe(322);
-    expect(stages[4].max).toBe(704);
-    expect(stages[5].children.at(-1).detail).toBe('≈704 casts');
+    expect(stages.map(s => s.key)).toEqual(keys);
+    expect(stages[0].children.filter((c:{detail?:string}) => c.detail?.includes('Wind Strikes'))
+        .map((c:{detail:string}) => c.detail)).toEqual([17,23,34,73].map(n => '≈' + n + ' Wind Strikes'));
+    expect(stages[1]).toMatchObject({percent:'50.0%',children:[
+        {title:'Death Plateau',image:'Quests',percent:'100%'},
+        {title:'Troll Stronghold',image:'Quests',status:'Planned'}]});
+    expect(stages[2].children[0].max).toBe(322);
+    expect(stages[3].max).toBe(704);
+    expect(stages[4].children.at(-1).detail).toBe('≈704 casts');
+    for (const items of [[],[{id:558,count:3},{id:556,count:5}]]) {
+        const late = forecast(model(46,36), {items});
+        expect(late.map(s => s.key)).toEqual(keys);
+        expect(late[0].percent).toBe('100%');
+    }
+    const mining = forecast(model(),{items:[...bank.items,{id:556,count:200}]});
+    expect(mining[0].children).toContainEqual(expect.objectContaining({title:'Mine rune essence'}));
+    expect(mining.map(s => s.key)).toEqual(keys);
 });
 
-test('quest readings, Agility and reclaiming the talisman are distinct', () => {
-    const data = model();
+test('journal and level evidence survive missing stock and inserted work', () => {
+    const data = model(46,36);
     data.observed.levels.Agility = 10;
-    expect(forecast(data)[2].children[1].title).toBe('Agility 15');
+    expect(forecast(data)[1].children[1].title).toBe('Agility 15');
     data.observed.quests[191] = 'complete';
-    expect(forecast(data)[2].key).toBe('reclaim');
+    for (const stages of [forecast(data),magicStages(data, null, pack, pack, rules),
+        magicStages(data, bank, {availability:'stale',items:[]},pack,rules),
+        magicStages(data,bank,pack,null,rules),
+        forecast({...data,plan:{...data.plan,work:{inserted:true}}} as typeof data)]) {
+        expect(stages[0].percent).toBe('100%');
+        expect(stages[1].percent).toBe('100%');
+        expect(stages.map(s => s.key)).toEqual(keys);
+    }
+    expect(forecast(data)[1].children.at(-1).title).toBe('Reclaim Law talisman');
     data.observed.quests[191] = '';
-    expect(forecast(data)[2].detail).toBe('No reading');
-});
-
-test('a missing reading never creates a supply shortfall or a quest claim', () => {
-    const data = model();
-    expect(magicStages(data, null, pack, pack, rules)).toEqual([]);
-    expect(magicStages(data, bank, {availability:'stale',items:[]}, pack, rules)).toEqual([]);
-    expect(magicStages(data, bank, pack, null, rules)).toEqual([]);
-    expect(forecast(model(45, 54, 45))).toEqual([]);
-    expect(forecast({...data,plan:{...data.plan,work:{inserted:true}}} as typeof data)).toEqual([]);
+    expect(forecast(data)[1].detail).toBe('No reading');
+    expect(magicStages(data,null,pack,pack,rules)[3].detail).toBe('No reading');
 });
 
 test('forecast respects server rate, membership and short goals', () => {
-    const short = forecast(model(18, 20, 25));
-    expect(forecast(model(45, 20, 46)).at(-1).title).toBe("Cast Wind Strike to Magic 46");
-    expect(short.at(-1).children).toHaveLength(1);
-    const nonMember = magicStages(model(), bank, pack, pack, {members:false,rate:50});
-    expect(nonMember.map(s => s.key)).toEqual(['mine','strike']);
-    expect(nonMember[1].children[0].detail).toBe('≈9 Wind Strikes');
+    expect(forecast(model(45,20,46)).at(-1).title).toBe('Train Magic to 46');
+    const nonMember = magicStages(model(),bank,pack,pack,{members:false,rate:50});
+    expect(nonMember.map(s => s.key)).toEqual(['strike']);
+    expect(nonMember[0].children).toContainEqual(expect.objectContaining({detail:'≈9 Wind Strikes'}));
 });
 
-test('the planner accounts for banked runes, worn staff and the purchase cost', () => {
-    const data = model(45, 54);
-    const stocked = {items:[{id:563,count:704}]};
+test('staff costs and banked runes stay under the supported goal', () => {
+    const data = model(45,54);
     const wearing = {...pack,items:[{id:1381,count:1}]};
-    const spells = magicStages(data, stocked, pack, wearing, rules);
-    expect(spells.map(s => s.key)).toEqual(['camelot']);
-    expect(spells[0].children[1].status).toBe('Complete');
-    const buy = forecast(data, {items:[...bank.items,{id:1458,count:1}]});
-    expect(buy[0].key).toBe('staff');
-    expect(buy[0].children[0].max).toBe(1500);
+    const spells = magicStages(data,{items:[{id:563,count:704}]},pack,wearing,rules);
+    expect(spells[3].percent).toBe('100%');
+    expect(spells[4].children[1].status).toBe('Equipped');
+    const buy = forecast(data,{items:[...bank.items,{id:1458,count:1}]});
+    expect(buy[3].children[0].max).toBe(1500);
 });
 
 test('saved steps use verified bank progress and the real finishing skill', () => {
