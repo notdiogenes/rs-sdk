@@ -124,6 +124,8 @@ const checks = `
     check(!find('#map-roster input:checked'), 'Clear party');
     find('#map-party-all').click();
     check(document.querySelectorAll('#map-roster input:checked').length===2, 'Select all travelers');
+    check(getComputedStyle(find('#map-roster')).overflowY==='visible' &&
+        find('#travel-map').scrollHeight<=find('#travel-map').clientHeight+1,'Only map info scrolls');
     check(find('#travel-map').scrollWidth<=find('#travel-map').clientWidth,'Map overflow');
     find('#map-close').click();
     if (!document.documentElement.dataset.smoke) {

@@ -1188,7 +1188,27 @@ body:has(#item-desk[open]){overflow:hidden}
 #travel-map #map-roster .party-member button{min-width:0;padding:6px 9px}
 #map-roster .party-member:has(input:checked) button{border-color:var(--gold);background:#352f25}
 #map-roster .party-member strong{overflow-wrap:anywhere}
-.map-info:has(#map-selection:not([hidden])) #map-roster{max-height:min(24dvh,225px);overflow:auto}
+/* Keep the map and review controls fixed. Only the information column scrolls. */
+#travel-map[open]{display:flex;flex-direction:column;overflow:hidden}
+#travel-map .map-layout{flex:1;min-height:0;height:auto}
+#travel-map .map-info{min-height:0;overflow-y:auto;overflow-x:hidden}
+#travel-map .map-info>*{flex:none}
+@media(min-width:761px){
+ #travel-map[open]{height:min(94dvh,1100px)}
+ #travel-map .map-layout{grid-template-rows:minmax(0,1fr)}
+}
+@media(max-width:950px){
+ body:has(#desk-fleet.split.show-detail #desk-back:not([hidden]))>header,
+ #desk-fleet.split.show-detail:has(#desk-back:not([hidden])) #selection-tools,
+ main:has(#desk-fleet.split.show-detail #desk-back:not([hidden]))>.desk-heading{display:none}
+ .split.show-detail #desk-back{margin:0 0 5px;min-height:36px}
+}
+@media(max-width:950px) and (max-height:780px){
+ .split.show-detail .bot{gap:7px;padding-block:8px}
+ .split.show-detail .plan-next{padding-block:6px}
+ .split.show-detail .inspection-body>.step-goal{margin-top:6px;padding-block:6px}
+ .split.show-detail .card-footer{position:sticky;bottom:0;background:var(--paper);padding-block:6px;z-index:1}
+}
 #travel-map .map-info:has(#map-selection:not([hidden])) #map-instructions{display:none}
 @media(min-width:951px){
  #travel-map .map-layout:has(#map-browse:not([hidden])){grid-template-columns:clamp(330px,31vw,430px) minmax(0,1fr)}
@@ -1197,7 +1217,10 @@ body:has(#item-desk[open]){overflow:hidden}
 @media(max-width:700px){
  .toolbar #stats-tab,.toolbar #quests-tab{grid-column:span 6}
  .toolbar:has(>#commands-open) :is(#stats-tab,#quests-tab){grid-column:span 4}
- .map-info:has(#map-selection:not([hidden])) #map-roster{max-height:140px}
+ .desk-heading:has(#search:not([hidden])){display:flex;flex-wrap:nowrap;gap:5px}
+ .desk-heading:has(#search:not([hidden])) :is(#desk-title,#desk-totals){display:none}
+ .desk-heading #search{flex:1;min-width:0}
+ .desk-heading:has(#search:not([hidden])) button{flex:none;font-size:12px;padding:7px 6px}
 }
 
 

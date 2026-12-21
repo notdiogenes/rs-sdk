@@ -845,10 +845,10 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
                         (f.live ? fmt(amt(f, id, 'pack')) : '—') +
                         '</td><td>' +
                         (f.equipped ? amt(f, id, 'gear') : '—') +
-                        '</td><td>' +
+                        '</td><td><div class="stock-actions">' +
                         B('locate:' + i, 'Manage', 'tiny plain', false, 'aria-label="Manage items for ' + esc(f.name) + '"') +
                         B('supply:' + i + ':' + source, 'Transfer', 'tiny', !f.managed || !amt(f,id,source)) +
-                        '</td></tr>'
+                        '</div></td></tr>'
                     );
                 })
                 .join('') +
@@ -1374,7 +1374,14 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
     function openTransfers(context = {}) {
         page = 'transfers';
         const { delivery, owner, item, selection, source, quantity } = context;
-        const key = delivery != null ? 'deliver-' + delivery : context.mode ?? (owner == null ? workspaceState.last ?? 0 : 0);
+        let key = context.mode ?? (owner == null ? workspaceState.last ?? 0 : 0);
+        if (delivery != null) {
+            // A shortcut may have been edited to point to another recipient.
+            const prefix = 'deliver-' + delivery;
+            key = prefix;
+            for (let n = 1; dirty(workspaceState.drafts[key]) && workspaceState.drafts[key].partner !== delivery; n++)
+                key = prefix + '-' + n;
+        }
         const saved = workspaceState.drafts[key];
         if (!context.replace && dirty(saved) && (item != null || selection || owner != null && saved.owner !== owner)) {
             tx = saved;
@@ -1393,14 +1400,15 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             };
             return;
         }
-        const recipient = delivery ?? (saved?.delivery ? saved.partner : undefined);
+        const recipient = delivery;
         const start = owner ?? (recipient == null ? bot : fleet.findIndex((f,i) => f.managed && i !== recipient));
         tx = saved && fleet[saved.owner]?.managed && (owner == null || saved.owner === owner) &&
-            (saved.delivery ? fleet[saved.partner]?.managed || fleet[saved.partner]?.manual : fleet[saved.partner]?.managed)
+            (fleet[saved.partner]?.managed || fleet[saved.partner]?.manual || saved.mode)
             ? saved : transferDraft(fleet, start, item);
         tx.mode = Number(key) || 0;
+        if (!tx.mode) workspaceState.direct = key;
         if (recipient != null && fleet[recipient] && (fleet[recipient].managed || fleet[recipient].manual)) {
-            Object.assign(tx, { delivery:true, partner:recipient, destination:'pack', chooseRecipient:false });
+            Object.assign(tx, { delivery:true, partner:recipient, chooseRecipient:false });
         } else if (tx !== saved || item != null) {
             tx.chooseRecipient = !tx.mode;
         }
@@ -1417,6 +1425,8 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
     function projectTransfer(fs, b, to, step) {
         const { source, destination:requested, reserve, target } = step.transfer;
         if (requested === 'here' && !caps.catalog?.deliverHere) throw Error('Update the bot runtime to enable Deliver to.');
+        if (requested === 'here' && (target != null || reserve != null) && !caps.catalog?.deliveryRules)
+            throw Error('Update the bot runtime to enable delivery with reserves or targets.');
         const destination = requested === 'here' ? 'pack' : requested;
         if (!caps.catalog?.transfers) throw Error('Update the bot runtime to enable Transfers.');
         const [from, recipient] = reserve != null ? [fs[to], fs[b]] : [fs[b], fs[to]];
@@ -1485,7 +1495,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         const base = simulate();
         try {
             if (!caps.catalog?.transfers) throw Error('Update the bot runtime to enable Transfers.');
-            if (tx.delivery && !fleet[tx.partner]?.manual && !caps.catalog.deliverHere)
+            if (tx.delivery && (tx.mode || !fleet[tx.partner]?.manual) && !caps.catalog.deliverHere)
                 throw Error('Update the bot runtime to enable Deliver to.');
             if (base.blocked) throw Error('Resolve the existing tray actions first.');
             const actions = transferSteps(tx, base.fs, stack, used, caps.maxCommandSteps).map((step) => {
@@ -1522,7 +1532,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             baseId,
             issue: p.issue,
             count: p.actions?.length,
-            staged: q.length, dirty, drafts:workspaceState.drafts, persisted, selectedCount:selection().length,
+            staged: q.length, dirty, drafts:workspaceState.drafts, draftKey:workspaceState.last, persisted, selectedCount:selection().length,
         });
     }
     function transferAction([key, x, y]) {
@@ -1532,7 +1542,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
                 '<button id="discard-offer" class="danger">Discard draft</button>');
             $('#discard-offer').onclick = () => {
                 modal.close();
-                const context = tx.delivery ? {delivery:tx.partner} : {mode:tx.mode};
+                const context = {mode:tx.mode};
                 delete workspaceState.drafts[workspaceState.last];
                 openTransfers(context);
                 render();
@@ -1560,20 +1570,21 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         }
         if (key === 'mode') {
             const previous = tx;
-            const fresh = !workspaceState.drafts[i];
-            openTransfers({mode:i});
-            if (fresh && i && !previous.mode && !previous.delivery && previous.cart.length === 1) {
+            const mode = i || workspaceState.direct || 0;
+            const fresh = !dirty(workspaceState.drafts[mode]);
+            openTransfers({mode});
+            if (fresh) tx.delivery = !!previous.delivery;
+            if (fresh && i && !previous.mode && previous.cart.length === 1) {
                 const [[item, quantity]] = previous.cart;
                 Object.assign(tx, {owner:previous.owner, key:item, amount:quantity, reserve:item === 995 ? 20000 : 1});
             }
         }
-        if (key === 'delivery' && !tx.delivery) {
-            const previous = tx;
-            const fresh = !workspaceState.drafts['deliver-' + previous.partner];
-            openTransfers({delivery:previous.partner});
-            if (fresh && !previous.mode && !previous.chooseRecipient) {
-                Object.assign(tx, {owner:previous.owner, cart:previous.cart.map(row => [...row]), source:previous.source});
-            }
+        if (key === 'delivery') {
+            tx.delivery = !tx.delivery;
+            tx.edited = true;
+            render(true);
+            $('[data-a="tx:delivery"]')?.focus({preventScroll:true});
+            return;
         }
         if (['source','destination','swap','apply','split','each'].includes(key)) tx.edited = true;
         if (key === 'source' && tx.source !== x) {
@@ -1606,17 +1617,41 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         }
         render(true);
     }
-    function render(keep = false) {
+    // Number inputs have no selectionStart. Keep the actual editor mounted so
+    // the browser retains the caret, selection and undo history while typing.
+    function refreshAround(field, html) {
+        const next = document.createElement('template');
+        next.innerHTML = html;
+        let updated = next.content.getElementById(field.id);
+        const path = [];
+        for (; field !== app; field = field.parentNode, updated = updated.parentNode) {
+            if (!updated || updated.nodeName !== field.nodeName || updated.id !== field.id) return false;
+            path.push([field, updated]);
+        }
+        if (updated !== next.content) return false;
+        for (const [current, replacement] of path) {
+            const siblings = [...replacement.parentNode.childNodes];
+            const index = siblings.indexOf(replacement);
+            while (current.previousSibling) current.previousSibling.remove();
+            while (current.nextSibling) current.nextSibling.remove();
+            current.before(...siblings.slice(0, index));
+            current.after(...siblings.slice(index + 1));
+        }
+        return true;
+    }
+    function render(keep = false, field) {
         remember();
         countChanged(q.length);
         let pos = keep ? ['bankBody', 'stockList', 'tx-grid'].map((s) => $('#' + s)?.scrollTop || 0) : [];
-        app.innerHTML =
+        const html =
             top() +
             '<main>' +
             (!caps.canUseItemCommands ? '<p class="warn">Update the bot runtime for gear and backpack actions.</p>' : '') +
             (page === 'items' ? workspace() : page === 'stock' ? stockPage() : page === 'transfers' ? transferPage() : logPage()) +
             '</main>' +
             (page === 'transfers' && tx.partner != null ? '' : tray());
+        if (field?.type !== 'number' || root.activeElement !== field || !refreshAround(field, html))
+            app.innerHTML = html;
         paintArt(app);
         if (keep)
             ['bankBody', 'stockList', 'tx-grid'].forEach((s, i) => {
@@ -1959,7 +1994,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             else if (name.startsWith('goal-')) tx.goals[+name.slice(5)]=n;
             else if (['amount','target','reserve'].includes(name)) tx[name]=n;
             else return;
-            render(true);
+            render(true, e.target);
             const field=$('#'+key);
             field.focus({preventScroll:true});
             if (selectionStart!=null) field.setSelectionRange(selectionStart,selectionStart);
@@ -1977,7 +2012,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             ensureStock();
         }
         if (key === 'qty') qty = Number(value);
-        render(key === 'qty');
+        render(key === 'qty', e.target);
         let el = $('#' + key);
         if (el) {
             el.focus({ preventScroll: true });
@@ -1989,7 +2024,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             v = el.value;
         if (el.dataset.recipient != null && el.checked) {
             const i = Number(el.dataset.recipient);
-            if (tx.delivery || i === tx.owner || !fleet[i]?.managed) return;
+            if (i === tx.owner || !(fleet[i]?.managed || tx.delivery && fleet[i]?.manual)) return;
             Object.assign(tx, { partner:i, chooseRecipient:false, edited:true });
             render(true);
             $('[data-recipient="' + i + '"]')?.focus({preventScroll:true});
@@ -2002,9 +2037,8 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         }
         if (el.id.startsWith('tx-') && el.tagName==='SELECT') {
             const key=el.id.slice(3);
-            if (key==='partner' && tx.delivery) { openTransfers({delivery:+v}); return render(true); }
+            if (key==='draft') { openTransfers({mode:v}); return render(true); }
             tx.edited = true;
-            if (key==='partner') tx.chooseRecipient = +v < 0;
             if (+v >= 0) tx[key]=+v;
             if (key==='key') { tx.goals={};tx.reserve=tx.key===995?20000:1; }
             if (key==='owner') {

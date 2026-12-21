@@ -4779,7 +4779,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (action === 'trade' && record.command.transfer) {
             const {source, destination, reserve, target} = record.command.transfer;
             const [from, to] = reserve != null ? [partner, record.bot] : [record.bot, partner];
-            if (destination === 'here') return 'Deliver to ' + to + ' · ' + from + ' (' + source + ') → current location · ' + contents;
+            if (destination === 'here') return 'Deliver to ' + to + ' · ' + from + ' (' + source + ') → current location · ' + contents +
+                (reserve != null ? ' · Keep ' + reserve + ' in bank' : target != null ? ' · Backpack target ' + target : '');
             const rule = reserve != null ? 'Collect · keep ' + reserve : target != null ? 'Restock to ' + target : 'Transfer';
             return rule + ' · ' + from + ' (' + source + ') → ' + to + ' (' + destination + ') · ' + contents;
         }
@@ -6002,6 +6003,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             field('fit-fleet').hidden = !overview;
             field('all').hidden = !fleet || overview;
             field('party').hidden = !fleet;
+            field('jump').hidden = !fleet || overview;
             field('party').textContent = 'Travel party' + (fleet?.party ? ' · ' + fleet.party.length : '');
             field('selection').hidden = field('refresh').hidden = field('help').hidden = apply.hidden = overview;
             apply.textContent = fleet ? 'Review travel' : 'Use in draft';
@@ -6275,6 +6277,14 @@ import { createLocationResolver } from '../sdk/location-resolver';
             showRoster();
             draw();
         }
+        function showDestination() {
+            const info = map.querySelector('.map-info');
+            info.scrollTop += field('selection').getBoundingClientRect().top - info.getBoundingClientRect().top - 12;
+        }
+        field('jump').onclick = () => {
+            showDestination();
+            field('selection').querySelector('button:enabled')?.focus({preventScroll:true});
+        };
         field('party-all').onclick = () => changeTravelers(fleet.rows.filter(row =>
             row.position && row.mode === 'managed').map(row => row.name));
         field('party-clear').onclick = browseFleet;
@@ -6618,7 +6628,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             if (view) view.routePreview = undefined;
             legs = [];
             if (!view) return checkOverview(tile, current.signal);
-            map.querySelector('.map-info').scrollTop = 0;
+            showDestination();
             if (tile.x < 1792 || tile.x >= 3648 || tile.z < 1280 || tile.z >= 10368) {
                 result('invalid', 'Invalid destination', 'Outside the mapped area.');
                 return;
@@ -7685,9 +7695,11 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 line.append(input, detail);
                 list.append(line);
             }
-            status.textContent = selectedPlans.size + ' selected';
-            save.disabled = blocked || !changes.length || !!finish.querySelector('input:invalid');
-            save.textContent = (mode.value === 'append' ? 'Add to ' : 'Replace work in ') + changes.length + (changes.length === 1 ? ' plan' : ' plans');
+            const count = selectedPlans.size;
+            status.textContent = count + ' selected' + (count && !step ? ' · Choose an activity' : '');
+            save.disabled = blocked || !count || changes.length !== count || !!finish.querySelector('input:invalid');
+            save.textContent = count ? (mode.value === 'append' ? 'Add to ' : 'Replace work in ') +
+                count + (count === 1 ? ' plan' : ' plans') : 'Select accounts';
             save.onclick = async () => {
                 dailyClose.disabled = true;
                 body.querySelectorAll('button,input,select').forEach(el => el.disabled = true);

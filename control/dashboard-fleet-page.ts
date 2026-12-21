@@ -610,6 +610,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
         <div class="party-tools"><strong id="map-party">Travel party</strong>
           <button type="button" id="map-party-all">Select all available</button>
           <button type="button" id="map-party-clear">Clear</button>
+          <button type="button" id="map-jump" hidden>Destination ↓</button>
         </div>
         <small>Dashed lines show direction. Review checks each route.</small>
         <div id="map-roster" role="group" aria-label="Fleet positions"></div>

@@ -20,7 +20,7 @@ window.addEventListener('unhandledrejection', e=>fail(e.reason));
 const item = (id,name,count=1,slot=0)=>({id,name,count,slot,canDrop:true,canEat:id===385});
 const bank=[item(563,'Law rune',200),item(385,'Shark',100,1),item(1275,'Rune pickaxe',1,2),item(2353,'Steel bar',100,3),item(1515,'Yew logs',22,4),item(1061,'Leather boots',1,5)];
 const caps={canEditCommand:true,canStopCommand:true,canRunNow:true,canTravel:true,canQueueAtBank:true,canUseDailyCommands:true,canUseItemCommands:true,maxCommandSteps:8,
-    catalog:{transfers:true,deliverHere:true,notes:{2353:2354},stackable:[563],worn:{1275:'righthand',1265:'righthand',1061:'feet'},twoHanded:[]}};
+    catalog:{transfers:true,deliverHere:true,deliveryRules:true,notes:{2353:2354},stackable:[563],worn:{1275:'righthand',1265:'righthand',1061:'feet'},twoHanded:[]}};
 window.fetch=async (url,options)=>{
  const query=new URL(url,'https://fixture.invalid').searchParams, bot=query.get('bot'), view=query.get('view');
  if(view==='item-art'){
@@ -68,6 +68,8 @@ const checks = String.raw`
     check(!el('dialog').open,'Submission failed');
  }
  check(el('tbody').rows.length===9,'Fleet count');
+ const [manageBox,transferBox]=[...el('.stock-actions').children].map(b=>b.getBoundingClientRect());
+ check(transferBox.left>=manageBox.right+4 || transferBox.top>=manageBox.bottom+4,'Separate stock actions');
  for(let i=0;i<60&&!el('[data-art="563"] canvas');i++)await tick();
  const rune=el('[data-art="563"] canvas');
  check(rune?.getContext('2d').getImageData(0,0,32,32).data.some((v,i)=>i%4===3&&v),'Missing law rune art');
@@ -82,9 +84,15 @@ const checks = String.raw`
  click('stage:Deposit');await send();
  click('page:stock');set('#stockText','563');click('supply:0:bank');
  check(!el('[data-recipient]:checked') && el('[data-a="tx:review"]').disabled,'Explicit recipient');
- el('[data-recipient="1"]').click();set('#tx-qty-563','201');
+ el('[data-recipient="1"]').click();
+ const quantity=el('#tx-qty-563');quantity.focus();set('#tx-qty-563','201');
+ check(root.activeElement===quantity && quantity.isConnected,'Keep numeric caret on update');
  check(el('[data-a="tx:review"]').disabled,'Overdraft');
  set('#tx-qty-563','50');
+ click('tx:delivery');
+ check(el('[data-recipient="1"]').checked && el('#tx-qty-563').value==='50','Delivery keeps offer');
+ click('tx:delivery');
+ check(el('[data-a="tx:destination:bank"]') && el('#tx-qty-563').value==='50','Restore meeting');
  const recipient=el('[data-recipient="1"]');
  check(recipient.getBoundingClientRect().width <= 20, 'Compact recipient radio');
  check(recipient.closest('label').querySelector('.tx-values .green').textContent==='+50','Recipient preview updates with quantity');
@@ -105,7 +113,9 @@ const checks = String.raw`
  set('#tx-amount','10');click('tx:review');click('run');await tick();
  click('page:stock');click('locate:6');click('loadouts');click('preset:0');click('applypreset');await send();
  click('page:stock');click('locate:7');click('part:bank');set('#term','');click('pick:bank:2353');
- set('#qty','100');check(el('[data-a="stage:Withdraw"]').disabled,'Capacity');
+ const editor=el('#qty');editor.focus();
+ set('#qty','100');check(root.activeElement===editor && editor.isConnected,'Keep bank quantity caret');
+ check(el('[data-a="stage:Withdraw"]').disabled,'Capacity');
  set('#qty','12');click('stage:Withdraw');await send();
  check(orders.length===6,'Duplicate request');
  const [logs,runes,pick,food,kit,bars]=orders.map(x=>x.body);
@@ -215,15 +225,23 @@ const checks = String.raw`
  const trio=()=>[3,4,5].forEach(i=>el('[data-worker="'+i+'"]').click());
  trio();set('#tx-amount','10');click('tx:split');set('#tx-amount','31');fits();
  check(el('.tx').textContent.includes('1 left with'),'Split remainder');
+ click('tx:delivery');fits();check(el('.tx').innerText.includes('Carried') && !el('[data-a="tx:review"]').disabled,'Distribute here');
+ click('tx:delivery');
  click('tx:review');click('run');await tick();
  check(orders[start+1].bot==='Fisher'&&orders[start+1].body.steps.map(x=>x.items[0].quantity).join()==='10,10,10','Split');
  click('page:transfers');click('tx:mode:3');set('#tx-owner','8');set('#tx-key','385');trio();fits();
  set('#tx-goal-3','11');check(el('.tx').textContent.includes('28 × Shark'),'Individual goal');
+ click('tx:delivery');check(el('.tx').textContent.includes('31 × Shark'),'Restock carried counts');
+ click('tx:delivery');check(el('#tx-goal-3').value==='11','Keep individual target');
  click('tx:apply');click('tx:review');click('run');await tick();
  check(orders[start+2].body.steps.map(x=>x.items[0].quantity).join()==='9,8,10'&&orders[start+2].body.steps.every(x=>x.transfer.target===10),'Restock');
  click('page:transfers');click('tx:mode:2');set('#tx-owner','0');set('#tx-key','563');click('tx:all');
  set('#tx-reserve','');check(el('[data-a="tx:review"]').disabled,'Blank reserve');
- set('#tx-reserve','185');fits();click('tx:review');
+ set('#tx-reserve','185');fits();click('tx:delivery');fits();
+ check(el('.tx').textContent.includes('Collect into one backpack') && !el('[data-a="tx:review"]').disabled,'Collect here');
+ click('tx:mode:1');click('tx:mode:2');
+ check(el('#tx-reserve').value==='185' && el('[role="switch"]').getAttribute('aria-checked')==='true','Restore collection');
+ click('tx:delivery');click('tx:review');
  check(el('dialog').textContent.includes('Mage (bank) → Scout (bank)'),'Collector direction');
  click('run');await tick();
  check(orders[start+3].bot==='Scout'&&orders[start+3].body.steps.length===8&&orders[start+3].body.steps.every(x=>x.transfer.reserve===185&&x.items[0].quantity===15),'8 workers in one queue');
@@ -247,8 +265,14 @@ const checks = String.raw`
  check(el('[data-worker="3"]').checked && el('[data-worker="4"]').checked,'Selection to distribute');
  click('exit');await tick();hit('[data-team="clear"]');
  hit('[data-deliver="Mage"]');await tick();fits();
- check(el('#tx-partner').value==='1' && !el('[data-a="tx:swap"]'),'Pinned recipient');
- set('#tx-owner','0');click('tx:pick:563');set('#tx-qty-563','12');click('tx:review');
+ check(el('[data-recipient="1"]').checked && el('[role="switch"]').getAttribute('aria-checked')==='true' && !el('[data-a="tx:swap"]'),'Pinned recipient');
+ set('#tx-owner','0');click('tx:pick:563');set('#tx-qty-563','12');
+ set('#tx-draft','0');
+ check(el('#tx-draft').value==='0' && !el('#tx-qty-563'),'Independent direct draft');
+ set('#tx-draft','deliver-1');
+ check(el('#tx-qty-563').value==='12' && el('[data-recipient="1"]').checked &&
+    el('[role="switch"]').getAttribute('aria-checked')==='true','Restore recipient draft');
+ click('tx:review');
  check(el('dialog').textContent.includes('Deliver to Mage'),'Delivery review');
  click('run');await tick();
  check(orders.at(-1).bot==='Scout'&&orders.at(-1).body.transfer.destination==='here','Delivery direction');

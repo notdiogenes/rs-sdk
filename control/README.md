@@ -629,22 +629,28 @@ a supplier to start an offer with that item, then choose the recipient.
 Transfer drafts and searches stay in this browser tab while switching views.
 Sign-out clears them. Staged actions stay in the open page until sent or cleared.
 
-For an in-place handoff, select **Deliver to** on the receiving account.
-Choose a supplier, stock source, items and quantities. Only the supplier travels.
+Turn on **Deliver to recipient** in any transfer workflow to send goods to
+the recipient’s location. Only the supplier travels. Turn it off to meet
+at a bank. Switching preserves the offer and the previous destination choice.
+New workflows inherit the setting. Existing drafts keep their own setting.
+**Deliver to** on a receiving account opens Direct trade with delivery enabled.
+Use the draft menu to switch between that offer and other saved direct offers.
 The managed recipient must have space in its backpack and remain at the tile
 observed when the command starts. The handoff stops if those checks fail.
 A manually controlled recipient accepts the trade in game. The supplier uses
 carried items first for manual trades and withdraws a shortfall if needed.
 
-The group tabs use bank balances.
+Group transfers withdraw from supplier banks. With delivery off, recipients
+bank the goods. With delivery on, each recipient keeps the goods in its backpack.
 
 - **Distribute** sends an amount per bot or divides a total equally. The
   sender keeps any remainder.
 - **Collect** moves each selected worker’s excess to the collector. The
   collector owns one queue and each worker sends in turn. The runtime checks
-  the reserve before withdrawing.
-- **Restock** fills the gap to a default or per-bot target once. If live
-  stock would make a delivery exceed its target, the queue stops before
+  the bank reserve before withdrawing. For delivery, the combined excess must fit
+  in the collector’s backpack.
+- **Restock** fills the gap to a default or per-bot target once. Delivery
+  uses carried quantities instead of bank balances. If live stock would make a delivery exceed its target, the queue stops before
   withdrawal. Refresh and review the remaining need.
 
 Review stages the proposed handoffs in the shared command tray. Only **Send**

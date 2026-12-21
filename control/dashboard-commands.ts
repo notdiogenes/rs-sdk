@@ -107,7 +107,7 @@ export function parseFleetCommand(value: unknown): FleetCommand | null {
             parsed.some(i => i.noted || !/^\d{1,5}$/.test(i.item) || Number(i.item) > 65535) ||
             new Set(parsed.map(i => Number(i.item))).size !== parsed.length) return null;
         if (reserve !== undefined || target !== undefined) {
-            if (source !== 'bank' || destination !== 'bank' || parsed.length !== 1 ||
+            if (source !== 'bank' || (destination !== 'bank' && destination !== 'here') || parsed.length !== 1 ||
                 (reserve !== undefined && (target !== undefined || !valid(reserve))) ||
                 (target !== undefined && (!valid(target) || target < parsed[0]!.quantity))) return null;
         }

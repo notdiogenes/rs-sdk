@@ -506,6 +506,10 @@ async function handleCommand(request: Request, bot: string | null, session: stri
         if (!catalog || !catalog.transfers) {
             return reply({ error: 'Sign in and update the bot runtime before using Transfers.' }, 503);
         }
+        if (!catalog.deliveryRules && entries.some((entry: any) =>
+            entry?.transfer?.destination === 'here' && (entry.transfer.reserve !== undefined || entry.transfer.target !== undefined))) {
+            return reply({ error: 'Update the bot runtime before using delivery with reserves or targets.' }, 503);
+        }
         if (!catalog.deliverHere && entries.some((entry: any) => entry?.transfer?.destination === 'here')) {
             return reply({ error: 'Update the bot runtime before using Deliver to.' }, 503);
         }

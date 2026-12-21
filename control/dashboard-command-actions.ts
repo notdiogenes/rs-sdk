@@ -69,7 +69,7 @@ function commandItems() {
 
 export async function itemMetadata() {
     const { names, notes, stackable, worn, twoHanded } = await commandItems();
-    return { transfers: true, deliverHere: true, names: Object.fromEntries(names), notes: Object.fromEntries(notes), stackable: [...stackable], worn: Object.fromEntries(worn), twoHanded: [...twoHanded] };
+    return { transfers: true, deliverHere: true, deliveryRules: true, names: Object.fromEntries(names), notes: Object.fromEntries(notes), stackable: [...stackable], worn: Object.fromEntries(worn), twoHanded: [...twoHanded] };
 }
 
 export function resolveCommandItems(source: (InventoryItem | BankItem)[], requested: CommandItem[], withdraw: boolean,
@@ -461,12 +461,25 @@ function describeTradeResult(result: PromiseSettledResult<TradeResult>): string 
         (possiblyDropped?.length ? ` · possibly dropped ${quantities(possiblyDropped)}` : '');
 }
 
+type Delivery = TradeTile & { target?: number };
+
+function deliveryTargetIssue(receiver: Session, order: CommandItem, target?: number) {
+    if (target === undefined) return;
+    const stock = receiver.sdk.getInventory().reduce((sum, item) =>
+        sum + (item.id === Number(order.item) ? item.count : 0), 0);
+    if (stock + order.quantity > target) {
+        return `already carries ${stock}. Refresh Transfers to recalculate the target of ${target}.`;
+    }
+}
+
 export async function runFleetTrade(giver: Session, receiver: Session, items: CommandItem[], catalog: ItemCatalog,
-    effects: () => void, report: CommandReporter, bankRecipientItems = false, log: CommandReporter = () => {}, exactPack = false, delivery?: TradeTile): Promise<CommandOutcome> {
+    effects: () => void, report: CommandReporter, bankRecipientItems = false, log: CommandReporter = () => {}, exactPack = false, delivery?: Delivery): Promise<CommandOutcome> {
     const carried = giver.sdk.getInventory();
     const stackable = new Set(catalog.stackable);
     for (const item of [...carried, ...receiver.sdk.getInventory()]) if (item.count > 1) stackable.add(item.id);
-    const receiverSpaceIssue = (prepared: ResolvedItem[]) => tradeCapacityIssue(receiver.sdk.getInventory(), prepared, stackable);
+    const receiverSpaceIssue = (prepared: ResolvedItem[]) =>
+        deliveryTargetIssue(receiver, items[0]!, delivery?.target) ??
+        tradeCapacityIssue(receiver.sdk.getInventory(), prepared, stackable);
     const requireReceiverSpace = (prepared: ResolvedItem[]) => {
         const issue = receiverSpaceIssue(prepared);
         if (issue) throw new Error(`${receiver.name} ${issue}`);
@@ -554,7 +567,7 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
     report('Opening, confirming, and verifying the trade.');
     const [give, receive] = await Promise.allSettled([
         giver.bot.trade(sending.pattern, { give: prepared.map(({ id, quantity }) => ({ item: id, amount: quantity })),
-            accept: offer => !!stationary() && offer.length === 0 }),
+            accept: offer => !!stationary() && offer.length === 0 && !deliveryTargetIssue(receiver, items[0]!, delivery?.target) }),
         receiver.bot.trade(receiving.pattern, { accept: offer => !!stationary() && exactTradeOffer(offer, prepared) && !receiverSpaceIssue(prepared) }),
     ]);
     throwIfExecutionAborted();
@@ -577,21 +590,23 @@ export async function runBankTransfer(sender: Session, recipient: Session, comma
     catalog: ItemCatalog, effects: () => void, execution: CommandExecution): Promise<CommandOutcome> {
     const { log, report } = execution;
     const rule = command.transfer;
-    let delivery: TradeTile | undefined;
+    if (rule?.reserve !== undefined) [sender, recipient] = [recipient, sender];
+    let delivery: Delivery | undefined;
     if (rule?.destination === 'here') {
         const state = recipient.sdk.getState();
         const player = state?.player;
-        if (rule.reserve !== undefined || rule.target !== undefined || command.bankRecipientItems || command.manualRecipient)
+        if (command.bankRecipientItems || command.manualRecipient)
             throw new Error('Deliver to cannot move or bank for the recipient.');
         if (!state?.inGame || !player || player.isDead ||
             ![player.worldX, player.worldZ, player.level].every(Number.isInteger)) {
             throw new Error(recipient.name + ' needs a live location for delivery.');
         }
         const { worldX, worldZ, level } = player;
-        delivery = { worldX, worldZ, level };
+        delivery = { worldX, worldZ, level, target: rule.target };
+        const issue = deliveryTargetIssue(recipient, command.items[0]!, rule.target);
+        if (issue) throw new Error(recipient.name + ' ' + issue);
     }
-    if (rule?.reserve !== undefined) [sender, recipient] = [recipient, sender];
-    if (rule?.target !== undefined) {
+    if (!delivery && rule?.target !== undefined) {
         // Check before withdrawing anything. Do not silently increase the reviewed quantity.
         try {
             await openNearestBank(recipient, report, log);

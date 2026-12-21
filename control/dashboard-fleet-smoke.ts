@@ -118,6 +118,8 @@ const checks = String.raw`
     for(let i=0; i<100 && !find('#daily-body select'); i++) await tick();
     const groupRows = () => document.querySelectorAll('#daily-body .daily-line').length;
     check(groupRows() === 2 && find('.group-save .primary'), 'Selected accounts with persistent save action');
+    check(find('.group-save .primary').textContent==='Add to 2 plans' && find('.group-save .primary').disabled,
+        'Show selected plans before picking an activity');
     find('.group-editor button').click();
     check(groupRows() === 5, 'Expand selection to all accounts');
     find('.group-editor button').click();
