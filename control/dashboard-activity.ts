@@ -9,6 +9,7 @@ export type ControllerStatus = {
         startedAt: string;
         stopping: boolean;
         activity?: string;
+        milestones?: string[];
         agentRun?: boolean;
         recovery?: { since: string; resumeAt: number };
     } | null;

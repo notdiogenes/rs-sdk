@@ -234,7 +234,8 @@ async function handlePlan(request: Request, name: string | null, session: string
         if (observed?.bank?.items) sharkBank = { count: observed.bank.items.find(item => item.id === 385)?.count ?? 0, at: observed.bank.at };
         const mode = profile && await controlMode?.current(profile.name);
         return reply({ catalog, skills: trainingSkills, plan, routines, routineLinks, sharkBank, finishContract: sharedFinish ? finishContract : undefined,
-            observed: observed && { levels: observed.skills?.levels, quests: observed.journal?.progress },
+            observed: observed && { levels: observed.skills?.levels, quests: observed.journal?.progress,
+                experience: observed.skills?.experience, carried: observed.skills?.carried, at: observed.skills?.at },
             canRemoveCompleted, canRegisterExisting, canFinishOnEssenceExhausted, canClearPlan: typeof plans.clear === 'function',
             manualControl: mode ? mode !== 'managed' : undefined, controlMode: mode ?? undefined,
             runtimeGroups: name === null ? await runtimeGroups?.store.list() : undefined });

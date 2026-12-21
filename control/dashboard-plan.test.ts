@@ -873,6 +873,9 @@ test('holds one activity at a time, pauses, and resumes with the saved cursor', 
         await until(() => started.length === 2);
         expect(manager.get('Bot')?.index).toBe(2);
         expect(manager.get('Bot')?.work?.finish.type).toBe('forever');
+        await until(() => (manager.get('Bot')?.progress?.elapsed ?? 0) > 0);
+        await manager.pause('Bot');
+        expect(manager.get('Bot')?.progress).toBeUndefined();
     } finally {
         await manager.pause('Bot');
         manager.close();

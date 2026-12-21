@@ -11,7 +11,8 @@ export const fleetSkills = [
 ] as const;
 
 const minute = 60_000;
-type SkillSnapshot = { at: number; combat: number | null; levels: Record<string, number> };
+type SkillSnapshot = { at: number; combat: number | null; levels: Record<string, number>;
+    experience?: Record<string, number>; carried?: Record<number, number> };
 export type BankSnapshot = { at: number; stacks: number; coins: number; items?: BankItem[] };
 export type GameQuestScore = { points: number; checkedAt: number; source: 'game' };
 type JournalSnapshot = { at: number; progress: QuestJournal; score?: GameQuestScore };
@@ -95,7 +96,9 @@ export function dashboardFleetStats(directory: string) {
             }
             if (Object.keys(levels).length) {
                 const combat = nonnegativeInteger(player.combatLevel) ? player.combatLevel : null;
-                skills = { at, combat, levels };
+                const carried = Array.isArray(state.inventory) ? Object.fromEntries([385, 1436].map(id =>
+                    [id, state.inventory.filter(item => item.id === id).reduce((n, item) => n + item.count, 0)])) : undefined;
+                skills = { at, combat, levels, experience, carried };
                 db.query(`INSERT INTO fleet_stats (bot, skills) VALUES (?, ?)
                     ON CONFLICT (bot) DO UPDATE SET skills = excluded.skills`).run(bot, JSON.stringify(skills));
             }

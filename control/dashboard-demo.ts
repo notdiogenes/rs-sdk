@@ -68,6 +68,7 @@ type Task = Process & {
     activity: string;
     recovery?: { since: string; resumeAt: number };
     finishedScript?: boolean;
+    milestones?: string[];
     completion?: NonNullable<ControllerStatus['lastTask']>['completion'];
     proof?: NonNullable<ControllerStatus['lastTask']>['proof'];
     bankTarget?: number;
@@ -148,6 +149,12 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     let clientEpoch = 0;
     let offlining: Promise<void> | undefined;
 
+    function milestone(running: Task, label: string) {
+        const list = running.milestones ??= [];
+        const text = label.trim().slice(0, 72);
+        if (text && !list.includes(text) && list.length < 32) list.push(text);
+    }
+
     function event(stage: string, data: Record<string, unknown> = {}) {
         events.push({ ...data, stage, id: nextEventId++, at: new Date().toISOString() });
         if (events.length > 200) events.shift();
@@ -216,6 +223,13 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                                     continue;
                                 }
                             }
+                            if (running.definition.category === 'Quests' && entry.kind === 'milestone') {
+                                if (entry.name === 'quest-ground-item-picked' && typeof entry.item === 'string')
+                                    milestone(running, 'Collected ' + entry.item);
+                                if (entry.name === 'dragon-slayer-maze-door-passed' && typeof entry.target === 'string')
+                                    milestone(running, 'Passed ' + entry.target);
+                                if (entry.name === 'heroes-accepted') milestone(running, 'Quest accepted');
+                            }
                             if (entry.kind === 'milestone' && entry.name === 'script-finish' && entry.outcome === 'complete') {
                                 running.finishedScript = true;
                             }
@@ -257,6 +271,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                     } else if (stage === 'recovered') {
                         running.recovery = undefined;
                     }
+                    if (stage === 'quest-ingredient' && typeof fields.item === 'string')
+                        milestone(running, 'Collected ' + fields.item);
                     event(stage, fields);
                     if (running.auditId) {
                         const kind = stage === 'quest-failed' ? 'failure'
@@ -601,7 +617,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             bot, tasks: updates?.current().activityIds ?? activityIds,
             client: client ? { startedAt: client.startedAt, stopping: Boolean(client.stopping) } : null,
             task: task ? { name: task.name, startedAt: task.startedAt, stopping: Boolean(task.stopping), activity: task.activity, recovery: task.recovery,
-                agentRun: task.agentRun } : null,
+                agentRun: task.agentRun, milestones: task.milestones } : null,
             lastTask: taskExit && !taskStopped ? { name: taskExit.name, exitCode: taskExit.exitCode,
                 finishedAt: taskExit.at, completion: taskExit.completion, proof: taskExit.proof,
                 runId: taskExit.runId, updateId: taskExit.updateId, agentRun: taskExit.agentRun } : null,

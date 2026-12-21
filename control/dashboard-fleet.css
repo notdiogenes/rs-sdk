@@ -1234,3 +1234,18 @@ body:has(#item-desk[open]){overflow:hidden}
  .activity-timeline .daily-flex label:first-child{flex:2 1 255px}
  .activity-timeline .daily-flex label:not(:first-child){flex:1 1 140px}
 }
+
+/* One progress model for the inspector, the compact roster and card view. */
+.card-goals:empty,.split .card-goals,.roster-goals:empty{display:none}
+.card-goals{display:grid;gap:8px;font-size:13px}
+.card-goals .step-goal{background:var(--field);padding:10px 12px;border-radius:8px}
+.card-goals .step-goal progress{height:6px;--fill:#dbb473}
+.step-goal>small,.step-goal>details{flex-basis:100%;font-size:12px;line-height:1.4;overflow-wrap:anywhere;color:var(--muted)}
+.step-goal details small{display:block}
+.step-cycle{display:block;margin-top:10px;color:var(--muted);font-size:12px;line-height:1.45}
+.roster-goals{display:grid;gap:4px;margin-top:6px;font-size:12px;font-variant-numeric:tabular-nums;line-height:1.35;color:#becdc7}
+.roster-goal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;align-items:center}
+.roster-goal>span{overflow-wrap:anywhere}
+.roster-goal>b{color:var(--gold)}
+.roster-goal progress{grid-column:1/-1;width:100%;margin-top:0}
+.roster-cycle{white-space:normal;overflow-wrap:anywhere;color:var(--muted)}

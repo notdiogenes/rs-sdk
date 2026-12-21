@@ -183,6 +183,7 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
       ${taskTitle ? `<p class="task-line" data-activity>${escape(taskTitle)}</p>` : ''}
       ${showReason ? `<p class="reason">${escape(reason)}</p>` : ''}
     </div>
+    <div class="card-goals"></div>
     <div class="last-activity">
       <span>${currentActivity ? 'Current activity' : 'Last activity'}</span>${timestamp}<strong>${escape(activityDetail)}</strong>
     </div>

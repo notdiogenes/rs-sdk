@@ -98,7 +98,8 @@ const checks = String.raw`
     click('[data-status-filter="idle"]');
     check(find('[data-account="Scout"]')&&!find('[data-account="Walker"]'),'Available filter');
     click('[data-status-filter="all"]');
-    click('[data-select-bot="Scout"]');await tick();
+    click('[data-select-bot="Scout"]');
+    for (let i=0; i<100 && !find('.inspected[data-name="Scout"] .step-goal'); i++) await tick();
     check(find('.inspected .desk-inspector').textContent.includes('120 / 400')&&
         find('.inspected .desk-inspector').textContent.includes('70 / 99'),'Stock and skill targets');
     if (find('#desk-back').offsetWidth) click('#desk-back');

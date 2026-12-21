@@ -1,3 +1,4 @@
+import { cycleLabel, needsBank, progressLines } from './dashboard-progress';
 import { fleetSkillIcon, fleetActionIcon } from './dashboard-fleet-icons';
 import { createItemDesk } from './dashboard-item-desk';
 import { createLocationResolver } from '../sdk/location-resolver';
@@ -253,30 +254,28 @@ import { createLocationResolver } from '../sdk/location-resolver';
         return icon;
     }
 
-    function stepGoals(row, step, meta, bank, levels, primary) {
-        const ids = meta?.bankStockIds;
-        const count = bank?.items && ids?.length ?
-            bank.items.reduce((n, item) => n + (ids.includes(item.id) ? item.count : 0), 0) : undefined;
-        const item = bankItem(meta);
-        for (const rule of [step.finish, ...step.finish.anyOf || []]) {
-            const stock = rule.type === 'bank-stock';
-            const observed = stock ? count : rule.type === 'level' ? levels?.[rule.skill] : undefined;
-            const goal = stock ? rule.quantity : rule.level;
-            const line = node('span', '', 'step-goal');
-            if (bank?.at && (stock || rule.type === 'forever')) line.title = 'Bank observed ' + labelTime(bank.at);
-            if (primary && ids?.length && (stock || rule.type === 'forever')) line.append(stepIcon(meta, true));
-            if (Number.isFinite(observed) && goal > 0) {
-                const label = observed.toLocaleString() + ' / ' + goal.toLocaleString() + ' ' +
-                    (stock ? primary && item ? item : 'banked' : rule.skill);
+    function showGoals(row, lines, account) {
+        for (const goal of lines) {
+            const line = node('span', '', account ? 'roster-goal' : 'step-goal');
+            const info = [goal.label, goal.detail, goal.at && (goal.carriedAt ? 'Bank ' : 'Observed ') + labelTime(goal.at),
+                goal.carriedAt && 'Backpack ' + labelTime(goal.carriedAt),
+                goal.milestones?.join(' · ')].filter(Boolean).join(' · ');
+            line.title = info;
+            if (!account && goal.item) line.append(stepIcon({ bankStockIds:[goal.item] }, true));
+            line.append(node('span', account ? goal.compact : goal.label));
+            if (goal.percent) {
                 const bar = node('progress');
-                bar.max = goal;
-                bar.value = observed;
-                bar.setAttribute('aria-label', label);
-                line.append(node('span', label), node('b', Math.min(100, observed / goal * 100).toFixed(1) + '%'), bar);
-            } else {
-                const prefix = rule.type === 'forever' && Number.isFinite(count) ?
-                    (item ? item + ' · ' : '') + count.toLocaleString() + ' banked · ' : '';
-                line.append(node('span', prefix + conditionLabel(rule, item) + (stock || rule.type === 'level' ? ' · No reading' : '')));
+                bar.max = goal.max;
+                bar.value = goal.value;
+                bar.setAttribute('aria-label', (account ? account + ' · ' : '') + goal.label);
+                line.append(node('b', goal.percent), bar);
+            }
+            if (!account && goal.detail) line.append(node('small', goal.detail));
+            if (!account && goal.milestones?.length > 1) {
+                const log = node('details');
+                log.append(node('summary', 'Completed milestones'));
+                for (const text of goal.milestones) log.append(node('small', text));
+                line.append(log);
             }
             row.append(line);
         }
@@ -382,7 +381,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     else content.append(assign);
                     open.hidden = !p;
                 }
-                const bank = upcoming.some(s => catalog.get(s.task)?.bankStockIds?.length) ?
+                const bank = upcoming.some(s => needsBank(s, catalog.get(s.task))) ?
                     (await get('bank').catch(() => null))?.bank : null;
                 if (read.signal.aborted) return;
                 for (const [i, step] of upcoming.entries()) {
@@ -397,7 +396,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
                         const reason = p.message || p.evidenceWait || card.querySelector('.reason')?.textContent ||
                             (p.status === 'paused' ? 'Ready to resume' : card.querySelector('.task-line')?.textContent);
                         if (reason && reason !== label && typeof reason === 'string') content.append(node('small', reason, 'step-reason'));
-                        stepGoals(content, step, meta, bank, data.observed?.levels, true);
+                        showGoals(content, progressLines(data, p.index, bank, conditionLabel));
+                        const cycle = cycleLabel(data);
+                        if (cycle) content.append(node('small', cycle, 'step-cycle'));
                         continue;
                     }
                     if (i === 1) content.append(node('b', 'Up next · ' + (upcoming.length - 1), 'queue-label'));
@@ -405,7 +406,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     row.className = 'plan-next';
                     const details = node('span');
                     details.append(node('strong', label));
-                    stepGoals(details, step, meta, bank, data.observed?.levels, false);
+                    showGoals(details, progressLines(data, p.index + i, bank, conditionLabel));
                     row.append(stepIcon(meta, true), details, node('span', '›'));
                     content.append(row);
                 }
@@ -441,22 +442,29 @@ import { createLocationResolver } from '../sdk/location-resolver';
     function showRowGoal(row, card, task, monitor) {
         const name = card.dataset.name;
         const key = JSON.stringify([task,card.dataset.planState,!!monitor]);
-        const job = row.querySelector('.desk-job');
-        const glyph = job.querySelector('i');
-        const bar = job.querySelector('progress');
+        const job = row?.querySelector('.desk-job');
+        const glyph = job?.querySelector('i');
+        const goals = job ? job.querySelector('.roster-goals') : card.querySelector('.card-goals');
         const fallback = monitor ? 'travel' : card.dataset.planState ? 'plan' : 'inventory';
         const paint = result => {
             const icon = fleetSkillIcon(result?.skill) || fleetActionIcon(fallback);
-            if (glyph.dataset.icon !== icon) { glyph.innerHTML = icon; glyph.dataset.icon = icon; }
-            bar.hidden = !(result?.goal > 0 && Number.isFinite(result.value));
-            if (!bar.hidden) {
-                bar.max = result.goal;
-                bar.value = result.value;
-                bar.title = number(result.value) + ' / ' + number(result.goal) + ' ' + result.label;
-                bar.setAttribute('aria-label', name + ' · ' + bar.title);
+            if (glyph && glyph.dataset.icon !== icon) { glyph.innerHTML = icon; glyph.dataset.icon = icon; }
+            if (goals.reading === result) return;
+            goals.reading = result;
+            goals.replaceChildren();
+            if (!result) return;
+            showGoals(goals, result.lines, job ? name : undefined);
+            if (!job) itemDesk.paintItems(goals);
+            if (result.cycle) {
+                const cycle = node('span', result.cycle, job ? 'roster-cycle' : 'step-cycle');
+                cycle.title = result.cycle;
+                goals.append(cycle);
             }
         };
-        if (!signedIn || monitor || !card.dataset.planState || card.dataset.planState === 'complete') return paint();
+        if (!signedIn || monitor || !card.dataset.planState || card.dataset.planState === 'complete') {
+            rowProgress.delete(name);
+            return paint();
+        }
         const prior = rowProgress.get(name);
         if (prior?.key === key && Date.now() - prior.time < 30000) {
             prior.paint = paint;
@@ -470,15 +478,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const current = data.plan?.steps[data.plan.index];
             if (!current) return;
             const meta = data.catalog.find(a => a.id === current.task);
-            const rule = [current.finish,...current.finish.anyOf || []].find(r => ['bank-stock','level'].includes(r.type));
-            const result = {skill:meta?.trains?.[0] || meta?.category};
-            if (rule?.type === 'level') {
-                Object.assign(result, {goal:rule.level, value:data.observed?.levels?.[rule.skill], label:rule.skill});
-            } else if (rule && meta?.bankStockIds?.length && rowProgress.get(name) === entry) {
-                const {bank} = await request('/bots/activity?view=bank&bot=' + encodeURIComponent(name));
-                Object.assign(result, {goal:rule.quantity, label:bankItem(meta) || 'banked',
-                    value:bank?.items?.reduce((n,item) => n + (meta.bankStockIds.includes(item.id) ? item.count : 0),0)});
-            }
+            const bank = needsBank(current, meta) && rowProgress.get(name) === entry
+                ? (await request('/bots/activity?view=bank&bot=' + encodeURIComponent(name)).catch(() => null))?.bank : null;
+            const result = {skill:meta?.trains?.[0] || meta?.category, cycle:cycleLabel(data),
+                lines:progressLines(data, data.plan.index, bank, conditionLabel)};
             if (signedIn && rowProgress.get(name) === entry) entry.paint(entry.result = result);
         })().catch(() => {}); // A missing sample never counts as zero.
     }
@@ -511,7 +514,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 row.dataset.account = name;
                 row.innerHTML = '<div class="desk-district" hidden></div><div class="desk-row">' +
                     '<button type="button" aria-controls="desk-detail"><strong></strong></button>' +
-                    '<span class="desk-state"></span><span class="desk-job"><i aria-hidden="true"></i><b></b><small></small><progress hidden></progress></span>' +
+                    '<span class="desk-state"></span><span class="desk-job"><i aria-hidden="true"></i><b></b><small></small><span class="roster-goals"></span></span>' +
                     '<button type="button" class="desk-position"><b></b><small></small></button><span aria-hidden="true">›</span></div>';
                 row.querySelector('strong').textContent = name;
                 row.querySelector('button').dataset.selectBot = name;
@@ -652,6 +655,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 }
             }
             card.classList.toggle('inspected', card === current);
+            if (deskCards && !card.hidden) showRowGoal(null, card, card.querySelector('.task-line')?.textContent,
+                card.querySelector('[data-command-monitor]:not([hidden])'));
             const controls = card.querySelector('.card-controls');
             setText(controls.querySelector('.client-caption'), card.querySelector('.desk-connection').textContent);
             controls.querySelector('[data-view-events]').onclick = () => sessionActivity(card.dataset.name);

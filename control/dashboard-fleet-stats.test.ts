@@ -18,7 +18,11 @@ test('records Slayer levels and preserves XP comparisons with pre-Slayer samples
         expect(observe('Scout').skills?.levels).toEqual({ Attack: 12 });
 
         const nextAttack = { ...attack, experience: 1_620 };
-        const current = observe('Scout', sample([nextAttack, slayer]), minute + 1_000);
+        const state = sample([nextAttack, slayer]);
+        state.inventory = [{ slot: 1, name: 'Shark', id: 385, count: 1 }] as BotWorldState['inventory'];
+        const current = observe('Scout', state, minute + 1_000);
+        expect(current.skills?.experience).toEqual({ Attack: 1_620, Slayer: 200 });
+        expect(current.skills?.carried).toEqual({ 385: 1, 1436: 0 });
         expect(current.skills?.levels).toEqual({ Attack: 12, Slayer: 3 });
         expect(current.xpGained).toBe(120);
         expect(observe('Scout').skills).toEqual(current.skills);

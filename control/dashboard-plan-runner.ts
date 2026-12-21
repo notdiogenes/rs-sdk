@@ -1,3 +1,4 @@
+import { runProgress, type RunProgress } from './dashboard-run-progress';
 import { startRequirement, reobserveReward, confirmRequirement, failPointSource, type ResolverProgress } from './resolver-progress';
 import { randomUUID } from 'node:crypto';
 import { Database } from 'bun:sqlite';
@@ -76,6 +77,7 @@ type PendingTransition = {
         resolve: () => void; reject: (error: unknown) => void }
 );
 type PlanJob = {
+    reading?: { step: Step; progress: RunProgress };
     plan: Plan;
     cancel: AbortController;
     done: Promise<void>;
@@ -672,6 +674,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 }
                 let work = decision.work;
                 setEvidenceWait(plan);
+                job.reading = undefined;
                 plan.work = work;
                 if (work.inserted) plan.resolution = startRequirement(step, work, plan.resolution);
                 save(plan);
@@ -681,6 +684,9 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 const launchedRelease = release;
                 // Check handoff and completion against the catalog that launched this run.
                 launchedActivity = launchedRelease?.value.activity ?? activity;
+                let missedReading = false;
+                const measure = !work.inserted && (work.finish.type === 'forever' || work.finish.type === 'complete')
+                    ? runProgress(launchedActivity(work.task), state) : undefined;
                 const runId = await backend.start(work.task, workSkill(work), workBankTarget(work), work.options,
                     release, workMeleeGoal(work), workSharkStockLimit(work)) ?? backend.activeUpdate?.()?.runId;
                 nextLaunch = undefined;
@@ -714,6 +720,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     const revised = plan.steps[plan.index];
                     if (!revised) break;
                     if (!snapshot?.player) {
+                        missedReading = true;
                         setEvidenceWait(plan, 'Waiting for fresh game state to verify the finish condition.');
                         cancelSupersededRuntimeMove(job);
                         const pending = job.pending;
@@ -749,6 +756,9 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                         }
                         continue;
                     }
+                    if (measure && revised === step && status.task && !status.task.stopping)
+                        job.reading = { step, progress: measure(snapshot, missedReading ? 0 : Math.max(0, now - previous), status.task.milestones) };
+                    missedReading = false;
                     if (reportedStateLoss) backend.recordStateRecovery?.(now - lastLive);
                     state = snapshot;
                     lastLive = now;
@@ -1149,7 +1159,17 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         }
     }
 
-    return { get, list, listRoutines, saveRoutine, finishRulesVersion: () => finishContract.version, routineLinks: () => true as const,
+    // Attach live measurements only to the read model. Saved plans and revision checks stay unchanged.
+    function readWithProgress(bot: string): (Plan & { progress?: RunProgress }) | null {
+        const plan = get(bot);
+        const job = jobs.get(bot.toLowerCase());
+        const reading = job?.reading;
+        return plan && plan.status === 'running' && reading && job?.plan.revision === plan.revision &&
+            job.plan.index === plan.index && reading.step === job.plan.steps[plan.index] && !job.commandActive
+            ? { ...plan, progress: reading.progress } : plan;
+    }
+
+    return { get: readWithProgress, list, listRoutines, saveRoutine, finishRulesVersion: () => finishContract.version, routineLinks: () => true as const,
         active, activeUpdate, requestUpdate, requestRuntimeMove, cancelUpdate, start, resume, update, pause, handoffToAgent, clear, queueMining, restore,
         runCommand, checkCoalArrival, applyCoalArrival, checkCommand: (bot: string) => { commandRun(bot); },
         supportsCompletedRemoval: true as const, supportsFinishOnEssenceExhausted: true as const,

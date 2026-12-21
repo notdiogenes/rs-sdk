@@ -12,7 +12,7 @@ const sheets = JSON.parse(gunzipSync(bytes).toString()).sheets.filter(
     (s: {level:number; x:number; z:number; size:number}) =>
         s.level === 0 && s.size === 256 && s.x === 3072 && s.z === 3328);
 const tasks = ['chop-yew-bank', 'spin-flax-bank', 'fletch-yew-strung-longbow-bank', 'fish-sharks-guild-cook'];
-const catalog = planCatalog.filter(entry => tasks.includes(entry.id));
+const catalog = planCatalog.filter(entry => [...tasks, 'pickpocket-heroes', 'train-cows', 'cooks-assistant'].includes(entry.id));
 const steps = tasks.map((task, i) => ({ task, requirements:[], finish: i === 3 ? {type:'forever'} : {type:'bank-stock',quantity:10000} }));
 const replies = {
     'fleet-positions':{bots:[{name:'A Pirate',mode:'managed',position:{x:3185,z:3436,level:0}},
@@ -27,6 +27,16 @@ const replies = {
 };
 const fixture = `
 const replies = ${JSON.stringify(replies)};
+const jobs = [
+    ['pickpocket-heroes',{type:'shark-stock-low',quantity:250}],
+    ['train-cows',{type:'melee-levels',levels:{Attack:70,Strength:75,Defence:60}}],
+    ['pickpocket-heroes',{type:'level',skill:'Thieving',level:90}],
+    ['fish-sharks-guild-cook',{type:'minutes',minutes:60}],
+    ['cooks-assistant',{type:'complete'}],
+    ['chop-yew-bank',{type:'forever'}],
+    ['fish-sharks-guild-cook',{type:'bank-stock',quantity:2000}],
+    ['pickpocket-heroes',{type:'shark-stock-low',quantity:250}],
+];
 const art = '${Buffer.from(await Bun.file(new URL('./dashboard-items.webp', import.meta.url)).arrayBuffer()).toString('base64')}';
 const mapSheet = '${images.get(sheets[0].id)!.toString('base64')}';
 function fail(error) {
@@ -39,8 +49,19 @@ window.fetch = async (url, options) => {
     if (options?.method === 'POST') { fail('Unexpected write'); throw Error('Unexpected write'); }
     const query = new URL(url, 'https://fixture.invalid').searchParams;
     const view = query.get('view');
-    if (view === 'plan' && query.get('bot') !== 'A Pirate')
-        return Response.json({...replies.plan, plan:null});
+    if (view === 'plan' && query.get('bot')?.startsWith('Scout ')) {
+        const i = Number(query.get('bot').split(' ')[1]);
+        const [task,finish] = jobs[i-1];
+        const repeat = i===1 || i===8;
+        const previous = {task:'fish-sharks-guild-cook',finish:{type:'bank-stock',quantity:2000}};
+        return Response.json({...replies.plan, observed:{
+            levels:{Attack:52,Strength:62,Defence:55,Thieving:85},quests:{7333:'in-progress'},
+            experience:{Attack:38000,Strength:78000,Defence:47000,Thieving:380000},carried:{385:3}},
+            sharkBank:{at:Date.now(),count:i===1?1050:300},plan:{status:'running',revision:'two',
+            elapsedMs:1500000, progress:{produced:325,elapsed:1800000,milestones:['Collected Egg']},
+            index:repeat?1:0, steps:repeat?[previous,{task,finish}]:[{task,finish}],
+            repeat:repeat?{type:'forever'}:undefined,cycles:4}});
+    }
     if (view === 'item-art' || query.has('sheet'))
         return new Response(Uint8Array.from(atob(view === 'item-art' ? art : mapSheet), c => c.charCodeAt(0)));
     return new Response(JSON.stringify(query.has('session') ? {signedIn:true, configured:true} : replies[view] ?? {}));
@@ -128,6 +149,27 @@ const checks = `
         find('#travel-map').scrollHeight<=find('#travel-map').clientHeight+1,'Only map info scrolls');
     check(find('#travel-map').scrollWidth<=find('#travel-map').clientWidth,'Map overflow');
     find('#map-close').click();
+    const expected = ['1,053', 'Strength', 'Thieving', '25 min', 'In progress', '650/h', '222', '303'];
+    for (const [i,label] of expected.entries()) {
+        const name = 'Scout ' + (i+1);
+        const row = await wait('[data-account="' + name + '"] .roster-goal');
+        check(row.parentElement.textContent.includes(label), 'Roster ' + label);
+        find('[data-select-bot="' + name + '"]').click();
+        const group = '.inspected[data-name="' + name + '"] ';
+        const line = await wait(group + '.step-goal');
+        check(line.parentElement.textContent.includes(label), 'Card ' + label);
+        if (!i) check(line.parentElement.textContent.includes('Cycle 5') &&
+            line.querySelector('b').textContent==='54.1%' && row.querySelector('b').textContent==='54.1%', 'Supply cycle');
+        if (i===1) check(line.parentElement.querySelectorAll('progress').length===3, 'Three skill bars');
+        check(document.body.scrollWidth<=innerWidth, 'Progress overflow ' + name);
+        if (find('#desk-back').offsetWidth) find('#desk-back').click();
+    }
+    find('#desk-layout').click();
+    await wait('[data-name="Scout 1"] .card-goals progress');
+    check(find('[data-name="Scout 1"] .card-goals').textContent.includes('Cycle 5'), 'Card grid');
+    find('#desk-layout').click();
+    find('[data-select-bot="A Pirate"]').click();
+    await wait('.inspected[data-name="A Pirate"] .step-goal');
     if (!document.documentElement.dataset.smoke) {
         document.documentElement.dataset.smoke = 'passed';
         document.title = 'PASS · Inspector';
@@ -141,6 +183,6 @@ process.stdout.write(fleetPage({
     data:{checkedAt, supportsTemporaryCommands:true, bots:Array.from({length:9}, (_,i) => ({
         name:i ? 'Scout ' + i : 'A Pirate', status:'Online' as const, clientLocation:'VPS' as const,
         activity:'—', location:'X 3185, Z 3436 · Plane 0', lastActivity:null,
-        plan:i ? undefined : {status:'paused' as const,index:0,length:4,label:'Chop and bank yew logs'},
+        plan:i ? {status:'running' as const, index:0, length:1, label:'Activity ' + i} : {status:'paused' as const,index:0,length:4,label:'Chop and bank yew logs'},
     }))},
 }));
