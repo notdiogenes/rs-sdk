@@ -7859,8 +7859,11 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     const copy = node('div');
                     const summary = label.replaceAll(first[0], '').replace(amounts.at(-1)[0], '')
                         .replace(/^(equip|unequip|trade|deposit|withdraw|eat|drop)\s*·\s*/i, '')
-                        .replace(/ +/g, ' ').replace(/ ([.;])/g, '$1').replace(/^\s*· | ·\s*$/g, '').trim();
-                    copy.append(node('strong', first[0]));
+                        .replace(/ +/g, ' ').replace(/ ([.;])/g, '$1').replace(/^\s*· | ·\s*$/g, '').trim()
+                        .replace(/^Trade to ([^·]+) · (?=(?:Delivered|Traded) to \1(?:[.;]|$))/i, '');
+                    const quantity = Number(first[1].replaceAll(',', ''));
+                    copy.append(node('strong', Number.isSafeInteger(quantity)
+                        ? quantity.toLocaleString() + first[0].slice(first[1].length) : first[0]));
                     if (summary) copy.append(node('small', summary));
                     details.append(copy);
                 } else details.append(label);

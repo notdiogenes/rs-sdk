@@ -48,7 +48,8 @@ const replies = {
         { at, commandId: 'a', action: 'travel', kind: 'succeeded',
         message: 'Arrived at Varrock West Bank (3185, 3436) on floor 0.' },
         {at,commandId:'transfer',action:'trade',kind:'succeeded',message:'Gave 50 × item 563'},
-        {at,commandId:'transfer',action:'trade',kind:'diagnostic',actor:'Scout',message:'Prepared trade for Miner · 50 × Law rune (item 563).'}] },
+        {at,commandId:'transfer',action:'trade',kind:'diagnostic',actor:'Scout',message:'Prepared trade for Miner · 50 × Law rune (item 563).'},
+        {at,commandId:'large',action:'trade',kind:'succeeded',message:'Trade 8000 × Cannonball to Miner · Delivered 8,000 × Cannonball to Miner; sender inventory verified.'}] },
 };
 window.fetch = async (url, options) => {
     if (options?.method === 'POST') { fail('Unexpected write'); throw Error('Unexpected write'); }
@@ -145,6 +146,9 @@ const checks = String.raw`
     await tick();
     check(find('#daily-body').textContent.includes('of 5 running'), 'Session roster');
     for (let i=0; i<50 && find('#daily-body [aria-busy=true]'); i++) await tick();
+    const delivery=[...document.querySelectorAll('.event-label')].find(el=>el.textContent.includes('Cannonball'));
+    check(delivery?.querySelector('strong')?.textContent==='8,000 × Cannonball' &&
+        delivery.querySelector('small')?.textContent==='Delivered to Miner; sender inventory verified.', 'Compact delivery confirmation · ' + delivery?.textContent);
     const searchLog=find('#daily-body input[type=search]');
     const category=find('#daily-body [aria-label="Type"]');
     category.value='trade';searchLog.value='law rune';searchLog.dispatchEvent(new Event('input'));
