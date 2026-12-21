@@ -1,3 +1,4 @@
+import { magicTrainingRules } from '../sdk/magic-training';
 import { fleetSkills } from './dashboard-fleet-stats';
 import { fleetActionIcon, fleetSkillIcon, type FleetActionIcon } from './dashboard-fleet-icons';
 import { pickpocketActiveLabels, pickpocketResting } from './dashboard-pickpocket-activity';
@@ -831,6 +832,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   </div>
 </div></dialog>
 <script nonce="${nonce}" type="application/json" id="fleet-roster">${JSON.stringify({ rows: rowList, skills: fleetSkills, questCatalog, miningLocations }).replaceAll('<', '\\u003c')}</script>
-<script nonce="${nonce}" data-revision="${revision}" data-refresh="${refreshSeconds}" data-time-zone="${displayTimeZone}">${controls}</script>
+<script nonce="${nonce}" data-revision="${revision}" data-refresh="${refreshSeconds}" data-time-zone="${displayTimeZone}"
+    data-magic-rules="${escape(JSON.stringify(magicTrainingRules()))}">${controls}</script>
 </body></html>`;
 }

@@ -9,6 +9,15 @@ import type { BotWorldState } from './types';
 export const lawTalisman = 1458;
 export const lawLevel = 54;
 export const lawBatch = 27;
+export function magicTrainingRules() {
+    return { rate: Number(process.env.NODE_XPRATE) || 25, members: process.env.NODE_MEMBERS !== 'false' };
+}
+
+// A dashboard forecast carries the server's rules alongside its read-only snapshot.
+function rules(state: BotWorldState & { magicRules?: ReturnType<typeof magicTrainingRules> }) {
+    return state.magicRules ?? magicTrainingRules();
+}
+
 const trainingTeleports = ['camelot', 'falador', 'lumbridge', 'varrock'].map(id => teleportById(id)!);
 export type MagicStep = StrikeStep | { kind: 'teleport'; spell: string }
     | { kind: 'buy-staff'; price: number } | { kind: 'equip-staff'; id: number }
@@ -19,8 +28,7 @@ export type MagicStep = StrikeStep | { kind: 'teleport'; spell: string }
 function castsLeft(state: BotWorldState, goal: number, xp: number) {
     const magic = state.skills.find(s => s.name === 'Magic');
     if (!magic || !Number.isFinite(magic.experience)) throw new Error('Waiting for Magic XP.');
-    const rate = Number(process.env.NODE_XPRATE) || 25;
-    return Math.max(0, Math.ceil((skillXpForLevel(goal) - magic.experience) / Math.max(1, xp * rate)));
+    return Math.max(0, Math.ceil((skillXpForLevel(goal) - magic.experience) / Math.max(1, xp * rules(state).rate)));
 }
 export const strikesLeft = (state: BotWorldState, goal: number) => castsLeft(state, goal, 5.5);
 
@@ -32,7 +40,7 @@ export function castCost(state: BotWorldState, spell: string) {
 export function eligibleTeleports(state: BotWorldState) {
     const magic = state.skills.find(s => s.name === 'Magic')!;
     const level = Math.min(magic.level, magic.baseLevel);
-    return trainingTeleports.filter(t => level >= t.magicLevel! && (!t.members || process.env.NODE_MEMBERS !== 'false'));
+    return trainingTeleports.filter(t => level >= t.magicLevel! && (!t.members || rules(state).members));
 }
 
 export function stockedTeleport(state: BotWorldState, bank = false) {
@@ -41,7 +49,7 @@ export function stockedTeleport(state: BotWorldState, bank = false) {
 }
 
 export const airStaff = 1381;
-const staffPrice = 1500;
+export const staffPrice = 1500;
 export const camelotCasts = (state: BotWorldState, goal: number) => Math.max(1, castsLeft(state, goal, 55.5));
 
 export function needsCamelotRestock(state: BotWorldState, goal: number) {
@@ -77,6 +85,11 @@ export function camelotDemand(state: BotWorldState, goal: number, rejected: Read
         airInputs, essence, target: lawInputs + airInputs };
 }
 
+export function airEssenceForTraining(state: BotWorldState) {
+    const xp = state.skills.find(s => s.name === 'Runecraft')!.experience;
+    return Math.max(0, Math.ceil((skillXpForLevel(lawLevel) - xp) / Math.max(1, 5 * rules(state).rate)));
+}
+
 export function nextMagicStep(state: BotWorldState, goal: number, rejected?: ReadonlySet<number>): MagicStep {
     const stocked = stockedTeleport(state, true);
     if (!state.bank.isOpen || eligibleTeleports(state)[0]?.id !== 'camelot') {
@@ -97,9 +110,7 @@ export function nextMagicStep(state: BotWorldState, goal: number, rejected?: Rea
         if (!owns(lawTalisman)) return reclaim ? { kind: 'reclaim-law' } : { kind: 'law-quest' };
         const access = airAccess();
         if (access) return access;
-        const xp = state.skills.find(s => s.name === 'Runecraft')!.experience;
-        const rate = Number(process.env.NODE_XPRATE) || 25;
-        const training = Math.max(1, Math.ceil((skillXpForLevel(lawLevel) - xp) / Math.max(1, 5 * rate)));
+        const training = Math.max(1, airEssenceForTraining(state));
         if (essence < training && unlocked) return { kind: 'mine', target: training };
         if (!essence) return { kind: 'quest' };
         return { kind: 'craft', rune: 'air', essence: Math.min(lawBatch, training, essence) };

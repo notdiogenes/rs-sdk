@@ -1,3 +1,4 @@
+import { magicStages, magicTarget, queueChildren } from './dashboard-plan-stages';
 import { cycleLabel, needsBank, progressLines } from './dashboard-progress';
 import { fleetSkillIcon, fleetActionIcon } from './dashboard-fleet-icons';
 import { createItemDesk } from './dashboard-item-desk';
@@ -334,6 +335,113 @@ import { createLocationResolver } from '../sdk/location-resolver';
             itemDesk.open(name, 'banking', {selection:[name], source, query:searchBox.value})));
     }
 
+    function stageIcon(image) {
+        if (typeof image === 'number') return stepIcon({ bankStockIds:[image] }, true);
+        const glyph = stepIcon({ category:image });
+        if (image === 'bank' || image === 'inventory') glyph.innerHTML = fleetActionIcon(image);
+        return glyph;
+    }
+
+    function stageChild(child) {
+        const li = node('li', '', 'child-row');
+        const body = node('span', '', 'child-title');
+        body.append(node('strong', child.title));
+        li.append(stageIcon(child.image), body);
+        if (child.status) {
+            const done = child.status === 'Complete';
+            const status = node('span', '', 'badge-state' + (done ? ' done' : ''));
+            const mark = node('span', done ? '✓' : '', 'child-state-mark');
+            mark.setAttribute('aria-hidden', 'true');
+            status.append(mark, child.status);
+            li.append(status);
+        } else if (child.percent) showGoals(body, [child]);
+        else body.append(node('span', child.detail, 'step-goal'));
+        return li;
+    }
+
+    // Keep disclosures across a background refresh, never across a different plan revision.
+    const queueViews = new Map();
+    let disclosureId = 0;
+    function renderQueue(content, name, plan, stages, queued) {
+        const key = JSON.stringify([plan.revision, plan.index]);
+        const saved = queueViews.get(name);
+        const view = saved?.key === key ? saved : { key, all:false };
+        queueViews.set(name, view);
+        let expanded;
+        const entries = [];
+        function append(entry, group, index) {
+            const row = planButton('', () => {
+                const wasOpen = expanded === entry;
+                expanded?.toggle(false);
+                if (!wasOpen) entry.toggle(true);
+            }, entry.title);
+            row.className = 'plan-next';
+            const details = node('span');
+            details.append(node('strong', entry.title));
+            showGoals(details, entry.lines || [entry.label ? entry : { label:entry.detail }]);
+            const arrow = node('span', '›');
+            arrow.setAttribute('aria-hidden', 'true');
+            row.append(entry.meta ? stepIcon(entry.meta, true) : stageIcon(entry.image), details, arrow);
+            const list = node('ul', '', 'breakdown');
+            list.id = 'queue-children-' + ++disclosureId;
+            list.setAttribute('aria-label', entry.title);
+            row.setAttribute('aria-controls', list.id);
+            list.hidden = true;
+            row.setAttribute('aria-expanded', 'false');
+            entry.toggle = open => {
+                expanded = open ? entry : undefined;
+                view.expanded = open ? entry.key : undefined;
+                row.setAttribute('aria-expanded', String(open));
+                list.hidden = !open;
+                if (open && !list.childElementCount) {
+                    for (const child of entry.children) list.append(stageChild(child));
+                    if (entry.edit) {
+                        const edit = planButton('Edit finish', entry.edit, entry.editLabel);
+                        edit.className = 'queue-edit';
+                        const action = node('li', '', 'queue-action');
+                        action.append(edit);
+                        list.append(action);
+                    }
+                    if (list.isConnected && list.querySelector('[data-art]')) itemDesk.paintItems(list);
+                }
+            };
+            if (group === 'forecast' && index >= 3) {
+                entries.push({ row, entry });
+                row.hidden = !view.all;
+            }
+            content.append(row, list);
+            if (!row.hidden && view.expanded === entry.key) entry.toggle(true);
+        }
+        if (stages.length) {
+            const label = node('b', 'Up next · ' + stages.length + ' · Forecast', 'queue-label');
+            if (stages.length > 3) {
+                const more = planButton('', () => {
+                    view.all = !view.all;
+                    update();
+                    for (const { row, entry } of entries) {
+                        if (entry === expanded && !view.all) entry.toggle(false);
+                        row.hidden = !view.all;
+                    }
+                });
+                function update() {
+                    const text = view.all ? 'Show fewer' : 'Show all ' + stages.length;
+                    more.textContent = more.title = text;
+                    more.setAttribute('aria-label', text);
+                    more.setAttribute('aria-expanded', String(view.all));
+                }
+                more.dataset.more = '';
+                update();
+                label.append(more);
+            }
+            content.append(label);
+            stages.forEach((stage, i) => append(stage, 'forecast', i));
+        }
+        if (queued.length) {
+            content.append(node('b', (stages.length ? 'Queued steps · ' : 'Up next · ') + queued.length, 'queue-label'));
+            queued.forEach((entry, i) => append(entry, 'saved', i));
+        }
+    }
+
     async function inspectCard(card) {
         const tab = detailView;
         const name = card?.dataset.name;
@@ -381,9 +489,16 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     else content.append(assign);
                     open.hidden = !p;
                 }
-                const bank = upcoming.some(s => needsBank(s, catalog.get(s.task))) ?
-                    (await get('bank').catch(() => null))?.bank : null;
+                const magic = magicTarget(upcoming[0]) && !p.work?.inserted;
+                const bankNeeded = magic || upcoming.some(s => needsBank(s, catalog.get(s.task)));
+                const optional = view => get(view).catch(() => null);
+                const [stock, pack, gear] = await Promise.all([
+                    bankNeeded && optional('bank'), magic && optional('inventory'), magic && optional('equipment'),
+                ]);
                 if (read.signal.aborted) return;
+                const bank = stock?.bank;
+                const stages = magic ? magicStages(data, bank, pack, gear, JSON.parse(controlsScript.dataset.magicRules)) : [];
+                const queued = [];
                 for (const [i, step] of upcoming.entries()) {
                     const meta = catalog.get(step.task);
                     const label = meta?.label || step.task;
@@ -401,15 +516,15 @@ import { createLocationResolver } from '../sdk/location-resolver';
                         if (cycle) content.append(node('small', cycle, 'step-cycle'));
                         continue;
                     }
-                    if (i === 1) content.append(node('b', 'Up next · ' + (upcoming.length - 1), 'queue-label'));
-                    const row = planButton('', () => openPlan(name, undefined, {...focus, finishOnly:true}), 'Edit step ' + (focus.index + 1) + ' · ' + label);
-                    row.className = 'plan-next';
-                    const details = node('span');
-                    details.append(node('strong', label));
-                    showGoals(details, progressLines(data, p.index + i, bank, conditionLabel));
-                    row.append(stepIcon(meta, true), details, node('span', '›'));
-                    content.append(row);
+                    const lines = progressLines(data, p.index + i, bank, conditionLabel);
+                    queued.push({
+                        key:'step-' + focus.index, title:label, meta, lines,
+                        children:queueChildren(data, step, meta, lines),
+                        editLabel:'Edit step ' + (focus.index + 1) + ' · ' + label,
+                        edit:() => openPlan(name, undefined, {...focus, finishOnly:true}),
+                    });
                 }
+                if (upcoming.length) renderQueue(content, name, p, stages, queued);
                 if (upcoming.length === 1) content.append(planButton('＋ Queue next activity', () =>
                     openPlan(name, undefined, {...focusStep, append:true})));
             } else {

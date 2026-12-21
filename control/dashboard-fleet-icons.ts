@@ -1,4 +1,5 @@
 const skillGlyphs: Record<string, string> = {
+    Quests: '<path fill="#173664" stroke="#0c131c" stroke-width="2.4" d="M16 1l5 10 10 5-10 5-5 10-5-10-10-5 10-5z"/><path fill="#376fd0" stroke="#b6cdef" stroke-width="1.5" d="M16 2l4.6 9.4L30 16l-9.4 4.6L16 30l-4.6-9.4L2 16l9.4-4.6z"/><path fill="#78baff" d="M16 4v12H4l8-4z"/><path fill="#233e91" d="M28 16H16v12l4-8z"/><path fill="#bbdfff" d="M16 7l1.4 7.6L25 16l-7.6 1.4L16 25l-1.4-7.6L7 16l7.6-1.4z"/>',
     Attack: '<path fill="#b9d0de" d="M14.5 1.5 14 6.1 6.9 12.4l-3.3-3.3 6.3-7.1z"/><path stroke="#6e8d9c" d="M13 3 5.5 10.5"/><path stroke="#eab96a" stroke-width="1.7" d="m3.3 8.8 4 4M5.1 11 2 14.1"/>',
     Strength: '<path fill="#df9f63" stroke="#a96843" stroke-linejoin="round" d="M5 14.1v-2.6L2.8 9.2l.4-2.4 1.8-.2V4.3l1.8-.8 1.3 1 1.3-1.2 1.4.6 1.3-.8 1.3 1.2v5l-2.5 2.2v2.6z"/><path fill="none" stroke="#7f4d37" stroke-linecap="round" d="M5 7.3h6.7M7.6 4.7v2.4m2.6-2.5v2.5M5.1 9.2l2 .8"/>',
     Defence: '<path fill="#a7b6c0" stroke="#728590" stroke-linejoin="round" d="m8 1.4 5.4 2v4.3c0 3.1-2.1 5.6-5.4 7-3.3-1.4-5.4-3.9-5.4-7V3.4z"/><path fill="#495d6a" d="m8 3 3.9 1.5v3.1c0 2.1-1.4 4.1-3.9 5.4z"/><path stroke="#dde7ea" d="M4.1 4.5v3"/>',
@@ -63,7 +64,7 @@ const actionColors: Record<FleetActionIcon, string> = {
 
 export function fleetSkillIcon(name: string) {
     const glyph = skillGlyphs[name];
-    return glyph ? `<svg class="skill-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">${glyph}</svg>` : '';
+    return glyph ? `<svg class="skill-icon" viewBox="0 0 ${name === 'Quests' ? '32 32' : '16 16'}" width="16" height="16" aria-hidden="true" focusable="false">${glyph}</svg>` : '';
 }
 
 export function fleetActionIcon(icon: FleetActionIcon) {

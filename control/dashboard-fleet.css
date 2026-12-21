@@ -1249,3 +1249,33 @@ body:has(#item-desk[open]){overflow:hidden}
 .roster-goal>b{color:var(--gold)}
 .roster-goal progress{grid-column:1/-1;width:100%;margin-top:0}
 .roster-cycle{white-space:normal;overflow-wrap:anywhere;color:var(--muted)}
+
+/* Nested plan steps in the selected account. */
+.queue-label [data-more]{float:right;padding:0;background:none;color:var(--gold);font-size:12px;font-weight:500;border:0}
+.queue-label [data-more]:hover{text-decoration:underline}
+.plan-next[hidden],.breakdown[hidden]{display:none!important}
+.plan-next[aria-expanded=true]>span:last-child{transform:rotate(90deg)}
+.plan-next .step-icon svg{width:23px;height:23px}
+.desk-inspector .plan-next[aria-expanded=true]{background:linear-gradient(90deg,transparent,#232c2c 16%,#232c2c 82%,transparent)}
+.plan-next[aria-expanded=true]>span:last-child{color:var(--gold)}
+.breakdown{margin:0 0 9px 15px;padding:0 0 0 24px;list-style:none;position:relative}
+.child-row{position:relative;display:flex;align-items:center;gap:9px;padding:9px 9px 9px 7px;background:#212a2a;border-top:1px solid #35403f;font-size:12px;line-height:1.35}
+.child-row:first-child{border-radius:7px 7px 0 0;border-top:0}
+.child-row:last-child{border-radius:0 0 7px 7px}
+.child-row:before{content:"";pointer-events:none;position:absolute;left:-24px;top:-2px;bottom:-1px;border-left:1px solid #536660}
+.child-row:after{content:"";position:absolute;left:-24px;top:0;bottom:50%;width:19px;border-left:1px solid #536660;border-bottom:1px solid #536660;border-bottom-left-radius:6px}
+.child-row:last-child:before,.child-row:has(+.queue-action):before{bottom:55%}
+.child-row:has(+.queue-action){border-radius:0 0 7px 7px}
+.child-row .step-icon{width:24px}
+.child-row .step-icon :is(svg,img){width:21px;height:21px;filter:drop-shadow(0 1px 1px #0007)}
+.child-title{flex:1;min-width:0}.child-title strong{font-weight:650;color:#eef3ef}
+.child-row .step-goal{margin-top:2px;font-size:11.5px;gap:5px}
+.badge-state{display:inline-flex;align-items:center;gap:5px;color:var(--gold);font-size:11px;font-weight:600;white-space:nowrap}
+.badge-state.done{color:#91d6b1}.badge-state svg{width:14px;height:14px}
+@media(max-width:400px){.child-row{padding:8px 5px;gap:6px}.badge-state{font-size:10.5px;gap:4px}.child-row .step-icon{width:20px}.badge-state svg{width:12px;height:12px}}
+.breakdown .child-state-mark{display:grid;place-items:center;width:13px;height:13px;border:1.5px solid currentColor;border-radius:50%;font-size:10px;font-weight:800;line-height:1}
+.badge-state.done .child-state-mark{color:#17342b;background:var(--green);border-color:var(--green)}
+.badge-state:not(.done) .child-state-mark:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor}
+.queue-action{text-align:right}
+.queue-action .queue-edit{background:none;color:var(--gold);border:none;font-size:12px;padding:7px 4px}
+.queue-action .queue-edit:hover{text-decoration:underline}

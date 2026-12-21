@@ -12,7 +12,7 @@ const sheets = JSON.parse(gunzipSync(bytes).toString()).sheets.filter(
     (s: {level:number; x:number; z:number; size:number}) =>
         s.level === 0 && s.size === 256 && s.x === 3072 && s.z === 3328);
 const tasks = ['chop-yew-bank', 'spin-flax-bank', 'fletch-yew-strung-longbow-bank', 'fish-sharks-guild-cook'];
-const catalog = planCatalog.filter(entry => [...tasks, 'pickpocket-heroes', 'train-cows', 'cooks-assistant'].includes(entry.id));
+const catalog = planCatalog.filter(entry => [...tasks, 'pickpocket-heroes', 'train-cows', 'cooks-assistant', 'train-magic', 'death-plateau', 'troll-stronghold'].includes(entry.id));
 const steps = tasks.map((task, i) => ({ task, requirements:[], finish: i === 3 ? {type:'forever'} : {type:'bank-stock',quantity:10000} }));
 const replies = {
     'fleet-positions':{bots:[{name:'A Pirate',mode:'managed',position:{x:3185,z:3436,level:0}},
@@ -49,6 +49,15 @@ window.fetch = async (url, options) => {
     if (options?.method === 'POST') { fail('Unexpected write'); throw Error('Unexpected write'); }
     const query = new URL(url, 'https://fixture.invalid').searchParams;
     const view = query.get('view');
+    if (view === 'plan' && query.get('bot') === 'Scout 1' && window.magicFixture) {
+        return Response.json({...replies.plan, observed:{
+            levels:{Magic:18,Runecraft:20,Agility:15},experience:{Magic:2762,Runecraft:3105},
+            quests:{7335:'complete',8438:'complete',191:'not-started'}},
+            plan:{status:'running',revision:'magic',index:0,steps:[
+                {task:'train-magic',finish:{type:'level',skill:'Magic',level:99},requirements:[]},
+                replies.plan.plan.steps[1]
+            ]}});
+    }
     if (view === 'plan' && query.get('bot')?.startsWith('Scout ')) {
         const i = Number(query.get('bot').split(' ')[1]);
         const [task,finish] = jobs[i-1];
@@ -98,13 +107,16 @@ const checks = `
     check(body.clientHeight >= body.scrollHeight - 1 && body.textContent.includes('222 banked'), 'Clipped queue');
     const resume = box('[data-resume-plan]'), travel = box('[data-travel-bot]'), trade = box('[data-command-bot]');
     check(resume.left < travel.left && travel.left < trade.left && resume.top === trade.top &&
-        resume.top > box('.plan-next:last-child').bottom, 'Actions');
+        resume.top > card.querySelectorAll('.plan-next')[2].getBoundingClientRect().bottom, 'Actions');
     check(!card.querySelector('.card-controls').open && box('[data-deliver]').width, 'Diagnostics and delivery');
     card.querySelector('summary').click();
     check(box('.health-readings').width && box('[data-history-bot]').width, 'Client controls');
     card.querySelector('summary').click();
     check(card.scrollWidth <= card.clientWidth && document.body.scrollWidth <= innerWidth, 'Horizontal overflow');
     card.querySelectorAll('.plan-next')[1].click();
+    const expanded = await wait('.inspected .plan-next[aria-expanded=true] + .breakdown:not([hidden])');
+    check(expanded.querySelector('progress')?.value === 2667 && expanded.textContent.includes('7,333 remaining'), 'Remaining bank goal');
+    expanded.querySelector('.queue-edit').click();
     await wait('#plan-dialog[open] [data-index="2"] .plan-step-label[aria-expanded=true]');
     check(find('#plan-dialog').classList.contains('finish-only') && find('#plan-save').textContent==='Save finish', 'Compact goal');
     const amount = find('.plan-layout:not([hidden]) .finish-editor input[type=number]');
@@ -164,6 +176,30 @@ const checks = `
         check(document.body.scrollWidth<=innerWidth, 'Progress overflow ' + name);
         if (find('#desk-back').offsetWidth) find('#desk-back').click();
     }
+    window.magicFixture = true;
+    find('[data-select-bot="Scout 1"]').click();
+    const magic = '.inspected[data-name="Scout 1"] ';
+    const more = await wait(magic + '[data-more]');
+    const rows = () => [...document.querySelectorAll(magic + '.plan-next:not([hidden])')];
+    check(rows().length === 4, 'Three forecasts plus the saved step');
+    const law = rows().find(row => row.textContent.includes('Unlock Law runes'));
+    check(law?.querySelector('progress').value === 1 && law.textContent.includes('50.0%'), 'Law progress');
+    law.click();
+    const children = law.nextElementSibling;
+    check(!children.hidden && children.querySelectorAll('.step-icon svg').length === 2 &&
+        children.textContent.includes('Death Plateau✓Complete') && children.textContent.includes('Troll StrongholdUp next'),
+        'Named nested quests');
+    check(!children.querySelector('button') && !find('#plan-dialog[open]'), 'Forecast is read only');
+    check(document.body.scrollWidth<=innerWidth, 'Nested queue overflow');
+    more.click();
+    check(rows().length > 4, 'Full forecast');
+    rows()[0].click();
+    check(children.hidden && rows()[0].getAttribute('aria-expanded') === 'true', 'One disclosure at a time');
+    more.click();
+    rows().at(-1).click();
+    check(rows().at(-1).nextElementSibling.querySelector('.queue-edit').title.includes('Edit step 2'), 'Saved step index');
+    window.magicFixture = false;
+    if (find('#desk-back').offsetWidth) find('#desk-back').click();
     find('#desk-layout').click();
     await wait('[data-name="Scout 1"] .card-goals progress');
     check(find('[data-name="Scout 1"] .card-goals').textContent.includes('Cycle 5'), 'Card grid');
