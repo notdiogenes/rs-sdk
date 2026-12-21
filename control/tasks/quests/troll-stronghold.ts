@@ -113,14 +113,14 @@ async function heal(ctx: QuestContext) {
     if (!eaten.success) throw new Error(eaten.message);
 }
 
-async function pass(ctx: QuestContext, passage: Passage) {
+async function pass(ctx: QuestContext, passage: Passage, dadDefeated?: boolean) {
     if (passage === enterStronghold) await crossThrowerTrolls(ctx);
     if (passage === enterPassNorth) await crossThrowerTrolls(ctx, 'east');
     if (passage === enterArenaNorth) {
-        if (!(await journalState(ctx)).dadDefeated) throw new Error('Dad has not surrendered; the arena exit is locked.');
+        if (!(dadDefeated ?? (await journalState(ctx)).dadDefeated)) throw new Error('Dad has not surrendered; the arena exit is locked.');
         return withVerifiedQuestCrossing(ctx.sdk, 'troll-arena-exit-south', 'troll', () => crossPassage(ctx, passage));
     }
-    if (passage === leaveArenaNorth) return crossDadArenaExit(ctx);
+    if (passage === leaveArenaNorth) return crossDadArenaExit(ctx, dadDefeated);
     return crossPassage(ctx, passage);
 }
 
@@ -130,10 +130,10 @@ function crossPassage(ctx: QuestContext, passage: Passage) {
     });
 }
 
-export async function crossDadArenaExit(ctx: QuestContext) {
+export async function crossDadArenaExit(ctx: QuestContext, dadDefeated?: boolean) {
     // Read the actual surrender checkpoint, not the quest-complete colour. The
     // engine unlocks this gate at troll_defeated_dad, before Godric is rescued.
-    if (!(await journalState(ctx)).dadDefeated) throw new Error('Dad has not surrendered; the arena exit is locked.');
+    if (!(dadDefeated ?? (await journalState(ctx)).dadDefeated)) throw new Error('Dad has not surrendered; the arena exit is locked.');
     await withVerifiedQuestCrossing(ctx.sdk, 'troll-arena-exit-north', 'troll', () => crossPassage(ctx, leaveArenaNorth));
 }
 
@@ -232,13 +232,15 @@ async function restoreBeforeClimb(ctx: QuestContext) {
     await restoreHitpoints(ctx);
 }
 
-export async function returnSouthForSupplies(ctx: QuestContext) {
+// Keep the confirmed journal checkpoint through this uninterrupted route.
+// A redundant modal read beside the arena can time out after the climb.
+export async function returnSouthForSupplies(ctx: QuestContext, dadDefeated: boolean) {
     while (region(ctx) !== 'south') {
         const current = region(ctx);
         const next = returnRoute[current];
         if (!next) throw new Error('Could not return from ' + current + ' to replenish supplies.');
         if (current === 'plateau') await readyBoots(ctx, false);
-        await pass(ctx, next);
+        await pass(ctx, next, dadDefeated);
     }
 }
 
@@ -413,7 +415,7 @@ async function stagesForQuest(ctx: QuestContext) {
     if (!stage.godricFreed && questSkill(ctx, 'Agility') < 15) throw new Error('Troll Stronghold needs 15 Agility.');
     if (!stage.dadDefeated && ['plateau', 'band', 'shortcut', 'mid', 'east', 'arena'].includes(current) && needsPrayerRefill(ctx)) {
         questPhase('troll-stronghold-prayer-retreat', 'Return from the cliffs to replenish Prayer');
-        await returnSouthForSupplies(ctx);
+        await returnSouthForSupplies(ctx, stage.dadDefeated);
         current = region(ctx);
     }
     if (current === 'south' && !stage.godricFreed) {
@@ -429,7 +431,7 @@ async function stagesForQuest(ctx: QuestContext) {
     let restocks = 0;
     async function restockCombatKit() {
         questPhase('troll-stronghold-resupply', 'Return to Burthorpe to replenish combat supplies');
-        await returnSouthForSupplies(ctx);
+        await returnSouthForSupplies(ctx, stage.dadDefeated);
         await restoreBeforeClimb(ctx);
         await prepareDeparture(ctx);
         if (++restocks > 3) throw new Error('Troll Stronghold repeatedly exhausted its combat supplies; returned to Burthorpe.');
@@ -468,7 +470,7 @@ async function stagesForQuest(ctx: QuestContext) {
         if (current === 'south' || current === 'plateau') await readyBoots(ctx, current === 'south');
         const next = climbRoute[current];
         if (!next) throw new Error('Could not place the character on the Troll Stronghold route (' + current + ').');
-        await pass(ctx, next);
+        await pass(ctx, next, stage.dadDefeated);
     }
 
     questPhase('troll-stronghold-return', 'Return to Dunstan');
@@ -478,7 +480,7 @@ async function stagesForQuest(ctx: QuestContext) {
         if (!next) throw new Error('Could not find the return route from ' + current + '.');
         if (current === 'plateau') await readyBoots(ctx, false);
         if (current === 'westLanding' && !stage.prisonEntered) throw new Error('The prison route is still locked.');
-        await pass(ctx, next);
+        await pass(ctx, next, stage.dadDefeated);
     }
     await travel(ctx, [2919, 3576]);
     await talk(ctx, /^dunstan$/i, doneTalking);

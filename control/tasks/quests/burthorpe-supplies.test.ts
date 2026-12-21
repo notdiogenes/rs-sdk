@@ -176,7 +176,7 @@ test('the upstairs checkpoint has a retreat to the supply area without entering 
     const { ctx, player, equipment } = fixture();
     Object.assign(player, { worldX: 2826, worldZ: 10086, level: 2 });
     equipment.push({ name: 'Climbing boots', id: 3105, count: 1, slot: 10 });
-    spyOn(toolkit, 'toolkitJournal').mockResolvedValue('I defeated the Troll Champion');
+    const read = spyOn(toolkit, 'toolkitJournal').mockRejectedValue(new Error('Journal unavailable during travel'));
     const reverse = spyOn(trollPass, 'crossThrowerTrolls').mockResolvedValue(undefined);
     const legs = [
         { id: 3774, landing: [2840, 3690, 0] },
@@ -196,8 +196,19 @@ test('the upstairs checkpoint has a retreat to the supply area without entering 
         Object.assign(player, { worldX, worldZ, level });
         expect(landed()).toBeTrue();
     });
-    await returnSouthForSupplies(ctx);
+    await returnSouthForSupplies(ctx, true);
+    expect(read).not.toHaveBeenCalled();
     expect(cross).toHaveBeenCalledTimes(9);
     expect(legs).toHaveLength(0);
     expect(reverse).toHaveBeenCalledWith(ctx, 'east');
+});
+
+test('an unconfirmed Dad checkpoint does not attempt the north gate', async () => {
+    const { ctx, player } = fixture();
+    Object.assign(player, { worldX: 2904, worldZ: 3643, level: 0 });
+    const read = spyOn(toolkit, 'toolkitJournal').mockRejectedValue(new Error('Journal unavailable during travel'));
+    const cross = spyOn(route, 'crossAt').mockRejectedValue(new Error('Unexpected crossing'));
+    await expect(returnSouthForSupplies(ctx, false)).rejects.toThrow('Dad has not surrendered');
+    expect(read).not.toHaveBeenCalled();
+    expect(cross).not.toHaveBeenCalled();
 });
