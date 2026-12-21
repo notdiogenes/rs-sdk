@@ -374,7 +374,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 row.querySelector('[data-select-bot]').append(client);
             }
             const liveAction = monitor?.querySelector('[data-command-state]')?.textContent;
-            setText(client, [card.dataset.client, liveAction && 'Command · ' + liveAction].filter(Boolean).join(' · '));
+            const readings = [...card.querySelectorAll('.facts dd')];
+            const connection = readings[3]?.textContent || card.dataset.client;
+            const game = readings[4]?.textContent;
+            setText(client, [connection === 'Offline' && game === 'Online' ? 'Client offline · In game' : connection, liveAction && 'Command · ' + liveAction].filter(Boolean).join(' · '));
             const select = row.querySelector('[data-select-bot]');
             select.setAttribute('aria-pressed', String(name === deskSelected));
             row.lastElementChild.classList.toggle('selected', name === deskSelected);
@@ -393,11 +396,12 @@ import { createLocationResolver } from '../sdk/location-resolver';
             }
             const route = card.querySelector('.desk-journey').textContent;
             const travelling = monitor && latestCommands.get(name)?.command.action === 'travel' && route;
-            setText(row.querySelector('.desk-job b'), travelling ? 'Travel' : label?.textContent || 'No task reported');
+            const task = label?.textContent?.replace(/^Paused · /, '');
+            setText(row.querySelector('.desk-job b'), travelling ? 'Travel' : task || 'No task reported');
             setText(row.querySelector('.desk-job small'), route || detail.textContent);
             row.querySelector('.desk-job small').classList.toggle('travel', !!route);
             showPosition(row.querySelector('.desk-position'), name);
-            select.title = [name, state, label?.textContent, route, detail.textContent].filter(Boolean).join(' · ');
+            select.title = [name, state, task, route, detail.textContent].filter(Boolean).join(' · ');
             select.setAttribute('aria-label', select.title);
             if (row !== point) deskRows.insertBefore(row, point);
             point = row.nextElementSibling;
@@ -7288,12 +7292,19 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 if (read.signal.aborted) return;
                 const latest = latestCommands.get(name);
                 for (const trip of commandAttempts(data?.commandEvents || [], latest, [])) {
-                    const current = trip.id === latest?.id ? latest : undefined;
+                    // The runtime copies every step's events to all accounts reserved by a queue.
+                    // The prepared offer identifies the two participants for this specific step.
+                    const prepared = trip.entries.find(e => e.actor && /^Prepared trade for .+? · /.test(e.message));
+                    const recipient = prepared?.message.split(' · ')[0].slice('Prepared trade for '.length);
+                    const current = trip.id === latest?.id && !latest.sequence ? latest : undefined;
                     const command = current?.command;
-                    const label = current ? commandLabel(name, current, true) : trip.title;
                     const row = logs.get(trip.id);
-                    if (row) { if (!row.names.includes(name)) row.names.push(name); continue; }
-                    logs.set(trip.id, {id:trip.id, names:[...new Set([name,command?.partner,current?.bot].filter(Boolean))],
+                    if (row?.exact) continue;
+                    const pair = recipient ? [prepared.actor, recipient] : command?.partner ?
+                        (command.transfer?.reserve != null ? [command.partner, current.bot] : [current.bot, command.partner]) : null;
+                    const participants = pair || [...new Set([...(row?.names || []), name])];
+                    const label = current ? commandLabel(current.bot, current, true) : trip.title;
+                    logs.set(trip.id, {id:trip.id, names:participants, exact:!!pair,
                         kind:trip.first.action, status:trip.status, at:Date.parse(trip.first.at),
                         label:label + ' · ' + trip.message, text:trip.text});
                 }
@@ -7351,7 +7362,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 const line = node('div', '', 'daily-line');
                 const detail = node('div');
                 const name = event.names[0];
-                const focus = planButton(event.names.join(' → '), () => {
+                const focus = planButton(event.names.join(event.exact || !logs.has(event.id) ? ' → ' : ', '), () => {
                     daily.close();
                     search.value = '';
                     deskStatus = 'all';

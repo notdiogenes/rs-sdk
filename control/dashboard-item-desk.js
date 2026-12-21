@@ -1993,7 +1993,9 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
     }
     function receipts() {
         return history.map(a => ({
-            names:[names[a.b], ...(a.to || []).map(i => names[i]), ...(a.step?.manualRecipient ? [a.step.partner] : [])],
+            names:a.step?.transfer?.reserve != null ? [a.step.partner, names[a.b]] :
+                [names[a.b], ...(a.to || []).map(i => names[i]), ...(a.step?.manualRecipient ? [a.step.partner] : [])],
+            exact:true,
             at:a.at, status:a.status, id:a.command, kind:a.step?.action || a.kind.toLowerCase(),
             label:a.step ? describeStep(names[a.b], a.step) : a.kind + (a.k != null ? ' · ' + fmt(a.n) + ' × ' + (items[a.k]?.name || a.k) : '')
         }));

@@ -47,7 +47,8 @@ const replies = {
     diagnostics: { commandEvents: [
         { at, commandId: 'a', action: 'travel', kind: 'succeeded',
         message: 'Arrived at Varrock West Bank (3185, 3436) on floor 0.' },
-        {at,commandId:'transfer',action:'trade',kind:'succeeded',message:'Gave 50 × item 563'}] },
+        {at,commandId:'transfer',action:'trade',kind:'succeeded',message:'Gave 50 × item 563'},
+        {at,commandId:'transfer',action:'trade',kind:'diagnostic',actor:'Scout',message:'Prepared trade for Miner · 50 × Law rune (item 563).'}] },
 };
 window.fetch = async (url, options) => {
     if (options?.method === 'POST') { fail('Unexpected write'); throw Error('Unexpected write'); }
@@ -129,6 +130,7 @@ const checks = String.raw`
     const searchLog=find('#daily-body input[type=search]');
     const category=find('#daily-body [aria-label="Type"]');
     category.value='trade';searchLog.value='law rune';searchLog.dispatchEvent(new Event('input'));
+    check(find('#daily-body').textContent.includes('Scout → Miner'),'Only the observed transfer pair');
     check(find('#daily-body').textContent.includes('Law rune') && !find('#daily-body').textContent.includes('Arrived at'),'Named transfer search');
     click('[data-daily-close]');
     await tick();
