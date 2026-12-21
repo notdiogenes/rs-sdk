@@ -116,8 +116,15 @@ const checks = `
         check(roster.getBoundingClientRect().top < before - 100 &&
             Math.abs(detail.getBoundingClientRect().top - 12) < 1 &&
             detail.getBoundingClientRect().bottom <= innerHeight, 'Sticky inspector beside scrolling roster');
-        window.scrollTo(0, 0);
+        const checkBottom = () => {
+            window.scrollTo(0, document.documentElement.scrollHeight);
+            check(detail.getBoundingClientRect().top >= 11 && detail.getBoundingClientRect().bottom <= innerHeight,
+                'Keep the whole inspector visible at the end of the page');
+        };
+        checkBottom();
         roster.style.minHeight = '';
+        checkBottom();
+        window.scrollTo(0, 0);
     } else check(getComputedStyle(detail).position !== 'sticky', 'Separate mobile detail');
     const initialReads = reads.length;
     for (const button of document.querySelectorAll('[data-select-bot]')) {

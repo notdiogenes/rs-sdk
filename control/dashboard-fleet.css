@@ -693,6 +693,7 @@ main{max-width:1920px;margin:auto;padding:23px clamp(16px,2.4vw,42px) 28px}
 #desk-detail{min-width:0}
 /* Allow the document to scroll the roster, and keep long plans reachable. */
 @media(min-width:951px){
+ main:has(>#desk-fleet.split){padding-bottom:12px}
  #desk-fleet.split #desk-detail{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#4f625f transparent;border-radius:14px}
 }
 .split .group-title,.split .bot:not(.inspected),.split #fleet-empty{display:none}
