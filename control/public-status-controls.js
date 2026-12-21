@@ -1,4 +1,4 @@
-import { fleetSkillIcon } from './dashboard-fleet-icons';
+import { fleetSkillIcon, fleetActionIcon } from './dashboard-fleet-icons';
 import { createItemDesk } from './dashboard-item-desk';
 import { createLocationResolver } from '../sdk/location-resolver';
 
@@ -282,11 +282,59 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
     }
 
+    function inspectItems(content, card, tab, reading) {
+        const name = card.dataset.name;
+        const source = { inventory:'pack', bank:'bank', equipment:'gear' }[tab];
+        const bank = tab === 'bank';
+        const snapshot = bank ? reading.bank : reading;
+        if (!snapshot?.items || !bank && snapshot.availability !== 'live') {
+            content.textContent = 'No current reading.';
+            return;
+        }
+        const byId = new Map();
+        for (const item of snapshot.items) {
+            const prev = byId.get(item.id);
+            byId.set(item.id, {...item, count:(prev?.count || 0) + item.count});
+        }
+        const summary = node('small', byId.size + (byId.size === 1 ? ' item type' : ' item types') +
+            (snapshot.at ? ' · Observed ' + labelTime(snapshot.at) : ''));
+        const searchBox = node('input');
+        searchBox.type = 'search';
+        searchBox.placeholder = 'Search ' + detailViews[tab].toLowerCase();
+        searchBox.setAttribute('aria-label', searchBox.placeholder);
+        const list = node('div', '', 'inspection-items');
+        const canAct = !!card.querySelector('[data-command-bot]');
+        const empty = node('small', byId.size ? 'No matching items.' : 'Empty');
+        function draw() {
+            const term = searchBox.value.trim().toLowerCase();
+            const rows = [];
+            for (const item of byId.values()) {
+                if (term && !item.name.toLowerCase().includes(term) && String(item.id) !== term) continue;
+                const row = node('div', '', 'inspect-item');
+                const art = stepIcon({bankStockIds:[item.id]}, true);
+                const lookup = planButton('', () => itemDesk.open(name,'stock',{item:item.id}), 'Find ' + item.name + ' across fleet');
+                lookup.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>';
+                row.append(art, node('span',item.name), node('b', number(item.count)), lookup);
+                if (bank && canAct) row.append(planButton('⇄', () => itemDesk.open(name, 'trade',
+                    {sender:name, item:item.id, source:'bank'}), 'Transfer ' + item.name));
+                rows.push(row);
+            }
+            list.replaceChildren(...(rows.length ? rows : [empty]));
+            if (list.isConnected && rows.length) itemDesk.paintItems(list);
+        }
+        searchBox.oninput = draw;
+        content.append(summary,searchBox,list);
+        draw();
+        if (source === 'gear') content.append(planButton('Check bank', () => inspectView('bank')));
+        else if (canAct && byId.size) content.append(planButton(bank ? 'Withdraw items' : 'Deposit items', () =>
+            itemDesk.open(name, 'banking', {selection:[name], source, query:searchBox.value})));
+    }
+
     async function inspectCard(card) {
         const tab = detailView;
         const name = card?.dataset.name;
         const key = name && JSON.stringify([name, tab, card.dataset.planState, card.querySelector('.task-line')?.textContent]);
-        if (key && detailRead?.key === key && Date.now() - detailRead.at < 15000) return;
+        if (key && detailRead?.key === key && (Date.now() - detailRead.at < 15000 || card.querySelector('.desk-inspector :focus, .desk-inspector input:not(:placeholder-shown)') || card.querySelector('.inspection-items')?.scrollTop)) return;
         detailRead?.abort();
         detailRead = undefined;
         if (!signedIn || !card) return;
@@ -318,7 +366,14 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 const catalog = new Map(data.catalog?.map(entry => [entry.id, entry]));
                 heading.firstChild.textContent = upcoming.length ?
                     ({ paused:'Paused step', blocked:'Blocked step' }[p.status] || 'Current step') : 'Plan';
-                if (!upcoming.length) content.textContent = p ? 'No remaining steps.' : 'No saved plan.';
+                if (!upcoming.length) {
+                    content.append(node('strong', p ? 'No remaining steps.' : 'Available for work', 'step-title'),
+                        node('small', 'Assign a new activity or include this bot in a group.', 'step-reason'));
+                    const assign = planButton('＋ Assign plan', () => openPlan(name, undefined, { newPlan:true }));
+                    assign.className = 'assign-plan';
+                    content.append(assign);
+                    open.hidden = !p;
+                }
                 const bank = upcoming.some(s => catalog.get(s.task)?.bankStockIds?.length) ?
                     (await get('bank').catch(() => null))?.bank : null;
                 if (read.signal.aborted) return;
@@ -346,16 +401,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     row.append(stepIcon(meta, true), details, node('span', '›'));
                     content.append(row);
                 }
+                if (upcoming.length === 1) content.append(planButton('＋ Queue next activity', () =>
+                    openPlan(name, undefined, {...focusStep, append:true})));
             } else {
-                const snapshot = tab === 'bank' ? data.bank : data;
-                if (!snapshot?.items || tab !== 'bank' && snapshot.availability !== 'live') content.textContent = 'No current reading.';
-                else {
-                    const counts = new Map();
-                    for (const item of snapshot.items) counts.set(item.name, (counts.get(item.name) || 0) + item.count);
-                    if (!counts.size) content.textContent = 'Empty';
-                    if (snapshot.at) content.append(node('small', 'Observed ' + labelTime(snapshot.at)));
-                    for (const [name,n] of counts) content.append(node('div', n.toLocaleString() + ' × ' + name));
-                }
+                inspectItems(content, card, tab, data);
             }
         } catch (error) { content.textContent = error.message; }
         if (!read.signal.aborted) {
@@ -377,6 +426,53 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const selected = deskRows.querySelector('[aria-pressed=true]');
         (selected ?? search).focus({ preventScroll: true });
         selected?.scrollIntoView({ block: 'nearest' });
+    }
+
+    // Keep the roster lightweight: request progress only for visible plans and reuse it across refreshes.
+    const rowProgress = new Map();
+    function showRowGoal(row, card, task, monitor) {
+        const name = card.dataset.name;
+        const key = JSON.stringify([task,card.dataset.planState,!!monitor]);
+        const job = row.querySelector('.desk-job');
+        const glyph = job.querySelector('i');
+        const bar = job.querySelector('progress');
+        const fallback = monitor ? 'travel' : card.dataset.planState ? 'plan' : 'inventory';
+        const paint = result => {
+            const icon = fleetSkillIcon(result?.skill) || fleetActionIcon(fallback);
+            if (glyph.dataset.icon !== icon) { glyph.innerHTML = icon; glyph.dataset.icon = icon; }
+            bar.hidden = !(result?.goal > 0 && Number.isFinite(result.value));
+            if (!bar.hidden) {
+                bar.max = result.goal;
+                bar.value = result.value;
+                bar.title = number(result.value) + ' / ' + number(result.goal) + ' ' + result.label;
+                bar.setAttribute('aria-label', name + ' · ' + bar.title);
+            }
+        };
+        if (!signedIn || monitor || !card.dataset.planState || card.dataset.planState === 'complete') return paint();
+        const prior = rowProgress.get(name);
+        if (prior?.key === key && Date.now() - prior.time < 30000) {
+            prior.paint = paint;
+            return paint(prior.result);
+        }
+        const entry = {key, time:Date.now(), paint, result:prior?.key === key ? prior.result : undefined};
+        rowProgress.set(name,entry);
+        paint(entry.result);
+        void (async () => {
+            const data = await request(planUrl(name));
+            const current = data.plan?.steps[data.plan.index];
+            if (!current) return;
+            const meta = data.catalog.find(a => a.id === current.task);
+            const rule = [current.finish,...current.finish.anyOf || []].find(r => ['bank-stock','level'].includes(r.type));
+            const result = {skill:meta?.trains?.[0] || meta?.category};
+            if (rule?.type === 'level') {
+                Object.assign(result, {goal:rule.level, value:data.observed?.levels?.[rule.skill], label:rule.skill});
+            } else if (rule && meta?.bankStockIds?.length && rowProgress.get(name) === entry) {
+                const {bank} = await request('/bots/activity?view=bank&bot=' + encodeURIComponent(name));
+                Object.assign(result, {goal:rule.quantity, label:bankItem(meta) || 'banked',
+                    value:bank?.items?.reduce((n,item) => n + (meta.bankStockIds.includes(item.id) ? item.count : 0),0)});
+            }
+            if (signedIn && rowProgress.get(name) === entry) entry.paint(entry.result = result);
+        })().catch(() => {}); // A missing sample never counts as zero.
     }
 
     function updateDeskRows() {
@@ -407,7 +503,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 row.dataset.account = name;
                 row.innerHTML = '<div class="desk-district" hidden></div><div class="desk-row">' +
                     '<button type="button" aria-controls="desk-detail"><strong></strong></button>' +
-                    '<span class="desk-state"></span><span class="desk-job"><b></b><small></small></span>' +
+                    '<span class="desk-state"></span><span class="desk-job"><i aria-hidden="true"></i><b></b><small></small><progress hidden></progress></span>' +
                     '<button type="button" class="desk-position"><b></b><small></small></button><span aria-hidden="true">›</span></div>';
                 row.querySelector('strong').textContent = name;
                 row.querySelector('button').dataset.selectBot = name;
@@ -471,6 +567,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             setText(row.querySelector('.desk-job b'), travelling ? 'Travel' : task || 'No task reported');
             setText(row.querySelector('.desk-job small'), route || detail.textContent);
             row.querySelector('.desk-job small').classList.toggle('travel', !!route);
+            showRowGoal(row, card, task, monitor);
             showPosition(row.querySelector('.desk-position'), name);
             select.title = [name, state, task, route, detail.textContent].filter(Boolean).join(' · ');
             select.setAttribute('aria-label', select.title);
@@ -482,10 +579,11 @@ import { createLocationResolver } from '../sdk/location-resolver';
             (focused.isConnected ? focused : deskRows.querySelector('[data-select-bot]') ?? search).focus({ preventScroll: true });
         }
         deskRows.scrollTop = position;
+        syncSelection();
     }
 
     // Reuse the same controls across breakpoints. Avoid moving focused inputs on snapshot refresh.
-    const fleetActions = [...document.querySelectorAll('#group-plan-open,#transfers-open,#stock-open,#session-open')];
+    const fleetActions = [...document.querySelectorAll('#group-plan-open,#session-open')];
     function arrangeFleet(fleet, grid) {
         const wide = fleet && deskWide.matches;
         const heading = document.querySelector('.desk-heading');
@@ -547,6 +645,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
             }
             card.classList.toggle('inspected', card === current);
             const controls = card.querySelector('.card-controls');
+            setText(controls.querySelector('.client-caption'), card.querySelector('.desk-connection').textContent);
+            controls.querySelector('[data-view-events]').onclick = () => sessionActivity(card.dataset.name);
             if (controls.dataset.layout !== String(deskCards)) {
                 controls.dataset.layout = String(deskCards);
                 controls.open = false;
@@ -565,6 +665,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         deskBack.hidden = !grid || !deskMobile.matches;
         const empty = document.querySelector('#desk-empty');
         empty.hidden = !grid || !!current;
+        document.querySelector('#reset-filters').hidden = empty.hidden || !cards.length;
         setText(empty, cards.length ? 'No bots match these filters.' : fleetEmpty.textContent);
         void paintMini(current && (!deskMobile.matches || desk.classList.contains('show-detail')) ? current : null);
     }
@@ -1249,6 +1350,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         signedIn = value;
         account.textContent = value ? 'Sign out' : 'Sign in';
         if (value) {
+            itemDesk.draftBadge();
             void loadPlaces();
             fleetDataReady = loadFleetData();
             void loadActivityUpdates();
@@ -4381,11 +4483,16 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 draftRepeat = null;
                 draftRoutine = null;
                 planError.textContent = planBot && !planState ? 'No saved plan.' : '';
+                if (initialLoad && focusStep?.newPlan && planState?.status === 'complete') {
+                    beginPlanEdit(true);
+                    return;
+                }
                 // A queue click can race a plan update. Only expand the exact step we displayed.
                 if (initialLoad && focusStep && planState && !planControlMode &&
                     planState.revision === focusStep.revision && focusStep.index >= planState.index &&
                     planState.steps[focusStep.index]?.task === focusStep.task && !planState.routine) {
                     beginPlanEdit(false, focusStep.index);
+                    if (focusStep.append && !planAdd.disabled) planAdd.click();
                     return;
                 }
                 if (planReview) {
@@ -4595,6 +4702,17 @@ import { createLocationResolver } from '../sdk/location-resolver';
         inspect: bot => openActionEditor(bot),
         label: (bot, command) => commandLabel(bot, { bot, command }, true),
         timeline: () => sessionActivity(),
+        selection: () => [...selectedPlans],
+        navigate: page => {
+            selectTab(tabs[0]);
+            if (page === 'map') openTripOnMap();
+        },
+        draftCount: count => {
+            const badge = document.querySelector('#draft-count');
+            badge.hidden = !count;
+            badge.dataset.count = count;
+            setText(badge, count ? count + ' draft' + (count === 1 ? '' : 's') : '');
+        },
         activity: bot => openHistory(bot ?? deskSelected ?? cards[0]?.dataset.name),
         busy: name => commandIsActive(latestCommands.get(name)),
         roster: () => cards.map(card => ({
@@ -4713,6 +4831,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     function clearCommandMonitor() {
         itemDesk.clear();
+        rowProgress.clear();
         clearTimeout(commandPoll);
         commandVersion++;
         latestCommands.clear();
@@ -5839,10 +5958,13 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
         function mapMode() {
             const overview = !!fleet && !view;
+            field('workspaces').hidden = !fleet;
             mapTitle.textContent = overview ? 'Fleet map' : 'Travel · ' + view.bot;
             feed.hidden = pins.hidden = !fleet;
             field('browse').hidden = field('fit-fleet').hidden = !overview;
             field('all').hidden = !fleet || overview;
+            field('party').hidden = !fleet;
+            field('party').textContent = 'Travel party' + (fleet?.party ? ' · ' + fleet.party.length : '');
             field('selection').hidden = field('refresh').hidden = field('help').hidden = apply.hidden = overview;
             apply.textContent = fleet ? 'Review travel' : 'Use in draft';
             note.hidden = true;
@@ -5962,6 +6084,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         function pickBot(name) {
             const bot = fleet.rows.find(row => row.name === name);
             if (!bot?.position) return;
+            if (fleet.party && !fleet.party.includes(name)) fleet.party = undefined;
             check?.abort();
             const selectedTile = tileStatus !== 'invalid' ? target : undefined;
             view = { bot: name };
@@ -6068,6 +6191,48 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
 
         field('show-all').onclick = () => { fleet.group = undefined; showRoster(); };
+        field('workspaces').onclick = event => {
+            const page = event.target.closest('[data-workspace]')?.dataset.workspace;
+            if (!page || !fleet || view?.writing) return;
+            map.close();
+            selectTab(tabs[0]);
+            if (page !== 'fleet') void itemDesk.open(deskSelected, page);
+        };
+        field('party').onclick = () => {
+            if (!fleet) return;
+            const body = dailyPanel('Travel party');
+            const members = new Set(fleet.party || (view ? [view.bot] : []));
+            const use = planButton('Use party', () => {
+                const anchor = fleet.rows.find(row => members.has(row.name) && row.position && row.mode === 'managed');
+                if (!anchor) return;
+                fleet.party = [...members];
+                daily.close();
+                pickBot(members.has(view?.bot) ? view.bot : anchor.name);
+                syncTravel();
+                draw();
+            });
+            const choices = fleet.rows.map(row => {
+                const line = node('label','','daily-line');
+                const box = node('input');
+                box.type = 'checkbox';
+                box.disabled = !row.position || row.mode !== 'managed';
+                box.checked = members.has(row.name);
+                if (box.disabled) { members.delete(row.name); box.checked = false; }
+                box.onchange = () => {
+                    if (box.checked) members.add(row.name);
+                    else members.delete(row.name);
+                    use.disabled = !members.size;
+                };
+                line.append(box,node('b',row.name),node('small',row.position ? describe(row.position) : 'Location unavailable'));
+                body.append(line);
+                return box;
+            });
+            use.disabled = !members.size;
+            body.prepend(planButton('Select all available', () => {
+                for (const box of choices) if (!box.disabled && !box.checked) box.click();
+            }));
+            body.append(node('small','Dashed lines show direction only. Review checks each route.'),use);
+        };
         field('all').onclick = browseFleet;
         field('fit-fleet').onclick = () => fitFleet();
         openFleet.onclick = () => openFleetMap();
@@ -6283,6 +6448,20 @@ import { createLocationResolver } from '../sdk/location-resolver';
             }
             if (names.checked && floor.value === '0') drawLabels(w, h);
             if (saved.length) drawBookmarks(w, h);
+            if (fleet?.party && here(target)) {
+                ctx.save();
+                ctx.setLineDash([5,6]);
+                ctx.strokeStyle = '#efc580';
+                ctx.lineWidth = 2;
+                for (const row of fleet.rows) {
+                    if (!fleet.party.includes(row.name) || !here(row.position) || view?.bot === row.name) continue;
+                    ctx.beginPath();
+                    ctx.moveTo(screenX(row.position.x), screenY(row.position.z));
+                    ctx.lineTo(screenX(target.x), screenY(target.z));
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
             drawRoute();
             if (fleet) drawBots(w, h);
             else marker(from, '#72daf9');
@@ -7120,7 +7299,30 @@ import { createLocationResolver } from '../sdk/location-resolver';
         return body;
     }
 
+    const allVisible = document.querySelector('#select-visible');
+    document.querySelector('#desk-fleet').prepend(document.querySelector('#selection-tools'));
+    allVisible.onchange = () => {
+        for (const card of cards) if (!card.hidden) {
+            if (allVisible.checked) selectedPlans.add(card.dataset.name);
+            else selectedPlans.delete(card.dataset.name);
+        }
+        syncSelection();
+    };
+    document.querySelector('#reset-filters').onclick = () => {
+        search.value = '';
+        deskStatus = 'all';
+        updateCards();
+        renderDesk();
+        saveView();
+    };
     function syncSelection() {
+        const visible = cards.filter(c => !c.hidden);
+        const checked = visible.filter(c => selectedPlans.has(c.dataset.name)).length;
+        allVisible.checked = !!checked && visible.length === checked;
+        allVisible.indeterminate = !!checked && checked !== visible.length;
+        setText(document.querySelector('#visible-count'), visible.length + ' of ' + cards.length + ' accounts');
+        document.querySelector('#selection-tools').hidden = !selectedPlans.size;
+        setText(document.querySelector('#selected-names'), [...selectedPlans].join(' · '));
         for (const input of deskRows.querySelectorAll('[data-group-name]')) input.checked = selectedPlans.has(input.dataset.groupName);
         setText(document.querySelector('#selection-count'), selectedPlans.size ? selectedPlans.size + ' selected' : '');
         groupOpen.textContent = 'Group plan' + (selectedPlans.size ? ' (' + selectedPlans.size + ')' : '');
@@ -7128,10 +7330,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     onButtonClick('[data-team]', async button => {
         const action = button.dataset.team;
-        if (['clear','miners','all'].includes(action)) {
+        if (['clear','miners','fishers','all'].includes(action)) {
             selectedPlans.clear();
             for (const card of cards) {
-                if (!card.hidden && (action === 'all' || action === 'miners' && /\b(mining|mine|miner)\b/i.test(card.querySelector('.card-task').textContent)))
+                if (!card.hidden && (action === 'all' || action === 'fishers' && /\b(fish|fishing|fisher|sharks)\b/i.test(card.querySelector('.card-task').textContent) || action === 'miners' && /\b(mining|mine|miner)\b/i.test(card.querySelector('.card-task').textContent)))
                     selectedPlans.add(card.dataset.name);
             }
             return syncSelection();
@@ -7142,10 +7344,37 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (!names.length) return;
         if (action === 'plan') return groupPlans();
         if (action === 'travel') return openTripOnMap(names[0], undefined, names);
-        if (action === 'compare') return itemDesk.open(names[0], 'stock', {selection:names});
+        if (action === 'banking') return itemDesk.open(names[0], 'banking', {selection:names});
+        if (action === 'compare') return compareSkills(names);
+        if (action === 'stock') return itemDesk.open(names[0], 'stock', {selection:names});
         if (Number(action)) return itemDesk.open(names[0], 'trade', {mode:Number(action),selection:names});
         return reviewTeam(names, action);
     });
+
+    async function compareSkills(names) {
+        const body = dailyPanel('Compare skills');
+        body.textContent = 'Reading skills…';
+        await fleetDataReady;
+        if (!body.isConnected || !daily.open) return;
+        const table = node('table', '', 'skill-comparison');
+        const head = table.createTHead().insertRow();
+        for (const label of ['Skill', ...names]) head.append(node('th', label));
+        const rows = table.createTBody();
+        for (const skill of [...skills.map(([skill]) => skill), 'Total']) {
+            const row = rows.insertRow();
+            const heading = node('th', skill);
+            if (skill !== 'Total') heading.insertAdjacentHTML('afterbegin', fleetSkillIcon(skill));
+            row.append(heading);
+            for (const name of names) {
+                const sample = stats.get(name)?.skills;
+                const value = sample && (skill === 'Total' ? skillTotal(sample) : sample.levels[skill]);
+                row.append(node('td', number(value)));
+            }
+        }
+        const wrap = node('div', '', 'compare-scroll');
+        wrap.append(table);
+        body.replaceChildren(node('small','Base levels · — unavailable'), wrap);
+    }
 
     async function reviewTeam(names, action, tile) {
         const label = {travel:'Travel to ' + (tile ? describe(tile) : ''), pause:'Pause plans', resume:'Resume plans', bank:'Visit bank'}[action];
@@ -7207,7 +7436,12 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const p = data.plan;
         if (data.error) return data.error;
         if (data.manualControl || data.controlMode === 'agent') return 'Return to managed control first.';
-        if (!p?.revision) return 'Create a plan first.';
+        if (!p) {
+            if (cards.find(c => c.dataset.name === data.name)?.querySelector('.card-task').dataset.managedRunning === 'true')
+                return 'Stop the current activity before starting a plan.';
+            return {action:'start', steps:[step]};
+        }
+        if (!p.revision) return 'Reload the plan to check its revision.';
         if (p.routine && (!data.routineLinks || !data.routines?.some(r => r.name === p.routine.name && r.revision === p.routine.revision))) {
             return 'The linked routine changed. Reopen Group plan.';
         }
@@ -7255,7 +7489,45 @@ import { createLocationResolver } from '../sdk/location-resolver';
         extra.min = '1';
         extra.oninput = drawGroup;
         const additional = planField('Additional units to bank per bot', extra);
-        controls.append(planField('Activity', activity), planField('Order', mode), additional);
+        const finish = node('div', '', 'daily-flex');
+        let rule;
+        function chooseFinish() {
+            finish.replaceChildren();
+            if (!activity.value) { rule = undefined; return drawGroup(); }
+            const meta = metaFor(activity.value);
+            const modes = finishModes(meta).filter(type => !(sharedFinish && meta.meleeTraining && type === 'level'));
+            const kind = dailySelect(modes.map(type => [type, finishNames[type] || type]));
+            const preferred = defaultStep(activity.value).finish.type;
+            if (modes.includes(preferred)) kind.value = preferred;
+            function fields() {
+                rule = defaultFinish(meta, kind.value);
+                const spec = sharedFinish?.conditions[kind.value];
+                finish.replaceChildren(planField('Finish when',kind));
+                function amount(object,key,title,limits,minimum=1,maximum=2147483646) {
+                    const input = node('input');
+                    input.type = 'number';
+                    input.min = String(Math.max(minimum,limits?.min ?? minimum));
+                    input.max = String(limits?.max ?? maximum);
+                    input.required = true;
+                    input.value = String(object[key]);
+                    input.oninput = () => { object[key] = input.valueAsNumber; drawGroup(); };
+                    finish.append(planField(title,input));
+                }
+                if ('quantity' in rule) amount(rule,'quantity',bankItem(meta) || 'Quantity',spec?.quantity, rule.type === 'shark-stock-low' ? 0 : 1);
+                if ('minutes' in rule) amount(rule,'minutes','Minutes',spec?.minutes);
+                if (rule.type === 'level') {
+                    const skill = dailySelect(meta.trains.map(name => [name,name]));
+                    skill.onchange = () => { rule.skill = skill.value; drawGroup(); };
+                    finish.append(planField('Skill',skill));
+                    amount(rule,'level','Target level',spec?.level,meta.minimumFinishLevel || 1,99);
+                }
+                if (rule.levels) for (const name of Object.keys(rule.levels)) amount(rule.levels,name,name,spec?.level,1,99);
+                drawGroup();
+            }
+            kind.onchange = fields;
+            fields();
+        }
+        controls.append(planField('Activity', activity), planField('Order', mode), additional, finish);
         const list = node('div');
         const tools = node('div', '', 'daily-flex');
         function choose(filter) {
@@ -7269,13 +7541,14 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const save = node('button', '', 'primary');
         const status = node('p');
         status.setAttribute('role', 'status');
-        body.replaceChildren(tools, controls, node('small', 'Completed steps are retained. Paused plans stay paused. Replacing work can interrupt the current activity.'), list, status, save);
+        body.replaceChildren(tools, controls, node('small', 'Accounts without a plan start immediately. Completed steps are retained. Paused plans stay paused. Replacing work can interrupt the current activity.'), list, status, save);
         function drawGroup() {
             syncSelection();
             additional.hidden = mode.value !== 'append' || !rows.some(r => selectedPlans.has(r.name) &&
                 r.plan?.steps.some(s => s.finish.type === 'forever' && metaFor(s.task)?.bankStockIds));
             list.replaceChildren();
             const step = activity.value ? defaultStep(activity.value) : null;
+            if (step && rule) step.finish = structuredClone(rule);
             if (step && sharedFinish) saveFinishRules(step, editableRules(step));
             const changes = [];
             const copies = new Map();
@@ -7309,7 +7582,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                         const result = node('strong', '→ ' + labelFor(step.task) + ' · ' + stepFinishLabel(step));
                         detail.append(result);
                         let copy;
-                        if (plan.routine) {
+                        if (plan?.routine) {
                             // A shared routine can also belong to accounts outside this selection.
                             const key = JSON.stringify([plan.routine, payload.steps, plan.repeat]);
                             copy = copies.get(key);
@@ -7333,7 +7606,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 list.append(line);
             }
             status.textContent = selectedPlans.size + ' selected';
-            save.disabled = blocked || !changes.length;
+            save.disabled = blocked || !changes.length || !!finish.querySelector('input:invalid');
             save.textContent = (mode.value === 'append' ? 'Add to ' : 'Replace work in ') + changes.length + (changes.length === 1 ? ' plan' : ' plans');
             save.onclick = async () => {
                 dailyClose.disabled = true;
@@ -7348,8 +7621,13 @@ import { createLocationResolver } from '../sdk/location-resolver';
                             const { routine } = await copy.pending;
                             await request(planUrl(name), { action: 'update', expectedRevision: payload.expectedRevision,
                                 routine: { name: routine.name, revision: routine.revision } });
-                        } else await request(planUrl(name), payload);
+                        } else {
+                            if (payload.action === 'start' && (await request(planUrl(name))).plan)
+                                throw Error('A plan appeared. Review it before making changes.');
+                            await request(planUrl(name), payload);
+                        }
                         selectedPlans.delete(name);
+                        rowProgress.delete(name);
                         result.textContent = 'Saved';
                         saved++;
                     } catch (error) { result.textContent = error.message; }
@@ -7361,16 +7639,18 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 void refreshFleet(true);
             };
         }
-        mode.onchange = activity.onchange = drawGroup;
+        mode.onchange = drawGroup;
+        activity.onchange = chooseFinish;
         drawGroup();
     }
 
-    function sessionActivity() {
+    function sessionActivity(accountName) {
         const body = dailyPanel('Activity');
+        body.classList.add('activity-timeline');
         const query = node('input');
         query.type = 'search';
         query.placeholder = 'Search items, places or actions';
-        const type = dailySelect([['','All actions'],['trade','Transfer'],['travel','Travel'],['items','Items'],['plan','Plan'],['other','Control']]);
+        const type = dailySelect([['','All actions'],['trade','Transfer'],['travel','Travel'],['items','Items'],['bank','Bank'],['gear','Gear'],['plan','Plan'],['other','Control']]);
         const outcome = dailySelect([['','All outcomes'], ...['running','waiting','queued','accepted','succeeded','failed','stopped','uncertain','unknown'].map(s => [s,s])]);
         const logs = new Map();
         body.setAttribute('aria-busy','true');
@@ -7409,9 +7689,14 @@ import { createLocationResolver } from '../sdk/location-resolver';
         };
         const filter = dailySelect([['', 'All accounts'], ...cards.map(({ dataset: { name } }) => [name, name])]);
         const list = node('div');
-        const log = node('div');
+        const log = node('div', '', 'event-log');
+        if (accountName) filter.value = accountName;
         const tools = node('div', '', 'daily-flex');
-        tools.append(planField('Search', query), planField('Type', type), planField('Outcome', outcome), planField('Account', filter), planButton('Check supplies', () => { daily.close(); openBanks(); }),
+        tools.append(planField('Search', query), planField('Type', type), planField('Outcome', outcome), planField('Account', filter),
+            planButton('Clear filters', () => {
+                query.value = type.value = outcome.value = filter.value = '';
+                drawActivity();
+            }), planButton('Check supplies', () => { daily.close(); openBanks(); }),
             planButton('Audit runs', () => { daily.close(); openAudit(new URLSearchParams({ mode: 'runs', bot: filter.value })); }));
         body.append(tools, node('h3', cards.filter(c => c.querySelector('.card-task').dataset.managedRunning === 'true').length +
             ' of ' + cards.length + ' running'), log, list);
@@ -7442,33 +7727,50 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 if (!record || seen.has(record.id)) continue;
                 seen.add(record.id);
                 rows.push({names:[record.bot || name,record.command.partner].filter(Boolean), status:record.status,
-                    kind:record.command.action, at:record.issuedAt, label:commandLabel(name,record,true)});
+                    kind:record.command.action, at:record.issuedAt, item:record.command.items?.[0]?.item ?? record.command.item,
+                    label:commandLabel(name,record,true)});
             }
             const resolveNames = text => text.replace(/(?:item |× )(\d+)\b/gi, (all, id) => activityNames[id] ? all.replace(id,activityNames[id]) : all);
             for (const event of rows.sort((a,b) => b.at - a.at)) {
                 const kind = ['trade','transfer'].includes(event.kind) ? 'trade' : ['travel','plan'].includes(event.kind) ? event.kind :
-                    ['deposit','withdraw','visit-bank','eat','drop','equip','unequip'].includes(event.kind) ? 'items' : 'other';
+                    ['deposit','withdraw','visit-bank'].includes(event.kind) ? 'bank' :
+                    ['equip','unequip'].includes(event.kind) ? 'gear' : ['eat','drop'].includes(event.kind) ? 'items' : 'other';
                 const label = resolveNames(event.label);
-                if (filter.value && !event.names.includes(filter.value) || type.value && type.value !== kind ||
+                if (filter.value && !event.names.includes(filter.value) || type.value && type.value !== kind && !(type.value === 'items' && ['gear','bank'].includes(kind)) ||
                     outcome.value && outcome.value !== event.status || !resolveNames([label, ...event.names, event.text || ''].join(' '))
                         .toLowerCase().includes(query.value.trim().toLowerCase())) continue;
-                const line = node('div', '', 'daily-line');
-                const detail = node('div');
+                const line = node('div', '', 'event-row');
+                const participants = node('div', '', 'event-people');
                 const name = event.names[0];
-                const focus = planButton(event.names.join(event.exact || !logs.has(event.id) ? ' → ' : ', '), () => {
-                    daily.close();
-                    search.value = '';
-                    deskStatus = 'all';
-                    deskCards = false;
-                    updateCards();
-                    detailView = 'plan';
-                    chooseBot(name);
-                });
-                detail.append(focus, node('small', (event.at ? labelTime(event.at) + ' · ' : '') + event.status), node('div', label));
-                line.append(detail);
-                if (kind !== 'plan' && kind !== 'other') line.append(planButton('History', () => {daily.close(); openHistory(name);}));
+                for (const person of new Set(event.names)) {
+                    if (participants.childNodes.length) participants.append(event.exact || !logs.has(event.id) ? ' → ' : ', ');
+                    if (!cards.some(c => c.dataset.name === person)) { participants.append(person); continue; }
+                    participants.append(planButton(person, () => {
+                        daily.close();
+                        search.value = '';
+                        deskStatus = 'all';
+                        deskCards = false;
+                        detailView = 'plan';
+                        selectTab(tabs[0]);
+                        updateCards();
+                        chooseBot(person);
+                    }));
+                }
+                const category = node('span','','event-kind');
+                const icon = {trade:'trade',travel:'travel',gear:'equipment',items:'inventory',bank:'bank',plan:'plan'}[kind] || 'audit';
+                category.innerHTML = fleetActionIcon(icon);
+                category.append({trade:'Transfer',travel:'Travel',gear:'Gear',items:'Items',bank:'Bank',plan:'Plan'}[kind] || 'Control');
+                const details = node('div','','event-label');
+                const id = event.item ?? /(?:item |× )(\d+)\b/i.exec(event.label)?.[1];
+                if (id != null && Number.isSafeInteger(Number(id))) details.append(stepIcon({bankStockIds:[Number(id)]},true));
+                details.append(label);
+                const state = node('span',event.status,'event-outcome');
+                state.dataset.result = event.status;
+                line.append(node('small', event.at ? labelTime(event.at) : ''),category,participants,details,state);
+                if (kind !== 'plan' && kind !== 'other') line.append(planButton('History', () => { daily.close(); openHistory(name); }));
                 log.append(line);
             }
+            if (log.querySelector('[data-art]')) itemDesk.paintItems(log);
             if (!log.childElementCount) log.textContent = body.getAttribute('aria-busy') === 'true' ? 'Reading recent commands…' : 'No matching activity.';
         }
         void load();
@@ -7486,6 +7788,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     }
 
     function keepPlanVisible(bot) {
+        rowProgress.delete(bot);
         if (deskSelected === bot && view === 'fleet-panel' && !deskCards) deskStatus = 'all';
     }
 

@@ -43,4 +43,12 @@ main,.traybody{max-width:1680px;margin:auto;padding:0 clamp(15px,2.4vw,42px)}.he
 nav{gap:3px}nav button{font-size:12px;padding:10px 4px}.tx .panel{width:100%}.tx-line{grid-template-columns:1.6fr 1fr 1fr 1fr;font-size:12px;gap:5px}
 .tx .traybody .grow{overflow-wrap:anywhere}}
 @media(max-width:520px){.tx-goals{grid-template-columns:minmax(0,1fr)}.tx-goal{grid-template-columns:1fr auto;align-items:center;gap:8px}.tx-goal>.spread:nth-child(2),.tx-goal>.tx-meter{grid-column:1/-1}.tx-goal>.spread:last-child{grid-row:1;grid-column:2}.tx-goal .item-art{display:none}.tx-goal label{display:flex;align-items:center;gap:8px}.tx h1{font-size:21px}.tx .heading button{font-size:12px}}
+header{flex-wrap:wrap;gap:14px}
+nav button{display:flex;align-items:center;gap:5px;white-space:nowrap}
+nav button.active{color:var(--gold);box-shadow:inset 0 -2px var(--gold)}
+nav{max-width:100%;overflow-x:auto;scrollbar-width:thin}
+#modal label{display:grid;gap:5px;min-width:0}
+#modal #batch-item{max-width:100%}
+#batch-checks p{border-top:1px solid var(--line);padding:9px 0}
+@media(max-width:700px){nav{flex-wrap:wrap;justify-content:start}nav button svg{display:none}nav button{padding:6px 4px}.tx .flex.gap{flex-wrap:wrap}}
 `;

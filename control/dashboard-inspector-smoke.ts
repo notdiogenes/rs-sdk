@@ -15,10 +15,15 @@ const tasks = ['chop-yew-bank', 'spin-flax-bank', 'fletch-yew-strung-longbow-ban
 const catalog = planCatalog.filter(entry => tasks.includes(entry.id));
 const steps = tasks.map((task, i) => ({ task, requirements:[], finish: i === 3 ? {type:'forever'} : {type:'bank-stock',quantity:10000} }));
 const replies = {
-    'fleet-data': [], updates: {bots:[]}, quests:{scores:{},journals:{}}, command:{commands:[]},
+    'fleet-positions':{bots:[{name:'A Pirate',mode:'managed',position:{x:3185,z:3436,level:0}},
+        {name:'Scout 1',mode:'managed',position:{x:3200,z:3435,level:0}}],canTravel:true,sampledAt:checkedAt},
+    'fleet-data': [], updates: {bots:[]}, quests:{scores:{},journals:{}}, command:{commands:[],canUseItemCommands:true,canUseDailyCommands:true,catalog:{transfers:true,names:{1515:'Yew logs'}}},
+    inventory:{availability:'live',items:[{id:1515,name:'Yew logs',count:5,slot:0}]},
+    equipment:{availability:'live',items:[{id:1275,name:'Rune pickaxe',count:1,slot:3}]},
+    diagnostics:{commandEvents:[{at:checkedAt,kind:'succeeded',action:'deposit',commandId:'logs',actor:'A Pirate',message:'Deposited 5 × item 1515'}]},
     'travel-map': {sheets, labels:[], banks:[], destinations:[]}, 'map-bookmarks': {bookmarks:[]},
     plan: {catalog, skills:[], plan:{status:'paused', message:'Paused by you', revision:'one', index:0, steps}},
-    bank: {bank:{at:checkedAt,items:[1515,1777,855,385].map((id,i)=>({id,count:[2858,333,2667,222][i]}))}},
+    bank: {bank:{at:checkedAt,items:[1515,1777,855,385].map((id,i)=>({id,name:['Yew logs','Bow string','Yew longbow','Shark'][i],count:[2858,333,2667,222][i]}))}},
 };
 const fixture = `
 const replies = ${JSON.stringify(replies)};
@@ -34,6 +39,8 @@ window.fetch = async (url, options) => {
     if (options?.method === 'POST') { fail('Unexpected write'); throw Error('Unexpected write'); }
     const query = new URL(url, 'https://fixture.invalid').searchParams;
     const view = query.get('view');
+    if (view === 'plan' && query.get('bot') !== 'A Pirate')
+        return Response.json({...replies.plan, plan:null});
     if (view === 'item-art' || query.has('sheet'))
         return new Response(Uint8Array.from(atob(view === 'item-art' ? art : mapSheet), c => c.charCodeAt(0)));
     return new Response(JSON.stringify(query.has('session') ? {signedIn:true, configured:true} : replies[view] ?? {}));
@@ -83,6 +90,23 @@ const checks = `
     await wait('.inspected [data-tab=bank]');
     card.querySelector('[data-plan-bot]').click();
     await wait('.inspected .step-goal canvas');
+    check(find('[data-account="A Pirate"] progress').value === 2858,'Roster goal');
+    card.querySelector('[data-bank]').click();
+    const search = await wait('.inspected .inspection-body input');
+    search.value = 'shark';
+    search.dispatchEvent(new Event('input'));
+    check(card.querySelectorAll('.inspect-item').length===1 && !!card.querySelector('[aria-label="Transfer Shark"]'), 'Inspector search');
+    card.querySelector('[data-plan-bot]').click();
+    await wait('.inspected .step-goal canvas');
+    find('#fleet-map-open').click();
+    await wait('#travel-map[open] #map-roster button');
+    find('#map-party').click();
+    const boxes = document.querySelectorAll('#daily-dialog input');
+    check(boxes.length === 2, 'Travel party candidates');
+    boxes.forEach(box => box.click());
+    find('#daily-body .daily-stack > button:last-child').click();
+    check(find('#map-party').textContent.includes('2'), 'Travel party count');
+    find('#map-close').click();
     if (!document.documentElement.dataset.smoke) {
         document.documentElement.dataset.smoke = 'passed';
         document.title = 'PASS · Inspector';

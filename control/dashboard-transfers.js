@@ -147,7 +147,7 @@ export function transferSteps(d, fleet, stack, used, maxSteps) {
 export function transferView(
     d,
     fleet,
-    { B, I, select, img, N, esc, fmt, short, used, stamp, baseId, issue, count, staged },
+    { B, I, select, img, N, esc, fmt, short, used, stamp, baseId, issue, count, staged, dirty = () => false, drafts = {}, persisted, selectedCount },
 ) {
     const btn = (a, ...args) => B('tx:' + a, ...args);
     const field = (key, value, label, min = 0) =>
@@ -222,6 +222,7 @@ export function transferView(
         ' · ' +
         d.selected.length +
         '</h2><div class="flex gap">' +
+        btn('use', 'Use selection (' + (selectedCount || 0) + ')', 'tiny', !selectedCount) +
         btn('all', 'Select all', 'tiny') +
         btn('none', 'Clear', 'tiny') +
         '</div></div>';
@@ -488,20 +489,22 @@ export function transferView(
     }
     return (
         '<div class="tx stack"><div class="heading spread wrap"><h1>Transfers</h1>' +
+        (dirty(d) ? '<small class="gold">' + (persisted ? '✓ Draft saved on this device' : 'Draft kept for this session') +
+            '</small>' + btn('discard','Discard draft','tiny') : '') +
         (d.delivery ? '' : btn('advanced', 'Advanced trade')) +
         '</div><div class="tabs">' +
         modes
             .map((label, i) =>
                 btn(
                     'mode:' + i,
-                    I(['swap', 'users', 'bank', 'grid'][i]) + label,
+                    I(['swap', 'users', 'bank', 'grid'][i]) + label + (dirty(drafts[i]) ? ' •' : ''),
                     !d.delivery && i === d.mode ? 'active' : '',
                     false,
                     'aria-pressed="' + (!d.delivery && i === d.mode) + '"',
                 ),
             )
             .join('') +
-        btn('delivery', 'Deliver to', d.delivery ? 'active' : '', false, 'aria-pressed="' + !!d.delivery + '"') +
+        btn('delivery', 'Deliver to' + (Object.values(drafts).some(row => row.delivery && dirty(row)) ? ' •' : ''), d.delivery ? 'active' : '', false, 'aria-pressed="' + !!d.delivery + '"') +
         '</div>' +
         (d.delivery ? '<h2>Deliver to ' + esc(to.name) + ' · ' + esc(to.location || 'Current location') + '</h2>' : '') +
         (d.mode ? groupView() : direct()) +

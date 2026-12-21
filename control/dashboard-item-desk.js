@@ -53,7 +53,7 @@ function readList(key) {
     }
 }
 
-export function createItemDesk({ host, roster, request, submit, accept, busy, compose, inspect, label: describeStep, activity, timeline, countChanged }) {
+export function createItemDesk({ host, roster, request, submit, accept, busy, compose, inspect, label: describeStep, activity, timeline, countChanged, selection = () => [], draftCount = () => {}, navigate }) {
     const root = host.firstElementChild.attachShadow({ mode: 'open' });
     root.innerHTML =
         '<style>' +
@@ -213,7 +213,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             let order = names;
             if (!names.length) {
                 try {
-                    const previous = JSON.parse(sessionStorage.getItem(storageKey))?.roster;
+                    const previous = readWorkspace()?.roster;
                     if (Array.isArray(previous)) order = previous;
                 } catch {}
             }
@@ -263,8 +263,12 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
                 id = fleet[bot].bankOrder[0] ?? null;
             }
             comparing = view === 'stock' ? context.selection : undefined;
-            if (view === 'stock') openStock();
-            if (view === 'trade') openTransfers(context.fromCard ? {owner:bot,mode:0} : context);
+            if (view === 'stock') {
+                openStock();
+                if (context.item != null) { stockText = ''; chooseStock(context.item); }
+            }
+            if (view === 'trade') openTransfers(context.fromCard ? {owner:bot,mode:0} :
+                context.sender ? {...context, owner:names.indexOf(context.sender)} : context);
             if (view === 'deliver') openTransfers({delivery:bot});
         } else {
             if (page === 'items' && !amt(fleet[bot], id, src)) id = null;
@@ -274,6 +278,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         render(refresh);
         if (!refresh) host.scrollTo(0, 0);
         if (view === 'tray' && q.length) review();
+        if (view === 'banking' && !refresh) bankSelection(context);
 
         return true;
     }
@@ -289,9 +294,11 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             fleetActionIcon('inventory') +
             ' Items</div><nav>' +
             [
+                ['fleet','Fleet'],
+                ['stock', I('inventory') + ' Fleet stock'],
+                ['transfers', I('trade') + ' Transfers' + (draftTotal(workspaceState) ? ' (' + draftTotal(workspaceState) + ')' : '')],
+                ['map', I('travel') + ' Fleet map'],
                 ['items', 'Backpack & bank'],
-                ['stock', 'Fleet stock'],
-                ['transfers', 'Transfers'],
             ]
                 .map(([k, t]) => B('page:' + k, t, k === page ? 'active' : ''))
                 .join('') +
@@ -1307,11 +1314,23 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
     }
     let tx, draggedTransfer, workspaceState, comparing;
     const storageKey = 'fleet-desk:workspace:1';
+    let persisted = false;
+    const dirty = draft => !!(draft && (draft.edited || draft.cart?.length || draft.selected?.length));
+    const draftTotal = state => Object.values(state?.drafts ?? {}).filter(dirty).length;
+    function readWorkspace() {
+        try { return JSON.parse(localStorage.getItem(storageKey) || sessionStorage.getItem(storageKey)); }
+        catch { try { return JSON.parse(sessionStorage.getItem(storageKey)); } catch {} }
+    }
+    function draftBadge() {
+        const state = workspaceState || readWorkspace();
+        if (state?.roster?.slice().sort().join('|') === roster().map(r => r.name).sort().join('|')) draftCount(draftTotal(state));
+        else draftCount(0);
+    }
     function restoreDrafts(roster) {
         tx = undefined;
         workspaceState = { roster, drafts:{}, bags:{}, banks:{} };
         try {
-            const saved = JSON.parse(sessionStorage.getItem(storageKey));
+            const saved = readWorkspace();
             if (JSON.stringify(saved?.roster) === JSON.stringify(roster) && saved?.drafts && saved.bags && saved.banks)
                 workspaceState = saved;
         } catch {}
@@ -1322,13 +1341,37 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         if (page === 'items') {
             workspaceState.bags[bot] = bagTerm;
         }
-        try { sessionStorage.setItem(storageKey, JSON.stringify(workspaceState)); } catch {}
+        persisted = false;
+        const encoded = JSON.stringify(workspaceState);
+        try { localStorage.setItem(storageKey, encoded); persisted = true; } catch {}
+        try {
+            if (persisted) sessionStorage.removeItem(storageKey);
+            else sessionStorage.setItem(storageKey, encoded);
+        } catch {}
+        draftBadge();
     }
     function openTransfers(context = {}) {
         page = 'transfers';
         const { delivery, owner, item, selection, source, quantity } = context;
         const key = delivery != null ? 'deliver-' + delivery : context.mode ?? (owner == null ? workspaceState.last ?? 0 : 0);
         const saved = workspaceState.drafts[key];
+        if (!context.replace && dirty(saved) && (item != null || selection || owner != null && saved.owner !== owner)) {
+            tx = saved;
+            workspaceState.last = key;
+            const title = saved.cart.length ? saved.cart.map(([id,n]) => fmt(n) + ' × ' + N(id)).join(', ') : N(saved.key);
+            dialog('Keep your draft?', '<p>' + esc(names[saved.owner]) + ' · ' + title + '</p>' +
+                '<p>Starting this transfer will replace the draft in this mode.</p>' +
+                '<div class="flex wrap gap"><button id="keep-offer">Open saved draft</button>' +
+                '<button id="replace-offer">Replace draft</button></div>');
+            $('#keep-offer').onclick = () => { modal.close(); render(); };
+            $('#replace-offer').onclick = () => {
+                modal.close();
+                delete workspaceState.drafts[key];
+                openTransfers({...context,replace:true});
+                render();
+            };
+            return;
+        }
         const recipient = delivery ?? (saved?.delivery ? saved.partner : undefined);
         const start = owner ?? (recipient == null ? bot : fleet.findIndex((f,i) => f.managed && i !== recipient));
         tx = saved && fleet[saved.owner]?.managed && (owner == null || saved.owner === owner) &&
@@ -1458,11 +1501,28 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             baseId,
             issue: p.issue,
             count: p.actions?.length,
-            staged: q.length,
+            staged: q.length, dirty, drafts:workspaceState.drafts, persisted, selectedCount:selection().length,
         });
     }
     function transferAction([key, x, y]) {
         const i = Number(x);
+        if (key === 'discard') {
+            dialog('Discard this draft?', '<p>Other drafts and staged actions will stay in place.</p>' +
+                '<button id="discard-offer" class="danger">Discard draft</button>');
+            $('#discard-offer').onclick = () => {
+                modal.close();
+                const context = tx.delivery ? {delivery:tx.partner} : {mode:tx.mode};
+                delete workspaceState.drafts[workspaceState.last];
+                openTransfers(context);
+                render();
+            };
+            return;
+        }
+        if (key === 'use') {
+            tx.selected = selection().map(name => names.indexOf(name)).filter(i => i !== tx.owner && fleet[i]?.managed);
+            tx.edited = true;
+            return render(true);
+        }
         if (key === 'advanced' && tx.delivery) return;
         if (key === 'advanced') return editStep({ action: 'trade', items: tx.cart.length ? tx.cart.map(([k,quantity]) =>
             ({ item:String(k), label:items[k]?.name, quantity, noted:false })) : [{ item: '' }] }, tx.owner);
@@ -1470,6 +1530,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             const p = planTransfers();
             if (p.issue) return render(true);
             stage(p.actions);
+            tx.edited = false;
             if (tx.mode) tx.selected = [];
             else tx.cart = [];
             render(true);
@@ -1492,6 +1553,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
                 Object.assign(tx, {owner:previous.owner, cart:previous.cart.map(row => [...row]), source:previous.source});
             }
         }
+        if (['source','destination','swap','apply','split','each'].includes(key)) tx.edited = true;
         if (key === 'source' && tx.source !== x) {
             tx.source = x;
             tx.cart = [];
@@ -1549,6 +1611,54 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
     function chooseStock(k) {
         id = k;
     }
+    // Stage only eligible accounts. The ordinary tray still verifies the whole sequence before sending.
+    function bankSelection({selection, source = 'pack', query = ''}) {
+        const group = names.map((name,i) => selection.includes(name) ? i : -1).filter(i => i >= 0);
+        dialog('Bank · ' + group.length + (group.length === 1 ? ' account' : ' accounts'),
+            '<label>Action<select id="batch-direction"><option value="pack">Deposit from backpack</option>' +
+            '<option value="bank">Withdraw from bank</option></select></label>' +
+            '<label>Search<input type="search" id="batch-search"></label><label>Item<select id="batch-item"></select></label>' +
+            '<label>Quantity per bot<input id="batch-count" type="number" min="1" max="2147483646" value="1"></label>' +
+            '<div id="batch-checks" aria-live="polite"></div><button id="batch-stage" class="main">Review</button>');
+        const direction = $('#batch-direction'), filter = $('#batch-search'), choice = $('#batch-item');
+        const count = $('#batch-count'), submit = $('#batch-stage');
+        direction.value = source;
+        filter.value = query;
+        function check() {
+            const k = Number(choice.value), n = count.valueAsNumber;
+            const checks = $('#batch-checks');
+            const actions = [];
+            checks.replaceChildren();
+            for (const i of group) {
+                const available = amt(fleet[i],k,direction.value);
+                const a = { ...action(direction.value === 'pack' ? 'Deposit' : 'Withdraw', k, n, direction.value), b:i };
+                let problem = !choice.value ? 'Choose an item' : !fleet[i].live ? 'Missing backpack reading' :
+                    direction.value === 'bank' && !fleet[i].known ? 'Missing bank reading' :
+                    n > available ? 'Insufficient stock' : '';
+                if (!problem) {
+                    const result = simulate([...q,a]);
+                    if (result.blocked) problem = result.rows.at(-1).text;
+                }
+                const line = document.createElement('p');
+                line.textContent = names[i] + ' · ' + fmt(available) + ' available · ' + (problem ? 'Skip – ' + problem : 'Ready');
+                checks.append(line);
+                if (!problem) actions.push(a);
+            }
+            submit.disabled = !actions.length;
+            submit.textContent = 'Review ' + actions.length + ' of ' + group.length + ' accounts';
+            submit.onclick = () => { stage(actions); review(); };
+        }
+        function options() {
+            const matching = ids.filter(k => matches(k,filter.value) && group.some(i => amt(fleet[i],k,direction.value)));
+            choice.replaceChildren(...matching.map(k => new Option(items[k].name, String(k))));
+            if (!matching.length) choice.add(new Option('No matching items', ''));
+            check();
+        }
+        direction.onchange = filter.oninput = options;
+        count.oninput = choice.onchange = check;
+        options();
+    }
+
     function bulk(except = false) {
         let keys = Object.keys(fleet[bot].pack)
             .map(Number)
@@ -1649,6 +1759,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
             clearTimeout(timer);
             $('#toast').textContent = '';
             if (x === page) return;
+            if (x === 'map' || x === 'fleet') { host.close(); return navigate(x); }
             if (x === 'stock') openStock();
             else if (x === 'transfers') openTransfers();
             else if (x === 'items') switchBot(bot);
@@ -1814,6 +1925,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         let { id: key, value, selectionStart } = e.target;
         if (key.startsWith('tx-')) {
             const name=key.slice(3), n=e.target.valueAsNumber;
+            if (name !== 'search') tx.edited = true;
             if (name==='search') tx.search=value;
             else if (name.startsWith('qty-')) tx.cart.find(([k])=>k===+name.slice(4))[1]=n;
             else if (name.startsWith('goal-')) tx.goals[+name.slice(5)]=n;
@@ -1855,6 +1967,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         if (el.id.startsWith('tx-') && el.tagName==='SELECT') {
             const key=el.id.slice(3);
             if (key==='partner' && tx.delivery) { openTransfers({delivery:+v}); return render(true); }
+            tx.edited = true;
             if (key==='partner') tx.chooseRecipient = +v < 0;
             if (+v >= 0) tx[key]=+v;
             if (key==='key') { tx.goals={};tx.reserve=tx.key===995?20000:1; }
@@ -1984,6 +2097,8 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         version++;
         workspaceState = tx = undefined;
         try { sessionStorage.removeItem(storageKey); } catch {}
+        try { localStorage.removeItem(storageKey); } catch {}
+        draftCount(0);
         host.close();
         q = [];
         history = [];
@@ -2003,10 +2118,10 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         return history.map(a => ({
             names:a.step?.transfer?.reserve != null ? [a.step.partner, names[a.b]] :
                 [names[a.b], ...(a.to || []).map(i => names[i]), ...(a.step?.manualRecipient ? [a.step.partner] : [])],
-            exact:true,
+            exact:true, item:a.k ?? a.step?.items?.[0]?.item,
             at:a.at, status:a.status, id:a.command, kind:a.step?.action || a.kind.toLowerCase(),
             label:a.step ? describeStep(names[a.b], a.step) : a.kind + (a.k != null ? ' · ' + fmt(a.n) + ' × ' + (items[a.k]?.name || a.k) : '')
         }));
     }
-    return { paintItems, receipts, open: (name, view, context) => load(name, view, false, context), sync, clear, addStep };
+    return { draftBadge, paintItems, receipts, open: (name, view, context) => load(name, view, false, context), sync, clear, addStep };
 }

@@ -86,7 +86,8 @@ const checks = String.raw`
         check(find('#search').offsetWidth && find('#desk-layout').offsetWidth, 'Roster tools visible');
         if (!wide) return;
         check(find('header #transfers-open') && find('header #stock-open'), 'Fleet actions in navigation');
-        check(find('#desk-list').getBoundingClientRect().top - find('header').getBoundingClientRect().bottom < 20, 'No heading row');
+        const first = find('#selection-tools').hidden ? find('#desk-list') : find('#selection-tools');
+        check(first.getBoundingClientRect().top - find('header').getBoundingClientRect().bottom < 20, 'No heading row');
         check(find('.desk-filters #search') && find('.desk-filters').offsetHeight < 70, 'Single filter row');
     }
     checkRosterTools();
@@ -100,6 +101,12 @@ const checks = String.raw`
     check(find('.inspected .desk-inspector').textContent.includes('120 / 400')&&
         find('.inspected .desk-inspector').textContent.includes('70 / 99'),'Stock and skill targets');
     if (find('#desk-back').offsetWidth) click('#desk-back');
+    if (find('#select-visible').offsetWidth) {
+        click('#select-visible');
+        check(find('#selection-count').textContent === '5 selected', 'Header selects visible rows');
+        click('#select-visible');
+        check(find('#selection-tools').hidden, 'Deselect all');
+    }
     click('[data-team="miners"]');
     check(find('#selection-count').textContent==='2 selected','Select miners');
     click('[data-team="clear"]');
@@ -107,6 +114,7 @@ const checks = String.raw`
     click('[data-group-name="Miner"]');
     click('#group-plan-open');
     await tick();
+    for(let i=0; i<100 && !find('#daily-body select'); i++) await tick();
     const choice = find('#daily-body select');
     choice.value = 'pickpocket-men';
     choice.dispatchEvent(new Event('change'));
@@ -114,6 +122,10 @@ const checks = String.raw`
     const extra = find('#daily-body input[type=number]');
     extra.value='75';extra.dispatchEvent(new Event('input'));
     check(find('#daily-body').textContent.includes('195 coal'),'Additional bank stock');
+    const duration=find('#daily-body [aria-label="Minutes"]');
+    check(duration, 'Group duration input');
+    duration.value='47';duration.dispatchEvent(new Event('input'));
+    check(find('#daily-body').innerText.includes('47 min'),'Group finish preview');
     check(find('#daily-body button.primary').textContent === 'Add to 2 plans', 'Group preview');
     click('[data-daily-close]');
     find('#desk-tools').open = true;
@@ -132,7 +144,13 @@ const checks = String.raw`
     category.value='trade';searchLog.value='law rune';searchLog.dispatchEvent(new Event('input'));
     check(find('#daily-body').textContent.includes('Scout → Miner'),'Only the observed transfer pair');
     check(find('#daily-body').textContent.includes('Law rune') && !find('#daily-body').textContent.includes('Arrived at'),'Named transfer search');
-    click('[data-daily-close]');
+    const people = [...find('.event-people').querySelectorAll('button')];
+    check(people.length===2 && people[1].textContent==='Miner','Separate participants');
+    people[1].click();await tick();
+    check(find('.inspected').dataset.name==='Miner','Open recipient');
+    if(find('#desk-back').offsetWidth) click('#desk-back');
+    click('[data-select-bot="Scout"]');
+    if(find('#desk-back').offsetWidth) click('#desk-back');
     await tick();
     const position = '#desk-rows [data-show-position="Scout"]';
     check(find(position).textContent.includes('My bank') && find(position).textContent.includes('3185, 3436 · Floor 0'), 'Bookmark + coordinates');

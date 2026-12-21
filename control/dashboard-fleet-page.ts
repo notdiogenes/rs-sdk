@@ -218,8 +218,9 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     </div>
     <div class="card-tools">
       <details class="card-controls">
-        <summary>Client &amp; diagnostics <span>${mode}</span></summary>
+        <summary>Client &amp; diagnostics <span>${mode}</span><small class="client-caption"></small></summary>
         <div class="mode-actions">
+          <button type="button" data-view-events>View activity</button>
           ${supportsTemporaryCommands ? cardAction('Command history', 'audit', `data-history-bot="${name}" aria-haspopup="dialog"`) : ''}
           ${cardAction('Diagnostics and audit history', 'audit', `data-audit-bot="${name}" aria-haspopup="dialog" aria-controls="audit-dialog"`)}
           <div data-client-switch>${mode === 'managed' && bot.clientLocation ? `<button type="button" data-open-game="${name}" data-return="${bot.clientLocation === 'Browser'}" ${['Opening', 'Returning'].includes(bot.clientLocation) ? 'disabled' : ''}>${bot.clientLocation === 'Browser' ? 'Return to VPS' : bot.clientLocation === 'VPS' ? 'Browser' : escape(bot.clientLocation) + '…'}</button>` : ''}</div>
@@ -289,6 +290,8 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   </div></div>
   <div class="toolbar">
     <nav role="tablist" aria-label="Dashboard views">${tab('fleet', 'Fleet')}${tab('stats', 'Stats')}${tab('quests', 'Quests')}</nav>
+    <button type="button" id="stock-open" aria-haspopup="dialog" aria-controls="item-desk">${fleetActionIcon('inventory')}Fleet stock</button>
+    <button type="button" id="transfers-open" aria-haspopup="dialog" aria-controls="item-desk">${fleetActionIcon('trade')}Transfers<span id="draft-count" hidden></span></button>
     <button type="button" id="fleet-map-open" aria-haspopup="dialog" aria-controls="travel-map"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15"/></svg>Fleet map</button>
     <button type="button" id="commands-open" aria-haspopup="dialog" aria-controls="item-desk">Command tray</button>
     <button type="button" id="new-bot">New bot</button>
@@ -309,8 +312,6 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <h1 id="desk-title">Fleet</h1><span id="desk-totals"></span>
     <input id="search" type="search" aria-label="Search accounts" placeholder="Find a bot, task or place" autocomplete="off" aria-keyshortcuts="/">
     <button type="button" id="group-plan-open" aria-haspopup="dialog">Group plan</button>
-    <button type="button" id="transfers-open" aria-haspopup="dialog" aria-controls="item-desk">Transfers</button>
-    <button type="button" id="stock-open" aria-haspopup="dialog" aria-controls="item-desk">Fleet stock</button>
     <button type="button" id="session-open" aria-haspopup="dialog" title="Activity" aria-label="Activity"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8"/><path d="M10 5v5l4 2"/></svg></button>
     <button type="button" id="desk-layout" aria-pressed="false">Cards</button>
     <select id="skill-preset" aria-label="Skills to compare" hidden><option value="all">All skills</option>
@@ -333,24 +334,30 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
         ${Object.entries({active:'Running', paused:'Paused', idle:'Available', busy:'Busy', attention:'Attention', offline:'Offline', control:'Controlled'}).map(([id, label]) => `<button type="button" data-status-filter="${id}" aria-pressed="false">${label} <b></b></button>`).join('')}
         <select id="desk-order" aria-label="Order roster"><option value="status">By status</option><option value="name">By name</option><option value="location">Group by location</option></select>
       </div>
-      <div class="desk-columns" aria-hidden="true"><span>Account</span><span>Plan / state</span><span>Task &amp; last action</span><span>Location</span></div>
+      <div class="desk-columns"><input id="select-visible" type="checkbox" aria-label="Select visible bots"><span>Account</span><span>Plan</span><span>Task &amp; last action</span><span>Location</span></div>
       <div id="desk-rows" aria-label="Select a bot" role="group"></div>
-      <div id="selection-tools" class="daily-flex">
+      <div class="desk-presets"><span id="visible-count"></span>
         <button type="button" data-team="miners">Select miners</button>
-        <span id="selection-count" aria-live="polite"></span>
+        <button type="button" data-team="fishers">Select fishers</button>
         <button type="button" data-team="all">Select visible</button>
-        <button type="button" data-team="clear">Clear</button>
+      </div>
+      <div id="selection-tools" class="daily-flex" hidden>
+        <span id="selection-count" aria-live="polite"></span>
+        <span id="selected-names"></span><button type="button" data-team="clear">Clear</button>
         <button type="button" data-team="plan">Plan</button>
         <button type="button" data-team="pause">Pause</button>
         <button type="button" data-team="resume">Resume</button>
         <button type="button" data-team="travel">Travel</button>
+        <button type="button" data-team="banking">Bank</button>
         <button type="button" data-team="bank">Visit bank</button>
-        <button type="button" data-team="compare">Compare</button>
+        <button type="button" data-team="stock">Compare stock</button>
+        <button type="button" data-team="compare">Compare skills</button>
         <button type="button" data-team="1">Distribute</button>
         <button type="button" data-team="2">Collect</button>
         <button type="button" data-team="3">Restock</button>
       </div>
       <p class="empty" id="desk-empty" hidden></p>
+      <button type="button" id="reset-filters" hidden>Clear filters</button>
     </div>
     <div id="desk-detail">
     <button type="button" id="desk-back" hidden>← All bots</button>
@@ -572,6 +579,12 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     </form>
 </dialog>
 <dialog id="travel-map" aria-labelledby="travel-map-title">
+  <div id="map-workspaces" hidden>
+    <button type="button" data-workspace="fleet">Fleet</button>
+    <button type="button" data-workspace="stock">${fleetActionIcon('inventory')}Fleet stock</button>
+    <button type="button" data-workspace="trade">${fleetActionIcon('trade')}Transfers</button>
+    <strong>${fleetActionIcon('travel')}Fleet map</strong>
+  </div>
   <div class="map-toolbar">
     <h2 id="travel-map-title">Choose destination</h2>
     <button type="button" id="map-bookmarks" aria-haspopup="dialog" aria-controls="map-library">★ Bookmarks</button>
@@ -617,6 +630,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     </div>
   </div>
   <div class="map-footer">
+    <button type="button" id="map-party" hidden>Travel party</button>
     <button type="button" id="map-all" hidden>All bots</button>
     <button type="button" id="map-fit-fleet" hidden>Fit fleet</button>
     <span id="map-tile-info" role="status" hidden></span>
