@@ -301,6 +301,7 @@ async function keyFight(ctx: QuestContext, ids: number[], fight: typeof dadFight
         await fightQuestNpc(ctx, target, threat, plan, {
             retreat: () => travel(ctx, retreat, 0),
             protectedFromDamage: stillProtected,
+            urgentFood: fight === generalFight && threat.incomingHit > 0,
             won: () => hasItem(ctx, key) || !!ctx.sdk.getState()?.groundItems.some(item => item.id === key),
         });
     });

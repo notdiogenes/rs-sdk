@@ -3246,8 +3246,8 @@ export class BotActions {
         return this.sdk.findEquipmentItem(pattern);
     }
 
-    /** Eat food to restore hitpoints. With no target, eats the first inventory item that offers Eat. */
-    async eatFood(target?: InventoryItem | string | RegExp): Promise<EatResult> {
+    /** Eat food and verify its consumption. In urgent combat, observe one dispatch without retrying. */
+    async eatFood(target?: InventoryItem | string | RegExp, { urgent = false } = {}): Promise<EatResult> {
         await this.dismissBlockingUI();
         const selected = target === undefined
             ? this.sdk.getInventory().find(i => i.optionsWithIndex.some(o => /^eat$/i.test(o.text))) ?? null
@@ -3287,7 +3287,8 @@ export class BotActions {
             // Even a rejected/lost reply can have applied. Observe the original
             // receipt, then retry only on fresh ticks with unchanged stock.
             try {
-                await this.sdk.waitForCondition(state => !active(state) || consumed(state), 5000, { expectedTimeout: true });
+                await this.sdk.waitForCondition(state => !active(state) || consumed(state), urgent ? 1200 : 5000,
+                    { expectedTimeout: true });
             } catch (error) {
                 throwIfExecutionAborted();
                 if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
@@ -3295,7 +3296,7 @@ export class BotActions {
             const after = this.sdk.getState();
             if (!active(after)) return fail('Player changed while eating food');
             if (consumed(after)) return success(after);
-            if (attempt === 2) break;
+            if (urgent || attempt === 2) break;
             // Obstacle movement and normal food cooldowns can ignore an Eat
             // packet without a useful refusal. Wait for a new observation
             // window after the last attempt, and re-check the same item ID.

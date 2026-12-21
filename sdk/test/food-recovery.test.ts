@@ -12,6 +12,7 @@ function fixture() {
         inventory: [shark], dialog: { isOpen: false, options: [] }, interface: { isOpen: false },
     } as unknown as BotWorldState;
     const calls: number[] = [];
+    const timeouts: number[] = [];
     const hooks = { send: () => {}, wait: () => {} };
     Object.assign(sdk, {
         state,
@@ -20,13 +21,14 @@ function fixture() {
             hooks.send();
             return { success: true, message: 'Sent' };
         },
-        async waitForCondition(ready: (s: BotWorldState) => boolean) {
+        async waitForCondition(ready: (s: BotWorldState) => boolean, timeout: number) {
+            timeouts.push(timeout);
             if (!ready(state)) { state.tick += 4; hooks.wait(); }
             if (!ready(state)) throw new Error('waitForCondition timed out');
             return state;
         },
     });
-    return { action: new BotActions(sdk), state, shark, calls, hooks };
+    return { action: new BotActions(sdk), state, shark, calls, hooks, timeouts };
 }
 
 test('ignored food dispatch retries against the live slot and confirms item loss', async () => {
@@ -62,4 +64,20 @@ test('a life change stops a pending food retry', async () => {
     f.hooks.wait = () => { f.state.player!.lifeId++; };
     expect((await f.action.eatFood()).success).toBeFalse();
     expect(f.calls).toHaveLength(1);
+});
+
+test('urgent combat food returns after one short unconfirmed dispatch', async () => {
+    const f = fixture();
+    expect((await f.action.eatFood(f.shark, { urgent: true })).success).toBeFalse();
+    expect(f.calls).toEqual([1]);
+    expect(f.timeouts).toEqual([1200]);
+    expect(f.shark.count).toBe(2);
+});
+
+test('urgent combat food confirms consumption even when a hit offsets healing', async () => {
+    const f = fixture();
+    f.hooks.wait = () => { f.shark.count--; };
+    expect(await f.action.eatFood(f.shark, { urgent: true }))
+        .toEqual({ success: true, hpGained: 0, message: 'Ate Shark' });
+    expect(f.calls).toEqual([1]);
 });

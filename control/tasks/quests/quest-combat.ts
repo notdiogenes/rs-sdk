@@ -155,11 +155,11 @@ export function availableQuestTarget(state: BotWorldState, npcType: number) {
 
 export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight: Fight, plan: FightPlan, {
     retreat, won = () => false, protectedFromDamage = () => true, reposition, meals = questFood,
-    maxAttempts = 175, maxNoDamageChecks = 6,
+    maxAttempts = 175, maxNoDamageChecks = 6, urgentFood = false,
 }: {
     retreat: () => Promise<void>; won?: () => boolean; protectedFromDamage?: () => boolean;
     reposition?: (target: NearbyNpc, retry: number) => Promise<void>;
-    meals?: RegExp; maxAttempts?: number; maxNoDamageChecks?: number;
+    meals?: RegExp; maxAttempts?: number; maxNoDamageChecks?: number; urgentFood?: boolean;
 }) {
     const { sdk, bot } = ctx;
     const reserve = fight.incomingHit * 2 + 2;
@@ -203,8 +203,19 @@ export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight:
             if (food) {
                 const eaten = await auditOperation('quest-combat-eat', 'Restore Hitpoints before the next incoming hit',
                     { target: target.name, health: player.hp, reserve, food: food.name }, () => sdk.getState(),
-                    () => bot.eatFood(food), result => ({ outcome: result.success ? 'complete' : 'failed', message: result.message }));
+                    () => bot.eatFood(food, { urgent: urgentFood }),
+                    result => ({ outcome: result.success ? 'complete' : 'failed', message: result.message }));
                 if (eaten.success) continue;
+                if (urgentFood) {
+                    // Lost food acknowledgments must not hold the fight loop past its retreat reserve.
+                    const current = sdk.getState()?.player;
+                    if (!current || current.isDead || current.lifeId !== initialLife) {
+                        throw new Error(`${target.name}: player died or changed sessions while eating`);
+                    }
+                    if (current.hp <= reserve) await stop(`Hitpoints reached ${current.hp} without confirmed food`);
+                    await sdk.waitForTicks(1);
+                    continue;
+                }
             }
             if (player.hp <= reserve) await stop(`Hitpoints reached ${player.hp} with no usable food`);
         }
