@@ -24,6 +24,11 @@ const doneTalking = [/i.ll be going now/i, /^nothing, thanks/i, /^no,? thanks/i,
 const dadFight = { name: 'Dad', hitpoints: 120, incomingHit: 27, meleeLevel: 35, minimumFood: 4 };
 const generalFight = { name: 'Troll General', hitpoints: 140, incomingHit: 38, meleeLevel: 35, minimumFood: 4 };
 const twigFight = { name: 'Twig', hitpoints: 90, incomingHit: 13, meleeLevel: 30, minimumFood: 3 };
+// All three fights and the obstacle/escape reserve must fit in one departure
+// load; Dad alone can consume the old eight-food load.
+const hillFoodReserve = 9;
+const departureFood = dadFight.minimumFood + generalFight.minimumFood + twigFight.minimumFood + hillFoodReserve;
+const postDadFood = generalFight.minimumFood + twigFight.minimumFood + 2;
 
 type Region = 'south' | 'plateau' | 'band' | 'shortcut' | 'mid' | 'east' | 'arena' | 'north' |
     'pass' | 'mountain' | 'stronghold' | 'westLanding' | 'eastLanding' | 'prison' | 'unknown';
@@ -68,9 +73,15 @@ const secondCliffBack: Passage = { from: [2880, 3622], loc: [2879, 3622], id: 37
 const enterArena: Passage = { from: [2896, 3618], loc: [2897, 3618], id: 3782, to: 'arena' };
 const leaveArenaWest: Passage = { from: [2897, 3618], loc: [2897, 3618], id: 3782, to: 'east' };
 const leaveArenaNorth: Passage = { from: [2916, 3628], loc: [2916, 3629], id: 3785, to: 'north' };
+const enterArenaNorth: Passage = { from: [2916, 3629], loc: [2916, 3629], id: 3785, to: 'arena' };
 const enterPass: Passage = { from: [2904, 3643], loc: [2903, 3644], id: 3757, to: 'pass', heal: true };
 const leavePass: Passage = { from: [2907, 10035], loc: [2906, 10036], id: 3758, to: 'mountain' };
 const enterStronghold: Passage = { from: [2840, 3690], loc: [2839, 3689], id: 3771, to: 'stronghold', heal: true };
+// m44_157: top exit 3774; quest_troll.rs2:_troll_stronghold_top_exit
+// lands on (2840,3690), without the prison key or completed journal.
+const leaveStrongholdTop: Passage = { from: [2837, 10090], loc: [2838, 10090], id: 3774, to: 'mountain' };
+const enterPassNorth: Passage = { from: [2908, 3654], loc: [2907, 3652], id: 3757, to: 'pass' };
+const leavePassSouth: Passage = { from: [2907, 10019], loc: [2906, 10017], id: 3758, to: 'north' };
 const descendStronghold: Passage = { from: [2845, 10108], loc: [2843, 10108], id: 3789, to: 'westLanding' };
 const ascendStronghold: Passage = { from: [2841, 10108], loc: [2842, 10108], id: 3788, to: 'stronghold' };
 const prisonDoor: Passage = { from: [2847, 10107], loc: [2848, 10107], id: [3780, 3781], to: 'eastLanding' };
@@ -85,6 +96,8 @@ const climbRoute: Partial<Record<Region, Passage>> = {
 const returnRoute: Partial<Record<Region, Passage>> = {
     prison: leavePrison, shortcut, band: rockslideSouth, plateau: down,
     arena: leaveArenaWest, east: secondCliffBack, mid: firstCliffBack,
+    stronghold: leaveStrongholdTop, mountain: enterPassNorth, pass: leavePassSouth,
+    north: enterArenaNorth, westLanding: ascendStronghold, eastLanding: descendPrison,
 };
 
 async function heal(ctx: QuestContext) {
@@ -102,6 +115,11 @@ async function heal(ctx: QuestContext) {
 
 async function pass(ctx: QuestContext, passage: Passage) {
     if (passage === enterStronghold) await crossThrowerTrolls(ctx);
+    if (passage === enterPassNorth) await crossThrowerTrolls(ctx, 'east');
+    if (passage === enterArenaNorth) {
+        if (!(await journalState(ctx)).dadDefeated) throw new Error('Dad has not surrendered; the arena exit is locked.');
+        return withVerifiedQuestCrossing(ctx.sdk, 'troll-arena-exit-south', 'troll', () => crossPassage(ctx, passage));
+    }
     if (passage === leaveArenaNorth) return crossDadArenaExit(ctx);
     return crossPassage(ctx, passage);
 }
@@ -168,7 +186,7 @@ function prayerPoints(ctx: QuestContext) {
 
 function needsPrayerRefill(ctx: QuestContext) {
     const level = questSkill(ctx, 'Prayer');
-    return level >= missilePrayerLevel && prayerPoints(ctx) < (level >= 43 ? 35 : crossingPrayerPoints);
+    return level >= missilePrayerLevel && prayerPoints(ctx) < (level >= 43 ? 35 : 2 * crossingPrayerPoints);
 }
 
 async function restoreHitpoints(ctx: QuestContext) {
@@ -214,11 +232,11 @@ async function restoreBeforeClimb(ctx: QuestContext) {
     await restoreHitpoints(ctx);
 }
 
-async function returnSouthForSupplies(ctx: QuestContext) {
+export async function returnSouthForSupplies(ctx: QuestContext) {
     while (region(ctx) !== 'south') {
         const current = region(ctx);
         const next = returnRoute[current];
-        if (!next) throw new Error('Could not return from ' + current + ' to replenish Prayer.');
+        if (!next) throw new Error('Could not return from ' + current + ' to replenish supplies.');
         if (current === 'plateau') await readyBoots(ctx, false);
         await pass(ctx, next);
     }
@@ -324,7 +342,7 @@ export async function prepareDeparture(ctx: QuestContext) {
     const { sdk } = ctx;
     questPhase('troll-stronghold-supplies', 'Prepare climbing boots and combat supplies');
     const coins = sdk.getEquipment().some(item => item.id === boots) || hasItem(ctx, boots) ? 0 : 12;
-    const foodNeeded = Math.max(0, 8 - sdk.countInventoryItems(questFood));
+    const foodNeeded = Math.max(0, departureFood - sdk.countInventoryItems(questFood));
     const started = readQuest(ctx, journal) === 'in-progress';
     const bankForPotion = (coins > 0 || foodNeeded > 0 || started) &&
         questSkill(ctx, 'Prayer') >= missilePrayerLevel && !sdk.findInventoryItem(prayerPotion);
@@ -344,14 +362,14 @@ export async function prepareDeparture(ctx: QuestContext) {
     });
     const resolver = createSupplyResolver(ctx);
     const bank = { bank: 'nearest' as const, keep: departureItems };
-    if (sdk.countInventoryItems(questFood) < 8) {
-        await resolver.ensureFood(8 - sdk.countInventoryItems(/^bread$/i), bank);
+    if (sdk.countInventoryItems(questFood) < departureFood) {
+        await resolver.ensureFood(departureFood - sdk.countInventoryItems(/^bread$/i), bank);
     }
     // Food purchases can spend the coins originally set aside for Tenzing.
     if (!hasItem(ctx, boots) && !sdk.getEquipment().some(item => item.id === boots)) {
         await resolver.ensureCoins(12, { ...bank, slots: 2 });
     }
-    if (sdk.countInventoryItems(questFood) < 8) throw new Error('Food lost while preparing climbing boots.');
+    if (sdk.countInventoryItems(questFood) < departureFood) throw new Error('Food lost while preparing climbing boots.');
     await prepareQuestStep(ctx, { ...bank, slots: 4 });
     await readyBoots(ctx, true);
     // Use the carried melee kit before looking in the bank. An empty bank
@@ -373,8 +391,8 @@ export async function prepareDeparture(ctx: QuestContext) {
     // A previous attempt may have reached the bank with low HP and no food.
     // Heal using the newly resolved kit and replenish what was consumed.
     await restoreHitpoints(ctx);
-    if (sdk.countInventoryItems(questFood) < 8) await resolver.ensureFood(8 - sdk.countInventoryItems(/^bread$/i), bank);
-    if (sdk.countInventoryItems(questFood) < 8) throw new Error('Food lost while restoring Hitpoints.');
+    if (sdk.countInventoryItems(questFood) < departureFood) await resolver.ensureFood(departureFood - sdk.countInventoryItems(/^bread$/i), bank);
+    if (sdk.countInventoryItems(questFood) < departureFood) throw new Error('Food lost while restoring Hitpoints.');
 }
 
 async function stagesForQuest(ctx: QuestContext) {
@@ -408,8 +426,26 @@ async function stagesForQuest(ctx: QuestContext) {
         }
     }
 
+    let restocks = 0;
+    async function restockCombatKit() {
+        questPhase('troll-stronghold-resupply', 'Return to Burthorpe to replenish combat supplies');
+        await returnSouthForSupplies(ctx);
+        await restoreBeforeClimb(ctx);
+        await prepareDeparture(ctx);
+        if (++restocks > 3) throw new Error('Troll Stronghold repeatedly exhausted its combat supplies; returned to Burthorpe.');
+    }
+    const needsPostDadFood = () => !stage.prisonEntered && !hasItem(ctx, prisonKey) &&
+        ctx.sdk.countInventoryItems(questFood) < postDadFood;
     while (!stage.godricFreed) {
         current = region(ctx);
+        // Recheck at legal handoffs and on resume, before committing to the
+        // thrower pass or the general fight. Never try the parent bank from
+        // upstairs; retreat via the known top exit and verified passages.
+        if (stage.dadDefeated && needsPostDadFood() &&
+            ['arena', 'north', 'pass', 'mountain', 'stronghold', 'westLanding'].includes(current)) {
+            await restockCombatKit();
+            continue;
+        }
         questPhase('troll-stronghold-route', { region: current }, 'Follow the route to Troll Stronghold');
         if (current === 'prison') {
             await freeGodric(ctx);
@@ -419,6 +455,10 @@ async function stagesForQuest(ctx: QuestContext) {
         if (current === 'arena' && !stage.dadDefeated) {
             await defeatDad(ctx, stage.accepted);
             stage = await journalState(ctx);
+            if (stage.dadDefeated && needsPostDadFood()) {
+                await restockCombatKit();
+                continue;
+            }
         }
         if (current === 'stronghold' && !stage.prisonEntered && !hasItem(ctx, prisonKey)) await getPrisonKey(ctx);
         if (current === 'westLanding' && !stage.prisonEntered && !hasItem(ctx, prisonKey)) {

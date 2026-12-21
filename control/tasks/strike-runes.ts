@@ -13,7 +13,7 @@ import type { ScriptContext } from '../../sdk/runner';
 import { depositArtisanSurplus, withArtisanBank } from './artisan-bank';
 import { craftRuneBatch, leaveStrikeTemple } from './craft-body-runes';
 import { mineResources } from './mine-resources';
-import { advanceBankedRequirement, resumeQuestRequirement } from './resolve-activity';
+import { advanceBankedRequirement, resumeQuestRequirement, resumeStartedQuestRequirement } from './resolve-activity';
 import { lootFromNpc, openNearestQuestBank, talkAt, travel } from './quests/shared';
 import type { TaskCheckpoint } from './update-checkpoint';
 
@@ -98,6 +98,16 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
     }
 
     current();
+    // The parent can restart inside an unfinished quest, not just at a bank.
+    // Let the journal controller recover the legal checkpoint and its kit
+    // before inspecting Magic stock or depositing any quest items.
+    if (magicGoal !== undefined && eligibleTeleports(current())[0]?.id === 'camelot') {
+        while (await resumeStartedQuestRequirement(ctx, 'troll-stronghold')) {
+            current();
+            await checkpoint?.();
+            if (current().skills.some(s => s.name === 'Magic' && s.baseLevel >= magicGoal)) return;
+        }
+    }
     if (magicGoal !== undefined) await leaveLawRoute(ctx);
     await leaveStrikeTemple(ctx);
     if (ready() && (magicGoal === undefined || (

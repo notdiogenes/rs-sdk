@@ -1,4 +1,8 @@
 [
-  {"x": 2907, "z": 3476, "level": 0, "dest": {"level": 0, "x": 2907, "z": 9875}, "locId": 1754, "op": 1, "trust": "manual", "label": "witch's house cellar ladder (down; probed rev 274)"},
-  {"x": 2907, "z": 9876, "level": 0, "dest": {"level": 0, "x": 2907, "z": 3475}, "locId": 1755, "op": 1, "trust": "manual", "label": "witch's house cellar ladder (up)"}
+  {"x":2907,"z":3476,"level":0,"dest":{"level":0,"x":2907,"z":9875},"locId":1754,"op":1,"trust":"manual","label":"witch's house cellar ladder (down; probed rev 274)"},
+  {"x":2907,"z":9876,"level":0,"dest":{"level":0,"x":2907,"z":3475},"locId":1755,"op":1,"trust":"manual","label":"witch's house cellar ladder (up)"},
+  {"x":2838,"z":10089,"level":2,"dest":{"level":0,"x":2840,"z":3690},"locId":3773,"op":1,"trust":"manual","shape":0,"angle":0,"label":"Troll Stronghold top exit (quest_troll.rs2:201-202; m44_157)"},
+  {"x":2838,"z":10090,"level":2,"dest":{"level":0,"x":2840,"z":3690},"locId":3774,"op":1,"trust":"manual","shape":0,"angle":0,"label":"Troll Stronghold top exit (quest_troll.rs2:201-202; m44_157)"},
+  {"x":2838,"z":10091,"level":2,"dest":{"level":0,"x":2840,"z":3690},"locId":3772,"op":1,"trust":"manual","shape":0,"angle":0,"label":"Troll Stronghold top exit (quest_troll.rs2:201-202; m44_157)"},
+  {"x":2839,"z":3689,"level":0,"dest":{"level":2,"x":2837,"z":10090},"locId":3771,"op":1,"trust":"manual","shape":10,"angle":0,"label":"Troll Stronghold front entrance (quest_troll.rs2:197-199; m44_57)"}
 ]

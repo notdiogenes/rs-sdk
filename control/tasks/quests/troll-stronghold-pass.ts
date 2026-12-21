@@ -43,25 +43,30 @@ async function eatBeforeThrowers(ctx: QuestContext, topUp = false) {
     }
 }
 
-export async function crossThrowerTrolls(ctx: QuestContext) {
+export async function crossThrowerTrolls(ctx: QuestContext, direction: 'west' | 'east' = 'west') {
     const { sdk } = ctx;
     const start = position(ctx);
     if (!start || start.isDead) throw new Error('The character is unavailable or has died.');
-    if (start.worldX <= westExit[0]) return;
+    const eastward = direction === 'east';
+    if (eastward ? start.worldX >= eastApproach[0] && start.worldZ <= eastApproach[1] : start.worldX <= westExit[0]) return;
 
-    const approachingFromCave = start.worldX >= 2908 && start.worldZ < eastApproach[1];
+    const approachingFromCave = !eastward && start.worldX >= 2908 && start.worldZ < eastApproach[1];
     if (approachingFromCave) await travel(ctx, eastApproach, 0);
-    const onEastSide = approachingFromCave || (start.worldX >= 2911 && start.worldZ <= 3690);
+    const onEntrySide = eastward ? start.worldX <= westExit[0] :
+        approachingFromCave || (start.worldX >= 2911 && start.worldZ <= 3690);
+    if (eastward && onEntrySide) await travel(ctx, westExit, 0);
+    const waypoints: readonly Tile[] = eastward ? [...crossing.slice(0, -1)].reverse().concat([eastApproach]) : crossing;
+    const exit = eastward ? eastApproach : westExit;
     const canPray = questSkill(ctx, 'Prayer') >= missilePrayerLevel;
     questPhase('troll-stronghold-throwers', 'Cross the Trollheim thrower-troll pass');
 
     if (canPray) {
         await restoreCrossingPrayer(ctx);
         const points = sdk.getPrayerState()?.prayerPoints ?? 0;
-        if (onEastSide && points < crossingPrayerPoints) {
+        if (onEntrySide && points < crossingPrayerPoints) {
             throw new Error(`Bring a Prayer potion or replenish Prayer before crossing Trollheim (need ${crossingPrayerPoints} points, have ${points}).`);
         }
-    } else if (onEastSide) {
+    } else if (onEntrySide) {
         await eatBeforeThrowers(ctx, true);
         if ((position(ctx)?.hp ?? 0) <= volleyDamage || sdk.countInventoryItems(questFood) < 4) {
             throw new Error('Crossing Trollheim below 40 Prayer needs over 35 Hitpoints and at least four pieces of food.');
@@ -74,15 +79,16 @@ export async function crossThrowerTrolls(ctx: QuestContext) {
             return !!prayer && prayer.prayerPoints > 0 && prayer.activePrayers[PRAYER_INDICES[missiles]] === true;
         };
         auditEvent('check', 'troll-stronghold-pass-crossing', {
-            outcome: protectedNow() ? 'protected' : 'unprotected', from: position(ctx), exit: westExit,
+            outcome: protectedNow() ? 'protected' : 'unprotected', from: position(ctx), exit, direction,
             prayerLevel: questSkill(ctx, 'Prayer'), prayerPoints: sdk.getPrayerState()?.prayerPoints,
         });
-        if (canPray && onEastSide && !protectedNow()) {
+        if (canPray && onEntrySide && !protectedNow()) {
             throw new Error('Could not verify Protect from Missiles before crossing Trollheim.');
         }
-        for (const tile of crossing) {
-            // Resume westward from the current tile without retracing the bend.
-            if ((position(ctx)?.worldX ?? Infinity) <= tile[0]) continue;
+        for (const tile of waypoints) {
+            // Resume in either direction without retracing the exposed bend.
+            const x = position(ctx)?.worldX;
+            if (x !== undefined && (eastward ? x >= tile[0] : x <= tile[0])) continue;
             if (!protectedNow()) await eatBeforeThrowers(ctx);
             await travel(ctx, tile, 0);
         }

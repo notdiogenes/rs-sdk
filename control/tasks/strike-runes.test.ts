@@ -622,3 +622,28 @@ test('Wind Strike casts repeatedly with a wielded Air staff and no Air rune inve
     expect(casts).toBe(2);
     expect(open).toHaveBeenCalledTimes(1);
 });
+
+// Runecraft restock can restart in the middle of its prerequisite, before a
+// bank is reachable. Preserve the carried quest kit until the controller
+// confirms its journal effect.
+test.each(['plateau', 'troll'] as const)('Magic resumes a started %s dependency before attempting to bank', async dependency => {
+    const { state, resolver, open } = magicFixture(46, 36);
+    state.bank.isOpen = false;
+    Object.assign(state.player!, { worldX: 2826, worldZ: 10086, level: 2, hp: 37 });
+    Object.assign(state.questJournal!, { 8438: dependency === 'plateau' ? 'in-progress' : 'complete',
+        191: dependency === 'troll' ? 'in-progress' : 'not-started' });
+    state.skills.push({ name: 'Agility', level: 99, baseLevel: 99, experience: skillXpForLevel(99) });
+    state.inventory = [stack(995, 3566), stack(3135)];
+    const run = async () => {
+        expect(open).not.toHaveBeenCalled();
+        expect(state.bank.isOpen).toBeFalse();
+        expect(state.inventory).toEqual([stack(995, 3566), stack(3135)]);
+        state.questJournal![dependency === 'plateau' ? 8438 : 191] = 'complete';
+        Object.assign(state.skills.find(skill => skill.name === 'Magic')!, { baseLevel: 99, level: 99 });
+    };
+    const started = dependency === 'plateau' ? spyOn(plateau, 'deathPlateau').mockImplementation(run)
+        : spyOn(troll, 'trollStronghold').mockImplementation(run);
+    await resolver.ensureStrikeRunes(99);
+    expect(started).toHaveBeenCalledTimes(1);
+    expect(open).not.toHaveBeenCalled();
+});

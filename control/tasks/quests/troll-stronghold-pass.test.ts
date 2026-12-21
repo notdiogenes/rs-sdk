@@ -110,3 +110,17 @@ test('skips the prayer and waypoints when already past the throwers', async () =
     await crossThrowerTrolls(ctx);
     expect(actions).toEqual([]);
 });
+
+test('retreats east from the Stronghold using protection before entering thrower range', async () => {
+    const { ctx, actions } = crossingFixture({ x: 2840, z: 3690, hp: 37, food: 0, points: 20 });
+    await crossThrowerTrolls(ctx, 'east');
+    expect(actions).toEqual([
+        'walk 2876,3693 unprotected', 'activate missiles', 'walk 2886,3702 protected',
+        'walk 2897,3702 protected', 'walk 2905,3699 protected', 'walk 2913,3688 protected', 'deactivate missiles',
+    ]);
+});
+test('retreat with no food and insufficient Prayer stops on the western safe approach', async () => {
+    const { ctx, actions } = crossingFixture({ x: 2840, z: 3690, hp: 37, food: 0, points: 2 });
+    await expect(crossThrowerTrolls(ctx, 'east')).rejects.toThrow('replenish Prayer');
+    expect(actions).toEqual(['walk 2876,3693 unprotected']);
+});

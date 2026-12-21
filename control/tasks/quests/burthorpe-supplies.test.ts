@@ -3,7 +3,9 @@ import * as supplies from '../supply-requirements';
 import * as activity from '../resolve-activity';
 import * as shared from './shared';
 import * as route from './burthorpe-quest';
-import { prepareDeparture } from './troll-stronghold';
+import { prepareDeparture, returnSouthForSupplies } from './troll-stronghold';
+import * as trollPass from './troll-stronghold-pass';
+import * as toolkit from './toolkit-quest';
 import { plateauPurse, prepareMapSupplies } from './death-plateau';
 
 afterEach(() => mock.restore());
@@ -72,7 +74,7 @@ test('Troll Stronghold counts carried bread and restores boot money after food p
     spyOn(resolver, 'ensureFood').mockImplementation(async target => {
         order.push('food ' + target);
         inventory.pop();
-        inventory.push({ name: 'Trout', id: 333, count: 6 });
+        inventory.push({ name: 'Trout', id: 333, count: 18 });
         return { source: 'shop', coinsSpent: 12 };
     });
     spyOn(resolver, 'ensureCoins').mockImplementation(async target => {
@@ -84,7 +86,7 @@ test('Troll Stronghold counts carried bread and restores boot money after food p
     spyOn(shared, 'talk').mockResolvedValue(undefined);
     spyOn(shared, 'continueDialog').mockResolvedValue(undefined);
     await prepareDeparture(ctx);
-    expect(order).toEqual(['food 6', 'coins 12', 'Tenzing']);
+    expect(order).toEqual(['food 18', 'coins 12', 'Tenzing']);
     expect(equipment[0]?.id).toBe(3105);
     await prepareDeparture(ctx);
     expect(order).toHaveLength(3);
@@ -122,7 +124,7 @@ test('Death Plateau rejects a bread handoff that loses the trout', async () => {
 test.each(['carried', 'banked'] as const)('Troll Stronghold equips eligible %s steel claws before departure', async source => {
     const { ctx, inventory, equipment, bank } = fixture();
     equipment.push({ name: 'Climbing boots', id: 3105, count: 1, slot: 10 });
-    inventory.push({ name: 'Trout', id: 333, count: 8 });
+    inventory.push({ name: 'Trout', id: 333, count: 20 });
     (source === 'carried' ? inventory : bank).push({ name: 'Steel claws', id: 3097, count: 1,
         optionsWithIndex: [{ text: 'Wield', opIndex: 1 }] });
     const open = spyOn(shared, 'openNearestQuestBank').mockResolvedValue(undefined);
@@ -166,4 +168,36 @@ test('feather collection stops at the forecast stack and reuses it on resume', a
     await resolver.ensureFeathers(9);
     await resolver.ensureFeathers(9);
     expect(loot).toHaveBeenCalledTimes(1);
+});
+
+// The failed run was on floor 2 before the prison key. Simulate each verified
+// passage, including the guarded return across the thrower pass and Dad's gate.
+test('the upstairs checkpoint has a retreat to the supply area without entering the locked prison', async () => {
+    const { ctx, player, equipment } = fixture();
+    Object.assign(player, { worldX: 2826, worldZ: 10086, level: 2 });
+    equipment.push({ name: 'Climbing boots', id: 3105, count: 1, slot: 10 });
+    spyOn(toolkit, 'toolkitJournal').mockResolvedValue('I defeated the Troll Champion');
+    const reverse = spyOn(trollPass, 'crossThrowerTrolls').mockResolvedValue(undefined);
+    const legs = [
+        { id: 3774, landing: [2840, 3690, 0] },
+        { id: 3757, landing: [2907, 10035, 0] },
+        { id: 3758, landing: [2904, 3643, 0] },
+        { id: 3785, landing: [2916, 3628, 0] },
+        { id: 3782, landing: [2896, 3618, 0] },
+        { id: 3790, landing: [2877, 3622, 0] },
+        { id: 3791, landing: [2858, 3626, 0] },
+        { id: 3748, landing: [2856, 3611, 0] },
+        { id: 3722, landing: [2880, 3593, 0] },
+    ];
+    const cross = spyOn(route, 'crossAt').mockImplementation(async (_, _stand, _tile, id, landed) => {
+        const leg = legs.shift()!;
+        expect(id).toBe(leg.id);
+        const [worldX, worldZ, level] = leg.landing;
+        Object.assign(player, { worldX, worldZ, level });
+        expect(landed()).toBeTrue();
+    });
+    await returnSouthForSupplies(ctx);
+    expect(cross).toHaveBeenCalledTimes(9);
+    expect(legs).toHaveLength(0);
+    expect(reverse).toHaveBeenCalledWith(ctx, 'east');
 });

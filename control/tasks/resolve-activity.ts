@@ -2,7 +2,7 @@ import type { ScriptContext } from '../../sdk/runner';
 import { auditEvent } from '../../sdk/audit-trace';
 import { nextActivityRequirement, verifiedActivityRequirement } from '../activity-requirements';
 import type { Tile } from '../bank-locations';
-import type { ActivityId, Requirement } from '../dashboard-task-catalog';
+import { activity, type ActivityId, type Requirement } from '../dashboard-task-catalog';
 import { bindActivityProvider, hasActivityProvider } from './activity-providers';
 import type { TaskCheckpoint } from './update-checkpoint';
 
@@ -55,4 +55,37 @@ export function advanceBankedRequirement(ctx: ScriptContext, requirements: reado
 /** The quest controller owns the current stage and protected items. */
 export async function resumeQuestRequirement(ctx: ScriptContext, task: ActivityId) {
     await advance(ctx, [{ type: 'quest', task }]);
+}
+
+/** Resume a started quest in this requirement's dependency chain before any
+ * parent bank visit. Unrelated started quests and missing journal entries are
+ * not permission to start work. The quest owns any retreat or resupply. */
+export async function resumeStartedQuestRequirement(ctx: ScriptContext, task: ActivityId) {
+    const state = ctx.sdk.getState();
+    if (!state?.inGame || !state.player || state.player.isDead || ctx.sdk.getStateAge() > 10_000) {
+        throw new Error('Quest resume requires a fresh living player.');
+    }
+    const visited = new Set<ActivityId>();
+    const find = (id: ActivityId): ActivityId | undefined => {
+        if (visited.has(id)) return;
+        visited.add(id);
+        const entry = activity(id);
+        const progress = entry.journal === undefined ? undefined : state.questJournal?.[entry.journal];
+        if (progress === 'complete') return;
+        if (progress === 'in-progress' && hasActivityProvider(id)) return id;
+        for (const requirement of entry.requirements ?? []) {
+            if (requirement.type !== 'quest') continue;
+            const started = find(requirement.task as ActivityId);
+            if (started) return started;
+        }
+    };
+    const started = find(task);
+    if (!started) return false;
+    if (state.bank.isOpen) {
+        const result = await ctx.bot.closeBank();
+        if (ctx.sdk.getState()?.bank.isOpen) throw new Error(result.message);
+    }
+    auditEvent('decision', 'resume-started-quest-before-bank', { task, started });
+    await resumeQuestRequirement(ctx, started);
+    return true;
 }
