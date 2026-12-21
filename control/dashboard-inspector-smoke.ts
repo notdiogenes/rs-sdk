@@ -12,7 +12,7 @@ const sheets = JSON.parse(gunzipSync(bytes).toString()).sheets.filter(
     (s: {level:number; x:number; z:number; size:number}) =>
         s.level === 0 && s.size === 256 && s.x === 3072 && s.z === 3328);
 const tasks = ['chop-yew-bank', 'spin-flax-bank', 'fletch-yew-strung-longbow-bank', 'fish-sharks-guild-cook'];
-const catalog = planCatalog.filter(entry => [...tasks, 'pickpocket-heroes', 'train-cows', 'cooks-assistant', 'train-magic', 'death-plateau', 'troll-stronghold'].includes(entry.id));
+const catalog = planCatalog.filter(entry => [...tasks, 'pickpocket-heroes', 'train-cows', 'cooks-assistant', 'train-magic', 'rune-mysteries', 'death-plateau', 'troll-stronghold'].includes(entry.id));
 const steps = tasks.map((task, i) => ({ task, requirements:[], finish: i === 3 ? {type:'forever'} : {type:'bank-stock',quantity:10000} }));
 const replies = {
     'fleet-positions':{bots:[{name:'A Pirate',mode:'managed',position:{x:3185,z:3436,level:0}},
@@ -224,7 +224,11 @@ const checks = `
     check(rows().length > 4, 'Full forecast');
     rows()[0].click();
     check(children.hidden && rows()[0].getAttribute('aria-expanded') === 'true', 'One disclosure at a time');
-    check(rows()[0].nextElementSibling.textContent.includes('51 crafted100%'), 'Retained crafting evidence');
+    check(rows()[0].textContent.includes('Unlock rune essence miningCompleted100%') &&
+        rows()[0].nextElementSibling.textContent.includes('Rune MysteriesCompleted100%'), 'Shared mining unlock');
+    rows()[1].click();
+    const strike = rows()[1].nextElementSibling.textContent;
+    check(strike.includes('51 crafted100%') && !strike.includes('Rune Mysteries'), 'Retained crafting evidence');
     more.click();
     rows().at(-1).click();
     check(rows().at(-1).nextElementSibling.querySelector('.queue-edit').title.includes('Edit step 2'), 'Saved step index');

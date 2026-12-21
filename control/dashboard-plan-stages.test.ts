@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { planCatalog } from './dashboard-task-catalog';
-import { magicStages, queueChildren } from './dashboard-plan-stages';
+import { magicStages, planMilestones, queueChildren, sharedPrerequisites } from './dashboard-plan-stages';
 import { progressLines } from './dashboard-progress';
 import { skillXpForLevel } from '../sdk/production';
 
@@ -84,4 +84,43 @@ test('saved steps use verified bank progress and the real finishing skill', () =
     const rows = queueChildren(data, step, meta, lines);
     expect(rows.at(-2)).toMatchObject({image:855,percent:'26.7%'});
     expect(rows.at(-1)).toMatchObject({image:'Fletching',detail:'7,333 remaining'});
+});
+
+test('shared catalog and custom prerequisites move once, preserving saved and queued finishes', () => {
+    const quest = {type:'quest',task:'druidic-ritual'};
+    const level = {type:'level',skill:'Agility',level:15};
+    const first = {task:'train-herblore',requirements:[quest,level],finish:{type:'level',skill:'Herblore',level:30}};
+    const second = {task:'troll-stronghold',requirements:[quest],finish:{type:'complete'}};
+    const data = {catalog:planCatalog,plan:{steps:[first,second],index:0,status:'running',
+        work:{task:quest.task,inserted:true}},observed:{levels:{Agility:10}}};
+    const rows = planMilestones(data,[],() => 'Herblore 30');
+    expect(rows.map(r => r.key)).toEqual(['quest:druidic-ritual','level:Agility:15','active-0']);
+    expect(rows[0]).toMatchObject({state:'Running',children:[{title:'Druidic Ritual',status:'Running'}]});
+    expect(rows[1]).toMatchObject({state:'Planned',percent:'66.7%'});
+    expect(rows[2].children.map((c:{title:string}) => c.title)).toEqual(['Finish condition']);
+    const queued = queueChildren(data,second,planCatalog.find(m => m.id === second.task),[]);
+    expect(queued.map(c => c.title)).toEqual(['Death Plateau','Troll Stronghold']);
+    const history = {0:{rows:[{title:'Druidic Ritual'},{title:'Agility 15'}]}};
+    const restored = planMilestones({catalog:planCatalog,plan:{steps:[first,second],index:1,history}},[],() => 'Herblore 30');
+    expect(restored.map(r => r.percent)).toEqual(['100%','100%','100%',undefined]);
+    expect(restored[2].children.map((c:{title:string}) => c.title)).toEqual(['Herblore 30']);
+    expect(restored[3].children.map((c:{title:string}) => c.title)).toEqual(['Death Plateau']);
+    expect(sharedPrerequisites({catalog:planCatalog,plan:{steps:[first]}}).size).toBe(0);
+});
+
+test('a shared unlock needs evidence, and an earlier authored quest already has its own row', () => {
+    const base = model();
+    const data = {...base, observed:{}};
+    const stages = magicStages(data,null,null,null,rules);
+    const rows = planMilestones(data,stages,() => '');
+    expect(rows[0]).toMatchObject({state:'Planned',detail:'No reading'});
+    expect(rows[0].percent).toBeUndefined();
+    expect(sharedPrerequisites(model(10,5,45),rules).size).toBe(0);
+    expect(sharedPrerequisites(base,{...rules,members:false}).size).toBe(0);
+    const quest = {task:'rune-mysteries',finish:{type:'complete'}};
+    const plan = {steps:[quest,...base.plan.steps],index:1,status:'running'};
+    const scheduled = planMilestones({...base,plan},forecast(base),() => 'Quest complete');
+    expect(scheduled.map(s => s.key)).toEqual(['done-0',...keys]);
+    expect(scheduled[0]).toMatchObject({title:'Rune Mysteries',percent:'100%'});
+    expect(scheduled[1].children.some((c:{title:string}) => c.title === 'Rune Mysteries')).toBe(false);
 });

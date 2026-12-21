@@ -1,4 +1,4 @@
-import { planMilestones, magicStages, magicTarget, queueChildren } from './dashboard-plan-stages';
+import { sharedPrerequisites, planMilestones, magicStages, magicTarget, queueChildren } from './dashboard-plan-stages';
 import { createPlanReadings } from './dashboard-plan-readings';
 import { cycleLabel, progressLines } from './dashboard-progress';
 import { fleetSkillIcon, fleetActionIcon } from './dashboard-fleet-icons';
@@ -507,8 +507,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 }
                 const magic = magicTarget(upcoming[0]);
                 const { bank, pack, gear } = reading;
+                const rules = JSON.parse(controlsScript.dataset.magicRules);
+                const shared = sharedPrerequisites(data, rules);
                 const stages = planMilestones(data, magic ?
-                    magicStages(data, bank, pack, gear, JSON.parse(controlsScript.dataset.magicRules)) : [], conditionLabel);
+                    magicStages(data, bank, pack, gear, rules) : [], conditionLabel, shared);
                 const queued = [];
                 for (const [i, step] of upcoming.entries()) {
                     const meta = catalog.get(step.task);
@@ -541,7 +543,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     const lines = progressLines(data, p.index + i, bank, conditionLabel);
                     queued.push({
                         key:'step-' + focus.index, title:label, meta, lines, state:'Planned',
-                        children:queueChildren(data, step, meta, lines),
+                        children:queueChildren(data, step, meta, lines, shared),
                         editLabel:'Edit step ' + (focus.index + 1) + ' · ' + label,
                         edit:() => openPlan(name, undefined, {...focus, finishOnly:true}),
                     });

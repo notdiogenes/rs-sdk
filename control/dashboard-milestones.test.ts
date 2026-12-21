@@ -40,18 +40,24 @@ test('A Vagrant retains verified batches after consumption, refresh, audit evict
             expect(collectEvents(historyFor(saved),log.history)).toBe(false);
             for (let j=0;j<2;j++) {
                 const refreshed = manager.get(bot)!;
-                const stages = magicStages({catalog:planCatalog,plan:refreshed,observed:i ? {} : {
+                const data = {catalog:planCatalog,plan:refreshed,observed:i ? {} : {
+                    quests:{7335:'complete'},
                     levels:{Magic:46,Runecraft:36},experience:{Magic:25237,Runecraft:12437},
-                }},stock,stock,stock,rules);
-                expect(stages[0].children).toMatchObject([
+                }};
+                const stages = planMilestones(data, magicStages(data,stock,stock,stock,rules), () => '');
+                expect(stages.map(s => s.key)).toEqual(['quest:rune-mysteries','strike','law-quests','runecraft','laws','camelot']);
+                expect(stages[0]).toMatchObject({title:'Unlock rune essence mining',state:'Completed',percent:'100%',
+                    children:[{title:'Rune Mysteries',state:'Completed',percent:'100%'}]});
+                expect(stages[1]).toMatchObject({title:'Train Magic to 45',percent:'100%'});
+                expect(stages[1].children).toMatchObject([
                     {title:'Craft Mind runes',label:'51 crafted',percent:'100%'},
                     {title:'Craft Air runes',label:'56 crafted',percent:'100%'},
                 ]);
-                if (i) expect(stages[0].percent).toBe('100%');
+                expect(stages.flatMap(s => s.children).filter(c => c.title === 'Rune Mysteries')).toHaveLength(1);
             }
             manager.close();
             log.close();
-            observeMilestones(saved,{inGame:true,player:{},skills:[{name:'Magic',baseLevel:46}]} as BotWorldState);
+            observeMilestones(saved,{inGame:true,player:{},questJournal:{7335:'complete'},skills:[{name:'Magic',baseLevel:46}]} as unknown as BotWorldState);
             db.query('UPDATE activity_plan SET data=?').run(JSON.stringify({...saved,status:'running'}));
             const events = new Database(join(dir,'activity-audit.sqlite'));
             events.exec('DELETE FROM audit_events');

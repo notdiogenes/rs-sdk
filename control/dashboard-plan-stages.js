@@ -29,11 +29,20 @@ function questRow(data, task) {
     return { title:meta?.label || task, image:'Quests', status:status || 'No reading' };
 }
 
-function requirements(data, rules) {
+function requirementKey(rule) {
+    if (rule?.type === 'quest') return 'quest:' + rule.task;
+    if (rule?.type === 'level') return 'level:' + rule.skill + ':' + rule.level;
+}
+
+function stepRequirements(step, meta) {
+    return [...meta?.requirements || [], ...step.requirements || []];
+}
+
+function requirements(data, rules, shared) {
     const seen = new Set(), children = [];
     for (const rule of rules) {
-        const key = rule.type === 'quest' ? rule.task : rule.skill + rule.level;
-        if (seen.has(key)) continue;
+        const key = requirementKey(rule);
+        if (seen.has(key) || shared.has(key)) continue;
         seen.add(key);
         if (rule.type === 'quest') children.push(questRow(data, rule.task));
         if (rule.type === 'level') children.push(skillGoal(data.observed, rule.skill, rule.level));
@@ -42,8 +51,8 @@ function requirements(data, rules) {
 }
 
 // Authored steps retain their own finish editor. Their children are observations, never editable steps.
-export function queueChildren(data, step, meta, lines) {
-    const result = requirements(data, [...meta?.requirements || [], ...step.requirements || []]);
+export function queueChildren(data, step, meta, lines, shared = sharedPrerequisites(data)) {
+    const result = requirements(data, stepRequirements(step, meta), shared);
     const image = meta?.bankStockIds?.[0] || meta?.trains?.[0] || meta?.category;
     if (meta?.category === 'Quests') result.push(questRow(data, step.task));
     const rules = [step.finish, ...step.finish.anyOf || []].flatMap(rule => rule.type === 'melee-levels'
@@ -82,6 +91,12 @@ export function historyChildren(history, status) {
     });
 }
 
+function usesLawProduction(target, rules) {
+    const unlock = teleportById('camelot').magicLevel;
+    return rules.members && target > unlock && Math.ceil((skillXpForLevel(target) - skillXpForLevel(unlock)) /
+        Math.max(1, 55.5 * rules.rate)) >= lawBatch;
+}
+
 export function magicStages(data, bank, pack, worn, magicRules = magicTrainingRules()) {
     const { plan, observed } = data;
     const target = magicTarget(plan.steps[plan.index]);
@@ -107,8 +122,7 @@ export function magicStages(data, bank, pack, worn, magicRules = magicTrainingRu
     const projected = { ...state, skills:skills.map(s => s.name === 'Magic' ? { ...s, experience:start } : s) };
     const demand = potential && canPlan ? camelotDemand(projected, target) : undefined;
     const laws = owns(RUNE.law);
-    const longGoal = potential && Math.ceil((skillXpForLevel(target) - skillXpForLevel(unlock)) /
-        Math.max(1, 55.5 * magicRules.rate)) >= lawBatch;
+    const longGoal = usesLawProduction(target, magicRules);
     const camelot = longGoal || potential && (laws || demand?.canCraft);
     const end = camelot ? unlock : target;
     const stages = [];
@@ -217,18 +231,88 @@ export function magicStages(data, bank, pack, worn, magicRules = magicTrainingRu
     return stages;
 }
 
+// Count distinct consumers across the whole saved plan, including its finished prefix.
+// A repeated declaration on a single step is still just one consumer.
+export function sharedPrerequisites(data, rules = magicTrainingRules()) {
+    const shared = new Map();
+    const providers = new Set();
+    for (const [index, step] of (data.plan?.steps || []).entries()) {
+        const meta = data.catalog.find(entry => entry.id === step.task);
+        function need(rule, objective) {
+            const key = requirementKey(rule);
+            if (!key) return;
+            if (!shared.has(key)) shared.set(key, {key, rule, first:index, consumers:new Set(), indexes:new Set(),
+                provided:providers.has(key)});
+            const entry = shared.get(key);
+            entry.consumers.add(index + ':' + objective);
+            entry.indexes.add(index);
+        }
+        for (const rule of stepRequirements(step, meta)) need(rule, 'activity');
+        const target = magicTarget(step);
+        if (target) {
+            // The same mining unlock supplies strike runes, Runecraft training and Law batches.
+            const essence = {type:'quest',task:'rune-mysteries'};
+            need(essence, 'activity');
+            if (usesLawProduction(target, rules)) {
+                need(essence, 'runecraft');
+                need(essence, 'laws');
+            }
+        }
+        if (meta?.category === 'Quests' && step.finish.type === 'complete') providers.add('quest:' + step.task);
+        if (step.finish.type === 'level' && !step.finish.anyOf?.length) providers.add(requirementKey(step.finish));
+    }
+    for (const [key, entry] of shared) {
+        if (entry.consumers.size < 2) shared.delete(key);
+    }
+    return shared;
+}
+
+function prerequisiteRow(data, entry, status, verified) {
+    const { plan, observed } = data;
+    const { rule, key, indexes } = entry;
+    const quest = rule.type === 'quest';
+    const child = quest ? questRow(data,rule.task) : skillGoal(observed,rule.skill,rule.level);
+    const mining = rule.task === 'rune-mysteries';
+    const title = mining ? 'Unlock rune essence mining' : quest ? 'Complete ' + child.title :
+        'Train ' + rule.skill + ' to ' + rule.level;
+    const image = mining ? runeEssence : child.image;
+    const done = verified.has(child.title) ||
+        (quest ? child.status === 'Complete' : observed?.levels?.[rule.skill] >= rule.level || child.value >= child.max);
+    if (done) return {key, ...completed(title,image), children:[completed(child.title,child.image)]};
+    const work = plan.work;
+    const running = indexes.has(plan.index) && (work?.inserted &&
+        (quest ? work.task === rule.task : requirementKey(work.finish) === key) ||
+        plan.history?.[plan.index]?.rows?.some(r => r.state === 'Running' && r.title === child.title));
+    const state = running ? status : 'Planned';
+    if (quest && running) child.status = status;
+    if (child.status === 'Pending') child.status = 'Planned';
+    const progress = quest ? {detail:child.status === state ? undefined : child.status} : child;
+    return {key, ...progress, title, image, state, children:[child]};
+}
+
 // Keep saved step indexes for editing. Only the runner's advanced prefix or recorded
 // finish is proof of a completed activity, even when current inventory has changed.
-export function planMilestones(data, stages, conditionLabel) {
+export function planMilestones(data, stages, conditionLabel, shared = sharedPrerequisites(data)) {
     const { plan } = data;
     if (!plan) return [];
-    const rows = [];
+    const status = ({running:'Running',paused:'Paused',blocked:'Blocked'})[plan.status] || 'Planned';
+    const rows = [], promoted = new Map();
+    const verified = new Set(Object.values(plan.history || {}).flatMap(h => h?.rows || [])
+        .filter(row => !row.state).map(row => row.title));
+    for (const entry of shared.values()) promoted.set(entry.key, prerequisiteRow(data,entry,status,verified));
     for (const [index,step] of plan.steps.entries()) {
         const meta = data.catalog.find(a => a.id === step.task);
         const title = meta?.label || step.task;
         const history = plan.history?.[index];
         const current = index === plan.index;
-        const children = historyChildren(history, plan.status);
+        const moved = new Set();
+        for (const entry of shared.values()) {
+            const row = promoted.get(entry.key);
+            if (entry.first === index && !entry.provided) rows.push(row);
+            if (entry.indexes.has(index)) moved.add(row.children[0].title);
+        }
+        const local = row => !moved.has(row.title);
+        const children = historyChildren(history, plan.status).filter(local);
         const proof = history?.finish || (plan.lastFinished?.stepIndex === index ? plan.lastFinished : undefined);
         const past = index < plan.index;
         const count = history?.completions || (past ? 1 : 0);
@@ -242,17 +326,19 @@ export function planMilestones(data, stages, conditionLabel) {
                 children:[completed(achieved,meta?.bankStockIds?.[0] || meta?.category), ...children.filter(r => r.status !== 'Running')] });
         }
         if (!current || plan.status === 'complete') continue;
-        const status = ({running:'Running',paused:'Paused',blocked:'Blocked'})[plan.status] || 'Planned';
         const inserted = plan.work?.inserted && data.catalog.find(a => a.id === plan.work.task);
-        const live = inserted && { title:inserted.label, image:inserted.trains?.[0] || inserted.category, status };
+        const promotedWork = plan.work?.inserted && ['quest:' + plan.work.task, requirementKey(plan.work.finish)]
+            .some(key => shared.get(key)?.indexes.has(index) && !shared.get(key).provided);
+        const live = inserted && !promotedWork && { title:inserted.label, image:inserted.trains?.[0] || inserted.category, status };
         if (stages.length) {
+            stages = stages.map(stage => ({...stage, children:stage.children.filter(local)}));
             if (live) (stages.find(s => s.state === 'Planned') || stages[0]).children.unshift(live);
             for (const stage of stages) {
                 if (stage.state === 'Planned' && stage.children.some(c => c.status === status)) stage.state = status;
             }
             rows.push(...stages);
         } else {
-            const required = requirements(data,[...meta?.requirements || [], ...step.requirements || []]);
+            const required = requirements(data, stepRequirements(step, meta), shared);
             for (const child of required) {
                 if (children.some(r => r.title === child.title) || child.title === live?.title) continue;
                 children.push(child.status === 'Complete' ? completed(child.title,child.image) : child);
@@ -262,7 +348,8 @@ export function planMilestones(data, stages, conditionLabel) {
             const objective = step.finish.type === 'bank-stock' ? 'Bank ' + fmt(step.finish.quantity) + ' ' + (meta?.bankStockItem || 'items') :
                 step.finish.type === 'level' ? 'Train ' + step.finish.skill + ' to ' + step.finish.level :
                 step.finish.type === 'complete' ? title : conditionLabel(step.finish, meta?.bankStockItem);
-            rows.push({ key:'active-' + index, title:objective, meta, state:status, detail:plan.work?.reason, children });
+            rows.push({ key:'active-' + index, title:objective, meta, state:promotedWork ? 'Planned' : status,
+                detail:promotedWork ? undefined : plan.work?.reason, children });
         }
     }
     return rows;
