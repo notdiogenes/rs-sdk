@@ -106,6 +106,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     const deskOrder = document.querySelector('#desk-order');
     const deskLayout = document.querySelector('#desk-layout');
     const deskBack = document.querySelector('#desk-back');
+    const deskWide = window.matchMedia('(min-width: 1280px)');
     const deskMobile = window.matchMedia('(max-width: 950px)');
     const deskFilters = [...document.querySelectorAll('[data-status-filter]')];
     const questSearch = document.querySelector('#quest-search');
@@ -307,12 +308,31 @@ import { createLocationResolver } from '../sdk/location-resolver';
         deskRows.scrollTop = position;
     }
 
+    // Reuse the same controls across breakpoints. Avoid moving focused inputs on snapshot refresh.
+    const fleetActions = [...document.querySelectorAll('#group-plan-open,#transfers-open,#stock-open,#session-open')];
+    function arrangeFleet(fleet, grid) {
+        const wide = fleet && deskWide.matches;
+        const heading = document.querySelector('.desk-heading');
+        const cardSearch = document.querySelector('#card-search');
+        document.body.classList.toggle('wide-fleet', wide);
+        cardSearch.hidden = !wide || grid;
+        for (const action of fleetActions) action.hidden = !fleet;
+        if (wide) {
+            const tray = document.querySelector('#commands-open');
+            if (tray.nextElementSibling !== fleetActions[0]) tray.after(...fleetActions);
+            const target = grid ? document.querySelector('.desk-filters') : cardSearch;
+            if (search.parentElement !== target) target.append(search, deskLayout);
+        } else if (search.parentElement !== heading) {
+            skillPreset.before(search, ...fleetActions, deskLayout);
+        }
+    }
+
     function renderDesk() {
         const fleet = view === 'fleet-panel';
         const grid = fleet && !deskCards;
         desk.hidden = !fleet;
         desk.classList.toggle('split', grid);
-        for (const button of document.querySelectorAll('#group-plan-open,#session-open,#stock-open,#transfers-open')) button.hidden = !fleet;
+        arrangeFleet(fleet, grid);
         deskLayout.hidden = !fleet;
         document.querySelector('#desk-list').hidden = !grid;
         deskLayout.setAttribute('aria-pressed', String(deskCards));
@@ -360,10 +380,12 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if ([...skillPreset.options].some(option => option.value === saved?.preset)) skillPreset.value = saved.preset;
         if (['name', 'location'].includes(saved?.order)) deskOrder.value = saved.order;
         deskLayout.onclick = () => {
+            const restoreFocus = document.activeElement === deskLayout;
             deskCards = !deskCards;
             deskStatus = 'all';
             desk.classList.remove('show-detail');
             renderView();
+            if (restoreFocus) deskLayout.focus({ preventScroll: true });
             saveView();
         };
         for (const button of deskFilters) button.onclick = () => {
@@ -387,6 +409,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             if (!deskMobile.matches) chooseBot(next.dataset.selectBot);
         };
         deskBack.onclick = closeDetail;
+        deskWide.addEventListener('change', () => renderDesk());
         deskMobile.addEventListener('change', () => { desk.classList.remove('show-detail'); renderDesk(); });
         const tools = document.querySelector('#desk-tools');
         const compact = window.matchMedia('(max-width: 700px)');

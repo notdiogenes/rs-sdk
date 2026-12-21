@@ -73,6 +73,15 @@ const checks = String.raw`
     }
     await tick();
     check(document.body.scrollWidth <= innerWidth, 'Roster overflow');
+    const wide = innerWidth >= 1280;
+    function checkRosterTools() {
+        check(find('#search').offsetWidth && find('#desk-layout').offsetWidth, 'Roster tools visible');
+        if (!wide) return;
+        check(find('header #transfers-open') && find('header #stock-open'), 'Fleet actions in navigation');
+        check(find('#desk-list').getBoundingClientRect().top - find('header').getBoundingClientRect().bottom < 20, 'No heading row');
+        check(find('.desk-filters #search') && find('.desk-filters').offsetHeight < 70, 'Single filter row');
+    }
+    checkRosterTools();
     click('[data-group-name="Scout"]');
     click('[data-group-name="Miner"]');
     click('#group-plan-open');
@@ -140,10 +149,14 @@ const checks = String.raw`
     click('#map-close');
     find('#desk-order').value = 'status';
     find('#desk-order').dispatchEvent(new Event('change'));
+    find('#desk-layout').focus();
     click('#desk-layout');
+    check(document.activeElement === find('#desk-layout') && find('#search').offsetWidth, 'Card controls');
     check(find('[data-name="Scout"]').offsetWidth, 'Card view');
     click('#desk-layout');
+    checkRosterTools();
     click('#stats-tab');
+    check(find('.desk-heading #search')?.offsetWidth, 'Stats search');
     find('#skill-preset').value = 'combat';
     find('#skill-preset').dispatchEvent(new Event('change'));
     check(find('#stats-panel [aria-label="Attack"]') && !find('#stats-panel [aria-label="Mining"]'), 'Skill filter');
@@ -153,12 +166,13 @@ const checks = String.raw`
     check(!find('#quests-panel').innerText.includes('Dragon Slayer') &&
         find('#quests-panel').innerText.includes('Waterfall Quest'), 'Quest filter');
     click('#fleet-tab');
+    checkRosterTools();
     click('[data-select-bot="Scout"]');
     click('.inspected [data-history-bot]');
     await tick();
     check(find('.trip-detail h3').textContent === 'My bank', 'Bookmark in history');
     click('.trip-map');
-    await tick();
+    for (let i = 0; i < 30 && find('#map-status').dataset.status !== 'invalid'; i++) await tick();
     check(find('#map-apply').disabled && find('#map-status').dataset.status === 'invalid', 'Invalid tile');
     click('#map-close');
     click('#command-history-close');

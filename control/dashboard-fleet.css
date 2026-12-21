@@ -942,3 +942,32 @@ main{max-width:1920px;margin:auto;padding:23px clamp(16px,2.4vw,42px) 28px}
 /* The item grid uses its own styles inside the dialog. */
 #item-desk{outline:none;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;background:#121718;border:0;border-radius:0;overscroll-behavior:contain}
 body:has(#item-desk[open]){overflow:hidden}
+
+/* Keep the roster and the selected bot directly below the navigation on wide screens. */
+.wide-fleet .brand{display:grid;grid-template-columns:auto auto;gap:0 10px;align-items:center}
+.wide-fleet .brand svg{grid-row:1/3}
+.wide-fleet .brand .snapshot{display:block;white-space:nowrap;line-height:1.2}
+.wide-fleet .brand .snapshot p,.wide-fleet #desk-totals{display:none}
+.wide-fleet .brand small{font-size:11px;font-variant-numeric:tabular-nums}
+.wide-fleet .desk-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.wide-fleet main{padding-top:14px}
+.wide-fleet .desk-filters{align-items:center;gap:5px;padding:12px}
+.wide-fleet .desk-filters #search{flex:1 1 140px;min-width:130px;max-width:275px;background:var(--deep);font-size:13px}
+.wide-fleet .desk-filters select{margin-left:6px}
+.wide-fleet #desk-layout{background:var(--field);border-color:var(--line);font-size:13px;white-space:nowrap}
+.wide-fleet #desk-layout:hover{background:#303b3a}
+.wide-fleet .summary{grid-template-columns:minmax(220px,1.4fr) repeat(5,minmax(0,1fr))}
+#card-search{display:flex;flex-direction:column;gap:8px;justify-content:center}
+#card-search #search{width:100%;font-size:14px;background:var(--deep)}
+@media(max-width:1640px){
+ .wide-fleet header{padding-inline:14px;gap:14px}
+ .wide-fleet .toolbar,.wide-fleet .toolbar nav{gap:4px;font-size:13px}
+ .wide-fleet .toolbar button,.wide-fleet #desk-tools summary{padding-inline:7px}
+ .wide-fleet .desk-filters{gap:2px;padding:10px}
+ .wide-fleet .desk-filters button{padding-inline:6px}
+}
+@media(max-width:1365px){
+ .wide-fleet header{gap:8px;padding-inline:10px}
+ .wide-fleet .toolbar button,.wide-fleet #desk-tools summary{padding-inline:5px}
+ .wide-fleet .desk-filters select{width:112px}
+}
