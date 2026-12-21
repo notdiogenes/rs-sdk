@@ -145,6 +145,10 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
                 ?? (/^Training Hitpoints(?: to \d+)?$/.test(bot.activity) ? waitingForDetails : undefined);
         }
     }
+    // Preserve the timestamp in diagnostics. Only a fresh report from the
+    // active run may override the inspector's generic provider label.
+    const livePhase = managed?.running && mode === 'managed' && bot.status === 'Online' &&
+        reportedActivity && now - Date.parse(reportedActivity.at) < recentActivityMs;
     const last = currentActivity ? undefined : reportedActivity ?? bot.lastActivity;
     const timestamp = last ? `<time datetime="${escape(last.at)}">${activityClock.format(new Date(last.at))}</time>` : '';
     const activityDetail = currentActivity ?? (last && describeActivity(last.reason).split(' · ').map(signal => {
@@ -185,7 +189,7 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
       ${showReason ? `<p class="reason">${escape(reason)}</p>` : ''}
     </div>
     <div class="card-goals"></div>
-    <div class="last-activity">
+    <div class="last-activity"${livePhase ? ' data-live-phase' : ''}>
       <span>${currentActivity ? 'Current activity' : 'Last activity'}</span>${timestamp}<strong>${escape(activityDetail)}</strong>
     </div>
     ${supportsTemporaryCommands ? `<button type="button" class="command-card-status" data-command-monitor="${name}" aria-haspopup="dialog" aria-controls="action-editor" hidden>

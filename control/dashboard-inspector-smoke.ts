@@ -200,7 +200,10 @@ const checks = `
         check(line.parentElement.textContent.includes(label), 'Card ' + label);
         if (!i) check(find(group + '.step-cycle').textContent.includes('Cycle 5') &&
             line.querySelector('b').textContent==='54.1%' && row.querySelector('b').textContent==='54.1%', 'Supply cycle');
-        if (i===1) check(line.parentElement.querySelectorAll('progress').length===3, 'Three skill bars');
+        if (i===1) {
+            check(line.parentElement.querySelectorAll('progress').length===3, 'Three skill bars');
+            check(find(group + '.plan-action').textContent.includes('NowPreparing equipment'), 'Fresh script phase');
+        }
         check(document.body.scrollWidth<=innerWidth, 'Progress overflow ' + name);
         if (find('#desk-back').offsetWidth) find('#desk-back').click();
     }
@@ -259,10 +262,12 @@ const checks = `
 `;
 process.stdout.write(fleetPage({
     nonce:'smoke', refreshSeconds:60, displayTimeZone:'UTC', questCatalog:[],
+    taskActivity:new Map([['Scout 2',{at:checkedAt,reason:'Preparing equipment'}]]),
     fleetStyle:await Bun.file(new URL('dashboard-fleet.css', import.meta.url)).text(),
     controls:[fixture, await buildFleetControls(import.meta.dir), checks].join('\n'),
     data:{checkedAt, supportsTemporaryCommands:true, bots:Array.from({length:9}, (_,i) => ({
         name:i ? 'Scout ' + i : 'A Pirate', status:'Online' as const, clientLocation:'VPS' as const,
+        control:i===2 ? {bot:'Scout 2',running:true,startedAt:checkedAt} : undefined,
         activity:'—', location:'X 3185, Z 3436 · Plane 0', lastActivity:null,
         plan:i ? {status:'running' as const, index:0, length:1, label:'Activity ' + i} : {status:'paused' as const,index:0,length:4,label:'Chop and bank yew logs'},
     }))},

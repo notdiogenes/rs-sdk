@@ -478,7 +478,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
     async function inspectCard(card) {
         const tab = detailView;
         const name = card?.dataset.name;
-        const key = name && JSON.stringify([name, tab, card.dataset.planState, card.querySelector('.task-line')?.textContent, card.querySelector('.last-activity')?.textContent]);
+        const key = name && JSON.stringify([name, tab, card.dataset.planState, card.querySelector('.task-line')?.textContent, card.querySelector('.last-activity')?.textContent,
+            !!card.querySelector('.last-activity[data-live-phase]')]);
         const reading = tab === 'plan' && name ? planReadings.get(name) : undefined;
         if (key && detailRead?.key === key && (tab === 'plan' ? detailRead.reading === reading :
             Date.now() - detailRead.at < 15000 || card.querySelector('.desk-inspector :focus, .desk-inspector input:not(:placeholder-shown)') ||
@@ -547,13 +548,17 @@ import { createLocationResolver } from '../sdk/location-resolver';
                         const reason = p.message || p.evidenceWait || card.querySelector('.reason')?.textContent;
                         const current = node('div', '', 'plan-action');
                         const live = last?.querySelector('strong')?.textContent;
-                        const now = p.status === 'running' && !reason && (last?.querySelector('span')?.textContent === 'Current activity' && live ||
-                            action || child);
+                        const fresh = last?.hasAttribute('data-live-phase') ||
+                            last?.querySelector('span')?.textContent === 'Current activity';
+                        const now = p.status === 'running' && !reason && (fresh && live || action || child);
                         current.append(node('b', now ? 'Now' : reason ? 'Status' : p.status === 'running' && live ?
                             'Last activity' : 'Status'), node('span', now || reason ||
                             (p.status === 'running' ? live || 'Running' : p.status === 'paused' ? 'Paused' : 'Blocked')));
-                        if (p.work?.reason || child || action)
-                            current.append(node('small', [p.work?.reason, 'For ' + label].filter(Boolean).join(' · ')));
+                        if (p.work?.reason || child || action) {
+                            const provider = child || action;
+                            const parent = now && provider !== now && provider !== label && provider;
+                            current.append(node('small', [p.work?.reason, parent, 'For ' + label].filter(Boolean).join(' · ')));
+                        }
                         content.append(current);
                         // Show each reading once, in the corresponding progression row.
                         // Keep the target visible above the fold when a provider is active.
@@ -953,6 +958,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
         const activity = card.querySelector('.last-activity');
         const nextActivity = incoming.querySelector('.last-activity');
+        activity.toggleAttribute('data-live-phase',nextActivity.hasAttribute('data-live-phase'));
         setText(activity.querySelector('span'), nextActivity.querySelector('span').textContent);
         const action = activity.querySelector('strong');
         setText(action, nextActivity.querySelector('strong').textContent);
