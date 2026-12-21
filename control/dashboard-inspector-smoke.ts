@@ -26,6 +26,9 @@ const replies = {
     bank: {bank:{at:checkedAt,items:[1515,1777,855,385].map((id,i)=>({id,name:['Yew logs','Bow string','Yew longbow','Shark'][i],count:[2858,333,2667,222][i]}))}},
 };
 const fixture = `
+const snapshot = document.documentElement.cloneNode(true);
+snapshot.querySelector('script[data-revision]').textContent = '';
+const reads = [];
 const replies = ${JSON.stringify(replies)};
 const jobs = [
     ['pickpocket-heroes',{type:'shark-stock-low',quantity:250}],
@@ -49,6 +52,8 @@ window.fetch = async (url, options) => {
     if (options?.method === 'POST') { fail('Unexpected write'); throw Error('Unexpected write'); }
     const query = new URL(url, 'https://fixture.invalid').searchParams;
     const view = query.get('view');
+    if (query.has('snapshotAfter')) return new Response(snapshot.outerHTML);
+    if (view === 'plan' || view === 'bank') reads.push(view + ':' + query.get('bot'));
     if (view === 'plan' && query.get('bot') === 'Scout 1' && window.magicFixture) {
         return Response.json({...replies.plan, observed:{
             levels:{Magic:18,Runecraft:20,Agility:15},experience:{Magic:2762,Runecraft:3105},
@@ -85,7 +90,23 @@ const checks = `
         check(find(selector), 'Missing ' + selector);
         return find(selector);
     };
+    async function until(test, message) {
+        for (let i = 0; i < 200 && !test(); i++) await new Promise(r => setTimeout(r, 40));
+        check(test(), message);
+    }
     await wait('[data-select-bot="A Pirate"]');
+    await until(() => document.querySelectorAll('[data-account] .roster-goal').length >= 9 &&
+        [...document.querySelectorAll('[data-account]')].every(row => row.querySelector('.roster-goal')), 'Preload all nine');
+    check(reads.filter(r => r.startsWith('plan:')).length === 9 &&
+        reads.filter(r => r === 'bank:A Pirate').length === 1, 'One shared preload per bot');
+    const initialReads = reads.length;
+    for (const button of document.querySelectorAll('[data-select-bot]')) {
+        button.click();
+        check(find('.inspected')?.dataset.name === button.dataset.selectBot &&
+            find('.inspected .step-goal'), 'Synchronous plan ' + button.dataset.selectBot);
+        if (find('#desk-back').offsetWidth) find('#desk-back').click();
+    }
+    check(reads.length === initialReads, 'Selecting a warm plan made a request');
     find('#select-visible').click();
     find('[data-team="compare"]').click();
     const comparison = await wait('.compare-scroll');
@@ -132,12 +153,14 @@ const checks = `
     card.querySelector('[data-bank]').click();
     await wait('.inspected [data-tab=bank]');
     card.querySelector('[data-plan-bot]').click();
+    await until(() => find('.inspected .step-goal')?.textContent.includes('No reading'), 'Refresh missing bank');
     const missing = await wait('.inspected .step-goal');
     check(missing.textContent.includes('No reading') && !card.querySelector('progress'), 'Missing stock shown as measured');
     replies.bank = bank;
     card.querySelector('[data-bank]').click();
     await wait('.inspected [data-tab=bank]');
     card.querySelector('[data-plan-bot]').click();
+    await until(() => find('.inspected .step-goal progress')?.value === 2858, 'Refresh bank total');
     await wait('.inspected .step-goal canvas');
     check(find('[data-account="A Pirate"] progress').value === 2858,'Roster goal');
     card.querySelector('[data-bank]').click();
@@ -146,6 +169,7 @@ const checks = `
     search.dispatchEvent(new Event('input'));
     check(card.querySelectorAll('.inspect-item').length===1 && !!card.querySelector('[aria-label="Transfer Shark"]'), 'Inspector search');
     card.querySelector('[data-plan-bot]').click();
+    await until(() => find('.inspected .step-goal progress')?.value === 2858, 'Refresh bank total');
     await wait('.inspected .step-goal canvas');
     find('#fleet-map-open').click();
     await wait('#travel-map[open] #map-roster button');
@@ -177,8 +201,13 @@ const checks = `
         if (find('#desk-back').offsetWidth) find('#desk-back').click();
     }
     window.magicFixture = true;
+    const scoutGoal = () => find('[data-account="Scout 1"] .roster-goals').textContent;
+    find('#refresh').click();
+    await until(() => scoutGoal().includes('Magic'), 'Unselected bot updated in background');
+    const warmReads = reads.length;
     find('[data-select-bot="Scout 1"]').click();
     const magic = '.inspected[data-name="Scout 1"] ';
+    check(find(magic + '[data-more]') && reads.length === warmReads, 'Forecast ready before selection');
     const more = await wait(magic + '[data-more]');
     const rows = () => [...document.querySelectorAll(magic + '.plan-next:not([hidden])')];
     check(rows().length === 4, 'Three forecasts plus the saved step');
@@ -199,6 +228,9 @@ const checks = `
     rows().at(-1).click();
     check(rows().at(-1).nextElementSibling.querySelector('.queue-edit').title.includes('Edit step 2'), 'Saved step index');
     window.magicFixture = false;
+    find('#refresh').click();
+    check(find(magic + '[data-more]'), 'Keep current plan visible during refresh');
+    await until(() => scoutGoal().includes('Cycle 5') && find(magic + '.step-cycle'), 'Refresh open plan in place');
     if (find('#desk-back').offsetWidth) find('#desk-back').click();
     find('#desk-layout').click();
     await wait('[data-name="Scout 1"] .card-goals progress');

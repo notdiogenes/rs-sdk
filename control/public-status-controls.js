@@ -1,5 +1,6 @@
 import { magicStages, magicTarget, queueChildren } from './dashboard-plan-stages';
-import { cycleLabel, needsBank, progressLines } from './dashboard-progress';
+import { createPlanReadings } from './dashboard-plan-readings';
+import { cycleLabel, progressLines } from './dashboard-progress';
 import { fleetSkillIcon, fleetActionIcon } from './dashboard-fleet-icons';
 import { createItemDesk } from './dashboard-item-desk';
 import { createLocationResolver } from '../sdk/location-resolver';
@@ -242,6 +243,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         return 'idle';
     }
     function inspectView(next) {
+        if (next === 'plan' && detailView !== next && signedIn && deskSelected) void planReadings.refresh(deskSelected);
         detailView = next;
         detailRead?.abort();
         detailRead = undefined;
@@ -446,11 +448,14 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const tab = detailView;
         const name = card?.dataset.name;
         const key = name && JSON.stringify([name, tab, card.dataset.planState, card.querySelector('.task-line')?.textContent]);
-        if (key && detailRead?.key === key && (Date.now() - detailRead.at < 15000 || card.querySelector('.desk-inspector :focus, .desk-inspector input:not(:placeholder-shown)') || card.querySelector('.inspection-items')?.scrollTop)) return;
+        const reading = tab === 'plan' && name ? planReadings.get(name) : undefined;
+        if (key && detailRead?.key === key && (tab === 'plan' ? detailRead.reading === reading :
+            Date.now() - detailRead.at < 15000 || card.querySelector('.desk-inspector :focus, .desk-inspector input:not(:placeholder-shown)') ||
+            card.querySelector('.inspection-items')?.scrollTop)) return;
         detailRead?.abort();
         detailRead = undefined;
         if (!signedIn || !card) return;
-        const read = detailRead = Object.assign(new AbortController(), {key, at: Date.now()});
+        const read = detailRead = Object.assign(new AbortController(), {key, reading, at: Date.now()});
         const panel = card.querySelector('.desk-inspector');
         for (const button of card.querySelectorAll('.card-links button')) {
             const id = button.dataset.planBot ? 'plan' : Object.keys(detailViews).find(k => button.dataset[k]);
@@ -467,11 +472,13 @@ import { createLocationResolver } from '../sdk/location-resolver';
         heading.append(node('b', detailViews[tab]), open);
         const content = node('div', 'Reading…', 'inspection-body');
         panel.hidden = false;
-        if (panel.dataset.key !== key) panel.replaceChildren(heading, content);
+        if (panel.dataset.key !== key && !reading) panel.replaceChildren(heading, content);
         panel.dataset.key = key;
         const get = view => request('/bots/activity?view=' + view + '&bot=' + encodeURIComponent(name), undefined, read.signal);
         try {
-            const data = await get(tab);
+            if (isPlan && !reading) return; // The shared preload repaints this card when it arrives.
+            if (reading?.error) throw reading.error;
+            const data = isPlan ? reading.data : await get(tab);
             if (read.signal.aborted) return;
             content.replaceChildren();
             if (isPlan) {
@@ -490,13 +497,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     open.hidden = !p;
                 }
                 const magic = magicTarget(upcoming[0]) && !p.work?.inserted;
-                const bankNeeded = magic || upcoming.some(s => needsBank(s, catalog.get(s.task)));
-                const optional = view => get(view).catch(() => null);
-                const [stock, pack, gear] = await Promise.all([
-                    bankNeeded && optional('bank'), magic && optional('inventory'), magic && optional('equipment'),
-                ]);
-                if (read.signal.aborted) return;
-                const bank = stock?.bank;
+                const { bank, pack, gear } = reading;
                 const stages = magic ? magicStages(data, bank, pack, gear, JSON.parse(controlsScript.dataset.magicRules)) : [];
                 const queued = [];
                 for (const [i, step] of upcoming.entries()) {
@@ -532,12 +533,16 @@ import { createLocationResolver } from '../sdk/location-resolver';
             }
         } catch (error) { content.textContent = error.message; }
         if (!read.signal.aborted) {
+            const focused = isPlan && panel.contains(document.activeElement) && document.activeElement.getAttribute('aria-label');
             panel.replaceChildren(heading, content);
+            if (focused) [...panel.querySelectorAll('button')].find(button =>
+                button.getAttribute('aria-label') === focused)?.focus({preventScroll:true});
             if (panel.querySelector('[data-art]')) itemDesk.paintItems(panel);
         }
     }
 
     function chooseBot(name) {
+        if (signedIn && planReadings.get(name)?.error) void planReadings.refresh(name);
         deskSelected = name;
         desk.classList.toggle('show-detail', deskMobile.matches);
         renderDesk();
@@ -552,11 +557,18 @@ import { createLocationResolver } from '../sdk/location-resolver';
         selected?.scrollIntoView({ block: 'nearest' });
     }
 
-    // Keep the roster lightweight: request progress only for visible plans and reuse it across refreshes.
-    const rowProgress = new Map();
-    function showRowGoal(row, card, task, monitor) {
+    // Refresh just the affected account, leaving open item views and editor drafts alone.
+    const planReadings = createPlanReadings(request, name => {
+        if (!signedIn) return;
+        const card = cards.find(card => card.dataset.name === name);
+        if (!card || card.hidden) return;
+        const row = !deskCards && [...deskRows.children].find(row => row.dataset.account === name);
+        if (row || deskCards) showRowGoal(row || null, card, card.querySelector('[data-command-monitor]:not([hidden])'));
+        if (detailView === 'plan' && card.classList.contains('inspected')) void inspectCard(card);
+    });
+
+    function showRowGoal(row, card, monitor) {
         const name = card.dataset.name;
-        const key = JSON.stringify([task,card.dataset.planState,!!monitor]);
         const job = row?.querySelector('.desk-job');
         const glyph = job?.querySelector('i');
         const goals = job ? job.querySelector('.roster-goals') : card.querySelector('.card-goals');
@@ -576,29 +588,16 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 goals.append(cycle);
             }
         };
-        if (!signedIn || monitor || !card.dataset.planState || card.dataset.planState === 'complete') {
-            rowProgress.delete(name);
-            return paint();
-        }
-        const prior = rowProgress.get(name);
-        if (prior?.key === key && Date.now() - prior.time < 30000) {
-            prior.paint = paint;
-            return paint(prior.result);
-        }
-        const entry = {key, time:Date.now(), paint, result:prior?.key === key ? prior.result : undefined};
-        rowProgress.set(name,entry);
-        paint(entry.result);
-        void (async () => {
-            const data = await request(planUrl(name));
-            const current = data.plan?.steps[data.plan.index];
-            if (!current) return;
+        const reading = signedIn && !monitor && planReadings.get(name);
+        const data = reading?.data;
+        const current = data?.plan?.steps[data.plan.index];
+        if (!current) return paint();
+        if (!reading.summary) {
             const meta = data.catalog.find(a => a.id === current.task);
-            const bank = needsBank(current, meta) && rowProgress.get(name) === entry
-                ? (await request('/bots/activity?view=bank&bot=' + encodeURIComponent(name)).catch(() => null))?.bank : null;
-            const result = {skill:meta?.trains?.[0] || meta?.category, cycle:cycleLabel(data),
-                lines:progressLines(data, data.plan.index, bank, conditionLabel)};
-            if (signedIn && rowProgress.get(name) === entry) entry.paint(entry.result = result);
-        })().catch(() => {}); // A missing sample never counts as zero.
+            reading.summary = {skill:meta?.trains?.[0] || meta?.category, cycle:cycleLabel(data),
+                lines:progressLines(data, data.plan.index, reading.bank, conditionLabel)};
+        }
+        paint(reading.summary);
     }
 
     function updateDeskRows() {
@@ -693,7 +692,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             setText(row.querySelector('.desk-job b'), travelling ? 'Travel' : task || 'No task reported');
             setText(row.querySelector('.desk-job small'), route || detail.textContent);
             row.querySelector('.desk-job small').classList.toggle('travel', !!route);
-            showRowGoal(row, card, task, monitor);
+            showRowGoal(row, card, monitor);
             showPosition(row.querySelector('.desk-position'), name);
             select.title = [name, state, task, route, detail.textContent].filter(Boolean).join(' · ');
             select.setAttribute('aria-label', select.title);
@@ -770,7 +769,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 }
             }
             card.classList.toggle('inspected', card === current);
-            if (deskCards && !card.hidden) showRowGoal(null, card, card.querySelector('.task-line')?.textContent,
+            if (deskCards && !card.hidden) showRowGoal(null, card,
                 card.querySelector('[data-command-monitor]:not([hidden])'));
             const controls = card.querySelector('.card-controls');
             setText(controls.querySelector('.client-caption'), card.querySelector('.desk-connection').textContent);
@@ -981,6 +980,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         for (const card of previousCards.values()) card.remove();
         for (const group of previousGroups.values()) group.remove();
         roster = nextRoster;
+        if (signedIn) planReadings.preload(cards.map(card => card.dataset.name));
         for (const name of selectedPlans) if (!roster.some(row => row.name === name)) selectedPlans.delete(name);
         syncSelection();
         descriptions.clear();
@@ -1467,6 +1467,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         signedIn = value;
         account.textContent = value ? 'Sign out' : 'Sign in';
         if (value) {
+            planReadings.preload(cards.map(card => card.dataset.name));
             itemDesk.draftBadge();
             void loadPlaces();
             fleetDataReady = loadFleetData();
@@ -2205,6 +2206,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const params = new URL(path, location.href).searchParams;
             const name = params.get('bot');
             const kind = params.get('view');
+            if (signedIn && kind === 'plan' && (result.plan || payload.action === 'clear')) {
+                planReadings.saved(result.bot || name, result.plan);
+            }
             if (name && ['command', 'control-mode', 'manual-control', 'plan', 'browser'].includes(kind)) {
                 sessionEvents.unshift({ names: [name, payload.partner].filter(Boolean), at: Date.now(), kind, status:'accepted', id:result.command?.id,
                     label: kind + ' · ' + (payload.action || payload.mode || 'updated') });
@@ -4989,7 +4993,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     function clearCommandMonitor() {
         itemDesk.clear();
-        rowProgress.clear();
+        planReadings.preload([]);
+        queueViews.clear();
+        detailRead?.abort();
+        detailRead = undefined;
         clearTimeout(commandPoll);
         commandVersion++;
         latestCommands.clear();
@@ -7403,7 +7410,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
             planCanRemoveCompleted = data.canRemoveCompleted === true;
             planChanged = true;
             planSaved = action === 'update';
-            if (planSaved) rowProgress.delete(planBot);
             if (planSaved && finishOnly && !data.awaitingCheckpoint) {
                 editing = planEditBase = null;
                 planDialog.close();
@@ -7839,7 +7845,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
                             await request(planUrl(name), payload);
                         }
                         selectedPlans.delete(name);
-                        rowProgress.delete(name);
                         result.textContent = 'Saved';
                         saved++;
                     } catch (error) { result.textContent = error.message; }
@@ -8023,7 +8028,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
     }
 
     function keepPlanVisible(bot) {
-        rowProgress.delete(bot);
         if (deskSelected === bot && view === 'fleet-panel' && !deskCards) deskStatus = 'all';
     }
 
