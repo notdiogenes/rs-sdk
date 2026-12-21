@@ -1,13 +1,10 @@
 import type { BotWorldState } from '../sdk/types';
 import type { Plan, PlanFinishRecord } from './dashboard-plan-runner';
-import { activity, isActivity } from './dashboard-task-catalog';
-import { camelotCasts, lawLevel, magicTrainingRules } from '../sdk/magic-training';
-import { RUNE } from '../sdk/navgrid/teleports';
-import { itemCount } from '../sdk/item-requirements';
-import { runeMysteriesJournal } from '../sdk/strike-runes';
+import { activity, isActivity, planCatalog } from './dashboard-task-catalog';
+import { dependencies, identity, objectives } from './progression-spec';
 
 type Parent = 'strike' | 'runecraft' | 'laws' | 'law-quests';
-type Row = { task?: string; children?: Row[]; parent?: Parent; title: string; image?: string | number; count?: number; unit?: string; at: number; state?: 'Running' | 'In progress' | 'Planned' | 'No longer required' };
+type Row = { objective?: string; task?: string; children?: Row[]; parent?: Parent; title: string; image?: string | number; count?: number; unit?: string; at: number; state?: 'Running' | 'In progress' | 'Planned' | 'No longer required' };
 export type StepHistory = {
     rows: Row[];
     nested?: boolean;
@@ -17,6 +14,7 @@ export type StepHistory = {
     cursor?: { run: string; id: number };
 };
 export type HistoryReader = {
+    quests?(bot:string): import('./quest-progress').QuestEvidence;
     runAt?(bot: string, at: number): string | undefined;
     previous(bot: string, task: string): string | undefined;
     events(run: string, after: number): { id: number; at: number; data: string }[];
@@ -90,18 +88,10 @@ export function observeMilestones(plan: Plan, state: BotWorldState) {
     const step = plan.steps[plan.index];
     if (!step || !state.inGame || !state.player || state.player.isDead) return false;
     let changed = false;
-    const goals = [...activity(step.task)?.requirements ?? [], ...step.requirements ?? []];
-    if (step.task === 'train-magic' && step.finish.type === 'level') {
-        if (state.questJournal?.[runeMysteriesJournal] === 'complete') goals.push({ type:'quest', task:'rune-mysteries' });
-        if (step.finish.level > 45) goals.push({ type:'level', skill:'Magic', level:45 },
-            { type:'quest', task:'death-plateau' }, { type:'quest', task:'troll-stronghold' },
-            { type:'level', skill:'Runecraft', level:lawLevel });
-        const magic = state.skills?.find(s => s.name === 'Magic');
-        if (magic && magic.baseLevel >= 45 && magic.baseLevel < step.finish.level && magicTrainingRules().members &&
-            Number.isFinite(magic.experience) && state.bank?.isOpen && state.bank.items && state.inventory &&
-            itemCount(state.bank.items, RUNE.law) + itemCount(state.inventory,RUNE.law) >= camelotCasts(state,step.finish.level))
-            changed = put(historyFor(plan), { title:'Stock Law runes', image:RUNE.law, at:Date.now() });
-    }
+    const goals = objectives(step,planCatalog).flatMap(spec => [
+        ...dependencies(spec.requires,planCatalog), ...(spec.target ? [spec.target] : []),
+    ]);
+    if (activity(step.task)?.journal) goals.push({type:'quest',task:step.task});
     for (const row of descendants(plan.history?.[plan.index]?.rows ?? [])) {
         if (row.state && row.task && isActivity(row.task)) {
             const journal = activity(row.task).journal;
@@ -113,13 +103,14 @@ export function observeMilestones(plan: Plan, state: BotWorldState) {
             const meta = activity(goal.task);
             if (meta.journal && state.questJournal?.[meta.journal] === 'complete') {
                 const history = historyFor(plan);
-                const saved = descendants(history.rows).filter(row => row.title === meta.label);
+                const saved = descendants(history.rows).filter(row => row.task === goal.task ||
+                    row.image === 'Quests' && row.title === meta.label);
                 for (const row of saved) changed = complete(row, Date.now()) || changed;
                 if (!saved.length)
-                    changed = put(history, { title:meta.label, image:'Quests', at:Date.now() }) || changed;
+                    changed = put(history, { objective:identity(goal), task:goal.task, title:meta.label, image:'Quests', at:Date.now() }) || changed;
             }
         } else if (goal.type === 'level' && state.skills?.some(s => s.name === goal.skill && s.baseLevel >= goal.level)) {
-            changed = put(historyFor(plan), { title:goal.skill + ' ' + goal.level, image:goal.skill, at:Date.now() }) || changed;
+            changed = put(historyFor(plan), { objective:identity(goal), title:goal.skill + ' ' + goal.level, image:goal.skill, at:Date.now() }) || changed;
         }
     }
     return changed;

@@ -53,7 +53,7 @@ test('active time is separate from repeat time and wraps only with a cycle left'
 test('quest milestones use journal and observed events without a fictitious total', () => {
     const data = model({type:'complete'},'quest',{progress:{milestones:['Collected Egg']}});
     const row = lines({...data,observed:{quests:{10:'in-progress',11:'complete'}}})[0];
-    expect(row.milestones).toEqual(['Quest started','Collected Egg']);
+    expect(row.milestones).toEqual(['Quest started']);
     expect(row.detail).toContain('1/1 prerequisites met');
     expect(row.percent).toBeUndefined();
 });

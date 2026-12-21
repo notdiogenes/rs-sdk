@@ -1,3 +1,4 @@
+import { journalEvidence } from '../../quest-progress';
 import { auditEnabled, auditEvent, auditFeedback, auditFrame } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import type { InventoryItem } from '../../../sdk/types';
@@ -12,7 +13,11 @@ export const questLog = (stage: string, data: object = {}) =>
 export function questPhase(name: string, data: object | string = {}, activityLabel?: string) {
     auditEvent('phase', name, typeof data === 'string' ? {} : data);
     const label = typeof data === 'string' ? data : activityLabel;
-    if (label) reportTaskActivity(label);
+    // Pass only the authored public label or a short phase slug, never phase data.
+    const slug = label || name;
+    if (/^[a-z0-9]+(?:[-_][a-z0-9]+)+$/.test(slug)) {
+        reportTaskActivity(slug[0]!.toUpperCase() + slug.slice(1).replace(/[-_]/g,' '));
+    } else if (label) reportTaskActivity(label);
 }
 
 export function readQuest({ sdk }: QuestContext, component: number) {
@@ -352,7 +357,7 @@ export async function journalText({ bot, sdk }: QuestContext, component: number,
         }, 7000);
         const text = strip(state.openQuestJournal?.text ?? '');
         auditEvent('check', 'quest-journal-read', { outcome: 'complete', component, title: state.openQuestJournal?.title,
-            status: state.questJournal?.[component], tail: text.slice(-400) });
+            status: state.questJournal?.[component], checkpoints: journalEvidence(component,text), tail: text.slice(-400) });
         return text;
     } catch (error) {
         auditEvent('check', 'quest-journal-read', { outcome: 'failed', component, expectedTitle: title.source, after: auditFrame(sdk.getState()) });

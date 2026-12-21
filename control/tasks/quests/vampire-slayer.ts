@@ -3,7 +3,7 @@ import { ensureCoins } from '../coin-supply';
 import { buyShopSupply } from '../shop-supply';
 import { resolveItemSupply } from '../supply-sources';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questFoodSupplies, questSkill } from './quest-combat';
-import { prepareQuestStep, changeFloor, equipQuestSword, questLoc, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, travel, walk } from './shared';
+import { journalText, prepareQuestStep, changeFloor, equipQuestSword, questLoc, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, travel, walk } from './shared';
 
 const quest = 'Vampire Slayer';
 const journal = 7347;
@@ -63,7 +63,12 @@ const result = await runScript(async ctx => {
                 for (let attempt = 0; attempt < 2 && !has(stake); attempt++) {
                     await talkAt(ctx, 3277, 3492, /^dr\.? harlow$/i, [/morgan needs your help/i, /^ok mate/i]);
                 }
-                if (has(stake)) questLog('quest-ingredient', { quest, item: 'Stake' });
+                if (has(stake)) {
+                    questLog('quest-ingredient', { quest, item: 'Stake' });
+                    // Read at the end of dialogue, before travelling. A missing
+                    // journal page must not turn a successful supply into a retry.
+                    await journalText(ctx, journal, /^vampire slayer$/i).catch(() => undefined);
+                }
             } },
         ] });
         if (stakeSupply.shortage) throw new Error('Dr Harlow did not provide a stake');

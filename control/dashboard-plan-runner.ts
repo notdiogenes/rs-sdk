@@ -1227,8 +1227,9 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
     }
 
     // Attach live measurements only to the read model. Saved plans and revision checks stay unchanged.
-    function readWithProgress(bot: string): (Plan & { progress?: RunProgress }) | null {
-        const plan = get(bot);
+    function readWithProgress(bot: string): (Plan & { progress?: RunProgress; questEvidence?: import('./quest-progress').QuestEvidence }) | null {
+        const saved = get(bot);
+        const plan = saved && historyReader?.quests ? {...saved, questEvidence:historyReader.quests(bot)} : saved;
         const job = jobs.get(bot.toLowerCase());
         const reading = job?.reading;
         return plan && plan.status === 'running' && reading && job?.plan.revision === plan.revision &&

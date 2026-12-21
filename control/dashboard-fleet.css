@@ -1266,6 +1266,11 @@ body:has(#item-desk[open]){overflow:hidden}
 .child-row:after{content:"";position:absolute;left:-24px;top:0;bottom:50%;width:19px;border-left:1px solid #536660;border-bottom:1px solid #536660;border-bottom-left-radius:6px}
 .child-row:last-child:before,.child-row:has(+.queue-action):before{bottom:55%}
 .child-row:has(+.queue-action){border-radius:0 0 7px 7px}
+.desk-inspector .plan-next.leaf{cursor:default;box-sizing:border-box}
+.child-details{flex:0 0 100%;min-width:0}
+.child-details>summary{color:var(--gold);cursor:pointer;margin-left:33px}
+.child-details>.breakdown{margin:6px 0 0;padding-left:32px}
+.child-details .child-title{overflow-wrap:anywhere}
 .child-row.has-children{flex-wrap:wrap}
 .child-row.has-children:after{bottom:auto;height:20px}
 .child-row.has-children:last-child:before{bottom:auto;height:20px}

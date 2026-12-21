@@ -1,5 +1,5 @@
 import { needsBank } from './dashboard-progress';
-import { magicTarget } from './dashboard-plan-stages';
+import { needsSupplies } from './progression-spec';
 
 // One signed-in page owns these readings. A selection never owns or cancels a fleet read.
 export function createPlanReadings(request, changed) {
@@ -18,11 +18,11 @@ export function createPlanReadings(request, changed) {
             const plan = data.plan;
             const upcoming = plan?.steps.slice(plan.index) || [];
             const catalog = new Map(data.catalog.map(meta => [meta.id, meta]));
-            const magic = magicTarget(upcoming[0]) && !plan.work?.inserted;
-            const bankNeeded = magic || upcoming.some(step => needsBank(step, catalog.get(step.task)));
+            const supplies = needsSupplies(upcoming[0]) && !plan.work?.inserted;
+            const bankNeeded = supplies || upcoming.some(step => needsBank(step, catalog.get(step.task)));
             const optional = view => get(view).catch(() => null);
             const [stock, pack, gear] = await Promise.all([
-                bankNeeded && optional('bank'), magic && optional('inventory'), magic && optional('equipment'),
+                bankNeeded && optional('bank'), supplies && optional('inventory'), supplies && optional('equipment'),
             ]);
             if (read.signal.aborted) return;
             const next = { data, bank:stock?.bank, pack, gear };

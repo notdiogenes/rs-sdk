@@ -1,3 +1,4 @@
+import { questMilestones } from './quest-progress';
 import { skillXpForLevel } from '../sdk/production';
 import { supplyFinishRules } from './dashboard-supply-finish';
 
@@ -71,7 +72,10 @@ export function progressLines(data, index, bank, conditionLabel) {
     }
 
     function quest() {
-        const status = observed?.quests?.[meta.journal];
+        const evidence = plan.questEvidence?.[meta.journal];
+        const observedStatus = observed?.quests?.[meta.journal];
+        const status = evidence?.includes('complete') ? 'complete' :
+            observedStatus || (evidence?.length ? 'in-progress' : undefined);
         const completed = new Set(), required = new Set();
         for (const rule of [...meta.requirements || [], ...step.requirements || []]) {
             const id = rule.type === 'quest' ? rule.task : rule.skill + ' ' + rule.level;
@@ -80,11 +84,9 @@ export function progressLines(data, index, bank, conditionLabel) {
                 : observed?.levels?.[rule.skill] >= rule.level) completed.add(id);
         }
         const label = { 'not-started':'Not started', 'in-progress':'In progress', complete:'Complete' }[status] || 'Awaiting journal';
-        const milestones = [...(run?.milestones || [])];
-        if (status === 'in-progress' || status === 'complete') milestones.unshift('Quest started');
-        if (status === 'complete') milestones.push('Quest complete');
+        const milestones = questMilestones(meta.journal,status,plan.questEvidence).map(entry => entry.title);
         const detail = [required.size && observed && completed.size + '/' + required.size + ' prerequisites met',
-            milestones.length && 'Latest · ' + milestones.at(-1)].filter(Boolean).join(' · ');
+            milestones.length && 'Verified · ' + milestones.at(-1)].filter(Boolean).join(' · ');
         const text = milestones.length ? milestones.length + ' milestone' + (milestones.length === 1 ? '' : 's') : '';
         add('Quest · ' + label, [label, text || detail].filter(Boolean).join(' · '), null, null,
             [text, detail].filter(Boolean).join(' · '));

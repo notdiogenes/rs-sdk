@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { planCatalog } from './dashboard-task-catalog';
-import { magicStages, planMilestones, queueChildren, sharedPrerequisites } from './dashboard-plan-stages';
+import { planMilestones, queueChildren, sharedPrerequisites } from './dashboard-plan-stages';
 import { progressLines } from './dashboard-progress';
 import { skillXpForLevel } from '../sdk/production';
 
@@ -16,64 +16,32 @@ function model(magic = 18, rc = 20, goal = 99) {
         quests:{7335:'complete',8438:'complete',191:'not-started'},
     }};
 }
-const forecast = (data = model(), stock = bank) => magicStages(data, stock, pack, pack, rules);
+const reading = {bank,pack,gear:pack,rules};
+const forecast = (data = model(), stock = bank) => planMilestones(data,{...reading,bank:stock});
+const keys = ['strike','law-quests','runecraft','active-0'];
 
-const keys = ['strike','law-quests','runecraft','laws','camelot'];
-test('Wind Strike preparation and a spare pair never change the roadmap', () => {
+test('the same durable objectives survive supply changes, missing readings and inserted work', () => {
     const stages = forecast();
-    expect(stages.map(s => s.key)).toEqual(keys);
-    expect(stages[0].children.filter((c:{detail?:string}) => c.detail?.includes('Wind Strikes'))
-        .map((c:{detail:string}) => c.detail)).toEqual([17,23,34,73].map(n => '≈' + n + ' Wind Strikes'));
-    expect(stages[1]).toMatchObject({percent:'50.0%',children:[
+    expect(stages.map(s => s.key)).toEqual(['quest:rune-mysteries',...keys]);
+    expect(stages[2]).toMatchObject({percent:'50.0%',children:[
         {title:'Death Plateau',image:'Quests',percent:'100%'},
+        {title:'Agility 15',percent:'100%'},
         {title:'Troll Stronghold',image:'Quests',status:'Planned'}]});
-    expect(stages[2].children[0].max).toBe(322);
-    expect(stages[3].max).toBe(704);
-    expect(stages[4].children.at(-1).detail).toBe('≈704 casts');
-    for (const items of [[],[{id:558,count:3},{id:556,count:5}]]) {
-        const late = forecast(model(46,36), {items});
-        expect(late.map(s => s.key)).toEqual(keys);
-        expect(late[0].percent).toBe('100%');
-    }
-    const mining = forecast(model(),{items:[...bank.items,{id:556,count:200}]});
-    expect(mining[0].children).toContainEqual(expect.objectContaining({title:'Mine rune essence'}));
-    expect(mining.map(s => s.key)).toEqual(keys);
-});
-
-test('journal and level evidence survive missing stock and inserted work', () => {
     const data = model(46,36);
-    data.observed.levels.Agility = 10;
-    expect(forecast(data)[1].children[1].title).toBe('Agility 15');
     data.observed.quests[191] = 'complete';
-    for (const stages of [forecast(data),magicStages(data, null, pack, pack, rules),
-        magicStages(data, bank, {availability:'stale',items:[]},pack,rules),
-        magicStages(data,bank,pack,null,rules),
-        forecast({...data,plan:{...data.plan,work:{inserted:true}}} as typeof data)]) {
-        expect(stages[0].percent).toBe('100%');
-        expect(stages[1].percent).toBe('100%');
-        expect(stages.map(s => s.key)).toEqual(keys);
+    for (const input of [reading,{rules},{...reading,pack:{availability:'stale',items:[]}},
+        {...reading,gear:null},{...reading,bank:{items:[{id:563,count:999}]}}]) {
+        const rows = planMilestones(data,input);
+        expect(rows.map(s => s.key)).toEqual(['quest:rune-mysteries',...keys]);
+        expect(rows.slice(0,3).map(s => s.percent)).toEqual(['100%','100%','100%']);
     }
-    expect(forecast(data)[1].children.at(-1).title).toBe('Reclaim Law talisman');
     data.observed.quests[191] = '';
-    expect(forecast(data)[1].detail).toBe('No reading');
-    expect(magicStages(data,null,pack,pack,rules)[3].detail).toBe('No reading');
+    expect(forecast(data)[2].detail).toBe('No reading');
 });
 
-test('forecast respects server rate, membership and short goals', () => {
+test('short and non-member routes only present authored targets', () => {
     expect(forecast(model(45,20,46)).at(-1).title).toBe('Train Magic to 46');
-    const nonMember = magicStages(model(),bank,pack,pack,{members:false,rate:50});
-    expect(nonMember.map(s => s.key)).toEqual(['strike']);
-    expect(nonMember[0].children).toContainEqual(expect.objectContaining({detail:'≈9 Wind Strikes'}));
-});
-
-test('staff costs and banked runes stay under the supported goal', () => {
-    const data = model(45,54);
-    const wearing = {...pack,items:[{id:1381,count:1}]};
-    const spells = magicStages(data,{items:[{id:563,count:704}]},pack,wearing,rules);
-    expect(spells[3].percent).toBe('100%');
-    expect(spells[4].children[1].status).toBe('Equipped');
-    const buy = forecast(data,{items:[...bank.items,{id:1458,count:1}]});
-    expect(buy[3].children[0].max).toBe(1500);
+    expect(planMilestones(model(),{rules:{members:false,rate:50}}).map(s => s.key)).toEqual(['active-0']);
 });
 
 test('saved steps use verified bank progress and the real finishing skill', () => {
@@ -93,15 +61,15 @@ test('shared catalog and custom prerequisites move once, preserving saved and qu
     const second = {task:'troll-stronghold',requirements:[quest],finish:{type:'complete'}};
     const data = {catalog:planCatalog,plan:{steps:[first,second],index:0,status:'running',
         work:{task:quest.task,inserted:true}},observed:{levels:{Agility:10}}};
-    const rows = planMilestones(data,[],() => 'Herblore 30');
+    const rows = planMilestones(data,{},() => 'Herblore 30');
     expect(rows.map(r => r.key)).toEqual(['quest:druidic-ritual','level:Agility:15','active-0']);
     expect(rows[0]).toMatchObject({state:'Running',children:[{title:'Druidic Ritual',status:'Running'}]});
     expect(rows[1]).toMatchObject({state:'Planned',percent:'66.7%'});
-    expect(rows[2].children.map((c:{title:string}) => c.title)).toEqual(['Finish condition']);
+    expect(rows[2].lines[0].label).toContain('Herblore');
     const queued = queueChildren(data,second,planCatalog.find(m => m.id === second.task),[]);
-    expect(queued.map(c => c.title)).toEqual(['Death Plateau','Troll Stronghold']);
+    expect(queued.map(c => c.title)).toEqual(['Death Plateau']);
     const history = {0:{rows:[{title:'Druidic Ritual'},{title:'Agility 15'}]}};
-    const restored = planMilestones({catalog:planCatalog,plan:{steps:[first,second],index:1,history}},[],() => 'Herblore 30');
+    const restored = planMilestones({catalog:planCatalog,plan:{steps:[first,second],index:1,history}},{},() => 'Herblore 30');
     expect(restored.map(r => r.percent)).toEqual(['100%','100%','100%',undefined]);
     expect(restored[2].children.map((c:{title:string}) => c.title)).toEqual(['Herblore 30']);
     expect(restored[3].children.map((c:{title:string}) => c.title)).toEqual(['Death Plateau']);
@@ -111,16 +79,32 @@ test('shared catalog and custom prerequisites move once, preserving saved and qu
 test('a shared unlock needs evidence, and an earlier authored quest already has its own row', () => {
     const base = model();
     const data = {...base, observed:{}};
-    const stages = magicStages(data,null,null,null,rules);
-    const rows = planMilestones(data,stages,() => '');
+
+    const rows = planMilestones(data,{rules},() => '');
     expect(rows[0]).toMatchObject({state:'Planned',detail:'No reading'});
     expect(rows[0].percent).toBeUndefined();
     expect(sharedPrerequisites(model(10,5,45),rules).size).toBe(0);
     expect(sharedPrerequisites(base,{...rules,members:false}).size).toBe(0);
     const quest = {task:'rune-mysteries',finish:{type:'complete'}};
     const plan = {steps:[quest,...base.plan.steps],index:1,status:'running'};
-    const scheduled = planMilestones({...base,plan},forecast(base),() => 'Quest complete');
-    expect(scheduled.map(s => s.key)).toEqual(['done-0',...keys]);
+    const scheduled = planMilestones({...base,plan},reading,() => 'Quest complete');
+    expect(scheduled.map(s => s.key)).toEqual(['done-0',...keys.slice(0,-1),'active-1']);
     expect(scheduled[0]).toMatchObject({title:'Rune Mysteries',percent:'100%'});
     expect(scheduled[1].children.some((c:{title:string}) => c.title === 'Rune Mysteries')).toBe(false);
+});
+
+test('A Vagrant retains quest progress when a later bank attempt blocks the parent', () => {
+    const base = model(46,36);
+    const history = {0:{rows:[
+        {title:'Craft Mind runes',image:558},{title:'Craft Air runes',image:556},
+        {title:'Rune Mysteries',image:'Quests'},{title:'Magic 45',image:'Magic'},
+        {task:'death-plateau',title:'Death Plateau',image:'Quests'},
+        {task:'troll-stronghold',title:'Troll Stronghold',image:'Quests',state:'In progress'},
+    ]}};
+    const plan = {...base.plan,history,status:'blocked',work:{task:'train-magic',inserted:false}};
+    const rows = planMilestones({...base,plan,observed:{}},{rules});
+    expect(rows.slice(0,3).map(r => r.percent)).toEqual(['100%','100%','50.0%']);
+    expect(rows[2]).toMatchObject({state:'In progress'});
+    expect(rows[2].children.at(-1)).toMatchObject({title:'Troll Stronghold',status:'In progress'});
+    expect(rows.at(-1).state).toBe('Blocked');
 });

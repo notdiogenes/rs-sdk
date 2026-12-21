@@ -6,7 +6,7 @@ import { dashboardAudit } from './dashboard-audit';
 import { createPlanManager, type Plan } from './dashboard-plan-runner';
 import { collectEvents, historyFor, observeMilestones } from './dashboard-milestones';
 import { parseSteps } from './dashboard-plan';
-import { magicStages, planMilestones } from './dashboard-plan-stages';
+import { activeAction, planMilestones } from './dashboard-plan-stages';
 import { planCatalog } from './dashboard-task-catalog';
 import type { BotWorldState } from '../sdk/types';
 
@@ -44,15 +44,13 @@ test('A Vagrant retains verified batches after consumption, refresh, audit evict
                     quests:{7335:'complete'},
                     levels:{Magic:46,Runecraft:36},experience:{Magic:25237,Runecraft:12437},
                 }};
-                const stages = planMilestones(data, magicStages(data,stock,stock,stock,rules), () => '');
-                expect(stages.map(s => s.key)).toEqual(['quest:rune-mysteries','strike','law-quests','runecraft','laws','camelot']);
+                const stages = planMilestones(data, {bank:stock,pack:stock,gear:stock,rules}, () => '');
+                expect(stages.map(s => s.key)).toEqual(['quest:rune-mysteries','strike','law-quests','runecraft','active-0']);
                 expect(stages[0]).toMatchObject({title:'Unlock rune essence mining',state:'Completed',percent:'100%',
                     children:[{title:'Rune Mysteries',state:'Completed',percent:'100%'}]});
                 expect(stages[1]).toMatchObject({title:'Train Magic to 45',percent:'100%'});
-                expect(stages[1].children).toMatchObject([
-                    {title:'Craft Mind runes',label:'51 crafted',percent:'100%'},
-                    {title:'Craft Air runes',label:'56 crafted',percent:'100%'},
-                ]);
+                expect(JSON.stringify(refreshed.history)).toContain('Craft Mind runes');
+                expect(JSON.stringify(stages)).not.toContain('crafted');
                 expect(stages.flatMap(s => s.children).filter(c => c.title === 'Rune Mysteries')).toHaveLength(1);
             }
             manager.close();
@@ -71,7 +69,7 @@ test('completed steps stay at 100% across the activity catalog, including the la
     for (const meta of planCatalog) {
         const step = {task:meta.id,finish:{type:'complete'}};
         const plan = {status:'complete',steps:[step],index:1};
-        const rows = planMilestones({catalog:planCatalog,plan},[],() => 'Verified finish');
+        const rows = planMilestones({catalog:planCatalog,plan},{},() => 'Verified finish');
         expect(rows[0]).toMatchObject({title:meta.label,percent:'100%',state:'Completed'});
     }
 });
@@ -100,14 +98,14 @@ test('a prior verified bank goal survives a new cycle, stock depletion and a blo
     const step = {task:'fish-sharks-guild-cook',finish:{type:'bank-stock',quantity:2000}};
     const plan = {status:'blocked',steps:[step],index:0,repeat:{type:'forever'},cycles:1,
         history:{0:{rows:[],completions:1,finish:{finish:step.finish,observed:2011}}}};
-    const rows = planMilestones({catalog:planCatalog,plan},[],() => 'Bank sharks');
+    const rows = planMilestones({catalog:planCatalog,plan},{},() => 'Bank sharks');
     expect(rows[0]).toMatchObject({state:'Completed',percent:'100%'});
     expect(rows[0].children[0].title).toBe('2,011 banked at completion');
     expect(rows[1]).toMatchObject({state:'Blocked'});
     expect(rows[1].percent).toBeUndefined();
 });
 
-test('A Vagrant upgrades the interrupted quest, keeps Bread through two restarts and honors journal completion', () => {
+test('A Vagrant upgrades the interrupted quest, keeps journal proof through two restarts and honors journal completion', () => {
     const dir = mkdtempSync(join(process.cwd(), '.nested-test-'));
     try {
         let clock = Date.now();
@@ -120,6 +118,8 @@ test('A Vagrant upgrades the interrupted quest, keeps Bread through two restarts
             audit.append(run,{kind:'decision',name:'requirement-source',goal,need:goal,path:[{need:goal}]});
         audit.append(run,{kind:'milestone',name:'requirement-source-outcome',goal,need:goal,remaining:0});
         audit.append(run,{kind:'milestone',name:'requirement-satisfied',goal});
+        audit.append(run,{kind:'check',name:'quest-journal-read',component:8438,status:'in-progress',
+            outcome:'complete',tail:'I gave Tenzing the ten loaves'});
         const end = audit.history.events(run,0).at(-1)!;
         audit.finish(run,1,false);
         const resumed = audit.begin(bot,'train-magic',null,null,[]);
@@ -145,13 +145,15 @@ test('A Vagrant upgrades the interrupted quest, keeps Bread through two restarts
             for (let j=0;j<2;j++) {
                 const saved = manager.get(bot)!;
                 const data = {catalog:planCatalog,plan:saved,observed:i ? {} : {quests:{8438:'in-progress',191:'not-started'}}};
-                const rows = planMilestones(data,magicStages(data,stock,stock,stock,rules),() => '');
+                const rows = planMilestones(data,{bank:stock,pack:stock,gear:stock,rules},() => '');
                 const law = rows.find(row => row.key === 'law-quests')!;
                 expect(law.state).toBe(i===3 ? 'Planned' : 'Blocked');
-                expect(law.children).toHaveLength(2);
+                expect(law.children).toHaveLength(3);
                 expect(law.children[0]).toMatchObject({title:'Death Plateau',...(i===3 ? {percent:'100%'} : {status:'Blocked'}),
-                    children:[{title:goal,percent:'100%'}]});
-                expect(law.children[1]).toMatchObject({title:'Troll Stronghold',status:i ? 'No reading' : 'Planned'});
+                    children:expect.arrayContaining([expect.objectContaining({title:'Deliver Tenzing’s supplies',percent:'100%'})])});
+                expect(JSON.stringify(saved.history)).toContain(goal);
+                expect(JSON.stringify(rows)).not.toContain(goal);
+                expect(law.children[2]).toMatchObject({title:'Troll Stronghold',status:i ? 'No reading' : 'Planned'});
                 expect(rows[1].percent).toBe('100%');
             }
             const saved = manager.get(bot)!;
@@ -179,23 +181,23 @@ test('shared quests keep recursive supply paths, retry safely and retain proof a
     h.cursor = {run:'provider',id:0};
     const feed = (event:object) => collectEvents(h,{previous:()=>undefined,events:(_,id) =>
         [{id:id+1,at:id+1,data:JSON.stringify({kind:'decision',...event})}]});
-    const rows = () => planMilestones(data,[],() => '');
+    const rows = () => planMilestones(data,{},() => '');
     feed({name:'production-prerequisite',work:{task:quest.task}});
     const source = {name:'requirement-source',goal:'1 × Meat',path:[{need:'1 × Meat'},{need:'3 × Coins'}]};
     feed(source);
     feed(source);
     for (const state of ['Running','Paused','Blocked']) {
         data.plan.status = state.toLowerCase();
-        expect(rows()[0]).toMatchObject({state,children:[{title:'Druidic Ritual',status:state,
-            children:[{title:source.goal,status:state,children:[{title:'3 × Coins',status:state}]}]}]});
+        expect(rows()[0]).toMatchObject({state,children:[{title:'Druidic Ritual',status:state}]});
+        expect(activeAction(h)).toBe('3 × Coins');
+        expect(JSON.stringify(rows())).not.toContain('Meat');
     }
     data.plan.status = 'running';
     feed({kind:'milestone',name:'requirement-source-outcome',need:'3 × Coins',goal:source.goal,remaining:0});
     feed({kind:'milestone',name:'requirement-satisfied',goal:source.goal});
-    expect(rows()[0].children[0]).toMatchObject({status:'Running',children:[
-        {title:source.goal,percent:'100%',children:[{title:'3 × Coins',percent:'100%'}]}]});
+    expect(rows()[0].children[0]).toMatchObject({status:'Running',children:[]});
     feed({kind:'milestone',name:'production-prerequisite-confirmed',task:quest.task});
-    expect(rows()[0]).toMatchObject({percent:'100%',children:[{percent:'100%',children:[{percent:'100%'}]}]});
+    expect(rows()[0]).toMatchObject({percent:'100%',children:[{percent:'100%',children:[{percent:'100%'},{percent:'100%'}]}]});
     expect(JSON.stringify(rows())).not.toContain('No longer required');
 });
 
@@ -206,9 +208,9 @@ test('only confirmed planner access or a zero Law deficit waives quests, never a
         quests:{8438:'in-progress',191:'not-started'}};
     const data = {catalog:planCatalog,plan,observed};
     const full = {items:[{id:563,count:1000}]};
-    expect(magicStages(data,full,stock,stock,rules)[1].state).toBe('No longer required');
-    expect(magicStages(data,null,stock,stock,rules)[1].state).toBe('Planned');
+    expect(planMilestones(data,{bank:full,pack:stock,gear:stock,rules})[2].state).toBe('No longer required');
+    expect(planMilestones(data,{bank:null,pack:stock,gear:stock,rules})[2].state).toBe('In progress');
     const history = {0:{rows:[{title:'Death Plateau',state:'Running',image:'Quests',parent:'law-quests'}]}};
     const busy = {...data,plan:{...plan,history,status:'blocked'}};
-    expect(planMilestones(busy,magicStages(busy,full,stock,stock,rules),() => '')[2].state).toBe('Blocked');
+    expect(planMilestones(busy,{bank:full,pack:stock,gear:stock,rules},() => '')[2].state).toBe('Blocked');
 });

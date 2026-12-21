@@ -1,3 +1,4 @@
+import { journalEvidence, journals, type QuestEvidence } from './quest-progress';
 import { Database } from 'bun:sqlite';
 import { join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
@@ -125,7 +126,42 @@ export function dashboardAudit(directory: string, clock = Date.now) {
         SELECT id FROM audit_runs r WHERE bot = ? AND started_at <= ? AND (ended_at IS NULL OR ended_at >= ?)
         AND EXISTS (SELECT 1 FROM audit_events e WHERE e.run_id = r.id AND e.at = ?)
         ORDER BY started_at DESC LIMIT 1`);
+    // Independent of transient audit retention, plan edits and individual launches.
+    db.exec(`CREATE TABLE IF NOT EXISTS quest_evidence (
+        bot TEXT NOT NULL COLLATE NOCASE, component INTEGER NOT NULL, marker TEXT NOT NULL,
+        PRIMARY KEY(bot,component,marker))`);
+    const addEvidence = db.query(`INSERT OR IGNORE INTO quest_evidence
+        SELECT bot, ?, ? FROM audit_runs WHERE id = ?`);
+    const readEvidence = db.query<{component:number;marker:string},[string]>(
+        'SELECT component,marker FROM quest_evidence WHERE bot = ? ORDER BY component,marker');
+    function recordJournal(run:string, event:AuditEvent) {
+        const id = event.component;
+        if (event.kind !== 'check' || event.outcome !== 'complete' || event.truncated ||
+            typeof id !== 'number' || !journals[id] || event.status === 'not-started') return;
+        if (event.status === 'in-progress' || event.status === 'complete') addEvidence.run(id,'started',run);
+        if (event.status === 'complete') addEvidence.run(id,'complete',run);
+        if (event.name !== 'quest-journal-read') return;
+        const matches = Array.isArray(event.checkpoints) ? event.checkpoints :
+            typeof event.tail === 'string' ? journalEvidence(id, event.tail) : [];
+        for (const [key] of journals[id].markers) if (matches.includes(key)) addEvidence.run(id,key,run);
+    }
+    const journalNames = new Set(['quest-journal-available','quest-journal-read','quest-journal-complete']);
+    // Older releases saved the last 400 characters of a successful read. Replay only
+    // the available text. A missed transition is unknown, never a completed prefix.
+    db.transaction(() => {
+        db.exec('CREATE TABLE IF NOT EXISTS quest_evidence_import (version INTEGER PRIMARY KEY)');
+        if (!db.query('INSERT OR IGNORE INTO quest_evidence_import VALUES (1)').run().changes) return;
+        const prior = db.query<{run_id:string;data:string},[]>(`SELECT run_id,data FROM audit_events
+            WHERE kind='check' AND name IN ('quest-journal-available','quest-journal-read','quest-journal-complete')
+            AND json_valid(data)`);
+        for (const event of prior.all()) recordJournal(event.run_id,JSON.parse(event.data));
+    })();
     const history = {
+        quests(bot:string) {
+            const result:QuestEvidence = {};
+            for (const {component,marker} of readEvidence.all(bot)) (result[component] ??= []).push(marker);
+            return result;
+        },
         runAt: (bot:string, at:number) => runAt.get(bot,at,at,at)?.id,
         previous: (bot:string, task:string) => interrupted.find(r =>
             r.bot.toLowerCase() === bot.toLowerCase() && r.task === task)?.id,
@@ -191,6 +227,7 @@ export function dashboardAudit(directory: string, clock = Date.now) {
                 run.phase, run.pendingCheck ?? data.name, site.find(frame => frame.startsWith('control/tasks/') && !frame.includes('/shared.ts:')) ?? site[0] ?? null,
                 described, id, data.name);
         }
+        if (journalNames.has(data.name)) recordJournal(id,data);
         insert.run(id, now, run.phase, data.kind, data.name, encode(data, run.secrets));
         if (isSetback || data.kind === 'milestone') {
             const evidence = isSetback ? JSON.stringify(setbackContext.all(id, run.phase).reverse()

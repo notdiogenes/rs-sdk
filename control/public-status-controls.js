@@ -1,4 +1,4 @@
-import { activeAction, sharedPrerequisites, planMilestones, magicStages, magicTarget, queueChildren } from './dashboard-plan-stages';
+import { activeAction, sharedPrerequisites, planMilestones, queueChildren } from './dashboard-plan-stages';
 import { createPlanReadings } from './dashboard-plan-readings';
 import { cycleLabel, progressLines } from './dashboard-progress';
 import { fleetSkillIcon, fleetActionIcon } from './dashboard-fleet-icons';
@@ -344,7 +344,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         return glyph;
     }
 
-    function stageChild(child) {
+    function stageChild(child,view,path) {
         const li = node('li', '', 'child-row');
         const body = node('span', '', 'child-title');
         body.append(node('strong', child.title));
@@ -361,9 +361,19 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (child.children?.length) {
             const list = node('ul', '', 'breakdown');
             list.setAttribute('aria-label', child.title);
-            for (const item of child.children) list.append(stageChild(item));
+            for (const item of child.children) list.append(stageChild(item,view,path + '/' + (item.key || item.title)));
             li.classList.add('has-children');
-            li.append(list);
+            if (child.children.length > 2) {
+                const details = node('details', '', 'child-details');
+                details.open = view.open.has(path);
+                details.append(node('summary', child.children.length + ' milestones'),list);
+                details.ontoggle = () => {
+                    if (!details.isConnected) return;
+                    if (details.open) view.open.add(path);
+                    else view.open.delete(path);
+                };
+                li.append(details);
+            } else li.append(list);
         }
         return li;
     }
@@ -374,12 +384,13 @@ import { createLocationResolver } from '../sdk/location-resolver';
     function renderQueue(content, name, plan, stages, queued) {
         const key = JSON.stringify([plan.revision, plan.index]);
         const saved = queueViews.get(name);
-        const view = saved?.key === key ? saved : { key, all:false };
+        const view = saved?.key === key ? saved : { key, all:false, open:new Set() };
         queueViews.set(name, view);
         let expanded;
         const entries = [];
         function append(entry, group, index) {
-            const row = planButton('', () => {
+            const leaf = !entry.children.length && !entry.edit;
+            const row = leaf ? node('div') : planButton('', () => {
                 const wasOpen = expanded === entry;
                 expanded?.toggle(false);
                 if (!wasOpen) entry.toggle(true);
@@ -393,7 +404,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 details.append(state);
             }
             if (entry.lines || entry.label || entry.detail)
-                showGoals(details, entry.lines || [entry.label ? entry : { label:entry.detail }]);
+                showGoals(details, entry.lines?.map(({milestones,...line}) => line) || [entry.label ? entry : { label:entry.detail }]);
             const arrow = node('span', '›');
             arrow.setAttribute('aria-hidden', 'true');
             row.append(entry.meta ? stepIcon(entry.meta, true) : stageIcon(entry.image), details, arrow);
@@ -403,16 +414,20 @@ import { createLocationResolver } from '../sdk/location-resolver';
             row.setAttribute('aria-controls', list.id);
             list.hidden = true;
             row.setAttribute('aria-expanded', 'false');
+            if (leaf) {
+                arrow.textContent = '';
+                row.removeAttribute('aria-controls');
+                row.removeAttribute('aria-expanded');
+                row.classList.add('leaf');
+            }
             entry.toggle = open => {
                 expanded = open ? entry : undefined;
                 view.expanded = open ? entry.key : undefined;
                 row.setAttribute('aria-expanded', String(open));
                 list.hidden = !open;
                 if (open && !list.childElementCount) {
-                    for (const child of entry.children) list.append(stageChild(child));
-                    if (!entry.children.length)
-                        list.append(stageChild({title:entry.label || entry.title, image:entry.image,
-                            detail:entry.detail || entry.state}));
+                    for (const child of entry.children)
+                        list.append(stageChild(child,view,entry.key + '/' + (child.key || child.title)));
                     if (entry.edit) {
                         const edit = planButton('Edit finish', entry.edit, entry.editLabel);
                         edit.className = 'queue-edit';
@@ -428,7 +443,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 row.hidden = !view.all;
             }
             content.append(row, list);
-            if (!row.hidden && view.expanded === entry.key) entry.toggle(true);
+            if (!leaf && !row.hidden && view.expanded === entry.key) entry.toggle(true);
         }
         if (stages.length) {
             const label = node('b', 'Goal progression', 'queue-label');
@@ -512,12 +527,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     else content.append(assign);
                     open.hidden = !p;
                 }
-                const magic = magicTarget(upcoming[0]);
-                const { bank, pack, gear } = reading;
+                const { bank } = reading;
                 const rules = JSON.parse(controlsScript.dataset.magicRules);
                 const shared = sharedPrerequisites(data, rules);
-                const stages = planMilestones(data, magic ?
-                    magicStages(data, bank, pack, gear, rules) : [], conditionLabel, shared);
+                const stages = planMilestones(data, {...reading,rules}, conditionLabel, shared);
                 const queued = [];
                 for (const [i, step] of upcoming.entries()) {
                     const meta = catalog.get(step.task);
@@ -534,15 +547,18 @@ import { createLocationResolver } from '../sdk/location-resolver';
                         const reason = p.message || p.evidenceWait || card.querySelector('.reason')?.textContent;
                         const current = node('div', '', 'plan-action');
                         const live = last?.querySelector('strong')?.textContent;
-                        const now = p.status === 'running' && !reason && (action || child ||
-                            last?.querySelector('span')?.textContent === 'Current activity' && live);
+                        const now = p.status === 'running' && !reason && (last?.querySelector('span')?.textContent === 'Current activity' && live ||
+                            action || child);
                         current.append(node('b', now ? 'Now' : reason ? 'Status' : p.status === 'running' && live ?
                             'Last activity' : 'Status'), node('span', now || reason ||
                             (p.status === 'running' ? live || 'Running' : p.status === 'paused' ? 'Paused' : 'Blocked')));
                         if (p.work?.reason || child || action)
                             current.append(node('small', [p.work?.reason, 'For ' + label].filter(Boolean).join(' · ')));
                         content.append(current);
-                        showGoals(content, progressLines(data, p.index, bank, conditionLabel));
+                        // Show each reading once, in the corresponding progression row.
+                        // Keep the target visible above the fold when a provider is active.
+                        const target = stages.find(s => s.key === 'active-' + p.index);
+                        if (target?.state === 'Planned' && stages.indexOf(target) >= 3) showGoals(content,target.lines);
                         const cycle = cycleLabel(data);
                         if (cycle) content.append(node('small', cycle, 'step-cycle'));
                         continue;
@@ -550,7 +566,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     const lines = progressLines(data, p.index + i, bank, conditionLabel);
                     queued.push({
                         key:'step-' + focus.index, title:label, meta, lines, state:'Planned',
-                        children:queueChildren(data, step, meta, lines, shared),
+                        children:queueChildren(data, step, meta, lines, shared, rules),
                         editLabel:'Edit step ' + (focus.index + 1) + ' · ' + label,
                         edit:() => openPlan(name, undefined, {...focus, finishOnly:true}),
                     });

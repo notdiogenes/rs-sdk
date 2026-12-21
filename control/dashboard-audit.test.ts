@@ -676,7 +676,7 @@ test('reloads a committed Fleet Desk presentation while the same audit writer ke
     try {
         for (const file of [
             'dashboard-presentation-entry.ts', 'dashboard-fleet-page.ts', 'dashboard-fleet-icons.ts', 'dashboard-fleet.css',
-            'dashboard-plan-stages.js', 'dashboard-plan-readings.js', 'dashboard-progress.js',
+            'quest-progress.ts', 'progression-spec.ts', 'dashboard-plan-stages.js', 'dashboard-plan-readings.js', 'dashboard-progress.js',
             'dashboard-item-desk.js', 'dashboard-item-art.js', 'dashboard-transfers.js', 'dashboard-item-orders.js', 'dashboard-item-style.js',
             'public-status-controls.js', 'dashboard-fleet-stats.ts', 'dashboard-quests.ts', 'dashboard-task-catalog.ts', 'mining-routes.ts',
             'dashboard-audit-report.ts', 'dashboard-audit-insights-report.ts', 'dashboard-audit-schema.ts', 'bank-locations.ts',

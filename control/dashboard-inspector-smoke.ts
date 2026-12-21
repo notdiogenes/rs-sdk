@@ -56,9 +56,9 @@ window.fetch = async (url, options) => {
     if (view === 'plan' || view === 'bank') reads.push(view + ':' + query.get('bot'));
     if (view === 'plan' && query.get('bot') === 'Scout 1' && window.magicFixture) {
         return Response.json({...replies.plan, observed:{
-            levels:{Magic:18,Runecraft:20,Agility:15},experience:{Magic:2762,Runecraft:3105},
+            levels:{Magic:46,Runecraft:20,Agility:15},experience:{Magic:25237,Runecraft:3105},
             quests:{7335:'complete',8438:'in-progress',191:'not-started'}},
-            plan:{status:'blocked',revision:'magic',index:0,history:{0:{rows:[
+            plan:{status:'blocked',revision:'magic',questEvidence:{8438:['started','delivery','map']},index:0,history:{0:{rows:[
                 {title:'Craft Mind runes',image:558,count:51,unit:'crafted'},
                 {title:'Death Plateau',image:'Quests',task:'death-plateau',state:'Running',parent:'law-quests',
                     children:[{title:'10 × Bread',image:'inventory'}]},
@@ -196,9 +196,9 @@ const checks = `
         check(row.parentElement.textContent.includes(label), 'Roster ' + label);
         find('[data-select-bot="' + name + '"]').click();
         const group = '.inspected[data-name="' + name + '"] ';
-        const line = await wait(group + '.step-goal');
+        const line = await wait(group + '.plan-next[data-milestone=Running] .step-goal');
         check(line.parentElement.textContent.includes(label), 'Card ' + label);
-        if (!i) check(line.parentElement.textContent.includes('Cycle 5') &&
+        if (!i) check(find(group + '.step-cycle').textContent.includes('Cycle 5') &&
             line.querySelector('b').textContent==='54.1%' && row.querySelector('b').textContent==='54.1%', 'Supply cycle');
         if (i===1) check(line.parentElement.querySelectorAll('progress').length===3, 'Three skill bars');
         check(document.body.scrollWidth<=innerWidth, 'Progress overflow ' + name);
@@ -219,21 +219,24 @@ const checks = `
     check(law?.querySelector('progress').value === 0 && law.textContent.includes('Blocked'), 'Law progress');
     law.click();
     const children = law.nextElementSibling;
-    check(!children.hidden && children.querySelectorAll(':scope > .child-row').length === 2 &&
-        children.querySelector('ul[aria-label="Death Plateau"] .child-row')?.textContent.includes('10 × BreadCompleted100%') &&
+    check(!children.hidden && children.querySelectorAll(':scope > .child-row').length === 3 &&
+        children.querySelector('ul[aria-label="Death Plateau"]')?.textContent.includes('Receive the secret route mapCompleted100%') &&
+        !children.textContent.includes('Bread') &&
         children.textContent.includes('Death PlateauBlocked') && children.textContent.includes('Troll StrongholdPlanned'),
         'Named nested quests');
     check(!children.querySelector('button') && !find('#plan-dialog[open]'), 'Forecast is read only');
-    check(document.body.scrollWidth<=innerWidth, 'Nested queue overflow');
+    const checkpoint = children.querySelector('.child-details');
+    check(checkpoint && !checkpoint.open, 'Collapse longer milestone lists');
+    checkpoint.querySelector('summary').click();
+    check(checkpoint.open && document.body.scrollWidth<=innerWidth, 'Nested queue overflow');
     more.click();
     check(rows().length > 4, 'Full forecast');
     rows()[0].click();
     check(children.hidden && rows()[0].getAttribute('aria-expanded') === 'true', 'One disclosure at a time');
     check(rows()[0].textContent.includes('Unlock rune essence miningCompleted100%') &&
         rows()[0].nextElementSibling.textContent.includes('Rune MysteriesCompleted100%'), 'Shared mining unlock');
-    rows()[1].click();
-    const strike = rows()[1].nextElementSibling.textContent;
-    check(strike.includes('51 crafted100%') && !strike.includes('Rune Mysteries'), 'Retained crafting evidence');
+    const strike = rows()[1].textContent;
+    check(!strike.includes('51 crafted100%') && !strike.includes('Rune Mysteries'), 'No incidental crafting');
     more.click();
     rows().at(-1).click();
     check(rows().at(-1).nextElementSibling.querySelector('.queue-edit').title.includes('Edit step 2'), 'Saved step index');
