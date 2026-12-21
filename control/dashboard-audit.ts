@@ -118,10 +118,15 @@ export function dashboardAudit(directory: string, clock = Date.now) {
         ORDER BY started_at DESC`).all();
     const timeline = db.query<{ id:number; at:number; data:string }, [string,number]>(`
         SELECT id, at, data FROM audit_events WHERE run_id = ? AND id > ?
-        AND name IN ('production-prerequisite','air-staff-purchased','camelot-demand','wind-strike-demand','requirement-source','strike-rune-source','runecraft-batch-confirmed','requirement-satisfied',
+        AND name IN ('production-prerequisite','air-staff-purchased','camelot-demand','wind-strike-demand','requirement-source','strike-rune-source','runecraft-batch-confirmed','requirement-satisfied','requirement-source-outcome',
             'mining-product-confirmed','cooking-batch-completed','quest-ground-item-picked','dragon-slayer-maze-door-passed',
             'heroes-accepted','production-prerequisite-confirmed') ORDER BY id`);
+    const runAt = db.query<{id:string},[string,number,number,number]>(`
+        SELECT id FROM audit_runs r WHERE bot = ? AND started_at <= ? AND (ended_at IS NULL OR ended_at >= ?)
+        AND EXISTS (SELECT 1 FROM audit_events e WHERE e.run_id = r.id AND e.at = ?)
+        ORDER BY started_at DESC LIMIT 1`);
     const history = {
+        runAt: (bot:string, at:number) => runAt.get(bot,at,at,at)?.id,
         previous: (bot:string, task:string) => interrupted.find(r =>
             r.bot.toLowerCase() === bot.toLowerCase() && r.task === task)?.id,
         events: (run:string, after:number) => timeline.all(run, after),

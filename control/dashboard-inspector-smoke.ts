@@ -57,8 +57,12 @@ window.fetch = async (url, options) => {
     if (view === 'plan' && query.get('bot') === 'Scout 1' && window.magicFixture) {
         return Response.json({...replies.plan, observed:{
             levels:{Magic:18,Runecraft:20,Agility:15},experience:{Magic:2762,Runecraft:3105},
-            quests:{7335:'complete',8438:'complete',191:'not-started'}},
-            plan:{status:'running',revision:'magic',index:0,history:{0:{rows:[{title:'Craft Mind runes',image:558,count:51,unit:'crafted'}]}},steps:[
+            quests:{7335:'complete',8438:'in-progress',191:'not-started'}},
+            plan:{status:'blocked',revision:'magic',index:0,history:{0:{rows:[
+                {title:'Craft Mind runes',image:558,count:51,unit:'crafted'},
+                {title:'Death Plateau',image:'Quests',task:'death-plateau',state:'Running',parent:'law-quests',
+                    children:[{title:'10 × Bread',image:'inventory'}]},
+            ]}},steps:[
                 {task:'train-magic',finish:{type:'level',skill:'Magic',level:99},requirements:[]},
                 replies.plan.plan.steps[1]
             ]}});
@@ -212,11 +216,12 @@ const checks = `
     const rows = () => [...document.querySelectorAll(magic + '.plan-next:not([hidden])')];
     check(rows().length === 4, 'Three forecasts plus the saved step');
     const law = rows().find(row => row.textContent.includes('Unlock Law runes'));
-    check(law?.querySelector('progress').value === 1 && law.textContent.includes('50.0%'), 'Law progress');
+    check(law?.querySelector('progress').value === 0 && law.textContent.includes('Blocked'), 'Law progress');
     law.click();
     const children = law.nextElementSibling;
-    check(!children.hidden && children.querySelectorAll('.step-icon svg').length === 2 &&
-        children.textContent.includes('Death PlateauCompleted100%') && children.textContent.includes('Troll StrongholdPlanned'),
+    check(!children.hidden && children.querySelectorAll(':scope > .child-row').length === 2 &&
+        children.querySelector('ul[aria-label="Death Plateau"] .child-row')?.textContent.includes('10 × BreadCompleted100%') &&
+        children.textContent.includes('Death PlateauBlocked') && children.textContent.includes('Troll StrongholdPlanned'),
         'Named nested quests');
     check(!children.querySelector('button') && !find('#plan-dialog[open]'), 'Forecast is read only');
     check(document.body.scrollWidth<=innerWidth, 'Nested queue overflow');

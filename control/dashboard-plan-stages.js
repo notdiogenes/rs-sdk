@@ -83,12 +83,26 @@ export function completed(title, image, label = 'Completed') {
     return { title, image, label, value:1, max:1, percent:'100%', state:'Completed' };
 }
 
-export function historyChildren(history, status) {
-    return (history?.rows || []).map(row => {
-        if (row.state) return { title:row.title, image:row.image, parent:row.parent,
-            status:row.state === 'Running' && status !== 'running' ? ({paused:'Paused',blocked:'Blocked'}[status] || 'No longer required') : row.state };
-        return { ...completed(row.title, row.image, row.count ? fmt(row.count) + ' ' + row.unit : 'Completed'), parent:row.parent };
-    });
+export function activeAction(history) {
+    const row = history?.rows?.find(item => item.state === 'Running');
+    return row && (activeAction({rows:row.children}) || row.title);
+}
+
+export function historyChildren(history, status, data) {
+    const active = ({running:'Running',paused:'Paused',blocked:'Blocked'})[status];
+    const render = row => {
+        const meta = data?.catalog.find(m => m.journal && (row.task ? m.id === row.task : m.label === row.title));
+        const journal = meta && questRow(data, meta.id).status;
+        const details = row.children?.length ? {children:row.children.map(render)} : {};
+        const saved = {parent:row.parent, ...details};
+        if (!row.state || journal === 'Complete')
+            return { ...completed(row.title, row.image, row.count ? fmt(row.count) + ' ' + row.unit : 'Completed'), ...saved };
+        // Older plans closed the parent when a child started. Never treat that as a planner waiver.
+        const current = row.state === 'Running' && active;
+        const fallback = journal === 'In progress' || row.state === 'In progress' ? 'In progress' : 'Planned';
+        return {title:row.title, image:row.image, ...saved, status:current || fallback};
+    };
+    return (history?.rows || []).map(render);
 }
 
 function usesLawProduction(target, rules) {
@@ -102,7 +116,7 @@ export function magicStages(data, bank, pack, worn, magicRules = magicTrainingRu
     const target = magicTarget(plan.steps[plan.index]);
     if (!target) return [];
     const history = plan.history?.[plan.index];
-    const recorded = historyChildren(history, plan.status);
+    const recorded = historyChildren(history, plan.status, data);
     const verified = title => recorded.some(r => r.title === title && r.state === 'Completed');
     const levels = observed?.levels || {};
     const magic = levels.Magic, rc = levels.Runecraft;
@@ -193,12 +207,18 @@ export function magicStages(data, bank, pack, worn, magicRules = magicTrainingRu
         const needsAgility = agility && !done[1] && levels.Agility < agility.level;
         quests.forEach((q,i) => {
             if (i && needsAgility) access.push(skillGoal(observed, agility.skill, agility.level));
-            const action = recorded.find(row => row.title === q.title && row.status);
-            access.push(done[i] ? completed(q.title,q.image) : action || { ...q, status:q.status === 'Pending' ? 'Planned' : q.status });
+            const saved = recorded.find(row => row.title === q.title && ['Running','Paused','Blocked'].includes(row.status)) ||
+                recorded.find(row => row.title === q.title && row.children?.length) ||
+                recorded.find(row => row.title === q.title);
+            access.push(done[i] ? { ...completed(q.title,q.image), children:saved?.children } :
+                saved || { ...q, status:q.status === 'Pending' ? 'Planned' : q.status });
         });
         if (next.kind === 'reclaim-law') access.push(icon('Reclaim Law talisman',lawTalisman,'Planned'));
         const supplied = verified('Stock Law runes') || demand && !demand.laws.inputs;
-        const skipQuests = supplied || owns(lawTalisman) > 0;
+        // Only waive prerequisites when the planner sees no production deficit or
+        // confirms crafting access. An ongoing quest takes precedence over projections.
+        const active = access.some(row => ['Running','Paused','Blocked'].includes(row.status));
+        const skipQuests = !active && demand && (!demand.laws.inputs || demand.canCraft);
         const skipped = title => ({title,image:lawTalisman,state:'No longer required',detail:'Supplies available'});
         add('law-quests', count === 2 ? completed('Unlock Law runes',lawTalisman) :
             skipQuests ? skipped('Unlock Law runes') :
@@ -210,7 +230,7 @@ export function magicStages(data, bank, pack, worn, magicRules = magicTrainingRu
                 training.push(goal('Rune essence available', runeEssence, owns(runeEssence), airEssenceForTraining(state), 'essence'));
             training.push(icon('Craft Air runes', RUNE.air, 'Forecast · Runecraft ' + rc + ' → ' + lawLevel));
         }
-        add('runecraft', trained ? completed(title,'Runecraft') : supplied ? skipped(title) :
+        add('runecraft', trained ? completed(title,'Runecraft') : demand && !demand.laws.inputs ? skipped(title) :
             { ...skillGoal(observed,'Runecraft',lawLevel), title }, training);
     }
     if (demand) {
@@ -297,9 +317,16 @@ export function planMilestones(data, stages, conditionLabel, shared = sharedPrer
     if (!plan) return [];
     const status = ({running:'Running',paused:'Paused',blocked:'Blocked'})[plan.status] || 'Planned';
     const rows = [], promoted = new Map();
-    const verified = new Set(Object.values(plan.history || {}).flatMap(h => h?.rows || [])
-        .filter(row => !row.state).map(row => row.title));
-    for (const entry of shared.values()) promoted.set(entry.key, prerequisiteRow(data,entry,status,verified));
+    const histories = plan.steps.map((_, i) => historyChildren(plan.history?.[i], i === plan.index ? plan.status : 'complete', data));
+    const saved = histories.flat();
+    const verified = new Set(saved.filter(row => row.state === 'Completed').map(row => row.title));
+    for (const entry of shared.values()) {
+        const row = prerequisiteRow(data,entry,status,verified);
+        const child = row.children[0];
+        const nested = saved.filter(item => item.title === child.title).flatMap(item => item.children || []);
+        if (nested.length) child.children = nested;
+        promoted.set(entry.key,row);
+    }
     for (const [index,step] of plan.steps.entries()) {
         const meta = data.catalog.find(a => a.id === step.task);
         const title = meta?.label || step.task;
@@ -312,7 +339,7 @@ export function planMilestones(data, stages, conditionLabel, shared = sharedPrer
             if (entry.indexes.has(index)) moved.add(row.children[0].title);
         }
         const local = row => !moved.has(row.title);
-        const children = historyChildren(history, plan.status).filter(local);
+        const children = histories[index].filter(local);
         const proof = history?.finish || (plan.lastFinished?.stepIndex === index ? plan.lastFinished : undefined);
         const past = index < plan.index;
         const count = history?.completions || (past ? 1 : 0);
@@ -329,12 +356,12 @@ export function planMilestones(data, stages, conditionLabel, shared = sharedPrer
         const inserted = plan.work?.inserted && data.catalog.find(a => a.id === plan.work.task);
         const promotedWork = plan.work?.inserted && ['quest:' + plan.work.task, requirementKey(plan.work.finish)]
             .some(key => shared.get(key)?.indexes.has(index) && !shared.get(key).provided);
-        const live = inserted && !promotedWork && { title:inserted.label, image:inserted.trains?.[0] || inserted.category, status };
+        const live = inserted && !promotedWork && !children.some(r => r.title === inserted.label) && { title:inserted.label, image:inserted.trains?.[0] || inserted.category, status };
         if (stages.length) {
             stages = stages.map(stage => ({...stage, children:stage.children.filter(local)}));
             if (live) (stages.find(s => s.state === 'Planned') || stages[0]).children.unshift(live);
             for (const stage of stages) {
-                if (stage.state === 'Planned' && stage.children.some(c => c.status === status)) stage.state = status;
+                if (stage.state !== 'Completed' && status !== 'Planned' && stage.children.some(c => c.status === status)) stage.state = status;
             }
             rows.push(...stages);
         } else {

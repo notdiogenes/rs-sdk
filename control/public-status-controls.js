@@ -1,4 +1,4 @@
-import { sharedPrerequisites, planMilestones, magicStages, magicTarget, queueChildren } from './dashboard-plan-stages';
+import { activeAction, sharedPrerequisites, planMilestones, magicStages, magicTarget, queueChildren } from './dashboard-plan-stages';
 import { createPlanReadings } from './dashboard-plan-readings';
 import { cycleLabel, progressLines } from './dashboard-progress';
 import { fleetSkillIcon, fleetActionIcon } from './dashboard-fleet-icons';
@@ -358,6 +358,13 @@ import { createLocationResolver } from '../sdk/location-resolver';
             li.append(status);
         } else if (child.percent) showGoals(body, [child]);
         else body.append(node('span', child.detail, 'step-goal'));
+        if (child.children?.length) {
+            const list = node('ul', '', 'breakdown');
+            list.setAttribute('aria-label', child.title);
+            for (const item of child.children) list.append(stageChild(item));
+            li.classList.add('has-children');
+            li.append(list);
+        }
         return li;
     }
 
@@ -523,11 +530,11 @@ import { createLocationResolver } from '../sdk/location-resolver';
                         content.append(title);
                         const last = card.querySelector('.last-activity');
                         const child = p.work?.inserted && catalog.get(p.work.task)?.label;
-                        const action = p.history?.[p.index]?.rows.find(r => r.state === 'Running')?.title;
+                        const action = activeAction(p.history?.[p.index]);
                         const reason = p.message || p.evidenceWait || card.querySelector('.reason')?.textContent;
                         const current = node('div', '', 'plan-action');
                         const live = last?.querySelector('strong')?.textContent;
-                        const now = p.status === 'running' && !reason && (child || action ||
+                        const now = p.status === 'running' && !reason && (action || child ||
                             last?.querySelector('span')?.textContent === 'Current activity' && live);
                         current.append(node('b', now ? 'Now' : reason ? 'Status' : p.status === 'running' && live ?
                             'Last activity' : 'Status'), node('span', now || reason ||

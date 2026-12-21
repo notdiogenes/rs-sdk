@@ -7,31 +7,83 @@ import { itemCount } from '../sdk/item-requirements';
 import { runeMysteriesJournal } from '../sdk/strike-runes';
 
 type Parent = 'strike' | 'runecraft' | 'laws' | 'law-quests';
-type Row = { parent?: Parent; title: string; image?: string | number; count?: number; unit?: string; at: number; state?: 'Running' | 'No longer required' };
+type Row = { task?: string; children?: Row[]; parent?: Parent; title: string; image?: string | number; count?: number; unit?: string; at: number; state?: 'Running' | 'In progress' | 'Planned' | 'No longer required' };
 export type StepHistory = {
     rows: Row[];
+    nested?: boolean;
     finish?: PlanFinishRecord;
     completions?: number;
     parent?: Parent;
     cursor?: { run: string; id: number };
 };
 export type HistoryReader = {
+    runAt?(bot: string, at: number): string | undefined;
     previous(bot: string, task: string): string | undefined;
     events(run: string, after: number): { id: number; at: number; data: string }[];
 };
 
 export function historyFor(plan: Plan) {
-    return (plan.history ??= {})[plan.index] ??= { rows: [] };
+    return (plan.history ??= {})[plan.index] ??= { rows: [], nested:true };
 }
 
-function put(history: StepHistory, row: Row) {
-    const existing = history.rows.find(item => item.title === row.title && item.state === row.state && item.parent === row.parent);
-    if (existing) {
-        if (!row.count) return false;
-        existing.count = (existing.count ?? 0) + row.count;
-        existing.at = row.at;
-    } else history.rows.push(row);
+type Group = { rows: Row[] };
+
+function put(history: Group, row: Row) {
+    const existing = history.rows.find(item => item.title === row.title && item.parent === row.parent);
+    if (!existing) {
+        history.rows.push(row);
+        return true;
+    }
+    // A fresh attempt can reuse a branch, but cannot erase previously verified progress.
+    if (!row.state && (existing.state || row.count)) {
+        if (row.count) row.count += existing.count ?? 0;
+        delete existing.state;
+        Object.assign(existing, row);
+        return true;
+    }
+    if (row.state && existing.state && (existing.state !== row.state || row.task && !existing.task)) {
+        Object.assign(existing, row);
+        return true;
+    }
+    return false;
+}
+
+function descendants(rows: Row[]): Row[] {
+    return rows.flatMap(row => [row, ...descendants(row.children ?? [])]);
+}
+
+function complete(row: Row, at: number) {
+    if (!row.state) return false;
+    delete row.state;
+    row.at = at;
+    if (row.children) closeAction({rows:row.children});
     return true;
+}
+
+// A handoff is not evidence that the old goal was waived or completed.
+export function closeAction(group: Group) {
+    for (const row of group.rows) {
+        if (row.state === 'Running') row.state = row.task ? 'In progress' : 'Planned';
+        if (row.children) closeAction({rows:row.children});
+    }
+}
+
+function branch(history: StepHistory, stopAt?: string) {
+    let rows = history.rows;
+    while (true) {
+        const active = rows.find(row => row.task && row.state === 'Running');
+        if (!active || active.task === stopAt) return { rows, parent:rows === history.rows ? history.parent : undefined };
+        rows = active.children ??= [];
+    }
+}
+
+export function startActivity(history: StepHistory, task: string, at: number) {
+    if (!isActivity(task)) return;
+    const meta = activity(task);
+    const group = branch(history, task);
+    if (group.rows.some(row => row.task === task && row.state === 'Running')) return;
+    closeAction(group);
+    put(group, {parent:group.parent, task, title:meta.label, state:'Running', at, image:meta.category});
 }
 
 export function observeMilestones(plan: Plan, state: BotWorldState) {
@@ -50,18 +102,20 @@ export function observeMilestones(plan: Plan, state: BotWorldState) {
             itemCount(state.bank.items, RUNE.law) + itemCount(state.inventory,RUNE.law) >= camelotCasts(state,step.finish.level))
             changed = put(historyFor(plan), { title:'Stock Law runes', image:RUNE.law, at:Date.now() });
     }
+    for (const row of descendants(plan.history?.[plan.index]?.rows ?? [])) {
+        if (row.state && row.task && isActivity(row.task)) {
+            const journal = activity(row.task).journal;
+            if (journal && state.questJournal?.[journal] === 'complete') changed = complete(row, Date.now()) || changed;
+        }
+    }
     for (const goal of goals) {
         if (goal.type === 'quest' && isActivity(goal.task)) {
             const meta = activity(goal.task);
             if (meta.journal && state.questJournal?.[meta.journal] === 'complete') {
                 const history = historyFor(plan);
-                const pending = history.rows.find(row => row.title === meta.label && row.state);
-                if (pending) {
-                    delete pending.state;
-                    pending.at = Date.now();
-                    changed = true;
-                }
-                if (!history.rows.some(row => row.title === meta.label && !row.state))
+                const saved = descendants(history.rows).filter(row => row.title === meta.label);
+                for (const row of saved) changed = complete(row, Date.now()) || changed;
+                if (!saved.length)
                     changed = put(history, { title:meta.label, image:'Quests', at:Date.now() }) || changed;
             }
         } else if (goal.type === 'level' && state.skills?.some(s => s.name === goal.skill && s.baseLevel >= goal.level)) {
@@ -74,14 +128,10 @@ export function observeMilestones(plan: Plan, state: BotWorldState) {
 export function finishRequirement(plan: Plan, task: string, at: number) {
     if (!isActivity(task)) return;
     const meta = activity(task);
-    put(historyFor(plan), { title:meta.label, image:meta.trains?.[0] ?? meta.category, at });
-}
-
-export function closeAction(history: StepHistory) {
-    const active = history.rows.find(row => row.state === 'Running');
-    if (!active) return;
-    history.rows.splice(history.rows.indexOf(active), 1);
-    put(history, { ...active, state:'No longer required' });
+    const history = historyFor(plan);
+    const row = descendants(history.rows).find(r => r.task === task && r.state === 'Running');
+    if (row) complete(row, at);
+    else put(history, { task, title:meta.label, image:meta.trains?.[0] ?? meta.category, at });
 }
 
 const valid = (s: unknown): s is string => typeof s === 'string' && /^[\p{L}\p{N} ×.,'’()\/-]{1,96}$/u.test(s);
@@ -98,20 +148,24 @@ export function collectEvents(history: StepHistory, reader: HistoryReader) {
         cursor.id = id;
         if (e.truncated) continue;
         const confirmed = (title:string, image?:string | number, count?:number, unit?:string) => {
-            history.rows = history.rows.filter(row => row.title !== title || !row.state);
-            if (count || !history.rows.some(row => row.title === title && !row.state))
-                put(history, { title, image, at, count, unit, parent:history.parent });
+            const group = branch(history);
+            const active = group.rows.find(r => r.title === title && r.state === 'Running');
+            if (active) complete(active, at);
+            put(group, { title, image, at, count, unit, parent:group.parent });
         };
         if (e.kind === 'decision') {
-            if (e.name === 'production-prerequisite' && isActivity(e.work?.task)) {
-                const meta = activity(e.work.task);
-                closeAction(history);
-                put(history, { parent:history.parent, title:meta.label, state:'Running', at, image:meta.category });
-            }
+            if (e.name === 'production-prerequisite') startActivity(history,e.work?.task,at);
             if (e.name === 'requirement-source' && valid(e.goal)) {
-                if (history.rows.some(r => r.title === e.goal && r.state === 'Running')) continue;
-                closeAction(history);
-                put(history, { parent:history.parent, title:e.goal, state:'Running', at, image:'inventory' });
+                const group = branch(history);
+                closeAction(group);
+                const path = Array.isArray(e.path) ? e.path.map((node:{need?:string}) => node?.need) : [];
+                const names = [e.goal, ...path.filter((need:unknown) => valid(need) && need !== e.goal)];
+                for (const title of names) {
+                    put(group, { parent:group.parent, title, state:'Running', at, image:'inventory' });
+                    const item = group.rows.find(row => row.title === title && row.parent === group.parent)!;
+                    group.rows = item.children ??= [];
+                    group.parent = undefined;
+                }
             }
             if (e.name === 'wind-strike-demand') history.parent = 'strike';
             if (e.name === 'camelot-demand') history.parent = e.canCraft || e.planned < e.casts ? 'laws' : 'runecraft';
@@ -128,6 +182,10 @@ export function collectEvents(history: StepHistory, reader: HistoryReader) {
             continue;
         }
         if (e.kind !== 'milestone') continue;
+        if (e.name === 'requirement-source-outcome' && e.remaining === 0 && e.need !== e.goal && valid(e.need)) {
+            const leaf = descendants(branch(history).rows).find(row => row.title === e.need && row.state === 'Running');
+            if (leaf) complete(leaf,at);
+        }
         if (e.name === 'air-staff-purchased') confirmed('Buy a staff of air', 1381);
         if (e.name === 'runecraft-batch-confirmed' && valid(e.rune) && positive(e.runesCrafted) && positive(e.essenceUsed))
             confirmed('Craft ' + e.rune + ' runes', runeItems.get(e.rune) ?? 'Runecraft', e.runesCrafted, 'crafted');
@@ -139,8 +197,64 @@ export function collectEvents(history: StepHistory, reader: HistoryReader) {
         if (e.name === 'quest-ground-item-picked' && valid(e.item)) confirmed('Collect ' + e.item, 'inventory');
         if (e.name === 'dragon-slayer-maze-door-passed' && valid(e.target)) confirmed('Pass ' + e.target, 'Quests');
         if (e.name === 'heroes-accepted') confirmed('Quest accepted', 'Quests');
-        if (e.name === 'production-prerequisite-confirmed' && isActivity(e.task))
-            confirmed(activity(e.task).label, activity(e.task).category);
+        if (e.name === 'production-prerequisite-confirmed' && isActivity(e.task)) {
+            const active = descendants(history.rows).find(row => row.task === e.task && row.state === 'Running');
+            if (active) complete(active,at);
+            else confirmed(activity(e.task).label, activity(e.task).category);
+        }
     }
     return events.length > 0;
+}
+
+// Restore parent links from the original audit decisions. Only move saved evidence
+// with an exact timestamp and title match. Never add replayed counts to saved totals.
+export function upgradeHistory(history: StepHistory, reader: HistoryReader, bot: string) {
+    if (history.nested) return false;
+    const {cursor} = history;
+    const runs = new Map<string, StepHistory>();
+    function replay(run: string) {
+        if (!runs.has(run)) {
+            const result: StepHistory = {rows:[],cursor:{run,id:0}};
+            collectEvents(result, {previous:reader.previous, events:(id,after) =>
+                reader.events(id,after).filter(event => cursor?.run !== id || event.id <= cursor.id)});
+            runs.set(run,result);
+        }
+        return runs.get(run)!;
+    }
+    // A resume replaces the cursor while earlier confirmed supplies remain in the plan.
+    const current = cursor && replay(cursor.run);
+    for (const row of [...history.rows]) {
+        if (row.children || row.image === 'Quests') continue;
+        const run = reader.runAt?.(bot,row.at) ?? cursor?.run;
+        if (!run) continue;
+        for (const root of replay(run).rows) {
+            if (!root.task || root.parent !== row.parent) continue;
+            const evidence = root.children?.find(r => r.title === row.title && r.at === row.at && !!r.state === !!row.state);
+            if (!evidence) continue;
+            const parent = history.rows.find(r => r.title === root.title && r.parent === root.parent);
+            if (!parent) continue;
+            parent.task = root.task;
+            const children = parent.children ??= [];
+            children.push({...row,parent:undefined,children:evidence.children,
+                state:row.state && run === cursor?.run ? evidence.state : row.state});
+            history.rows.splice(history.rows.indexOf(row),1);
+            break;
+        }
+    }
+    for (const root of current?.rows ?? []) {
+        if (!root.task) continue;
+        const matches = history.rows.filter(row => row.title === root.title && row.parent === root.parent);
+        if (!matches.length) continue;
+        const saved = matches.find(row => !row.state) ?? matches[0]!;
+        saved.task = root.task;
+        if (saved.state) saved.state = root.state;
+        const children = matches.flatMap(row => row.children ?? []);
+        if (children.length) saved.children = children;
+        history.rows = history.rows.filter(row => row === saved || !matches.includes(row));
+    }
+    for (const row of history.rows) {
+        if (row.state === 'No longer required') row.state = 'Planned';
+    }
+    history.nested = true;
+    return true;
 }

@@ -1,4 +1,4 @@
-import { historyFor, observeMilestones, finishRequirement, closeAction, collectEvents, type StepHistory, type HistoryReader } from './dashboard-milestones';
+import { historyFor, upgradeHistory, startActivity, observeMilestones, finishRequirement, closeAction, collectEvents, type StepHistory, type HistoryReader } from './dashboard-milestones';
 import { runProgress, type RunProgress } from './dashboard-run-progress';
 import { startRequirement, reobserveReward, confirmRequirement, failPointSource, type ResolverProgress } from './resolver-progress';
 import { randomUUID } from 'node:crypto';
@@ -731,6 +731,9 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 owned = true;
                 if (historyReader && runId && plan.steps[plan.index]?.task === step.task) {
                     const history = historyFor(plan);
+                    closeAction(history);
+                    delete history.parent;
+                    if (work.inserted) startActivity(history,work.task,Date.now());
                     history.cursor = { run:runId, id:0 };
                     save(plan);
                 }
@@ -1199,6 +1202,14 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             if (!plan.lastFinished?.completionId) {
                 try { auditFinish(plan.lastFinished); }
                 catch (error) { console.error('Could not audit a completed plan step.', error); }
+            }
+            if (historyReader && !jobs.has(plan.bot.toLowerCase())) {
+                try {
+                    let changed = false;
+                    for (const history of Object.values(plan.history ?? {}))
+                        changed = upgradeHistory(history,historyReader,plan.bot) || changed;
+                    if (changed) save(plan);
+                } catch (error) { console.error('Could not upgrade plan milestones.', error); }
             }
             if (!jobs.has(plan.bot.toLowerCase())) syncRoutine(plan);
             if (plan.status !== 'running' || jobs.has(plan.bot.toLowerCase())) continue;
