@@ -567,7 +567,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
       </div>
       <p id="command-status" role="status" aria-live="polite"></p>
       <div class="workspace-footer">
-        <p>Actions run in order at safe checkpoints. Saved activities resume when the queue ends.</p>
+        <p>Actions use safe checkpoints. In transfer-only queues, partners resume after their last handoff; eligible collection deliveries prepare in parallel. The queue owner and other mixed-queue participants resume when the queue ends.</p>
         <div class="workspace-submit-actions">
           <button type="button" id="command-stop" hidden>Stop</button>
           <button type="button" id="command-edit-back" hidden>Back to actions</button>
