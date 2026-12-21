@@ -56,7 +56,7 @@ window.fetch = async (url, options) => {
     if (view === 'plan' || view === 'bank') reads.push(view + ':' + query.get('bot'));
     if (view === 'plan' && query.get('bot') === 'Scout 1' && window.magicFixture) {
         return Response.json({...replies.plan, observed:{
-            levels:{Magic:46,Runecraft:20,Agility:15},experience:{Magic:25237,Runecraft:3105},
+            levels:{Magic:46,Runecraft:20,Agility:15},experience:{Magic:25237,Runecraft:window.runecraftXP || 3105},
             quests:{7335:'complete',8438:'in-progress',191:'not-started'}},
             plan:{status:'blocked',revision:'magic',questEvidence:{8438:['started','delivery','map']},index:0,history:{0:{rows:[
                 {title:'Craft Mind runes',image:558,count:51,unit:'crafted'},
@@ -103,6 +103,9 @@ const checks = `
         [...document.querySelectorAll('[data-account]')].every(row => row.querySelector('.roster-goal')), 'Preload all nine');
     check(reads.filter(r => r.startsWith('plan:')).length === 9 &&
         reads.filter(r => r === 'bank:A Pirate').length === 1, 'One shared preload per bot');
+    const roster = find('#desk-rows');
+    check(roster.clientHeight >= roster.scrollHeight - 1 && getComputedStyle(roster).maxHeight === 'none' &&
+        !['auto','scroll'].includes(getComputedStyle(roster).overflowY), 'Roster grows with every bot');
     const initialReads = reads.length;
     for (const button of document.querySelectorAll('[data-select-bot]')) {
         button.click();
@@ -126,8 +129,11 @@ const checks = `
     await wait('.inspected [data-art] canvas');
     check(card.querySelectorAll('.card-links button').length === 5, 'Account views');
     check(box('.card-links').bottom < box('.desk-map').top && box('.desk-map').bottom < box('.step-title').top, 'Map order');
-    check(card.querySelectorAll('.plan-next').length === 4 && card.querySelectorAll('[data-art] canvas').length === 5, 'Queue art');
-    check([...card.querySelectorAll('.step-goal b')].map(e => e.textContent).join() === '28.6%,3.3%,26.7%', 'Goal percentages');
+    check(card.querySelectorAll('.plan-next').length === 4 && card.querySelectorAll('.plan-next [data-art] canvas').length === 5, 'Queue art');
+    check([...card.querySelectorAll('.plan-next .step-goal b')].map(e => e.textContent).join() === '28.6%,3.3%,26.7%', 'Goal percentages');
+    const bankDetails = card.querySelector('.plan-next').nextElementSibling;
+    check(!bankDetails.hidden && bankDetails.querySelector('[data-art] canvas') &&
+        bankDetails.textContent.includes('7,142 remaining'), 'Bank goal children visible by default');
     const body = card.querySelector('.inspection-body');
     check(body.clientHeight >= body.scrollHeight - 1 && body.textContent.includes('222 banked'), 'Clipped queue');
     const resume = box('[data-resume-plan]'), travel = box('[data-travel-bot]'), trade = box('[data-command-bot]');
@@ -138,8 +144,11 @@ const checks = `
     check(box('.health-readings').width && box('[data-history-bot]').width, 'Client controls');
     card.querySelector('summary').click();
     check(card.scrollWidth <= card.clientWidth && document.body.scrollWidth <= innerWidth, 'Horizontal overflow');
-    card.querySelectorAll('.plan-next')[2].click();
-    const expanded = await wait('.inspected .plan-next[aria-expanded=true] + .breakdown:not([hidden])');
+    const editor = card.querySelectorAll('.plan-next')[2];
+    check(editor.getAttribute('aria-expanded') === 'false', 'Queued edits start closed');
+    editor.click();
+    const expanded = editor.nextElementSibling;
+    check(!expanded.hidden && editor.getAttribute('aria-expanded') === 'true', 'Open queued edit');
     check(expanded.querySelector('progress')?.value === 2667 && expanded.textContent.includes('7,333 remaining'), 'Remaining bank goal');
     expanded.querySelector('.queue-edit').click();
     await wait('#plan-dialog[open] [data-index="2"] .plan-step-label[aria-expanded=true]');
@@ -217,10 +226,14 @@ const checks = `
     check(find(magic + '[data-more]') && reads.length === warmReads, 'Forecast ready before selection');
     const more = await wait(magic + '[data-more]');
     const rows = () => [...document.querySelectorAll(magic + '.plan-next:not([hidden])')];
-    check(rows().length === 4, 'Three forecasts plus the saved step');
+    check(rows().length === 6 && more.textContent === 'Show fewer', 'Full forecast plus saved step');
+    check(rows().slice(0,-1).every(row => !row.hasAttribute('aria-expanded') ||
+        row.getAttribute('aria-expanded') === 'true' && !row.nextElementSibling.hidden),
+        'All first-level goals open together');
+    check(!find(magic + '.child-details[open]') && rows().at(-1).getAttribute('aria-expanded') === 'false',
+        'All nested details and saved edits start closed');
     const law = rows().find(row => row.textContent.includes('Unlock Law runes'));
     check(law?.querySelector('progress').value === 0 && law.textContent.includes('Blocked'), 'Law progress');
-    law.click();
     const children = law.nextElementSibling;
     check(!children.hidden && children.querySelectorAll(':scope > .child-row').length === 3 &&
         children.querySelector('ul[aria-label="Death Plateau"]')?.textContent.includes('Receive the secret route mapCompleted100%') &&
@@ -241,17 +254,29 @@ const checks = `
     const planned = children.querySelector('ul[aria-label="Troll Stronghold"]');
     check(planned.querySelectorAll('.stage-future').length === 6 && !planned.querySelector('[aria-current]'),
         'A future quest shows its whole route');
-    more.click();
-    check(rows().length > 4, 'Full forecast');
     rows()[0].click();
-    check(children.hidden && rows()[0].getAttribute('aria-expanded') === 'true', 'One disclosure at a time');
+    check(!children.hidden && rows()[0].nextElementSibling.hidden && checkpoint.open, 'Collapse goals independently');
+    more.click();
+    check(rows().length === 4 && !children.hidden && checkpoint.open, 'Short forecast retains Law details');
+    more.click();
+    check(rows().length === 6 && rows()[0].nextElementSibling.hidden, 'Restore full list and keep manual choices');
+    rows()[0].click();
+    check(!children.hidden && rows()[0].getAttribute('aria-expanded') === 'true', 'Multiple open goals');
     check(rows()[0].textContent.includes('Unlock rune essence miningCompleted100%') &&
         rows()[0].nextElementSibling.textContent.includes('Rune MysteriesCompleted100%'), 'Shared mining unlock');
     const strike = rows()[1].textContent;
     check(!strike.includes('51 crafted100%') && !strike.includes('Rune Mysteries'), 'No incidental crafting');
-    more.click();
     rows().at(-1).click();
-    check(rows().at(-1).nextElementSibling.querySelector('.queue-edit').title.includes('Edit step 2'), 'Saved step index');
+    check(rows().at(-1).nextElementSibling.querySelector('.queue-edit').title.includes('Edit step 2') &&
+        !children.hidden && checkpoint.open, 'Saved step index and independent goal disclosures');
+    rows()[0].click();
+    // A new reading for this revision must not reset either level of disclosure.
+    window.runecraftXP = 3110;
+    find('#refresh').click();
+    await until(() => !children.isConnected && rows().some(row => row.textContent.includes('3,110')), 'Same-plan refresh');
+    const restoredLaw = rows().find(row => row.textContent.includes('Unlock Law runes'));
+    check(rows()[0].nextElementSibling.hidden && !restoredLaw.nextElementSibling.hidden &&
+        restoredLaw.nextElementSibling.querySelector('.child-details').open, 'Preserve manual expansion choices');
     window.magicFixture = false;
     find('#refresh').click();
     check(find(magic + '[data-more]'), 'Keep current plan visible during refresh');

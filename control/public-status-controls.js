@@ -371,28 +371,26 @@ import { createLocationResolver } from '../sdk/location-resolver';
             list.setAttribute('aria-label', child.title);
             for (const item of child.children) list.append(stageChild(item,view,path + '/' + (item.key || item.title)));
             li.classList.add('has-children');
-            if (child.stageSummary || child.children.length > 2) {
-                const details = node('details', '', 'child-details');
-                details.open = view.open.has(path);
-                const summary = node('summary', child.stageSummary || child.children.length + ' milestones');
-                if (child.stageCount) {
-                    const track = node('span', '', 'stage-track');
-                    track.setAttribute('aria-hidden','true');
-                    for (const stage of child.children) {
-                        if (!stage.stageNumber) continue;
-                        track.append(node('i','',stage.currentStage ? 'current' :
-                            stage.state === 'Completed' ? 'verified' : 'pending'));
-                    }
-                    summary.append(track);
+            const details = node('details', '', 'child-details');
+            details.open = view.open.has(path);
+            const summary = node('summary', child.stageSummary || child.children.length + (child.children.length === 1 ? ' milestone' : ' milestones'));
+            if (child.stageCount) {
+                const track = node('span', '', 'stage-track');
+                track.setAttribute('aria-hidden','true');
+                for (const stage of child.children) {
+                    if (!stage.stageNumber) continue;
+                    track.append(node('i','',stage.currentStage ? 'current' :
+                        stage.state === 'Completed' ? 'verified' : 'pending'));
                 }
-                details.append(summary,list);
-                details.ontoggle = () => {
-                    if (!details.isConnected) return;
-                    if (details.open) view.open.add(path);
-                    else view.open.delete(path);
-                };
-                li.append(details);
-            } else li.append(list);
+                summary.append(track);
+            }
+            details.append(summary,list);
+            details.ontoggle = () => {
+                if (!details.isConnected) return;
+                if (details.open) view.open.add(path);
+                else view.open.delete(path);
+            };
+            li.append(details);
         }
         return li;
     }
@@ -403,16 +401,26 @@ import { createLocationResolver } from '../sdk/location-resolver';
     function renderQueue(content, name, plan, stages, queued) {
         const key = JSON.stringify([plan.revision, plan.index]);
         const saved = queueViews.get(name);
-        const view = saved?.key === key ? saved : { key, all:false, open:new Set() };
+        // Progression starts open one level deep. Keep manual choices separate
+        // from the queued step editor, which still opens one step at a time.
+        const view = saved?.key === key ? saved : { key, all:true, closed:new Set(), open:new Set() };
         queueViews.set(name, view);
-        let expanded;
+        let queuedEditor;
         const entries = [];
         function append(entry, group, index) {
+            const forecast = group === 'forecast';
             const leaf = !entry.children.length && !entry.edit;
             const row = leaf ? node('div') : planButton('', () => {
-                const wasOpen = expanded === entry;
-                expanded?.toggle(false);
-                if (!wasOpen) entry.toggle(true);
+                const open = list.hidden;
+                if (forecast) {
+                    if (open) view.closed.delete(entry.key);
+                    else view.closed.add(entry.key);
+                } else {
+                    queuedEditor?.toggle(false);
+                    queuedEditor = open ? entry : undefined;
+                    view.editor = queuedEditor?.key;
+                }
+                entry.toggle(open);
             }, entry.title);
             row.className = 'plan-next';
             if (entry.state) row.dataset.milestone = entry.state;
@@ -440,8 +448,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 row.classList.add('leaf');
             }
             entry.toggle = open => {
-                expanded = open ? entry : undefined;
-                view.expanded = open ? entry.key : undefined;
                 row.setAttribute('aria-expanded', String(open));
                 list.hidden = !open;
                 if (open && !list.childElementCount) {
@@ -457,25 +463,37 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     if (list.isConnected && list.querySelector('[data-art]')) itemDesk.paintItems(list);
                 }
             };
-            if (group === 'forecast' && index >= 3 && !['Running','Blocked','Paused'].includes(entry.state)) {
-                entries.push({ row, entry });
+            if (forecast && index >= 3 && !['Running','Blocked','Paused'].includes(entry.state)) {
+                entries.push({ row, list });
                 row.hidden = !view.all;
             }
             content.append(row, list);
-            if (!leaf && !row.hidden && view.expanded === entry.key) entry.toggle(true);
+            if (!leaf && (forecast ? !view.closed.has(entry.key) : view.editor === entry.key)) {
+                if (!forecast) queuedEditor = entry;
+                entry.toggle(true);
+                if (row.hidden) list.hidden = true;
+            }
         }
         if (stages.length) {
             const label = node('b', 'Goal progression', 'queue-label');
             if (stages.slice(3).some(entry => !['Running','Blocked','Paused'].includes(entry.state))) {
+                // Keep the active target visible if the user shortens the list.
+                const target = stages.slice(3).find(s => s.key === 'active-' + plan.index && s.state === 'Planned');
+                const compact = target && node('div');
+                if (compact) {
+                    showGoals(compact,target.lines);
+                    content.append(compact);
+                }
                 const more = planButton('', () => {
                     view.all = !view.all;
                     update();
-                    for (const { row, entry } of entries) {
-                        if (entry === expanded && !view.all) entry.toggle(false);
+                    for (const { row, list } of entries) {
                         row.hidden = !view.all;
+                        list.hidden = row.hidden || row.getAttribute('aria-expanded') !== 'true';
                     }
                 });
                 function update() {
+                    if (compact) compact.hidden = view.all;
                     const text = view.all ? 'Show fewer' : 'Show all ' + stages.length;
                     more.textContent = more.title = text;
                     more.setAttribute('aria-label', text);
@@ -580,10 +598,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
                             current.append(node('small', [p.work?.reason, parent, 'For ' + label].filter(Boolean).join(' · ')));
                         }
                         content.append(current);
-                        // Show each reading once, in the corresponding progression row.
-                        // Keep the target visible above the fold when a provider is active.
-                        const target = stages.find(s => s.key === 'active-' + p.index);
-                        if (target?.state === 'Planned' && stages.indexOf(target) >= 3) showGoals(content,target.lines);
                         const cycle = cycleLabel(data);
                         if (cycle) content.append(node('small', cycle, 'step-cycle'));
                         continue;
@@ -676,7 +690,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const previous = new Map([...deskRows.children].map(row => [row.dataset.account, row]));
         const visible = cards.filter(card => !card.hidden);
         const focused = deskRows.contains(document.activeElement) ? document.activeElement : null;
-        const position = deskRows.scrollTop;
         if (deskOrder.value === 'name') visible.sort((a, b) => a.dataset.name.localeCompare(b.dataset.name));
         const groupOf = card => descriptions.get(card.dataset.name)?.group ?? 'Location unavailable';
         const grouped = deskOrder.value === 'location';
@@ -774,7 +787,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (focused && document.activeElement !== focused) {
             (focused.isConnected ? focused : deskRows.querySelector('[data-select-bot]') ?? search).focus({ preventScroll: true });
         }
-        deskRows.scrollTop = position;
         syncSelection();
     }
 
