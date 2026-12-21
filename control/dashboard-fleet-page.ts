@@ -340,7 +340,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
         ${Object.entries({active:'Running', paused:'Paused', idle:'Available', busy:'Busy', attention:'Attention', offline:'Offline', control:'Controlled'}).map(([id, label]) => `<button type="button" data-status-filter="${id}" aria-pressed="false">${label} <b></b></button>`).join('')}
         <select id="desk-order" aria-label="Order roster"><option value="status">By status</option><option value="name">By name</option><option value="location">Group by location</option></select>
       </div>
-      <div class="desk-columns"><input id="select-visible" type="checkbox" aria-label="Select visible bots"><span>Account</span><span>Plan</span><span>Task &amp; last action</span><span>Location</span></div>
+      <div class="desk-columns"><input id="select-visible" type="checkbox" aria-label="Select visible bots"><span>Account</span><span>Activity</span><span>Progress</span><span>Location</span></div>
       <div id="desk-rows" aria-label="Select a bot" role="group"></div>
       <div class="desk-presets"><span id="visible-count"></span>
         <button type="button" data-team="miners">Select miners</button>

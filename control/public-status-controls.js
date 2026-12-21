@@ -107,6 +107,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     // never ownership, control mode, or the command/plan state machines.
     const desk = document.querySelector('#desk-fleet');
     const deskRows = document.querySelector('#desk-rows');
+    const deskDetail = document.querySelector('#desk-detail');
     const deskOrder = document.querySelector('#desk-order');
     const deskLayout = document.querySelector('#desk-layout');
     const deskBack = document.querySelector('#desk-back');
@@ -161,7 +162,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const label = place?.label ?? fallback;
         const detail = place && place.kind !== 'coordinates' ? place.coordinates : '';
         button.disabled = !place;
-        setText(button.firstElementChild, label);
+        const compact = button.classList.contains('desk-position') && place?.kind === 'nearby';
+        setText(button.firstElementChild, compact ? 'Near ' + place.group : label);
         setText(button.lastElementChild, detail);
         button.title = place ? 'Locate ' + name + ' on map · ' + [label, detail].filter(Boolean).join(' · ') : fallback;
         button.setAttribute('aria-label', button.title);
@@ -656,33 +658,50 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const name = card.dataset.name;
         const job = row?.querySelector('.desk-job');
         const glyph = job?.querySelector('i');
-        const goals = job ? job.querySelector('.roster-goals') : card.querySelector('.card-goals');
+        const goals = row ? row.querySelector('.roster-goals') : card.querySelector('.card-goals');
         const fallback = monitor ? 'travel' : card.dataset.planState ? 'plan' : 'inventory';
         const paint = result => {
             const icon = fleetSkillIcon(result?.skill) || fleetActionIcon(fallback);
             if (glyph && glyph.dataset.icon !== icon) { glyph.innerHTML = icon; glyph.dataset.icon = icon; }
             if (goals.reading === result) return;
+            goals.removeAttribute('title');
             goals.reading = result;
             goals.replaceChildren();
             if (!result) return;
-            showGoals(goals, result.lines, job ? name : undefined);
-            if (!job) itemDesk.paintItems(goals);
-            if (result.cycle) {
-                const cycle = node('span', result.cycle, job ? 'roster-cycle' : 'step-cycle');
-                cycle.title = result.cycle;
-                goals.append(cycle);
+            if (!row) {
+                showGoals(goals, result.lines);
+                itemDesk.paintItems(goals);
+                if (result.cycle) goals.append(node('span', result.cycle, 'step-cycle'));
+                return;
             }
+            // One reading per account. Preserve every finish in the inspector
+            // and in the accessible summary, without combining unrelated units.
+            const lines = result.lines;
+            if (lines.length === 1) showGoals(goals, lines, name);
+            else if (lines.length > 1) {
+                const summary = node('span', '', 'roster-goal');
+                summary.append(node('span', lines.length + (result.anyOf ? ' ways to finish' : ' targets')));
+                goals.append(summary);
+            }
+            goals.title = [...lines.map(line => [line.label,line.percent,line.detail].filter(Boolean).join(' · ')),
+                result.cycle].filter(Boolean).join('\n');
         };
         const reading = signedIn && !monitor && planReadings.get(name);
         const data = reading?.data;
         const current = data?.plan?.steps[data.plan.index];
-        if (!current) return paint();
-        if (!reading.summary) {
+        if (current && !reading.summary) {
             const meta = data.catalog.find(a => a.id === current.task);
-            reading.summary = {skill:meta?.trains?.[0] || meta?.category, cycle:cycleLabel(data),
+            reading.summary = {task:meta?.label, anyOf:current.finish.anyOf?.length,
+                skill:meta?.trains?.[0] || meta?.category, cycle:cycleLabel(data),
                 lines:progressLines(data, data.plan.index, reading.bank, conditionLabel)};
         }
-        paint(reading.summary);
+        paint(current ? reading.summary : undefined);
+        if (row) {
+            const select = row.querySelector('[data-select-bot]');
+            const planned = !job.dataset.task && current && reading.summary.task;
+            setText(job.querySelector('b'), job.dataset.task || (planned ? 'Plan · ' + planned : 'No task reported'));
+            select.title = [select.getAttribute('aria-label'), planned || '', goals.title].filter(Boolean).join('\n');
+        }
     }
 
     function updateDeskRows() {
@@ -711,9 +730,11 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 row = document.createElement('div');
                 row.dataset.account = name;
                 row.innerHTML = '<div class="desk-district" hidden></div><div class="desk-row">' +
-                    '<button type="button" aria-controls="desk-detail"><strong></strong></button>' +
-                    '<span class="desk-state"></span><span class="desk-job"><i aria-hidden="true"></i><b></b><small></small><span class="roster-goals"></span></span>' +
-                    '<button type="button" class="desk-position"><b></b><small></small></button><span aria-hidden="true">›</span></div>';
+                    '<span class="desk-identity"><button type="button" aria-controls="desk-detail"><strong></strong></button>' +
+                    '<span class="desk-state"></span></span>' +
+                    '<span class="desk-job"><i aria-hidden="true"></i><b></b><small></small></span>' +
+                    '<span class="roster-goals"></span>' +
+                    '<button type="button" class="desk-position"><b></b><small></small></button></div>';
                 row.querySelector('strong').textContent = name;
                 row.querySelector('button').dataset.selectBot = name;
                 row.querySelector('.desk-position').dataset.showPosition = name;
@@ -744,16 +765,11 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const cardStatus = card.querySelector('.bot-status');
             if (card.dataset.controlMode === 'managed') setText(cardStatus, state);
             row.lastElementChild.dataset.status = category;
-            let client = row.querySelector('.desk-client');
-            if (!client) {
-                client = node('small', '', 'desk-client');
-                row.querySelector('[data-select-bot]').append(client);
-            }
             const liveAction = monitor?.querySelector('[data-command-state]')?.textContent;
             const readings = [...card.querySelectorAll('.facts dd')];
             const connection = readings[3]?.textContent || card.dataset.client;
             const game = readings[4]?.textContent;
-            setText(client, [connection === 'Offline' && game === 'Online' ? 'Client offline · In game' : connection, liveAction && 'Command · ' + liveAction].filter(Boolean).join(' · '));
+            const clientIssue = connection === 'Offline' && game === 'Online' ? 'Client offline · In game' : '';
             const select = row.querySelector('[data-select-bot]');
             select.setAttribute('aria-pressed', String(name === deskSelected));
             row.lastElementChild.classList.toggle('selected', name === deskSelected);
@@ -773,13 +789,16 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const route = card.querySelector('.desk-journey').textContent;
             const travelling = monitor && latestCommands.get(name)?.command.action === 'travel' && route;
             const task = label?.textContent?.replace(/^Paused · /, '');
-            setText(row.querySelector('.desk-job b'), travelling ? 'Travel' : task || 'No task reported');
-            setText(row.querySelector('.desk-job small'), route || detail.textContent);
-            row.querySelector('.desk-job small').classList.toggle('travel', !!route);
-            showRowGoal(row, card, monitor);
+            const job = row.querySelector('.desk-job');
+            const title = travelling ? 'Travel' : task || '';
+            const action = clientIssue || route || detail.textContent;
+            job.dataset.task = title;
+            setText(job.querySelector('small'), action === title || action === 'No activity observed' ? '' : action);
+            job.querySelector('small').classList.toggle('travel', !!route);
             showPosition(row.querySelector('.desk-position'), name);
-            select.title = [name, state, task, route, detail.textContent].filter(Boolean).join(' · ');
-            select.setAttribute('aria-label', select.title);
+            const description = [name,state,task,route,detail.textContent,clientIssue || connection,liveAction].filter(Boolean).join(' · ');
+            select.setAttribute('aria-label',description);
+            showRowGoal(row, card, monitor);
             if (row !== point) deskRows.insertBefore(row, point);
             point = row.nextElementSibling;
         }
@@ -871,7 +890,12 @@ import { createLocationResolver } from '../sdk/location-resolver';
             }
         }
         void inspectCard(current || null);
-        document.querySelector('#desk-detail').hidden = grid && !current;
+        deskDetail.hidden = grid && !current;
+        const account = current ? current.dataset.name : '';
+        if (deskDetail.dataset.accountView !== account) {
+            deskDetail.dataset.accountView = account;
+            deskDetail.scrollTop = 0;
+        }
         deskBack.hidden = !grid || !deskMobile.matches;
         const empty = document.querySelector('#desk-empty');
         empty.hidden = !grid || !!current;

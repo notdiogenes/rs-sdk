@@ -106,6 +106,19 @@ const checks = `
     const roster = find('#desk-rows');
     check(roster.clientHeight >= roster.scrollHeight - 1 && getComputedStyle(roster).maxHeight === 'none' &&
         !['auto','scroll'].includes(getComputedStyle(roster).overflowY), 'Roster grows with every bot');
+    check(find('[data-account="Scout 1"] .desk-job b').textContent.startsWith('Plan · '), 'Identify plan-only tasks');
+    const detail = find('#desk-detail');
+    if (innerWidth > 950) {
+        check([...roster.children].every(row => row.offsetHeight <= 80), 'Compact desktop rows');
+        const before = roster.getBoundingClientRect().top;
+        roster.style.minHeight = '180vh';
+        window.scrollTo(0, 240);
+        check(roster.getBoundingClientRect().top < before - 100 &&
+            Math.abs(detail.getBoundingClientRect().top - 12) < 1 &&
+            detail.getBoundingClientRect().bottom <= innerHeight, 'Sticky inspector beside scrolling roster');
+        window.scrollTo(0, 0);
+        roster.style.minHeight = '';
+    } else check(getComputedStyle(detail).position !== 'sticky', 'Separate mobile detail');
     const initialReads = reads.length;
     for (const button of document.querySelectorAll('[data-select-bot]')) {
         button.click();
@@ -202,7 +215,8 @@ const checks = `
     for (const [i,label] of expected.entries()) {
         const name = 'Scout ' + (i+1);
         const row = await wait('[data-account="' + name + '"] .roster-goal');
-        check(row.parentElement.textContent.includes(label), 'Roster ' + label);
+        if (i === 1) check(row.textContent === '3 targets' && row.parentElement.title.includes(label), 'Compact skill targets');
+        else check(row.parentElement.textContent.includes(label), 'Roster ' + label);
         find('[data-select-bot="' + name + '"]').click();
         const group = '.inspected[data-name="' + name + '"] ';
         const line = await wait(group + '.plan-next[data-milestone=Running] .step-goal');
@@ -245,6 +259,11 @@ const checks = `
     check(checkpoint && !checkpoint.open, 'Collapse longer milestone lists');
     checkpoint.querySelector('summary').click();
     check(checkpoint.open && document.body.scrollWidth<=innerWidth, 'Nested queue overflow');
+    if (innerWidth > 950) {
+        detail.scrollTop = detail.scrollHeight;
+        check(detail.scrollTop > 0 && detail.clientHeight < innerHeight, 'Scroll long plans inside the inspector');
+        detail.scrollTop = 0;
+    }
     const currentStage = checkpoint.querySelector('[aria-current="step"]');
     check(currentStage?.textContent.includes('Verify the secret route') &&
         currentStage.textContent.includes('Blocked') && checkpoint.querySelectorAll('.stage-track .current').length === 1,
@@ -277,10 +296,16 @@ const checks = `
     const restoredLaw = rows().find(row => row.textContent.includes('Unlock Law runes'));
     check(rows()[0].nextElementSibling.hidden && !restoredLaw.nextElementSibling.hidden &&
         restoredLaw.nextElementSibling.querySelector('.child-details').open, 'Preserve manual expansion choices');
+    if (innerWidth > 950) {
+        detail.scrollTop = 150;
+        find('[data-select-bot="A Pirate"]').click();
+        check(detail.scrollTop === 0, 'Start a newly selected bot at the top');
+        find('[data-select-bot="Scout 1"]').click();
+    }
     window.magicFixture = false;
     find('#refresh').click();
     check(find(magic + '[data-more]'), 'Keep current plan visible during refresh');
-    await until(() => scoutGoal().includes('Cycle 5') && find(magic + '.step-cycle'), 'Refresh open plan in place');
+    await until(() => find('[data-account="Scout 1"] .roster-goals').title.includes('Cycle 5') && find(magic + '.step-cycle'), 'Refresh open plan in place');
     if (find('#desk-back').offsetWidth) find('#desk-back').click();
     find('#desk-layout').click();
     await wait('[data-name="Scout 1"] .card-goals progress');
