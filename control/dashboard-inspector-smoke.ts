@@ -133,6 +133,26 @@ const checks = `
     const desk = (await wait('fleet-roster')).shadowRoot;
     const activate = act => desk.querySelector('[data-act="' + act + '"]').click();
     check(desk.querySelectorAll('.row').length===9, 'Roster accounts');
+    if (innerWidth <= 880) {
+        const host = desk.host;
+        host.scrollTop = host.scrollHeight;
+        const offset = host.scrollTop;
+        activate('account:8');
+        const inspector = desk.querySelector('#inspector');
+        const pane = desk.querySelector('#content');
+        check(desk.querySelector('#fleet').inert && desk.querySelector('header').inert, 'Only the account is interactive');
+        check(inspector.getBoundingClientRect().top === 0 && inspector.clientHeight <= innerHeight + 1,
+            'Account fills the visible screen');
+        for (const tab of [0,1,2,3,4]) {
+            activate('tab:'+tab);
+            check(pane.scrollWidth <= pane.clientWidth + 1 && inspector.scrollWidth <= inspector.clientWidth + 1,
+                'No horizontal overflow on mobile tab '+tab);
+        }
+        activate('back');
+        check(host.scrollTop === offset && desk.activeElement?.dataset.act === 'account:8',
+            'Back restores the tapped row and list position');
+        check(!desk.querySelector('#fleet').inert && !desk.querySelector('header').inert, 'Roster controls work after Back');
+    }
     activate('account:0');
     const map = desk.querySelector('#miniMap');
     for (const [i,selector,count] of [[1,'.bagitem',28],[2,'.bankitem',4],[3,'.socket',11]]) {
@@ -149,6 +169,13 @@ const checks = `
     }
     check(!desk.querySelector('div.step[data-act]') && !find('#desk-list .goal-detail'), 'Static steps and inline evidence');
     const pane = desk.querySelector('#content');
+    if (innerWidth <= 880) {
+        pane.scrollTop = pane.scrollHeight;
+        const offset = pane.scrollTop;
+        activate('tab:1');
+        activate('tab:0');
+        check(Math.abs(pane.scrollTop - offset) <= 1, 'Return to the same plan position after inspecting inventory');
+    }
     check(getComputedStyle(pane).overscrollBehaviorY === 'contain', 'Stop scroll chaining at plan boundaries');
     if (innerWidth > 880 && innerHeight >= 600) {
         const search = desk.querySelector('#search');

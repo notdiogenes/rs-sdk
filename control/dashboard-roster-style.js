@@ -133,7 +133,7 @@ th,td{font-size:10px;padding-inline:1px}.switch button{font-size:10px}.tabs butt
 @media(max-width:880px){
 :host{--head:auto}.wrap{width:96%}.top{justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:12px}.brand{font-size:19px;gap:7px}.brand svg{width:29px;height:29px}.spacer,#divider,.wide{display:none}#actions{gap:5px}.about,.layout{padding:7px}.about{font-size:11px}nav{order:3;width:100%;height:42px;gap:0}nav button{flex:1;padding:0;font-size:12px}
 #shell{display:block;padding:12px 0}#inspector{display:none;position:fixed;inset:0;border:none;border-radius:0;max-height:none;z-index:4}
-.inspect #inspector{display:flex}.inspect{overflow:hidden}.back{display:flex}.inspect header{display:none}#content{flex:1;padding-bottom:40px}.step{min-height:55px}.identity{padding-top:max(15px,env(safe-area-inset-top))}.leaf .node{margin-top:20px}.tabs button{height:44px}
+.inspect #inspector{display:flex}.back{display:flex;min-width:40px;min-height:40px}#content{flex:1;padding-bottom:max(20px,env(safe-area-inset-bottom))}.step{min-height:55px}.identity{padding-top:max(15px,env(safe-area-inset-top))}.leaf .node{margin-top:20px}.tabs button{height:44px}
 }
 @media(max-width:520px){.wrap{width:95%}.layout span,.layout svg:last-child{display:none}.top{gap:3px}.layout{padding:6px}.about{font-size:10px;gap:4px}.brand{font-size:17px}.about span{max-width:102px}.meta{gap:4px}.identity{gap:8px}#content{padding-inline:9px}#toast{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -244,6 +244,15 @@ th,td{font-size:10px;padding-inline:1px}.switch button{font-size:10px}.tabs butt
 }
 @media(max-width:880px){
  #inspector{height:100dvh;max-height:100dvh}
+ .identity>div,.meta,.log>*{min-width:0;overflow-wrap:anywhere}
+ .meta{flex-wrap:wrap;row-gap:0}
+ .maptag{max-width:calc(100% - 58px);overflow-wrap:anywhere}
+ .search input{font-size:16px}
+ .search input::placeholder{font-size:12px}
+ .row .progress,.job strong{overflow-wrap:anywhere}
+ .filters button,.columns button,.cap button{min-height:36px}
+ .pause{min-height:40px}
+ .log.supplies{column-gap:10px}
  .mapbox:not(.giant){height:clamp(100px,19dvh,190px)}
  .wear{width:min(100%,clamp(211px,calc((100dvh - 340px)*.79),355px))}
  .baggrid{width:min(100%,clamp(204px,calc((100dvh - 340px)*.64),320px))}
@@ -274,7 +283,7 @@ th,td{font-size:10px;padding-inline:1px}.switch button{font-size:10px}.tabs butt
 :host{display:block;position:fixed;inset:0;overflow:auto;background:var(--bg);z-index:20;text-align:left}
 :host([hidden]),[hidden]{display:none!important}
 #app{min-height:100%;text-transform:none;letter-spacing:normal}
-#app.inspect{height:100%}
+:host([inspecting]){overflow:hidden;overscroll-behavior:contain}
 canvas.raster{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
 .sprite,.digit{position:relative}
 .sprite>canvas,.digit>canvas{display:block;width:100%;height:100%;position:absolute;inset:0}

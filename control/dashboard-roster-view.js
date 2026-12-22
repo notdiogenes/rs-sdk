@@ -128,10 +128,25 @@ if(r.top<port.top||r.height>port.height-20)area.scrollTop+=r.top-port.top-8;
 else if(r.bottom>port.bottom-8)area.scrollTop+=r.bottom-port.bottom+10
 }
 
-function choose(id,bank){
+let source=null;
+function closeInspector(){
+ if(!source)return;
+ const {act,scroll}=source;source=null;
+ $('app').classList.remove('inspect');
+ host.removeAttribute('inspecting');
+ $('fleet').inert=root.querySelector('header').inert=false;
+ host.scrollTop=scroll;
+ (target(act)||$('search'))?.focus({preventScroll:true});
+}
+function choose(id,bank,origin){
  const current=bot().tab;
- view.id=id;bot().tab=bank?2:current;
- if(mobile.matches){$('app').classList.add('inspect');$('fleet').inert=true}
+ view.id=id;bot().tab=bank?2:current;bot().offsets=[];
+ if(mobile.matches&&!source){
+  source={act:origin||'account:'+id,scroll:host.scrollTop};
+  host.setAttribute('inspecting','');
+  $('app').classList.add('inspect');
+  $('fleet').inert=root.querySelector('header').inert=true;
+ }
  api.choose(bot().name);
  update();
  $('content').scrollTop=0;
@@ -158,13 +173,13 @@ case 'manage':api.manage(a.name,a.tab);return;
 case 'close':$('modal').close();return;
 case 'settings':settings();return;
 case 'default':size(100/3);if(view.compact)density();$('modal').close();return;
-case 'account':choose(n,false);break;
-case 'bank':{const [id,index]=arg.split('-').map(Number);const dest=accounts[id];dest.find='';dest.byName=false;dest.detail[2]=index||0;choose(id,true);break}
+case 'account':choose(n,false,act);break;
+case 'bank':{const [id,index]=arg.split('-').map(Number);const dest=accounts[id];dest.find='';dest.byName=false;dest.detail[2]=index||0;choose(id,true,act);break}
 case 'slot':selectSlot(n,b);return;
 case 'clearbank':$('find').value='';applySearch();$('find').focus();return;
 case 'sortbank':a.byName=!a.byName;content();break;
 case 'zoom':case 'overview':case 'center':case 'marker':case 'fullmap':mapClick(action,n);return;
-case 'back':$('app').classList.remove('inspect');$('fleet').inert=false;target('account:'+view.id)?.focus({preventScroll:true});return;
+case 'back':closeInspector();return;
 case 'page':view.page=n;reset();nav();update();break;
 case 'reset':reset();break;
 case 'sort':view.reverse=view.sort===n?!view.reverse:false;view.sort=n;list();break;
@@ -176,7 +191,13 @@ case 'bulk':case 'pause':{
 const set=action==='pause'?[a.id]:Array.from(view.checked),pause=action==='pause'?!a.paused:!!n;
 
 api.review(set.map(id=>accounts[id].name),pause?'pause':'resume');return}
-case 'tab':a.tab=n;update();$('content').scrollTop=0;if(!n&&a.selected)reveal('step:'+a.selected);break;
+case 'tab':{
+ if(n===a.tab)return;
+ a.offsets[a.tab]=$('content').scrollTop;
+ a.tab=n;update();
+ $('content').scrollTop=a.offsets[n]??0;
+ break;
+}
 case 'expand':a.open=a.groups.every(g=>!g.children.length||a.open.has(g.key))?new Set():new Set(a.groups.filter(g=>g.children.length).map(g=>g.key));content();$('content').scrollTop=0;break;
 case 'group':{const key=a.groups[n].key;if(a.open.has(key))a.open.delete(key);else a.open.add(key);}content();reveal(act);break;
 case 'step':{const path=a.steps.get(arg).path;a.selection=a.selection===path||a.selection?.startsWith(path+'/')?path.slice(0,path.lastIndexOf('/')):path;content();reveal(act);break;}
@@ -216,7 +237,7 @@ if(e.target.matches('input'))return;
 if(e.key==='Escape'){if(mobile.matches&&$('app').classList.contains('inspect'))target('back').click();else if(bot().selected&&!bot().tab)target('step:'+bot().selected)?.click();else reset()}
 if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(mobile.matches&&$('app').classList.contains('inspect'))){e.preventDefault();$('search').focus()}
 });
-mobile.onchange=()=>{$('app').classList.remove('inspect');$('fleet').inert=false};
+mobile.onchange=closeInspector;
 
 function saveLayout(){
  try{localStorage.setItem('fleet-roster-layout',JSON.stringify({width:view.width,compact:view.compact}))}catch{}
@@ -233,7 +254,7 @@ function update(){
  accounts.length=order.length=0;
  view.checked.clear();
  rows.forEach((row,id)=>{
-  const a=previous.get(row.name)??{tab,find:'',byName:false,detail:[0,0,0,4,15],open:new Set(),groups:[]};
+  const a=previous.get(row.name)??{tab,offsets:[],find:'',byName:false,detail:[0,0,0,4,15],open:new Set(),groups:[]};
   Object.assign(a,row,{id,avatar:avatars.includes(row.name)?avatars.indexOf(row.name):id%9});
   bindReadings(a,api.items(row.name),row.snapshot);
   accounts.push(a);order.push(id);
@@ -260,7 +281,7 @@ function update(){
  }
  if(plan.revision!==a.revision){
    a.revision=plan.revision;a.open=new Set(plan.groups.filter(g=>g.childActive||['Running','Paused','Blocked'].includes(g.state)).map(g=>g.key));
-   a.selection='';
+   a.selection='';a.offsets[0]=0;
  }
  a.groups=plan.groups;a.message=plan.message;a.run=plan.run;
  const active=root.activeElement;
