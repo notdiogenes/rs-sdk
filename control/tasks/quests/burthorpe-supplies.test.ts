@@ -285,6 +285,7 @@ test('unavailable Protect from Melee prevents stronghold entry', async () => {
     levels.set('Prayer', 40);
     prayer.prayerPoints = 40;
     spyOn(trollPass, 'crossThrowerTrolls').mockResolvedValue(undefined);
+    spyOn(route, 'travel').mockResolvedValue(undefined);
     const cross = spyOn(route, 'crossAt').mockRejectedValue(new Error('Unsafe entry'));
     await expect(getPrisonKey(ctx, true)).rejects.toBeInstanceOf(combat.QuestFightRetreated);
     expect(cross).not.toHaveBeenCalled();
@@ -301,6 +302,11 @@ test('a protected entry with the key held descends before removing the overhead'
         deactivatePrayer: async () => { prayer.activePrayers[overhead] = false; return { success: true }; },
     });
     spyOn(trollPass, 'crossThrowerTrolls').mockResolvedValue(undefined);
+    const approach = spyOn(route, 'travel').mockImplementation(async (_, tile) => {
+        expect(prayer.activePrayers[overhead]).toBeFalse();
+        expect(tile).toEqual([2840, 3690]);
+        Object.assign(player, { worldX: tile[0], worldZ: tile[1] });
+    });
     const legs: number[] = [];
     spyOn(route, 'crossAt').mockImplementation(async (_, _stand, _tile, id, landed) => {
         expect(prayer.activePrayers[overhead]).toBeTrue();
@@ -311,5 +317,51 @@ test('a protected entry with the key held descends before removing the overhead'
     });
     await getPrisonKey(ctx, true);
     expect(legs).toEqual([3771, 3789]);
+    expect(approach).toHaveBeenCalledTimes(1);
     expect(prayer.activePrayers[overhead]).toBeFalse();
+});
+
+// Latest hosted failure: same living player, Prayer 43/0, west of the
+// throwers at (2876,3693), with enough food but no potion.
+test('depleted eastbound retreat keeps moving, checks damage and eats urgently', async () => {
+    const { ctx, player, prayer, levels, inventory } = fixture();
+    Object.assign(player, { worldX: 2876, worldZ: 3693 });
+    levels.set('Prayer', 43);
+    prayer.prayerPoints = 0;
+    for (let i = 0; i < 13; i++) inventory.push({ name: 'Shark', id: 385, count: 1 });
+    spyOn(route, 'travel').mockResolvedValue(undefined);
+    const legs: number[][] = [];
+    let meals = 0;
+    Object.assign(ctx.bot, {
+        walkTo: async (x: number, z: number, tolerance: number, options: { timeout: number }) => {
+            expect(tolerance).toBe(0);
+            expect(options.timeout).toBe(2000);
+            legs.push([x, z]);
+            Object.assign(player, { worldX: x, worldZ: z, hp: player.hp - 30 });
+            return { success: true };
+        },
+        eatFood: async (_: unknown, options: { urgent: boolean }) => {
+            expect(options.urgent).toBeTrue();
+            meals++;
+            inventory.pop();
+            player.hp = Math.min(player.hp + 20, player.maxHp);
+            return { success: true };
+        },
+    });
+    await trollPass.crossThrowerTrolls(ctx, 'east');
+    expect(legs).toEqual([[2886, 3702], [2897, 3702], [2905, 3699], [2913, 3688]]);
+    expect(meals).toBe(3);
+    expect(player.hp).toBe(39);
+    expect(player.lifeId).toBe(1);
+});
+
+test('depleted eastbound retreat refuses exposure without a food reserve', async () => {
+    const { ctx, player, prayer, levels, inventory } = fixture();
+    Object.assign(player, { worldX: 2876, worldZ: 3693 });
+    levels.set('Prayer', 43);
+    prayer.prayerPoints = 0;
+    inventory.push({ name: 'Shark', id: 385, count: 1 });
+    spyOn(route, 'travel').mockResolvedValue(undefined);
+    await expect(trollPass.crossThrowerTrolls(ctx, 'east')).rejects.toThrow('at least eight pieces of food');
+    expect(player.worldX).toBe(2876);
 });
