@@ -3,6 +3,8 @@ import { fleetPositions } from './dashboard-fleet-positions';
 import { randomBytes } from 'node:crypto';
 import { readingBatch, readingVersion } from './dashboard-reading-batch';
 import { needsSupplies } from './progression-spec';
+import { supplyFinishRules } from './dashboard-supply-finish';
+import type { BankSnapshot } from './dashboard-fleet-stats';
 import { checkStepCompatibility, parsePlanRepeat, parseSteps, type ActivityRoutine, type RoutineLink, type Step } from './dashboard-plan';
 import { handleActivityUpdates, type ActivityUpdateSource, type StandaloneUpdates } from './dashboard-activity-updates';
 import { finishContract, planCatalog, trainingSkills } from './dashboard-task-catalog';
@@ -261,6 +263,16 @@ function withReadingSprites<T extends object|null>(value:T):T {
             ? 'https://rs-sdk.maxbittker.com/sprite/item/' + item.id + '.png' : null}))};
 }
 
+// Plan views need counts for their declared targets. Keep full bank
+// contents only for the supply route planner and the item workspace.
+const bankTargets = new Map(planCatalog.map(meta => [meta.id,meta.bankStockIds ?? []]));
+function planBank(bank:BankSnapshot|null, plan:Awaited<ReturnType<DashboardWorkerApiRuntime['plans']['get']>>|null|undefined, supplies:boolean) {
+    if (!bank?.items || supplies) return bank;
+    const ids = new Set(Object.values(supplyFinishRules).map(rule => Number(rule.item)));
+    for (const step of plan?.steps ?? []) for (const id of bankTargets.get(step.task) ?? []) ids.add(id);
+    return {...bank,items:bank.items.filter(item => ids.has(item.id))};
+}
+
 async function handleFleetReadings(request:Request, session:string|undefined, runtime:DashboardWorkerApiRuntime) {
     const headers = {'Cache-Control':'no-store', ...(session ? {'Set-Cookie':session} : {})};
     const reply = (data:object,status=200) => Response.json(data,{status,headers});
@@ -276,14 +288,10 @@ async function handleFleetReadings(request:Request, session:string|undefined, ru
         if (!known || Array.isArray(known) || typeof known !== 'object') throw Error();
     } catch { return reply({error:'Invalid reading versions.'},400); }
     const {recordStats,inventory,equipment,botProfile} = runtime;
-    const metadata = scope === 'plans' ? await planReadingMetadata(runtime) :
-        await handleCommand(new Request('http://fleet-supervisor/bots/activity?view=command&itemMetadata=1'),null,session,runtime)
+    const metadataRead = scope === 'plans' ? planReadingMetadata(runtime) :
+        handleCommand(new Request('http://fleet-supervisor/bots/activity?view=command&itemMetadata=1'),null,session,runtime)
             .then(async response => { if (!response.ok) throw Error('Item capabilities unavailable.'); return response.json(); });
-    const {catalog:availableCatalog,...shared} = metadata;
-    const catalog = availableCatalog ?? null;
-    const catalogVersion = catalogReadingVersion(catalog);
-    const sharedVersion = readingVersion(shared);
-    const batch = await readingBatch(names,known,async name => {
+    const batchRead = readingBatch(names,known,async name => {
         const profile = await botProfile(name);
         if (!profile) return null;
         const stats = await Promise.resolve().then(() => recordStats(profile.name)).catch(() => undefined);
@@ -292,9 +300,14 @@ async function handleFleetReadings(request:Request, session:string|undefined, ru
         const [pack,gear] = supplies ? await Promise.all([
             inventory(profile).catch(() => null), equipment(profile).catch(() => null),
         ]) : [null,null];
-        return {data:reading, bank:withReadingSprites(stats?.bank ?? null),
+        return {data:reading, bank:scope === 'items' ? withReadingSprites(stats?.bank ?? null) : planBank(stats?.bank ?? null,reading?.plan ?? null,supplies),
             pack:withReadingSprites(pack),gear:withReadingSprites(gear)};
     });
+    const [metadata,batch] = await Promise.all([metadataRead,batchRead]);
+    const {catalog:availableCatalog,...shared} = metadata;
+    const catalog = availableCatalog ?? null;
+    const catalogVersion = catalogReadingVersion(catalog);
+    const sharedVersion = readingVersion(shared);
     return reply({...batch,catalogVersion,sharedVersion,
         ...(query.get('catalog') !== catalogVersion && {catalog}),
         ...(query.get('shared') !== sharedVersion && {shared})});

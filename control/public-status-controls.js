@@ -1587,11 +1587,16 @@ import { createLocationResolver } from '../sdk/location-resolver';
         signedIn = value;
         account.textContent = value ? 'Sign out' : 'Sign in';
         if (value) {
-            planReadings.preload(cards.map(card => card.dataset.name));
+            const names = cards.map(card => card.dataset.name);
+            // Prioritize the selected plan over optional map art and update
+            // discovery. Stats and commands still load independently.
+            void planReadings.preload(names,false,deskSelected || names[0]).then(() => {
+                if (!signedIn || document.hidden) return;
+                void loadPlaces();
+                void loadActivityUpdates();
+            });
             itemDesk.draftBadge();
-            void loadPlaces();
             fleetDataReady = loadFleetData();
-            void loadActivityUpdates();
             refreshCommands();
         } else {
             showSignInPage();

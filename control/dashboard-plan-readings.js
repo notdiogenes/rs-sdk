@@ -102,7 +102,7 @@ export function createPlanReadings(request, changed, hidden = () => false, clock
         for (const name of state.versions.keys()) if (!names.has(name)) state.versions.delete(name);
     }
 
-    function preload(names, force = false) {
+    async function preload(names, force = false, priority) {
         const next = [...new Set(names)];
         const membership = new Set(next);
         if (next.length !== roster.length || roster.some(name => !membership.has(name))) {
@@ -118,9 +118,15 @@ export function createPlanReadings(request, changed, hidden = () => false, clock
         if (!roster.length || (hidden() && !force)) return Promise.resolve();
         // Plans have priority over warming item panels. Subsequent calls share
         // the inflight batch and refresh warm item data at most every 30 seconds.
-        return batch('plans',roster,force).then(() => {
-            if (roster.length && !hidden()) void batch('items',roster).catch(() => {});
-        });
+        // On the first visit, deliver the selected plan before waiting for
+        // the rest of the roster. Subsequent refreshes remain one fleet batch.
+        const first = !force && priority && membership.has(priority) && !plans.views.has(priority);
+        if (first) {
+            await batch('plans',[priority]);
+            if (!roster.length || !roster.includes(priority) || hidden()) return;
+        }
+        await batch('plans',first ? roster.filter(name => name !== priority) : roster,force);
+        if (roster.length && !hidden()) void batch('items',roster).catch(() => {});
     }
 
     function saved(name,plan) {

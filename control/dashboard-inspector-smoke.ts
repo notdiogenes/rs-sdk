@@ -128,8 +128,8 @@ const checks = `
     await wait('[data-select-bot="A Pirate"]');
     await until(() => document.querySelectorAll('[data-account] .roster-goal').length >= 9 &&
         [...document.querySelectorAll('[data-account]')].every(row => row.querySelector('.roster-goal')), 'Preload all nine');
-    check(reads.filter(r => r === 'batch:plans').length === 1 &&
-        !reads.some(r => r.startsWith('plan:') || r.startsWith('bank:')), 'One shared batch for the fleet');
+    check(reads.filter(r => r === 'batch:plans').length === 2 &&
+        !reads.some(r => r.startsWith('plan:') || r.startsWith('bank:')), 'Selected plan then one shared batch for the rest of the fleet');
     const roster = find('#desk-rows');
     check(roster.clientHeight >= roster.scrollHeight - 1 && getComputedStyle(roster).maxHeight === 'none' &&
         !['auto','scroll'].includes(getComputedStyle(roster).overflowY), 'Roster grows with every bot');

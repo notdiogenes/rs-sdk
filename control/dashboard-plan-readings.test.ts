@@ -150,3 +150,13 @@ test('warm reads resolve without network latency and new reads remain batched at
     assert.equal(f.calls.at(-1)!.getAll('bot').length,80);
     assert.equal(readingVersion({x:1}),readingVersion({x:1}));
 });
+
+test('cold selected plan arrives before the rest of the fleet and catalog is reused', async () => {
+    const f = fixture();
+    await f.cache.preload(names,false,names[0]); await turn();
+    assert.deepEqual(f.calls[0]!.getAll('bot'),[names[0]]);
+    assert.deepEqual(f.calls[1]!.getAll('bot'),names.slice(1));
+    assert.equal(f.calls[1]!.get('catalog'),'plans:1');
+    assert.equal(f.calls[2]!.get('scope'),'items');
+    assert.equal(f.paints[0],names[0]);
+});
