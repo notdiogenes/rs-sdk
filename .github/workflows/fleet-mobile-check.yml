@@ -1,0 +1,55 @@
+name: Fleet mobile check
+on:
+  push:
+    branches: ['check/fleet-mobile-f11c838']
+permissions:
+  contents: read
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: control
+      - name: Check account navigation at phone sizes with sample readings
+        run: |
+          mkdir -p "$RUNNER_TEMP/phone"
+          cp control/dashboard-roster-*.js "$RUNNER_TEMP/phone/"
+          cd "$RUNNER_TEMP/phone"
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          node <<'JS'
+          const {chromium}=require('playwright-core'),fs=require('fs');
+          (async()=>{
+           const b=await chromium.launch({channel:'chrome'});
+           try{
+           const p=await b.newPage({hasTouch:true,isMobile:true});p.on('pageerror',e=>console.log(e.message));
+           await p.route('http://fixture/**',r=>{
+           const f=new URL(r.request().url()).pathname.slice(1);
+           const body=!f?'<meta name=viewport content="width=device-width,initial-scale=1"><style>body{margin:0;overflow:hidden}</style><script type=module src="/fixture"></script>':f==='dashboard-goal-work'?'export const detailText=()=>""':f==='dashboard-roster-art'?'export const installArt=()=>()=>{}':f==='fixture'?"import {createRoster} from './dashboard-roster-view';\nlet selected='A Vagrant',count=9;\nconst rows=()=>Array.from({length:count},(_,i)=>({name:['A Vagrant','A Wayfarer','A Bohemian','A Drifter','A Nomad','A Pirate','A Wanderer','A Vagabond','Lumb90bdaa0'][i],task:'Training',action:'Working',state:'Running',loc:'Troll Stronghold',canPause:true,snapshot:{levels:{Magic:46}}}));\nconst groups=Array.from({length:6},(_,i)=>({key:'k'+i,title:'Goal '+i,state:'Planned',children:Array.from({length:25},(_,j)=>({key:'s'+j,title:'Step '+j,state:'Planned',children:[{title:'Nested step',state:'Planned'}]}))}));\nconst desk=createRoster({rows,selected:()=>selected,choose:n=>selected=n,items:()=>({at:Date.now(),rows:[[{availability:'live',items:[]},{availability:'live',items:[]},{bank:{items:Array.from({length:95},(_,i)=>({id:1515,name:'Yew logs '+i,count:1000}))}}]]}),index:async()=>({sheets:[]}),plan:()=>({revision:1,groups}),time:String});\ndesk.show(true);\nwindow.refresh=n=>{count=n;desk.update()};":fs.readFileSync(f+'.js','utf8');
+           return r.fulfill({body,contentType:f?'application/javascript':'text/html'})});
+           p.setDefaultTimeout(2000);
+           const el=s=>p.locator(s),act=s=>el('[data-act="'+s+'"]'),host=el('fleet-roster'),content=el('#content');
+           const pos=async()=>p.evaluate(()=>{let h=document.querySelector('fleet-roster'),q=id=>h.shadowRoot.getElementById(id),c=q('content');return [h.scrollHeight-h.clientHeight,h.scrollTop,c.scrollTop,c.scrollHeight-c.clientHeight,q('inspector').getBoundingClientRect().bottom,innerHeight]});
+          const assert=require('node:assert/strict');
+          for(const [width,height] of [[390,844],[320,568],[844,390],[360,640],[768,1024]]){
+           await p.setViewportSize({width,height});await p.goto('http://fixture/');
+           for(const i of [0,1,5,8]){
+            const row=act('account:'+i);await row.scrollIntoViewIfNeeded();
+            const top=await host.evaluate(h=>h.scrollTop);
+            await row.tap();
+            for(const j of [3,1,2,4,0]){
+             await act('tab:'+j).tap();
+             const result=await el('#inspector,#content,.tabs').evaluateAll(els=>els.map(e=>[e.id||e.className,e.scrollWidth-e.clientWidth]));
+             assert(result.every(([k,v])=>v<=1),JSON.stringify({width,height,i,j,result}));
+            }
+            await act('expand').tap();await content.evaluate(c=>c.scrollTop=170);
+            await act('tab:1').tap();await act('tab:0').tap();assert.equal((await pos())[2],170);
+            await act('back').tap();assert.equal((await pos())[1],top);
+            console.log('PASS',width,height,i,top);
+           }
+          }
+          }finally{await b.close()}
+          })();
+          JS
