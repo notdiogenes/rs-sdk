@@ -113,6 +113,7 @@ export class LiteGatewayRunner {
     private ws: WebSocket | null = null;
     private wsConnected = false;
     private publisher?: StatePublisher;
+    private connectionId = '';
     private sentPatches = 0;
     private resyncs = 0;
     private delivery: 'pending' | 'patch' | 'full' = 'pending';
@@ -128,6 +129,7 @@ export class LiteGatewayRunner {
         private publish?: (message: LiteRunnerMessage) => void,
         private gatewayDirect = true,
         private gatewayPassword?: string,
+        private stage?: LiteRunnerOptions['stage'],
     ) {
         this.client = session.client;
         if (this.publish) this.client.setOnBankUpdateCallback(items => {
@@ -236,7 +238,7 @@ export class LiteGatewayRunner {
                 type: 'connected',
                 username,
                 password: this.gatewayPassword ?? password,
-                clientId: `${username}-lite-${Date.now()}`,
+                clientId: this.connectionId = `${username}-lite-${Date.now()}`,
                 maxMessageLength: this.client.getMaxMessageLength()
             });
             // Drop queued work from the previous connection (BotOverlay.onConnected)
@@ -309,7 +311,11 @@ export class LiteGatewayRunner {
         if (this.ws?.readyState !== WebSocket.OPEN) return;
         const mode = this.publisher ? 'patch' : 'full';
         const frame = this.publisher?.next(state) ?? { type: 'state', state };
-        this.send(frame);
+        // Native fields are immutable between ticks, but the runner annotates
+        // the top level in place. Detach it for the initial full snapshot.
+        const id = this.publisher && this.stage?.(this.connectionId,
+            frame.type === 'state' ? { ...frame, state: { ...state } } : frame);
+        this.send(id === undefined ? frame : { type: 'local_frame', id });
         const patch = frame.type === 'state_patch';
         if (patch) this.sentPatches++;
         if (this.delivery !== mode || (patch && (this.sentPatches === 1 || this.sentPatches % 20 === 0))) {
@@ -804,7 +810,7 @@ const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url));
 // Older bot.env files use the demo server's former host.
 const LEGACY_SERVER_HOSTS: Record<string, string> = { 'rs-sdk-demo.fly.dev': 'rs-sdk.maxbittker.com' };
 
-type LiteRunnerOptions = SessionOptions & { gatewayUrl: string; gatewayDirect: boolean; gatewayPassword?: string };
+type LiteRunnerOptions = SessionOptions & { stage?(clientId: string, frame: object): number | undefined; gatewayUrl: string; gatewayDirect: boolean; gatewayPassword?: string };
 
 export async function readLiteRunnerOptions(envPath: string, cacheDir?: string,
     gatewayDirect = process.env.GATEWAY_DIRECT !== 'false'): Promise<LiteRunnerOptions> {
@@ -840,7 +846,7 @@ export async function startLiteRunner(options: LiteRunnerOptions, publish?: (mes
     if (backend === 'bun' && options.socketWakeup) console.log(`[lite-runner] Socket wakeup enabled for '${options.username}'`);
     const fastKbdAttackEnabled = runtimeMode === FAST_KBD_RUNTIME_MODE;
     if (fastKbdAttackEnabled) console.log('[lite-runner] in-process KBD op2 enabled');
-    const runner = new LiteGatewayRunner(session, options.gatewayUrl, fastKbdAttackEnabled, publish, options.gatewayDirect, options.gatewayPassword);
+    const runner = new LiteGatewayRunner(session, options.gatewayUrl, fastKbdAttackEnabled, publish, options.gatewayDirect, options.gatewayPassword, options.stage);
     runner.connect();
     return runner;
 }

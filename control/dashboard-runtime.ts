@@ -1,3 +1,5 @@
+import { stat } from 'node:fs/promises';
+import { fleetHealth } from './fleet-health';
 import { browserBundle } from './dashboard-browser-bundle';
 import { browserHandoffs } from './dashboard-browser-runtime';
 import { dirname, join } from 'node:path';
@@ -101,6 +103,8 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     const demo = dashboardDemo(runtimeDir, botsDir, configDir, token, recordStats.recordBank, undefined, audit, revision, pathfinding, updates, runtime);
     const rosterControllers = new Map<string, ReturnType<typeof dashboardDemo>>();
     const managedWorkers = () => [demo, ...rosterControllers.values()];
+    const health = fleetHealth();
+    const pending = join(dirname(configDir), 'rs-sdk-github-sync', 'pending');
     const monitor = createDashboardMonitor(() => {
         const processes = managedWorkers().flatMap(worker => worker.monitoredProcesses());
         processes.push(...pools.monitoredProcesses());
@@ -111,7 +115,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         return processes;
     }, () => managedWorkers().reduce((count, worker) => count + worker.livePlannerWorkers(),
         // The compatibility search runs in a thread. Count the worker without adding a second PID.
-        pathfinding?.toolkit?.monitoredProcess() || pathfinding?.toolkit?.compatibilityActive() ? 1 : 0));
+        pathfinding?.toolkit?.monitoredProcess() || pathfinding?.toolkit?.compatibilityActive() ? 1 : 0), health.sample);
     const botRoster = dashboardRoster(botsDir, runtimeDir);
     const plans = createPlanManager(runtimeDir, planBackend, updates, audit.recordPlanFinish, audit.history);
     const recordActivity = dashboardLastActivity(runtimeDir);
@@ -743,7 +747,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         const minimum = after === undefined ? 0 : Math.floor(Math.min(now, after) / 1000) * 1000 + 1000;
         if (minimum > now) await Bun.sleep(minimum - now);
         const result = cached && Date.now() < expiresAt && Date.parse(cached.checkedAt) >= minimum ? cached : await refreshSnapshot();
-        return { ...result, plannerStatus: pathfinding?.toolkit?.status?.(), supportsManualControl: true, supportsAgentControl: true, supportsTemporaryCommands: true, bots: result.bots.map((bot): Bot => {
+        return { ...result, plannerStatus: [health.status(), pathfinding?.toolkit?.status?.()].filter(Boolean).join(' · '), supportsManualControl: true, supportsAgentControl: true, supportsTemporaryCommands: true, bots: result.bots.map((bot): Bot => {
             const controlMode = controlModes.current(bot.name);
             return controlMode === 'managed' ? { ...bot, clientLocation: browsers.location(bot.name) } : {
                 ...bot, controlMode, manualControl: true, status: 'Offline', activity: '—',
@@ -753,7 +757,10 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     }
 
     function refreshSnapshot() {
-        return refreshing ??= collect().then(result => {
+        return refreshing ??= collect().then(async result => {
+            const active = result.bots.filter(bot => controlModes.current(bot.name) === 'managed' && bot.control?.running);
+            health.roster(active.length, active.filter(bot => bot.status !== 'Online').length,
+                await stat(pending).then(info => info.mtimeMs, () => undefined), Date.now());
             cached = result;
             expiresAt = Date.now() + refreshSeconds * 1000;
             return result;
@@ -768,7 +775,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     const collectInBackground = () => void refreshSnapshot().catch(() => console.error('Dashboard bot sample failed'));
     collectInBackground();
     monitor.start();
-    await pathfinding?.toolkit?.prepare();
+    await pathfinding?.toolkit?.prepare(health.overloaded);
     plans.restore(manualControlEnabled);
     setInterval(() => {
         try { audit.prune(); } catch { console.error('Activity audit retention check failed'); }

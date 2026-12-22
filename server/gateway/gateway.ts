@@ -13,6 +13,7 @@ import type {
 import { PLAYER_CHAT_TYPES } from './types';
 import { ChatHistory } from '../../sdk/chat-history';
 import { chunkMessage } from '../../sdk/chunking';
+import { localFrames } from './local-frames';
 import { StatePublisher, applyPatch } from './state-patches';
 import { repeatsLastFanout } from './state-fanout';
 import { StateFieldSampler, TrafficMeter, formatFieldReport, formatTrafficReport, type ConnectionLabel } from './traffic';
@@ -901,6 +902,10 @@ async function handleMessage(ws: any, data: string) {
     const wsInfo = wsToType.get(ws);
     if (wsInfo) {
         if (wsInfo.type === 'bot') {
+            if (!import.meta.main && parsed.type === 'local_frame') {
+                parsed = local.take(ws, parsed.id);
+                if (!parsed) return rejectFrame(ws, 'missing local frame');
+            }
             await SyncModule.handleBotMessage(ws, parsed);
         } else if (wsInfo.type === 'sdk') {
             await SyncModule.handleSDKMessage(ws, parsed);
@@ -1292,6 +1297,7 @@ Bots: ${botSessions.size} | SDKs: ${sdkSessions.size}
 };
 
 // One loopback listener per Lite pool. Only explicitly registered sessions can connect.
+const local = localFrames();
 const fleetKeys = new Map<string, string>();
 let fleetPort: number | undefined;
 
@@ -1317,6 +1323,11 @@ export function registerFleetSession(username: string, key: string) {
     fleetKeys.set(username, key);
     return {
         port: fleetPort,
+        stage(clientId: string, frame: object) {
+            const bot = botSessions.get(username);
+            if (fleetKeys.get(username) !== key || bot?.clientId !== clientId || bot.ws?.readyState !== 1) return;
+            return local.stage(bot.ws, frame);
+        },
         release() {
             if (fleetKeys.get(username) !== key) return;
             fleetKeys.delete(username);

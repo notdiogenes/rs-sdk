@@ -251,7 +251,8 @@ export function downsampleMonitorHistory(history: MonitorSample[]): MonitorSampl
     return [...selected].sort((a, b) => a - b).map(index => history[index]!);
 }
 
-export function createDashboardMonitor(getProcesses: () => MonitorProcess[], getPlannerWorkers = () => 0) {
+export function createDashboardMonitor(getProcesses: () => MonitorProcess[], getPlannerWorkers = () => 0,
+    onSample?: (sample: MonitorSample) => void) {
     let unitsPromise: Promise<ProcUnits | null> | undefined;
     let running = false;
     let sampling = false;
@@ -323,6 +324,7 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
             // are part of process RSS, never additional process readings.
             current = processes;
             samples.push({ at, processes: processes.map(({ workers, ...reading }) => reading), host });
+            onSample?.(samples.at(-1)!);
             while (samples.length > MAX_SAMPLES || (samples[0] && samples[0].at < at - RETENTION_MS)) samples.shift();
         } catch (error) {
             console.error('[fleet-monitor] Could not sample resources.', error);

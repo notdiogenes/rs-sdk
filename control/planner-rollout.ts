@@ -19,7 +19,8 @@ export type Service = {
     close(): Promise<void>;
     compatibilityActive?(): boolean;
 };
-export type Saved = { good: string; rejected?: string; catalog?: string };
+type Fallback = { revision: string; catalog: string; since: number };
+export type Saved = { good: string; rejected?: string; catalog?: string; fallback?: Fallback };
 type Source = {
     head(): Promise<string>;
     changedPaths(from: string, to: string): Promise<readonly string[]>;
@@ -32,6 +33,8 @@ type Options = {
     saved?: Saved;
     save?(value: Saved): void;
     available?(): number;
+    now?(): number;
+    overloaded?(): boolean;
     changed?(message: string): void;
 };
 const MiB = 1024 ** 2;
@@ -64,6 +67,11 @@ export function plannerRollout(options: Options) {
     let verified = !!good;
     let rejected = options.saved?.rejected;
     let catalog = options.saved?.catalog ?? good;
+    const now = options.now ?? Date.now;
+    let fallback = options.saved?.fallback;
+    let pressureSince: number | undefined;
+    let failedAt: number[] = [];
+    let rollback = '';
     let checked: string | undefined;
     let retryAfter = 0;
     let deferred: string | undefined;
@@ -79,7 +87,7 @@ export function plannerRollout(options: Options) {
         until = Date.now() + duration;
     }
     function persist() {
-        if (good) options.save?.({ good, rejected, catalog });
+        if (good) options.save?.({ good, rejected, catalog, fallback });
     }
     async function drain() {
         draining = true;
@@ -137,8 +145,51 @@ export function plannerRollout(options: Options) {
         persist();
     }
 
+    function resetHealth() {
+        pressureSince = undefined;
+        rollback = '';
+        failedAt = [];
+    }
+    async function restore(previous: Fallback, reason: string) {
+        // Resolve the immutable snapshot before draining. Never run two solvers.
+        const target = await source.pinToolkitPlanner(previous.revision);
+        const failed = pin;
+        show('Updating route planner · restoring previous version');
+        try {
+            await drain();
+        } catch (error) {
+            await target.release();
+            throw error;
+        }
+        rejected = good;
+        good = previous.revision;
+        catalog = previous.catalog;
+        pin = target;
+        fallback = checked = deferred = undefined;
+        resetHealth();
+        persist(); // A supervisor restart during recovery must not retry the bad release.
+        await failed?.release();
+        await recover();
+        show('Route planner rolled back · ' + reason + ' · using ' + good.slice(0, 8));
+    }
     async function reconcile() {
-        if (!service?.live()) await recover();
+        if (fallback) {
+            const time = now();
+            const recent = time - fallback.since < 300_000;
+            if (recent && (available() < 256 * MiB || options.overloaded?.())) {
+                pressureSince ??= time;
+                if (time - pressureSince >= 30_000) rollback ||= 'sustained resource pressure';
+            } else pressureSince = undefined;
+            if (recent && service && !service.live()) rollback ||= 'worker exited';
+            if (rollback) return restore(fallback, rollback);
+        }
+        if (!service?.live()) {
+            try { await recover(); }
+            catch (error) {
+                if (fallback) return restore(fallback, 'recovery failed');
+                throw error;
+            }
+        }
         const head = await source.head();
         if (!good || !pin || !service || head === checked) return;
         const changed = await source.changedPaths(good, head);
@@ -197,6 +248,11 @@ export function plannerRollout(options: Options) {
                 return;
             }
             const previous = pin;
+            // A second rapid deployment must not displace the stable baseline.
+            if (!fallback || now() - fallback.since >= 300_000)
+                fallback = { revision: good, catalog: catalog ?? good, since: now() };
+            else fallback = { ...fallback, since: now() };
+            resetHealth();
             pin = candidate;
             good = catalog = checked = head;
             deferred = undefined;
@@ -228,14 +284,36 @@ export function plannerRollout(options: Options) {
             return new Response(null, { status: 503, headers: { 'X-Fleet-Planner': 'updating' } });
         }
         inflight++;
+        const watch = fallback && request.method === 'POST' && new URL(request.url).pathname === '/route';
+        let failed = true;
         try {
             const response = await service.request(request);
             // Hold the lease through the response body, including native fallback searches.
-            return new Response(response.body ? await response.arrayBuffer() : null, {
+            const body = response.body ? await response.arrayBuffer() : null;
+            failed = response.status >= 500;
+            if (watch && response.ok) {
+                try {
+                    const reply = JSON.parse(new TextDecoder().decode(body ?? new ArrayBuffer(0)));
+                    failed = !Number.isSafeInteger(reply?.id) || reply.reason === 'route_search_unavailable'
+                        || (!reply.reason && (!!reply.error || (reply.plan !== null && !Array.isArray(reply.plan))));
+                } catch { failed = true; }
+            }
+            return new Response(body, {
                 status: response.status, headers: { 'Content-Type': 'application/json' },
             });
         } finally {
+            if (watch && !draining && !request.signal.aborted) {
+                const time = now();
+                if (!failed) failedAt = [];
+                else {
+                    failedAt = failedAt.filter(at => time - at <= 60_000);
+                    failedAt.push(time);
+                    if (failedAt.length >= 3) rollback ||= 'repeated route service failures';
+                }
+            }
             if (--inflight === 0) { idle?.(); idle = undefined; }
+            if (rollback && !operation) void check().catch(error =>
+                console.error('[fleet-toolkit-planner] Load rollback deferred', error));
         }
     }
     return {

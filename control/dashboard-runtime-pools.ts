@@ -1,3 +1,4 @@
+import { fleetDecoder, type FleetDelta, type FleetStateFrame } from '../sdk/fleet-telemetry';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import type { MonitorProcess, MonitorWorker } from './dashboard-monitor';
@@ -34,6 +35,7 @@ type PoolOptions = {
 };
 
 type Session = MonitorWorker & {
+    decode?: ReturnType<typeof fleetDecoder>;
     start: Record<string, unknown>;
     launched: boolean;
     exitCode: number | null;
@@ -165,6 +167,11 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             case `${host.kind}-message`:
                 if (message && typeof message === 'object') {
                     const { type, mode, heapBytes, patches, resyncs } = message as Record<string, unknown>;
+                    if (host.kind === 'lite' && host.backend === 'rust' && (type === 'fleet-state' || type === 'fleet-delta')) {
+                        const frame = (target.decode ??= fleetDecoder())(message as FleetStateFrame | FleetDelta);
+                        if (frame) target.receive(frame);
+                        break;
+                    }
                     if (type === host.kind + '-stream') {
                         if (mode === 'patch' || mode === 'full' || mode === 'pending') target.delivery = mode;
                         if (typeof patches === 'number' && Number.isSafeInteger(patches) && patches >= 0) target.patches = patches;
@@ -257,6 +264,7 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
 
     function startLite(group: RuntimeGroup, { bot, envFile, cacheDir, receive, gatewayDir }: LiteStart): RuntimeProcess {
         return launch('lite', group, bot, { bot, envFile, cacheDir, gatewayDirect: false,
+            ...(group.backend === 'rust' && { fleetDelta: true }),
             ...(gatewayDir && group.backend === 'rust' && { gatewayDir }) }, receive);
     }
 

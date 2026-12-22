@@ -33,7 +33,7 @@ export function readFleetGateway(directory: string | undefined, bot: string, pas
 }
 
 export function openFleetGateway(directory: string, bot: string, password: string,
-    register: (bot: string, key: string) => { port: number; release(): void }) {
+    register: (bot: string, key: string) => { port: number; stage?(clientId: string, frame: object): number | undefined; release(): void }) {
     const path = routePath(directory, bot);
     const nonce = randomUUID();
     const key = sessionKey(bot, password, nonce);
@@ -50,7 +50,7 @@ export function openFleetGateway(directory: string, bot: string, password: strin
         throw error;
     }
     return {
-        gatewayUrl: `ws://127.0.0.1:${session.port}/gateway`, gatewayPassword: key,
+        gatewayUrl: `ws://127.0.0.1:${session.port}/gateway`, gatewayPassword: key, stage: session.stage,
         release() {
             session.release();
             try { if (readFileSync(path, 'utf8') === contents) unlinkSync(path); }

@@ -240,11 +240,22 @@ function saveLayout(){
  try{localStorage.setItem('fleet-roster-layout',JSON.stringify({width:view.width,compact:view.compact}))}catch{}
 }
 let pending,failedAt=0;
-function update(){
- const notice=document.getElementById('planner-status')?.textContent || '';
+function notices(){
+ const refresh=document.getElementById('fleet-refresh-status');
+ const notice=[refresh && !refresh.hidden && refresh.textContent==='Refresh unavailable' && 'Fleet Desk refresh unavailable · readings may be stale',
+  document.getElementById('planner-status')?.textContent].filter(Boolean).join(' · ');
  const status=$('planner-update');
  if(status.textContent!==notice)status.textContent=notice;
  status.style.display=notice?'block':'none';
+}
+const refreshOutput=document.getElementById('fleet-refresh-status');
+if(refreshOutput){
+ const observer=new MutationObserver(notices);
+ observer.observe(refreshOutput,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true,characterData:true});
+ signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
+}
+function update(){
+ notices();
  const rows=api.rows();
  if(!rows.length)return;
  const previous=new Map(accounts.map(a=>[a.name,a]));

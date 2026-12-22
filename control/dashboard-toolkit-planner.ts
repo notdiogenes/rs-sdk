@@ -22,7 +22,12 @@ function readState(path?: string): Saved | undefined {
         const value = JSON.parse(readFileSync(path, 'utf8')) as Saved;
         const valid = (id: string) => /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(id);
         if (valid(value.good) && (!value.rejected || valid(value.rejected)) &&
-            (!value.catalog || valid(value.catalog))) return value;
+            (!value.catalog || valid(value.catalog))) {
+            const old = value.fallback;
+            if (old && (!valid(old.revision) || !valid(old.catalog) || !Number.isSafeInteger(old.since)
+                || old.revision === value.good)) delete value.fallback;
+            return value;
+        }
     } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== 'ENOENT') console.error('[fleet-toolkit-planner] State unavailable', error);
     }
@@ -132,7 +137,9 @@ export function dashboardToolkitPlanner(socket: string, revisions: ReturnType<ty
         };
     }
 
+    let overloaded: (() => boolean) | undefined;
     const rollout = plannerRollout({ source: revisions, launch, saved, save,
+        overloaded: () => overloaded?.() ?? false,
         changed: message => { if (message) console.log('[fleet-toolkit-planner]', message); },
     });
     function check() {
@@ -151,7 +158,10 @@ export function dashboardToolkitPlanner(socket: string, revisions: ReturnType<ty
         setInterval(check, 5000).unref();
     }
     return {
-        prepare() { return start ??= prepare(); },
+        prepare(cpuPressure?: () => boolean) {
+            overloaded ??= cpuPressure;
+            return start ??= prepare();
+        },
         // Existing task snapshots speak the stable route/validation protocol.
         // New task policies only advance after their solver passes the probe.
         async socketFor(_taskRevision: string | undefined) {

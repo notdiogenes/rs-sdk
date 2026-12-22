@@ -1,16 +1,17 @@
+import { fleetEncoder, type FleetDelta } from '../../../../sdk/fleet-telemetry.js';
 import { openFleetGateway } from '../../../../control/fleet-gateway.js';
 import { redactCredentials } from '../../../../sdk/redact.js';
 import { OutdatedClientError } from './net/login-config.js';
 import { readLiteRunnerOptions, startLiteRunner, type LiteGatewayRunner, type LiteRunnerMessage } from './runner.js';
 
-type Start = { type: 'lite-start'; sessionId: string; bot: string; envFile: string; cacheDir?: string; gatewayDirect?: boolean; gatewayDir?: string };
+type Start = { fleetDelta?: boolean; type: 'lite-start'; sessionId: string; bot: string; envFile: string; cacheDir?: string; gatewayDirect?: boolean; gatewayDir?: string };
 type Stop = { type: 'lite-stop'; sessionId: string; force?: boolean };
 type Send = { type: 'lite-send'; sessionId: string; message: unknown };
 type HostMessage = { type: 'lite-ready' }
     | { type: 'lite-worker'; worker: { pid: number; startedAt: string } | null }
     | { type: 'lite-started'; sessionId: string }
     | { type: 'lite-ended'; sessionId: string; exitCode: number; error?: string; sessionEnd?: string }
-    | { type: 'lite-message'; sessionId: string; message: LiteRunnerMessage };
+    | { type: 'lite-message'; sessionId: string; message: LiteRunnerMessage | FleetDelta };
 
 type Runner = Pick<LiteGatewayRunner, 'acceptInventoryCommand' | 'stop' | 'stopped'>;
 type Launch = (...args: Parameters<typeof startLiteRunner>) => Promise<Runner>;
@@ -49,10 +50,15 @@ export function createLitePool(send: (message: HostMessage) => void, launch: Lau
                 options.gatewayUrl = local.gatewayUrl;
                 options.gatewayPassword = local.gatewayPassword;
                 options.gatewayDirect = false;
+                if (process.env.RS_LITE_BACKEND === 'rust') options.stage = local.stage;
             }
             const preserveCache = [...sessions.values()].some(current => !!current.runner);
+            const encode = command.fleetDelta && process.env.RS_LITE_BACKEND === 'rust' ? fleetEncoder() : undefined;
             const runner = await launch({ ...options, shareLocIndex: true, preserveCache, signal }, message => {
-                if (sessions.get(id) === session && !signal.aborted) send({ type: 'lite-message', sessionId: id, message });
+                if (sessions.get(id) === session && !signal.aborted) send({
+                    type: 'lite-message', sessionId: id,
+                    message: encode && message.type === 'fleet-state' ? encode(message) : message,
+                });
             });
             session.runner = runner;
             if (signal.aborted) runner.stop();

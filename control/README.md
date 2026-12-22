@@ -935,6 +935,36 @@ The roster displays update, deferral and rollback status. Monitor reports
 the planner PID. Use **Updates → Restart bot runtime** once when installing
 the supervisor itself. Future solver-only changes require no runtime restart.
 
+### Runtime health and automatic rollback
+
+After a solver passes its route probe, the runtime also saves the previous
+solver and transport revisions in `planner-release.json`. Rapid releases
+within five minutes keep the original fallback. During the first five
+minutes, a worker exit or 30 seconds of pressure (under 256 MiB available
+or toolkit worker CPU at least 80% of one core at each check) restores that
+fallback. The check runs every five seconds. Three consecutive route service
+failures within 60 seconds also trigger recovery while a fallback exists.
+A valid empty plan, exhausted search budget, insufficient funds and caller
+cancellation do not count. Recovery drains requests, stops the failed worker,
+records its rejection, boots the fallback and checks a real route. It never
+replays bot actions. The rejected solver stays excluded across restarts and
+unrelated pushes. An initial installation needs one successful replacement
+to establish a previous revision.
+
+Fleet Desk shows warnings for high planner CPU, low memory or memory stalls,
+multiple planner workers, a deployment queued over five minutes and a minute
+with at least two and at least half of active managed bots offline. The
+roster also flags failed browser refreshes. Lightsail alarms for CPU, burst
+capacity and instance status are separate from these in-app warnings.
+
+For performance comparisons use the five-minute Monitor summary after
+all tasks resume. Compare the same activity mix, including both the native
+client and its adapter. The adapter passes state references through a
+bounded mailbox keyed by the authenticated socket. Socket markers preserve
+action ordering, and a full mailbox falls back to JSON. The native pool
+also sends incremental roster telemetry with a full snapshot every 64
+frames. Other client types keep their existing wire format.
+
 ### Shared pathfinder
 
 Fleet Desk starts one native Rust pathfinder for the fleet. The Linux x64 and
