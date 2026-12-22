@@ -67,7 +67,7 @@ type EquipmentReport = (result: {
     equipped: boolean; slot: number; item: string; previous?: string; message: string;
 }) => void;
 
-export function meleeEquipmentUpgrades({ sdk, bot }: ScriptContext, ranged = false) {
+export function meleeEquipmentUpgrades({ sdk, bot }: ScriptContext, ranged = false, protectedSlots: readonly number[] = []) {
     const rejected = new Map<number, string>();
     const level = (skill: string) => sdk.getSkill(skill)?.baseLevel ?? 0;
     const eligibility = () => ['Attack', 'Defence', 'Ranged', 'Magic'].map(level).join(':');
@@ -78,7 +78,7 @@ export function meleeEquipmentUpgrades({ sdk, bot }: ScriptContext, ranged = fal
         const armour = weapons === undefined ? armourRating(item.name) : undefined;
         if (armour && level('Defence') < metalLevel(item.name)) return;
         const rating = weapons === undefined ? armour : { slot: weaponSlot, score: weapons };
-        if (!rating) return;
+        if (!rating || protectedSlots.includes(rating.slot)) return;
         const equipment = sdk.getEquipment();
         if (rating.slot === shieldSlot && equipment.some(entry => entry.slot === weaponSlot && twoHanded.test(entry.name))) return;
         const previous = equipment.find(entry => entry.slot === rating.slot);
@@ -92,7 +92,7 @@ export function meleeEquipmentUpgrades({ sdk, bot }: ScriptContext, ranged = fal
 
     function bestCarried() {
         return sdk.getInventory().flatMap(item => {
-            if (!item.optionsWithIndex.some(option => equipmentOption.test(option.text))) return [];
+            if (!item.optionsWithIndex?.some(option => equipmentOption.test(option.text))) return [];
             const rating = upgrade(item);
             if (!rating) return [];
             // Equipping a two-handed weapon can return both the weapon and shield to the backpack.
@@ -273,3 +273,4 @@ export function rangedEquipment({ sdk, bot }: ScriptContext, blockedAmmo: readon
     const canUse = (items: readonly RangedItem[]) => rangedLoadouts(items, level(), blockedAmmo, allowedAmmo).length > 0;
     return { loadout, projectile, upgrade, equip, canUse };
 }
+
