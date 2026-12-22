@@ -13,6 +13,18 @@ host.hidden=true;
 const root=host.attachShadow({mode:'open'});
 root.innerHTML=`<style>${rosterStyle}</style><div id="app">${markup}</div>`;
 document.body.append(host);
+// Temporary opt-in browser checks. Open the normal page at actual phone viewport sizes.
+if(location.hash==='#phone-check' && window.top===window){
+ const checks=document.createElement('div');
+ checks.style.cssText='position:fixed;inset:auto auto 4px 4px;z-index:99;background:#142020;padding:8px';
+ for(const [width,height] of [[390,844],[320,568],[844,390]]){
+  const button=document.createElement('button');
+  button.textContent=width+' × '+height;
+  button.onclick=()=>window.open(location.pathname,'_blank','popup,noopener,width='+width+',height='+height);
+  checks.append(button);
+ }
+ document.body.append(checks);
+}
 const disposeArt=installArt(root);
 const $=id=>root.getElementById(id),mobile=matchMedia('(max-width: 880px)');
 const accounts=[],order=[],controller=new AbortController(),signal=controller.signal;
