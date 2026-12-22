@@ -3248,7 +3248,8 @@ export class BotActions {
 
     /** Eat food and verify its consumption. In urgent combat, observe one dispatch without retrying. */
     async eatFood(target?: InventoryItem | string | RegExp, { urgent = false } = {}): Promise<EatResult> {
-        await this.dismissBlockingUI();
+        // Urgent combat must not spend multiple modal-dismissal waits before sending food.
+        if (!urgent) await this.dismissBlockingUI();
         const selected = target === undefined
             ? this.sdk.getInventory().find(i => i.optionsWithIndex.some(o => /^eat$/i.test(o.text))) ?? null
             : this.helpers.resolveInventoryItem(target, /./);
@@ -3275,47 +3276,57 @@ export class BotActions {
         if (!countBefore) return fail(`Food not found: ${selected.name}`);
         if (!liveFood(initial)) return fail(`No eat/drink option on ${selected.name}`);
         let message = `Failed to eat ${selected.name}`;
-        for (let attempt = 0; attempt < 3; attempt++) {
-            throwIfExecutionAborted();
-            const before = this.sdk.getState();
-            if (!active(before)) return fail('Player changed while eating food');
-            if (consumed(before)) return success(before);
-            const food = liveFood(before);
-            if (!food) return fail(`Food not found: ${selected.name}`);
-            const result = await this.sdk.sendUseItem(food.slot, eatOption(food)!.opIndex);
-            if (!result.success) message = result.message;
-            // Even a rejected/lost reply can have applied. Observe the original
-            // receipt, then retry only on fresh ticks with unchanged stock.
-            try {
-                await this.sdk.waitForCondition(state => !active(state) || consumed(state), urgent ? 1200 : 5000,
-                    { expectedTimeout: true });
-            } catch (error) {
+        const work = async (): Promise<EatResult> => {
+            for (let attempt = 0; attempt < 3; attempt++) {
                 throwIfExecutionAborted();
-                if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+                const before = this.sdk.getState();
+                if (!active(before)) return fail('Player changed while eating food');
+                if (consumed(before)) return success(before);
+                const food = liveFood(before);
+                if (!food) return fail(`Food not found: ${selected.name}`);
+                const result = await this.sdk.sendUseItem(food.slot, eatOption(food)!.opIndex);
+                if (!result.success) message = result.message;
+                // Even a rejected/lost reply can have applied. Observe the original
+                // receipt, then retry only on fresh ticks with unchanged stock.
+                try {
+                    await this.sdk.waitForCondition(state => !active(state) || consumed(state), urgent ? 1200 : 5000,
+                        { expectedTimeout: true });
+                } catch (error) {
+                    throwIfExecutionAborted();
+                    if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+                }
+                const after = this.sdk.getState();
+                if (!active(after)) return fail('Player changed while eating food');
+                if (consumed(after)) return success(after);
+                if (urgent || attempt === 2) break;
+                // Obstacle movement and normal food cooldowns can ignore an Eat
+                // packet without a useful refusal. Wait for a new observation
+                // window after the last attempt, and re-check the same item ID.
+                const retryTick = after.tick + 3;
+                try {
+                    await this.sdk.waitForCondition(state => !active(state) || consumed(state) || state.tick >= retryTick,
+                        5000, { expectedTimeout: true });
+                } catch (error) {
+                    throwIfExecutionAborted();
+                    if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+                    return fail(message);
+                }
+                const ready = this.sdk.getState();
+                if (!active(ready)) return fail('Player changed while eating food');
+                if (consumed(ready)) return success(ready);
+                if (ready.tick < retryTick) break;
+                auditEvent('setback', 'food-eat-retry', { itemId: selected.id, name: selected.name, attempt: attempt + 1, tick: ready.tick });
             }
-            const after = this.sdk.getState();
-            if (!active(after)) return fail('Player changed while eating food');
-            if (consumed(after)) return success(after);
-            if (urgent || attempt === 2) break;
-            // Obstacle movement and normal food cooldowns can ignore an Eat
-            // packet without a useful refusal. Wait for a new observation
-            // window after the last attempt, and re-check the same item ID.
-            const retryTick = after.tick + 3;
-            try {
-                await this.sdk.waitForCondition(state => !active(state) || consumed(state) || state.tick >= retryTick,
-                    5000, { expectedTimeout: true });
-            } catch (error) {
-                throwIfExecutionAborted();
-                if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
-                return fail(message);
-            }
-            const ready = this.sdk.getState();
-            if (!active(ready)) return fail('Player changed while eating food');
-            if (consumed(ready)) return success(ready);
-            if (ready.tick < retryTick) break;
-            auditEvent('setback', 'food-eat-retry', { itemId: selected.id, name: selected.name, attempt: attempt + 1, tick: ready.tick });
-        }
-        return fail(message);
+            return fail(message);
+        };
+        // The receipt timeout alone does not bound a slow or missing dispatch
+        // acknowledgment (or a planned worker's tick-based wait). Cancel both
+        // waits on one wall-clock deadline and still credit an observed receipt.
+        return urgent ? withExecutionDeadline(1500, work, () => {
+            const current = this.sdk.getState();
+            if (!active(current)) return fail('Player changed while eating food');
+            return consumed(current) ? success(current) : fail(`Urgent food deadline: ${selected.name} not confirmed`);
+        }) : work();
     }
 
     /**
