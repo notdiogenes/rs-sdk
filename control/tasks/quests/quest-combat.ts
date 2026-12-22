@@ -163,7 +163,7 @@ export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight:
     retreat, won = () => false, protectedFromDamage = () => true, reposition, meals = questFood,
     maxAttempts = 175, maxNoDamageChecks = 6, urgentFood = false,
 }: {
-    retreat: () => Promise<void>; won?: () => boolean; protectedFromDamage?: () => boolean;
+    retreat: () => Promise<void>; won?: () => boolean; protectedFromDamage?: () => boolean | Promise<boolean>;
     reposition?: (target: NearbyNpc, retry: number) => Promise<void>;
     meals?: RegExp; maxAttempts?: number; maxNoDamageChecks?: number; urgentFood?: boolean;
 }) {
@@ -187,13 +187,16 @@ export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight:
     };
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
         if (won()) return;
+        const beforeProtection = sdk.getState()?.player;
+        if (!beforeProtection || beforeProtection.isDead || beforeProtection.lifeId !== initialLife) throw new Error(`${target.name}: player died or changed sessions`);
+        if (!await protectedFromDamage()) await stop('required damage protection was lost');
+        if (won()) return;
         const state = sdk.getState();
         const player = state?.player;
         if (!player || player.isDead || player.lifeId !== initialLife) throw new Error(`${target.name}: player died or changed sessions`);
         const npc = state.nearbyNpcs.find(entry => entry.index === target.index && entry.id === target.id);
         if (npc?.hp === 0 || !npc && attacked) return;
         if (!npc) throw new Error(`${target.name} left the scene before an attack was verified`);
-        if (!protectedFromDamage()) await stop('required protective equipment was removed');
         const freshHit = state.combatEvents.findLast(event => event.type === 'damage_dealt' && event.damage > 0
             && event.targetType === 'npc' && event.targetIndex === target.index && event.tick > lastDamage);
         if (freshHit || (lastTargetHealth !== null && npc.hp !== null && npc.hp < lastTargetHealth)) {
@@ -220,7 +223,7 @@ export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight:
                 if (!current || current.isDead || current.lifeId !== initialLife) {
                     throw new Error(`${target.name}: player died or changed sessions while eating`);
                 }
-                if (!protectedFromDamage()) await stop('required protection expired while eating');
+                if (!await protectedFromDamage()) await stop('required protection expired while eating');
                 if (current.hp <= reserve && (!eaten.success || (urgentFood && current.combat.inCombat))) {
                     await stop(`Hitpoints reached ${current.hp} after food attempt (reserve ${reserve})`);
                 }
