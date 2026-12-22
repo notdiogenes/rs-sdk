@@ -25,8 +25,9 @@ import { createDashboardRuntimePools } from './dashboard-runtime-pools';
 import { dashboardRoster, type BotProfile } from './dashboard-roster';
 import { dashboardControlModes, type ControlMode } from './dashboard-control-mode';
 import { dashboardCommands, independentTransfers, parallelCollectionDelivery, type CommandExecution, type CommandSequence, type CommandStep, type FleetCommand } from './dashboard-commands';
-import { executeFleetCommand, collectionDeliveryTarget, itemMetadata, type TradeTile } from './dashboard-command-actions';
+import { executeFleetCommand, collectionDeliveryTarget, collectionDeliveryLocation, itemMetadata, type TradeTile } from './dashboard-command-actions';
 import { abortable } from '../sdk/execution-context';
+import { sharedDeliveryLocator } from './dashboard-delivery-follow';
 import type { DashboardGameServer } from './dashboard-game-server';
 import { getPlayerLocations, playerLocationFromSnapshot } from '../sdk/player-locations';
 
@@ -271,11 +272,12 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
             }
         };
         // Reserve each bot once, but pure transfer queues acquire partners
-        // only when needed. For stationary collection, prepare donors against
-        // one recipient tile; each trade reconnects to the owner serially.
+        // only when needed. Collection donors share fresh owner observations;
+        // each trade reconnects to the owner serially and follows its live state.
         let deliveryTarget: Promise<TradeTile> | undefined;
-        const target = () => deliveryTarget ??= collectionDeliveryTarget(profile, steps.flatMap(({ command }) =>
-            command.action === 'trade' ? command.items : []), browserBots.has(profile.name) ? undefined : runtimeDir);
+        const target = (signal?: AbortSignal) => deliveryTarget ??= collectionDeliveryTarget(profile, steps.flatMap(({ command }) =>
+            command.action === 'trade' ? command.items : []), browserBots.has(profile.name) ? undefined : runtimeDir, signal);
+        const locate = sharedDeliveryLocator(() => collectionDeliveryLocation(profile, browserBots.has(profile.name) ? undefined : runtimeDir));
         async function planner(execution: CommandExecution, bankOnly?: true) {
             if (bankOnly || !pathfinding) return null;
             execution.log('Checking that the shared pathfinder is ready.');
@@ -289,11 +291,11 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
             const command = step.command;
             if (command.action !== 'trade' || command.transfer?.reserve === undefined) throw new Error('Expected a collection delivery.');
             const partner = partners.get(command.partner.toLowerCase())!;
-            const tile = await abortable(target(), execution.signal);
+            await abortable(target(execution.signal), execution.signal);
             const toolkitPlannerSocket = await planner(execution);
             return executeFleetCommand({ action: 'withdraw', items: command.items }, [partner], execution, {
                 pathfindingSocket: pathfinding?.socket, toolkitPlannerSocket, runtimeDir, browserBots,
-                deliveryPreparation: { target: tile, reserve: command.transfer.reserve },
+                deliveryPreparation: { locate, reserve: command.transfer.reserve },
             });
         } : undefined;
         return commands.submitSteps(steps, [participant(profile), ...Array.from(partners.values(), participant)], async (step, execution) => {
@@ -316,7 +318,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
             const result = await executeFleetCommand(command, profiles, execution, {
                 pathfindingSocket: pathfinding?.socket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots,
                 recordBank: recordStats.recordBank,
-                expectedDelivery: execution.preparedDelivery ? await target() : undefined,
+                expectedDelivery: execution.preparedDelivery ? await target(execution.signal) : undefined,
                 travelStock: command.action === 'travel' ? recordStats(profile.name).bank?.items : undefined,
             });
             if (arrival && result.status === 'succeeded') {

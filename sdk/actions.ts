@@ -2555,11 +2555,13 @@ export class BotActions {
      *
      * `options.retryOnBusy` keeps retrying (with backoff) through "is busy
      * at the moment" refusals instead of failing on the first one.
+     * Set `options.approach` to false to request only a nearby, reachable partner
+     * without moving the player to reach them.
      */
     async tradeWith(
         target: NearbyPlayer | string | RegExp,
         timeout: number = 30_000,
-        options: { retryOnBusy?: boolean } = {}
+        options: { retryOnBusy?: boolean; approach?: boolean } = {}
     ): Promise<ActionResult> {
         await this.dismissBlockingUI();
 
@@ -2592,6 +2594,9 @@ export class BotActions {
             return { success: false, message: `Player not found nearby: ${target}`, reason: 'player_not_found' };
         }
 
+        if (options.approach === false && (player.distance > 2 || player.reachable === false)) {
+            return { success: false, message: `Player is no longer in trade range: ${player.name}`, reason: 'player_not_found' };
+        }
         if (player.distance > 12) {
             await this.walkTo(player.x, player.z, 8);
             player = resolvePlayer();
@@ -2610,6 +2615,9 @@ export class BotActions {
             throwIfExecutionAborted();
             failReason = null;
             const current = resolvePlayer();
+            if (options.approach === false && (!current || current.distance > 2 || current.reachable === false)) {
+                return { success: false, message: 'Player left trade range before the request.', reason: 'player_not_found' };
+            }
             if (current) player = current;
             await this.sdk.sendTradeRequest(player.index);
 
@@ -2820,7 +2828,7 @@ export class BotActions {
         const timeout = options.timeout ?? 60_000;
         const requestTimeout = options.requestTimeout ?? 30_000;
 
-        const opened = await this.tradeWith(target, requestTimeout, { retryOnBusy: options.retryOnBusy });
+        const opened = await this.tradeWith(target, requestTimeout, { retryOnBusy: options.retryOnBusy, approach: options.approach });
         const deadline = Date.now() + timeout;
         if (!opened.success) {
             return {

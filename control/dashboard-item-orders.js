@@ -80,7 +80,7 @@ export function itemOrders(actions, names, maxSteps) {
 }
 
 
-// The immediate action is deliberately one reviewed, stationary collection.
+// The immediate action is deliberately one reviewed collection.
 // Never interrupt other commands that happen to be staged in the tray.
 export function immediateCollectionOrder(orders) {
     if (orders.length !== 1) return null;

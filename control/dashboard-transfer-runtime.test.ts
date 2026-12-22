@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { dashboardCommands, type CommandExecution, type CommandStep, type FleetCommand } from './dashboard-commands';
 import { prepareCollectionDonor, runBankTransfer } from './dashboard-command-actions';
+import { abortable } from '../sdk/execution-context';
 
 const names = ['Collector', 'First', 'Second', 'Third'] as const;
 const target = { worldX: 3000, worldZ: 3300, level: 0 };
@@ -24,11 +25,12 @@ function collection(destination: 'bank' | 'here'): [CommandStep, ...CommandStep[
     })) as [CommandStep, ...CommandStep[]];
 }
 
-test.each([['bank', false], ['here', false], ['here', true]] as const)('three donors independently resume during %s collection (immediate: %s)', async (destination, immediate) => {
+test.each([['bank', false, false], ['here', false, false], ['here', true, false], ['here', true, true]] as const)('three donors independently resume during %s collection (immediate: %s, teleport: %s)', async (destination, immediate, moving) => {
     const dir = mkdtempSync(join(process.cwd(), '.fleet-transfer-handoff-'));
     const commands = dashboardCommands(dir);
     const steps = collection(destination);
     const events: string[] = [];
+    const destinations: { name: string; x: number; z: number; level: number }[] = [];
     const travel = names.slice(1).map(() => Promise.withResolvers<void>());
     const trade = names.slice(1).map(() => Promise.withResolvers<void>());
     const states = names.map((name, i) => ({
@@ -67,7 +69,8 @@ test.each([['bank', false], ['here', false], ['here', true]] as const)('three do
                     assert.ok(donor > 0);
                     assert.equal(!!i, destination === 'here');
                     events.push('travel ' + names[donor]);
-                    await travel[donor - 1]!.promise;
+                    destinations.push({ name: names[donor]!, ...tile });
+                    await abortable(travel[donor - 1]!.promise);
                     Object.assign(state.player, { worldX: tile.x, worldZ: tile.z, level: tile.level });
                     return { success: true, message: 'Arrived' };
                 },
@@ -107,7 +110,7 @@ test.each([['bank', false], ['here', false], ['here', true]] as const)('three do
         }, { id: crypto.randomUUID(), total: 3, position: 1 }, destination === 'here' ?
             (step, execution) => {
                 assert.equal(execution.immediate, immediate);
-                return prepareCollectionDonor(donor(step), [item], 100, target, catalog, () => {}, execution);
+                return prepareCollectionDonor(donor(step), [item], 100, async () => ({ ...states[0]!.player }), catalog, () => {}, execution);
             } : undefined, immediate);
         assert.equal(!!order.immediate, immediate);
 
@@ -123,10 +126,27 @@ test.each([['bank', false], ['here', false], ['here', true]] as const)('three do
             travel[2]!.resolve(); await until(() => events.includes('trade Third')); trade[2]!.resolve();
         } else {
             await until(() => names.slice(1).every(name => events.includes('travel ' + name)));
+            if (moving) {
+                // All three are travelling when the collector teleports to another map region/floor.
+                const teleported = { worldX: 2600, worldZ: 3100, level: 1 };
+                Object.assign(states[0]!.player, teleported);
+                await until(() => names.slice(1).every(name => destinations.some(d => d.name === name &&
+                    d.x === teleported.worldX && d.z === teleported.worldZ && d.level === teleported.level)));
+            }
             // The second donor arrives first, third next, and first last.
             travel[1]!.resolve(); await until(() => events.includes('trade Second'));
             travel[2]!.resolve(); travel[0]!.resolve();
             assert.ok(!events.includes('trade First') && !events.includes('trade Third'));
+            if (moving) {
+                // While Second is trading, First and Third have finished their
+                // original routes but still need to follow the moving collector.
+                await Bun.sleep(20);
+                const next = { worldX: 2900, worldZ: 3500, level: 0 };
+                Object.assign(states[0]!.player, next);
+                await until(() => ['First', 'Third'].every(name => destinations.some(d => d.name === name &&
+                    d.x === next.worldX && d.z === next.worldZ && d.level === next.level)));
+                assert.ok(!events.includes('trade First') && !events.includes('trade Third'));
+            }
             trade[1]!.resolve();
             await until(() => events.includes('resume Second') && events.includes('trade Third'));
             assert.ok(!commands.busy('Second') && commands.busy('Collector'));
@@ -218,7 +238,7 @@ test('stopping a collection does not overwrite a released donor or launch later 
     } finally { gate.resolve(); await until(() => names.every(name => !commands.busy(name))); rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('parallel delivery failure cancels queued trades and releases all reserved accounts', async () => {
+test.each(['prepare', 'trade'] as const)('parallel %s failure releases only the failed donor while other deliveries continue', async phase => {
     const dir = mkdtempSync(join(process.cwd(), '.fleet-delivery-failure-'));
     const commands = dashboardCommands(dir);
     const gates = names.slice(1).map(() => Promise.withResolvers<void>());
@@ -233,24 +253,28 @@ test('parallel delivery failure cancels queued trades and releases all reserved 
     try {
         commands.submitSteps(collection('here'), participants, async (step) => {
             assert.equal(step.command.action, 'trade');
-            traded.push((step.command as Extract<FleetCommand, { action: 'trade' }>).partner);
+            const partner = (step.command as Extract<FleetCommand, { action: 'trade' }>).partner;
+            traded.push(partner);
+            if (phase === 'trade' && partner === 'Second') return { status: 'uncertain', message: 'Trade outcome unverified.' };
             return success;
         }, { id: crypto.randomUUID(), total: 3, position: 1 }, async (step, execution) => {
             const partner = (step.command as Extract<FleetCommand, { action: 'trade' }>).partner;
             preparing.push(partner);
             await gates[names.indexOf(partner as typeof names[number]) - 1]!.promise;
-            if (partner === 'Second') return { status: 'failed', message: 'Protected reserve unavailable.' };
+            if (phase === 'prepare' && partner === 'Second') return { status: 'failed', message: 'Protected reserve unavailable.' };
             return execution.signal?.aborted ? { status: 'uncertain', message: 'Withdrawal needs reconciliation.' } : success;
         });
         await until(() => preparing.length === 3);
-        gates[1]!.resolve(); await until(() => commands.recentEvents('Collector').length > 1);
-        // Allow the failed preparation to settle before releasing the other
-        // travel fixtures; neither may initiate a collector trade.
-        await Bun.sleep(10);
+        gates[1]!.resolve(); await until(() => !commands.busy('Second'));
+        assert.ok(commands.busy('First') && commands.busy('Third') && commands.busy('Collector'));
+        assert.equal(commands.latest('Second')?.status, phase === 'prepare' ? 'failed' : 'uncertain');
         gates[0]!.resolve(); gates[2]!.resolve();
         await until(() => names.every(name => !commands.busy(name)));
-        assert.deepEqual(traded, []);
-        assert.equal(commands.latest('Collector')?.status, 'uncertain');
+        assert.deepEqual(traded.sort(), phase === 'prepare' ? ['First', 'Third'] : ['First', 'Second', 'Third']);
+        assert.equal(commands.latest('Collector')?.status, phase === 'prepare' ? 'failed' : 'uncertain');
+        assert.match(commands.latest('Collector')!.message, /Completed 2 of 3 deliveries/);
+        assert.equal(commands.latest('First')?.status, 'succeeded');
+        assert.equal(commands.latest('Third')?.status, 'succeeded');
         assert.deepEqual([...resumed].sort(), [...names].sort());
     } finally { gates.forEach(g => g.resolve()); await until(() => names.every(name => !commands.busy(name))); rmSync(dir, { recursive: true, force: true }); }
 });

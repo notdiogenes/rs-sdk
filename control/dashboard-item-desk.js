@@ -1154,7 +1154,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
                                   '</div></div>',
                           )
                           .join('') +
-                      (immediate ? '<p class="sm">Run now interrupts the collector and all workers, who withdraw their reviewed items and travel to the collector together.</p>' : '') +
+                      (immediate ? '<p class="sm">Run now interrupts the collector and all workers, who withdraw their reviewed items and follow the collector’s current location together.</p>' : '') +
                       '<div class="spread wrap">' +
                       B('clear', 'Clear tray', 'plain') +
                       '<div class="flex gap wrap">' +

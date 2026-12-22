@@ -14,6 +14,7 @@ import { fleetBanks, nearbyCommandBank, travelBankPresets } from './bank-locatio
 import type { CommandExecution, CommandItem, CommandOutcome, CommandReporter, FleetCommand, TravelCommand } from './dashboard-commands';
 import { gatewayCredentials, hostedBotState } from './hosted-bot';
 import { isSafeTaskUpdateState } from './task-update-safety';
+import { deliveryDistance, followDelivery, type DeliveryLocator } from './dashboard-delivery-follow';
 
 type Profile = { name: string; directory: string };
 type Session = { name: string; sdk: BotSDK; bot: BotActions };
@@ -461,7 +462,22 @@ function describeTradeResult(result: PromiseSettledResult<TradeResult>): string 
         (possiblyDropped?.length ? ` · possibly dropped ${quantities(possiblyDropped)}` : '');
 }
 
-type Delivery = TradeTile & { target?: number };
+type Delivery = { target?: number };
+
+function liveDeliveryTile(state: BotWorldState | null | undefined, age: number): TradeTile | null {
+    const player = state?.player;
+    if (!Number.isFinite(age) || age < 0 || age > 2000 || !state?.inGame || !player || player.isDead ||
+        ![player.worldX, player.worldZ, player.level].every(Number.isInteger)) return null;
+    return { worldX: player.worldX, worldZ: player.worldZ, level: player.level };
+}
+
+function followRecipient(session: Session, locate: DeliveryLocator, ready: (target: TradeTile) => boolean, report: CommandReporter) {
+    return followDelivery({ locate, ready,
+        travel: tile => session.bot.travelTo({ x: tile.worldX, z: tile.worldZ, level: tile.level },
+            { allowedTeleports: nonJewelleryTeleports, fallbackWithoutTeleports: true, tolerance: 1,
+                report: message => report(message, session.name) }),
+        report: message => report(message, session.name) });
+}
 
 function deliveryTargetIssue(receiver: Session, order: CommandItem, target?: number) {
     if (target === undefined) return;
@@ -524,66 +540,89 @@ export async function runFleetTrade(giver: Session, receiver: Session, items: Co
     const host = senderBank ? giver : receiver;
     const traveller = senderBank ? receiver : giver;
     const from = traveller.sdk.getState()?.player;
-    const stationary = () => {
-        if (!delivery) return true;
-        const state = receiver.sdk.getState();
-        const player = state?.player;
-        return state?.inGame && player && !player.isDead && player.worldX === delivery.worldX &&
-            player.worldZ === delivery.worldZ && player.level === delivery.level;
-    };
-    const checkLocation = () => {
-        if (!stationary()) throw new Error(receiver.name + ' moved or disconnected. Review the delivery again.');
-    };
-    checkLocation();
-    const to = delivery ?? host.sdk.getState()?.player;
-    if (!from || !to) throw new Error(`Could not determine the player locations for ${giver.name} and ${receiver.name}.`);
-    log(`Trade meeting point at ${position(to)}.`, host.name);
+    const locate: DeliveryLocator = async () => liveDeliveryTile(receiver.sdk.getState(), receiver.sdk.getStateAge());
     const sending = tradeSide(giver, receiver.name, log);
     const receiving = tradeSide(receiver, giver.name, log);
-    if (from.level !== to.level || (distance(from.worldX, from.worldZ, { x: to.worldX, z: to.worldZ }) > 0 &&
-        (!sending.observe().ready || !receiving.observe().ready))) {
-        report(delivery ? traveller.name + ' is delivering to ' + host.name + ' at ' + position(to) : `${host.name} is ready at the bank. ${traveller.name} is on the way.`);
-        await reachTradeMeeting(traveller, to, report, !!delivery);
-    }
-    checkLocation();
-    report(`Confirming both clients see a trade partner within ${tradeReachDistance} tiles (${tradeReachTimeoutMs / 1000} s).`);
     const sides = [sending, receiving];
-    const checks = await Promise.allSettled(sides.map(side => side.wait()));
-    const failures = sides.flatMap((side, index) => {
-        const check = checks[index]!;
-        const observation = side.observe();
-        if (check.status === 'fulfilled') {
-            side.record('Trade check passed. Latest observation', observation);
-            return [];
+    const bothReady = () => sides.every(side => side.observe().ready);
+    const meet = async () => {
+        if (delivery) {
+            await followRecipient(giver, locate, target => {
+                const own = liveDeliveryTile(giver.sdk.getState(), giver.sdk.getStateAge());
+                return !!own && deliveryDistance(own, target) <= tradeReachDistance && bothReady();
+            }, report);
+            return;
         }
-        const error = check.reason instanceof Error ? check.reason.message : 'unknown error';
-        side.record(`Trade check stopped (${error}). Latest observation`, observation);
-        return [`${side.name} (${observation.ready ? error : observation.status})`];
-    });
-    if (failures.length) throw new Error(`Trade stopped before opening. Partner check failed for ${failures.join(' and ')}.`);
-    checkLocation();
-    requireReceiverSpace(prepared);
-    effects();
-    report('Opening, confirming, and verifying the trade.');
-    const [give, receive] = await Promise.allSettled([
-        giver.bot.trade(sending.pattern, { give: prepared.map(({ id, quantity }) => ({ item: id, amount: quantity })),
-            accept: offer => !!stationary() && offer.length === 0 && !deliveryTargetIssue(receiver, items[0]!, delivery?.target) }),
-        receiver.bot.trade(receiving.pattern, { accept: offer => !!stationary() && exactTradeOffer(offer, prepared) && !receiverSpaceIssue(prepared) }),
-    ]);
-    throwIfExecutionAborted();
-    log(describeTradeResult(give), giver.name);
-    log(describeTradeResult(receive), receiver.name);
-    if (give.status === 'fulfilled' && receive.status === 'fulfilled') {
-        if (give.value.success && receive.value.success && exactTradeOffer(give.value.gave, prepared) &&
-            exactTradeOffer(receive.value.received, prepared)) {
-            return { status: 'succeeded', message: `Traded ${prepared.map(item => `${item.quantity} × ${item.name}`).join(', ')} to ${receiver.name}.` +
-                (freed ? ` Freed ${freed} backpack ${freed === 1 ? 'slot' : 'slots'} before trading.` : '') };
+        const to = host.sdk.getState()?.player;
+        if (!from || !to) throw new Error(`Could not determine the player locations for ${giver.name} and ${receiver.name}.`);
+        log(`Trade meeting point at ${position(to)}.`, host.name);
+        if (from.level !== to.level || (distance(from.worldX, from.worldZ, { x: to.worldX, z: to.worldZ }) > 0 && !bothReady())) {
+            report(`${host.name} is ready at the bank. ${traveller.name} is on the way.`);
+            await reachTradeMeeting(traveller, to, report);
         }
-        if (!give.value.success && !receive.value.success && give.value.reason === 'declined' && receive.value.reason === 'declined') {
-            return { status: 'failed', message: 'Both bots reported that the trade was declined.' };
+    };
+    const inventoryKey = (session: Session) => JSON.stringify([...countInventoryById(session.sdk.getInventory())]
+        .map(([id, item]) => [id, item.count]).sort(([a], [b]) => a! - b!));
+    // Only retry a verified no-exchange. An unconfirmed transfer must never be replayed.
+    for (let attempt = 0;; attempt++) {
+        await meet();
+        report(`Confirming both clients see a trade partner within ${tradeReachDistance} tiles (${tradeReachTimeoutMs / 1000} s).`);
+        const checks = await Promise.allSettled(sides.map(side => side.wait()));
+        const failures = sides.flatMap((side, index) => {
+            const check = checks[index]!;
+            const observation = side.observe();
+            if (check.status === 'fulfilled') {
+                side.record('Trade check passed. Latest observation', observation);
+                return [];
+            }
+            const error = check.reason instanceof Error ? check.reason.message : 'unknown error';
+            side.record(`Trade check stopped (${error}). Latest observation`, observation);
+            return [`${side.name} (${observation.ready ? error : observation.status})`];
+        });
+        if (failures.length || (delivery && !bothReady())) {
+            if (delivery && attempt < 3) {
+                report('Recipient moved or is not yet reachable; reacquiring the trade partner.', giver.name);
+                continue;
+            }
+            throw new Error(`Trade stopped before opening. Partner check failed for ${failures.join(' and ') || receiver.name}.`);
         }
+        requireReceiverSpace(prepared);
+        const before = delivery ? [inventoryKey(giver), inventoryKey(receiver)] : [];
+        effects();
+        report('Opening, confirming, and verifying the trade.');
+        const [give, receive] = await Promise.allSettled([
+            giver.bot.trade(sending.pattern, { give: prepared.map(({ id, quantity }) => ({ item: id, amount: quantity })),
+                ...(delivery && { approach: false, retryOnBusy: true }),
+                accept: offer => offer.length === 0 && !deliveryTargetIssue(receiver, items[0]!, delivery?.target) }),
+            receiver.bot.trade(receiving.pattern, { ...(delivery && { approach: false, retryOnBusy: true }),
+                accept: offer => exactTradeOffer(offer, prepared) && !receiverSpaceIssue(prepared) }),
+        ]);
+        throwIfExecutionAborted();
+        log(describeTradeResult(give), giver.name);
+        log(describeTradeResult(receive), receiver.name);
+        if (give.status === 'fulfilled' && receive.status === 'fulfilled') {
+            if (give.value.success && receive.value.success && exactTradeOffer(give.value.gave, prepared) &&
+                exactTradeOffer(receive.value.received, prepared)) {
+                return { status: 'succeeded', message: `Traded ${prepared.map(item => `${item.quantity} × ${item.name}`).join(', ')} to ${receiver.name}.` +
+                    (freed ? ` Freed ${freed} backpack ${freed === 1 ? 'slot' : 'slots'} before trading.` : '') };
+            }
+            const retryable = (result: TradeResult) => !result.success && !result.gave.length && !result.received.length &&
+                !result.possiblyDropped?.length && ['player_not_found', 'no_response', 'busy', 'declined'].includes(result.reason ?? '');
+            if (delivery && attempt < 3 && retryable(give.value) && retryable(receive.value) &&
+                [giver, receiver].every((session, i) => {
+                    const state = session.sdk.getState();
+                    return !!liveDeliveryTile(state, session.sdk.getStateAge()) && state?.trade?.isOpen !== true &&
+                        inventoryKey(session) === before[i];
+                })) {
+                report('Both clients confirmed no items exchanged; following the recipient and retrying.', giver.name);
+                continue;
+            }
+            if (!give.value.success && !receive.value.success && give.value.reason === 'declined' && receive.value.reason === 'declined') {
+                return { status: 'failed', message: 'Both bots reported that the trade was declined.' };
+            }
+        }
+        return { status: 'uncertain', message: 'Both bots could not verify the exact trade. Check their backpacks before issuing it again.' };
     }
-    return { status: 'uncertain', message: 'Both bots could not verify the exact trade. Check their backpacks before issuing it again.' };
 }
 
 export async function runBankTransfer(sender: Session, recipient: Session, command: Extract<FleetCommand, { action: 'trade' }>,
@@ -601,11 +640,10 @@ export async function runBankTransfer(sender: Session, recipient: Session, comma
             ![player.worldX, player.worldZ, player.level].every(Number.isInteger)) {
             throw new Error(recipient.name + ' needs a live location for delivery.');
         }
-        const { worldX, worldZ, level } = player;
-        if (expectedDelivery && (expectedDelivery.worldX !== worldX || expectedDelivery.worldZ !== worldZ || expectedDelivery.level !== level)) {
-            throw new Error(recipient.name + ' moved during delivery preparation. Review delivery and check the donor backpack.');
+        if (expectedDelivery && deliveryDistance(expectedDelivery, player) > 0) {
+            report(recipient.name + ' moved during delivery preparation; following the current location.', sender.name);
         }
-        delivery = { worldX, worldZ, level, target: rule.target };
+        delivery = { target: rule.target };
         const issue = deliveryTargetIssue(recipient, command.items[0]!, rule.target);
         if (issue) throw new Error(recipient.name + ' ' + issue);
     }
@@ -822,17 +860,31 @@ export async function runFleetTravel(session: Session | {
     return { status: 'succeeded', message: `Arrived at ${destination} on floor ${destinationLevel}.` };
 }
 
-// The owner is already at a safe checkpoint and reserved for this collection.
-// Observe its exact tile and the aggregate capacity once, before any donor
-// withdraws. The serial trade phase rechecks this tile and live capacity.
-export async function collectionDeliveryTarget(profile: Profile, items: CommandItem[], runtimeDir?: string): Promise<TradeTile> {
+// Sample the collector without taking control from its browser or current trade.
+export async function collectionDeliveryLocation(profile: Profile, runtimeDir?: string): Promise<TradeTile | null> {
     const observed = await hostedBotState(profile.name, profile.directory, false, runtimeDir);
-    const state = observed?.state;
-    const player = state?.player;
-    if (!observed || !Number.isFinite(observed.stateAge) || observed.stateAge < 0 || observed.stateAge > 2000 ||
-        !state?.inGame || !player || player.isDead ||
-        ![player.worldX, player.worldZ, player.level].every(Number.isInteger) || state.trade?.isOpen) {
-        throw new Error(profile.name + ' needs a fresh stationary location for delivery.');
+    return liveDeliveryTile(observed?.state, observed?.stateAge ?? Infinity);
+}
+
+// Validate aggregate capacity once before any donor withdraws; each trade
+// checks live capacity again, and all donors follow subsequent locations.
+export async function collectionDeliveryTarget(profile: Profile, items: CommandItem[], runtimeDir?: string, signal?: AbortSignal): Promise<TradeTile> {
+    // A teleport or reconnect may briefly hide the player or inventory.
+    // Wait for a fresh sample instead of failing the entire capacity preflight.
+    const deadline = Date.now() + 90_000;
+    let state: BotWorldState | null | undefined;
+    let tile: TradeTile | null;
+    for (;;) {
+        signal?.throwIfAborted();
+        const observed = await abortable(hostedBotState(profile.name, profile.directory, false, runtimeDir).catch(() => null), signal);
+        state = observed?.state;
+        tile = liveDeliveryTile(state, observed?.stateAge ?? Infinity);
+        if (state && tile && !state.trade?.isOpen) break;
+        if (Date.now() >= deadline) throw new Error(profile.name + ' needs a fresh location and inventory for delivery.');
+        await executionWait<void>(resolve => {
+            const timer = setTimeout(resolve, 1000);
+            return () => clearTimeout(timer);
+        }, signal);
     }
     const { stackable } = await commandItems();
     const totals = new Map<number, { id: number; name: string; quantity: number }>();
@@ -846,10 +898,10 @@ export async function collectionDeliveryTarget(profile: Profile, items: CommandI
     }
     const issue = tradeCapacityIssue(state.inventory, [...totals.values()], stackable);
     if (issue) throw new Error(profile.name + ' ' + issue);
-    return { worldX: player.worldX, worldZ: player.worldZ, level: player.level };
+    return tile;
 }
 
-export async function prepareCollectionDonor(session: Session, items: CommandItem[], reserve: number, target: TradeTile,
+export async function prepareCollectionDonor(session: Session, items: CommandItem[], reserve: number, locate: DeliveryLocator,
     catalog: ItemCatalog, effects: () => void, execution: CommandExecution): Promise<CommandOutcome> {
     const { report, log } = execution;
     const incoming = items.map(item => ({ id: Number(item.item), name: item.item, quantity: item.quantity }));
@@ -858,8 +910,37 @@ export async function prepareCollectionDonor(session: Session, items: CommandIte
     const withdrawal = await bank(session, 'withdraw', items, catalog.notes, effects, execution, undefined, reserve);
     if (withdrawal.status !== 'succeeded') return withdrawal;
     log(withdrawal.message, session.name);
-    report('Delivering to the collector at ' + position(target) + '.', session.name);
-    await reachTradeMeeting(session, target, report, true);
+    const follow = () => followRecipient(session, locate, target => {
+        const player = liveDeliveryTile(session.sdk.getState(), session.sdk.getStateAge());
+        return !!player && deliveryDistance(player, target) <= tradeReachDistance;
+    }, report);
+    await follow();
+    if (execution.deliveryReady) {
+        let turnReady = false;
+        let wake: (() => void) | undefined;
+        let fail: ((error: unknown) => void) | undefined;
+        let turnError: unknown;
+        void execution.deliveryReady().then(() => {
+            turnReady = true;
+            wake?.();
+        }, error => {
+            turnError = error;
+            turnReady = true;
+            fail?.(error);
+        });
+        while (!turnReady) {
+            // Keep the donor's SDK connected and follow even after joining
+            // the trade line, rather than parking at an obsolete tile.
+            await executionWait<void>((resolve, reject) => {
+                wake = resolve;
+                fail = reject;
+                const timer = setTimeout(resolve, 1000);
+                return () => { clearTimeout(timer); wake = undefined; fail = undefined; };
+            }, execution.signal);
+            if (!turnReady) await follow();
+        }
+        if (turnError) throw turnError;
+    }
     return { status: 'succeeded', message: withdrawal.message + ' Arrived for delivery.' };
 }
 
@@ -867,7 +948,7 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
     execution: CommandExecution, { pathfindingSocket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots, travelStock, recordBank, deliveryPreparation, expectedDelivery }: {
         pathfindingSocket?: string; toolkitPlannerSocket: string | null; bankOnly?: true; runtimeDir?: string;
         browserBots?: ReadonlySet<string>; travelStock?: BankItem[];
-        deliveryPreparation?: { reserve: number; target: TradeTile }; expectedDelivery?: TradeTile;
+        deliveryPreparation?: { reserve: number; locate: DeliveryLocator }; expectedDelivery?: TradeTile;
         recordBank?: (name: string, items: BankItem[], at: number) => void;
     }): Promise<CommandOutcome> {
     const { immediate, report, log } = execution;
@@ -894,6 +975,8 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
             sessions.push({ name: profile.name, sdk, bot: new BotActions(sdk) });
         }
         return await executionContext.run({ signal, toolkitPlannerSocket }, async () => {
+            const recipientName = command.action === 'trade' && command.transfer?.destination === 'here'
+                ? profiles[command.transfer.reserve !== undefined ? 0 : 1]?.name : undefined;
             const connected = await Promise.allSettled(sessions.map(async ({ name, sdk }) => {
                 await abortable(sdk.connect());
                 const tick = sdk.getState()?.tick;
@@ -902,7 +985,7 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
                 if (bankOnly && !nearbyCommandBank(live)) throw new BankHandoffLost('The bot is no longer at a nearby bank.');
                 if (live.trade?.isOpen) throw new Error(`${name} already has an open trade.`);
                 const allowOpenBank = !!browserBots?.has(name) && command.action !== 'trade';
-                if (!immediate && !isSafeTaskUpdateState(live, sdk.getStateAge(), allowOpenBank)) throw new Error(`${name} is no longer at a safe point.`);
+                if (!immediate && name !== recipientName && !isSafeTaskUpdateState(live, sdk.getStateAge(), allowOpenBank)) throw new Error(`${name} is no longer at a safe point.`);
                 log(`Game client ready at ${position(live.player)}.`, name);
             }));
             for (const result of connected) if (result.status === 'rejected') throw result.reason;
@@ -924,7 +1007,7 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
             const catalog = await commandItems();
             if (deliveryPreparation) {
                 if (command.action !== 'withdraw') throw new Error('Expected a donor withdrawal.');
-                return prepareCollectionDonor(sessions[0]!, command.items, deliveryPreparation.reserve, deliveryPreparation.target, catalog, effects, execution);
+                return prepareCollectionDonor(sessions[0]!, command.items, deliveryPreparation.reserve, deliveryPreparation.locate, catalog, effects, execution);
             }
             if (command.action === 'trade' && (command.bankTransfer || command.transfer)) {
                 return runBankTransfer(sessions[0]!, sessions[1]!, command, catalog, effects, execution, expectedDelivery);

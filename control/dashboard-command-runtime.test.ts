@@ -744,7 +744,7 @@ test('daily command settings reject manual, noted and off-site requests', () => 
     expect(parseFleetCommand({ ...trip, coalPlanRevision: '' })).toBeNull();
 });
 
-test.each(['success', 'withdraw', 'trade', 'deposit', 'collect', 'restock', 'reserve', 'overfill', 'pack-short', 'keep-carried', 'pack-bank', 'pack-pack', 'deliver', 'deliver-moved', 'deliver-full',
+test.each(['success', 'withdraw', 'trade', 'deposit', 'collect', 'restock', 'reserve', 'overfill', 'pack-short', 'keep-carried', 'pack-bank', 'pack-pack', 'deliver', 'deliver-moved', 'deliver-retry', 'deliver-full',
     'deliver-collect', 'deliver-reserve', 'deliver-restock', 'deliver-overfill', 'deliver-changed'])('bank transfer verifies each leg · %s', async stop => {
     const delivery = stop.startsWith('deliver');
     const item = { id: 563, name: 'Law rune', slot: 0, count: 50 };
@@ -752,14 +752,17 @@ test.each(['success', 'withdraw', 'trade', 'deposit', 'collect', 'restock', 'res
     function player(name: string, giving: boolean) {
         const state = { ...tradeObservation, player: { worldX: delivery && !giving ? 2900 : 3185, worldZ: 3436, level: 0 },
             bank: { isOpen: false, items: [item] }, interface: { isOpen: false } };
+        let tradeAttempts = 0;
         const stack = { ...item, count: giving && ['pack-bank','pack-pack'].includes(stop) ? 57 : 7 };
         return { name, sdk: {
             getState: () => state, getStateAge: () => 0, findNearbyPlayer: () => delivery && !events.includes('Scout travelled') ? null : ({ distance: 1 }),
             getInventory: () => !giving && stop === 'deliver-full' ? Array.from({length:28},(_,slot)=>({id:slot+1,count:1,slot})) : [stack], async waitForCondition(ready: (s: typeof state) => boolean) { expect(ready(state)).toBe(true); },
         }, bot: {
-            async travelTo(tile: unknown) {
+            async travelTo(tile: { x: number; z: number; level: number }) {
                 expect(giving).toBe(true);
-                expect(tile).toEqual({x:2900,z:3436,level:0});
+                const target = recipient.sdk.getState()!.player!;
+                expect(tile).toEqual({x:target.worldX,z:target.worldZ,level:target.level});
+                Object.assign(state.player, { worldX: tile.x, worldZ: tile.z, level: tile.level });
                 events.push(name + ' travelled');
                 if (stop === 'deliver-changed') recipient.sdk.getInventory()[0]!.count++;
                 if (stop === 'deliver-moved') recipient.sdk.getState()!.player!.worldX++;
@@ -778,6 +781,10 @@ test.each(['success', 'withdraw', 'trade', 'deposit', 'collect', 'restock', 'res
             },
             async trade() {
                 events.push(name);
+                if (stop === 'deliver-retry' && tradeAttempts++ === 0) {
+                    if (giving) Object.assign(recipient.sdk.getState()!.player!, { worldX: 2600, worldZ: 3100, level: 1 });
+                    return { success: false, message: 'Player moved', reason: 'player_not_found', gave: [], received: [] };
+                }
                 if (stop === 'trade') return { success: false, message: 'Declined', reason: 'declined', gave: [], received: [] };
                 stack.count += giving ? -50 : 50;
                 return { success: true, message: 'OK', gave: giving ? [item] : [], received: giving ? [] : [item] };
@@ -808,9 +815,9 @@ test.each(['success', 'withdraw', 'trade', 'deposit', 'collect', 'restock', 'res
         expect(events).toEqual(stop === 'deliver-changed' ? ['withdraw 50', 'Scout travelled'] : []);
         return;
     }
-    if (stop === 'deliver-moved' || stop === 'deliver-full') {
-        await expect(run()).rejects.toThrow(stop === 'deliver-full' ? 'slot' : 'moved');
-        expect(events).toEqual(stop === 'deliver-full' ? [] : ['withdraw 50', 'Scout travelled']);
+    if (stop === 'deliver-full') {
+        await expect(run()).rejects.toThrow('slot');
+        expect(events).toEqual([]);
         return;
     }
     if (['reserve', 'deliver-reserve', 'overfill', 'pack-short'].includes(stop)) {
@@ -819,6 +826,12 @@ test.each(['success', 'withdraw', 'trade', 'deposit', 'collect', 'restock', 'res
         return;
     }
     const result = await run();
+    if (stop === 'deliver-retry') {
+        expect(result.status).toBe('succeeded');
+        expect(events).toEqual(['withdraw 50', 'Scout travelled', 'Scout', 'Miner', 'Scout travelled', 'Scout', 'Miner']);
+        expect(recipient.sdk.getInventory()[0]?.count).toBe(57);
+        return;
+    }
     if (transfer) {
         expect(result.status).toBe('succeeded');
         expect(events).toEqual([...(transfer.source === 'bank' ? ['withdraw 50'] : []), ...(delivery ? ['Scout travelled'] : []), 'Scout', 'Miner',

@@ -369,9 +369,9 @@ skip the checkpoint wait for that command or sequence, including all outstanding
 workers in a parallel collection delivery. In Transfers → Collect, enable
 **Deliver to recipient**, select the workers and review. **Run now** interrupts
 the participating activities and dispatches eligible workers together; **Wait
-for safe checkpoints** retains the usual scheduling. The collector stays at
-its observed tile, trades one worker at a time, and each worker resumes its
-prior activity after its handoff. The immediate delivery API uses
+for safe checkpoints** retains the usual scheduling. Donors follow the
+collector's live location, trade one worker at a time, and resume their prior
+activities independently after their handoffs. The immediate delivery API uses
 `{ "action": "collect-now", "steps": [...] }` with one to eight distinct
 managed collection workers, a bank source, a `here` destination and a reserve.
 This option is available only for a standalone collection, not a mixed tray.
@@ -647,8 +647,9 @@ at a bank. Switching preserves the offer and the previous destination choice.
 New workflows inherit the setting. Existing drafts keep their own setting.
 **Deliver to** on a receiving account opens Direct trade with delivery enabled.
 Use the draft menu to switch between that offer and other saved direct offers.
-The managed recipient must have space in its backpack and remain at the tile
-observed when the command starts. The handoff stops if those checks fail.
+The managed recipient must have space in its backpack. The sender follows
+its current location, including across teleports or floor changes, without
+moving the recipient. Trades require both clients to observe a reachable partner.
 A manually controlled recipient accepts the trade in game. The supplier uses
 carried items first for manual trades and withdraws a shortfall if needed.
 
@@ -661,9 +662,10 @@ bank the goods. With delivery on, each recipient keeps the goods in its backpack
   collector owns one queue and checks each donor's bank reserve before
   withdrawing. For bank collection, later donors continue their activities
   until their turn; completed donors resume independently. With delivery
-  enabled and distinct donors, the collector stays at one location, donors
-  withdraw and travel independently, and verified trades occur one at a time
-  in arrival order. The combined excess must fit in the collector’s backpack;
+  enabled and distinct donors, donors withdraw and follow the collector's live
+  location independently, including rerouting when the recipient teleports.
+  Verified trades occur one at a time in arrival order; a failed donor does
+  not cancel other deliveries. The combined excess must fit in the collector’s backpack;
   once delivery preparation has started, stop rather than edit the queue.
   If a prepared delivery stops, check donors' backpacks before retrying.
 - **Restock** fills the gap to a default or per-bot target once. Delivery

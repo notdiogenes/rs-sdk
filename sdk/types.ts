@@ -381,6 +381,8 @@ export interface TradeItemSpec {
 }
 
 export interface TradeOptions {
+    /** Do not walk to the partner or request a trade outside two tiles. Default true. */
+    approach?: boolean;
     /** Items to place in your offer. Default: give nothing. */
     give?: TradeItemSpec[];
     /**

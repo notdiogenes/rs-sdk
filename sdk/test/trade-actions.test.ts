@@ -225,6 +225,23 @@ describe('bot.tradeWith failure modes', () => {
         expect(harness.dispatched).toEqual([]);
     });
 
+    test('approach false never walks or dispatches an out-of-range trade request', async () => {
+        const harness = createHarness([{}]);
+        harness.sdk.findNearbyPlayer = () => ({ ...partner, distance: 20 });
+        const result = await harness.bot.trade('MuleBot', { approach: false });
+        expect(result).toMatchObject({ success: false, reason: 'player_not_found' });
+        expect(harness.dispatched).toEqual([]);
+    });
+
+    test('approach false checks the current range again before dispatching', async () => {
+        const harness = createHarness([{}]);
+        let reads = 0;
+        harness.sdk.findNearbyPlayer = () => ({ ...partner, distance: ++reads === 1 ? 1 : 20 });
+        const result = await harness.bot.trade('MuleBot', { approach: false });
+        expect(result).toMatchObject({ success: false, reason: 'player_not_found' });
+        expect(harness.dispatched).toEqual([]);
+    });
+
     test('declines a session that is already open with a DIFFERENT player', async () => {
         // A pending request from Impostor raced this call; the open screen
         // must not be silently adopted as a trade with MuleBot.

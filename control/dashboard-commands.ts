@@ -47,7 +47,7 @@ type Participant = {
 };
 
 export type CommandReporter = (message: string, actor?: string) => void;
-export type CommandExecution = { immediate: boolean; report: CommandReporter; log: CommandReporter; signal?: AbortSignal; preparedDelivery?: true };
+export type CommandExecution = { immediate: boolean; report: CommandReporter; log: CommandReporter; signal?: AbortSignal; preparedDelivery?: true; deliveryReady?: () => Promise<void> };
 type ExecuteStep = (step: CommandStep, execution: CommandExecution) => Promise<CommandOutcome>;
 type PrepareDelivery = (step: CommandStep, execution: CommandExecution) => Promise<CommandOutcome>;
 
@@ -420,8 +420,7 @@ export function dashboardCommands(directory: string) {
         const prepared = new Set<CommandStep>();
         const failed = new Map<CommandStep, CommandOutcome>();
         const loggedFailures = new Set<CommandStep>();
-        const batchAbort = new AbortController();
-        const signal = AbortSignal.any([stop, batchAbort.signal]);
+        const signal = stop;
         function begin(step: CommandStep, waiting = false) {
             // The reviewed order is retained for bank transfers. For delivery
             // the completed prefix reflects actual arrival/trade order.
@@ -458,45 +457,67 @@ export function dashboardCommands(directory: string) {
                 // Snapshot all legs before the actual trade order is established.
                 const legs = [...steps];
                 let turn = Promise.resolve();
+                // A failed donor does not cancel other withdrawals or trips. Only an explicit stop does.
                 const jobs = legs.map(async step => {
                     const partner = partnerFor(step);
                     let ownsTurn: (() => void) | undefined;
+                    let previous: Promise<void> | undefined;
+                    const join = () => {
+                        if (!previous) {
+                            previous = turn;
+                            const next = Promise.withResolvers<void>();
+                            // A waiting donor can fail before its predecessor
+                            // finishes. Preserve the chain even in that case.
+                            turn = previous.then(() => next.promise);
+                            ownsTurn = next.resolve;
+                        }
+                        return previous;
+                    };
+                    let begun = false;
+                    const fail = (result: CommandOutcome) => {
+                        failed.set(step, result);
+                        if (!loggedFailures.has(step)) {
+                            appendEvent([owner.name, partner.name], eventFor(step), { kind: result.status, message: result.message });
+                            loggedFailures.add(step);
+                        }
+                        finish(partner, { ...record, command: step.command, ...result, stopping: undefined }, step);
+                    };
                     try {
                         await acquire(partner, step, signal);
                         signal.throwIfAborted();
-                        const prep = await prepareDelivery(step, stepExecution(step, signal));
-                        if (prep.status !== 'succeeded') { failed.set(step, prep); batchAbort.abort(); return; }
+                        const prep = await prepareDelivery(step, { ...stepExecution(step, signal), deliveryReady: join });
+                        if (prep.status !== 'succeeded') { fail(prep); return; }
                         prepared.add(step);
-                        const previous = turn;
-                        const next = Promise.withResolvers<void>();
-                        turn = next.promise;
-                        ownsTurn = next.resolve;
-                        // A donor joins the trade line only after its preparation
-                        // and travel are complete, allowing arrival-order service.
-                        await previous;
+                        // Real donors join at their first arrival and keep following
+                        // while waiting. Fixture/legacy providers may join here.
+                        await join();
                         signal.throwIfAborted();
                         begin(step);
+                        begun = true;
                         const result = await execute(step, stepExecution(step, stop, true));
                         endLeg(step, result);
-                        if (result.status !== 'succeeded') batchAbort.abort();
+                        if (result.status !== 'succeeded') {
+                            offset++;
+                            fail({ ...result, message: result.message + ' Check the donor backpack.' });
+                        }
                     } catch (error) {
-                        failed.set(step, { status: prepared.has(step) ? 'uncertain' : stop.aborted ? 'stopped' : 'failed',
-                            message: error instanceof Error ? error.message : 'Delivery did not complete.' });
-                        batchAbort.abort();
+                        if (begun) offset++;
+                        fail({ status: prepared.has(step) ? 'uncertain' : stop.aborted ? 'stopped' : 'failed',
+                            message: (error instanceof Error ? error.message : 'Delivery did not complete.') +
+                                (prepared.has(step) ? ' Check the donor backpack.' : '') });
                     } finally {
                         ownsTurn?.();
                     }
                 });
                 await Promise.all(jobs);
                 if (failed.size) {
-                    const unfinished = legs.filter(step => prepared.has(step) && !succeeded.has(step));
-                    const first = failed.entries().next().value!;
-                    const step = first[0];
-                    begin(step);
-                    outcome = { status: unfinished.length || [...failed.values()].some(r => r.status === 'uncertain') ? 'uncertain' : first[1].status,
-                        message: first[1].message + (unfinished.length ? ' Check the backpacks of prepared donors before retrying.' : '') };
-                    for (const [leg, result] of failed) if (!loggedFailures.has(leg)) appendEvent([owner.name, partnerFor(leg).name], eventFor(leg),
-                        { kind: result.status, message: result.message });
+                    const results = [...failed.entries()];
+                    record.sequence = { ...sequence, position: sequence.position + legs.length - 1 };
+                    outcome = {
+                        status: results.some(([, result]) => result.status === 'uncertain') ? 'uncertain' : stop.aborted ? 'stopped' : 'failed',
+                        message: `Completed ${succeeded.size} of ${legs.length} deliveries. ` +
+                            results.map(([step, result]) => partnerFor(step).name + ': ' + result.message).join(' '),
+                    };
                 } else outcome = { status: 'succeeded', message: 'Completed all ' + sequence.total + ' actions.' };
             } else {
                 for (let i = 0; i < steps.length; i++) {
@@ -521,7 +542,7 @@ export function dashboardCommands(directory: string) {
             failed.set(current, outcome);
             appendEvent([owner.name, partnerFor(current).name], eventFor(current), { kind: outcome.status, message: outcome.message });
         } finally {
-            if (outcome.status !== 'succeeded' && succeeded.size < steps.length) outcome.message += ' Remaining actions skipped.';
+            if (outcome.status !== 'succeeded' && succeeded.size < steps.length && !prepareDelivery) outcome.message += ' Remaining actions skipped.';
             const completed = { ...record, ...outcome, stopping: undefined };
             record.status = outcome.status;
             for (const participant of participants) if (participant !== owner && remaining.has(participant.name)) {
