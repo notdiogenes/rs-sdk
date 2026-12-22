@@ -1,3 +1,4 @@
+import { plannerBlock } from '../planner-memory';
 import { Worker } from 'node:worker_threads';
 import { auditEnabled, auditEvent } from '../audit-trace';
 import { executionContext } from '../execution-context';
@@ -118,6 +119,16 @@ export function requestToolkitRoute(from: Coord, to: Coord, opts: RouteRequest['
         error: 'The shared toolkit planner is unavailable.' });
     if (socket) return requestSharedRoute(socket, { id, from, to, opts }, signal);
     const cold = !worker;
+    // Older controllers already supply RS_ACTIVITY and RS_PATHFINDING_SOCKET.
+    // This check is deliberately after shared dispatch and before worker creation.
+    if (cold && process.platform === 'linux' && (process.env.RS_FLEET_SHARED_PLANNER === '1' ||
+        (process.env.RS_ACTIVITY && process.env.RS_PATHFINDING_SOCKET))) {
+        const error = plannerBlock('private');
+        if (error) {
+            auditEvent('task-event', 'toolkit-planner-start-deferred', { error, route: { from, to } });
+            return Promise.resolve({ id, plan: null, reason: 'route_search_unavailable', error });
+        }
+    }
     const trace = cold && auditEnabled ? {
         plannerId: id, route: { from, to }, startedAt: performance.now(),
         poolRssBeforeBytes: process.memoryUsage.rss(),

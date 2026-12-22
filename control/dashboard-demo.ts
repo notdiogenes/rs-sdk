@@ -526,7 +526,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 ...(placedClient.browser && { GATEWAY_URL: credentials.gatewayUrl }),
                 SERVER: 'rs-sdk.maxbittker.com', SHOW_CHAT: 'false', GATEWAY_DIRECT: 'false',
                 ...(pathfinding && { RS_PATHFINDING_SOCKET: pathfinding.socket }),
-                ...(pathfinding?.toolkit && { RS_TOOLKIT_PLANNER_SOCKET: toolkitSocket }),
+                ...(pathfinding?.toolkit && { RS_TOOLKIT_PLANNER_SOCKET: toolkitSocket, RS_FLEET_SHARED_PLANNER: '1' }),
                 RS_ACTIVITY: name, RS_ACTIVITY_AUDIT: auditId ? '1' : '0', RS_PLANNED: planned ? '1' : '0',
             };
             child = group?.mode === 'client-and-task' && runtime

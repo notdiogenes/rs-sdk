@@ -69,10 +69,18 @@ registration. Check **Recent Deliveries** for a `204` response.
 
 A signed push to `main` queues a fast-forward of `~/rs-sdk-sync` and returns
 `202`. The harness decides when to use source from that checkout. The sync
-service leaves the bot checkout and running services alone. It runs Git only
-after a push, or to finish a pending sync at service startup. Keep the sync
-checkout clean. After a push, check `git -C ~/rs-sdk-sync rev-parse HEAD` and
+service leaves the bot checkout and running services alone. It checks main on
+startup and every five minutes so a missed delivery can heal. A pending push
+survives restarts until the checkout contains the requested commit. Failures
+retry with backoff from three seconds to five minutes. Keep the sync checkout
+clean. After a push, check `git -C ~/rs-sdk-sync rev-parse HEAD` and
 `journalctl -u rs-sdk-github-sync -n 30` for the synced revision.
+
+The receiver runs from a separate installed copy. After updating the clean
+checkout, run `bash ~/rs-sdk-sync/control/install-github-sync.sh` as the
+service owner to refresh that copy. Verify it with
+`cmp ~/rs-sdk-sync/control/github-sync.ts ~/.config/rs-sdk-github-sync/github-sync.ts`
+and `systemctl is-active rs-sdk-github-sync`.
 
 ## Optional Fleet Desk dashboard
 
@@ -900,8 +908,12 @@ check the version of each transport before using it. A changed or removed
 transport triggers a fresh route from the bot's observed tile. Transport
 updates reuse the warmed collision data and the running planner process.
 
-Standalone SDK scripts and tasks pinned to a different planner or map
-release still use their own planner. Activate changes to the planner
+Standalone SDK scripts can still use their own planner. On Linux, managed
+tasks on hosts with at most 2 GiB of RAM require a shared planner. Larger
+hosts need at least 768 MiB available to start a private fallback. A cold
+compatibility worker needs 512 MiB available. Missing memory readings also
+defer new workers. Warm workers and shared route requests remain available.
+A deferred request reports `route_search_unavailable`. Activate changes to the planner
 implementation or collision data with **Updates → Restart bot runtime**.
 
 ### Shared pathfinder

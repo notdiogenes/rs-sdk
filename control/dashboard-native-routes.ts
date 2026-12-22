@@ -1,3 +1,4 @@
+import { plannerBlock } from '../sdk/planner-memory';
 import { Worker } from 'node:worker_threads';
 import { dirname, join } from 'node:path';
 import { prepareToolkitTransportCatalog } from '../sdk/navgrid/transport-catalog';
@@ -27,6 +28,15 @@ export function compatibilitySearch(entry: string, idleMs = 30_000) {
     }
     const search = (body: string, text?: string) => {
         clearTimeout(idle);
+        if (!worker && process.platform === 'linux') {
+            const error = plannerBlock('compatibility');
+            if (error) {
+                let id: unknown;
+                try { id = JSON.parse(body).id; }
+                catch { return Promise.resolve(new Response(null, { status: 400 })); }
+                return Promise.resolve(Response.json({ id, plan: null, reason: 'route_search_unavailable', error }));
+            }
+        }
         const current = worker ??= start();
         const id = ++serial;
         return new Promise<Response>(resolve => {
