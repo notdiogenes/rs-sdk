@@ -58,7 +58,7 @@ export function explainWork(plan:Data,catalog:readonly Data[]): ActivityExplanat
     if (rule.type==='essence-exhausted')
         return {decision:`When a restock check finds no rune essence in the backpack or bank, ${action}.`};
     if (label(after) && rule.type==='bank-stock' && count(rule.quantity))
-        return {purpose:`Once the bank confirms the target, ${action}.`};
+        return {outcome:`Once the bank confirms the target, ${action}.`};
     if (label(after) && rule.type==='level' && label(rule.skill) && count(rule.level))
         return {purpose:`At ${rule.skill} level ${rule.level}, ${action}.`};
     if (label(after) && rule.type==='minutes') return {purpose:`When the timer finishes, ${action}.`};
@@ -77,7 +77,7 @@ export function explainTool(offer:Data) {
         return {decision:'The planner could not verify a round trip to the shop, so it kept the current pickaxe.'};
     if (!Number.isFinite(offer.saving) || offer.saving<0 || !count(offer.remaining) || !offer.remaining) return;
     const future=count(offer.future) && offer.future>0;
-    const workload=fmt(offer.remaining)+' remaining in this order'+(future?` and ${fmt(offer.future)} expected later`:'');
+    const workload=fmt(offer.remaining)+' left to mine for this order'+(future?` and ${fmt(offer.future)} expected later`:'');
     const costs=count(offer.travel)?'the price and the detour to the shop':'the purchase cost';
     return {decision:offer.saving>0
         ? `With ${workload}, the planner expected faster mining to outweigh ${costs}.`
@@ -121,11 +121,11 @@ export function explainRune(rune:string,d:Data,batch?:Data) {
     if (!wind && d.name!=='camelot-demand') return;
     if (rune==='Air' && wind && d.rc===1 && count(d.bootstrap) && d.bootstrap>0 && d.mind?.inputs>0) {
         const enough=batch && batch.essenceUsed===d.bootstrap && count(batch.level) && batch.level>=2;
-        const amount=d.bootstrap===1?'one essence':fmt(d.bootstrap)+' essence';
+        const amount=d.bootstrap===1?'one piece of rune essence':fmt(d.bootstrap)+' pieces of rune essence';
         return {
             purpose:'Crafting Mind runes requires level 2 Runecraft.',
-            decision:d.worn===true?'Equipment already supplied Air runes for casting.':undefined,
-            outcome:enough ? `Using ${amount} at the Air altar raised Runecraft from level 1 to ${batch.level}.` :
+            decision:d.worn===true?'The equipped gear already supplied Air runes, so this trip was for training.':undefined,
+            outcome:enough ? `Using ${amount} raised Runecraft from level 1 to ${batch.level}.` :
                 batch ? undefined : `The planner expects ${amount} at the Air altar to reach level 2.`,
         };
     }
@@ -172,8 +172,8 @@ export function explainSignal(d:Data):ActivityExplanation | undefined {
                 return {decision:`The available sources for ${d.goal} were exhausted. The planner can now consider training to unlock another source.`};
             break;
         case 'cooking-batch-completed':
-            if (count(d.xpGained) && d.xpGained>0 && count(d.processed) && d.processed>0)
-                return {outcome:`The last batch of ${fmt(d.processed)} fish earned ${fmt(d.xpGained)} Cooking XP.`};
+            if (d.bankTarget>0 && count(d.sharksProcessed) && d.sharksProcessed>0 && count(d.sharksCooked) && d.sharksCooked<d.sharksProcessed)
+                return {outcome:`Only ${fmt(d.sharksCooked)} of the last ${fmt(d.sharksProcessed)} sharks were successfully cooked. Burnt sharks do not count toward the bank target.`};
             break;
     }
 }

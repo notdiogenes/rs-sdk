@@ -11,7 +11,7 @@ const text=(value:unknown)=>explanationText(value).join(' ');
 
 test('rune explanations distinguish forecast from a confirmed unlock and preserve actual quantities',()=>{
     const plan=text(explainRune('Air',order));
-    assert.match(plan,/expects one essence/);
+    assert.match(plan,/expects one piece of rune essence/);
     assert.doesNotMatch(plan,/raised/);
     const air=text(explainRune('Air',order,{essenceUsed:1,level:2}));
     assert.match(air,/Mind runes require/);
@@ -74,4 +74,12 @@ test('raw event fields, timestamps, and scoring tables stay out of the rendered 
         assert.doesNotMatch(render(value),/data-act="step:|View evidence/);
     assert.doesNotMatch(render({purpose:'Wrong bot'},'another'),/Wrong bot|View evidence/);
     assert.equal(explainSignal({truncated:true,explanation:{decision:'wrong'}}),undefined);
+});
+
+test('only a meaningful shortfall explains a cooking batch',()=>{
+    const batch={name:'cooking-batch-completed',processed:27,xpGained:126000};
+    assert.equal(explainSignal(batch),undefined);
+    const stock={...batch,bankTarget:2000,sharksProcessed:27,sharksCooked:25};
+    assert.match(text(explainSignal(stock)),/25 of the last 27/);
+    assert.equal(explainSignal({...stock,sharksCooked:27}),undefined);
 });

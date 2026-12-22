@@ -161,6 +161,7 @@ function finishChildren(data,step,meta,lines,ctx,current) {
     for (const [i,line] of lines.entries()) {
         const rule = conditions[i];
         const measure = measures[rule?.type];
+        if (!current && measure==='depletion' && lines.length===1) continue;
         if (measure === 'stock' && known(line.value)) {
             const name = meta?.bankStockItem || meta?.stockTargetItem || 'items';
             result.push({...goal('Bank ' + name,image,line.value,line.max,'banked'),measure:'stock'});

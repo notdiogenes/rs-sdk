@@ -19,6 +19,10 @@ function lines(data:object, bank?:object) {
 test('depletion counts carried food, uses verified stock and clamps at either end', () => {
     const data = {...model(supply), sharkBank:{count:1053}};
     expect(lines(data)[0]).toMatchObject({percent:'54.1%',label:'1,053 cooked sharks banked'});
+    expect(lines(data)[0].detail).toBe(null);
+    const queued=lines({...data,plan:{...data.plan,index:0}})[0];
+    expect(queued.label).toBe('shark-stock-low');
+    expect(queued.percent).toBeUndefined();
     expect(lines({...data,observed:{carried:{385:7}}})[0].percent).toBe('53.7%');
     const verified = {finish:producer.finish,observed:2250,items:[385]};
     expect(lines({...data,...model(supply,'hero',{lastFinished:verified})})[0].max).toBe(2000);

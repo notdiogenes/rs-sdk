@@ -374,6 +374,8 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         const range = current().nearbyLocs.find(loc => loc.id === 2728 && loc.x === site.range.x && loc.z === site.range.z);
         if (!range) throw new Error(`${site.range.name} was not visible.`);
         const startingXp = skill(current(), 'Cooking')?.experience ?? 0;
+        const initialSharks = quantity(current(), rawFish.shark.id);
+        const initialCooked = quantity(current(), cookedShark);
         let processed = 0;
         let misses = 0;
         for (let next = nextFish(); next; next = nextFish()) {
@@ -403,7 +405,10 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
             if (misses >= 4) throw new Error(`Cooking ${name} at ${site.range.name} made no progress after ${misses} attempts. ${message}`);
         }
         auditEvent('milestone', 'cooking-batch-completed', {
-            processed, area, xpGained: (skill(current(), 'Cooking')?.experience ?? 0) - startingXp,
+            processed, area, bankTarget,
+            sharksProcessed: initialSharks - quantity(current(), rawFish.shark.id),
+            sharksCooked: quantity(current(), cookedShark) - initialCooked,
+            xpGained: (skill(current(), 'Cooking')?.experience ?? 0) - startingXp,
         });
     }
 
@@ -495,7 +500,9 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
                     option: option.text, before: auditFrame(before), after: auditFrame(state), ...extra,
                 });
             };
-            if (before.dialog.isOpen || recasting) reportTaskActivity(`Recasting for ${stage.label} at ${site.name}`);
+            if (before.dialog.isOpen || recasting) reportTaskActivity(`Recasting for ${stage.label} at ${site.name}`,
+                before.dialog.isOpen ? {decision:'Clicking the fishing spot clears the open dialogue and starts the next cast.'} :
+                    {decision:'The previous cast stopped making progress before the load was ready.'});
             else describeFishing();
             const stillHere = (state: BotWorldState) =>
                 state.nearbyNpcs.some(npc => npc.index === spot.index && npc.id === spot.id

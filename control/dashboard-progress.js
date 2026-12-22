@@ -51,6 +51,7 @@ export function progressLines(data, index, bank, conditionLabel) {
         const low = rule.quantity ?? 0;
         const banked = item === 385 ? sharkBank?.count : stock(bank, [item]);
         const at = item === 385 ? sharkBank?.at : bank?.at;
+        if (!current) return add(conditionLabel(rule), null, null, null, null, item);
         if (!known(banked)) return add(conditionLabel(rule) + ' · No reading', null, null, null, null, item);
         const pack = observed?.carried?.[item];
         const remaining = banked + (known(pack) ? pack : 0);
@@ -63,11 +64,10 @@ export function progressLines(data, index, bank, conditionLabel) {
         const start = verified ?? producer?.finish.quantity;
         const range = start > low ? start - low : undefined;
         const stockLabel = fmt(remaining) + ' ' + supply.toLowerCase() + (known(pack) ? ' left' : ' banked');
-        const detail = (known(pack) ? fmt(banked) + ' banked + ' + fmt(pack) + ' carried · ' : '') +
-            (remaining > low ? fmt(remaining - low) + ' above ' + fmt(low) : 'At or below ' + fmt(low)) +
-            (range ? ' · From ' + fmt(start) + (verified == null ? ' target' : '') : '');
+        // Future consumption starts after the preceding production step.
+        // Today's stock belongs on the active step only.
         add(stockLabel, fmt(remaining) + ' ' + (item === 385 ? 'sharks' : 'essence') +
-            (known(pack) ? '' : ' banked') + ' → ' + fmt(low), range && start - remaining, range, detail, item, at);
+            (known(pack) ? '' : ' banked') + ' → ' + fmt(low), range && start - remaining, range, null, item, at);
         if (known(pack)) lines.at(-1).carriedAt = observed.at;
     }
 
