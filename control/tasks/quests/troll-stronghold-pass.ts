@@ -16,19 +16,52 @@ const eastApproach: Tile = [2913, 3688];
 const westExit: Tile = [2876, 3693];
 const crossing: readonly Tile[] = [[2905, 3699], [2897, 3702], [2886, 3702], westExit];
 const volleyDamage = 5 * 7; // Five throwers, seven damage per rock.
+const recoveryFood = 8;
+const recoveryHp = 2 * volleyDamage;
 
-async function restoreCrossingPrayer({ sdk }: QuestContext) {
-    const before = sdk.getPrayerState()?.prayerPoints ?? 0;
-    if (before >= crossingPrayerPoints) return;
-    const potion = sdk.findInventoryItem(prayerPotion);
-    const drink = potion?.optionsWithIndex.find(option => /^drink$/i.test(option.text));
-    if (!potion || !drink) return;
-    const sent = await sdk.sendUseItem(potion.slot, drink.opIndex);
-    const restored = sent.success &&
-        !!(await sdk.waitForCondition(state => state.prayers.prayerPoints > before, 5000, { expectedTimeout: true }).catch(() => null));
-    auditEvent('check', 'troll-stronghold-pass-prayer', {
-        outcome: restored ? 'complete' : 'unconfirmed', before, after: sdk.getPrayerState()?.prayerPoints,
-    });
+// Keep the player moving towards a known safe exit. A bounded local walk
+// lets us recheck HP/Prayer even when pathfinding or an action receipt stalls.
+async function walkExposed(ctx: QuestContext, tile: Tile, life: NonNullable<ReturnType<typeof position>>['lifeId'], protectedNow: () => boolean) {
+    let stalls = 0;
+    for (;;) {
+        const p = position(ctx);
+        if (!p || p.isDead || p.lifeId !== life) throw new Error('Player changed while crossing Trollheim.');
+        if (p.worldX === tile[0] && p.worldZ === tile[1]) return;
+        if (!protectedNow() && p.hp <= Math.min(recoveryHp, Math.ceil(p.maxHp * 0.7))) {
+            const food = ctx.sdk.findInventoryItem(questFood);
+            if (food) {
+                const result = await ctx.bot.eatFood(food, { urgent: true });
+                auditEvent('check', 'troll-stronghold-pass-food', {
+                    outcome: result.success ? 'complete' : 'unconfirmed', before: p.hp, after: position(ctx)?.hp,
+                });
+            }
+        }
+        const before = position(ctx);
+        if (!before || before.isDead || before.lifeId !== life) throw new Error('Player changed while healing in Trollheim.');
+        const beforeX = before.worldX, beforeZ = before.worldZ;
+        await ctx.bot.walkTo(tile[0], tile[1], 0, { timeout: 2000 });
+        const after = position(ctx);
+        if (!after || after.isDead || after.lifeId !== life) throw new Error('Player changed while crossing Trollheim.');
+        if (after.worldX !== beforeX || after.worldZ !== beforeZ) stalls = 0;
+        else if (++stalls >= 5) throw new Error('Trollheim crossing made no progress towards ' + tile.join(', ') + '.');
+    }
+}
+
+async function restoreCrossingPrayer(ctx: QuestContext) {
+    const { sdk, bot } = ctx;
+    for (let dose = 0; dose < 4; dose++) {
+        const before = sdk.getPrayerState()?.prayerPoints ?? 0;
+        if (before >= crossingPrayerPoints) return;
+        const potion = sdk.findInventoryItem(prayerPotion);
+        if (!potion) return;
+        const eaten = await bot.eatFood(potion, { urgent: true });
+        const restored = eaten.success && (sdk.getPrayerState()?.prayerPoints ?? 0) > before;
+        auditEvent('check', 'troll-stronghold-pass-prayer', {
+            outcome: restored ? 'complete' : 'unconfirmed', before, after: sdk.getPrayerState()?.prayerPoints,
+        });
+        if (!restored) return;
+        if ((sdk.getPrayerState()?.prayerPoints ?? 0) < crossingPrayerPoints) await sdk.waitForTicks(3);
+    }
 }
 
 async function eatBeforeThrowers(ctx: QuestContext, topUp = false) {
@@ -48,7 +81,8 @@ export async function crossThrowerTrolls(ctx: QuestContext, direction: 'west' | 
     const start = position(ctx);
     if (!start || start.isDead) throw new Error('The character is unavailable or has died.');
     const eastward = direction === 'east';
-    if (eastward ? start.worldX >= eastApproach[0] && start.worldZ <= eastApproach[1] : start.worldX <= westExit[0]) return;
+    if (eastward ? (start.worldX >= eastApproach[0] && start.worldZ <= eastApproach[1]) ||
+        (start.worldX >= 2908 && start.worldZ < eastApproach[1]) : start.worldX <= westExit[0]) return;
 
     const approachingFromCave = !eastward && start.worldX >= 2908 && start.worldZ < eastApproach[1];
     if (approachingFromCave) await travel(ctx, eastApproach, 0);
@@ -60,16 +94,23 @@ export async function crossThrowerTrolls(ctx: QuestContext, direction: 'west' | 
     const canPray = questSkill(ctx, 'Prayer') >= missilePrayerLevel;
     questPhase('troll-stronghold-throwers', 'Cross the Trollheim thrower-troll pass');
 
-    if (canPray) {
-        await restoreCrossingPrayer(ctx);
-        const points = sdk.getPrayerState()?.prayerPoints ?? 0;
-        if (onEntrySide && points < crossingPrayerPoints) {
-            throw new Error(`Bring a Prayer potion or replenish Prayer before crossing Trollheim (need ${crossingPrayerPoints} points, have ${points}).`);
-        }
-    } else if (onEntrySide) {
+    if (canPray) await restoreCrossingPrayer(ctx);
+    const points = sdk.getPrayerState()?.prayerPoints ?? 0;
+    // A depleted retreat must not require an inaccessible altar on the far
+    // side. An outbound attempt still requires enough Prayer when eligible.
+    const foodBackedRetreat = eastward && points < crossingPrayerPoints;
+    if (canPray && onEntrySide && points < crossingPrayerPoints && !foodBackedRetreat) {
+        throw new Error(`Bring a Prayer potion or replenish Prayer before crossing Trollheim (need ${crossingPrayerPoints} points, have ${points}).`);
+    }
+    if (onEntrySide && (!canPray || foodBackedRetreat)) {
         await eatBeforeThrowers(ctx, true);
-        if ((position(ctx)?.hp ?? 0) <= volleyDamage || sdk.countInventoryItems(questFood) < 4) {
-            throw new Error('Crossing Trollheim below 40 Prayer needs over 35 Hitpoints and at least four pieces of food.');
+        const p = position(ctx);
+        if (!p || p.isDead || p.lifeId !== start.lifeId) throw new Error('Player changed preparing for Trollheim.');
+        if (foodBackedRetreat ? p.hp <= recoveryHp || sdk.countInventoryItems(questFood) < recoveryFood :
+            p.hp <= volleyDamage || sdk.countInventoryItems(questFood) < 4) {
+            throw new Error(foodBackedRetreat
+                ? 'Unprotected Trollheim retreat needs over 70 Hitpoints and at least eight pieces of food.'
+                : 'Crossing Trollheim below 40 Prayer needs over 35 Hitpoints and at least four pieces of food.');
         }
     }
 
@@ -79,18 +120,25 @@ export async function crossThrowerTrolls(ctx: QuestContext, direction: 'west' | 
             return !!prayer && prayer.prayerPoints > 0 && prayer.activePrayers[PRAYER_INDICES[missiles]] === true;
         };
         auditEvent('check', 'troll-stronghold-pass-crossing', {
-            outcome: protectedNow() ? 'protected' : 'unprotected', from: position(ctx), exit, direction,
+            outcome: protectedNow() ? 'protected' : foodBackedRetreat ? 'food-backed-retreat' : 'unprotected', from: position(ctx), exit, direction,
             prayerLevel: questSkill(ctx, 'Prayer'), prayerPoints: sdk.getPrayerState()?.prayerPoints,
         });
-        if (canPray && onEntrySide && !protectedNow()) {
+        if (canPray && onEntrySide && !foodBackedRetreat && !protectedNow()) {
             throw new Error('Could not verify Protect from Missiles before crossing Trollheim.');
         }
         for (const tile of waypoints) {
             // Resume in either direction without retracing the exposed bend.
             const x = position(ctx)?.worldX;
-            if (x !== undefined && (eastward ? x >= tile[0] : x <= tile[0])) continue;
-            if (!protectedNow()) await eatBeforeThrowers(ctx);
-            await travel(ctx, tile, 0);
+            if (x !== undefined && (eastward ? x > tile[0] : x < tile[0])) continue;
+            await walkExposed(ctx, tile, start.lifeId, protectedNow);
         }
+        const landed = position(ctx);
+        if (!landed || landed.isDead || landed.lifeId !== start.lifeId ||
+            (eastward ? landed.worldX < exit[0] || landed.worldZ > exit[1] : landed.worldX > exit[0])) {
+            throw new Error('Could not confirm the Trollheim pass exit.');
+        }
+        auditEvent('check', 'troll-stronghold-pass-exit', { outcome: 'complete', direction,
+            health: landed.hp, lifeId: landed.lifeId, prayerPoints: sdk.getPrayerState()?.prayerPoints });
     });
 }
+
