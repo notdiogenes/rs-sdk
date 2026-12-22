@@ -50,9 +50,11 @@ function crossingFixture({
                 return { success: true };
             },
             eatFood: async (item: (typeof supplies)[number]) => {
-                actions.push('eat food');
+                const isPotion = /^prayer potion/i.test(item.name);
+                actions.push(isPotion ? 'drink potion' : 'eat food');
                 supplies.splice(supplies.indexOf(item), 1);
-                player.hp = Math.min(player.maxHp, player.hp + 20);
+                if (isPotion) prayers.prayerPoints += 17;
+                else player.hp = Math.min(player.maxHp, player.hp + 20);
                 return { success: true };
             },
         },
@@ -121,6 +123,6 @@ test('retreats east from the Stronghold using protection before entering thrower
 });
 test('retreat with no food and insufficient Prayer stops on the western safe approach', async () => {
     const { ctx, actions } = crossingFixture({ x: 2840, z: 3690, hp: 37, food: 0, points: 2 });
-    await expect(crossThrowerTrolls(ctx, 'east')).rejects.toThrow('replenish Prayer');
+    await expect(crossThrowerTrolls(ctx, 'east')).rejects.toThrow('at least eight pieces of food');
     expect(actions).toEqual(['walk 2876,3693 unprotected']);
 });
