@@ -8,7 +8,7 @@ const fmt = n => n.toLocaleString('en-US');
 const joined = (...parts) => parts.filter(Boolean).join(' · ');
 const active = r => ['Running','Paused','Blocked'].includes(r.state || r.status);
 const last = (events,name) => events.findLast(e => e.data.name === name);
-const time = e => e && { at:e.at, event:e.id };
+const time = e => e && { at:e.at, event:e.id, run:e.run };
 const toolName = id => miningPickaxes.find(p => p.id === id)?.name;
 const work = (key,title,image,status,detail,why,event) =>
     ({key,title,image,status,detail,why,...time(event)});
@@ -85,30 +85,33 @@ function trainingRows(data, reading, events, stages, current) {
         fmt(d.casts)+' casts estimated','The estimate excludes damage XP. Stocked teleports can replace casts as levels unlock.',order));
 }
 
-function purchases(events, parent, current) {
+function purchases(events, parent, current, prior = false) {
     const demand = last(events,'wind-strike-demand')?.data;
     const upgrade = last(events,'mining-upgrade');
     const skip = last(events,'mining-upgrade-skipped');
     for (const event of events.filter(e => e.data.name === 'supply-shop-purchase' && e.data.acquired > 0)) {
         const {itemId,source,coinsSpent,message,acquired} = event.data;
         const tool = toolName(itemId), staff = itemId === airStaff;
-        const target = staff && parent || current;
-        const q = tool && upgrade?.id < event.id && upgrade.data.id === itemId && upgrade.data;
+        if (prior && !tool && !staff) continue;
+        const target = (staff || tool && last(events,'wind-strike-demand') && !last(events,'camelot-demand')) && parent || current;
+        const q = tool && (event.decision || upgrade?.id < event.id && upgrade.data.id === itemId && upgrade.data);
+        const staffQuote = staff && event.decision;
         const explanation = q ? joined(fmt(q.remaining)+' left in the order',
             Number.isFinite(q.future) && fmt(q.future)+' future units',
             Number.isFinite(q.travel) ? fmt(q.travel)+' route tiles including transitions' : 'Fixed trip estimate at purchase',
             fmt(q.saving)+' points saved over the owned tool') :
-            staff && demand ? 'Supplies air for casting. Buying scored '+demand.purchaseCost+' against '+demand.craftCost+' for crafting.' :
+            staffQuote ? 'Supplies air for casting. Buying scored '+staffQuote.purchaseCost+' against '+staffQuote.craftCost+' for crafting.' :
+            staff ? 'An equipped staff of air supplies air for casting.' :
             'The shop confirmed a purchase of '+fmt(acquired)+' for this run.';
         target.children.push({...work('purchase-'+event.id,tool ? 'Buy a '+tool.toLowerCase() :
             staff ? 'Buy a staff of air' : message || 'Buy supplies',itemId,'Complete',
             joined(source && source[0].toUpperCase()+source.slice(1),fmt(coinsSpent)+' gp',
-                staff && demand?.worn && 'Equipped'),explanation,event),comparison:q?.options,selected:itemId});
+                staff && !prior && demand?.worn && 'Equipped'),explanation,event),comparison:q?.options,selected:itemId});
     }
-    if (skip && (!upgrade || skip.id > upgrade.id)) {
+    if (!prior && skip && (!upgrade || skip.id > upgrade.id)) {
         const q = skip.data;
-        current.children.push({...work('kept','Keep '+(toolName(q.id)?.toLowerCase() || 'current pickaxe'),
-            q.id || 'Mining','Complete',q.reason || 'No cheaper upgrade',
+        current.children.push({...work('kept','Keep '+(!q.reason && toolName(q.id)?.toLowerCase() || 'current pickaxe'),
+            !q.reason && q.id || 'Mining','Complete',q.reason || 'No cheaper upgrade',
             q.reason || joined(fmt(q.remaining)+' left',fmt(q.future)+' future units',fmt(q.travel)+' route tiles including transitions'),skip),
             comparison:q.options,selected:q.id});
     }
@@ -175,6 +178,19 @@ export function explainGoals(stages, data, reading) {
     const why = plan.message || plan.evidenceWait || plan.work?.reason || strategy;
     const here = current.status || current.state || status;
     const strike = stages.find(s => s.key === 'strike');
+    const prior = evidence?.run?.id && evidence.run.id === history?.cursor?.run ? evidence.prior || [] : [];
+    const receipts = [];
+    for (const source of prior) {
+        const saved = source.evidence.map(e => ({...e,run:source.run}));
+        const milestone = history.rows.find(r => r.at && saved.some(e => e.at === r.at &&
+            (e.data.name === 'air-staff-purchased' || e.data.name === 'mining-product-confirmed')));
+        const group = stages.find(s => s.key === milestone?.parent) || current;
+        purchases(saved,strike,group,true);
+        receipts.push(...saved);
+        const banked = last(saved,'mining-bank-target-confirmed');
+        if (banked && !events.some(e => e.data.name?.startsWith('mining-bank-target-')) &&
+            !group.children.some(c => c.key === 'mine-order')) mining(saved,group,stages);
+    }
     purchases(events, strike, current);
     mining(events,current,stages);
     function recorded(rows, parent) {
@@ -188,7 +204,7 @@ export function explainGoals(stages, data, reading) {
             if (row.title.startsWith('Mine ') && group.children.some(c => c.key === 'mine-order')) continue;
             if (row.state === 'Running' && /^Craft (Mind|Air) runes$/.test(row.title) && group === strike &&
                 last(events,'wind-strike-demand')) continue;
-            group.children.push(...activityRows([row],events,status));
+            group.children.push(...activityRows([row],[...receipts,...events],status));
         }
     }
     recorded(history?.rows,current);

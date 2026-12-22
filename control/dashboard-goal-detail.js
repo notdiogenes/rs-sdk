@@ -25,6 +25,12 @@ export function createGoalDetail({node,planButton,request,labelTime,mobile,openA
         if (!cache || (!cache.pending && Date.now()-cache.at >= 12000)) {
             const next = cache = {controller:new AbortController(),pending:true,at:Date.now(),report:cache?.report};
             const query = new URLSearchParams({view:'audit',format:'json',mode:'progression',bot:name,run});
+            // Only ask for earlier receipts when this plan retained a confirmed milestone.
+            const rows = plan.history[plan.index].rows || [];
+            const staff = rows.find(row => row.title === 'Buy a staff of air' && !row.state);
+            const mined = rows.findLast(row => row.unit === 'mined' && !row.state);
+            if (staff?.at) query.set('staffAt',String(staff.at));
+            if (mined?.at) query.set('minedAt',String(mined.at));
             request('/bots/activity?'+query,undefined,next.controller.signal).then(report => {
                 if (cache !== next || report?.run?.id !== run || !Array.isArray(report.evidence)) return;
                 const changed = !next.report || next.report.evidence.at(-1)?.id !== report.evidence.at(-1)?.id;
@@ -66,7 +72,7 @@ export function createGoalDetail({node,planButton,request,labelTime,mobile,openA
         }
         if (child.at) surface.append(node('small','Observed '+labelTime(child.at)));
         if (view.run) surface.append(planButton('View run evidence ↗',() => {
-            const query = new URLSearchParams({bot:view.name,run:view.run,mode:'runs'});
+            const query = new URLSearchParams({bot:view.name,run:child.run || view.run,mode:'runs'});
             if (child.event) query.set('before',String(child.event+1));
             openAudit(query);
         }));

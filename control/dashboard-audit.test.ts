@@ -759,3 +759,31 @@ test('password login for audits permits an API client and preserves browser orig
         rmSync(directory, { recursive: true, force: true });
     }
 });
+
+test('resumed progression restores only the launches with exact retained supply milestones', () => {
+    const directory = mkdtempSync(join(process.cwd(), '.audit-resume-'));
+    let now = Date.now();
+    const audit = dashboardAudit(directory, () => now);
+    try {
+        const old = audit.begin('Scout','train-magic',null,null,[]);
+        const at = ++now;
+        audit.append(old,{kind:'milestone',name:'air-staff-purchased'});
+        audit.append(old,{kind:'milestone',name:'mining-product-confirmed',quantity:1});
+        audit.finish(old,0,false);
+        now++;
+        const run = audit.begin('Scout','train-magic',null,null,[]);
+        const params = new URLSearchParams({bot:'Scout',mode:'progression',run,staffAt:String(at),minedAt:String(at)});
+        const report = audit.read(params);
+        if (!report || !('prior' in report)) throw new Error('Expected progression');
+        expect(report.prior.map(p => p.run)).toEqual([old]);
+        expect(report.evidence).toEqual([]);
+        params.delete('minedAt');
+        params.set('staffAt',String(at-1));
+        expect(audit.read(params)).toMatchObject({prior:[]});
+        params.set('bot','Other');
+        expect(audit.read(params)).toBeNull();
+    } finally {
+        audit.close();
+        rmSync(directory,{recursive:true,force:true});
+    }
+});

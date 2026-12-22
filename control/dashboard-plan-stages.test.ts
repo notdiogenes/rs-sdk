@@ -194,3 +194,22 @@ test('every catalog finish has selectable details without requiring a live phase
         assert.ok(!JSON.stringify(rows).includes('Running'),meta.id+' '+type);
     }
 });
+
+test('a receipt follows the retained step across a restart without replaying the old casting forecast', () => {
+    const base = model();
+    const data = {...base,plan:{...base.plan,status:'running',history:{0:{cursor:{run:'new'},
+        rows:[{title:'Buy a staff of air',image:1381,at:3,parent:'strike'}]}}}};
+    const audit = {run:{id:'new'},evidence:[],prior:[{run:'original',evidence:[
+        {id:1,at:1,data:{name:'wind-strike-demand',casts:12345}},
+        {id:2,at:2,data:{name:'supply-shop-purchase',itemId:1381,acquired:1,coinsSpent:1500},
+            decision:{buy:true,purchaseCost:251,craftCost:650}},
+        {id:3,at:3,data:{name:'air-staff-purchased'}},
+        {id:4,at:4,data:{name:'supply-shop-purchase',itemId:1273,acquired:1,coinsSpent:1300}},
+    ]}]};
+    const rows = explainGoals(forecast(data),data,{...reading,audit});
+    const children = rows.find((r:any) => r.key === 'strike').children;
+    assert.equal(children.find((r:any) => r.image===1273).run,'original');
+    assert.equal(children.filter((r:any) => r.image===1381).length,1);
+    assert.ok(children.find((r:any) => r.image===1381).why.includes('251 against 650'));
+    assert.ok(!JSON.stringify(rows).includes('12,345'));
+});

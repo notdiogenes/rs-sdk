@@ -42,13 +42,38 @@ export function readDashboardAudit(db: Database, now: number, params: URLSearchP
             if (!run) return null;
             const select = db.query<{id:number;at:number;data:string},[string,string,number]>(
                 'SELECT id, at, data FROM audit_events WHERE run_id = ? AND name = ? ORDER BY id DESC LIMIT ?');
-            const rows = ['wind-strike-demand','camelot-demand','strike-rune-source','requirement-source',
+            const signals = ['wind-strike-demand','camelot-demand','strike-rune-source','requirement-source',
                 'mining-site-selected','mining-bank-target-progress','mining-bank-target-confirmed',
                 'mining-upgrade','mining-upgrade-skipped','supply-shop-purchase','magic-talisman-hunt',
-                'mining-pickaxe-ready','runecraft-batch-confirmed','magic-training-teleport','air-staff-purchased']
-                .flatMap(name => select.all(id,name,name === 'supply-shop-purchase' ? 8 : 1));
-            return {run, evidence:rows.sort((a,b) => a.id-b.id).map(({id,at,data}) => ({id,at,data:JSON.parse(data)}))
-                .filter(row => !row.data.truncated)};
+                'mining-product-confirmed','runecraft-batch-confirmed','magic-training-teleport','air-staff-purchased'];
+            const quote = db.query<{data:string},[string,string,number]>(
+                'SELECT data FROM audit_events WHERE run_id = ? AND name = ? AND id < ? ORDER BY id DESC LIMIT 1');
+            const read = (launch:string) => signals
+                .flatMap(name => select.all(launch,name,name === 'supply-shop-purchase' ? 8 : 1))
+                .sort((a,b) => a.id-b.id).map(({id,at,data}) => ({id,at,data:JSON.parse(data)}))
+                .filter(row => !row.data.truncated)
+                .map(row => {
+                    if (row.data.name !== 'supply-shop-purchase') return row;
+                    const names = row.data.itemId === 1381 ? ['wind-strike-demand','camelot-demand'] : ['mining-upgrade'];
+                    const decision = names.map(name => quote.get(launch,name,row.id))
+                        .map(q => q && JSON.parse(q.data))
+                        .find(q => q && !q.truncated && (row.data.itemId === 1381 ? q.buy : q.id === row.data.itemId));
+                    return {...row,decision};
+                });
+            // A safe restart replaces the cursor. Match retained milestones by
+            // exact event, timestamp, bot and activity, never just the last run.
+            const previous = new Set<string>();
+            for (const [key,name] of [['staffAt','air-staff-purchased'],['minedAt','mining-product-confirmed']] as const) {
+                if (!params.has(key)) continue;
+                const at = bounded(key,0,1,Number.MAX_SAFE_INTEGER);
+                const match = db.query<{id:string},[string,string,string,number,number,string,number]>(`
+                    SELECT r.id FROM audit_runs r WHERE r.bot = ? AND r.task = ?
+                    AND r.started_at < (SELECT started_at FROM audit_runs WHERE id = ?) AND r.started_at <= ? AND r.ended_at >= ?
+                    AND EXISTS (SELECT 1 FROM audit_events e WHERE e.run_id = r.id AND e.name = ? AND e.at = ?)
+                    ORDER BY r.started_at DESC LIMIT 1`).get(bot,run.task,id,at,at,name,at);
+                if (match) previous.add(match.id);
+            }
+            return {run,evidence:read(id),prior:Array.from(previous,launch => ({run:launch,evidence:read(launch)}))};
         }
         const event = params.get('event');
         const kind = params.get('kind');
