@@ -1,3 +1,4 @@
+import { explainTool } from '../activity-explanations';
 import { readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
@@ -278,7 +279,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         if (fresh.player!.lifeId !== life || !fresh.bank.isOpen || miningDistance(origin,tile(fresh)) > 0) return;
         const offer = miningComparison(fresh, remaining, reserveCoins, {future, travel:trip.travel});
         if (!offer) return;
-        auditEvent('decision', offer.saving ? 'mining-upgrade' : 'mining-upgrade-skipped', {...trip, ...offer});
+        auditEvent('decision', offer.saving ? 'mining-upgrade' : 'mining-upgrade-skipped', {...trip, ...offer, explanation:explainTool(offer)});
         if (!offer.saving) return;
         const { id, price } = offer;
         const coins = fresh.bank.items.find(i => i.id === 995)!;

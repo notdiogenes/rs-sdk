@@ -1,3 +1,4 @@
+import { explainStaff } from '../activity-explanations';
 import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import { itemCount } from '../../sdk/item-requirements';
@@ -50,7 +51,9 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
     }
 
     let wizardRuneDeficit = Infinity;
+    let order:Record<string,unknown> | undefined;
     async function prepare(): Promise<MagicStep> {
+        order = undefined;
         let step: MagicStep | undefined;
         await withArtisanBank(ctx, 'Magic supplies', () => openNearestQuestBank(ctx), async () => {
             const s = current();
@@ -58,10 +61,12 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
             let objective: Requirement | 'finish' | undefined = camelot ? 'finish' : undefined;
             const plan = magicGoal === undefined ? nextStrikeStep(s) :
                 nextMagicStep(s, magicGoal, rejected, target => { objective = target; });
-            if (camelot)
-                auditEvent('decision', 'camelot-demand', camelotDemand(s, magicGoal, rejected));
-            if (magicGoal !== undefined && !camelot && plan.kind !== 'teleport')
-                auditEvent('decision', 'wind-strike-demand', windStrikeDemand(s, magicGoal, rejected));
+            if (magicGoal!==undefined && (camelot || plan.kind!=='teleport')) {
+                const name=camelot?'camelot-demand':'wind-strike-demand';
+                const demand=camelot ? camelotDemand(s,magicGoal,rejected) : windStrikeDemand(s,magicGoal,rejected);
+                order={name,...demand};
+                auditEvent('decision',name,{...demand,explanation:explainStaff(demand)});
+            }
             step = plan;
             auditEvent('decision', 'strike-rune-source', { source: plan.kind, plan, objective });
             if (plan.kind === 'buy-staff') {
@@ -143,7 +148,7 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
                     });
                     if (!held(airStaff) || receipt.acquired !== 1 || receipt.coinsSpent !== receipt.price)
                         throw new Error('Unconfirmed Air staff purchase.');
-                    auditEvent('milestone', 'air-staff-purchased', { coinsSpent:receipt.coinsSpent });
+                    auditEvent('milestone', 'air-staff-purchased', { coinsSpent:receipt.coinsSpent, explanation:order && explainStaff(order) });
                 } catch (error) {
                     current();
                     if (!(error instanceof CoinSourcesExhausted ||
@@ -182,7 +187,7 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
                     { future: state => magicGoal === undefined ? 0 : futureMagicEssence(state, magicGoal, plan.target) });
                 break;
             case 'craft':
-                await craftRuneBatch(ctx, plan.rune, checkpoint);
+                await craftRuneBatch(ctx, plan.rune, checkpoint, order);
                 if (!held(strikeRunes[plan.rune].rune)) throw new Error('Missing crafted ' + plan.rune + ' runes.');
                 break;
             case 'drops': {

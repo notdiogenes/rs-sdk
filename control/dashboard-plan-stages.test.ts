@@ -178,13 +178,14 @@ test('show completed purchases, actual mining progress and forecast below the se
     const rows = explainGoals(planMilestones(data,input),data,input);
     const children = rows.find((r:any) => r.key === 'strike').children;
     assert.equal(children.filter((r:any) => r.image===1381).length,1);
-    assert.equal(children.find((r:any) => r.image===1273).comparison.length,6);
+    assert.equal(children.find((r:any) => r.image===1273).detail,'1,300 gp');
+    assert.doesNotMatch(JSON.stringify(children),/comparison|Purchase score|Crafting score/);
     assert.equal(children.find((r:any) => r.key==='mine-order').percent,'20.6%');
     assert.ok(children.find((r:any) => r.key==='craft-mind').detail.includes('130'));
     assert.ok(!children.some((r:any) => r.key==='talisman-mind'));
     assert.equal(rows.at(-1).state,'Planned');
     input.audit.run.id='different';
-    assert.ok(!JSON.stringify(explainGoals(planMilestones(data,input),data,input)).includes('nurmof'));
+    assert.ok(!JSON.stringify(explainGoals(planMilestones(data,input),data,input)).includes('1,300 gp'));
 });
 
 test('every catalog finish uses actual script data and omits missing explanations', () => {
@@ -194,11 +195,18 @@ test('every catalog finish uses actual script data and omits missing explanation
         const rows = explainGoals(planMilestones(data,{rules}),data,{rules});
         assert.ok(!JSON.stringify(rows).includes('"why":'),meta.id+' '+type);
         const audit={run:{id:'current'},evidence:[{id:34,at:5,data:{
-            name:'route-selection',kind:'decision',reason:'Bridge closed',distance:47,chat:'private'}}]};
-        const actual=JSON.stringify(explainGoals(planMilestones(data,{rules}),data,{rules,audit}));
-        assert.match(actual,/Bridge closed/);
-        assert.match(actual,/Distance","47/);
-        assert.doesNotMatch(actual,/private/);
+            name:'route-selection',kind:'decision',title:'Change route',explanation:{decision:'The bridge is closed.'},
+            reason:'bridge-closed',distance:47,chat:'private'}}]};
+        const groups=explainGoals(planMilestones(data,{rules}),data,{rules,audit});
+        const a:any={groups,open:new Set(groups.map(g=>g.key))};
+        renderPlan(a,{},{});
+        const action=[...a.steps.values()].find(row=>row.s.title==='Change route');
+        assert.ok(action,meta.id+' '+type);
+        a.selection=action.path;
+        const actual=renderPlan(a,{},{});
+        assert.match(actual,/The bridge is closed/);
+        assert.match(actual,/View evidence/);
+        assert.doesNotMatch(actual,/bridge-closed|Distance|private|route-selection|<dl>|<table>/);
         assert.ok(!JSON.stringify(rows).includes('Running'),meta.id+' '+type);
     }
 });
@@ -218,7 +226,7 @@ test('a receipt follows the retained step across a restart without replaying the
     const children = rows.find((r:any) => r.key === 'strike').children;
     assert.equal(children.find((r:any) => r.image===1273).run,'original');
     assert.equal(children.filter((r:any) => r.image===1381).length,1);
-    assert.deepEqual(children.find((r:any) => r.image===1381).facts,[['Purchase score','251'],['Crafting score','650']]);
+    assert.match(children.find((r:any) => r.image===1381).explanation.decision,/less effort/);
     assert.ok(!JSON.stringify(rows).includes('12,345'));
 });
 
@@ -237,7 +245,7 @@ test('one Woodcutting requirement and one bank reading even with legacy history'
     assert.doesNotMatch(html,/data-act="step:/);
 });
 
-test('Temple of Ikov only opens the checkpoint supported by a matching journal sentence',()=>{
+test('Temple of Ikov never turns journal metadata into a checkpoint explanation',()=>{
     const meta=planCatalog.find(m=>m.journal===7378)!;
     const data={catalog:planCatalog,plan:{index:0,status:'running',steps:[{task:meta.id,finish:{type:'complete'}}],
         questEvidence:{7378:['started','fear','lever']},history:{0:{rows:[],cursor:{run:'quest'}}}},
@@ -256,7 +264,7 @@ test('Temple of Ikov only opens the checkpoint supported by a matching journal s
         return html;
     };
     assert.doesNotMatch(render(7335),/View evidence|class="explain"/);
-    assert.match(render(7378),/I found the lever and have disabled it/);
+    assert.doesNotMatch(render(7378),/I found the lever|View evidence|class="explain"/);
 });
 
 test('confirmed batches use their own event and never infer a reason from a count of one',()=>{
@@ -269,6 +277,6 @@ test('confirmed batches use their own event and never infer a reason from a coun
     const groups=explainGoals(planMilestones(data,input),data,input);
     const air=groups.find(g=>g.key==='strike').children.find(c=>c.title==='Craft Air runes');
     assert.equal(air.event,25);
-    assert.deepEqual(air.facts,[['Last batch · essence used','1']]);
-    assert.equal(air.why,undefined);
+    assert.equal(air.explanation,undefined);
+    assert.equal(air.facts,undefined);
 });

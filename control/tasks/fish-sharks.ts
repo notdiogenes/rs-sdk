@@ -414,6 +414,11 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         let consecutiveDryCasts = 0;
         let searchStarted: number | undefined;
         const activityLabel = `Fishing for ${stage.label} at ${site.name}`;
+        const describeFishing = () => reportTaskActivity(activityLabel, {
+            decision:'The script chooses the closest reachable spot that supports this fishing method.',
+            quantity:Number.isFinite(remaining) && stage.label.toLowerCase().includes('shark')
+                ? `The last bank check left ${remaining.toLocaleString('en-US')} sharks to collect.` : undefined,
+        });
         const catchCount = (state: BotWorldState) =>
             state.inventory.reduce((count, item) => count + (rawFishIds.has(item.id) ? item.count : 0), 0);
         const batchComplete = (state: BotWorldState) =>
@@ -464,7 +469,8 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
                 if (Date.now() - searchStarted >= shorelineSearchTimeout) {
                     throw new Error(`No reachable fishing spot for ${stage.label} at ${site.name}.`);
                 }
-                reportTaskActivity(`Waiting to recheck ${stage.label} spots at ${site.name}`);
+                reportTaskActivity(`Waiting to recheck ${stage.label} spots at ${site.name}`,
+                    {decision:'The shoreline search found no usable spot. The script will check again in eight game ticks.'});
                 await sdk.waitForTicks(8);
                 continue;
             }
@@ -490,7 +496,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
                 });
             };
             if (before.dialog.isOpen || recasting) reportTaskActivity(`Recasting for ${stage.label} at ${site.name}`);
-            else reportTaskActivity(activityLabel);
+            else describeFishing();
             const stillHere = (state: BotWorldState) =>
                 state.nearbyNpcs.some(npc => npc.index === spot.index && npc.id === spot.id
                     && (npc.tileX ?? npc.x) === (spot.tileX ?? spot.x) && (npc.tileZ ?? npc.z) === (spot.tileZ ?? spot.z));
@@ -527,7 +533,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
                     recasting = false;
                     xp = gained;
                     caught = count;
-                    reportTaskActivity(activityLabel);
+                    describeFishing();
                 }
                 if (batchComplete(state)) {
                     recordCast('cast-batch-complete', state);
@@ -536,7 +542,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
                 if (closingPreviousDialog && state.tick > before.tick && !state.dialog.isOpen) {
                     closingPreviousDialog = false;
                     auditEvent('milestone', 'fishing-recast-closed-dialog', { spot: spot.id, npcIndex: spot.index });
-                    if (!progressed) reportTaskActivity(activityLabel);
+                    if (!progressed) describeFishing();
                 }
                 if (!stillHere(state) || (!closingPreviousDialog && state.dialog.isOpen)) {
                     recordCast(stillHere(state) ? 'cast-dialog-opened' : 'cast-spot-moved', state);

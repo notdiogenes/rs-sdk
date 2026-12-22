@@ -1,3 +1,4 @@
+import { explainSignal } from '../../activity-explanations';
 import { journalEvidence } from '../../quest-progress';
 import { auditEnabled, auditEvent, auditFeedback, auditFrame } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
@@ -13,11 +14,12 @@ export const questLog = (stage: string, data: object = {}) =>
 export function questPhase(name: string, data: object | string = {}, activityLabel?: string) {
     auditEvent('phase', name, typeof data === 'string' ? {} : data);
     const label = typeof data === 'string' ? data : activityLabel;
+    const detail = typeof data==='object' ? explainSignal({...data,name}) : undefined;
     // Pass only the authored public label or a short phase slug, never phase data.
     const slug = label || name;
     if (/^[a-z0-9]+(?:[-_][a-z0-9]+)+$/.test(slug)) {
-        reportTaskActivity(slug[0]!.toUpperCase() + slug.slice(1).replace(/[-_]/g,' '));
-    } else if (label) reportTaskActivity(label);
+        reportTaskActivity(slug[0]!.toUpperCase() + slug.slice(1).replace(/[-_]/g,' '),detail);
+    } else if (label) reportTaskActivity(label,detail);
 }
 
 export function readQuest({ sdk }: QuestContext, component: number) {
@@ -317,7 +319,12 @@ export async function prepareQuestStep(ctx: QuestContext, {
     try {
         await makeQuestBankSpace(ctx, requiredSlots, keep, item => withdraw.some(supply => matches(supply, item)), bankIfNeeded);
         const planned = selectWithdrawals?.(sdk.getBankItems());
-        if (planned) auditEvent('decision', 'quest-bank-withdrawals', { bank, supplies: planned });
+        const supplies = planned ?? missing;
+        if (supplies.length) {
+            const items = supplies.map(item=>item.count+' × '+item.name);
+            auditEvent('decision', 'quest-bank-withdrawals', { bank, supplies, title:'Prepare quest supplies',
+                explanation:{quantity:'The next quest step calls for '+(withdrawAny?'one of these options, ':'')+items.join(withdrawAny?' or ':', ')+'.'} });
+        }
         for (const item of planned ?? missing) {
             const entry = sdk.getBankItems().find(bankItem => matches(item, bankItem));
             const amount = Math.min(entry?.count ?? 0, item.count - have(item));

@@ -4,7 +4,7 @@ import { miningPickaxes } from '../sdk/mining-tools';
 import { miningResources } from '../sdk/mining-resources';
 import { airStaff } from '../sdk/magic-training';
 import { strikeRunes } from '../sdk/strike-runes';
-import { cycleLabel } from './dashboard-progress';
+import { explainWork, explanationText, explanation, explainSignal, explainRune, explainStaff, explainTool } from './activity-explanations';
 
 const known = Number.isFinite;
 const fmt = n => known(n) ? n.toLocaleString('en-US') : '';
@@ -13,57 +13,41 @@ const active = r => ['Running','Paused','Blocked'].includes(r.status || r.state)
 const last = (events,name) => events.findLast(e => e.data.name === name);
 const time = e => e && { at:e.at, event:e.id, run:e.run };
 const toolName = id => miningPickaxes.find(p => p.id === id)?.name;
-const work = (key,title,image,status,detail,why,event) => ({key,title,image,status,detail,why,...time(event)});
+const work = (key,title,image,status,detail,reason,event) =>
+    ({key,title,image,status,detail,explanation:reason,...time(event)});
+const reported = event => event && (explanation(event.explanation) || explainSignal(event.data));
 const clean = value => String(value ?? '').trim().toLowerCase().replace(/[.,]+$/,'');
 const words = key => key.replace(/([a-z])([A-Z])/g,'$1 $2').replaceAll('-',' ').replace(/^./,s=>s.toUpperCase());
-const scalar = v => known(v) ? fmt(v) : typeof v === 'boolean' ? (v?'Yes':'No') :
-    typeof v === 'string' ? v.trim().slice(0,320) : '';
-const fields = (obj,labels) => Object.entries(labels).map(([k,name])=>[name,scalar(obj?.[k])]).filter(([,v])=>v);
-
-// A receipt, a parent title or a timestamp alone never earns a disclosure.
-export function detailFacts(row) {
-    const visible = [row.title,row.status,row.state,row.label || row.detail || row.stageSummary,
-        'Complete','Completed','Planned','Running','Paused','No reading'].filter(Boolean);
-    const seen = new Set(visible.flatMap(v=>String(v).split(' · ').map(clean)));
-    const out = [];
-    for (const [label,value] of [['',row.why],['',row.label && row.detail],...(row.facts || [])]) {
-        if (!value || typeof value !== 'string') continue;
-        const text = value.split(' · ').filter(v=>!seen.has(clean(v))).join(' · ').trim();
-        if (!text || seen.has(clean(label+' '+text)) || seen.has(clean(value))) continue;
-        if (!label) text.split(' · ').forEach(v=>seen.add(clean(v)));
-        seen.add(clean(label+' '+text));
-        out.push([label,text]);
-    }
-    return out;
+// Only the shared explanation contract can open a detail panel. Never
+// enumerate fields from an audit payload, even if the payload is non-empty.
+export function detailText(row) {
+    const visible=[row.title,row.status,row.state,row.label,row.detail,row.stageSummary,row.context,
+        'Complete','Completed','Planned','Running','Paused','Blocked','No reading'];
+    const seen=new Set(visible.filter(Boolean).flatMap(v=>[clean(v),...String(v).split(' · ').map(clean)]));
+    return explanationText(row.explanation).filter(sentence=>{
+        if (seen.has(clean(sentence))) return false;
+        seen.add(clean(sentence));
+        return true;
+    }).join(' ');
 }
 
-function quoteDetails(q) {
-    return fields(q,{remaining:'Order remaining',future:'Future demand',travel:'Route tiles',saving:'Points saved',
-        purchaseCost:'Purchase score',craftCost:'Crafting score'});
-}
-function options(q) {
-    return Array.isArray(q?.options) ? q.options.filter(o=>o && typeof o.name==='string' &&
-        [o.id,o.price,o.work,o.score].every(known)) : [];
-}
 function purchases(events, parent, current, prior = false) {
     const skip = last(events,'mining-upgrade-skipped');
     const upgrade = last(events,'mining-upgrade');
     for (const event of events.filter(e=>e.data.name==='supply-shop-purchase' && e.data.acquired>0)) {
-        const {itemId,source,coinsSpent,message,acquired}=event.data;
+        const {itemId,coinsSpent,acquired}=event.data;
         const tool=toolName(itemId), staff=itemId===airStaff;
         if (prior && !tool && !staff) continue;
         const demand=events.findLast(e=>e.id<event.id && ['wind-strike-demand','camelot-demand'].includes(e.data.name));
         const target=(staff || tool && demand?.data.name==='wind-strike-demand') && parent || current;
-        const q=event.decision || (tool && events.findLast(e=>e.id<event.id && e.data.name==='mining-upgrade' && e.data.id===itemId)?.data);
-        const title=tool?'Buy a '+tool.toLowerCase():staff?'Buy a staff of air':message || 'Shop purchase';
-        target.children.push({...work('purchase-'+event.id,title,itemId,'Complete',
-            joined(source,known(coinsSpent)&&fmt(coinsSpent)+' gp',acquired>1 && '× '+fmt(acquired)),q?.reason,event),
-            facts:quoteDetails(q),comparison:options(q),selected:itemId});
+        const title=tool?'Buy a '+tool.toLowerCase():staff?'Buy a staff of air':'Shop purchase';
+        const detail=joined(known(coinsSpent)&&fmt(coinsSpent)+' gp',acquired>1 && '× '+fmt(acquired));
+        const reason=reported(event) || (event.decision && (staff ? explainStaff(event.decision) :
+            tool && event.decision.id===itemId ? explainTool(event.decision) : undefined));
+        target.children.push(work('purchase-'+event.id,title,itemId,'Complete',detail,reason,event));
     }
-    if (!prior && skip && (!upgrade || skip.id>upgrade.id)) {
-        const q=skip.data;
-        current.children.push({...work('kept','Mining upgrade skipped','Mining','Complete',
-            q.reason || toolName(q.id),undefined,skip),facts:quoteDetails(q),comparison:options(q),selected:q.id});
+    if (!prior && skip && (!upgrade || skip.id>upgrade.id) && reported(skip)) {
+        current.children.push(work('kept','Keep the current pickaxe','Mining','Decision',undefined,reported(skip),skip));
     }
 }
 
@@ -82,22 +66,17 @@ function orders(events,owner,stages) {
         if (events.some(e=>e.id>demand.id && e.data.name==='runecraft-batch-confirmed' &&
             e.data.rune?.toLowerCase()===kind)) continue;
         const crafting=choice?.kind==='craft' && choice.rune===kind;
-        const batch=kind==='law'?d.laws:d[kind];
-        const facts=fields(batch,{load:'Per trip',trips:'Trips',owned:'On hand',yield:'Yield'});
-        if (kind==='air') facts.push(...fields(d,{rc:'Runecraft level',bootstrap:'Starter essence',worn:'Air supplied by gear'}));
-        if (crafting) facts.push(...fields(choice,{essence:'Current load'}));
-        group.children.push({...work('craft-'+kind,'Craft '+words(kind)+' runes',rune,
-            crafting?group.state:'Planned',fmt(quantity)+' essence ordered',d.reason,crafting?selection:demand),facts});
+        group.children.push(work('craft-'+kind,'Craft '+words(kind)+' runes',rune,
+            crafting?group.state:'Planned',fmt(quantity)+' essence ordered',
+            explainRune(words(kind),d),crafting?selection:demand));
     }
-    if (choice?.kind==='drops' && choice.target) {
+    if (choice?.kind==='drops' && typeof choice.target==='string') {
         group.children.push(work('drops','Collect '+choice.target.replaceAll('-',' '),'inventory',
-            group.state,selection.data.reason,choice.reason,selection));
+            group.state,undefined,reported(selection),selection));
     }
-    if (known(d.casts) && d.casts>0) group.children.push({...work('casts',words(d.name), 'Magic',
-        choice?.kind==='ready'?group.state:'Planned',fmt(d.casts)+' casts estimated',d.reason,demand),
-        facts:fields(d,{target:'Essence target',essence:'Essence held',planned:'Planned casts',rc:'Runecraft level'})});
+    if (known(d.casts) && d.casts>0) group.children.push(work('casts',wind?'Cast Wind Strike':'Cast Camelot Teleport','Magic',
+        choice?.kind==='ready'?group.state:'Planned',fmt(d.casts)+' casts estimated',reported(demand),demand));
 }
-
 
 function mining(events,current,stages) {
     const event=events.findLast(e=>['mining-bank-target-progress','mining-bank-target-confirmed'].includes(e.data.name));
@@ -109,13 +88,8 @@ function mining(events,current,stages) {
     const group=resource==='essence' && order?.plan?.kind==='mine'
         ? stages.find(s=>s.key===(order.objective?.skill==='Runecraft'?'runecraft':'strike')) : null;
     const owner=order?.objective==='finish' && resource==='essence'?stages.at(-1):group || current;
-    const d=last(before,'wind-strike-demand')?.data;
-    const facts=fields(last(before,'mining-site-selected')?.data,{site:'Mining site',reason:'Selection'});
-    if (resource==='essence' && d?.target===target && owner.key==='strike') {
-        facts.push(...fields(d,{airInputs:'For air runes'}),...fields(d.mind,{inputs:'For mind runes'}));
-    }
     owner.children.push({...work('mine-order','Mine and bank '+meta.label.toLowerCase(),meta.items[0],
-        banked>=target?'Complete':'Last check',undefined,undefined,event),facts,
+        banked>=target?'Complete':'Last check',undefined,reported(event),event),
         label:fmt(banked)+' / '+fmt(target)+' banked',value:Math.min(target,banked),max:target,
         percent:(100*Math.min(1,banked/target)).toFixed(1)+'%'});
 }
@@ -137,16 +111,9 @@ function activityRow(row,events,state) {
             default: return false;
         }
     });
-    const d=receipt?.data;
-    const facts=fields(d,{quantity:'Last batch · quantity',essenceUsed:'Last batch · essence used',xpGained:'Last batch · XP gained',level:'Level after batch',
-        source:'Source',attempt:'Attempt',remaining:'Remaining',reason:'Reason',goal:'Required for',
-        cooked:'Cooked',burnt:'Burnt',coinsSpent:'Coins spent'});
-    if (d?.name==='runecraft-batch-confirmed' && d.rune==='Air' && d.decision) {
-        facts.push(...fields(d.decision,{rc:'Runecraft at order',bootstrap:'Starter essence',worn:'Air supplied by gear'}));
-    }
     return {...work('record-'+row.title,row.title,row.image || 'inventory',
-        row.state==='Running'?state:row.state || 'Complete',row.count?joined(fmt(row.count)+' '+(row.unit || 'confirmed')):'',undefined,receipt),
-        at:row.at,facts,children:(row.children || []).map(r=>activityRow(r,events,state))};
+        row.state==='Running'?state:row.state || 'Complete',row.count?joined(fmt(row.count)+' '+(row.unit || 'confirmed')):'',reported(receipt) || explanation(row.explanation),receipt),
+        children:(row.children || []).map(r=>activityRow(r,events,state))};
 }
 
 // Keep measured targets and their observed history in the same branch. Never
@@ -163,7 +130,7 @@ function reconcile(parent) {
         if (!old) { rows.push(child); continue; }
         if (child.event && !old.event) Object.assign(old,{event:child.event,run:child.run,at:child.at});
         if (!old.detail && !old.label) old.detail=child.detail;
-        old.facts=[...old.facts || [],...child.facts || []];
+        old.explanation ||= child.explanation;
         old.children=[...old.children || [],...child.children || []];
     }
     parent.children=rows;
@@ -173,8 +140,7 @@ function reconcile(parent) {
     }
 }
 
-// A journal read can contain multiple milestones. Only quote a sentence
-// that matches this specific component and checkpoint in the recorded text.
+// The journal verifies the checkpoint. Its text is evidence, never the explanation.
 function journalFacts(rows,events) {
     for (const row of rows) {
         if (row.journal && row.state==='Completed') {
@@ -184,8 +150,8 @@ function journalFacts(rows,events) {
                     typeof d.tail!=='string' || d.status==='not-started') continue;
                 const sentence=d.tail.split(/[|\n]|(?<=[.!?])\s+/).find(line=>journalEvidence(d.component,line)
                     .some(id=>row.markers.includes(id) && (!d.checkpoints || d.checkpoints.includes(id))));
-                if (!sentence) continue;
-                Object.assign(row,time(e),{facts:[['Journal',sentence.trim()]]});
+                if (!sentence || !reported(e)) continue;
+                Object.assign(row,time(e),{explanation:reported(e)});
                 break;
             }
         }
@@ -193,67 +159,30 @@ function journalFacts(rows,events) {
     }
 }
 
-// Convert recorded decision fields to labels. Do not render arbitrary event
-// payloads (world frames, chat, stacks, command parameters, etc.).
-const labels={
-    reason:'Reason',intent:'Intent',strategy:'Strategy',goal:'Goal',need:'Required',source:'Source',
-    selected:'Selected',choice:'Choice',method:'Method',mode:'Mode',route:'Route',site:'Site',
-    skill:'Skill',level:'Level',target:'Target',distance:'Distance',quantity:'Quantity',
-    remaining:'Remaining',attempt:'Attempt',bank:'Bank',supply:'Supply',resource:'Resource',
-    grove:'Grove',trees:'Trees',tree:'Tree',stumps:'Stumps',standing:'Standing',occupied:'Occupied',
-    blockedTicks:'Blocked ticks',stock:'Stock',limit:'Limit',cost:'Cost',price:'Price',
-    collected:'Collected',processed:'Processed',burnt:'Burnt',cooked:'Cooked',xpGained:'XP gained',
-    durationMs:'Duration (ms)',waitTicks:'Wait (ticks)',count:'Count',item:'Item',itemId:'Item ID',
-    banked:'Banked',needed:'Needed',held:'Held',action:'Action',outcome:'Outcome',destination:'Destination',
-};
-function scriptFacts(d) {
-    const facts=fields(d,labels);
-    for (const key of ['target','bank','destination','site','grove']) {
-        const ref=d[key];
-        if (!ref || typeof ref!=='object') continue;
-        const value=joined(scalar(ref.name),known(ref.x)&&known(ref.z)&&[ref.x,ref.z].join(', '));
-        if (value) facts.push([words(key),value]);
-    }
-    for (const key of ['groves','alternatives','candidates','path','supplies']) {
-        if (!Array.isArray(d[key])) continue;
-        d[key].slice(0,8).forEach((v,i)=>{
-            const value=typeof v==='object' && v ? joined(scalar(v.grove?.name || v.name || v.need || v.source || v.label),
-                known(v.trees)&&fmt(v.trees)+' trees',scalar(v.bank?.name),known(v.score)&&'Score '+fmt(v.score),
-                known(v.quantity)&&'× '+fmt(v.quantity),scalar(v.reason)):scalar(v);
-            if (value) facts.push([words(key).replace(/s$/,'')+' '+(i+1),value]);
-        });
-    }
-    return facts;
-}
-
+// Standalone decisions require an authored title and an explanation.
+// Operational events, including raw setbacks, remain in View evidence.
 function scriptRows(group,events,stages) {
     const represented=new Set();
     function mark(rows) {
-        for (const r of rows) {
-            if (r.event) represented.add(r.event);
-            if (r.children) mark(r.children);
+        for (const row of rows) {
+            if (row.event) represented.add(row.event);
+            if (row.children) mark(row.children);
         }
     }
     mark(stages);
-    const recent=new Map(), seen=new Set();
+    const seen=new Set();
     for (const e of events.slice().reverse()) {
         const d=e.data;
-        if (seen.has(d.name) || !['decision','milestone','setback','failure'].includes(d.kind)) continue;
+        if (seen.has(d.name) || represented.has(e.id) || !['decision','milestone'].includes(d.kind)) continue;
+        if (typeof d.title!=='string' || !d.title.trim() || d.title.length>100 || !reported(e)) continue;
+        if (group.children.some(r=>clean(r.title)===clean(d.title))) continue;
+        const row=work('signal-'+d.name,d.title,group.image || group.meta?.category,
+            d.kind==='decision'?'Decision':'Complete',undefined,reported(e),e);
+        if (!detailText(row)) continue;
         seen.add(d.name);
-        if (represented.has(e.id)) continue;
-        if (['supply-shop-purchase','mining-upgrade','mining-upgrade-skipped','mining-product-confirmed',
-            'air-staff-purchased','mining-bank-target-progress','mining-bank-target-confirmed','runecraft-batch-confirmed',
-            'wind-strike-demand','camelot-demand','cooking-batch-completed','requirement-satisfied'].includes(d.name)) continue;
-        const facts=scriptFacts(d);
-        if (!facts.length || facts.length===1 && facts[0][0]==='Outcome') continue;
-        const [label,value]=facts.shift();
-        const row=work('signal-'+d.name,words(d.name),group.image || group.meta?.category,
-            words(d.kind),label+' · '+value,undefined,e);
-        row.facts=facts;
-        recent.set(d.name,row);
-        if (recent.size===4) break;
+        group.children.push(row);
+        if (seen.size>=3) break;
     }
-    group.children.push(...recent.values());
 }
 
 // A bank goal already owns the bank count. Fold the deficit into that same
@@ -263,7 +192,7 @@ export function compactGoals(groups) {
         // A promoted requirement already has its measurement on the group.
         if (g.children?.length===1 && g.key && g.children[0].key===g.key) {
             const requirement=g.children[0];
-            if (!detailFacts(requirement).length && !requirement.comparison?.length)
+            if (!detailText(requirement))
                 g.children=requirement.children || [];
         }
         const line=g.lines?.length===1 && g.lines[0];
@@ -329,26 +258,23 @@ export function explainGoals(stages,data,reading) {
     const meta=catalog.find(m=>m.id===(plan.work?.task || step.task));
     const label=last(events,'fleet-activity');
     const phase=state==='Running' && (reading.phase || label?.data.label);
-    const why=plan.message || plan.evidenceWait || plan.work?.reason;
     const source=phase && label?.data.label===phase?label:undefined;
-    const stats=fields(plan.progress,{produced:'Produced this run',xp:'XP gained this run'});
-    if (known(plan.progress?.elapsed) && plan.progress.elapsed>0)
-        stats.push(['Active time',fmt(Math.floor(plan.progress.elapsed/1000))+' s']);
-    if (cycleLabel(data)) stats.push(['Schedule',cycleLabel(data)]);
+    const signal=source && events.findLast(e=>e.data.kind==='phase' && e.id<source.id &&
+        e.at<=source.at && source.at-e.at<1500);
+    const decision=reported(source) || reported(signal);
+    const proof=reported(source)?source:decision?signal:undefined;
+    const context=explanation(plan.explanation) || explainWork(plan,catalog);
+    const reason=explanation({...context,...decision});
     const live=current.children.find(c=>c.currentStage || active(c));
     const task=phase || meta?.label || step.task;
+    const notice=plan.evidenceWait || (plan.status==='blocked' || plan.status==='paused' ? plan.message : '');
     if (live && (!phase || live.title===phase || live.detail?.includes(phase))) {
-        live.why ||= why;
-        live.facts=[...live.facts || [],...stats];
-        if (source && !live.event) Object.assign(live,time(source));
-    } else if (phase || why || stats.length) {
-        const row=work('phase',task,meta?.trains?.[0] || meta?.category,state,why!==task?why:'',undefined,source);
-        row.facts=stats;
-        if (source) {
-            const signal=events.findLast(e=>e.data.kind==='phase' && e.id<=source.id);
-            if (signal) row.facts.push(...scriptFacts(signal.data));
-        }
-        if (clean(task)!==clean(current.title) || row.detail || row.facts.length) current.children.push(row);
+        live.explanation ||= reason;
+        if (proof && !live.event) Object.assign(live,time(proof));
+    } else if (phase || notice || reason) {
+        const row=work('phase',task,meta?.trains?.[0] || meta?.category,state,
+            notice && !/exited with code|\bat .*\.ts:\d+/.test(notice) && notice!==task?notice:'',reason,proof);
+        if (clean(task)!==clean(current.title) || row.detail || detailText(row)) current.children.push(row);
     }
     scriptRows(current,events,stages);
     return compactGoals(stages);

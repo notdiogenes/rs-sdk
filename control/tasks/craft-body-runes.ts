@@ -1,3 +1,4 @@
+import { explainRune } from '../activity-explanations';
 import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
 import { runeEssence as essenceId, strikeRunes, type StrikeRune } from '../../sdk/strike-runes';
 import type { ScriptContext } from '../../sdk/runner';
@@ -55,8 +56,8 @@ export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckp
 }
 
 /** A supply caller loads only the essence to bind and keeps the output after exiting. */
-export async function craftRuneBatch(ctx: ScriptContext, kind: StrikeRune, checkpoint?: TaskCheckpoint) {
-    return craftRunes(ctx, checkpoint, kind === 'air' ? air : mind);
+export async function craftRuneBatch(ctx: ScriptContext, kind: StrikeRune, checkpoint?: TaskCheckpoint, order?:Record<string,unknown>) {
+    return craftRunes(ctx, checkpoint, kind === 'air' ? air : mind, order);
 }
 
 /** A resumed Magic goal may already own the output while still inside an altar. */
@@ -65,7 +66,7 @@ export async function leaveStrikeTemple(ctx: ScriptContext) {
     if (state && (inTemple(state, air) || inTemple(state, mind))) await craftRunes(ctx, undefined, 'exit');
 }
 
-async function craftRunes(ctx: ScriptContext, checkpoint: TaskCheckpoint | undefined, request: number | Rune | 'exit') {
+async function craftRunes(ctx: ScriptContext, checkpoint: TaskCheckpoint | undefined, request: number | Rune | 'exit', order?:Record<string,unknown>) {
     const batch = typeof request === 'object' ? request : undefined;
     const { bot, sdk } = ctx;
     reportTaskActivity('Preparing to craft runes');
@@ -290,10 +291,13 @@ async function craftRunes(ctx: ScriptContext, checkpoint: TaskCheckpoint | undef
                 outcome: 'complete', essenceUsed: beforeStock - count(next.inventory, essenceId),
                 runesCrafted: count(next.inventory, rune.rune) - beforeRunes, xpGained: runecraft(next).experience - beforeXp,
             }));
-        auditEvent('milestone', 'runecraft-batch-confirmed', {
+        const receipt = {
             rune: rune.name, essenceUsed: beforeStock - count(after.inventory, essenceId),
             runesCrafted: count(after.inventory, rune.rune) - beforeRunes,
             xpGained: runecraft(after).experience - beforeXp, level: runecraft(after).baseLevel,
+        };
+        auditEvent('milestone', 'runecraft-batch-confirmed', {
+            ...receipt, explanation:order && explainRune(rune.name,order,receipt),
         });
         // All rune altars award runes and XP before the four-tick action delay clears.
         await sdk.waitForTicks(4);

@@ -1,3 +1,4 @@
+import { explainWork, type ActivityExplanation } from './activity-explanations';
 import { historyFor, upgradeHistory, startActivity, observeMilestones, finishRequirement, closeAction, collectEvents, type StepHistory, type HistoryReader } from './dashboard-milestones';
 import { runProgress, type RunProgress } from './dashboard-run-progress';
 import { startRequirement, reobserveReward, confirmRequirement, failPointSource, type ResolverProgress } from './resolver-progress';
@@ -9,7 +10,7 @@ import type { ControllerStatus } from './dashboard-activity';
 import { atFinishPoint, captureFinishBaselines, evaluateFinish, evaluateStep, finishConditionOf, finishEvidence,
     parseSteps, parsePlanRepeat, PlanConfigurationConflict, type ActivityRoutine, type FinishBaselines, type PlanRepeat,
     type RoutineLink, type Step, type VerifiedFinish, type Work } from './dashboard-plan';
-import { activity, finishContract, type ActivityId, type ActivityOptions, type FinishCondition } from './dashboard-task-catalog';
+import { activity, planCatalog, finishContract, type ActivityId, type ActivityOptions, type FinishCondition } from './dashboard-task-catalog';
 import type { DashboardWorkerUpdates, WorkerRelease } from './dashboard-task-policy-contract';
 import type { ActiveTaskUpdate } from './dashboard-task-update';
 import type { MeleeGoal } from './melee-training';
@@ -1235,9 +1236,13 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
     }
 
     // Attach live measurements only to the read model. Saved plans and revision checks stay unchanged.
-    function readWithProgress(bot: string): (Plan & { progress?: RunProgress; questEvidence?: import('./quest-progress').QuestEvidence }) | null {
+    function readWithProgress(bot: string): (Plan & { explanation?: ActivityExplanation; progress?: RunProgress; questEvidence?: import('./quest-progress').QuestEvidence }) | null {
         const saved = get(bot);
-        const plan = saved && historyReader?.quests ? {...saved, questEvidence:historyReader.quests(bot)} : saved;
+        const reason = saved && explainWork(saved,planCatalog);
+        const plan = saved && (historyReader?.quests || reason) ? {
+            ...saved, ...(historyReader?.quests && {questEvidence:historyReader.quests(bot)}),
+            ...(reason && {explanation:reason}),
+        } : saved;
         const job = jobs.get(bot.toLowerCase());
         const reading = job?.reading;
         return plan && plan.status === 'running' && reading && job?.plan.revision === plan.revision &&

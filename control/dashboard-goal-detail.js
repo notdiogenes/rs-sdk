@@ -1,4 +1,4 @@
-import { detailFacts } from './dashboard-goal-work';
+import { detailText } from './dashboard-goal-work';
 
 // One inspector, one bounded evidence lookup per selected run. The plan
 // renders synchronously even on old hosts or if the audit has expired.
@@ -55,28 +55,9 @@ export function createGoalDetail({node,planButton,request,labelTime,mobile,openA
         top.append(node('b',view.name+' · '+child.context,'queue-label'),
             planButton('×',() => surface === dialog ? dialog.close() : clear(),'Close step details'));
         surface.replaceChildren(top,node('h3',child.title));
-        for (const [label,value] of detailFacts(child)) {
-            const fact = node('p');
-            if (label) fact.append(node('b',label+' '));
-            fact.append(node('span',value));
-            surface.append(fact);
-        }
-        if (child.comparison?.length) {
-            const table = node('table');
-            const header = table.createTHead().insertRow();
-            for (const label of ['Pickaxe','Price','Work','Score']) header.append(node('th',label));
-            const body = table.createTBody();
-            for (const o of child.comparison) {
-                const row = body.insertRow();
-                if (o.id === child.selected) row.className = 'goal-winner';
-                for (const value of [o.name,o.price ? o.price.toLocaleString('en-US')+' gp' : 'Owned',
-                    o.work.toLocaleString('en-US'),o.score.toLocaleString('en-US')]) row.insertCell().textContent = value;
-            }
-            surface.append(table);
-        }
-        if (child.at) surface.append(node('small','Observed '+labelTime(child.at)));
+        surface.append(node('p',detailText(child)));
         if (child.run && child.event) surface.append(planButton('View run evidence ↗',() => {
-            const query = new URLSearchParams({bot:view.name,run:child.run || view.run,mode:'runs'});
+            const query = new URLSearchParams({bot:view.name,run:child.run || view.run,mode:'runs',kind:'all'});
             if (child.event) query.set('before',String(child.event+1));
             openAudit(query);
         }));
@@ -89,7 +70,7 @@ export function createGoalDetail({node,planButton,request,labelTime,mobile,openA
         }
     }
     function attach(li,child,view,path) {
-        if (!child.context || (!detailFacts(child).length && !child.comparison?.length)) return;
+        if (!child.context || !detailText(child)) return;
         const button = planButton('',() => {
             const wasOpen = selection === path;
             clear();

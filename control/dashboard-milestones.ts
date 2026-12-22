@@ -1,3 +1,4 @@
+import { explainSignal, type ActivityExplanation } from './activity-explanations';
 import type { BotWorldState } from '../sdk/types';
 import type { Plan, PlanFinishRecord } from './dashboard-plan-runner';
 import { activity, isActivity, planCatalog, trainingSkills, type Finish, type Requirement } from './dashboard-task-catalog';
@@ -5,7 +6,7 @@ import { dependencies, identity, objectives } from './progression-spec';
 
 type Parent = 'strike' | 'runecraft' | 'laws' | 'law-quests';
 type Row = {
-    run?: string; event?: number;
+    run?: string; event?: number; explanation?: ActivityExplanation;
     target?: Requirement; objective?: string; task?: string; children?: Row[]; parent?: Parent;
     title: string; image?: string | number; count?: number; unit?: string; at: number;
     state?: 'Running' | 'In progress' | 'Planned' | 'No longer required';
@@ -152,14 +153,15 @@ export function collectEvents(history: StepHistory, reader: HistoryReader) {
         const e = JSON.parse(data);
         cursor.id = id;
         if (e.truncated) continue;
+        const detail = explainSignal(e);
         const confirmed = (title:string, image?:string | number, count?:number, unit?:string) => {
             const group = branch(history);
             const active = group.rows.find(r => r.title === title && r.state === 'Running');
             if (active) {
                 complete(active, at);
-                Object.assign(active,{run:cursor.run,event:id});
+                Object.assign(active,{run:cursor.run,event:id,explanation:detail});
             }
-            put(group, { title, image, at, count, unit, parent:group.parent,run:cursor.run,event:id });
+            put(group, { title, image, at, count, unit, parent:group.parent,run:cursor.run,event:id,explanation:detail });
         };
         if (e.kind === 'decision') {
             // Scripts may report a declared requirement on a decision, or send
@@ -176,7 +178,7 @@ export function collectEvents(history: StepHistory, reader: HistoryReader) {
                 const path = Array.isArray(e.path) ? e.path.map((node:{need?:string}) => node?.need) : [];
                 const names = [e.goal, ...path.filter((need:unknown) => valid(need) && need !== e.goal)];
                 for (const title of names) {
-                    put(group, { parent:group.parent, title, state:'Running', at, image:'inventory' });
+                    put(group, { parent:group.parent, title, state:'Running', at, image:'inventory',run:cursor.run,event:id,explanation:detail });
                     const item = group.rows.find(row => row.title === title && row.parent === group.parent)!;
                     group.rows = item.children ??= [];
                     group.parent = undefined;
@@ -201,7 +203,7 @@ export function collectEvents(history: StepHistory, reader: HistoryReader) {
             const leaf = descendants(branch(history).rows).find(row => row.title === e.need && row.state === 'Running');
             if (leaf) {
                 complete(leaf,at);
-                Object.assign(leaf,{run:cursor.run,event:id});
+                Object.assign(leaf,{run:cursor.run,event:id,explanation:detail});
             }
         }
         if (e.name === 'air-staff-purchased') confirmed('Buy a staff of air', 1381);

@@ -270,7 +270,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
             phase('combat-recovery');
             const food = sdk.getInventory().find(item => edible.test(item.name));
             if (food) {
-                reportTaskActivity('Eating to recover Hitpoints');
+                reportTaskActivity('Eating to recover Hitpoints', {decision:`At ${player.hp} HP, the script pauses combat to eat ${food.name}.`});
                 const result = await bot.eatFood(food);
                 auditEvent(result.success ? 'milestone' : 'setback', result.success ? 'food-eaten' : 'food-eat-failed',
                     { item: food.name, hpBefore: player.hp, hpGained: result.hpGained, message: result.message });
@@ -292,7 +292,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         if (combat?.currentStyle !== style.index) {
             phase('combat-style');
             reportTaskActivity(/^(accurate|aggressive|controlled|defensive)$/i.test(style.type)
-                ? `Selecting the ${style.type.toLowerCase()} melee style` : 'Changing melee combat style');
+                ? `Selecting the ${style.type.toLowerCase()} melee style` : 'Changing melee combat style', training ? {purpose:`This style trains ${training}.`} : undefined);
             const change = await sdk.sendSetCombatStyle(style.index);
             if (!change.success) throw new Error(change.message);
             await sdk.waitForCondition(s => s.combatStyle?.currentStyle === style.index, 6000);

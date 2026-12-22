@@ -67,8 +67,8 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         return p;
     };
     let activePhase = '';
-    function phase(name: string, label: string) {
-        reportTaskActivity(label);
+    function phase(name: string, label: string, why?:string) {
+        reportTaskActivity(label,why ? {decision:why} : undefined);
         if (activePhase === name) return;
         activePhase = name;
         auditEvent('phase', name, { state: auditFrame(sdk.getState()) });
@@ -330,7 +330,7 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         if (!food.needsHealing(p)) return true;
         const item = food.next();
         if (!item) return false;
-        phase('hill-giant-recovery', 'Eating to recover Hitpoints');
+        phase('hill-giant-recovery', 'Eating to recover Hitpoints', `At ${p.hp} HP, the script pauses combat to eat ${item.name}.`);
         const result = await bot.eatFood(item);
         auditEvent(result.success ? 'milestone' : 'setback', 'hill-giant-food', { item: item.name, hpBefore: p.hp, ...result });
         requireSuccess(result);
@@ -431,7 +431,7 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
                 : meleeTrainingStyle(trainingGoal, state.skills, state.combatStyle);
             if (!style || (ranged && !ranged.projectile())) throw new Error('No equipped Ranged weapon with compatible ammunition.');
             if (style.index !== state.combatStyle?.currentStyle) {
-                phase('hill-giant-style', `Selecting the ${style.type.toLowerCase()} ${ranged ? 'Ranged' : 'melee'} style`);
+                phase('hill-giant-style', `Selecting the ${style.type.toLowerCase()} ${ranged ? 'Ranged' : 'melee'} style`, `This style trains ${style.trainsSkills.join(' and ')}.`);
                 requireSuccess(await sdk.sendSetCombatStyle(style.index));
                 await sdk.waitForCondition(next => next.combatStyle?.currentStyle === style.index, 6000);
             }

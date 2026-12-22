@@ -1,3 +1,4 @@
+import type { ActivityExplanation } from '../activity-explanations';
 import { countItems } from '../../sdk/action-quantity';
 import { auditEnabled, auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
@@ -543,17 +544,17 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
         const auditing = auditEnabled;
         let currentPhase = '';
         let currentLabel = '';
-        const describe = (label: string) => {
+        const describe = (label: string, reason?:ActivityExplanation) => {
             if (label === currentLabel) return;
             currentLabel = label;
-            reportTaskActivity(label);
+            reportTaskActivity(label,reason);
         };
-        const phase = (name: string, label: string) => {
+        const phase = (name: string, label: string, reason?:ActivityExplanation) => {
             if (auditing && name !== currentPhase) {
                 currentPhase = name;
                 auditEvent('phase', name, { strategy: focus === 'adaptive' ? 'adaptive-priority' : 'nearest-reachable', focus, state: auditFrame(sdk.getState()) });
             }
-            describe(label);
+            describe(label,reason);
         };
         const offerCheckpoint = async () => {
             if (!checkpoint) return;
@@ -685,7 +686,8 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
                 outcome: p.hp <= low ? 'recover-first' : 'continue', hp: p.hp, maxHp: p.maxHp, lowThreshold: low });
             if (p.hp <= low) {
                 const resumeAt = Math.min(p.maxHp, lumbridge ? 6 : Math.max(low + 4, Math.ceil(p.maxHp / 2)));
-                phase('thieving-recovery', pickpocketResting);
+                phase('thieving-recovery', pickpocketResting,
+                    {decision:`Hitpoints are down to ${p.hp}. Pickpocketing will resume after recovery to ${resumeAt} HP.`});
                 await rest(resumeAt, banking ? async () => {
                     if (Date.now() >= nextFood) await visitSupplyBank('recovery');
                 } : lumbridge ? undefined : async () => {
@@ -802,7 +804,9 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
             knightWaypoint = undefined;
             knightLegs = 0;
             const pickpocketAction = pickpocketActions.find(([pattern]) => pattern.test(target.name))?.[1];
-            phase('thieving-pickpocket', pickpocketAction ?? 'Picking pockets');
+            phase('thieving-pickpocket', pickpocketAction ?? 'Picking pockets', {decision:adaptive
+                ? 'The script prefers the highest eligible target tier, then the nearest reachable target in that tier.'
+                : 'The script looks for the closest matching target it can reach and pickpocket.'});
             if (auditing && target.index !== lastTargetIndex) {
                 lastTargetIndex = target.index;
                 auditEvent('milestone', 'thieving-target-acquired', { target: npcEvidence(target) });
@@ -857,7 +861,8 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
             if (success) successes++;
             log('pickpocket', { npc: target.name, success, reason: action.reason, successes, ...after });
             if (isMissingPickpocketTarget(action.reason)) continue;
-            if (action.reason === 'stunned') phase('thieving-stun', 'Waiting for the stun to wear off');
+            if (action.reason === 'stunned') phase('thieving-stun', 'Waiting for the stun to wear off',
+                {decision:'The last attempt caused a stun. The script waits 11 game ticks before trying again.'});
             await waitTicks(action.reason === 'stunned' ? 11 : success ? 1 : 3,
                 action.reason === 'stunned' ? 'Let the stun cooldown elapse before trying again'
                     : success ? 'Wait one tick after a confirmed attempt before retrying'

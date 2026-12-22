@@ -1,5 +1,5 @@
-import { detailFacts } from './dashboard-goal-work';
-import { btn, esc, expanded, fmt, item, meter, ui } from './dashboard-roster-ui';
+import { detailText } from './dashboard-goal-work';
+import { btn, esc, expanded, item, meter, ui } from './dashboard-roster-ui';
 import { thing } from './dashboard-roster-panes';
 
 export function symbol(key, title) {
@@ -24,17 +24,11 @@ export function renderPlan(a,view,api) {
     const old = a.selection;
     a.steps = new Map();
     function detail(s,key) {
-        const facts = detailFacts(s);
-        const table = s.comparison?.length ? `<table><thead><tr><th>Pickaxe</th><th>Price (gp)</th><th>Work</th><th>Score</th></tr></thead><tbody>${s.comparison.map(r=>`<tr class="${r.id===s.selected?'winner':''}"><td>${esc(r.name)}</td><td>${r.price?fmt(r.price):'Owned'}</td><td>${fmt(r.work)}</td><td>${fmt(r.score)}</td></tr>`).join('')}</tbody></table>` : '';
-        const list = facts.map(([label,value])=>label
-            ? `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`
-            : `<dd class="full">${esc(value)}</dd>`).join('');
-        const proof = s.event && s.run ? btn('evidence:'+key,'View evidence'+ui('book',13)) : '';
-        return `<div class="explain">${list?'<dl>'+list+'</dl>':''}${table}
-        ${s.at||proof?'<div class="proof">'+(s.at?'<small>'+esc(api.time(s.at))+'</small>':'')+proof+'</div>':''}</div>`;
+        const proof = s.event && s.run ? '<div class="proof">'+btn('evidence:'+key,'View evidence'+ui('book',13))+'</div>' : '';
+        return '<div class="explain"><p>'+esc(detailText(s))+'</p>'+proof+'</div>';
     }
     function leaf(s,key,path) {
-        const hasDetails = !!(detailFacts(s).length || s.comparison?.length);
+        const hasDetails = !!detailText(s);
         const toggle = !!(hasDetails || s.children?.length);
         const selected = toggle && (old===path || old?.startsWith(path+'/'));
         const state=status(s.status||s.state);

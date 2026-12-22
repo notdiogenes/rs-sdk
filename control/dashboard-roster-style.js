@@ -294,8 +294,8 @@ canvas.raster{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 #app .nested{margin-left:12px}
 #app .nested .branch{padding-right:0}
 #app div.step,#app div.grouphead{display:flex;align-items:center;text-align:left;cursor:default;background:transparent}
-#app .explain dl{margin:0;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:5px 12px;overflow-wrap:anywhere}
-#app .explain dt{color:var(--muted)}#app .explain dd{margin:0}#app .explain dd.full{grid-column:1/-1}
+#app .explain p{margin:0;line-height:1.58;overflow-wrap:anywhere;text-wrap:pretty}
+#app .proof{justify-content:flex-end}
 #app .steptext,#app .gsub{overflow-wrap:anywhere}
 #app .proof small{white-space:normal}
 `;

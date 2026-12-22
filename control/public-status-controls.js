@@ -926,7 +926,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             edit:name=>openPlan(name),review:reviewTeam,
             manage:(name,tab)=>tab===4?compareSkills(cards.map(c=>c.dataset.name)):itemDesk.open(name,['','pack','bank','gear'][tab]),
             evidence(name,run,s){
-                const q=new URLSearchParams({bot:name,run:s.run||run,mode:'runs'});
+                const q=new URLSearchParams({bot:name,run:s.run||run,mode:'runs',kind:'all'});
                 if(s.event)q.set('before',String(s.event+1));
                 openAudit(q);
             },

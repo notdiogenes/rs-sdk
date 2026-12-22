@@ -1,3 +1,4 @@
+import { explainSupply } from '../activity-explanations';
 import { bronzeBar as bronze, bronzeOres, planBronzeLoad, type BronzeMode } from '../../sdk/bronze';
 import type { Ore } from '../../sdk/item-requirements';
 import { productionPlan } from '../../sdk/supply-planning';
@@ -635,7 +636,7 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
             };
             await auditOperation('requirement-source-outcome', `Use ${source.id} to satisfy ${label(need)}`, parameters,
                 () => sdk.getState(), async () => {
-                    auditEvent('decision', 'requirement-source', parameters);
+                    auditEvent('decision', 'requirement-source', {...parameters,explanation:explainSupply(parameters)});
                     let failure: SourceFailure | undefined;
                     try {
                         if (parameters.timeoutMs === undefined) {

@@ -1,3 +1,4 @@
+import { explanation, type ActivityExplanation } from './activity-explanations';
 import type { Database } from 'bun:sqlite';
 import { auditEvent } from '../sdk/audit-trace';
 import type { LastActivity } from './dashboard-last-activity';
@@ -14,8 +15,8 @@ export function taskActivityLabel(entry: { kind?: unknown; name?: unknown; label
 
 // This label is visible on the public roster. Callers use game activity
 // labels and destinations from their script, never raw logs or chat.
-export function reportTaskActivity(label: string) {
-    auditEvent('task-event', event, { label });
+export function reportTaskActivity(label: string, detail?: ActivityExplanation) {
+    auditEvent('task-event', event, { label, explanation:explanation(detail) });
 }
 
 export function readTaskActivity(db: Database, bot: string, startedAt: number): LastActivity | undefined {

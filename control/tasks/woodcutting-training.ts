@@ -1,3 +1,4 @@
+import { explainGrove } from '../activity-explanations';
 import { countItems } from '../../sdk/action-quantity';
 import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
@@ -289,11 +290,14 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
         auditEvent('decision', 'woodcutting-ranked-groves', {
             tree, mode, groves: sites.map(({ grove, bank, trees }) => ({ grove, bank, trees })),
         });
+        let switched: {grove:string;reason:string} | undefined;
         let reachable = false;
         let lastRouteError: unknown;
         for (const site of sites) {
             if (done()) return;
             const { grove } = site;
+            const explanation = explainGrove(grove.name, {tree,mode,groves:sites}, switched);
+            switched = undefined;
             const seen = new Set<string>();
             const failures = new Map<string, number>();
             let blocked: { reason: 'occupied' | 'no-reachable-tree'; since: number } | undefined;
@@ -305,7 +309,7 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
                 if (done()) return site;
                 try {
                     if (needsTravel) {
-                        questPhase('woodcutting-grove', { tree, mode, grove: grove.name }, `Chop ${settings.label.toLowerCase()} trees at ${grove.name}`);
+                        questPhase('woodcutting-grove', { tree, mode, grove: grove.name, explanation }, `Chop ${settings.label.toLowerCase()} trees at ${grove.name}`);
                         await leaveGnomeBank(ctx);
                         await travel(ctx, grove.x, grove.z, 2);
                         needsTravel = false;
@@ -340,7 +344,7 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
                 if (target) {
                     blocked = undefined;
                     if (waitingForRespawn) {
-                        questPhase('woodcutting-grove', { tree, mode, grove: grove.name }, `Chop ${settings.label.toLowerCase()} trees at ${grove.name}`);
+                        questPhase('woodcutting-grove', { tree, mode, grove: grove.name, explanation }, `Chop ${settings.label.toLowerCase()} trees at ${grove.name}`);
                         waitingForRespawn = false;
                     }
                     const miss = await chop(target);
@@ -365,8 +369,9 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
                     const reason = standing.length && !unoccupied.length ? 'occupied' : 'no-reachable-tree';
                     if (blocked?.reason !== reason) blocked = { reason, since: state.tick };
                     if (unoccupied.length || state.tick - blocked.since >= blockedGroveTicks) {
+                        switched = {grove:grove.name, reason:unoccupied.length ? 'repeated-action-failures' : reason};
                         auditEvent('decision', 'woodcutting-switch-grove', {
-                            grove: grove.name, reason: unoccupied.length ? 'repeated-action-failures' : reason,
+                            ...switched,
                             standing: standing.length, occupied: occupiedCount, blockedTicks: state.tick - blocked.since,
                         });
                         break;
