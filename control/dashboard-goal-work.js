@@ -4,7 +4,7 @@ import { airStaff, windStrikeDemand, lawLevel, airEssenceForTraining } from '../
 import { strikeRunes, runeEssence } from '../sdk/strike-runes';
 import { cycleLabel } from './dashboard-progress';
 
-const fmt = n => n.toLocaleString('en-US');
+const fmt = n => Number.isFinite(n) ? n.toLocaleString('en-US') : '—';
 const joined = (...parts) => parts.filter(Boolean).join(' · ');
 const active = r => ['Running','Paused','Blocked'].includes(r.state || r.status);
 const last = (events,name) => events.findLast(e => e.data.name === name);
@@ -37,10 +37,10 @@ function trainingRows(data, reading, events, stages, current) {
         const law = last(events,'camelot-demand');
         const cast = last(events,'magic-training-teleport');
         final.children.push(work('laws','Supply law runes',563,'Planned',
-            law ? fmt(law.data.laws.inputs) + ' more at last check' : 'Use banked runes first',
+            Number.isFinite(law?.data.laws?.inputs) ? fmt(law.data.laws.inputs) + ' more at last check' : 'Use banked runes first',
             'Recheck the deficit before mining and crafting each batch.',law),
         work('cast-camelot','Cast Camelot Teleport','Magic',cast?.data.spell === 'camelot' && active(final) ? final.state : 'Planned',
-            law ? fmt(law.data.casts) + ' casts estimated' : 'Preferred from Magic 45',
+            Number.isFinite(law?.data.casts) ? fmt(law.data.casts) + ' casts estimated' : 'Preferred from Magic 45',
             'Use the available teleport runes and verify Magic XP after casting.',law));
     }
     if (strike !== current || goal.type !== 'level' || plan.work?.inserted ||
@@ -63,7 +63,7 @@ function trainingRows(data, reading, events, stages, current) {
                 fmt(banked) + ' / ' + fmt(d.target) + ' banked','Combined air and mind supply order.',order));
     }
     const batch = last(events,'runecraft-batch-confirmed');
-    for (const [kind,amount] of [['air',d.airInputs],['mind',d.mind.inputs]]) {
+    for (const [kind,amount] of [['air',d.airInputs],['mind',d.mind?.inputs]]) {
         if (!amount) continue;
         const rune = strikeRunes[kind];
         const missing = stock && ![...bank.items,...pack.items].some(i => i.id === rune.talisman && i.count);
@@ -71,7 +71,7 @@ function trainingRows(data, reading, events, stages, current) {
         if (missing || drops) rows.push(work('talisman-'+kind,'Get a '+kind+' talisman',rune.talisman,
             drops ? stateFor('drops') : 'Planned',kind === 'mind' ? 'Wizard drops can reduce the rune deficit' : 'Obtain from goblins',
             'Needed to enter the altar if the rune shortfall still requires crafting.',order));
-        const trips = Math.ceil(amount / d[kind].load);
+        const trips = Math.ceil(amount / d[kind]?.load);
         const crafting = selection?.rune === kind && selection?.kind === 'craft';
         const confirmed = batch?.id > order?.id && batch.data.rune?.toLowerCase() === kind;
         const bootstrap = kind === 'air' && d.bootstrap && amount === d.bootstrap;
@@ -96,10 +96,10 @@ function purchases(events, parent, current, prior = false) {
         const target = (staff || tool && last(events,'wind-strike-demand') && !last(events,'camelot-demand')) && parent || current;
         const q = tool && (event.decision || upgrade?.id < event.id && upgrade.data.id === itemId && upgrade.data);
         const staffQuote = staff && event.decision;
-        const explanation = q ? joined(fmt(q.remaining)+' left in the order',
+        const explanation = q ? joined(Number.isFinite(q.remaining) && fmt(q.remaining)+' left in the order',
             Number.isFinite(q.future) && fmt(q.future)+' future units',
             Number.isFinite(q.travel) ? fmt(q.travel)+' route tiles including transitions' : 'Fixed trip estimate at purchase',
-            fmt(q.saving)+' points saved over the owned tool') :
+            Number.isFinite(q.saving) && fmt(q.saving)+' points saved over the owned tool') :
             staffQuote ? 'Supplies air for casting. Buying scored '+staffQuote.purchaseCost+' against '+staffQuote.craftCost+' for crafting.' :
             staff ? 'An equipped staff of air supplies air for casting.' :
             'The shop confirmed a purchase of '+fmt(acquired)+' for this run.';
@@ -133,7 +133,7 @@ function mining(events, current, stages) {
     const superseded = last(events,'strike-rune-source')?.id > event.id || owner !== current;
     const d = last(events,'wind-strike-demand')?.data;
     const why = resource === 'essence' && d?.target === target && owner.key !== 'runecraft'
-        ? 'Essence for air runes: '+fmt(d.airInputs)+'. Essence for mind runes: '+fmt(d.mind.inputs)+'.'
+        ? 'Essence for air runes: '+fmt(d.airInputs)+'. Essence for mind runes: '+fmt(d.mind?.inputs)+'.'
         : 'The bank count includes previously stored stock. Carried items count after deposit.';
     owner.children.push({...work('mine-order','Mine and bank '+meta.label.toLowerCase(),meta.items[0],
         done ? 'Complete' : superseded ? 'Last check' : current.status || current.state,
@@ -152,7 +152,7 @@ function activityRows(rows, events, state) {
         return {...work('record-'+row.title,row.title,row.image || 'inventory',
             row.state === 'Running' ? state : row.state || 'Complete',
             joined(qty,info?.source?.replaceAll('-',' ')),info ? joined(info.goal,'Attempt '+info.attempt,
-                fmt(info.remaining)+' needed at the start of the attempt') :
+                Number.isFinite(info.remaining) && fmt(info.remaining)+' needed at the start of the attempt') :
                 row.count ? 'Confirmed quantity across recorded batches of this step.' : 'Recorded by the activity controller.'),
             at:row.at,children:activityRows(row.children || [],events,state)};
     });

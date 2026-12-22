@@ -1,4 +1,4 @@
-import { createRoster } from './dashboard-roster';
+import { createRoster } from './dashboard-roster-view';
 import { progress } from './dashboard-roster-plan';
 import { createGoalDetail } from './dashboard-goal-detail';
 import { explainGoals } from './dashboard-goal-work';

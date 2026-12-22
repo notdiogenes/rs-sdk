@@ -57,5 +57,5 @@ export const il=(act,key,label,cls='square')=>btn(act,ui(key,17),cls,`aria-label
 export const pressed=b=>'aria-pressed="'+b+'"', expanded=b=>'aria-expanded="'+b+'"';
 export const meter=(p,cls='')=>`<span class="meter ${cls}" aria-hidden="true"><i style="width:${p}%"></i></span>`;
 export const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-export const fmt=n=>n.toLocaleString('en-US');
+export const fmt=n=>Number.isFinite(n)?n.toLocaleString('en-US'):'—';
 Object.assign(paths,{plus:'M4 12h16M12 4v16',minus:'M4 12h16',center:'M12 2v4m0 12v4M2 12h4m12 0h4M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0M11 12h2',full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6'});
