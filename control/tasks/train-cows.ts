@@ -4,7 +4,7 @@ import { runScript, type ScriptContext } from '../../sdk/runner';
 import { readFileSync } from 'node:fs';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { meleeGoalMet, meleeSkills as melee, meleeStylePreference, meleeTargetSkills, meleeTrainingStyle, parseMeleeGoal, type MeleeGoal } from '../melee-training';
-import type { GroundItem, NearbyNpc } from '../../sdk/types';
+import type { BotWorldState, GroundItem, NearbyNpc } from '../../sdk/types';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
 const planned = process.env.RS_PLANNED === '1';
@@ -12,13 +12,36 @@ const focus = melee.find(skill => skill === process.env.RS_ACTIVITY_SKILL);
 const cow = /^(cow|cow calf)$/i;
 const swords = ['Adamant longsword', 'Mithril longsword', 'Steel longsword'];
 const swordRequirements = [30, 20, 5] as const;
-const edible = /^(lobster|trout|salmon|kebab|bread|cooked meat|shrimp|cake)$/i;
+const edible = /^(shark|swordfish|tuna|lobster|trout|salmon|kebab|bread|cooked meat|shrimp|cake)$/i;
 const stackable = new Map<string, boolean>();
 const lootRadius = 4;
 const lootAttemptLimit = 3;
 const lootBudgetMs = 6_000;
 const pickupConfirmationMs = 1_800;
 const targetRetryTicks = 8;
+const fightObservationMs = 6_000;
+
+/** The client's combat flag can retain an NPC target after it dies/despawns.
+ * Only a still-present, living NPC constitutes active NPC combat here.
+ * Preserve the combat flag for other target types (including players). */
+export function cowCombatActive(state: BotWorldState | null | undefined): boolean {
+    const player = state?.player;
+    if (!state || !player || player.isDead || !player.combat.inCombat) return false;
+    if (player.combat.targetType !== 'npc') return true;
+    return state.nearbyNpcs.some(npc => npc.index === player.combat.targetIndex && npc.hp !== 0);
+}
+
+/** Observation expiry isn't a script failure: return fresh state for recovery. */
+export async function observeCowRound(sdk: ScriptContext['sdk'], life: number | undefined) {
+    const finished = (state: BotWorldState) => !state.inGame || !state.player || state.player.isDead ||
+        (life !== undefined && state.player.lifeId !== life) || !cowCombatActive(state);
+    try {
+        return { state: await sdk.waitForCondition(finished, fightObservationMs, { expectedTimeout: true }), timedOut: false };
+    } catch (error) {
+        if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+        return { state: sdk.getState(), timedOut: true };
+    }
+}
 
 function isStackable(name: string, count: number) {
     if (count > 1 || /^coins$/i.test(name)) return true;
@@ -83,8 +106,11 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         if (bones.length) reportTaskActivity('Burying bones');
         for (const bone of bones) {
             if (prayerLevel !== undefined && goalReached()) return;
-            const bury = bone.optionsWithIndex?.find(option => /^bury$/i.test(option.text));
-            const sent = await sdk.sendUseItem(bone.slot, bury?.opIndex ?? 1);
+            await bot.dismissBlockingUI();
+            const live = sdk.getInventory().find(item => item.slot === bone.slot && item.id === bone.id);
+            if (!live) continue;
+            const bury = live.optionsWithIndex?.find(option => /^bury$/i.test(option.text));
+            const sent = await sdk.sendUseItem(live.slot, bury?.opIndex ?? 1);
             const observed = sent.success && await sdk.waitForCondition(s => !s.inventory.some(item => item.slot === bone.slot && item.id === bone.id), 4000).catch(() => null);
             auditEvent(observed ? 'milestone' : 'setback', observed ? 'combat-bones-buried' : 'combat-bury-unconfirmed',
                 { item: bone.name, slot: bone.slot, sent: sent.success, message: sent.message });
@@ -138,7 +164,8 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         const started = performance.now();
         await sdk.waitForTicks(1);
         const candidates = sdk.getGroundItems().filter(item => item.distance <= lootRadius && item.reachable !== false
-            && (/bones$/i.test(item.name) || isStackable(item.name, item.count)));
+            && (/bones$/i.test(item.name) || (prayerLevel === undefined && isStackable(item.name, item.count))))
+            .sort((a, b) => Number(/bones$/i.test(b.name)) - Number(/bones$/i.test(a.name)) || a.distance - b.distance);
         let attempted = 0;
         let picked = 0;
         let stalePiles = 0;
@@ -150,7 +177,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
                 break;
             }
             const state = sdk.getState();
-            if (!state?.player || state.player.isDead || state.player.combat.inCombat || state.dialog?.isOpen
+            if (!state?.player || state.player.isDead || cowCombatActive(state) || state.dialog?.isOpen
                 || state.bank?.isOpen || state.shop?.isOpen || (state.modalInterface ?? -1) >= 0) {
                 stopped = 'player-busy';
                 break;
@@ -201,7 +228,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         for (const [index, blocked] of blockedTargets) {
             if (blocked.until <= state.tick) blockedTargets.delete(index);
         }
-        return state.nearbyNpcs.filter(npc => cow.test(npc.name) && npc.reachable !== false
+        return state.nearbyNpcs.filter(npc => cow.test(npc.name) && npc.hp !== 0 && npc.reachable !== false
             && npc.optionsWithIndex.some(option => /^attack$/i.test(option.text))
             && blockedTargets.get(npc.index)?.id !== npc.id).sort((a, b) => a.distance - b.distance)[0];
     }
@@ -209,7 +236,24 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
     let fights = 0;
     let misses = 0;
     for (;;) {
+        const entry = sdk.getState()?.player;
+        if (entry?.isDead) {
+            phase('combat-respawn');
+            reportTaskActivity('Waiting to respawn after combat');
+            auditEvent('setback', 'activity-death', { before: auditFrame(sdk.getState()) });
+            await sdk.waitForCondition(state => state.inGame && !!state.player && !state.player.isDead &&
+                state.player.lifeId !== entry.lifeId, Infinity);
+            auditEvent('milestone', 'activity-respawned', { after: auditFrame(sdk.getState()) });
+            continue;
+        }
         if (goalReached()) return;
+        // A resumed run may already have a defeated cow's bones nearby.
+        // Collect them before attacking again even if the combat flag is stale.
+        if (prayerLevel !== undefined && !cowCombatActive(sdk.getState()) &&
+            sdk.getGroundItems().some(item => /bones$/i.test(item.name) && item.distance <= lootRadius && item.reachable !== false)) {
+            await bot.dismissBlockingUI();
+            await collectLoot();
+        }
         await equipBest();
         await buryBones();
         if (prayerLevel !== undefined && goalReached()) return;
@@ -257,7 +301,9 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         await checkpoint?.();
         let roundStarted = performance.now();
         let roundTarget: NearbyNpc | undefined;
-        if (!sdk.getState()?.player?.combat.inCombat) {
+        const roundLife = sdk.getState()?.player?.lifeId;
+        const roundTick = sdk.getState()?.tick ?? 0;
+        if (!cowCombatActive(sdk.getState())) {
             let target = availableCow();
             if (!target) {
                 phase('combat-search');
@@ -298,26 +344,58 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
             console.log('Attacking', target.name, target.x, target.z, 'for', training);
             reportTaskActivity(`Fighting a ${animal}`);
         } else {
+            const current = sdk.getState();
+            const combat = current?.player?.combat;
+            roundTarget = combat?.targetType === 'npc' ? current?.nearbyNpcs.find(npc => npc.index === combat.targetIndex) : undefined;
             reportTaskActivity('Finishing the current fight');
         }
         phase('combat-fight');
         misses = 0;
-        await sdk.waitForCondition(s => !!s.player && (!s.player.combat.inCombat || s.player.isDead), 60000);
+        const observation = await observeCowRound(sdk, roundLife);
+        const observed = observation.state;
+        const lifeChanged = roundLife !== undefined && observed?.player?.lifeId !== roundLife;
+        if (observation.timedOut && observed?.inGame && observed.player && !observed.player.isDead && !lifeChanged &&
+            cowCombatActive(observed)) {
+            auditEvent('check', 'combat-round-observation', { outcome: 'still-fighting',
+                target: roundTarget && { id: roundTarget.id, index: roundTarget.index }, after: auditFrame(observed) });
+            // If a living cow is still selected but no hit was observed in
+            // this window, refresh that same target instead of waiting on a
+            // stale selection forever (including on resume after its respawn).
+            const target = observed.nearbyNpcs.find(npc => npc.index === observed.player!.combat.targetIndex &&
+                observed.player!.combat.targetType === 'npc' && cow.test(npc.name) && npc.hp !== 0 && npc.reachable !== false);
+            const recentHit = target && ((target.lastCombatTick ?? -1) >= roundTick ||
+                observed.combatEvents.some(event => event.tick >= roundTick &&
+                    ((event.type === 'damage_dealt' && event.targetType === 'npc' && event.targetIndex === target.index) ||
+                    (event.type === 'damage_taken' && event.sourceType === 'npc' && event.sourceIndex === target.index))));
+            if (target && !recentHit) {
+                const refreshed = await bot.attack(target);
+                auditEvent('check', 'combat-target-refreshed', { index: target.index, outcome: refreshed.success ? 'dispatched' : 'unconfirmed',
+                    message: refreshed.message, after: auditFrame(sdk.getState()) });
+            }
+            // Recheck health, gear and the live target on the next pass.
+            continue;
+        }
+        if (observed?.player?.combat.inCombat && !cowCombatActive(observed)) {
+            auditEvent('check', 'combat-target-cleared', { outcome: 'target-defeated-or-absent',
+                index: observed.player.combat.targetIndex, after: auditFrame(observed) });
+        }
         const experience = before.map(s => ({ skill: s.name,
             gained: Math.max(0, (sdk.getSkill(s.name)?.experience ?? s.experience) - s.experience) }));
         const xpGained = experience.reduce((sum, s) => sum + s.gained, 0);
         auditEvent(xpGained ? 'milestone' : 'setback', xpGained ? 'combat-round-xp-gained' : 'combat-round-no-xp',
             { xpGained, experience, target: roundTarget && { id: roundTarget.id, index: roundTarget.index, x: roundTarget.x, z: roundTarget.z },
                 elapsedMs: Math.round(performance.now() - roundStarted), after: auditFrame(sdk.getState()) });
-        if (sdk.getState()?.player?.isDead) {
+        if (sdk.getState()?.player?.isDead || lifeChanged) {
             phase('combat-respawn');
             reportTaskActivity('Waiting to respawn after combat');
             auditEvent('setback', 'activity-death', { before: auditFrame(sdk.getState()) });
             console.log('Waiting for respawn');
-            await sdk.waitForCondition(s => s.inGame && !!s.player && !s.player.isDead, 90000);
+            await sdk.waitForCondition(s => s.inGame && !!s.player && !s.player.isDead &&
+                (roundLife === undefined || s.player.lifeId !== roundLife), Infinity);
             auditEvent('milestone', 'activity-respawned', { after: auditFrame(sdk.getState()) });
         }
-        if (xpGained > 0 && !sdk.getState()?.player?.isDead) await collectLoot();
+        if (!lifeChanged && !sdk.getState()?.player?.isDead && !cowCombatActive(sdk.getState()) &&
+            (xpGained > 0 || (prayerLevel !== undefined && roundTarget !== undefined))) await collectLoot();
         const after = stats();
         if (after.some(now => before.some(previous => previous.name === now.name && now.experience > previous.experience))) fights++;
         console.log(JSON.stringify({ fightsWithXp: fights, tick: sdk.getState()?.tick, skills: after.map(s => [s.name, s.baseLevel, s.experience]) }));
