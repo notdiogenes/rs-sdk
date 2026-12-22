@@ -5,6 +5,7 @@ import type { BankItem, InventoryItem } from '../../sdk/types';
 import { rangedEquipment } from '../melee-equipment';
 import { rangedAmmoKey } from '../ranged-training-ammo';
 import { restockHillGiantAmmo } from './hill-giant-ammo';
+import { trainHillGiants } from './train-hill-giants';
 import { throwingKnivesHeld, withdrawOpenBankThrowingKnives } from './throwing-knives';
 
 const bow = { id: 841, name: 'Shortbow', count: 1 };
@@ -156,4 +157,38 @@ test('withdraw only the knife deficit including equipment and preserve the calle
     expect(result).toEqual({ acquired: 3, hasMore: true });
     expect(f.calls).toEqual(['withdraw 864 × 3']);
     expect(f.context.sdk.isBankOpen()).toBe(true);
+});
+
+test('a stocked Ranged bot rotates camps and engages after twenty misses', async () => {
+    let attempts = 0;
+    const walks: number[][] = [];
+    const state = {
+        tick: 10, inGame: true,
+        player: { lifeId: 1, level: 0, worldX: 3106, worldZ: 9827, hp: 99, maxHp: 99, combat: { inCombat: false } },
+        combatStyle: { currentStyle: 1, styles: [{ type: 'Rapid', index: 1, trainsSkills: ['Ranged'] }] },
+        nearbyNpcs: [{ id: 117, index: 5349, x: 3107, z: 9828, hp: 20, distance: 1, reachable: true }],
+        combatEvents: [], skills: [],
+    };
+    const sdk = {
+        waitForReady: async () => {}, getState: () => state, getStateAge: () => 0,
+        getSkill: (skill: string) => ({ baseLevel: skill === 'Ranged' ? 93 : 99 }),
+        getEquipment: () => [{ ...ironKnives, slot: 3, optionsWithIndex: [] }],
+        getInventory: () => Array.from({ length: 4 }, (_, slot) => ({
+            id: 385, slot, name: 'Shark', count: 1, optionsWithIndex: [{ text: 'Eat' }],
+        })),
+        waitForTicks: async (ticks: number) => {
+            state.tick += ticks;
+            if (attempts === 21 && ticks === 3) throw new Error('Reached projectile recovery');
+            return state;
+        },
+    };
+    const bot = {
+        walkTo: async (x: number, z: number) => { walks.push([x, z]); return ok; },
+        attack: async () => ++attempts === 21 ? ok : { success: false, message: 'No valid interaction tile' },
+    };
+    const ctx = { sdk, bot } as unknown as ScriptContext;
+    await expect(trainHillGiants(ctx, undefined, undefined, true, 99)).rejects.toThrow('Reached projectile recovery');
+    expect(attempts).toBe(21);
+    expect(walks).toHaveLength(5);
+    expect(new Set(walks.map(tile => tile.join(','))).size).toBe(3);
 });
