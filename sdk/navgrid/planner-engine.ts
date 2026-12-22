@@ -1,6 +1,6 @@
 import { allPortals, allTransports, areaPortals, genericLadders, planMultiLevel, withV3Cuts } from './levels';
 import { coinsForTransportRoute } from './requirements';
-import { findPathToLoc, reachedLoc, inNpcSight, clearWalk } from './routing-collision';
+import { findPathToLoc, reachedLoc, inNpcSight } from './routing-collision';
 import { buildReach } from './reach';
 import type { RouteReply, RouteRequest } from './planner-client';
 
@@ -11,20 +11,6 @@ export function warmToolkitPlanner() {
     areaPortals();
     allTransports();
     withV3Cuts(() => {});
-}
-
-// Prefer the shortest clear move to a shot outside melee range. Never use
-// a nearest-path fallback as evidence that a projectile can reach the NPC.
-function firingPosition(from: RouteRequest['from'], to: RouteRequest['to'], size: number, range: number) {
-    for (let r = 1; r <= 6; r++) {
-        for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
-            if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
-            const x = from.x + dx, z = from.z + dz;
-            const gap = Math.max(to.x - x, to.z - z, x - to.x - size + 1, z - to.z - size + 1);
-            if (gap < 2 || gap > range || !inNpcSight(from.level, x, z, to.x, to.z, size, range)) continue;
-            if (clearWalk(from.level, from.x, from.z, x, z)) return { level: from.level, x, z };
-        }
-    }
 }
 
 export function solveToolkitRoute({ id, from, to, opts }: RouteRequest): RouteReply {
@@ -42,19 +28,13 @@ export function solveToolkitRoute({ id, from, to, opts }: RouteRequest): RouteRe
                     if (inNpcSight(from.level, from.x, from.z, to.x, to.z, size, range)) {
                         return { id, plan: null, npcStand: from };
                     }
-                    if (range > 2) {
-                        const npcStand = opts.repositionRanged ? firingPosition(from, to, size, range) : undefined;
-                        return { id, plan: null, npcStand, shortApproach: !!npcStand };
-                    }
+                    if (range > 2) return { id, plan: null };
                 }
                 const reached = (p: typeof from) =>
                     reachedLoc(p.level, p.x, p.z, to.x, to.z, size, size, 0, -2);
                 const stand = reached(from) ? from :
                     findPathToLoc(from.level, from.x, from.z, to.x, to.z, size, size, 0, -2).at(-1);
-                if (!stand || !reached(stand)) return { id, plan: null };
-                const shortApproach = Math.max(Math.abs(from.x - stand.x), Math.abs(from.z - stand.z)) <= 4 &&
-                    clearWalk(from.level, from.x, from.z, stand.x, stand.z);
-                return { id, plan: null, npcStand: stand, shortApproach };
+                return { id, plan: null, npcStand: stand && reached(stand) ? stand : undefined };
             });
         }
         const started = Date.now();

@@ -3,7 +3,7 @@ import { auditEnabled, auditEvent } from '../audit-trace';
 import { executionContext } from '../execution-context';
 import type { Coord, Leg, PlanOpts } from './levels';
 
-export type RouteRequest = { id: number; from: Coord; to: Coord; opts: PlanOpts & { npcSize?: number; npcRange?: number; repositionRanged?: boolean } };
+export type RouteRequest = { id: number; from: Coord; to: Coord; opts: PlanOpts & { npcSize?: number; npcRange?: number } };
 export type RouteReply = {
     id: number;
     plan: Leg[] | null;
@@ -12,7 +12,6 @@ export type RouteReply = {
     shared?: { pid: number; queueMs: number; searchMs: number };
     hotTransportCatalog?: true;
     npcStand?: Coord;
-    shortApproach?: boolean;
 };
 
 export type TransportCheck = 'current' | 'changed' | 'unavailable';

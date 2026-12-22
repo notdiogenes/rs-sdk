@@ -24,6 +24,32 @@ function rangeFor(action: NpcAction, npc: NearbyNpc, state: BotWorldState) {
     return undefined;
 }
 
+// Keep sight checks on the shared solver. Probe a few local firing positions
+// only after a ranged weapon has no shot, never for a stationary spell.
+async function firingPosition(sdk: BotSDK, from: Coord, to: Coord, size: number, range: number) {
+    const gap = (x: number, z: number) => Math.max(to.x - x, to.z - z, x - to.x - size + 1, z - to.z - size + 1);
+    const originalGap = gap(from.x, from.z);
+    const candidates: Coord[] = [];
+    for (const radius of [1, 2, 3, 4, 6]) {
+        for (const dx of [0, -radius, radius]) for (const dz of [0, -radius, radius]) {
+            if (!dx && !dz) continue;
+            const x = from.x + dx, z = from.z + dz;
+            if (gap(x, z) >= 2 && gap(x, z) <= range) candidates.push({ x, z, level: from.level });
+        }
+    }
+    // Prefer a small sidestep over closing to melee distance.
+    const score = (p: Coord) => Math.max(Math.abs(p.x - from.x), Math.abs(p.z - from.z)) +
+        Math.abs(gap(p.x, p.z) - Math.min(range, Math.max(2, originalGap)));
+    for (const tile of candidates.sort((a, b) => score(a) - score(b)).slice(0, 12)) {
+        throwIfExecutionAborted();
+        const path = await sdk.sendFindPath(tile.x, tile.z);
+        if (!path.reachedDestination || path.doors?.length || path.waypoints.length > 2) continue;
+        const reply = await requestToolkitRoute(tile, to, { npcSize: size, npcRange: range }, executionContext.getStore()?.signal);
+        if (reply.error || reply.npcStand && same(tile, reply.npcStand)) return reply;
+    }
+    return undefined;
+}
+
 /** Bind a packet to the original life, NPC slot/configuration and item, even across a reconnect or walk. */
 export async function dispatchNpc(sdk: BotSDK, action: NpcAction, initial: BotWorldState | null, send: () => Promise<ActionResult>) {
     const start = initial?.player;
@@ -32,8 +58,7 @@ export async function dispatchNpc(sdk: BotSDK, action: NpcAction, initial: BotWo
     const active = (s: BotWorldState | null): s is BotWorldState & { player: NonNullable<BotWorldState['player']> } =>
         !!s?.inGame && !!s.player && !s.player.isDead && s.player.lifeId === lifeId && s.player.level === level;
     const plan = (at: Coord, to: Coord, npcSize: number, npcRange?: number) =>
-        requestToolkitRoute(at, to, { npcSize, npcRange,
-            repositionRanged: action.type === 'interactNpc' && npcRange === 10 }, executionContext.getStore()?.signal);
+        requestToolkitRoute(at, to, { npcSize, npcRange }, executionContext.getStore()?.signal);
 
     if (action.type === 'attackNpcOnAppearance') {
         // A watch is armed before the NPC exists. The client rechecks the live slot on arrival.
@@ -70,7 +95,11 @@ export async function dispatchNpc(sdk: BotSDK, action: NpcAction, initial: BotWo
         if (!npc) return fail('NPC or option changed.', 'target_not_found');
         const at = playerTile(state.player), to = position(npc, at.level);
         const size = npc.size ?? 1, range = rangeFor(action, npc, state);
-        const { npcStand, error, shortApproach } = await plan(at, to, size, range);
+        let result = await plan(at, to, size, range);
+        if (!result.error && !result.npcStand && range === 10 && action.type === 'interactNpc') {
+            result = await firingPosition(sdk, at, to, size, range) ?? result;
+        }
+        const { npcStand, error } = result;
         throwIfExecutionAborted();
         if (error) return fail(error, 'route_search_unavailable');
         const current = sdk.getState();
@@ -83,6 +112,8 @@ export async function dispatchNpc(sdk: BotSDK, action: NpcAction, initial: BotWo
         if (!npcStand) return fail('No valid interaction tile for ' + npc.name + '.');
         if (!same(at, npcStand)) {
             // Avoid re-opening a scripted doorway when already standing just inside it.
+            const shortApproach = Math.max(Math.abs(at.x - npcStand.x), Math.abs(at.z - npcStand.z)) <=
+                (range === 10 ? 6 : 4);
             if (shortApproach && !current.dialog?.isOpen) {
                 const step = await sdk.sendWalk(npcStand.x, npcStand.z);
                 if (step.success) await sdk.waitForCondition(s => !active(s) || s.dialog?.isOpen ||

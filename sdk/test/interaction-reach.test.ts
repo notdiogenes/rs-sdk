@@ -126,15 +126,22 @@ test.each(['death', 'replacement', 'floor'] as const)('arrival cannot retarget a
     expect(sent).toHaveLength(0);
 });
 
-test.each([[3106, 9827], [3117, 9833]])('ranged combat finds a clear shot at a giant at %i,%i', (x, z) => {
-    const from = { level: 0, x: 3106, z: 9827 };
-    const to = { level: 0, x, z };
-    const opts = { npcSize: 2, npcRange: 10 };
-    expect(solveToolkitRoute({ id: 1, from, to, opts }).npcStand).toBeUndefined();
-    const next = solveToolkitRoute({ id: 2, from, to, opts: { ...opts, repositionRanged: true } });
-    expect(next.shortApproach).toBeTrue();
-    expect(next.npcStand).toBeDefined();
-    expect(solveToolkitRoute({ id: 3, from: next.npcStand!, to, opts }).npcStand).toEqual(next.npcStand!);
+test.each([[3106, 9827], [3117, 9833]])('ranged combat finds a clear shot at a giant at %i,%i', async (x, z) => {
+    const { sdk, state, route, npc, sent } = fixture();
+    Object.assign(state.player!, { worldX: 3106, worldZ: 9827 });
+    Object.assign(npc, { tileX: x, tileZ: z, size: 2 });
+    state.combatStyle = { currentStyle: 0, styles: [{ index: 0, damageType: 'Ranged' }] } as BotWorldState['combatStyle'];
+    route.mockImplementation(async (from, to, opts) => solveToolkitRoute({ id: 1, from, to, opts }));
+    const step = spyOn(sdk, 'sendWalk').mockImplementation(async (worldX, worldZ) => {
+        Object.assign(state.player!, { worldX, worldZ });
+        return ack;
+    });
+    expect((await sdk.sendInteractNpc(3, 2)).success).toBeTrue();
+    expect(step).toHaveBeenCalledTimes(1);
+    expect(sent.map(a => a.type)).toEqual(['interactNpc']);
+    const from = { level: 0, x: state.player!.worldX, z: state.player!.worldZ };
+    expect(solveToolkitRoute({ id: 2, from, to: { x, z, level: 0 },
+        opts: { npcSize: 2, npcRange: 10 } }).npcStand).toEqual(from);
 }, 30000);
 
 test('Tenzing: walk inside the hut without activating the door again', async () => {
@@ -154,7 +161,7 @@ test('Tenzing: walk inside the hut without activating the door again', async () 
 
 test('a dialogue during a short approach prevents NPC dispatch', async () => {
     const { sdk, state, route, sent, walk } = fixture();
-    route.mockResolvedValue({ id: 1, plan: null, npcStand: stand, shortApproach: true });
+    route.mockResolvedValue({ id: 1, plan: null, npcStand: { ...here, x: here.x + 1 } });
     spyOn(sdk, 'sendWalk').mockImplementation(async () => {
         state.dialog.isOpen = true;
         return ack;
