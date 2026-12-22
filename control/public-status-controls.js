@@ -5592,9 +5592,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
         commandCancelQueued.textContent = waitingSequence ? 'Cancel remaining actions'
             : command?.command.action === 'withdraw' ? 'Cancel queued withdrawal' : 'Cancel queued deposit';
         commandCancelQueued.disabled = !!command?.bankQueueLocked;
-        commandRunNow.hidden = !(canRunCommandNow && command?.status === 'waiting' && !command.immediate &&
+        commandRunNow.hidden = !(canRunCommandNow && (command?.status === 'waiting' || command?.status === 'running' && command.parallelDelivery) && !command.immediate &&
             !command.waitingForBank && !waitingSequence && !command.bankQueueLocked && !command.stopping);
         commandRunNow.disabled = false;
+        commandRunNow.textContent = command?.parallelDelivery ? 'Run now · all workers' : 'Run now';
         commandStatus.textContent = editing && !editable ? 'This action changed or started. Go back to review its status.'
             : inProgress ? commandMessage(command) : active ? 'Resuming the prior activity…' : composing ? '' : 'No active command.';
         commandActionChanged();
@@ -5707,7 +5708,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     commandRunNow.addEventListener('click', async () => {
         const view = commandView;
         const record = view?.command;
-        if (view?.writing || record?.status !== 'waiting' || record.immediate) return;
+        if (view?.writing || commandRunNow.hidden || commandRunNow.disabled || !record || record.immediate) return;
         if (!window.confirm('Interrupt the participating bots’ current activities and run this command now?')) return;
         await writeCommand(view, { action: 'run-now', commandId: record.id });
     });

@@ -1,6 +1,6 @@
 import { itemArt } from './dashboard-item-art';
 import { transferDraft, transferSteps, transferView } from './dashboard-transfers';
-import { itemOrders } from './dashboard-item-orders';
+import { immediateCollectionOrder, itemOrders } from './dashboard-item-orders';
 import { fleetActionIcon } from './dashboard-fleet-icons';
 import { itemStyle } from './dashboard-item-style';
 
@@ -1114,9 +1114,10 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
     }
     function review() {
         let { rows, blocked } = simulate();
-        let issue = '';
+        let issue = '', immediate;
         try {
-            itemOrders(q, names, caps.maxCommandSteps);
+            const orders = itemOrders(q, names, caps.maxCommandSteps);
+            immediate = caps.canRunCollectionNow && immediateCollectionOrder(orders);
         } catch (error) {
             issue = esc(error.message);
             blocked = true;
@@ -1153,17 +1154,25 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
                                   '</div></div>',
                           )
                           .join('') +
-                      '<div class="spread">' +
+                      (immediate ? '<p class="sm">Run now interrupts the collector and all workers, who withdraw their reviewed items and travel to the collector together.</p>' : '') +
+                      '<div class="spread wrap">' +
                       B('clear', 'Clear tray', 'plain') +
-                      B('run', 'Send · ' + q.length + ' action' + (q.length === 1 ? '' : 's'), 'main', blocked) +
+                      '<div class="flex gap wrap">' +
+                      (immediate ? B('run-now', 'Run now · ' + q.length + (q.length === 1 ? ' worker' : ' workers'), 'main', blocked) : '') +
+                      B('run', immediate ? 'Wait for safe checkpoints' : 'Send · ' + q.length + ' action' + (q.length === 1 ? '' : 's'), immediate ? 'soft' : 'main', blocked) + '</div>' +
                       '</div>'
                 : '<p>Choose a bot in Items, then stage supplies, gear, a trade or a trip.</p>' + B('close', 'Choose items', 'main'),
         );
     }
-    async function complete() {
+    async function complete(immediate = false) {
         if (sending || !q.length) return;
         if (simulate().blocked) return review();
-        const orders = itemOrders(q, names, caps.maxCommandSteps);
+        let orders = itemOrders(q, names, caps.maxCommandSteps);
+        if (immediate) {
+            const order = caps.canRunCollectionNow && immediateCollectionOrder(orders);
+            if (!order) return review();
+            orders = [order];
+        }
         sending = true;
         modal.inert = true;
         let problem = '';
@@ -1936,6 +1945,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         }
         if (a === 'review') return review();
         if (a === 'run') return complete();
+        if (a === 'run-now') return complete(true);
         if (a === 'edit') {
             edit = i;
             return dialog(

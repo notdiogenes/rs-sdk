@@ -19,7 +19,7 @@ window.addEventListener('error', e=>fail(e.message));
 window.addEventListener('unhandledrejection', e=>fail(e.reason));
 const item = (id,name,count=1,slot=0)=>({id,name,count,slot,canDrop:true,canEat:id===385});
 const bank=[item(563,'Law rune',200),item(385,'Shark',100,1),item(1275,'Rune pickaxe',1,2),item(2353,'Steel bar',100,3),item(1515,'Yew logs',22,4),item(1061,'Leather boots',1,5)];
-const caps={canEditCommand:true,canStopCommand:true,canRunNow:true,canTravel:true,canQueueAtBank:true,canUseDailyCommands:true,canUseItemCommands:true,maxCommandSteps:8,
+const caps={canEditCommand:true,canStopCommand:true,canRunNow:true,canRunCollectionNow:true,canTravel:true,canQueueAtBank:true,canUseDailyCommands:true,canUseItemCommands:true,maxCommandSteps:8,
     catalog:{transfers:true,deliverHere:true,deliveryRules:true,notes:{2353:2354},stackable:[563],worn:{1275:'righthand',1265:'righthand',1061:'feet'},twoHanded:[]}};
 window.fetch=async (url,options)=>{
  const query=new URL(url,'https://fixture.invalid').searchParams, bot=query.get('bot'), view=query.get('view');
@@ -243,8 +243,13 @@ const checks = String.raw`
  check(el('#tx-reserve').value==='185' && el('[role="switch"]').getAttribute('aria-checked')==='true','Restore collection');
  click('tx:delivery');click('tx:review');
  check(el('dialog').textContent.includes('Mage (bank) → Scout (bank)'),'Collector direction');
+ check(!el('[data-a="run-now"]'),'Bank collection does not imply delivery to the current location');
  click('run');await tick();
  check(orders[start+3].bot==='Scout'&&orders[start+3].body.steps.length===8&&orders[start+3].body.steps.every(x=>x.transfer.reserve===185&&x.items[0].quantity===15),'8 workers in one queue');
+ click('page:transfers');click('tx:mode:2');click('tx:all');click('tx:delivery');click('tx:review');
+ check(el('[data-a="run-now"]').textContent==='Run now · 8 workers'&&el('[data-a="run"]').textContent==='Wait for safe checkpoints','Universal collection choice');
+ click('run-now');await tick();
+ check(orders.at(-1).bot==='Scout'&&orders.at(-1).body.action==='collect-now'&&orders.at(-1).body.steps.length===8&&orders.at(-1).body.steps.every(x=>x.transfer.destination==='here'&&x.transfer.reserve===185),'One immediate request for all 8 donors');
  click('exit');await tick();
  hit('[data-group-name="Thief"]');hit('[data-group-name="Second"]');
  hit('[data-team="compare"]');await tick();
@@ -300,6 +305,13 @@ const checks = String.raw`
  check(orders.length===10,'Cancelled run now');
  window.confirm=()=>true;hit('#command-run-now');await tick();window.confirm=confirmBefore;
  check(orders[10]?.body.action==='run-now'&&orders[10].body.commandId==='wait','Run now identifies command');
+ hit('#action-editor [data-close]');await tick();
+ issued={id:'collection',bot:'Scout',status:'running',message:'Preparing deliveries in parallel.',parallelDelivery:true,
+    command:{action:'trade',partner:'Mage',items:[{item:'563',quantity:15}],transfer:{source:'bank',destination:'here',reserve:185}}};
+ hit('[data-command-monitor="Scout"]');await tick();
+ check(!find('#command-run-now').hidden&&find('#command-run-now').textContent==='Run now · all workers','Running collection can escalate');
+ window.confirm=()=>true;hit('#command-run-now');await tick();window.confirm=confirmBefore;
+ check(orders.at(-1).body.action==='run-now'&&orders.at(-1).body.commandId==='collection','Escalate the whole running collection');
  hit('#action-editor [data-close]');await tick();
  if(!smoke.dataset.smoke){check(artRequests===1,'Artwork reload');smoke.dataset.smoke='passed';document.title='PASS · Items'}
 })().catch(fail);

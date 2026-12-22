@@ -24,7 +24,7 @@ function collection(destination: 'bank' | 'here'): [CommandStep, ...CommandStep[
     })) as [CommandStep, ...CommandStep[]];
 }
 
-test.each(['bank', 'here'] as const)('three donors independently resume during %s collection', async destination => {
+test.each([['bank', false], ['here', false], ['here', true]] as const)('three donors independently resume during %s collection (immediate: %s)', async (destination, immediate) => {
     const dir = mkdtempSync(join(process.cwd(), '.fleet-transfer-handoff-'));
     const commands = dashboardCommands(dir);
     const steps = collection(destination);
@@ -85,10 +85,11 @@ test.each(['bank', 'here'] as const)('three donors independently resume during %
             },
         } as unknown as Parameters<typeof runBankTransfer>[0];
     });
-    const participants = names.map(name => ({ name, async hold(_signal: AbortSignal, ready: () => Promise<void>) {
+    const participants = names.map(name => ({ name, async hold(_signal: AbortSignal, ready: () => Promise<void>, force: AbortSignal) {
+        assert.equal(force.aborted, immediate);
         events.push('hold ' + name); await ready(); events.push('resume ' + name);
-    } })) as [{ name: string; hold: (signal: AbortSignal, ready: () => Promise<void>) => Promise<void> }, ...Array<{
-        name: string; hold: (signal: AbortSignal, ready: () => Promise<void>) => Promise<void>;
+    } })) as [{ name: string; hold: (signal: AbortSignal, ready: () => Promise<void>, force: AbortSignal) => Promise<void> }, ...Array<{
+        name: string; hold: (signal: AbortSignal, ready: () => Promise<void>, force: AbortSignal) => Promise<void>;
     }>];
     const donor = (step: CommandStep) => {
         assert.equal(step.command.action, 'trade');
@@ -99,11 +100,16 @@ test.each(['bank', 'here'] as const)('three donors independently resume during %
             assert.equal(step.command.action, 'trade');
             const command = step.command as Extract<FleetCommand, { action: 'trade' }>;
             assert.equal(!!execution.preparedDelivery, destination === 'here');
+            assert.equal(execution.immediate, immediate);
             return runBankTransfer(sessions[0]!, donor(step), execution.preparedDelivery
                 ? { ...command, transfer: { ...command.transfer!, source: 'pack' } } : command,
                 catalog, () => {}, execution, execution.preparedDelivery ? target : undefined);
         }, { id: crypto.randomUUID(), total: 3, position: 1 }, destination === 'here' ?
-            (step, execution) => prepareCollectionDonor(donor(step), [item], 100, target, catalog, () => {}, execution) : undefined);
+            (step, execution) => {
+                assert.equal(execution.immediate, immediate);
+                return prepareCollectionDonor(donor(step), [item], 100, target, catalog, () => {}, execution);
+            } : undefined, immediate);
+        assert.equal(!!order.immediate, immediate);
 
         if (destination === 'bank') {
             await until(() => events.includes('travel First'));
@@ -247,4 +253,49 @@ test('parallel delivery failure cancels queued trades and releases all reserved 
         assert.equal(commands.latest('Collector')?.status, 'uncertain');
         assert.deepEqual([...resumed].sort(), [...names].sort());
     } finally { gates.forEach(g => g.resolve()); await until(() => names.every(name => !commands.busy(name))); rmSync(dir, { recursive: true, force: true }); }
+});
+
+
+test('one Run now escalates an already-running collection, without touching a released donor', async () => {
+    const dir = mkdtempSync(join(process.cwd(), '.fleet-collection-now-'));
+    const commands = dashboardCommands(dir);
+    const waiting: string[] = [], interrupted: string[] = [], resumed: string[] = [];
+    const trades: string[] = [];
+    const participants = names.map((name, i) => ({ name, async hold(signal: AbortSignal, ready: () => Promise<void>, force: AbortSignal) {
+        if (i > 1) {
+            waiting.push(name);
+            if (!force.aborted) await new Promise<void>((resolve, reject) => {
+                force.addEventListener('abort', () => resolve(), { once: true });
+                signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+            });
+            interrupted.push(name);
+        }
+        await ready(); resumed.push(name);
+    } })) as [
+        { name: string; hold: (signal: AbortSignal, ready: () => Promise<void>, force: AbortSignal) => Promise<void> },
+        ...Array<{ name: string; hold: (signal: AbortSignal, ready: () => Promise<void>, force: AbortSignal) => Promise<void> }>
+    ];
+    try {
+        const order = commands.submitSteps(collection('here'), participants, async (step, execution) => {
+            assert.equal(step.command.action, 'trade');
+            if (step.command.partner !== 'First') assert.equal(execution.immediate, true);
+            trades.push(step.command.partner);
+            return success;
+        }, { id: crypto.randomUUID(), total: 3, position: 1 }, async () => success);
+        await until(() => waiting.length === 2 && !commands.busy('First'));
+        const completed = commands.latest('First');
+        assert.equal(commands.latest('Collector')?.status, 'running');
+        assert.throws(() => commands.runNow('First', order.id), /no longer waiting/);
+        assert.equal(commands.runNow('Collector', order.id).immediate, true);
+        await until(() => names.every(name => !commands.busy(name)));
+        assert.deepEqual(interrupted.sort(), ['Second', 'Third']);
+        assert.deepEqual(trades.sort(), ['First', 'Second', 'Third']);
+        assert.deepEqual(commands.latest('First'), completed);
+        assert.deepEqual(resumed.sort(), [...names].sort());
+        assert.equal(commands.latest('Collector')?.status, 'succeeded');
+    } finally {
+        if (commands.busy('Collector')) commands.stopCommand('Collector', commands.latest('Collector')!.id);
+        await until(() => names.every(name => !commands.busy(name)));
+        rmSync(dir, { recursive: true, force: true });
+    }
 });

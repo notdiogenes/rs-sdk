@@ -1,7 +1,7 @@
 import { transferSteps, transferDraft } from './dashboard-transfers';
 import { handleWorkerRequest } from './dashboard-worker-api';
 import { expect, test } from 'bun:test';
-import { itemOrders } from './dashboard-item-orders';
+import { immediateCollectionOrder, itemOrders } from './dashboard-item-orders';
 import { itemMetadata, runItemCommand } from './dashboard-command-actions';
 import { replaceCommandSettings, parseFleetCommand, type ItemCommand } from './dashboard-commands';
 
@@ -411,4 +411,45 @@ test('worker rejects transfer batches until the runtime can enforce stock rules'
     expect((await submit([orders[1], delivery])).status).toBe(202);
     expect(queued.at(-1)).toMatchObject({command:{action:'trade',transfer:delivery.transfer}});
     expect((await submit([orders[1], collect])).status).toBe(202);
+});
+
+
+test('Run now submits only one reviewed collection, including a single worker', async () => {
+    const steps = planned({ mode: 2, reserve: 0, delivery: true });
+    const actions = steps.map((step, i) => ({ kind: 'Custom', step, b: 0, to: [i + 1] }));
+    const orders = itemOrders(actions, names, 8);
+    const immediate = immediateCollectionOrder(orders)!;
+    expect(immediate.bot).toBe('Scout');
+    expect(immediate.payload.action).toBe('collect-now');
+    expect(immediate.payload.steps.map((s: { partner: string }) => s.partner)).toEqual(['Mage', 'Smith']);
+    expect(immediateCollectionOrder(itemOrders(actions.slice(0, 1), names, 8))?.payload.steps).toHaveLength(1);
+    expect(immediateCollectionOrder(itemOrders([...actions, { b: 0, kind: 'Visit bank' }], names, 8))).toBeNull();
+    expect(immediateCollectionOrder(itemOrders([...actions, { b: 3, kind: 'Visit bank' }], names, 8))).toBeNull();
+    expect(immediateCollectionOrder(itemOrders([...actions, actions[0]], names, 8))).toBeNull();
+    let supported = false;
+    const submitted: unknown[] = [];
+    const api = {
+        sessions: { authenticate: async () => 'session' }, demo: { allowed: async () => false },
+        botProfile: async (name: string) => names.includes(name) ? { name } : null,
+        commands: {
+            itemMetadata: async () => ({ transfers: true, deliverHere: true, deliveryRules: true }),
+            supportsImmediateCollection: async () => supported,
+            submitCollectionNow: async (bot: string, steps: unknown[]) => { submitted.push({ bot, steps }); return { id: 'collection' }; },
+        },
+    } as unknown as Parameters<typeof handleWorkerRequest>[1];
+    const submit = (body: unknown) => handleWorkerRequest(new Request('https://fixture.invalid/bots/activity?view=command&bot=Scout', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }), api);
+    expect((await submit(immediate.payload)).status).toBe(503);
+    supported = true;
+    const [first, second] = immediate.payload.steps;
+    for (const invalid of [[first, first], [first, { ...second, partner: 'Scout' }], [first, { ...second, partner: 'Absent' }],
+        [first, { ...second, transfer: { ...second.transfer, destination: 'bank' } }],
+        [first, { ...second, transfer: { source: 'bank', destination: 'here' } }], [first, { ...second, queueAtBank: true }]]) {
+        expect((await submit({ action: 'collect-now', steps: invalid })).status).toBe(400);
+    }
+    expect(submitted).toEqual([]);
+    expect((await submit(immediate.payload)).status).toBe(202);
+    expect(submitted).toEqual([{ bot: 'Scout', steps: immediate.payload.steps.map((step: Record<string, unknown>) => ({ command: { ...step, action: 'trade' } })) }]);
+    expect((await submit({ action: 'collect-now', steps: [first] })).status).toBe(202);
 });

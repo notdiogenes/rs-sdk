@@ -777,9 +777,9 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         return isSafeTaskUpdateState(sample?.state, sample?.stateAge ?? Infinity);
     }
 
-    function commandActivity(bot: string) {
+    function commandActivity(bot: string, immediate = false) {
         if (!client || client.stopping || !task?.standalone || task.bot !== bot || task.stopping ||
-            !task.update.state().supported || busy || offlining || commandInProgress || standaloneUpdate) {
+            (!immediate && !task.update.state().supported) || busy || offlining || commandInProgress || standaloneUpdate) {
             throw new Error(`${bot} needs a running activity with an available safe checkpoint.`);
         }
         return { running: task, activeClient: client, options: task.standalone.options };
@@ -844,7 +844,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
 
     async function runCommand(bot: string, signal: AbortSignal, run: () => Promise<void>, force?: AbortSignal, bankOnly?: true) {
         signal.throwIfAborted();
-        const { running, activeClient, options } = commandActivity(bot);
+        const { running, activeClient, options } = commandActivity(bot, force?.aborted);
         const id = randomUUID();
         commandInProgress = true;
         let interrupted = false;
@@ -1186,7 +1186,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         livePlannerWorkers: () => task?.process.exitCode === null && task.plannerId !== undefined ? 1 : 0,
         activeBackend: () => client?.process?.backend ?? 'bun',
         activeGroupId: () => client?.process?.exitCode === null ? client.process.groupId ?? null : null,
-        takeOffline, handoffToAgent, runCommand, checkCommand: (bot: string) => { commandActivity(bot); },
+        takeOffline, handoffToAgent, runCommand, checkCommand: (bot: string, immediate = false) => { commandActivity(bot, immediate); },
         checkIdleCommand, runIdleCommand,
         monitoredProcesses, monitorTimeline, standaloneActivity, requestStandaloneRelaunch, requestStandaloneUpdate, cancelStandaloneUpdate, ...actions,
     };

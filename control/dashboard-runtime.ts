@@ -205,7 +205,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         return submitCommandSteps(profile, [{ command, waitForBank: bankOnly }]);
     }
 
-    async function submitCommandSteps(profile: ManagedProfile, steps: [CommandStep, ...CommandStep[]], sequence?: CommandSequence) {
+    async function submitCommandSteps(profile: ManagedProfile, steps: [CommandStep, ...CommandStep[]], sequence?: CommandSequence, immediate = false) {
         const partners = new Map<string, ManagedProfile>();
         const manualPartners = new Set<string>();
         for (const { command } of steps) {
@@ -228,14 +228,14 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         }
         const primary = await primaryStatus().catch(() => null);
         const browserBots = new Set<string>();
-        const resolveParticipant = (entry: ManagedProfile, primary: ControllerStatus | null) => {
+        const resolveParticipant = (entry: ManagedProfile, primary: ControllerStatus | null, forcing = immediate) => {
             const { name } = entry;
             const worker = entry.worker ?? getWorker(entry);
             if (worker.isBrowser()) browserBots.add(name);
             else browserBots.delete(name);
             const controller = plans.active(name) ? plans : worker.status(name).task ? worker : undefined;
             if (controller) {
-                controller.checkCommand(name);
+                controller.checkCommand(name, forcing);
                 return { name, idle: false, hold: (signal: AbortSignal, run: () => Promise<void>, force: AbortSignal) =>
                     controller.runCommand(name, signal, run, force, name === profile.name ? steps[0].waitForBank : undefined) };
             }
@@ -263,7 +263,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                 return { ...checked, hold: async (signal: AbortSignal, run: () => Promise<void>, force: AbortSignal) => {
                     signal.throwIfAborted();
                     const now = await primaryStatus().catch(() => null);
-                    const current = resolveParticipant(entry, now);
+                    const current = resolveParticipant(entry, now, force.aborted);
                     await current.hold(signal, run, force);
                 } };
             } catch (error) {
@@ -329,7 +329,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                 }
             }
             return result;
-        }, sequence, prepare);
+        }, sequence, prepare, immediate);
     }
 
     async function releaseIdlePrimary(profile: BotProfile, primary: ControllerStatus | null, signal: AbortSignal) {
@@ -772,7 +772,12 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         try { audit.prune(); } catch { console.error('Activity audit retention check failed'); }
     }, 15 * 60_000).unref();
 
-    const commandOperations = { itemMetadata, supportsItemCommands: () => true, supportsDailyCommands: () => true, supportsTravel: true as const, latest: commands.latest, busy: commands.busy, list: commands.list,
+    const commandOperations = { itemMetadata, supportsItemCommands: () => true, supportsDailyCommands: () => true, supportsImmediateCollection: () => true,
+        submitCollectionNow: async (bot: string, steps: [CommandStep, ...CommandStep[]]) => {
+            const profile = await botProfile(bot);
+            if (!profile) throw new PlanEditConflict('Bot profile not found.');
+            return submitCommandSteps(profile, steps, steps.length > 1 ? { id: crypto.randomUUID(), position: 1, total: steps.length } : undefined, true);
+        }, supportsTravel: true as const, latest: commands.latest, busy: commands.busy, list: commands.list,
         runNow: commands.runNow, submit: submitCommand, submitSteps: submitCommandSteps, editStep: commands.editStep,
         stop: commands.stopCommand };
     const apiRuntime = {

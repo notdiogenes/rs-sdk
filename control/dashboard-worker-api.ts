@@ -17,7 +17,7 @@ import type { ManagedProfile, Snapshot } from './dashboard-runtime';
 import { isControlMode, type ControlMode } from './dashboard-control-mode';
 import { hostedBotName } from './hosted-bot';
 import type { InventoryCommand, parseInventoryCommand } from '../sdk/inventory-command';
-import { isBankCommand, parseFleetCommand, type BankCommand, type CommandRecord, type FleetCommand } from './dashboard-commands';
+import { collectionDelivery, isBankCommand, parseFleetCommand, type BankCommand, type CommandRecord, type FleetCommand } from './dashboard-commands';
 import { maxCommandSteps, type CommandStep, type BankQueueRecord } from './dashboard-deferred-deposits';
 
 type BotWorker = ReturnType<typeof dashboardDemo>;
@@ -55,6 +55,8 @@ export type DashboardWorkerApiRuntime = {
         itemMetadata?: typeof import('./dashboard-command-actions').itemMetadata;
         supportsItemCommands?: () => Awaitable<boolean>;
         supportsDailyCommands?: () => Awaitable<boolean>;
+        supportsImmediateCollection?: () => Awaitable<boolean>;
+        submitCollectionNow?(bot: string, steps: [CommandStep, ...CommandStep[]]): Promise<CommandRecord>;
         latest(bot: string): Awaitable<BankQueueRecord | null>;
         busy(bot: string): Awaitable<boolean>;
         list?(): Awaitable<{ bot: string; command: BankQueueRecord }[]>;
@@ -487,7 +489,7 @@ async function handleCommand(request: Request, bot: string | null, session: stri
     if (request.method === 'GET' && new URL(request.url).searchParams.has('itemMetadata')) {
         if (!session) return reply({ error: 'Sign in to manage items.' }, 401);
         const enabled = await commands.supportsItemCommands?.() === true;
-        return reply({ ...capabilities, canUseItemCommands: enabled, catalog: enabled ? await commands.itemMetadata?.() : null });
+        return reply({ ...capabilities, canUseItemCommands: enabled, canRunCollectionNow: !!commands.submitCollectionNow && await commands.supportsImmediateCollection?.() === true, catalog: enabled ? await commands.itemMetadata?.() : null });
     }
     if (request.method === 'GET' && bot === null) {
         return commands.list ? reply({ commands: await commands.list(), ...capabilities })
@@ -500,7 +502,7 @@ async function handleCommand(request: Request, bot: string | null, session: stri
         return reply({ error: 'Send the temporary command as JSON.' }, 415);
     }
     const body = await request.json().catch(() => null);
-    const entries = body?.action === 'sequence' && Array.isArray(body.steps) ? body.steps :
+    const entries = ['sequence', 'collect-now'].includes(body?.action) && Array.isArray(body.steps) ? body.steps :
         [body?.action === 'edit-command-step' ? body.command : body];
     if (entries.some((entry: any) => entry?.transfer !== undefined)) {
         const catalog = session && await commands.itemMetadata?.();
@@ -541,6 +543,26 @@ async function handleCommand(request: Request, bot: string | null, session: stri
         } catch (error) {
             return reply({ error: error instanceof Error ? error.message : 'The command could not be updated.' }, 409);
         }
+    }
+    if (body?.action === 'collect-now') {
+        if (!session || !commands.submitCollectionNow || !await commands.supportsImmediateCollection?.()) {
+            return reply({ error: 'Sign in and update the bot runtime before running a collection now.' }, 503);
+        }
+        if (!Array.isArray(body.steps) || !body.steps.length || body.steps.length > maxCommandSteps) {
+            return reply({ error: `Choose between 1 and ${maxCommandSteps} collection workers.` }, 400);
+        }
+        const steps: CommandStep[] = [];
+        for (const entry of body.steps) {
+            const command = parseFleetCommand(entry);
+            if (!command || command.action !== 'trade' || entry.queueAtBank ||
+                command.partner.toLowerCase() === profile.name.toLowerCase() || !await botProfile(command.partner)) {
+                return reply({ error: 'Choose eligible managed collection workers.' }, 400);
+            }
+            steps.push({ command });
+        }
+        if (!collectionDelivery(steps)) return reply({ error: 'Run now requires a single delivery collection with distinct workers.' }, 400);
+        try { return reply({ command: await commands.submitCollectionNow(profile.name, steps as [CommandStep, ...CommandStep[]]) }, 202); }
+        catch (error) { return reply({ error: error instanceof Error ? error.message : 'Could not start the collection.' }, 409); }
     }
     if (body?.action === 'sequence') {
         if (!commands.queueSequence) return reply({ error: 'Action sequences are unavailable on this supervisor.' }, 503);

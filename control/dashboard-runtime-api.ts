@@ -120,6 +120,7 @@ export function dashboardRuntimeOperations(runtime: Execution) {
         commands: commands.list,
         dailyCommands: () => true,
         itemCommands: () => true,
+        immediateCollection: () => true,
         itemMetadata: commands.itemMetadata,
         commandBusy: commands.busy,
         runCommandNow: commands.runNow,
@@ -128,6 +129,7 @@ export function dashboardRuntimeOperations(runtime: Execution) {
         submitCommand: async (bot: string, command: FleetCommand) => commands.submit(await profile(bot), command),
         submitCommandSequence: async (bot: string, steps: [CommandStep, ...CommandStep[]], sequence: CommandSequence) =>
             commands.submitSteps(await profile(bot), steps, sequence),
+        submitCollectionNow: commands.submitCollectionNow,
         submitBankDeposit: async (bot: string, command: FleetCommand) => {
             if (command.action !== 'deposit') throw new Error('Only a deposit can wait for a bank.');
             return commands.submit(await profile(bot), command, true);

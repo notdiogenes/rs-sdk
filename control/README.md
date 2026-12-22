@@ -365,7 +365,16 @@ GET the same URL for the latest command, including its actions, edit revision,
 and `waiting`, `running`, `succeeded`, `failed`, `stopped`, or `uncertain` status.
 GET `/bots/activity?view=command` for the latest command per bot.
 POST `{ "action": "run-now", "commandId": "ID" }` to the bot-specific URL to
-skip the initial checkpoint wait for that command or sequence.
+skip the checkpoint wait for that command or sequence, including all outstanding
+workers in a parallel collection delivery. In Transfers → Collect, enable
+**Deliver to recipient**, select the workers and review. **Run now** interrupts
+the participating activities and dispatches eligible workers together; **Wait
+for safe checkpoints** retains the usual scheduling. The collector stays at
+its observed tile, trades one worker at a time, and each worker resumes its
+prior activity after its handoff. The immediate delivery API uses
+`{ "action": "collect-now", "steps": [...] }` with one to eight distinct
+managed collection workers, a bank source, a `here` destination and a reserve.
+This option is available only for a standalone collection, not a mixed tray.
 POST `{ "action": "edit-command-step", "commandId": "ID", "position": 2, "revision": "EDIT_REVISION", "command": { ... } }`
 to save settings for an action before it starts. POST
 `{ "action": "stop-command", "commandId": "ID" }` to stop the command or queue.

@@ -747,6 +747,24 @@ test('Run now cancels the checkpoint request, drains the exact child, and relaun
     }
 }, 22_000);
 
+test('immediate collection can interrupt a plan without checkpoint support', async () => {
+    const run = fixture();
+    try {
+        run.manager.start(bot, parseSteps([{ task: 'pickpocket-men', finish: { type: 'minutes', minutes: 30 } }]));
+        await until(() => run.started.length === 1);
+        expect(() => run.manager.checkCommand(bot)).toThrow(PlanEditConflict);
+        expect(() => run.manager.checkCommand(bot, true)).not.toThrow();
+        const force = AbortSignal.abort();
+        await run.manager.runCommand(bot, AbortSignal.timeout(20_000), async () => {
+            expect(run.status.task).toBeNull();
+            expect(run.stopped()).toBe(1);
+        }, force);
+        await until(() => run.started.length === 2);
+        expect(run.started[1]).toMatchObject({ task: 'pickpocket-men', revision: originalRelease.revision });
+        expect(run.messages).toHaveLength(0);
+    } finally { await run.close(); }
+}, 22_000);
+
 test('a verified Coal Trucks arrival replaces only the held final activity under its original revision', async () => {
     const run = fixture();
     try {

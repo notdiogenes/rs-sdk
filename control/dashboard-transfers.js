@@ -444,7 +444,8 @@ export function transferView(
     const hint = !d.delivery ? (!d.mode && to.manual && !d.chooseRecipient
         ? 'Turn on delivery or choose a managed recipient.' : 'Meet at a bank.')
         : receiver?.manual ? 'Accept manually. The supplier uses carried items first, then the bank.'
-        : receiver ? esc(receiver.name) + ' stays at ' + esc(receiver.location || 'the current location') + '.'
+        : receiver ? esc(receiver.name) + ' stays at ' + esc(receiver.location || 'the current location') + '.' +
+            (collectingHere ? ' Review to run now or wait for safe checkpoints.' : '')
         : 'Only the supplier travels. Recipients keep deliveries in their backpacks.';
     return (
         '<div class="tx stack"><div class="heading spread wrap"><h1>Transfers</h1>' +

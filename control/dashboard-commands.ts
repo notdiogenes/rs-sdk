@@ -55,10 +55,14 @@ export function independentTransfers(steps: readonly CommandStep[]) {
     return steps.length > 1 && steps.every(({ command, waitForBank }) =>
         !waitForBank && command.action === 'trade' && !!command.transfer && !command.manualRecipient);
 }
-export function parallelCollectionDelivery(steps: readonly CommandStep[]) {
-    return independentTransfers(steps) && steps.every(({ command }) =>
-        command.action === 'trade' && command.transfer?.reserve !== undefined && command.transfer.destination === 'here') &&
+export function collectionDelivery(steps: readonly CommandStep[]) {
+    return steps.length > 0 && steps.every(({ command, waitForBank }) =>
+        !waitForBank && command.action === 'trade' && !command.manualRecipient &&
+        command.transfer?.source === 'bank' && command.transfer.reserve !== undefined && command.transfer.destination === 'here') &&
         new Set(steps.map(({ command }) => command.action === 'trade' && command.partner.toLowerCase())).size === steps.length;
+}
+export function parallelCollectionDelivery(steps: readonly CommandStep[]) {
+    return steps.length > 1 && collectionDelivery(steps);
 }
 type CommandEvent = {
     at: string;
@@ -209,14 +213,21 @@ export function dashboardCommands(directory: string) {
     function runNow(bot: string, id: string) {
         const entry = active.get(id);
         if (!entry || !entry.bots.some(name => name.toLowerCase() === bot.toLowerCase()) ||
-            entry.record.status !== 'waiting' || entry.record.stopping) {
+            (entry.record.status !== 'waiting' && !(entry.record.status === 'running' && entry.record.parallelDelivery)) || entry.record.stopping) {
             throw new Error('This command is no longer waiting.');
         }
         if (entry.bankOnly) throw new Error('A queued bank action must wait for a bank.');
         const { bots, record, force } = entry;
         if (!force.signal.aborted) {
             const updated = { ...record, immediate: true as const, message: 'Interrupting the current activities now.' };
-            save(bots, updated, { kind: 'progress', message: updated.message, actor: bot });
+            // A running delivery has separate donor progress records. Escalate
+            // the shared checkpoint signal without replacing their current legs.
+            for (const name of bots) {
+                const prior = latest(name);
+                if (prior?.id === id) save([name], { ...prior, immediate: true,
+                    message: prior.status === 'waiting' ? updated.message : prior.message },
+                    { kind: 'progress', message: updated.message, actor: bot });
+            }
             Object.assign(record, updated);
             force.abort();
         }
@@ -269,23 +280,25 @@ export function dashboardCommands(directory: string) {
     }
 
     function submitSteps(steps: [CommandStep, ...CommandStep[]], participants: [Participant, ...Participant[]],
-        execute: ExecuteStep, sequence?: CommandSequence, prepareDelivery?: PrepareDelivery) {
+        execute: ExecuteStep, sequence?: CommandSequence, prepareDelivery?: PrepareDelivery, immediate = false) {
+        if (immediate && !collectionDelivery(steps)) throw new Error('Run now requires a collection delivered to one recipient.');
         const bots = participants.map(({ name }) => name);
         if (bots.some(busy)) throw new Error('A participating bot already has a temporary command.');
         const idle = participants.filter(participant => participant.idle).length;
-        const message = idle === participants.length ? 'Preparing the game clients.'
+        const message = immediate ? 'Interrupting the current activities now.' : idle === participants.length ? 'Preparing the game clients.'
             : idle ? 'Preparing game clients and waiting for safe checkpoints.'
                 : 'Waiting for the running activities to reach safe checkpoints.';
         const { command, waitForBank: bankOnly } = steps[0];
         const independent = !!sequence && independentTransfers(steps);
         const parallel = independent && !!prepareDelivery && parallelCollectionDelivery(steps);
         const record: CommandRecord = { id: randomUUID(), bot: participants[0].name, command, sequence, steps,
-            ...(parallel && { parallelDelivery: true as const }),
+            ...(parallel && { parallelDelivery: true as const }), ...(immediate && { immediate: true as const }),
             editRevision: randomUUID(), issuedAt: Date.now(), status: 'waiting', message };
         for (const bot of bots) pruneEvents.run(bot, bot);
         save(bots, record, { kind: 'queued', message });
         for (const bot of bots) running.set(bot.toLowerCase(), record.id);
         const force = new AbortController();
+        if (immediate) force.abort();
         const stop = new AbortController();
         active.set(record.id, { bots, record, force, stop, bankOnly });
         const work = independent

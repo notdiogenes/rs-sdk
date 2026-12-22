@@ -75,6 +75,16 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
                 try { return await call('dailyCommands') === true; }
                 catch { return false; }
             },
+            supportsImmediateCollection: async () => {
+                try { return await call('immediateCollection') === true; }
+                catch { return false; }
+            },
+            submitCollectionNow: async (bot, steps) => {
+                for (const name of [bot, ...steps.flatMap(({ command }) => command.action === 'trade' ? [command.partner] : [])]) {
+                    if (deposits?.pending(name)) throw new Error(name + ' already has queued actions.');
+                }
+                return call('submitCollectionNow', bot, steps);
+            },
             latest: async bot => {
                 const command = await call('command', bot);
                 return deposits ? deposits.latest(bot, command) : command;

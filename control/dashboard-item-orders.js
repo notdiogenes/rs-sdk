@@ -79,3 +79,15 @@ export function itemOrders(actions, names, maxSteps) {
     }));
 }
 
+
+// The immediate action is deliberately one reviewed, stationary collection.
+// Never interrupt other commands that happen to be staged in the tray.
+export function immediateCollectionOrder(orders) {
+    if (orders.length !== 1) return null;
+    const { bot, payload } = orders[0];
+    const steps = payload.action === 'sequence' ? payload.steps : [payload];
+    if (!steps.length || !steps.every(step => step.action === 'transfer' && !step.queueAtBank && !step.manualRecipient &&
+        step.transfer?.source === 'bank' && step.transfer.destination === 'here' && step.transfer.reserve != null) ||
+        new Set(steps.map(step => step.partner.toLowerCase())).size !== steps.length) return null;
+    return { bot, payload: { action: 'collect-now', steps } };
+}

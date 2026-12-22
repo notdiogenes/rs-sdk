@@ -454,10 +454,11 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         job.updateMessage = undefined;
     }
 
-    function commandRun(bot: string) {
+    function commandRun(bot: string, immediate = false) {
         const job = jobs.get(bot.toLowerCase());
         const running = job?.backend?.activeUpdate?.();
-        if (!job || job.pending || job.commandActive || job.cancel.signal.aborted || !running?.supported || !job.backend?.status().task) {
+        if (!job || job.pending || job.commandActive || job.cancel.signal.aborted || !running ||
+            (!running.supported && !(immediate && job.backend?.stopForRuntimeMove)) || !job.backend?.status().task) {
             throw new PlanEditConflict(`${bot} needs a running activity with an available safe checkpoint.`);
         }
         return { job, running };
@@ -465,7 +466,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
 
     async function runCommand(bot: string, signal: AbortSignal, run: () => Promise<void>, force?: AbortSignal, bankOnly?: true) {
         signal.throwIfAborted();
-        const { job, running } = commandRun(bot);
+        const { job, running } = commandRun(bot, force?.aborted);
         const done = Promise.withResolvers<void>();
         job.commandActive = true;
         job.pending = { kind: 'command', runId: running.runId, index: job.plan.index, planRevision: job.plan.revision,
@@ -1239,7 +1240,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
 
     return { get: readWithProgress, list, listRoutines, saveRoutine, finishRulesVersion: () => finishContract.version, routineLinks: () => true as const,
         active, activeUpdate, requestUpdate, requestRuntimeMove, cancelUpdate, start, resume, update, pause, handoffToAgent, clear, queueMining, restore,
-        runCommand, checkCoalArrival, applyCoalArrival, checkCommand: (bot: string) => { commandRun(bot); },
+        runCommand, checkCoalArrival, applyCoalArrival, checkCommand: (bot: string, immediate = false) => { commandRun(bot, immediate); },
         supportsCompletedRemoval: true as const, supportsFinishOnEssenceExhausted: true as const,
         close() { clearTimeout(auditRetry); db.close(); } };
 }
