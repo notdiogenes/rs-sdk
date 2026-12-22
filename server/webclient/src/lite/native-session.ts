@@ -33,6 +33,7 @@ export async function startNativeSession(
     opts.signal?.throwIfAborted();
     const account = randomUUID();
     let latest: BotWorldState | null = null;
+    let chatCache: { raw: BotWorldState['gameMessages']; indices: number[]; filtered: BotWorldState['gameMessages'] } | undefined;
     let bank: FleetBankFrame['items'] | undefined;
     let onTick: ((tick?: number) => void) | null = null;
     let onBank: ((items: FleetBankFrame['items']) => void) | undefined;
@@ -57,7 +58,10 @@ export async function startNativeSession(
     worker.listen(account, event => {
         if (event.event === 'end') finish(closing ? { reason: 'stopped' }
             : { reason: event.reason, ...(typeof event.detail === 'string' && { detail: event.detail }) });
-        else if (event.event === 'transport') {
+        else if (event.event === 'profile') {
+            const { ticks, intervalMs, cpuPercent, cpuMsPerTick } = event;
+            opts.onProfile?.({ type: 'lite-profile', ticks, intervalMs, cpuPercent, cpuMsPerTick });
+        } else if (event.event === 'transport') {
             const { packetAgeMs, binaryAgeMs, pongAgeMs } = event;
             opts.onTransport?.({ type: 'fleet-transport', at: Date.now(), probe: account, packetAgeMs, binaryAgeMs, pongAgeMs });
         } else if (event.event === 'tick') {
@@ -65,12 +69,17 @@ export async function startNativeSession(
             // and system messages may carry the same chat type and bypass filtering.
             latest = event.state;
             if (event.filterChat?.length) {
-                const messages = latest.gameMessages.slice();
-                for (const i of event.filterChat) {
-                    const raw = messages[i];
-                    if (raw) messages[i] = { ...raw, text: filter(raw.text) };
+                const indices = event.filterChat, raw = latest.gameMessages;
+                if (!chatCache || raw !== chatCache.raw || indices.length !== chatCache.indices.length ||
+                    indices.some((slot, i) => slot !== chatCache!.indices[i])) {
+                    const filtered = raw.slice();
+                    for (const i of indices) {
+                        const message = raw[i];
+                        if (message) filtered[i] = { ...message, text: filter(message.text) };
+                    }
+                    chatCache = { raw, indices, filtered };
                 }
-                latest = { ...latest, gameMessages: messages };
+                latest = { ...latest, gameMessages: chatCache.filtered };
             }
             onTick?.(latest.tick);
         } else {

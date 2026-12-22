@@ -41,7 +41,7 @@ const NPC_APPEARANCE_STALE_MS = 1200;
 const MAX_ADJACENT_NPC_APPEARANCES = 32;
 const INVENTORY_TIMEOUT_MS = 4500;
 
-export type LiteRunnerMessage = { type: 'lite-stream'; mode: 'pending' | 'patch' | 'full'; patches?: number; resyncs?: number } | FleetBankFrame | FleetStateFrame | FleetTransportFrame | InventoryReply | { type: 'inventory-ready' };
+export type LiteRunnerMessage = import('./NativeWorker.js').NativeProfile | { type: 'lite-stream'; mode: 'pending' | 'patch' | 'full'; patches?: number; resyncs?: number } | FleetBankFrame | FleetStateFrame | FleetTransportFrame | InventoryReply | { type: 'inventory-ready' };
 
 function sendToParent(message: LiteRunnerMessage): void {
     if (!process.connected) return;
@@ -835,7 +835,7 @@ export async function startLiteRunner(options: LiteRunnerOptions, publish?: (mes
     let session: RunnerSession;
     if (backend === 'rust') {
         const { startNativeSession } = await import('./native-session.js');
-        session = await startNativeSession({ ...options, onTransport: publish });
+        session = await startNativeSession({ ...options, onTransport: publish, onProfile: publish });
     } else if (backend === 'bun') {
         const { startSession } = await import('./session.js');
         session = await startSession(options);

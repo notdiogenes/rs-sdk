@@ -1,3 +1,4 @@
+import { byField, named, quantity } from './state-lookups';
 export { productionPlan, supplyCost, troutSupplies } from './supply-planning';
 export { exactTradeOffer } from './trade-helpers';
 export { combineClaims, evaluateObjective, type Objective, type ObjectiveObservations, type StockClaim } from './objectives';
@@ -14,7 +15,7 @@ export { resolveProductionGoal, planProductionBatch, planSteelGathering, product
 export { miningResources, type MiningResource } from './mining-resources';
 import { dispatchObstacle } from './obstacle';
 import { dispatchNpc } from './npc-reach';
-import { auditAction, auditDispatch, auditEnabled, auditEvent, auditFeedback, auditFrame } from './audit-trace';
+import { auditAction, auditDispatch, auditEnabled, auditEvent, auditFeedback, auditFrame, observeWorker } from './audit-trace';
 import { StateReceiver, type StatePatch } from './state-stream';
 import { createCombatAudit } from './combat-audit';
 import type { GEState } from './ge-types';
@@ -901,7 +902,7 @@ export class BotSDK {
         if (!this.state) return null;
         const requested = name.trim().toLowerCase();
         const normalized = /^(hp|hitpoint|hitpoints)$/.test(requested) ? 'hitpoints' : requested;
-        return this.state.skills.find(s => s.name.toLowerCase() === normalized) || null;
+        return byField(this.state.skills, 'name', normalized);
     }
 
     /** Get XP for a skill by name. */
@@ -918,13 +919,13 @@ export class BotSDK {
     /** Get inventory item by slot number. */
     getInventoryItem(slot: number): InventoryItem | null {
         if (!this.state) return null;
-        return this.state.inventory.find(i => i.slot === slot) || null;
+        return byField(this.state.inventory, 'slot', slot);
     }
 
     /** Find inventory item by name pattern (shortest matching name wins). */
     findInventoryItem(pattern: string | RegExp): InventoryItem | null {
         if (!this.state) return null;
-        return shortestNameMatch(this.state.inventory, pattern);
+        return named(this.state.inventory, pattern);
     }
 
     /**
@@ -946,25 +947,19 @@ export class BotSDK {
      */
     countInventoryItems(pattern: string | RegExp): number {
         if (!this.state) return 0;
-        const regex = typeof pattern === 'string'
-            ? new RegExp(pattern, 'i')
-            : new RegExp(pattern.source, pattern.flags.replace(/[gy]/g, ''));
-        return this.state.inventory.reduce(
-            (total, item) => total + (regex.test(item.name) ? item.count : 0),
-            0
-        );
+        return quantity(this.state.inventory, pattern);
     }
 
     /** Get equipment item by slot number. */
     getEquipmentItem(slot: number): InventoryItem | null {
         if (!this.state) return null;
-        return this.state.equipment.find(i => i.slot === slot) || null;
+        return byField(this.state.equipment, 'slot', slot);
     }
 
     /** Find equipment item by name pattern (shortest matching name wins). */
     findEquipmentItem(pattern: string | RegExp): InventoryItem | null {
         if (!this.state) return null;
-        return shortestNameMatch(this.state.equipment, pattern);
+        return named(this.state.equipment, pattern);
     }
 
     /** Get all equipped items. */
@@ -975,13 +970,13 @@ export class BotSDK {
     /** Get bank item by slot number (bank must be open). */
     getBankItem(slot: number): BankItem | null {
         if (!this.state?.bank.isOpen) return null;
-        return this.state.bank.items.find(i => i.slot === slot) || null;
+        return byField(this.state.bank.items, 'slot', slot);
     }
 
     /** Find bank item by name pattern (bank must be open; shortest matching name wins). */
     findBankItem(pattern: string | RegExp): BankItem | null {
         if (!this.state?.bank.isOpen) return null;
-        return shortestNameMatch(this.state.bank.items, pattern);
+        return named(this.state.bank.items, pattern);
     }
 
     /** Get all bank items (bank must be open). */
@@ -997,13 +992,13 @@ export class BotSDK {
     /** Get NPC by index. */
     getNearbyNpc(index: number): NearbyNpc | null {
         if (!this.state) return null;
-        return this.state.nearbyNpcs.find(n => n.index === index) || null;
+        return byField(this.state.nearbyNpcs, 'index', index);
     }
 
     /** Find NPC by name pattern (shortest matching name wins, then nearest; reachable preferred). */
     findNearbyNpc(pattern: string | RegExp, options?: FindOptions): NearbyNpc | null {
         if (!this.state) return null;
-        return applyFindOptions(shortestNameMatch(this.state.nearbyNpcs, pattern), options);
+        return applyFindOptions(named(this.state.nearbyNpcs, pattern), options);
     }
 
     /** Get all nearby NPCs. */
@@ -1053,7 +1048,7 @@ export class BotSDK {
     /** Find ground item by name pattern (shortest matching name wins, then nearest; reachable preferred). */
     findGroundItem(pattern: string | RegExp, options?: FindOptions): GroundItem | null {
         if (!this.state) return null;
-        return applyFindOptions(shortestNameMatch(this.state.groundItems, pattern), options);
+        return applyFindOptions(named(this.state.groundItems, pattern), options);
     }
 
     /** Get all ground items. */
@@ -2300,6 +2295,7 @@ export class BotSDK {
             }
 
             this.state = message.state;
+            observeWorker('tick', message.state.tick);
             // Use server timestamp if available, otherwise use local time
             this.stateReceivedAt = message.stateReceivedAt || Date.now();
             for (const listener of this.stateListeners) {

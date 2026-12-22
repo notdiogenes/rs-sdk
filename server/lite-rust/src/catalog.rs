@@ -103,6 +103,7 @@ fn deserialize_animations<'de, D: serde::Deserializer<'de>>(
     AnimationCatalog::deserialize(d).map(std::sync::Arc::new)
 }
 #[derive(Deserialize)]
+#[cfg_attr(test, derive(Default))]
 pub struct Catalog {
     #[serde(deserialize_with = "deserialize_animations")]
     pub(crate) animations: std::sync::Arc<AnimationCatalog>,

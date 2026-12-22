@@ -6,6 +6,8 @@ export type MonitorWorker = {
     patches?: number;
     resyncs?: number;
     heapBytes?: number;
+    profile?: { cpuPercent: number; cpuMsPerTick?: number; ticks: number; intervalMs: number;
+        operations?: number; operation?: string; operationCpuMs?: number; heapMode?: 'small' | 'default'; activity?: string };
 };
 
 export type MonitorProcess = {

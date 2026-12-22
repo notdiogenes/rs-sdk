@@ -777,9 +777,14 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     monitor.start();
     await pathfinding?.toolkit?.prepare(health.overloaded);
     plans.restore(manualControlEnabled);
-    setInterval(() => {
+    function pruneAudit(retries = 4) {
+        if (retries && health.deferMaintenance()) {
+            setTimeout(() => pruneAudit(retries - 1), 15_000).unref();
+            return;
+        }
         try { audit.prune(); } catch { console.error('Activity audit retention check failed'); }
-    }, 15 * 60_000).unref();
+    }
+    setInterval(() => pruneAudit(), 15 * 60_000).unref();
 
     const commandOperations = { itemMetadata, supportsItemCommands: () => true, supportsDailyCommands: () => true, supportsImmediateCollection: () => true,
         submitCollectionNow: async (bot: string, steps: [CommandStep, ...CommandStep[]]) => {

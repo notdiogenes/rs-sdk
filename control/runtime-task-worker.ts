@@ -1,5 +1,7 @@
 // Worker globals belong to one task. Adapt the CLI's output, control IPC and
 // termination signal here so pinned task modules keep their normal contracts.
+import { workerProfile } from './runtime-profile';
+import { basename } from 'node:path';
 import { Console } from 'node:console';
 import { Writable } from 'node:stream';
 import { parentPort } from 'node:worker_threads';
@@ -43,11 +45,16 @@ port.on('message', command => {
 });
 
 // Worker-local JS heap only. RSS belongs to the host process.
+const profile = workerProfile(basename(script), process.env.RS_HEAP_KIND === 'default' ? 'default' : 'small');
+Object.defineProperty(globalThis, Symbol.for('rs-sdk.profile'), { value: profile.observe });
 function reportHeap() {
-    process.send?.({ type: 'worker-heap', heapBytes: process.memoryUsage().heapUsed });
+    process.send?.({ type: 'worker-heap', profile: profile.sample(), heapBytes: process.memoryUsage().heapUsed });
 }
 setTimeout(reportHeap, 2_000).unref();
-setInterval(reportHeap, 10_000).unref();
+setTimeout(() => {
+    reportHeap();
+    setInterval(reportHeap, 10_000).unref();
+}, 5_000 + Number(process.env.RS_HEAP_SAMPLE_OFFSET ?? 0)).unref();
 
 async function run() {
     port.postMessage({ type: 'ready' });

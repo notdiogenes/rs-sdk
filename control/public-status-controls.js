@@ -3175,9 +3175,22 @@ import { createLocationResolver } from '../sdk/location-resolver';
             return '<span title="Session totals reported on the first patch and every 20 patches">' +
                 worker.patches.toLocaleString() + ' patches' + recovery + '</span>';
         };
+        const usage = worker => {
+            const p = worker?.profile;
+            if (!Number.isFinite(p?.cpuPercent)) return '';
+            const operation = p.operation && Number.isFinite(p.operationCpuMs)
+                ? ' · Last operation ' + p.operation + ' (' + p.operationCpuMs.toFixed(2) + ' ms of thread CPU during operation)' : '';
+            const details = [p.activity, p.ticks + ' ticks in ' + (p.intervalMs / 1000).toFixed(1) + ' s',
+                p.operations == null ? '' : p.operations + ' operations'].filter(Boolean).join(' · ');
+            return '<br><small title="' + escape(details + operation) + '">' +
+                p.cpuPercent.toFixed(1) + '% CPU' +
+                (Number.isFinite(p.cpuMsPerTick) ? ' · ' + p.cpuMsPerTick.toFixed(2) + ' ms/tick' : '') + '</small>';
+        };
         const rows = [...bots].sort(([a], [b]) => a.localeCompare(b)).map(([name, { client, task }]) => {
             const heap = Number.isFinite(task?.heapBytes) ? (task.heapBytes / 1048576).toFixed(1) + ' MiB' : '—';
-            return '<tr><td>' + escape(name) + '</td><td>' + mode(client) + '</td><td>' + mode(task) + '</td><td>' + heap + '</td></tr>';
+            return '<tr><td>' + escape(name) + '</td><td>' + mode(client) + usage(client) +
+                '</td><td>' + mode(task) + usage(task) + '</td><td>' + heap +
+                (task?.profile?.heapMode ? '<br><small>' + escape(task.profile.heapMode) + '</small>' : '') + '</td></tr>';
         }).join('');
         const body = monitorField('worker-rows');
         if (body.dataset.rendered !== rows) {

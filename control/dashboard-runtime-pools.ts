@@ -4,6 +4,18 @@ import { join } from 'node:path';
 import type { MonitorProcess, MonitorWorker } from './dashboard-monitor';
 import type { LiteBackend, RuntimeGroup } from './dashboard-runtime-groups';
 
+function readProfile(value: unknown): MonitorWorker['profile'] {
+    if (!value || typeof value !== 'object') return;
+    const v = value as Record<string, unknown>;
+    const number = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : undefined;
+    const label = (s: unknown) => typeof s === 'string' && /^[a-z0-9_.-]{1,96}$/i.test(s) ? s : undefined;
+    const cpuPercent = number(v.cpuPercent), ticks = number(v.ticks), intervalMs = number(v.intervalMs);
+    if (cpuPercent == null || ticks == null || !intervalMs) return;
+    return { cpuPercent, ticks, intervalMs, cpuMsPerTick: number(v.cpuMsPerTick),
+        operations: number(v.operations), operation: label(v.operation), operationCpuMs: number(v.operationCpuMs),
+        activity: label(v.activity), heapMode: v.heapMode === 'small' || v.heapMode === 'default' ? v.heapMode : undefined };
+}
+
 type RuntimeKind = 'lite' | 'sdk';
 type ProcessSignal = 'SIGINT' | 'SIGTERM' | 'SIGKILL';
 
@@ -166,7 +178,7 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
         switch (type) {
             case `${host.kind}-message`:
                 if (message && typeof message === 'object') {
-                    const { type, mode, heapBytes, patches, resyncs } = message as Record<string, unknown>;
+                    const { type, mode, heapBytes, profile, patches, resyncs } = message as Record<string, unknown>;
                     if (host.kind === 'lite' && host.backend === 'rust' && (type === 'fleet-state' || type === 'fleet-delta')) {
                         const frame = (target.decode ??= fleetDecoder())(message as FleetStateFrame | FleetDelta);
                         if (frame) target.receive(frame);
@@ -178,7 +190,12 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
                         if (typeof resyncs === 'number' && Number.isSafeInteger(resyncs) && resyncs >= 0) target.resyncs = resyncs;
                         break;
                     }
+                    if (host.kind === 'lite' && type === 'lite-profile') {
+                        target.profile = readProfile(message);
+                        break;
+                    }
                     if (host.kind === 'sdk' && type === 'worker-heap') {
+                        target.profile = readProfile(profile);
                         if (typeof heapBytes === 'number' && Number.isSafeInteger(heapBytes) && heapBytes >= 0) target.heapBytes = heapBytes;
                         break;
                     }
@@ -282,9 +299,9 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             groupName: host.group.name,
             ...(host.kind === 'lite' && host.backend === 'rust' && { nativeWorkerHost: true, nativeWorker: host.nativeWorker }),
             bots: [...host.sessions.values()].map(session => session.bot),
-            ...([...host.sessions.values()].some(s => s.delivery || s.heapBytes != null) && {
-                workers: [...host.sessions.values()].map(({ bot, delivery, heapBytes, patches, resyncs }) =>
-                    ({ bot, delivery, heapBytes, patches, resyncs })),
+            ...([...host.sessions.values()].some(s => s.delivery || s.profile || s.heapBytes != null) && {
+                workers: [...host.sessions.values()].map(({ bot, delivery, heapBytes, patches, resyncs, profile }) =>
+                    ({ bot, delivery, heapBytes, patches, resyncs, ...(profile && { profile }) })),
             }),
             pid: host.child.pid,
             startedAt: host.startedAt,

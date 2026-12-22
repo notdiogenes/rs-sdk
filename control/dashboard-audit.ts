@@ -14,7 +14,7 @@ type AuditEvent = { kind: AuditKind; name: string; outcome?: string; [key: strin
 type Active = { phase: string; at: number; secrets: readonly string[]; pendingCheck?: string };
 
 export function redactAudit(value: string, secrets: readonly string[]) {
-    for (const secret of secrets) if (secret.length >= 4) value = value.split(secret).join('[redacted]');
+    for (const secret of secrets) if (secret.length >= 4 && value.includes(secret)) value = value.split(secret).join('[redacted]');
     return value.replace(/\bBearer\s+[^\s"']+/gi, 'Bearer [redacted]')
         .replace(/([?&](?:password|token|secret|key)=)[^&\s"')]+/gi, '$1[redacted]')
         .replace(/\b(password|token|secret|authorization)\s*[:=]\s*[^\s,]+/gi, '$1=[redacted]');
@@ -185,7 +185,7 @@ export function dashboardAudit(directory: string, clock = Date.now) {
         return id;
     }
 
-    const append = db.transaction((id: string, data: AuditEvent) => {
+    function writeEvent(id: string, data: AuditEvent) {
         const run = active.get(id);
         if (!run || !auditKinds.has(data.kind) || typeof data.name !== 'string' || !safeAuditName.test(data.name)) return;
         const now = clock();
@@ -242,7 +242,23 @@ export function dashboardAudit(directory: string, clock = Date.now) {
             }
         }
         count.run(id);
+    }
+
+    const commitEvents = db.transaction((id: string, entries: AuditEvent[]) => {
+        for (const entry of entries) writeEvent(id, entry);
     });
+    function appendBatch(id: string, entries: AuditEvent[]) {
+        const run = active.get(id);
+        if (!run || !entries.length) return;
+        const previous = { ...run };
+        try { commitEvents(id, entries); }
+        catch (error) {
+            // SQLite rolled the transaction back. Undo phase/check changes too.
+            active.set(id, previous);
+            throw error;
+        }
+    }
+    function append(id: string, entry: AuditEvent) { appendBatch(id, [entry]); }
 
     const finish = db.transaction((id: string, exitCode: number, stopped: boolean) => {
         const run = active.get(id);
@@ -294,7 +310,7 @@ export function dashboardAudit(directory: string, clock = Date.now) {
         appendPlanFinish(record);
     }
 
-    return { begin, append, finish, history, recordPlanFinish, prune, close: () => db.close() };
+    return { begin, append, appendBatch, finish, history, recordPlanFinish, prune, close: () => db.close() };
 }
 
 export type DashboardAudit = ReturnType<typeof dashboardAudit>;

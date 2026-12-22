@@ -230,6 +230,7 @@ impl Character {
             match u16::from_be_bytes([bytes[0], bytes[1]]) {
                 3214 => self.inventory_changed = true,
                 1688 => self.equipment_changed = true,
+                5382 => self.telemetry.bank_key = None,
                 _ => {}
             }
         }

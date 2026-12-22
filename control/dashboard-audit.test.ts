@@ -799,3 +799,26 @@ test('resumed progression restores only the launches with exact retained supply 
         rmSync(directory,{recursive:true,force:true});
     }
 });
+
+test('batch rollback restores the prior phase and preserves ordered retries', () => {
+    const directory = mkdtempSync(join(process.cwd(), '.audit-batch-'));
+    const audit = dashboardAudit(directory);
+    try {
+        const id = audit.begin('Scout', 'fish-sharks-cook', null, null, ['hidden-key']);
+        expect(() => audit.appendBatch(id, [
+            { kind: 'phase', name: 'lost' },
+            { kind: 'action', name: 'broken', n: BigInt(1) },
+        ])).toThrow();
+        audit.appendBatch(id, [
+            { kind: 'action', name: 'first' },
+            { kind: 'phase', name: 'next' },
+            { kind: 'action', name: 'second', message: 'hidden-key' },
+        ]);
+        const rows = audit.detail(new URLSearchParams({ run: id })).events;
+        expect(rows?.map(r => [r.name, r.phase])).toEqual([['first', 'startup'], ['next', 'next'], ['second', 'next']]);
+        expect(JSON.stringify(rows)).not.toContain('hidden-key');
+    } finally {
+        audit.close();
+        rmSync(directory, { recursive: true, force: true });
+    }
+});

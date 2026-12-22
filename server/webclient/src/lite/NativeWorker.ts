@@ -10,7 +10,9 @@ import type { ActionResult } from '#/bot/ActionExecutor.js';
 import type { FleetBankFrame, FleetTransportFrame } from '../../../../sdk/fleet-telemetry';
 import type { SessionEndReason } from './session.js';
 
+export type NativeProfile = { type: 'lite-profile'; ticks: number; intervalMs: number; cpuPercent: number; cpuMsPerTick: number };
 type NativeEvent =
+    | ({ event: 'profile'; account: string } & Omit<NativeProfile, 'type'>)
     | { event: 'tick'; account: string; state: BotWorldState; filterChat?: number[] }
     | { event: 'bank'; account: string; items: FleetBankFrame['items'] }
     | ({ event: 'transport'; account: string } & Pick<FleetTransportFrame, 'packetAgeMs' | 'binaryAgeMs' | 'pongAgeMs'>)
@@ -117,7 +119,7 @@ export class NativeWorker {
             if (this.child !== child) return;
             try {
                 const message = JSON.parse(line);
-                if (typeof message.account === 'string' && ['tick', 'bank', 'end', 'transport'].includes(message.event)) {
+                if (typeof message.account === 'string' && ['tick', 'bank', 'end', 'transport', 'profile'].includes(message.event)) {
                     const receive = this.listeners.get(message.account);
                     if (!receive) return;
                     try {

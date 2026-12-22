@@ -6,7 +6,12 @@ export const auditPrefix = '[rs-activity-audit] ';
 const operationScope = new AsyncLocalStorage<{ operationId: number; intent: string }>();
 let nextOperationId = 0;
 
+export function observeWorker(kind: string, value: number | string) {
+    (globalThis as any)[Symbol.for('rs-sdk.profile')]?.(kind, value);
+}
+
 export function auditEvent(kind: string, name: string, data: object = {}) {
+    if (kind === 'intent' || kind === 'result') observeWorker(kind, name);
     if (auditEnabled) console.log(auditPrefix + JSON.stringify({ ...operationScope.getStore(), kind, name, ...data }));
 }
 
@@ -32,7 +37,17 @@ export async function auditOperation<T>(name: string, intent: string, parameters
     });
 }
 
+// A published tick is immutable. Reuse its evidence across nested calls.
+const frames = new WeakMap<BotWorldState, ReturnType<typeof makeFrame>>();
 export function auditFrame(state: BotWorldState | null | undefined) {
+    if (!state) return null;
+    const frame = frames.get(state);
+    if (frame && frame.tick === state.tick && frame.revision === state.revision) return frame;
+    const next = makeFrame(state);
+    frames.set(state, next);
+    return next;
+}
+function makeFrame(state: BotWorldState | null | undefined) {
     const p = state?.player;
     if (!state) return null;
     return {

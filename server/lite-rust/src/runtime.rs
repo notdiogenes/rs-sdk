@@ -29,9 +29,11 @@ struct Output {
 }
 impl Output {
     fn write(message: &impl serde::Serialize) -> io::Result<()> {
+        // Serialize outside the shared stdout lock.
+        let mut bytes = serde_json::to_vec(message)?;
+        bytes.push(b'\n');
         let mut stdout = io::stdout().lock();
-        serde_json::to_writer(&mut stdout, message)?;
-        stdout.write_all(b"\n")?;
+        stdout.write_all(&bytes)?;
         stdout.flush()
     }
     fn reply(&self, id: Value, result: Result<Value>) {
@@ -83,9 +85,12 @@ impl Output {
     }
 }
 
-// Missing arrays on incremental projections mean "retain". Omission of
+// Missing retained fields on incremental projections mean "retain". Omission of
 // any other field still means deletion. Keep the command snapshot complete.
-const RETAINED: [&str; 7] = [
+const RETAINED: [&str; 10] = [
+    "bank",
+    "gameMessages",
+    "combatEvents",
     "nearbyLocs",
     "skills",
     "equipment",
@@ -323,6 +328,7 @@ struct Session {
     socket: GameSocket,
     pending: actions::ActionState,
     count_request: Option<(i32, Instant, Value, Reply)>,
+    cpu_sample: Option<(Instant, u64, u32)>,
     last_state: Option<Value>,
     bank_synced: bool,
     last_packet: Instant,
@@ -427,6 +433,25 @@ impl Session {
                         restore_arrays(&mut state, previous);
                     }
                     self.last_state = Some(state);
+                    if tick == 1 || tick % 25 == 0 {
+                        if let Some(ns) = std::fs::read_to_string("/proc/thread-self/schedstat")
+                            .ok()
+                            .and_then(|s| s.split_whitespace().next()?.parse::<u64>().ok())
+                        {
+                            let now = Instant::now();
+                            if let Some((start, previous, first)) =
+                                self.cpu_sample.replace((now, ns, tick))
+                            {
+                                let elapsed = now.duration_since(start).as_secs_f64() * 1000.;
+                                let used = ns.saturating_sub(previous) as f64 / 1e6;
+                                let ticks = tick.saturating_sub(first);
+                                if elapsed > 0. && ticks > 0 {
+                                    self.out.event(&self.account,self.generation,"profile",
+                                        json!({"ticks":ticks,"intervalMs":elapsed,"cpuPercent":100.*used/elapsed,"cpuMsPerTick":used/ticks as f64}));
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -516,13 +541,20 @@ impl Session {
             let quiet = packet_age >= Duration::from_secs(10);
             if quiet != was_quiet || now >= transport_sample {
                 if quiet {
-                    self.socket.ping().map_err(|e| End::new("disconnected", e))?;
+                    self.socket
+                        .ping()
+                        .map_err(|e| End::new("disconnected", e))?;
                 }
-                self.out.event(&self.account, self.generation, "transport", json!({
-                    "packetAgeMs": packet_age.as_millis(),
-                    "binaryAgeMs": self.socket.last_binary.map(|at| at.elapsed().as_millis()),
-                    "pongAgeMs": self.socket.last_pong.map(|at| at.elapsed().as_millis()),
-                }));
+                self.out.event(
+                    &self.account,
+                    self.generation,
+                    "transport",
+                    json!({
+                        "packetAgeMs": packet_age.as_millis(),
+                        "binaryAgeMs": self.socket.last_binary.map(|at| at.elapsed().as_millis()),
+                        "pongAgeMs": self.socket.last_pong.map(|at| at.elapsed().as_millis()),
+                    }),
+                );
                 was_quiet = quiet;
                 transport_sample = now + Duration::from_secs(if quiet { 5 } else { 15 });
             }
@@ -710,6 +742,7 @@ impl Pool {
                         pending,
                         count_request: None,
                         bank_synced: false,
+                        cpu_sample: None,
                         last_state: None,
                         last_packet: Instant::now(),
                         dispatch_errors: VecDeque::new(),

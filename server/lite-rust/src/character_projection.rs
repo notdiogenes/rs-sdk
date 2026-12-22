@@ -119,6 +119,8 @@ struct ChatMetadata {
 #[derive(Default)]
 pub(super) struct CharacterTelemetry {
     chat: VecDeque<ChatMetadata>,
+    chat_owner: Option<String>,
+    pub(super) bank_key: Option<(bool, bool)>,
     was_dead: Option<bool>,
     life_id: u32,
     respawns: u32,
@@ -173,9 +175,11 @@ fn new_hits<'a>(entity: &'a Entity, previous: &'a mut [u32; 4]) -> impl Iterator
 }
 
 impl CharacterTelemetry {
-    fn combat(&mut self, scene: &Scene, tick: u32, revision: u32, publish: bool) {
+    fn combat(&mut self, scene: &Scene, tick: u32, revision: u32, publish: bool) -> bool {
+        let old_count = self.events.len();
         self.events
             .retain(|event| tick.saturating_sub(event["tick"].as_u64().unwrap_or(0) as u32) < 50);
+        let expired = self.events.len() != old_count;
         let face = face_target(scene.local_entity.face_entity);
         for damage in new_hits(&scene.local_entity, &mut self.player_hit_cycles) {
             self.last_player_hit = Some(tick);
@@ -214,16 +218,19 @@ impl CharacterTelemetry {
         self.other_hit_cycles
             .retain(|s, _| scene.players.contains_key(s));
         self.last_npc_hit.retain(|s, _| scene.npcs.contains_key(s));
+        let mut changed = expired || self.events.len() != old_count;
         while self.events.len() > 50 {
             self.events.pop_front();
         }
         if publish {
             for event in &mut self.events {
                 if event.get("observationId").is_none() {
+                    changed = true;
                     event["observationId"] = revision.into();
                 }
             }
         }
+        changed
     }
 }
 
@@ -247,6 +254,7 @@ impl Character {
             .collect()
     }
     pub(crate) fn add_wire_chat(&mut self, kind: u8, text: String, sender: String, filter: bool) {
+        self.telemetry.chat_owner = None;
         if self.chat.len() == 100 {
             self.chat.pop_back();
             self.telemetry.chat.pop_back();
@@ -327,19 +335,22 @@ impl Character {
         }
         items
     }
-    fn project_bank(&self, catalog: &Catalog) -> Value {
+    fn bank_key(&self) -> (bool, bool) {
         let open = self.ui.main == 5292
             || (self.ui.main != -1
                 && self
                     .inventories
                     .get(&BANK_INVENTORY)
                     .is_some_and(|i| !i.is_empty()));
+        (open, self.varps.get(&115) == Some(&1))
+    }
+    fn project_bank(&self, catalog: &Catalog, (open, note): (bool, bool)) -> Value {
         let items = if open {
             self.bank_items(catalog)
         } else {
             Vec::new()
         };
-        json!({"isOpen":open,"items":items,"noteMode":self.varps.get(&115)==Some(&1)})
+        json!({"isOpen":open,"items":items,"noteMode":note})
     }
 
     fn project_player(
@@ -411,12 +422,23 @@ impl Character {
         incremental: bool,
     ) -> Value {
         let publish = true;
-        self.telemetry.combat(scene, tick, revision, publish);
+        let combat_changed = self.telemetry.combat(scene, tick, revision, publish);
         let (name, combat) = appearance_identity(&scene.local_entity.appearance)
             .unwrap_or_else(|| ("Unknown".into(), 0));
         let player = self.project_player(scene, catalog, &name, combat, tick);
-        let mut out = json!({"player":player,"bank":self.project_bank(catalog),
-            "gameMessages":self.project_chat(&name,tick,revision,publish),"combatEvents":self.telemetry.events});
+        let mut out = json!({"player":player});
+        let bank = self.bank_key();
+        if !incremental || self.telemetry.bank_key != Some(bank) {
+            out["bank"] = self.project_bank(catalog, bank);
+            self.telemetry.bank_key = Some(bank);
+        }
+        if !incremental || self.telemetry.chat_owner.as_deref() != Some(name.as_str()) {
+            out["gameMessages"] = Value::Array(self.project_chat(&name, tick, revision, publish));
+            self.telemetry.chat_owner = Some(name);
+        }
+        if !incremental || combat_changed {
+            out["combatEvents"] = json!(self.telemetry.events);
+        }
         if !incremental || self.inventory_changed {
             out["inventory"] = Value::Array(self.project_inventory(3214, catalog));
             self.inventory_changed = false;
@@ -488,5 +510,34 @@ mod tests {
         assert!(next
             .iter()
             .all(|m| m["observationId"] == 2 && m["tick"] == 10));
+    }
+
+    #[test]
+    fn incremental_frames_preserve_clears_chat_and_same_length_combat_replacement() {
+        let mut c = Character::new(Arc::new(InterfaceDefs(vec![])));
+        let mut scene = Scene::new(Arc::default(), Arc::default());
+        let cat = Catalog::default();
+        c.ui.main = 5292;
+        scene.local_entity.hit_slots[0] = (1, 3);
+        let first = c.project_character(&scene, &cat, 1, 1, false);
+        assert_eq!(first["bank"]["isOpen"], true);
+        assert_eq!(first["combatEvents"][0]["damage"], 3);
+        let next = c.project_character(&scene, &cat, 2, 2, true);
+        for field in ["bank", "gameMessages", "combatEvents"] {
+            assert!(next.get(field).is_none());
+        }
+        c.handle(28, &5382u16.to_be_bytes()).unwrap();
+        c.add_chat(0, "new".into(), String::new());
+        scene.local_entity.hit_slots[0] = (2, 5);
+        let changed = c.project_character(&scene, &cat, 51, 3, true);
+        assert_eq!(changed["bank"]["items"], json!([]));
+        assert_eq!(changed["gameMessages"][0]["text"], "new");
+        assert_eq!(changed["combatEvents"][0]["damage"], 5);
+        c.ui.main = -1;
+        c.varps.insert(115, 1);
+        let last = c.project_character(&scene, &cat, 101, 4, true);
+        assert_eq!(last["bank"]["isOpen"], false);
+        assert_eq!(last["bank"]["noteMode"], true);
+        assert_eq!(last["combatEvents"], json!([]));
     }
 }

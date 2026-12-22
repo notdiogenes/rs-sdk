@@ -50,6 +50,7 @@ export interface SessionOptions {
      * before `stopped` resolves, so a supervisor can re-login straight away.
      */
     onEnd?(end: SessionEnd): void;
+    onProfile?(frame: import('./NativeWorker.js').NativeProfile): void;
     onTransport?(frame: import('../../../../sdk/fleet-telemetry').FleetTransportFrame): void;
 }
 

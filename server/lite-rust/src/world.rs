@@ -20,6 +20,7 @@ struct Layer {
     keys: Vec<u32>,
     values: Vec<u32>,
 }
+#[cfg_attr(test, derive(Default))]
 pub struct SharedWorld {
     layers: [Layer; 5],
     defs: Vec<[u8; 5]>,

@@ -197,6 +197,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             if (done) break;
             const lines = (buffer + value).split('\n');
             buffer = (lines.pop() ?? '').slice(0, 32_768);
+            const entries: Parameters<DashboardAudit['append']>[1][] = [];
             for (const line of lines) {
                 if (line.startsWith(auditPrefix)) {
                     if (running.auditId) {
@@ -216,7 +217,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                                 }
                                 if (started || entry.name === 'toolkit-planner-cold-finished') {
                                     const sample = runtime?.monitorSample?.();
-                                    audit?.append(running.auditId, {
+                                    entries.push({
                                         ...entry, pid: running.process.pid, runId: running.runId, revision: running.revision,
                                         hostSample: sample?.host && { at: sample.at, ...sample.host },
                                     });
@@ -252,7 +253,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                                 monitorEvents.push({ at: Date.now(), bot: running.bot, label });
                                 if (monitorEvents.length > 1200) monitorEvents.shift();
                             }
-                            audit?.append(running.auditId, entry);
+                            entries.push(entry);
                         }
                         catch { /* Malformed task output cannot interrupt its stream. */ }
                     }
@@ -280,9 +281,18 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                         // Keep the audit whitelist narrow. SDK action and snapshot
                         // events already contain the matching structured state.
                         const { error, reason, item, npc, success, hp, quest, count } = fields;
-                        audit?.append(running.auditId, { kind, name: stage, error, reason, item, npc, success, hp, quest, count });
+                        entries.push({ kind, name: stage, error, reason, item, npc, success, hp, quest, count });
                     }
                 } catch { /* Only the bundled task's structured messages are returned. */ }
+            }
+            if (running.auditId && audit && entries.length) {
+                try { audit.appendBatch(running.auditId, entries); }
+                catch {
+                    // Isolate a malformed entry without losing the rest of the chunk.
+                    for (const entry of entries) {
+                        try { audit.append(running.auditId, entry); } catch { /* Keep draining stdout. */ }
+                    }
+                }
             }
         }
     }
