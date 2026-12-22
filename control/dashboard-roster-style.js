@@ -247,12 +247,16 @@ th,td{font-size:10px;padding-inline:1px}.switch button{font-size:10px}.tabs butt
  .identity>div,.meta,.log>*{min-width:0;overflow-wrap:anywhere}
  .meta{flex-wrap:wrap;row-gap:0}
  .maptag{max-width:calc(100% - 58px);overflow-wrap:anywhere}
+ .search kbd{display:none}
  .search input{font-size:16px}
+ #content .banktools .search{min-width:0}
+ .log.supplies .thing{max-width:100%}
  .search input::placeholder{font-size:12px}
  .row .progress,.job strong{overflow-wrap:anywhere}
  .filters button,.columns button,.cap button{min-height:36px}
  .pause{min-height:40px}
  .log.supplies{column-gap:10px}
+ .toolrow .search{flex:1;min-width:min(150px,100%)}
  .mapbox:not(.giant){height:clamp(100px,19dvh,190px)}
  .wear{width:min(100%,clamp(211px,calc((100dvh - 340px)*.79),355px))}
  .baggrid{width:min(100%,clamp(204px,calc((100dvh - 340px)*.64),320px))}

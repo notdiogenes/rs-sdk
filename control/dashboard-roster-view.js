@@ -13,18 +13,6 @@ host.hidden=true;
 const root=host.attachShadow({mode:'open'});
 root.innerHTML=`<style>${rosterStyle}</style><div id="app">${markup}</div>`;
 document.body.append(host);
-// Temporary opt-in browser checks. Open the normal page at actual phone viewport sizes.
-if(location.hash==='#phone-check' && window.top===window){
- const checks=document.createElement('div');
- checks.style.cssText='position:fixed;inset:auto auto 4px 4px;z-index:99;background:#142020;padding:8px';
- for(const [width,height] of [[390,844],[320,568],[844,390]]){
-  const button=document.createElement('button');
-  button.textContent=width+' × '+height;
-  button.onclick=()=>window.open(location.pathname,'_blank','popup,noopener,width='+width+',height='+height);
-  checks.append(button);
- }
- document.body.append(checks);
-}
 const disposeArt=installArt(root);
 const $=id=>root.getElementById(id),mobile=matchMedia('(max-width: 880px)');
 const accounts=[],order=[],controller=new AbortController(),signal=controller.signal;
@@ -150,6 +138,15 @@ function choose(id,bank,origin){
  api.choose(bot().name);
  update();
  $('content').scrollTop=0;
+ if(bank){
+  // Center the matching slot in the usable space above the sticky item readout.
+  const slot=target('slot:'+bot().detail[2]),area=$('content');
+  if(slot&&$('readout')){
+   const r=slot.getBoundingClientRect(),port=area.getBoundingClientRect();
+   const room=port.height-$('readout').offsetHeight;
+   if(r.bottom>port.top+room)area.scrollTop=r.top-port.top-(room-r.height)/2;
+  }
+ }
  if(mobile.matches)target('back')?.focus({preventScroll:true});
 }
 function controls(){
