@@ -148,6 +148,21 @@ const checks = `
         check(desk.querySelector('.opened .explain, .opened + .nested'), 'Useful inline step details');
     }
     check(!desk.querySelector('div.step[data-act]') && !find('#desk-list .goal-detail'), 'Static steps and inline evidence');
+    const pane = desk.querySelector('#content');
+    check(getComputedStyle(pane).overscrollBehaviorY === 'contain', 'Stop scroll chaining at plan boundaries');
+    if (innerWidth > 880 && innerHeight >= 600) {
+        const search = desk.querySelector('#search');
+        search.value = desk.querySelector('#identity h2').textContent;
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+        check(desk.querySelectorAll('.row').length === 1, 'Filter to one account');
+        const host = desk.host;
+        const height = host.scrollHeight;
+        if (desk.querySelector('[data-act="expand"]')) activate('expand');
+        check(host.scrollHeight === height && height <= host.clientHeight + 1,
+            'Changing plan expansion never makes a short roster scroll');
+        search.value = '';
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+    }
     activate('controls');
     activate('command:0');
     const roster = find('#desk-rows');
@@ -316,6 +331,7 @@ const checks = `
     check(checkpoint.open && document.body.scrollWidth<=innerWidth, 'Nested queue overflow');
     if (innerWidth > 950) {
         detail.scrollTop = detail.scrollHeight;
+        check(getComputedStyle(detail).overscrollBehaviorY === 'contain', 'Contain detail scrolling');
         check(detail.scrollTop > 0 && detail.clientHeight < innerHeight, 'Scroll long plans inside the inspector');
         detail.scrollTop = 0;
     }
