@@ -1,5 +1,6 @@
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
+import { hostScheduling, summarizeMonitorHistory } from './dashboard-monitor';
 import { fleetHealth } from './fleet-health';
 import { fleetEncoder, fleetDecoder, type FleetStateFrame } from '../sdk/fleet-telemetry';
 import { localFrames } from '../server/gateway/local-frames';
@@ -51,4 +52,17 @@ test('nine native sessions reconstruct changing fields, discard gaps and resync'
         if (tick > 70 && tick < 129) assert.equal(value, undefined);
         else assert.deepEqual(value, frame);
     }
+});
+
+test('host scheduling uses eight CPU counters and skips missing or reset readings', () => {
+    const sample = hostScheduling();
+    assert.equal(sample('cpu  0 0 0 0 0 0 0 0 0 0'), null);
+    assert.equal(sample('cpu  30 0 10 40 0 0 0 20 15 0\ncpu0 1 2 3 4'), 20);
+    assert.equal(sample('cpu  1 0 0 0 0 0 0 0'), null);
+    assert.equal(sample(''), null);
+    assert.equal(sample('cpu  10 0 0 0 0 0 0 0'), null);
+    assert.equal(sample('cpu  20 0 0 0 0 0 0 0'), 0);
+    const history = [null, 0, 20].map((stealPercent, at) => ({ at, processes: [],
+        host: { availableBytes: null, memoryFullAvg10: null, ioFullAvg10: null, plannerWorkers: 1, stealPercent } }));
+    assert.equal(summarizeMonitorHistory(history).stealPercent?.mean, 10);
 });

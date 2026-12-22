@@ -12,6 +12,19 @@ describe('repeatsLastFanout', () => {
         expect(repeatsLastFanout(state(10, 5), state(10, 6))).toBe(true);
     });
 
+    test('shared native fields need no serialization and replaced or removed fields still go out', () => {
+        let calls = 0;
+        const before = state(42, 1, { inventory: [{ id: 2, toJSON() { calls++; return { id: 2 }; } }] });
+        const same = { ...before, revision: 2 };
+        expect(repeatsLastFanout(before, same)).toBe(true);
+        expect(calls).toBe(0);
+        expect(repeatsLastFanout(before, { ...same, tick: 43 })).toBe(false);
+        expect(repeatsLastFanout(before, { ...same, inventory: [] })).toBe(false);
+        const removed = { ...same } as Partial<BotWorldState>;
+        delete removed.inventory;
+        expect(repeatsLastFanout(before, removed as BotWorldState)).toBe(false);
+    });
+
     test('any content difference goes out', () => {
         expect(repeatsLastFanout(state(10, 5), state(10, 6, { inventory: [{ id: 1 }] }))).toBe(false);
     });

@@ -3126,7 +3126,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     const monitorDiskSize = bytes => bytes >= 1073741824 ? `${(bytes / 1073741824).toFixed(1)} GiB` : monitorRss(bytes);
     const monitorCpu = percent => Number.isFinite(percent) ? `${percent.toFixed(1)}%` : '—';
     const plannerMarkerColor = '#df9cff';
-    const monitorStalls = host => `Memory stalls ${monitorCpu(host.memoryFullAvg10)} · I/O stalls ${monitorCpu(host.ioFullAvg10)} (10s avg)`;
+    const monitorStalls = host => `Memory stalls ${monitorCpu(host.memoryFullAvg10)} · I/O stalls ${monitorCpu(host.ioFullAvg10)} (10s avg) · CPU steal ${monitorCpu(host.stealPercent)}`;
     const monitorPlanners = count => Number.isSafeInteger(count) ? `${num.format(count)} live route planner${count === 1 ? '' : 's'} reported` : '—';
     let monitorData;
     let monitorMetric = 'cpu';

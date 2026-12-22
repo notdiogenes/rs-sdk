@@ -12,6 +12,11 @@ type RevisionedState = BotWorldState & { revision?: number };
 
 export function repeatsLastFanout(previous: BotWorldState | null, next: BotWorldState): boolean {
     if (!previous || previous === next || previous.tick !== next.tick) return false;
+    // A post-action patch often reuses every immutable field on this tick.
+    // Compare identities first. Reparsed JSON still needs the content check.
+    const keys = Object.keys(previous) as Array<keyof RevisionedState>;
+    if (keys.length === Object.keys(next).length && keys.every(k => Object.hasOwn(next, k)
+        && (k === 'revision' || previous[k] === next[k]))) return true;
     return jsonIgnoringRevision(previous) === jsonIgnoringRevision(next);
 }
 

@@ -23,6 +23,7 @@ export type MonitorProcess = {
 
 export type MonitorReading = MonitorProcess & { rssBytes: number | null; cpuPercent: number | null };
 export type MonitorHost = {
+    stealPercent?: number | null;
     availableBytes: number | null;
     memoryFullAvg10: number | null;
     ioFullAvg10: number | null;
@@ -119,13 +120,33 @@ export function parseMonitorHost(meminfo: string, memoryPressure: string, ioPres
     };
 }
 
-async function readMonitorHost(plannerWorkers: number): Promise<MonitorHost> {
+// The first eight counters include steal and exclude guest fields already
+// counted in user/nice. Treat missing or reset counters as unknown.
+export function hostScheduling() {
+    let previous: number[] | undefined;
+    return (stat: string) => {
+        const fields = /^cpu[ \t]+(.+)$/m.exec(stat)?.[1]?.trim().split(/\s+/, 8).map(Number);
+        const before = previous;
+        if (fields?.length !== 8 || fields.some(n => !Number.isSafeInteger(n) || n < 0)) {
+            previous = undefined;
+            return null;
+        }
+        previous = fields;
+        if (!before) return null;
+        const deltas = fields.map((n, i) => n - before[i]!);
+        if (deltas.some(n => n < 0)) return null;
+        const total = deltas.reduce((a, b) => a + b, 0);
+        return total ? 100 * deltas[7]! / total : null;
+    };
+}
+
+async function readMonitorHost(plannerWorkers: number, scheduling: ReturnType<typeof hostScheduling>): Promise<MonitorHost> {
     if (process.platform !== 'linux') return parseMonitorHost('', '', '', plannerWorkers);
     const read = (path: string) => readFile(path, 'utf8').catch(() => '');
-    const [meminfo, memoryPressure, ioPressure] = await Promise.all([
-        read('/proc/meminfo'), read('/proc/pressure/memory'), read('/proc/pressure/io'),
+    const [meminfo, memoryPressure, ioPressure, stat] = await Promise.all([
+        read('/proc/meminfo'), read('/proc/pressure/memory'), read('/proc/pressure/io'), read('/proc/stat'),
     ]);
-    return parseMonitorHost(meminfo, memoryPressure, ioPressure, plannerWorkers);
+    return { ...parseMonitorHost(meminfo, memoryPressure, ioPressure, plannerWorkers), stealPercent: scheduling(stat) };
 }
 
 function uniqueMonitorProcesses(processes: MonitorProcess[]): MonitorProcess[] {
@@ -180,6 +201,7 @@ export function summarizeMonitorHistory(history: MonitorSample[]) {
     return {
         samples: history.length, from: history[0]?.at ?? null, to: history.at(-1)?.at ?? null,
         fleet: summarize(fleet),
+        stealPercent: distribution(history.flatMap(row => row.host?.stealPercent == null ? [] : [row.host.stealPercent])),
         processes: [...rows.values()].map(row => ({ pid: row.pid, startedAt: row.startedAt, ...summarize(row) })),
     };
 }
@@ -253,6 +275,7 @@ export function downsampleMonitorHistory(history: MonitorSample[]): MonitorSampl
 
 export function createDashboardMonitor(getProcesses: () => MonitorProcess[], getPlannerWorkers = () => 0,
     onSample?: (sample: MonitorSample) => void) {
+    let scheduling = hostScheduling();
     let unitsPromise: Promise<ProcUnits | null> | undefined;
     let running = false;
     let sampling = false;
@@ -316,7 +339,7 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
                 }
                 return readings;
             });
-            const [rows, host] = await Promise.all([Promise.all(readings), readMonitorHost(getPlannerWorkers())]);
+            const [rows, host] = await Promise.all([Promise.all(readings), readMonitorHost(getPlannerWorkers(), scheduling)]);
             const processes = rows.flat();
             if (!running || thisGeneration !== generation) return;
             previous = next;
@@ -346,6 +369,7 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
     function stop() {
         running = false;
         generation++;
+        scheduling = hostScheduling();
         clearTimeout(timer);
         previous = new Map();
     }

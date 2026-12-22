@@ -957,6 +957,11 @@ with at least two and at least half of active managed bots offline. The
 roster also flags failed browser refreshes. Lightsail alarms for CPU, burst
 capacity and instance status are separate from these in-app warnings.
 
+On Linux, Monitor shows CPU steal for the last sample and includes a
+`stealPercent` distribution in the JSON summary. It uses the aggregate
+`/proc/stat` counter for virtual CPU time spent in other operating systems.
+Missing and reset counters are excluded. See [proc_stat(5)](https://man7.org/linux/man-pages/man5/proc_stat.5.html).
+
 For performance comparisons use the five-minute Monitor summary after
 all tasks resume. Compare the same activity mix, including both the native
 client and its adapter. The adapter passes state references through a

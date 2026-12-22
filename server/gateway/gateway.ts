@@ -512,9 +512,10 @@ const SyncModule = {
             session.sequence = message.sequence === 1 || (session.sequence && message.sequence === session.sequence + 1)
                 ? message.sequence : undefined;
             if (import.meta.main) stateFields.observe(session.username, message.state as unknown as Record<string, unknown>);
+            const newChat = message.state.gameMessages !== session.lastState?.gameMessages;
             session.lastState = message.state;
             session.lastStateReceivedAt = Date.now();
-            if (message.state.gameMessages?.length) {
+            if (newChat && message.state.gameMessages?.length) {
                 chatHistoryFor(session.username).record(message.state.gameMessages);
             }
             const subscribers = this.getSDKSessionsForBot(session.username);
