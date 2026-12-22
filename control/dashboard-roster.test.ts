@@ -47,3 +47,13 @@ test('a status, repeated label, timestamp or proof alone never opens an empty pa
     a.groups[0].children=[];
     assert.doesNotMatch(renderPlan(a,{},{}),/data-act="group:|Expand all|Collapse all/);
 });
+
+test('group labels do not repeat a completion badge or the active state',()=>{
+    const groups=[{key:'one',title:'Temple of Ikov',state:'Completed',label:'Completed',children:[
+        {title:'Disable the lever trap',state:'Completed',label:'Completed'}]},
+        {key:'two',title:'Gather',state:'Running',children:[{title:'Chop',status:'Running'}]}];
+    const html=renderPlan({groups,open:new Set(['one','two'])},{},{});
+    assert.doesNotMatch(html,/Completed|Running ·/);
+    assert.match(html,/Disable the lever trap/);
+    assert.match(html,/class="tag Complete"/);
+});

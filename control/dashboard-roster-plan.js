@@ -43,7 +43,7 @@ export function renderPlan(a,view,api) {
         const start=toggle?`<button class="step" data-act="step:${key}" ${expanded(!!selected)}>`:'<div class="step">';
         const caption=subtitle(s);
         return `<div class="leaf ${selected?'opened':''} ${esc(state)}"><span class="node">${state==='Complete'?ui('check',11):''}</span><div class="box">${start}
-        ${symbol(s.image,s.title)}<span class="steptext"><span class="sr">${esc(state)} · </span><strong>${esc(s.title)}</strong>${caption && caption!==s.title && status(caption)!==state?'<small>'+esc(caption)+'</small>':''}</span>${['Complete','Planned'].includes(state)?'':tag(state)}${toggle?ui('right',14)+'</button>':'</div>'}
+        ${symbol(s.image,s.title)}<span class="steptext">${['Complete','Planned'].includes(state)?'<span class="sr">'+esc(state)+' · </span>':''}<strong>${esc(s.title)}</strong>${caption && caption!==s.title && status(caption)!==state?'<small>'+esc(caption)+'</small>':''}</span>${['Complete','Planned'].includes(state)?'':tag(state)}${toggle?ui('right',14)+'</button>':'</div>'}
         ${selected&&hasDetails?detail(s,key):''}</div></div>${selected&&s.children?.length?'<div class="nested">'+children(s,key,path)+'</div>':''}`;
     }
     function children(g,i,path) {
@@ -52,10 +52,12 @@ export function renderPlan(a,view,api) {
     function group(g,i) {
         const toggle=!!g.children?.length,open=toggle&&a.open.has(g.key),st=status(g.state||g.status),live=['Running','Paused','Blocked'].includes(st);
         const pct=progress(g.lines?.[0]||g);
+        const text=subtitle(g);
+        const caption=text && text!==g.title && status(text)!==st ? text : '';
         const start=toggle?`<button class="grouphead" data-act="group:${i}" ${expanded(open)}>`:'<div class="grouphead">';
         return `<section class="group ${live?'live':''} ${open?'open':''}">${start}<span class="badge">${symbol(g.image||g.meta?.category,g.title)}</span>
         <span class="gtext"><span class="gtitle"><strong>${esc(g.title)}</strong>${tag(st)}</span>
-        <span class="gsub">${esc(subtitle(g))}${live&&pct!=null?'<b>'+pct+'%</b>':''}</span>
+        ${caption || live&&pct!=null ? '<span class="gsub">'+esc(caption)+(live&&pct!=null?'<b>'+pct+'%</b>':'')+'</span>' : ''}
         ${live&&pct!=null?meter(pct,a.paused?'hold':''):''}</span>${toggle?ui('down',15)+'</button>':'</div>'}
         ${open?children(g,i,g.key):''}</section>`;
     }

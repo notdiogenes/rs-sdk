@@ -220,7 +220,7 @@ function scriptFacts(d) {
             const value=typeof v==='object' && v ? joined(scalar(v.grove?.name || v.name || v.need || v.source || v.label),
                 known(v.trees)&&fmt(v.trees)+' trees',scalar(v.bank?.name),known(v.score)&&'Score '+fmt(v.score),
                 known(v.quantity)&&'× '+fmt(v.quantity),scalar(v.reason)):scalar(v);
-            if (value) facts.push([words(key)+' '+(i+1),value]);
+            if (value) facts.push([words(key).replace(/s$/,'')+' '+(i+1),value]);
         });
     }
     return facts;
@@ -245,7 +245,7 @@ function scriptRows(group,events,stages) {
             'air-staff-purchased','mining-bank-target-progress','mining-bank-target-confirmed','runecraft-batch-confirmed',
             'wind-strike-demand','camelot-demand','cooking-batch-completed','requirement-satisfied'].includes(d.name)) continue;
         const facts=scriptFacts(d);
-        if (!facts.length) continue;
+        if (!facts.length || facts.length===1 && facts[0][0]==='Outcome') continue;
         const [label,value]=facts.shift();
         const row=work('signal-'+d.name,words(d.name),group.image || group.meta?.category,
             words(d.kind),label+' · '+value,undefined,e);
@@ -260,6 +260,12 @@ function scriptRows(group,events,stages) {
 // measurement, including for queued steps, without merging different targets.
 export function compactGoals(groups) {
     for (const g of groups) {
+        // A promoted requirement already has its measurement on the group.
+        if (g.children?.length===1 && g.key && g.children[0].key===g.key) {
+            const requirement=g.children[0];
+            if (!detailFacts(requirement).length && !requirement.comparison?.length)
+                g.children=requirement.children || [];
+        }
         const line=g.lines?.length===1 && g.lines[0];
         if (line && known(line.value) && known(line.max)) {
             const index=g.children.findIndex(c=>c.measure==='stock' && c.value===line.value && c.max===line.max);
