@@ -868,9 +868,23 @@ Each counter covers its own worker session. A task may start later or restart
 independently, and the gateway can suppress duplicate updates. Counts on the
 two sides can therefore differ. Older peers can keep sending full frames.
 The SDK worker's JavaScript heap
-estimate refreshes every ten seconds after startup. It is part of the pool's
-RSS and is never added to fleet memory. Worker details appear only in the
-current `processes` array.
+estimate refreshes every five seconds after startup. It is part of the pool's
+RSS and is never added to fleet memory. Small heaps are the default. To compare
+up to two standard heaps per pool alongside matching small-heap tasks, set
+`RS_FLEET_HEAP_MODE=paired`. This requires at least 704 MiB available.
+
+Expand **CPU and memory peaks** or request `&traces=1&window=3600` on the
+monitor endpoint. Each metric keeps four high points plus the latest
+10-second bucket, for up to one hour in memory. Refresh after six seconds
+to include reports received after the peak. Each worker report spans an
+interval. Operation CPU measures thread time during a completed outer
+operation and can span earlier intervals. It cannot establish causation.
+Native reports include packet counts, skipped reads, state projection time
+and its most expensive tick. The regular history omits worker details.
+
+Linux CPU readings use the midpoint of each process counter read. Reads
+over 50 ms invalidate that baseline. Totals over 100% per online CPU are
+excluded from summaries and kept as raw data for timing diagnostics.
 
 **Host available memory** shows Linux available memory, the 10-second share of time
 all non-idle tasks were stalled on memory or I/O, and the number of live route

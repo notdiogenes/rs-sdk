@@ -35,8 +35,11 @@ export function workerProfile(activity: string, heapMode: WorkerProfile['heapMod
         }
         if (kind === 'result' && value === op?.name && op) {
             const end = cpu();
-            lastOp = op.name;
-            lastCost = end != null && op.cpu != null && end >= op.cpu ? end - op.cpu : undefined;
+            const cost = end != null && op.cpu != null && end >= op.cpu ? end - op.cpu : undefined;
+            if (cost != null && (lastCost == null || cost > lastCost)) {
+                lastOp = op.name;
+                lastCost = cost;
+            }
             op = undefined;
         }
     }
@@ -56,6 +59,6 @@ export function workerProfile(activity: string, heapMode: WorkerProfile['heapMod
 
 // A small, bounded comparison group. Keep the low-memory setting on
 // constrained hosts, after two larger heaps, or when memory is unknown.
-export function useSmallHeap(mode: string | undefined, defaults: number, available = hostMemory()?.available ?? 0) {
-    return mode === 'small' || defaults >= 2 || available < 704 * 1024 ** 2;
+export function useSmallHeap(mode: string | undefined, defaults: number, available?: number) {
+    return mode !== 'paired' || defaults >= 2 || (available ?? hostMemory()?.available ?? 0) < 704 * 1024 ** 2;
 }

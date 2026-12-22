@@ -72,7 +72,7 @@ fn sdk_projection_matches_stock() {
             scene.advance_cycle();
             let tick = character.ticks;
             let mut actual =
-                sdk_state::collect(&mut character, &mut scene, &catalog, username, tick, previous.is_some());
+                sdk_state::collect(&mut character, &mut scene, &catalog, username, tick, previous.as_mut());
             if let Some(old) = previous.as_mut() {
                 crate::runtime::restore_arrays(&mut actual, old);
             }

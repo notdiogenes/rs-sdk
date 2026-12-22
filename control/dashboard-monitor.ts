@@ -7,6 +7,7 @@ export type MonitorWorker = {
     resyncs?: number;
     heapBytes?: number;
     profile?: { cpuPercent: number; cpuMsPerTick?: number; ticks: number; intervalMs: number;
+        sampledAt?: number; packets?: number; readAttempts?: number; skippedReads?: number; stateCpuMs?: number; peakStateMs?: number; peakStateTick?: number;
         operations?: number; operation?: string; operationCpuMs?: number; heapMode?: 'small' | 'default'; activity?: string };
 };
 
@@ -23,7 +24,7 @@ export type MonitorProcess = {
     bots?: string[];
 };
 
-export type MonitorReading = MonitorProcess & { rssBytes: number | null; cpuPercent: number | null };
+export type MonitorReading = MonitorProcess & { rawCpuPercent?: number; delayedMs?: number; rssBytes: number | null; cpuPercent: number | null };
 export type MonitorHost = {
     stealPercent?: number | null;
     availableBytes: number | null;
@@ -39,6 +40,7 @@ export type MonitorSnapshot = {
     processes: MonitorReading[];
     history: MonitorSample[];
     downsampled: boolean;
+    spikes?: Spike[];
     summary?: ReturnType<typeof summarizeMonitorHistory>;
     host?: MonitorHost;
     storage?: { runtime: MonitorFilesystem | null; state: MonitorFilesystem | null; cache?: MonitorFilesystem | null };
@@ -58,7 +60,7 @@ export async function readMonitorFilesystem(path: string): Promise<MonitorFilesy
 }
 
 type ProcStat = { parentPid: number; startTicks: number; cpuTicks: number; rssPages: number };
-type ProcUnits = { clockTicks: number; pageBytes: number; bootAt: number | null };
+type ProcUnits = { cores: number; clockTicks: number; pageBytes: number; bootAt: number | null };
 type ProcessBaseline = { startTicks: number; cpuTicks: number | null; monotonicAt: number };
 
 const SAMPLE_INTERVAL_MS = 500;
@@ -93,16 +95,23 @@ async function procUnits(): Promise<ProcUnits | null> {
         if (!(clockTicks > 0 && pageBytes > 0)) return null;
         const stat = await readFile('/proc/stat', 'utf8').catch(() => '');
         const bootSeconds = Number(/^btime (\d+)$/m.exec(stat)?.[1]);
-        return { clockTicks, pageBytes, bootAt: bootSeconds > 0 ? bootSeconds * 1000 : null };
+        const cores = Number(/^_NPROCESSORS_ONLN\s+(\d+)$/m.exec(text)?.[1]) || (stat.match(/^cpu\d+ /gm) ?? []).length;
+        return { cores, clockTicks, pageBytes, bootAt: bootSeconds > 0 ? bootSeconds * 1000 : null };
     } catch {
         return null;
     }
 }
 
-async function processStat(pid: number): Promise<ProcStat | null> {
+type TimedStat = ProcStat & { measuredAt: number; latency: number };
+
+async function processStat(pid: number): Promise<TimedStat | null> {
     if (!Number.isSafeInteger(pid) || pid <= 0) return null;
     try {
-        return parseProcStat(await readFile(`/proc/${pid}/stat`, 'utf8'));
+        const start = performance.now();
+        const raw = await readFile(`/proc/${pid}/stat`, 'utf8');
+        const latency = performance.now() - start;
+        const stat = parseProcStat(raw);
+        return stat && { ...stat, measuredAt: start + latency / 2, latency };
     } catch {
         return null;
     }
@@ -275,6 +284,75 @@ export function downsampleMonitorHistory(history: MonitorSample[]): MonitorSampl
     return [...selected].sort((a, b) => a - b).map(index => history[index]!);
 }
 
+// Preserve the raw numbers for investigation, but exclude impossible fleet
+// totals from the CPU distribution. RSS is independent of counter timing.
+export function validateCpu(rows: MonitorReading[], cores: number) {
+    if (!cores || rows.reduce((sum, row) => sum + (row.cpuPercent ?? 0), 0) <= cores * 100) return;
+    for (const row of rows) {
+        if (row.cpuPercent == null) continue;
+        row.rawCpuPercent = row.cpuPercent;
+        row.cpuPercent = null;
+    }
+}
+
+type Spike = {
+    metric: 'cpu' | 'rss' | 'timing';
+    value: number;
+    before?: MonitorSample;
+    peak: MonitorSample;
+    after?: MonitorSample;
+    covering: MonitorSample;
+};
+
+// Keep the highest reading per ten seconds, then four peaks per metric
+// plus the most recent bucket. Workers publish after the measured work.
+export function createSpikeRecorder() {
+    let peaks: Spike[] = [];
+    const recent: MonitorSample[] = [];
+    function record(sample: MonitorSample) {
+        const { processes, at } = sample;
+        peaks = peaks.filter(item => item.peak.at >= at - RETENTION_MS);
+        for (const item of peaks) {
+            const age = at - item.peak.at;
+            if (!item.after && age >= 5500 && age <= 8000) item.after = sample;
+            if (age < 0 || age > 8000) continue;
+            // Keep the first profile per worker whose window covers the peak.
+            // Matching the process lifetime prevents attaching a replacement.
+            for (const source of processes) {
+                if (!source.workers) continue;
+                const target = item.covering.processes.find(p => p.pid === source.pid && p.startedAt === source.startedAt);
+                if (!target?.workers) continue;
+                for (const worker of source.workers) {
+                    const p = worker.profile;
+                    if (!p?.sampledAt || p.sampledAt < item.peak.at || p.sampledAt - p.intervalMs > item.peak.at) continue;
+                    if (!target.workers.some(w => w.bot === worker.bot)) target.workers.push(worker);
+                }
+            }
+        }
+        while (recent.length && recent[0]!.at < at - 5500) recent.shift();
+        const before = recent[0];
+        recent.push(sample);
+        if (recent.length > 13) recent.shift();
+        if (!processes.length) return;
+        function keep(metric: Spike['metric'], value: number) {
+            if (!Number.isFinite(value)) return;
+            const group = peaks.filter(p => p.metric === metric);
+            const same = group.find(p => Math.floor(p.peak.at / 10000) === Math.floor(at / 10000));
+            if (same && same.value >= value) return;
+            const top = group.filter(p => p !== same).sort((a,b) => b.value - a.value).slice(0, 4);
+            peaks = peaks.filter(p => p.metric !== metric);
+            const covering = { at, processes: processes.filter(p => p.workers).map(p => ({ ...p, workers: [] })) };
+            peaks.push(...top, { metric, value, before, peak: sample, covering });
+        }
+        keep('cpu', processes.reduce((sum, row) => sum + (row.cpuPercent ?? NaN), 0));
+        keep('rss', processes.reduce((sum, row) => sum + (row.rssBytes ?? NaN), 0));
+        if (processes.some(row => row.rawCpuPercent != null || row.delayedMs != null)) {
+            keep('timing', processes.reduce((sum, row) => sum + (row.rawCpuPercent ?? 0), 0));
+        }
+    }
+    return { record, read: (cutoff: number) => peaks.filter(p => p.peak.at >= cutoff).sort((a,b) => b.peak.at - a.peak.at) };
+}
+
 export function createDashboardMonitor(getProcesses: () => MonitorProcess[], getPlannerWorkers = () => 0,
     onSample?: (sample: MonitorSample) => void) {
     let scheduling = hostScheduling();
@@ -285,6 +363,7 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
     let timer: ReturnType<typeof setTimeout> | undefined;
     let previous = new Map<string, ProcessBaseline>();
     const samples: MonitorSample[] = [];
+    const spikes = createSpikeRecorder();
     let current: MonitorReading[] = [];
 
     async function sample() {
@@ -296,7 +375,7 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
         try {
             const units = await (unitsPromise ??= procUnits());
             const children = uniqueMonitorProcesses(getProcesses());
-            const sampleProcess = (child: MonitorProcess, stat: ProcStat | null): MonitorReading => {
+            const sampleProcess = (child: MonitorProcess, stat: TimedStat | null): MonitorReading => {
                 const unavailable = { ...child, rssBytes: null, cpuPercent: null };
                 if (!units) return unavailable;
                 const key = JSON.stringify([child.pid, child.startedAt]);
@@ -314,13 +393,14 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
                     // and the short interval between spawn and recording it.
                     if (Math.abs(Date.parse(child.startedAt) - bornAt) > 3000) return unavailable;
                 }
-                const elapsed = baseline ? monotonicAt - baseline.monotonicAt : 0;
+                const elapsed = baseline ? stat.measuredAt - baseline.monotonicAt : 0;
                 const delta = baseline?.cpuTicks == null ? -1 : stat.cpuTicks - baseline.cpuTicks;
-                next.set(key, { startTicks: stat.startTicks, cpuTicks: stat.cpuTicks, monotonicAt });
+                next.set(key, { startTicks: stat.startTicks, cpuTicks: stat.latency > 50 ? null : stat.cpuTicks, monotonicAt: stat.measuredAt });
                 return {
                     ...child,
                     rssBytes: stat.rssPages * units.pageBytes,
-                    cpuPercent: elapsed > 0 && delta >= 0 ? delta * 100_000 / (units.clockTicks * elapsed) : null,
+                    cpuPercent: elapsed > 0 && delta >= 0 && stat.latency <= 50 ? delta * 100_000 / (units.clockTicks * elapsed) : null,
+                    ...(stat.latency > 50 && { delayedMs: stat.latency }),
                 };
             };
             const seen = new Set(children.map(process => process.pid));
@@ -345,8 +425,9 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
             const processes = rows.flat();
             if (!running || thisGeneration !== generation) return;
             previous = next;
-            // Keep per-worker metadata on the current view only. These heaps
-            // are part of process RSS, never additional process readings.
+            validateCpu(processes, units?.cores ?? 0);
+            spikes.record({ at, processes, host });
+            // Worker heaps are included in RSS. Omit profiles from ordinary history.
             current = processes;
             samples.push({ at, processes: processes.map(({ workers, ...reading }) => reading), host });
             onSample?.(samples.at(-1)!);
@@ -376,12 +457,13 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
         previous = new Map();
     }
 
-    function read(windowSeconds = 60): MonitorSnapshot {
+    function read(windowSeconds = 60, includeSpikes = false): MonitorSnapshot {
         const latest = samples.at(-1);
         const windowMs = Number.isFinite(windowSeconds) ? Math.min(RETENTION_MS, windowSeconds * 1000) : 60_000;
         const cutoff = Date.now() - windowMs;
         const history = windowMs > 0 ? samples.filter(point => point.at >= cutoff) : [];
         return {
+            ...(includeSpikes && { spikes: spikes.read(cutoff) }),
             sampledAt: latest?.at ?? null,
             sampleIntervalMs: SAMPLE_INTERVAL_MS,
             processes: current,

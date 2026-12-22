@@ -53,7 +53,7 @@ function reportHeap() {
 setTimeout(reportHeap, 2_000).unref();
 setTimeout(() => {
     reportHeap();
-    setInterval(reportHeap, 10_000).unref();
+    setInterval(reportHeap, 5_000).unref();
 }, 5_000 + Number(process.env.RS_HEAP_SAMPLE_OFFSET ?? 0)).unref();
 
 async function run() {

@@ -493,6 +493,14 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
       </div>
     </section>
   </div>
+  <details id="monitor-peaks">
+    <summary>CPU and memory peaks</summary>
+    <p>Highest readings over the last hour, grouped in 10-second intervals. Worker CPU covers the reporting interval around each peak. Heap changes compare nearby reports.</p>
+    <button type="button" id="monitor-peaks-load">Refresh peaks</button>
+    <select id="monitor-peak" aria-label="Recorded peak" hidden></select>
+    <p id="monitor-peak-status" role="status"></p>
+    <div id="monitor-peak-detail"></div>
+  </details>
   <details id="monitor-workers" hidden>
     <summary id="monitor-streams">Worker details</summary>
     <p>JavaScript heap is included in process memory. A dash means no reading is available.</p>

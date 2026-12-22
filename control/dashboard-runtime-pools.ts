@@ -12,6 +12,8 @@ function readProfile(value: unknown): MonitorWorker['profile'] {
     const cpuPercent = number(v.cpuPercent), ticks = number(v.ticks), intervalMs = number(v.intervalMs);
     if (cpuPercent == null || ticks == null || !intervalMs) return;
     return { cpuPercent, ticks, intervalMs, cpuMsPerTick: number(v.cpuMsPerTick),
+        sampledAt: Date.now(), packets: number(v.packets), readAttempts: number(v.readAttempts), skippedReads: number(v.skippedReads),
+        stateCpuMs: number(v.stateCpuMs), peakStateMs: number(v.peakStateMs), peakStateTick: number(v.peakStateTick),
         operations: number(v.operations), operation: label(v.operation), operationCpuMs: number(v.operationCpuMs),
         activity: label(v.activity), heapMode: v.heapMode === 'small' || v.heapMode === 'default' ? v.heapMode : undefined };
 }

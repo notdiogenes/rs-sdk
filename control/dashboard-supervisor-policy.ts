@@ -152,9 +152,9 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
         isPlanEditConflict: error => error instanceof Error && error.name === 'PlanEditConflict',
         snapshot: (after, fresh) => call('snapshot', after, fresh),
         monitor: {
-            async read(seconds) {
+            async read(seconds, includeSpikes) {
                 const [reading, runtime, state, cache] = await Promise.all([
-                    call('monitor', seconds),
+                    call('monitor', seconds, includeSpikes),
                     readMonitorFilesystem('/run/rs-sdk-fleet-runtime'),
                     stateDir ? readMonitorFilesystem(stateDir) : null,
                     stateDir ? readMonitorFilesystem(taskSnapshotCache(stateDir)) : null,

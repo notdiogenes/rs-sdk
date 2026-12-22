@@ -10,7 +10,8 @@ import type { ActionResult } from '#/bot/ActionExecutor.js';
 import type { FleetBankFrame, FleetTransportFrame } from '../../../../sdk/fleet-telemetry';
 import type { SessionEndReason } from './session.js';
 
-export type NativeProfile = { type: 'lite-profile'; ticks: number; intervalMs: number; cpuPercent: number; cpuMsPerTick: number };
+export type NativeProfile = { type: 'lite-profile'; ticks: number; intervalMs: number; cpuPercent: number; cpuMsPerTick: number;
+    packets?: number; readAttempts?: number; skippedReads?: number; stateCpuMs?: number; peakStateMs?: number; peakStateTick?: number; };
 type NativeEvent =
     | ({ event: 'profile'; account: string } & Omit<NativeProfile, 'type'>)
     | { event: 'tick'; account: string; state: BotWorldState; filterChat?: number[] }

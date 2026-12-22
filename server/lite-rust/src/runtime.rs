@@ -87,7 +87,11 @@ impl Output {
 
 // Missing retained fields on incremental projections mean "retain". Omission of
 // any other field still means deletion. Keep the command snapshot complete.
-const RETAINED: [&str; 10] = [
+const RETAINED: [&str; 14] = [
+    "shop",
+    "trade",
+    "combatStyle",
+    "prayers",
     "bank",
     "gameMessages",
     "combatEvents",
@@ -317,6 +321,38 @@ impl Login {
         })
     }
 }
+// Per-account CPU, excluding time spent blocked in poll or on the writer.
+#[cfg(target_os = "linux")]
+fn thread_ns() -> Option<u64> {
+    let mut t = libc::timespec {
+        tv_sec: 0,
+        tv_nsec: 0,
+    };
+    // SAFETY: t is a writable timespec and lives across this call.
+    if unsafe { libc::clock_gettime(libc::CLOCK_THREAD_CPUTIME_ID, &mut t) } != 0 {
+        return None;
+    }
+    Some(t.tv_sec as u64 * 1_000_000_000 + t.tv_nsec as u64)
+}
+#[cfg(not(target_os = "linux"))]
+fn thread_ns() -> Option<u64> {
+    None
+}
+
+#[derive(Default)]
+struct Work {
+    packets: u64,
+    skipped: u64,
+    reads: u64,
+    state_ns: u64,
+    max_state_ns: u64,
+    max_state_tick: u32,
+}
+
+fn check_input(poll_result: i32, socket_events: i16) -> bool {
+    poll_result < 0 || socket_events != 0
+}
+
 struct Session {
     account: String,
     username: String,
@@ -328,6 +364,7 @@ struct Session {
     socket: GameSocket,
     pending: actions::ActionState,
     count_request: Option<(i32, Instant, Value, Reply)>,
+    work: Work,
     cpu_sample: Option<(Instant, u64, u32)>,
     last_state: Option<Value>,
     bank_synced: bool,
@@ -349,6 +386,7 @@ impl End {
 impl Session {
     fn pump(&mut self) -> std::result::Result<bool, End> {
         for _ in 0..64 {
+            self.work.reads += 1;
             let Some(batch) = self
                 .socket
                 .try_read_batch()
@@ -357,6 +395,7 @@ impl Session {
                 return Ok(false);
             };
             self.last_packet = Instant::now();
+            self.work.packets += batch.len() as u64;
             for (op, body) in batch {
                 if op == 121 {
                     return Err(End::new("logged-out", "game server logged out the account"));
@@ -414,14 +453,23 @@ impl Session {
                 if op == 188 {
                     self.character.ticks = self.character.ticks.saturating_add(1);
                     let tick = self.character.ticks;
+                    let begin = thread_ns();
                     let mut state = sdk_state::collect(
                         &mut self.character,
                         &mut self.scene,
                         &self.assets.catalog,
                         &self.username,
                         tick,
-                        self.last_state.is_some(),
+                        self.last_state.as_mut(),
                     );
+                    if let (Some(a), Some(b)) = (begin, thread_ns()) {
+                        let cost = b.saturating_sub(a);
+                        self.work.state_ns += cost;
+                        if cost > self.work.max_state_ns {
+                            self.work.max_state_ns = cost;
+                            self.work.max_state_tick = tick;
+                        }
+                    }
                     self.out.tick(
                         &self.account,
                         self.generation,
@@ -433,11 +481,9 @@ impl Session {
                         restore_arrays(&mut state, previous);
                     }
                     self.last_state = Some(state);
-                    if tick == 1 || tick % 25 == 0 {
-                        if let Some(ns) = std::fs::read_to_string("/proc/thread-self/schedstat")
-                            .ok()
-                            .and_then(|s| s.split_whitespace().next()?.parse::<u64>().ok())
-                        {
+                    if tick == 1 || tick % 5 == 0 {
+                        if let Some(ns) = thread_ns() {
+                            let work = std::mem::take(&mut self.work);
                             let now = Instant::now();
                             if let Some((start, previous, first)) =
                                 self.cpu_sample.replace((now, ns, tick))
@@ -447,7 +493,10 @@ impl Session {
                                 let ticks = tick.saturating_sub(first);
                                 if elapsed > 0. && ticks > 0 {
                                     self.out.event(&self.account,self.generation,"profile",
-                                        json!({"ticks":ticks,"intervalMs":elapsed,"cpuPercent":100.*used/elapsed,"cpuMsPerTick":used/ticks as f64}));
+                                        json!({"ticks":ticks,"intervalMs":elapsed,"cpuPercent":100.*used/elapsed,"cpuMsPerTick":used/ticks as f64,
+                                            "packets":work.packets,"readAttempts":work.reads,"skippedReads":work.skipped,
+                                            "stateCpuMs":work.state_ns as f64/1e6,"peakStateMs":work.max_state_ns as f64/1e6,
+                                            "peakStateTick":work.max_state_tick}));
                                 }
                             }
                         }
@@ -531,9 +580,11 @@ impl Session {
         let mut cycle = Instant::now() + Duration::from_millis(20);
         let mut transport_sample = Instant::now();
         let mut was_quiet = false;
+        // Drain bytes buffered at login. A timer-only wake has no new input.
+        let mut readable = true;
         loop {
             cancel.check().map_err(|e| End::new("stopped", e))?;
-            let busy = self.pump()?;
+            let busy = readable && self.pump()?;
             self.resume_count_prompt()
                 .map_err(|e| End::new("disconnected", e))?;
             let now = Instant::now();
@@ -578,6 +629,8 @@ impl Session {
                 .flush()
                 .map_err(|e| End::new("disconnected", e))?;
             if busy {
+                // The batch limit may leave decoded input inside tungstenite.
+                readable = true;
                 continue;
             }
             let mut fds = [
@@ -609,6 +662,11 @@ impl Session {
                 if e.kind() != io::ErrorKind::Interrupted {
                     return Err(End::new("error", e.to_string()));
                 }
+            }
+            // Handle errors, hangups and TLS write readiness as well as input.
+            readable = check_input(count, fds[1].revents);
+            if !readable {
+                self.work.skipped += 1;
             }
             if fds[0].revents != 0 {
                 let _ = wake.recv(&mut [0; 1]);
@@ -742,6 +800,7 @@ impl Pool {
                         pending,
                         count_request: None,
                         bank_synced: false,
+                        work: Work::default(),
                         cpu_sample: None,
                         last_state: None,
                         last_packet: Instant::now(),
@@ -885,6 +944,16 @@ pub fn run() -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn timer_and_command_wakes_do_not_require_a_socket_read() {
+        assert!(!check_input(0, 0));
+        assert!(!check_input(1, 0));
+        assert!(check_input(-1, 0));
+        for flag in [libc::POLLIN, libc::POLLHUP, libc::POLLERR, libc::POLLOUT] {
+            assert!(check_input(1, flag));
+        }
+    }
+
     #[test]
     fn full_and_delta_frames_restore_exact_fields() {
         let before =

@@ -806,7 +806,7 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
                 return Response.json({ error: 'Use a window of 30, 300, or 3600 seconds.' }, { status: 400, headers });
             }
             const seconds = Number(requestedWindow);
-            const reading = await monitor.read(seconds);
+            const reading = await monitor.read(seconds, searchParams.get('traces') === '1');
             const end = reading.sampledAt ?? Date.now();
             const events = (await Promise.all(managedWorkers().map(worker => worker.monitorTimeline(end - seconds * 1000)))).flat()
                 .filter(event => event.at <= end)

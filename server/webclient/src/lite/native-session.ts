@@ -59,8 +59,10 @@ export async function startNativeSession(
         if (event.event === 'end') finish(closing ? { reason: 'stopped' }
             : { reason: event.reason, ...(typeof event.detail === 'string' && { detail: event.detail }) });
         else if (event.event === 'profile') {
-            const { ticks, intervalMs, cpuPercent, cpuMsPerTick } = event;
-            opts.onProfile?.({ type: 'lite-profile', ticks, intervalMs, cpuPercent, cpuMsPerTick });
+            const { ticks, intervalMs, cpuPercent, cpuMsPerTick,
+                packets, readAttempts, skippedReads, stateCpuMs, peakStateMs, peakStateTick } = event;
+            opts.onProfile?.({ type: 'lite-profile', ticks, intervalMs, cpuPercent, cpuMsPerTick,
+                packets, readAttempts, skippedReads, stateCpuMs, peakStateMs, peakStateTick });
         } else if (event.event === 'transport') {
             const { packetAgeMs, binaryAgeMs, pongAgeMs } = event;
             opts.onTransport?.({ type: 'fleet-transport', at: Date.now(), probe: account, packetAgeMs, binaryAgeMs, pongAgeMs });

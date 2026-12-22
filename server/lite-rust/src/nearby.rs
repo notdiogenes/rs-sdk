@@ -5,7 +5,7 @@ use super::{cell, inside, Scene, SIZE};
 use crate::catalog::Catalog;
 use crate::state::{appearance_identity, Character};
 use serde_json::{json, Value};
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 
 type Tile = (i32, i32);
 type Footprint = (i32, i32, i32, i32, i32);
@@ -177,6 +177,37 @@ impl EntityKey {
             },
         }
     }
+}
+
+// Reuse the previous snapshot's owned JSON, without a second per-session
+// copy. Only take the array when replacing it. TickFrame then publishes
+// the complete, newly sorted field, even if the only change was removal.
+fn reusable_rows(
+    previous: Option<&mut Value>,
+    field: &str,
+    old: &[EntityKey],
+    new: &[EntityKey],
+) -> HashMap<u16, Value> {
+    let Some(Value::Array(rows)) = previous.and_then(|p| p.get_mut(field)).map(Value::take) else {
+        return HashMap::new();
+    };
+    if new.is_empty() {
+        return HashMap::new();
+    }
+    let by_slot: HashMap<_, _> = old.iter().map(|key| (key.slot, key)).collect();
+    let mut result: HashMap<_, _> = rows
+        .into_iter()
+        .filter_map(|v| {
+            let slot = u16::try_from(v.get("index")?.as_u64()?).ok()?;
+            Some((slot, v))
+        })
+        .collect();
+    for key in new {
+        if by_slot.get(&key.slot).copied() != Some(key) {
+            result.remove(&key.slot);
+        }
+    }
+    result
 }
 
 // Reachability from A is identical to reachability from B if A can reach B
@@ -361,11 +392,16 @@ impl Scene {
         &self,
         catalog: &Catalog,
         character: &Character,
+        mut retained: HashMap<u16, Value>,
         reach: Option<&Reach>,
     ) -> Vec<Value> {
         let mut result = Vec::with_capacity(self.npc_order.len());
         let (px, pz) = (self.local_x * 128 + 64, self.local_z * 128 + 64);
         for slot in &self.npc_order {
+            if let Some(row) = retained.remove(slot) {
+                result.push(row);
+                continue;
+            }
             let Some(entity) = self.npcs.get(slot) else {
                 continue;
             };
@@ -403,10 +439,19 @@ impl Scene {
         result
     }
 
-    fn collect_players(&self, catalog: &Catalog, reach: Option<&Reach>) -> Vec<Value> {
+    fn collect_players(
+        &self,
+        catalog: &Catalog,
+        mut retained: HashMap<u16, Value>,
+        reach: Option<&Reach>,
+    ) -> Vec<Value> {
         let (px, pz) = (self.base_x + self.local_x, self.base_z + self.local_z);
         let mut result = Vec::with_capacity(self.player_order.len());
         for slot in &self.player_order {
+            if let Some(row) = retained.remove(slot) {
+                result.push(row);
+                continue;
+            }
             let Some(player) = self.players.get(slot) else {
                 continue;
             };
@@ -609,12 +654,12 @@ impl Scene {
     pub(crate) fn nearby(
         &mut self,
         catalog: &Catalog,
-        incremental: bool,
+        mut previous: Option<&mut Value>,
         character: &Character,
     ) -> Value {
         self.refresh_for_scan();
         self.refresh_locations(catalog, DEFAULT_RADIUS);
-        let reuse = incremental && self.nearby_cache.published;
+        let reuse = previous.is_some() && self.nearby_cache.published;
         self.nearby_cache.published = true;
         let npcs: Vec<_> = self
             .npc_order
@@ -636,13 +681,37 @@ impl Scene {
             .collect();
         let mut out = Value::Object(Default::default());
         if !reuse || npcs != self.nearby_cache.npc_keys {
-            out["nearbyNpcs"] =
-                Value::Array(self.collect_npcs(catalog, character, self.reach().as_ref()));
+            let retained = if reuse {
+                reusable_rows(
+                    previous.as_deref_mut(),
+                    "nearbyNpcs",
+                    &self.nearby_cache.npc_keys,
+                    &npcs,
+                )
+            } else {
+                HashMap::new()
+            };
+            out["nearbyNpcs"] = Value::Array(self.collect_npcs(
+                catalog,
+                character,
+                retained,
+                self.reach().as_ref(),
+            ));
             self.nearby_cache.npc_keys = npcs;
         }
         if !reuse || players != self.nearby_cache.player_keys {
+            let retained = if reuse {
+                reusable_rows(
+                    previous.as_deref_mut(),
+                    "nearbyPlayers",
+                    &self.nearby_cache.player_keys,
+                    &players,
+                )
+            } else {
+                HashMap::new()
+            };
             out["nearbyPlayers"] =
-                Value::Array(self.collect_players(catalog, self.reach().as_ref()));
+                Value::Array(self.collect_players(catalog, retained, self.reach().as_ref()));
             self.nearby_cache.player_keys = players;
         }
         if !reuse || self.nearby_cache.ground_dirty {
@@ -687,6 +756,28 @@ mod tests {
         flags[index(41, 40)] = COLLISION;
         scan.fill(&flags, (40, 40));
         assert!(!can_reuse(&flags, &scan.visited, (40, 40), (41, 40)));
+    }
+
+    #[test]
+    fn move_only_unchanged_rows_by_slot_even_when_sorted_order_changes() {
+        let entity = super::super::Entity::default();
+        let k = |slot| EntityKey::new(slot, &entity, 1, None);
+        let mut changed = k(1);
+        changed.x += 1;
+        let mut prior = json!({"nearbyNpcs":[{"index":3},{"index":2},{"index":1}]});
+        let mut rows = reusable_rows(
+            Some(&mut prior),
+            "nearbyNpcs",
+            &[k(1), k(2), k(3)],
+            &[k(2), changed, k(4)],
+        );
+        assert_eq!(rows.remove(&2), Some(json!({"index":2})));
+        assert!(rows.get(&1).is_none());
+        assert!(rows.get(&4).is_none());
+        // A previously visible slot may now be absent or filtered out.
+        assert!(prior["nearbyNpcs"].is_null());
+        let mut prior = json!({"nearbyPlayers":[{"index":1}]});
+        assert!(reusable_rows(Some(&mut prior), "nearbyPlayers", &[k(1)], &[]).is_empty());
     }
 
     #[test]

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { mkdir, mkdtemp, rm, statfs } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createDashboardMonitor, downsampleMonitorHistory, summarizeMonitorHistory, parseMonitorHost, parseProcStat, readMonitorFilesystem, type MonitorProcess, type MonitorSnapshot } from './dashboard-monitor';
+import { createSpikeRecorder, validateCpu, createDashboardMonitor, downsampleMonitorHistory, summarizeMonitorHistory, parseMonitorHost, parseProcStat, readMonitorFilesystem, type MonitorProcess, type MonitorSnapshot } from './dashboard-monitor';
 import { createSupervisorHandler } from './dashboard-supervisor-policy';
 import { taskSnapshotCache } from './dashboard-revisions';
 import type { RuntimeCall } from './dashboard-runtime-transport';
@@ -199,4 +199,38 @@ test('raw monitor distributions exclude incomplete totals and separate reused PI
     expect(summary.fleet.rssBytes).toEqual({ count: 1000, mean: 110, p50: 110, p95: 110, max: 110 });
     expect(summary.processes.map(row => row.cpuPercent?.count)).toEqual([499, 1001, 501]);
     expect(summarizeMonitorHistory([]).fleet.cpuPercent).toBeNull();
+});
+
+test('out-of-range fleet totals retain raw CPU without changing RSS or capping real peaks', () => {
+    const rows = [110, 90].map((cpuPercent, pid) => ({
+        kind: 'task' as const, pid, startedAt: 'now', bot: 'Scout', rssBytes: 50, cpuPercent,
+    }));
+    validateCpu(rows, 2);
+    expect(rows[0]?.cpuPercent).toBe(110);
+    rows[0]!.cpuPercent++;
+    validateCpu(rows, 2);
+    expect(rows[0]).toMatchObject({ rawCpuPercent: 111, cpuPercent: null, rssBytes: 50 });
+    expect(summarizeMonitorHistory([{ at: 5, processes: rows }]).fleet.cpuPercent).toBeNull();
+});
+
+test('retain bounded peaks with matching worker intervals, reject another PID lifetime and expire', () => {
+    const recorder = createSpikeRecorder();
+    const add = (at: number, cpuPercent: number, startedAt = 'original') => recorder.record({ at, processes: [{
+        kind: 'task', pid: 1, startedAt, bot: 'Scout', rssBytes: 2, cpuPercent,
+        workers: [{ bot: 'Scout', profile: { sampledAt: at, intervalMs: 3000, ticks: 1, cpuPercent } }],
+    }] });
+    add(5000, 3);
+    add(10100, 99);
+    add(10800, 4, 'replacement');
+    add(11000, 5);
+    add(16000, 3);
+    const cpu = recorder.read(0).find(p => p.metric === 'cpu')!;
+    expect(cpu.peak.at).toBe(10100);
+    expect(cpu.covering.processes[0]?.workers?.[0]?.profile?.sampledAt).toBe(11000);
+    expect(cpu.before?.at).toBe(5000);
+    expect(cpu.after?.at).toBe(16000);
+    for (let i = 2; i < 50; i++) add(i * 10000, i);
+    expect(recorder.read(0).length).toBeLessThanOrEqual(10);
+    add(5000000, 1);
+    expect(recorder.read(0).length).toBe(2);
 });

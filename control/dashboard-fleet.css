@@ -104,7 +104,12 @@ dialog{border:1px solid var(--line);border-radius:11px;padding:0;background:var(
 .monitor-summary .metric strong{font-variant-numeric:tabular-nums;font-size:clamp(19px,3vw,29px)}
 .monitor-bots{border-top:2px solid var(--green)}.monitor-shared{border-top:2px solid var(--blue)}
 .monitor-rollup,#monitor-workers p{margin:0 0 12px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
-#monitor-workers{margin-top:12px}
+#monitor-peaks,#monitor-workers{margin-top:12px}
+#monitor-peaks summary{cursor:pointer;color:var(--gold)}
+#monitor-peaks p{font-size:13px;color:var(--muted);margin:8px 0}
+#monitor-peaks select{max-width:100%;margin-block:6px}
+#monitor-peak-detail td{white-space:normal;overflow-wrap:anywhere}
+#monitor-peak-detail table{min-width:520px}
 #monitor-workers summary{cursor:pointer;color:var(--gold);overflow-wrap:anywhere}
 #monitor-workers p{margin-top:8px}
 #monitor-workers table{min-width:470px}

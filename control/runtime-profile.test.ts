@@ -26,7 +26,10 @@ test('standard heap trials require available memory and stay bounded', () => {
     expect(useSmallHeap(undefined, 0, 512 * 1024 ** 2)).toBe(true);
     expect(useSmallHeap('small', 0, ample)).toBe(true);
     expect(useSmallHeap(undefined, 2, ample)).toBe(true);
-    expect(useSmallHeap(undefined, 1, ample)).toBe(false);
+    expect(useSmallHeap(undefined, 1, ample)).toBe(true);
+    expect(useSmallHeap('paired', 1, ample)).toBe(false);
+    expect(useSmallHeap('paired', 2, ample)).toBe(true);
+    expect(useSmallHeap('paired', 0, 0)).toBe(true);
 });
 
 test('high aggregate CPU defers maintenance independently of the planner', () => {

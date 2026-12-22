@@ -3149,6 +3149,79 @@ import { createLocationResolver } from '../sdk/location-resolver';
         return processes.reduce((sum, process) => sum + process[property], 0);
     }
 
+    const peaks = monitorField('peaks');
+    const peakSelect = monitorField('peak');
+    let peakRequest;
+    let recorded = [];
+    function renderPeak() {
+        const item = recorded[peakSelect.selectedIndex];
+        const detail = monitorField('peak-detail');
+        detail.replaceChildren();
+        if (!item) return;
+        const { peak, before, after } = item;
+        const bots = new Map();
+        for (const process of peak.processes) {
+            for (const worker of process.workers ?? []) {
+                const row = bots.get(worker.bot) ?? {};
+                bots.set(worker.bot, row);
+                const find = sample => sample?.processes.find(p => p.pid === process.pid && p.startedAt === process.startedAt)
+                    ?.workers?.find(w => w.bot === worker.bot);
+                const next = find(item.covering);
+                const profile = [next, worker].find(w => w?.profile && w.profile.sampledAt >= peak.at &&
+                    w.profile.sampledAt - w.profile.intervalMs <= peak.at)?.profile;
+                const ms = n => Number.isFinite(n) ? n.toFixed(2) + ' ms' : '—';
+                const cost = profile ? monitorCpu(profile.cpuPercent) + ' · ' + ms(profile.cpuMsPerTick) + '/tick' : '—';
+                if (process.kind === 'task') {
+                    const prev = find(before)?.heapBytes, end = find(after)?.heapBytes;
+                    row.heap = Number.isFinite(prev) && Number.isFinite(end)
+                        ? (end > prev ? '+' : '') + ((end - prev) / 1048576).toFixed(1) + ' MiB' : '—';
+                    row.task = [profile?.activity, cost, profile?.operation && profile.operation + ' ' + ms(profile.operationCpuMs)]
+                        .filter(Boolean).join(' · ');
+                } else {
+                    row.client = cost;
+                    if (Number.isFinite(profile?.peakStateMs)) {
+                        row.client += ' · state ' + ms(profile.stateCpuMs) + ' · peak ' + ms(profile.peakStateMs) +
+                            ' at tick ' + profile.peakStateTick + ' · ' + profile.packets + ' packets · ' + profile.skippedReads + ' reads avoided';
+                    }
+                }
+            }
+        }
+        const processes = peak.processes.map(p => (p.groupName || p.bot || p.kind) + ' PID ' + p.pid + ' · ' +
+            monitorCpu(p.cpuPercent) + ' · ' + monitorRss(p.rssBytes) +
+            (p.delayedMs ? ' · read delayed ' + Math.round(p.delayedMs) + ' ms' : '')).join(' / ');
+        const rows = [...bots].map(([name, row]) => '<tr><td>' + escape(name) + '</td><td>' + escape(row.client ?? '—') +
+            '</td><td>' + escape(row.task ?? '—') + '</td><td>' + escape(row.heap ?? '—') + '</td></tr>');
+        detail.innerHTML = '<p>' + escape(processes) + '</p>' + (rows.length ?
+            '<div class="monitor-table"><table><thead><tr><th>Bot</th><th>Lite</th><th>SDK · highest CPU operation</th><th>Heap change</th></tr></thead><tbody>' +
+            rows.join('') + '</tbody></table></div>' : '');
+    }
+
+    async function loadPeaks() {
+        peakRequest?.abort();
+        const controller = peakRequest = new AbortController();
+        const status = monitorField('peak-status');
+        setText(status, 'Loading peaks…');
+        try {
+            const result = await request('/bots/activity?view=monitor&window=3600&traces=1', undefined, controller.signal);
+            if (controller.signal.aborted) return;
+            recorded = result.spikes ?? [];
+            peakSelect.replaceChildren(...recorded.map(item => {
+                const label = item.metric === 'cpu' ? 'CPU ' + monitorCpu(item.value)
+                    : item.metric === 'rss' ? 'Memory ' + monitorRss(item.value)
+                    : item.value ? 'Excluded CPU ' + monitorCpu(item.value) : 'Delayed reading';
+                return new Option(new Date(item.peak.at).toLocaleTimeString() + ' · ' + label);
+            }));
+            setHidden(peakSelect, !recorded.length);
+            setText(status, recorded.length ? 'A dash indicates a missing report. Refresh to include later reports.' : 'Waiting for samples…');
+            renderPeak();
+        } catch {
+            if (!controller.signal.aborted) setText(status, 'Could not load peaks. Try refreshing.');
+        }
+    }
+    peaks?.addEventListener('toggle', () => { if (peaks.open) void loadPeaks(); });
+    monitorField('peaks-load')?.addEventListener('click', loadPeaks);
+    peakSelect?.addEventListener('change', renderPeak);
+
     function renderMonitorWorkers(processes) {
         const details = monitorField('workers');
         if (!details) return;
@@ -3179,7 +3252,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const p = worker?.profile;
             if (!Number.isFinite(p?.cpuPercent)) return '';
             const operation = p.operation && Number.isFinite(p.operationCpuMs)
-                ? ' · Last operation ' + p.operation + ' (' + p.operationCpuMs.toFixed(2) + ' ms of thread CPU during operation)' : '';
+                ? ' · Highest CPU operation completed in interval ' + p.operation + ' (' + p.operationCpuMs.toFixed(2) + ' ms of thread CPU during operation)' : '';
             const details = [p.activity, p.ticks + ' ticks in ' + (p.intervalMs / 1000).toFixed(1) + ' s',
                 p.operations == null ? '' : p.operations + ' operations'].filter(Boolean).join(' · ');
             return '<br><small title="' + escape(details + operation) + '">' +
@@ -3578,6 +3651,13 @@ import { createLocationResolver } from '../sdk/location-resolver';
     monitorDialog.addEventListener('close', () => {
         clearTimeout(monitorTimer);
         clearTimeout(monitorCopyTimer);
+        peakRequest?.abort();
+        if (peaks) {
+            peaks.open = false;
+            recorded = [];
+            peakSelect.replaceChildren();
+            renderPeak();
+        }
         monitorRequest?.abort();
         monitorRequest = undefined;
         monitorData = undefined;

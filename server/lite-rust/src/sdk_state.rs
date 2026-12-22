@@ -12,6 +12,10 @@ use std::hash::{Hash, Hasher};
 #[derive(Default)]
 pub(crate) struct Publication {
     ui_snapshot: Option<(UiKey, serde_json::Map<String, Value>)>,
+    trade_key: Option<(i32, u64, u64)>,
+    shop_key: Option<(i32, u64, u64, [i32; 3])>,
+    combat_key: Option<(i32, i32, Option<u16>)>,
+    prayer_key: Option<(u8, u8, [bool; 15])>,
     revision: u32,
     last_tick: Option<u32>,
     flag_count: u32,
@@ -367,12 +371,13 @@ pub fn collect(
     cat: &Catalog,
     username: &str,
     tick: u32,
-    incremental: bool,
+    previous: Option<&mut Value>,
 ) -> Value {
+    let incremental = previous.is_some();
     s.publication.revision += 1;
     let rev = s.publication.revision;
     let mut out = c.project_character(s, cat, tick, rev, incremental);
-    let Value::Object(surrounding) = s.nearby(cat, incremental, c) else {
+    let Value::Object(surrounding) = s.nearby(cat, previous, c) else {
         unreachable!()
     };
     let fields = out
@@ -387,15 +392,44 @@ pub fn collect(
     out["modalOpen"] = json!(c.ui.main != -1);
     out["modalInterface"] = json!(c.ui.main);
     out["menuActions"] = json!([]);
-    out["shop"] = shop(c, cat);
-    out["trade"] = trade(c, cat);
-    out["combatStyle"] = combat_style(c, cat);
+    // Closed windows have constant payloads. Open windows also depend on
+    // component overrides and both sides of each inventory exchange.
+    let p = &mut s.publication;
+    let shop_key = if c.ui.main == 3824 {
+        (
+            c.ui.main,
+            c.ui.component_revision,
+            c.offer_revision,
+            [var(c, 127), var(c, 128), var(c, 129)],
+        )
+    } else {
+        (-1, 0, 0, [0; 3])
+    };
+    if p.shop_key.replace(shop_key) != Some(shop_key) || !incremental {
+        out["shop"] = shop(c, cat);
+    }
+    let trade_key = if matches!(c.ui.main, 3323 | 3443) {
+        (c.ui.main, c.ui.component_revision, c.offer_revision)
+    } else {
+        (-1, 0, 0)
+    };
+    if p.trade_key.replace(trade_key) != Some(trade_key) || !incremental {
+        out["trade"] = trade(c, cat);
+    }
+    let style = (c.ui.icons[0], var(c, 43), c.inventory_id(1688, 3));
+    if p.combat_key.replace(style) != Some(style) || !incremental {
+        out["combatStyle"] = combat_style(c, cat);
+    }
     let (_, prayer_max, prayer) = c.skill(5);
     let mut active = [false; 15];
     for (i, [_, id]) in cat.prayers.iter().take(15).enumerate() {
         active[i] = var(c, *id) == 1;
     }
-    out["prayers"] = json!({"prayerPoints":prayer,"prayerLevel":prayer_max,"activePrayers":active});
+    let prayers = (prayer, prayer_max, active);
+    if p.prayer_key.replace(prayers) != Some(prayers) || !incremental {
+        out["prayers"] =
+            json!({"prayerPoints":prayer,"prayerLevel":prayer_max,"activePrayers":active});
+    }
     out["isSkulled"] = json!(var(c, 78) > 0);
     out["autoRetaliateEnabled"] = json!(var(c, 172) == 0);
     out["specialEnergy"] = json!(var(c, 300).div_euclid(10));

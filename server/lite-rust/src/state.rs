@@ -124,6 +124,7 @@ pub struct Character {
     pub varps: BTreeMap<u16, i32>,
     stats: [Skill; 25],
     skills_changed: bool,
+    pub(crate) offer_revision: u64,
     inventory_changed: bool,
     equipment_changed: bool,
     inventories: BTreeMap<u16, BTreeMap<u16, Slot>>,
@@ -209,6 +210,7 @@ impl Character {
             varps: BTreeMap::new(),
             stats: [Skill::default(); 25],
             skills_changed: true,
+            offer_revision: 0,
             inventory_changed: true,
             equipment_changed: true,
             inventories: BTreeMap::new(),
@@ -231,6 +233,7 @@ impl Character {
                 3214 => self.inventory_changed = true,
                 1688 => self.equipment_changed = true,
                 5382 => self.telemetry.bank_key = None,
+                3415 | 3416 | 3542 | 3538 | 3532 | 3539 | 3900 | 3823 => self.offer_revision += 1,
                 _ => {}
             }
         }
@@ -434,4 +437,47 @@ impl Character {
         let s = self.stats[id];
         (s.xp, s.base, s.effective)
     }
+}
+
+#[test]
+fn incremental_style_prayer_trade_and_shop_follow_their_inputs() {
+    let mut c = Character::new(Arc::new(InterfaceDefs(vec![5; 4000])));
+    let mut scene = crate::world::Scene::new(Arc::default(), Arc::default());
+    let cat = crate::catalog::Catalog::default();
+    let mut frame = |c: &mut Character, t, prev: Option<&mut Value>| {
+        crate::sdk_state::collect(c, &mut scene, &cat, "test", t, prev)
+    };
+    let mut full = frame(&mut c, 1, None);
+    let same = frame(&mut c, 2, Some(&mut full));
+    for k in ["trade", "shop", "combatStyle", "prayers"] {
+        assert!(full.get(k).is_some());
+        assert!(same.get(k).is_none());
+    }
+    c.ui.main = 3323;
+    c.varps.insert(43, 1);
+    c.handle(154, &[5, 0, 0, 0, 10, 3]).unwrap();
+    let mut changed = frame(&mut c, 3, Some(&mut full));
+    assert_eq!(changed["trade"]["screen"], "offer");
+    assert_eq!(changed["prayers"]["prayerPoints"], 3);
+    assert_eq!(changed["combatStyle"]["currentStyle"], 1);
+    c.handle(28, &3415u16.to_be_bytes()).unwrap();
+    let mut cleared = frame(&mut c, 4, Some(&mut changed));
+    assert_eq!(cleared["trade"]["myOffer"], json!([]));
+    c.inventories.entry(1688).or_default().insert(
+        3,
+        Slot {
+            obj_plus_one: 2,
+            count: 1,
+        },
+    );
+    c.ui.main = 3824;
+    let mut shop = frame(&mut c, 5, Some(&mut cleared));
+    assert_eq!(shop["combatStyle"]["weaponName"], "Unknown");
+    assert_eq!(shop["trade"]["isOpen"], false);
+    assert_eq!(shop["shop"]["isOpen"], true);
+    c.varps.insert(127, 75);
+    let mut prices = frame(&mut c, 6, Some(&mut shop));
+    assert_eq!(prices["shop"]["shopConfig"]["buyMultiplier"], 75);
+    c.ui.main = -1;
+    assert_eq!(frame(&mut c, 7, Some(&mut prices))["shop"]["isOpen"], false);
 }
