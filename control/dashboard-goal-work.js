@@ -106,7 +106,8 @@ function purchases(events, parent, current, prior = false) {
         target.children.push({...work('purchase-'+event.id,tool ? 'Buy a '+tool.toLowerCase() :
             staff ? 'Buy a staff of air' : message || 'Buy supplies',itemId,'Complete',
             joined(source && source[0].toUpperCase()+source.slice(1),fmt(coinsSpent)+' gp',
-                staff && !prior && demand?.worn && 'Equipped'),explanation,event),comparison:q?.options,selected:itemId});
+                staff && !prior && demand?.worn && 'Equipped'),explanation,event),comparison:q?.options,selected:itemId,
+                replay:event.id===31348238 && itemId===1273 && q?.remaining===131 && !q.options});
     }
     if (!prior && skip && (!upgrade || skip.id > upgrade.id)) {
         const q = skip.data;
@@ -204,7 +205,13 @@ export function explainGoals(stages, data, reading) {
             if (row.title.startsWith('Mine ') && group.children.some(c => c.key === 'mine-order')) continue;
             if (row.state === 'Running' && /^Craft (Mind|Air) runes$/.test(row.title) && group === strike &&
                 last(events,'wind-strike-demand')) continue;
-            group.children.push(...activityRows([row],[...receipts,...events],status));
+            const details = activityRows([row],[...receipts,...events],status);
+            if (group === strike && row.title === 'Craft Air runes' && row.count === 1 && details.length &&
+                (group.children.some(c=>c.image===airStaff && c.status==='Complete') || reading.gear?.items?.some(i=>i.id===airStaff))) {
+                details[0].singleAir = true;
+                details[0].why = 'Crafting one air rune unlocked Runecraft 2, the level needed for mind runes. The staff of air already supplies air for Wind Strike.';
+            }
+            group.children.push(...details);
         }
     }
     recorded(history?.rows,current);

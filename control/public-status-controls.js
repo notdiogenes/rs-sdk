@@ -1,3 +1,5 @@
+import { createRoster } from './dashboard-roster';
+import { progress } from './dashboard-roster-plan';
 import { createGoalDetail } from './dashboard-goal-detail';
 import { explainGoals } from './dashboard-goal-work';
 import { activeAction, sharedPrerequisites, planMilestones, queueChildren } from './dashboard-plan-stages';
@@ -350,6 +352,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     const goalDetail = createGoalDetail({node,planButton,request,labelTime,mobile:deskMobile,openAudit,
         refresh(name) {
+            if (showRoster()) return scheduleRoster();
             if (!signedIn || detailView !== 'plan' || deskSelected !== name) return;
             const card = cards.find(c => c.dataset.name === name && c.classList.contains('inspected'));
             if (!card) return;
@@ -678,6 +681,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (!card || card.hidden) return;
         const row = !deskCards && [...deskRows.children].find(row => row.dataset.account === name);
         if (row || deskCards) showRowGoal(row || null, card, card.querySelector('[data-command-monitor]:not([hidden])'));
+        if (showRoster()) return scheduleRoster();
         if (detailView === 'plan' && card.classList.contains('inspected')) void inspectCard(card);
     }, () => document.hidden);
 
@@ -836,6 +840,109 @@ import { createLocationResolver } from '../sdk/location-resolver';
         syncSelection();
     }
 
+    // The roster and operational workspace use the same account selection and session.
+    let modern, workspace = false, refreshFrame;
+    const backToRoster = document.createElement('button');
+    backToRoster.textContent = 'Roster';
+    backToRoster.type = 'button';
+    backToRoster.hidden = true;
+    document.querySelector('.toolbar').prepend(backToRoster);
+    backToRoster.onclick = () => {
+        workspace = deskCards = false;
+        deskStatus = 'all';
+        search.value = '';
+        if (view !== 'fleet-panel') document.querySelector('#fleet-tab').click();
+        renderView();
+        saveView();
+    };
+    const showRoster = () => signedIn && !workspace && view === 'fleet-panel' && !deskCards && !!cards.length;
+    function scheduleRoster() {
+        if (!showRoster() || refreshFrame) return;
+        refreshFrame = requestAnimationFrame(() => {
+            refreshFrame = 0;
+            if (showRoster()) modern?.update();
+        });
+    }
+    function rosterRows() {
+        return cards.map(card => {
+            const {name, planState, controlMode} = card.dataset;
+            const reading = planReadings.get(name);
+            const summary = reading?.summary;
+            const job = [...deskRows.children].find(r=>r.dataset.account===name)?.querySelector('.desk-job');
+            const pos = deskPosition(card);
+            const state = deskState(card);
+            const first = summary?.lines[0];
+            const task = job?.querySelector('b')?.textContent || summary?.task || card.querySelector('.card-task').textContent;
+            const detail = job?.querySelector('small')?.textContent;
+            return {
+                name, state:({active:'Running',paused:'Paused',attention:'Attention',idle:'Idle',
+                    busy:'Busy',offline:'Offline',control:'Manual'})[state],
+                paused:state==='paused', canPause:controlMode==='managed' && state!=='busy' && ['running','paused'].includes(planState),
+                task, icon:summary?.skill, action:card.querySelector('.last-activity[data-live-phase] strong')?.textContent ||
+                    detail || reading?.data?.plan?.message || '',
+                pos, loc:descriptions.get(name)?.label || (pos ? locations.resolve(pos).label : 'Location unavailable'),
+                progress:summary?.lines.length>1 ? summary.lines.length+' targets' : first?.compact || first?.label || '—',
+                pct:summary?.lines.length===1 ? progress(first) : null,
+                snapshot:reading?.data?.observed ?? stats.get(name)?.skills,
+            };
+        });
+    }
+    function rosterPlan(name) {
+        const reading = planReadings.get(name), data = reading?.data, plan = data?.plan;
+        if (!plan) return {groups:[], message:reading?.error?'Plan unavailable':data?'Available for work':'Reading…'};
+        const card = cards.find(c=>c.dataset.name===name);
+        const phase = card?.querySelector('.last-activity[data-live-phase] strong')?.textContent;
+        const rules = JSON.parse(controlsScript.dataset.magicRules);
+        const input = {...reading, rules, phase, audit:goalDetail.evidence(name,plan)};
+        const shared = sharedPrerequisites(data,rules);
+        const groups = planMilestones(data,input,conditionLabel,shared);
+        explainGoals(groups,data,input);
+        const run = plan.history?.[plan.index]?.cursor?.run;
+        for (let i=plan.index+1;i<plan.steps.length;i++) {
+            const step=plan.steps[i],meta=data.catalog.find(c=>c.id===step.task);
+            const lines=progressLines(data,i,reading.bank,conditionLabel);
+            groups.push({key:'queue-'+i,state:'Planned',title:meta?.label||step.task,meta,lines,
+                children:queueChildren(data,step,meta,lines,shared,rules)});
+        }
+        return {revision:JSON.stringify([name,plan.revision,plan.index]),groups,run,message:plan.status==='complete'?'Plan completed':'Available for work'};
+    }
+    function useWorkspace() {
+        workspace = true;
+        modern.show(false);
+        renderDesk();
+    }
+    function mountRoster() {
+        const click = id => () => document.getElementById(id).click();
+        return createRoster({
+            rows:rosterRows,plan:rosterPlan,index:readMapIndex,time:labelTime,
+            selected:()=>deskSelected,choose:name=>{
+                deskStatus='all';
+                search.value='';
+                deskSelected=name;
+                renderView();
+                saveView();
+            },
+            items:name=>planReadings.peekItems([name]),load:names=>planReadings.readItems(names),
+            edit:name=>openPlan(name),review:reviewTeam,
+            manage:(name,tab)=>tab===4?compareSkills(cards.map(c=>c.dataset.name)):itemDesk.open(name,['','pack','bank','gear'][tab]),
+            evidence(name,run,s){
+                const q=new URLSearchParams({bot:name,run:s.run||run,mode:'runs'});
+                if(s.event)q.set('before',String(s.event+1));
+                openAudit(q);
+            },
+            actions:[
+                ['Account tools',useWorkspace],['Group plan',click('group-plan-open')],
+                ['Activity log',click('session-open')],['Fleet stock',click('stock-open')],
+                ['Transfers',click('transfers-open')],['Fleet map',click('fleet-map-open')],
+                ['Command tray',click('commands-open')],['New bot',click('new-bot')],
+                ['Stats',click('stats-tab')],['Quests',click('quests-tab')],
+                ['Updates',click('updates-open')],['Monitor',click('monitor-open')],
+                ['Check banks',click('banks')],['Audit history',click('audit-open')],
+                ['Refresh',click('refresh')],['Sign out',click('dashboard-account')],
+            ],
+        });
+    }
+
     // Reuse the same controls across breakpoints. Avoid moving focused inputs on snapshot refresh.
     const fleetActions = [...document.querySelectorAll('#group-plan-open,#session-open')];
     function arrangeFleet(fleet, grid) {
@@ -916,7 +1023,11 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 }
             }
         }
-        void inspectCard(current || null);
+        const activeRoster = showRoster();
+        backToRoster.hidden = !signedIn || activeRoster;
+        if (activeRoster && !modern) modern = mountRoster();
+        modern?.show(activeRoster);
+        if (!activeRoster) void inspectCard(current || null);
         deskDetail.hidden = grid && !current;
         const account = current ? current.dataset.name : '';
         if (deskDetail.dataset.accountView !== account) {
@@ -928,7 +1039,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         empty.hidden = !grid || !!current;
         document.querySelector('#reset-filters').hidden = empty.hidden || !cards.length;
         setText(empty, cards.length ? 'No bots match these filters.' : fleetEmpty.textContent);
-        void paintMini(current && (!deskMobile.matches || desk.classList.contains('show-detail')) ? current : null);
+        void paintMini(!activeRoster && current && (!deskMobile.matches || desk.classList.contains('show-detail')) ? current : null);
     }
 
     function installDesk(saved) {
@@ -1608,9 +1719,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     function setSignedIn(value) {
         signedIn = value;
-        if (!value) goalDetail.reset();
+        if (!value) { goalDetail.reset(); modern?.dispose(); modern = undefined; workspace = false; }
         account.textContent = value ? 'Sign out' : 'Sign in';
         if (value) {
+            renderView();
             const names = cards.map(card => card.dataset.name);
             // Prioritize the selected plan over optional map art and update
             // discovery. Stats and commands still load independently.

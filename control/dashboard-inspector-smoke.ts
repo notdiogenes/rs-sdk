@@ -130,6 +130,22 @@ const checks = `
         [...document.querySelectorAll('[data-account]')].every(row => row.querySelector('.roster-goal')), 'Preload all nine');
     check(reads.filter(r => r === 'batch:plans').length === 2 &&
         !reads.some(r => r.startsWith('plan:') || r.startsWith('bank:')), 'Selected plan then one shared batch for the rest of the fleet');
+    const desk = (await wait('fleet-roster')).shadowRoot;
+    const activate = act => desk.querySelector('[data-act="' + act + '"]').click();
+    check(desk.querySelectorAll('.row').length===9, 'Roster accounts');
+    activate('account:0');
+    const map = desk.querySelector('#miniMap');
+    for (const [i,selector,count] of [[1,'.bagitem',28],[2,'.bankitem',4],[3,'.socket',11]]) {
+        activate('tab:'+i);
+        await until(()=>desk.querySelectorAll(selector).length===count, 'Slots in tab '+i);
+        check(desk.querySelector('#miniMap')===map, 'Map persists across tabs');
+    }
+    activate('tab:0');
+    await until(()=>desk.querySelector('.step'), 'Goal progression');
+    desk.querySelector('.step').click();
+    check(desk.querySelector('.opened .explain') && !find('#desk-list .goal-detail'), 'Inline step details');
+    activate('controls');
+    activate('command:0');
     const roster = find('#desk-rows');
     check(roster.clientHeight >= roster.scrollHeight - 1 && getComputedStyle(roster).maxHeight === 'none' &&
         !['auto','scroll'].includes(getComputedStyle(roster).overflowY), 'Roster grows with every bot');

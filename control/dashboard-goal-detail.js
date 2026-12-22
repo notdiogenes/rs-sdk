@@ -6,7 +6,7 @@ export function createGoalDetail({node,planButton,request,labelTime,mobile,openA
     card.hidden = true;
     card.setAttribute('aria-label','Step details');
     dialog.setAttribute('aria-label','Step details');
-    document.querySelector('#desk-list').append(card);
+
     document.body.append(dialog);
     let cache, selection, scope;
     function reset() {
@@ -92,12 +92,13 @@ export function createGoalDetail({node,planButton,request,labelTime,mobile,openA
             if (wasOpen) return;
             selection = path;
             button.setAttribute('aria-pressed','true');
+            button.after(card);
             display(child,view,true);
         },'Explain '+child.title);
         button.className = 'goal-inspect';
         button.setAttribute('aria-pressed',String(selection === path));
         li.append(button);
-        if (selection === path) display(child,view,false);
+        if (selection === path) { button.after(card); display(child,view,false); }
     }
     return {evidence,attach,reset,clear};
 }

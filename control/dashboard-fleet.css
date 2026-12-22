@@ -1343,3 +1343,8 @@ body:has(#item-desk[open]){overflow:hidden}
 .goal-detail .goal-winner{color:var(--green);background:#233932;font-weight:700}
 dialog.goal-detail{width:min(94vw,480px);max-height:85dvh;overflow:auto;border:1px solid var(--line);border-radius:14px;box-sizing:border-box}
 @media(max-width:480px){dialog.goal-detail{padding:12px}.goal-detail :is(th,td){padding:5px 2px;font-size:11px}}
+
+body.roster-visible{overflow:hidden}
+body.roster-visible>header,body.roster-visible>main{visibility:hidden}
+body.roster-visible dialog[open]{visibility:visible}
+.child-row>.goal-detail{position:relative;z-index:2;grid-column:1/-1;min-width:0;padding:10px 12px}
