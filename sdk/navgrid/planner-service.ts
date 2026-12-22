@@ -20,9 +20,13 @@ export function handleToolkitTransportInstall(message: unknown) {
     }
 }
 
+// A newly bound socket can be ready before it has solved a route.
+// Keep this per process so a replacement cannot inherit its predecessor's proof.
+let lastRouteAt: number | null = null;
+
 export async function handleToolkitPlannerRequest(request: Request, solve = solveToolkitRoute): Promise<Response> {
     const path = new URL(request.url).pathname;
-    if (path === '/health' && request.method === 'GET') return Response.json({ status: 'ok' });
+    if (path === '/health' && request.method === 'GET') return Response.json({ status: 'ok', pid: process.pid, lastRouteAt });
     if (path === '/validate-transport' && request.method === 'POST') {
         const record: { id?: unknown; version?: unknown } | null = await request.json().catch(() => null);
         if (typeof record?.id !== 'string' || !record.id || typeof record.version !== 'string' || !record.version) {
@@ -46,6 +50,7 @@ export async function handleToolkitPlannerRequest(request: Request, solve = solv
     const result: RouteReply = request.signal.aborted || startedAt >= received.queueDeadline
         ? { id: query.id, plan: null, reason: 'route_search_unavailable', error: 'The shared toolkit planner queue timed out.' }
         : solve(query);
+    if (result.plan?.length && !result.error) lastRouteAt = Date.now();
     return Response.json({
         ...result, hotTransportCatalog: true,
         shared: { pid: process.pid, queueMs: Math.max(0, startedAt - received.queuedAt), searchMs: Date.now() - startedAt },
