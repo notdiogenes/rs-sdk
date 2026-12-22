@@ -49,6 +49,12 @@ jobs:
             await act('back').tap();assert.equal((await pos())[1],top);
             console.log('PASS',width,height,i,top);
            }
+           await act('page:2').tap();
+           await act('bank:1-80').scrollIntoViewIfNeeded();
+           const remembered=await host.evaluate(h=>h.scrollTop);
+           await act('bank:1-80').tap();await el('#find').fill('Yew');
+           await act('back').tap();assert.equal((await pos())[1],remembered);
+           console.log('PASS',width,height,'supplies',remembered);
           }
           }finally{await b.close()}
           })();
