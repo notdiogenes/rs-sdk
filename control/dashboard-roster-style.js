@@ -171,7 +171,7 @@ th,td{font-size:10px;padding-inline:1px}.switch button{font-size:10px}.tabs butt
 .sheet{background-size:100% 100%;image-rendering:pixelated;pointer-events:none;filter:brightness(.87) saturate(.88)}
 .maptag,.mapkeys .square{background:rgba(12,20,20,.91);color:#f3eee0;border:1px solid #ffffff35;box-shadow:0 2px 7px #0c110f55}
 .maptag{position:absolute;display:flex;align-items:center;gap:6px;left:8px;bottom:8px;padding:5px 8px;font-size:11px;border-radius:6px;pointer-events:none}
-.maptag .ic{color:var(--gold)}.maptag span{font-size:10.5px;color:#d5dcd8;border-left:1px solid #ffffff45;padding-left:7px;margin-left:2px}
+.maptag span:empty{display:none}.maptag .ic{color:var(--gold)}.maptag span{font-size:10.5px;color:#d5dcd8;border-left:1px solid #ffffff45;padding-left:7px;margin-left:2px}
 .mapkeys{position:absolute;right:7px;top:7px;display:grid;gap:4px;grid-template-columns:repeat(2,30px)}
 .mapkeys .square{padding:0;width:30px;height:30px;border-radius:6px}
 .mapkeys .square:hover{background:#303e37;color:var(--gold)}.mapkeys .square:disabled{opacity:.58;cursor:default}

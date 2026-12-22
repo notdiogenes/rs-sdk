@@ -1086,7 +1086,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             if (!tools.contains(event.target) || event.target.closest('button')) tools.open = false;
         });
         document.addEventListener('keydown', event => {
-            if (event.defaultPrevented || event.isComposing || document.querySelector('dialog[open]')) return;
+            if (showRoster() || event.defaultPrevented || event.isComposing || document.querySelector('dialog[open]')) return;
             if (event.key === 'Escape') {
                 if (tools.open) { tools.open = false; tools.querySelector('summary').focus(); }
                 else if (desk.classList.contains('show-detail')) closeDetail();

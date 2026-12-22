@@ -38,18 +38,18 @@ export function createMap({root,$,bot,accounts,order,view,choose,modal,api,signa
 const camera={account:-1,x:0,z:0,zoom:4},scaleSteps=[.5,1,2,3,4,6,8,12];
 function centerMap(){
  const p=bot().pos;
- Object.assign(camera,{account:view.id,x:p?.x??2900,z:p?.z??3420,level:p?.level??0,zoom:p?4:0,follow:true});
+ Object.assign(camera,{account:bot().name,hasPosition:!!p,x:p?.x??2900,z:p?.z??3420,level:p?.level??0,zoom:p?4:0,follow:true});
 }
 function mapHTML(big=false){
  const a=bot();
  return `<div class="mapbox ${big?'giant':''}" id="${big?'big':'mini'}Map"><div class="viewport" id="${big?'big':'mini'}View" tabindex="0" role="region" aria-label="Map of ${esc(a.loc)}. Use arrows to pan, plus or minus to zoom and Home to recenter."><div class="land"><canvas class="sheet"></canvas><div class="markers"></div></div></div>
- <div class="maptag">${ui('pin',13)}<b>${esc(a.loc)}</b><span>${a.pos?[a.pos.x,a.pos.z].join(', '):'No position'}</span></div>
+ <div class="maptag">${ui('pin',13)}<b>${esc(a.loc)}</b><span>${!a.pos?'No position':a.loc.includes(a.pos.x+', '+a.pos.z)?'':[a.pos.x,a.pos.z].join(', ')}</span></div>
  <div class="mapkeys">${il('zoom:1','plus','Zoom in')+il('zoom:-1','minus','Zoom out')+il('center','center','Center on '+esc(a.name))+(big?'':il('fullmap','full','Expand map'))}</div></div>`
 }
 function worldBox(){return $('modal').open&&$('modal').classList.contains('mapdialog')?$('bigView'):$('miniView')}
 function mapPaint(){
  if(!bot())return;
- if(camera.account!==view.id)centerMap();
+ if(camera.account!==bot().name||camera.follow&&bot().pos&&(camera.level!==bot().pos.level||!camera.hasPosition))centerMap();
  if(camera.follow&&bot().pos)Object.assign(camera,bot().pos);
  const v=worldBox();if(!v||!v.querySelector)return;
  const r=v.getBoundingClientRect();if(!r.width||!r.height)return;
