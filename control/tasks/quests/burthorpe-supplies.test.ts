@@ -3,9 +3,11 @@ import * as supplies from '../supply-requirements';
 import * as activity from '../resolve-activity';
 import * as shared from './shared';
 import * as route from './burthorpe-quest';
-import { prepareDeparture, returnSouthForSupplies } from './troll-stronghold';
+import { ensureGeneralProtection, escapeGeneral, getPrisonKey, prepareDeparture, prepareGeneralGear, returnSouthForSupplies } from './troll-stronghold';
 import * as trollPass from './troll-stronghold-pass';
 import * as toolkit from './toolkit-quest';
+import { PRAYER_INDICES } from '../../../sdk/types';
+import * as combat from './quest-combat';
 import { plateauPurse, prepareMapSupplies } from './death-plateau';
 
 afterEach(() => mock.restore());
@@ -15,11 +17,14 @@ function fixture() {
     const equipment: typeof inventory = [];
     const bank: typeof inventory = [];
     const levels = new Map(['Attack', 'Strength', 'Defence', 'Hitpoints'].map(name => [name, 99]));
-    const player = { worldX: 2809, worldZ: 3441, level: 0, hp: 99, maxHp: 99, lifeId: 1 };
+    const player = { worldX: 2809, worldZ: 3441, level: 0, hp: 99, maxHp: 99, lifeId: 1, isDead: false, combat: { inCombat: false } };
+    const prayer = { prayerLevel: 43, prayerPoints: 43, activePrayers: Array<boolean>(15).fill(false) };
     const ctx = {
         sdk: {
-            getState: () => ({ inGame: true, player, inventory, equipment, questJournal: { 191: 'in-progress' } }),
-            getStateAge: () => 0, getInventory: () => inventory, getEquipment: () => equipment, getBankItems: () => bank,
+            getState: () => ({ inGame: true, player, inventory, equipment, nearbyNpcs: [], groundItems: [], combatEvents: [], tick: 100, questJournal: { 191: 'in-progress' } }),
+            getStateAge: () => 0, getPrayerState: () => ({ ...prayer, prayerLevel: levels.get('Prayer') ?? 1 }),
+            isBankOpen: () => false, findInventoryItem: (re: RegExp) => inventory.find(i => re.test(i.name)),
+            getInventory: () => inventory, getEquipment: () => equipment, getBankItems: () => bank,
             getSkill: (name: string) => ({ baseLevel: levels.get(name) ?? 1 }),
             countInventoryItems: (re: RegExp) => inventory.reduce((n, i) => n + (re.test(i.name) ? i.count : 0), 0),
             clickDialogByText: async () => {
@@ -28,8 +33,12 @@ function fixture() {
             },
         },
         bot: { equipItem: async (item: typeof inventory[number]) => {
-            equipment.push(...inventory.splice(inventory.indexOf(item), 1).map(i => ({ ...i, slot: i.id === 3105 ? 10 : 3 })));
-            return { success: true };
+            const slot = item.id === 3105 || /boots/i.test(item.name) ? 10 : /platelegs/i.test(item.name) ? 7 : 3;
+            const displaced = equipment.findIndex(i => i.slot === slot);
+            inventory.splice(inventory.indexOf(item), 1);
+            if (displaced >= 0) inventory.push(...equipment.splice(displaced, 1));
+            equipment.push({ ...item, slot });
+            return { success: true, message: 'Equipped' };
         }, closeBank: async () => ({ success: true }), withdrawItem: async (item: typeof bank[number]) => {
             inventory.push(...bank.splice(bank.indexOf(item), 1));
             return { success: true };
@@ -38,7 +47,7 @@ function fixture() {
     const resolver = supplies.createSupplyResolver(ctx);
     spyOn(supplies, 'createSupplyResolver').mockReturnValue(resolver);
     spyOn(shared, 'prepareQuestStep').mockResolvedValue(undefined);
-    return { ctx, resolver, inventory, equipment, bank, levels, player };
+    return { ctx, resolver, inventory, equipment, bank, levels, player, prayer };
 }
 
 test('the map kit checks levels again after each training leg and accepts the resulting food', async () => {
@@ -132,7 +141,7 @@ test.each(['carried', 'banked'] as const)('Troll Stronghold equips eligible %s s
     await prepareDeparture(ctx);
     expect(equipment.find(item => item.slot === 3)?.name).toBe('Steel claws');
     expect(prepare.mock.calls.every(([, options]) => options.keep?.test('Steel claws'))).toBeTrue();
-    expect(open).toHaveBeenCalledTimes(source === 'banked' ? 1 : 0);
+    expect(open).toHaveBeenCalledTimes(source === 'banked' ? 2 : 1);
 });
 
 test('the map kit combines later expenses and credits cooked and raw trout before loading tackle', async () => {
@@ -211,4 +220,96 @@ test('an unconfirmed Dad checkpoint does not attempt the north gate', async () =
     await expect(returnSouthForSupplies(ctx, false)).rejects.toThrow('Dad has not surrendered');
     expect(read).not.toHaveBeenCalled();
     expect(cross).not.toHaveBeenCalled();
+});
+
+
+test('General gear upgrades a wielded pickaxe and equips banked armour without replacing climbing boots', async () => {
+    const { ctx, equipment, bank } = fixture();
+    equipment.push({ name: 'Rune pickaxe', id: 1275, count: 1, slot: 3 },
+        { name: 'Climbing boots', id: 3105, count: 1, slot: 10 });
+    bank.push(...[
+        { name: 'Rune scimitar', id: 1333, count: 1, optionsWithIndex: [{ text: 'Wield', opIndex: 1 }] },
+        { name: 'Rune platelegs', id: 1079, count: 1, optionsWithIndex: [{ text: 'Wear', opIndex: 1 }] },
+        { name: 'Rune boots', id: 4131, count: 1, optionsWithIndex: [{ text: 'Wear', opIndex: 1 }] },
+    ]);
+    spyOn(shared, 'openNearestQuestBank').mockResolvedValue(undefined);
+    spyOn(ctx.sdk, 'getState').mockImplementation(() => ({ inventory: ctx.sdk.getInventory() }) as never);
+    Object.assign(ctx.sdk, { waitForCondition: async (predicate: (state: unknown) => boolean) => {
+        const state = ctx.sdk.getState();
+        if (!predicate(state)) throw new Error('Unverified equipment displacement');
+        return state;
+    } });
+    await prepareGeneralGear(ctx);
+    expect(equipment.find(i => i.slot === 3)?.name).toBe('Rune scimitar');
+    expect(equipment.find(i => i.slot === 7)?.name).toBe('Rune platelegs');
+    expect(equipment.find(i => i.slot === 10)?.name).toBe('Climbing boots');
+});
+
+test('General protection uses the existing banked Prayer trainer only for a deficit', async () => {
+    const { ctx, levels } = fixture();
+    levels.set('Prayer', 40);
+    spyOn(shared, 'openNearestQuestBank').mockResolvedValue(undefined);
+    const train = spyOn(activity, 'advanceBankedRequirement').mockImplementation(async (_, requirements) => {
+        expect(requirements).toEqual([{ type: 'level', skill: 'Prayer', level: 43 }]);
+        levels.set('Prayer', 43);
+        return true;
+    });
+    await ensureGeneralProtection(ctx);
+    await ensureGeneralProtection(ctx);
+    expect(train).toHaveBeenCalledTimes(1);
+});
+
+test('General exit crosses the portal and verifies the same life out of combat', async () => {
+    const { ctx, player } = fixture();
+    Object.assign(player, { worldX: 2826, worldZ: 10086, level: 2 });
+    player.combat.inCombat = true;
+    const cross = spyOn(route, 'crossAt').mockImplementation(async (_, _stand, _tile, id, landed) => {
+        expect(id).toBe(3774);
+        Object.assign(player, { worldX: 2840, worldZ: 3690, level: 0 });
+        player.combat.inCombat = false;
+        expect(landed()).toBeTrue();
+    });
+    Object.assign(ctx.sdk, { waitForCondition: async (predicate: (state: unknown) => boolean) => {
+        const state = ctx.sdk.getState();
+        if (!predicate(state)) throw new Error('Unverified exit');
+        return state;
+    } });
+    await escapeGeneral(ctx);
+    expect(cross).toHaveBeenCalledTimes(1);
+    expect(player.lifeId).toBe(1);
+});
+
+test('unavailable Protect from Melee prevents stronghold entry', async () => {
+    const { ctx, player, levels, prayer } = fixture();
+    Object.assign(player, { worldX: 2876, worldZ: 3693, level: 0 });
+    levels.set('Prayer', 40);
+    prayer.prayerPoints = 40;
+    spyOn(trollPass, 'crossThrowerTrolls').mockResolvedValue(undefined);
+    const cross = spyOn(route, 'crossAt').mockRejectedValue(new Error('Unsafe entry'));
+    await expect(getPrisonKey(ctx, true)).rejects.toBeInstanceOf(combat.QuestFightRetreated);
+    expect(cross).not.toHaveBeenCalled();
+});
+
+test('a protected entry with the key held descends before removing the overhead', async () => {
+    const { ctx, inventory, player, prayer, levels } = fixture();
+    Object.assign(player, { worldX: 2876, worldZ: 3693, level: 0 });
+    levels.set('Prayer', 43);
+    inventory.push({ name: 'Prison key', id: 3135, count: 1 });
+    const overhead = PRAYER_INDICES.protect_from_melee;
+    Object.assign(ctx.bot, {
+        activatePrayer: async () => { prayer.activePrayers[overhead] = true; return { success: true }; },
+        deactivatePrayer: async () => { prayer.activePrayers[overhead] = false; return { success: true }; },
+    });
+    spyOn(trollPass, 'crossThrowerTrolls').mockResolvedValue(undefined);
+    const legs: number[] = [];
+    spyOn(route, 'crossAt').mockImplementation(async (_, _stand, _tile, id, landed) => {
+        expect(prayer.activePrayers[overhead]).toBeTrue();
+        legs.push(id as number);
+        Object.assign(player, id === 3771 ? { worldX: 2837, worldZ: 10090, level: 2 } :
+            { worldX: 2841, worldZ: 10108, level: 1 });
+        expect(landed()).toBeTrue();
+    });
+    await getPrisonKey(ctx, true);
+    expect(legs).toEqual([3771, 3789]);
+    expect(prayer.activePrayers[overhead]).toBeFalse();
 });
