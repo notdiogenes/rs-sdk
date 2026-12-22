@@ -1,12 +1,18 @@
 import type { BotWorldState } from '../sdk/types';
 import type { Plan, PlanFinishRecord } from './dashboard-plan-runner';
-import { activity, isActivity, planCatalog } from './dashboard-task-catalog';
+import { activity, isActivity, planCatalog, trainingSkills, type Finish, type Requirement } from './dashboard-task-catalog';
 import { dependencies, identity, objectives } from './progression-spec';
 
 type Parent = 'strike' | 'runecraft' | 'laws' | 'law-quests';
-type Row = { objective?: string; task?: string; children?: Row[]; parent?: Parent; title: string; image?: string | number; count?: number; unit?: string; at: number; state?: 'Running' | 'In progress' | 'Planned' | 'No longer required' };
+type Row = {
+    target?: Requirement; objective?: string; task?: string; children?: Row[]; parent?: Parent;
+    title: string; image?: string | number; count?: number; unit?: string; at: number;
+    state?: 'Running' | 'In progress' | 'Planned' | 'No longer required';
+};
 export type StepHistory = {
     rows: Row[];
+    // An explicit route key survives individual batches and same-step relaunches.
+    objective?: string;
     nested?: boolean;
     finish?: PlanFinishRecord;
     completions?: number;
@@ -27,7 +33,8 @@ export function historyFor(plan: Plan) {
 type Group = { rows: Row[] };
 
 function put(history: Group, row: Row) {
-    const existing = history.rows.find(item => item.title === row.title && item.parent === row.parent);
+    const existing = history.rows.find(item => item.title === row.title && item.parent === row.parent &&
+        identity(item.target) === identity(row.target));
     if (!existing) {
         history.rows.push(row);
         return true;
@@ -75,13 +82,19 @@ function branch(history: StepHistory, stopAt?: string) {
     }
 }
 
-export function startActivity(history: StepHistory, task: string, at: number) {
+export function startActivity(history: StepHistory, task: string, at: number, finish?: Finish) {
     if (!isActivity(task)) return;
     const meta = activity(task);
+    // Both planner-inserted work and in-script providers report the actual target.
+    // The same trainer can service several different levels within one plan step.
+    const target = finish?.type === 'level' && trainingSkills.includes(finish.skill) && positive(finish.level)
+        ? {type:'level' as const,skill:finish.skill,level:finish.level} : undefined;
     const group = branch(history, task);
-    if (group.rows.some(row => row.task === task && row.state === 'Running')) return;
+    if (group.rows.some(row => row.task === task && row.state === 'Running' &&
+        identity(row.target) === identity(target))) return;
     closeAction(group);
-    put(group, {parent:group.parent, task, title:meta.label, state:'Running', at, image:meta.category});
+    put(group, {parent:group.parent, task, title:meta.label, state:'Running', at, image:meta.category,
+        ...(target && {target,objective:identity(target)})});
 }
 
 export function observeMilestones(plan: Plan, state: BotWorldState) {
@@ -145,7 +158,14 @@ export function collectEvents(history: StepHistory, reader: HistoryReader) {
             put(group, { title, image, at, count, unit, parent:group.parent });
         };
         if (e.kind === 'decision') {
-            if (e.name === 'production-prerequisite') startActivity(history,e.work?.task,at);
+            // Scripts may report a declared requirement on a decision, or send
+            // activity-objective alone. A report never awards completion.
+            if (e.objective === 'finish') history.objective = 'finish';
+            else if ((e.objective?.type === 'level' && trainingSkills.includes(e.objective.skill) && positive(e.objective.level)) ||
+                (e.objective?.type === 'quest' && isActivity(e.objective.task) && activity(e.objective.task).journal))
+                history.objective = identity(e.objective);
+            else if (e.name === 'strike-rune-source') delete history.objective;
+            if (e.name === 'production-prerequisite') startActivity(history,e.work?.task,at,e.work?.finish);
             if (e.name === 'requirement-source' && valid(e.goal)) {
                 const group = branch(history);
                 closeAction(group);
@@ -159,12 +179,12 @@ export function collectEvents(history: StepHistory, reader: HistoryReader) {
                 }
             }
             if (e.name === 'wind-strike-demand') history.parent = 'strike';
-            if (e.name === 'camelot-demand') history.parent = e.canCraft || e.planned < e.casts ? 'laws' : 'runecraft';
+            if (e.name === 'camelot-demand') history.parent = e.canCraft || e.laws?.inputs === 0 || e.planned < e.casts ? 'laws' : 'runecraft';
             if (e.name === 'strike-rune-source') {
                 closeAction(history);
                 const p = e.plan;
                 if (p?.kind === 'law-quest') history.parent = 'law-quests';
-                if (p?.kind === 'law-batch') history.parent = 'laws';
+                if (p?.kind === 'law-batch' || p?.kind === 'teleport' || p?.kind === 'reclaim-law') history.parent = 'laws';
                 if (p?.kind === 'ready') history.parent = 'strike';
                 const rune = p?.kind === 'law-batch' ? 'Law' : p?.rune === 'mind' ? 'Mind' : p?.rune === 'air' ? 'Air' : '';
                 if (rune && (p.kind === 'craft' || p.kind === 'law-batch'))

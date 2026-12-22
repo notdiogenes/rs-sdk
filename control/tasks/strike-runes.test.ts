@@ -355,13 +355,16 @@ test('short goals skip a Law unlock, long goals reuse Air training and recheck t
     expect(nextMagicStep(state, 99)).toEqual({ kind: 'reclaim-law' });
     state.bank.items.push(stack(1458), stack(1438));
     const training = Math.ceil((skillXpForLevel(54) - rc.experience) / 125);
-    expect(nextMagicStep(state, 99)).toEqual({ kind: 'mine', target: training });
+    const targets:unknown[] = [];
+    const decide = (level:number) => nextMagicStep(state,level,undefined,target => targets.push(target));
+    expect(decide(99)).toEqual({ kind: 'mine', target: training });
     state.bank.items.push(stack(1436, training));
-    expect(nextMagicStep(state, 99)).toEqual({ kind: 'craft', rune: 'air', essence: 27 });
+    expect(decide(99)).toEqual({ kind: 'craft', rune: 'air', essence: 27 });
     rc.baseLevel = 54;
     expect(nextMagicStep(state, 46)).toEqual({ kind: 'law-batch', essence: 2 });
     state.bank.items.push(stack(563, 2));
-    expect(nextMagicStep(state, 46)).toEqual({ kind: 'craft', rune: 'air', essence: 1 });
+    expect(decide(46)).toEqual({ kind: 'craft', rune: 'air', essence: 1 });
+    expect(targets).toEqual(Array(2).fill({type:'level',skill:'Runecraft',level:54}));
     state.bank.items[0]!.count = 10;
     expect(nextMagicStep(state, 46)).toEqual({ kind: 'teleport', spell: 'camelot' });
     state.bank.items.shift();
@@ -598,6 +601,7 @@ test('Wind Strike compares acquisition with crafting, and a wielded Air staff re
 
 test('Wind Strike casts repeatedly with a wielded Air staff and no Air rune inventory', async () => {
     const { ctx, state, open } = magicFixture(38, 30);
+    state.tick = 1;
     const magic = state.skills.find(s => s.name === 'Magic')!;
     magic.experience = skillXpForLevel(39) - 275;
     state.bank.isOpen = false;

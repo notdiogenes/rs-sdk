@@ -366,8 +366,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
             mark.setAttribute('aria-hidden', 'true');
             status.append(mark, child.status);
             li.append(status);
-        } else if (child.percent) showGoals(body, [child]);
-        else body.append(node('span', child.detail, 'step-goal'));
+        }
+        if (child.percent) showGoals(body, [child]);
+        else if (!child.status) body.append(node('span', child.detail, 'step-goal'));
         if (child.children?.length) {
             const list = node('ul', '', 'breakdown');
             list.setAttribute('aria-label', child.title);
@@ -409,6 +410,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         queueViews.set(name, view);
         let queuedEditor;
         const entries = [];
+        const collapsible = entry => !entry.childActive && !['Running','Blocked','Paused'].includes(entry.state);
         function append(entry, group, index) {
             const forecast = group === 'forecast';
             const leaf = !entry.children.length && !entry.edit;
@@ -465,7 +467,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     if (list.isConnected && list.querySelector('[data-art]')) itemDesk.paintItems(list);
                 }
             };
-            if (forecast && index >= 3 && !['Running','Blocked','Paused'].includes(entry.state)) {
+            if (forecast && index >= 3 && collapsible(entry)) {
                 entries.push({ row, list });
                 row.hidden = !view.all;
             }
@@ -478,9 +480,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
         if (stages.length) {
             const label = node('b', 'Goal progression', 'queue-label');
-            if (stages.slice(3).some(entry => !['Running','Blocked','Paused'].includes(entry.state))) {
+            if (stages.slice(3).some(collapsible)) {
                 // Keep the active target visible if the user shortens the list.
-                const target = stages.slice(3).find(s => s.key === 'active-' + plan.index && s.state === 'Planned');
+                const target = stages.slice(3).find(s => s.key === 'active-' + plan.index && s.state === 'Planned' && collapsible(s));
                 const compact = target && node('div');
                 if (compact) {
                     showGoals(compact,target.lines);

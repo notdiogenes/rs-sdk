@@ -44,6 +44,18 @@ export function sharedPrerequisites(data, rules) {
     return shared;
 }
 
+// Resolve exactly one current requirement, from the innermost provider out.
+// A route's saved parent describes the purpose of a batch even after the
+// individual action has completed. Never infer that purpose from an XP gain.
+function currentRequirement(plan,byId,recorded) {
+    const work = plan.work?.inserted && plan.work;
+    const provider = row => row?.target || (row?.task && byId.get(row.task)?.journal
+        ? {type:'quest',task:row.task} : undefined);
+    const nested = recorded.filter(row => row.state === 'Running').reverse().map(provider).find(Boolean);
+    if (nested) return nested;
+    return work?.finish?.type === 'level' ? work.finish : provider(work);
+}
+
 function context(data,shared,phase) {
     const {plan,observed,catalog} = data;
     const byId = new Map(catalog.map(meta => [meta.id,meta]));
@@ -53,9 +65,11 @@ function context(data,shared,phase) {
     const verified = new Set(saved.filter(row => !row.state).map(row =>
         row.objective || (row.task && byId.get(row.task)?.journal ? 'quest:' + row.task :
             (row.image || '') + ':' + row.title)));
-    const recorded = flatten(plan.history?.[plan.index]?.rows);
-    const active = recorded.filter(row => row.state === 'Running');
+    const history = plan.history?.[plan.index];
+    const recorded = flatten(history?.rows);
     const work = plan.work?.inserted && plan.work;
+    const provider = currentRequirement(plan,byId,recorded);
+    const focus = identity(provider) ?? (work ? undefined : history?.objective);
     function requirement(rule, current) {
         const key = identity(rule);
         const quest = rule.type === 'quest';
@@ -63,9 +77,9 @@ function context(data,shared,phase) {
         const title = quest ? meta?.label || rule.task : rule.skill + ' ' + rule.level;
         const image = quest ? 'Quests' : rule.skill;
         const confirmed = verified.has(key) || verified.has(image + ':' + title) || verified.has(':' + title);
-        const working = current && (active.some(r => r.task ? r.task === rule.task : r.title === title) ||
-            work && (quest ? work.task === rule.task : identity(work.finish) === key));
-        const ownQuest = quest && current && !work && plan.steps[plan.index]?.task === rule.task;
+        const working = current && (focus ? focus === key :
+            recorded.some(r => r.state === 'Running' && !r.task && r.title === title));
+        const ownQuest = quest && current && !work && (!focus || focus === 'finish') && plan.steps[plan.index]?.task === rule.task;
         const status = (working || ownQuest) && statusOf(plan);
         if (!quest) {
             const xp = observed?.experience?.[rule.skill], level = observed?.levels?.[rule.skill];
@@ -103,7 +117,7 @@ function context(data,shared,phase) {
         return dependencies(spec.requires,catalog).filter(rule => !shared.has(identity(rule)))
             .map(rule => requirement(rule,current));
     }
-    return {byId,requirement,childrenFor,recorded};
+    return {byId,requirement,childrenFor,recorded,focus,provider};
 }
 
 function promote(row,key,title,image,children,waived) {
@@ -118,7 +132,9 @@ function intermediate(spec,ctx,current) {
     const children = ctx.childrenFor(spec,current);
     if (spec.type === 'level') {
         const {skill,level} = spec.target;
-        return promote(ctx.requirement(spec.target,current),spec.key,'Train ' + skill + ' to ' + level,
+        const target = ctx.requirement(spec.target,current);
+        if (spec.waived && ctx.focus === identity(spec.target) && !ctx.provider) delete target.status;
+        return promote(target,spec.key,'Train ' + skill + ' to ' + level,
             skill,children,spec.waived);
     }
     const quests = spec.requires.filter(r => r.type === 'quest').map(r => ctx.requirement(r,current));
@@ -205,37 +221,50 @@ export function planMilestones(data,reading = {},conditionLabel = rule => rule.t
             rows.push({...completed(title,meta?.category,label),key:'done-' + index,meta,children});
         }
         if (!current) continue;
-        // A shorter target on the same skill is the current step until reached.
-        // An explicit provider or a recorded running requirement takes precedence.
-        if (!plan.work?.inserted && ![...rows,...path].some(row => running(row.state)) &&
-            step.finish.type === 'level') {
-            const training = specs.findIndex(spec => spec.target?.skill === step.finish.skill);
-            if (path[training]?.state === 'Planned' && known(path[training].value)) path[training].state = status;
-        }
         rows.push(...path);
         const children = ctx.childrenFor(finish,true);
         // Inserted providers can expose real dependencies that the static catalog
         // cannot know until the planner has inspected the account.
         const work = plan.work?.inserted && plan.work;
-        const dynamic = new Set(ctx.recorded.map(row => row.task).filter(Boolean));
-        if (work) dynamic.add(work.task);
         const shown = new Set(specs.flatMap(spec => dependencies(spec.requires,catalog).map(identity)));
         for (const spec of specs) if (spec.target) shown.add(identity(spec.target));
-        for (const task of dynamic) {
-            const provider = ctx.byId.get(task);
-            const rule = provider?.journal ? {type:'quest',task} : work?.task === task && work.finish?.type === 'level' ? work.finish : null;
-            if (rule && task !== step.task && !shown.has(identity(rule)) && !shared.has(identity(rule)))
-                children.push(ctx.requirement(rule,true));
+        function include(rule) {
+            const key = identity(rule);
+            if (!key || shown.has(key) || shared.has(key)) return;
+            children.push(ctx.requirement(rule,true));
+            shown.add(key);
+        }
+        for (const row of ctx.recorded) {
+            if (row.task !== step.task && ctx.byId.get(row.task)?.journal) include({type:'quest',task:row.task});
+            if (row.target) include(row.target);
+        }
+        if (work) {
+            if (work.finish?.type === 'level') include(work.finish);
+            else if (work.task !== step.task && ctx.byId.get(work.task)?.journal) include({type:'quest',task:work.task});
+        }
+        // A quest's own journal stages describe the finish, not delegated work.
+        const childActive = children.some(child => running(child.status));
+        let delegated = childActive || rows.some(row => running(row.state));
+        if (!delegated && !work && !ctx.focus) {
+            const reported = specs.findIndex(spec => spec.target && spec.key === history?.parent);
+            // Before the first report only a measured, shorter target for the
+            // authored skill is safe to infer. Other skills need a route signal.
+            const training = reported >= 0 ? reported : step.finish.type === 'level' ?
+                specs.findIndex(spec => spec.target?.skill === step.finish.skill) : -1;
+            const row = path[training];
+            if (row?.state === 'Planned' && (reported >= 0 || known(row.value))) {
+                row.state = status;
+                delegated = running(status);
+            }
         }
         const lines = progressLines(data,index,reading.bank,conditionLabel);
         const targets = finishChildren(data,step,meta,lines,ctx,true);
         if (meta?.journal || targets.length > 1) children.push(...targets);
-        const delegated = rows.some(row => running(row.state));
         const objective = step.finish.anyOf?.length ? title :
             step.finish.type === 'bank-stock' ? 'Bank ' + fmt(step.finish.quantity) + ' ' + (meta?.bankStockItem || 'items') :
             step.finish.type === 'level' ? 'Train ' + step.finish.skill + ' to ' + step.finish.level :
             step.finish.type === 'complete' || step.finish.type === 'forever' ? title : conditionLabel(step.finish,meta?.bankStockItem);
-        rows.push({key:'active-' + index,title:objective,meta,state:delegated ? 'Planned' : status,
+        rows.push({key:'active-' + index,title:objective,meta,state:delegated ? 'Planned' : status,childActive,
             lines,children});
     }
     return rows;

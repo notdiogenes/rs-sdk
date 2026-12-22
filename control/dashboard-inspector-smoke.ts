@@ -55,6 +55,11 @@ window.fetch = async (url, options) => {
     if (query.has('snapshotAfter')) return new Response(snapshot.outerHTML);
     if (view === 'plan' || view === 'bank') reads.push(view + ':' + query.get('bot'));
     if (view === 'plan' && query.get('bot') === 'Scout 1' && window.magicFixture) {
+        if (window.altar) return Response.json({...replies.plan,observed:{
+            levels:{Magic:46,Runecraft:window.altar,Agility:15},experience:{Magic:25237,Runecraft:window.altar===53?42812:43437},
+            quests:{7335:'complete',8438:'complete',191:'complete'}},
+            plan:{status:'running',revision:'magic',index:0,history:{0:{parent:'runecraft',rows:[]}},
+                steps:[{task:'train-magic',finish:{type:'level',skill:'Magic',level:99},requirements:[]}]}});
         return Response.json({...replies.plan, observed:{
             levels:{Magic:46,Runecraft:20,Agility:15},experience:{Magic:25237,Runecraft:window.runecraftXP || 3105},
             quests:{7335:'complete',8438:'in-progress',191:'not-started'}},
@@ -309,6 +314,18 @@ const checks = `
         check(detail.scrollTop === 0, 'Start a newly selected bot at the top');
         find('[data-select-bot="Scout 1"]').click();
     }
+    const runningGoal = () => rows().filter(row => row.dataset.milestone==='Running').map(row=>row.textContent);
+    window.altar = 53;
+    find('#refresh').click();
+    await until(() => runningGoal().length===1 && runningGoal()[0].includes('Train Runecraft to 54'), 'Air altar training');
+    check(rows().at(-1).textContent.includes('Train Magic to 99Planned'), 'Keep final goal planned');
+    find(magic + '[data-more]').click();
+    check(runningGoal()[0].includes('42,812'), 'Compact list keeps active objective');
+    find(magic + '[data-more]').click();
+    window.altar = 54;
+    find('#refresh').click();
+    await until(() => runningGoal().length===1 && runningGoal()[0].includes('Train Magic to 99'), 'Return to Magic');
+    check(rows().some(row => row.textContent.includes('Train Runecraft to 54Completed100%')), 'Retain Runecraft completion');
     window.magicFixture = false;
     find('#refresh').click();
     check(find(magic + '[data-more]'), 'Keep current plan visible during refresh');

@@ -26,6 +26,15 @@ test('catalog audit stays current and every offered finish renders in each plan 
             const data = {catalog:planCatalog,plan:{steps:[step],index:0,status:'running'}};
             const active = planMilestones(data,{rules},label);
             expect(active.at(-1).key).toBe('active-0');
+            expect(active.filter(row => row.state === 'Running').map(row => row.key)).toEqual(['active-0']);
+            // A real provider takes ownership irrespective of the parent finish mode.
+            const target = {type:'level',skill:'Agility',level:23};
+            const work = {task:'train-agility-gnome',finish:target,inserted:true};
+            const delegated = JSON.parse(JSON.stringify({...data.plan,work,steps:[{...step,requirements:[target]}]}));
+            const result = planMilestones({...data,plan:delegated},{rules},label);
+            expect(result.at(-1).state).toBe('Planned');
+            expect(result.at(-1).children.filter((child:{status?:string}) => child.status === 'Running')
+                .map((child:{key:string}) => child.key)).toEqual(['level:Agility:23']);
             const queued = {...data,plan:{...data.plan,index:-1}};
             const lines = progressLines(queued,0,null,label);
             expect(lines.length).toBeGreaterThan(0);

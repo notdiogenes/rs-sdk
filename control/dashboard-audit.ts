@@ -119,7 +119,7 @@ export function dashboardAudit(directory: string, clock = Date.now) {
         ORDER BY started_at DESC`).all();
     const timeline = db.query<{ id:number; at:number; data:string }, [string,number]>(`
         SELECT id, at, data FROM audit_events WHERE run_id = ? AND id > ?
-        AND name IN ('production-prerequisite','air-staff-purchased','camelot-demand','wind-strike-demand','requirement-source','strike-rune-source','runecraft-batch-confirmed','requirement-satisfied','requirement-source-outcome',
+        AND name IN ('activity-objective','production-prerequisite','air-staff-purchased','camelot-demand','wind-strike-demand','requirement-source','strike-rune-source','runecraft-batch-confirmed','requirement-satisfied','requirement-source-outcome',
             'mining-product-confirmed','cooking-batch-completed','quest-ground-item-picked','dragon-slayer-maze-door-passed',
             'heroes-accepted','production-prerequisite-confirmed') ORDER BY id`);
     const runAt = db.query<{id:string},[string,number,number,number]>(`

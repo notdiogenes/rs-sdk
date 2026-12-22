@@ -7,6 +7,7 @@ import { airStaff, camelotCasts, camelotDemand, eligibleTeleports, castCost, law
 import { buyShopSupply, ShopSupplyError } from './shop-supply';
 import { CoinSourcesExhausted } from './coin-supply';
 import { fundPurchase } from './item-providers';
+import type { Requirement } from '../dashboard-task-catalog';
 import { bankLocations } from '../bank-locations';
 import { craftLawRunes, leaveLawRoute } from './craft-law-runes';
 import type { ScriptContext } from '../../sdk/runner';
@@ -53,13 +54,16 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
         let step: MagicStep | undefined;
         await withArtisanBank(ctx, 'Magic supplies', () => openNearestQuestBank(ctx), async () => {
             const s = current();
-            const plan = magicGoal === undefined ? nextStrikeStep(s) : nextMagicStep(s, magicGoal, rejected);
-            if (magicGoal !== undefined && eligibleTeleports(s)[0]?.id === 'camelot')
+            const camelot = magicGoal !== undefined && eligibleTeleports(s)[0]?.id === 'camelot';
+            let objective: Requirement | 'finish' | undefined = camelot ? 'finish' : undefined;
+            const plan = magicGoal === undefined ? nextStrikeStep(s) :
+                nextMagicStep(s, magicGoal, rejected, target => { objective = target; });
+            if (camelot)
                 auditEvent('decision', 'camelot-demand', camelotDemand(s, magicGoal, rejected));
-            if (magicGoal !== undefined && eligibleTeleports(s)[0]?.id !== 'camelot' && plan.kind !== 'teleport')
+            if (magicGoal !== undefined && !camelot && plan.kind !== 'teleport')
                 auditEvent('decision', 'wind-strike-demand', windStrikeDemand(s, magicGoal, rejected));
             step = plan;
-            auditEvent('decision', 'strike-rune-source', { source: plan.kind, plan });
+            auditEvent('decision', 'strike-rune-source', { source: plan.kind, plan, objective });
             if (plan.kind === 'buy-staff') {
                 await depositArtisanSurplus(ctx, id => id === 995 ? Infinity : 0);
                 await load(995, Math.min(plan.price, held(995) + itemCount(current().bank.items, 995)));

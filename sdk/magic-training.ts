@@ -146,7 +146,8 @@ function nextWindStrikeStep(state: BotWorldState, goal: number, rejected?: Reado
     return { kind: 'craft', rune, essence: Math.min(lawBatch, inputs, essence) };
 }
 
-export function nextMagicStep(state: BotWorldState, goal: number, rejected?: ReadonlySet<number>): MagicStep {
+export function nextMagicStep(state: BotWorldState, goal: number, rejected?: ReadonlySet<number>,
+    onTraining?: (target: {type:'level'; skill:'Runecraft'; level:number}) => void): MagicStep {
     const stocked = stockedTeleport(state, true);
     if (!state.bank.isOpen || eligibleTeleports(state)[0]?.id !== 'camelot') {
         if (stocked) return { kind: 'teleport', spell: stocked.id };
@@ -164,6 +165,9 @@ export function nextMagicStep(state: BotWorldState, goal: number, rejected?: Rea
         if (casts < lawBatch && (rc < lawLevel || !reclaim)) return nextWindStrikeStep(state, goal, rejected);
         if (windStrikeCosts(state).every(r => owns(r.obj) >= r.count)) return { kind: 'ready' };
         if (!owns(lawTalisman)) return reclaim ? { kind: 'reclaim-law' } : { kind: 'law-quest' };
+        // Mining, talisman acquisition and crafting all serve the same gate.
+        // Stocking Air runes for teleports below uses a different objective.
+        onTraining?.({type:'level',skill:'Runecraft',level:lawLevel});
         const access = airAccess();
         if (access) return access;
         const training = Math.max(1, airEssenceForTraining(state));

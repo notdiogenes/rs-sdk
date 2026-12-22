@@ -342,6 +342,8 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             const history = (plan.history ??= {})[record.stepIndex] ??= { rows: [] };
             closeAction(history);
             delete history.cursor;
+            delete history.objective;
+            delete history.parent;
             history.finish = record;
             history.completions = (history.completions ?? 0) + 1;
         }
@@ -733,8 +735,13 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 if (historyReader && runId && plan.steps[plan.index]?.task === step.task) {
                     const history = historyFor(plan);
                     closeAction(history);
-                    delete history.parent;
-                    if (work.inserted) startActivity(history,work.task,Date.now());
+                    // A relaunch of the same route can spend time travelling before
+                    // its next decision. Keep its last objective until that handoff.
+                    if (work.inserted) {
+                        delete history.objective;
+                        delete history.parent;
+                        startActivity(history,work.task,Date.now(),work.finish);
+                    }
                     history.cursor = { run:runId, id:0 };
                     save(plan);
                 }

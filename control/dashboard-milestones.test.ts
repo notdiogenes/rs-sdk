@@ -215,3 +215,128 @@ test('only confirmed planner access or a zero Law deficit waives quests, never a
     const busy = {...data,plan:{...plan,history,status:'blocked'}};
     expect(planMilestones(busy,{bank:full,pack:stock,gear:stock,rules},() => '')[2].state).toBe('Blocked');
 });
+
+test('the active route survives fresh reads and manager restarts until Runecraft 54', async () => {
+    const dir = mkdtempSync(join(process.cwd(), '.focus-test-'));
+    const log = dashboardAudit(dir);
+    // The same decision, batch proof and follow-up as A Vagrant's Air altar run.
+    const run = log.begin(bot,'train-magic',null,null,[]);
+    log.append(run,{kind:'decision',name:'camelot-demand',casts:702,planned:702,canCraft:false,rc:53,laws:{inputs:702}});
+    log.append(run,{kind:'decision',name:'strike-rune-source',plan:{kind:'craft',rune:'air',essence:27}});
+    log.append(run,{kind:'milestone',name:'runecraft-batch-confirmed',rune:'Air',runesCrafted:135,essenceUsed:27});
+    log.append(run,{kind:'decision',name:'strike-rune-source',plan:{kind:'craft',rune:'air',essence:5}});
+    log.append(run,{kind:'decision',name:'activity-objective',objective:{type:'level',skill:'Runecraft',level:54}});
+    const cases = [
+        [bot,'train-magic',{type:'level',skill:'Magic',level:99}],
+        ['A Bohemian','pickpocket-heroes',{type:'shark-stock-low',quantity:250}],
+        ['A Wayfarer','fish-sharks-guild-cook',{type:'bank-stock',quantity:2000}],
+        ['A Pirate','chop-yew-bank',{type:'bank-stock',quantity:10000}],
+    ] as const;
+    const levels = {Attack:99,Strength:99,Defence:99,Hitpoints:99,Thieving:90,Fishing:90,Cooking:92,
+        Woodcutting:90,Magic:46,Runecraft:53,Agility:15};
+    const observed = {levels,experience:{Magic:25237,Runecraft:42812},quests:{7335:'complete',8438:'complete',191:'complete'}};
+    let tick = 0;
+    const open = () => createPlanManager(dir,async name => {
+        let task: {name:string;startedAt:string;stopping:boolean} | null = null;
+        const client = {startedAt:new Date().toISOString(),stopping:false};
+        return {
+            status:() => ({bot:name,tasks:[],client,task}),
+            async prepare() {},
+            async observe() {
+                return {tick:++tick,inGame:true,player:{worldX:3012,worldZ:3356,level:0},questJournal:observed.quests,
+                    skills:Object.entries(levels).map(([name,baseLevel]) => ({name,baseLevel,level:baseLevel})),
+                    bank:{isOpen:true,items:[{id:385,count:1000}]},inventory:[]} as unknown as BotWorldState;
+            },
+            async start(name) {
+                task = {...client,name};
+                return 'restart-' + name + tick;
+            },
+            async stop() { task = null; },
+        };
+    },undefined,log.recordPlanFinish,log.history);
+    open().close();
+    const db = new Database(join(dir,'activity-plans.sqlite'));
+    try {
+        for (const [name,task,finish] of cases) {
+            const steps = parseSteps([{task,finish,...(task==='pickpocket-heroes' && {options:{banking:true}})}]);
+            const source:Plan = {bot:name,steps,index:0,revision:'same',elapsedMs:0,status:name==='A Pirate'?'paused':'running',
+                work:{...steps[0]!,inserted:false},history:name===bot?{0:{nested:true,rows:[],cursor:{run,id:0}}}:undefined};
+            db.query('INSERT INTO activity_plan VALUES (?,?)').run(name,JSON.stringify(source));
+        }
+        for (let i=0;i<2;i++) {
+            const manager = open();
+            const before = manager.get(bot)?.history?.[0]?.cursor?.run;
+            let snapshot:Plan[];
+            try {
+                manager.restore();
+                for (let j=0;j<100 && manager.get(bot)?.history?.[0]?.cursor?.run===before;j++) await Bun.sleep(50);
+                snapshot = manager.list();
+                expect(manager.get(bot)?.history?.[0]?.objective).toBe('level:Runecraft:54');
+                expect(manager.get(bot)?.history?.[0]?.cursor?.run).not.toBe(before);
+                expect(manager.get(bot)?.history?.[0]?.cursor?.run).toStartWith('restart-');
+                for (const [name] of cases) for (let refresh=0;refresh<2;refresh++) {
+                    const plan = manager.get(name)!;
+                    const rows = planMilestones({plan,observed,catalog:planCatalog},{rules});
+                    expect(rows.filter(r => r.state==='Running').map(r => r.key)).toEqual(
+                        name===bot ? ['runecraft'] : name==='A Pirate' ? [] : ['active-0']);
+                    if (name==='A Pirate') expect(rows.at(-1).state).toBe('Paused');
+                    if (name!==bot) continue;
+                    expect(rows.at(-1).state).toBe('Planned');
+                    expect(rows.find(r => r.key==='runecraft').value).toBe(42812);
+                    const done = {...observed,levels:{...levels,Runecraft:54}};
+                    const advanced = planMilestones({plan,observed:done,catalog:planCatalog},{rules});
+                    expect(advanced.find(r => r.key==='runecraft')).toMatchObject({state:'Completed',percent:'100%'});
+                    expect(advanced.at(-1).state).toBe('Running');
+                }
+            } finally {
+                await Promise.all(cases.map(([name]) => manager.pause(name)));
+                manager.close();
+            }
+            // Boot from the exact records captured before shutting down the local clients.
+            for (const plan of snapshot)
+                db.query('UPDATE activity_plan SET data=? WHERE bot=?').run(JSON.stringify(plan),plan.bot);
+        }
+    } finally {
+        db.close();
+        log.close();
+        rmSync(dir,{recursive:true,force:true});
+    }
+},20000);
+
+test('explicit objectives outlive batches but yield to nested providers, proof and a new decision', () => {
+    const history = historyFor({index:0} as Plan);
+    history.cursor = {run:'current',id:0};
+    const emit = (name:string,fields:object,kind='decision') => collectEvents(history,{
+        previous:()=>undefined,events:(_,id)=>[{id:id+1,at:id+1,data:JSON.stringify({kind,name,...fields})}],
+    });
+    const plan = {steps:[{task:'train-magic',finish:{type:'level',skill:'Magic',level:99}}],
+        history:{0:history},status:'running',index:0};
+    const observed = {levels:{Magic:46,Runecraft:53},experience:{Magic:25237,Runecraft:42812},
+        quests:{7335:'complete',8438:'complete',191:'not-started'}};
+    const rows = (bank:{items:{id:number;count:number}[]}=stock) => planMilestones({plan:JSON.parse(JSON.stringify(plan)),observed,catalog:planCatalog},
+        {rules,bank,pack:stock,gear:stock});
+    const target = {type:'level',skill:'Runecraft',level:54};
+    emit('strike-rune-source',{objective:target,plan:{kind:'mine',target:5}});
+    for (const state of ['Running','Paused','Blocked']) {
+        plan.status = state.toLowerCase();
+        expect(rows()[3]).toMatchObject({state,value:42812});
+        expect(rows().at(-1).state).toBe('Planned');
+    }
+    plan.status = 'running';
+    expect(rows({items:[{id:563,count:999}]})[3].state).toBe('No longer required');
+    emit('production-prerequisite',{work:{task:'train-agility-gnome',finish:{type:'level',skill:'Agility',level:15}}});
+    expect(rows()[2]).toMatchObject({state:'Running',children:expect.arrayContaining([
+        expect.objectContaining({title:'Agility 15',status:'Running'})])});
+    expect(rows()[3].state).toBe('Planned');
+    emit('production-prerequisite-confirmed',{task:'train-agility-gnome'},'milestone');
+    expect(rows()[2].children[1].percent).toBe('100%');
+    expect(rows()[3].state).toBe('Running');
+    emit('strike-rune-source',{objective:'finish',plan:{kind:'craft',rune:'air',essence:5}});
+    expect(rows()[3].state).toBe('Planned');
+    expect(rows().at(-1).state).toBe('Running');
+    emit('activity-objective',{objective:{type:'quest',task:'troll-stronghold'}});
+    expect(rows()[2].state).toBe('Running');
+    emit('activity-objective',{objective:'finish'});
+    expect(rows()[2].state).toBe('Planned');
+    expect(rows().at(-1).state).toBe('Running');
+});
