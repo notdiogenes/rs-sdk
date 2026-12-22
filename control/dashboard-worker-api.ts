@@ -1,6 +1,8 @@
 import { handleBrowser, type BrowserService } from './dashboard-browser-api';
 import { fleetPositions } from './dashboard-fleet-positions';
 import { randomBytes } from 'node:crypto';
+import { readingBatch, readingVersion } from './dashboard-reading-batch';
+import { needsSupplies } from './progression-spec';
 import { checkStepCompatibility, parsePlanRepeat, parseSteps, type ActivityRoutine, type RoutineLink, type Step } from './dashboard-plan';
 import { handleActivityUpdates, type ActivityUpdateSource, type StandaloneUpdates } from './dashboard-activity-updates';
 import { finishContract, planCatalog, trainingSkills } from './dashboard-task-catalog';
@@ -210,37 +212,109 @@ async function handleRuntimeGroups(request: Request, bot: string | null, session
         members: members.map(({ name }) => ({ name })), canConfigureGroups, canApplyAssignment, canSelectRustLite, created, edited, relaunches }, created ? 201 : 200);
 }
 
+// The catalog is immutable within the worker and depends only on supported
+// features. Routines and capability flags remain live on every batch.
+const catalogs = new Map<string, typeof planCatalog>();
+const catalogVersions = new WeakMap<object,string>();
+function catalogReadingVersion(catalog:unknown) {
+    if (!catalog || typeof catalog !== 'object') return readingVersion(catalog);
+    let version = catalogVersions.get(catalog);
+    if (!version) { version = readingVersion(catalog); catalogVersions.set(catalog,version); }
+    return version;
+}
+async function planReadingMetadata({plans, botRoster}: Pick<DashboardWorkerApiRuntime,'plans'|'botRoster'>) {
+    const [routines, finishVersion, routineLinks] = await Promise.all([
+        plans.listRoutines?.(), plans.finishRulesVersion?.(), plans.routineLinks?.(),
+    ]);
+    const sharedFinish = finishVersion === finishContract.version;
+    const canFinishOnEssenceExhausted = plans.supportsFinishOnEssenceExhausted === true;
+    const key = JSON.stringify([!!routines, sharedFinish, canFinishOnEssenceExhausted]);
+    let catalog = catalogs.get(key);
+    if (!catalog) {
+        catalog = planCatalog.map(entry => ({ ...entry,
+            options: entry.options?.filter(option => (canFinishOnEssenceExhausted || option.id !== 'finishOnEssenceExhausted') &&
+                (sharedFinish || option.id !== 'meleeStyle' && option.id !== 'allowedRangedAmmo')),
+            finishModes: routines ? entry.finishModes : entry.finishModes.filter(mode => mode !== 'shark-stock-low'),
+        }));
+        catalogs.set(key,catalog);
+    }
+    return { catalog, skills:trainingSkills, routines, routineLinks,
+        finishContract:sharedFinish ? finishContract : undefined,
+        canRemoveCompleted:plans.supportsCompletedRemoval === true, canRegisterExisting:typeof botRoster.register === 'function',
+        canFinishOnEssenceExhausted, canClearPlan:typeof plans.clear === 'function' };
+}
+
+async function accountPlanReading(name:string, {plans,controlMode}:Pick<DashboardWorkerApiRuntime,'plans'|'controlMode'>,
+    observed?: Awaited<ReturnType<DashboardWorkerApiRuntime['recordStats']>>) {
+    const [plan, mode] = await Promise.all([plans.get(name), controlMode?.current(name)]);
+    const bank = observed?.bank;
+    return {plan, sharkBank:bank?.items ? {count:bank.items.find(item => item.id === 385)?.count ?? 0,at:bank.at} : undefined,
+        observed:observed && {levels:observed.skills?.levels, quests:observed.journal?.progress,
+            experience:observed.skills?.experience, carried:observed.skills?.carried, at:observed.skills?.at},
+        manualControl:mode ? mode !== 'managed' : undefined, controlMode:mode ?? undefined};
+}
+
+function withReadingSprites<T extends object|null>(value:T):T {
+    if (!value || !('items' in value) || !Array.isArray(value.items)) return value;
+    return {...value,items:value.items.map(item => ({...item,
+        spriteUrl:Number.isInteger(item.id) && item.id >= 0 && item.id <= 999999
+            ? 'https://rs-sdk.maxbittker.com/sprite/item/' + item.id + '.png' : null}))};
+}
+
+async function handleFleetReadings(request:Request, session:string|undefined, runtime:DashboardWorkerApiRuntime) {
+    const headers = {'Cache-Control':'no-store', ...(session ? {'Set-Cookie':session} : {})};
+    const reply = (data:object,status=200) => Response.json(data,{status,headers});
+    if (request.method !== 'GET') return reply({error:'Read-only fleet snapshots.'},405);
+    if (!session) return reply({error:'Sign in to read fleet snapshots.'},401);
+    const query = new URL(request.url).searchParams;
+    const scope = query.get('scope');
+    if (scope !== 'plans' && scope !== 'items') return reply({error:'Choose plans or items.'},400);
+    const names = [...new Set(query.getAll('bot'))];
+    let known:Record<string,string>;
+    try {
+        known = JSON.parse(query.get('known') || '{}');
+        if (!known || Array.isArray(known) || typeof known !== 'object') throw Error();
+    } catch { return reply({error:'Invalid reading versions.'},400); }
+    const {recordStats,inventory,equipment,botProfile} = runtime;
+    const metadata = scope === 'plans' ? await planReadingMetadata(runtime) :
+        await handleCommand(new Request('http://fleet-supervisor/bots/activity?view=command&itemMetadata=1'),null,session,runtime)
+            .then(async response => { if (!response.ok) throw Error('Item capabilities unavailable.'); return response.json(); });
+    const {catalog:availableCatalog,...shared} = metadata;
+    const catalog = availableCatalog ?? null;
+    const catalogVersion = catalogReadingVersion(catalog);
+    const sharedVersion = readingVersion(shared);
+    const batch = await readingBatch(names,known,async name => {
+        const profile = await botProfile(name);
+        if (!profile) return null;
+        const stats = await Promise.resolve().then(() => recordStats(profile.name)).catch(() => undefined);
+        const reading = scope === 'plans' ? await accountPlanReading(profile.name,runtime,stats) : undefined;
+        const supplies = scope === 'items' || (needsSupplies(reading?.plan?.steps[reading.plan.index]) && !reading?.plan?.work?.inserted);
+        const [pack,gear] = supplies ? await Promise.all([
+            inventory(profile).catch(() => null), equipment(profile).catch(() => null),
+        ]) : [null,null];
+        return {data:reading, bank:withReadingSprites(stats?.bank ?? null),
+            pack:withReadingSprites(pack),gear:withReadingSprites(gear)};
+    });
+    return reply({...batch,catalogVersion,sharedVersion,
+        ...(query.get('catalog') !== catalogVersion && {catalog}),
+        ...(query.get('shared') !== sharedVersion && {shared})});
+}
+
 async function handlePlan(request: Request, name: string | null, session: string | undefined,
     { demo, botProfile, botRoster, plans, invalidateSnapshot, isPlanEditConflict, updateSource, runtimeGroups, controlMode,
         commands, recordStats }: DashboardWorkerApiRuntime) {
     const headers = { 'Cache-Control': 'no-store', ...(session ? { 'Set-Cookie': session } : {}) };
     const reply = (body: object, status = 200) => Response.json(body, { status, headers });
     const canRemoveCompleted = plans.supportsCompletedRemoval === true;
-    const canRegisterExisting = typeof botRoster.register === 'function';
     const canFinishOnEssenceExhausted = plans.supportsFinishOnEssenceExhausted === true;
     if (!session && !await demo.allowed(request)) return reply({ error: 'Sign in to manage activity plans.' }, 401);
     if (request.method === 'GET') {
         const profile = name === null ? null : await botProfile(name);
         if (name !== null && !profile) return reply({ error: 'Bot profile not found.' }, 404);
-        const routines = await plans.listRoutines?.();
-        const sharedFinish = await plans.finishRulesVersion?.() === finishContract.version;
-        const routineLinks = await plans.routineLinks?.();
-        const catalog = planCatalog.map(entry => ({ ...entry,
-            options: entry.options?.filter(option => (canFinishOnEssenceExhausted || option.id !== 'finishOnEssenceExhausted') &&
-                (sharedFinish || option.id !== 'meleeStyle' && option.id !== 'allowedRangedAmmo')),
-            finishModes: routines ? entry.finishModes : entry.finishModes.filter(mode => mode !== 'shark-stock-low'),
-        }));
-        const plan = profile && await plans.get(profile.name);
+        const shared = await planReadingMetadata({plans, botRoster});
         const observed = profile && await Promise.resolve().then(() => recordStats?.(profile.name)).catch(() => undefined);
-        let sharkBank: { count: number; at: number } | undefined;
-        if (observed?.bank?.items) sharkBank = { count: observed.bank.items.find(item => item.id === 385)?.count ?? 0, at: observed.bank.at };
-        const mode = profile && await controlMode?.current(profile.name);
-        return reply({ catalog, skills: trainingSkills, plan, routines, routineLinks, sharkBank, finishContract: sharedFinish ? finishContract : undefined,
-            observed: observed && { levels: observed.skills?.levels, quests: observed.journal?.progress,
-                experience: observed.skills?.experience, carried: observed.skills?.carried, at: observed.skills?.at },
-            canRemoveCompleted, canRegisterExisting, canFinishOnEssenceExhausted, canClearPlan: typeof plans.clear === 'function',
-            manualControl: mode ? mode !== 'managed' : undefined, controlMode: mode ?? undefined,
-            runtimeGroups: name === null ? await runtimeGroups?.store.list() : undefined });
+        const reading = profile ? await accountPlanReading(profile.name, {plans, controlMode}, observed || undefined) : {plan:null};
+        return reply({ ...shared, ...reading, runtimeGroups: name === null ? await runtimeGroups?.store.list() : undefined });
     }
     if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, POST' } });
     const body = await request.json().catch(() => null);
@@ -687,6 +761,10 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
             if (request.method !== 'GET') return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET' } });
             if (!session) return Response.json({ error: 'Sign in to see fleet positions.' }, { status: 401, headers });
             return Response.json(await fleetPositions(runtime), { headers: { ...headers, 'Set-Cookie': session } });
+        }
+        if (view === 'fleet-readings') {
+            try { return await handleFleetReadings(request,session,runtime); }
+            catch { return Response.json({error:'Fleet readings are temporarily unavailable.'},{status:503}); }
         }
         if (view === 'command') return handleCommand(request, bot, session, runtime);
         if (view === 'manual-control' || view === 'control-mode' || view === 'agent-activity') {

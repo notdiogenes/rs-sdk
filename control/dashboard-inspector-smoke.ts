@@ -48,12 +48,33 @@ function fail(error) {
 }
 window.addEventListener('error', event => fail(event.message));
 window.addEventListener('unhandledrejection', event => fail(event.reason));
-window.fetch = async (url, options) => {
+const fixtureFetch = async (url, options, internal = false) => {
     if (options?.method === 'POST') { fail('Unexpected write'); throw Error('Unexpected write'); }
     const query = new URL(url, 'https://fixture.invalid').searchParams;
     const view = query.get('view');
     if (query.has('snapshotAfter')) return new Response(snapshot.outerHTML);
-    if (view === 'plan' || view === 'bank') reads.push(view + ':' + query.get('bot'));
+    if (view === 'fleet-readings') {
+        const scope = query.get('scope');
+        reads.push('batch:' + scope);
+        const names = query.getAll('bot');
+        const known = JSON.parse(query.get('known') || '{}');
+        const rows = {}, versions = {};
+        for (const name of names) {
+            const read = v => fixtureFetch('/bots/activity?view=' + v + '&bot=' + encodeURIComponent(name),undefined,true).then(r => r.json());
+            const [data,bank,pack,gear] = await Promise.all([read('plan'),read('bank'),read('inventory'),read('equipment')]);
+            delete data.catalog; delete data.skills;
+            const row = {data:scope === 'plans' ? data : undefined,bank:bank.bank,pack,gear};
+            const version = JSON.stringify(row);
+            let hash = 2166136261;
+            for (let i=0;i<version.length;i++) hash = Math.imul(hash ^ version.charCodeAt(i),16777619);
+            versions[name] = String(hash >>> 0);
+            if (known[name] !== versions[name]) rows[name] = row;
+        }
+        return Response.json({rows,versions,catalogVersion:scope,sharedVersion:scope,
+            catalog:scope === 'plans' ? replies.plan.catalog : replies.command.catalog,
+            shared:scope === 'plans' ? {skills:[]} : replies.command});
+    }
+    if (!internal && (view === 'plan' || view === 'bank')) reads.push(view + ':' + query.get('bot'));
     if (view === 'plan' && query.get('bot') === 'Scout 1' && window.magicFixture) {
         if (window.altar) return Response.json({...replies.plan,observed:{
             levels:{Magic:46,Runecraft:window.altar,Agility:15},experience:{Magic:25237,Runecraft:window.altar===53?42812:43437},
@@ -89,6 +110,7 @@ window.fetch = async (url, options) => {
         return new Response(Uint8Array.from(atob(view === 'item-art' ? art : mapSheet), c => c.charCodeAt(0)));
     return new Response(JSON.stringify(query.has('session') ? {signedIn:true, configured:true} : replies[view] ?? {}));
 };
+window.fetch = fixtureFetch;
 `;
 const checks = `
 (async () => {
@@ -106,8 +128,8 @@ const checks = `
     await wait('[data-select-bot="A Pirate"]');
     await until(() => document.querySelectorAll('[data-account] .roster-goal').length >= 9 &&
         [...document.querySelectorAll('[data-account]')].every(row => row.querySelector('.roster-goal')), 'Preload all nine');
-    check(reads.filter(r => r.startsWith('plan:')).length === 9 &&
-        reads.filter(r => r === 'bank:A Pirate').length === 1, 'One shared preload per bot');
+    check(reads.filter(r => r === 'batch:plans').length === 1 &&
+        !reads.some(r => r.startsWith('plan:') || r.startsWith('bank:')), 'One shared batch for the fleet');
     const roster = find('#desk-rows');
     check(roster.clientHeight >= roster.scrollHeight - 1 && getComputedStyle(roster).maxHeight === 'none' &&
         !['auto','scroll'].includes(getComputedStyle(roster).overflowY), 'Roster grows with every bot');
@@ -131,14 +153,14 @@ const checks = `
         checkBottom();
         window.scrollTo(0, 0);
     } else check(getComputedStyle(detail).position !== 'sticky', 'Separate mobile detail');
-    const initialReads = reads.length;
+    const initialReads = reads.filter(r => r !== 'batch:items').length;
     for (const button of document.querySelectorAll('[data-select-bot]')) {
         button.click();
         check(find('.inspected')?.dataset.name === button.dataset.selectBot &&
             find('.inspected .step-goal'), 'Synchronous plan ' + button.dataset.selectBot);
         if (find('#desk-back').offsetWidth) find('#desk-back').click();
     }
-    check(reads.length === initialReads, 'Selecting a warm plan made a request');
+    check(reads.filter(r => r !== 'batch:items').length === initialReads, 'Selecting a warm plan made a request');
     find('#select-visible').click();
     find('[data-team="compare"]').click();
     const comparison = await wait('.compare-scroll');
@@ -246,10 +268,10 @@ const checks = `
     const scoutGoal = () => find('[data-account="Scout 1"] .roster-goals').textContent;
     find('#refresh').click();
     await until(() => scoutGoal().includes('Magic'), 'Unselected bot updated in background');
-    const warmReads = reads.length;
+    const warmReads = reads.filter(r => r !== 'batch:items').length;
     find('[data-select-bot="Scout 1"]').click();
     const magic = '.inspected[data-name="Scout 1"] ';
-    check(find(magic + '[data-more]') && reads.length === warmReads, 'Forecast ready before selection');
+    check(find(magic + '[data-more]') && reads.filter(r => r !== 'batch:items').length === warmReads, 'Forecast ready before selection');
     const more = await wait(magic + '[data-more]');
     const rows = () => [...document.querySelectorAll(magic + '.plan-next:not([hidden])')];
     check(rows().length === 6 && more.textContent === 'Show fewer', 'Full forecast plus saved step');

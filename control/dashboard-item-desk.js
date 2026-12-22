@@ -53,7 +53,7 @@ function readList(key) {
     }
 }
 
-export function createItemDesk({ host, roster, request, submit, accept, busy, compose, inspect, label: describeStep, activity, timeline, countChanged, selection = () => [], draftCount = () => {}, navigate }) {
+export function createItemDesk({ host, roster, request, readings, submit, accept, busy, compose, inspect, label: describeStep, activity, timeline, countChanged, selection = () => [], draftCount = () => {}, navigate }) {
     const root = host.firstElementChild.attachShadow({ mode: 'open' });
     root.innerHTML =
         '<style>' +
@@ -231,14 +231,19 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         void loadArt();
         if (!refresh) host.classList.toggle('bank-overlay', view === 'banking');
         if (!host.open) host.showModal();
-        if (!refresh) app.innerHTML = '<header>Loading items… ' + B('exit', 'Close') + '</header>';
-        else notify('Refreshing fleet…');
-        const read = (view, name) =>
-            request('/bots/activity?view=' + view + '&bot=' + encodeURIComponent(name)).catch(() => null);
-        const [metadata, rows] = await Promise.all([
-            request('/bots/activity?view=command&itemMetadata=1').catch(() => ({})),
-            Promise.all(names.map((n) => Promise.all(['inventory', 'equipment', 'bank'].map((view) => read(view, n))))),
-        ]);
+        const cached = !refresh && readings?.peekItems(names);
+        if (!refresh && !cached) app.innerHTML = '<header>Loading items… ' + B('exit', 'Close') + '</header>';
+        else if (refresh) notify('Refreshing fleet…');
+        let result;
+        try {
+            result = cached || await readings.readItems(names,refresh);
+        } catch {
+            if (v !== version || !host.open) return;
+            if (refresh) notify('Refresh unavailable. Showing last reading.');
+            else app.innerHTML = '<header>Items unavailable. ' + B('exit','Close') + '</header>';
+            return;
+        }
+        const {metadata,rows,at} = result;
         if (v !== version || !host.open || sending || modal.open) return;
         caps = metadata;
         stacks = new Set(caps.catalog?.stackable || []);
@@ -249,7 +254,7 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         ids = Object.keys(items)
             .map(Number)
             .sort((a, b) => N(a).localeCompare(N(b)));
-        lastRead = new Date().toLocaleTimeString();
+        lastRead = at ? new Date(at).toLocaleTimeString() : 'Unavailable';
         if (!refresh) {
             multi = false;
             switchBot(Math.max(0, names.indexOf(name)));
@@ -281,6 +286,17 @@ export function createItemDesk({ host, roster, request, submit, accept, busy, co
         if (!refresh) host.scrollTo(0, 0);
         if (view === 'tray' && q.length) review();
         if (view === 'banking' && !refresh) bankSelection(context);
+        if (cached && !modal.open) {
+            const opened = v;
+            void readings.readItems(names).then(fresh => {
+                if (opened !== version || !host.open || sending || modal.open || fresh.at === cached.at) return;
+                caps = fresh.metadata;
+                fleet = fresh.rows.map(([p,w,b],i) => snapshot(accounts[i],p,w,b?.bank,fleet[i]));
+                ids = Object.keys(items).map(Number).sort((a,b) => N(a).localeCompare(N(b)));
+                lastRead = fresh.at ? new Date(fresh.at).toLocaleTimeString() : 'Unavailable';
+                render(true);
+            }).catch(() => {});
+        }
 
         return true;
     }

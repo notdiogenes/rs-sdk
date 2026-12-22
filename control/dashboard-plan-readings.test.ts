@@ -1,75 +1,152 @@
-import { expect, test } from 'bun:test';
-import { createPlanReadings } from './dashboard-plan-readings';
+import { test } from 'bun:test';
+import assert from 'node:assert/strict';
+import { createPlanReadings } from './dashboard-plan-readings.js';
+import { readingBatch, readingVersion } from './dashboard-reading-batch.js';
 
-const catalog = [{ id:'logs', bankStockIds:[1515] }, { id:'train-magic' }];
-const logs = { task:'logs', finish:{ type:'bank-stock', quantity:1000 } };
-const timed = { task:'logs', finish:{ type:'minutes', minutes:10 } };
-const magic = { task:'train-magic', finish:{ type:'level', skill:'Magic', level:99 } };
-const data = (revision:string, steps:object[] = [timed]) => ({ catalog, plan:{ revision, index:0, steps } });
-const turn = () => new Promise(resolve => setTimeout(resolve, 0));
+const names = ['A Vagrant','A Bohemian','A Wayfarer','A Pirate'];
+const catalog = [{id:'train-magic'},{id:'logs',bankStockIds:[1515]}];
+const plan = (revision:string) => ({revision,index:0,steps:[{task:'logs',finish:{type:'bank-stock',quantity:1000}}]});
+const turn = () => new Promise(resolve => setTimeout(resolve,0));
 
-test('overlapping fleet reads share one request per account, including queued bank goals', async () => {
-    const calls:string[] = [];
+function fixture() {
+    let clock = 1000, hidden = false, offline = false, catalogRevision = 1;
+    const readings = new Map(names.map(name => [name,{data:{plan:plan('one'), observed:{experience:{Magic:100}}},
+        bank:{items:[{id:1515,count:10}]},pack:{items:[]},gear:{items:[]}}]));
+    const calls:URLSearchParams[] = [], paints:string[] = [];
+    const request = async (path:string) => {
+        const query = new URL(path,'https://fixture.invalid').searchParams;
+        calls.push(query);
+        if (offline) throw Error('Offline');
+        const scope = query.get('scope');
+        const list = scope === 'plans' ? catalog : {stackable:[]};
+        const catalogVersion = scope + ':' + catalogRevision;
+        const shared = scope === 'plans' ? {skills:[]} : {canUseItemCommands:true};
+        const batch = await readingBatch(query.getAll('bot'),JSON.parse(query.get('known') || '{}'),async name => readings.get(name));
+        return {...batch,catalogVersion,sharedVersion:scope,
+            ...(query.get('catalog') !== catalogVersion && {catalog:list}),
+            ...(query.get('shared') !== scope && {shared})};
+    };
+    const cache = createPlanReadings(request,name => paints.push(name),() => hidden,() => clock);
+    return {cache,calls,paints,readings,request,advance:(ms:number) => clock+=ms,
+        setHidden:(value:boolean) => hidden=value,setOffline:(value:boolean) => offline=value,
+        updateCatalog:() => catalogRevision++};
+}
+
+test('one plan batch and one item batch warm the whole roster, even with overlapping preloads', async () => {
+    const f = fixture();
+    await Promise.all([f.cache.preload(names),f.cache.preload([...names].reverse())]);
+    await turn();
+    assert.equal(f.calls.length,2);
+    assert.deepEqual(f.calls[0]!.getAll('bot'),names);
+    assert.equal(f.calls[1]!.get('scope'),'items');
+    for (const name of names) assert.equal(f.cache.get(name).data.plan.revision,'one');
+    assert.equal(f.cache.peekItems(names).rows.length,4);
+    await f.cache.readItems(names);
+    assert.equal(f.calls.length,2);
+});
+
+test('known metadata and unchanged accounts are omitted, same revision XP updates repaint only that bot', async () => {
+    const f = fixture();
+    await f.cache.preload(names); await turn();
+    f.paints.length=0;
+    f.readings.get(names[0]!)!.data.observed.experience.Magic++;
+    f.advance(15000);
+    await f.cache.preload(names); await turn();
+    assert.deepEqual(f.paints,[names[0]]);
+    assert.equal(f.calls.at(-1)!.get('catalog'),'plans:1');
+    assert.equal(Object.keys(JSON.parse(f.calls.at(-1)!.get('known')!)).length,4);
+    f.paints.length=0;
+    f.updateCatalog();
+    await f.cache.preload(names,true); await turn();
+    assert.equal(f.paints.length,4);
+});
+
+test('hidden tabs make no background reads and stale plans survive transient failures', async () => {
+    const f = fixture();
+    await f.cache.preload(names); await turn();
+    const before = f.cache.get(names[0]);
+    f.advance(60000);
+    f.setHidden(true);
+    await f.cache.preload(names);
+    assert.equal(f.calls.length,2);
+    f.setHidden(false); f.setOffline(true);
+    await f.cache.preload(names); await turn();
+    assert.equal(f.cache.get(names[0]),before);
+    f.setOffline(false);
+    await f.cache.preload(names,true); await turn();
+    assert.equal(f.cache.get(names[0]).data.plan.revision,'one');
+});
+
+test('batch isolates failed and missing bots from unchanged bots', async () => {
+    const read = async (name:string) => {
+        if (name === 'A Pirate') throw Error('Offline');
+        if (name === 'A Wayfarer') return null;
+        return {plan:plan(name)};
+    };
+    const before = await readingBatch(names,{},read);
+    assert.deepEqual(Object.keys(before.rows).sort(),['A Bohemian','A Vagrant']);
+    const after = await readingBatch(names,before.versions,read);
+    assert.deepEqual(Object.keys(after.rows),[]);
+    assert.deepEqual(Object.keys(after.versions).sort(),['A Bohemian','A Vagrant']);
+});
+
+test('accepted saves and sign-out cannot be reversed by earlier reads', async () => {
+    const f = fixture();
+    let hold = false;
+    let release: (() => void) | undefined;
     const cache = createPlanReadings(async (path:string) => {
-        const params = new URL(path, 'https://fixture.invalid').searchParams;
-        const bot = params.get('bot'), view = params.get('view');
-        calls.push(bot + '/' + view);
-        if (view === 'plan') return bot === 'A Pirate' ? data('logs',[timed,logs]) : data('magic',[magic]);
-        return view === 'bank' ? {bank:{items:[]}} : {items:[]};
-    }, () => {});
-    cache.preload(['A Pirate','Scout']);
-    cache.preload(['Scout','A Pirate']);
+        const data = await f.request(path);
+        if (hold && new URL(path,'https://fixture.invalid').searchParams.get('scope')==='plans') {
+            hold = false;
+            await new Promise<void>(resolve => release=resolve);
+        }
+        return data;
+    },()=>{});
+    await cache.preload(names); await turn();
+    hold = true;
+    const pending = cache.preload(names,true);
     await turn();
-    expect(calls.sort()).toEqual(['A Pirate/bank','A Pirate/plan','Scout/bank','Scout/equipment','Scout/inventory','Scout/plan']);
-    expect(cache.get('A Pirate').bank.items).toEqual([]);
-    expect(cache.get('Scout').gear.items).toEqual([]);
+    f.readings.get(names[0]!)!.data.plan = plan('accepted');
+    cache.saved(names[0],plan('accepted'));
+    assert.equal(cache.get(names[0]).data.plan.revision,'accepted');
+    release!(); await pending; await turn();
+    assert.equal(cache.get(names[0]).data.plan.revision,'accepted');
+    hold = true;
+    const signingOut = cache.preload(names,true);
+    await turn();
+    await cache.preload([]);
+    release!(); await signingOut; await turn();
+    assert.equal(cache.get(names[0]),undefined);
+    assert.equal(cache.peekItems(names),undefined);
 });
 
-test('a failed background request keeps the last reading and the next refresh recovers', async () => {
-    let version = 0;
-    const cache = createPlanReadings(async () => {
-        if (++version === 2) throw Error('Offline');
-        return data(String(version));
-    }, () => {});
-    await cache.refresh('A');
-    const first = cache.get('A');
-    await cache.refresh('A');
-    expect(cache.get('A')).toBe(first);
-    await cache.refresh('A');
-    expect(cache.get('A').data.plan.revision).toBe('3');
+test('item refresh forces a single batch, mutation invalidation and removal discard known versions', async () => {
+    const f = fixture();
+    await f.cache.preload(names); await turn();
+    await f.cache.readItems(names,true);
+    assert.equal(f.calls.length,3);
+    f.cache.invalidateItems();
+    await f.cache.readItems(names);
+    assert.deepEqual(JSON.parse(f.calls.at(-1)!.get('known')!),{});
+    await f.cache.preload(names.slice(1)); await turn();
+    assert.equal(f.cache.get(names[0]),undefined);
+    assert.equal(f.cache.peekItems(names),undefined);
 });
 
-test('late reads cannot revert a successful save, a clear, removal or sign-out', async () => {
-    const pending:Array<(value:object) => void> = [];
-    const cache = createPlanReadings(() => new Promise(resolve => pending.push(resolve)), () => {});
-    cache.preload(['A']);
-    pending.shift()!(data('initial'));
-    await turn();
-    cache.preload(['A']);
-    cache.saved('A', data('saved').plan);
-    expect(cache.get('A').data.plan.revision).toBe('saved');
-    pending.shift()!(data('old'));
-    await turn();
-    expect(cache.get('A').data.plan.revision).toBe('saved');
-    cache.saved('A', undefined);
-    pending.shift()!(data('saved'));
-    await turn();
-    expect(cache.get('A').data.plan).toBeUndefined();
-    cache.preload([]);
-    pending.shift()!(data('late'));
-    await turn();
-    expect(cache.get('A')).toBeUndefined();
-});
-
-test('identical reads leave the panel alone, same-revision progress changes still repaint', async () => {
-    let xp = 100, paints = 0;
-    const cache = createPlanReadings(async () => ({...data('same'), observed:{experience:{Magic:xp}}}),
-        () => { paints++; });
-    await cache.refresh('A');
-    await cache.refresh('A');
-    expect(paints).toBe(1);
-    xp++;
-    await cache.refresh('A');
-    expect(paints).toBe(2);
-    expect(cache.get('A').data.observed.experience.Magic).toBe(101);
+test('warm reads resolve without network latency and new reads remain batched at larger roster sizes', async () => {
+    const f = fixture();
+    await f.cache.preload(names); await turn();
+    let reads = f.calls.length;
+    for (let i=0;i<100;i++) {
+        assert.ok(f.cache.get(names[i%names.length]));
+        assert.ok(f.cache.peekItems(names));
+        await f.cache.readItems(names);
+    }
+    assert.equal(f.calls.length,reads);
+    const large = Array.from({length:80},(_,i)=>'Bot '+i);
+    for (const name of large) f.readings.set(name,f.readings.get(names[0]!)!);
+    await f.cache.preload(large); await turn();
+    assert.equal(f.calls.length,reads+2);
+    assert.equal(f.calls.at(-1)!.getAll('bot').length,80);
+    assert.equal(readingVersion({x:1}),readingVersion({x:1}));
 });

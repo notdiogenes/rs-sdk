@@ -245,7 +245,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         return 'idle';
     }
     function inspectView(next) {
-        if (next === 'plan' && detailView !== next && signedIn && deskSelected) void planReadings.refresh(deskSelected);
+        if (next === 'plan' && detailView !== next && signedIn && deskSelected) void planReadings.refresh(deskSelected).catch(() => {});
         detailView = next;
         detailRead?.abort();
         detailRead = undefined;
@@ -551,7 +551,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
         try {
             if (isPlan && !reading) return; // The shared preload repaints this card when it arrives.
             if (reading?.error) throw reading.error;
-            const data = isPlan ? reading.data : await get(tab);
+            const itemReading = !isPlan && (planReadings.peekItems([name]) ||
+                await planReadings.readItems(cards.map(c => c.dataset.name)).then(() => planReadings.peekItems([name])).catch(() => undefined));
+            const data = isPlan ? reading.data : itemReading?.rows[0]?.[{inventory:0,equipment:1,bank:2}[tab]] || await get(tab);
             if (read.signal.aborted) return;
             content.replaceChildren();
             if (isPlan) {
@@ -631,7 +633,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     }
 
     function chooseBot(name) {
-        if (signedIn && planReadings.get(name)?.error) void planReadings.refresh(name);
+        if (signedIn && planReadings.get(name)?.error) void planReadings.refresh(name).catch(() => {});
         deskSelected = name;
         desk.classList.toggle('show-detail', deskMobile.matches);
         renderDesk();
@@ -654,7 +656,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const row = !deskCards && [...deskRows.children].find(row => row.dataset.account === name);
         if (row || deskCards) showRowGoal(row || null, card, card.querySelector('[data-command-monitor]:not([hidden])'));
         if (detailView === 'plan' && card.classList.contains('inspected')) void inspectCard(card);
-    });
+    }, () => document.hidden);
 
     function showRowGoal(row, card, monitor) {
         const name = card.dataset.name;
@@ -1049,7 +1051,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         else if (nextPrimary) card.querySelector('.card-footer').prepend(nextPrimary);
     }
 
-    function updateFleetSnapshot(next) {
+    function updateFleetSnapshot(next, force = false) {
         const nextPanel = next.querySelector('#fleet-panel');
         const nextEmpty = nextPanel.querySelector('#fleet-empty');
         const nextRoster = JSON.parse(next.querySelector('#fleet-roster').textContent).rows;
@@ -1090,7 +1092,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         for (const card of previousCards.values()) card.remove();
         for (const group of previousGroups.values()) group.remove();
         roster = nextRoster;
-        if (signedIn) planReadings.preload(cards.map(card => card.dataset.name));
+        if (signedIn) void planReadings.preload(cards.map(card => card.dataset.name), force);
         for (const name of selectedPlans) if (!roster.some(row => row.name === name)) selectedPlans.delete(name);
         syncSelection();
         descriptions.clear();
@@ -1427,12 +1429,12 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (saved?.auto === 'false') auto.setAttribute('aria-pressed', 'false');
         if (Number.isInteger(saved?.sort?.key) && saved.sort.key >= 0 && saved.sort.key < skills.length + 5) sort = saved.sort;
         selectTab(tabs.find(tab => tab.getAttribute('aria-controls') === saved?.view) || tabs[0]);
-        document.querySelector('#refresh').addEventListener('click', () => void refreshFleet());
+        document.querySelector('#refresh').addEventListener('click', () => void refreshFleet(true));
         document.addEventListener('keydown', event => {
             if (!event.cancelable || event.defaultPrevented || event.isComposing || !event.ctrlKey ||
                 event.shiftKey || event.altKey || event.metaKey || event.key.toLowerCase() !== 'r') return;
             event.preventDefault();
-            if (!event.repeat) void refreshFleet();
+            if (!event.repeat) void refreshFleet(true);
         });
         window.addEventListener('resize', () => {
             if (view !== 'quests-panel') return;
@@ -1531,7 +1533,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 window.location.reload();
                 return;
             }
-            updateFleetSnapshot(next);
+            updateFleetSnapshot(next, afterChange);
             refreshStatus.hidden = true;
             if (signedIn) {
                 fleetDataReady = loadFleetData(true);
@@ -1558,11 +1560,19 @@ import { createLocationResolver } from '../sdk/location-resolver';
         clearTimeout(refresh);
         if (auto.getAttribute('aria-pressed') === 'true') {
             refresh = setTimeout(() => {
-                if (document.querySelector('dialog[open]') || document.activeElement === search) scheduleRefresh();
+                if (document.hidden || document.querySelector('dialog[open]') || document.activeElement === search) scheduleRefresh();
                 else void refreshFleet();
             }, refreshMs);
         }
     }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden || !signedIn) return;
+        if (document.querySelector('dialog[open]')) void planReadings.preload(cards.map(card => card.dataset.name));
+        else void refreshFleet();
+        refreshCommands();
+        if (updatesDialog.open) void loadActivityUpdates();
+    });
 
     function showSignInPage() {
         document.body.hidden = true;
@@ -2316,6 +2326,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const params = new URL(path, location.href).searchParams;
             const name = params.get('bot');
             const kind = params.get('view');
+            if (['inventory','command','control-mode','manual-control','browser'].includes(kind)) planReadings.invalidateItems();
             if (signedIn && kind === 'plan' && (result.plan || payload.action === 'clear')) {
                 planReadings.saved(result.bot || name, result.plan);
             }
@@ -2770,7 +2781,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     }
 
     async function loadActivityUpdates() {
-        if (!signedIn || updatesBusy || updatesRead || workerRestartPending()) return;
+        if (!signedIn || document.hidden || updatesBusy || updatesRead || workerRestartPending()) return;
         const read = new AbortController();
         updatesRead = read;
         try {
@@ -4700,9 +4711,19 @@ import { createLocationResolver } from '../sdk/location-resolver';
             observation !== undefined && `Verified ${observation}`, last.source, last.at && labelTime(last.at)].filter(Boolean).join(' · '));
     }
 
-    async function refreshPlan(version, initialLoad = false, focusStep) {
+    async function refreshPlan(version, initialLoad = false, focusStep, cached) {
+        if (document.hidden && !initialLoad) {
+            if (version === planVersion && planDialog.open) planWatch = setTimeout(() => void refreshPlan(version), 3000);
+            return;
+        }
         try {
-            const data = await request(planUrl());
+            const bot = planBot;
+            let data = cached;
+            if (!data && bot && !planReloading && !planReview) {
+                await planReadings.refresh(bot);
+                data = planReadings.get(bot)?.data;
+            }
+            if (!data) data = await request(planUrl());
             if (version !== planVersion || !planDialog.open) return;
             planCatalog = data.catalog;
             planSkills = data.skills;
@@ -4800,7 +4821,17 @@ import { createLocationResolver } from '../sdk/location-resolver';
         planError.textContent = 'Loading activities…';
         renderPlan();
         planDialog.showModal();
-        void refreshPlan(++planVersion, true, focusStep);
+        const version = ++planVersion;
+        const cached = !review && bot && planReadings.get(bot)?.data;
+        if (cached) {
+            // The shared reading is only a preview. Edits still carry the
+            // saved revision and the immediate revalidation detects conflicts.
+            void refreshPlan(version, true, focusStep, cached).then(() => {
+                if (!planDialog.open || planBot !== bot) return;
+                clearTimeout(planWatch);
+                void refreshPlan(planVersion);
+            });
+        } else void refreshPlan(version, true, focusStep);
     }
 
     function beginPlanEdit(replacing = false, focusIndex) {
@@ -4949,7 +4980,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         command.message + (command.resuming ? ' Resuming the prior activity…' : '') : '';
 
     const itemDesk = createItemDesk({
-        host: document.querySelector('#item-desk'), request, submit: submitTemporaryCommand, accept: acceptCommand,
+        host: document.querySelector('#item-desk'), request, readings:planReadings, submit: submitTemporaryCommand, accept: acceptCommand,
         countChanged: n => {
             const tray = document.querySelector('#commands-open');
             setText(tray, n ? 'Command tray (' + n + ')' : 'Command tray');
@@ -5122,7 +5153,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     function refreshCommands() {
         clearTimeout(commandPoll);
-        if (commandRead || !signedIn || !document.querySelector('[data-command-monitor]')) return;
+        if (commandRead || !signedIn || document.hidden || !document.querySelector('[data-command-monitor]')) return;
         const version = commandVersion;
         commandRead = request('/bots/activity?view=command').then(data => {
             if (!signedIn || version !== commandVersion || !Array.isArray(data.commands)) return;
@@ -7778,15 +7809,14 @@ import { createLocationResolver } from '../sdk/location-resolver';
     async function groupPlans() {
         const body = dailyPanel('Group plan');
         body.textContent = 'Reading saved plans…';
-        const rows = await Promise.all(cards.map(async ({ dataset: { name } }) => {
-            try {
-                const data = await request(planUrl(name));
-                const bank = data.plan?.steps.some(s => s.finish.type === 'forever') ?
-                    (await request('/bots/activity?view=bank&bot=' + encodeURIComponent(name)).catch(() => null))?.bank : null;
-                return { name, ...data, bank };
-            }
-            catch (error) { return { name, error: error.message }; }
-        }));
+        const names = cards.map(card => card.dataset.name);
+        if (!names.every(name => planReadings.get(name)?.data)) await planReadings.preload(names);
+        else void planReadings.preload(names,true);
+        const rows = names.map(name => {
+            const reading = planReadings.get(name);
+            return reading?.data ? {name,...reading.data,bank:reading.bank} :
+                {name,error:reading?.error?.message || 'Plan unavailable.'};
+        });
         if (!daily.open || !body.isConnected) return;
         const source = rows.find(row => row.catalog?.length);
         if (!source) { body.textContent = rows[0]?.error || 'No activities available.'; return; }
@@ -7944,6 +7974,13 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 for (const { name, payload, result, copy } of changes) {
                     result.textContent = 'Saving…';
                     try {
+                        const reviewed = rows.find(row => row.name === name);
+                        if (reviewed?.plan?.steps.some(step => step.finish.type === 'forever')) {
+                            const bank = (await request('/bots/activity?view=bank&bot=' + encodeURIComponent(name))).bank;
+                            const current = groupChange({...reviewed,bank}, mode.value, step, extra.valueAsNumber);
+                            if (JSON.stringify(current) !== JSON.stringify(payload))
+                                throw Error('Bank stock changed. Reopen Group plan to review the new target.');
+                        }
                         if (copy) {
                             copy.pending ??= request(planUrl(null), { action: 'save-routine', name: copy.name,
                                 expectedRoutineRevision: null, steps: payload.steps, repeat: copy.repeat });
