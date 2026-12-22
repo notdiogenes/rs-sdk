@@ -1,3 +1,4 @@
+import { interruptedGnomeLap } from '../gnome-agility-course';
 import { skillLevel } from '../../sdk/activity-requirements';
 import { auditEvent } from '../../sdk/audit-trace';
 import type { ScriptContext } from '../../sdk/runner';
@@ -70,6 +71,15 @@ export async function trainSkill(ctx: ScriptContext, task: ActivityId, skill: Tr
                 return trainAdditionalSkill(ctx, skill, level, check, current);
             default: throw new Error('Use the dedicated provider for ' + skill);
         }
+    }
+    const interrupted = skill === 'Agility' ? undefined : interruptedGnomeLap(current().player);
+    if (interrupted) {
+        // Target the observed level so the existing trainer finishes just this
+        // lap, verifies each landing and leaves the stronghold before banking.
+        const target = skillLevel(current(), 'Agility');
+        auditEvent('decision', 'resume-gnome-lap', { task, obstacle: interrupted.name, target });
+        await trainAgility(ctx, target, check);
+        current();
     }
     await train();
     const observed = skillLevel(current(), skill);

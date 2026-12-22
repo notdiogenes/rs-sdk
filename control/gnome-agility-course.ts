@@ -26,7 +26,9 @@ export const gnomeCourse = {
         locations: [{ id: 154, at: [2484, 3431] }] },
 } satisfies Record<string, CourseStep>;
 
-export function gnomeAgilityObstacle({ worldX: x, worldZ: z, level }: NonNullable<BotWorldState['player']>): CourseStep | undefined {
+type CoursePosition = Pick<NonNullable<BotWorldState['player']>, 'worldX' | 'worldZ' | 'level'>;
+
+export function gnomeAgilityObstacle({ worldX: x, worldZ: z, level }: CoursePosition): CourseStep | undefined {
     if (x < 2469 || x > 2490 || z < 3416 || z > 3439) {
         return level === 0 ? gnomeCourse.log : undefined;
     }
@@ -36,4 +38,12 @@ export function gnomeAgilityObstacle({ worldX: x, worldZ: z, level }: NonNullabl
     if (x >= 2482 && z >= 3426 && z <= 3432) return gnomeCourse.pipe;
     if (x <= 2477 && z >= 3425 && z <= 3430) return gnomeCourse.firstNet;
     return gnomeCourse.log;
+}
+
+// A parent skill can restart during its Agility prerequisite. No new lap
+// should start when the player is outside the course or already at its exit.
+export function interruptedGnomeLap(player?: CoursePosition | null) {
+    if (!player || player.level < 0 || player.level > 2) return;
+    const step = gnomeAgilityObstacle(player);
+    if (step && step !== gnomeCourse.log) return step;
 }
