@@ -2,10 +2,13 @@ import { createSupplyResolver } from '../supply-requirements';
 import { resolveItemSupply } from '../supply-sources';
 import { leaveGnomeStronghold } from '../gnome-stronghold';
 import { auditEvent } from '../../../sdk/audit-trace';
-import { PRAYER_INDICES } from '../../../sdk/types';
+import { PRAYER_INDICES, PRAYER_LEVELS, type BankItem } from '../../../sdk/types';
+import { withExecutionDeadline } from '../../../sdk/execution-context';
+import { meleeEquipmentUpgrades } from '../../melee-equipment';
+import { advanceBankedRequirement } from '../resolve-activity';
 import { withVerifiedQuestCrossing } from '../../../sdk/obstacle';
 import { crossAt, hasItem, leaveTenzingHut, openTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
-import { availableQuestTarget, bestQuestMeleeWeapon, equipQuestMeleeWeapon, fightQuestNpc, planQuestFight, questFood, questSkill, withQuestProtection } from './quest-combat';
+import { availableQuestTarget, equipQuestMeleeWeapon, fightQuestNpc, planQuestFight, QuestFightRetreated, questFood, questSkill, withQuestProtection } from './quest-combat';
 import { continueDialog, openNearestQuestBank, prepareQuestStep, questPhase, readQuest, talk, travel as travelToDestination, waitForQuestJournal, type QuestContext } from './shared';
 import { executeToolkitQuest, runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { crossingPrayerPoints, crossThrowerTrolls, missilePrayerLevel, prayerPotion } from './troll-stronghold-pass';
@@ -22,6 +25,10 @@ const generalHall: Tile = [2826, 10086];
 const twigHall: Tile = [2834, 10079];
 const doneTalking = [/i.ll be going now/i, /^nothing, thanks/i, /^no,? thanks/i, /^see you about denulth/i, /^that.s all, thanks/i];
 const dadFight = { name: 'Dad', hitpoints: 120, incomingHit: 27, meleeLevel: 35, minimumFood: 4 };
+const meleeProtection = 'protect_from_melee';
+const meleeProtectionLevel = PRAYER_LEVELS[PRAYER_INDICES[meleeProtection]]!;
+const generalPrayerReserve = 5;
+const generalPrayerEntry = 12;
 const generalFight = { name: 'Troll General', hitpoints: 140, incomingHit: 38, meleeLevel: 35, minimumFood: 4 };
 const twigFight = { name: 'Twig', hitpoints: 90, incomingHit: 13, meleeLevel: 30, minimumFood: 3 };
 // All three fights and the obstacle/escape reserve must fit in one departure
@@ -186,13 +193,14 @@ function prayerPoints(ctx: QuestContext) {
 
 function needsPrayerRefill(ctx: QuestContext) {
     const level = questSkill(ctx, 'Prayer');
-    return level >= missilePrayerLevel && prayerPoints(ctx) < (level >= 43 ? 35 : 2 * crossingPrayerPoints);
+    return level >= missilePrayerLevel && prayerPoints(ctx) < (level >= meleeProtectionLevel ? level : 2 * crossingPrayerPoints);
 }
 
 async function restoreHitpoints(ctx: QuestContext) {
     const { sdk, bot } = ctx;
     const player = position(ctx);
-    if (!player || player.hp > player.maxHp * 0.7) return;
+    if (!player || player.isDead) throw new Error('No living player to restore Hitpoints.');
+    if (player.hp >= player.maxHp * 0.9) return;
     while ((position(ctx)?.hp ?? 0) < player.maxHp * 0.9) {
         // Normal food can only be eaten once its two-tick cooldown has passed.
         await sdk.waitForTicks(3);
@@ -200,7 +208,25 @@ async function restoreHitpoints(ctx: QuestContext) {
         if (!food) break;
         const eaten = await bot.eatFood(food);
         if (!eaten.success) throw new Error(eaten.message);
+        const after = position(ctx);
+        if (!after || after.isDead || after.lifeId !== player.lifeId) throw new Error('Player changed while restoring Hitpoints.');
     }
+}
+
+/** The unprotected General defeated a maxed-melee account with food remaining.
+ * Qualify the reliable overhead route before going north; reuse the existing
+ * Prayer trainer at a legal bank checkpoint instead of a quest-local trainer. */
+export async function ensureGeneralProtection(ctx: QuestContext) {
+    if (questSkill(ctx, 'Prayer') >= meleeProtectionLevel) return;
+    questPhase('troll-stronghold-melee-protection', 'Train Prayer for Protect from Melee');
+    await openNearestQuestBank(ctx);
+    try {
+        await advanceBankedRequirement(ctx, [{ type: 'level', skill: 'Prayer', level: meleeProtectionLevel }],
+            { x: 2809, z: 3441 });
+    } finally {
+        if (ctx.sdk.isBankOpen()) await ctx.bot.closeBank();
+    }
+    if (questSkill(ctx, 'Prayer') < meleeProtectionLevel) throw new Error('Could not verify Protect from Melee eligibility.');
 }
 
 async function restoreBeforeClimb(ctx: QuestContext) {
@@ -301,18 +327,113 @@ async function keyFight(ctx: QuestContext, ids: number[], fight: typeof dadFight
         await fightQuestNpc(ctx, target, threat, plan, {
             retreat: () => travel(ctx, retreat, 0),
             protectedFromDamage: stillProtected,
-            urgentFood: fight === generalFight && threat.incomingHit > 0,
             won: () => hasItem(ctx, key) || !!ctx.sdk.getState()?.groundItems.some(item => item.id === key),
         });
     });
     if (!await lootKey(ctx, key, true)) throw new Error(fight.name + ' did not yield the expected key. Check the ground and bank.');
 }
 
-async function getPrisonKey(ctx: QuestContext) {
+function generalProtected(ctx: QuestContext) {
+    const prayer = ctx.sdk.getPrayerState();
+    return !!prayer && prayer.prayerPoints > generalPrayerReserve &&
+        prayer.activePrayers[PRAYER_INDICES[meleeProtection]] === true;
+}
+
+/** A retreat must cross the top exit, not merely reach its approach tile. */
+export async function escapeGeneral(ctx: QuestContext) {
+    const initial = position(ctx);
+    if (!initial || initial.isDead) throw new Error('No living player to retreat from the General.');
+    if (region(ctx) === 'stronghold') await crossPassage(ctx, leaveStrongholdTop);
+    const safe = await ctx.sdk.waitForCondition(state => {
+        const p = state.player;
+        return !!p && !p.isDead && p.lifeId === initial.lifeId && region(ctx) === 'mountain' && !p.combat.inCombat;
+    }, 8000, { expectedTimeout: true });
+    if (!safe.player || safe.player.isDead) throw new Error('General retreat did not preserve the player.');
+    auditEvent('check', 'troll-stronghold-general-exit', { outcome: 'complete', health: safe.player.hp, lifeId: safe.player.lifeId });
+}
+
+async function replenishGeneralPrayer(ctx: QuestContext) {
+    // A banked potion is optional; use a dose when available after the throwers.
+    for (let dose = 0; dose < 4 && prayerPoints(ctx) < 30; dose++) {
+        const potion = ctx.sdk.findInventoryItem(prayerPotion);
+        if (!potion) return;
+        const before = prayerPoints(ctx);
+        const eaten = await ctx.bot.eatFood(potion, { urgent: true });
+        if (!eaten.success || prayerPoints(ctx) <= before) return;
+        await ctx.sdk.waitForTicks(3);
+    }
+}
+
+export async function getPrisonKey(ctx: QuestContext, entering = false) {
+    const { sdk } = ctx;
     questPhase('troll-stronghold-prison-key', 'Get the prison key from a Troll General');
-    if (await lootKey(ctx, prisonKey)) return;
-    await travel(ctx, generalHall);
-    if (!await lootKey(ctx, prisonKey)) await keyFight(ctx, generals, generalFight, prisonKey, [2837, 10090]);
+    if (entering) {
+        await crossThrowerTrolls(ctx);
+        // The west side is outside the thrower attack range. Heal here, not
+        // after spending a minute exposed on the upper floor.
+        await restoreHitpoints(ctx);
+        await replenishGeneralPrayer(ctx);
+    }
+    await withQuestProtection(ctx, [meleeProtection], async () => {
+        const life = position(ctx)?.lifeId;
+        const retreat = async (reason: string): Promise<never> => {
+            if (position(ctx)?.isDead || position(ctx)?.lifeId !== life) throw new Error('Player changed during General encounter.');
+            if (region(ctx) === 'stronghold' || (region(ctx) === 'mountain' && position(ctx)?.combat.inCombat)) await escapeGeneral(ctx);
+            throw new QuestFightRetreated(reason);
+        };
+        const player = position(ctx);
+        if (!player || player.isDead) throw new Error('No living player for the General encounter.');
+        if (!generalProtected(ctx) || prayerPoints(ctx) < generalPrayerEntry) {
+            await retreat('Troll General needs confirmed Protect from Melee and at least ' + generalPrayerEntry + ' Prayer points.');
+        }
+        if (entering && player.hp <= generalFight.incomingHit * 2 + 2) {
+            await retreat('Troll General needs restored current Hitpoints before entering the stronghold.');
+        }
+
+        // Reserve protection for the actual exit. Bound the whole approach,
+        // target acquisition, combat and loot by the remaining prayer budget.
+        // The shared loop also checks live protection after each action.
+        const budget = Math.max(1000, (prayerPoints(ctx) - generalPrayerReserve) * 3000);
+        try {
+            const completed = await withExecutionDeadline(budget, async () => {
+                if (entering) await crossPassage(ctx, enterStronghold);
+                if (!generalProtected(ctx)) return false;
+                const nearest = () => {
+                    const state = sdk.getState();
+                    return state && generals.flatMap(id => availableQuestTarget(state, id) ?? [])
+                        .sort((a, b) => a.distance - b.distance)[0];
+                };
+                // Attack the first reachable General; only walk to the hall
+                // when none can be reached from the entrance.
+                if (hasItem(ctx, prisonKey) ||
+                    (sdk.getState()?.groundItems.some(item => item.id === prisonKey) && await lootKey(ctx, prisonKey))) {
+                    await crossPassage(ctx, descendStronghold);
+                    return true;
+                }
+                if (!nearest()) await travel(ctx, generalHall);
+                if (!generalProtected(ctx)) return false;
+                const state = await sdk.waitForCondition(s => generals.some(id => !!availableQuestTarget(s, id)), 4000);
+                const target = generals.flatMap(id => availableQuestTarget(state, id) ?? []).sort((a, b) => a.distance - b.distance)[0]!;
+                const { threat, plan } = protectedFight(ctx, generalFight);
+                await fightQuestNpc(ctx, target, threat, plan, {
+                    retreat: () => escapeGeneral(ctx),
+                    protectedFromDamage: () => generalProtected(ctx),
+                    urgentFood: true,
+                    won: () => hasItem(ctx, prisonKey) || !!sdk.getState()?.groundItems.some(item => item.id === prisonKey),
+                });
+                if (!await lootKey(ctx, prisonKey, true) || !generalProtected(ctx)) return false;
+                await crossPassage(ctx, descendStronghold);
+                return true;
+            }, () => false);
+            if (!completed && region(ctx) !== 'westLanding') await retreat('General encounter exhausted the protected combat window before confirming the prison key.');
+        } catch (error) {
+            if (error instanceof QuestFightRetreated) throw error;
+            if (region(ctx) === 'stronghold' && !position(ctx)?.isDead && position(ctx)?.lifeId === life) {
+                await retreat(`General encounter interrupted: ${error instanceof Error ? error.message : String(error)}`);
+            }
+            throw error;
+        }
+    });
 }
 
 async function freeGodric(ctx: QuestContext) {
@@ -340,6 +461,44 @@ async function freeGodric(ctx: QuestContext) {
 }
 
 const departureItems = /climbing boots|coins|key|rune|weapon|dagger|sword|scimitar|battleaxe|mace|claws|halberd|spear|axe|lobster|shark|swordfish|tuna|trout|salmon|cake|bread|cooked meat|cooked chicken|prayer potion/i;
+
+/** Share the training gear ratings and keep the route's required boot slot. */
+export async function prepareGeneralGear(ctx: QuestContext) {
+    const { sdk, bot } = ctx;
+    const kit = meleeEquipmentUpgrades(ctx, false, [10]);
+    const report = (result: { equipped: boolean; slot: number; item: string; previous?: string; message: string }) =>
+        auditEvent('check', 'quest-combat-gear', { ...result, outcome: result.equipped ? 'complete' : 'unconfirmed' });
+    await kit.equipAvailable(report);
+    const attempted = new Set<number>();
+    for (let pass = 0; pass < 8; pass++) {
+        await openNearestQuestBank(ctx);
+        let candidates: BankItem[] = [];
+        try {
+            const bankItems = sdk.getBankItems();
+            if (questSkill(ctx, 'Prayer') >= missilePrayerLevel && !sdk.findInventoryItem(prayerPotion) && sdk.getInventory().length < 26) {
+                const potion = bankItems.filter(item => item.count > 0 && prayerPotion.test(item.name))
+                    .sort((a, b) => b.name.localeCompare(a.name))[0];
+                if (potion) {
+                    const taken = await bot.withdrawItem(potion, 1, { asNote: false });
+                    if (!taken.success) auditEvent('check', 'quest-prayer-potion-withdrawal', { outcome: 'failed', message: taken.message });
+                }
+            }
+            candidates = kit.bestBanked(bankItems.filter(item => !attempted.has(item.id)));
+            // Leave a spare slot for a shield or replaced weapon.
+            candidates = candidates.slice(0, Math.max(0, 27 - sdk.getInventory().length));
+            for (const item of candidates) {
+                attempted.add(item.id);
+                const result = await bot.withdrawItem(item, 1, { asNote: false });
+                if (!result.success) auditEvent('check', 'quest-combat-gear-withdrawal', { outcome: 'failed', item: item.name, message: result.message });
+            }
+        } finally {
+            const closed = await bot.closeBank();
+            if (!closed.success) throw new Error(closed.message);
+        }
+        if (!candidates?.length) break;
+        await kit.equipAvailable(report);
+    }
+}
 
 export async function prepareDeparture(ctx: QuestContext) {
     const { sdk } = ctx;
@@ -375,22 +534,7 @@ export async function prepareDeparture(ctx: QuestContext) {
     if (sdk.countInventoryItems(questFood) < departureFood) throw new Error('Food lost while preparing climbing boots.');
     await prepareQuestStep(ctx, { ...bank, slots: 4 });
     await readyBoots(ctx, true);
-    // Use the carried melee kit before looking in the bank. An empty bank
-    // does not invalidate the existing maxed-melee unarmed route.
-    if (!await equipQuestMeleeWeapon(ctx)) {
-        await openNearestQuestBank(ctx);
-        try {
-            const weapon = bestQuestMeleeWeapon(ctx, sdk.getBankItems());
-            if (weapon) {
-                const taken = await ctx.bot.withdrawItem(weapon, 1, { asNote: false });
-                if (!taken.success) throw new Error(taken.message);
-            }
-        } finally {
-            const closed = await ctx.bot.closeBank();
-            if (!closed.success) throw new Error(closed.message);
-        }
-        await equipQuestMeleeWeapon(ctx);
-    }
+    await prepareGeneralGear(ctx);
     // A previous attempt may have reached the bank with low HP and no food.
     // Heal using the newly resolved kit and replenish what was consumed.
     await restoreHitpoints(ctx);
@@ -420,6 +564,7 @@ async function stagesForQuest(ctx: QuestContext) {
         current = region(ctx);
     }
     if (current === 'south' && !stage.godricFreed) {
+        if (!stage.prisonEntered) await ensureGeneralProtection(ctx);
         await restoreBeforeClimb(ctx);
         await prepareDeparture(ctx);
         if (readQuest(ctx, journal) === 'not-started') {
@@ -432,7 +577,9 @@ async function stagesForQuest(ctx: QuestContext) {
     let restocks = 0;
     async function restockCombatKit() {
         questPhase('troll-stronghold-resupply', 'Return to Burthorpe to replenish combat supplies');
+        if (region(ctx) === 'stronghold') await withQuestProtection(ctx, [meleeProtection], () => escapeGeneral(ctx));
         await returnSouthForSupplies(ctx, stage.dadDefeated);
+        if (!stage.prisonEntered) await ensureGeneralProtection(ctx);
         await restoreBeforeClimb(ctx);
         await prepareDeparture(ctx);
         if (++restocks > 3) throw new Error('Troll Stronghold repeatedly exhausted its combat supplies; returned to Burthorpe.');
@@ -444,7 +591,9 @@ async function stagesForQuest(ctx: QuestContext) {
         // Recheck at legal handoffs and on resume, before committing to the
         // thrower pass or the general fight. Never try the parent bank from
         // upstairs; retreat via the known top exit and verified passages.
-        if (stage.dadDefeated && needsPostDadFood() &&
+        const needsProtection = !stage.prisonEntered &&
+            questSkill(ctx, 'Prayer') < meleeProtectionLevel;
+        if (stage.dadDefeated && (needsPostDadFood() || needsProtection) &&
             ['arena', 'north', 'pass', 'mountain', 'stronghold', 'westLanding'].includes(current)) {
             await restockCombatKit();
             continue;
@@ -463,7 +612,18 @@ async function stagesForQuest(ctx: QuestContext) {
                 continue;
             }
         }
-        if (current === 'stronghold' && !stage.prisonEntered && !hasItem(ctx, prisonKey)) await getPrisonKey(ctx);
+        if ((current === 'mountain' || current === 'stronghold') && !stage.prisonEntered) {
+            try {
+                await getPrisonKey(ctx, current === 'mountain');
+            } catch (error) {
+                if (!(error instanceof QuestFightRetreated)) throw error;
+                await restockCombatKit();
+                continue;
+            }
+            // The protected entry may have crossed the portal and earned the
+            // key in the same invocation; re-read the region before descending.
+            current = region(ctx);
+        }
         if (current === 'westLanding' && !stage.prisonEntered && !hasItem(ctx, prisonKey)) {
             await pass(ctx, ascendStronghold);
             continue;
@@ -492,3 +652,4 @@ export function trollStronghold(ctx: QuestContext) {
 }
 
 if (import.meta.main) await runToolkitQuest('Troll Stronghold', journal, stagesForQuest, null);
+
