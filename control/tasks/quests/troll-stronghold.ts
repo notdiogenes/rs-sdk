@@ -28,7 +28,7 @@ const dadFight = { name: 'Dad', hitpoints: 120, incomingHit: 27, meleeLevel: 35,
 const meleeProtection = 'protect_from_melee';
 const meleeProtectionLevel = PRAYER_LEVELS[PRAYER_INDICES[meleeProtection]]!;
 const generalPrayerReserve = 5;
-const generalPrayerEntry = 12;
+const generalPrayerEntry = 24;
 const generalFight = { name: 'Troll General', hitpoints: 140, incomingHit: 38, meleeLevel: 35, minimumFood: 4 };
 const twigFight = { name: 'Twig', hitpoints: 90, incomingHit: 13, meleeLevel: 30, minimumFood: 3 };
 // All three fights and the obstacle/escape reserve must fit in one departure
@@ -360,7 +360,7 @@ async function replenishGeneralPrayer(ctx: QuestContext) {
         const before = prayerPoints(ctx);
         const eaten = await ctx.bot.eatFood(potion, { urgent: true });
         if (!eaten.success || prayerPoints(ctx) <= before) return;
-        await ctx.sdk.waitForTicks(3);
+        if (prayerPoints(ctx) < 30) await ctx.sdk.waitForTicks(3);
     }
 }
 
@@ -372,6 +372,9 @@ export async function getPrisonKey(ctx: QuestContext, entering = false) {
         // The west side is outside the thrower attack range. Heal here, not
         // after spending a minute exposed on the upper floor.
         await restoreHitpoints(ctx);
+        // The surface walk from the pass to the portal is outside thrower
+        // range. Do not spend the General's overhead budget on this walk.
+        await travel(ctx, enterStronghold.from, 0);
         await replenishGeneralPrayer(ctx);
     }
     await withQuestProtection(ctx, [meleeProtection], async () => {
@@ -393,7 +396,18 @@ export async function getPrisonKey(ctx: QuestContext, entering = false) {
         // Reserve protection for the actual exit. Bound the whole approach,
         // target acquisition, combat and loot by the remaining prayer budget.
         // The shared loop also checks live protection after each action.
-        const budget = Math.max(1000, (prayerPoints(ctx) - generalPrayerReserve) * 3000);
+        // A carried dose extends the observation window, but only verified
+        // live points and the active overhead authorize continued combat.
+        const doses = sdk.getInventory().reduce((total, item) =>
+            total + (prayerPotion.test(item.name) ? Number(item.name.match(/\(([1-4])\)$/)?.[1] ?? 0) * item.count : 0), 0);
+        const budget = Math.max(1000, (prayerPoints(ctx) - generalPrayerReserve + doses * questSkill(ctx, 'Prayer')) * 3000);
+        const maintainProtection = async () => {
+            if (prayerPoints(ctx) > 0 && prayerPoints(ctx) <= generalPrayerReserve + 5 &&
+                sdk.getPrayerState()?.activePrayers[PRAYER_INDICES[meleeProtection]] && sdk.findInventoryItem(prayerPotion)) {
+                await replenishGeneralPrayer(ctx);
+            }
+            return generalProtected(ctx);
+        };
         try {
             const completed = await withExecutionDeadline(budget, async () => {
                 if (entering) await crossPassage(ctx, enterStronghold);
@@ -417,11 +431,11 @@ export async function getPrisonKey(ctx: QuestContext, entering = false) {
                 const { threat, plan } = protectedFight(ctx, generalFight);
                 await fightQuestNpc(ctx, target, threat, plan, {
                     retreat: () => escapeGeneral(ctx),
-                    protectedFromDamage: () => generalProtected(ctx),
+                    protectedFromDamage: maintainProtection,
                     urgentFood: true,
                     won: () => hasItem(ctx, prisonKey) || !!sdk.getState()?.groundItems.some(item => item.id === prisonKey),
                 });
-                if (!await lootKey(ctx, prisonKey, true) || !generalProtected(ctx)) return false;
+                if (!await maintainProtection() || !await lootKey(ctx, prisonKey, true) || !await maintainProtection()) return false;
                 await crossPassage(ctx, descendStronghold);
                 return true;
             }, () => false);
@@ -586,6 +600,8 @@ async function stagesForQuest(ctx: QuestContext) {
     }
     const needsPostDadFood = () => !stage.prisonEntered && !hasItem(ctx, prisonKey) &&
         ctx.sdk.countInventoryItems(questFood) < postDadFood;
+    const needsGeneralPrayer = () => !stage.prisonEntered && !hasItem(ctx, prisonKey) &&
+        prayerPoints(ctx) < generalPrayerEntry && !ctx.sdk.findInventoryItem(prayerPotion);
     while (!stage.godricFreed) {
         current = region(ctx);
         // Recheck at legal handoffs and on resume, before committing to the
@@ -593,7 +609,8 @@ async function stagesForQuest(ctx: QuestContext) {
         // upstairs; retreat via the known top exit and verified passages.
         const needsProtection = !stage.prisonEntered &&
             questSkill(ctx, 'Prayer') < meleeProtectionLevel;
-        if (stage.dadDefeated && (needsPostDadFood() || needsProtection) &&
+        if (stage.dadDefeated && (needsPostDadFood() || needsProtection ||
+            (['mountain', 'stronghold', 'westLanding'].includes(current) && needsGeneralPrayer())) &&
             ['arena', 'north', 'pass', 'mountain', 'stronghold', 'westLanding'].includes(current)) {
             await restockCombatKit();
             continue;
