@@ -36,8 +36,10 @@ export function bestQuestMeleeWeapon<T extends { name: string; count: number }>(
 export async function equipQuestMeleeWeapon(ctx: QuestContext): Promise<boolean> {
     const { sdk, bot } = ctx;
     const worn = () => bestQuestMeleeWeapon(ctx, sdk.getEquipment().filter(item => item.slot === 3));
-    if (worn()) return true;
-    const candidates = sdk.getInventory().filter(item => item.optionsWithIndex?.some(option => /^(?:wear|wield|equip)$/i.test(option.text)));
+    const equippedWeapon = worn();
+    const equippedScore = equippedWeapon ? meleeWeaponScore(equippedWeapon.name, questSkill(ctx, 'Attack')) ?? 0 : 0;
+    const candidates = sdk.getInventory().filter(item => item.optionsWithIndex?.some(option => /^(?:wear|wield|equip)$/i.test(option.text)))
+        .filter(item => (meleeWeaponScore(item.name, questSkill(ctx, 'Attack')) ?? 0) > equippedScore);
     for (let weapon = bestQuestMeleeWeapon(ctx, candidates); weapon; weapon = bestQuestMeleeWeapon(ctx, candidates)) {
         candidates.splice(candidates.indexOf(weapon), 1);
         const result = await bot.equipItem(weapon);
@@ -45,6 +47,7 @@ export async function equipQuestMeleeWeapon(ctx: QuestContext): Promise<boolean>
         auditEvent('check', 'quest-combat-weapon', { outcome: equipped ? 'complete' : 'unconfirmed', item: weapon.name, result });
         if (equipped) return true;
     }
+    if (equippedWeapon) return true;
     auditEvent('check', 'quest-combat-weapon', { outcome: 'unavailable' });
     return false;
 }
@@ -153,6 +156,9 @@ export function availableQuestTarget(state: BotWorldState, npcType: number) {
         .sort((a, b) => a.distance - b.distance)[0];
 }
 
+/** A verified retreat is recoverable at a quest-owned supply checkpoint. */
+export class QuestFightRetreated extends Error {}
+
 export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight: Fight, plan: FightPlan, {
     retreat, won = () => false, protectedFromDamage = () => true, reposition, meals = questFood,
     maxAttempts = 175, maxNoDamageChecks = 6, urgentFood = false,
@@ -177,7 +183,7 @@ export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight:
     const stop = async (reason: string) => {
         await auditOperation('quest-combat-retreat', 'Leave the fight while the character still has a health reserve',
             { target: target.name, reason }, () => sdk.getState(), retreat, () => ({ outcome: 'complete' }));
-        throw new Error(`${target.name}: ${reason}`);
+        throw new QuestFightRetreated(`${target.name}: ${reason}`);
     };
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
         if (won()) return;
@@ -197,6 +203,11 @@ export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight:
                 damage: freshHit?.damage, previousTargetHp: lastTargetHealth, targetHp: npc.hp, tick: lastDamage });
         }
         lastTargetHealth = npc.hp;
+        // In an exposed, high-threat encounter the reserve is an exit
+        // threshold, not permission to start another blocking food action.
+        if (urgentFood && player.combat.inCombat && player.hp <= reserve) {
+            await stop(`Hitpoints reached retreat reserve (${player.hp}/${reserve})`);
+        }
         const healAt = Math.min(player.maxHp - 3, Math.max(reserve + fight.incomingHit, Math.ceil(player.maxHp * 0.55)));
         if (player.hp <= healAt) {
             const food = sdk.findInventoryItem(meals);
@@ -205,20 +216,24 @@ export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight:
                     { target: target.name, health: player.hp, reserve, food: food.name }, () => sdk.getState(),
                     () => bot.eatFood(food, { urgent: urgentFood }),
                     result => ({ outcome: result.success ? 'complete' : 'failed', message: result.message }));
-                if (eaten.success) continue;
-                if (urgentFood) {
-                    // Lost food acknowledgments must not hold the fight loop past its retreat reserve.
-                    const current = sdk.getState()?.player;
-                    if (!current || current.isDead || current.lifeId !== initialLife) {
-                        throw new Error(`${target.name}: player died or changed sessions while eating`);
-                    }
-                    if (current.hp <= reserve) await stop(`Hitpoints reached ${current.hp} without confirmed food`);
-                    await sdk.waitForTicks(1);
-                    continue;
+                const current = sdk.getState()?.player;
+                if (!current || current.isDead || current.lifeId !== initialLife) {
+                    throw new Error(`${target.name}: player died or changed sessions while eating`);
                 }
+                if (!protectedFromDamage()) await stop('required protection expired while eating');
+                if (current.hp <= reserve && (!eaten.success || (urgentFood && current.combat.inCombat))) {
+                    await stop(`Hitpoints reached ${current.hp} after food attempt (reserve ${reserve})`);
+                }
+                // An unconfirmed receipt may be a cooldown. Acknowledge a
+                // fresh tick before retrying, never attack on pre-eat HP.
+                if (!eaten.success) await sdk.waitForTicks(1);
+                continue;
             }
             if (player.hp <= reserve) await stop(`Hitpoints reached ${player.hp} with no usable food`);
         }
+        // The loadout planner is also used at banks. Check live HP at the
+        // actual point of engagement even if the earlier plan was viable.
+        if (player.hp <= reserve) await stop(`Hitpoints below safe engagement reserve (${player.hp}/${reserve})`);
         if (activePlan.style === 'magic' && availableCasts(ctx, activePlan.spell) < 1) await stop('ran out of combat runes');
         const noDamage = attacked && state.tick - Math.max(lastReposition, lastDamage) >= 10;
         if (noDamage) {
@@ -256,3 +271,4 @@ export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight:
     }
     await stop('the fight exceeded its action budget');
 }
+
