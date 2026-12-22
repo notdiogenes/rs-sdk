@@ -1,237 +1,168 @@
 import { nativeRoutes, plannerAvailable, type NativePlanner } from './dashboard-native-routes';
 import { plannerInputs } from './planner-inputs';
-import { lstatSync, unlinkSync } from 'node:fs';
+import { lstatSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { plannerRollout, probePlanner, type Pin, type Saved, type Service } from './planner-rollout';
 import type { MonitorProcess } from './dashboard-monitor';
 import type { dashboardRevisions } from './dashboard-revisions';
+export { toolkitPlannerInputChanged } from './planner-rollout';
 
-const START_TIMEOUT_MS = 60_000;
-const TRANSPORT_CHECK_MS = 5_000;
-const TRANSPORT_INSTALL_TIMEOUT_MS = 20_000;
-const transportPath = 'sdk/navgrid/transports.json';
+type Message = { type: 'ready'; hotTransportCatalog?: boolean }
+    | { type: 'transports-installed'; token: string; ok: boolean };
 
-type InstallReply = { type: 'transports-installed'; token: string; ok: boolean; changed?: boolean; error?: string };
-type PlannerMessage = InstallReply | { type: 'ready'; hotTransportCatalog?: boolean };
-type TransportRelease = { revision: string; text: string };
-type RunningPlanner = {
-    compatibilityActive?(): boolean;
-    install(text: string): Promise<InstallReply | undefined>;
-    installedRevision: string | undefined;
-    checkedRevision?: string;
-    refresh?: Promise<void>;
-};
+function clearSocket(path: string) {
+    const stale = lstatSync(path, { throwIfNoEntry: false });
+    if (!stale) return;
+    if (!stale.isSocket()) throw Error('Toolkit socket path already in use');
+    unlinkSync(path);
+}
 
-export function toolkitPlannerInputChanged(path: string) {
-    // Client transport and movement execution do not change the shared solver.
-    if (path === 'sdk/navgrid/planner-client.ts' || path === 'sdk/navgrid/travel-executor.ts') return false;
-    return path.startsWith('sdk/navgrid/') || path === 'sdk/collision-data.json'
-        || path.startsWith('server/vendor/rsmod-pathfinder/')
-        || path === 'server/content/pack/loc.pack' || (path.startsWith('server/content/scripts/') && path.endsWith('.loc'));
+function readState(path?: string): Saved | undefined {
+    if (!path) return;
+    try {
+        const value = JSON.parse(readFileSync(path, 'utf8')) as Saved;
+        const valid = (id: string) => /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(id);
+        if (valid(value.good) && (!value.rejected || valid(value.rejected)) &&
+            (!value.catalog || valid(value.catalog))) return value;
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') console.error('[fleet-toolkit-planner] State unavailable', error);
+    }
 }
 
 export function dashboardToolkitPlanner(socket: string, revisions: ReturnType<typeof dashboardRevisions>,
-    native?: { repo: string; ready(): Promise<void>; current(): NativePlanner | undefined }) {
-    let revision: string | undefined;
+    native?: { repo: string; ready(): Promise<void>; current(): NativePlanner | undefined }, statePath?: string) {
     let processReading: MonitorProcess | null = null;
     let start: Promise<void> | undefined;
-    let hotTransportCatalog = false;
-    let active: RunningPlanner | undefined;
-    let lastGood: TransportRelease | undefined;
     const events: Array<{ at: number; bot: string; label: string; kind: 'planner-start' }> = [];
-
-    function refreshTransports(planner: RunningPlanner, pinnedRevision: string) {
-        return planner.refresh ??= (async () => {
-            const head = await revisions.head();
-            if (active !== planner || head === planner.checkedRevision) return;
-            const changes = await revisions.changedPaths(pinnedRevision, head);
-            if (changes.some(path => path !== transportPath && toolkitPlannerInputChanged(path))) {
-                planner.checkedRevision = head;
-                return;
-            }
-            if (planner.installedRevision && !(await revisions.changedPaths(planner.installedRevision, head)).includes(transportPath)) {
-                planner.checkedRevision = head;
-                return;
-            }
-            const text = await revisions.toolkitTransportCatalog(head).catch(error => {
-                console.error('[fleet-toolkit-planner] Keeping the last valid transport catalog:', error);
-                planner.checkedRevision = head;
-                return undefined;
-            });
-            if (text === undefined || head !== await revisions.head() || active !== planner) return;
-            const result = await planner.install(text);
-            if (active !== planner) return;
-            if (!result) {
-                // The acknowledgement can arrive late. Reconcile from HEAD on the next check.
-                planner.installedRevision = undefined;
-                console.error('[fleet-toolkit-planner] Transport catalog install was not acknowledged.');
-                return;
-            }
-            planner.checkedRevision = head;
-            if (!result.ok) {
-                console.error('[fleet-toolkit-planner] Keeping the last valid transport catalog:', result.error);
-                return;
-            }
-            planner.installedRevision = head;
-            lastGood = { revision: head, text };
-        })().catch(error => {
-            console.error('[fleet-toolkit-planner] Could not check the transport catalog:', error);
-        }).finally(() => { planner.refresh = undefined; });
-    }
-
-    async function supervise(started: () => void) {
-        const pinnedRevision = await revisions.head();
-        const release = await revisions.pinToolkitPlanner(pinnedRevision);
-        revision = pinnedRevision;
-        let backoff = 1000;
+    const backend = socket + '.worker';
+    const saved = readState(statePath);
+    let stored = JSON.stringify(saved);
+    function save(state: Saved) {
+        const text = JSON.stringify(state);
+        if (!statePath || text === stored) return;
         try {
-            for (;;) {
-                let refreshTimer: ReturnType<typeof setInterval> | undefined;
-                try {
-                    const stale = lstatSync(socket, { throwIfNoEntry: false });
-                    if (stale) {
-                        if (!stale.isSocket()) throw new Error('The toolkit planner socket path is already in use.');
-                        unlinkSync(socket);
-                    }
-                    if (native) {
-                        await native.ready().catch(() => {});
-                        const target = native.current();
-                        if (target && await plannerAvailable(target.socket, await plannerInputs(native.repo, pinnedRevision))) {
-                            const router = nativeRoutes(release.path, native.current);
-                            const planner: RunningPlanner = {
-                                installedRevision: undefined, install: router.install, compatibilityActive: router.compatibilityActive,
-                            };
-                            const text = await revisions.toolkitTransportCatalog(pinnedRevision);
-                            if ((await router.install(text))?.ok) {
-                                planner.installedRevision = pinnedRevision;
-                                lastGood = { revision: pinnedRevision, text };
-                                const server = Bun.serve({ unix: socket, maxRequestBodySize: 65_536,
-                                    fetch(request, server) {
-                                        server.timeout(request, 0);
-                                        return router.request(request).catch(() => new Response(null, { status: 503 }));
-                                    },
-                                });
-                                active = planner;
-                                hotTransportCatalog = true;
-                                const refresh = () => refreshTransports(planner, pinnedRevision);
-                                refreshTimer = setInterval(refresh, TRANSPORT_CHECK_MS);
-                                refreshTimer.unref();
-                                started();
-                                // The pathfinder supervisor replaces a failed native process.
-                                // Switch to the original planner if it rolls back to Bun.
-                                for (;;) {
-                                    await Bun.sleep(1000);
-                                    if (native.current()) continue;
-                                    await native.ready().catch(() => {});
-                                    if (!native.current()) break;
-                                }
-                                server.stop(true);
-                                continue;
-                            }
-                        }
-                    }
-                    const ready = Promise.withResolvers<{ hotTransportCatalog?: boolean } | undefined>();
-                    let pending: { token: string; finish(result?: InstallReply): void } | undefined;
-                    const child = Bun.spawn([process.execPath, '--no-env-file', release.path, socket], {
-                        stdout: 'inherit', stderr: 'inherit', stdin: 'ignore',
-                        env: { ...process.env, NAV_GRAPH: undefined, NAV_REACH_GATE: undefined, NAV_TRAVEL: undefined },
-                        ipc(message: PlannerMessage | undefined) {
-                            if (message?.type === 'ready') ready.resolve(message);
-                            if (message?.type === 'transports-installed' && pending && message.token === pending.token) {
-                                pending.finish(message);
-                            }
-                        },
-                    });
-                    const at = Date.now();
-                    processReading = { kind: 'toolkit-planner', bot: null, pid: child.pid, startedAt: new Date(at).toISOString() };
-                    events.push({ at, bot: 'Shared toolkit planner', kind: 'planner-start', label: 'Cold route planner start' });
-                    while (events.length > 60) events.shift();
-                    const exited = child.exited.then(code => {
-                        ready.resolve(undefined);
-                        pending?.finish();
-                        return code;
-                    });
-                    const timeout = setTimeout(() => ready.resolve(undefined), START_TIMEOUT_MS);
-                    const capability = await ready.promise.finally(() => clearTimeout(timeout));
-                    if (capability) {
-                        backoff = 1000;
-                        hotTransportCatalog = capability.hotTransportCatalog === true;
-                        if (hotTransportCatalog) {
-                            const planner: RunningPlanner = {
-                                installedRevision: pinnedRevision,
-                                install(text) {
-                                    if (child.exitCode !== null) return Promise.resolve(undefined);
-                                    const token = crypto.randomUUID();
-                                    return new Promise(resolve => {
-                                        const finish = (result?: InstallReply) => {
-                                            clearTimeout(timer);
-                                            pending = undefined;
-                                            resolve(result);
-                                        };
-                                        const timer = setTimeout(finish, TRANSPORT_INSTALL_TIMEOUT_MS);
-                                        pending = { token, finish };
-                                        try { child.send({ type: 'install-transports', token, text }); }
-                                        catch { finish(); }
-                                    });
-                                },
-                            };
-                            if (lastGood) {
-                                const result = await planner.install(lastGood.text);
-                                planner.installedRevision = result?.ok ? lastGood.revision : undefined;
-                            }
-                            if (child.exitCode === null) {
-                                active = planner;
-                                const refresh = () => refreshTransports(planner, pinnedRevision);
-                                void refresh();
-                                refreshTimer = setInterval(refresh, TRANSPORT_CHECK_MS);
-                                refreshTimer.unref();
-                            }
-                        }
-                    } else {
-                        console.error('[fleet-toolkit-planner] Did not become ready.');
-                        if (child.exitCode === null) child.kill('SIGKILL');
-                        await exited;
-                    }
-                    started();
-                    const code = await exited;
-                    console.error('[fleet-toolkit-planner] Exited (' + code + '). Restarting.');
-                } catch (error) {
-                    console.error('[fleet-toolkit-planner] Could not start.', error);
-                    started();
-                } finally {
-                    clearInterval(refreshTimer);
-                    active = undefined;
-                    processReading = null;
-                }
-                await Bun.sleep(backoff);
-                backoff = Math.min(backoff * 2, 30_000);
-            }
-        } finally {
-            await release.release();
-        }
+            const temporary = statePath + '.tmp';
+            writeFileSync(temporary, text, { mode: 0o600 });
+            renameSync(temporary, statePath);
+            stored = text;
+        } catch (error) { console.error('[fleet-toolkit-planner] Cannot persist planner release', error); }
     }
 
-    return {
-        prepare() {
-            return start ??= new Promise<void>(resolve => {
-                void supervise(resolve).catch(error => {
-                    console.error('[fleet-toolkit-planner] Could not read the planner release.', error);
-                    resolve();
-                });
-            });
-        },
-        async socketFor(taskRevision: string | undefined) {
-            const running = active;
-            const pinnedRevision = revision;
-            if (!pinnedRevision || !taskRevision) return undefined;
-            if (pinnedRevision === taskRevision) return socket;
-            const changed = await revisions.changedPaths(pinnedRevision, taskRevision);
-            if (changed.some(path => !(hotTransportCatalog && path === transportPath) && toolkitPlannerInputChanged(path))) {
-                return undefined;
+    async function launch(pin: Pin, revision: string, signal: AbortSignal): Promise<Service> {
+        if (native) {
+            const target = native.current();
+            if (target && await plannerAvailable(target.socket, await plannerInputs(native.repo, revision))) {
+                const router = nativeRoutes(pin.path, native.current);
+                const install = async (text: string) => (await router.install(text))?.ok === true;
+                const candidate = { live: () => native.current()?.pid === target.pid, install,
+                    request: router.request, close: router.close, compatibilityActive: router.compatibilityActive };
+                try {
+                    if (await install(await revisions.toolkitTransportCatalog(revision))) {
+                        await probePlanner(candidate, signal);
+                        return candidate;
+                    }
+                } catch (error) { console.error('[fleet-toolkit-planner] Native probe failed', error); }
+                await router.close();
             }
-            if (running && running === active && changed.includes(transportPath)) void refreshTransports(running, pinnedRevision);
+        }
+        signal.throwIfAborted();
+        clearSocket(backend);
+        const ready = Promise.withResolvers<boolean>();
+        let pending: { token: string; finish(ok: boolean): void } | undefined;
+        const child = Bun.spawn([process.execPath, '--no-env-file', pin.path, backend], {
+            stdout: 'inherit', stderr: 'inherit', stdin: 'ignore',
+            env: { ...process.env, NAV_GRAPH: undefined, NAV_REACH_GATE: undefined, NAV_TRAVEL: undefined },
+            ipc(message: Message | undefined) {
+                if (message?.type === 'ready') ready.resolve(!!message.hotTransportCatalog);
+                if (message?.type === 'transports-installed' && message.token === pending?.token) pending?.finish(message.ok);
+            },
+        });
+        const at = Date.now();
+        processReading = { kind: 'toolkit-planner', bot: null, pid: child.pid, startedAt: new Date(at).toISOString() };
+        events.push({ at, bot: 'Shared toolkit planner', kind: 'planner-start', label: 'Route planner ' + revision.slice(0, 8) });
+        while (events.length > 60) events.shift();
+        let running = true;
+        const exited = child.exited.then(() => {
+            running = false;
+            processReading = null;
+            ready.resolve(false);
+            pending?.finish(false);
+        });
+        async function close() {
+            if (running) child.kill('SIGKILL');
+            await exited;
+            clearSocket(backend);
+        }
+        const cancel = () => ready.resolve(false);
+        signal.addEventListener('abort', cancel, { once: true });
+        const capable = await ready.promise;
+        signal.removeEventListener('abort', cancel);
+        if (!running || signal.aborted || !capable) {
+            await close();
+            signal.throwIfAborted();
+            throw Error('Planner failed to start or lacks transport support');
+        }
+        return {
+            close, live: () => running,
+            async request(request) {
+                const path = new URL(request.url).pathname;
+                if (path !== '/route' && path !== '/validate-transport' && path !== '/health')
+                    return new Response(null, { status: 404 });
+                return fetch('http://toolkit-planner' + path, {
+                    unix: backend, method: request.method, keepalive: false,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: request.method === 'POST' ? await request.text() : undefined,
+                    signal: AbortSignal.any([request.signal, AbortSignal.timeout(60_000)]),
+                });
+            },
+            install(text) {
+                if (!running) return Promise.resolve(false);
+                const token = crypto.randomUUID();
+                return new Promise<boolean>(resolve => {
+                    const finish = (ok: boolean) => {
+                        clearTimeout(timer);
+                        pending = undefined;
+                        resolve(ok);
+                    };
+                    const timer = setTimeout(() => finish(false), 20_000);
+                    pending = { token, finish };
+                    try { child.send({ type: 'install-transports', token, text }); }
+                    catch { finish(false); }
+                });
+            },
+        };
+    }
+
+    const rollout = plannerRollout({ source: revisions, launch, saved, save,
+        changed: message => { if (message) console.log('[fleet-toolkit-planner]', message); },
+    });
+    function check() {
+        return rollout.check().catch(error => console.error('[fleet-toolkit-planner] Release check failed', error));
+    }
+    async function prepare() {
+        clearSocket(socket);
+        Bun.serve({ unix: socket, maxRequestBodySize: 65_536,
+            fetch(request, server) {
+                server.timeout(request, 0);
+                return rollout.request(request).catch(() => new Response(null, { status: 503 }));
+            },
+        });
+        await native?.ready().catch(() => {});
+        await check();
+        setInterval(check, 5000).unref();
+    }
+    return {
+        prepare() { return start ??= prepare(); },
+        // Existing task snapshots speak the stable route/validation protocol.
+        // New task policies only advance after their solver passes the probe.
+        async socketFor(_taskRevision: string | undefined) {
+            await (start ??= prepare());
+            void check();
             return socket;
         },
+        taskRevision: rollout.taskRevision,
+        status: rollout.status,
         monitoredProcess: () => processReading,
-        compatibilityActive: () => active?.compatibilityActive?.() ?? false,
+        compatibilityActive: rollout.compatibilityActive,
         monitorTimeline: (since: number) => events.filter(event => event.at >= since),
     };
 }

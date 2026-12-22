@@ -913,8 +913,27 @@ tasks on hosts with at most 2 GiB of RAM require a shared planner. Larger
 hosts need at least 768 MiB available to start a private fallback. A cold
 compatibility worker needs 512 MiB available. Missing memory readings also
 defer new workers. Warm workers and shared route requests remain available.
-A deferred request reports `route_search_unavailable`. Activate changes to the planner
-implementation or collision data with **Updates → Restart bot runtime**.
+A deferred private worker reports `route_search_unavailable`.
+
+The runtime checks committed solver inputs every five seconds. The route
+socket stays open across updates. Searches already admitted finish before
+the old worker exits. New requests retry only the explicit handoff response
+for up to 190 seconds and respect cancellation. Game tasks keep running,
+including combat and quests. Their next route uses the new solver. Keep the
+route and transport wire formats backward compatible with pinned clients.
+
+The supervisor retains the old snapshot while staging the candidate. On
+Linux it waits for 384 MiB available before draining and requires 512 MiB
+after exit. Candidate startup has a 60-second limit and a 256 MiB reserve.
+The candidate must calculate a v3 walking route before it receives traffic.
+After a failed start or probe the previous worker and catalog are restored.
+Memory-related failures retry after two minutes. Other failed solver inputs
+are skipped until changed. The runtime records approved and rejected Git
+revisions in `planner-release.json` beside the task snapshot cache. New
+tasks stay on approved code while an incompatible solver is pending.
+The roster displays update, deferral and rollback status. Monitor reports
+the planner PID. Use **Updates → Restart bot runtime** once when installing
+the supervisor itself. Future solver-only changes require no runtime restart.
 
 ### Shared pathfinder
 

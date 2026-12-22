@@ -393,6 +393,10 @@ test('hot-loads committed transports over the existing planner socket and retain
             '    record("install", catalog);',
             '    process.send({ type: "transports-installed", token, ok: true, changed: true });',
             '});',
+            'Bun.serve({ unix: process.argv[2], async fetch(request) {',
+            '    const { id, to } = await request.json();',
+            '    return Response.json({ id, plan: [{ waypoints: [to] }] });',
+            '} });',
             'process.send({ type: "ready", hotTransportCatalog: true });',
         ].join('\n'));
         const original = repo.commit('Original solver and records');
@@ -455,8 +459,10 @@ test('hot-loads committed transports over the existing planner socket and retain
         repo.put('sdk/navgrid/levels.ts', 'export {};');
         repo.put(transportPath, '["incompatible solver"]');
         const incompatible = repo.commit('Change solver and transport data');
-        expect(await launch(incompatible)).toBeUndefined();
-        expect(events().some(entry => JSON.stringify(entry.catalog) === '["incompatible solver"]')).toBe(false);
+        expect(await launch(incompatible)).toBe(socket);
+        const replacement = await event('start', ['incompatible solver']);
+        expect(replacement.pid).not.toBe(replay.pid);
+        expect(await launch(original)).toBe(socket);
     } finally {
         if (controller) {
             controller.kill();

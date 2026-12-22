@@ -25,10 +25,11 @@ const toolkit = dashboardToolkitPlanner(join(dirname(socket), 'toolkit.sock'), r
     repo, ready: waitForPathfinding,
     current: () => pathfindingReady && monitoredPathfinder?.implementation === 'native'
         ? { socket: pathfindingSocket, pid: monitoredPathfinder.pid } : undefined,
-});
+}, join(stateDir, 'planner-release.json'));
+const releaseOptions = { resolveRevision: toolkit.taskRevision };
 const legacy = mode === '--runtime' ? undefined : await import('./dashboard-worker-policy');
-const reloadLegacy = legacy && revisions.load('dashboard-worker-policy.ts', legacy.isWorkerPolicy, 'worker policy', legacy);
-const reload = reloadLegacy ?? revisions.load('dashboard-task-policy.ts', isTaskPolicy, 'task policy', builtInPolicy);
+const reloadLegacy = legacy && revisions.load('dashboard-worker-policy.ts', legacy.isWorkerPolicy, 'worker policy', legacy, releaseOptions);
+const reload = reloadLegacy ?? revisions.load('dashboard-task-policy.ts', isTaskPolicy, 'task policy', builtInPolicy, releaseOptions);
 let policy: DashboardTaskPolicy = builtInPolicy;
 const updates: DashboardWorkerUpdates = {
     async load() {
@@ -111,8 +112,9 @@ async function waitForPathfinding() {
     }
 }
 
-await updates.load();
 void supervisePathfinding();
+await toolkit.prepare();
+await updates.load();
 const runtime = await createDashboardRuntime(botsDir, configDir, {
     socket: pathfindingSocket,
     ensureReady: waitForPathfinding,

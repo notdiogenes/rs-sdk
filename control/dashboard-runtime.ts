@@ -58,7 +58,7 @@ export type ControlActivity = {
     failed?: boolean;
     waiting?: string;
 };
-export type Snapshot = { bots: Bot[]; checkedAt: string; supportsManualControl?: true; supportsAgentControl?: true; supportsTemporaryCommands?: true };
+export type Snapshot = { plannerStatus?: string; bots: Bot[]; checkedAt: string; supportsManualControl?: true; supportsAgentControl?: true; supportsTemporaryCommands?: true };
 export type ManagedProfile = BotProfile & { worker?: ReturnType<typeof dashboardDemo> };
 type PrimaryFleet = { status: ControllerStatus; frame?: FleetStateFrame };
 
@@ -743,7 +743,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         const minimum = after === undefined ? 0 : Math.floor(Math.min(now, after) / 1000) * 1000 + 1000;
         if (minimum > now) await Bun.sleep(minimum - now);
         const result = cached && Date.now() < expiresAt && Date.parse(cached.checkedAt) >= minimum ? cached : await refreshSnapshot();
-        return { ...result, supportsManualControl: true, supportsAgentControl: true, supportsTemporaryCommands: true, bots: result.bots.map((bot): Bot => {
+        return { ...result, plannerStatus: pathfinding?.toolkit?.status?.(), supportsManualControl: true, supportsAgentControl: true, supportsTemporaryCommands: true, bots: result.bots.map((bot): Bot => {
             const controlMode = controlModes.current(bot.name);
             return controlMode === 'managed' ? { ...bot, clientLocation: browsers.location(bot.name) } : {
                 ...bot, controlMode, manualControl: true, status: 'Offline', activity: '—',

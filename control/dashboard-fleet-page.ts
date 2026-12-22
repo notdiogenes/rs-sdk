@@ -291,6 +291,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
 <body>
 <header>
   <div class="brand"><svg width="31" height="33" viewBox="0 0 32 34" aria-hidden="true"><path fill="#edc485" d="M2 2h28v22L16 33 2 24z"/><path fill="#152220" d="m16 5 4 9 7 3-7 2-4 9-4-9-7-2 7-3z"/><path fill="#f7deae" d="m16 12 3 5-3 4-3-4z"/></svg><strong>Fleet Desk</strong><div class="snapshot">
+    <output id="planner-status" role="status"${data?.plannerStatus ? '' : ' hidden'}>${escape(data?.plannerStatus ?? '')}</output>
     <p>${counts.active} running, ${counts.attention} need attention, ${counts.offline} offline</p>
     ${data ? `<small title="Latest fleet snapshot">${online} of ${roster.length} online · <time datetime="${data.checkedAt}">${clock.format(new Date(now))}</time></small>` : ''}
   </div></div>

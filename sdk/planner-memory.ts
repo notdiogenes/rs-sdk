@@ -12,7 +12,7 @@ export function plannerMemory(meminfo: string) {
     return total && free ? { total: Number(total[1]) * 1024, available: Number(free[1]) * 1024 } : null;
 }
 
-function hostMemory() {
+export function hostMemory() {
     try { return plannerMemory(readFileSync('/proc/meminfo', 'utf8')); }
     catch { return null; }
 }
@@ -20,7 +20,7 @@ function hostMemory() {
 export function plannerBlock(kind: 'private' | 'compatibility', memory = hostMemory()) {
     if (!memory) return 'Cannot verify available memory for an additional route planner.';
     if (kind === 'private' && memory.total <= 2048 * MiB) {
-        return 'This host requires the shared route planner. Restart the bot runtime after syncing planner changes.';
+        return 'This host requires the shared route planner. Fleet Desk will retry when the shared planner is available.';
     }
     const floor = kind === 'private' ? privatePlannerMinFree : sharedCompatibilityMinFree;
     if (memory.available < floor) {

@@ -6,6 +6,7 @@ import { prepareToolkitTransportCatalog } from '../sdk/navgrid/transport-catalog
 export function compatibilitySearch(entry: string, idleMs = 30_000) {
     let worker: Worker | undefined;
     let idle: ReturnType<typeof setTimeout> | undefined;
+    let retired: Promise<unknown> = Promise.resolve();
     let serial = 0;
     const pending = new Map<number, (response: Response) => void>();
     function stop(current: Worker) {
@@ -13,7 +14,7 @@ export function compatibilitySearch(entry: string, idleMs = 30_000) {
         worker = undefined;
         for (const resolve of pending.values()) resolve(new Response(null, { status: 503 }));
         pending.clear();
-        void current.terminate();
+        retired = Promise.allSettled([retired, current.terminate()]).then(() => undefined);
     }
     function start() {
         const current = new Worker(join(dirname(entry), 'compatibility-worker.ts'));
@@ -49,7 +50,11 @@ export function compatibilitySearch(entry: string, idleMs = 30_000) {
             try { current.postMessage({ id, body, text }); } catch { stop(current); }
         });
     };
-    return Object.assign(search, { active: () => worker !== undefined });
+    return Object.assign(search, { active: () => worker !== undefined, async close() {
+        clearTimeout(idle);
+        if (worker) stop(worker);
+        await retired;
+    } });
 }
 
 export type NativePlanner = { socket: string; pid: number };
@@ -82,7 +87,7 @@ export function nativeRoutes(entry: string, native: () => NativePlanner | undefi
         return publishing;
     }
     return {
-        compatibilityActive: compatibility.active,
+        compatibilityActive: compatibility.active, close: compatibility.close,
         async install(text: string) {
             const target = native();
             if (!target) return;

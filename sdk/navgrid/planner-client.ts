@@ -26,16 +26,28 @@ function toolkitSocket(): string | null | undefined {
     return scoped === undefined ? process.env.RS_TOOLKIT_PLANNER_SOCKET : scoped;
 }
 
+// Retry only the supervisor's explicit drain response. A failed search is
+// never replayed. Start the queue budget when the request can be admitted.
+async function sharedPost(socket: string, path: string, body: () => string, budget: number, signal?: AbortSignal) {
+    const limit = AbortSignal.timeout(190_000);
+    const stop = signal ? AbortSignal.any([limit, signal]) : limit;
+    for (;;) {
+        stop.throwIfAborted();
+        const response = await fetch('http://toolkit-planner/' + path, {
+            unix: socket, method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: body(), signal: AbortSignal.any([stop, AbortSignal.timeout(budget)]),
+        });
+        if (response.status !== 503 || response.headers.get('X-Fleet-Planner') !== 'updating') return response;
+        await response.body?.cancel();
+        await new Promise(resolve => setTimeout(resolve, 250));
+    }
+}
+
 export async function checkToolkitTransport(id: string, version: string, signal?: AbortSignal): Promise<TransportCheck> {
     const socket = toolkitSocket();
     if (!socket || signal?.aborted) return 'unavailable';
-    const deadline = AbortSignal.timeout(30_000);
     try {
-        const response = await fetch('http://toolkit-planner/validate-transport', {
-            unix: socket, method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id, version }),
-            signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
-        });
+        const response = await sharedPost(socket, 'validate-transport', () => JSON.stringify({ id, version }), 30_000, signal);
         if (!response.ok) {
             await response.body?.cancel();
             return 'unavailable';
@@ -69,7 +81,7 @@ async function requestSharedRoute(socket: string, query: RouteRequest, signal?: 
     const { id, from, to, opts } = query;
     const queuedAt = Date.now();
     const queueBudgetMs = 30_000;
-    const deadline = AbortSignal.timeout((opts.maxMs ?? 8000) + queueBudgetMs + 4000);
+    const budget = (opts.maxMs ?? 8000) + queueBudgetMs + 4000;
     const navTravel = process.env.NAV_TRAVEL?.toLowerCase();
     const graph = process.env.NAV_GRAPH;
     const teleports = opts.teleports;
@@ -86,11 +98,10 @@ async function requestSharedRoute(socket: string, query: RouteRequest, signal?: 
         },
     };
     try {
-        const response = await fetch('http://toolkit-planner/route', {
-            unix: socket, method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id, from, to, opts: routeOpts, queuedAt, queueDeadline: queuedAt + queueBudgetMs }),
-            signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
-        });
+        const response = await sharedPost(socket, 'route', () => {
+            const now = Date.now();
+            return JSON.stringify({ id, from, to, opts: routeOpts, queuedAt: now, queueDeadline: now + queueBudgetMs });
+        }, budget, signal);
         if (!response.ok) {
             await response.body?.cancel();
             throw new Error(`HTTP ${response.status}`);
@@ -103,9 +114,9 @@ async function requestSharedRoute(socket: string, query: RouteRequest, signal?: 
             queueMs: result.shared?.queueMs, searchMs: result.shared?.searchMs,
         });
         return result;
-    } catch {
+    } catch (error) {
         if (signal?.aborted) return { id, plan: null };
-        return { id, plan: null, reason: 'route_search_unavailable', error: deadline.aborted
+        return { id, plan: null, reason: 'route_search_unavailable', error: error instanceof Error && error.name === 'TimeoutError'
             ? 'The shared toolkit planner did not reply within its request window.'
             : 'The shared toolkit planner is unavailable.' };
     }

@@ -11,7 +11,7 @@ export function createRoster(api) {
 const host=document.createElement('fleet-roster');
 host.hidden=true;
 const root=host.attachShadow({mode:'open'});
-root.innerHTML=`<style>${rosterStyle}</style><div id="app">${markup}</div>`;
+root.innerHTML=`<style>${rosterStyle}</style><div id="app"><output id="planner-update" role="status" style="color:#edc485;text-align:center;font-size:13px;padding:6px 12px;display:none"></output>${markup}</div>`;
 document.body.append(host);
 const disposeArt=installArt(root);
 const $=id=>root.getElementById(id),mobile=matchMedia('(max-width: 880px)');
@@ -241,6 +241,10 @@ function saveLayout(){
 }
 let pending,failedAt=0;
 function update(){
+ const notice=document.getElementById('planner-status')?.textContent || '';
+ const status=$('planner-update');
+ if(status.textContent!==notice)status.textContent=notice;
+ status.style.display=notice?'block':'none';
  const rows=api.rows();
  if(!rows.length)return;
  const previous=new Map(accounts.map(a=>[a.name,a]));
