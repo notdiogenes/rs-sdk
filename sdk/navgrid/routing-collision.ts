@@ -45,3 +45,9 @@ export function isFlagged(x: number, z: number, level: number, flags: number): b
     init();
     return rsmod.isFlagged(x, z, level, flags);
 }
+
+/** A short unobstructed local approach can use the client's live collision map. */
+export function clearWalk(level: number, x: number, z: number, tx: number, tz: number) {
+    init();
+    return isTileWalkable(level, tx, tz) && rsmod.hasLineOfWalk(level, x, z, tx, tz, 1, 1, 1, 1, 0);
+}

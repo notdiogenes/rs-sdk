@@ -128,7 +128,10 @@ export async function talk(ctx: QuestContext, npc: RegExp, choices: RegExp[], ma
         });
         if (!target) throw new Error(`Could not find ${npc}`);
         const conversation = await bot.talkTo(target, report);
-        if (conversation.success || sdk.getDialog()?.isOpen) break;
+        // A door or other obstacle can open its own dialogue during a failed approach.
+        // Only a successful talk may hand pages to this quest's choice list.
+        if (conversation.success) break;
+        if (sdk.getDialog()?.isOpen) throw new Error(conversation.message);
         if (attempt === 3 || !/^(?:Dialog did not open|Timed out waiting for dialog)$/.test(conversation.message)) {
             throw new Error(conversation.message);
         }
@@ -136,7 +139,7 @@ export async function talk(ctx: QuestContext, npc: RegExp, choices: RegExp[], ma
             npc: npc.source, attempt, message: conversation.message, after: auditFrame(sdk.getState()),
         });
         await sdk.waitForTicks(5);
-        if (sdk.getDialog()?.isOpen) break;
+        if (sdk.getDialog()?.isOpen) throw new Error(conversation.message);
     }
     await continueDialog(ctx, choices, maxPages, stopAt);
 }

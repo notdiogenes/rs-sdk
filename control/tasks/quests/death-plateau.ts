@@ -374,6 +374,30 @@ async function scoutPath(ctx: QuestContext) {
     await surface(ctx);
 }
 
+// Knocking on the door starts a separate four-page conversation. Only
+// the subsequent conversation inside can advance the secret-way journal.
+export async function meetTenzing(ctx: QuestContext) {
+    if (!inTenzingHut(ctx)) await surface(ctx);
+    const life = position(ctx)?.lifeId;
+    for (let attempt = 1; ; attempt++) {
+        await openTenzingHut(ctx);
+        try {
+            await talk(ctx, tenzing, [/ok, i.ll get those for you/i, ...finishTalking]);
+            return;
+        } catch (error) {
+            const p = position(ctx);
+            if (attempt >= 3 || !p || p.isDead || p.lifeId !== life || p.level !== 0 ||
+                p.worldX !== 2823 || p.worldZ !== 3555 || !ctx.sdk.getDialog()?.isOpen ||
+                !(error instanceof Error) || !/no path|cannot reach|interrupted npc approach/i.test(error.message)) throw error;
+            auditEvent('setback', 'tenzing-door-dialogue', { attempt, message: error.message });
+            await continueDialog(ctx);
+            await ctx.sdk.waitForCondition(() => inTenzingHut(ctx), 4000, { expectedTimeout: true }).catch(() => null);
+            const after = position(ctx);
+            if (!after || after.lifeId !== life || after.isDead) throw error;
+        }
+    }
+}
+
 async function findSecretWay(ctx: QuestContext, start: number) {
     let stage = start;
     while (stage < 8) {
@@ -385,9 +409,7 @@ async function findSecretWay(ctx: QuestContext, start: number) {
                 await speak(ctx, [2270, 4759], /^saba$/i, [/do you know of another way up death plateau/i]);
                 break;
             case 1:
-                await surface(ctx);
-                await openTenzingHut(ctx);
-                await talk(ctx, tenzing, [/ok, i.ll get those for you/i, ...finishTalking]);
+                await meetTenzing(ctx);
                 break;
             case 2:
                 await surface(ctx);

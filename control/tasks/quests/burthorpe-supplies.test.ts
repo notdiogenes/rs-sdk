@@ -8,7 +8,7 @@ import * as trollPass from './troll-stronghold-pass';
 import * as toolkit from './toolkit-quest';
 import { PRAYER_INDICES } from '../../../sdk/types';
 import * as combat from './quest-combat';
-import { plateauPurse, prepareMapSupplies } from './death-plateau';
+import { meetTenzing, plateauPurse, prepareMapSupplies } from './death-plateau';
 
 afterEach(() => mock.restore());
 
@@ -364,4 +364,31 @@ test('depleted eastbound retreat refuses exposure without a food reserve', async
     spyOn(route, 'travel').mockResolvedValue(undefined);
     await expect(trollPass.crossThrowerTrolls(ctx, 'east')).rejects.toThrow('at least eight pieces of food');
     expect(player.worldX).toBe(2876);
+});
+
+test('resume in the hut and finish a second knock before retrying Tenzing', async () => {
+    const { ctx, player } = fixture();
+    Object.assign(player, { worldX: 2822, worldZ: 3555 });
+    const leave = spyOn(route, 'leaveTenzingHut').mockRejectedValue(new Error('already inside'));
+    let door = false;
+    Object.assign(ctx.sdk, {
+        getDialog: () => ({ isOpen: door }),
+        waitForCondition: async (check: () => boolean) => { expect(check()).toBeTrue(); },
+    });
+    const talk = spyOn(shared, 'talk').mockImplementation(async () => {
+        expect(route.inTenzingHut(ctx)).toBeTrue();
+        if (talk.mock.calls.length === 1) {
+            player.worldX = 2823;
+            door = true;
+            throw new Error('No path to (2820, 3556) from (2823, 3555): no waypoints');
+        }
+    });
+    const knock = spyOn(shared, 'continueDialog').mockImplementation(async () => {
+        door = false;
+        player.worldX = 2822;
+    });
+    await meetTenzing(ctx);
+    expect(talk).toHaveBeenCalledTimes(2);
+    expect(knock).toHaveBeenCalledTimes(1);
+    expect(leave).not.toHaveBeenCalled();
 });

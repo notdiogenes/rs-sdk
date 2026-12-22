@@ -707,3 +707,18 @@ test('a bot abandoned in the Crandor passage takes the secret door, rope, ferry,
     expect(transitions).toEqual([2606, 1764, 2084]);
     expect(player).toEqual({ worldX: 3029, worldZ: 3217, level: 0 });
 });
+
+test('a failed Tenzing approach cannot pass the door dialogue to the NPC choice handler', async () => {
+    let clicks = 0;
+    const ctx = {
+        sdk: {
+            findNearbyNpc: () => ({ index: 2226, name: 'Tenzing' }),
+            getState: () => null,
+            getDialog: () => ({ isOpen: true, options: [{ text: continuePage }] }),
+            clickDialogByText: async () => { clicks++; return { success: true }; },
+        },
+        bot: { talkTo: async () => ({ success: false, message: 'No path to (2820, 3556)' }) },
+    } as unknown as QuestContext;
+    await expect(talk(ctx, /^tenzing$/i, [/ok, i.ll get those for you/i])).rejects.toThrow('No path');
+    expect(clicks).toBe(0);
+});

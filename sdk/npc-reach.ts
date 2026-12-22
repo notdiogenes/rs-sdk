@@ -32,7 +32,8 @@ export async function dispatchNpc(sdk: BotSDK, action: NpcAction, initial: BotWo
     const active = (s: BotWorldState | null): s is BotWorldState & { player: NonNullable<BotWorldState['player']> } =>
         !!s?.inGame && !!s.player && !s.player.isDead && s.player.lifeId === lifeId && s.player.level === level;
     const plan = (at: Coord, to: Coord, npcSize: number, npcRange?: number) =>
-        requestToolkitRoute(at, to, { npcSize, npcRange }, executionContext.getStore()?.signal);
+        requestToolkitRoute(at, to, { npcSize, npcRange,
+            repositionRanged: action.type === 'interactNpc' && npcRange === 10 }, executionContext.getStore()?.signal);
 
     if (action.type === 'attackNpcOnAppearance') {
         // A watch is armed before the NPC exists. The client rechecks the live slot on arrival.
@@ -61,7 +62,7 @@ export async function dispatchNpc(sdk: BotSDK, action: NpcAction, initial: BotWo
     const originalItem = item(initial);
     const live = (s: BotWorldState) => s.nearbyNpcs.find(n => n.index === action.npcIndex && n.id === targetId &&
         option(n) === originalOption);
-    for (;;) {
+    for (let attempt = 0; attempt < 8; attempt++) {
         throwIfExecutionAborted();
         const state = sdk.getState();
         if (!active(state)) return fail('Player changed during NPC approach.');
@@ -69,7 +70,7 @@ export async function dispatchNpc(sdk: BotSDK, action: NpcAction, initial: BotWo
         if (!npc) return fail('NPC or option changed.', 'target_not_found');
         const at = playerTile(state.player), to = position(npc, at.level);
         const size = npc.size ?? 1, range = rangeFor(action, npc, state);
-        const { npcStand, error } = await plan(at, to, size, range);
+        const { npcStand, error, shortApproach } = await plan(at, to, size, range);
         throwIfExecutionAborted();
         if (error) return fail(error, 'route_search_unavailable');
         const current = sdk.getState();
@@ -81,9 +82,24 @@ export async function dispatchNpc(sdk: BotSDK, action: NpcAction, initial: BotWo
         if (!same(at, playerTile(current.player)) || !same(to, position(observed, at.level)) || size !== (observed.size ?? 1)) continue;
         if (!npcStand) return fail('No valid interaction tile for ' + npc.name + '.');
         if (!same(at, npcStand)) {
-            const { BotActions }: typeof import('./actions') = require('./actions');
-            const walked = await new BotActions(sdk).walkTo(npcStand.x, npcStand.z, 0);
-            if (!walked.success) return walked;
+            // Avoid re-opening a scripted doorway when already standing just inside it.
+            if (shortApproach && !current.dialog?.isOpen) {
+                const step = await sdk.sendWalk(npcStand.x, npcStand.z);
+                if (step.success) await sdk.waitForCondition(s => !active(s) || s.dialog?.isOpen ||
+                    same(playerTile(s.player), npcStand) || !live(s), 3200).catch(() => null);
+                throwIfExecutionAborted();
+                const after = sdk.getState();
+                if (!active(after) || !live(after)) return fail('NPC approach interrupted.');
+                if (after.dialog?.isOpen) return fail('Dialogue interrupted NPC approach.');
+                if (!same(at, playerTile(after.player)) && !same(npcStand, playerTile(after.player))) continue;
+            }
+            const beforeWalk = sdk.getState();
+            if (!active(beforeWalk)) return fail('NPC approach interrupted.');
+            if (!same(playerTile(beforeWalk.player), npcStand)) {
+                const { BotActions }: typeof import('./actions') = require('./actions');
+                const walked = await new BotActions(sdk).walkTo(npcStand.x, npcStand.z, 0);
+                if (!walked.success) return walked;
+            }
         }
         throwIfExecutionAborted();
         const latest = sdk.getState();
@@ -95,6 +111,8 @@ export async function dispatchNpc(sdk: BotSDK, action: NpcAction, initial: BotWo
         if (here.reachable === false && !range) return fail(here.name + ' is unreachable.');
         if (action.type === 'useItemOnNpc' && (originalItem === undefined || item(latest) !== originalItem))
             return fail('Item changed during NPC approach.', 'item_not_found');
+        if (action.type === 'talkToNpc' && latest.dialog?.isOpen) return fail('Dialogue interrupted NPC approach.');
         return send();
     }
+    return fail('NPC approach did not stabilize.');
 }

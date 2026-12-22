@@ -125,3 +125,41 @@ test.each(['death', 'replacement', 'floor'] as const)('arrival cannot retarget a
     expect(walk).not.toHaveBeenCalled();
     expect(sent).toHaveLength(0);
 });
+
+test.each([[3106, 9827], [3117, 9833]])('ranged combat finds a clear shot at a giant at %i,%i', (x, z) => {
+    const from = { level: 0, x: 3106, z: 9827 };
+    const to = { level: 0, x, z };
+    const opts = { npcSize: 2, npcRange: 10 };
+    expect(solveToolkitRoute({ id: 1, from, to, opts }).npcStand).toBeUndefined();
+    const next = solveToolkitRoute({ id: 2, from, to, opts: { ...opts, repositionRanged: true } });
+    expect(next.shortApproach).toBeTrue();
+    expect(next.npcStand).toBeDefined();
+    expect(solveToolkitRoute({ id: 3, from: next.npcStand!, to, opts }).npcStand).toEqual(next.npcStand!);
+}, 30000);
+
+test('Tenzing: walk inside the hut without activating the door again', async () => {
+    const { sdk, state, route, npc, walk, sent } = fixture();
+    Object.assign(state.player!, { worldX: 2822, worldZ: 3555 });
+    Object.assign(npc, { name: 'Tenzing', tileX: 2820, tileZ: 3557 });
+    route.mockImplementation(async (from, to, opts) => solveToolkitRoute({ id: 1, from, to, opts }));
+    const step = spyOn(sdk, 'sendWalk').mockImplementation(async (worldX, worldZ) => {
+        Object.assign(state.player!, { worldX, worldZ });
+        return ack;
+    });
+    expect((await sdk.sendTalkToNpc(3)).success).toBeTrue();
+    expect(step).toHaveBeenCalledWith(2820, 3556);
+    expect(walk).not.toHaveBeenCalled();
+    expect(sent.map(a => a.type)).toEqual(['talkToNpc']);
+}, 30000);
+
+test('a dialogue during a short approach prevents NPC dispatch', async () => {
+    const { sdk, state, route, sent, walk } = fixture();
+    route.mockResolvedValue({ id: 1, plan: null, npcStand: stand, shortApproach: true });
+    spyOn(sdk, 'sendWalk').mockImplementation(async () => {
+        state.dialog.isOpen = true;
+        return ack;
+    });
+    expect((await sdk.sendTalkToNpc(3)).success).toBeFalse();
+    expect(sent).toHaveLength(0);
+    expect(walk).not.toHaveBeenCalled();
+});

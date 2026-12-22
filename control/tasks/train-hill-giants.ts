@@ -381,7 +381,9 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
     if (!underground(currentPlayer()) || food.carried().length < food.target || sdk.getInventory().length >= 27 ||
         (ranged && !ranged.loadout())) await bank();
     await enterDungeon();
-    let misses = 0;
+    let searches = 0, failedAttacks = 0;
+    let seekingSince: number | undefined;
+    let lastFailure = '';
     const unavailable = new Map<number, number>();
     const pendingLoot = new Map<string, { x: number; z: number }>();
     const pendingProjectiles = new Map<string, ProjectileDrop>();
@@ -440,21 +442,35 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
 
         const game = sdk.getState()!;
         const combat = currentPlayer().combat;
+        if (!combat.inCombat) {
+            seekingSince ??= performance.now();
+            if (performance.now() - seekingSince >= 180_000) {
+                throw new Error('No Hill Giant engaged after three minutes of searching. ' + lastFailure);
+            }
+        } else seekingSince = undefined;
         const giants = game.nearbyNpcs.filter(npc => npc.id === giant && npc.hp !== 0);
         const target = combat.inCombat ? giants.find(npc => npc.index === combat.targetIndex && combat.targetType === 'npc')
             : giants.filter(npc => !npc.inCombat && npc.reachable !== false && (unavailable.get(npc.index) ?? 0) <= game.tick)
                 .sort((a, b) => a.distance - b.distance)[0];
-        if (!target) {
+        if (!target || (!combat.inCombat && failedAttacks >= 4)) {
             phase('hill-giant-search', 'Looking for Hill Giants in Edgeville Dungeon');
             if (combat.inCombat) {
                 await sdk.waitForTicks(1);
                 continue;
             }
-            const [x, z] = huntingSpots[misses % huntingSpots.length]!;
+            // A recently missed target can move back into range. Give it a short
+            // chance to do so, then rotate camps even if the same slots persist.
+            if (failedAttacks < 4 && giants.some(n => !n.inCombat && n.reachable !== false &&
+                (unavailable.get(n.index) ?? 0) > game.tick)) {
+                await sdk.waitForTicks(2);
+                continue;
+            }
+            const [x, z] = huntingSpots[searches++ % huntingSpots.length]!;
+            failedAttacks = 0;
             const result = await bot.walkTo(x, z, 2);
             await sdk.waitForTicks(2);
-            auditEvent('setback', 'hill-giant-target-unavailable', { x, z, message: result.message, misses: ++misses });
-            if (misses >= 18) throw new Error('No reachable Hill Giant after searching the dungeon');
+            auditEvent('setback', 'hill-giant-target-unavailable', { x, z, message: result.message, searches });
+            if (!result.success) lastFailure = result.message;
             continue;
         }
 
@@ -467,11 +483,14 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
             if (!engaged.success) {
                 unavailable.set(target.index, (sdk.getState()?.tick ?? 0) + 8);
                 await sdk.waitForTicks(1);
-                if (++misses >= 18) throw new Error(`Could not engage a Hill Giant: ${engaged.message}`);
+                failedAttacks++;
+                lastFailure = engaged.message;
                 continue;
             }
         }
-        misses = 0;
+        searches = failedAttacks = 0;
+        seekingSince = undefined;
+        lastFailure = '';
         recordProjectileTile(projectile?.id, target);
         const started = performance.now();
         let lastTarget = target;
