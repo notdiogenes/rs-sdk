@@ -1319,3 +1319,27 @@ body:has(#item-desk[open]){overflow:hidden}
 [data-milestone="Completed"] .step-goal b,[data-milestone="Completed"]>span:nth-child(2)>strong,.child-row .step-goal:has(progress[value="1"][max="1"]) b{color:#99d2b9}
 [data-milestone="Running"] .milestone-status{color:var(--gold)}
 [data-milestone="Blocked"] .milestone-status{color:#f8ad94}
+
+/* Keep step explanations separate from the plan editor and re-use the
+   existing icon, progress and nested disclosure layout. */
+.child-row.goal-running{background:#213834;box-shadow:inset 2px 0 #8bceba}
+.desk-inspector .child-row .goal-inspect{position:static;color:var(--gold);background:none;border:0;padding:0;width:13px;min-height:24px;flex:none}
+.goal-inspect:before{content:"›";font-size:18px}
+.goal-inspect:after{content:"";position:absolute;inset:0;z-index:1;cursor:pointer}
+.child-row:has(>.goal-inspect[aria-pressed=true]){background:#393427;box-shadow:inset 2px 0 var(--gold)}
+.child-row:has(>.goal-inspect:focus-visible){outline:2px solid var(--gold);outline-offset:-2px}
+.child-row:has(>.goal-inspect:hover){background:#31403e}
+.child-row>.child-details{position:relative;z-index:2}
+.goal-detail{background:var(--paper);color:inherit;border:0;border-top:1px solid var(--line);padding:18px 20px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.goal-detail h3{margin:6px 0;font-size:19px}
+.goal-detail .queue-label,.goal-detail p{margin:5px 0 10px}
+.goal-detail .goal-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.goal-detail .goal-facts,.goal-detail small{color:var(--muted);display:block}
+.goal-detail button{background:none;border:0;color:var(--gold);font-size:12px;padding:6px 0}
+.goal-detail .goal-top button{font-size:19px;padding:0 6px}
+.goal-detail table{width:100%;border-collapse:collapse;margin:12px 0;font-variant-numeric:tabular-nums}
+.goal-detail :is(th,td){border-bottom:1px solid var(--line);padding:6px;text-align:right}
+.goal-detail :is(th,td):first-child{text-align:left}
+.goal-detail .goal-winner{color:var(--green);background:#233932;font-weight:700}
+dialog.goal-detail{width:min(94vw,480px);max-height:85dvh;overflow:auto;border:1px solid var(--line);border-radius:14px;box-sizing:border-box}
+@media(max-width:480px){dialog.goal-detail{padding:12px}.goal-detail :is(th,td){padding:5px 2px;font-size:11px}}

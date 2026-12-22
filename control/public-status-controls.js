@@ -1,3 +1,5 @@
+import { createGoalDetail } from './dashboard-goal-detail';
+import { explainGoals } from './dashboard-goal-work';
 import { activeAction, sharedPrerequisites, planMilestones, queueChildren } from './dashboard-plan-stages';
 import { createPlanReadings } from './dashboard-plan-readings';
 import { cycleLabel, progressLines } from './dashboard-progress';
@@ -346,6 +348,17 @@ import { createLocationResolver } from '../sdk/location-resolver';
         return glyph;
     }
 
+    const goalDetail = createGoalDetail({node,planButton,request,labelTime,mobile:deskMobile,openAudit,
+        refresh(name) {
+            if (!signedIn || detailView !== 'plan' || deskSelected !== name) return;
+            const card = cards.find(c => c.dataset.name === name && c.classList.contains('inspected'));
+            if (!card) return;
+            detailRead?.abort();
+            detailRead = undefined;
+            void inspectCard(card);
+        },
+    });
+
     function stageChild(child,view,path) {
         const li = node('li', '', 'child-row');
         const body = node('span', '', 'child-title');
@@ -357,7 +370,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         body.append(node('strong', child.title));
         if (child.currentStage && child.stageNumber)
             body.append(node('small', 'Stage ' + child.stageNumber + ' of ' + child.stageCount, 'stage-position'));
-        if (child.status && child.detail) body.append(node('small', child.detail, 'stage-position'));
+        if (child.status && child.detail && !child.percent) body.append(node('small', child.detail, 'stage-position'));
         li.append(stageIcon(child.image), body);
         if (child.status) {
             const done = child.status === 'Complete';
@@ -367,6 +380,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
             status.append(mark, child.status);
             li.append(status);
         }
+        if (child.status === 'Running') li.classList.add('goal-running');
+        if (child.status === 'Planned') li.classList.add('stage-future');
+        goalDetail.attach(li,child,view,path);
         if (child.percent) showGoals(body, [child]);
         else if (!child.status) body.append(node('span', child.detail, 'step-goal'));
         if (child.children?.length) {
@@ -407,6 +423,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
         // Progression starts open one level deep. Keep manual choices separate
         // from the queued step editor, which still opens one step at a time.
         const view = saved?.key === key ? saved : { key, all:true, closed:new Set(), open:new Set() };
+        view.name = name;
+        view.run = plan.history?.[plan.index]?.cursor?.run;
         queueViews.set(name, view);
         let queuedEditor;
         const entries = [];
@@ -527,6 +545,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             card.querySelector('.inspection-items')?.scrollTop)) return;
         detailRead?.abort();
         detailRead = undefined;
+        if (!signedIn || !card || tab !== 'plan' || !reading?.data?.plan) goalDetail.reset();
         if (!signedIn || !card) return;
         const read = detailRead = Object.assign(new AbortController(), {key, reading, at: Date.now()});
         const panel = card.querySelector('.desk-inspector');
@@ -575,7 +594,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 const rules = JSON.parse(controlsScript.dataset.magicRules);
                 const shared = sharedPrerequisites(data, rules);
                 const phase = card.querySelector('.last-activity[data-live-phase] strong')?.textContent;
-                const stages = planMilestones(data, {...reading,rules,phase}, conditionLabel, shared);
+                const input = {...reading,rules,phase,audit:goalDetail.evidence(name,p)};
+                const stages = planMilestones(data, input, conditionLabel, shared);
+                try { explainGoals(stages,data,input); }
+                catch (error) { console.error('Step details unavailable',error); }
                 const queued = [];
                 for (const [i, step] of upcoming.entries()) {
                     const meta = catalog.get(step.task);
@@ -628,6 +650,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             panel.replaceChildren(heading, content);
             if (focused) [...panel.querySelectorAll('button')].find(button =>
                 button.getAttribute('aria-label') === focused)?.focus({preventScroll:true});
+            if (isPlan && !panel.querySelector('.goal-inspect[aria-pressed=true]')) goalDetail.clear();
             if (panel.querySelector('[data-art]')) itemDesk.paintItems(panel);
         }
     }
@@ -1585,6 +1608,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     function setSignedIn(value) {
         signedIn = value;
+        if (!value) goalDetail.reset();
         account.textContent = value ? 'Sign out' : 'Sign in';
         if (value) {
             const names = cards.map(card => card.dataset.name);

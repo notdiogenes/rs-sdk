@@ -2,7 +2,7 @@ import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import { itemCount } from '../../sdk/item-requirements';
 import { nextStrikeStep, runeEssence, runeMysteriesJournal, strikeRunes } from '../../sdk/strike-runes';
-import { airStaff, camelotCasts, camelotDemand, eligibleTeleports, castCost, lawTalisman,
+import { airStaff, futureMagicEssence, camelotCasts, camelotDemand, eligibleTeleports, castCost, lawTalisman,
     nextMagicStep, windStrikeCasts, windStrikeCosts, windStrikeDemand, type MagicStep } from '../../sdk/magic-training';
 import { buyShopSupply, ShopSupplyError } from './shop-supply';
 import { CoinSourcesExhausted } from './coin-supply';
@@ -178,7 +178,8 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
                     throw new Error('Rune Mysteries completion was not confirmed.');
                 break;
             case 'mine':
-                await mineResources(ctx, 'mine-essence-bank', plan.target, checkpoint, 'Automatic');
+                await mineResources(ctx, 'mine-essence-bank', plan.target, checkpoint, 'Automatic', undefined, 0,
+                    { future: state => magicGoal === undefined ? 0 : futureMagicEssence(state, magicGoal, plan.target) });
                 break;
             case 'craft':
                 await craftRuneBatch(ctx, plan.rune, checkpoint);

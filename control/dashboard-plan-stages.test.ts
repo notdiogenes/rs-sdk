@@ -110,3 +110,87 @@ test('A Vagrant retains quest progress when a later bank attempt blocks the pare
     expect(rows[2].children.at(-1)).toMatchObject({title:'Troll Stronghold',status:'In progress'});
     expect(rows.at(-1).state).toBe('Blocked');
 });
+
+import { explainGoals } from './dashboard-goal-work';
+import { windStrikeDemand, futureMagicEssence } from '../sdk/magic-training';
+import { miningComparison, miningUpgrade } from '../sdk/mining-tools';
+import { miningDetour } from '../sdk/mining-detour';
+import type { BotWorldState } from '../sdk/types';
+import assert from 'node:assert/strict';
+
+function wayfarer() {
+    const items = (ids:number[][]) => ids.map(([id,count]) => ({id,count,name:String(id)}));
+    return { player:{worldX:3185,worldZ:3436,level:0}, magicRules:rules,
+        bank:{isOpen:true, items:items([[995,458362],[558,36],[556,25],[563,16]])},
+        inventory:items([[1265,1]]),equipment:items([[1381,1]]),
+        skills:['Magic','Runecraft','Mining'].map((name,i) => ({name,level:i===2?58:1,baseLevel:i===2?58:1,experience:0}))
+    } as unknown as BotWorldState;
+}
+
+test('travel and remaining supply chain affect tool choice without changing the order', () => {
+    const s = wayfarer(), target = windStrikeDemand(s,99).target;
+    assert.equal(target,131);
+    const future = futureMagicEssence(s,99,target);
+    assert.equal(future,891);
+    assert.equal(miningUpgrade(s,target,0,{travel:30})?.id,1273);
+    assert.equal(miningUpgrade(s,target,0,{travel:500}),undefined);
+    assert.equal(miningUpgrade(s,target,0,{travel:500,future})?.id,1271);
+    assert.equal(miningUpgrade(s,target,458362,{travel:500,future}),undefined);
+    assert.equal(miningUpgrade(s,target,0,{travel:Infinity,future}),undefined);
+    assert.equal(futureMagicEssence(s,45,target),0);
+    assert.equal(windStrikeDemand(s,99).target,131);
+    s.bank.items.find(i => i.id === 563)!.count = 1000;
+    assert.equal(futureMagicEssence(s,99,target),0);
+    s.bank.items.find(i => i.id === 563)!.count = 16;
+    Object.assign(s.skills[0]!,{baseLevel:45,level:45,experience:skillXpForLevel(45)});
+    assert.equal(futureMagicEssence(s,99,347),688);
+    Object.assign(s.skills[1]!,{baseLevel:54,level:54,experience:skillXpForLevel(54)});
+    assert.equal(futureMagicEssence(s,99,688),0);
+});
+
+test('shop scoring counts routed turns, asymmetric return and portals without a 6400 tile jump', async () => {
+    const s = wayfarer();
+    const result = await miningDetour(s,[2998,9844],async (from,to) => ({
+        id:1,plan:[{waypoints:[from,{x:from.x+10,z:from.z},{x:from.x+10,z:from.z+4}],
+            portal:{...from,dest:to}}, {waypoints:[{x:to.x+(to.z===9844?1:7),z:to.z},to]}]
+    }));
+    assert.deepEqual(result,{outbound:20,inbound:26,travel:46});
+    assert.equal(await miningDetour(s,[2998,9844],async () => ({id:1,plan:null})),undefined);
+});
+
+test('show completed purchases, actual mining progress and forecast below the selected milestone', () => {
+    const base = model(1,1);
+    const s = wayfarer();
+    const data = {...base,plan:{...base.plan,status:'running',history:{0:{cursor:{run:'same'},
+        parent:'strike',rows:[{title:'Buy a staff of air',image:1381}]}}}};
+    const records = [
+        {name:'wind-strike-demand',...windStrikeDemand(s,99)},
+        {name:'strike-rune-source',plan:{kind:'mine',target:131}},
+        {name:'supply-shop-purchase',acquired:1,itemId:1381,source:'zaff',coinsSpent:1500},
+        {name:'mining-upgrade',...miningComparison(s,131,0,{travel:30})},
+        {name:'supply-shop-purchase',acquired:1,itemId:1273,source:'nurmof',coinsSpent:1300},
+        {name:'mining-bank-target-progress',resource:'essence',banked:27,target:131},
+    ];
+    const input = {...reading,bank:s.bank,gear:{...pack,items:s.equipment},audit:{run:{id:'same'},
+        evidence:records.map((data,id) => ({id,at:id+1,data}))}};
+    const rows = explainGoals(planMilestones(data,input),data,input);
+    const children = rows.find((r:any) => r.key === 'strike').children;
+    assert.equal(children.filter((r:any) => r.image===1381).length,1);
+    assert.equal(children.find((r:any) => r.image===1273).comparison.length,6);
+    assert.equal(children.find((r:any) => r.key==='mine-order').percent,'20.6%');
+    assert.ok(children.find((r:any) => r.key==='craft-mind').detail.includes('130'));
+    assert.equal(children.find((r:any) => r.key==='talisman-mind').status,'Planned');
+    assert.equal(rows.at(-1).state,'Planned');
+    input.audit.run.id='different';
+    assert.ok(!JSON.stringify(explainGoals(planMilestones(data,input),data,input)).includes('Nurmof'));
+});
+
+test('every catalog finish has selectable details without requiring a live phase or audit', () => {
+    for (const meta of planCatalog) for (const type of meta.finishModes) {
+        const finish = {type,minutes:10,skill:meta.trains?.[0] || 'Magic',level:70,levels:{Attack:70},quantity:250};
+        const data = {plan:{status:'paused',steps:[{task:meta.id,finish}],index:0},catalog:planCatalog};
+        const rows = explainGoals(planMilestones(data,{rules}),data,{rules});
+        assert.ok(rows.at(-1).children.some((child:any) => child.context && child.why),meta.id+' '+type);
+        assert.ok(!JSON.stringify(rows).includes('Running'),meta.id+' '+type);
+    }
+});

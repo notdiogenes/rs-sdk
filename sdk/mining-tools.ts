@@ -49,22 +49,36 @@ const quotes = {
     1273: [4, 1300], 1271: [3, 3200], 1275: [2, 32000],
 } as const;
 
-/** Optional upgrades spend only observed free cash. Never replace a better owned pick. */
-export function miningUpgrade(state: ToolState, remaining: number, reserve = 0) {
-    if (!state.bank?.isOpen || !Number.isSafeInteger(remaining) || remaining < 1) return;
+export type MiningHorizon = { future?: number; travel: number };
+
+/** Quote only affordable replacements. Distance is the routed detour in tile
+ * equivalents. The bank visit and shop interaction still cost 8 + 2 work. */
+export function miningComparison(state: ToolState, remaining: number, reserve: number, horizon: MiningHorizon) {
+    const { future = 0, travel } = horizon;
+    if (!state.bank?.isOpen || ![remaining, reserve, future, travel, remaining + future]
+        .every(n => Number.isSafeInteger(n) && n >= 0) || !remaining) return;
     const owned = selectMiningPickaxe(state, 'upgrade').pickaxe;
     if (!owned) return;
     const budget = (state.bank.items.find(i => i.id === 995)?.count ?? 0) - reserve;
-    let best = supplyCost(remaining * quotes[owned.id][0], 0);
-    let result: { id: number; price: number; saving: number } | undefined;
+    const total = remaining + future;
+    const baseline = total * quotes[owned.id][0];
+    const options = [{ id: Number(owned.id), name: String(owned.name), price: 0, work: baseline, score: baseline }];
+    let best = options[0]!;
     for (const tool of eligibleMiningPickaxes(state)) {
         if (tool.id === owned.id) break;
         const [rate, price] = quotes[tool.id];
         if (price > budget) continue;
-        const cost = supplyCost(remaining * rate, 1, price, budget, 2);
-        if (cost >= best) continue;
-        result = { id: tool.id, price, saving: remaining * quotes[owned.id][0] - cost };
-        best = cost;
+        const work = rate * total;
+        const score = supplyCost(work, 0, price, budget, 10 + travel);
+        const candidate = { id: tool.id, name: tool.name, price, work, score };
+        options.push(candidate);
+        if (score < best.score || score === best.score && price < best.price) best = candidate;
     }
-    return result;
+    return { id: best.id, price: best.price, saving: baseline - best.score, remaining, future, travel, options };
+}
+
+/** Without a route, only use the zero-distance lower bound to screen candidates. */
+export function miningUpgrade(state: ToolState, remaining: number, reserve = 0, horizon: MiningHorizon = {travel:0}) {
+    const comparison = miningComparison(state, remaining, reserve, horizon);
+    return comparison?.saving ? comparison : undefined;
 }

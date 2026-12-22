@@ -10,7 +10,8 @@ import { reportTaskActivity } from '../dashboard-task-activity';
 import { reportBankStockTarget } from './bank-stock';
 import { ensureMiningPickaxe } from './supply-requirements';
 import { buyShopSupply, ShopSupplyError } from './shop-supply';
-import { carriesPickaxe, miningUpgrade, eligibleMiningPickaxes, selectMiningPickaxe } from '../../sdk/mining-tools';
+import { miningDetour } from '../../sdk/mining-detour';
+import { carriesPickaxe, miningComparison, miningUpgrade, eligibleMiningPickaxes, selectMiningPickaxe } from '../../sdk/mining-tools';
 import { fishingGuildBank, guildLadder, inMiningGuild, miningBanks, miningDistance,
     miningResources, miningSelection, miningSiteBanks, localMiningSite, miningSiteByName,
     rankMiningSites, type MiningSite, type Tile } from '../mining-routes';
@@ -50,7 +51,8 @@ class MiningSuppliesError extends Error {}
 export async function mineResources({ bot, sdk }: ScriptContext, task = process.env.RS_ACTIVITY ?? 'mine-iron-bank',
     goal: number | { level: number; returnTo: Tile } | undefined = process.env.RS_ACTIVITY_BANK_TARGET ? Number(process.env.RS_ACTIVITY_BANK_TARGET) : undefined,
     checkpoint?: TaskCheckpoint, preference = process.env.RS_ACTIVITY_MINING_SITE || undefined,
-    memory?: MiningSiteMemory, reserveCoins = 0) {
+    memory?: MiningSiteMemory, reserveCoins = 0,
+    horizon: { future?: (state: BotWorldState) => number; detour?: typeof miningDetour } = {}) {
     const training = typeof goal === 'object' ? goal : undefined;
     const bankTarget = typeof goal === 'number' ? goal : undefined;
     if (training) preference = undefined;
@@ -258,19 +260,32 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
     let attemptedUpgrade = false;
     async function considerUpgrade() {
         if (attemptedUpgrade || !bankTarget) return;
-        const offer = miningUpgrade(current(), remaining, reserveCoins);
-        if (!offer || current().inventory.length > 26) return;
+        const state = current();
+        const future = horizon.future?.(state) ?? 0;
+        if (state.inventory.length > 26 || state.player!.level !== 0 ||
+            !miningUpgrade(state, remaining, reserveCoins, {future, travel:0})) return;
         attemptedUpgrade = true;
-        const { id, price } = offer;
-        const life = current().player!.lifeId;
-        const coins = current().bank.items.find(i => i.id === 995)!;
-        auditEvent('decision', 'mining-upgrade', { remaining, ...offer });
+        const life = state.player!.lifeId;
+        const origin = {...tile(state), name:'the original bank'};
+        const { nurmof } = await import('./mining-pickaxes');
+        const trip = await (horizon.detour ?? miningDetour)(state, nurmof.tile);
+        if (!trip) {
+            auditEvent('decision', 'mining-upgrade-skipped', {remaining, future, reason:'No verified round trip'});
+            return;
+        }
         await checkpoint?.();
+        const fresh = current();
+        if (fresh.player!.lifeId !== life || !fresh.bank.isOpen || miningDistance(origin,tile(fresh)) > 0) return;
+        const offer = miningComparison(fresh, remaining, reserveCoins, {future, travel:trip.travel});
+        if (!offer) return;
+        auditEvent('decision', offer.saving ? 'mining-upgrade' : 'mining-upgrade-skipped', {...trip, ...offer});
+        if (!offer.saving) return;
+        const { id, price } = offer;
+        const coins = fresh.bank.items.find(i => i.id === 995)!;
         await bot.withdrawItem(coins, price, { asNote: false });
         if (current().inventory.find(i => i.id === 995)?.count !== price)
             throw new Error('Unconfirmed pickaxe funding.');
         await closeBank();
-        const { nurmof } = await import('./mining-pickaxes');
         try {
             const receipt = await buyShopSupply({ bot, sdk }, { ...nurmof, itemId: id },
                 () => Number(!carriesPickaxe(current(), id)), { maxUnitPrice: price });
@@ -281,7 +296,9 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
             auditEvent('setback', 'mining-upgrade-skipped', { id, reason: error.reason });
         }
         if (current().player!.lifeId !== life) throw new Error('Lost player during pickaxe upgrade.');
-        await openSetupBank();
+        // Return along the priced leg. Underground coordinates cannot identify
+        // the closest surface bank by straight-line distance.
+        await openBank(origin);
         const best = bestPickaxe(current());
         await bankItems(item => item.id === best || canEat(item), 'Banking spare tools and change');
         pickaxe = await readyPickaxe(best);

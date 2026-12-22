@@ -191,3 +191,30 @@ export function nextMagicStep(state: BotWorldState, goal: number, rejected?: Rea
     }
     return { kind: 'teleport', spell: 'camelot' };
 }
+
+/** Additional mining after this stock order, never a request to mine it now.
+ * Use the earliest Camelot handoff. Re-quote from actual XP and bank stock
+ * after each handoff instead of carrying a stale lifetime total. */
+export function futureMagicEssence(state: BotWorldState, goal: number, order: number) {
+    const { members, rate } = rules(state);
+    const unlock = teleportById('camelot')!.magicLevel!;
+    if (!members || goal <= unlock || !state.bank.isOpen) return 0;
+    const xp = state.skills.find(s => s.name === 'Magic')?.experience;
+    const rcXp = state.skills.find(s => s.name === 'Runecraft')?.experience;
+    if (!Number.isFinite(xp) || !Number.isFinite(rcXp)) return 0;
+    const owns = (id: number) => itemCount(state.inventory, id) + itemCount(state.bank.items, id);
+    const casts = Math.ceil((skillXpForLevel(goal) - Math.max(xp!, skillXpForLevel(unlock))) / (55.5 * rate));
+    const missing = casts - owns(RUNE.law);
+    const rc = skillLevel(state, 'Runecraft');
+    if (missing <= 0 || (missing < lawBatch && (rc < lawLevel ||
+        (!owns(lawTalisman) && state.questJournal?.[191] !== 'complete')))) return 0;
+    // Before 45 the current air/mind batch earns Runecraft XP. After 45
+    // the order itself is already part of training or law production.
+    const strike = skillLevel(state, 'Magic') < unlock ? windStrikeDemand(state, goal) : undefined;
+    const mind = Math.min(order, strike?.mind.inputs ?? 0);
+    const credit = strike ? ((order - mind) * 5 + mind * 5.5) * rate : 0;
+    const training = rc >= lawLevel ? 0 :
+        Math.max(0, Math.ceil((skillXpForLevel(lawLevel) - rcXp! - credit) / (5 * rate)));
+    const allocated = Math.max(order, owns(runeEssence));
+    return Math.max(0, (strike ? order : 0) + training + missing - allocated);
+}

@@ -285,10 +285,14 @@ const checks = `
     const children = law.nextElementSibling;
     check(!children.hidden && children.querySelectorAll(':scope > .child-row').length === 3 &&
         children.querySelector('ul[aria-label="Death Plateau"]')?.textContent.includes('Receive the secret route mapCompleted100%') &&
-        !children.textContent.includes('Bread') &&
+        children.textContent.includes('10 × Bread') &&
         children.textContent.includes('Death PlateauBlocked') && children.textContent.includes('Troll StrongholdPlanned'),
         'Named nested quests');
-    check(!children.querySelector('button') && !find('#plan-dialog[open]'), 'Forecast is read only');
+    check(!children.querySelector('button:not(.goal-inspect)') && !find('#plan-dialog[open]'), 'Forecast is read only');
+    children.querySelector('.goal-inspect').click();
+    const explanation = find(innerWidth > 950 ? 'section.goal-detail:not([hidden])' : 'dialog.goal-detail[open]');
+    check(explanation?.textContent.includes('Death Plateau') && !find('#plan-dialog[open]'),'Inspect goal without editing');
+    explanation.querySelector('button').click();
     const checkpoint = children.querySelector('.child-details');
     check(checkpoint && !checkpoint.open, 'Collapse longer milestone lists');
     checkpoint.querySelector('summary').click();

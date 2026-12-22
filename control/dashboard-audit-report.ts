@@ -32,6 +32,24 @@ export function readDashboardAudit(db: Database, now: number, params: URLSearchP
     if (through && !safeAuditName.test(through)) throw new Error('Invalid phase');
     if (id) {
         if (!/^[a-f0-9-]{36}$/i.test(id)) throw new Error('Invalid run');
+        if (mode === 'progression') {
+            // The selected inspector needs decisions even after thousands of
+            // walk/mining events. Use the (run_id,name,id) index with a fixed
+            // limit per signal and keep this separate from general audit paging.
+            if (!bot) throw new Error('Progression needs a bot');
+            const run = db.query<{id:string;task:string;revision:string},[string,string]>(
+                'SELECT id, task, revision FROM audit_runs WHERE id = ? AND bot = ?').get(id,bot);
+            if (!run) return null;
+            const select = db.query<{id:number;at:number;data:string},[string,string,number]>(
+                'SELECT id, at, data FROM audit_events WHERE run_id = ? AND name = ? ORDER BY id DESC LIMIT ?');
+            const rows = ['wind-strike-demand','camelot-demand','strike-rune-source','requirement-source',
+                'mining-site-selected','mining-bank-target-progress','mining-bank-target-confirmed',
+                'mining-upgrade','mining-upgrade-skipped','supply-shop-purchase','magic-talisman-hunt',
+                'mining-pickaxe-ready','runecraft-batch-confirmed','magic-training-teleport','air-staff-purchased']
+                .flatMap(name => select.all(id,name,name === 'supply-shop-purchase' ? 8 : 1));
+            return {run, evidence:rows.sort((a,b) => a.id-b.id).map(({id,at,data}) => ({id,at,data:JSON.parse(data)}))
+                .filter(row => !row.data.truncated)};
+        }
         const event = params.get('event');
         const kind = params.get('kind');
         const operation = params.has('operation') ? bounded('operation', 0, 1, Number.MAX_SAFE_INTEGER) : null;

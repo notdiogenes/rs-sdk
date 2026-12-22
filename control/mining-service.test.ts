@@ -625,6 +625,8 @@ test.each([true, false])('a long order quotes an affordable upgrade once and kee
     try {
         await expect(mineResources(ctx, 'mine-iron-bank', 500, async () => {
             if (!state.bank.isOpen) throw new Error('Ready at mine handoff');
+        }, undefined, undefined, 0, {
+            detour: async () => ({outbound:220, inbound:230, travel:450}),
         })).rejects.toThrow('Ready at mine handoff');
         expect(state.inventory).toEqual([stack(stock ? 1269 : 1265)]);
         expect(shop).toHaveBeenCalledTimes(1);
