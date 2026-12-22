@@ -1,7 +1,7 @@
 import { createRoster } from './dashboard-roster-view';
 import { progress } from './dashboard-roster-plan';
 import { createGoalDetail } from './dashboard-goal-detail';
-import { explainGoals } from './dashboard-goal-work';
+import { compactGoals, explainGoals } from './dashboard-goal-work';
 import { activeAction, sharedPrerequisites, planMilestones, queueChildren } from './dashboard-plan-stages';
 import { createPlanReadings } from './dashboard-plan-readings';
 import { cycleLabel, progressLines } from './dashboard-progress';
@@ -456,7 +456,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 details.append(state);
             }
             if (entry.lines || entry.label || entry.detail)
-                showGoals(details, entry.lines?.map(({milestones,...line}) => line) || [entry.label ? entry : { label:entry.detail }]);
+                showGoals(details, entry.lines?.map(({milestones,...line}) => entry.summary ? {...line,label:entry.summary} : line) || [entry.label ? entry : { label:entry.detail }]);
             const arrow = node('span', '›');
             arrow.setAttribute('aria-hidden', 'true');
             row.append(entry.meta ? stepIcon(entry.meta, true) : stageIcon(entry.image), details, arrow);
@@ -641,7 +641,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                         edit:() => openPlan(name, undefined, {...focus, finishOnly:true}),
                     });
                 }
-                if (p) renderQueue(content, name, p, stages, queued);
+                if (p) renderQueue(content, name, p, stages, compactGoals(queued));
                 if (upcoming.length === 1) content.append(planButton('＋ Queue next activity', () =>
                     openPlan(name, undefined, {...focusStep, append:true})));
             } else {
@@ -904,7 +904,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             groups.push({key:'queue-'+i,state:'Planned',title:meta?.label||step.task,meta,lines,
                 children:queueChildren(data,step,meta,lines,shared,rules)});
         }
-        return {revision:JSON.stringify([name,plan.revision,plan.index]),groups,run,message:plan.status==='complete'?'Plan completed':'Available for work'};
+        return {revision:JSON.stringify([name,plan.revision,plan.index]),groups:compactGoals(groups),run,message:plan.status==='complete'?'Plan completed':'Available for work'};
     }
     function useWorkspace() {
         workspace = true;

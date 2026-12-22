@@ -5,6 +5,7 @@ import { dependencies, identity, objectives } from './progression-spec';
 
 type Parent = 'strike' | 'runecraft' | 'laws' | 'law-quests';
 type Row = {
+    run?: string; event?: number;
     target?: Requirement; objective?: string; task?: string; children?: Row[]; parent?: Parent;
     title: string; image?: string | number; count?: number; unit?: string; at: number;
     state?: 'Running' | 'In progress' | 'Planned' | 'No longer required';
@@ -154,8 +155,11 @@ export function collectEvents(history: StepHistory, reader: HistoryReader) {
         const confirmed = (title:string, image?:string | number, count?:number, unit?:string) => {
             const group = branch(history);
             const active = group.rows.find(r => r.title === title && r.state === 'Running');
-            if (active) complete(active, at);
-            put(group, { title, image, at, count, unit, parent:group.parent });
+            if (active) {
+                complete(active, at);
+                Object.assign(active,{run:cursor.run,event:id});
+            }
+            put(group, { title, image, at, count, unit, parent:group.parent,run:cursor.run,event:id });
         };
         if (e.kind === 'decision') {
             // Scripts may report a declared requirement on a decision, or send
@@ -195,7 +199,10 @@ export function collectEvents(history: StepHistory, reader: HistoryReader) {
         if (e.kind !== 'milestone') continue;
         if (e.name === 'requirement-source-outcome' && e.remaining === 0 && e.need !== e.goal && valid(e.need)) {
             const leaf = descendants(branch(history).rows).find(row => row.title === e.need && row.state === 'Running');
-            if (leaf) complete(leaf,at);
+            if (leaf) {
+                complete(leaf,at);
+                Object.assign(leaf,{run:cursor.run,event:id});
+            }
         }
         if (e.name === 'air-staff-purchased') confirmed('Buy a staff of air', 1381);
         if (e.name === 'runecraft-batch-confirmed' && valid(e.rune) && positive(e.runesCrafted) && positive(e.essenceUsed))

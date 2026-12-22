@@ -1,3 +1,5 @@
+import { detailFacts } from './dashboard-goal-work';
+
 // One inspector, one bounded evidence lookup per selected run. The plan
 // renders synchronously even on old hosts or if the audit has expired.
 export function createGoalDetail({node,planButton,request,labelTime,mobile,openAudit,refresh}) {
@@ -33,7 +35,8 @@ export function createGoalDetail({node,planButton,request,labelTime,mobile,openA
             if (mined?.at) query.set('minedAt',String(mined.at));
             request('/bots/activity?'+query,undefined,next.controller.signal).then(report => {
                 if (cache !== next || report?.run?.id !== run || !Array.isArray(report.evidence)) return;
-                const changed = !next.report || next.report.evidence.at(-1)?.id !== report.evidence.at(-1)?.id;
+                const changed = !next.report || next.report.evidence.at(-1)?.id !== report.evidence.at(-1)?.id ||
+                    next.report.prior?.length !== report.prior?.length;
                 next.report = report;
                 if (changed) refresh(name);
             }).catch(() => {}).finally(() => { next.pending = false; });
@@ -52,11 +55,12 @@ export function createGoalDetail({node,planButton,request,labelTime,mobile,openA
         top.append(node('b',view.name+' · '+child.context,'queue-label'),
             planButton('×',() => surface === dialog ? dialog.close() : clear(),'Close step details'));
         surface.replaceChildren(top,node('h3',child.title));
-        const facts = [child.status || child.state,child.label,child.detail,child.cycle].filter(Boolean);
-        if (facts.length) surface.append(node('p',facts.join(' · '),'goal-facts'));
-        if (child.why && child.why !== child.detail) surface.append(node('p',child.why));
-        if (child.finish && ![child.detail,child.why,child.label].some(t => t?.includes(child.finish)))
-            surface.append(node('p',child.finish,'goal-facts'));
+        for (const [label,value] of detailFacts(child)) {
+            const fact = node('p');
+            if (label) fact.append(node('b',label+' '));
+            fact.append(node('span',value));
+            surface.append(fact);
+        }
         if (child.comparison?.length) {
             const table = node('table');
             const header = table.createTHead().insertRow();
@@ -68,10 +72,10 @@ export function createGoalDetail({node,planButton,request,labelTime,mobile,openA
                 for (const value of [o.name,o.price ? o.price.toLocaleString('en-US')+' gp' : 'Owned',
                     o.work.toLocaleString('en-US'),o.score.toLocaleString('en-US')]) row.insertCell().textContent = value;
             }
-            surface.append(table,node('small','Lower scores win. Scores include work, the shop trip, setup and price.'));
+            surface.append(table);
         }
         if (child.at) surface.append(node('small','Observed '+labelTime(child.at)));
-        if (view.run) surface.append(planButton('View run evidence ↗',() => {
+        if (child.run && child.event) surface.append(planButton('View run evidence ↗',() => {
             const query = new URLSearchParams({bot:view.name,run:child.run || view.run,mode:'runs'});
             if (child.event) query.set('before',String(child.event+1));
             openAudit(query);
@@ -85,7 +89,7 @@ export function createGoalDetail({node,planButton,request,labelTime,mobile,openA
         }
     }
     function attach(li,child,view,path) {
-        if (!child.context) return;
+        if (!child.context || (!detailFacts(child).length && !child.comparison?.length)) return;
         const button = planButton('',() => {
             const wasOpen = selection === path;
             clear();

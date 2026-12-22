@@ -30,11 +30,20 @@ test('inventory preserves gaps, worn slot numbers and bank stack counts', () => 
 
 test('step evidence stays with a nested goal and escapes observed text',()=>{
     const a={groups:[{key:'q',title:'Quest',children:[{key:'r',title:'Route',children:[
-        {key:'stage',title:'Read <journal>',why:'Find the map',run:'example'},
+        {key:'stage',title:'Read <journal>',why:'Find the map',run:'example',event:1},
     ]}]}],open:new Set(['q']),selection:'q/r/stage'};
     const html=renderPlan(a,{},{});
     assert.match(html,/Read &lt;journal&gt;/);
     assert.match(html,/Find the map/);
     assert.match(html,/View evidence/);
     assert.equal(html.match(/class="explain"/g)?.length,1);
+});
+
+test('a status, repeated label, timestamp or proof alone never opens an empty panel',()=>{
+    const a={groups:[{key:'q',title:'Quest',children:[
+        {key:'one',title:'Checkpoint',state:'Completed',label:'Completed',why:'Checkpoint.',at:19,event:5,run:'r'},
+        {key:'two',title:'Task',detail:'2 remaining',why:'2 remaining'}]}],open:new Set(['q']),selection:'q/one'};
+    assert.doesNotMatch(renderPlan(a,{},{}),/data-act="step:|class="explain"|View evidence/);
+    a.groups[0].children=[];
+    assert.doesNotMatch(renderPlan(a,{},{}),/data-act="group:|Expand all|Collapse all/);
 });

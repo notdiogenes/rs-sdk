@@ -1,3 +1,5 @@
+import { renderPlan } from './dashboard-roster-plan';
+import { collectEvents, type StepHistory } from './dashboard-milestones';
 import { expect, test } from 'bun:test';
 import { planCatalog } from './dashboard-task-catalog';
 import { planMilestones, queueChildren, sharedPrerequisites } from './dashboard-plan-stages';
@@ -179,18 +181,24 @@ test('show completed purchases, actual mining progress and forecast below the se
     assert.equal(children.find((r:any) => r.image===1273).comparison.length,6);
     assert.equal(children.find((r:any) => r.key==='mine-order').percent,'20.6%');
     assert.ok(children.find((r:any) => r.key==='craft-mind').detail.includes('130'));
-    assert.equal(children.find((r:any) => r.key==='talisman-mind').status,'Planned');
+    assert.ok(!children.some((r:any) => r.key==='talisman-mind'));
     assert.equal(rows.at(-1).state,'Planned');
     input.audit.run.id='different';
-    assert.ok(!JSON.stringify(explainGoals(planMilestones(data,input),data,input)).includes('Nurmof'));
+    assert.ok(!JSON.stringify(explainGoals(planMilestones(data,input),data,input)).includes('nurmof'));
 });
 
-test('every catalog finish has selectable details without requiring a live phase or audit', () => {
+test('every catalog finish uses actual script data and omits missing explanations', () => {
     for (const meta of planCatalog) for (const type of meta.finishModes) {
         const finish = {type,minutes:10,skill:meta.trains?.[0] || 'Magic',level:70,levels:{Attack:70},quantity:250};
-        const data = {plan:{status:'paused',steps:[{task:meta.id,finish}],index:0},catalog:planCatalog};
+        const data = {plan:{status:'paused',steps:[{task:meta.id,finish}],index:0,history:{0:{cursor:{run:'current'},rows:[]}}},catalog:planCatalog};
         const rows = explainGoals(planMilestones(data,{rules}),data,{rules});
-        assert.ok(rows.at(-1).children.some((child:any) => child.context && child.why),meta.id+' '+type);
+        assert.ok(!JSON.stringify(rows).includes('"why":'),meta.id+' '+type);
+        const audit={run:{id:'current'},evidence:[{id:34,at:5,data:{
+            name:'route-selection',kind:'decision',reason:'Bridge closed',distance:47,chat:'private'}}]};
+        const actual=JSON.stringify(explainGoals(planMilestones(data,{rules}),data,{rules,audit}));
+        assert.match(actual,/Bridge closed/);
+        assert.match(actual,/Distance","47/);
+        assert.doesNotMatch(actual,/private/);
         assert.ok(!JSON.stringify(rows).includes('Running'),meta.id+' '+type);
     }
 });
@@ -210,6 +218,57 @@ test('a receipt follows the retained step across a restart without replaying the
     const children = rows.find((r:any) => r.key === 'strike').children;
     assert.equal(children.find((r:any) => r.image===1273).run,'original');
     assert.equal(children.filter((r:any) => r.image===1381).length,1);
-    assert.ok(children.find((r:any) => r.image===1381).why.includes('251 against 650'));
+    assert.deepEqual(children.find((r:any) => r.image===1381).facts,[['Purchase score','251'],['Crafting score','650']]);
     assert.ok(!JSON.stringify(rows).includes('12,345'));
+});
+
+
+test('one Woodcutting requirement and one bank reading even with legacy history',()=>{
+    const meta=planCatalog.find(m=>m.id==='chop-yew-bank')!;
+    const data={catalog:planCatalog,plan:{index:0,status:'running',steps:[{task:meta.id,
+        finish:{type:'bank-stock',quantity:10000}}],history:{0:{rows:[
+            {title:'Woodcutting 60',image:'Woodcutting',at:10}]}}},observed:{levels:{Woodcutting:70}}};
+    const input={rules,bank:{items:[{id:meta.bankStockIds![0],count:8563}]}};
+    const groups=explainGoals(planMilestones(data,input),data,input);
+    const html=renderPlan({groups,open:new Set(groups.map(g=>g.key))},{},{});
+    assert.equal(html.match(/Woodcutting 60/g)?.length,1);
+    assert.equal(html.match(/8,563/g)?.length,1);
+    assert.match(html,/1,437 remaining/);
+    assert.doesNotMatch(html,/data-act="step:/);
+});
+
+test('Temple of Ikov only opens the checkpoint supported by a matching journal sentence',()=>{
+    const meta=planCatalog.find(m=>m.journal===7378)!;
+    const data={catalog:planCatalog,plan:{index:0,status:'running',steps:[{task:meta.id,finish:{type:'complete'}}],
+        questEvidence:{7378:['started','fear','lever']},history:{0:{rows:[],cursor:{run:'quest'}}}},
+        observed:{quests:{7378:'in-progress'}}};
+    const render=(component:number)=>{
+        const input={rules,audit:{run:{id:'quest'},evidence:[{id:16,at:32,data:{name:'quest-journal-read',
+            component,tail:'I found the lever and have disabled it.',outcome:'complete',checkpoints:['lever']}}]}};
+        const groups=explainGoals(planMilestones(data,input),data,input);
+        const a:any={groups,open:new Set(groups.map(g=>g.key))};
+        renderPlan(a,{},{});
+        const lever=[...a.steps.values()].find(x=>x.s.title==='Disable the lever trap');
+        a.selection=lever?.path;
+        const html=renderPlan(a,{},{time:String});
+        assert.match(html,/Disable the lever trap/);
+        assert.doesNotMatch(html,/Progress toward/);
+        return html;
+    };
+    assert.doesNotMatch(render(7335),/View evidence|class="explain"/);
+    assert.match(render(7378),/I found the lever and have disabled it/);
+});
+
+test('confirmed batches use their own event and never infer a reason from a count of one',()=>{
+    const history:StepHistory={cursor:{run:'now',id:0},rows:[],parent:'strike'};
+    const data={...model(),plan:{...model().plan,status:'running',history:{0:history}}};
+    const batch={kind:'milestone',name:'runecraft-batch-confirmed',rune:'Air',runesCrafted:1,essenceUsed:1};
+    collectEvents(history,{events:()=>[{id:25,at:12,data:JSON.stringify(batch)}],previous:()=>undefined});
+    const evidence=[{id:25,at:12,data:batch},{id:26,at:12,data:{...batch,essenceUsed:999}}];
+    const input={...reading,audit:{run:{id:'now'},evidence}};
+    const groups=explainGoals(planMilestones(data,input),data,input);
+    const air=groups.find(g=>g.key==='strike').children.find(c=>c.title==='Craft Air runes');
+    assert.equal(air.event,25);
+    assert.deepEqual(air.facts,[['Last batch · essence used','1']]);
+    assert.equal(air.why,undefined);
 });

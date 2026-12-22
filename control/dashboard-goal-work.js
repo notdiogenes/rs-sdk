@@ -1,245 +1,349 @@
+import { RUNE } from '../sdk/navgrid/teleports';
+import { journalEvidence } from './quest-progress';
 import { miningPickaxes } from '../sdk/mining-tools';
 import { miningResources } from '../sdk/mining-resources';
-import { airStaff, windStrikeDemand, lawLevel, airEssenceForTraining } from '../sdk/magic-training';
-import { strikeRunes, runeEssence } from '../sdk/strike-runes';
+import { airStaff } from '../sdk/magic-training';
+import { strikeRunes } from '../sdk/strike-runes';
 import { cycleLabel } from './dashboard-progress';
 
-const fmt = n => Number.isFinite(n) ? n.toLocaleString('en-US') : '—';
+const known = Number.isFinite;
+const fmt = n => known(n) ? n.toLocaleString('en-US') : '';
 const joined = (...parts) => parts.filter(Boolean).join(' · ');
-const active = r => ['Running','Paused','Blocked'].includes(r.state || r.status);
+const active = r => ['Running','Paused','Blocked'].includes(r.status || r.state);
 const last = (events,name) => events.findLast(e => e.data.name === name);
 const time = e => e && { at:e.at, event:e.id, run:e.run };
 const toolName = id => miningPickaxes.find(p => p.id === id)?.name;
-const work = (key,title,image,status,detail,why,event) =>
-    ({key,title,image,status,detail,why,...time(event)});
+const work = (key,title,image,status,detail,why,event) => ({key,title,image,status,detail,why,...time(event)});
+const clean = value => String(value ?? '').trim().toLowerCase().replace(/[.,]+$/,'');
+const words = key => key.replace(/([a-z])([A-Z])/g,'$1 $2').replaceAll('-',' ').replace(/^./,s=>s.toUpperCase());
+const scalar = v => known(v) ? fmt(v) : typeof v === 'boolean' ? (v?'Yes':'No') :
+    typeof v === 'string' ? v.trim().slice(0,320) : '';
+const fields = (obj,labels) => Object.entries(labels).map(([k,name])=>[name,scalar(obj?.[k])]).filter(([,v])=>v);
 
-// The desk can be opened halfway through a batch. Prefer the actual order over
-// a new estimate that might reflect XP from only part of that order.
-function trainingRows(data, reading, events, stages, current) {
-    const {plan,observed} = data, {bank,pack,gear,rules} = reading;
-    const goal = plan.steps[plan.index].finish;
-    const skills = ['Magic','Runecraft'].map(name => ({name,level:observed?.levels?.[name],
-        baseLevel:observed?.levels?.[name],experience:observed?.experience?.[name]}));
-    const stock = bank?.items && pack?.availability === 'live' && gear?.availability === 'live' &&
-        pack.items && gear.items && skills.every(s => s.level && Number.isFinite(s.experience)) ?
-        {bank:{isOpen:true,items:bank.items},inventory:pack.items,equipment:gear.items,
-            skills,magicRules:rules,questJournal:observed.quests} : null;
-    const strike = stages.find(s => s.key === 'strike') || stages.at(-1);
-    const rc = stages.find(s => s.key === 'runecraft');
-    const final = stages.at(-1);
-    if (rc && !['Completed','No longer required'].includes(rc.state)) {
-        const needed = stock && airEssenceForTraining(stock);
-        rc.children.push(work('train-air','Craft air runes',556,'Planned',
-            needed ? fmt(needed) + ' essence estimated at current XP' : 'Reach Runecraft ' + lawLevel,
-            'Law runes require Runecraft 54. The trainer checks XP and stock again at the bank.'));
+// A receipt, a parent title or a timestamp alone never earns a disclosure.
+export function detailFacts(row) {
+    const visible = [row.title,row.status,row.state,row.label || row.detail || row.stageSummary,
+        'Complete','Completed','Planned','Running','Paused','No reading'].filter(Boolean);
+    const seen = new Set(visible.flatMap(v=>String(v).split(' · ').map(clean)));
+    const out = [];
+    for (const [label,value] of [['',row.why],['',row.label && row.detail],...(row.facts || [])]) {
+        if (!value || typeof value !== 'string') continue;
+        const text = value.split(' · ').filter(v=>!seen.has(clean(v))).join(' · ').trim();
+        if (!text || seen.has(clean(label+' '+text)) || seen.has(clean(value))) continue;
+        if (!label) text.split(' · ').forEach(v=>seen.add(clean(v)));
+        seen.add(clean(label+' '+text));
+        out.push([label,text]);
     }
-    if (strike !== final && rules?.members) {
-        const law = last(events,'camelot-demand');
-        const cast = last(events,'magic-training-teleport');
-        final.children.push(work('laws','Supply law runes',563,'Planned',
-            Number.isFinite(law?.data.laws?.inputs) ? fmt(law.data.laws.inputs) + ' more at last check' : 'Use banked runes first',
-            'Recheck the deficit before mining and crafting each batch.',law),
-        work('cast-camelot','Cast Camelot Teleport','Magic',cast?.data.spell === 'camelot' && active(final) ? final.state : 'Planned',
-            Number.isFinite(law?.data.casts) ? fmt(law.data.casts) + ' casts estimated' : 'Preferred from Magic 45',
-            'Use the available teleport runes and verify Magic XP after casting.',law));
-    }
-    if (strike !== current || goal.type !== 'level' || plan.work?.inserted ||
-        (rules?.members && skills[0].level >= 45)) return;
-    const order = last(events,'wind-strike-demand');
-    const d = order?.data || (stock && windStrikeDemand(stock,goal.level));
-    if (!d) return;
-    const selection = last(events,'strike-rune-source')?.data.plan;
-    const stateFor = kind => selection?.kind === kind ? current.state : 'Planned';
-    const rows = current.children;
-    if (d.buy && !rows.some(r => r.image === airStaff))
-        rows.push(work('staff','Buy a staff of air',airStaff,stateFor('buy-staff'),'1,500 gp',
-            'Buying the staff scored ' + d.purchaseCost + ' against ' + d.craftCost + ' for crafting air runes.',order));
-    if (d.staff && !d.worn) rows.push(work('equip','Equip the air staff',d.staff,stateFor('equip-staff'),
-        'Supply air for Wind Strike','An equipped staff replaces air runes for casting.',order));
-    if (d.target && !rows.some(r => r.key === 'mine-order') && stock) {
-        const banked = bank.items.find(i => i.id === runeEssence)?.count || 0;
-        if (banked < d.target && !['craft','ready','drops'].includes(selection?.kind))
-            rows.push(work('mine-estimate','Mine and bank rune essence',runeEssence,stateFor('mine'),
-                fmt(banked) + ' / ' + fmt(d.target) + ' banked','Combined air and mind supply order.',order));
-    }
-    const batch = last(events,'runecraft-batch-confirmed');
-    for (const [kind,amount] of [['air',d.airInputs],['mind',d.mind?.inputs]]) {
-        if (!amount) continue;
-        const rune = strikeRunes[kind];
-        const missing = stock && ![...bank.items,...pack.items].some(i => i.id === rune.talisman && i.count);
-        const drops = selection?.target === kind+'-talisman';
-        if (missing || drops) rows.push(work('talisman-'+kind,'Get a '+kind+' talisman',rune.talisman,
-            drops ? stateFor('drops') : 'Planned',kind === 'mind' ? 'Wizard drops can reduce the rune deficit' : 'Obtain from goblins',
-            'Needed to enter the altar if the rune shortfall still requires crafting.',order));
-        const trips = Math.ceil(amount / d[kind]?.load);
-        const crafting = selection?.rune === kind && selection?.kind === 'craft';
-        const confirmed = batch?.id > order?.id && batch.data.rune?.toLowerCase() === kind;
-        const bootstrap = kind === 'air' && d.bootstrap && amount === d.bootstrap;
-        rows.push(work('craft-'+kind,'Craft '+kind+' runes',rune.rune,crafting && !confirmed ? current.state : 'Planned',
-            bootstrap ? fmt(amount)+' essence to reach Runecraft 2' :
-                fmt(amount)+' essence · '+fmt(trips)+' estimated altar '+(trips === 1 ? 'trip' : 'trips'),
-            bootstrap ? 'Mind runes require Runecraft 2 even with a staff equipped.' :
-                'This forecast credits existing stock and the current rune yield. It can change at the next bank check.',order));
-    }
-    rows.push(work('strike-casts','Cast Wind Strike on chickens','Magic',stateFor('ready'),
-        fmt(d.casts)+' casts estimated','The estimate excludes damage XP. Stocked teleports can replace casts as levels unlock.',order));
+    return out;
 }
 
+function quoteDetails(q) {
+    return fields(q,{remaining:'Order remaining',future:'Future demand',travel:'Route tiles',saving:'Points saved',
+        purchaseCost:'Purchase score',craftCost:'Crafting score'});
+}
+function options(q) {
+    return Array.isArray(q?.options) ? q.options.filter(o=>o && typeof o.name==='string' &&
+        [o.id,o.price,o.work,o.score].every(known)) : [];
+}
 function purchases(events, parent, current, prior = false) {
-    const demand = last(events,'wind-strike-demand')?.data;
-    const upgrade = last(events,'mining-upgrade');
     const skip = last(events,'mining-upgrade-skipped');
-    for (const event of events.filter(e => e.data.name === 'supply-shop-purchase' && e.data.acquired > 0)) {
-        const {itemId,source,coinsSpent,message,acquired} = event.data;
-        const tool = toolName(itemId), staff = itemId === airStaff;
+    const upgrade = last(events,'mining-upgrade');
+    for (const event of events.filter(e=>e.data.name==='supply-shop-purchase' && e.data.acquired>0)) {
+        const {itemId,source,coinsSpent,message,acquired}=event.data;
+        const tool=toolName(itemId), staff=itemId===airStaff;
         if (prior && !tool && !staff) continue;
-        const target = (staff || tool && last(events,'wind-strike-demand') && !last(events,'camelot-demand')) && parent || current;
-        const q = tool && (event.decision || upgrade?.id < event.id && upgrade.data.id === itemId && upgrade.data);
-        const staffQuote = staff && event.decision;
-        const explanation = q ? joined(Number.isFinite(q.remaining) && fmt(q.remaining)+' left in the order',
-            Number.isFinite(q.future) && fmt(q.future)+' future units',
-            Number.isFinite(q.travel) ? fmt(q.travel)+' route tiles including transitions' : 'Fixed trip estimate at purchase',
-            Number.isFinite(q.saving) && fmt(q.saving)+' points saved over the owned tool') :
-            staffQuote ? 'Supplies air for casting. Buying scored '+staffQuote.purchaseCost+' against '+staffQuote.craftCost+' for crafting.' :
-            staff ? 'An equipped staff of air supplies air for casting.' :
-            'The shop confirmed a purchase of '+fmt(acquired)+' for this run.';
-        target.children.push({...work('purchase-'+event.id,tool ? 'Buy a '+tool.toLowerCase() :
-            staff ? 'Buy a staff of air' : message || 'Buy supplies',itemId,'Complete',
-            joined(source && source[0].toUpperCase()+source.slice(1),fmt(coinsSpent)+' gp',
-                staff && !prior && demand?.worn && 'Equipped'),explanation,event),comparison:q?.options,selected:itemId,
-                replay:event.id===31348238 && itemId===1273 && q?.remaining===131 && !q.options});
+        const demand=events.findLast(e=>e.id<event.id && ['wind-strike-demand','camelot-demand'].includes(e.data.name));
+        const target=(staff || tool && demand?.data.name==='wind-strike-demand') && parent || current;
+        const q=event.decision || (tool && events.findLast(e=>e.id<event.id && e.data.name==='mining-upgrade' && e.data.id===itemId)?.data);
+        const title=tool?'Buy a '+tool.toLowerCase():staff?'Buy a staff of air':message || 'Shop purchase';
+        target.children.push({...work('purchase-'+event.id,title,itemId,'Complete',
+            joined(source,known(coinsSpent)&&fmt(coinsSpent)+' gp',acquired>1 && '× '+fmt(acquired)),q?.reason,event),
+            facts:quoteDetails(q),comparison:options(q),selected:itemId});
     }
-    if (!prior && skip && (!upgrade || skip.id > upgrade.id)) {
-        const q = skip.data;
-        current.children.push({...work('kept','Keep '+(!q.reason && toolName(q.id)?.toLowerCase() || 'current pickaxe'),
-            !q.reason && q.id || 'Mining','Complete',q.reason || 'No cheaper upgrade',
-            q.reason || joined(fmt(q.remaining)+' left',fmt(q.future)+' future units',fmt(q.travel)+' route tiles including transitions'),skip),
-            comparison:q.options,selected:q.id});
+    if (!prior && skip && (!upgrade || skip.id>upgrade.id)) {
+        const q=skip.data;
+        current.children.push({...work('kept','Mining upgrade skipped','Mining','Complete',
+            q.reason || toolName(q.id),undefined,skip),facts:quoteDetails(q),comparison:options(q),selected:q.id});
     }
 }
 
-function mining(events, current, stages) {
-    const event = events.findLast(e => ['mining-bank-target-progress','mining-bank-target-confirmed'].includes(e.data.name));
+// Only use script orders, never regenerate an order from today's XP or bag.
+function orders(events,owner,stages) {
+    const demand=events.findLast(e=>['wind-strike-demand','camelot-demand'].includes(e.data.name));
+    if (!demand) return;
+    const d=demand.data, wind=d.name==='wind-strike-demand';
+    const group=wind?stages.find(g=>g.key==='strike') || owner:stages.at(-1);
+    if (group!==owner || !active(group)) return;
+    const selection=events.findLast(e=>e.id>demand.id && e.data.name==='strike-rune-source');
+    const choice=selection?.data.plan;
+    for (const [kind,quantity] of [['air',d.airInputs],wind?['mind',d.mind?.inputs]:['law',d.laws?.inputs]]) {
+        if (!(quantity>0)) continue;
+        const rune=kind==='law'?RUNE.law:strikeRunes[kind].rune;
+        if (events.some(e=>e.id>demand.id && e.data.name==='runecraft-batch-confirmed' &&
+            e.data.rune?.toLowerCase()===kind)) continue;
+        const crafting=choice?.kind==='craft' && choice.rune===kind;
+        const batch=kind==='law'?d.laws:d[kind];
+        const facts=fields(batch,{load:'Per trip',trips:'Trips',owned:'On hand',yield:'Yield'});
+        if (kind==='air') facts.push(...fields(d,{rc:'Runecraft level',bootstrap:'Starter essence',worn:'Air supplied by gear'}));
+        if (crafting) facts.push(...fields(choice,{essence:'Current load'}));
+        group.children.push({...work('craft-'+kind,'Craft '+words(kind)+' runes',rune,
+            crafting?group.state:'Planned',fmt(quantity)+' essence ordered',d.reason,crafting?selection:demand),facts});
+    }
+    if (choice?.kind==='drops' && choice.target) {
+        group.children.push(work('drops','Collect '+choice.target.replaceAll('-',' '),'inventory',
+            group.state,selection.data.reason,choice.reason,selection));
+    }
+    if (known(d.casts) && d.casts>0) group.children.push({...work('casts',words(d.name), 'Magic',
+        choice?.kind==='ready'?group.state:'Planned',fmt(d.casts)+' casts estimated',d.reason,demand),
+        facts:fields(d,{target:'Essence target',essence:'Essence held',planned:'Planned casts',rc:'Runecraft level'})});
+}
+
+
+function mining(events,current,stages) {
+    const event=events.findLast(e=>['mining-bank-target-progress','mining-bank-target-confirmed'].includes(e.data.name));
     if (!event) return;
-    const {resource,banked,target} = event.data;
-    const meta = miningResources[resource];
-    if (!meta || !Number.isSafeInteger(banked) || !(target > 0)) return;
-    const site = last(events,'mining-site-selected')?.data.site;
-    const order = events.findLast(e => e.id < event.id && e.data.name === 'strike-rune-source')?.data;
-    const parent = resource === 'essence' && order?.plan?.kind === 'mine' ?
-        stages.find(s => s.key === (order.objective?.skill === 'Runecraft' ? 'runecraft' : 'strike')) : null;
-    const owner = order?.objective === 'finish' && resource === 'essence' ? stages.at(-1) : parent || current;
-    const done = banked >= target;
-    const superseded = last(events,'strike-rune-source')?.id > event.id || owner !== current;
-    const d = last(events,'wind-strike-demand')?.data;
-    const why = resource === 'essence' && d?.target === target && owner.key !== 'runecraft'
-        ? 'Essence for air runes: '+fmt(d.airInputs)+'. Essence for mind runes: '+fmt(d.mind?.inputs)+'.'
-        : 'The bank count includes previously stored stock. Carried items count after deposit.';
+    const {resource,banked,target}=event.data, meta=miningResources[resource];
+    if (!meta || !known(banked) || !known(target) || target<=0) return;
+    const before=events.filter(e=>e.id<event.id);
+    const order=last(before,'strike-rune-source')?.data;
+    const group=resource==='essence' && order?.plan?.kind==='mine'
+        ? stages.find(s=>s.key===(order.objective?.skill==='Runecraft'?'runecraft':'strike')) : null;
+    const owner=order?.objective==='finish' && resource==='essence'?stages.at(-1):group || current;
+    const d=last(before,'wind-strike-demand')?.data;
+    const facts=fields(last(before,'mining-site-selected')?.data,{site:'Mining site',reason:'Selection'});
+    if (resource==='essence' && d?.target===target && owner.key==='strike') {
+        facts.push(...fields(d,{airInputs:'For air runes'}),...fields(d.mind,{inputs:'For mind runes'}));
+    }
     owner.children.push({...work('mine-order','Mine and bank '+meta.label.toLowerCase(),meta.items[0],
-        done ? 'Complete' : superseded ? 'Last check' : current.status || current.state,
-        joined(fmt(Math.max(0,target-banked))+' remaining',site),why,event),
+        banked>=target?'Complete':'Last check',undefined,undefined,event),facts,
         label:fmt(banked)+' / '+fmt(target)+' banked',value:Math.min(target,banked),max:target,
         percent:(100*Math.min(1,banked/target)).toFixed(1)+'%'});
 }
 
-function activityRows(rows, events, state) {
-    const source = last(events,'requirement-source');
-    return rows.filter(row => !row.objective && !row.target && !row.task && !(
-        row.image === airStaff && events.some(e => e.data.itemId === airStaff && e.data.acquired > 0)
-    )).map(row => {
-        const info = source && [source.data.need,source.data.goal].includes(row.title) ? source.data : null;
-        const qty = row.count && fmt(row.count)+' '+(row.unit || 'confirmed');
-        return {...work('record-'+row.title,row.title,row.image || 'inventory',
-            row.state === 'Running' ? state : row.state || 'Complete',
-            joined(qty,info?.source?.replaceAll('-',' ')),info ? joined(info.goal,'Attempt '+info.attempt,
-                Number.isFinite(info.remaining) && fmt(info.remaining)+' needed at the start of the attempt') :
-                row.count ? 'Confirmed quantity across recorded batches of this step.' : 'Recorded by the activity controller.'),
-            at:row.at,children:activityRows(row.children || [],events,state)};
+// Only join milestones on an actual receipt (same launch, type, subject and time).
+function activityRow(row,events,state) {
+    const name=clean(row.title);
+    const receipt=events.findLast(e=>{
+        if (e.at!==row.at || row.run && e.run!==row.run || row.event && e.id!==row.event) return false;
+        if (row.event && row.run) return true;
+        const d=e.data;
+        switch (d.name) {
+            case 'runecraft-batch-confirmed': return name===clean('Craft '+d.rune+' runes');
+            case 'mining-product-confirmed': return name===clean('Mine '+d.resource);
+            case 'cooking-batch-completed': return row.unit==='processed';
+            case 'air-staff-purchased': return row.image===airStaff;
+            case 'requirement-source': case 'requirement-satisfied': case 'requirement-source-outcome':
+                return [d.need,d.goal].some(s=>clean(s)===name);
+            default: return false;
+        }
     });
+    const d=receipt?.data;
+    const facts=fields(d,{quantity:'Last batch · quantity',essenceUsed:'Last batch · essence used',xpGained:'Last batch · XP gained',level:'Level after batch',
+        source:'Source',attempt:'Attempt',remaining:'Remaining',reason:'Reason',goal:'Required for',
+        cooked:'Cooked',burnt:'Burnt',coinsSpent:'Coins spent'});
+    if (d?.name==='runecraft-batch-confirmed' && d.rune==='Air' && d.decision) {
+        facts.push(...fields(d.decision,{rc:'Runecraft at order',bootstrap:'Starter essence',worn:'Air supplied by gear'}));
+    }
+    return {...work('record-'+row.title,row.title,row.image || 'inventory',
+        row.state==='Running'?state:row.state || 'Complete',row.count?joined(fmt(row.count)+' '+(row.unit || 'confirmed')):'',undefined,receipt),
+        at:row.at,facts,children:(row.children || []).map(r=>activityRow(r,events,state))};
 }
 
-// All additions are descriptive. Never change a planner decision, journal
-// state, finish measurement or queued editor from a transient audit event.
-export function explainGoals(stages, data, reading) {
-    const {plan,catalog} = data;
-    const step = plan?.steps[plan.index];
-    if (!step || !stages.length || plan.status === 'complete') return stages;
-    const history = plan.history?.[plan.index];
-    const evidence = reading.audit;
-    const events = evidence?.run?.id && evidence.run.id === history?.cursor?.run ? evidence.evidence || [] : [];
-    const meta = catalog.find(m => m.id === step.task);
-    const owner = stages.find(active) || stages.find(s => s.childActive) || stages.at(-1);
-    const provider = owner.children.find(c => active(c) && !c.stageNumber && c.children);
-    const current = provider || owner;
-    const status = ({running:'Running',paused:'Paused',blocked:'Blocked'})[plan.status] || 'Planned';
-    const line = owner.lines?.[0];
-    const finish = joined(line?.label,line?.detail);
-    const strategy = meta?.plannerNote || meta?.selectors?.filter(s => s.value !== meta.label)
-        .map(s => s.value).join(' · ');
-    const why = plan.message || plan.evidenceWait || plan.work?.reason || strategy;
-    const here = current.status || current.state || status;
-    const strike = stages.find(s => s.key === 'strike');
-    const prior = evidence?.run?.id && evidence.run.id === history?.cursor?.run ? evidence.prior || [] : [];
-    const receipts = [];
-    for (const source of prior) {
-        const saved = source.evidence.map(e => ({...e,run:source.run}));
-        const milestone = history.rows.find(r => r.at && saved.some(e => e.at === r.at &&
-            (e.data.name === 'air-staff-purchased' || e.data.name === 'mining-product-confirmed')));
-        const group = stages.find(s => s.key === milestone?.parent) || current;
+// Keep measured targets and their observed history in the same branch. Never
+// combine two purchases, separate authored steps or alternative objectives.
+function reconcile(parent) {
+    const rows=[];
+    for (const child of parent.children || []) {
+        const key=child.key || '';
+        const old=rows.find(r=>r.key && r.key===key && !key.startsWith('purchase-') ||
+            (key.startsWith('record-') || r.key?.startsWith('record-')) &&
+            clean(r.title)===clean(child.title) && (!child.image || !r.image ||
+                child.image===r.image || child.image==='inventory' || r.image==='inventory') &&
+            !(r.status==='Planned' && child.status==='Complete' && r.key?.startsWith('craft-')));
+        if (!old) { rows.push(child); continue; }
+        if (child.event && !old.event) Object.assign(old,{event:child.event,run:child.run,at:child.at});
+        if (!old.detail && !old.label) old.detail=child.detail;
+        old.facts=[...old.facts || [],...child.facts || []];
+        old.children=[...old.children || [],...child.children || []];
+    }
+    parent.children=rows;
+    for (const row of rows) {
+        row.context=parent.title;
+        if (row.children?.length) reconcile(row);
+    }
+}
+
+// A journal read can contain multiple milestones. Only quote a sentence
+// that matches this specific component and checkpoint in the recorded text.
+function journalFacts(rows,events) {
+    for (const row of rows) {
+        if (row.journal && row.state==='Completed') {
+            for (const e of events.slice().reverse()) {
+                const d=e.data;
+                if (d.name!=='quest-journal-read' || d.component!==row.journal || d.outcome!=='complete' ||
+                    typeof d.tail!=='string' || d.status==='not-started') continue;
+                const sentence=d.tail.split(/[|\n]|(?<=[.!?])\s+/).find(line=>journalEvidence(d.component,line)
+                    .some(id=>row.markers.includes(id) && (!d.checkpoints || d.checkpoints.includes(id))));
+                if (!sentence) continue;
+                Object.assign(row,time(e),{facts:[['Journal',sentence.trim()]]});
+                break;
+            }
+        }
+        if (row.children?.length) journalFacts(row.children,events);
+    }
+}
+
+// Convert recorded decision fields to labels. Do not render arbitrary event
+// payloads (world frames, chat, stacks, command parameters, etc.).
+const labels={
+    reason:'Reason',intent:'Intent',strategy:'Strategy',goal:'Goal',need:'Required',source:'Source',
+    selected:'Selected',choice:'Choice',method:'Method',mode:'Mode',route:'Route',site:'Site',
+    skill:'Skill',level:'Level',target:'Target',distance:'Distance',quantity:'Quantity',
+    remaining:'Remaining',attempt:'Attempt',bank:'Bank',supply:'Supply',resource:'Resource',
+    grove:'Grove',trees:'Trees',tree:'Tree',stumps:'Stumps',standing:'Standing',occupied:'Occupied',
+    blockedTicks:'Blocked ticks',stock:'Stock',limit:'Limit',cost:'Cost',price:'Price',
+    collected:'Collected',processed:'Processed',burnt:'Burnt',cooked:'Cooked',xpGained:'XP gained',
+    durationMs:'Duration (ms)',waitTicks:'Wait (ticks)',count:'Count',item:'Item',itemId:'Item ID',
+    banked:'Banked',needed:'Needed',held:'Held',action:'Action',outcome:'Outcome',destination:'Destination',
+};
+function scriptFacts(d) {
+    const facts=fields(d,labels);
+    for (const key of ['target','bank','destination','site','grove']) {
+        const ref=d[key];
+        if (!ref || typeof ref!=='object') continue;
+        const value=joined(scalar(ref.name),known(ref.x)&&known(ref.z)&&[ref.x,ref.z].join(', '));
+        if (value) facts.push([words(key),value]);
+    }
+    for (const key of ['groves','alternatives','candidates','path','supplies']) {
+        if (!Array.isArray(d[key])) continue;
+        d[key].slice(0,8).forEach((v,i)=>{
+            const value=typeof v==='object' && v ? joined(scalar(v.grove?.name || v.name || v.need || v.source || v.label),
+                known(v.trees)&&fmt(v.trees)+' trees',scalar(v.bank?.name),known(v.score)&&'Score '+fmt(v.score),
+                known(v.quantity)&&'× '+fmt(v.quantity),scalar(v.reason)):scalar(v);
+            if (value) facts.push([words(key)+' '+(i+1),value]);
+        });
+    }
+    return facts;
+}
+
+function scriptRows(group,events,stages) {
+    const represented=new Set();
+    function mark(rows) {
+        for (const r of rows) {
+            if (r.event) represented.add(r.event);
+            if (r.children) mark(r.children);
+        }
+    }
+    mark(stages);
+    const recent=new Map(), seen=new Set();
+    for (const e of events.slice().reverse()) {
+        const d=e.data;
+        if (seen.has(d.name) || !['decision','milestone','setback','failure'].includes(d.kind)) continue;
+        seen.add(d.name);
+        if (represented.has(e.id)) continue;
+        if (['supply-shop-purchase','mining-upgrade','mining-upgrade-skipped','mining-product-confirmed',
+            'air-staff-purchased','mining-bank-target-progress','mining-bank-target-confirmed','runecraft-batch-confirmed',
+            'wind-strike-demand','camelot-demand','cooking-batch-completed','requirement-satisfied'].includes(d.name)) continue;
+        const facts=scriptFacts(d);
+        if (!facts.length) continue;
+        const [label,value]=facts.shift();
+        const row=work('signal-'+d.name,words(d.name),group.image || group.meta?.category,
+            words(d.kind),label+' · '+value,undefined,e);
+        row.facts=facts;
+        recent.set(d.name,row);
+        if (recent.size===4) break;
+    }
+    group.children.push(...recent.values());
+}
+
+// A bank goal already owns the bank count. Fold the deficit into that same
+// measurement, including for queued steps, without merging different targets.
+export function compactGoals(groups) {
+    for (const g of groups) {
+        const line=g.lines?.length===1 && g.lines[0];
+        if (line && known(line.value) && known(line.max)) {
+            const index=g.children.findIndex(c=>c.measure==='stock' && c.value===line.value && c.max===line.max);
+            if (index>=0) {
+                const [stock]=g.children.splice(index,1);
+                if (g.children[index]?.measure==='remaining') g.children.splice(index,1);
+                g.summary=joined(line.label,fmt(Math.max(0,stock.max-stock.value))+' remaining');
+            }
+        }
+        reconcile(g);
+    }
+    return groups;
+}
+
+export function explainGoals(stages,data,reading) {
+    const {plan,catalog}=data;
+    const step=plan?.steps[plan.index];
+    if (!step || !stages.length || plan.status==='complete') return compactGoals(stages);
+    const history=plan.history?.[plan.index];
+    const run=history?.cursor?.run;
+    const report=run && reading.audit?.run?.id===run ? reading.audit : undefined;
+    const evidence=(rows,id)=>(rows || []).filter(e=>e?.data?.name && !e.data.truncated).map(e=>({...e,run:id}));
+    const events=evidence(report?.evidence,run);
+    const owner=stages.find(active) || stages.find(s=>s.childActive) || stages.at(-1);
+    const current=owner.children.find(c=>active(c) && !c.stageNumber && c.children) || owner;
+    const state=({running:'Running',paused:'Paused',blocked:'Blocked'})[plan.status] || 'Planned';
+    const strike=stages.find(s=>s.key==='strike');
+    const receipts=[];
+    for (const source of report?.prior || []) {
+        const saved=evidence(source.evidence,source.run);
+        const milestone=history.rows?.find(r=>r.at && saved.some(e=>e.at===r.at &&
+            ['air-staff-purchased','mining-product-confirmed'].includes(e.data.name)));
+        if (!milestone) continue;
+        const group=stages.find(s=>s.key===milestone.parent) || current;
         purchases(saved,strike,group,true);
         receipts.push(...saved);
-        const banked = last(saved,'mining-bank-target-confirmed');
-        if (banked && !events.some(e => e.data.name?.startsWith('mining-bank-target-')) &&
-            !group.children.some(c => c.key === 'mine-order')) mining(saved,group,stages);
+        if (!events.some(e=>e.data.name.startsWith('mining-bank-target-')) &&
+            !group.children.some(c=>c.key==='mine-order')) mining(saved,group,stages);
     }
-    purchases(events, strike, current);
+    purchases(events,strike,current);
     mining(events,current,stages);
-    function recorded(rows, parent) {
+    function recorded(rows,parent) {
         for (const row of rows || []) {
-            const group = stages.find(s => s.key === row.parent) || parent;
+            const group=stages.find(s=>s.key===row.parent) || parent;
             if (row.task || row.target || row.objective) {
-                const nested = group.children.find(child => child.title === row.title && child.children);
+                const nested=group.children.find(c=>c.title===row.title && c.children);
                 recorded(row.children,nested || group);
                 continue;
             }
-            if (row.title.startsWith('Mine ') && group.children.some(c => c.key === 'mine-order')) continue;
-            if (row.state === 'Running' && /^Craft (Mind|Air) runes$/.test(row.title) && group === strike &&
-                last(events,'wind-strike-demand')) continue;
-            const details = activityRows([row],[...receipts,...events],status);
-            if (group === strike && row.title === 'Craft Air runes' && row.count === 1 && details.length &&
-                (group.children.some(c=>c.image===airStaff && c.status==='Complete') || reading.gear?.items?.some(i=>i.id===airStaff))) {
-                details[0].singleAir = true;
-                details[0].why = 'Crafting one air rune unlocked Runecraft 2, the level needed for mind runes. The staff of air already supplies air for Wind Strike.';
-            }
-            group.children.push(...details);
+            if (row.image===airStaff && group.children.some(c=>c.image===airStaff && c.event)) continue;
+            if (row.unit==='mined' && group.children.some(c=>c.key==='mine-order')) continue;
+            const item=activityRow(row,[...receipts,...events],state);
+            const match=group.children.find(c=>c.key?.startsWith('level:') && clean(c.title)===clean(item.title));
+            if (match && !row.count) continue;
+            group.children.push(item);
         }
     }
     recorded(history?.rows,current);
-    if (step.task === 'train-magic') trainingRows(data,reading,events,stages,current);
-    if (!current.children.some(c => active(c) || c.currentStage) && active(current)) {
-        const next = current.children.find(c => ['talisman-air','talisman-mind','craft-air','craft-mind','strike-casts'].includes(c.key)
-            && c.status === 'Planned');
-        if (next && here === 'Running') next.status = 'Next';
-        const phase = here === 'Running' && reading.phase;
-        const title = phase || (current !== stages.at(-1) ? current.title : meta?.label || step.task);
-        const detail = phase ? (why || finish) : why || finish || current.detail || current.label;
-        current.children.push(work('phase',title,current.image || meta?.trains?.[0] || meta?.category,
-            here,detail === title ? '' : detail,joined(why,finish) || 'Current step in the saved plan.'));
-    }
-    const cycle = cycleLabel(data);
-    function annotate(children,parent) {
-        for (const c of children) {
-            c.context = parent.title;
-            c.why ||= c.stageNumber ? 'Journal stage '+c.stageNumber+' of '+c.stageCount+' for '+parent.title+'.' :
-                c.key?.startsWith('quest:') || c.key?.startsWith('level:') ? 'Requirement for '+parent.title+'.' :
-                parent === owner && why || parent.meta?.plannerNote || 'Progress toward '+parent.title+'.';
-            if (parent === owner) {
-                c.cycle = cycle;
-                c.finish = finish;
-            }
-            if (c.children) annotate(c.children,c);
+    orders(events,owner,stages);
+    journalFacts(stages,events);
+    const meta=catalog.find(m=>m.id===(plan.work?.task || step.task));
+    const label=last(events,'fleet-activity');
+    const phase=state==='Running' && (reading.phase || label?.data.label);
+    const why=plan.message || plan.evidenceWait || plan.work?.reason;
+    const source=phase && label?.data.label===phase?label:undefined;
+    const stats=fields(plan.progress,{produced:'Produced this run',xp:'XP gained this run'});
+    if (known(plan.progress?.elapsed) && plan.progress.elapsed>0)
+        stats.push(['Active time',fmt(Math.floor(plan.progress.elapsed/1000))+' s']);
+    if (cycleLabel(data)) stats.push(['Schedule',cycleLabel(data)]);
+    const live=current.children.find(c=>c.currentStage || active(c));
+    const task=phase || meta?.label || step.task;
+    if (live && (!phase || live.title===phase || live.detail?.includes(phase))) {
+        live.why ||= why;
+        live.facts=[...live.facts || [],...stats];
+        if (source && !live.event) Object.assign(live,time(source));
+    } else if (phase || why || stats.length) {
+        const row=work('phase',task,meta?.trains?.[0] || meta?.category,state,why!==task?why:'',undefined,source);
+        row.facts=stats;
+        if (source) {
+            const signal=events.findLast(e=>e.data.kind==='phase' && e.id<=source.id);
+            if (signal) row.facts.push(...scriptFacts(signal.data));
         }
+        if (clean(task)!==clean(current.title) || row.detail || row.facts.length) current.children.push(row);
     }
-    for (const row of stages) annotate(row.children,row);
-    return stages;
+    scriptRows(current,events,stages);
+    return compactGoals(stages);
 }

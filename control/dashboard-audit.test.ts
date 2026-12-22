@@ -679,6 +679,9 @@ test('reloads a committed Fleet Desk presentation while the same audit writer ke
     const reports = new Database(join(directory, 'activity-audit.sqlite'), { readonly: true });
     try {
         for (const file of [
+            'dashboard-goal-detail.js', 'dashboard-goal-work.js', 'dashboard-roster-view.js', 'dashboard-roster-plan.js',
+            'dashboard-roster-style.js', 'dashboard-roster-ui.js', 'dashboard-roster-map.js', 'dashboard-roster-art.js',
+            'dashboard-roster-panes.js', 'dashboard-roster-assets.js',
             'dashboard-presentation-entry.ts', 'dashboard-fleet-page.ts', 'dashboard-fleet-icons.ts', 'dashboard-fleet.css',
             'quest-progress.ts', 'progression-spec.ts', 'dashboard-plan-stages.js', 'dashboard-plan-readings.js', 'dashboard-progress.js',
             'dashboard-item-desk.js', 'dashboard-item-art.js', 'dashboard-transfers.js', 'dashboard-item-orders.js', 'dashboard-item-style.js',
@@ -777,6 +780,14 @@ test('resumed progression restores only the launches with exact retained supply 
         if (!report || !('prior' in report)) throw new Error('Expected progression');
         expect(report.prior.map(p => p.run)).toEqual([old]);
         expect(report.evidence).toEqual([]);
+        audit.append(run,{kind:'decision',name:'example-provider',reason:'Out of stock'});
+        audit.append(run,{kind:'decision',name:'wind-strike-demand',rc:1,bootstrap:1,worn:true});
+        audit.append(run,{kind:'decision',name:'strike-rune-source',plan:{kind:'craft',rune:'air',essence:1}});
+        audit.append(run,{kind:'milestone',name:'runecraft-batch-confirmed',rune:'Air',essenceUsed:1,runesCrafted:1});
+        const refreshed = audit.read(params);
+        if (!refreshed || !('prior' in refreshed)) throw new Error('Expected progression');
+        expect(refreshed.evidence[0].data).toMatchObject({name:'example-provider',reason:'Out of stock'});
+        expect(refreshed.evidence.at(-1)?.data).toMatchObject({decision:{rc:1,bootstrap:1,worn:true}});
         params.delete('minedAt');
         params.set('staffAt',String(at-1));
         expect(audit.read(params)).toMatchObject({prior:[]});

@@ -293,6 +293,10 @@ canvas.raster{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 .picked>div,.location{overflow-wrap:anywhere}
 #app .nested{margin-left:12px}
 #app .nested .branch{padding-right:0}
+#app div.step,#app div.grouphead{display:flex;align-items:center;text-align:left;cursor:default;background:transparent}
+#app .explain dl{margin:0;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:5px 12px;overflow-wrap:anywhere}
+#app .explain dt{color:var(--muted)}#app .explain dd{margin:0}#app .explain dd.full{grid-column:1/-1}
+#app .steptext,#app .gsub{overflow-wrap:anywhere}
 #app .proof small{white-space:normal}
 `;
 export const markup = `<header><div class="wrap top"><div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40" width="36" height="36"><circle cx="20" cy="20" r="14.5" fill="none" stroke="#ba985b" stroke-width="1.6"/><path d="M20 0L24 16 39 20 24 24 20 40 16 24 1 20 16 16Z" fill="#f3d38c"/><path d="M20 0V20L24 16M39 20H20L24 24M20 40V20L16 24M1 20H20L16 16" fill="#aa7843"/><circle cx="20" cy="20" r="3.5" fill="#172221" stroke="#fada94"/></svg>Fleet Desk</div>

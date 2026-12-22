@@ -45,20 +45,43 @@ export function readDashboardAudit(db: Database, now: number, params: URLSearchP
             const signals = ['wind-strike-demand','camelot-demand','strike-rune-source','requirement-source',
                 'mining-site-selected','mining-bank-target-progress','mining-bank-target-confirmed',
                 'mining-upgrade','mining-upgrade-skipped','supply-shop-purchase','magic-talisman-hunt',
-                'mining-product-confirmed','runecraft-batch-confirmed','magic-training-teleport','air-staff-purchased'];
-            const quote = db.query<{data:string},[string,string,number]>(
-                'SELECT data FROM audit_events WHERE run_id = ? AND name = ? AND id < ? ORDER BY id DESC LIMIT 1');
-            const read = (launch:string) => signals
-                .flatMap(name => select.all(launch,name,name === 'supply-shop-purchase' ? 8 : 1))
+                'mining-product-confirmed','runecraft-batch-confirmed','magic-training-teleport','air-staff-purchased',
+                'fleet-activity','woodcutting-ranked-groves','woodcutting-switch-grove','production-prerequisite',
+                'requirement-source-skipped','requirement-source-outcome','requirement-satisfied','cooking-batch-completed'];
+            // Discover script-specific events without scanning the full run. Read only
+            // metadata in the bounded window, then fetch the newest payload per signal.
+            const recent = db.query<{name:string},[string]>(`
+                SELECT name FROM (
+                    SELECT id,kind,name FROM audit_events WHERE run_id = ? ORDER BY id DESC LIMIT 512
+                ) WHERE kind IN ('decision','milestone','setback','failure','phase')
+                GROUP BY name ORDER BY MAX(id) DESC LIMIT 20`);
+
+            const quote = db.query<{id:number;data:string},[string,string,number]>(
+                'SELECT id,data FROM audit_events WHERE run_id = ? AND name = ? AND id < ? ORDER BY id DESC LIMIT 1');
+            const read = (launch:string) => [...new Set([...signals, ...recent.all(launch).map(e=>e.name),
+                'quest-journal-read'])]
+                .flatMap(name => select.all(launch,name,name === 'quest-journal-read' ? 12 : name === 'supply-shop-purchase' || name === 'runecraft-batch-confirmed' ? 8 : 1))
                 .sort((a,b) => a.id-b.id).map(({id,at,data}) => ({id,at,data:JSON.parse(data)}))
-                .filter(row => !row.data.truncated)
+                .filter(row => row.data && !row.data.truncated)
                 .map(row => {
+                    if (row.data.name === 'runecraft-batch-confirmed' && row.data.rune === 'Air') {
+                        const choice = quote.get(launch,'strike-rune-source',row.id);
+                        const plan = choice && JSON.parse(choice.data).plan;
+                        if (!choice || plan?.kind !== 'craft' || plan.rune !== 'air' ||
+                            plan.essence !== row.data.essenceUsed) return row;
+                        const order = quote.get(launch,'wind-strike-demand',choice.id);
+                        const demand = order && JSON.parse(order.data);
+                        if (!demand || demand.truncated) return row;
+                        const {rc,bootstrap,worn} = demand;
+                        return {...row,data:{...row.data,decision:{rc,bootstrap,worn}}};
+                    }
                     if (row.data.name !== 'supply-shop-purchase') return row;
                     const names = row.data.itemId === 1381 ? ['wind-strike-demand','camelot-demand'] : ['mining-upgrade'];
                     const decision = names.map(name => quote.get(launch,name,row.id))
-                        .map(q => q && JSON.parse(q.data))
-                        .find(q => q && !q.truncated && (row.data.itemId === 1381 ? q.buy : q.id === row.data.itemId));
-                    return {...row,decision};
+                        .sort((a,b) => (b?.id ?? 0) - (a?.id ?? 0))[0];
+                    const q = decision && JSON.parse(decision.data);
+                    return q && !q.truncated && (row.data.itemId === 1381 ? q.buy : q.id === row.data.itemId)
+                        ? {...row,decision:q} : row;
                 });
             // A safe restart replaces the cursor. Match retained milestones by
             // exact event, timestamp, bot and activity, never just the last run.

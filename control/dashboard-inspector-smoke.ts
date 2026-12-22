@@ -142,8 +142,12 @@ const checks = `
     }
     activate('tab:0');
     await until(()=>desk.querySelector('.step'), 'Goal progression');
-    desk.querySelector('.step').click();
-    check(desk.querySelector('.opened .explain') && !find('#desk-list .goal-detail'), 'Inline step details');
+    const disclosure = desk.querySelector('button.step');
+    if (disclosure) {
+        disclosure.click();
+        check(desk.querySelector('.opened .explain, .opened + .nested'), 'Useful inline step details');
+    }
+    check(!desk.querySelector('div.step[data-act]') && !find('#desk-list .goal-detail'), 'Static steps and inline evidence');
     activate('controls');
     activate('command:0');
     const roster = find('#desk-rows');
@@ -194,9 +198,9 @@ const checks = `
     check(box('.card-links').bottom < box('.desk-map').top && box('.desk-map').bottom < box('.step-title').top, 'Map order');
     check(card.querySelectorAll('.plan-next').length === 4 && card.querySelectorAll('.plan-next [data-art] canvas').length === 5, 'Queue art');
     check([...card.querySelectorAll('.plan-next .step-goal b')].map(e => e.textContent).join() === '28.6%,3.3%,26.7%', 'Goal percentages');
-    const bankDetails = card.querySelector('.plan-next').nextElementSibling;
-    check(!bankDetails.hidden && bankDetails.querySelector('[data-art] canvas') &&
-        bankDetails.textContent.includes('7,142 remaining'), 'Bank goal children visible by default');
+    const bankDetails = card.querySelector('.plan-next');
+    check(bankDetails.querySelector('progress')?.value === 2858 &&
+        bankDetails.textContent.includes('7,142 remaining'), 'Bank total and remaining shown together');
     const body = card.querySelector('.inspection-body');
     check(body.clientHeight >= body.scrollHeight - 1 && body.textContent.includes('222 banked'), 'Clipped queue');
     const resume = box('[data-resume-plan]'), travel = box('[data-travel-bot]'), trade = box('[data-command-bot]');
@@ -212,7 +216,7 @@ const checks = `
     editor.click();
     const expanded = editor.nextElementSibling;
     check(!expanded.hidden && editor.getAttribute('aria-expanded') === 'true', 'Open queued edit');
-    check(expanded.querySelector('progress')?.value === 2667 && expanded.textContent.includes('7,333 remaining'), 'Remaining bank goal');
+    check(editor.querySelector('progress')?.value === 2667 && editor.textContent.includes('7,333 remaining') && !expanded.textContent.includes('7,333 remaining'), 'Remaining bank goal');
     expanded.querySelector('.queue-edit').click();
     await wait('#plan-dialog[open] [data-index="2"] .plan-step-label[aria-expanded=true]');
     check(find('#plan-dialog').classList.contains('finish-only') && find('#plan-save').textContent==='Save finish', 'Compact goal');
@@ -305,10 +309,7 @@ const checks = `
         children.textContent.includes('Death PlateauBlocked') && children.textContent.includes('Troll StrongholdPlanned'),
         'Named nested quests');
     check(!children.querySelector('button:not(.goal-inspect)') && !find('#plan-dialog[open]'), 'Forecast is read only');
-    children.querySelector('.goal-inspect').click();
-    const explanation = find(innerWidth > 950 ? 'section.goal-detail:not([hidden])' : 'dialog.goal-detail[open]');
-    check(explanation?.textContent.includes('Death Plateau') && !find('#plan-dialog[open]'),'Inspect goal without editing');
-    explanation.querySelector('button').click();
+    check(!children.querySelector('.child-row .goal-inspect[aria-pressed=true]'), 'No automatic details');
     const checkpoint = children.querySelector('.child-details');
     check(checkpoint && !checkpoint.open, 'Collapse longer milestone lists');
     checkpoint.querySelector('summary').click();

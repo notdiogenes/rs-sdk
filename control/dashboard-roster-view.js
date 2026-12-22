@@ -1,6 +1,6 @@
 import { markup, rosterStyle } from './dashboard-roster-style';
 import { installArt } from './dashboard-roster-art';
-import { btn, esc, expanded, fmt, il, icon, meter, portrait, pressed, ui } from './dashboard-roster-ui';
+import { btn, esc, expanded, fmt, il, meter, portrait, pressed, ui } from './dashboard-roster-ui';
 import { renderPlan, symbol } from './dashboard-roster-plan';
 import { bankCells, bindReadings, bonuses, panel, readout, sprite, thing } from './dashboard-roster-panes';
 import { createMap } from './dashboard-roster-map';
@@ -18,7 +18,7 @@ const $=id=>root.getElementById(id),mobile=matchMedia('(max-width: 880px)');
 const accounts=[],order=[],controller=new AbortController(),signal=controller.signal;
 const avatars=['A Wayfarer','A Vagrant','A Bohemian','A Pirate','A Nomad','A Drifter','A Wanderer','A Vagabond','Lumb90bdaa0'];
 const navs=[['users','Roster'],['history','Activity'],['bank','Supplies']],tabs=[['plan','Plan'],['bag','Backpack'],['bank','Bank'],['gear','Gear'],['skills','Skills']];
-const view={id:0,page:0,query:'',filter:0,sort:-1,reverse:false,width:33.33,checked:new Set(),compact:false,travel:500,forecast:false};
+const view={id:0,page:0,query:'',filter:0,sort:-1,reverse:false,width:33.33,checked:new Set(),compact:false};
 const bot=()=>accounts[view.id],paused=a=>esc(a.state);
 const {mapHTML,mapPaint,mapClick,camera}=createMap({root,$,bot:()=>bot(),accounts,order,view,choose,modal,api,signal});
 const dot=a=>`<span class="state ${a.paused?'paused':''}"><i></i>${paused(a)}</span>`;
@@ -83,24 +83,9 @@ function selectSlot(n,b){
  $('readout').innerHTML=readout(a)
  if(a.tab===3)$('statsbonus').innerHTML=bonuses(a)
 }
-const toolsData=[['Bronze',7,0,'#d8915e'],['Iron',6,140,'#bbb6b5'],['Steel',5,500,'#d8e5e8'],['Mithril',4,1300,'#96a9f5'],['Adamant',3,3200,'#90bf93'],['Rune',2,32000,'#73cad1']];
-function table(){
-const sim=view.forecast,qty=sim?1022:131;
-const data=toolsData.map(([n,rate,price,c])=>({n,price,c,work:rate*qty,score:rate*qty+(price?(sim?10+view.travel:100)+price/10:0)}));
-const win=data.reduce((x,y)=>x.score<=y.score?x:y);
-return `<table><thead><tr><th>Pickaxe</th><th>Price (gp)</th><th>Work</th><th>Score</th></tr></thead><tbody>${data.map(r=>`<tr class="${r===win?'winner':''}"><td>${icon('pick',r.c)}${r.n}</td><td>${r.price?fmt(r.price):'Owned'}</td><td>${fmt(r.work)}</td><td>${fmt(r.score)}</td></tr>`).join('')}</tbody></table>
-<div class="result">${ui('check',15)}${win.price?win.n+' saves '+fmt(data[0].score-win.score)+' points over bronze.':'Keep bronze. No upgrade saves points.'}</div>`
-}
-function comparison(){
-return `<div class="switch">${btn('quote:0','At purchase','',pressed(!view.forecast))+btn('quote:1','Revised estimate','',pressed(view.forecast))}</div>
-<p>${view.forecast?'131 now + 891 forecast = 1,022 essence. Adjust the example round trip to compare scores.':'Historical replay · The original calculation counted 131 essence and a fixed trip cost. Mithril had the lowest score.'}</p>
-${view.forecast?`<label class="slider">Example trip <output id="tiles">${fmt(view.travel)} tiles</output><input type="range" id="distance" min="0" max="4000" step="1" value="${view.travel}" aria-label="Example round trip in tiles"></label>`:''}
-<div id="quoteTable">${table()}</div><details class="formula"><summary>How scores work</summary><p>Lower wins. Work is the tool rate × essence. Purchases add 0.1 point per gp and ${view.forecast?'10 setup points plus the routed distance. This replay uses a sample distance.':'100 points for travel and setup.'}</p></details>`
-}
-
 function content(){
  const a=bot(),c=$('content');
- const html=(a.tab===0?renderPlan(a,view,{time:api.time,replay:comparison}):panel(a))+
+ const html=(a.tab===0?renderPlan(a,view,{time:api.time}):panel(a))+
    `<div class="controls">${btn(a.tab===0?'edit':'manage',a.tab===0?'Edit plan':a.tab===4?'Compare skills':'Manage items')}</div>`+
    (a.observed[a.tab]?'<small>Observed '+esc(api.time(a.observed[a.tab]))+'</small>':'');
  if(c.last===html&&c.owner===a.name)return;
@@ -180,11 +165,11 @@ const set=action==='pause'?[a.id]:Array.from(view.checked),pause=action==='pause
 
 api.review(set.map(id=>accounts[id].name),pause?'pause':'resume');return}
 case 'tab':a.tab=n;update();$('content').scrollTop=0;if(!n&&a.selected)reveal('step:'+a.selected);break;
-case 'expand':a.open=a.groups.every(g=>a.open.has(g.key))?new Set():new Set(a.groups.map(g=>g.key));content();$('content').scrollTop=0;break;
+case 'expand':a.open=a.groups.every(g=>!g.children.length||a.open.has(g.key))?new Set():new Set(a.groups.filter(g=>g.children.length).map(g=>g.key));content();$('content').scrollTop=0;break;
 case 'group':{const key=a.groups[n].key;if(a.open.has(key))a.open.delete(key);else a.open.add(key);}content();reveal(act);break;
-case 'step':a.selection=a.selected===arg?'':a.steps.get(arg).path;content();reveal(act);break;
+case 'step':{const path=a.steps.get(arg).path;a.selection=a.selection===path||a.selection?.startsWith(path+'/')?path.slice(0,path.lastIndexOf('/')):path;content();reveal(act);break;}
 case 'evidence':api.evidence(a.name,a.run,a.steps.get(arg).s);return;
-case 'quote':view.forecast=!!n;content();reveal('step:'+a.selected);break;
+
 }
 if(restore&&!(mobile.matches&&['account','bank'].includes(action)))target(act)?.focus({preventScroll:true})
 });
@@ -192,7 +177,7 @@ root.addEventListener('input',e=>{
 const x=e.target;
 if(x.id==='search'){view.query=x.value;list()}
 if(x.id==='find')applySearch();
-if(x.id==='distance'){view.travel=+x.value;$('tiles').textContent=fmt(view.travel)+' tiles';$('quoteTable').innerHTML=table()}
+
 if(x.id==='ratio')size(+x.value)
 });
 root.addEventListener('change',e=>{

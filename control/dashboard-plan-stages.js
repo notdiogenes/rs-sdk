@@ -105,7 +105,7 @@ function context(data,shared,phase) {
             const parts = c.parts?.map(part => ({key:id + ':' + part.id,...(part.done ?
                 completed(part.title,'Quests') : {title:part.title,image:'Quests',
                     status:c.state === 'Unconfirmed' ? 'Unconfirmed' : currentStage ? 'Pending' : 'Planned'})}));
-            return {...stage,key:id,children:parts,stageNumber:c.number,stageCount:route.total};
+            return {...stage,key:id,journal,markers:c.id.split('+'),children:parts,stageNumber:c.number,stageCount:route.total};
         });
         const underway = route.current || saved.some(row => row.task === rule.task && row.state === 'In progress');
         const fallback = underway ? 'In progress' : state === 'not-started' ? 'Planned' : 'No reading';
@@ -163,8 +163,8 @@ function finishChildren(data,step,meta,lines,ctx,current) {
         const measure = measures[rule?.type];
         if (measure === 'stock' && known(line.value)) {
             const name = meta?.bankStockItem || meta?.stockTargetItem || 'items';
-            result.push(goal('Bank ' + name,image,line.value,line.max,'banked'));
-            result.push(icon(meta?.trains?.[0] || 'Remaining',meta?.trains?.[0] || image,fmt(line.max-line.value) + ' remaining'));
+            result.push({...goal('Bank ' + name,image,line.value,line.max,'banked'),measure:'stock'});
+            result.push({...icon(meta?.trains?.[0] || 'Remaining',meta?.trains?.[0] || image,fmt(line.max-line.value) + ' remaining'),measure:'remaining'});
         } else if (measure === 'skill') {
             result.push(ctx.requirement(rule,current));
         } else {
