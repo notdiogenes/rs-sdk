@@ -28,7 +28,7 @@ function fixture() {
             return state;
         },
     });
-    return { action: new BotActions(sdk), state, shark, calls, hooks, timeouts };
+    return { action: new BotActions(sdk), sdk, state, shark, calls, hooks, timeouts };
 }
 
 test('ignored food dispatch retries against the live slot and confirms item loss', async () => {
@@ -80,4 +80,32 @@ test('urgent combat food confirms consumption even when a hit offsets healing', 
     expect(await f.action.eatFood(f.shark, { urgent: true }))
         .toEqual({ success: true, hpGained: 0, message: 'Ate Shark' });
     expect(f.calls).toEqual([1]);
+});
+
+
+test('urgent food bounds a dispatch that never acknowledges', async () => {
+    const f = fixture();
+    const { executionWait } = await import('../execution-context');
+    let released = false;
+    const { sdk } = f;
+    sdk.sendUseItem = () => executionWait<Awaited<ReturnType<BotSDK['sendUseItem']>>>(() => () => { released = true; });
+    const began = performance.now();
+    const result = await f.action.eatFood(f.shark, { urgent: true });
+    expect(result.success).toBeFalse();
+    expect(result.message).toContain('Urgent food deadline');
+    expect(performance.now() - began).toBeLessThan(3000);
+    expect(released).toBeTrue();
+    expect(f.shark.count).toBe(2);
+});
+
+test('urgent food credits consumption even if the dispatch acknowledgment vanishes', async () => {
+    const f = fixture();
+    const { executionWait } = await import('../execution-context');
+    const { sdk } = f;
+    sdk.sendUseItem = () => {
+        f.shark.count--;
+        return executionWait<Awaited<ReturnType<BotSDK['sendUseItem']>>>(() => () => {});
+    };
+    expect((await f.action.eatFood(f.shark, { urgent: true })).success).toBeTrue();
+    expect(f.shark.count).toBe(1);
 });
