@@ -3150,7 +3150,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     }
 
     const peaks = monitorField('peaks');
-    const peakSelect = monitorField('peak');
+    const peakSelect = monitorField('peak-select');
     let peakRequest;
     let recorded = [];
     function renderPeak() {
