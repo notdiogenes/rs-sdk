@@ -10,7 +10,7 @@ const config = migrateFromLegacyEnv(loadWorldConfig(), process.env as Record<str
 
 export default {
     runtime: {
-        maxNpcs: 16383
+        maxNpcs: process.env.CASTLE_ONLY === 'true' ? 2048 : 16383
     },
     ...config,
 

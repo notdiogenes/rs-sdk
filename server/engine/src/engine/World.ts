@@ -118,8 +118,8 @@ type LogoutRequest = {
 
 class World {
     private loginThread = new Worker(new URL('../server/login/LoginThread.ts', import.meta.url));
-    private friendThread = new Worker(new URL('../server/friend/FriendThread.ts', import.meta.url));
-    private loggerThread = new Worker(new URL('../server/logger/LoggerThread.ts', import.meta.url));
+    private friendThread = process.env.CASTLE_ONLY === 'true' ? null : new Worker(new URL('../server/friend/FriendThread.ts', import.meta.url));
+    private loggerThread = process.env.CASTLE_ONLY === 'true' ? null : new Worker(new URL('../server/logger/LoggerThread.ts', import.meta.url));
     private devThread: Worker | null = null;
 
     private static readonly PLAYERS: number = 2047;
@@ -221,7 +221,7 @@ class World {
             }
         });
 
-        this.friendThread.on('message', msg => {
+        this.friendThread?.on('message', msg => {
             try {
                 this.onFriendMessage(msg);
             } catch (err) {
@@ -233,11 +233,11 @@ class World {
         // handle (main-process uncaughtException) and then postMessage throwing mid-cycle,
         // with no indication of WHICH thread died
         this.loginThread.on('error', err => printError(`login thread error: ${err.message ?? err}`));
-        this.friendThread.on('error', err => printError(`friend thread error: ${err.message ?? err}`));
-        this.loggerThread.on('error', err => printError(`logger thread error: ${err.message ?? err}`));
+        this.friendThread?.on('error', err => printError(`friend thread error: ${err.message ?? err}`));
+        this.loggerThread?.on('error', err => printError(`logger thread error: ${err.message ?? err}`));
         this.loginThread.on('exit', code => printError(`login thread exited with code ${code}`));
-        this.friendThread.on('exit', code => printError(`friend thread exited with code ${code}`));
-        this.loggerThread.on('exit', code => printError(`logger thread exited with code ${code}`));
+        this.friendThread?.on('exit', code => printError(`friend thread exited with code ${code}`));
+        this.loggerThread?.on('exit', code => printError(`logger thread exited with code ${code}`));
     }
 
     get shutdown() {
@@ -341,7 +341,7 @@ class World {
 
         FontType.load('data/pack');
         WordEnc.load('data/pack');
-        Midi.load();
+        if (process.env.CASTLE_ONLY !== 'true') Midi.load();
 
         this.reload();
 
@@ -354,7 +354,7 @@ class World {
                 type: 'world_startup'
             });
 
-            this.friendThread.postMessage({
+            this.friendThread?.postMessage({
                 type: 'connect'
             });
         }, 2000);
@@ -460,7 +460,7 @@ class World {
             this.processClientsOut();
 
             // rs-sdk: live world feed for spectator viewers (reads the info masks before cleanup)
-            cycleWorldFeed();
+            if (process.env.CASTLE_ONLY !== 'true') cycleWorldFeed();
 
             // cleanup
             // - reset zones
@@ -482,39 +482,41 @@ class World {
                 this.savePlayers();
             }
 
-            if (tick % World.PLAYER_COORDLOGRATE === 0 && tick > 0) {
-                for (const player of this.playerLoop.all()) {
-                    player.addSessionLog(LoggerEventType.MODERATOR, 'Server check in');
-                }
-            }
-
-            // corner/teleport detection needs per-tick position deltas so straight-line
-            // interpolation between samples is exact rather than clipping through walls
-            for (const player of this.playerLoop.all()) {
-                this.trackTelemetryMovement(player);
-            }
-
-            if (tick % World.PLAYER_TELEMETRYRATE === 0 && tick > 0) {
-                const heartbeat: boolean = tick % (World.PLAYER_TELEMETRYRATE * World.PLAYER_TELEMETRY_HEARTBEAT) === 0;
-                for (const player of this.playerLoop.all()) {
-                    player.telemetryTurnBudget = World.PLAYER_TELEMETRY_TURNBUDGET;
-                    if (heartbeat || player.x !== player.lastTelemetryX || player.z !== player.lastTelemetryZ || player.level !== player.lastTelemetryLevel) {
-                        this.pendingTelemetry.push(this.buildTelemetryEvent(player));
+            if (this.loggerThread) {
+                if (tick % World.PLAYER_COORDLOGRATE === 0 && tick > 0) {
+                    for (const player of this.playerLoop.all()) {
+                        player.addSessionLog(LoggerEventType.MODERATOR, 'Server check in');
                     }
                 }
-            }
 
-            if (this.pendingTelemetry.length > 0 && tick % World.PLAYER_TELEMETRYRATE === 0) {
-                this.loggerThread.postMessage({
-                    type: 'player_telemetry',
-                    events: this.pendingTelemetry
-                });
-                this.pendingTelemetry = [];
+                // corner/teleport detection needs per-tick position deltas so straight-line
+                // interpolation between samples is exact rather than clipping through walls
+                for (const player of this.playerLoop.all()) {
+                    this.trackTelemetryMovement(player);
+                }
+
+                if (tick % World.PLAYER_TELEMETRYRATE === 0 && tick > 0) {
+                    const heartbeat: boolean = tick % (World.PLAYER_TELEMETRYRATE * World.PLAYER_TELEMETRY_HEARTBEAT) === 0;
+                    for (const player of this.playerLoop.all()) {
+                        player.telemetryTurnBudget = World.PLAYER_TELEMETRY_TURNBUDGET;
+                        if (heartbeat || player.x !== player.lastTelemetryX || player.z !== player.lastTelemetryZ || player.level !== player.lastTelemetryLevel) {
+                            this.pendingTelemetry.push(this.buildTelemetryEvent(player));
+                        }
+                    }
+                }
+
+                if (this.pendingTelemetry.length > 0 && tick % World.PLAYER_TELEMETRYRATE === 0) {
+                    this.loggerThread.postMessage({
+                        type: 'player_telemetry',
+                        events: this.pendingTelemetry
+                    });
+                    this.pendingTelemetry = [];
+                }
             }
 
             // todo: move this into PLAYER_COORDLOGRATE if memory usage is sane?
             if (this.sessionLogs.length > 0) {
-                this.loggerThread.postMessage({
+                this.loggerThread?.postMessage({
                     type: 'session_log',
                     logs: this.sessionLogs
                 });
@@ -529,7 +531,7 @@ class World {
             }
 
             if (this.wealthTransactions.length > 0) {
-                this.loggerThread.postMessage({
+                this.loggerThread?.postMessage({
                     type: 'wealth_event',
                     events: this.wealthTransactions
                 });
@@ -1001,7 +1003,7 @@ class World {
 
                     other.onReconnect();
 
-                    this.friendThread.postMessage({
+                    this.friendThread?.postMessage({
                         type: 'player_login',
                         username: other.username,
                         chatModePrivate: other.privateChat,
@@ -1082,7 +1084,7 @@ class World {
                 rsbuf.cleanupPlayerBuildArea(other.slot);
                 other.onTakeover();
 
-                this.friendThread.postMessage({
+                this.friendThread?.postMessage({
                     type: 'player_login',
                     username: other.username,
                     chatModePrivate: other.privateChat,
@@ -1194,7 +1196,7 @@ class World {
                 player.write(new UpdateRebootTimer(this.shutdownTick - this.currentTick));
             }
 
-            this.friendThread.postMessage({
+            this.friendThread?.postMessage({
                 type: 'player_login',
                 username: player.username,
                 chatModePrivate: player.privateChat,
@@ -1849,7 +1851,7 @@ class World {
 
     addFriend(player: Player, targetUsername37: bigint) {
         //printDebug(`[World] addFriend => player: ${player.username}, target: ${targetUsername37} (${fromBase37(targetUsername37)})`);
-        this.friendThread.postMessage({
+        this.friendThread?.postMessage({
             type: 'player_friendslist_add',
             username: player.username,
             target: targetUsername37
@@ -1858,7 +1860,7 @@ class World {
 
     removeFriend(player: Player, targetUsername37: bigint) {
         //printDebug(`[World] removeFriend => player: ${player.username}, target: ${targetUsername37} (${fromBase37(targetUsername37)})`);
-        this.friendThread.postMessage({
+        this.friendThread?.postMessage({
             type: 'player_friendslist_remove',
             username: player.username,
             target: targetUsername37
@@ -1867,7 +1869,7 @@ class World {
 
     addIgnore(player: Player, targetUsername37: bigint) {
         //printDebug(`[World] addIgnore => player: ${player.username}, target: ${targetUsername37} (${fromBase37(targetUsername37)})`);
-        this.friendThread.postMessage({
+        this.friendThread?.postMessage({
             type: 'player_ignorelist_add',
             username: player.username,
             target: targetUsername37
@@ -1876,7 +1878,7 @@ class World {
 
     removeIgnore(player: Player, targetUsername37: bigint) {
         //printDebug(`[World] removeIgnore => player: ${player.username}, target: ${targetUsername37} (${fromBase37(targetUsername37)})`);
-        this.friendThread.postMessage({
+        this.friendThread?.postMessage({
             type: 'player_ignorelist_remove',
             username: player.username,
             target: targetUsername37
@@ -1884,7 +1886,7 @@ class World {
     }
 
     sendPrivateChatModeToFriendsServer(player: Player): void {
-        this.friendThread.postMessage({
+        this.friendThread?.postMessage({
             type: 'player_chat_setmode',
             username: player.username,
             chatModePrivate: player.privateChat
@@ -1892,7 +1894,7 @@ class World {
     }
 
     logPublicChat(player: Player, chat: string) {
-        this.friendThread.postMessage({
+        this.friendThread?.postMessage({
             type: 'public_message',
             session_uuid: player.session,
             coord: player.coord,
@@ -1940,7 +1942,7 @@ class World {
             }
         }
 
-        this.friendThread.postMessage({
+        this.friendThread?.postMessage({
             type: 'player_logout',
             username: player.username
         });
@@ -1966,7 +1968,7 @@ class World {
     sendPrivateMessage(player: Player, targetUsername37: bigint, message: string): void {
         //printDebug(`[World] sendPrivateMessage => player: ${player.username}, target: ${targetUsername37} (${fromBase37(targetUsername37)}), message: '${message}'`);
 
-        this.friendThread.postMessage({
+        this.friendThread?.postMessage({
             type: 'private_message',
             username: player.username,
             staffLvl: player.staffModLevel,
@@ -2880,7 +2882,7 @@ class World {
                 offenderPlayer.input.active = true;
             }
         }
-        this.loggerThread.postMessage({
+        this.loggerThread?.postMessage({
             type: 'report',
             session_uuid: player.session,
             coord: player.coord,
@@ -2891,7 +2893,7 @@ class World {
 
     // rs-sdk: one row per runite ore mined from a leaderboard rock (hiscores /runite)
     notifyRuniteMined(player: Player) {
-        this.loggerThread.postMessage({
+        this.loggerThread?.postMessage({
             type: 'runite_mine',
             event: {
                 timestamp: Date.now(),
@@ -2902,7 +2904,7 @@ class World {
     }
 
     submitInputTracking(player: Player, buf: Uint8Array) {
-        this.loggerThread.postMessage({
+        this.loggerThread?.postMessage({
             type: 'input_track',
             session_uuid: player.session,
             timestamp: Date.now(),

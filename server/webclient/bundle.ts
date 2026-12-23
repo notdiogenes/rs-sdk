@@ -1,3 +1,4 @@
+import { castleClient } from './castle-client.js';
 import fs from 'fs';
 import path from 'path';
 
@@ -15,7 +16,8 @@ const baseDefine = {
 };
 
 // Build mode: 'standard', 'bot', or 'both'
-const buildMode = process.env.BUILD_MODE ?? 'both';
+const castle = process.env.CASTLE_ONLY === 'true';
+const buildMode = castle ? 'standard' : process.env.BUILD_MODE ?? 'both';
 
 // ----
 
@@ -27,6 +29,7 @@ type BunOutput = {
 async function bunBuild(entry: string, external: string[] = [], minify = true, drop: string[] = [], customDefine: Record<string, string> = {}): Promise<BunOutput> {
     const build = await Bun.build({
         entrypoints: [entry],
+        plugins: castle ? [castleClient] : [],
         sourcemap: 'external',
         define: { ...baseDefine, ...customDefine },
         external,
@@ -82,7 +85,7 @@ function replaceDepsUrl(source: string) {
 // ----
 
 // Create output directories
-const outDirs = ['out', 'out/standard', 'out/bot'];
+const outDirs = castle ? ['out', 'out/castle'] : ['out', 'out/standard', 'out/bot'];
 for (const dir of outDirs) {
     if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
@@ -90,19 +93,18 @@ for (const dir of outDirs) {
 }
 
 // Copy shared assets to both directories
-for (const outDir of ['out/standard', 'out/bot']) {
-    fs.copyFileSync('src/3rdparty/tinymidipcm/tinymidipcm.wasm', `${outDir}/tinymidipcm.wasm`);
+if (!castle) {
+    for (const outDir of ['out/standard', 'out/bot', 'out']) {
+        fs.copyFileSync('src/3rdparty/tinymidipcm/tinymidipcm.wasm', `${outDir}/tinymidipcm.wasm`);
+    }
 }
-
-// Also copy to root out for backwards compatibility
-fs.copyFileSync('src/3rdparty/tinymidipcm/tinymidipcm.wasm', 'out/tinymidipcm.wasm');
 
 const args = process.argv.slice(2);
 const prod = args[0] !== 'dev';
 
 // Build configurations
 const builds = [
-    { name: 'standard', outDir: 'out/standard', enableBotSDK: 'false' },
+    { name: 'standard', outDir: castle ? 'out/castle' : 'out/standard', enableBotSDK: 'false' },
     { name: 'bot', outDir: 'out/bot', enableBotSDK: 'true' }
 ];
 
@@ -123,6 +125,7 @@ for (const buildConfig of buildsToRun) {
     };
 
     for (const file of entrypoints) {
+        if (castle && file.includes('mapview')) continue;
         const output = path.basename(file).replace('.ts', '.js').toLowerCase();
 
         const script = await bunBuild(file, [], prod, prod ? ['console'] : [], customDefine);
@@ -132,11 +135,12 @@ for (const buildConfig of buildsToRun) {
             }
 
             fs.writeFileSync(`${buildConfig.outDir}/${output}`, script.source);
-            fs.writeFileSync(`${buildConfig.outDir}/${output}.map`, script.sourcemap);
+            if (!castle) fs.writeFileSync(`${buildConfig.outDir}/${output}.map`, script.sourcemap);
         }
     }
 }
 
+if (castle) process.exit(0);
 // Build standalone item viewer
 console.log('Building item viewer...');
 if (!fs.existsSync('out/viewer')) {
