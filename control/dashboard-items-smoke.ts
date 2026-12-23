@@ -8,6 +8,9 @@ const controls = await buildFleetControls(import.meta.dir);
 const fixture = String.raw`
 const names = ${JSON.stringify(names)};
 const orders = [], instant = [];
+const fixtureClock=Date.now;
+let cacheOffset=0;
+Date.now=()=>fixtureClock()+cacheOffset;
 for (const key of ['stars','layouts']) localStorage.removeItem('fleet-items:' + key);
 sessionStorage.removeItem('fleet-desk:workspace:1');
 localStorage.removeItem('fleet-desk:workspace:1');
@@ -191,7 +194,13 @@ const checks = String.raw`
  check(innerWidth<=880?desk.querySelector('#inspector').contains(popup):box.right<=pane.left,'Bank panel placement');
  for(const label of ['1','5','10','50','All','All but one','Fill'])check(bankPreset(563,label),'Missing preset '+label);
  bankPreset(563,'All but one').click();check(qtyFor(563).value==='199','Leave one in bank');
- bankPreset(563,'5').click();bankPreset(2353,'50').click();
+ // The rendered bank can outlive the cache TTL between two clicks.
+ try {
+  cacheOffset=31000;
+  bankPreset(563,'5').click();
+  check(popup.textContent.includes('11/28')&&desk.querySelector('#bank-defer')&&desk.querySelector('#bank-note-2353'),'Expired cache preserves stackability, notes and waiting');
+ } finally { cacheOffset=0; }
+ bankPreset(2353,'50').click();
  check(rb('bank-review').disabled,'Mixed non-stackable capacity guard');
  desk.querySelector('#bank-note-2353').click();
  bankPreset(385,'Fill').click();check(qtyFor(385).value==='18'&&popup.textContent.includes('28/28'),'Fill accounts for stack, notes and occupied slots');
@@ -215,6 +224,7 @@ const checks = String.raw`
  check(orders.length===preBatch+1&&orders.at(-1).bot==='Scout'&&orders.at(-1).body.action==='withdraw'&&
     orders.at(-1).body.items.map(x=>[x.item,x.quantity,x.noted].join(':')).join(',')==='563:5:false,2353:50:true,385:3:false','One exact mixed withdrawal');
  check(popup.hidden&&!rb('bank-send'),'Accepted batch cleared');
+ await until(()=>rb('slot:0')&&!rb('slot:0').disabled,'Fresh bank reading after withdrawal');
  slot(0);slot(1);act('bank-review');bankChanged=true;act('bank-send');await opened();
  check(modal().textContent.includes('Bank stock changed')&&orders.length===preBatch+1,'Fresh bank stock check rejects entire stale batch');
  await close();bankChanged=false;act('bank-edit');act('bank-clear');slot(3);slot(1);

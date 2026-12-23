@@ -136,7 +136,7 @@ function renderWithdrawal(a,editing=false){
  const el=$('withdrawal'),d=a.withdrawal;
  el.hidden=a.tab!==2||!d?.rows.size||d.hidden;
  if(el.hidden){if(el.last)el.replaceChildren();el.last=null;return}
- const html=withdrawalPanel(a,api.items(a.name)?.metadata||{});
+ const html=withdrawalPanel(a,a.itemMeta||{});
  if(html===el.last)return;
  const active=root.activeElement;
  const scroll=el.querySelector('.withdraw-list')?.scrollTop||0;
@@ -164,7 +164,7 @@ function renderWithdrawal(a,editing=false){
 }
 function reviewBank(a){
  const d=a.withdrawal;
- if(!d?.rows.size||bankProjection(a,api.items(a.name)?.metadata).error)return;
+ if(!d?.rows.size||bankProjection(a,a.itemMeta).error)return;
  d.review=true;d.hidden=false;content();
  $('withdrawal').querySelector('.withdraw-list').scrollTop=0;
  target('bank-edit')?.focus({preventScroll:true});
@@ -182,7 +182,7 @@ function bankClick(a,action,id,act){
  else if(action==='bank-amount'&&row)row.quantity=Number(act.split(':')[2]);
  else if(action==='bank-review')return reviewBank(a);
  else if(action==='bank-send'||action==='bank-stage'){
-  if(!d.review||!d.rows.size||bankProjection(a,api.items(a.name)?.metadata).error)return;
+  if(!d.review||!d.rows.size||bankProjection(a,a.itemMeta).error)return;
   api.item(a.name,{kind:'withdraw-selected',source:'bank',defer:d.defer,
    rows:[...d.rows.values()].map(r=>({...r})),stage:action==='bank-stage',
    accepted:()=>{if(a.withdrawal===d){a.withdrawal=bankDraft();if(bot()===a)content()}}});
@@ -311,7 +311,7 @@ function accountMenu(anchor){
 function itemContext(a,slot=a.detail[a.tab]){
  const source=['','pack','bank','gear'][a.tab],row=[null,a.bag,a.bank,a.wear][a.tab]?.[slot];
  if(!source||!row||!a.ready[a.tab]||a.tab===2&&a.find&&!row[1].toLowerCase().includes(a.find.trim().toLowerCase()))return;
- const reading=api.items(a.name),meta=reading?.metadata,entry=reading?.rows[0]?.[0]?.items?.find(it=>it.slot===slot&&it.id===row[0]);
+ const meta=a.itemMeta,entry=a.sources[0]?.items?.find(it=>it.slot===slot&&it.id===row[0]);
  const max=source==='pack'?a.bag.reduce((n,r)=>n+(r?.[0]===row[0]?r[2]:0),0):row[2];
  return {source,slot,focusItem:row[0],count:row[2],max,entry,meta,managed:a.managed};
 }
@@ -350,7 +350,7 @@ function itemActions(a){
  (c.source!=='gear'&&c.managed&&m.canQueueAtBank?'<label><input type="checkbox" id="item-defer" '+(q.defer?'checked':'')+'> Wait for next bank visit</label>':'')+
  '<div class="item-buttons">'+actions+(c.source!=='gear'&&c.managed?btn('item:trade','Trade','',!q.noted&&!q.defer?'':'disabled'):'' )+btn('item:stock','Find across fleet')+bulk+'</div></div>';
 }
-function readingControls(a){return api.items(a.name)?.rows[0]?.[0]?.controls===true}
+function readingControls(a){return a.sources[0]?.controls===true}
 function handleItem(kind){
  const a=bot(),c=itemContext(a);
  if(kind==='deposit-selected'||kind==='deposit-others'){
@@ -400,7 +400,7 @@ root.addEventListener('dragstart',e=>{
  const selected=a.tab===1&&a.packSelection;
  if(selected&&(!selected.has(c.slot)||packSelectionChanged(a)))return e.preventDefault();
  const batch=a.tab===2&&a.withdrawal;
- if(batch&&(!batch.rows.has(c.focusItem)||bankProjection(a,api.items(a.name)?.metadata).error))return e.preventDefault();
+ if(batch&&(!batch.rows.has(c.focusItem)||bankProjection(a,a.itemMeta).error))return e.preventDefault();
  const targets=batch?{1:'withdraw-selected'}:selected?{2:'deposit-selected'}:a.tab===1?{2:'Deposit',...(wear&&gear&&{3:'Equip'})}:a.tab===2?{1:'Withdraw',...(wear&&gear&&!q?.noted&&!q?.defer&&{3:'Equip'})}:a.tab===3&&gear?{1:'Unequip',2:'Deposit'}:{};
  for(const t of Object.keys(targets))if((t==='3'&&!a.ready[3])||(t==='1'&&!a.ready[1]))delete targets[t];
  if(!Object.keys(targets).length)return e.preventDefault();
@@ -596,6 +596,9 @@ function update(){
   const a=previous.get(row.name)??{tab,offsets:[],find:'',byName:false,detail:[0,0,0,4,15],open:new Set(),groups:[]};
   Object.assign(a,row,{id,avatar:avatars.includes(row.name)?avatars.indexOf(row.name):id%9});
   const reading=api.items(row.name);
+  // Use the catalog that belongs to the displayed reading. A second cache
+  // lookup during editing can expire before the next roster refresh.
+  if(reading)a.itemMeta=reading.metadata;
   const [pack,gear,bank]=reading?.rows[0]||[];
   const sources=[pack,gear,bank?.bank,row.snapshot];
   if(!a.sources||sources.some((value,i)=>a.sources[i]!==value)){
