@@ -346,6 +346,17 @@ footer.selected{flex-wrap:wrap;position:sticky;bottom:0;z-index:1;gap:4px}
 .action-menu{position:fixed;z-index:50;display:grid;min-width:205px;max-width:calc(100vw - 10px);max-height:90vh;overflow:auto;padding:6px;border:1px solid #56645d;background:#1b2425;box-shadow:0 12px 35px #0009;border-radius:9px;gap:3px}
 .action-menu button{justify-content:flex-start;text-align:left;padding:9px 11px}.action-menu small{padding:7px;color:var(--muted)}
 .item-actions{display:grid;gap:7px;padding:9px 0;border-top:1px solid var(--line);font-size:12px}
+.drag-hint{display:block;margin:-5px 2px 8px;color:var(--muted)}
+@media (hover:none),(pointer:coarse){.drag-hint{display:none}}
+.pack-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.cap .select-items{padding:5px 8px;border:1px solid var(--line);font-size:12px;white-space:nowrap}
+.select-items[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.pack-selection{border-top:0;padding:0}
+.baggrid[data-selecting] .bagitem[aria-pressed=true]:before{content:'✓';display:grid;place-items:center;inset:auto 1px 1px auto;width:16px;height:16px;background:#ffd07b;color:#231b10;border-radius:3px;font-size:12px;font-weight:800;z-index:3}
+#items button[draggable=true]{cursor:grab}
+#items button.drag-source{opacity:.55;cursor:grabbing}
+.tabs button.drop-target{outline:1px dashed #bfa16b;outline-offset:-3px;color:#f1d597;background:#c49e4420}
+.tabs button.drop-hover{outline:2px solid #f1d597;outline-offset:-3px;background:#c49e4444;color:#ffe3a3}
 .item-quantities,.item-buttons{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.item-actions button{padding:5px 8px;font-size:12px}.item-actions input[type=number]{width:70px;padding:5px;color:var(--text);background:#111919;border:1px solid var(--line);border-radius:5px}.item-actions label{display:flex;gap:5px;align-items:center}.item-quantities button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 
 @media(min-width:881px){#inspector{height:calc(100dvh - var(--roster-chrome,67px) - 2 * var(--inset));max-height:calc(100dvh - var(--roster-chrome,67px) - 2 * var(--inset))}}

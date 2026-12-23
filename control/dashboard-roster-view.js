@@ -100,8 +100,30 @@ function applySearch(){
  const a=bot();if(a.tab!==2||!$('find'))return;
  a.find=$('find').value;$('content').last=null;$('items').innerHTML=bankCells(a);$('readout').innerHTML=readout(a)+itemActions(a);
 }
-function selectSlot(n,b){
- const a=bot();a.detail[a.tab]=n;a.itemChoice=null;$('content').last=null;
+function packSlot(a,slot){
+ const row=a.bag[slot];
+ return row&&{slot,id:row[0],count:row[2]};
+}
+function packSlots(a){return a.bag.flatMap((row,slot)=>row?[packSlot(a,slot)]:[])}
+function packSelectionChanged(a){return !a.ready[1]||[...a.packSelection.values()].some(({slot,id,count})=>a.bag[slot]?.[0]!==id||a.bag[slot]?.[2]!==count)}
+function togglePackSlot(a,n,range=false){
+ if(!a.bag[n])return;
+ a.packSelection??=new Map();
+ if(range&&a.packAnchor!=null){
+  for(let i=Math.min(n,a.packAnchor);i<=Math.max(n,a.packAnchor);i++)if(a.bag[i]&&!a.packSelection.has(i))a.packSelection.set(i,packSlot(a,i));
+ }else if(a.packSelection.has(n))a.packSelection.delete(n);
+ else a.packSelection.set(n,packSlot(a,n));
+ a.packAnchor=n;content();
+}
+function endPackSelection(a){
+ a.packSelection=null;a.packAnchor=null;
+}
+function selectSlot(n,b,e){
+ const a=bot();
+ if(a.tab===1&&a.managed&&(a.packSelection||e.ctrlKey||e.metaKey||e.shiftKey)){
+  togglePackSlot(a,n,e.shiftKey);return;
+ }
+ a.detail[a.tab]=n;a.itemChoice=null;$('content').last=null;
  $('items').querySelector?.('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
  b.setAttribute?.('aria-pressed','true');
  $('readout').innerHTML=readout(a)+itemActions(a)
@@ -110,6 +132,7 @@ function selectSlot(n,b){
 function content(){
  const a=bot(),c=$('content');
 
+ if(drag?.name===a.name&&drag.tab===a.tab)return;
  if(a.tab===2&&a.ready[2])bankCells(a);
  const html=(a.tab===0?renderPlan(a,view,{time:api.time}):panel(a,itemActions(a)))+
    (a.tab===0||a.tab===4?`<div class="controls">${btn(a.tab===0?'edit':'manage',a.tab===0?'Edit plan':'Compare skills')}</div>`:'')+
@@ -145,6 +168,7 @@ else if(r.bottom>port.bottom-8)area.scrollTop+=r.bottom-port.bottom+10
 
 let source=null;
 function closeInspector(){
+ clearDrag();
  if(!source)return;
  const {act,scroll}=source;source=null;
  $('app').classList.remove('inspect');
@@ -154,6 +178,8 @@ function closeInspector(){
  (target(act)||$('search'))?.focus({preventScroll:true});
 }
 function choose(id,bank,origin){
+ clearDrag();
+ if(bot()&&view.id!==id)endPackSelection(bot());
  view.id=id;
  if(bank)selectInspectorTab(2);else bot().tab=inspectorTab;
  bot().offsets=[];
@@ -199,8 +225,8 @@ function controls(anchor){
 function accountMenu(anchor){
  dropdown(anchor,api.accountActions(bot().name).map(([label,key])=>btn('tool:'+key,esc(label))).join(''));
 }
-function itemContext(a){
- const source=['','pack','bank','gear'][a.tab],slot=a.detail[a.tab],row=[null,a.bag,a.bank,a.wear][a.tab]?.[slot];
+function itemContext(a,slot=a.detail[a.tab]){
+ const source=['','pack','bank','gear'][a.tab],row=[null,a.bag,a.bank,a.wear][a.tab]?.[slot];
  if(!source||!row||!a.ready[a.tab]||a.tab===2&&a.find&&!row[1].toLowerCase().includes(a.find.trim().toLowerCase()))return;
  const reading=api.items(a.name),meta=reading?.metadata,entry=reading?.rows[0]?.[0]?.items?.find(it=>it.slot===slot&&it.id===row[0]);
  const max=source==='pack'?a.bag.reduce((n,r)=>n+(r?.[0]===row[0]?r[2]:0),0):row[2];
@@ -212,7 +238,18 @@ function itemChoice(a,c){
  if(a.itemChoice?.key!==key)a.itemChoice={key,quantity:1,noted:false,defer:false};
  return a.itemChoice;
 }
+function packActions(a){
+ const selected=[...a.packSelection.values()],stale=packSelectionChanged(a);
+ const other=a.bag.filter((row,slot)=>row&&!a.packSelection.has(slot)).length;
+ const disabled=stale||!selected.length?'disabled':'';
+ return '<div class="item-actions pack-selection"><strong>'+selected.length+' selected slot'+(selected.length===1?'':'s')+' · '+fmt(selected.reduce((n,r)=>n+r.count,0))+' items</strong>'+
+ (stale?'<small role="status">Selected slots changed. Clear or reselect them.</small>':'')+
+ '<div class="item-buttons">'+btn('pack-all','Select all','',a.bag.some(Boolean)?'':'disabled')+btn('pack-clear','Clear','',selected.length?'':'disabled')+'</div>'+
+ '<div class="item-buttons">'+btn('item:deposit-selected','Deposit selected','primary',disabled)+btn('item:deposit-others','Deposit other items','',disabled||!other?'disabled':'')+'</div>'+
+ '<small>Select occupied slots, then deposit or drag the selection to Bank.</small></div>';
+}
 function itemActions(a){
+ if(a.tab===1&&a.packSelection)return packActions(a);
  const c=itemContext(a),bulk=a.tab===1&&a.ready[1]&&a.bag.some(Boolean)&&a.managed?btn('item:deposit-all','Deposit backpack'):a.tab===3&&a.ready[3]&&a.managed?btn('item:loadouts','Loadouts'):'';
  if(!c)return bulk?'<div class="item-actions">'+bulk+'</div>':'';
  const q=itemChoice(a,c),m=c.meta||{},catalog=m.catalog||{},wear=!!catalog.worn?.[c.focusItem],notable=c.source==='bank'&&!!catalog.notes?.[c.focusItem];
@@ -234,6 +271,14 @@ function itemActions(a){
 function readingControls(a){return api.items(a.name)?.rows[0]?.[0]?.controls===true}
 function handleItem(kind){
  const a=bot(),c=itemContext(a);
+ if(kind==='deposit-selected'||kind==='deposit-others'){
+  if(!a.managed||!a.packSelection?.size||packSelectionChanged(a))return;
+  const selected=[...a.packSelection.values()];
+  const other=kind==='deposit-others';
+  const slots=other?packSlots(a).filter(r=>!a.packSelection.has(r.slot)):selected;
+  if(slots.length)api.item(a.name,{kind,source:'pack',slots,protectedSlots:other?selected:[]});
+  return;
+ }
  if(kind==='deposit-all'||kind==='loadouts'){api.item(a.name,{kind,source:'pack'});return;}
  if(!c)return;
  const q=itemChoice(a,c);
@@ -242,6 +287,69 @@ function handleItem(kind){
   api.item(a.name,{...c,kind,quantity:c.source==='gear'?c.count:q.quantity,noted:q.noted,defer:q.defer});
  }else $('item-quantity').reportValidity();
 }
+// Native drag is an account-local shortcut to the same fresh-reading review as buttons.
+const itemDragType='application/x-fleet-desk-item';
+let drag=null;
+function dragTargets(){
+ for(const b of root.querySelectorAll('.tabs button')){
+  const kind=drag?.targets[Number(b.dataset.act.split(':')[1])];
+  b.classList.toggle('drop-target',!!kind);
+  if(kind)b.title='Drop to '+(kind==='deposit-selected'?'deposit selected items':kind==='Equip'&&drag.tab===2?'withdraw & equip':kind==='Deposit'&&drag.tab===3?'unequip & bank':kind.toLowerCase());
+  else b.removeAttribute('title');
+  if(!kind)b.classList.remove('drop-hover');
+ }
+}
+function clearDrag(){
+ if(!drag)return;
+ drag=null;dragTargets();root.querySelector('.drag-source')?.classList.remove('drag-source');
+}
+function validDrag(e){
+ const a=bot();
+ return drag&&a?.name===drag.name&&a.tab===drag.tab&&e.dataTransfer?.types.includes(itemDragType);
+}
+function dropTab(e){return e.target.closest('.tabs button[data-act^="tab:"]')}
+root.addEventListener('dragstart',e=>{
+ const b=e.target.closest('#items [data-act^="slot:"][draggable=true]'),a=bot();
+ if(!b||!a?.managed||!e.dataTransfer)return;
+ const c=itemContext(a,+b.dataset.act.split(':')[1]);
+ if(!c)return e.preventDefault();
+ const m=c.meta||{},wear=!!m.catalog?.worn?.[c.focusItem],gear=m.canUseItemCommands;
+ const q=a.itemChoice?.key===choiceKey(c)?a.itemChoice:null;
+ const selected=a.tab===1&&a.packSelection;
+ if(selected&&(!selected.has(c.slot)||packSelectionChanged(a)))return e.preventDefault();
+ const targets=selected?{2:'deposit-selected'}:a.tab===1?{2:'Deposit',...(wear&&gear&&{3:'Equip'})}:a.tab===2?{1:'Withdraw',...(wear&&gear&&!q?.noted&&!q?.defer&&{3:'Equip'})}:a.tab===3&&gear?{1:'Unequip',2:'Deposit'}:{};
+ for(const t of Object.keys(targets))if((t==='3'&&!a.ready[3])||(t==='1'&&!a.ready[1]))delete targets[t];
+ if(!Object.keys(targets).length)return e.preventDefault();
+ // A backpack drag moves the occupied slot, a bank drag uses its chosen amount (default one).
+ const quantity=a.tab===2?(q?.quantity??1):c.count;
+ if(!Number.isSafeInteger(quantity)||quantity<1||quantity>c.count)return e.preventDefault();
+ clearDrag();
+ drag={name:a.name,tab:a.tab,targets,context:selected?
+  {source:'pack',slots:[...selected.values()].map(r=>({...r}))}:
+  {source:c.source,slot:c.slot,focusItem:c.focusItem,count:c.count,quantity,noted:!!q?.noted,defer:!!q?.defer,dragged:true}};
+ e.dataTransfer.effectAllowed='move';
+ e.dataTransfer.setData(itemDragType,'fleet-item');
+ b.classList.add('drag-source');dragTargets();
+});
+root.addEventListener('dragover',e=>{
+ const b=dropTab(e);
+ if(!validDrag(e)||!b||!drag.targets[+b.dataset.act.split(':')[1]])return;
+ e.preventDefault();e.dataTransfer.dropEffect='move';
+ for(const el of root.querySelectorAll('.tabs .drop-hover'))if(el!==b)el.classList.remove('drop-hover');
+ b.classList.add('drop-hover');
+});
+root.addEventListener('dragleave',e=>{
+ const b=dropTab(e);
+ if(b&&!b.contains(e.relatedTarget))b.classList.remove('drop-hover');
+});
+root.addEventListener('drop',e=>{
+ const b=dropTab(e);
+ if(!validDrag(e))return;
+ const kind=b&&drag.targets[+b.dataset.act.split(':')[1]],{name,context}=drag;
+ e.preventDefault();clearDrag();content();
+ if(kind)api.item(name,{...context,kind});
+});
+root.addEventListener('dragend',()=>{clearDrag();content()});
 function outside(e,el){const r=el.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom}
 function settings(){
 modal('Layout',`<label class="slider wide">Inspector width <output id="amount">${Math.round(view.width)}%</output><input id="ratio" type="range" min="26" max="45" value="${Math.round(view.width)}"></label><p class="wide">Drag the divider or use its arrow keys. Double-click to return to one third.</p>
@@ -259,6 +367,9 @@ case 'account-tools':accountMenu(b);return;
 case 'tool':closeMenu();api.accountTool(a.name,arg);return;
 case 'command':closeMenu();api.actions[n][1](a.name);return;
 case 'item':handleItem(arg);return;
+case 'pack-select':if(a.packSelection)endPackSelection(a);else a.packSelection=new Map();content();break;
+case 'pack-all':a.packSelection=new Map(packSlots(a).map(r=>[r.slot,r]));a.packAnchor=null;content();break;
+case 'pack-clear':a.packSelection.clear();a.packAnchor=null;content();break;
 case 'quantity':{const c=itemContext(a);if(c){itemChoice(a,c).quantity=n;$('readout').innerHTML=readout(a)+itemActions(a)}return;}
 case 'edit':api.edit(a.name);return;
 case 'edit-step':api.edit(a.name,a.groups[n]?.focus);return;
@@ -274,7 +385,7 @@ case 'close':$('modal').close();return;
 case 'settings':settings();return;
 case 'default':size(100/3);if(view.compact)density();$('modal').close();return;
 case 'account':choose(n,false,act);break;
-case 'slot':selectSlot(n,b);return;
+case 'slot':selectSlot(n,b,e);return;
 case 'clearbank':$('find').value='';applySearch();$('find').focus();return;
 case 'sortbank':a.byName=!a.byName;content();break;
 case 'zoom':case 'center':case 'marker':case 'fullmap':mapClick(action,n);return;
@@ -297,6 +408,7 @@ const set=action==='pause'?[a.name]:Array.from(view.checked),pause=action==='pau
 api.review(set,pause?'pause':'resume');return}
 case 'tab':{
  if(n===a.tab)return;
+ clearDrag();
  a.offsets[a.tab]=$('content').scrollTop;
  selectInspectorTab(n);update();
  $('content').scrollTop=a.offsets[n]??0;
@@ -343,6 +455,8 @@ e.stopPropagation();if($('modal').open)return;
 if(e.key==='Escape'&&menuAnchor){const anchor=menuAnchor;closeMenu();anchor.focus();return}
 if(e.target===bar&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();size(({ArrowLeft:view.width+1,ArrowRight:view.width-1,Home:26,End:45})[e.key]);return}
 if(e.target.matches('input'))return;
+if(e.key==='Escape'&&drag){clearDrag();content();return}
+if(e.key==='Escape'&&bot()?.tab===1&&bot().packSelection){endPackSelection(bot());content();target('pack-select')?.focus();return}
 if(e.key==='Escape'){if(mobile.matches&&$('app').classList.contains('inspect'))target('back').click();else if(bot().selected&&!bot().tab)target('step:'+bot().selected)?.click();else reset()}
 if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(mobile.matches&&$('app').classList.contains('inspect'))){e.preventDefault();$('search').focus()}
 });
@@ -391,6 +505,7 @@ function update(){
  });
  view.id=Math.max(0,names.indexOf(selected));
  const a=bot();a.tab=tab;
+ if(drag&&(drag.name!==a.name||drag.tab!==a.tab))clearDrag();
  if(([1,2,3].includes(a.tab))&&!pending&&Date.now()-failedAt>15000){
   const stale=names.some(name=>{const data=api.items(name);return !data||Date.now()-data.at>30000});
   if(stale){
@@ -415,10 +530,11 @@ function update(){
  a.groups=plan.groups;a.message=plan.message;a.run=plan.run;
  const active=root.activeElement;
  if(!active || active!==$('search'))tools();
- list();identity();content();
+ list();identity();dragTargets();content();
  if(active?.dataset.act&&!active.isConnected)target(active.dataset.act)?.focus({preventScroll:true});
 }
 function show(on){
+ if(!on)clearDrag();
  host.hidden=!on;
  for(const el of document.querySelectorAll('body>header,body>main'))el.inert=on;
  document.body.classList.toggle('roster-visible',on);

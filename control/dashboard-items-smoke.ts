@@ -12,7 +12,7 @@ for (const key of ['stars','layouts']) localStorage.removeItem('fleet-items:' + 
 sessionStorage.removeItem('fleet-desk:workspace:1');
 localStorage.removeItem('fleet-desk:workspace:1');
 let artRequests=0;
-let issued, rejectOnce, testingTransfers=false, reducedStock=false, changedSlot=false;
+let issued, rejectOnce, testingTransfers=false, reducedStock=false, changedSlot=false, expandedPack=false, bankChanged=false;
 const smoke = document.documentElement;
 function fail(error) { smoke.dataset.smoke='failed'; document.title='FAIL · '+String(error?.stack || error) }
 window.addEventListener('error', e=>fail(e.message));
@@ -30,7 +30,7 @@ window.fetch=async (url,options)=>{
        const [pack,gear,bank]=await Promise.all(['inventory','equipment','bank'].map(read));
        if (reducedStock && ['Thief','Second'].includes(name)) bank.bank.items.find(x=>x.id===563).count=name==='Thief'?1:2;
        rows[name]={data:{},pack,gear,bank:bank.bank};
-       versions[name]=String(testingTransfers)+'/'+String(reducedStock)+'/'+String(changedSlot);
+       versions[name]=String(testingTransfers)+'/'+String(reducedStock)+'/'+String(changedSlot)+'/'+String(expandedPack)+'/'+String(bankChanged);
     }
     return Response.json({rows,versions,catalogVersion:scope,sharedVersion:scope,
         catalog:scope==='items'?caps.catalog:[],shared:scope==='items'?caps:{skills:[]}});
@@ -53,9 +53,9 @@ window.fetch=async (url,options)=>{
     return Response.json({command:{id:String(orders.length),bot,command:body.steps?.[0]??body,status:'succeeded',message:'Fixture'}});
  }
  const live={controls:true,availability:'live',capturedAt:Date.now()};
- const data={command:{...caps,command:issued,commands:issued?[{bot:'Scout',command:issued}]:[]},inventory:{...live,items:bot==='Scout'?Array.from({length:8},(_,i)=>changedSlot&&i===6?item(385,'Shark',1,i):item(1515,'Yew logs',1,i)):[]},
+ const data={command:{...caps,command:issued,commands:issued?[{bot:'Scout',command:issued}]:[]},inventory:{...live,items:bot==='Scout'?(expandedPack?[item(563,'Law rune',9,0),item(1515,'Yew logs',1,1),item(1515,'Yew logs',1,2),item(385,'Shark',1,3),item(1275,'Rune pickaxe',1,4),...Array.from({length:10},(_,i)=>item(9000+i,'Fixture item '+i,1,5+i))]:Array.from({length:8},(_,i)=>changedSlot&&i===6?item(385,'Shark',1,i):item(1515,'Yew logs',1,i))):[]},
  equipment:{...live,items:[item(1265,'Bronze pickaxe',1,3),item(1061,'Leather boots',1,10)]},
- bank:{bank:{at:new Date().toISOString(),items:testingTransfers?bank.map(x=>x.id===385&&[3,4,5].includes(names.indexOf(bot))?{...x,count:[1,2,0][names.indexOf(bot)-3]}:x):bank}},'fleet-data':[],updates:{bots:[]},quests:{scores:{},journals:{}},'map-bookmarks':{bookmarks:[]}};
+ bank:{bank:{at:new Date().toISOString(),items:testingTransfers?bank.map(x=>x.id===385&&[3,4,5].includes(names.indexOf(bot))?{...x,count:[1,2,0][names.indexOf(bot)-3]}:x):bankChanged?bank.map(x=>x.id===563?{...x,count:199}:x):bank}},'fleet-data':[],updates:{bots:[]},quests:{scores:{},journals:{}},'map-bookmarks':{bookmarks:[]}};
  return Response.json(query.has('session')?{signedIn:true,configured:true}:data[view]??{});
 };
 `;
@@ -80,9 +80,25 @@ const checks = String.raw`
  const slot=i=>act('slot:'+i);
  const item=async kind=>{act('item:'+kind);await opened();check(document.querySelectorAll('dialog[open]').length===1,'One dialog layer')};
  const stage=async()=>{click('stage-review');await tick();check(!host.open,'Return to roster after staging')};
- const send=async()=>{click('run');await until(()=>host.open&&!modal().open&&el('#app').innerText.includes('Command receipts'),'Receipt');await close()};
+ const send=async()=>{click('run');await until(()=>host.open&&!modal().open&&el('#app').innerText.includes('Command receipts'),'Receipt');await close();if(desk.querySelector('.tabs [aria-pressed=true]')?.dataset.act.match(/^tab:[123]$/))await until(()=>desk.querySelector('#items'),'Readings after send')};
  const stock=async()=>{back();act('quick:stock');await app()};
+ const rb=key=>desk.querySelector('[data-act="'+key+'"]');
+ const dragEvent=(node,type,data)=>node.dispatchEvent(new DragEvent(type,{bubbles:true,cancelable:true,composed:true,dataTransfer:data}));
+ const dragStart=i=>{const source=rb('slot:'+i),data=new DataTransfer();check(source?.draggable,'Occupied draggable slot');dragEvent(source,'dragstart',data);return {source,data}};
+ const dragOver=(d,i)=>!dragEvent(rb('tab:'+i),'dragover',d.data);
+ const dragDrop=(d,i)=>{dragEvent(rb('tab:'+i),'drop',d.data);dragEvent(d.source,'dragend',d.data)};
+ const dragTo=async(i,t)=>{const d=dragStart(i);check(dragOver(d,t)&&rb('tab:'+t).classList.contains('drop-hover'),'Valid highlighted drop target');dragDrop(d,t);await opened()};
+ const noWrites=(n,label)=>check(orders.length===n&&!host.open,label);
+
  await until(()=>desk.querySelector('.row'),'Rows');
+ // A fresh isolated page for the actual mouse-gesture test avoids receipt/queue
+ // refreshes from the longer scripted test suite.
+ if(new URLSearchParams(location.search).has('native')){
+  await account(0);await tab(1);
+  await until(()=>rb('slot:0')?.draggable,'Native drag source');
+  smoke.dataset.smoke='passed';document.title='PASS · Native drag fixture';return;
+ }
+
  check(!desk.querySelector('#app').innerText.includes('.action-menu{'),'No rendered CSS source');
  check(!desk.querySelector('nav [data-act="quick:items"]')&&!desk.querySelector('nav [data-act="quick:trade"]'),'No duplicate workspace');
  await stock();
@@ -110,6 +126,56 @@ const checks = String.raw`
  slot(6);await item('drop');click('close');await tick();check(!instant.length&&!host.open,'Cancelled immediate drop');
  await item('drop');click('execute');await until(()=>modal().textContent.includes('Inventory updated'),'Drop response');await close();
  check(instant.length===1&&instant[0].slot===6&&instant[0].id===1515&&instant[0].count===1,'Exact immediate slot');
+ // Every drag direction uses the existing reviewed command, not an immediate inventory write.
+ const beforeDrag=orders.length;
+ let d=dragStart(0);
+ check(rb('tab:2').classList.contains('drop-target')&&!rb('tab:3').classList.contains('drop-target'),'Only valid item destinations highlighted');
+ check(!dragOver(d,1)&&!dragOver(d,3),'Same tab and nonwearable destination rejected');
+ dragDrop(d,3);await tick();noWrites(beforeDrag,'Invalid drop did not open a review or send');
+ check(!desk.querySelector('.drop-target,.drag-source'),'Cancelled drag clears highlights');
+ const foreign=new DataTransfer();foreign.setData('application/x-fleet-desk-item','fleet-item');
+ dragEvent(rb('tab:2'),'drop',foreign);await tick();noWrites(beforeDrag,'External data is not an active drag');
+ await dragTo(0,2);check(modal().textContent.includes('1 × Yew logs')&&orders.length===beforeDrag,'Drag one slot, not all identical items');await send();
+ check(orders.at(-1).body.action==='deposit'&&orders.at(-1).body.items[0].quantity===1,'Single drag payload');
+ act('pack-select');slot(0);slot(2);slot(6);
+ check(desk.querySelectorAll('.bagitem[aria-pressed=true]').length===3&&rb('slot:10').disabled&&desk.querySelector('#readout').textContent.includes('3 selected slots'),'Independent occupied slot selection');
+ check(!rb('item:drop')&&!rb('item:eat'),'No destructive multi-selection action');
+ d=dragStart(2);check(!dragOver(d,3)&&dragOver(d,2),'Selected group only targets Bank');dragDrop(d,2);await opened();
+ check(modal().textContent.includes('3 × Yew logs'),'Dragged group aggregates duplicate IDs');await send();
+ check(orders.at(-1).body.items.length===1&&orders.at(-1).body.items[0].quantity===3,'Exact group drag payload');
+ await item('deposit-others');check(modal().textContent.includes('5 × Yew logs'),'Deposit complement excludes selected slots');await send();
+ check(orders.at(-1).body.items[0].quantity===5,'Complement payload');
+ const beforeStale=orders.length;
+ d=dragStart(0);changedSlot=true;check(dragOver(d,2),'Group target accepted');dragDrop(d,2);await opened();check(modal().textContent.includes('slot changed')&&!el('[data-a="run"]'),'Fresh read rejects stale group');await close();
+ await until(()=>rb('item:deposit-selected')?.disabled&&desk.querySelector('#readout')?.textContent.includes('Selected slots changed'),'Stale group reading');check(rb('item:deposit-selected').disabled&&desk.querySelector('#readout').textContent.includes('Selected slots changed'),'Stale group visibly disabled');
+ act('pack-clear');slot(6);changedSlot=false;await item('deposit-others');
+ check(modal().textContent.includes('slot changed')&&!el('[data-a="run"]'),'Complement validates protected slots too');await close();
+ noWrites(beforeStale,'Neither stale selection nor stale complement sent');
+ act('pack-clear');slot(0);slot(2);act('pack-select');
+ // Modifier clicks and account isolation.
+ rb('slot:0').dispatchEvent(new MouseEvent('click',{bubbles:true,ctrlKey:true}));rb('slot:2').dispatchEvent(new MouseEvent('click',{bubbles:true,shiftKey:true}));
+ check(desk.querySelectorAll('.bagitem[aria-pressed=true]').length===3,'Ctrl and Shift range selection');
+ d=dragStart(0);await account(1);dragDrop(d,2);await tick();noWrites(beforeStale,'Drag cannot retarget another bot');
+ await account(0);check(!rb('item:deposit-selected'),'Selection cleared when changing account');
+ // Fresh bank quantity, bank-to-gear, gear-to-bank and gear-to-backpack.
+ await tab(2);slot(0);act('quantity:5');await dragTo(0,1);check(modal().textContent.includes('5 × Law rune'),'Bank drag uses selected quantity');await send();
+ check(orders.at(-1).body.action==='withdraw'&&orders.at(-1).body.items[0].quantity===5,'Bank drag payload');
+ d=dragStart(0);bankChanged=true;check(dragOver(d,1),'Bank target accepted');dragDrop(d,1);await opened();check(modal().textContent.includes('Bank stock changed')&&!el('[data-a="run"]'),'Reject changed bank drag');await close();bankChanged=false;
+ slot(2);await dragTo(2,3);check(modal().textContent.includes('Withdraw & equip')&&modal().textContent.includes('Bronze pickaxe'),'Bank to gear replacement review');await send();
+ check(orders.at(-1).body.steps.map(s=>s.action).join()==='withdraw,equip','Bank to gear payload');
+ await tab(3);await dragTo(9,1);await send();check(orders.at(-1).body.action==='unequip','Gear to backpack payload');
+ await dragTo(9,2);check(modal().textContent.includes('Unequip & bank 1 × Leather boots'),'Gear to bank review labels both actions');await send();check(orders.at(-1).body.steps.map(s=>s.action).join()==='unequip,deposit','Gear to bank payload');
+ // More distinct selections than the sequence step limit, including an actual stack.
+ expandedPack=true;await dragTo(9,1);await close();await tab(1);await dragTo(4,3);
+ check(modal().textContent.includes('Equip 1 × Rune pickaxe'),'Pack to gear');await send();check(orders.at(-1).body.action==='equip','Pack to gear payload');
+ act('pack-select');slot(0);slot(2);slot(3);await item('deposit-selected');
+ check(modal().textContent.includes('9 × Law rune')&&modal().textContent.includes('1 × Yew logs')&&modal().textContent.includes('1 × Shark'),'Mixed selection stack and distinct item quantities');await send();
+ check(orders.at(-1).body.items.map(x=>x.item+':'+x.quantity).join(',')==='563:9,1515:1,385:1','One grouped deposit');
+ act('pack-all');check(desk.querySelectorAll('.bagitem[aria-pressed=true]').length===15&&rb('item:deposit-others').disabled,'Select all actual slots');
+ await item('deposit-selected');check(!el('[data-a="run"]').disabled,'Large selection stays within command step limit');await send();
+ check(orders.at(-1).body.action==='deposit'&&orders.at(-1).body.items.length===14,'Large selection in one deposit step');
+ act('pack-select');expandedPack=false;await tab(3);await dragTo(9,1);await close();
+
  await tab(2);slot(3);act('quantity:50');await item('Withdraw');
  check(el('[data-a="run"]').disabled,'Capacity guard');click('close');await tick();
  slot(3);act('quantity:50');desk.querySelector('#item-noted').click();desk.querySelector('#item-defer').click();

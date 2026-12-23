@@ -4,6 +4,7 @@ import { groupParticipants, transferDraft, transferSteps, transferView } from '.
 import { immediateCollectionOrder, itemOrders } from './dashboard-item-orders';
 import { fleetActionIcon } from './dashboard-fleet-icons';
 import { itemStyle } from './dashboard-item-style';
+import { equipmentDisplaySlots } from './dashboard-roster-panes';
 
 const slots = {
     hat: 'Head',
@@ -954,9 +955,24 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             if(!actions.length)return reject('No live backpack items are available.');
             return review({title:'deposit backpack · '+esc(f.name),actions});
         }
+        if(kind==='deposit-selected'||kind==='deposit-others'){
+            const selected=context.slots,protectedSlots=context.protectedSlots??[];
+            if(!f.live||!Array.isArray(selected)||!selected.length||!Array.isArray(protectedSlots))
+                return reject('No live selected backpack items are available.');
+            const seen=new Set(),totals=new Map();
+            for(const row of [...selected,...protectedSlots]){
+                if(!Number.isInteger(row.slot)||row.slot<0||row.slot>=28||seen.has(row.slot)||
+                    f.entries[row.slot]?.id!==row.id||f.entries[row.slot]?.count!==row.count)
+                    return reject('A selected backpack slot changed. Select the items again.');
+                seen.add(row.slot);
+            }
+            for(const {id,count} of selected)totals.set(id,(totals.get(id)||0)+count);
+            const actions=[...totals].map(([id,n])=>action('Deposit',id,n,'pack'));
+            return review({title:(kind==='deposit-others'?'deposit other backpack items':'deposit selected backpack items')+' · '+esc(f.name),actions});
+        }
         if(source==='pack'&&(f.entries[slot]?.id!==k||f.entries[slot]?.count!==count))return reject('That backpack slot changed. Select the item again.');
-        if(source==='gear'&&(amt(f,k,source)!==count||!f.equipped))return reject('Equipment changed. Select the item again.');
-        if(source==='bank'&&(!f.known||!amt(f,k,source)))return reject('Bank stock changed. Select the item again.');
+        if(source==='gear'&&(amt(f,k,source)!==count||!f.equipped||f.gear[slotNumbers[equipmentDisplaySlots[slot]]]!==k))return reject('Equipment changed. Select the item again.');
+        if(source==='bank'&&(!f.known||!amt(f,k,source)||context.dragged&&amt(f,k,source)!==count))return reject('Bank stock changed. Select the item again.');
         src=source;id=k;selectedSlot=slot;qty=quantity;
         if(kind==='eat'||kind==='drop'){
             const entry=f.entries[slot];
@@ -971,6 +987,8 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         }
         let n=quantity;
         if(kind==='Equip'){
+            if(context.dragged&&source==='pack'&&stack(k)&&amt(f,k,source)!==count)
+                return reject('The carried equipment stack changed. Select the item again.');
             n=stack(k)?(source==='pack'?amt(f,k,source):quantity):1;
         }
         if(source==='gear')n=count;
@@ -978,7 +996,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         if((kind==='Deposit'||kind==='Withdraw')&&source!=='gear'&&(defer||noted&&kind==='Withdraw')){
             a=custom({action:kind.toLowerCase(),items:[{item:String(k),label:items[k]?.name,quantity:n,noted:kind==='Withdraw'&&!!noted}],...(defer&&{queueAtBank:true})},bot);
         }
-        return review({title:esc(kind==='Equip'&&source==='bank'?'withdraw & equip':kind.toLowerCase())+' · '+esc(f.name),actions:[a]});
+        return review({title:esc(kind==='Equip'&&source==='bank'?'withdraw & equip':kind==='Deposit'&&source==='gear'?'unequip & bank':kind.toLowerCase())+' · '+esc(f.name),actions:[a]});
     }
     function editCustom(row,index,scope){
         const step=structuredClone(row.step);
@@ -1025,7 +1043,9 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                     : 'Transfer'
                 : a.kind === 'Equip' && a.source === 'bank'
                   ? 'Withdraw & equip'
-                  : a.kind;
+                  : a.kind === 'Deposit' && a.source === 'gear'
+                    ? 'Unequip & bank'
+                    : a.kind;
         return label + (a.k != null ? ' ' + fmt(a.n) + ' × ' + N(a.k) : '') + (a.to?.length > 1 ? ' each' : '');
     }
     function who(a) {

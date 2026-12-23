@@ -1,5 +1,6 @@
 import { esc, fmt, btn, ui, meter, pressed } from './dashboard-roster-ui';
 const slots=[['Head',78,4,0],['Cape',37,43,1],['Neck',78,43,2],['Ammo',119,43,10],['Main hand',22,82,3],['Body',78,82,5],['Offhand',134,82,6],['Legs',78,122,7],['Hands',22,162,8],['Feet',78,162,9],['Ring',134,162,4]];
+export const equipmentDisplaySlots=[0,1,2,13,3,4,5,7,9,10,12];
 const skillNames=['Attack','Hitpoints','Mining','Strength','Agility','Smithing','Defence','Herblore','Fishing','Ranged','Thieving','Cooking','Prayer','Crafting','Firemaking','Magic','Fletching','Woodcutting','Runecraft','Slayer'];
 const skillArt=[0,6,12,1,7,13,2,8,14,3,9,15,4,10,16,5,11,17,18,19];
 const levels=[0,0];let sum=0;
@@ -20,7 +21,10 @@ function markItem(row){return row?thing(row[0])+amount(row[2]):''}
 export function titleFor(s){return `aria-label="${esc(s)}" title="${esc(s)}"`}
 function slotInfo(a,idx,i,row,position){
  const label=(position?position+' · ':'')+(row?row[1]+(row[2]>1?' × '+fmt(row[2]):''):'Empty');
- return pressed(a.detail[idx]===i)+' '+titleFor(label)
+ const selecting=idx===1&&a.packSelection;
+ const chosen=selecting?!!row&&a.packSelection.has(i):a.detail[idx]===i;
+ const draggable=!!row&&a.managed&&(!selecting||chosen);
+ return pressed(chosen)+' '+titleFor(label)+(draggable?' draggable="true"':'')+(selecting&&!row?' disabled':'')
 }
 function gear(a){
  const links=[[78,39,2],[78,68,2],[78,105,2],[78,146,2],[22,118,2],[22,154,2],[134,118,2],[134,154,2],[48,81,3],[107,81,3],[58,42,3],[112,41,3]];
@@ -30,7 +34,7 @@ function gear(a){
  `<span class="gearicon">${a.wear[i]?markItem(a.wear[i]):sprite('worn',k,4,3)}</span>`,'socket',pos(x,y)+' '+slotInfo(a,3,i,a.wear[i],s))).join('')}</div>`
 }
 function backpack(a){
- return `<div class="baggrid rpg">${Array.from({length:28},(_,i)=>btn('slot:'+i,markItem(a.bag[i]),'bagitem',`style="left:${(14+42*(i%4))*100/190}%;top:${(6+36*Math.floor(i/4))*100/261}%" `+slotInfo(a,1,i,a.bag[i],'Slot '+(i+1)))).join('')}</div>`
+ return `<div class="baggrid rpg"${a.packSelection?' data-selecting':''}>${Array.from({length:28},(_,i)=>btn('slot:'+i,markItem(a.bag[i]),'bagitem',`style="left:${(14+42*(i%4))*100/190}%;top:${(6+36*Math.floor(i/4))*100/261}%" `+slotInfo(a,1,i,a.bag[i],'Slot '+(i+1)))).join('')}</div>`
 }
 function skillGrid(a){
  const lv=a.base;
@@ -75,9 +79,10 @@ export function panel(a,actions=''){
  const title=['','Backpack','Bank','Worn equipment','Skills'][t];
  const hint=['',a.bag.filter(Boolean).length+' / 28 slots',a.bank.length+' items',a.wear.filter(Boolean).length+' / 11 slots','Base levels'][t];
  const toolbar=t===2?`<div class="banktools"><label class="search">${ui('search')}<input type="search" id="find" value="${esc(a.find)}" placeholder="Search bank" aria-label="Search bank"></label>${btn('sortbank',ui('sort',14)+(a.byName?'A–Z':'Slot order'),'layout',pressed(a.byName))}</div>`:'';
- return `<div class="cap"><h3>${title}</h3><small>${hint}</small></div>${toolbar}
+ return `<div class="cap"><h3>${title}</h3><div class="pack-tools"><small>${hint}</small>${t===1&&a.managed?btn('pack-select',a.packSelection?'Done':'Select items','select-items',pressed(!!a.packSelection)):''}</div></div>${toolbar}
+ ${t>=1&&t<=3&&a.managed&&!(t===1&&a.packSelection)?'<small class="drag-hint">Drag an item to a highlighted tab to move it.</small>':''}
  <div class="gamepane p${t}"><div id="items">${[null,backpack,bankCells,gear,skillGrid][t](a)}</div>
- <div id="readout" aria-live="polite">${readout(a)}${actions}</div>${t===3?'<details class="bonuses"><summary>Equipment bonuses</summary><div id="statsbonus">'+bonuses(a)+'</div></details>':''}</div>`;
+ <div id="readout" aria-live="polite">${t===1&&a.packSelection?'':readout(a)}${actions}</div>${t===3?'<details class="bonuses"><summary>Equipment bonuses</summary><div id="statsbonus">'+bonuses(a)+'</div></details>':''}</div>`;
 }
 export function bonuses(a){
  if(a.wear.some(it=>it&&!bonusData[it[0]]))return '<small>Bonuses unavailable for one or more equipped items.</small>';
@@ -102,7 +107,7 @@ export function bindReadings(a, reading, snapshot) {
     if (a.ready[1]) for (const it of pack.items) if (it.slot >= 0 && it.slot < 28) a.bag[it.slot] = row(it);
     a.bank = a.ready[2] ? bank.bank.items.map(row) : [];
     const worn = new Map(a.ready[3] ? gear.items.map(it => [it.slot,row(it)]) : []);
-    a.wear = [0,1,2,13,3,4,5,7,9,10,12].map(slot => worn.get(slot));
+    a.wear = equipmentDisplaySlots.map(slot => worn.get(slot));
     a.skillXP = skillNames.map(name => snapshot?.experience?.[name]);
     a.base = skillNames.map((name,i) => snapshot?.levels?.[name] ?? (a.skillXP[i] == null ? null : levelAt(a.skillXP[i])));
     a.observed = [null,pack?.at,bank?.bank?.at,gear?.at,snapshot?.at];
