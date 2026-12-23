@@ -1354,3 +1354,5 @@ body.roster-visible dialog[open]{visibility:visible}
 #item-desk.item-compact,#item-desk.item-review{width:min(740px,95vw)}
 #item-desk::backdrop{background:#050909ad}
 @media(max-width:700px){#item-desk{max-width:96vw;max-height:94dvh}}
+
+.monitor-aws{margin-bottom:12px}.monitor-aws .monitor-summary{padding:0 12px}.monitor-aws .monitor-rollup{padding:0 12px;color:var(--gold)}.monitor-aws-frame{height:160px;margin:0 12px;border:1px solid var(--line);border-radius:7px;background:#1a1815}.monitor-aws-frame canvas{display:block;width:100%;height:100%}.monitor-aws-key{display:inline-flex;align-items:center;gap:6px}.monitor-aws-key i{width:9px;height:9px;background:#e1b56b;border-radius:50%}.monitor-aws-key.local i{background:#91badd}.monitor-aws details{margin:0 12px 12px}.monitor-aws details summary{cursor:pointer}.monitor-aws #monitor-aws-status{color:var(--muted);font-size:12px}

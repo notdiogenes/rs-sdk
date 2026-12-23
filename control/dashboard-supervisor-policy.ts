@@ -3,6 +3,7 @@ import { dashboardQuestPoints } from './dashboard-quests';
 import { handleWorkerRequest, type DashboardWorkerApiRuntime } from './dashboard-worker-api';
 import { deferredDeposits } from './dashboard-deferred-deposits';
 import { readMonitorFilesystem } from './dashboard-monitor';
+import { awsMetricsStore } from './dashboard-aws-metrics';
 import { taskSnapshotCache } from './dashboard-revisions';
 import { decodeResponse, encodeRequest, fleetRuntimeProtocol, type RuntimeCall } from './dashboard-runtime-transport';
 
@@ -11,6 +12,7 @@ export const runtimeProtocol = fleetRuntimeProtocol;
 
 export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNullable<DashboardWorkerApiRuntime['updateSource']>, stateDir?: string) {
     const deposits = stateDir ? deferredDeposits(stateDir, call) : undefined;
+    const aws = stateDir ? awsMetricsStore(stateDir) : undefined;
     const runtime = {
         browsers: {
             request: (bot, session, body) => call('browserControl', bot, session, body),
@@ -178,5 +180,25 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
             decodeResponse(await call('botActivity', await encodeRequest(request), bot, session)),
     } satisfies DashboardWorkerApiRuntime;
 
-    return Object.assign((request: Request) => handleWorkerRequest(request, runtime), { poll: deposits?.poll });
+    async function poll() {
+        // AWS polling is independent of the UI and does not block command queues.
+        void aws?.poll(() => call('monitor', 300, false));
+        await deposits?.poll();
+    }
+    async function handle(request: Request) {
+        const url = new URL(request.url);
+        if (url.pathname === '/bots/activity' && url.searchParams.get('view') === 'aws-metrics') {
+            const headers = { 'Cache-Control': 'no-store' };
+            if (request.method !== 'GET') return new Response(null, { status: 405, headers });
+            const session = await runtime.sessions.authenticate(request).catch(() => undefined);
+            if (!session) return Response.json({ error: 'Sign in to view AWS metrics.' }, { status: 401, headers });
+            const hours = Number(url.searchParams.get('hours') ?? 6);
+            if (![1, 6, 24, 168, 2160].includes(hours))
+                return Response.json({ error: 'Unsupported AWS history window.' }, { status: 400, headers });
+            try { return Response.json(aws?.report(hours) ?? { status: 'not-configured', rows: [] }, { headers }); }
+            catch { return Response.json({ status: 'unavailable', rows: [] }, { headers, status: 503 }); }
+        }
+        return handleWorkerRequest(request, runtime);
+    }
+    return Object.assign(handle, { poll });
 }

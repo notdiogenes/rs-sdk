@@ -864,6 +864,48 @@ the bot's `relaunches` result, selected `groupId`, running client's
 without a timing option for the next task launch. To pause and
 take only this account offline, POST `{"action":"offline"}`.
 
+### AWS Lightsail resource history
+
+Monitor's **AWS Lightsail** panel uses the native Lightsail
+`GetInstanceMetricData` readings for `rs-sdk-lite` in `us-east-1`.
+CPU percentages are the provider's five-minute average of allocated compute
+capacity. Burst capacity is the AWS remaining percentage. The supervisor polls
+in the background, backfills the preceding 24 hours on first connection and
+rechecks recent intervals for delayed data. A small SQLite database in the
+private Fleet Desk state directory retains up to 90 days of AWS and local
+five-minute records across service restarts. The existing live half-second
+process monitor is unchanged.
+
+For direct AWS access, create an IAM identity permitting just
+`lightsail:GetInstanceMetricData` in `us-east-1` from the Fleet Desk host's
+public egress IPs. This action does not support per-instance resource ARNs.
+The collector itself uses only the fixed instance above. If the host's
+addresses change, adjust the policy accordingly. As the Fleet Desk service user,
+run from the synced repository:
+
+```bash
+bash control/configure-lightsail-metrics.sh
+```
+
+Enter the dedicated access key and secret at the hidden prompts. The script
+writes the owner-only credential file outside the repo; no service restart
+is needed. Do not put credentials into Git, URLs, or command-line arguments.
+The supervisor validates permissions on the credential file and never returns
+the contents or raw AWS errors in the Monitor API. Check
+`GET /bots/activity?view=aws-metrics&hours=6` with a signed-in session.
+Supported hour ranges are 1, 6, 24, 168 and 2160 (90 days).
+
+The local interval is taken from the worker's raw summary only when both
+boundaries are within five seconds of the UTC five-minute AWS interval and
+at least 95% of the expected samples are present. Fleet CPU is normalized to
+the whole host and requires adequate valid measured time. Memory is local:
+fleet RSS mean and host available memory at interval close. Missing and
+unaligned readings remain absent. A difference of at least 10 percentage points
+for three consecutive paired intervals is a diagnostic flag, not a capacity
+limit or an automatic change to bot activity. AWS points more than 15 minutes
+old are flagged stale. For benchmarking, use AWS CPU as the provider reference
+and retain the local measurements for attribution.
+
 ### VPS resource monitor
 
 Open **Monitor** beside **New bot** to see CPU, resident memory, VPS PIDs,

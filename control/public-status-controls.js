@@ -3709,6 +3709,101 @@ import { createLocationResolver } from '../sdk/location-resolver';
         monitorHover.style.left = `${Math.max(0, Math.min(chart.width - monitorHover.offsetWidth, point + 8))}px`;
     }
 
+    let awsMonitorData, awsMonitorRequest, awsMonitorTimer;
+    const awsRange = monitorField('aws-window');
+    function drawAwsMonitor() {
+        const canvas = monitorField('aws-chart');
+        if (!canvas || !monitorDialog.open) return;
+        const rows = awsMonitorData?.rows ?? [];
+        const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+        if (!w || !h) return;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        const left = 39, right = w - 10, top = 10, bottom = h - 23;
+        const period = 300000, end = Math.floor(Date.now() / period) * period;
+        const start = end - Number(awsRange.value) * 3600000;
+        const x = at => left + (right - left) * (at + period / 2 - start) / (end - start);
+        const y = value => bottom - (bottom - top) * value / 100;
+        ctx.font = '11px sans-serif';
+        ctx.fillStyle = '#b7a996';
+        ctx.strokeStyle = '#3f392f';
+        ctx.textAlign = 'right';
+        for (const n of [0, 25, 50, 75, 100]) {
+            ctx.beginPath(); ctx.moveTo(left,y(n)); ctx.lineTo(right,y(n));ctx.stroke();
+            ctx.fillText(n + '%',left - 4,y(n)+3);
+        }
+        ctx.textAlign = 'left'; ctx.fillText(labelTime(start),left,bottom+15);
+        ctx.textAlign = 'right'; ctx.fillText(labelTime(end),right,bottom+15);
+        for (const [key,color] of [['cpu','#e1b56b'],['hostCpu','#91badd']]) {
+            ctx.strokeStyle = ctx.fillStyle = color;
+            ctx.lineWidth = key === 'cpu' ? 2 : 1.4;
+            ctx.beginPath();
+            let previous;
+            for (const row of rows) {
+                if (row.at < start || row.at >= end || !Number.isFinite(row[key])) { previous = undefined; continue; }
+                if (previous != null && row.at - previous === period) ctx.lineTo(x(row.at),y(row[key]));
+                else ctx.moveTo(x(row.at),y(row[key]));
+                previous = row.at;
+            }
+            ctx.stroke();
+            for (const row of rows) if (row.at >= start && row.at < end && Number.isFinite(row[key])) {
+                ctx.fillRect(x(row.at)-1,y(row[key])-1,2,2);
+            }
+        }
+    }
+    function renderAwsMonitor() {
+        if (!awsRange) return;
+        const data = awsMonitorData, latest = data?.latest;
+        const status = {'waiting':'Waiting for AWS metrics','not-configured':'AWS credentials required',
+            'ok':data?.stale ? 'AWS readings delayed' : 'Connected','partial':'One AWS metric unavailable',
+            'access-denied':'AWS access denied','unavailable':'AWS metrics unavailable'};
+        setText(monitorField('aws-status'), status[data?.status ?? 'waiting'] ?? 'AWS metrics unavailable');
+        setText(monitorField('aws-cpu'), monitorCpu(latest?.cpu));
+        setText(monitorField('aws-at'), latest ? labelTime(latest.at) + ' · 5 min' : '—');
+        setText(monitorField('aws-mean'), monitorCpu(data?.mean));
+        setText(monitorField('aws-coverage'), data ? data.count + '/' + Number(awsRange.value) * 12 + ' periods · peak avg ' + monitorCpu(data.max) : '—');
+        setText(monitorField('aws-burst'), monitorCpu(latest?.burst));
+        setText(monitorField('aws-local'), monitorCpu(latest?.hostCpu));
+        setText(monitorField('aws-difference'), Number.isFinite(latest?.hostCpu) && Number.isFinite(latest?.cpu)
+            ? Math.abs(latest.hostCpu - latest.cpu).toFixed(1) + ' percentage-point difference' : '—');
+        const warning = monitorField('aws-guardrail');
+        const notices = [];
+        if (data?.status === 'ok' && data.stale) notices.push('No complete AWS reading in the last 15 minutes.');
+        if (data?.discrepancy) notices.push('AWS and Linux differ by at least 10 percentage points for 3 aligned periods.');
+        setText(warning, notices.join(' ')); warning.hidden = !notices.length;
+        const rows = (data?.rows ?? []).slice(-12).reverse().map(row => '<tr>' +
+            [labelTime(row.at),monitorCpu(row.cpu),monitorCpu(row.hostCpu),monitorCpu(row.fleetCpu),
+                monitorCpu(row.burst),monitorRss(row.fleetRss),monitorRss(row.hostAvailable)].map(v => '<td>' + escape(v) + '</td>').join('') + '</tr>').join('');
+        const target = monitorField('aws-readings');
+        if (target.dataset.rendered !== rows) { target.innerHTML = rows; target.dataset.rendered = rows; }
+        drawAwsMonitor();
+    }
+    async function loadAwsMonitor() {
+        if (!awsRange || !monitorDialog.open) return;
+        clearTimeout(awsMonitorTimer);
+        awsMonitorRequest?.abort();
+        const controller = new AbortController();
+        awsMonitorRequest = controller;
+        try {
+            const result = await request('/bots/activity?view=aws-metrics&hours=' + awsRange.value, undefined, controller.signal);
+            if (awsMonitorRequest !== controller || !monitorDialog.open) return;
+            if (!Array.isArray(result.rows)) throw new Error('Invalid AWS report');
+            awsMonitorData = result;
+        } catch {
+            if (awsMonitorRequest !== controller || controller.signal.aborted || !monitorDialog.open) return;
+            awsMonitorData = {...awsMonitorData, status:'unavailable'};
+        } finally {
+            if (awsMonitorRequest === controller && monitorDialog.open) {
+                renderAwsMonitor();
+                awsMonitorRequest = undefined;
+                awsMonitorTimer = setTimeout(loadAwsMonitor, 30000);
+            }
+        }
+    }
+    awsRange?.addEventListener('change', () => { awsMonitorData = undefined; renderAwsMonitor(); void loadAwsMonitor(); });
+    window.addEventListener('resize', drawAwsMonitor);
     async function loadMonitor() {
         clearTimeout(monitorTimer);
         monitorRequest?.abort();
@@ -3754,11 +3849,17 @@ import { createLocationResolver } from '../sdk/location-resolver';
         monitorDialog.showModal();
         renderMonitor();
         void loadMonitor();
+        renderAwsMonitor();
+        void loadAwsMonitor();
     });
     monitorField('close').addEventListener('click', () => monitorDialog.close());
     monitorDialog.addEventListener('close', () => {
         clearTimeout(monitorTimer);
         clearTimeout(monitorCopyTimer);
+        clearTimeout(awsMonitorTimer);
+        awsMonitorRequest?.abort();
+        awsMonitorRequest = undefined;
+        awsMonitorData = undefined;
         peakRequest?.abort();
         if (peaks) {
             peaks.open = false;

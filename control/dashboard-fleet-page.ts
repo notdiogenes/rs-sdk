@@ -446,6 +446,22 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     </dl>
     <button type="button" id="monitor-close" autofocus>Close</button>
   </div>
+  <section class="monitor-panel monitor-aws" aria-labelledby="monitor-aws-title">
+    <div class="monitor-panel-header"><h3 id="monitor-aws-title">AWS Lightsail</h3><span id="monitor-aws-status" role="status">Waiting for AWS metrics</span>
+      <select id="monitor-aws-window" aria-label="AWS history range"><option value="1">1h</option><option value="6" selected>6h</option><option value="24">24h</option><option value="168">7d</option></select></div>
+    <div class="monitor-summary">
+      <article class="metric"><span>AWS CPU · 5m average</span><strong id="monitor-aws-cpu">—</strong><small id="monitor-aws-at">—</small></article>
+      <article class="metric"><span>Selected range CPU</span><strong id="monitor-aws-mean">—</strong><small id="monitor-aws-coverage">—</small></article>
+      <article class="metric"><span>CPU burst capacity</span><strong id="monitor-aws-burst">—</strong></article>
+      <article class="metric"><span>Linux host CPU · aligned</span><strong id="monitor-aws-local">—</strong><small id="monitor-aws-difference">—</small></article>
+    </div>
+    <p id="monitor-aws-guardrail" class="monitor-rollup" role="status" hidden></p>
+    <div class="monitor-aws-frame"><canvas id="monitor-aws-chart" role="img" aria-label="AWS and Linux five-minute CPU usage"></canvas></div>
+    <div class="monitor-chart-footer"><span class="monitor-aws-key"><i></i>AWS CPU</span><span class="monitor-aws-key local"><i></i>Linux host CPU</span></div>
+    <details><summary>Recent readings</summary><div class="monitor-table"><table aria-label="Five-minute AWS and local resource history">
+      <thead><tr><th>Period start</th><th>AWS CPU</th><th>Linux CPU</th><th>Fleet CPU</th><th>Burst</th><th>Fleet RSS mean</th><th>Available MEM</th></tr></thead>
+      <tbody id="monitor-aws-readings"></tbody></table></div></details>
+  </section>
   <section class="monitor-summary" aria-label="Resource totals">
     <article class="metric monitor-bots"><span>Bot processes</span><strong id="monitor-bot-rss">—</strong><small id="monitor-bot-detail">Lite clients and SDK tasks</small></article>
     <article class="metric monitor-shared"><span>Shared pathfinder</span><strong id="monitor-shared-rss">—</strong><small id="monitor-shared-detail">—</small></article>
