@@ -955,6 +955,31 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             if(!actions.length)return reject('No live backpack items are available.');
             return review({title:'deposit backpack · '+esc(f.name),actions});
         }
+        if(kind==='withdraw-selected'){
+            // The roster already showed the review. Validate its exact snapshot
+            // against this forced read before handing it to the shared tray.
+            if(!f.known||(!defer&&!f.live))return reject('Refresh bank and backpack readings.');
+            if(!Array.isArray(context.rows)||!context.rows.length||context.rows.length>28)
+                return reject('Select between 1 and 28 bank items.');
+            const seen=new Set(), lines=[];
+            for(const row of context.rows){
+                const {id,count,quantity,noted}=row;
+                if(!Number.isSafeInteger(id)||seen.has(id)||!count||amt(f,id,'bank')!==count)
+                    return reject('Bank stock changed. Remove and reselect changed items.');
+                if(!Number.isSafeInteger(quantity)||quantity<1||quantity>Math.min(count,2147483646))
+                    return reject('Choose a valid quantity for each item.');
+                if(noted&&!caps.catalog?.notes?.[id])return reject('An item can no longer be noted.');
+                seen.add(id);
+                lines.push({item:String(id),label:items[id].name,quantity,noted:!!noted});
+            }
+            const step={action:'withdraw',items:lines,...(defer&&{queueAtBank:true})};
+            standalone={title:'withdrawal · '+esc(f.name),actions:[custom(step,bot)],accepted:context.accepted};
+            const check=simulate(standalone.actions);
+            if(check.blocked)return reject(check.rows.find(row=>row.error).text);
+            if(context.stage)return stageReview();
+            app.innerHTML='<header role="status">Sending withdrawal…</header>';
+            return complete();
+        }
         if(kind==='deposit-selected'||kind==='deposit-others'){
             const selected=context.slots,protectedSlots=context.protectedSlots??[];
             if(!f.live||!Array.isArray(selected)||!selected.length||!Array.isArray(protectedSlots))
@@ -1316,6 +1341,20 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                 : '<p>Your tray is empty. Select an item or action on the roster to add it here.</p>' + B('close', 'Return to roster', 'main'),
         );
     }
+    function stageReview() {
+        const combined = q.concat(standalone.actions);
+        try {
+            itemOrders(combined, names, caps.maxCommandSteps);
+            const check = simulate(combined);
+            if (check.blocked) throw Error(check.rows.find(row => row.error).text);
+        } catch (error) {
+            return dialog('Cannot combine actions', '<p>' + esc(error.message) + '</p>' + B('remaining', 'Back to review'));
+        }
+        finishDraft(standalone.draft);
+        stage(standalone.actions);
+        standalone.accepted?.();
+        host.close();
+    }
     async function complete(immediate = false) {
         const scope = standalone, actions = scope?.actions ?? q;
         if (sending || !actions.length) return;
@@ -1336,6 +1375,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                 const remaining = actions.filter((a) => names[a.b] !== name);
                 actions.splice(0, actions.length, ...remaining);
                 finishDraft(scope?.draft);
+                scope?.accepted?.();
                 const time = new Date().toLocaleTimeString();
                 for (const a of accepted)
                     history.unshift({
@@ -2128,20 +2168,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         }
         if (a === 'remaining') return review(standalone);
         if (a === 'clear' && standalone) return closeReview();
-        if (a === 'stage-review' && standalone) {
-            const combined = q.concat(standalone.actions);
-            try {
-                itemOrders(combined, names, caps.maxCommandSteps);
-                const check = simulate(combined);
-                if (check.blocked) throw Error(check.rows.find(row => row.error).text);
-            } catch (error) {
-                return dialog('Cannot combine actions', '<p>' + esc(error.message) + '</p>' + B('remaining', 'Back to review'));
-            }
-            finishDraft(standalone.draft);
-            stage(standalone.actions);
-            host.close();
-            return;
-        }
+        if (a === 'stage-review' && standalone) return stageReview();
         if (a === 'review') return review();
         if (a === 'run') return complete();
         if (a === 'run-now') return complete(true);

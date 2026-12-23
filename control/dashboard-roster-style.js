@@ -352,7 +352,7 @@ footer.selected{flex-wrap:wrap;position:sticky;bottom:0;z-index:1;gap:4px}
 .cap .select-items{padding:5px 8px;border:1px solid var(--line);font-size:12px;white-space:nowrap}
 .select-items[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 .pack-selection{border-top:0;padding:0}
-.baggrid[data-selecting] .bagitem[aria-pressed=true]:before{content:'✓';display:grid;place-items:center;inset:auto 1px 1px auto;width:16px;height:16px;background:#ffd07b;color:#231b10;border-radius:3px;font-size:12px;font-weight:800;z-index:3}
+.vault[data-selecting] .bankitem[aria-pressed=true]:before,.baggrid[data-selecting] .bagitem[aria-pressed=true]:before{content:'✓';position:absolute;display:grid;place-items:center;inset:auto 1px 1px auto;width:16px;height:16px;background:#ffd07b;color:#231b10;border-radius:3px;font-size:12px;font-weight:800;z-index:3}
 #items button[draggable=true]{cursor:grab}
 #items button.drag-source{opacity:.55;cursor:grabbing}
 .tabs button.drop-target{outline:1px dashed #bfa16b;outline-offset:-3px;color:#f1d597;background:#c49e4420}
@@ -361,6 +361,41 @@ footer.selected{flex-wrap:wrap;position:sticky;bottom:0;z-index:1;gap:4px}
 
 @media(min-width:881px){#inspector{height:calc(100dvh - var(--roster-chrome,67px) - 2 * var(--inset));max-height:calc(100dvh - var(--roster-chrome,67px) - 2 * var(--inset))}}
 
+#withdrawal[hidden],.withdraw-error:empty{display:none}
+#withdrawal{position:fixed;z-index:8;display:flex;flex-direction:column;gap:10px;padding:14px;background:#1b2322;border:1px solid #615943;border-radius:12px;box-shadow:0 14px 45px #0009;overflow:auto;overscroll-behavior:contain;width:min(420px,46vw)}
+#withdrawal small{display:block;font-size:11px;color:var(--muted)}
+#withdrawal button,.bank-dock button{border:1px solid #404d49;background:#222b29;padding:5px 8px;font-size:12px}
+#withdrawal button:hover,.bank-dock button:hover{border-color:var(--gold)}
+#withdrawal button.primary{background:var(--gold);color:#292117;font-weight:700;padding:8px 11px}
+#withdrawal button:disabled{opacity:.48;cursor:default}
+#withdrawal .bank-stock{margin-left:auto;color:var(--gold);border-color:transparent;background:none;font-size:11px}
+#withdrawal .item-quantities{gap:4px}
+#withdrawal .item-quantities button{padding:4px 7px}
+#withdrawal .item-quantities button[aria-pressed=true]{border-color:var(--gold);background:#302c24}
+#withdrawal input[aria-invalid=true]{border-color:#f39787}
+.withdraw-list{min-height:70px;overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--line)}
+.withdraw-list>div{padding:9px 0;border-bottom:1px solid var(--line)}
+.withdraw-list>div:last-child{border:0}
+.withdraw-choice{display:grid;gap:5px}
+.withdraw-line,.withdraw-name,.bank-dock,.withdraw-foot{display:flex;align-items:center;gap:8px;min-width:0}
+.withdraw-name{flex:1;font-size:13px;overflow-wrap:anywhere}
+.withdraw-name .thing{width:32px;flex:none}
+.withdraw-line b,.bank-dock button{color:var(--gold)}
+.withdraw-foot,.bank-dock{justify-content:space-between;flex-wrap:wrap}
+.withdraw-foot b{color:var(--mint)}
+.withdraw-error{color:#f8ab99}
+@media(max-width:880px){
+ #withdrawal{position:static;width:auto;margin:0 8px 8px;padding:9px;gap:6px;max-height:42dvh;box-shadow:none;flex:none}
+ #inspector:has(#withdrawal:not([hidden])) :is(.mapbox,.p2 #readout){display:none}
+ #withdrawal .item-quantities button{min-height:30px}
+ #withdrawal .item-buttons{gap:4px}
+ #withdrawal .item-buttons button{font-size:11px;padding:7px}
+ #withdrawal input[type=number]{font-size:16px}
+}
+@media(max-width:880px) and (max-height:660px){
+ #withdrawal{max-height:43dvh}
+ #inspector:has(#withdrawal:not([hidden])) .quick{display:none}
+}
 .goal-edit{display:flex;justify-content:flex-end;padding:4px 10px 8px}.goal-edit button{font-size:11px;padding:4px 7px}
 `;
 export const markup = `<header><div class="wrap top"><div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40" width="36" height="36"><circle cx="20" cy="20" r="14.5" fill="none" stroke="#ba985b" stroke-width="1.6"/><path d="M20 0L24 16 39 20 24 24 20 40 16 24 1 20 16 16Z" fill="#f3d38c"/><path d="M20 0V20L24 16M39 20H20L24 24M20 40V20L16 24M1 20H20L16 16" fill="#aa7843"/><circle cx="20" cy="20" r="3.5" fill="#172221" stroke="#fada94"/></svg>Fleet Desk</div>
@@ -368,6 +403,6 @@ export const markup = `<header><div class="wrap top"><div class="brand"><svg ari
 <div id="actions"></div></div></header>
 <main class="wrap" id="shell"><section id="fleet"><div id="tools"></div><div id="list"></div></section>
 <div id="divider" tabindex="0" role="separator" aria-orientation="vertical" aria-label="Inspector width" aria-valuemin="26" aria-valuemax="45" aria-valuenow="33" title="Drag to resize · Double-click to reset"></div>
-<aside id="inspector" aria-label="Account inspector"><div id="identity"></div><div id="content"></div></aside></main>
+<aside id="inspector" aria-label="Account inspector"><div id="identity"></div><div id="content"></div></aside></main><section id="withdrawal" class="item-actions" aria-labelledby="withdraw-title" hidden></section>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog><div id="toast" role="status"></div>
 `;

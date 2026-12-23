@@ -1,3 +1,4 @@
+import { bankDraft, bankProjection, toggleBank, withdrawalPanel } from './dashboard-bank-selection';
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
 import { bindReadings, panel } from './dashboard-roster-panes';
@@ -57,4 +58,62 @@ test('group labels do not repeat a completion badge or the active state',()=>{
     assert.doesNotMatch(html,/Completed|Running ·/);
     assert.match(html,/Disable the lever trap/);
     assert.match(html,/class="tag Complete"/);
+});
+
+
+function selectionFixture() {
+    return {
+        managed:true, ready:[true,true,true], withdrawal:bankDraft(),
+        name:'Scout', find:'', byName:false,
+        bag:Array(28).fill(null),
+        bank:[[563,'Law rune',200],[385,'Shark',100],[2353,'Steel bar',100],[995,'Coins',1000]],
+    };
+}
+const bankMeta={catalog:{stackable:[563,995],notes:{2353:2354}},canQueueAtBank:true};
+
+test('bank range uses visible sort order, retains quantities by item ID and rejects stock changes',()=>{
+    const a=selectionFixture();
+    a.byName=true;
+    toggleBank(a,3,false);
+    a.withdrawal.rows.get(995).quantity=24;
+    toggleBank(a,1,true);
+    assert.deepEqual([...a.withdrawal.rows.keys()],[995,563,385]);
+    a.find='shark';
+    a.bank.reverse();
+    assert.equal(bankProjection(a,bankMeta).choices[0]!.quantity,24);
+    assert.equal(bankProjection(a,bankMeta).error,'');
+    a.bank[0]![2]=999;
+    assert.match(bankProjection(a,bankMeta).error,/stock changed/);
+    assert.match(withdrawalPanel(a,bankMeta),/data-act="bank-review"[^>]*disabled/);
+});
+
+test('noted and already carried stacks share space, Fill reserves other rows, and queueing still checks quantities',()=>{
+    const a=selectionFixture();
+    a.bag[0]=[563,'Law rune',1];
+    a.bag[1]=[2354,'Steel bar',1];
+    for(const slot of [0,2,1]) toggleBank(a,slot,false);
+    Object.assign(a.withdrawal.rows.get(2353),{quantity:100,noted:true});
+    assert.equal(bankProjection(a,bankMeta).choices[2]!.fill,26);
+    a.withdrawal.rows.get(385).quantity=26;
+    assert.equal(bankProjection(a,bankMeta).after,28);
+    a.withdrawal.rows.get(385).quantity=27;
+    assert.match(bankProjection(a,bankMeta).error,/space/);
+    a.withdrawal.defer=true;
+    assert.equal(bankProjection(a,bankMeta).error,'');
+    for(const invalid of [null,0,-1,1.5,101]) {
+        a.withdrawal.rows.get(385).quantity=invalid;
+        assert.match(bankProjection(a,bankMeta).error,/whole quantity/);
+    }
+    assert.match(bankProjection(a,{}).error,/unavailable/);
+});
+
+test('selection caps at one withdrawal and never silently replaces the first item',()=>{
+    const a=selectionFixture();
+    a.bank=Array.from({length:29},(_,i)=>[i,'Item '+i,2]);
+    toggleBank(a,0,false);
+    toggleBank(a,28,true);
+    assert.equal(a.withdrawal.rows.size,28);
+    assert.equal(a.withdrawal.rows.has(28),false);
+    assert.equal(a.withdrawal.limit,true);
+    assert.equal(a.withdrawal.rows.has(0),true);
 });

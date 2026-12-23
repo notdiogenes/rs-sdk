@@ -57,15 +57,17 @@ async function run(suite, html, [width, height]) {
                 [3, 4, 1, 'Unequip 1 × Bronze pickaxe'],
                 [3, 4, 2, 'Unequip & bank 1 × Bronze pickaxe'],
                 [1, 1, 2, 'Deposit 2 × Yew logs', true],
+                [2, 1, 1, 'Withdraw Shark and Rune pickaxe', true],
             ]) {
                 await page.evaluate(source => document.querySelector('fleet-roster').shadowRoot.querySelector('[data-act="tab:' + source + '"]').click(), source);
                 if (group) {
-                    await page.waitForFunction(() => document.querySelector('fleet-roster').shadowRoot.querySelector('[data-act="pack-select"]'));
-                    await page.evaluate(() => {
+                    const selector = source === 2 ? '[data-act="bank-select"]' : '[data-act="pack-select"]';
+                    await page.waitForFunction(sel => document.querySelector('fleet-roster').shadowRoot.querySelector(sel), {}, selector);
+                    await page.evaluate(sel => {
                         const desk = document.querySelector('fleet-roster').shadowRoot;
-                        desk.querySelector('[data-act="pack-select"]').click();
+                        desk.querySelector(sel).click();
                         for (const i of [1, 2]) desk.querySelector('[data-act="slot:' + i + '"]').click();
-                    });
+                    }, selector);
                 }
                 const positions = await page.waitForFunction((slotIndex, destination) => {
                     const desk = document.querySelector('fleet-roster').shadowRoot;
@@ -91,6 +93,17 @@ async function run(suite, html, [width, height]) {
                         new Promise((_, reject) => { timer = setTimeout(() => reject(Error('Native drag timed out: ' + expected)), 5000); }),
                     ]);
                 } finally { clearTimeout(timer); }
+                if (group && source === 2) {
+                    await page.waitForFunction(() => {
+                        const panel = document.querySelector('fleet-roster').shadowRoot.querySelector('#withdrawal');
+                        return !panel.hidden && panel.querySelector('[data-act="bank-send"]:enabled') &&
+                            panel.textContent.includes('Shark') && panel.textContent.includes('Rune pickaxe');
+                    }, { timeout: 5000 });
+                    if (!await page.evaluate(n => orders.length === n && !document.querySelector('#item-desk').open, before))
+                        throw Error('Group withdrawal bypassed inline review');
+                    console.log('PASS native mouse drag:', expected);
+                    continue;
+                }
                 await page.waitForFunction(expected => {
                     const host = document.querySelector('#item-desk');
                     const modal = host.firstElementChild.shadowRoot.querySelector('#modal');

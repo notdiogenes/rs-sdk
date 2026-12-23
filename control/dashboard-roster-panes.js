@@ -21,8 +21,8 @@ function markItem(row){return row?thing(row[0])+amount(row[2]):''}
 export function titleFor(s){return `aria-label="${esc(s)}" title="${esc(s)}"`}
 function slotInfo(a,idx,i,row,position){
  const label=(position?position+' · ':'')+(row?row[1]+(row[2]>1?' × '+fmt(row[2]):''):'Empty');
- const selecting=idx===1&&a.packSelection;
- const chosen=selecting?!!row&&a.packSelection.has(i):a.detail[idx]===i;
+ const selecting=idx===1?a.packSelection:idx===2?a.withdrawal?.rows:null;
+ const chosen=selecting?!!row&&selecting.has(idx===2?row[0]:i):a.detail[idx]===i;
  const draggable=!!row&&a.managed&&(!selecting||chosen);
  return pressed(chosen)+' '+titleFor(label)+(draggable?' draggable="true"':'')+(selecting&&!row?' disabled':'')
 }
@@ -43,7 +43,7 @@ function skillGrid(a){
  <span class="currentNum">${digits(lv[i]??"-")}</span><span class="baseNum">${digits(lv[i]??"-")}</span>`,'skillcell',pressed(a.detail[4]===i)+' '+titleFor(name+' · Level '+(lv[i]??'unavailable')+(a.skillXP[i]==null?'':' · '+fmt(a.skillXP[i])+' XP')))).join('')}
  <div class="totalstat">Total level<b>${lv.some(v=>v==null)?"—":fmt(lv.reduce((a,b)=>a+b,0))}</b></div></div>`
 }
-function bankRows(a){
+export function bankRows(a){
  const list=a.bank.map((row,i)=>({row,i})).filter(o=>o.row[1].toLowerCase().includes(a.find.trim().toLowerCase()));
  if(a.byName)list.sort((a,b)=>a.row[1].localeCompare(b.row[1]));
  return list
@@ -53,7 +53,7 @@ export function bankCells(a){
  if(!a.bank.length)return '<div class="empty">Bank is empty</div>';
  if(!rows.length)return '<div class="empty">No matches'+btn('clearbank','Clear search')+'</div>';
  if(!rows.some(o=>o.i===a.detail[2]))a.detail[2]=rows[0].i;
- return `<div class="vault">${rows.map(({row,i})=>btn('slot:'+i,markItem(row),'bankitem',slotInfo(a,2,i,row,'Bank'))).join('')}</div>`
+ return `<div class="vault"${a.withdrawal?' data-selecting':''}>${rows.map(({row,i})=>btn('slot:'+i,markItem(row),'bankitem',slotInfo(a,2,i,row,'Bank'))).join('')}</div>`
 }
 export function readout(a){
  const t=a.tab,i=a.detail[t];
@@ -79,10 +79,10 @@ export function panel(a,actions=''){
  const title=['','Backpack','Bank','Worn equipment','Skills'][t];
  const hint=['',a.bag.filter(Boolean).length+' / 28 slots',a.bank.length+' items',a.wear.filter(Boolean).length+' / 11 slots','Base levels'][t];
  const toolbar=t===2?`<div class="banktools"><label class="search">${ui('search')}<input type="search" id="find" value="${esc(a.find)}" placeholder="Search bank" aria-label="Search bank"></label>${btn('sortbank',ui('sort',14)+(a.byName?'A–Z':'Slot order'),'layout',pressed(a.byName))}</div>`:'';
- return `<div class="cap"><h3>${title}</h3><div class="pack-tools"><small>${hint}</small>${t===1&&a.managed?btn('pack-select',a.packSelection?'Done':'Select items','select-items',pressed(!!a.packSelection)):''}</div></div>${toolbar}
- ${t>=1&&t<=3&&a.managed&&!(t===1&&a.packSelection)?'<small class="drag-hint">Drag an item to a highlighted tab to move it.</small>':''}
+ return `<div class="cap"><h3>${title}</h3><div class="pack-tools"><small>${hint}</small>${t===1&&a.managed?btn('pack-select',a.packSelection?'Done':'Select items','select-items',pressed(!!a.packSelection)):t===2&&a.managed?btn('bank-select',a.withdrawal?'Done':'Select items','select-items',pressed(!!a.withdrawal)):''}</div></div>${toolbar}
+ ${t>=1&&t<=3&&a.managed&&!(t===1&&a.packSelection||t===2&&a.withdrawal)?'<small class="drag-hint">Drag an item to a highlighted tab to move it.</small>':''}
  <div class="gamepane p${t}"><div id="items">${[null,backpack,bankCells,gear,skillGrid][t](a)}</div>
- <div id="readout" aria-live="polite">${t===1&&a.packSelection?'':readout(a)}${actions}</div>${t===3?'<details class="bonuses"><summary>Equipment bonuses</summary><div id="statsbonus">'+bonuses(a)+'</div></details>':''}</div>`;
+ <div id="readout" aria-live="polite">${t===1&&a.packSelection||t===2&&a.withdrawal?'':readout(a)}${actions}</div>${t===3?'<details class="bonuses"><summary>Equipment bonuses</summary><div id="statsbonus">'+bonuses(a)+'</div></details>':''}</div>`;
 }
 export function bonuses(a){
  if(a.wear.some(it=>it&&!bonusData[it[0]]))return '<small>Bonuses unavailable for one or more equipped items.</small>';

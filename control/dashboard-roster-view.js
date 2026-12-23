@@ -3,6 +3,7 @@ import { installArt } from './dashboard-roster-art';
 import { btn, esc, expanded, fmt, il, meter, portrait, pressed, ui } from './dashboard-roster-ui';
 import { renderPlan, symbol } from './dashboard-roster-plan';
 import { bankCells, bindReadings, bonuses, panel, readout, sprite } from './dashboard-roster-panes';
+import { bankDraft, bankDock, bankProjection, quantityButtons, toggleBank, withdrawalPanel } from './dashboard-bank-selection';
 import { createMap } from './dashboard-roster-map';
 
 // The signed-in roster shares the desk's reading cache, editors and review dialogs.
@@ -99,7 +100,7 @@ ${mapHTML()}<div class="tabs">${tabs.map(([k,t],i)=>btn('tab:'+i,(tabSprites[k]!
 }
 function applySearch(){
  const a=bot();if(a.tab!==2||!$('find'))return;
- a.find=$('find').value;$('content').last=null;$('items').innerHTML=bankCells(a);$('readout').innerHTML=readout(a)+itemActions(a);
+ a.find=$('find').value;$('content').last=null;$('items').innerHTML=bankCells(a);$('readout').innerHTML=(a.withdrawal?'':readout(a))+itemActions(a);
 }
 function packSlot(a,slot){
  const row=a.bag[slot];
@@ -119,8 +120,88 @@ function togglePackSlot(a,n,range=false){
 function endPackSelection(a){
  a.packSelection=null;a.packAnchor=null;
 }
+function placeWithdrawal(){
+ const el=$('withdrawal');
+ if(el.hidden)return;
+ const parent=mobile.matches?$('inspector'):$('app');
+ if(el.parentNode!==parent)parent.append(el);
+ if(mobile.matches){el.removeAttribute('style');return}
+ const {top,left}=$('content').getBoundingClientRect();
+ const y=Math.max(10,Math.min(top+8,innerHeight-530));
+ el.style.top=y+'px';
+ el.style.right=(innerWidth-left+12)+'px';
+ el.style.maxHeight=Math.max(120,innerHeight-y-14)+'px';
+}
+function renderWithdrawal(a,editing=false){
+ const el=$('withdrawal'),d=a.withdrawal;
+ el.hidden=a.tab!==2||!d?.rows.size||d.hidden;
+ if(el.hidden){if(el.last)el.replaceChildren();el.last=null;return}
+ const html=withdrawalPanel(a,api.items(a.name)?.metadata||{});
+ if(html===el.last)return;
+ const active=root.activeElement;
+ const scroll=el.querySelector('.withdraw-list')?.scrollTop||0;
+ const template=document.createElement('template');
+ template.innerHTML=html;
+ // Keep the actual number input and its native caret while typing.
+ if(editing&&el.contains(active)){
+  for(const sel of ['.withdraw-error','.withdraw-foot']){
+   el.querySelector(sel).replaceWith(template.content.querySelector(sel));
+  }
+  for(const input of el.querySelectorAll('[data-bank-qty]')){
+   const next=template.content.querySelector('#'+input.id);
+   input.setAttribute('aria-invalid',next.getAttribute('aria-invalid'));
+   input.closest('.withdraw-choice').querySelector('.item-quantities').replaceWith(
+    next.closest('.withdraw-choice').querySelector('.item-quantities'));
+  }
+ }else{
+  el.replaceChildren(template.content);
+  if(active?.id&&el.contains($(active.id)))$(active.id).focus({preventScroll:true});
+  else if(active?.dataset.act&&!active.isConnected)target(active.dataset.act)?.focus({preventScroll:true});
+ }
+ el.last=html;
+ placeWithdrawal();
+ el.querySelector('.withdraw-list').scrollTop=scroll;
+}
+function reviewBank(a){
+ const d=a.withdrawal;
+ if(!d?.rows.size||bankProjection(a,api.items(a.name)?.metadata).error)return;
+ d.review=true;d.hidden=false;content();
+ $('withdrawal').querySelector('.withdraw-list').scrollTop=0;
+ target('bank-edit')?.focus({preventScroll:true});
+}
+function bankClick(a,action,id,act){
+ if(a.tab!==2||!a.managed)return;
+ const d=a.withdrawal,row=d?.rows.get(id);
+ if(action==='bank-select')a.withdrawal=d?null:bankDraft();
+ else if(!d)return;
+ else if(action==='bank-clear')a.withdrawal=bankDraft();
+ else if(action==='bank-toggle'||action==='bank-hide'){d.hidden=!d.hidden;d.review=false}
+ else if(action==='bank-edit')d.review=false;
+ else if(action==='bank-remove'){d.rows.delete(id);d.limit=false;d.anchor=null}
+ else if(action==='bank-stock'&&row){api.quick('stock',a.name,{item:id});return}
+ else if(action==='bank-amount'&&row)row.quantity=Number(act.split(':')[2]);
+ else if(action==='bank-review')return reviewBank(a);
+ else if(action==='bank-send'||action==='bank-stage'){
+  if(!d.review||!d.rows.size||bankProjection(a,api.items(a.name)?.metadata).error)return;
+  api.item(a.name,{kind:'withdraw-selected',source:'bank',defer:d.defer,
+   rows:[...d.rows.values()].map(r=>({...r})),stage:action==='bank-stage',
+   accepted:()=>{if(a.withdrawal===d){a.withdrawal=bankDraft();if(bot()===a)content()}}});
+  return;
+ }
+ content();
+ if(action==='bank-hide')target('bank-toggle')?.focus({preventScroll:true});
+ if(action==='bank-edit')target('bank-review')?.focus({preventScroll:true});
+}
+
 function selectSlot(n,b,e){
  const a=bot();
+ if(a.tab===2&&a.managed&&(a.withdrawal||e.ctrlKey||e.metaKey||e.shiftKey)){
+  const before=a.withdrawal?.rows.size||0;
+  toggleBank(a,n,e.shiftKey);content();
+  const list=$('withdrawal').querySelector('.withdraw-list');
+  if(list&&a.withdrawal.rows.size>before)list.scrollTop=list.scrollHeight;
+  return;
+ }
  if(a.tab===1&&a.managed&&(a.packSelection||e.ctrlKey||e.metaKey||e.shiftKey)){
   togglePackSlot(a,n,e.shiftKey);return;
  }
@@ -134,6 +215,7 @@ function content(){
  const a=bot(),c=$('content');
 
  if(drag?.name===a.name&&drag.tab===a.tab)return;
+ renderWithdrawal(a);
  if(a.tab===2&&a.ready[2])bankCells(a);
  const html=(a.tab===0?renderPlan(a,view,{time:api.time}):panel(a,itemActions(a)))+
    (a.tab===0||a.tab===4?`<div class="controls">${btn(a.tab===0?'edit':'manage',a.tab===0?'Edit plan':'Compare skills')}</div>`:'')+
@@ -180,7 +262,7 @@ function closeInspector(){
 }
 function choose(id,bank,origin){
  clearDrag();
- if(bot()&&view.id!==id)endPackSelection(bot());
+ if(bot()&&view.id!==id){endPackSelection(bot());bot().withdrawal=null;}
  view.id=id;
  if(bank)selectInspectorTab(2);else bot().tab=inspectorTab;
  bot().offsets=[];
@@ -250,15 +332,14 @@ function packActions(a){
  '<small>Select occupied slots, then deposit or drag the selection to Bank.</small></div>';
 }
 function itemActions(a){
+ if(a.tab===2&&a.withdrawal)return bankDock(a);
  if(a.tab===1&&a.packSelection)return packActions(a);
  const c=itemContext(a),bulk=a.tab===1&&a.ready[1]&&a.bag.some(Boolean)&&a.managed?btn('item:deposit-all','Deposit backpack'):a.tab===3&&a.ready[3]&&a.managed?btn('item:loadouts','Loadouts'):'';
  if(!c)return bulk?'<div class="item-actions">'+bulk+'</div>':'';
  const q=itemChoice(a,c),m=c.meta||{},catalog=m.catalog||{},wear=!!catalog.worn?.[c.focusItem],notable=c.source==='bank'&&!!catalog.notes?.[c.focusItem];
  const canStack=(catalog.stackable||[]).includes(c.focusItem);
  const fill=Math.min(c.max,(canStack||q.noted)?(a.bag.some(r=>r?.[0]===(q.noted?catalog.notes[c.focusItem]:c.focusItem))||a.bag.includes(null)?c.max:0):a.bag.filter(r=>!r).length);
- const amounts=[1,5,10,50].filter(n=>n<=c.max).map(n=>btn('quantity:'+n,String(n),'',pressed(q.quantity===n))).join('')+
- btn('quantity:'+c.max,'All','',pressed(q.quantity===c.max))+(c.max>1?btn('quantity:'+(c.max-1),'All but one','',pressed(q.quantity===c.max-1)):'')+
- (c.source==='bank'&&fill>0?btn('quantity:'+fill,'Fill','',pressed(q.quantity===fill)):'');
+ const amounts=quantityButtons(c.max,c.source==='bank'?fill:0,q.quantity,'quantity:');
  const allow=c.managed?'':'disabled',equipAllowed=c.managed&&!q.noted&&!q.defer?'':'disabled';
  const actions=c.source==='bank'?btn('item:Withdraw','Withdraw','primary',allow)+(wear&&m.canUseItemCommands?btn('item:Equip',canStack?'Withdraw & equip':'Withdraw & equip 1','',equipAllowed):''):
  c.source==='pack'?btn('item:Deposit','Deposit','primary',allow)+(wear&&m.canUseItemCommands?btn('item:Equip',canStack?'Equip stack':'Equip 1','',equipAllowed):'')+
@@ -295,7 +376,7 @@ function dragTargets(){
  for(const b of root.querySelectorAll('.tabs button')){
   const kind=drag?.targets[Number(b.dataset.act.split(':')[1])];
   b.classList.toggle('drop-target',!!kind);
-  if(kind)b.title='Drop to '+(kind==='deposit-selected'?'deposit selected items':kind==='Equip'&&drag.tab===2?'withdraw & equip':kind==='Deposit'&&drag.tab===3?'unequip & bank':kind.toLowerCase());
+  if(kind)b.title='Drop to '+(kind==='withdraw-selected'?'review selected withdrawals':kind==='deposit-selected'?'deposit selected items':kind==='Equip'&&drag.tab===2?'withdraw & equip':kind==='Deposit'&&drag.tab===3?'unequip & bank':kind.toLowerCase());
   else b.removeAttribute('title');
   if(!kind)b.classList.remove('drop-hover');
  }
@@ -318,11 +399,13 @@ root.addEventListener('dragstart',e=>{
  const q=a.itemChoice?.key===choiceKey(c)?a.itemChoice:null;
  const selected=a.tab===1&&a.packSelection;
  if(selected&&(!selected.has(c.slot)||packSelectionChanged(a)))return e.preventDefault();
- const targets=selected?{2:'deposit-selected'}:a.tab===1?{2:'Deposit',...(wear&&gear&&{3:'Equip'})}:a.tab===2?{1:'Withdraw',...(wear&&gear&&!q?.noted&&!q?.defer&&{3:'Equip'})}:a.tab===3&&gear?{1:'Unequip',2:'Deposit'}:{};
+ const batch=a.tab===2&&a.withdrawal;
+ if(batch&&(!batch.rows.has(c.focusItem)||bankProjection(a,api.items(a.name)?.metadata).error))return e.preventDefault();
+ const targets=batch?{1:'withdraw-selected'}:selected?{2:'deposit-selected'}:a.tab===1?{2:'Deposit',...(wear&&gear&&{3:'Equip'})}:a.tab===2?{1:'Withdraw',...(wear&&gear&&!q?.noted&&!q?.defer&&{3:'Equip'})}:a.tab===3&&gear?{1:'Unequip',2:'Deposit'}:{};
  for(const t of Object.keys(targets))if((t==='3'&&!a.ready[3])||(t==='1'&&!a.ready[1]))delete targets[t];
  if(!Object.keys(targets).length)return e.preventDefault();
  // A backpack drag moves the occupied slot, a bank drag uses its chosen amount (default one).
- const quantity=a.tab===2?(q?.quantity??1):c.count;
+ const quantity=a.tab===2&&!batch?(q?.quantity??1):c.count;
  if(!Number.isSafeInteger(quantity)||quantity<1||quantity>c.count)return e.preventDefault();
  clearDrag();
  drag={name:a.name,tab:a.tab,targets,context:selected?
@@ -348,7 +431,8 @@ root.addEventListener('drop',e=>{
  if(!validDrag(e))return;
  const kind=b&&drag.targets[+b.dataset.act.split(':')[1]],{name,context}=drag;
  e.preventDefault();clearDrag();content();
- if(kind)api.item(name,{...context,kind});
+ if(kind==='withdraw-selected')reviewBank(bot());
+ else if(kind)api.item(name,{...context,kind});
 });
 root.addEventListener('dragend',()=>{clearDrag();content()});
 function outside(e,el){const r=el.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom}
@@ -362,6 +446,7 @@ if(menuAnchor&&!e.target.closest('#action-menu')&&e.target.closest('button')!==m
 if(e.target===$('modal')&&outside(e,$('modal'))){$('modal').close();return}
 const b=e.target.closest('button[data-act]');if(!b){const row=e.target.closest('.row');if(row&&!e.target.matches('input'))row.querySelector('.name').click();return}
 const act=b.dataset.act,[action,arg]=act.split(':'),n=+arg,a=bot(),restore=b.matches(':focus-visible');
+if(action.startsWith('bank-')){bankClick(a,action,n,act);return}
 switch(action){
 case 'controls':controls(b);return;
 case 'account-tools':accountMenu(b);return;
@@ -427,12 +512,23 @@ root.addEventListener('input',e=>{
 const x=e.target;
 if(x.id==='search'){view.query=x.value;list()}
 if(x.id==='find')applySearch();
+if(x.hasAttribute('data-bank-qty')){
+ const a=bot(), row=a.withdrawal?.rows.get(+x.dataset.bankQty);
+ if(row){row.quantity=x.value===''?null:x.valueAsNumber;renderWithdrawal(a,true)}
+ return;
+}
 if(x.id==='item-quantity'){const c=itemContext(bot());if(c)itemChoice(bot(),c).quantity=x.valueAsNumber||0;}
 
 if(x.id==='ratio')size(+x.value)
 });
 root.addEventListener('change',e=>{
 const x=e.target;if(x.id==='dense')density();
+if(x.id==='bank-defer'||x.hasAttribute('data-bank-note')){
+ const a=bot(),draft=a.withdrawal;if(!draft)return;
+ if(x.id==='bank-defer')draft.defer=x.checked;
+ else draft.rows.get(+x.dataset.bankNote).noted=x.checked;
+ renderWithdrawal(a);return;
+}
 if(['item-noted','item-defer'].includes(x.id)){const c=itemContext(bot());if(c){itemChoice(bot(),c)[x.id==='item-noted'?'noted':'defer']=x.checked;content();}return;}
 if(x.id==='other-status'){view.filter=+x.value;tools();list();$('other-status').focus();return}
 if(x.id==='all'||x.hasAttribute('data-id')){
@@ -455,13 +551,16 @@ root.addEventListener('keydown',e=>{
 e.stopPropagation();if($('modal').open)return;
 if(e.key==='Escape'&&menuAnchor){const anchor=menuAnchor;closeMenu();anchor.focus();return}
 if(e.target===bar&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();size(({ArrowLeft:view.width+1,ArrowRight:view.width-1,Home:26,End:45})[e.key]);return}
+if(e.key==='Escape'&&!drag&&!$('withdrawal').hidden&&e.target!==$('find')){
+ e.preventDefault();bankClick(bot(),bot().withdrawal.review?'bank-edit':'bank-hide');return;
+}
 if(e.target.matches('input'))return;
 if(e.key==='Escape'&&drag){clearDrag();content();return}
 if(e.key==='Escape'&&bot()?.tab===1&&bot().packSelection){endPackSelection(bot());content();target('pack-select')?.focus();return}
 if(e.key==='Escape'){if(mobile.matches&&$('app').classList.contains('inspect'))target('back').click();else if(bot().selected&&!bot().tab)target('step:'+bot().selected)?.click();else reset()}
 if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(mobile.matches&&$('app').classList.contains('inspect'))){e.preventDefault();$('search').focus()}
 });
-mobile.onchange=closeInspector;
+mobile.onchange=()=>{closeInspector();placeWithdrawal()};
 
 function saveLayout(){
  try{localStorage.setItem('fleet-roster-layout',JSON.stringify({width:view.width,compact:view.compact}))}catch{}
@@ -485,6 +584,7 @@ function update(){
  notices();if(menuAnchor&&!menuAnchor.isConnected)closeMenu();
  const rows=api.rows();
  if(!rows.length)return;
+ if(bot()&&bot().name!==api.selected())bot().withdrawal=null;
  const previous=new Map(accounts.map(a=>[a.name,a]));
  const names=rows.map(r=>r.name);
  const selected=api.selected();
@@ -505,7 +605,7 @@ function update(){
   accounts.push(a);order.push(id);
  });
  view.id=Math.max(0,names.indexOf(selected));
- const a=bot();a.tab=tab;
+ const a=bot();a.tab=tab;if(!a.managed)a.withdrawal=null;
  if(drag&&(drag.name!==a.name||drag.tab!==a.tab))clearDrag();
  if(([1,2,3].includes(a.tab))&&!pending&&Date.now()-failedAt>15000){
   const stale=names.some(name=>{const data=api.items(name);return !data||Date.now()-data.at>30000});
@@ -551,6 +651,9 @@ const chrome=new ResizeObserver(()=>{
  $('shell').style.setProperty('--roster-chrome',height+'px');
 });
 chrome.observe(root.querySelector('header'));chrome.observe($('planner-update'));
+const positionObserver=new ResizeObserver(placeWithdrawal);positionObserver.observe($('inspector'));positionObserver.observe($('identity'));
+signal.addEventListener('abort',()=>positionObserver.disconnect(),{once:true});
+window.addEventListener('resize',placeWithdrawal,{signal});host.addEventListener('scroll',placeWithdrawal,{signal,passive:true});
 signal.addEventListener('abort',()=>chrome.disconnect(),{once:true});
 size(view.width);nav();
 return {show,update,inspect(name,tab,key){
