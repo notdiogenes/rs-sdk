@@ -8,6 +8,7 @@ import type { Tile } from '../bank-locations';
 import { advanceBankedRequirement, resumeQuestRequirement } from './resolve-activity';
 import { openNearestQuestBank } from './quests/shared';
 import { ensureCoins } from './coin-supply';
+import { fishSharks } from './fish-sharks';
 import { acquireBronzeDeficit, carriedMiningPickaxe, ensureSmithingMould, gatherOreDeficits, readyMiningTool, type SupplyReport } from './supply-requirements';
 import type { PurchaseFunding } from './shop-supply';
 import type { TaskCheckpoint } from './update-checkpoint';
@@ -62,7 +63,6 @@ const providers: Record<ItemAcquisition['provider'], Acquire> = {
         if (plan.provider !== 'fish') throw new Error('Expected a fish requirement.');
         const { itemId, carried, banked, missing } = plan.deficits[0];
         const recipe = Object.values(fishRecipes).find(r => r.raw === itemId || r.cooked === itemId)!;
-        const { fishSharks } = await import('./fish-sharks');
         const target = carried + banked + missing;
         if (recipe.raw === fishRecipes.trout.raw || recipe.raw === fishRecipes.salmon.raw) {
             const { produceRiverFish } = await import('./river-fishing');
