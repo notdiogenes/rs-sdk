@@ -12,7 +12,7 @@ for (const key of ['stars','layouts']) localStorage.removeItem('fleet-items:' + 
 sessionStorage.removeItem('fleet-desk:workspace:1');
 localStorage.removeItem('fleet-desk:workspace:1');
 let artRequests=0;
-let issued, rejectOnce, testingTransfers=false, reducedStock=false, changedSlot=false, expandedPack=false, bankChanged=false;
+let issued, rejectOnce, testingTransfers=false, reducedStock=false, changedSlot=false, expandedPack=new URLSearchParams(location.search).has('native'), bankChanged=false;
 const smoke = document.documentElement;
 function fail(error) { smoke.dataset.smoke='failed'; document.title='FAIL · '+String(error?.stack || error) }
 window.addEventListener('error', e=>fail(e.message));

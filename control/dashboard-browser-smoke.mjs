@@ -48,36 +48,61 @@ async function run(suite, html, [width, height]) {
             // regressions in the fixture. The production review must open, not send.
             await page.goto(url + '?native=1');
             await checkPage();
-            const positions = await page.waitForFunction(() => {
-                const desk = document.querySelector('fleet-roster').shadowRoot;
-                const slot = desk.querySelector('.bagitem[draggable=true]');
-                if (!slot) return false;
-                desk.querySelector('#content').scrollTop = 0;
-                const center = node => {
-                    const r = node.getBoundingClientRect();
-                    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-                };
-                return [center(slot), center(desk.querySelector('[data-act="tab:2"]')), orders.length];
-            }, { timeout: 5000 });
-            const [start, destination, before] = await positions.jsonValue();
             await page.setDragInterception(true);
-            let timer;
-            try {
-                await Promise.race([
-                    page.mouse.dragAndDrop(start, destination, { delay: 100 }),
-                    new Promise((_, reject) => { timer = setTimeout(() => reject(Error('Native drag timed out')), 5000); }),
-                ]);
-            } finally { clearTimeout(timer); }
-            await page.waitForFunction(() => {
-                const host = document.querySelector('#item-desk');
-                return host.open && host.firstElementChild.shadowRoot.querySelector('#modal').textContent.includes('1 × Yew logs');
-            }, { timeout: 10000 });
-            const reviewReady = await page.evaluate(() => !document.querySelector('#item-desk').firstElementChild.shadowRoot.querySelector('[data-a="run"]').disabled);
-            if (!reviewReady) throw Error('Native drag opened a blocked review');
-            await page.evaluate(() => document.querySelector('#item-desk').close());
-            const unchanged = await page.evaluate(before => orders.length === before, before);
-            if (!unchanged) throw Error('Native drag issued a command without review');
-            console.log('PASS native mouse drag');
+            for (const [source, slotIndex, destination, expected, group] of [
+                [1, 1, 2, 'Deposit 1 × Yew logs'],
+                [1, 4, 3, 'Equip 1 × Rune pickaxe'],
+                [2, 0, 1, 'Withdraw 1 × Law rune'],
+                [2, 2, 3, 'Withdraw & equip 1 × Rune pickaxe'],
+                [3, 4, 1, 'Unequip 1 × Bronze pickaxe'],
+                [3, 4, 2, 'Unequip & bank 1 × Bronze pickaxe'],
+                [1, 1, 2, 'Deposit 2 × Yew logs', true],
+            ]) {
+                await page.evaluate(source => document.querySelector('fleet-roster').shadowRoot.querySelector('[data-act="tab:' + source + '"]').click(), source);
+                if (group) {
+                    await page.waitForFunction(() => document.querySelector('fleet-roster').shadowRoot.querySelector('[data-act="pack-select"]'));
+                    await page.evaluate(() => {
+                        const desk = document.querySelector('fleet-roster').shadowRoot;
+                        desk.querySelector('[data-act="pack-select"]').click();
+                        for (const i of [1, 2]) desk.querySelector('[data-act="slot:' + i + '"]').click();
+                    });
+                }
+                const positions = await page.waitForFunction((slotIndex, destination) => {
+                    const desk = document.querySelector('fleet-roster').shadowRoot;
+                    const slot = desk.querySelector('[data-act="slot:' + slotIndex + '"][draggable=true]');
+                    const target = desk.querySelector('[data-act="tab:' + destination + '"]');
+                    if (!slot || !target) return false;
+                    desk.querySelector('#content').scrollTop = 0;
+                    const center = node => {
+                        const r = node.getBoundingClientRect();
+                        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+                    };
+                    const start = center(slot), end = center(target);
+                    // Ensure scroll alignment and hit testing, not just DOM visibility.
+                    if (!slot.contains(desk.elementFromPoint(start.x,start.y)) ||
+                        !target.contains(desk.elementFromPoint(end.x,end.y))) return false;
+                    return [start, end, orders.length];
+                }, { timeout: 5000 }, slotIndex, destination);
+                const [start, end, before] = await positions.jsonValue();
+                let timer;
+                try {
+                    await Promise.race([
+                        page.mouse.dragAndDrop(start, end, { delay: 100 }),
+                        new Promise((_, reject) => { timer = setTimeout(() => reject(Error('Native drag timed out: ' + expected)), 5000); }),
+                    ]);
+                } finally { clearTimeout(timer); }
+                await page.waitForFunction(expected => {
+                    const host = document.querySelector('#item-desk');
+                    const modal = host.firstElementChild.shadowRoot.querySelector('#modal');
+                    return host.open && !modal.hidden && modal.textContent.includes(expected);
+                }, { timeout: 10000 }, expected);
+                const reviewReady = await page.evaluate(() => !document.querySelector('#item-desk').firstElementChild.shadowRoot.querySelector('[data-a="run"]').disabled);
+                if (!reviewReady) throw Error('Native drag opened a blocked review: ' + expected);
+                await page.evaluate(() => document.querySelector('#item-desk').close());
+                const unchanged = await page.evaluate(before => orders.length === before, before);
+                if (!unchanged) throw Error('Native drag issued a command without review');
+                console.log('PASS native mouse drag:', expected);
+            }
         }
         console.log('PASS', suite, width, height);
     } catch (error) {
