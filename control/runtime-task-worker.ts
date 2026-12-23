@@ -48,7 +48,7 @@ port.on('message', command => {
 const profile = workerProfile(basename(script), process.env.RS_HEAP_KIND === 'default' ? 'default' : 'small');
 Object.defineProperty(globalThis, Symbol.for('rs-sdk.profile'), { value: profile.observe });
 function reportHeap() {
-    process.send?.({ type: 'worker-heap', profile: profile.sample(), heapBytes: process.memoryUsage().heapUsed });
+    process.send?.({ type: 'worker-heap', profile: { ...profile.sample(), measuredAt: Date.now() }, heapBytes: process.memoryUsage().heapUsed });
 }
 setTimeout(reportHeap, 2_000).unref();
 setTimeout(() => {

@@ -3149,6 +3149,11 @@ import { createLocationResolver } from '../sdk/location-resolver';
         return processes.reduce((sum, process) => sum + process[property], 0);
     }
 
+    const cpuReason = {
+        capacity: 'above core capacity', steal: 'above available CPU after steal',
+        execution: 'above host execution', timing: 'counter timing mismatch',
+        'no-host': 'missing host counters', partial: 'incomplete process data',
+    };
     const peaks = monitorField('peaks');
     const peakSelect = monitorField('peak-select');
     let peakRequest;
@@ -3167,8 +3172,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 const find = sample => sample?.processes.find(p => p.pid === process.pid && p.startedAt === process.startedAt)
                     ?.workers?.find(w => w.bot === worker.bot);
                 const next = find(item.covering);
-                const profile = [next, worker].find(w => w?.profile && w.profile.sampledAt >= peak.at &&
-                    w.profile.sampledAt - w.profile.intervalMs <= peak.at)?.profile;
+                const profile = [next, worker].find(w => {
+                    const end = w?.profile?.measuredAt ?? w?.profile?.sampledAt;
+                    return end >= peak.at && end - w.profile.intervalMs <= peak.at;
+                })?.profile;
                 const ms = n => Number.isFinite(n) ? n.toFixed(2) + ' ms' : '—';
                 const cost = profile ? monitorCpu(profile.cpuPercent) + ' · ' + ms(profile.cpuMsPerTick) + '/tick' : '—';
                 if (process.kind === 'task') {
@@ -3179,6 +3186,16 @@ import { createLocationResolver } from '../sdk/location-resolver';
                         .filter(Boolean).join(' · ');
                 } else {
                     row.client = cost;
+                    if (profile?.stages) {
+                        const labels = { character: 'Character', collision: 'Collision and reachability',
+                            locations: 'Location scan', entities: 'NPCs and players', other: 'Other state', output: 'Tick output' };
+                        row.stages = '<details><summary>Stage timings · ' + profile.ticks + ' ticks</summary>' +
+                            '<p>Reported CPU / elapsed time over ' + ms(profile.intervalMs) + '</p>' +
+                            Object.entries(labels).map(([key, label]) => {
+                                const stage = profile.stages[key];
+                                return label + ' ' + ms(stage?.cpuMs) + ' / ' + ms(stage?.wallMs);
+                            }).join('<br>') + '</details>';
+                    }
                     if (Number.isFinite(profile?.peakStateMs)) {
                         row.client += ' · state ' + ms(profile.stateCpuMs) + ' · peak ' + ms(profile.peakStateMs) +
                             ' at tick ' + profile.peakStateTick + ' · ' + profile.packets + ' packets · ' + profile.skippedReads + ' reads avoided';
@@ -3187,11 +3204,14 @@ import { createLocationResolver } from '../sdk/location-resolver';
             }
         }
         const processes = peak.processes.map(p => (p.groupName || p.bot || p.kind) + ' PID ' + p.pid + ' · ' +
-            monitorCpu(p.cpuPercent) + ' · ' + monitorRss(p.rssBytes) +
+            (p.rawCpuPercent == null ? monitorCpu(p.cpuPercent) : 'raw ' + monitorCpu(p.rawCpuPercent)) + ' · ' + monitorRss(p.rssBytes) +
             (p.delayedMs ? ' · read delayed ' + Math.round(p.delayedMs) + ' ms' : '')).join(' / ');
-        const rows = [...bots].map(([name, row]) => '<tr><td>' + escape(name) + '</td><td>' + escape(row.client ?? '—') +
+        const rows = [...bots].map(([name, row]) => '<tr><td>' + escape(name) + '</td><td>' + escape(row.client ?? '—') + (row.stages ?? '') +
             '</td><td>' + escape(row.task ?? '—') + '</td><td>' + escape(row.heap ?? '—') + '</td></tr>');
-        detail.innerHTML = '<p>' + escape(processes) + '</p>' + (rows.length ?
+        const host = peak.host;
+        const note = (host?.cpuIssue ? 'Fleet CPU excluded · ' + cpuReason[host.cpuIssue] + '. ' : '') +
+            'Host busy ' + monitorCpu(host?.cpu?.busyPercent) + ' · steal ' + monitorCpu(host?.stealPercent);
+        detail.innerHTML = '<p>' + escape(note) + '</p><p>' + escape(processes) + '</p>' + (rows.length ?
             '<div class="monitor-table"><table><thead><tr><th>Bot</th><th>Lite</th><th>SDK · highest CPU operation</th><th>Heap change</th></tr></thead><tbody>' +
             rows.join('') + '</tbody></table></div>' : '');
     }
@@ -3208,7 +3228,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             peakSelect.replaceChildren(...recorded.map(item => {
                 const label = item.metric === 'cpu' ? 'CPU ' + monitorCpu(item.value)
                     : item.metric === 'rss' ? 'Memory ' + monitorRss(item.value)
-                    : item.value ? 'Excluded CPU ' + monitorCpu(item.value) : 'Delayed reading';
+                    : item.value ? 'Excluded CPU ' + monitorCpu(item.value) : 'Excluded interval';
                 return new Option(new Date(item.peak.at).toLocaleTimeString() + ' · ' + label);
             }));
             setHidden(peakSelect, !recorded.length);
@@ -3277,8 +3297,16 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const rollup = monitorField('rollup');
         const metrics = (stats, format) => 'mean ' + format(stats?.mean) + ' · p50 ' + format(stats?.p50) + ' · p95 ' + format(stats?.p95);
         if (rollup) setText(rollup, summary?.samples
-            ? 'Fleet · ' + summary.samples + ' raw samples · CPU ' + metrics(summary.fleet.cpuPercent, monitorCpu)
+            ? 'Fleet · ' + summary.samples + ' raw samples · CPU (100% per core) ' + metrics(summary.fleet.cpuPercent, monitorCpu)
                 + ' / MEM ' + metrics(summary.fleet.rssBytes, monitorRss) : '');
+        const accounting = monitorField('accounting'), counts = summary?.accounting;
+        if (accounting) {
+            const reasons = Object.entries(counts?.reasons ?? {}).map(([key, n]) => n + ' ' + cpuReason[key]).join(', ');
+            setText(accounting, counts && summary.samples ?
+                'Whole machine · host busy ' + monitorCpu(counts.hostBusyPercent) + ' (' + counts.hostSamples + ' samples) · fleet ' +
+                monitorCpu(counts.fleetMachinePercent) + ' (' + counts.accepted + '/' + summary.samples + ' samples)' +
+                (reasons ? ' · Excluded ' + reasons : '') : '');
+        }
         renderMonitorWorkers(processes);
         const bots = processes.filter(process => process.kind === 'client' || process.kind === 'task');
         const shared = processes.find(process => process.kind === 'pathfinder');

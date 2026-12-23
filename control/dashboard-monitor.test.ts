@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { mkdir, mkdtemp, rm, statfs } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createSpikeRecorder, validateCpu, createDashboardMonitor, downsampleMonitorHistory, summarizeMonitorHistory, parseMonitorHost, parseProcStat, readMonitorFilesystem, type MonitorProcess, type MonitorSnapshot } from './dashboard-monitor';
+import { hostAccounting, type MonitorHost, createSpikeRecorder, validateCpu, createDashboardMonitor, downsampleMonitorHistory, summarizeMonitorHistory, parseMonitorHost, parseProcStat, readMonitorFilesystem, type MonitorProcess, type MonitorSnapshot } from './dashboard-monitor';
 import { createSupervisorHandler } from './dashboard-supervisor-policy';
 import { taskSnapshotCache } from './dashboard-revisions';
 import type { RuntimeCall } from './dashboard-runtime-transport';
@@ -215,13 +215,14 @@ test('out-of-range fleet totals retain raw CPU without changing RSS or capping r
 
 test('retain bounded peaks with matching worker intervals, reject another PID lifetime and expire', () => {
     const recorder = createSpikeRecorder();
-    const add = (at: number, cpuPercent: number, startedAt = 'original') => recorder.record({ at, processes: [{
+    const add = (at: number, cpuPercent: number, startedAt = 'original', measuredAt = at) => recorder.record({ at, processes: [{
         kind: 'task', pid: 1, startedAt, bot: 'Scout', rssBytes: 2, cpuPercent,
-        workers: [{ bot: 'Scout', profile: { sampledAt: at, intervalMs: 3000, ticks: 1, cpuPercent } }],
+        workers: [{ bot: 'Scout', profile: { sampledAt: at, measuredAt, intervalMs: 3000, ticks: 1, cpuPercent } }],
     }] });
     add(5000, 3);
     add(10100, 99);
     add(10800, 4, 'replacement');
+    add(10900, 4, 'original', 10000); // received after peak but measured before it
     add(11000, 5);
     add(16000, 3);
     const cpu = recorder.read(0).find(p => p.metric === 'cpu')!;
@@ -233,4 +234,53 @@ test('retain bounded peaks with matching worker intervals, reject another PID li
     expect(recorder.read(0).length).toBeLessThanOrEqual(10);
     add(5000000, 1);
     expect(recorder.read(0).length).toBe(2);
+});
+
+function measured(at: number, cpu: number[], busy: number, steal: number, ms = 500) {
+    const processes = cpu.map((cpuPercent, pid) => ({
+        cpuPercent, pid, rssBytes: 100, bot: 'Scout', kind: 'task' as const, startedAt: 'same',
+    }));
+    const host: MonitorHost = { plannerWorkers: 1, availableBytes: null, ioFullAvg10: null, memoryFullAvg10: null,
+        stealPercent: steal, cpu: { stealPercent: steal, busyPercent: busy, totalTicks: ms / 5, readMs: 1, elapsedMs: ms } };
+    validateCpu(processes, 2, host, 100);
+    return { at, processes, host };
+}
+
+test('replay the 197.6% peak against 80.2% steal and retain the rejected trace', () => {
+    const bad = measured(100, [16, 107, 72.8, 0, 1.8], 19.8, 80.2);
+    expect(bad.host.cpuIssue).toBe('steal');
+    expect(bad.processes[1]).toMatchObject({ cpuPercent: null, rawCpuPercent: 107, rssBytes: 100 });
+    const good = measured(200, [120, 80], 100, 0);
+    const recorder = createSpikeRecorder();
+    recorder.record(bad);
+    recorder.record(good);
+    expect(recorder.read(0).find(p => p.metric === 'timing')?.value).toBeCloseTo(197.6);
+    expect(recorder.read(0).find(p => p.metric === 'cpu')?.value).toBe(200);
+    const summary = summarizeMonitorHistory([bad, good]);
+    expect(summary.fleet.cpuPercent).toMatchObject({ mean: 200, count: 1 });
+    expect(summary.fleet.rssBytes?.count).toBe(2);
+    expect(summary.accounting).toMatchObject({ accepted: 1, excluded: 1, reasons: { steal: 1 },
+        hostSamples: 2, fleetMachinePercent: 100 });
+    expect(summary.accounting.hostBusyPercent).toBeCloseTo(59.9);
+});
+
+test('reject execution mismatches and missing counters, never disqualify by steal alone', () => {
+    expect(measured(1, [82], 20, 0).host.cpuIssue).toBe('execution');
+    expect(measured(1, [40], 20, 80).host.cpuIssue).toBeUndefined();
+    expect(measured(1, [42], 20, 0).host.cpuIssue).toBeUndefined();
+    const reset = measured(1, [35], 20, 0);
+    delete reset.host.cpu;
+    validateCpu(reset.processes, 2, reset.host);
+    expect(reset.host.cpuIssue).toBe('no-host');
+    const slow = measured(1, [35], 20, 0);
+    validateCpu(slow.processes, 2, slow.host, 100, 65);
+    expect(slow.host.cpuIssue).toBe('timing');
+    const clock = hostAccounting();
+    expect(clock('cpu 0 0 0 0 0 0 0 0', 0, 1)).toBeNull();
+    expect(clock('cpu 10 1 4 50 10 2 3 20 10 1', 500, 1)).toMatchObject({
+        busyPercent: 20, stealPercent: 20, totalTicks: 100, elapsedMs: 500 });
+    expect(clock('cpu 10 1 4 50 9 2 3 20', 1000, 1)).toBeNull();
+    const result = summarizeMonitorHistory([measured(1, [30], 20, 0), measured(2, [60], 40, 0, 1000)]);
+    expect(result.accounting.fleetMachinePercent).toBeCloseTo(25);
+    expect(result.accounting.hostBusyPercent).toBeCloseTo(100 / 3);
 });

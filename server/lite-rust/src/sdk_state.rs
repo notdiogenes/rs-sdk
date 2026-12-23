@@ -372,12 +372,14 @@ pub fn collect(
     username: &str,
     tick: u32,
     previous: Option<&mut Value>,
+    clock: &mut crate::runtime::ProjectionClock,
 ) -> Value {
     let incremental = previous.is_some();
     s.publication.revision += 1;
     let rev = s.publication.revision;
     let mut out = c.project_character(s, cat, tick, rev, incremental);
-    let Value::Object(surrounding) = s.nearby(cat, previous, c) else {
+    clock.finish(crate::runtime::Stage::Character);
+    let Value::Object(surrounding) = s.nearby(cat, previous, c, clock) else {
         unreachable!()
     };
     let fields = out

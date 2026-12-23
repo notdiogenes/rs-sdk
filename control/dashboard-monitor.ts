@@ -7,6 +7,7 @@ export type MonitorWorker = {
     resyncs?: number;
     heapBytes?: number;
     profile?: { cpuPercent: number; cpuMsPerTick?: number; ticks: number; intervalMs: number;
+        measuredAt?: number; endTick?: number; stages?: Record<string, { cpuMs: number; wallMs: number }>;
         sampledAt?: number; packets?: number; readAttempts?: number; skippedReads?: number; stateCpuMs?: number; peakStateMs?: number; peakStateTick?: number;
         operations?: number; operation?: string; operationCpuMs?: number; heapMode?: 'small' | 'default'; activity?: string };
 };
@@ -26,6 +27,9 @@ export type MonitorProcess = {
 
 export type MonitorReading = MonitorProcess & { rawCpuPercent?: number; delayedMs?: number; rssBytes: number | null; cpuPercent: number | null };
 export type MonitorHost = {
+    cores?: number;
+    cpu?: NonNullable<ReturnType<ReturnType<typeof hostAccounting>>>;
+    cpuIssue?: 'capacity' | 'steal' | 'execution' | 'timing' | 'no-host' | 'partial';
     stealPercent?: number | null;
     availableBytes: number | null;
     memoryFullAvg10: number | null;
@@ -131,33 +135,49 @@ export function parseMonitorHost(meminfo: string, memoryPressure: string, ioPres
     };
 }
 
-// The first eight counters include steal and exclude guest fields already
-// counted in user/nice. Treat missing or reset counters as unknown.
-export function hostScheduling() {
-    let previous: number[] | undefined;
-    return (stat: string) => {
+// Each /proc/stat delta partitions the host's CPU ticks. Guest and guest_nice
+// are already included in user and nice. Never bridge a missing or reset read.
+export function hostAccounting() {
+    let previous: { fields: number[]; at: number; latency: number } | undefined;
+    return (stat: string, at: number, latency: number) => {
         const fields = /^cpu[ \t]+(.+)$/m.exec(stat)?.[1]?.trim().split(/\s+/, 8).map(Number);
         const before = previous;
         if (fields?.length !== 8 || fields.some(n => !Number.isSafeInteger(n) || n < 0)) {
             previous = undefined;
             return null;
         }
-        previous = fields;
+        previous = { fields, at, latency };
         if (!before) return null;
-        const deltas = fields.map((n, i) => n - before[i]!);
-        if (deltas.some(n => n < 0)) return null;
-        const total = deltas.reduce((a, b) => a + b, 0);
-        return total ? 100 * deltas[7]! / total : null;
+        const delta = fields.map((n, i) => n - before.fields[i]!);
+        if (delta.some(n => n < 0)) return null;
+        const total = delta.reduce((a, b) => a + b, 0);
+        if (!total) return null;
+        const busy = delta[0]! + delta[1]! + delta[2]! + delta[5]! + delta[6]!;
+        return {
+            stealPercent: 100 * delta[7]! / total, busyPercent: 100 * busy / total,
+            elapsedMs: at - before.at, totalTicks: total, readMs: Math.max(latency, before.latency),
+        };
     };
 }
 
-async function readMonitorHost(plannerWorkers: number, scheduling: ReturnType<typeof hostScheduling>): Promise<MonitorHost> {
+export function hostScheduling() {
+    const account = hostAccounting();
+    return (stat: string) => account(stat, performance.now(), 0)?.stealPercent ?? null;
+}
+
+async function readMonitorHost(plannerWorkers: number, scheduling: ReturnType<typeof hostAccounting>): Promise<MonitorHost> {
     if (process.platform !== 'linux') return parseMonitorHost('', '', '', plannerWorkers);
     const read = (path: string) => readFile(path, 'utf8').catch(() => '');
-    const [meminfo, memoryPressure, ioPressure, stat] = await Promise.all([
-        read('/proc/meminfo'), read('/proc/pressure/memory'), read('/proc/pressure/io'), read('/proc/stat'),
+    const start = performance.now();
+    const counters = read('/proc/stat').then(stat => {
+        const latency = performance.now() - start;
+        return scheduling(stat, start + latency / 2, latency);
+    });
+    const [meminfo, memoryPressure, ioPressure, cpu] = await Promise.all([
+        read('/proc/meminfo'), read('/proc/pressure/memory'), read('/proc/pressure/io'), counters,
     ]);
-    return { ...parseMonitorHost(meminfo, memoryPressure, ioPressure, plannerWorkers), stealPercent: scheduling(stat) };
+    return { ...parseMonitorHost(meminfo, memoryPressure, ioPressure, plannerWorkers),
+        stealPercent: cpu?.stealPercent ?? null, ...(cpu && { cpu }) };
 }
 
 function uniqueMonitorProcesses(processes: MonitorProcess[]): MonitorProcess[] {
@@ -189,8 +209,20 @@ function distribution(values: number[]) {
 export function summarizeMonitorHistory(history: MonitorSample[]) {
     const bucket = () => ({ cpuPercent: [] as number[], rssBytes: [] as number[] });
     const fleet = bucket();
+    const reasons: Record<string, number> = {};
+    let busyTicks = 0, hostTicks = 0, hostSamples = 0;
+    let validMs = 0, fleetCpuMs = 0;
     const rows = new Map<string, ReturnType<typeof bucket> & { pid: number; startedAt: string }>();
     for (const sample of history) {
+        const host = sample.host, counter = host?.cpu;
+        const issue = host?.cpuIssue ?? (!sample.processes.length || sample.processes.some(p => p.cpuPercent == null) ? 'partial' : undefined);
+        if (issue) reasons[issue] = (reasons[issue] ?? 0) + 1;
+        // Include valid host intervals even if the process counter disagrees.
+        if (counter && issue !== 'timing' && issue !== 'no-host') {
+            busyTicks += counter.busyPercent / 100 * counter.totalTicks;
+            hostTicks += counter.totalTicks;
+            hostSamples++;
+        }
         if (!sample.processes.length) continue;
         let cpu = 0;
         let rss = 0;
@@ -203,7 +235,13 @@ export function summarizeMonitorHistory(history: MonitorSample[]) {
             cpu += cpuPercent ?? NaN;
             rss += rssBytes ?? NaN;
         }
-        if (Number.isFinite(cpu)) fleet.cpuPercent.push(cpu);
+        if (!issue && Number.isFinite(cpu)) {
+            fleet.cpuPercent.push(cpu);
+            if (counter && host?.cores) {
+                validMs += counter.elapsedMs;
+                fleetCpuMs += cpu / 100 * counter.elapsedMs / host.cores;
+            }
+        }
         if (Number.isFinite(rss)) fleet.rssBytes.push(rss);
     }
     const summarize = (b: ReturnType<typeof bucket>) => ({
@@ -212,6 +250,11 @@ export function summarizeMonitorHistory(history: MonitorSample[]) {
     return {
         samples: history.length, from: history[0]?.at ?? null, to: history.at(-1)?.at ?? null,
         fleet: summarize(fleet),
+        accounting: {
+            accepted: fleet.cpuPercent.length, excluded: history.length - fleet.cpuPercent.length, reasons,
+            hostSamples, hostBusyPercent: hostTicks ? 100 * busyTicks / hostTicks : null,
+            fleetMachinePercent: validMs ? 100 * fleetCpuMs / validMs : null, validMs,
+        },
         stealPercent: distribution(history.flatMap(row => row.host?.stealPercent == null ? [] : [row.host.stealPercent])),
         processes: [...rows.values()].map(row => ({ pid: row.pid, startedAt: row.startedAt, ...summarize(row) })),
     };
@@ -284,13 +327,34 @@ export function downsampleMonitorHistory(history: MonitorSample[]): MonitorSampl
     return [...selected].sort((a, b) => a - b).map(index => history[index]!);
 }
 
-// Preserve the raw numbers for investigation, but exclude impossible fleet
-// totals from the CPU distribution. RSS is independent of counter timing.
-export function validateCpu(rows: MonitorReading[], cores: number) {
-    if (!cores || rows.reduce((sum, row) => sum + (row.cpuPercent ?? 0), 0) <= cores * 100) return;
-    for (const row of rows) {
-        if (row.cpuPercent == null) continue;
-        row.rawCpuPercent = row.cpuPercent;
+// Fleet CPU uses one core as 100%. Host percentages use the whole machine.
+// Allow the two integer counters per process and one host tick per core
+// to round differently, but never allow CPU to exceed the non-stolen share.
+export function validateCpu(rows: MonitorReading[], cores: number, host?: MonitorHost, hz = 100, skewMs = 0) {
+    const measured = rows.filter(row => row.cpuPercent != null);
+    const total = measured.reduce((sum, row) => sum + row.cpuPercent!, 0);
+    const counters = host?.cpu;
+    let reason: MonitorHost['cpuIssue'];
+    if (cores && total > cores * 100) reason = 'capacity';
+    else if (host) {
+        if (!cores || !counters || !hz) reason = 'no-host';
+        else {
+            const { elapsedMs, readMs, totalTicks, busyPercent, stealPercent } = counters;
+            const expected = cores * hz * elapsedMs / 1000;
+            const tolerance = 100 * (2 * measured.length + cores) / totalTicks;
+            if (elapsedMs < SAMPLE_INTERVAL_MS / 2 || readMs > 50 || skewMs > 50 ||
+                Math.abs(totalTicks - expected) > Math.max(cores * 4, expected * 0.1)) reason = 'timing';
+            else if (total > cores * (100 - stealPercent) + 1e-6) reason = 'steal';
+            else if (total > cores * busyPercent + tolerance) reason = 'execution';
+        }
+    }
+    if (host) {
+        host.cores = cores;
+        host.cpuIssue = reason ?? (measured.length !== rows.length || !rows.length ? 'partial' : undefined);
+    }
+    if (!reason) return;
+    for (const row of measured) {
+        row.rawCpuPercent = row.cpuPercent!;
         row.cpuPercent = null;
     }
 }
@@ -324,7 +388,8 @@ export function createSpikeRecorder() {
                 if (!target?.workers) continue;
                 for (const worker of source.workers) {
                     const p = worker.profile;
-                    if (!p?.sampledAt || p.sampledAt < item.peak.at || p.sampledAt - p.intervalMs > item.peak.at) continue;
+                    const end = p?.measuredAt ?? p?.sampledAt;
+                    if (!p || !end || end < item.peak.at || end - p.intervalMs > item.peak.at) continue;
                     if (!target.workers.some(w => w.bot === worker.bot)) target.workers.push(worker);
                 }
             }
@@ -355,7 +420,7 @@ export function createSpikeRecorder() {
 
 export function createDashboardMonitor(getProcesses: () => MonitorProcess[], getPlannerWorkers = () => 0,
     onSample?: (sample: MonitorSample) => void) {
-    let scheduling = hostScheduling();
+    let scheduling = hostAccounting();
     let unitsPromise: Promise<ProcUnits | null> | undefined;
     let running = false;
     let sampling = false;
@@ -375,6 +440,7 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
         try {
             const units = await (unitsPromise ??= procUnits());
             const children = uniqueMonitorProcesses(getProcesses());
+            let shortest = Infinity, longest = 0;
             const sampleProcess = (child: MonitorProcess, stat: TimedStat | null): MonitorReading => {
                 const unavailable = { ...child, rssBytes: null, cpuPercent: null };
                 if (!units) return unavailable;
@@ -394,6 +460,10 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
                     if (Math.abs(Date.parse(child.startedAt) - bornAt) > 3000) return unavailable;
                 }
                 const elapsed = baseline ? stat.measuredAt - baseline.monotonicAt : 0;
+                if (baseline?.cpuTicks != null && stat.latency <= 50) {
+                    shortest = Math.min(shortest, elapsed);
+                    longest = Math.max(longest, elapsed);
+                }
                 const delta = baseline?.cpuTicks == null ? -1 : stat.cpuTicks - baseline.cpuTicks;
                 next.set(key, { startTicks: stat.startTicks, cpuTicks: stat.latency > 50 ? null : stat.cpuTicks, monotonicAt: stat.measuredAt });
                 return {
@@ -405,12 +475,14 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
             };
             const seen = new Set(children.map(process => process.pid));
             const readings = children.map(async child => {
-                const stat = units ? await processStat(child.pid) : null;
+                const worker = child.nativeWorker;
+                const [stat, workerStat] = await Promise.all([
+                    units ? processStat(child.pid) : null,
+                    units && worker && child.nativeWorkerHost && !seen.has(worker.pid) ? processStat(worker.pid) : null,
+                ]);
                 const reading = sampleProcess(child, stat);
                 const readings = [reading];
-                const worker = child.nativeWorker;
                 if (!worker || !child.nativeWorkerHost || !stat || reading.rssBytes === null || seen.has(worker.pid)) return readings;
-                const workerStat = await processStat(worker.pid);
                 if (workerStat?.parentPid === child.pid && workerStat.startTicks >= stat.startTicks && !seen.has(worker.pid)) {
                     seen.add(worker.pid);
                     const workerReading = sampleProcess({
@@ -425,7 +497,9 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
             const processes = rows.flat();
             if (!running || thisGeneration !== generation) return;
             previous = next;
-            validateCpu(processes, units?.cores ?? 0);
+            const duration = host.cpu?.elapsedMs ?? 0;
+            const skew = longest ? Math.max(Math.abs(shortest - duration), Math.abs(longest - duration)) : 0;
+            validateCpu(processes, units?.cores ?? 0, host, units?.clockTicks, skew);
             spikes.record({ at, processes, host });
             // Worker heaps are included in RSS. Omit profiles from ordinary history.
             current = processes;
@@ -452,7 +526,7 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
     function stop() {
         running = false;
         generation++;
-        scheduling = hostScheduling();
+        scheduling = hostAccounting();
         clearTimeout(timer);
         previous = new Map();
     }

@@ -339,14 +339,107 @@ fn thread_ns() -> Option<u64> {
     None
 }
 
+// Non-overlapping stages of publishing a game tick. The native CPU clock
+// and monotonic elapsed time are separate even when the writer is blocked.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct DurationPair {
+    cpu_ns: u64,
+    wall_ns: u64,
+}
+
+#[derive(Clone, Copy)]
+pub(crate) enum Stage {
+    Character,
+    Collision,
+    Locations,
+    Entities,
+    Other,
+    Output,
+}
+
+#[derive(Default)]
+pub(crate) struct ProjectionClock {
+    previous: Option<(u64, Instant)>,
+    stages: [DurationPair; 6],
+    failed: bool,
+}
+
+impl ProjectionClock {
+    pub(crate) fn start(&mut self) {
+        self.previous = thread_ns().map(|cpu| (cpu, Instant::now()));
+        self.failed |= self.previous.is_none();
+    }
+
+    pub(crate) fn finish(&mut self, stage: Stage) -> Option<u64> {
+        let previous = self.previous;
+        self.start();
+        let (start, wall) = previous?;
+        let (end, now) = self.previous?;
+        let cost = &mut self.stages[stage as usize];
+        cost.cpu_ns += end.saturating_sub(start);
+        cost.wall_ns += now.duration_since(wall).as_nanos() as u64;
+        Some(end)
+    }
+
+    fn report(&self) -> Value {
+        if self.failed {
+            return Value::Null;
+        }
+        let mut out = json!({});
+        for (label, cost) in [
+            "character",
+            "collision",
+            "locations",
+            "entities",
+            "other",
+            "output",
+        ]
+        .into_iter()
+        .zip(self.stages)
+        {
+            out[label] =
+                json!({"cpuMs":cost.cpu_ns as f64 / 1e6, "wallMs":cost.wall_ns as f64 / 1e6});
+        }
+        out
+    }
+}
+
 #[derive(Default)]
 struct Work {
+    clock: ProjectionClock,
     packets: u64,
     skipped: u64,
     reads: u64,
     state_ns: u64,
     max_state_ns: u64,
     max_state_tick: u32,
+}
+
+#[test]
+#[cfg(target_os = "linux")]
+fn projection_timer_partitions_cpu_and_resets() {
+    let mut clock = ProjectionClock::default();
+    clock.start();
+    let first = clock.previous.unwrap().0;
+    for stage in [
+        Stage::Character,
+        Stage::Collision,
+        Stage::Locations,
+        Stage::Entities,
+    ] {
+        clock.finish(stage);
+    }
+    let end = clock.finish(Stage::Other).unwrap();
+    clock.finish(Stage::Output);
+    let report = clock.report();
+    assert_eq!(report.as_object().unwrap().len(), 6);
+    assert_eq!(
+        clock.stages[..5].iter().map(|p| p.cpu_ns).sum::<u64>(),
+        end - first
+    );
+    assert!(report["output"]["wallMs"].is_number());
+    let _ = std::mem::take(&mut clock);
+    assert_eq!(clock.stages.iter().map(|p| p.wall_ns).sum::<u64>(), 0);
 }
 
 fn check_input(poll_result: i32, socket_events: i16) -> bool {
@@ -453,7 +546,8 @@ impl Session {
                 if op == 188 {
                     self.character.ticks = self.character.ticks.saturating_add(1);
                     let tick = self.character.ticks;
-                    let begin = thread_ns();
+                    self.work.clock.start();
+                    let begin = self.work.clock.previous.map(|p| p.0);
                     let mut state = sdk_state::collect(
                         &mut self.character,
                         &mut self.scene,
@@ -461,8 +555,9 @@ impl Session {
                         &self.username,
                         tick,
                         self.last_state.as_mut(),
+                        &mut self.work.clock,
                     );
-                    if let (Some(a), Some(b)) = (begin, thread_ns()) {
+                    if let (Some(a), Some(b)) = (begin, self.work.clock.finish(Stage::Other)) {
                         let cost = b.saturating_sub(a);
                         self.work.state_ns += cost;
                         if cost > self.work.max_state_ns {
@@ -477,6 +572,7 @@ impl Session {
                         self.last_state.as_ref(),
                         self.character.filter_chat_indices(),
                     );
+                    self.work.clock.finish(Stage::Output);
                     if let Some(previous) = self.last_state.as_mut() {
                         restore_arrays(&mut state, previous);
                     }
@@ -492,11 +588,16 @@ impl Session {
                                 let used = ns.saturating_sub(previous) as f64 / 1e6;
                                 let ticks = tick.saturating_sub(first);
                                 if elapsed > 0. && ticks > 0 {
+                                    let measured_at = std::time::SystemTime::now()
+                                        .duration_since(std::time::UNIX_EPOCH)
+                                        .ok()
+                                        .map(|v| v.as_millis() as u64);
                                     self.out.event(&self.account,self.generation,"profile",
                                         json!({"ticks":ticks,"intervalMs":elapsed,"cpuPercent":100.*used/elapsed,"cpuMsPerTick":used/ticks as f64,
                                             "packets":work.packets,"readAttempts":work.reads,"skippedReads":work.skipped,
                                             "stateCpuMs":work.state_ns as f64/1e6,"peakStateMs":work.max_state_ns as f64/1e6,
-                                            "peakStateTick":work.max_state_tick}));
+                                            "peakStateTick":work.max_state_tick, "stages":work.clock.report(),
+                                            "measuredAt":measured_at, "endTick":tick}));
                                 }
                             }
                         }

@@ -685,6 +685,15 @@ test('stream and heap telemetry are scoped to a live worker and stay out of task
     expect(sampled).toMatchObject(profile);
     expect(sampled?.sampledAt).toBeGreaterThan(0);
     expect(sampled).not.toHaveProperty('unwanted');
+    const measuredAt = Date.now() - 500;
+    const stages = Object.fromEntries(['character', 'collision', 'locations', 'entities', 'other', 'output']
+        .map(key => [key, { cpuMs: 1.25, wallMs: 2 }]));
+    emit({ type: 'worker-heap', profile: { ...profile, measuredAt, stages: { ...stages, extra: 'ignore' } } });
+    const timed = pools.monitoredProcesses()[0]?.workers?.[0]?.profile;
+    expect(timed?.measuredAt).toBe(measuredAt);
+    expect(timed?.stages).toEqual(stages);
+    emit({ type: 'worker-heap', profile: { ...profile, stages: { ...stages, output: { cpuMs: -1, wallMs: 1 } } } });
+    expect(pools.monitoredProcesses()[0]?.workers?.[0]?.profile?.stages).toBeUndefined();
     emit({ type: 'sdk-stream', mode: 'pending' });
     expect(pools.monitoredProcesses()[0]?.workers?.[0]?.delivery).toBe('pending');
     expect(inbox).toEqual([]);

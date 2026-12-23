@@ -11,7 +11,8 @@ import type { FleetBankFrame, FleetTransportFrame } from '../../../../sdk/fleet-
 import type { SessionEndReason } from './session.js';
 
 export type NativeProfile = { type: 'lite-profile'; ticks: number; intervalMs: number; cpuPercent: number; cpuMsPerTick: number;
-    packets?: number; readAttempts?: number; skippedReads?: number; stateCpuMs?: number; peakStateMs?: number; peakStateTick?: number; };
+    packets?: number; readAttempts?: number; skippedReads?: number; stateCpuMs?: number; peakStateMs?: number; peakStateTick?: number;
+    measuredAt?: number; endTick?: number; stages?: Record<string, { cpuMs: number; wallMs: number }>; };
 type NativeEvent =
     | ({ event: 'profile'; account: string } & Omit<NativeProfile, 'type'>)
     | { event: 'tick'; account: string; state: BotWorldState; filterChat?: number[] }

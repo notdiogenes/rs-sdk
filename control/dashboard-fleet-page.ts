@@ -460,6 +460,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <article class="metric"><span>Persistent Fleet Desk data</span><strong id="monitor-state-space">—</strong><small id="monitor-state-space-detail">—</small></article>
   </section>
   <p id="monitor-rollup" class="monitor-rollup"></p>
+  <p id="monitor-accounting" class="monitor-rollup"></p>
   <div class="monitor-workspace">
     <section class="monitor-panel" aria-labelledby="monitor-history-title">
       <div class="monitor-panel-header"><div><h3 id="monitor-history-title">Resource history</h3><p id="monitor-chart-info">CPU as a percentage of one core</p></div><span id="monitor-peak"></span></div>
@@ -495,7 +496,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   </div>
   <details id="monitor-peaks">
     <summary>CPU and memory peaks</summary>
-    <p>Highest readings over the last hour, grouped in 10-second intervals. Worker CPU covers the reporting interval around each peak. Heap changes compare nearby reports.</p>
+    <p>Highest readings over the last hour, grouped in 10-second intervals. Worker timings span the reporting interval around each peak. Excluded CPU readings are shown only for diagnosis. Heap changes compare nearby reports.</p>
     <button type="button" id="monitor-peaks-load">Refresh peaks</button>
     <select id="monitor-peak-select" aria-label="Recorded peak" hidden></select>
     <p id="monitor-peak-status" role="status"></p>

@@ -656,9 +656,13 @@ impl Scene {
         catalog: &Catalog,
         mut previous: Option<&mut Value>,
         character: &Character,
+        clock: &mut crate::runtime::ProjectionClock,
     ) -> Value {
+        use crate::runtime::Stage;
         self.refresh_for_scan();
+        clock.finish(Stage::Collision);
         self.refresh_locations(catalog, DEFAULT_RADIUS);
+        clock.finish(Stage::Locations);
         let reuse = previous.is_some() && self.nearby_cache.published;
         self.nearby_cache.published = true;
         let npcs: Vec<_> = self
@@ -714,6 +718,7 @@ impl Scene {
                 Value::Array(self.collect_players(catalog, retained, self.reach().as_ref()));
             self.nearby_cache.player_keys = players;
         }
+        clock.finish(Stage::Entities);
         if !reuse || self.nearby_cache.ground_dirty {
             out["groundItems"] =
                 Value::Array(self.collect_ground(catalog, DEFAULT_RADIUS, self.reach().as_ref()));

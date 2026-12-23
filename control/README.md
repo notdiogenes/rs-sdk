@@ -882,9 +882,28 @@ operation and can span earlier intervals. It cannot establish causation.
 Native reports include packet counts, skipped reads, state projection time
 and its most expensive tick. The regular history omits worker details.
 
-Linux CPU readings use the midpoint of each process counter read. Reads
-over 50 ms invalidate that baseline. Totals over 100% per online CPU are
-excluded from summaries and kept as raw data for timing diagnostics.
+Fleet and process CPU percentages use 100% per core. The whole-machine
+line divides by the online core count and weights fleet CPU by elapsed time.
+Host busy time uses Linux user, nice, system, IRQ and soft IRQ ticks across
+all usable host intervals, including those without valid process counters.
+Idle, I/O wait and steal stay outside busy time. Guest time is already counted.
+These readings cannot identify AWS burst credit usage.
+
+Linux counter reads use their monotonic midpoints. A process read over 50 ms
+invalidates its baseline. Missing host deltas, delayed reads, interval skew
+over 50 ms and inconsistent tick totals prevent comparison. Fleet CPU must
+fit the online cores, the non-stolen share and host execution, allowing for
+integer tick rounding on the execution check. The rollup shows coverage
+and reasons. Rejected values remain raw diagnostics. RSS stays independent.
+Use the same window and coverage when comparing workloads. Do not treat
+gaps as zero or compare a filtered peak directly with an unfiltered one.
+
+Expand a bot's **Stage timings** in a recorded peak for thread CPU and
+monotonic elapsed milliseconds over its native report. The first five
+stages partition state projection. Tick output measures diffing, encoding
+and writing separately. Reports use the worker's end timestamp when
+available. Their intervals can span multiple host samples. Stage readings
+around excluded peaks are diagnostic only.
 
 **Host available memory** shows Linux available memory, the 10-second share of time
 all non-idle tasks were stalled on memory or I/O, and the number of live route

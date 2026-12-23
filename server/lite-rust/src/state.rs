@@ -445,7 +445,15 @@ fn incremental_style_prayer_trade_and_shop_follow_their_inputs() {
     let mut scene = crate::world::Scene::new(Arc::default(), Arc::default());
     let cat = crate::catalog::Catalog::default();
     let mut frame = |c: &mut Character, t, prev: Option<&mut Value>| {
-        crate::sdk_state::collect(c, &mut scene, &cat, "test", t, prev)
+        crate::sdk_state::collect(
+            c,
+            &mut scene,
+            &cat,
+            "test",
+            t,
+            prev,
+            &mut Default::default(),
+        )
     };
     let mut full = frame(&mut c, 1, None);
     let same = frame(&mut c, 2, Some(&mut full));

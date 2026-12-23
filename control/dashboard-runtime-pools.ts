@@ -11,8 +11,20 @@ function readProfile(value: unknown): MonitorWorker['profile'] {
     const label = (s: unknown) => typeof s === 'string' && /^[a-z0-9_.-]{1,96}$/i.test(s) ? s : undefined;
     const cpuPercent = number(v.cpuPercent), ticks = number(v.ticks), intervalMs = number(v.intervalMs);
     if (cpuPercent == null || ticks == null || !intervalMs) return;
-    return { cpuPercent, ticks, intervalMs, cpuMsPerTick: number(v.cpuMsPerTick),
-        sampledAt: Date.now(), packets: number(v.packets), readAttempts: number(v.readAttempts), skippedReads: number(v.skippedReads),
+    const sampledAt = Date.now();
+    const end = number(v.measuredAt);
+    const measuredAt = end != null && end <= sampledAt && sampledAt - end < 30_000 ? end : undefined;
+    const stages: Record<string, { cpuMs: number; wallMs: number }> = {};
+    if (v.stages && typeof v.stages === 'object') {
+        for (const key of ['character', 'collision', 'locations', 'entities', 'other', 'output']) {
+            const stage = (v.stages as Record<string, any>)[key];
+            const cpuMs = number(stage?.cpuMs), wallMs = number(stage?.wallMs);
+            if (cpuMs != null && wallMs != null) stages[key] = { cpuMs, wallMs };
+        }
+    }
+    return { cpuPercent, ticks, intervalMs, measuredAt, endTick: number(v.endTick),
+        ...(Object.keys(stages).length === 6 && { stages }), cpuMsPerTick: number(v.cpuMsPerTick),
+        sampledAt, packets: number(v.packets), readAttempts: number(v.readAttempts), skippedReads: number(v.skippedReads),
         stateCpuMs: number(v.stateCpuMs), peakStateMs: number(v.peakStateMs), peakStateTick: number(v.peakStateTick),
         operations: number(v.operations), operation: label(v.operation), operationCpuMs: number(v.operationCpuMs),
         activity: label(v.activity), heapMode: v.heapMode === 'small' || v.heapMode === 'default' ? v.heapMode : undefined };
