@@ -18,7 +18,7 @@ From the separate experiment checkout on the VPS, run the [updater](update.sh) w
 cd ~/rs-castle && git pull --ff-only origin experiment/castle-wars-minimal && bash server/engine/castle/vps/update.sh
 ```
 
-The updater verifies the [archive digest](runtime.sha256) and the installed unit, preserves the game configuration, and checks for active loopback connections. It restarts only Castle Wars. It compares the running server files, cache checksum and public client assets before discarding the previous runtime. Failed checks trigger a rollback. [Update procedure](update.sh)
+The updater verifies the [archive digest](runtime.sha256) and installed unit and preserves the game configuration. An inactive service stays stopped during both installation and rollback. The next start uses the verified package. An active service restarts only after a check for open game connections. The updater then verifies the running files, cache checksum and public client assets. Failed checks trigger a rollback. [Update procedure](update.sh)
 
 ## Local verification
 
