@@ -26,6 +26,7 @@ function rolloutFixture(run: (fixture: {
         for (const file of readdirSync(import.meta.dir, { withFileTypes: true })) {
             if (file.isFile()) symlinkSync(join(import.meta.dir, file.name), join(source, file.name));
         }
+        symlinkSync(join(import.meta.dir, '../castle-wars'), join(directory, 'castle-wars'));
         symlinkSync(join(import.meta.dir, '../server'), join(directory, 'server'));
         mkdirSync(join(source, 'world-map'));
         writeFileSync(join(source, 'world-map', 'overview.bin'), 'original map');

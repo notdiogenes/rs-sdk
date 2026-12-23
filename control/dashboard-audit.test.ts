@@ -710,7 +710,9 @@ test('reloads a committed Fleet Desk presentation while the same audit writer ke
             copyFileSync(join(import.meta.dir, '../sdk', file), join(directory, 'sdk', file));
         }
         git('init', '-q');
-        git('add', 'control', 'sdk');
+        mkdirSync(join(directory, 'castle-wars'));
+        copyFileSync(join(import.meta.dir, '../castle-wars/monitor.js'), join(directory, 'castle-wars/monitor.js'));
+        git('add', 'control', 'sdk', 'castle-wars');
         git('commit', '-qm', 'First presentation');
 
         const run = audit.begin('Scout', 'pickpocket-knights', null, null, []);

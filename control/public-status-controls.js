@@ -1,3 +1,4 @@
+import { castleMonitor } from '../castle-wars/monitor';
 import { createRoster } from './dashboard-roster-view';
 import { progress } from './dashboard-roster-plan';
 import { createGoalDetail } from './dashboard-goal-detail';
@@ -3837,6 +3838,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
     }
 
+    const refreshCastle = castleMonitor(monitorDialog);
     monitorButton.addEventListener('click', async () => {
         await sessionReady;
         if (!signedIn) {
@@ -3847,6 +3849,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         clearTimeout(refresh);
         monitorStatus('');
         monitorDialog.showModal();
+        refreshCastle();
         renderMonitor();
         void loadMonitor();
         renderAwsMonitor();

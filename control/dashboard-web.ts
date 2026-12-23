@@ -1,3 +1,4 @@
+import { castleHandler } from '../castle-wars/management';
 import { dirname, join } from 'node:path';
 import { Database } from 'bun:sqlite';
 import type { Snapshot } from './dashboard-runtime';
@@ -153,6 +154,7 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
     auditDatabase: () => Database, questCatalog: QuestColumn[], authenticate: Authenticate, readPlan: ReadPlan = () => null,
     restartWorker?: ReturnType<typeof dashboardWorkerRestart>, plannerDirectory = '/run/rs-sdk-fleet-runtime',
     bookmarks = mapBookmarks(':memory:')) {
+    const manageCastle = castleHandler(authenticate);
     const call = async (path: string, request?: Request) => worker(await supervisorRequest(path, request));
 
     async function audit(request: Request, params: URLSearchParams) {
@@ -191,6 +193,7 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
         if (pathname === '/bots/activity') {
             try {
                 const view = searchParams.get('view');
+                if (view === 'castle-wars') return await manageCastle(request);
                 const dataView = !searchParams.has('demo') && !searchParams.get('session');
                 if (dataView && view === 'item-art') {
                     if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });

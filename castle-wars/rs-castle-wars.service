@@ -1,0 +1,35 @@
+[Unit]
+Description=RS SDK Castle Wars experiment
+After=network.target
+StartLimitBurst=3
+StartLimitIntervalSec=120
+
+[Service]
+DynamicUser=yes
+StateDirectory=rs-castle-wars
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/rs-castle-wars
+Environment=WEB_PORT=3731 NODE_MAX_CONNECTED=16
+ExecStartPre=/usr/bin/cp -R /opt/rs-castle-wars/game/. /var/lib/rs-castle-wars/
+ExecStart=/bin/sh -ec 'cd engine && exec /opt/rs-castle-wars/bun --no-env-file --no-install start.ts'
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+CPUQuota=100%
+MemoryMax=640M
+TasksMax=96
+
+[Install]
+WantedBy=multi-user.target
