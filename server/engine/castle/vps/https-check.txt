@@ -1,10 +1,12 @@
-Local HTTPS proxy and extracted game package
-b223fd2b482170c46c77fb252946e341893e74b81ab7f2109101d4f928531a22  runtime.tar.gz
-Auth, cross-origin rejection and CRC passed
+Local HTTPS proxy and extracted guest game package
+81ad73be3f9e71b4a42acc992b28d36a1439d0eecd2a4ec5cbc2b6c2aa69634b  runtime.tar.gz
+Anonymous HTTP 200s, cross-origin rejection and CRC passed
 200 https://localhost:8443/castle-wars/
-200 https://localhost:8443/castle-wars/client/client.js?v=my0gzafv
+200 https://localhost:8443/castle-wars/client/client.js?v=my0h7oqp
+200 blob:https://localhost:8443/91f553e9-a62d-497d-a822-4558a07c682d
 200 https://localhost:8443/castle-wars/crc
 200 https://localhost:8443/castle-wars/title-564448443
+200 blob:https://localhost:8443/2c5bf892-7af5-4d97-adfb-840c4a9f2a6f
 200 https://localhost:8443/castle-wars/config-1824416505
 200 https://localhost:8443/castle-wars/interface568455052
 200 https://localhost:8443/castle-wars/media-1297876501
@@ -15,7 +17,8 @@ Auth, cross-origin rejection and CRC passed
 200 https://localhost:8443/castle-wars/client/ondemandworker.js
 socket wss://localhost:8443/castle-wars/
 socket wss://localhost:8443/castle-wars/
-Player saves after both clients exited
-1900 bluegame.sav
-1900 redgame.sav
-3800 total
+[LOGOUT DEBUG] Server removePlayer() called for guest1
+[LOGOUT DEBUG] Server removePlayer() called for guest2
+Verify pre-existing save hashes after server shutdown
+guests/engine/data/players/castle/guest1.sav: OK
+guests/engine/data/players/castle/guest2.sav: OK

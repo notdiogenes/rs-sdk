@@ -117,7 +117,8 @@ type LogoutRequest = {
 };
 
 class World {
-    private loginThread = new Worker(new URL('../server/login/LoginThread.ts', import.meta.url));
+    private nextGuest = 1;
+    private loginThread = process.env.CASTLE_ONLY === 'true' ? null : new Worker(new URL('../server/login/LoginThread.ts', import.meta.url));
     private friendThread = process.env.CASTLE_ONLY === 'true' ? null : new Worker(new URL('../server/friend/FriendThread.ts', import.meta.url));
     private loggerThread = process.env.CASTLE_ONLY === 'true' ? null : new Worker(new URL('../server/logger/LoggerThread.ts', import.meta.url));
     private devThread: Worker | null = null;
@@ -213,7 +214,7 @@ class World {
     private outdatedDecodes: number = 0;
 
     constructor() {
-        this.loginThread.on('message', msg => {
+        this.loginThread?.on('message', msg => {
             try {
                 this.onLoginMessage(msg);
             } catch (err) {
@@ -232,10 +233,10 @@ class World {
         // a worker dying otherwise surfaces as an unhandled 'error' event on the Worker
         // handle (main-process uncaughtException) and then postMessage throwing mid-cycle,
         // with no indication of WHICH thread died
-        this.loginThread.on('error', err => printError(`login thread error: ${err.message ?? err}`));
+        this.loginThread?.on('error', err => printError(`login thread error: ${err.message ?? err}`));
         this.friendThread?.on('error', err => printError(`friend thread error: ${err.message ?? err}`));
         this.loggerThread?.on('error', err => printError(`logger thread error: ${err.message ?? err}`));
-        this.loginThread.on('exit', code => printError(`login thread exited with code ${code}`));
+        this.loginThread?.on('exit', code => printError(`login thread exited with code ${code}`));
         this.friendThread?.on('exit', code => printError(`friend thread exited with code ${code}`));
         this.loggerThread?.on('exit', code => printError(`logger thread exited with code ${code}`));
     }
@@ -350,7 +351,7 @@ class World {
         }
 
         setTimeout(() => {
-            this.loginThread.postMessage({
+            this.loginThread?.postMessage({
                 type: 'world_startup'
             });
 
@@ -887,7 +888,7 @@ class World {
         for (const [username, request] of this.logoutRequests) {
             if (request.lastAttempt < Date.now() - 15000) {
                 request.lastAttempt = Date.now();
-                this.loginThread.postMessage({
+                this.loginThread?.postMessage({
                     type: 'player_logout',
                     username,
                     save: request.save
@@ -979,7 +980,7 @@ class World {
 
                     // Save current state on reconnect to prevent progress loss from browser crashes
                     // Without this, fast reconnects prevent timeout-triggered saves from ever firing
-                    this.loginThread.postMessage({
+                    this.loginThread?.postMessage({
                         type: 'player_autosave',
                         username: other.username,
                         save: other.save()
@@ -1038,7 +1039,7 @@ class World {
                 other.addSessionLog(LoggerEventType.ENGINE, 'Session taken over by a new login', player.client.uuid);
 
                 // same progress save the reconnect path makes
-                this.loginThread.postMessage({
+                this.loginThread?.postMessage({
                     type: 'player_autosave',
                     username: other.username,
                     save: other.save()
@@ -1491,6 +1492,7 @@ class World {
     }
 
     private savePlayers(): void {
+        if (process.env.CASTLE_ONLY === 'true') return;
         // skip in web worker contexts (but not bun/node where self === globalThis)
         if (typeof self !== 'undefined' && typeof process === 'undefined') {
             return;
@@ -1498,7 +1500,7 @@ class World {
 
         const saves = this.checkpointPlayers();
         for (const player of this.playerLoop.all()) {
-            this.loginThread.postMessage({
+            this.loginThread?.postMessage({
                 type: 'player_autosave',
                 username: player.username,
                 save: saves.get(player.username)!
@@ -1951,7 +1953,7 @@ class World {
     // let the login server know this player can log in elsewhere, do not update save file
     forceLogout(player: Player, response = -1) {
         console.warn(`[LOGOUT DEBUG] Server forceLogout() called for ${player.username} (response=${response})`);
-        this.loginThread.postMessage({
+        this.loginThread?.postMessage({
             type: 'player_force_logout',
             username: player.username
         });
@@ -2360,7 +2362,7 @@ class World {
                     if (player.members) {
                         client.send(Uint8Array.from([17]));
                         client.close();
-                        this.loginThread.postMessage({
+                        this.loginThread?.postMessage({
                             type: 'player_force_logout',
                             username: username
                         });
@@ -2381,7 +2383,7 @@ class World {
                 client.close();
 
                 // todo: maybe we can tell the login thread to swap for the last-good save?
-                this.loginThread.postMessage({
+                this.loginThread?.postMessage({
                     type: 'player_force_logout',
                     username: username
                 });
@@ -2673,6 +2675,24 @@ class World {
                 return;
             }
 
+            // Guest connections cannot select a name or take over an existing session.
+            // Count pending entries as well as the players already in the world.
+            if (process.env.CASTLE_ONLY === 'true') {
+                if (this.getTotalPlayers() + this.newPlayers.size >= Environment.node.maxConnected || this.nextGuest > 9999999) {
+                    client.send(Uint8Array.from([7]));
+                    client.close();
+                    return;
+                }
+                const id = this.nextGuest++;
+                this.loginRequests.set(client.uuid, client);
+                this.onLoginMessage({
+                    type: 'player_login', socket: client.uuid, username: 'guest' + id, reply: 4,
+                    lowMemory, reconnecting: false, staffmodlevel: 0, save: null, account_id: id, members: Environment.node.members
+                });
+                client.opcode = -1;
+                return;
+            }
+
             if (this.getTotalPlayers() > Environment.node.maxConnected) {
                 client.send(Uint8Array.from([7]));
                 client.close();
@@ -2689,7 +2709,7 @@ class World {
             const safeName = toSafeName(username);
 
             this.loginRequests.set(client.uuid, client);
-            this.loginThread.postMessage({
+            this.loginThread?.postMessage({
                 type: 'player_login',
                 socket: client.uuid,
                 remoteAddress: client.remoteAddress,
@@ -2852,7 +2872,7 @@ class World {
             }
         }
 
-        this.loginThread.postMessage({
+        this.loginThread?.postMessage({
             type: 'player_ban',
             staff,
             username,
@@ -2866,7 +2886,7 @@ class World {
             other.muted_until = new Date(until);
         }
 
-        this.loginThread.postMessage({
+        this.loginThread?.postMessage({
             type: 'player_mute',
             staff,
             username,
@@ -2913,6 +2933,7 @@ class World {
     }
 
     flushPlayer(player: Player) {
+        if (process.env.CASTLE_ONLY === 'true') return;
         const save = player.save(false);
         this.logoutRequests.set(player.username, {
             save,

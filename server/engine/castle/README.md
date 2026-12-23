@@ -17,9 +17,9 @@ cd castle/out/engine
 bun start.ts
 ```
 
-Open [the game](http://127.0.0.1:8888/) in two browser windows. Use **Existing User** with a different unused name and a disposable password in each. The local login worker accepts fresh names and saves progress locally. The server listens only on loopback. [Login worker](../src/server/login/LoginThread.ts) · [Game server](app.ts)
+Open [the game](http://127.0.0.1:8888/) in two windows and click **Play as guest** in each. The [server](../src/engine/World.ts) assigns fresh names, ignores supplied account names and skips save loading and writing. A fresh connection starts over, including after a disconnect. The local listener uses loopback. [Public HTTPS installation](vps/README.md)
 
-Fresh players start beside Lanthus with level 99 combat skills, rune armour, a scimitar, a bow, arrows and runes. Leave the cape and helmet slots clear. Send one player through the blue portal and the other through the red portal. The judge waits for both teams before starting the countdown. [Loadout](arena.ts) · [Entry](../../content/scripts/minigames/game_castlewars/scripts/castlewars.rs2) · [Judge](../../content/scripts/minigames/game_castlewars/scripts/castlewars_controller.rs2)
+Guests start by Lanthus at combat level 3 with 10 Hitpoints, a bronze scimitar, platebody, platelegs and kiteshield. The [launcher](build.ts) sets the XP multipliers to zero. Send one player through the blue portal and the other through the red portal. The judge waits for both teams before starting the countdown. [Loadout](arena.ts) · [Entry](../../content/scripts/minigames/game_castlewars/scripts/castlewars.rs2) · [Judge](../../content/scripts/minigames/game_castlewars/scripts/castlewars_controller.rs2)
 
 The default interval is 400 ms. For a faster local game, use `NODE_TICKRATE=100 bun start.ts`. Keep the two directories under `out` together. The engine reads the region rules from the adjacent content directory. [Configuration](../src/util/Environment.ts) · [Maps](../src/engine/GameMap.ts)
 
@@ -27,10 +27,12 @@ The default interval is 400 ms. For a faster local game, use `NODE_TICKRATE=100 
 
 - The [packer](pack.ts) keeps the lobby, arena, underground and waiting rooms in three map squares. It preserves numeric IDs, follows direct script calls and jumps, and retains shared entry points for dynamic calls, equipment, combat, magic, prayer, banking, ladders, doors and interfaces.
 - The [browser build](../../webclient/castle-client.ts) drops the automation API, overlay, market input, music player and broad background prefetches. The [bundle](../../webclient/bundle.ts) omits the viewer, world map, bot build and source maps. The standard builds keep their own output directories.
-- The [launcher](app.ts) serves only the game and its assets. It skips the gateway, public APIs, management site and separate TCP listener. The [engine](../src/engine/World.ts) skips music loading, the friends and logging workers, movement telemetry and spectator updates in this build. The exchange is disabled.
+- The [launcher](app.ts) serves only the game and its assets. It skips the gateway, public APIs, management site and separate TCP listener. The [engine](../src/engine/World.ts) skips music loading, the account, friends and logging workers, movement telemetry and spectator updates in this build. The exchange is disabled.
 - This is a conservative reduction. The pack retains shared models, animations, sound effects, interface and configuration tables, and extra scripts that can be dispatched dynamically. Shared engine modules can still include inactive code. The original sources and development dependencies are required to rebuild. [Pack selection](pack.ts) · [Runtime assembly](build.ts)
 
 ## Reproduce the checks
+
+The [benchmark results](RESULTS.md) describe the earlier maxed build. Use [that revision](https://github.com/notdiogenes/rs-sdk/tree/51286826f6c3a9b0414d975a4579f4f033f7b99e) for its original fixtures. The commands below now exercise the level-3 guest build. [Guest test log](guest-checks.txt)
 
 The [harness](run.sh) creates a temporary engine directory for each run. It uses Python 3, Playwright, psutil and a Chromium executable. Set `CHROME` to that executable. The test driver and observation code are excluded from the game package. [Driver](bench.py) · [Observation](observe.js)
 
@@ -51,4 +53,4 @@ ROUTE=1 TICK=25 bash castle/run.sh castle/out/engine
 SIDE_DOOR=1 ROUTE=1 TICK=25 bash castle/run.sh castle/out/engine
 ```
 
-The benchmark seeds the same new-player loadout on the original server. Both clients log in through the standard game protocol. The observer samples the world loop and reads the inventory directly. Checkpoint mode moves players near interactions to isolate combat, supplies and flag handling. Route mode uses the visible login form, normal client walking and menu actions, with each player opening their own gate. [Trial setup](trial.ts) · [Benchmark](bench.py) · [Observed state](observe.js)
+The benchmark seeds the same new-player loadout on the original server. Both clients log in through the standard game protocol. The observer samples the world loop and reads the inventory directly. Checkpoint mode moves players near interactions to isolate combat, supplies and flag handling. Route mode uses the guest button, normal client walking and menu actions, with each player opening their own gate. [Trial setup](trial.ts) · [Benchmark](bench.py) · [Observed state](observe.js)

@@ -7,7 +7,7 @@ world.cycle = () => {
     const begin = performance.now();
     cycle();
     const elapsed = performance.now() - begin;
-    const players = ['arenaone', 'arenatwo'].map(name => world.getPlayerByUsername(name));
+    const players = (existsSync('start.ts') ? ['guest1', 'guest2'] : ['arenaone', 'arenatwo']).map(name => world.getPlayerByUsername(name));
     if (!players.every(Boolean)) return;
     ticks.push(elapsed);
     if (world.currentTick % 5 !== 0) return;
@@ -26,8 +26,8 @@ world.cycle = () => {
         if (key === 'finish') writeFileSync('ticks.json', JSON.stringify(ticks));
     }
     writeFileSync('state.json', JSON.stringify(players.map(p => ({
-        x:p.x, z:p.z, level:p.level, hp:p.levels[3], team:p.vars[376],
+        name:p.username, combat:p.combatLevel, bronze:[1117,1189,1075].every(id=>p.invTotal(94,id)===1), x:p.x, z:p.z, level:p.level, hp:p.levels[3], team:p.vars[376],
         tickets:p.invTotal(93,4067), bandages:p.invTotal(93,4049),
-        flag:p.invTotal(94,4039), sword:p.invTotal(94,1333)+p.invTotal(93,1333)
+        flag:p.invTotal(94,4039), sword:p.invTotal(94,1321)+p.invTotal(93,1321)
     }))));
 };

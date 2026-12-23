@@ -32,7 +32,27 @@ export const castleClient: BunPlugin = {
             code = code.replace(/^.*(?:this\.marketSearchInput|this\.handleMarketComponent).*$/gm, '')
                 .replace(/const searchResult = child\.clientCode >= RESULT_ICON.*;/, 'const searchResult = false;');
             cut('// === BOT SDK PUBLIC METHODS', 'static setLowMem()');
-            cut('// Auto-login from URL params', 'await this.prepareTitle()');
+            cut('private async titleScreenLoop()', 'this.imageTitle4?.draw(202, 171);', `
+                private async titleScreenLoop(): Promise<void> {
+                    const click = this.mouseClickButton === 1 && Math.abs(this.mouseClickX - 382) <= 73 && Math.abs(this.mouseClickY - 291) <= 20;
+                    const key = this.pollKey();
+                    if (!click && key !== 10 && key !== 13) return;
+                    // The existing wire format requires two nonempty fields. The
+                    // dedicated server discards both and assigns a fresh character.
+                    this.loginUser = this.loginPass = 'guest';
+                    await this.login('guest', 'guest', false);
+                }
+
+                private async titleScreenDraw(connecting: boolean = false): Promise<void> {
+                    await this.prepareTitle();
+                    this.imageTitle4?.setPixels();
+                    this.imageTitlebox?.plotSprite(0, 0);
+                    this.b12?.centreStringTag('Castle Wars', 180, 70, Colour.YELLOW, true);
+                    this.imageTitlebutton?.plotSprite(107, 100);
+                    this.b12?.centreStringTag(connecting ? 'Joining...' : 'Play as guest', 180, 125, Colour.WHITE, true);
+                    if (!connecting) this.p11?.centreStringTag(this.loginMes1 || this.loginMes2, 180, 164, Colour.YELLOW, true);
+                `);
+            code = code.replace("this.loginPass = '';\n\n        this.clearCaches()", "this.loginPass = this.loginMes1 = this.loginMes2 = '';\n\n        this.clearCaches()");
             cut('// Initialize Bot SDK overlay', 'for (let i = 0; i < 5;');
             cut('// Log packet data before sending', 'this.stream.write(');
             cut('getBotState(): any {', '\n}');

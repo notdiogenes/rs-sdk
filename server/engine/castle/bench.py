@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 Path = pathlib.Path
 small = Path("start.ts").exists()
-names = ["arenaone", "arenatwo"]
+names = ["guest1", "guest2"] if small else ["arenaone", "arenatwo"]
 tick = int(os.getenv("TICK", "40"))
 page = Path("view/client.ejs")
 original = page.read_text()
@@ -184,6 +184,7 @@ def route(pages):
                 and a["x"] >= 2432
                 and b["x"] >= 2432
                 and a["team"] == b["team"] == -1
+                and (not small or a["combat"] == b["combat"] == 3)
                 and a["bandages"] == 0
             ),
             tick * 2.5 + 15,
@@ -245,14 +246,14 @@ def play(pages):
     checkpoint("combat")
     wait(p, "c.minusedlevel===0 && c.sceneState===2 && c.playerCount>0")
     p.evaluate("()=>{c.menuAction[0]=499;c.menuParamA[0]=c.playerIds[0];c.doAction(0)}")
-    print("hit", expect(lambda a, b: min(a["hp"], b["hp"]) < 99))
+    print("hit", expect(lambda a, b: min(a["hp"], b["hp"]) < 10))
     print(
         "respawn",
         expect(
             lambda a, b: any(
-                u["level"] == 1 and u["hp"] == 99 and u["sword"] == 1 for u in [a, b]
+                u["level"] == 1 and u["hp"] == 10 and u["sword"] == 1 for u in [a, b]
             ),
-            22,
+            38,
         ),
     )
     checkpoint("supply")
@@ -279,6 +280,7 @@ def play(pages):
                 and a["x"] >= 2432
                 and b["x"] >= 2432
                 and a["team"] == b["team"] == -1
+                and (not small or a["combat"] == b["combat"] == 3)
                 and a["bandages"] == 0
             ),
             tick * 2.2 + 10,
@@ -334,23 +336,13 @@ try:
             p.goto("http://127.0.0.1:8888/vanilla")
         for p, name in zip(pages, names):
             wait(p, "c.lastProgressPercent>=100", 35000)
-            if os.getenv("ROUTE"):
+            if small:
                 p.bring_to_front()
-
-                def click(x, y, p=p):
-                    box = p.locator("canvas#canvas").bounding_box()
-                    p.mouse.click(
-                        box["x"] + box["width"] * x / 765,
-                        box["y"] + box["height"] * y / 503,
-                    )
-
-                click(462, 291)
-                wait(p, "c.loginscreen===2", 5000)
-                p.keyboard.type(name, delay=45)
-                p.keyboard.press("Tab")
-                p.keyboard.type("temporary", delay=45)
-                wait(p, "c.loginUser.length===8 && c.loginPass.length===9", 5000)
-                click(302, 321)
+                box = p.locator("canvas#canvas").bounding_box()
+                p.mouse.click(
+                    box["x"] + box["width"] * 382 / 765,
+                    box["y"] + box["height"] * 291 / 503,
+                )
             else:
                 p.evaluate(
                     "name=>{c.loginUser=name;c.loginPass='temporary';return c.login(name,c.loginPass,false)}",
@@ -358,11 +350,19 @@ try:
                 )
             wait(
                 p,
-                "c.ingame && c.sceneState===2 && c.localPlayer?.x>0 && c.statBaseLevel[3]===99",
+                "c.ingame && c.sceneState===2 && c.localPlayer?.x>0 && c.statBaseLevel[3]===10",
             )
-            assert state(p)[5] == [99] * 4
+            assert state(p)[5] == [1, 1, 1, 10]
             print("lobby", name, state(p))
         lobby_s = time.monotonic() - loading
+        print(
+            "loadout",
+            expect(
+                lambda a, b: all(
+                    u["combat"] == 3 and u["sword"] == 1 and u["bronze"] for u in (a, b)
+                )
+            ),
+        )
         pages[0].screenshot(path="lobby.png")
         if os.getenv("LOBBY"):
             play(pages)

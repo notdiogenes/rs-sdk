@@ -1,5 +1,7 @@
 # Castle Wars performance and play tests
 
+These results cover the earlier maxed loadout. See [guest checks](guest-checks.txt) for the public level-3 build.
+
 The dedicated package used about 60% less server memory and 75% less server CPU during the two-player accelerated test. The largest measured improvement was server tick processing. [Raw results](results.json)
 
 ## Two players in an active match
