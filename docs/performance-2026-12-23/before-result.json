@@ -1,0 +1,305 @@
+{
+  "durationMs": 1800100,
+  "sampleCount": 1765,
+  "maxSampleGapMs": 1116,
+  "warmupSeconds": 60,
+  "tickrate": 400,
+  "requestedSeconds": 1800,
+  "resources": {
+    "adapter": {
+      "cpu": {
+        "n": 1765,
+        "mean": 6.94,
+        "p95": 11.47,
+        "max": 33.25,
+        "timeWeightedMean": 6.95
+      },
+      "rssMiB": {
+        "n": 1765,
+        "mean": 71.94,
+        "p95": 79.47,
+        "max": 115.16
+      }
+    },
+    "rust": {
+      "cpu": {
+        "n": 1765,
+        "mean": 9.36,
+        "p95": 15.76,
+        "max": 48.92,
+        "timeWeightedMean": 9.38
+      },
+      "rssMiB": {
+        "n": 1765,
+        "mean": 29.67,
+        "p95": 29.91,
+        "max": 30.04
+      }
+    },
+    "sdk": {
+      "cpu": {
+        "n": 1765,
+        "mean": 30.41,
+        "p95": 54.46,
+        "max": 144.4,
+        "timeWeightedMean": 30.45
+      },
+      "rssMiB": {
+        "n": 1765,
+        "mean": 3618.39,
+        "p95": 3689.48,
+        "max": 3764.6
+      }
+    },
+    "total": {
+      "cpu": {
+        "n": 1765,
+        "mean": 46.71,
+        "p95": 81.06,
+        "max": 185.55,
+        "timeWeightedMean": 46.78
+      },
+      "rssMiB": {
+        "n": 1765,
+        "mean": 3720.01,
+        "p95": 3787.52,
+        "max": 3872.42
+      }
+    }
+  },
+  "streams": [
+    {
+      "role": "walk",
+      "kind": "client",
+      "mode": "patch",
+      "patches": 6980,
+      "resyncs": 0
+    },
+    {
+      "role": "bank",
+      "kind": "client",
+      "mode": "patch",
+      "patches": 6980,
+      "resyncs": 0
+    },
+    {
+      "role": "cook",
+      "kind": "client",
+      "mode": "patch",
+      "patches": 6860,
+      "resyncs": 0
+    },
+    {
+      "role": "fish",
+      "kind": "client",
+      "mode": "patch",
+      "patches": 4960,
+      "resyncs": 0
+    },
+    {
+      "role": "fish",
+      "kind": "client",
+      "mode": "patch",
+      "patches": 4960,
+      "resyncs": 0
+    },
+    {
+      "role": "hero",
+      "kind": "client",
+      "mode": "patch",
+      "patches": 6040,
+      "resyncs": 0
+    },
+    {
+      "role": "hero",
+      "kind": "client",
+      "mode": "patch",
+      "patches": 6000,
+      "resyncs": 0
+    },
+    {
+      "role": "hero",
+      "kind": "client",
+      "mode": "patch",
+      "patches": 6080,
+      "resyncs": 0
+    },
+    {
+      "role": "hero",
+      "kind": "client",
+      "mode": "patch",
+      "patches": 6080,
+      "resyncs": 0
+    },
+    {
+      "role": "walk",
+      "kind": "task",
+      "mode": "patch",
+      "patches": 4660,
+      "resyncs": 0,
+      "heapMiB": 3.04
+    },
+    {
+      "role": "bank",
+      "kind": "task",
+      "mode": "patch",
+      "patches": 4640,
+      "resyncs": 0,
+      "heapMiB": 2.65
+    },
+    {
+      "role": "cook",
+      "kind": "task",
+      "mode": "patch",
+      "patches": 4640,
+      "resyncs": 0,
+      "heapMiB": 410.29
+    },
+    {
+      "role": "fish",
+      "kind": "task",
+      "mode": "patch",
+      "patches": 4640,
+      "resyncs": 0,
+      "heapMiB": 398.94
+    },
+    {
+      "role": "fish",
+      "kind": "task",
+      "mode": "patch",
+      "patches": 4640,
+      "resyncs": 0,
+      "heapMiB": 419.43
+    },
+    {
+      "role": "hero",
+      "kind": "task",
+      "mode": "patch",
+      "patches": 4640,
+      "resyncs": 0,
+      "heapMiB": 418.1
+    },
+    {
+      "role": "hero",
+      "kind": "task",
+      "mode": "patch",
+      "patches": 4640,
+      "resyncs": 0,
+      "heapMiB": 417.11
+    },
+    {
+      "role": "hero",
+      "kind": "task",
+      "mode": "patch",
+      "patches": 4640,
+      "resyncs": 0,
+      "heapMiB": 424.3
+    },
+    {
+      "role": "hero",
+      "kind": "task",
+      "mode": "patch",
+      "patches": 4640,
+      "resyncs": 0,
+      "heapMiB": 393.62
+    }
+  ],
+  "actionsMs": {
+    "n": 10343,
+    "mean": 479.19,
+    "p95": 1211.81,
+    "max": 36754.88
+  },
+  "results": [
+    {
+      "role": "walk",
+      "ticks": 4500,
+      "attempts": 2250,
+      "success": 2250,
+      "steps": 2250,
+      "inventoryChanges": 0,
+      "xp": 0,
+      "bank": false
+    },
+    {
+      "role": "bank",
+      "ticks": 4500,
+      "attempts": 2250,
+      "success": 2244,
+      "steps": 0,
+      "inventoryChanges": 2244,
+      "xp": 0,
+      "bank": true
+    },
+    {
+      "role": "cook",
+      "ticks": 4500,
+      "attempts": 962,
+      "success": 962,
+      "steps": 603,
+      "inventoryChanges": 472,
+      "xp": 2052750,
+      "bank": true
+    },
+    {
+      "role": "fish",
+      "ticks": 4500,
+      "attempts": 278,
+      "success": 278,
+      "steps": 54,
+      "inventoryChanges": 70,
+      "xp": 129250,
+      "bank": false
+    },
+    {
+      "role": "fish",
+      "ticks": 4500,
+      "attempts": 279,
+      "success": 279,
+      "steps": 44,
+      "inventoryChanges": 49,
+      "xp": 96250,
+      "bank": false
+    },
+    {
+      "role": "hero",
+      "ticks": 4500,
+      "attempts": 1180,
+      "success": 207,
+      "steps": 193,
+      "inventoryChanges": 224,
+      "xp": 1161525,
+      "bank": true
+    },
+    {
+      "role": "hero",
+      "ticks": 4500,
+      "attempts": 1161,
+      "success": 212,
+      "steps": 205,
+      "inventoryChanges": 225,
+      "xp": 1182022,
+      "bank": true
+    },
+    {
+      "role": "hero",
+      "ticks": 4500,
+      "attempts": 992,
+      "success": 176,
+      "steps": 440,
+      "inventoryChanges": 190,
+      "xp": 963382,
+      "bank": true
+    },
+    {
+      "role": "hero",
+      "ticks": 4500,
+      "attempts": 991,
+      "success": 175,
+      "steps": 438,
+      "inventoryChanges": 186,
+      "xp": 922387,
+      "bank": true
+    }
+  ]
+}
