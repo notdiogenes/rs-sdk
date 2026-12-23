@@ -29,6 +29,7 @@ export interface BotClientMessage extends Partial<import('./state-patches').Stat
 export interface SyncToBotMessage {
     statePatches?: boolean;
     rowPatches?: boolean;
+    partialRows?: boolean;
     type: 'state_resync' | 'action' | 'thinking' | 'error' | 'status' | 'screenshot_request' | 'save_and_disconnect';
     action?: BotAction;
     actionId?: string;  // For correlation
@@ -50,6 +51,7 @@ export type SDKConnectionMode = 'control' | 'observe';
 export interface SDKMessage {
     statePatches?: boolean;
     rowPatches?: boolean;
+    partialRows?: boolean;
     type: 'sdk_connect' | 'sdk_state_resync' | 'sdk_action' | 'sdk_screenshot_request';
     username: string;
     password?: string;  // Required in production mode

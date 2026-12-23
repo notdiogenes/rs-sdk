@@ -1,5 +1,6 @@
 // A Fleet Desk task group is one OS process; each run has its own Bun worker,
 // module registry, credentials and SDK connection. Only the supervisor has IPC.
+import { sdkHostSampler } from './runtime-sdk-host-profile';
 import { useSmallHeap } from './runtime-profile';
 import { isAbsolute, join } from 'node:path';
 
@@ -83,4 +84,9 @@ process.on('message', (command: Command) => {
 });
 
 process.on('disconnect', () => process.exit(0));
+const sampleHost = sdkHostSampler();
+setInterval(() => {
+    const profile = sampleHost(runs.size);
+    if (runs.size) send({ type: 'sdk-host-profile', profile });
+}, 1000).unref();
 send({ type: 'sdk-ready' });

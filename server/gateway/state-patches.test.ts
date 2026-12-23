@@ -122,7 +122,7 @@ test('a real gateway keeps legacy and incremental observers independent across r
         const bot = await connect({ type: 'connected', username });
         const observer = { type: 'sdk_connect', username, mode: 'observe' };
         const legacy = await connect(observer);
-        const a = await connect({ ...observer, statePatches: true, rowPatches: true });
+        const a = await connect({ ...observer, statePatches: true, rowPatches: true, partialRows: true });
         const b = await connect({ ...observer, statePatches: true });
         const state = { tick: 11, nearbyNpcs: [{ index: 9 }], skills: [{ name: 'Cooking', level: 5 }] };
         bot.send({ type: 'state', sequence: 1, state });
@@ -142,13 +142,19 @@ test('a real gateway keeps legacy and incremental observers independent across r
         expect((await b.read()).base).toBe(2);
         expect(await legacy.read()).toMatchObject({ type: 'sdk_state', state: { ...state, tick: 13 } });
         bot.send({ type: 'state_patch', base: 3, changes: { tick: 14 }, removed: [],
-            rows: { nearbyNpcs: [{ index: 4 }, 0] } });
-        const expected = [{ index: 4 }, { index: 9 }];
-        expect(await a.read()).toMatchObject({ base: 2, changes: { tick: 14 }, rows: { nearbyNpcs: [{ index: 4 }, 0] } });
+            rows: { nearbyNpcs: [{ index: 4, x: 20 }, 0] } });
+        const expected = [{ index: 4, x: 20 }, { index: 9 }];
+        expect(await a.read()).toMatchObject({ base: 2, changes: { tick: 14 }, rows: { nearbyNpcs: [{ index: 4, x: 20 }, 0] } });
         const normal = await b.read();
         expect(normal).not.toHaveProperty('rows');
         expect(normal.changes).toEqual({ tick: 14, nearbyNpcs: expected });
         expect(await legacy.read()).toMatchObject({ type: 'sdk_state', state: { ...state, tick: 14, nearbyNpcs: expected } });
+        const rows = { nearbyNpcs: [[0, { x: 21 }], 1] };
+        bot.send({ type: 'state_patch', base: 4, changes: { tick: 15 }, removed: [], rows });
+        expect(await a.read()).toMatchObject({ base: 3, changes: { tick: 15 }, rows });
+        const expanded = [{ index: 4, x: 21 }, { index: 9 }];
+        expect((await b.read()).changes).toEqual({ tick: 15, nearbyNpcs: expanded });
+        expect(await legacy.read()).toMatchObject({ type: 'sdk_state', state: { ...state, tick: 15, nearbyNpcs: expanded } });
     } finally {
         for (const socket of sockets) socket.close();
         gateway.kill();
@@ -229,5 +235,28 @@ test('nine interleaved sessions reconstruct identical rows through reorder, remo
             }
             expect(session.client).toEqual(expected);
         }
+    }
+});
+
+test('partial changes require negotiation, matching array baseline and safe existing fields', () => {
+    const one = { nearbyNpcs: [{ id: 2, index: 7, x: 12, hp: 8 as number | null }], nearbyLocs: [{ id: 9, x: 1, distance: 4 }] };
+    const patch = { base: 1, changes: {}, removed: [], rows: {
+        nearbyNpcs: [[0, { x: 13, hp: null }]], nearbyLocs: [[0, { distance: 2 }]],
+    } };
+    const modern = new StatePublisher(true, true), older = new StatePublisher(true), slow = new StatePublisher(true, true);
+    for (const sender of [modern, older, slow]) sender.next(one);
+    const two = applyPatch(one, 1, patch, true)!;
+    expect(two.nearbyNpcs[0]).toEqual({ id: 2, index: 7, x: 13, hp: null });
+    expect(one.nearbyNpcs[0]?.hp).toBe(8);
+    expect(two.nearbyLocs[0]?.distance).toBe(2);
+    expect(modern.next(two).rows).toEqual(patch.rows);
+    expect(older.next(two)).toEqual({ type: 'state_patch', base: 1, changes: two, removed: [] });
+    const three = applyPatch(two, 2, { ...patch, base: 2, rows: { nearbyNpcs: [[0, { hp: 3 }]] } }, true)!;
+    const catchup = slow.next(three);
+    expect(catchup.changes).toEqual({ nearbyNpcs: three.nearbyNpcs });
+    expect(applyPatch(one, 1, catchup)).toEqual(three);
+    for (const entry of [[3, { hp: 5 }], [0, { id: 3 }], [0, {}], [0, { x: 'wrong' }], [0, { x: null }],
+        [0, { x: 0 }, 4], [0, { reachable: true }], [0, JSON.parse('{"__proto__":{"x":1}}')]]) {
+        expect(applyPatch(one, 1, { ...patch, rows: { nearbyNpcs: [entry] } })).toBeNull();
     }
 });

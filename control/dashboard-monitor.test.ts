@@ -231,9 +231,9 @@ test('retain bounded peaks with matching worker intervals, reject another PID li
     expect(cpu.before?.at).toBe(5000);
     expect(cpu.after?.at).toBe(16000);
     for (let i = 2; i < 50; i++) add(i * 10000, i);
-    expect(recorder.read(0).length).toBeLessThanOrEqual(10);
+    expect(recorder.read(0).length).toBeLessThanOrEqual(15);
     add(5000000, 1);
-    expect(recorder.read(0).length).toBe(2);
+    expect(recorder.read(0).length).toBe(3);
 });
 
 function measured(at: number, cpu: number[], busy: number, steal: number, ms = 500) {
@@ -301,4 +301,24 @@ test('adapter work at a peak must span its timestamp and belong to the same runt
     sample(10500, 10, 10300);
     const peak = recorder.read(0).find(p => p.metric === 'cpu')!;
     expect(peak.covering.processes[0]?.adapter?.measuredAt).toBe(10300);
+});
+
+test('SDK peaks survive larger client peaks and only use the matching host interval', () => {
+    const recorder = createSpikeRecorder();
+    function sample(at: number, cpu: number, startedAt = 'one') {
+        recorder.record({ at, processes: [
+            { kind: 'task', bot: null, pid: 2, startedAt, workers: [], cpuPercent: cpu, rssBytes: 50,
+                sdkHost: { measuredAt: at - 100, intervalMs: 1000, workers: 2, cpuMs: 15 } },
+            { kind: 'client', bot: null, pid: 1, startedAt, cpuPercent: cpu === 10 ? 90 : 20, rssBytes: 50 },
+        ] });
+    }
+    sample(10100, 10);
+    sample(10500, 50);
+    sample(10700, 5, 'new');
+    sample(11000, 5);
+    const traces = recorder.read(0);
+    expect(traces.find(p => p.metric === 'cpu')!.peak.at).toBe(10100);
+    const peak = traces.find(p => p.metric === 'sdk-cpu')!;
+    expect(peak.value).toBe(50);
+    expect(peak.covering.processes[0]?.sdkHost?.measuredAt).toBe(10900);
 });

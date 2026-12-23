@@ -1,3 +1,4 @@
+import { observedSkill } from '../../sdk/state-lookups';
 import { auditEvent, auditFrame } from '../../sdk/audit-trace';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import type { BotWorldState } from '../../sdk/types';
@@ -85,7 +86,7 @@ const locations = {
 type FishingArea = keyof typeof locations;
 
 function skill(state: BotWorldState, name: 'Fishing' | 'Cooking') {
-    return state.skills.find(entry => entry.name === name);
+    return observedSkill(state.skills, name);
 }
 
 export function selectFishingStage(state: BotWorldState, cook: boolean, area: FishingArea = 'catherby') {

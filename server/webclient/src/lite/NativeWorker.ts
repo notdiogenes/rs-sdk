@@ -92,7 +92,7 @@ export class NativeWorker {
     private ensureStarted(): ChildProcessWithoutNullStreams {
         if (this.child) return this.child;
         const [file, ...args] = this.command;
-        const child = spawn(file, args, { stdio: 'pipe', env: { ...process.env, RS_LITE_ROW_PATCHES: '1' } });
+        const child = spawn(file, args, { stdio: 'pipe', env: { ...process.env, RS_LITE_ROW_PATCHES: '1', RS_LITE_PARTIAL_ROWS: '1' } });
         this.child = child;
         if (child.pid) this.onProcess?.({ pid: child.pid, startedAt: new Date().toISOString() });
         const kill = () => child.kill();

@@ -341,7 +341,7 @@ const SyncModule = {
                     adapter.sendMs += performance.now() - encoded;
                 }
             } catch (error) {
-                if (session.publisher) session.publisher = new StatePublisher(session.publisher.rowPatches);
+                if (session.publisher) session.publisher = new StatePublisher(session.publisher.rowPatches, session.publisher.partialRows);
                 console.error(`[Gateway] [${session.sdkClientId}] Failed to send to SDK:`, error);
             }
         }
@@ -409,7 +409,7 @@ const SyncModule = {
 
         gatewayLog?.(`[Gateway] Bot connected: ${clientId} (${username})`);
 
-        this.sendToBot(session, { type: 'status', status: 'Connected to gateway', statePatches: true, rowPatches: true });
+        this.sendToBot(session, { type: 'status', status: 'Connected to gateway', statePatches: true, rowPatches: true, partialRows: true });
 
         for (const sdkSession of this.getSDKSessionsForBot(username)) {
             this.sendToSDK(sdkSession, { type: 'sdk_connected', success: true, maxMessageLength: session.maxMessageLength });
@@ -624,7 +624,7 @@ const SyncModule = {
 
             const sessionId = newSDKSessionId();
             const session: SDKSession = { ws, sessionId, sdkClientId, targetUsername, mode,
-                publisher: message.statePatches === true ? new StatePublisher(message.rowPatches === true) : undefined };
+                publisher: message.statePatches === true ? new StatePublisher(message.rowPatches === true, message.partialRows === true) : undefined };
             sdkSessions.set(sessionId, session);
             wsToType.set(ws, { type: 'sdk', id: sessionId });
 
@@ -670,7 +670,7 @@ const SyncModule = {
         if (message.type === 'sdk_state_resync') {
             const subscriber = this.getSessionForSocket(ws);
             if (!subscriber?.publisher) return;
-            subscriber.publisher = new StatePublisher(subscriber.publisher.rowPatches);
+            subscriber.publisher = new StatePublisher(subscriber.publisher.rowPatches, subscriber.publisher.partialRows);
             const bot = botSessions.get(subscriber.targetUsername);
             if (bot?.lastState) this.sendToSDK(subscriber, {
                 type: 'sdk_state', state: bot.lastState, stateReceivedAt: bot.lastStateReceivedAt,

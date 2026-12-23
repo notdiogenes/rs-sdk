@@ -189,26 +189,28 @@ fn reusable_rows(
     new: &[EntityKey],
     positions: &mut HashMap<u16, usize>,
 ) -> HashMap<u16, Value> {
-    let Some(Value::Array(rows)) = previous.and_then(|p| p.get_mut(field)).map(Value::take) else {
+    // Move only the rows that will be reused. The wire encoder can still
+    // compare changed entities with their original slots before the tick ends.
+    let Some(Value::Array(rows)) = previous.and_then(|p| p.get_mut(field)) else {
         return HashMap::new();
     };
     if new.is_empty() {
         return HashMap::new();
     }
     let by_slot: HashMap<_, _> = old.iter().map(|key| (key.slot, key)).collect();
-    let mut result: HashMap<_, _> = rows
-        .into_iter()
-        .enumerate()
-        .filter_map(|(i, v)| {
-            let slot = u16::try_from(v.get("index")?.as_u64()?).ok()?;
-            positions.insert(slot, i);
-            Some((slot, v))
-        })
+    let unchanged: std::collections::HashSet<_> = new
+        .iter()
+        .filter(|key| by_slot.get(&key.slot).copied() == Some(*key))
+        .map(|key| key.slot)
         .collect();
-    for key in new {
-        if by_slot.get(&key.slot).copied() != Some(key) {
-            result.remove(&key.slot);
-            positions.remove(&key.slot);
+    let mut result = HashMap::with_capacity(unchanged.len());
+    for (i, row) in rows.iter_mut().enumerate() {
+        let Some(slot) = row["index"].as_u64().and_then(|v| u16::try_from(v).ok()) else {
+            continue;
+        };
+        if unchanged.contains(&slot) {
+            positions.insert(slot, i);
+            result.insert(slot, row.take());
         }
     }
     result
@@ -815,7 +817,8 @@ mod tests {
         assert!(rows.get(&1).is_none());
         assert!(rows.get(&4).is_none());
         // A previously visible slot may now be absent or filtered out.
-        assert!(prior["nearbyNpcs"].is_null());
+        assert!(prior["nearbyNpcs"][1].is_null());
+        assert_eq!(prior["nearbyNpcs"][2]["index"], 1);
         let mut prior = json!({"nearbyPlayers":[{"index":1}]});
         assert!(reusable_rows(
             Some(&mut prior),

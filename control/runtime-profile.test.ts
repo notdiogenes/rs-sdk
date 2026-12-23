@@ -53,3 +53,16 @@ test('lookup indexes follow replaced fields, preserve first matches and isolate 
     expect(byField(b, 'slot', 2)).toBe(b[0]!);
     expect(named(b, 'shark')).toBeNull();
 });
+
+test('SDK stage totals reset independently and ignore invalid measurements', () => {
+    const worker = workerProfile('test', 'small');
+    worker.observe('frames', 2);
+    worker.observe('parseMs', 1);
+    worker.observe('parseMs', 0.5);
+    worker.observe('parseMs', NaN);
+    worker.observe('postMs', -1);
+    worker.observe('constructor', 10);
+    const first = worker.sample();
+    expect(worker.sample().sdkStages).toMatchObject({ frames: 0, parseMs: 0 });
+    expect(first.sdkStages).toMatchObject({ frames: 2, parseMs: 1.5, postMs: 0 });
+});

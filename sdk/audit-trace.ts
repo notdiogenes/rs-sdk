@@ -12,7 +12,11 @@ export function observeWorker(kind: string, value: number | string) {
 
 export function auditEvent(kind: string, name: string, data: object = {}) {
     if (kind === 'intent' || kind === 'result') observeWorker(kind, name);
-    if (auditEnabled) console.log(auditPrefix + JSON.stringify({ ...operationScope.getStore(), kind, name, ...data }));
+    if (auditEnabled) {
+        const start = performance.now();
+        console.log(auditPrefix + JSON.stringify({ ...operationScope.getStore(), kind, name, ...data }));
+        observeWorker('auditMs', performance.now() - start);
+    }
 }
 
 type OperationOutcome = { outcome: string; [key: string]: unknown };

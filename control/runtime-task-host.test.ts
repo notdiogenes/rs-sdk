@@ -78,6 +78,21 @@ test('a pooled SDK worker owns its environment, script entry, output, IPC and ex
         pool.send({ type: 'sdk-message', sessionId: 'exits', message: { type: 'exit' } });
         expect((await received('sdk-ended', 'exits')).exitCode).toBe(7);
 
+        const burst = join(dir, 'burst.ts');
+        await Bun.write(burst, `
+            for (let i = 0; i < 3; i++) console.log('[rs-activity-audit] ' + i);
+            process.send({ type: 'ack' });
+            console.log('[rs-activity-audit] last');
+            process.exit(0);
+        `);
+        start('burst', burst);
+        await received('sdk-ended', 'burst');
+        const outputs = messages.filter(e => e.sessionId === 'burst' && e.type !== 'sdk-started');
+        expect(outputs.map(e => e.message?.type ?? e.chunk ?? e.type)).toEqual([
+            [0, 1, 2].map(i => '[rs-activity-audit] ' + i + '\n').join(''),
+            'ack', '[rs-activity-audit] last\n', 'sdk-ended',
+        ]);
+
         // Run a real, main-guarded catalog task through the same release entry
         // path. Its missing password must fail before any network connection.
         start('mining', join(import.meta.dir, 'tasks/mine-resources.ts'));

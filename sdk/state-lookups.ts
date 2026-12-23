@@ -1,3 +1,4 @@
+import type { SkillState } from './types';
 import { shortestNameMatch } from './action-quantity';
 
 // The stream replaces full fields on change. Weak keys let old results expire
@@ -51,4 +52,17 @@ export function quantity(rows: readonly { name: string; count: number }[], patte
     for (const item of rows) if (regex.test(item.name)) total += item.count;
     if (counts.size < 64) counts.set(key, total);
     return total;
+}
+
+// Register the name index already built by BotSDK. Plain arrays in fixtures
+// and other clients may be mutable, so do not cache them.
+const skillsByName = new WeakMap<readonly SkillState[], Record<string, SkillState>>();
+export function registerSkills(rows: readonly SkillState[], names: Record<string, SkillState>) {
+    skillsByName.set(rows, names);
+}
+export function observedSkill(rows: readonly SkillState[] | undefined, name: string) {
+    if (!rows) return;
+    const index = skillsByName.get(rows);
+    if (index && Object.hasOwn(index, name)) return index[name];
+    return rows.find(skill => skill.name === name);
 }

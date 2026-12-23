@@ -1,3 +1,4 @@
+import { sdkCounters, type SdkStages } from './runtime-profile';
 import { fleetDecoder, type FleetDelta, type FleetStateFrame } from '../sdk/fleet-telemetry';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
@@ -22,7 +23,10 @@ function readProfile(value: unknown): MonitorWorker['profile'] {
             if (cpuMs != null && wallMs != null) stages[key] = { cpuMs, wallMs };
         }
     }
-    return { cpuPercent, ticks, intervalMs, measuredAt, endTick: number(v.endTick),
+    const raw = v.sdkStages as Partial<SdkStages> | undefined;
+    const sdkStages = raw && sdkCounters.every(key => number(raw[key]) != null)
+        ? Object.fromEntries(sdkCounters.map(key => [key, raw[key]])) as SdkStages : undefined;
+    return { sdkStages, heapTotal: number(v.heapTotal), externalBytes: number(v.externalBytes), cpuPercent, ticks, intervalMs, measuredAt, endTick: number(v.endTick),
         ...(Object.keys(stages).length === 6 && { stages }), cpuMsPerTick: number(v.cpuMsPerTick),
         sampledAt, packets: number(v.packets), readAttempts: number(v.readAttempts), skippedReads: number(v.skippedReads),
         stateCpuMs: number(v.stateCpuMs), peakStateMs: number(v.peakStateMs), peakStateTick: number(v.peakStateTick),
@@ -75,6 +79,7 @@ type Session = MonitorWorker & {
 type Host = {
     kind: RuntimeKind;
     readonly backend: LiteBackend;
+    sdkHost?: MonitorProcess['sdkHost'];
     adapter?: MonitorProcess['adapter'];
     nativeWorker?: MonitorProcess['nativeWorker'];
     group: RuntimeGroup;
@@ -171,6 +176,17 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
     function receive(host: Host, payload: unknown) {
         if (!payload || typeof payload !== 'object') return;
         const { type, sessionId, exitCode, error, chunk, message, sessionEnd } = payload as Record<string, unknown>;
+        if (type === 'sdk-host-profile' && host.kind === 'sdk') {
+            const h = (payload as { profile?: MonitorProcess['sdkHost'] }).profile;
+            if (h && h.intervalMs > 0 && Number.isFinite(h.measuredAt) && Number.isFinite(h.cpuMs) &&
+                Number.isSafeInteger(h.workers) && Object.values(h).every(n => n == null || (Number.isFinite(n) && n >= 0))) {
+                const { measuredAt, intervalMs, workers, cpuMs, mainMs, memoryAt, anonymousBytes, pssBytes,
+                    privateDirtyBytes, allocatedBytes, committedBytes } = h;
+                host.sdkHost = { measuredAt, intervalMs, workers, cpuMs, mainMs, memoryAt, anonymousBytes,
+                    pssBytes, privateDirtyBytes, allocatedBytes, committedBytes };
+            }
+            return;
+        }
         if (type === 'lite-adapter' && host.kind === 'lite' && host.backend === 'rust') {
             const profile = (payload as { profile?: MonitorProcess['adapter'] }).profile;
             if (profile && Number.isFinite(profile.measuredAt) && profile.intervalMs > 0 &&
@@ -319,6 +335,7 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             bot: null,
             groupName: host.group.name,
             ...(host.kind === 'lite' && host.backend === 'rust' && { nativeWorkerHost: true, nativeWorker: host.nativeWorker }),
+            ...(host.sdkHost && { sdkHost: host.sdkHost }),
             ...(host.adapter && { adapter: host.adapter }),
             bots: [...host.sessions.values()].map(session => session.bot),
             ...([...host.sessions.values()].some(s => s.delivery || s.profile || s.heapBytes != null) && {

@@ -3226,16 +3226,30 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 const find = sample => sample?.processes.find(p => p.pid === process.pid && p.startedAt === process.startedAt)
                     ?.workers?.find(w => w.bot === worker.bot);
                 const next = find(item.covering);
-                const profile = [next, worker].find(w => {
+                const matched = [next, worker].find(w => {
                     const end = w?.profile?.measuredAt ?? w?.profile?.sampledAt;
                     return end >= peak.at && end - w.profile.intervalMs <= peak.at;
-                })?.profile;
+                });
+                const profile = matched?.profile;
                 const ms = n => Number.isFinite(n) ? n.toFixed(2) + ' ms' : '—';
                 const cost = profile ? monitorCpu(profile.cpuPercent) + ' · ' + ms(profile.cpuMsPerTick) + '/tick' : '—';
                 if (process.kind === 'task') {
                     const prev = find(before)?.heapBytes, end = find(after)?.heapBytes;
                     row.heap = Number.isFinite(prev) && Number.isFinite(end)
                         ? (end > prev ? '+' : '') + ((end - prev) / 1048576).toFixed(1) + ' MiB' : '—';
+                    const s = profile?.sdkStages;
+                    if (s) {
+                        const lines = [
+                            'Elapsed time over ' + ms(profile.intervalMs) + ' · stages can overlap',
+                            s.frames + ' frames · parse ' + ms(s.parseMs) + ' · reconstruct ' + ms(s.patchMs),
+                            'Listeners ' + ms(s.listenersMs) + ' · ' + s.dispatches + ' action sends ' + ms(s.dispatchMs),
+                            s.auditLines + ' audit lines ' + ms(s.auditMs) + ' · ' + s.auditBatches + ' batches ' + ms(s.postMs),
+                            'Heap used ' + monitorRss(matched.heapBytes) + ' · capacity ' + monitorRss(profile.heapTotal) +
+                                ' · external ' + monitorRss(profile.externalBytes),
+                        ];
+                        row.sdk = '<details><summary>SDK timings · ' + profile.ticks + ' ticks</summary><p>' +
+                            lines.map(escape).join('<br>') + '</p></details>';
+                    }
                     row.task = [profile?.activity, cost, profile?.operation && profile.operation + ' ' + ms(profile.operationCpuMs)]
                         .filter(Boolean).join(' · ');
                 } else {
@@ -3261,10 +3275,24 @@ import { createLocationResolver } from '../sdk/location-resolver';
             (p.rawCpuPercent == null ? monitorCpu(p.cpuPercent) : 'raw ' + monitorCpu(p.rawCpuPercent)) + ' · ' + monitorRss(p.rssBytes) +
             (p.delayedMs ? ' · read delayed ' + Math.round(p.delayedMs) + ' ms' : '')).join(' / ');
         const rows = [...bots].map(([name, row]) => '<tr><td>' + escape(name) + '</td><td>' + escape(row.client ?? '—') + (row.stages ?? '') +
-            '</td><td>' + escape(row.task ?? '—') + '</td><td>' + escape(row.heap ?? '—') + '</td></tr>');
+            '</td><td>' + escape(row.task ?? '—') + (row.sdk ?? '') + '</td><td>' + escape(row.heap ?? '—') + '</td></tr>');
         const host = peak.host;
         const note = (host?.cpuIssue ? 'Fleet CPU excluded · ' + cpuReason[host.cpuIssue] + '. ' : '') +
             'Host busy ' + monitorCpu(host?.cpu?.busyPercent) + ' · steal ' + monitorCpu(host?.stealPercent);
+        const sdkHosts = peak.processes.flatMap(p => {
+            const covering = item.covering?.processes.find(q => q.pid === p.pid && q.startedAt === p.startedAt);
+            const h = [covering?.sdkHost, p.sdkHost].find(s => s && s.measuredAt >= peak.at &&
+                s.measuredAt - s.intervalMs <= peak.at);
+            if (!h) return [];
+            const ms = n => Number.isFinite(n) ? n.toFixed(2) + ' ms' : '—';
+            const lines = ['Process CPU ' + ms(h.cpuMs) + ' · main thread ' + ms(h.mainMs) + ' over ' + ms(h.intervalMs)];
+            if (h.memoryAt) lines.push('Memory sampled at ' + new Date(h.memoryAt).toLocaleTimeString() + ' · totals overlap',
+                'Anonymous ' + monitorRss(h.anonymousBytes) + ' · PSS ' + monitorRss(h.pssBytes) +
+                    ' · private dirty ' + monitorRss(h.privateDirtyBytes),
+                'mimalloc allocated ' + monitorRss(h.allocatedBytes) + ' · committed ' + monitorRss(h.committedBytes));
+            return ['<details><summary>SDK host · PID ' + escape(String(p.pid)) + ' · ' + escape(String(h.workers)) +
+                ' workers</summary><p>' + lines.map(escape).join('<br>') + '</p></details>'];
+        }).join('');
         const adapters = peak.processes.flatMap(p => {
             const covering = item.covering?.processes.find(q => q.pid === p.pid && q.startedAt === p.startedAt);
             const a = [covering?.adapter, p.adapter].find(s => s && s.measuredAt >= peak.at &&
@@ -3285,7 +3313,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             return ['<details><summary>' + escape(lines[0]) + '</summary><p>' +
                 lines.slice(1).map(line => escape(line)).join('<br>') + '</p></details>'];
         }).join('');
-        detail.innerHTML = '<p>' + escape(note) + '</p><p>' + escape(processes) + '</p>' + adapters + (rows.length ?
+        detail.innerHTML = '<p>' + escape(note) + '</p><p>' + escape(processes) + '</p>' + sdkHosts + adapters + (rows.length ?
             '<div class="monitor-table"><table><thead><tr><th>Bot</th><th>Lite</th><th>SDK · highest CPU operation</th><th>Heap change</th></tr></thead><tbody>' +
             rows.join('') + '</tbody></table></div>' : '');
     }
@@ -3301,6 +3329,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             recorded = result.spikes ?? [];
             peakSelect.replaceChildren(...recorded.map(item => {
                 const label = item.metric === 'cpu' ? 'CPU ' + monitorCpu(item.value)
+                    : item.metric === 'sdk-cpu' ? 'SDK CPU ' + monitorCpu(item.value)
                     : item.metric === 'rss' ? 'Memory ' + monitorRss(item.value)
                     : item.value ? 'Excluded CPU ' + monitorCpu(item.value) : 'Excluded interval';
                 return new Option(new Date(item.peak.at).toLocaleTimeString() + ' · ' + label);

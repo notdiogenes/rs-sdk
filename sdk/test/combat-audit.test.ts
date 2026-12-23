@@ -75,3 +75,18 @@ test('a reset establishes a new baseline and keeps subsequent old-client events'
     observe(frame(101, { combatEvents: [oldClientHit, { ...oldClientHit, tick: 101 }] }));
     expect(events.map(e => e.name)).toEqual(['combat-hit-observed', 'combat-hit-observed']);
 });
+
+test('unchanged event lists still observe new deaths and expire stale targets', () => {
+    for (const delay of [1, 13]) {
+        const { observe, events } = fixture();
+        observe(frame(100));
+        const shared = frame(101, { combatEvents: [hit] });
+        observe(shared);
+        for (let n = 1; n <= delay; n++) {
+            observe({ ...shared, tick: 101 + n, revision: 2 + n,
+                nearbyNpcs: n === delay ? [{ ...npc, hp: 0 }] : shared.nearbyNpcs });
+        }
+        expect(events.map(e => e.name)).toEqual(delay === 1
+            ? ['combat-hit-observed', 'combat-defeat-observed'] : ['combat-hit-observed']);
+    }
+});

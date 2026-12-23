@@ -1,3 +1,4 @@
+import { observedSkill } from './state-lookups';
 import { auditEvent } from './audit-trace';
 import type { BotWorldState, CombatEvent, GameMessage, NearbyNpc, NearbyPlayer } from './types';
 
@@ -61,7 +62,8 @@ function hitKey(event: CombatEvent) {
 
 /** Subscribe before starting the task. The first state only establishes a baseline. */
 export function createCombatAudit(emit: (name: string, data: object) => void = (name, data) => auditEvent('milestone', name, data)) {
-    let previous: BotWorldState | undefined;
+    // Only retain the evidence needed for the next publication.
+    let previous: Pick<BotWorldState, 'tick' | 'inGame' | 'revision' | 'gameMessages' | 'combatEvents' | 'skills'> | undefined;
     let seenHits = new Map<string, number>();
     let seenMessages = new Set<string>();
     const recentTargets = new Map<string, { target: AuditTarget; tick: number }>();
@@ -75,31 +77,35 @@ export function createCombatAudit(emit: (name: string, data: object) => void = (
             defeated.clear();
         }
 
-        const nextMessages = new Set<string>();
-        for (const message of state.gameMessages ?? []) {
-            const event = serverOutcome(message);
-            if (!event) continue;
-            const { outcome, target, damage, serverTick, sequence } = event;
-            const key = `${sequence}:${serverTick}`;
-            if (continuous && !seenMessages.has(key) && !nextMessages.has(key)) {
-                emit(`combat-${outcome}`, { ...target, tick: message.tick, serverTick, damage, evidence: 'server_credit' });
+        if (!continuous || previous?.gameMessages !== state.gameMessages) {
+            const nextMessages = new Set<string>();
+            for (const message of state.gameMessages ?? []) {
+                const event = serverOutcome(message);
+                if (!event) continue;
+                const { outcome, target, damage, serverTick, sequence } = event;
+                const key = `${sequence}:${serverTick}`;
+                if (continuous && !seenMessages.has(key) && !nextMessages.has(key)) {
+                    emit(`combat-${outcome}`, { ...target, tick: message.tick, serverTick, damage, evidence: 'server_credit' });
+                }
+                nextMessages.add(key);
             }
-            nextMessages.add(key);
+            seenMessages = nextMessages;
         }
-        seenMessages = nextMessages;
 
-        const hits = (state.combatEvents ?? []).filter(e => e.sourceType === 'player' && e.targetIndex >= 0 &&
-            e.targetType !== 'player' && ((e.type === 'damage_dealt' && e.damage > 0) || e.type === 'kill'));
-        seenHits = newEntries(hits, seenHits, hitKey, continuous ? e => {
-            const target = targetFor(state, e.targetType === 'npc' ? 'npc' : 'player', e.targetIndex);
-            const key = targetKey(target.targetType, target.targetIndex);
-            recentTargets.set(key, { target, tick: e.tick });
-            if (e.type === 'kill' && defeated.has(key)) return;
-            if (e.type === 'kill') defeated.add(key);
-            emit(e.type === 'kill' ? 'combat-defeat-observed' : 'combat-hit-observed', {
-                ...target, tick: e.tick, damage: e.damage, observationId: e.observationId, evidence: 'client_combat_event',
-            });
-        } : undefined);
+        if (!continuous || previous?.combatEvents !== state.combatEvents) {
+            const hits = (state.combatEvents ?? []).filter(e => e.sourceType === 'player' && e.targetIndex >= 0 &&
+                e.targetType !== 'player' && ((e.type === 'damage_dealt' && e.damage > 0) || e.type === 'kill'));
+            seenHits = newEntries(hits, seenHits, hitKey, continuous ? e => {
+                const target = targetFor(state, e.targetType === 'npc' ? 'npc' : 'player', e.targetIndex);
+                const key = targetKey(target.targetType, target.targetIndex);
+                recentTargets.set(key, { target, tick: e.tick });
+                if (e.type === 'kill' && defeated.has(key)) return;
+                if (e.type === 'kill') defeated.add(key);
+                emit(e.type === 'kill' ? 'combat-defeat-observed' : 'combat-hit-observed', {
+                    ...target, tick: e.tick, damage: e.damage, observationId: e.observationId, evidence: 'client_combat_event',
+                });
+            } : undefined);
+        }
 
         const target = state.player?.combat;
         if (continuous && target?.inCombat && target.targetType && target.targetType !== 'none' && target.targetIndex >= 0) {
@@ -107,24 +113,30 @@ export function createCombatAudit(emit: (name: string, data: object) => void = (
             const key = targetKey(type, target.targetIndex);
             recentTargets.set(key, { target: targetFor(state, type, target.targetIndex), tick: state.tick });
         }
-        const nextDefeated = new Set<string>();
-        for (const [key, { target: observed, tick }] of recentTargets) {
-            const target = targetFor(state, observed.targetType, observed.targetIndex);
-            if (state.tick - tick > recentCombatTicks || target.targetName === undefined ||
-                target.targetName !== observed.targetName || target.targetId !== observed.targetId) {
-                recentTargets.delete(key);
-            } else if (target.hp === 0) {
-                if (!defeated.has(key)) emit('combat-defeat-observed', { ...target, tick: state.tick, evidence: 'zero_hitpoints' });
-                nextDefeated.add(key);
+        if (recentTargets.size || defeated.size) {
+            const nextDefeated = new Set<string>();
+            for (const [key, { target: observed, tick }] of recentTargets) {
+                const target = targetFor(state, observed.targetType, observed.targetIndex);
+                if (state.tick - tick > recentCombatTicks || target.targetName === undefined ||
+                    target.targetName !== observed.targetName || target.targetId !== observed.targetId) {
+                    recentTargets.delete(key);
+                } else if (target.hp === 0) {
+                    if (!defeated.has(key)) emit('combat-defeat-observed', { ...target, tick: state.tick, evidence: 'zero_hitpoints' });
+                    nextDefeated.add(key);
+                }
+            }
+            defeated = nextDefeated;
+        }
+
+        if (continuous && previous?.skills !== state.skills) {
+            const beforeXp = observedSkill(previous?.skills, 'Hitpoints')?.experience;
+            const afterXp = observedSkill(state.skills, 'Hitpoints')?.experience;
+            if (beforeXp !== undefined && afterXp !== undefined && afterXp > beforeXp) {
+                emit('combat-xp-gained', { tick: state.tick, skill: 'Hitpoints', xpGained: afterXp - beforeXp, evidence: 'skill_update' });
             }
         }
-        defeated = nextDefeated;
 
-        const beforeXp = previous?.skills?.find(skill => skill.name === 'Hitpoints')?.experience;
-        const afterXp = state.skills?.find(skill => skill.name === 'Hitpoints')?.experience;
-        if (continuous && beforeXp !== undefined && afterXp !== undefined && afterXp > beforeXp) {
-            emit('combat-xp-gained', { tick: state.tick, skill: 'Hitpoints', xpGained: afterXp - beforeXp, evidence: 'skill_update' });
-        }
-        previous = state;
+        const { inGame, tick, revision, gameMessages, combatEvents, skills } = state;
+        previous = { inGame, tick, revision, gameMessages, combatEvents, skills };
     };
 }

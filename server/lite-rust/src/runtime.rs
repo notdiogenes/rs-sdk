@@ -74,7 +74,10 @@ impl Output {
             std::sync::LazyLock::new(|| std::env::var("RS_LITE_ROW_PATCHES").as_deref() == Ok("1"));
         if *ROWS {
             if let Some(old) = previous {
-                message.compact(old, sources);
+                static PARTIAL: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
+                    std::env::var("RS_LITE_PARTIAL_ROWS").as_deref() == Ok("1")
+                });
+                message.compact(old, sources, *PARTIAL);
             }
         }
         let _ = Self::write(&message);
@@ -142,13 +145,58 @@ struct TickFrame<'a> {
 #[serde(untagged)]
 enum WireRow<'a> {
     Previous(usize),
+    Partial(usize, BTreeMap<&'a str, &'a Value>),
     Changed(&'a Value),
+}
+
+// The base is a position in this account's last ordered array. A changed
+// schema or identity always gets a full row. Never infer omitted keys.
+fn delta<'a>(base: usize, old: &Value, item: &'a Value) -> WireRow<'a> {
+    let (Some(a), Some(b)) = (old.as_object(), item.as_object()) else {
+        return WireRow::Changed(item);
+    };
+    if a.len() != b.len() || a.get("id") != b.get("id") || !item["id"].is_u64() {
+        return WireRow::Changed(item);
+    }
+    let mut changes = BTreeMap::new();
+    for ((k, v), (key, next)) in a.iter().zip(b) {
+        if k != key {
+            return WireRow::Changed(item);
+        }
+        if v != next {
+            if !matches!(
+                key.as_str(),
+                "distance"
+                    | "reachable"
+                    | "tileX"
+                    | "tileZ"
+                    | "x"
+                    | "z"
+                    | "animId"
+                    | "targetIndex"
+                    | "inCombat"
+                    | "spotanimId"
+                    | "lastCombatTick"
+                    | "hp"
+                    | "maxHp"
+                    | "healthPercent"
+            ) {
+                return WireRow::Changed(item);
+            }
+            changes.insert(key.as_str(), next);
+        }
+    }
+    if changes.is_empty() {
+        WireRow::Previous(base)
+    } else {
+        WireRow::Partial(base, changes)
+    }
 }
 
 impl<'a> TickFrame<'a> {
     // References always address the preceding account snapshot in wire order.
     // Arrays are represented in their NEW order, so removals cost nothing.
-    fn compact(&mut self, old: &Value, sources: &RowSources) {
+    fn compact(&mut self, old: &Value, sources: &RowSources, partial: bool) {
         let Some(patch) = self.patch.as_mut() else {
             return;
         };
@@ -166,42 +214,69 @@ impl<'a> TickFrame<'a> {
                 } else {
                     &sources.players
                 };
-                if refs.is_empty() {
+                let prior = old.get(field).and_then(Value::as_array);
+                let mut slots = std::collections::HashMap::new();
+                if partial && field == "nearbyNpcs" {
+                    for (i, row) in prior.into_iter().flatten().enumerate() {
+                        if let Some(slot) = row["index"].as_u64() {
+                            slots
+                                .entry(slot)
+                                .and_modify(|v| *v = None)
+                                .or_insert(Some((i, row)));
+                        }
+                    }
+                }
+                if refs.is_empty() && slots.is_empty() {
                     continue;
                 }
                 for item in items {
-                    let position = item["index"]
-                        .as_u64()
+                    let slot = item["index"].as_u64();
+                    let position = slot
                         .and_then(|n| u16::try_from(n).ok())
                         .and_then(|slot| refs.get(&slot))
                         .copied();
-                    wire.push(position.map_or(WireRow::Changed(item), WireRow::Previous));
+                    wire.push(if let Some(i) = position {
+                        WireRow::Previous(i)
+                    } else if let Some((i, row)) =
+                        slot.and_then(|n| slots.get(&n).copied().flatten())
+                    {
+                        delta(i, row, item)
+                    } else {
+                        WireRow::Changed(item)
+                    });
                 }
             } else {
                 let Some(previous) = old.get(field).and_then(Value::as_array) else {
                     continue;
                 };
-                // A tile can carry several items or layers. Only exact matches
-                // may be reused, even when coordinates and ids coincide.
+                // A tile can carry several items or layers. Ambiguous matches
+                // may only reuse a completely identical row.
                 let key = |v: &Value| (v["x"].as_i64(), v["z"].as_i64(), v["id"].as_i64());
-                let by_tile: std::collections::HashMap<_, _> = previous
-                    .iter()
-                    .enumerate()
-                    .map(|(i, v)| (key(v), i))
-                    .collect();
+                let mut by_tile = std::collections::HashMap::with_capacity(previous.len());
+                for (i, v) in previous.iter().enumerate() {
+                    by_tile
+                        .entry(key(v))
+                        .and_modify(|v| *v = (i, false))
+                        .or_insert((i, true));
+                }
                 for (i, item) in items.iter().enumerate() {
-                    let position = if previous.get(i) == Some(item) {
-                        Some(i)
+                    let row = if previous.get(i) == Some(item) {
+                        WireRow::Previous(i)
+                    } else if let Some((j, unique)) = by_tile.get(&key(item)).copied() {
+                        if partial && unique && field == "nearbyLocs" {
+                            delta(j, &previous[j], item)
+                        } else if previous[j] == *item {
+                            WireRow::Previous(j)
+                        } else {
+                            WireRow::Changed(item)
+                        }
                     } else {
-                        by_tile
-                            .get(&key(item))
-                            .copied()
-                            .filter(|&j| previous[j] == *item)
+                        WireRow::Changed(item)
                     };
-                    wire.push(position.map_or(WireRow::Changed(item), WireRow::Previous));
+                    wire.push(row);
                 }
             }
-            if wire.iter().any(|r| matches!(r, WireRow::Previous(_))) {
+            if wire.iter().any(|r| !matches!(r, WireRow::Changed(_))) {
                 patch.remove(field);
                 self.rows.insert(field, wire);
             }
@@ -254,7 +329,7 @@ pub(crate) fn replay_tick(
 ) {
     let mut frame = TickFrame::new("replay", current, prior, vec![]);
     if let Some(old) = prior {
-        frame.compact(old, sources);
+        frame.compact(old, sources, true);
     }
     let packet: Value = serde_json::from_slice(&serde_json::to_vec(&frame).unwrap()).unwrap();
     if let Some(full) = packet.get("state") {
@@ -280,6 +355,14 @@ pub(crate) fn replay_tick(
                     .unwrap()
                     .iter()
                     .map(|v| {
+                        if let Some(parts) = v.as_array() {
+                            let mut full =
+                                decoded[key][parts[0].as_u64().unwrap() as usize].clone();
+                            for (k, value) in parts[1].as_object().unwrap() {
+                                full[k] = value.clone();
+                            }
+                            return full;
+                        }
                         v.as_u64()
                             .map_or_else(|| v.clone(), |i| decoded[key][i as usize].clone())
                     })
@@ -1173,6 +1256,31 @@ pub fn run() -> io::Result<()> {
 mod tests {
     use super::*;
     #[test]
+    fn partial_rows_require_matching_identity_and_schema() {
+        let old = json!({"tick":1,"nearbyNpcs":[{"index":3,"id":12,"x":2,"hp":10},{"index":4,"id":7,"x":2}],
+            "nearbyLocs":[{"x":2,"z":1,"id":1,"distance":2},{"x":5,"z":1,"id":2,"distance":5},{"x":5,"z":1,"id":2,"distance":5}]});
+        let current = json!({"tick":2,"nearbyNpcs":[{"index":4,"id":8,"x":1},{"index":3,"id":12,"x":3,"hp":null}],
+            "nearbyLocs":[{"x":5,"z":1,"id":2,"distance":6},{"x":2,"z":1,"id":1,"distance":3}]});
+        let mut frame = TickFrame::new("test", &current, Some(&old), vec![]);
+        frame.compact(&old, &RowSources::default(), true);
+        let packet = serde_json::to_value(frame).unwrap();
+        assert_eq!(
+            packet["rows"]["nearbyNpcs"][1],
+            json!([0,{"x":3,"hp":null}])
+        );
+        assert_eq!(packet["rows"]["nearbyNpcs"][0], current["nearbyNpcs"][0]);
+        assert_eq!(packet["rows"]["nearbyLocs"][1], json!([0,{"distance":3}]));
+        assert_eq!(packet["rows"]["nearbyLocs"][0], current["nearbyLocs"][0]);
+        let mut decoded = old.clone();
+        replay_tick(&mut decoded, &current, Some(&old), &RowSources::default());
+        assert_eq!(decoded, current);
+        assert!(matches!(
+            delta(0, &old["nearbyNpcs"][0], &json!({"index":3,"id":12,"x":3})),
+            WireRow::Changed(_)
+        ));
+    }
+
+    #[test]
     fn ordered_row_patches_preserve_full_command_state() {
         let original = json!({
             "tick":1,"nearbyNpcs":[{"index":2},{"index":3}],
@@ -1194,7 +1302,7 @@ mod tests {
         sources.npcs.insert(3, 1);
         sources.players.insert(4, 0);
         let mut frame = TickFrame::new("p", &current, Some(&prior), vec![]);
-        frame.compact(&prior, &sources);
+        frame.compact(&prior, &sources, false);
         let wire = serde_json::to_value(frame).unwrap();
         assert_eq!(wire["rows"].as_object().unwrap().len(), 4);
         let mut decoded = wire["patch"].clone();
@@ -1213,7 +1321,7 @@ mod tests {
         }
         assert_eq!(decoded, current);
         let mut frame = TickFrame::new("p", &current, Some(&prior), vec![]);
-        frame.compact(&prior, &RowSources::default());
+        frame.compact(&prior, &RowSources::default(), false);
         assert!(frame.patch.unwrap().contains_key("nearbyNpcs"));
     }
 

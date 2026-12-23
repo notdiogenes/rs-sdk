@@ -6,13 +6,15 @@ export type MonitorWorker = {
     patches?: number;
     resyncs?: number;
     heapBytes?: number;
-    profile?: { cpuPercent: number; cpuMsPerTick?: number; ticks: number; intervalMs: number;
+    profile?: { sdkStages?: import('./runtime-profile').SdkStages; heapTotal?: number; externalBytes?: number;
+        cpuPercent: number; cpuMsPerTick?: number; ticks: number; intervalMs: number;
         measuredAt?: number; endTick?: number; stages?: Record<string, { cpuMs: number; wallMs: number }>;
         sampledAt?: number; packets?: number; readAttempts?: number; skippedReads?: number; stateCpuMs?: number; peakStateMs?: number; peakStateTick?: number;
         operations?: number; operation?: string; operationCpuMs?: number; heapMode?: 'small' | 'default'; activity?: string };
 };
 
 export type MonitorProcess = {
+    sdkHost?: import('./runtime-sdk-host-profile').SdkHostSample;
     adapter?: import('../server/gateway/adapter-profile').AdapterSample;
     workers?: MonitorWorker[];
     kind: 'client' | 'task' | 'pathfinder' | 'toolkit-planner';
@@ -361,7 +363,7 @@ export function validateCpu(rows: MonitorReading[], cores: number, host?: Monito
 }
 
 type Spike = {
-    metric: 'cpu' | 'rss' | 'timing';
+    metric: 'cpu' | 'sdk-cpu' | 'rss' | 'timing';
     value: number;
     before?: MonitorSample;
     peak: MonitorSample;
@@ -387,6 +389,9 @@ export function createSpikeRecorder() {
                 if (!source.workers) continue;
                 const target = item.covering.processes.find(p => p.pid === source.pid && p.startedAt === source.startedAt);
                 if (!target?.workers) continue;
+                const h = source.sdkHost;
+                if (h && h.measuredAt >= item.peak.at && h.measuredAt - h.intervalMs <= item.peak.at &&
+                    (!target.sdkHost || target.sdkHost.measuredAt < item.peak.at)) target.sdkHost = h;
                 const a = source.adapter;
                 if (a && a.measuredAt >= item.peak.at && a.measuredAt - a.intervalMs <= item.peak.at &&
                     (!target.adapter || target.adapter.measuredAt < item.peak.at)) target.adapter = a;
@@ -413,6 +418,8 @@ export function createSpikeRecorder() {
             const covering = { at, processes: processes.filter(p => p.workers).map(p => ({ ...p, workers: [] })) };
             peaks.push(...top, { metric, value, before, peak: sample, covering });
         }
+        const tasks = processes.filter(p => p.kind === 'task');
+        if (tasks.length) keep('sdk-cpu', tasks.reduce((sum, row) => sum + (row.cpuPercent ?? NaN), 0));
         keep('cpu', processes.reduce((sum, row) => sum + (row.cpuPercent ?? NaN), 0));
         keep('rss', processes.reduce((sum, row) => sum + (row.rssBytes ?? NaN), 0));
         if (processes.some(row => row.rawCpuPercent != null || row.delayedMs != null)) {
@@ -507,7 +514,7 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
             spikes.record({ at, processes, host });
             // Worker heaps are included in RSS. Omit profiles from ordinary history.
             current = processes;
-            samples.push({ at, processes: processes.map(({ workers, adapter, ...reading }) => reading), host });
+            samples.push({ at, processes: processes.map(({ workers, adapter, sdkHost, ...reading }) => reading), host });
             onSample?.(samples.at(-1)!);
             while (samples.length > MAX_SAMPLES || (samples[0] && samples[0].at < at - RETENTION_MS)) samples.shift();
         } catch (error) {

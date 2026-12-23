@@ -12,13 +12,37 @@ export type RowPatches = Record<string, (object | number)[]>;
 const rowFields = new Set(['nearbyNpcs', 'nearbyPlayers', 'nearbyLocs', 'groundItems']);
 // A transition is valid only for the exact prior array. Tokens avoid retaining
 // either previous snapshots or a chain of earlier transitions.
-type RowVersion = { token: object; from?: object; wire?: (object | number)[] };
+type RowVersion = { partial?: boolean; token: object; from?: object; wire?: (object | number)[] };
 const versions = new WeakMap<object[], RowVersion>();
 
-function transition(before: unknown, after: object[]) {
+function transition(before: unknown, after: object[], partialRows: boolean) {
     const version = versions.get(after);
-    return version?.from && Array.isArray(before) && versions.get(before)?.token === version.from
+    return version?.from && (!version.partial || partialRows) && Array.isArray(before) && versions.get(before)?.token === version.from
         ? version.wire : undefined;
+}
+
+// [previous position, changed scalar fields]. Only the native encoder
+// computes differences. Never apply untrusted keys to a previous snapshot.
+const npcFields = new Set(['distance', 'reachable', 'tileX', 'tileZ', 'x', 'z', 'animId', 'targetIndex',
+    'inCombat', 'spotanimId', 'lastCombatTick', 'hp', 'maxHp', 'healthPercent']);
+const locFields = new Set(['distance', 'reachable']);
+
+function applyRow(key: string, before: unknown[], entry: unknown[]) {
+    const [index, edits] = entry;
+    const allowed = key === 'nearbyNpcs' ? npcFields : key === 'nearbyLocs' ? locFields : undefined;
+    if (!allowed || entry.length !== 2 || typeof index !== 'number' || !Number.isSafeInteger(index) ||
+        index < 0 || index >= before.length || !edits || typeof edits !== 'object' || Array.isArray(edits)) return;
+    const base = before[index];
+    if (!base || typeof base !== 'object' || Array.isArray(base)) return;
+    let changed = false;
+    for (const field in edits) {
+        if (!allowed.has(field) || !Object.hasOwn(edits, field) || !Object.hasOwn(base, field)) return;
+        const value = (edits as Record<string, unknown>)[field];
+        if (field === 'reachable' || field === 'inCombat' ? typeof value !== 'boolean' :
+            !(value === null && ['hp', 'maxHp', 'healthPercent', 'lastCombatTick'].includes(field)) && !Number.isFinite(value)) return;
+        changed = true;
+    }
+    return changed ? { ...base, ...edits } : undefined;
 }
 
 export function expandRows(previous: object, next: object, rows: RowPatches, changes: object, removed: string[],
@@ -30,14 +54,21 @@ export function expandRows(previous: object, next: object, rows: RowPatches, cha
         const wire = rows[key];
         if (!Array.isArray(before) || !Array.isArray(wire)) return false;
         const after = new Array<object>(wire.length);
+        let partial = false;
         for (let i = 0; i < wire.length; i++) {
             const entry = wire[i];
-            let item = entry;
+            let item: unknown = entry;
             if (typeof entry === 'number') {
                 if (!Number.isSafeInteger(entry) || entry < 0 || entry >= before.length) return false;
                 item = before[entry];
                 if (counts) counts.reused++;
-            } else if (counts) counts.changed++;
+            } else {
+                if (Array.isArray(entry)) {
+                    partial = true;
+                    item = applyRow(key, before, entry);
+                }
+                if (counts) counts.changed++;
+            }
             if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
             after[i] = item;
         }
@@ -45,14 +76,14 @@ export function expandRows(previous: object, next: object, rows: RowPatches, cha
         if (forward) {
             let prior = versions.get(before);
             if (!prior) versions.set(before, prior = { token: {} });
-            versions.set(after, { token: {}, from: prior.token, wire });
+            versions.set(after, { token: {}, from: prior.token, wire, partial });
         }
     }
     return true;
 }
 
 export class StatePublisher {
-    constructor(readonly rowPatches = false) {}
+    constructor(readonly rowPatches = false, readonly partialRows = false) {}
     private sequence = 0;
     private last?: Record<string, unknown>;
 
@@ -71,7 +102,7 @@ export class StatePublisher {
             const value = current[k];
             if (value === last[k] || value === undefined) continue;
             const wire = this.rowPatches && Array.isArray(value) && rowFields.has(k)
-                ? transition(last[k], value) : undefined;
+                ? transition(last[k], value, this.partialRows) : undefined;
             if (wire) (rows ??= {})[k] = wire;
             else changes[k] = value;
         }

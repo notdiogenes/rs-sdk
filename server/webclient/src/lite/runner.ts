@@ -333,7 +333,9 @@ export class LiteGatewayRunner {
             }
             // The embedded gateway receives the actual array objects via stage.
             // Only serialize references on a negotiated remote connection.
-            this.publisher = new StatePublisher(!this.stage && (msg.rowPatches === true || this.publisher?.rowPatches === true));
+            this.publisher = new StatePublisher(
+                !this.stage && (msg.type === 'status' ? msg.rowPatches === true : this.publisher?.rowPatches === true),
+                !this.stage && (msg.type === 'status' ? msg.partialRows === true : this.publisher?.partialRows === true));
             return;
         }
         if (msg.type === 'action') {

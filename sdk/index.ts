@@ -1,4 +1,4 @@
-import { byField, named, quantity } from './state-lookups';
+import { byField, named, quantity, registerSkills } from './state-lookups';
 export { productionPlan, supplyCost, troutSupplies } from './supply-planning';
 export { exactTradeOffer } from './trade-helpers';
 export { combineClaims, evaluateObjective, type Objective, type ObjectiveObservations, type StockClaim } from './objectives';
@@ -350,7 +350,7 @@ export class BotSDK {
 
             this.ws.onopen = () => {
                 this.send({
-                    type: 'sdk_connect', statePatches: true, rowPatches: true,
+                    type: 'sdk_connect', statePatches: true, rowPatches: true, partialRows: true,
                     username: this.config.botUsername,
                     password: this.config.password,
                     clientId: this.sdkClientId,
@@ -1179,6 +1179,7 @@ export class BotSDK {
                 this.pendingActions.set(actionId, { resolve, reject, timeout });
 
                 try {
+                    const dispatchStart = performance.now();
                     this.send({
                         type: 'sdk_action',
                         username: this.config.botUsername,
@@ -1186,6 +1187,8 @@ export class BotSDK {
                         action,
                         actionTimeoutMs: this.config.actionTimeout
                     });
+                    observeWorker('dispatchMs', performance.now() - dispatchStart);
+                    observeWorker('dispatches', 1);
                 } catch (error) {
                     reject(error);
                 }
@@ -2206,9 +2209,12 @@ export class BotSDK {
     }
 
     private handleMessage(data: string) {
+        const start = performance.now();
         let message: SyncToSDKMessage;
         try {
             message = JSON.parse(data);
+            observeWorker('parseMs', performance.now() - start);
+            observeWorker('frames', 1);
         } catch {
             return;
         }
@@ -2222,11 +2228,13 @@ export class BotSDK {
 
         const incremental = message.type === 'sdk_state_patch';
         if (incremental) {
+            const patchStart = performance.now();
             const next = this.receiver.patch(this.state, message, () => {
                 this.resyncs++;
                 this.updateDeliveryMode('pending', true);
                 this.send({ type: 'sdk_state_resync' });
             });
+            observeWorker('patchMs', performance.now() - patchStart);
             if (!next) return;
             message.state = next;
         } else if (message.type === 'sdk_state' && message.state) {
@@ -2279,7 +2287,7 @@ export class BotSDK {
 
             // Wrap skills array with a Proxy so both state.skills[0] and state.skills.Woodcutting work
             if (changed('skills') && message.state.skills) {
-                const nameMap: Record<string, SkillState> = {};
+                const nameMap: Record<string, SkillState> = Object.create(null);
                 for (const skill of message.state.skills) {
                     if (/^Stat\d+$/i.test(skill.name)) continue;
                     nameMap[skill.name] = skill;
@@ -2292,12 +2300,14 @@ export class BotSDK {
                         return Reflect.get(target, prop, receiver);
                     }
                 }) as SkillState[];
+                registerSkills(message.state.skills, nameMap);
             }
 
             this.state = message.state;
             observeWorker('tick', message.state.tick);
             // Use server timestamp if available, otherwise use local time
             this.stateReceivedAt = message.stateReceivedAt || Date.now();
+            const listenersStart = performance.now();
             for (const listener of this.stateListeners) {
                 try {
                     listener(message.state);
@@ -2305,6 +2315,7 @@ export class BotSDK {
                     console.error('State listener error:', e);
                 }
             }
+            observeWorker('listenersMs', performance.now() - listenersStart);
         }
 
         if (message.type === 'sdk_action_result' && message.actionId) {

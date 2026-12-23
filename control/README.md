@@ -872,7 +872,10 @@ Rust Lite can send ordered row changes for NPCs, players, locations and
 ground items. The adapter opts in when starting the native worker. Each
 SDK socket negotiates `rowPatches` independently alongside `statePatches`.
 Within a `rows` field, an integer selects a zero-based position from the
-previous array and an object replaces a row. The list gives the complete
+previous array and an object replaces a row. With both `partialRows` and
+`rowPatches`, a pair `[previousPosition, changes]` updates existing scalar
+fields on an NPC or location. The encoder falls back to whole rows for
+identity or schema changes and ambiguous matches. The list gives the complete
 new order. After a skipped send the gateway uses complete arrays for fields
 whose references no longer match. A missing sequence or invalid reference
 requires a fresh snapshot. The roster IPC stream has a separate full frame
@@ -886,6 +889,17 @@ counts and timings. Parse, encode and send measurements are elapsed times
 and may overlap runtime pauses. A heap decrease alone cannot identify GC
 pause duration. These reports contain counters only and are omitted from
 ordinary chart history.
+
+**SDK CPU** keeps a separate set of peaks for the combined task processes.
+Expand **SDK host** for process and main-thread CPU in the matching interval.
+The memory timestamp identifies the latest 30-second reading of Linux
+anonymous, proportional and private dirty memory and available mimalloc
+counters. These figures overlap. They cannot identify ownership or prove a
+leak. **SDK timings** shows per-worker elapsed time for JSON parsing,
+patch application, synchronous listeners, action sends and audit output.
+These stages can overlap and exclude asynchronous wait time. Consecutive
+audit writes share a worker message until the microtask runs or the batch
+reaches 32 Ki characters. Other output, replies and normal exit drain it first.
 
 The SDK worker's JavaScript heap
 estimate refreshes every five seconds after startup. It is part of the pool's
