@@ -500,7 +500,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     </section>
     <section class="monitor-panel" aria-labelledby="monitor-process-title">
       <div class="monitor-panel-header"><h3 id="monitor-process-title">Process breakdown</h3><span id="monitor-copy-status" role="status"></span></div>
-      <div class="monitor-table" tabindex="0" aria-labelledby="monitor-process-title">
+      <div id="monitor-process-table" class="monitor-table" tabindex="0" aria-labelledby="monitor-process-title">
         <table aria-label="Process PID, resident memory, CPU, and start time">
           <thead><tr><th scope="col">Process</th><th scope="col">PID</th><th scope="col">MEM</th><th scope="col">CPU</th><th scope="col">Started</th></tr></thead>
           <tbody><tr><td colspan="5">Waiting for samples…</td></tr></tbody>

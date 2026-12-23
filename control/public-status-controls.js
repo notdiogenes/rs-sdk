@@ -3137,7 +3137,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     const monitorOverlay = monitorField('overlay-pathfinder');
     const monitorCanvas = monitorField('chart');
     const monitorHover = monitorField('chart-hover');
-    const monitorTable = monitorDialog.querySelector('.monitor-table');
+    const monitorTable = monitorField('process-table');
     const monitorClock = new Intl.DateTimeFormat('en-US', {
         timeZone: controlsScript.dataset.timeZone, hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit',
     });
@@ -3763,7 +3763,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         setText(monitorField('aws-cpu'), monitorCpu(latest?.cpu));
         setText(monitorField('aws-at'), latest ? labelTime(latest.at) + ' · 5 min' : '—');
         setText(monitorField('aws-mean'), monitorCpu(data?.mean));
-        setText(monitorField('aws-coverage'), data ? data.count + '/' + Number(awsRange.value) * 12 + ' periods · peak avg ' + monitorCpu(data.max) : '—');
+        setText(monitorField('aws-coverage'), Number.isFinite(data?.count) ? data.count + '/' + Number(awsRange.value) * 12 + ' periods · peak avg ' + monitorCpu(data.max) : '—');
         setText(monitorField('aws-burst'), monitorCpu(latest?.burst));
         setText(monitorField('aws-local'), monitorCpu(latest?.hostCpu));
         setText(monitorField('aws-difference'), Number.isFinite(latest?.hostCpu) && Number.isFinite(latest?.cpu)

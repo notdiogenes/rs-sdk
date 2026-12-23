@@ -87,3 +87,13 @@ test('map removes generic help while preserving decision controls and conditiona
     expect(html).toContain('id="map-instructions" hidden');
     for (const id of ['map-apply','map-status','map-live-note','map-quick']) expect(html).toContain('id="' + id + '"');
 });
+
+test('AWS readings and process Monitor use separate explicitly identified tables', async () => {
+    const html = page(true);
+    expect(html).toMatch(/id="monitor-aws-readings"/);
+    expect(html).toMatch(/id="monitor-process-table" class="monitor-table"/);
+    const controls = await Bun.file(new URL('./public-status-controls.js', import.meta.url)).text();
+    expect(controls).toContain("const monitorTable = monitorField('process-table');");
+    expect(controls).toContain("const target = monitorField('aws-readings');");
+    expect(controls).not.toContain("monitorDialog.querySelector('.monitor-table')");
+});
