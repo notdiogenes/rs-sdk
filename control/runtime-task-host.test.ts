@@ -133,3 +133,51 @@ test('a pooled SDK worker owns its environment, script entry, output, IPC and ex
         await rm(dir, { recursive: true, force: true });
     }
 }, 15000);
+
+test('coastal production binds the cyclic provider before the combat activity can await it', async () => {
+    const source = await Bun.file(join(import.meta.dir, 'tasks/item-providers.ts')).text();
+    // The import wait was runtime/entry-graph dependent; preserve the static
+    // binding even on runtimes that happen to resolve the old dynamic import.
+    expect(source).toMatch(/import\s+\{\s*fishSharks\s*\}\s+from\s+['"]\.\/fish-sharks['"]/);
+    expect(source).not.toMatch(/import\s*\(\s*['"]\.\/fish-sharks['"]\s*\)/);
+});
+
+test('fresh Fleet SDK worker executes the Hill Giants 250-shark reserve and resumes the combat journey', async () => {
+    const worker = new Worker(join(import.meta.dir, 'runtime-task-worker.ts'), {
+        env: {
+            RS_FLEET_TASK_ENTRY: join(import.meta.dir, 'test-fixtures/combat-food-worker.ts'),
+            RS_FLEET_TASK_DIR: import.meta.dir,
+            RS_ACTIVITY_AUDIT: '1', RS_PLANNED: '1',
+        },
+    });
+    let exited = false;
+    const output: string[] = [];
+    const errors: string[] = [];
+    worker.on('message', message => {
+        if (message.type === 'stdout') output.push(message.chunk);
+        if (message.type === 'stderr') errors.push(message.chunk);
+    });
+    try {
+        const code = await new Promise<number>((resolve, reject) => {
+            const timeout = setTimeout(() => reject(new Error('Combat reserve worker stalled: ' + output.join('').slice(-1500))), 8000);
+            worker.once('error', error => { clearTimeout(timeout); reject(error); });
+            worker.once('exit', code => { exited = true; clearTimeout(timeout); resolve(code); });
+        });
+        if (code !== 0) throw new Error(errors.join('') || output.join('').slice(-2000));
+        const lines = output.join('').split('\n');
+        const events = lines.filter(line => line.startsWith('[rs-activity-audit] ')).map(line => JSON.parse(line.slice('[rs-activity-audit] '.length)));
+        const request = events.findIndex(e => e.name === 'combat-food-reserve-requested' && e.target === 250 && e.banked === 0);
+        const acquire = events.findIndex(e => e.name === 'item-acquisition' && e.plan.provider === 'fish');
+        const partial = events.findIndex(e => e.name === 'fishing-production-order' && e.banked > 0 && e.banked < 250);
+        const ready = events.findIndex(e => e.name === 'combat-food-reserve-ready' && e.target === 250 && e.banked === 250);
+        const supplies = events.findIndex(e => e.name === 'hill-giant-supplies' && e.food.length === 4 && e.hasBrassKey);
+        expect(request).toBeGreaterThanOrEqual(0);
+        expect(acquire).toBeGreaterThan(request);
+        expect(partial).toBeGreaterThan(acquire);
+        expect(ready).toBeGreaterThan(partial);
+        expect(supplies).toBeGreaterThan(ready);
+        expect(lines).toContain('Verified 250-shark reserve, 4 withdrawn, 246 banked, Hill Giants departure');
+    } finally {
+        if (!exited) void worker.terminate();
+    }
+}, 12_000);

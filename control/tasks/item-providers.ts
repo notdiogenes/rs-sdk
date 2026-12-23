@@ -8,6 +8,8 @@ import type { Tile } from '../bank-locations';
 import { advanceBankedRequirement, resumeQuestRequirement } from './resolve-activity';
 import { openNearestQuestBank } from './quests/shared';
 import { ensureCoins } from './coin-supply';
+// Bind before an activity starts: a deferred import here can wait on the
+// active controller through the fishing-tackle/supply/melee module cycle.
 import { fishSharks } from './fish-sharks';
 import { acquireBronzeDeficit, carriedMiningPickaxe, ensureSmithingMould, gatherOreDeficits, readyMiningTool, type SupplyReport } from './supply-requirements';
 import type { PurchaseFunding } from './shop-supply';

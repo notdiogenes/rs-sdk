@@ -25,6 +25,19 @@ python3 control/bench/projects/skill-training/replay.py Herblore ./skill-herblor
 
 The [adapter](adapter.py) checks 99 Attack, Strength, Defence, Hitpoints and current HP, starts the planned worker at one level above the seed, checks the same life and an XP increase, then verifies the level and XP after reload. Combat fixtures wait for the logout delay. The replay writes `result.json` alongside local game state. The output directory contains temporary account files and stays local.
 
+
+## Combat food reserve regression
+
+Run the cold Fleet SDK worker test (no prior import of the fishing provider) and the fresh level-1 fishing/cooking controller case:
+
+```sh
+bun test control/runtime-task-host.test.ts control/fishing-bank-target.test.ts
+python3 control/bench/projects/skill-training/combat_food_replay.py full-reserve ./combat-full-reserve
+```
+
+The worker test invokes the actual Hill Giants controller from the bank, catches and cooks a full 250-shark reserve through the shared resolver, verifies the bank return and four-shark withdrawal, then stops at the next dungeon journey. Its SDK is a deterministic fixture. The disposable game replay instead starts with 250 banked raw sharks, no cooked sharks, and maxed melee/Fishing/Cooking; it requires exactly 250 cooked sharks at the original bank, four in the backpack, and 246 in the persisted bank after reload. It uses live game interactions, including fishing more if cooking burns part of the input. The separate `fresh` and `harry-empty` replays exercise training and unavailable tackle.
+
+
 - [Current tracking and limitations](ISSUE.md)
 - [Test index](test-reports/README.md)
 - [Scoped validation](../../../../docs/agents/scoped-validation.md)
