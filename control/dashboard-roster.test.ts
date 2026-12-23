@@ -40,11 +40,12 @@ test('step evidence stays with a nested goal and escapes observed text',()=>{
 });
 
 test('a status, repeated label, timestamp or proof alone never opens an empty panel',()=>{
-    const a={groups:[{key:'q',title:'Quest',children:[
+    const group={key:'q',title:'Quest',children:[
         {key:'one',title:'Checkpoint',state:'Completed',label:'Completed',explanation:{decision:'Checkpoint.'},at:19,event:5,run:'r'},
-        {key:'two',title:'Task',detail:'2 remaining',explanation:{quantity:'2 remaining'}}]}],open:new Set(['q']),selection:'q/one'};
+        {key:'two',title:'Task',detail:'2 remaining',explanation:{quantity:'2 remaining'}}]};
+    const a={groups:[group],open:new Set(['q']),selection:'q/one'};
     assert.doesNotMatch(renderPlan(a,{},{}),/data-act="step:|class="explain"|View evidence/);
-    a.groups[0]!.children=[];
+    group.children=[];
     assert.doesNotMatch(renderPlan(a,{},{}),/data-act="group:|Expand all|Collapse all/);
 });
 

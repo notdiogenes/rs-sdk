@@ -37,6 +37,12 @@ function dashboardAudit(directory: string, clock = Date.now) {
             if (!report || !('events' in report)) throw new Error('Expected audit run details');
             return report;
         },
+        progression(params: URLSearchParams) {
+            const report = read(params);
+            if (!report || !('prior' in report) || !report.prior || !report.evidence)
+                throw new Error('Expected progression with prior launches and evidence');
+            return { prior: report.prior, evidence: report.evidence };
+        },
         close() {
             db.close();
             writer.close();
@@ -776,24 +782,24 @@ test('resumed progression restores only the launches with exact retained supply 
         now++;
         const run = audit.begin('Scout','train-magic',null,null,[]);
         const params = new URLSearchParams({bot:'Scout',mode:'progression',run,staffAt:String(at),minedAt:String(at)});
-        const report = audit.read(params);
-        if (!report || !('prior' in report)) throw new Error('Expected progression');
-        expect(report.prior?.map(p => p.run)).toEqual([old]);
+        const report = audit.progression(params);
+        expect(report.prior.map(p => p.run)).toEqual([old]);
         expect(report.evidence).toEqual([]);
         audit.append(run,{kind:'decision',name:'example-provider',reason:'Out of stock'});
         audit.append(run,{kind:'decision',name:'wind-strike-demand',rc:1,bootstrap:1,worn:true,mind:{inputs:12}});
         audit.append(run,{kind:'decision',name:'strike-rune-source',plan:{kind:'craft',rune:'air',essence:1}});
         audit.append(run,{kind:'milestone',name:'runecraft-batch-confirmed',rune:'Air',essenceUsed:1,runesCrafted:1});
-        const refreshed = audit.read(params);
-        if (!refreshed || !('prior' in refreshed)) throw new Error('Expected progression');
-        expect(refreshed.evidence?.[0]?.data).toMatchObject({name:'example-provider',reason:'Out of stock'});
-        expect(refreshed.evidence?.at(-1)?.data.decision).toBeUndefined();
-        expect(refreshed.evidence?.at(-1)?.explanation).toBeUndefined();
+        const { evidence } = audit.progression(params);
+        expect(evidence[0]?.data).toMatchObject({name:'example-provider',reason:'Out of stock'});
+        const batch = evidence.at(-1);
+        if (!batch) throw new Error('Missing runecraft batch evidence');
+        expect(batch.data).toMatchObject({name:'runecraft-batch-confirmed',rune:'Air'});
+        expect(batch.data.decision).toBeUndefined();
+        expect(batch.explanation).toBeUndefined();
         const explanation = {purpose:'The script supplied this reason.'};
         audit.append(run,{kind:'milestone',name:'runecraft-batch-confirmed',rune:'Air',essenceUsed:1,runesCrafted:1,explanation});
-        const emitted = audit.read(params);
-        if (!emitted || !('evidence' in emitted)) throw new Error('Expected progression');
-        expect(emitted.evidence?.at(-1)?.explanation).toEqual(explanation);
+        const emitted = audit.progression(params);
+        expect(emitted.evidence.at(-1)).toMatchObject({data:{name:'runecraft-batch-confirmed'},explanation});
         params.delete('minedAt');
         params.set('staffAt',String(at-1));
         expect(audit.read(params)).toMatchObject({prior:[]});

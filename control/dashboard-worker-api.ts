@@ -293,7 +293,7 @@ async function handleFleetReadings(request:Request, session:string|undefined, ru
     const metadataRead = scope === 'plans' ? planReadingMetadata(runtime) :
         handleCommand(new Request('http://fleet-supervisor/bots/activity?view=command&itemMetadata=1'),null,session,runtime)
             .then(async response => { if (!response.ok) throw Error('Item capabilities unavailable.'); return response.json(); });
-    const batchRead = readingBatch(names,known,async (name:string) => {
+    const batchRead = readingBatch(names,known,async name => {
         const profile = await botProfile(name);
         if (!profile) return null;
         const stats = await Promise.resolve().then(() => recordStats(profile.name)).catch(() => undefined);

@@ -21,7 +21,7 @@ function fixture() {
         const list = scope === 'plans' ? catalog : {stackable:[]};
         const catalogVersion = scope + ':' + catalogRevision;
         const shared = scope === 'plans' ? {skills:[]} : {canUseItemCommands:true};
-        const batch = await readingBatch(query.getAll('bot'),JSON.parse(query.get('known') || '{}'),async (name:string) => readings.get(name));
+        const batch = await readingBatch(query.getAll('bot'),JSON.parse(query.get('known') || '{}'),async name => readings.get(name));
         return {...batch,catalogVersion,sharedVersion:scope,
             ...(query.get('catalog') !== catalogVersion && {catalog:list}),
             ...(query.get('shared') !== scope && {shared})};
