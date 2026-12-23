@@ -2,7 +2,7 @@
 
 ## Agent handoff — start here
 
-Status at 10:52 EST: fix deployed and runtime restarted; baseline passed; candidate is in progress. Do not interpret the short qualification or live monitor snapshot as a completed 30-minute comparison.
+Status at 11:12 EST: fix deployed and runtime restarted; baseline passed; first candidate rejected after a process exit; identical candidate retry underway. Do not interpret the short qualification or live monitor snapshot as a completed 30-minute comparison.
 
 - Main / deployed web and all 11 resumed activity revisions: `10f0b34be6931811f1419b165a9288439ce5cea4`.
 - [Fix and benchmark harness](https://github.com/notdiogenes/rs-sdk/commit/10f0b34be6931811f1419b165a9288439ce5cea4).
@@ -33,3 +33,9 @@ Live monitor observations and local tests are distinct from the still-running se
 Baseline completed at 10:52:06 EST (exit 0). 1,800.100 measured seconds, 1,765 samples, largest gap 1,116 ms. All nine roles had 4,500 measured ticks, 10,343 aggregate action attempts, 18 patch streams and no resyncs. Fleet CPU time-weighted mean 46.78% of one core (p95 81.06%, max 185.55%). Combined RSS mean 3,720.01 MiB (p95 3,787.52 MiB, max 3,872.42 MiB). See [before-result.json](before-result.json) and [before-samples.jsonl.gz](before-samples.jsonl.gz). Uncompressed sample SHA256: `acbc7411c0a094cbc9a6f4a13198398629194360d48c6dea57c2d049f2de088a`.
 
 Candidate started after baseline teardown at 10:52:06 EST. Same harness files (SHA256 verified in handoff), same active fixture, different source-matched native Rust binary. No after comparison until candidate passes its full measurement window.
+
+## First candidate — rejected, retry underway
+
+At 11:11:35 EST the candidate exited with status 1: `Exited benchmark PID 739` in procfs counter sampling. Last complete sample represented 1,090.890 seconds (18.18 minutes), 1,066 samples, maximum gap 1,181 ms. Kernel log access was denied, so the process exit cause is unverified. The harness correctly rejected the measurement instead of recording it as a qualified 30-minute result. [Failure checkpoints](after-attempt1-checkpoints.log) and [raw failed-trial samples](after-attempt1-samples.jsonl.gz), uncompressed SHA256 `332c5885d5c0ba1414fa180c85a842422a69600051bfacbd69590cd440f165b1`.
+
+Exploratory matched-prefix means over 1,090.890 seconds (time-weighted both): CPU 46.29% → 58.87% one core; RSS 3,714.74 → 3,442.19 MiB. This is not the requested 30-minute comparison and the candidate failed the process-continuity gate. The identical candidate was restarted at 11:12:12 with an additional passive process metadata and memory-availability diagnostic snapshot every five seconds, separate from the unchanged resource sampler. The original baseline remains valid.
