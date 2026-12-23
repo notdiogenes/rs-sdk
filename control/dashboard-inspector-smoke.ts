@@ -136,11 +136,21 @@ const checks = `
     await wait('[data-select-bot="A Pirate"]');
     await until(() => document.querySelectorAll('[data-account] .roster-goal').length >= 9 &&
         [...document.querySelectorAll('[data-account]')].every(row => row.querySelector('.roster-goal')), 'Preload all nine');
-    check(reads.filter(r => r === 'batch:plans').length === 2 &&
-        !reads.some(r => r.startsWith('plan:') || r.startsWith('bank:')), 'Selected plan then one shared batch for the rest of the fleet');
     const desk = (await wait('fleet-roster')).shadowRoot;
     const activate = act => desk.querySelector('[data-act="' + act + '"]').click();
     check(desk.querySelectorAll('.row').length===9, 'Roster accounts');
+    const selectedTab = () => desk.querySelector('.tabs [aria-pressed="true"]')?.textContent;
+    const restored = sessionStorage.getItem('smoke-expected-tab');
+    if (restored) {
+        activate('account:0');
+        check(selectedTab()===restored, 'Restore '+restored+' after page reload');
+        document.documentElement.dataset.smoke = 'passed';
+        document.title = 'PASS · Restored '+restored;
+        return;
+    }
+    check(selectedTab()==='Plan', 'Default to Plan in a fresh session');
+    check(reads.filter(r => r === 'batch:plans').length === 2 &&
+        !reads.some(r => r.startsWith('plan:') || r.startsWith('bank:')), 'Selected plan then one shared batch for the rest of the fleet');
     if (innerWidth <= 880) {
         const host = desk.host;
         host.scrollTop = host.scrollHeight;

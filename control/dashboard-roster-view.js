@@ -18,8 +18,19 @@ const $=id=>root.getElementById(id),mobile=matchMedia('(max-width: 880px)');
 const accounts=[],order=[],controller=new AbortController(),signal=controller.signal;
 const avatars=['A Wayfarer','A Vagrant','A Bohemian','A Pirate','A Nomad','A Drifter','A Wanderer','A Vagabond','Lumb90bdaa0'];
 const navs=[['page:0','users','Roster'],['quick:map','pin','Map'],['quick:items','bag','Items'],['quick:trade','transfer','Transfers'],['page:2','bank','Supplies'],['quick:activity','history','Activity']],tabs=[['plan','Plan'],['bag','Backpack'],['bank','Bank'],['gear','Gear'],['skills','Skills']];
+// Keep the inspector tab for this browser tab, including full document reloads.
+const tabStorage='fleet-roster-tab';
+let inspectorTab=0;
+try{
+ const saved=tabs.findIndex(([key])=>key===sessionStorage.getItem(tabStorage));
+ if(saved>=0)inspectorTab=saved;
+}catch{}
 const view={id:0,page:0,query:'',filter:0,sort:-1,reverse:false,width:33.33,checked:api.checked,compact:false};
 const bot=()=>accounts[view.id],paused=a=>esc(a.state);
+function selectInspectorTab(index){
+ inspectorTab=bot().tab=index;
+ try{sessionStorage.setItem(tabStorage,tabs[index][0])}catch{}
+}
 const {mapHTML,mapPaint,mapClick}=createMap({root,$,bot:()=>bot(),accounts,order,view,choose,api,signal});
 const dot=a=>`<span class="state ${a.paused?'paused':''}"><i></i>${paused(a)}</span>`;
 let trayCount=api.trayCount();
@@ -142,8 +153,9 @@ function closeInspector(){
  (target(act)||$('search'))?.focus({preventScroll:true});
 }
 function choose(id,bank,origin){
- const current=bot().tab;
- view.id=id;bot().tab=bank?2:current;bot().offsets=[];
+ view.id=id;
+ if(bank)selectInspectorTab(2);else bot().tab=inspectorTab;
+ bot().offsets=[];
  if(mobile.matches&&!source){
   source={act:origin||'account:'+id,scroll:host.scrollTop};
   host.setAttribute('inspecting','');
@@ -219,7 +231,7 @@ api.review(set,pause?'pause':'resume');return}
 case 'tab':{
  if(n===a.tab)return;
  a.offsets[a.tab]=$('content').scrollTop;
- a.tab=n;update();
+ selectInspectorTab(n);update();
  $('content').scrollTop=a.offsets[n]??0;
  break;
 }
@@ -290,7 +302,7 @@ function update(){
  const previous=new Map(accounts.map(a=>[a.name,a]));
  const names=rows.map(r=>r.name);
  const selected=api.selected();
- const tab=bot()?.tab??3;
+ const tab=inspectorTab;
  const present=new Set(names);
  for(const name of view.checked)if(!present.has(name))view.checked.delete(name);
  accounts.length=order.length=0;

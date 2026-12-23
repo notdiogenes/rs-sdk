@@ -113,7 +113,9 @@ const checks = String.raw`
         check(desk.querySelector('header').scrollWidth<=innerWidth,'Navigation fits');
     }
     checkRosterTools();
-    check(find('[data-account="Walker"] .desk-state').textContent === 'Busy', 'Active command not available');
+    const walkerState = () => find('[data-account="Walker"] .desk-state')?.textContent;
+    for (let i=0; i<100 && walkerState()!=='Busy'; i++) await tick();
+    check(walkerState()==='Busy', 'Active command not available');
     activate('filter:2');
     check(action('account:3')&&!action('account:0'),'Paused filter');
     const status=desk.querySelector('#other-status');

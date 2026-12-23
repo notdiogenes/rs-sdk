@@ -20,12 +20,29 @@ async function run(suite, html, [width, height]) {
         });
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
+        const checkPage = async () => {
+            await page.waitForFunction(() => document.documentElement.dataset.smoke, { timeout: 60_000 });
+            const [result, title, overflow] = await page.evaluate(() =>
+                [document.documentElement.dataset.smoke, document.title, document.documentElement.scrollWidth - innerWidth]);
+            if (result !== 'passed' || overflow > 0 || errors.length)
+                throw Error([title, overflow > 0 && 'Horizontal overflow', ...errors].filter(Boolean).join(' · '));
+        };
         await page.goto(url);
-        await page.waitForFunction(() => document.documentElement.dataset.smoke, { timeout: 60_000 });
-        const [result, title, overflow] = await page.evaluate(() =>
-            [document.documentElement.dataset.smoke, document.title, document.documentElement.scrollWidth - innerWidth]);
-        if (result !== 'passed' || overflow > 0 || errors.length)
-            throw Error([title, overflow > 0 && 'Horizontal overflow', ...errors].filter(Boolean).join(' · '));
+        await checkPage();
+        if (suite === 'inspector') {
+            for (const [index, label] of [[1, 'Backpack'], [3, 'Gear'], [0, 'Plan']]) {
+                await page.evaluate((index, label) => {
+                    const desk = document.querySelector('fleet-roster').shadowRoot;
+                    desk.querySelector('[data-act="tab:' + index + '"]').click();
+                    sessionStorage.setItem('smoke-expected-tab', label);
+                }, index, label);
+                await page.reload();
+                await checkPage();
+            }
+            await page.evaluate(() => sessionStorage.setItem('fleet-roster-tab', 'invalid-tab'));
+            await page.reload();
+            await checkPage();
+        }
         console.log('PASS', suite, width, height);
     } catch (error) {
         console.error('FAIL', suite, width, height, error.message);
