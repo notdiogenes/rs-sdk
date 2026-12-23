@@ -1,0 +1,103 @@
+Build selection
+  regions: 3,
+  scripts: 3487,
+  original: 12777,
+
+End-of-round regression
+12/23/2026 1:13:35 PM	 DEBUG	 1/2048 static NPCs added
+hit then end: {"x":2441,"z":3091,"level":0,"hp":30,"arrows":3000,"bows":1}
+end then death: {"x":2442,"z":3090,"level":0,"hp":30,"arrows":3000,"bows":1}
+in-flight hit: {"x":2440,"z":3092,"level":0,"hp":5,"arrows":3000,"bows":1}
+death then end: {"x":2443,"z":3092,"level":0,"hp":30,"arrows":3000,"bows":1}
+castlewars-end-death ok
+
+Two clients, combat and capture with positioning checkpoints
+lobby arenaone [True, 2, 2441, 3090, 0, [99, 99, 99, 99], None]
+lobby arenatwo [True, 2, 2441, 3090, 0, [99, 99, 99, 99], None]
+waiting [True, 2, 2378, 9492, 0, [99, 99, 99, 99], None]
+waiting [True, 2, 2417, 9525, 0, [99, 99, 99, 99], None]
+arena [True, 2, 2428, 3074, 1, [99, 99, 99, 99], None]
+arena [True, 2, 2376, 3134, 1, [99, 99, 99, 99], None]
+spawn ({'x': 2428, 'z': 3074, 'level': 1, 'hp': 99, 'team': 0, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1}, {'x': 2376, 'z': 3134, 'level': 1, 'hp': 99, 'team': 1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+hit ({'x': 2399, 'z': 3103, 'level': 0, 'hp': 99, 'team': 0, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1}, {'x': 2400, 'z': 3103, 'level': 0, 'hp': 86, 'team': 1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+respawn ({'x': 2399, 'z': 3103, 'level': 0, 'hp': 70, 'team': 0, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1}, {'x': 2372, 'z': 3133, 'level': 1, 'hp': 99, 'team': 1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+bandage ({'x': 2424, 'z': 3073, 'level': 0, 'hp': 70, 'team': 0, 'tickets': 0, 'bandages': 1, 'flag': 0, 'sword': 1}, {'x': 2372, 'z': 3133, 'level': 1, 'hp': 99, 'team': 1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+pickup ({'x': 2371, 'z': 3133, 'level': 3, 'hp': 71, 'team': 0, 'tickets': 0, 'bandages': 1, 'flag': 1, 'sword': 1}, {'x': 2372, 'z': 3133, 'level': 1, 'hp': 99, 'team': 1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+capture ({'x': 2428, 'z': 3074, 'level': 3, 'hp': 71, 'team': 0, 'tickets': 0, 'bandages': 1, 'flag': 0, 'sword': 1}, {'x': 2372, 'z': 3133, 'level': 1, 'hp': 99, 'team': 1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+result ({'x': 2443, 'z': 3088, 'level': 0, 'hp': 85, 'team': -1, 'tickets': 2, 'bandages': 0, 'flag': 0, 'sword': 1}, {'x': 2441, 'z': 3092, 'level': 0, 'hp': 99, 'team': -1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+
+Two clients, walking via the main gate
+lobby arenaone [True, 2, 2441, 3090, 0, [99, 99, 99, 99], None]
+lobby arenatwo [True, 2, 2441, 3090, 0, [99, 99, 99, 99], None]
+waiting [True, 2, 2381, 9488, 0, [99, 99, 99, 99], None]
+waiting [True, 2, 2419, 9520, 0, [99, 99, 99, 99], None]
+arena [True, 2, 2424, 3073, 1, [99, 99, 99, 99], None]
+arena [True, 2, 2376, 3132, 1, [99, 99, 99, 99], None]
+action 54 4 4469 [True, 2, 2424, 3073, 1, [99, 99, 99, 99], None]
+action 9 59 4470 [True, 2, 2376, 3132, 1, [99, 99, 99, 99], None]
+action 51 8 4415 [True, 2, 2422, 3076, 1, [99, 99, 99, 99], None]
+action 12 55 4415 [True, 2, 2377, 3131, 1, [99, 99, 99, 99], None]
+action 55 1 4458 [True, 2, 2419, 3077, 0, [99, 99, 99, 99], None]
+action 58 16 4423 [True, 2, 2422, 3074, 0, [99, 99, 99, 99], None]
+walk 31 31 [True, 2, 2424, 3084, 0, [99, 99, 99, 99], None]
+walk 13 42 [True, 2, 2399, 3103, 0, [99, 99, 99, 99], None]
+walk 5 44 [True, 2, 2381, 3114, 0, [99, 99, 99, 99], None]
+action 5 47 4427 [True, 2, 2380, 3130, 0, [99, 99, 99, 99], None]
+walk 5 50 [True, 2, 2373, 3116, 0, [99, 99, 99, 99], None]
+action 12 55 4418 [True, 2, 2373, 3122, 0, [99, 99, 99, 99], None]
+action 1 54 4418 [True, 2, 2379, 3127, 1, [99, 99, 99, 99], None]
+action 6 59 4418 [True, 2, 2369, 3127, 2, [99, 99, 99, 99], None]
+action 2 61 4903 [True, 2, 2373, 3133, 3, [99, 99, 99, 99], None]
+pickup ({'x': 2371, 'z': 3133, 'level': 3, 'hp': 99, 'team': 0, 'tickets': 0, 'bandages': 1, 'flag': 1, 'sword': 1}, {'x': 2373, 'z': 3120, 'level': 0, 'hp': 99, 'team': 1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+action 6 61 4415 [True, 2, 2371, 3133, 3, [99, 99, 99, 99], None]
+action 1 54 4415 [True, 2, 2374, 3130, 2, [99, 99, 99, 99], None]
+action 12 55 4415 [True, 2, 2372, 3126, 1, [99, 99, 99, 99], None]
+walk 31 31 [True, 2, 2380, 3130, 0, [99, 99, 99, 99], None]
+walk 49 20 [True, 2, 2399, 3103, 0, [99, 99, 99, 99], None]
+walk 58 19 [True, 2, 2417, 3092, 0, [99, 99, 99, 99], None]
+gate [0, 0]
+walk 58 13 [True, 2, 2426, 3091, 0, [99, 99, 99, 99], None]
+action 51 6 4417 [True, 2, 2426, 3085, 0, [99, 99, 99, 99], None]
+action 60 9 4417 [True, 2, 2420, 3080, 1, [99, 99, 99, 99], None]
+action 57 2 4417 [True, 2, 2430, 3080, 2, [99, 99, 99, 99], None]
+action 61 2 4902 [True, 2, 2426, 3074, 3, [99, 99, 99, 99], None]
+capture ({'x': 2428, 'z': 3074, 'level': 3, 'hp': 99, 'team': 0, 'tickets': 0, 'bandages': 1, 'flag': 0, 'sword': 1}, {'x': 2373, 'z': 3120, 'level': 0, 'hp': 99, 'team': 1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+result ({'x': 2442, 'z': 3088, 'level': 0, 'hp': 99, 'team': -1, 'tickets': 2, 'bandages': 0, 'flag': 0, 'sword': 1}, {'x': 2441, 'z': 3088, 'level': 0, 'hp': 99, 'team': -1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+
+Two clients, walking via the side door
+lobby arenaone [True, 2, 2441, 3090, 0, [99, 99, 99, 99], None]
+lobby arenatwo [True, 2, 2441, 3090, 0, [99, 99, 99, 99], None]
+waiting [True, 2, 2381, 9491, 0, [99, 99, 99, 99], None]
+waiting [True, 2, 2420, 9520, 0, [99, 99, 99, 99], None]
+arena [True, 2, 2427, 3077, 1, [99, 99, 99, 99], None]
+arena [True, 2, 2368, 3133, 1, [99, 99, 99, 99], None]
+action 54 4 4469 [True, 2, 2427, 3077, 1, [99, 99, 99, 99], None]
+action 9 59 4470 [True, 2, 2368, 3133, 1, [99, 99, 99, 99], None]
+action 51 8 4415 [True, 2, 2422, 3076, 1, [99, 99, 99, 99], None]
+action 12 55 4415 [True, 2, 2377, 3131, 1, [99, 99, 99, 99], None]
+action 55 1 4458 [True, 2, 2419, 3077, 0, [99, 99, 99, 99], None]
+action 58 16 4423 [True, 2, 2422, 3074, 0, [99, 99, 99, 99], None]
+walk 31 31 [True, 2, 2423, 3084, 0, [99, 99, 99, 99], None]
+walk 13 42 [True, 2, 2399, 3103, 0, [99, 99, 99, 99], None]
+walk 5 44 [True, 2, 2381, 3114, 0, [99, 99, 99, 99], None]
+action 5 47 4427 [True, 2, 2380, 3130, 0, [99, 99, 99, 99], None]
+walk 5 50 [True, 2, 2373, 3116, 0, [99, 99, 99, 99], None]
+action 12 55 4418 [True, 2, 2373, 3122, 0, [99, 99, 99, 99], None]
+action 1 54 4418 [True, 2, 2379, 3127, 1, [99, 99, 99, 99], None]
+action 6 59 4418 [True, 2, 2369, 3127, 2, [99, 99, 99, 99], None]
+action 2 61 4903 [True, 2, 2373, 3133, 3, [99, 99, 99, 99], None]
+pickup ({'x': 2371, 'z': 3133, 'level': 3, 'hp': 99, 'team': 0, 'tickets': 0, 'bandages': 1, 'flag': 1, 'sword': 1}, {'x': 2373, 'z': 3120, 'level': 0, 'hp': 99, 'team': 1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+action 6 61 4415 [True, 2, 2371, 3133, 3, [99, 99, 99, 99], None]
+action 1 54 4415 [True, 2, 2374, 3130, 2, [99, 99, 99, 99], None]
+action 12 55 4415 [True, 2, 2372, 3126, 1, [99, 99, 99, 99], None]
+walk 31 31 [True, 2, 2380, 3130, 0, [99, 99, 99, 99], None]
+walk 44 20 [True, 2, 2399, 3103, 0, [99, 99, 99, 99], None]
+walk 45 2 [True, 2, 2412, 3092, 0, [99, 99, 99, 99], None]
+action 47 1 4465 [True, 2, 2413, 3074, 0, [99, 99, 99, 99], None]
+walk 49 2 [True, 2, 2414, 3073, 0, [99, 99, 99, 99], None]
+action 51 6 4417 [True, 2, 2416, 3073, 0, [99, 99, 99, 99], None]
+action 60 9 4417 [True, 2, 2420, 3080, 1, [99, 99, 99, 99], None]
+action 57 2 4417 [True, 2, 2430, 3080, 2, [99, 99, 99, 99], None]
+action 61 2 4902 [True, 2, 2426, 3074, 3, [99, 99, 99, 99], None]
+capture ({'x': 2428, 'z': 3074, 'level': 3, 'hp': 99, 'team': 0, 'tickets': 0, 'bandages': 1, 'flag': 0, 'sword': 1}, {'x': 2373, 'z': 3120, 'level': 0, 'hp': 99, 'team': 1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+result ({'x': 2443, 'z': 3089, 'level': 0, 'hp': 99, 'team': -1, 'tickets': 2, 'bandages': 0, 'flag': 0, 'sword': 1}, {'x': 2443, 'z': 3092, 'level': 0, 'hp': 99, 'team': -1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
