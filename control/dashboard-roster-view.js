@@ -80,8 +80,6 @@ function identity(){
 const a=bot();
 const k=JSON.stringify([a.name,a.state,a.canPause,a.resume,a.browser,a.browserDisabled,a.managed,trayCount]);
 if($('identity').dataset.key===k){
- const meta=root.querySelector('.meta');
- meta.lastChild.textContent=a.loc;
  const label=root.querySelector('.maptag');
  label.querySelector('b').textContent=a.loc;
  label.querySelector('span').textContent=a.pos&&!a.loc.includes(a.pos.x+', '+a.pos.z)?[a.pos.x,a.pos.z].join(', '):'';
@@ -90,7 +88,7 @@ if($('identity').dataset.key===k){
  mapPaint();return;
 }
 $('identity').dataset.key=k;
-$('identity').innerHTML=`<div class="identity">${il('back','left','Back to roster','back square')}${portrait(a.avatar)}<div><h2>${esc(a.name)}</h2><div class="meta">${dot(a)}<span>·</span>${esc(a.loc)}</div></div>
+$('identity').innerHTML=`<div class="identity">${il('back','left','Back to roster','back square')}${portrait(a.avatar)}<div><h2>${esc(a.name)}</h2><div class="meta">${dot(a)}</div></div>
 ${!a.canPause?btn('edit','Plan','pause'):btn('pause',ui(a.resume?'play':'pause',13)+(a.resume?'Resume':'Pause'),'pause')}${btn('account-tools','Tools'+ui('down',12),'square account-tools','aria-label="Account tools" aria-expanded="false"')}</div>
 <div class="quick" role="group" aria-label="Actions for ${esc(a.name)}">
 ${btn('quick:travel',ui('pin',14)+'Travel','travel',a.managed?'':'disabled')+btn('quick:trade','Trade','',a.managed?'':'disabled')+btn('quick:collect','Collect','',a.managed?'':'disabled')+
@@ -461,7 +459,7 @@ root.addEventListener('drop',e=>{
 root.addEventListener('dragend',()=>{clearDrag();content()});
 function outside(e,el){const r=el.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom}
 function settings(){
-modal('Layout',`<label class="slider wide">Inspector width <output id="amount">${Math.round(view.width)}%</output><input id="ratio" type="range" min="26" max="45" value="${Math.round(view.width)}"></label><p class="wide">Drag the divider or use its arrow keys. Double-click to return to one third.</p>
+modal('Layout',`<label class="slider wide">Inspector width <output id="amount">${Math.round(view.width)}%</output><input id="ratio" type="range" min="26" max="45" value="${Math.round(view.width)}"></label>
 <label class="check"><input id="dense" type="checkbox" ${view.compact?'checked':''}>Compact account rows</label><div class="controls">${btn('default','Reset layout')+btn('close','Done','primary')}</div>`)
 }
 function reset(){view.filter=0;view.query='';tools();list()}

@@ -38,14 +38,6 @@ const presets = [
     { name: 'Cannonballs', gear: {}, pack: { 2347: 1, 2353: 12 } },
 ];
 
-function category(name, slot) {
-    if (slot) return 'Equipment';
-    if (/rune$|essence$/i.test(name)) return 'Runes';
-    if (/bar$|ore$|logs$|coal|flax|hide$|wool|leather|bow string/i.test(name)) return 'Materials';
-    if (/hammer|chisel|tinderbox|harpoon|net$|pot$|rod$|spade|needle/i.test(name)) return 'Tools';
-    return 'Supplies';
-}
-
 function readList(key) {
     try {
         let rows = JSON.parse(localStorage.getItem('fleet-items:' + key));
@@ -55,7 +47,7 @@ function readList(key) {
     }
 }
 
-export function createItemDesk({ host, roster, request, readings, submit, accept, busy, compose, inspect, label: describeStep, activity, timeline, countChanged, readingsChanged=()=>{}, selection = () => [], draftCount = () => {}, navigate }) {
+export function createItemDesk({ host, roster, request, readings, submit, accept, busy, compose, inspect, label: describeStep, activity, countChanged, readingsChanged=()=>{}, selection = () => [], draftCount = () => {}, navigate }) {
     const root = host.firstElementChild.attachShadow({ mode: 'open' });
     root.innerHTML =
         '<style>' +
@@ -92,11 +84,8 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         fleet = [],
         q = [],
         history = [],
-        stars = readList('stars').filter(Number.isSafeInteger),
-        list = false,
-        sort = 'Slot order',
         layouts = [...presets, ...readList('layouts').filter((l) => l?.name && l.gear && l.pack)];
-    let bot, page, tab, src, id, qty, term, cat, marks, part, stockText, timer, edit;
+    let bot, page, id, stockText, timer, edit;
     let version = 0,
         sending = false,
         caps = {},
@@ -110,7 +99,6 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
     const used = (f) => sum(Object.entries(f.pack).map(([k, v]) => (v ? (stack(k) ? 1 : v) : 0)));
     const amt = (f, k, s) => (s === 'gear' ? +(f.gear[place(k)] === k) * (f.worn[k] || 1) : f[s][k] || 0);
     const canWear = (k) => !!place(k);
-    const groups = ['Equipment', 'Runes', 'Materials', 'Tools', 'Supplies'];
     function persist(key, data) {
         try {
             localStorage.setItem('fleet-items:' + key, JSON.stringify(data));
@@ -172,22 +160,18 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         artTargets.add(target);
         void loadArt();
     }
-    function snapshot(row, pack, worn, bank, previous) {
+    function snapshot(row, pack, worn, bank) {
         let f = {
             ...row,
             pack: {},
             bank: {},
             gear: {},
             worn: {},
-            slots: [],
             entries: [],
             controls: pack?.controls === true,
-            capturedAt: pack?.capturedAt,
-            availability: pack?.availability,
             edible: [],
             droppable: [],
             bankOrder: [],
-            changed: [],
             live: pack?.availability === 'live',
             equipped: worn?.availability === 'live',
             known: Array.isArray(bank?.items),
@@ -203,14 +187,13 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                 if (!Number.isSafeInteger(k) || k < 0 || !Number.isSafeInteger(count) || count < 1) continue;
                 const slot =
                     source === 'gear' ? slotNumbers[s] || 'Slot ' + s : items[k]?.slot || slots[caps.catalog?.worn?.[k]];
-                items[k] = { name, slot, cat: category(name, slot) };
+                items[k] = { name, slot };
                 if (source === 'gear') {
                     f.gear[slot] = k;
                     f.worn[k] = count;
                     continue;
                 }
                 if (source === 'pack') {
-                    f.slots[s] = k;
                     f.entries[s] = item;
                     if (count > 1) stacks.add(k);
                     if (item.canEat) f.edible.push(k);
@@ -219,10 +202,9 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                 f[source][k] = (f[source][k] || 0) + count;
             }
         }
-        if (f.known && previous?.known) f.changed = f.bankOrder.filter((k) => f.bank[k] !== previous.bank[k]);
         return f;
     }
-    async function load(name, view = 'pack', refresh = false, context = {}) {
+    async function load(name, view = 'tray', refresh = false, context = {}) {
         if (sending) return;
         if(!refresh){
             modal.close();
@@ -262,7 +244,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             names = next.map((r) => r.name);
         }
         void loadArt();
-        if (!refresh) {host.classList.remove('bank-overlay');host.classList.toggle('item-compact',['action','banking','tray'].includes(view));}
+        if (!refresh) {host.classList.toggle('item-compact',['action','banking','tray'].includes(view));}
         if (!host.open) host.showModal();
         const force = refresh || ['action','banking'].includes(view);
         const cached = !force && readings?.peekItems(names);
@@ -289,31 +271,15 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         twoHanded = new Set(caps.catalog?.twoHanded || []);
         for (const note of Object.values(caps.catalog?.notes || {})) stacks.add(note);
         baseId = Object.fromEntries(Object.entries(caps.catalog?.notes || {}).map(([base, note]) => [note, +base]));
-        fleet = rows.map(([p, w, b], i) => snapshot(accounts[i], p, w, b?.bank, fleet[i]));
+        fleet = rows.map(([p, w, b], i) => snapshot(accounts[i], p, w, b?.bank));
         ids = Object.keys(items)
             .map(Number)
             .sort((a, b) => N(a).localeCompare(N(b)));
         lastRead = at ? new Date(at).toLocaleTimeString() : 'Unavailable';
         if (!refresh) {
-            multi = false;
-            switchBot(Math.max(0, names.indexOf(name)));
-            if (view === 'gear') {
-                tab = 'gear';
-                src = 'gear';
-                id = Object.values(fleet[bot].gear)[0] ?? null;
-            }
-            if (view === 'bank') {
-                part = 'bank';
-                src = 'bank';
-                id = fleet[bot].bankOrder[0] ?? null;
-            }
-            if (context.focusItem != null) {
-                const key = context.focusItem;
-                bagTerm = term = '';
-                const sameSlot = src !== 'pack' || fleet[bot].slots[context.slot] === key;
-                id = sameSlot && amt(fleet[bot], key, src) ? key : null;
-                if (src === 'pack' && id != null) selectedSlot = context.slot;
-            }
+            bot = Math.max(0, names.indexOf(name));
+            page = 'action';
+            id = null;
             comparing = view === 'stock' ? context.selection : undefined;
             if (view === 'stock') {
                 openStock();
@@ -324,7 +290,6 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             if (view === 'collect') openTransfers({...context,owner:bot,mode:2,fromCard:true});
             if (view === 'deliver') openTransfers({delivery:bot});
         } else {
-            if (page === 'items' && !amt(fleet[bot], id, src)) id = null;
             if (page === 'stock' && !fleet.some((f) => f.bank[id] || f.pack[id] || f.worn[id])) ensureStock();
             notify('Snapshots refreshed');
         }
@@ -344,7 +309,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                 if (opened !== version || !host.open || sending || modal.open || fresh.at === cached.at) return;
                 readingsChanged();
                 caps = fresh.metadata;
-                fleet = fresh.rows.map(([p,w,b],i) => snapshot(accounts[i],p,w,b?.bank,fleet[i]));
+                fleet = fresh.rows.map(([p,w,b],i) => snapshot(accounts[i],p,w,b?.bank));
                 ids = Object.keys(items).map(Number).sort((a,b) => N(a).localeCompare(N(b)));
                 lastRead = fresh.at ? new Date(fresh.at).toLocaleTimeString() : 'Unavailable';
                 render(true);
@@ -364,54 +329,6 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         if(!modal.open)host.setAttribute('aria-label',title);
         return '<header><div class="brand">'+esc(title)+'</div><div class="grow"></div><small class="wide">Read at '+lastRead+'</small>'+
             B('refresh', I('reset')+' Refresh','plain')+B('exit','Close')+'</header>';
-    }
-    function heading() {
-        const f = fleet[bot];
-        return (
-            '<div class="spread heading wrap"><div class="flex wrap"><h1>' +
-            names[bot] +
-            '</h1><p>' +
-            esc([f.job, f.status].filter(Boolean).join(' · ')) +
-            '</p></div><div class="flex wrap">' +
-            select(
-                'bot',
-                names.map((n, i) => [i, n]),
-                bot,
-                'Choose account',
-                'mobile',
-            ) +
-            B('loadouts', I('equipment') + ' Loadouts') +
-            (f.managed ? B('compose:trade', 'Trade') + (caps.canTravel ? B('compose:travel', 'Travel') : '') : '') +
-            B('inspect-order:' + bot, 'Manage queue', 'soft', false, busy(names[bot]) ? '' : 'hidden') +
-            '</div></div>'
-        );
-    }
-    function rosterPanel() {
-        return (
-            '<aside class="panel rail"><div class="head spread"><h2>Fleet</h2><span class="green sm">' +
-            fleet.filter((f) => f.live).length +
-            ' live</span></div>' +
-            fleet
-                .map((f, i) =>
-                    B(
-                        'bot:' + i,
-                        '<span class="skill">' +
-                            I('inventory') +
-                            '</span><span class="grow"><b>' +
-                            f.name +
-                            '</b><small>' +
-                            esc(f.job || f.status) +
-                            '</small></span><i title="' +
-                            esc(f.status) +
-                            '" class="dot ' +
-                            (f.live ? '' : 'paused') +
-                            '"></i>',
-                        i === bot ? 'selected' : '',
-                    ),
-                )
-                .join('') +
-            '</aside>'
-        );
     }
     const fmt = (n) => n.toLocaleString('en-US'),
         sum = (a) => a.reduce((n, v) => n + v, 0),
@@ -466,21 +383,6 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             .join('') +
         '</select>';
     const short = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 10000 ? Math.floor(n / 1000) + 'K' : fmt(n));
-    let selectedSlot, bagTerm = '';
-    function switchBot(i) {
-        selectedSlot = undefined;
-        bagTerm = workspaceState.bags[i] || '';
-        bot = i;
-        src = 'pack';
-        id = fleet[i].slots.find((k) => k != null) ?? null;
-        qty = 1;
-        page = 'items';
-        part = 'pack';
-        tab = 'pack';
-        term = workspaceState.banks[i] || '';
-        cat = 'All';
-        marks = [];
-    }
     function notify(msg) {
         clearTimeout(timer);
         $('#toast').textContent = msg;
@@ -503,100 +405,8 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         else modal.querySelector('button')?.focus({preventScroll:true});
         host.scrollTo(0,0);
     }
-    function cell(k, n, s, caption = '', index) {
-        if (s !== 'bank' && bagTerm && (k == null || !matches(k, bagTerm))) return '<div class="slot blank"></div>';
-        if (!n || k == null)
-            return '<div class="slot blank">' + (caption ? '<small>' + caption + '</small>' : '') + '</div>';
-        let label = N(k) + ' × ' + fmt(n),
-            sel = s === src && id === k && (s !== 'pack' || index === selectedEntry()?.slot),
-            mark = marks.includes(k) && s === 'pack';
-        return B(
-            'pick:' + s + ':' + k,
-            img(k, 34) +
-                (n > 1 ? '<span class="qty">' + short(n) + '</span>' : '') +
-                (caption ? '<small>' + caption + '</small>' : '') +
-                (mark
-                    ? '<span class="qty green">✓</span>'
-                    : s === 'bank' && stars.includes(k)
-                      ? '<span class="fav">★</span>'
-                      : ''),
-            'slot ' + (sel ? 'selected ' : '') + (mark ? 'checked' : ''),
-            false,
-            (index == null ? '' : 'data-slot="' + index + '" ') + 'draggable="true" aria-pressed="' + sel + '" aria-label="' + label + '" title="' + label + '"',
-        );
-    }
-    function backpack(f) {
-        let slotsNow = f.slots;
-        let worn = Object.entries(f.gear).filter(([, v]) => v).length;
-        let gear =
-            '<div class="spread"><b>Worn gear</b><small>' +
-            worn +
-            ' equipped</small></div><div class="gear">' +
-            Object.values(slots)
-                .map((s) => cell(f.gear[s], f.worn[f.gear[s]] || 0, 'gear', s))
-                .join('') +
-            '</div><small>Select worn gear to remove it. Choose a bank item to compare and swap.</small>' +
-            B('loadouts', 'Manage loadouts', 'full');
-        let bag =
-            '<div class="spread sm"><b>' +
-            used(f) +
-            ' / 28 slots</b><small>' +
-            (28 - used(f)) +
-            ' free</small></div><div class="bar"><i style="width:' +
-            (used(f) / 28) * 100 +
-            '%"></i></div><div class="grid">' +
-            Array.from({ length: 28 }, (_, j) =>
-                cell(slotsNow[j], f.entries[j]?.count, 'pack', '', j),
-            ).join('') +
-            '</div><div class="spread">' +
-            B(
-                'multi',
-                marks.length ? 'Clear ' + marks.length : multi ? 'Cancel selection' : 'Select multiple',
-                'tiny',
-                !used(f),
-            ) +
-            B(
-                'bulk',
-                marks.length ? 'Deposit ' + marks.length + ' types' : 'Deposit all',
-                'tiny',
-                !used(f) || (multi && !marks.length),
-            ) +
-            '</div>';
-        return (
-            '<section data-drop="' +
-            tab +
-            '" class="panel ' +
-            (part === 'pack' ? '' : 'hideMob') +
-            '"><div class="tabs">' +
-            B('tab:pack', I('inventory') + ' Backpack', tab === 'pack' ? 'active' : '') +
-            B('tab:gear', I('equipment') + ' Gear', tab === 'gear' ? 'active' : '') +
-            '</div><div class="pad stack">' +
-            '<input type="search" id="bagTerm" placeholder="Find carried or worn items" aria-label="Search backpack and gear" value="' + esc(bagTerm) + '">' +
-            (bagTerm && !Object.keys(tab === 'pack' ? f.pack : f.worn).some(k => matches(k, bagTerm)) ? '<small>No matches in this tab.</small>' : '') +
-            (tab === 'pack' ? (f.live ? bag : 'Backpack unavailable') : f.equipped ? gear : 'Equipment unavailable') +
-            '</div><div class="foot spread"><small class="green">' +
-            (f.live ? '● Live' + (f.capturedAt ? ' · ' + new Date(f.capturedAt).toLocaleTimeString() : '') :
-                f.availability === 'offline' ? 'Offline' : 'No recent reading') +
-            '</small><small>' +
-            (tab === 'pack' ? '28 slots' : 'Equipment') +
-            '</small></div></section>'
-        );
-    }
-    function selectedEntry() {
-        const entries = fleet[bot].entries;
-        return entries[selectedSlot]?.id === id ? entries[selectedSlot] : entries.find(item => item?.id === id);
-    }
     let immediate;
-    function immediateButtons() {
-        const item = selectedEntry();
-        if (!item) return '';
-        if (!fleet[bot].controls) return '<small>Immediate actions unavailable for this client.</small>';
-        return '<div class="line stack"><small>Immediate · Slot ' + (item.slot + 1) + '</small><div class="flex wrap">' +
-            (item.canEat ? B('now:eat', 'Eat now', 'tiny') : '') +
-            (item.canDrop ? B('now:drop', 'Drop now…', 'tiny danger') : '') + '</div></div>';
-    }
-    function confirmImmediate(action) {
-        const item = selectedEntry();
+    function confirmImmediate(action, item) {
         if (!fleet[bot].controls || !(action === 'eat' ? item?.canEat : item?.canDrop)) return;
         const { slot, id: key, count } = item;
         immediate = { action, slot, id: key, count };
@@ -625,209 +435,11 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         await load(null, null, true);
         if (!host.open || v + 1 !== version) return;
         if (message) return dialog('Check inventory', '<p>' + esc(message) + '</p>');
-        if(focusedView==='action')return dialog('Inventory updated','<p>'+esc((payload.action==='eat'?'Ate ':'Dropped '+fmt(payload.count)+' × ')+items[payload.id].name)+'</p>');
-        notify((payload.action === 'eat' ? 'Ate ' : 'Dropped ' + fmt(payload.count) + ' × ') + items[payload.id].name);
+        return dialog('Inventory updated','<p>'+esc((payload.action==='eat'?'Ate ':'Dropped '+fmt(payload.count)+' × ')+items[payload.id].name)+'</p>');
     }
     function matches(k, text) {
         let t = text.trim().toLowerCase();
         return N(k).toLowerCase().includes(t) || String(k) === t;
-    }
-    function bankIds(f) {
-        let rows = f.bankOrder.filter(
-            (k) =>
-                f.bank[k] &&
-                matches(k, term) &&
-                (cat === 'All' ||
-                    cat === items[k].cat ||
-                    (cat === '★ Favorites' && stars.includes(k)) ||
-                    (cat === 'Changed' && f.changed.includes(k))),
-        );
-        if (sort === 'Name') rows.sort((a, b) => N(a).localeCompare(N(b)));
-        if (sort === 'Quantity') rows.sort((a, b) => f.bank[b] - f.bank[a]);
-        return rows;
-    }
-    function bank(f) {
-        let rows = bankIds(f);
-        return (
-            '<section class="panel ' +
-            (part === 'bank' ? '' : 'hideMob') +
-            '" data-drop="bank"><div class="head spread"><h2>' +
-            I('bank', 19) +
-            ' Bank <span class="count">' +
-            f.bankOrder.filter((k) => f.bank[k]).length +
-            '</span></h2><small title="Last bank observation" class="' +
-            (!f.known ? 'gold' : 'muted') +
-            '">' +
-            (f.known ? 'Observed ' + stamp(f) : 'Not observed') +
-            '</small></div><div class="pad stack"><div class="flex gap"><div class="search grow">' +
-            I('search') +
-            '<input type="search" aria-label="Search bank" placeholder="Find an item or ID" id="term" value="' +
-            esc(term) +
-            '"></div>' +
-            B('list', I(list ? 'grid' : 'list'), 'icon', false, 'title="Switch bank view" aria-label="Switch bank view"') +
-            B(
-                'starfilter',
-                '★',
-                'icon ' + (cat === '★ Favorites' ? 'active' : ''),
-                false,
-                'title="Favorites" aria-label="Favorites"',
-            ) +
-            '</div><div class="spread tools">' +
-            select(
-                'cat',
-                ['All', '★ Favorites', ...groups, 'Changed'].map((c) => [c, c === 'All' ? 'All items' : c]),
-                cat,
-                'Category',
-            ) +
-            select(
-                'sort',
-                ['Slot order', 'Name', 'Quantity'].map((c) => [c, c]),
-                sort,
-                'Order',
-            ) +
-            '</div><div class="bankbody" id="bankBody">' +
-            (rows.length
-                ? '<div class="' +
-                  (list ? '' : 'grid bank') +
-                  '">' +
-                  rows
-                      .map((k) =>
-                          list
-                              ? B(
-                                    'pick:bank:' + k,
-                                    img(k, 25) + '<span class="grow">' + N(k) + '</span>' + fmt(f.bank[k]),
-                                    'listitem ' + (src === 'bank' && id === k ? 'selected' : ''),
-                                )
-                              : cell(k, f.bank[k], 'bank'),
-                      )
-                      .join('') +
-                  '</div>'
-                : '<div class="empty">' +
-                  (f.known ? 'No matching items.' : 'No saved bank snapshot.') +
-                  '<br>' +
-                  B('clearsearch', 'Clear filters', 'plain') +
-                  '</div>') +
-            '</div></div><div class="foot spread"><small>' +
-            rows.length +
-            ' stacks shown</small>' +
-            B('visit', 'Visit bank & refresh', 'tiny') +
-            '</div></section>'
-        );
-    }
-    function balance(label, n, sub = '') {
-        return (
-            '<div class="spread sm"><span class="muted">' + label + '</span><b class="num">' + fmt(n) + sub + '</b></div>'
-        );
-    }
-    function picker(n, max, field = 'qty') {
-        return (
-            '<div class="spread"><label for="' +
-            field +
-            '" class="sm">Quantity</label><input id="' +
-            field +
-            '" type="number" min="1" max="' +
-            max +
-            '" style="width:102px" value="' +
-            (n || '') +
-            '"></div><div class="segment">' +
-            [1, 5, 10, 'All']
-                .map((v) =>
-                    B(
-                        'amount:' + field + ':' + (v === 'All' ? max : v),
-                        v,
-                        n === (v === 'All' ? max : v) ? 'active' : '',
-                        !max || (v !== 'All' && v > max),
-                    ),
-                )
-                .join('') +
-            '</div>'
-        );
-    }
-    function inspector(f) {
-        if (id == null)
-            return (
-                '<aside class="panel inspector ' +
-                (part === 'item' ? '' : 'hideMob') +
-                '"><div class="head"><h2>Selected item</h2></div><div class="empty">Select an item to inspect it.</div></aside>'
-            );
-        let n = amt(f, id, src),
-            act = src === 'bank' ? 'Withdraw' : src === 'gear' ? 'Unequip' : 'Deposit',
-            slot = place(id),
-            old = f.gear[slot],
-            invalid = qty > n || qty < 1 || !Number.isInteger(qty),
-            issue = invalid
-                ? 'Enter a whole quantity up to ' + fmt(n) + '.'
-                : act === 'Withdraw' && used(f) + (stack(id) ? (f.pack[id] ? 0 : 1) : qty) > 28
-                  ? 'Not enough free backpack slots.'
-                  : '';
-        let from = src === 'gear' ? 'Worn · ' + slot : src === 'pack' ? 'Backpack' : 'Bank';
-        return (
-            '<aside class="panel inspector ' +
-            (part === 'item' ? '' : 'hideMob') +
-            '"><div class="spread head"><h2>Selected item</h2><small>' +
-            from +
-            '</small></div><div class="stack pad"><div class="stack"><div class="preview">' +
-            img(id, 72) +
-            B(
-                'fav',
-                stars.includes(id) ? '★' : '☆',
-                'plain gold',
-                false,
-                'aria-label="Toggle favorite" title="Toggle favorite"',
-            ) +
-            '</div><div><h2 class="name">' +
-            N(id) +
-            '</h2><small>' +
-            items[id].cat +
-            ' · ID ' +
-            id +
-            '</small></div><div class="stack gap line">' +
-            balance('Backpack', f.live ? amt(f, id, 'pack') : '—') +
-            balance('Bank', f.known ? amt(f, id, 'bank') : '—') +
-            (slot ? balance('Worn', f.equipped ? amt(f, id, 'gear') : '—') : '') +
-            '</div></div><div class="stack">' +
-            (src === 'gear' ? '' : picker(qty, n)) +
-            (issue ? '<small class="warn">' + issue + '</small>' : '') +
-            B('stage:' + act, act + (src === 'gear' ? '' : ' ' + fmt(qty)) + ' →', 'main full', !!issue) +
-            (slot && src !== 'gear'
-                ? '<small>' +
-                  slot +
-                  ' · ' +
-                  (old ? 'Replaces ' + N(old) : 'Empty slot') +
-                  '</small>' +
-                  (stack(id) && src === 'pack' && qty !== n
-                      ? '<small class="warn">Select All to equip this stack.</small>'
-                      : B('stage:Equip', src === 'bank' ? 'Withdraw & equip' : 'Equip', 'full soft', invalid))
-                : '') +
-            (src === 'pack'
-                ? '<div class="flex gap">' +
-                  (f.edible.includes(id) ? B('stage:Eat', 'Eat 1', 'grow') : '') +
-                  B('drop', 'Drop…', 'danger grow', invalid || !f.droppable.includes(id) || (stack(id) && qty !== n)) +
-                  '</div>'
-                : '') +
-            (src === 'gear' ? B('stage:Deposit', 'Remove & bank', 'full') : '') +
-            (f.managed && src !== 'gear' ? B('options:' + act.toLowerCase(), src === 'bank' ? 'Withdraw options…' : 'Deposit options…', 'full') +
-                B('options:trade', 'Trade this item…', 'full') : '') +
-            (src === 'pack' ? immediateButtons() : '') +
-            B('find', I('swap') + ' Find across fleet', 'full') +
-            '<small>Tray actions wait for review. Immediate actions run separately.</small></div></div></aside>'
-        );
-    }
-    function workspace() {
-        let f = fleet[bot];
-        return (
-            heading() +
-            '<div class="mobile mobtabs">' +
-            ['pack', 'bank', 'item']
-                .map((v, i) => B('part:' + v, ['Bag & gear', 'Bank', 'Selected'][i], v === part ? 'active' : ''))
-                .join('') +
-            '</div><div class="board">' +
-            rosterPanel() +
-            backpack(f) +
-            bank(f) +
-            inspector(f) +
-            '</div>'
-        );
     }
     function stockPage() {
         const group = fleet.filter(f => !comparing || comparing.includes(f.name));
@@ -858,7 +470,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                 .join('') +
             '</div></section>';
         let title =
-            '<div class="heading spread wrap"><h1>Fleet stock</h1><p>' +
+            '<div class="heading spread wrap"><p>' +
             group.length +
             ' accounts · Observed totals · — unavailable</p>' + (comparing ? B('everyone','Show all') : '') +
             '</div>';
@@ -901,23 +513,13 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                         '</td><td>' +
                         (f.equipped ? amt(f,id,'gear')?B('inspect-stock:'+i+':equipment',fmt(amt(f,id,'gear')),'plain',false,'aria-label="Inspect gear for '+esc(f.name)+'"'):0 : '—') +
                         '</td><td><div class="stock-actions">' +
-                        B('inspect-stock:' + i, 'Inspect', 'tiny plain', !counts(f), 'aria-label="Inspect item for ' + esc(f.name) + '"') +
                         B('supply:' + i + ':' + source, 'Trade', 'tiny', !f.managed || !amt(f,id,source)) +
                         '</div></td></tr>'
                     );
                 })
                 .join('') +
-            '</tbody></table></div><div class="foot"><small>Select an account to inspect its items or transfer from its bank or backpack.</small></div></section>';
+            '</tbody></table></div></section>';
         return title + '<div class="stock">' + left + balances + '</div>';
-    }
-    function addMenu() {
-        const options = names.map((name, i) => [i, name]).filter(([i]) => fleet[i].managed);
-        if (!options.length) return dialog('Add action', '<p>No managed accounts.</p>');
-        const sender = fleet[bot].managed ? bot : options[0][0];
-        dialog('Add action', select('sender', options, sender, 'Sender') +
-            (caps.canTravel ? B('compose:travel', 'Travel') : '') + B('compose:deposit', 'Deposit') +
-            B('compose:withdraw', 'Withdraw') + B('compose:trade', 'Trade') +
-            '<small>Choose items directly from the backpack, bank or gear to add equipment and supplies.</small>');
     }
     function custom(step, b) {
         const a = { kind: 'Custom', step, n: 1, b };
@@ -931,18 +533,6 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             }
         }
         return a;
-    }
-    function editStep(step, b, index, scope) {
-        modal.close();
-        const name = names[b];
-        compose(name, { ...step, revising: index != null, reviewOnly: !!scope }, command => {
-            if (!host.open || name !== names[b]) throw Error('Reopen Items to refresh the account.');
-            const a = custom(command, b);
-            if (index == null) return stage([a]);
-            (scope?.actions ?? q)[index] = a;
-            render(true);
-            review(scope);
-        });
     }
     function rosterAction(context) {
         const {kind,source,focusItem:k,slot,count,quantity,noted,defer}=context;
@@ -998,12 +588,11 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         if(source==='pack'&&(f.entries[slot]?.id!==k||f.entries[slot]?.count!==count))return reject('That backpack slot changed. Select the item again.');
         if(source==='gear'&&(amt(f,k,source)!==count||!f.equipped||f.gear[slotNumbers[equipmentDisplaySlots[slot]]]!==k))return reject('Equipment changed. Select the item again.');
         if(source==='bank'&&(!f.known||!amt(f,k,source)||context.dragged&&amt(f,k,source)!==count))return reject('Bank stock changed. Select the item again.');
-        src=source;id=k;selectedSlot=slot;qty=quantity;
         if(kind==='eat'||kind==='drop'){
             const entry=f.entries[slot];
             if(!f.controls||!(kind==='eat'?entry?.canEat:entry?.canDrop))return reject('This immediate action is no longer available.');
             // Let the explicit action use the exact slot, never a fallback matching item.
-            return confirmImmediate(kind);
+            return confirmImmediate(kind, entry);
         }
         if(kind==='trade'){
             focusedView='trade';
@@ -1054,7 +643,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             render(true);review(scope);
         };
     }
-    function action(kind, k = id, n = qty, source = src) {
+    function action(kind, k, n, source) {
         return { kind, k, n, source, b: bot };
     }
     function describe(a) {
@@ -1085,7 +674,6 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         f[s][k] = v;
         if (s === 'bank') {
             if (!f.bankOrder.includes(k)) f.bankOrder.push(k);
-            if (!f.changed.includes(k)) f.changed.push(k);
         }
         if (used(f) > 28)
             throw Error(f.name + ' needs ' + (used(f) - 28) + ' more free backpack slots. Deposit something first.');
@@ -1257,8 +845,6 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
     function stage(actions) {
         if (!actions.length) return;
         q.push(...actions);
-        marks = [];
-        multi = false;
         modal.close();
         render();
         notify(actions.length === 1 ? describe(actions[0]) + ' staged' : actions.length + ' actions staged');
@@ -1404,7 +990,6 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                     B('history', 'Command history') + (actions.length ? B('remaining', 'Review remaining') : ''),
             );
         }
-        host.classList.remove('bank-overlay');
         app.hidden = false;
         modal.close();
         page = 'log';
@@ -1416,12 +1001,12 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
     function logPage() {
         const shown = history.filter((a) => accountLog === -1 || a.b === accountLog || a.to?.includes(accountLog));
         return (
-            '<div class="heading spread wrap"><h1>Command receipts</h1>' +
+            '<div class="heading spread wrap">' +
             select('logfilter', [[-1, 'All accounts'], ...names.map((n, i) => [i, n])], accountLog, 'Filter activity') +
             B('history', 'Command history') +
             '</div>' + names.map((name, i) => busy(name) && (accountLog === -1 || accountLog === i)
                 ? '<div class="panel pad spread"><b>' + name + '</b>' + B('inspect-order:' + i, 'Manage queue') + '</div>' : '').join('') +
-            '<div class="panel pad"><div class="spread line"><h2>Sent this session</h2><small>Check command history for outcomes.</small></div>' +
+            '<div class="panel pad"><div class="spread line"><h2>Sent this session</h2></div>' +
             (!shown.length
                 ? '<div class="empty">Sent item actions will appear here.</div>'
                 : shown
@@ -1471,7 +1056,6 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         );
     }
     let pending = [],
-        multi = false,
         accountLog = -1;
     function compare(i) {
         let l = layouts[i],
@@ -1523,21 +1107,6 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                 '</div>',
         );
     }
-    function tray() {
-        return (
-            '<div class="tray"><div class="traybody flex"><span class="gold wide">' +
-            I('command', 22) +
-            '</span><div class="grow"><div class="flex"><b>Command tray</b><span class="count">' +
-            q.length +
-            '</span></div><small>' +
-            (q.length ? who(q.at(-1)) + ' · ' + describe(q.at(-1)) : 'Stage actions, then review before sending') +
-            '</small></div>' +
-            B('add', '+ Action', 'soft') +
-            (q.length ? B('undo', 'Undo', 'plain') : '') +
-            B('review', 'Review actions' + (q.length ? ' (' + q.length + ')' : '') + ' →', 'main', !q.length) +
-            '</div></div>'
-        );
-    }
     let tx, draggedTransfer, workspaceState, comparing;
     const storageKey = 'fleet-desk:workspace:1';
     let persisted = false;
@@ -1554,19 +1123,18 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
     }
     function restoreDrafts(roster) {
         tx = undefined;
-        workspaceState = { roster, drafts:{}, bags:{}, banks:{} };
+        workspaceState = { roster, drafts:{} };
         try {
             const saved = readWorkspace();
-            if (JSON.stringify(saved?.roster) === JSON.stringify(roster) && saved?.drafts && saved.bags && saved.banks)
-                workspaceState = saved;
+            if (JSON.stringify(saved?.roster) === JSON.stringify(roster) && saved?.drafts) {
+                const {drafts,stockText,stockId,last,direct} = saved;
+                workspaceState = {roster,drafts,stockText,stockId,last,direct};
+            }
         } catch {}
     }
     function remember() {
         if (!workspaceState) return;
         if (page === 'stock') Object.assign(workspaceState, {stockText, stockId:id});
-        if (page === 'items') {
-            workspaceState.bags[bot] = bagTerm;
-        }
         persisted = false;
         const encoded = JSON.stringify(workspaceState);
         try { localStorage.setItem(storageKey, encoded); persisted = true; } catch {}
@@ -1582,7 +1150,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         const group = selection && groupParticipants(fleet, selection);
         const owner = group?.owner ?? context.owner;
         if ((selection && !group) || (owner != null && !fleet[owner]?.managed)) {
-            switchBot(bot);
+            page = 'action';
             dialog('Transfers unavailable', '<p>Choose managed accounts for this transfer.</p>');
             return;
         }
@@ -1853,19 +1421,19 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
     function render(keep = false, field) {
         remember();
         countChanged(q.length);
-        let pos = keep ? ['bankBody', 'stockList', 'tx-grid'].map((s) => $('#' + s)?.scrollTop || 0) : [];
+        let pos = keep ? ['stockList', 'tx-grid'].map((s) => $('#' + s)?.scrollTop || 0) : [];
         const html =
             top() +
             '<main>' +
             (!caps.canUseItemCommands ? '<p class="warn">Update the bot runtime for gear and backpack actions.</p>' : '') +
-            (page === 'items' ? '<div class="empty">Choose items in the roster to issue commands.</div>' : page === 'stock' ? stockPage() : page === 'transfers' ? transferPage() : logPage()) +
+            (page === 'stock' ? stockPage() : page === 'transfers' ? transferPage() : page === 'log' ? logPage() : '') +
             '</main>' +
             '';
         if (field?.type !== 'number' || root.activeElement !== field || !refreshAround(field, html))
             app.innerHTML = html;
         paintArt(app);
         if (keep)
-            ['bankBody', 'stockList', 'tx-grid'].forEach((s, i) => {
+            ['stockList', 'tx-grid'].forEach((s, i) => {
                 if ($('#' + s)) $('#' + s).scrollTop = pos[i];
             });
     }
@@ -1948,71 +1516,14 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         options();if(chosen!=null){choice.value=String(chosen);check();}
     }
 
-    function bulk(except = false) {
-        let keys = Object.keys(fleet[bot].pack)
-            .map(Number)
-            .filter((k) => fleet[bot].pack[k] && (!marks.length || marks.includes(k) !== except));
-        pending = keys.map((k) => action('Deposit', k, fleet[bot].pack[k], 'pack'));
-        dialog(
-            'Deposit · ' + names[bot],
-            pending.map((a) => '<div class="flex">' + img(a.k, 24) + describe(a) + '</div>').join('') +
-                (marks.length
-                    ? B(
-                          except ? 'bulk' : 'except',
-                          except ? 'Deposit selected instead' : 'Deposit all except selected',
-                          'plain',
-                      )
-                    : '') +
-                B('applypreset', 'Stage deposits', 'main', !pending.length),
-        );
-    }
-    function pick(s, k, mark = false) {
-        if ((multi || mark) && s === 'pack') {
-            marks = marks.includes(k) ? marks.filter((x) => x !== k) : [...marks, k];
-            multi = !!marks.length;
-            part = 'pack';
-            render(true);
-            return;
-        }
-        src = s;
-        id = k;
-        qty = 1;
-        part = 'item';
-        render(true);
-        if (matchMedia('(max-width:700px)').matches) $('.inspector').scrollIntoView({ block: 'nearest' });
-    }
-    function stageKind(kind) {
-        if (src === 'gear') qty = fleet[bot].worn[id] || 1;
-        stage([action(kind, id, kind === 'Eat' || (kind === 'Equip' && !stack(id)) ? 1 : qty)]);
-    }
-    function menu(s, k) {
-        src = s;
-        id = k;
-        qty = 1;
-        render(true);
-        let kinds = s === 'pack' ? ['Deposit'] : s === 'gear' ? ['Unequip', 'Deposit'] : ['Withdraw'];
-        if (place(k) && s !== 'gear' && canWear(k)) kinds.push('Equip');
-        if (fleet[bot].edible.includes(k) && s === 'pack') kinds.push('Eat');
-        dialog(
-            N(k),
-            '<small>Stage one item or inspect it to choose a quantity.</small>' +
-                kinds.map((t) => B('stage:' + t, t + ' 1')).join('') +
-                B('inspect', 'Inspect item', 'main') +
-                B('find', 'Find across fleet'),
-        );
-    }
-    function handle(v, e) {
+    function handle(v) {
         let [a, x, y] = v.split(':'),
-            i = +x,
-            j = +y;
+            i = +x;
         if (sending) return;
         if (a === 'tx') return transferAction(v.split(':').slice(1));
         if (a === 'close') return closeReview();
 
-        if (a === 'pick' && x === 'pack') selectedSlot = Number(e.target.closest('[data-a]').dataset.slot);
-        if (a === 'now') return confirmImmediate(x);
         if (a === 'execute') return runImmediate();
-        if (a === 'add') return addMenu();
         if (a === 'bank-options') {
             const row=q[i];return editCustom(custom({action:row.kind.toLowerCase(),items:[{item:String(row.k),label:items[row.k].name,quantity:row.n,noted:false}]},row.b),i);
         }
@@ -2020,22 +1531,13 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             const row = (standalone?.actions ?? q)[i];
             return editCustom(row,i,standalone);
         }
-        if (a === 'supply' || (x === 'trade' && (a === 'options' || a === 'compose'))) {
-            const owner = a === 'supply' ? i : modal.open && $('#sender') ? +$('#sender').value : bot;
+        if (a === 'supply') {
             modal.close();
-            openTransfers({owner, ...(a !== 'compose' && {item:id, source:a === 'supply' ? y : src, quantity:a === 'supply' ? 1 : qty})});
-            host.scrollTo(0, 0);
+            openTransfers({owner:i,item:id,source:y,quantity:1});
+            host.scrollTo(0,0);
             return render();
         }
-        if (a === 'compose' || a === 'options') {
-            const row = a === 'options' ? { label: items[id].name, item: String(id), quantity: qty, noted: false } : { item: '' };
-            return editStep({ action: x, items: [row] }, modal.open && $('#sender') ? +$('#sender').value : bot);
-        }
         if (a === 'exit') return host.close();
-        if (a === 'timeline') {
-            host.close();
-            return timeline();
-        }
         if (a === 'history') {
             host.close();
             return activity(accountLog === -1 ? names[bot] : names[accountLog]);
@@ -2043,96 +1545,11 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         if (a === 'past') {host.close();return activity(names[i]);}
         if (a === 'inspect-order') {host.close();return inspect(names[i]);}
         if (a === 'refresh') return load(null, null, true);
-        if (a === 'visit') return stage([action('Visit bank', null, 1)]);
-        if (a === 'page') {
-            clearTimeout(timer);
-            $('#toast').textContent = '';
-            if (x === page) return;
-            if (x === 'map' || x === 'fleet') { host.close(); return navigate(x, names[page === 'transfers' ? tx.owner : bot]); }
-            if (x === 'stock') openStock();
-            else if (x === 'transfers') openTransfers({owner:bot, mode:0});
-            else if (x === 'items') switchBot(bot);
-            else page = 'log';
-            multi = false;
-            accountLog = -1;
-            host.scrollTo(0, 0);
-            return render();
-        }
         if (a === 'inspect-stock') {
             const f = fleet[i];
             const view = y || (f.bank[id] ? 'bank' : f.pack[id] ? 'inventory' : f.worn[id] ? 'equipment' : 'bank');
             host.close();
-            return navigate('inspect', f.name, view, id);
-        }
-        if (a === 'bot' || a === 'locate') {
-            host.scrollTo(0, 0);
-            let k = id;
-            multi = false;
-            switchBot(i);
-            if (a === 'locate' && k != null) {
-                id = k;
-                src = fleet[i].bank[k] ? 'bank' : fleet[i].pack[k] ? 'pack' : amt(fleet[i], k, 'gear') ? 'gear' : 'bank';
-                tab = src === 'gear' ? 'gear' : 'pack';
-                part = src === 'bank' ? 'bank' : 'pack';
-                if (!amt(fleet[i], k, src)) id = null;
-                else if (src === 'bank') term = N(k);
-            }
-            return render();
-        }
-        if (a === 'tab') {
-            tab = x;
-            marks = [];
-            multi = false;
-            if (src !== 'bank') {
-                id = null;
-                src = tab;
-            }
-        }
-        if (a === 'part') part = x;
-        if (a === 'pick') return pick(x, j, e.shiftKey);
-        if (a === 'inspect') {
-            modal.close();
-            part = 'item';
-        }
-        if (a === 'multi') {
-            if (marks.length || multi) {
-                marks = [];
-                multi = false;
-            } else {
-                multi = true;
-                notify('Choose backpack items, then use Deposit.');
-            }
-        }
-        if (a === 'bulk' || a === 'except') return bulk(a === 'except');
-        if (a === 'list') list = !list;
-        if (a === 'starfilter') cat = cat === '★ Favorites' ? 'All' : '★ Favorites';
-        if (a === 'fav') {
-            stars = stars.includes(id) ? stars.filter((k) => k !== id) : [...stars, id];
-            persist('stars', stars);
-        }
-        if (a === 'clearsearch') {
-            workspaceState.banks[bot] = term = '';
-            cat = 'All';
-        }
-        if (a === 'amount') {
-            if (x === 'qty') qty = j;
-
-        }
-        if (a === 'stage') return stageKind(x);
-        if (a === 'drop')
-            return dialog(
-                'Drop ' + fmt(qty) + ' × ' + N(id) + '?',
-                '<p>This removes the items from ' +
-                    names[bot] +
-                    '’s backpack. They will not go to the bank.</p>' +
-                    B('stage:Drop', 'Stage drop', 'danger'),
-            );
-        if (a === 'find') {
-            modal.close();
-            page = 'stock';
-            stockText = '';
-            host.scrollTo(0, 0);
-            return render();
+            return navigate(f.name, view, id);
         }
         if (a === 'everyone') { comparing = undefined; ensureStock(); }
         if (a === 'stockitem') chooseStock(i);
@@ -2161,10 +1578,6 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             layouts.push({ name, pack: { ...f.pack }, gear: { ...f.gear }, worn: { ...f.worn } });
             persist('layouts', layouts.slice(presets.length));
             return loadouts();
-        }
-        if (a === 'undo') {
-            q.pop();
-            notify('Last staged action removed');
         }
         if (a === 'remaining') return review(standalone);
         if (a === 'clear' && standalone) return closeReview();
@@ -2200,25 +1613,11 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             if (!q.length) return closeReview();
             return review();
         }
-        if (src === 'bank' && page === 'items' && !bankIds(fleet[bot]).includes(id)) id = null;
         render(true);
     }
     root.addEventListener('click', (e) => {
         let b = e.target.closest('[data-a]');
-        if (b && !b.disabled) handle(b.dataset.a, e);
-    });
-    root.addEventListener('keydown', e => {
-        const current = e.target.closest('[data-slot]');
-        if (!current || e.altKey || e.ctrlKey || e.metaKey) return;
-        const step = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: 4, ArrowUp: -4 }[e.key];
-        if (!step) return;
-        e.preventDefault();
-        const from = Number(current.dataset.slot);
-        for (let j = from + step; j >= 0 && j < 28; j += step) {
-            if (Math.abs(step) === 1 && Math.floor(j / 4) !== Math.floor(from / 4)) break;
-            const next = $('[data-slot="' + j + '"]');
-            if (next) return next.focus();
-        }
+        if (b && !b.disabled) handle(b.dataset.a);
     });
     root.addEventListener('input', (e) => {
         let { id: key, value, selectionStart } = e.target;
@@ -2237,19 +1636,10 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             if (selectionStart!=null) field.setSelectionRange(selectionStart,selectionStart);
             return;
         }
-        if (!['bagTerm', 'term', 'stockText', 'qty'].includes(key)) return;
-        if (key === 'bagTerm') bagTerm = value;
-        if (key === 'term') {
-            // Fleet stock applies a temporary filter. Only persist deliberate searches.
-            workspaceState.banks[bot] = term = value;
-            if (src === 'bank' && !bankIds(fleet[bot]).includes(id)) id = null;
-        }
-        if (key === 'stockText') {
-            stockText = value;
-            ensureStock();
-        }
-        if (key === 'qty') qty = Number(value);
-        render(key === 'qty', e.target);
+        if (key !== 'stockText') return;
+        stockText = value;
+        ensureStock();
+        render(false, e.target);
         let el = $('#' + key);
         if (el) {
             el.focus({ preventScroll: true });
@@ -2285,12 +1675,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             }
             return render(true);
         }
-        if (el.id === 'bot') return handle('bot:' + v, e);
-        if (el.id === 'cat') {
-            cat = v;
-            if (src === 'bank' && !bankIds(fleet[bot]).includes(id)) id = null;
-        } else if (el.id === 'sort') sort = v;
-        else if (el.id === 'logfilter') accountLog = +v;
+        if (el.id === 'logfilter') accountLog = +v;
         else return;
         render(true);
     });
@@ -2310,68 +1695,13 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         draggedTransfer=null;
     });
     root.addEventListener('dragend',()=>{draggedTransfer=null;});
-    let drag, hold;
-    const cellAt = (e) => e.target.closest('.slot[data-a]');
-    root.addEventListener('contextmenu', (e) => {
-        let c = cellAt(e);
-        if (!c) return;
-        e.preventDefault();
-        let [, s, k] = c.dataset.a.split(':');
-        menu(s, +k);
-    });
-    root.addEventListener('dragstart', (e) => {
-        let c = cellAt(e);
-        if (!c) return;
-        let [, s, k] = c.dataset.a.split(':');
-        drag = { s, k: +k };
-        e.dataTransfer.setData('text/plain', N(k));
-    });
-    root.addEventListener('dragover', (e) => {
-        let t = e.target.closest('[data-drop]');
-        if (t && drag && t.dataset.drop !== drag.s) {
-            e.preventDefault();
-            t.classList.add('dropzone');
-        }
-    });
-    root.addEventListener('dragleave', (e) => {
-        let t = e.target.closest('[data-drop]');
-        if (t && !t.contains(e.relatedTarget)) t.classList.remove('dropzone');
-    });
-    root.addEventListener('dragend', () => {
-        drag = null;
-        root.querySelectorAll('.dropzone').forEach((el) => el.classList.remove('dropzone'));
-    });
-    root.addEventListener('drop', (e) => {
-        let z = e.target.closest('[data-drop]')?.dataset.drop;
-        if (!drag || !z) return;
-        e.preventDefault();
-        let { k, s } = drag;
-        if (z === s) return;
-        if (z === 'gear' && !place(k)) return notify('That item cannot be worn.');
-        stage([
-            action(
-                z === 'bank' ? 'Deposit' : z === 'gear' ? 'Equip' : s === 'gear' ? 'Unequip' : 'Withdraw',
-                k,
-                s === 'gear' ? fleet[bot].worn[k] : z === 'gear' && stack(k) && s === 'pack' ? fleet[bot].pack[k] : 1,
-                s,
-            ),
-        ]);
-    });
-    root.addEventListener('pointerdown', (e) => {
-        let c = cellAt(e);
-        if (!c || e.pointerType !== 'touch') return;
-        let [, s, k] = c.dataset.a.split(':');
-        hold = setTimeout(() => menu(s, +k), 550);
-    });
-    for (let ev of ['pointermove', 'pointerup', 'pointercancel']) root.addEventListener(ev, () => clearTimeout(hold));
-
     host.addEventListener('cancel', (e) => {
         if (sending) e.preventDefault();
         else if(modal.open){e.preventDefault();closeReview();}
     });
     host.addEventListener('close', () => {
         if (host.open) return;
-        host.classList.remove('bank-overlay','item-compact','item-review');
+        host.classList.remove('item-compact','item-review');
         app.hidden = false;
         standalone=undefined;
         version++;
@@ -2401,8 +1731,6 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         }
         if (!host.open || sending || modal.open) return;
         if ((changed || queueChanged) && page === 'log') render(true);
-        const monitor = app.querySelector('[data-a="inspect-order:' + bot + '"]');
-        if (page === 'items' && monitor) monitor.hidden = !busy(names[bot]);
         if (finished) void load(null, null, true);
     }
     function clear() {
@@ -2439,7 +1767,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
     }
     return { draftBadge, paintItems, receipts, count:()=>q.length, open(name,view='tray',context={}){
         if(['pack','bank','gear'].includes(view)){
-            navigate('inspect',name,{pack:'inventory',bank:'bank',gear:'equipment'}[view],context.focusItem);return;
+            navigate(name,{pack:'inventory',bank:'bank',gear:'equipment'}[view],context.focusItem);return;
         }
         return load(name,view,false,context);
     }, sync, clear, addStep };

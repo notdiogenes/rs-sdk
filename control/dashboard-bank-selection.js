@@ -60,10 +60,9 @@ export function quantityButtons(max, fill, quantity, prefix) {
 }
 
 export function bankDock(a) {
-    const {rows,hidden,limit} = a.withdrawal;
-    return '<div class="bank-dock"><span>'+(rows.size ? rows.size+' selected' : 'Select items to withdraw')+
-        (limit?' · 28 item limit':'')+'</span>'+
-        (rows.size?btn('bank-toggle',hidden?'View selection':'Hide selection','','aria-controls="withdrawal" aria-expanded="'+!hidden+'"'):'')+'</div>';
+    const {rows,hidden} = a.withdrawal;
+    return hidden && rows.size ? '<div class="bank-dock"><span>'+rows.size+' selected</span>'+
+        btn('bank-toggle','View selection','','aria-controls="withdrawal" aria-expanded="false"')+'</div>' : '';
 }
 
 export function withdrawalPanel(a,meta) {
@@ -87,7 +86,7 @@ export function withdrawalPanel(a,meta) {
         '</h3><small>'+esc(a.name)+' · '+choices.length+' selected</small></div><span class="spacer"></span>'+
         (review?'':btn('bank-clear','Clear'))+btn('bank-hide',ui('x',16),'','aria-label="Hide selection"')+'</div>'+
         '<div class="withdraw-list">'+rows+'</div>'+
-        (review?'<small>'+(defer?'Wait for next bank visit. ':'')+'One bank command. Completed withdrawals remain applied if a later item fails.</small>':
+        (review?'<small>'+(defer?'Wait for next bank visit. ':'')+'Completed withdrawals remain applied if a later item fails.</small>':
         meta.canQueueAtBank?'<label><input type="checkbox" id="bank-defer" '+(defer?'checked':'')+'> Wait for next bank visit</label>':'')+
         (limit?'<small>Choose up to 28 distinct items.</small>':'')+
         '<div class="withdraw-error" role="status">'+esc(error)+'</div>'+

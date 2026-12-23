@@ -52,7 +52,7 @@ footer{padding:11px 15px 11px 20px;color:var(--muted);gap:8px;font-size:12px;min
 #identity{flex:none;background:var(--card);border-bottom:1px solid var(--line);z-index:2}.identity{padding:18px 18px 14px;gap:12px}.identity .portrait{width:46px;height:46px}.meta{gap:7px;font-size:12px;color:var(--muted);margin-top:4px}.meta .state{font-size:12px}.pause{margin-left:auto}
 .tabs{padding-inline:12px;gap:2px;justify-content:space-between}.tabs button{border-radius:5px 5px 0 0;font-size:12px;flex:auto;height:40px;gap:6px;color:var(--muted);position:relative}.tabs button[aria-pressed=true]{color:var(--gold);box-shadow:0 2px var(--gold)}
 #content{overflow:auto;padding:0 15px 16px;overflow-anchor:none;overscroll-behavior:contain;scrollbar-gutter:stable}
-.cap{justify-content:space-between;padding:16px 2px 13px}.cap button{padding-right:0}
+.cap{justify-content:space-between;padding:16px 2px 13px}.cap button{padding-right:0}.cap small:only-child{margin-left:auto}
 .group{border:1px solid var(--line);border-radius:10px;background:#171e1e;overflow:hidden}.group+.group{margin-top:9px}.group.live{border-color:#425754}
 .grouphead{width:100%;padding:12px;gap:11px;justify-content:flex-start}.badge{flex:none;background:#273439;border:1px solid #344b50;border-radius:8px;width:34px;height:34px;display:grid;place-items:center}
 .badge.hat{background:#2b2b40;border-color:#423e60}.badge.mask{background:#352b38;border-color:#49394c}.badge.tree,.badge.fish{background:#22382f}

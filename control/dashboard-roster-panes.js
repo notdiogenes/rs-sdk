@@ -79,7 +79,7 @@ export function panel(a,actions=''){
  const title=['','Backpack','Bank','Worn equipment','Skills'][t];
  const hint=['',a.bag.filter(Boolean).length+' / 28 slots',a.bank.length+' items',a.wear.filter(Boolean).length+' / 11 slots','Base levels'][t];
  const toolbar=t===2?`<div class="banktools"><label class="search">${ui('search')}<input type="search" id="find" value="${esc(a.find)}" placeholder="Search bank" aria-label="Search bank"></label>${btn('sortbank',ui('sort',14)+(a.byName?'A–Z':'Slot order'),'layout',pressed(a.byName))}</div>`:'';
- return `<div class="cap"><h3>${title}</h3><small>${hint}</small></div>${toolbar}
+ return `<div class="cap">${t===1||t===2?'':'<h3>'+title+'</h3>'}<small>${hint}</small></div>${toolbar}
  <div class="gamepane p${t}"><div id="items">${[null,backpack,bankCells,gear,skillGrid][t](a)}</div>
  <div id="readout" aria-live="polite">${t===1&&a.packSelection||t===2&&a.withdrawal?'':readout(a)}${actions}</div>${t===3?'<details class="bonuses"><summary>Equipment bonuses</summary><div id="statsbonus">'+bonuses(a)+'</div></details>':''}</div>`;
 }

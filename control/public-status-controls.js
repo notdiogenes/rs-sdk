@@ -1975,8 +1975,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             ${auditPanel('Time by phase', phases.filter(phase => phase.duration_ms > 0).map(phase =>
                 auditBar(auditName(phase.phase), `${auditDuration(phase.duration_ms)} · ${auditPercent(phase.share)}`, phase.duration_ms,
                     durationMs, auditTrace(auditName(phase.phase), phase.run_id, phase.phase))).join('') || '<p>No phase time recorded.</p>')}
-            ${auditPanel('Recorded outcomes', outcomes.length ? `<p class="insight-note">Sorted by time spent. Select an outcome to see a retained example.</p>
-                <ul>${outcomes.map(row => `<li class="audit-row insight-outcome">
+            ${auditPanel('Recorded outcomes', outcomes.length ? `<ul>${outcomes.map(row => `<li class="audit-row insight-outcome">
                 <div>${auditTrace(auditName(row.name), row.trace_run_id, report.scope.phase, row.name)}
                     ${row.trace_run_id === null ? '<small class="trace-unavailable">Detail expired</small>' : ''}</div>
                 <span>${number(row.count)} · ${auditPercent(row.count / totalOutcomes)}</span><strong>${auditDuration(row.elapsed_ms)}</strong>
@@ -3568,7 +3567,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }).join('') +
             (kinds.length && bankTrips.length ? '<span><i class="monitor-bank-key"></i>Bank trip</span>' : '') +
             (kinds.length && plannerStarts.length ? `<span><i style="--monitor-color:${plannerMarkerColor}"></i>Cold route planner start</span>` : '');
-        setText(monitorField('resolution'), monitorData ? `${monitorData.sampleIntervalMs} ms samples${monitorData.downsampled ? ' · downsampled view' : ''}` : '');
+        setText(monitorField('resolution'), monitorData?.downsampled ? 'Downsampled view' : '');
 
         const box = monitorCanvas.getBoundingClientRect();
         const width = box.width;
@@ -4495,7 +4494,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
         panel.setAttribute('role', 'tabpanel');
         panel.append(node('h3', replacing ? 'Change activity' : 'Add activity', 'plan-kind'));
         if (family === 'Quests') renderQuestSelector(panel, '', entry => finishActivityChoice(index, entry, 'quest'));
-        else panel.append(node('p', 'Choose an activity family.', 'plan-quantity-hint'));
         panel.append(planButton(replacing ? 'Cancel change' : 'Cancel add', () => {
             activityChoice = null;
             renderPlan(index, 'family');
@@ -4516,7 +4514,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
         panel.setAttribute('role', 'tabpanel');
         layout.append(activityFamilies(index, meta, panel.id), panel);
         if (!meta) {
-            panel.append(node('p', 'Choose a replacement activity family.', 'plan-quantity-hint'));
             return { layout, panel };
         }
         const heading = node('div', '', 'plan-detail-header');
@@ -5321,16 +5318,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
         compose: (bot, draft, save) => openActionEditor(bot, { draft, save }),
         inspect: bot => openActionEditor(bot),
         label: (bot, command) => commandLabel(bot, { bot, command }, true),
-        timeline: () => sessionActivity(),
         selection: () => [...selectedPlans],
-        navigate: (page, name, tab, query) => {
-            if (page === 'inspect') {
-                modern?.inspect(name,tab,query);
-                return;
-            }
-            selectTab(tabs[0]);
-            if (page === 'map') openTripOnMap(name);
-        },
+        navigate: (name, tab, query) => modern?.inspect(name,tab,query),
         draftCount: count => {
             const badge = document.querySelector('#draft-count');
             badge.hidden = !count;
@@ -6600,7 +6589,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             field('party').hidden = !fleet;
             field('jump').hidden = !fleet || overview;
             field('party').textContent = 'Travel party' + (fleet?.party ? ' · ' + fleet.party.length : '');
-            field('selection').hidden = field('refresh').hidden = field('help').hidden = apply.hidden = overview;
+            field('selection').hidden = field('refresh').hidden = apply.hidden = overview;
             apply.textContent = fleet ? 'Review travel' : 'Use in draft';
             note.hidden = true;
             refreshBookmark();
@@ -6642,8 +6631,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
             field('party-all').disabled = !rows.some(row => row.mode === 'managed' && row.position) || !!view?.writing;
             field('show-all').hidden = !group;
             setText(field('count'), group ? 'Choose a bot' : located + ' of ' + rows.length + ' located');
-            setText(field('instructions'), group ? 'These bots share a label.' :
-                'Check travelers or select a name for a solo trip. Select a tile to bookmark it.');
             const visible = group ? rows.filter(row => group.includes(row.name)) : rows;
             // Keep focus and pointer targets stable while coordinates change.
             const key = JSON.stringify(visible.map(row => row.name));
@@ -6742,6 +6729,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         function pickBot(name, keepView = false) {
             const bot = fleet.rows.find(row => row.name === name);
             if (!bot?.position) return;
+            field('instructions').hidden = true;
             if (fleet.party && !fleet.party.includes(name)) fleet.party = undefined;
             check?.abort();
             const selectedTile = tileStatus !== 'invalid' ? target : undefined;
@@ -6751,7 +6739,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             legs = [];
             mapMode();
             if (!keepView || from.level !== Number(floor.value)) centre(from, Math.max(3, scale));
-            result('idle', 'Select a destination', 'Click a tile to check the route.');
+            result('idle', 'Select a destination', '');
             if (selectedTile) {
                 centre(selectedTile, Math.max(3, scale));
                 void select(selectedTile);
@@ -6795,6 +6783,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                         centre(snapshot, 4);
                         fleet.fitted = true;
                     }
+                    field('instructions').hidden = false;
                     field('instructions').textContent = account + ' has no live position.' +
                         (snapshot && !fleet.tile ? ' Showing the last snapshot · ' + describe(snapshot) : ' Choose a located bot.');
                 }
@@ -6890,7 +6879,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
             if (active) disposeMap();
             const load = active = new AbortController();
             fleet = { rows: [], fitted: false, focus, tile, party:party?.length > 1 ? party : undefined };
-            field('instructions').textContent = 'Check travelers or select a name for a solo trip. Select a tile to bookmark it.';
+            field('instructions').hidden = true;
+            field('instructions').textContent = '';
             mapMode();
             list.replaceChildren();
             delete list.dataset.key;
@@ -7405,7 +7395,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     await select({ x, z, level });
                 } else {
                     centre(from ?? { x: 3222, z: 3218, level: 0 }, from ? 3 : .8);
-                    result('idle', 'Select a destination', from ? 'Click a tile to check the route.' : 'No live position. You can still check tiles.');
+                    result('idle', 'Select a destination', from ? '' : 'No live position. You can still check tiles.');
                 }
             } catch (error) {
                 if (!load.signal.aborted) result('error', 'Map unavailable', error.message);

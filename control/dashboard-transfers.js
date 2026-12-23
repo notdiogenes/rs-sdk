@@ -234,8 +234,7 @@ export function transferView(
         '<label>Find banked item<input type="search" id="tx-item-filter" aria-label="Find banked item" value="'+esc(d.itemFilter||'')+'"></label>'+
         '<div class="tx-stock-grid">'+options.filter(k=>N(k).toLowerCase().includes((d.itemFilter||'').toLowerCase())||String(k)===d.itemFilter).map(k=>
             btn('key:'+k,img(k,28)+'<span>'+N(k)+'</span><small>'+fmt(fleet.reduce((n,f)=>n+qty(f,k),0))+'</small>',
-                'tx-stock-cell '+(d.key===k?'active':''),false,'aria-pressed="'+(d.key===k)+'" title="'+N(k)+'"')).join('')+'</div>'+
-        '<p>Selected: '+(d.key==null?'None':N(d.key))+'</p>';
+                'tx-stock-cell '+(d.key===k?'active':''),false,'aria-pressed="'+(d.key===k)+'" title="'+N(k)+'"')).join('')+'</div>';
     function direct() {
         const keys = Object.keys(from[d.source])
             .map(Number)
@@ -321,11 +320,11 @@ export function transferView(
         const source = account('Send from', d.partner) + side('source') +
             '<input type="search" placeholder="Find an item or ID" aria-label="Search sender" id="tx-search" value="' +
             esc(d.search) + '"><div id="tx-grid">' + (grid || '<small>No matching items</small>') +
-            '</div><small>Click or drag stacks to add them to the offer.</small>';
+            '</div>';
         const target = destination === 'bank' ? 'Banked' : 'Carried';
         return '<div class="tx-direct tx-matrix"><div class="stack">' +
             panel('Send items',source) +
-            panel('Offer · ' + d.cart.length, (offer || '<small>Choose a stack to set its quantity.</small>') +
+            panel('Offer · ' + d.cart.length, offer +
                 (d.chooseRecipient || d.delivery || to.manual ? '' : btn('swap', I('swap') + ' Swap bots', 'tiny')), 'tx-offer') +
             '</div><section class="panel tx-workers"><div class="pad stack">' +
             '<div class="spread wrap"><h2>Recipients · ' + (d.chooseRecipient ? 0 : 1) + '</h2>' +
@@ -333,10 +332,9 @@ export function transferView(
             '<div class="spread wrap"><span>' + (compare.length === 1 ? img(compare[0][0],24) + ' ' + N(compare[0][0]) : 'Destination') +
             '</span>' + (d.delivery ? '<strong>Backpack · stay here</strong>' : side('destination')) + '</div></div>' +
             '<div class="tx-line muted"><span>Account</span><span>' + target + '</span><span>Receive</span><span>After</span></div>' +
-            recipients + '<div class="foot"><small>' + (d.chooseRecipient ? 'Choose one recipient.' :
+            recipients + '<div class="foot"><small>' + (d.chooseRecipient ? '' :
                 esc(to.name) + ' · ' + (to.live ? (28 - used(to)) + ' free slots' : 'Backpack unknown') +
-                ' · ' + (to.known ? stamp(to) : 'Bank unknown')) + ' ' +
-                (destination === 'bank' ? 'Deposit each delivery after trading.' : 'Keep the delivery in the backpack.') +
+                ' · ' + (to.known ? stamp(to) : 'Bank unknown')) +
                 '</small>'+btn('advanced','Manual recipient…','tiny',!d.cart.length)+'</div></section></div>';
     }
 
@@ -412,7 +410,7 @@ export function transferView(
                 '<div class="tx-collect">' +
                 panel(d.delivery ? 'Collect into one backpack' : 'Collect into one bank', settings + '<label>Keep in each worker’s bank' +
                     field('reserve', d.reserve, 'Keep on each worker') +
-                    '</label><small>Only the excess moves. Each reserve is checked at withdrawal.</small><h2 class="gold">Incoming · ' +
+                    '</label><h2 class="gold">Incoming · ' +
                     fmt(total) + '</h2>', 'tx-hub') +
                 '<div class="tx-flow"><svg viewBox="0 0 100 ' +
                 rows.length +
@@ -475,7 +473,7 @@ export function transferView(
                 count +
                 ' handoff' +
                 (count === 1 ? '' : 's')) +
-        '</b><small>Bank balances are snapshots. Review covers only this transfer.</small></div>' +
+        '</b><small>Bank balances are snapshots.</small></div>' +
 
         btn(
                   'review',

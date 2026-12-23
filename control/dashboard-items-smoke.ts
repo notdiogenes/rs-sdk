@@ -123,13 +123,17 @@ const checks = String.raw`
  check(!desk.querySelector('nav [data-act="quick:items"]')&&!desk.querySelector('nav [data-act="quick:trade"]'),'No duplicate workspace');
  await stock();
  check(el('tbody').rows.length===9&&!el('header nav'),'Supplies only');
+ check(el('.brand').textContent==='Supplies'&&!el('#app').textContent.includes('Fleet stock')&&!el('[aria-label^="Inspect item for"]'),'One Supplies title and one account inspection route');
+ check(!el('.board')&&!el('#bankBody')&&!el('#bagTerm'),'Retired workspace is absent');
  await until(()=>el('[data-art="563"] canvas'),'Missing item art');
  click('stockitem:563');click('inspect-stock:1');await tick();
  check(!host.open&&desk.querySelector('#identity h2').textContent==='Mage'&&desk.querySelector('[data-act="tab:2"]').getAttribute('aria-pressed')==='true'&&desk.querySelector('#readout').textContent.includes('Law rune'),'Stock locates roster slot');
  await account(0);await tab(1);slot(6);
  check(!desk.querySelector('[data-act="manage"]')&&desk.querySelector('#readout').textContent.includes('Yew logs'),'Inline backpack actions');
+ check(!desk.querySelector('.cap h3')&&desk.querySelector('.cap small').textContent.includes('/ 28 slots'),'Backpack has capacity without duplicate title');
+ check(!desk.querySelector('.identity .meta').textContent.includes(desk.querySelector('.maptag b').textContent),'Location appears on map, not identity');
  act('quantity:8');await item('Deposit');check(modal().textContent.includes('8 × Yew logs'),'Visual quantity');await stage();
- await tab(2);slot(3);act('quantity:5');await item('Withdraw');check(modal().textContent.includes('5 × Steel bar'),'Visual bank withdrawal');await stage();
+ await tab(2);check(!desk.querySelector('.cap h3')&&desk.querySelector('.cap small').textContent.includes('items'),'Bank has count without duplicate title');slot(3);act('quantity:5');await item('Withdraw');check(modal().textContent.includes('5 × Steel bar'),'Visual bank withdrawal');await stage();
  back();act('quick:tray');await opened();
  check(modal().textContent.includes('8 × Yew logs')&&modal().textContent.includes('5 × Steel bar'),'Mixed tray');
  click('up:1');click('edit:0');set(el('#editQty'),'12');click('update');
@@ -226,8 +230,8 @@ const checks = String.raw`
  set(shark,'3');check(!rb('bank-review').disabled,'Valid corrected batch');
  set(desk.querySelector('#find'),'law');act('sortbank');
  check(desk.querySelectorAll('.bankitem').length===1&&qtyFor(385).value==='3','Filter preserves hidden rows');
- set(desk.querySelector('#find'),'');act('sortbank');act('bank-hide');check(popup.hidden,'Hide selection');
- act('bank-toggle');check(!popup.hidden&&qtyFor(563).value==='5','Reopen preserves quantities');
+ set(desk.querySelector('#find'),'');act('sortbank');check(!rb('bank-toggle')&&!desk.querySelector('.bank-dock'),'Open withdrawal has no duplicate selection controls');act('bank-hide');check(popup.hidden&&rb('bank-toggle')&&desk.querySelector('.bank-dock').textContent.includes('3 selected'),'Hide selection keeps a single restore control');
+ act('bank-toggle');check(!popup.hidden&&!rb('bank-toggle')&&qtyFor(563).value==='5','Reopen preserves quantities without duplicate controls');
  act('bank-stock:385');await app();check(el('[data-a="stockitem:385"].selected'),'Find selected shark across fleet');await close();
  check(qtyFor(385).value==='3','Fleet stock preserves draft');
  const preBatch=orders.length;
@@ -253,6 +257,7 @@ const checks = String.raw`
  check(!rb('bank-review')&&!desk.querySelector('.bankitem[aria-pressed=true]'),'Bank selection account isolation');
  // Trade starts from the selected item and quantity, keeps the selected sender.
  await tab(2);slot(0);act('quantity:50');act('item:trade');await app();
+ check(!el('#app').textContent.includes('Click or drag stacks')&&!el('#app').textContent.includes('Deposit each delivery after trading'),'Trade has no redundant operating instructions');
  check(el('.tx-direct')&&el('#tx-qty-563').value==='50'&&!el('[data-recipient]:checked'),'Prefilled offer and explicit recipient');
  el('[data-recipient="1"]').click();const qty=el('#tx-qty-563');qty.focus();set(qty,'201');
  check(root.activeElement===qty&&qty.isConnected&&el('[data-a="tx:review"]').disabled,'Numeric caret and overdraft');
@@ -272,6 +277,7 @@ const checks = String.raw`
  check(modal().textContent.includes('Manual recipient')&&modal().textContent.includes('My player'),'Manual trade preserves offer');
  await send();check(!JSON.parse(localStorage.getItem('fleet-desk:workspace:1')).drafts[0].cart.length,'Staged manual offer cleared');check(orders.at(-1).body.manualRecipient&&orders.at(-1).body.partner==='My player'&&orders.at(-1).body.items[0].quantity===10,'Manual trade payload');
  act('quick:collect');await app();
+ check(!el('#app').textContent.includes('Only the excess moves')&&!el('#app').textContent.includes('Review covers only this transfer')&&!el('#app').textContent.includes('Selected: ')&&el('#tx-reserve'),'Collect preserves reserve without redundant instructions');
  check(el('.tx-collect')&&el('#tx-owner').value==='0'&&!el('[data-a="tx:mode:1"]')&&!el('[data-a="tx:mode:3"]'),'Focused collection and no obsolete modes');
  set(el('#tx-item-filter'),'law');click('tx:key:563');click('tx:all');set(el('#tx-reserve'),'');
  check(el('[data-a="tx:review"]').disabled,'Blank reserve');

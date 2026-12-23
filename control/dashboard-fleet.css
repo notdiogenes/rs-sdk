@@ -537,7 +537,7 @@ dialog h3{margin-top:12px}
 #map-status{color:var(--gold)}
 #map-status[data-status=invalid],#map-status[data-status=error]{color:#ffae97}
 #map-status[data-status=ready]{color:var(--green)}
-#map-message,.map-help,#map-needs{font-size:13px;line-height:1.5;margin-top:6px}
+#map-message,#map-needs{font-size:13px;line-height:1.5;margin-top:6px}
 #map-message{color:#c8bead}
 #map-needs,#map-legs{padding-left:18px;margin-bottom:0}
 #map-needs li{margin-top:5px;color:#f6dab0}
@@ -545,7 +545,6 @@ dialog h3{margin-top:12px}
 #map-fit{font-size:12px;padding:5px 9px}
 #map-legs{margin-top:6px;color:var(--muted);font-size:12px}
 #map-legs button{color:#e7ddce;width:100%;padding:6px 8px;margin:2px 0}
-.map-help{margin-top:auto}
 .map-footer{justify-content:space-between}
 @media(max-width:760px){
   .map-toolbar,.map-footer{flex-wrap:wrap;padding:10px;gap:6px}
@@ -556,7 +555,6 @@ dialog h3{margin-top:12px}
   .map-info{padding:10px;gap:10px;max-height:24dvh}
   .map-positions{grid-template-columns:1fr 1fr}
   .map-positions button{padding:5px}
-  .map-help{display:none}
   .map-footer button{font-size:13px}
 }
 
@@ -799,7 +797,7 @@ main{max-width:1920px;margin:auto;padding:23px clamp(16px,2.4vw,42px) 28px}
 #desk-review-route{font-size:14px;margin-block:10px}
 #map-status{font-size:16px}
 #map-needs{margin:12px 0;list-style-position:outside}
-#map-live-note,#travel-map .map-help,#map-message{color:#bdc8c5}
+#map-live-note,#map-message{color:#bdc8c5}
 #travel-map #map-apply,.workspace-primary{background:var(--gold);font-weight:750;color:#231709}
 #travel-map #map-apply{padding:10px 17px}
 #map-refresh{margin-left:auto}
@@ -1162,9 +1160,6 @@ body:has(#item-desk[open]){overflow:hidden}
 }
 
 /* Compact views use the same controls and validation as the full workspace. */
-#item-desk.bank-overlay{background:transparent;pointer-events:none}
-#item-desk.bank-overlay::backdrop{background:transparent}
-#item-desk.bank-overlay>div{pointer-events:auto}
 #desk-tools>div{max-height:78dvh;overflow:auto;z-index:12}
 #desk-tools #new-bot{margin:0}
 #desk-tools #commands-open{padding:9px 12px;color:inherit}

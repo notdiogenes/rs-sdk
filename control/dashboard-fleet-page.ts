@@ -581,7 +581,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
       </div>
       <p id="command-status" role="status" aria-live="polite"></p>
       <div class="workspace-footer">
-        <p>Actions use safe checkpoints. In transfer-only queues, partners resume after their last handoff; eligible collection deliveries prepare in parallel. The queue owner and other mixed-queue participants resume when the queue ends.</p>
+        <p>Bots pause at safe checkpoints. Transfer-only partners resume after their last handoff; other participants resume when the queue ends. Eligible collection deliveries prepare in parallel.</p>
         <div class="workspace-submit-actions">
           <button type="button" id="command-stop" hidden>Stop</button>
           <button type="button" id="command-edit-back" hidden>Back to actions</button>
@@ -614,13 +614,12 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
       <div id="map-feed" hidden></div>
       <div id="map-browse" hidden>
         <div class="map-roster-title"><strong id="map-count">Locating bots…</strong><button type="button" id="map-show-all" hidden>Show all</button></div>
-        <p id="map-instructions">Select a bot to plan travel or a tile to bookmark it.</p>
+        <p id="map-instructions" hidden></p>
         <div class="party-tools"><strong id="map-party">Travel party</strong>
           <button type="button" id="map-party-all">Select all available</button>
           <button type="button" id="map-party-clear">Clear</button>
           <button type="button" id="map-jump" hidden>Destination ↓</button>
         </div>
-        <small>Dashed lines show direction. Review checks each route.</small>
         <div id="map-roster" role="group" aria-label="Fleet positions"></div>
       </div>
       <div id="map-selection">
@@ -640,7 +639,6 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
       </div>
       </div>
       <p id="map-live-note" hidden></p>
-      <p id="map-help" class="map-help">Drag to pan. Zoom in to pick an exact tile. Select a route step to see it on the map.</p>
     </div>
   </div>
   <div class="map-footer">

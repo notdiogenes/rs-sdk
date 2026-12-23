@@ -79,3 +79,11 @@ test('plan cards offer Pause while running and Resume while paused or blocked', 
     expect(render('complete')).not.toContain('data-resume-plan=');
     expect(render('paused', true)).not.toContain('data-resume-plan=');
 });
+
+test('map removes generic help while preserving decision controls and conditional warnings', () => {
+    const html = page(true);
+    expect(html).not.toContain('id="map-help"');
+    expect(html).not.toContain('Dashed lines show direction');
+    expect(html).toContain('id="map-instructions" hidden');
+    for (const id of ['map-apply','map-status','map-live-note','map-quick']) expect(html).toContain('id="' + id + '"');
+});
