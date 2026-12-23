@@ -354,7 +354,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         refresh(name) {
             if (showRoster()) {
                 scheduleRoster();
-                if (!accountTools.open) return;
+                return;
             }
             if (!signedIn || detailView !== 'plan' || deskSelected !== name) return;
             const card = cards.find(c => c.dataset.name === name && c.classList.contains('inspected'));
@@ -686,7 +686,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (row || deskCards) showRowGoal(row || null, card, card.querySelector('[data-command-monitor]:not([hidden])'));
         if (showRoster()) {
             scheduleRoster();
-            if (!accountTools.open) return;
+            return;
         }
         if (detailView === 'plan' && card.classList.contains('inspected')) void inspectCard(card);
     }, () => document.hidden);
@@ -847,7 +847,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
     }
 
     let modern, refreshFrame;
-    const accountTools = document.querySelector('#account-tools');
     const backToRoster = document.createElement('button');
     backToRoster.textContent = 'Roster';
     backToRoster.type = 'button';
@@ -913,52 +912,23 @@ import { createLocationResolver } from '../sdk/location-resolver';
         for (let i=plan.index+1;i<plan.steps.length;i++) {
             const step=plan.steps[i],meta=data.catalog.find(c=>c.id===step.task);
             const lines=progressLines(data,i,reading.bank,conditionLabel);
-            groups.push({key:'queue-'+i,state:'Planned',title:meta?.label||step.task,meta,lines,
+            groups.push({key:'queue-'+i,state:'Planned',title:meta?.label||step.task,meta,lines,focus:{revision:plan.revision,index:i,task:step.task,finishOnly:true},
                 children:queueChildren(data,step,meta,lines,shared,rules)});
         }
         return {revision:JSON.stringify([name,plan.revision,plan.index]),groups:compactGoals(groups),run,message:plan.status==='complete'?'Plan completed':'Available for work'};
     }
-    // Keep the existing controls and delegated handlers. Only the inspected
-    // account is visible inside the dialog, and the roster stays mounted.
-    function openAccountTools(name, tab = 'plan') {
-        const card = cards.find(c => c.dataset.name === name);
-        if (!signedIn || !card || !showRoster()) return;
-        deskSelected = name;
-        deskStatus = 'all';
-        search.value = '';
-        detailView = tab;
-        accountTools.querySelector('h2').textContent = 'Account tools · ' + name;
-        accountTools.dataset.owner = name;
-        accountTools.append(fleetPanel);
-        card.querySelector('.card-controls').open = tab === 'plan';
-        if (!accountTools.open) accountTools.showModal();
-        renderView();
-        accountTools.scrollTop = 0;
-        saveView();
-    }
-    accountTools.querySelector('[data-close-tools]').onclick = () => accountTools.close();
-    accountTools.addEventListener('close', () => {
-        if (accountTools.open) return;
-        deskDetail.append(fleetPanel);
-        delete accountTools.dataset.owner;
-        detailRead?.abort();
-        detailRead = undefined;
-        if (showRoster()) scheduleRoster();
-    });
     function mountRoster() {
         const click = id => () => document.getElementById(id).click();
-        function quick(action,name) {
+        function quick(action,name,context={}) {
             const card = cards.find(card => card.dataset.name === name);
             if (!card) return;
             switch (action) {
-                case 'tools': return openAccountTools(name);
                 case 'travel': case 'map': return openTripOnMap(name);
                 case 'trade': return itemDesk.open(name,'trade',{fromCard:true});
-                case 'banking': return itemDesk.open(name,'banking',{selection:[name]});
-                case 'commands': return openActionEditor(name);
+                case 'collect': return itemDesk.open(name,'collect',{fromCard:true});
                 case 'browser': return card.querySelector('[data-open-game]')?.click();
                 case 'tray': return itemDesk.open(name,'tray');
-                case 'items': return itemDesk.open(name,'pack');
+                case 'stock': return itemDesk.open(name,'stock',context);
                 case 'activity': return sessionActivity();
             }
         }
@@ -968,26 +938,34 @@ import { createLocationResolver } from '../sdk/location-resolver';
             team:action=>document.querySelector('[data-team="'+action+'"]')?.click(),
             rows:rosterRows,plan:rosterPlan,index:readMapIndex,time:labelTime,
             selected:()=>deskSelected,choose:name=>{
-                deskStatus='all';
-                search.value='';
                 deskSelected=name;
                 renderView();
                 saveView();
             },
             items:name=>planReadings.peekItems([name]),load:names=>planReadings.readItems(names),
-            edit:name=>openPlan(name),review:reviewTeam,
-            manage:(name,tab,context)=>tab===4?compareSkills(cards.map(c=>c.dataset.name)):itemDesk.open(name,['','pack','bank','gear'][tab],context),
+            edit:(name,focus)=>openPlan(name,undefined,focus),review:reviewTeam,
+            manage:()=>compareSkills(cards.map(c=>c.dataset.name)),
+            item:(name,context)=>itemDesk.open(name,'action',context),
+            accountActions:name=>{
+                const card=cards.find(c=>c.dataset.name===name);
+                return [['history','[data-history-bot]','Command history'],['audit','[data-audit-bot]','Diagnostics & audit'],
+                    ['runtime','[data-runtime-bot]','Runtime group'],['manual','[data-manual-bot]'],['agent','[data-agent-bot]'],
+                    ['agent-activity','[data-agent-activity]'],['watch','[aria-label="Watch live"]','Watch live'],['queue','[data-command-monitor]:not([hidden])','Manage command queue']]
+                    .flatMap(([key,selector,label])=>{const el=card?.querySelector(selector);return el&&!el.disabled?[[label||el.textContent.trim(),key]]:[]});
+            },
+            accountTool:(name,key)=>{
+                const selectors={history:'[data-history-bot]',audit:'[data-audit-bot]',runtime:'[data-runtime-bot]',manual:'[data-manual-bot]',agent:'[data-agent-bot]','agent-activity':'[data-agent-activity]',watch:'[aria-label="Watch live"]',queue:'[data-command-monitor]:not([hidden])'};
+                cards.find(c=>c.dataset.name===name)?.querySelector(selectors[key])?.click();
+            },
             evidence(name,run,s){
                 const q=new URLSearchParams({bot:name,run:s.run||run,mode:'runs',kind:'all'});
                 if(s.event)q.set('before',String(s.event+1));
                 openAudit(q);
             },
             actions:[
-                ['Account tools',openAccountTools],['Group plan',click('group-plan-open')],
-                ['Fleet stock',click('stock-open')],['New bot',click('new-bot')],
-                ['Stats',click('stats-tab')],['Quests',click('quests-tab')],
+                ['New bot',click('new-bot')],['Compare skills',()=>compareSkills(cards.map(c=>c.dataset.name))],['Quest progress',questProgress],
                 ['Updates',click('updates-open')],['Monitor',click('monitor-open')],
-                ['Check banks',click('banks')],['Audit history',click('audit-open')],
+
                 ['Refresh',click('refresh')],['Auto refresh',click('auto')],['Sign out',click('dashboard-account')],
             ],
         });
@@ -1077,8 +1055,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         backToRoster.hidden = !signedIn || activeRoster;
         if (activeRoster && !modern) modern = mountRoster();
         modern?.show(activeRoster);
-        if (accountTools.open && (!activeRoster || current?.dataset.name !== accountTools.dataset.owner)) accountTools.close();
-        if (!activeRoster || accountTools.open) void inspectCard(current || null);
+        if (!activeRoster) void inspectCard(current || null);
         deskDetail.hidden = grid && !current;
         const account = current ? current.dataset.name : '';
         if (deskDetail.dataset.accountView !== account) {
@@ -1714,7 +1691,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             }
             const nextScript = next.querySelector('script[data-revision]');
             if (!nextScript) throw new Error('Fleet presentation is unavailable');
-            if (document.querySelector('dialog[open]:not(#updates-dialog):not(#account-tools)') || (updatesDialog.open && !afterChange)) return;
+            if (document.querySelector('dialog[open]:not(#updates-dialog)') || (updatesDialog.open && !afterChange)) return;
             if (nextScript.dataset.revision !== controlsScript.dataset.revision) {
                 window.location.reload();
                 return;
@@ -1771,7 +1748,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     function setSignedIn(value) {
         signedIn = value;
-        if (!value) { accountTools.close(); goalDetail.reset(); modern?.dispose(); modern = undefined; }
+        if (!value) { goalDetail.reset(); modern?.dispose(); modern = undefined; }
         account.textContent = value ? 'Sign out' : 'Sign in';
         if (value) {
             const names = cards.map(card => card.dataset.name);
@@ -1783,6 +1760,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 void loadActivityUpdates();
             });
             deskCards = false;
+            if(view!=='fleet-panel')selectTab(tabs[0]);
             // Establish roster membership before the first item read starts.
             renderView();
             itemDesk.draftBadge();
@@ -5332,6 +5310,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     const itemDesk = createItemDesk({
         host: document.querySelector('#item-desk'), request, readings:planReadings, submit: submitTemporaryCommand, accept: acceptCommand,
+        readingsChanged: scheduleRoster,
         countChanged: n => {
             modern?.setTrayCount(n);
             const tray = document.querySelector('#commands-open');
@@ -5346,16 +5325,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         selection: () => [...selectedPlans],
         navigate: (page, name, tab, query) => {
             if (page === 'inspect') {
-                stockLookup = {name,tab,query};
-                detailRead?.abort();
-                detailRead = undefined;
-                deskCards = false;
-                deskSelected = name;
-                detailView = tab;
-                deskStatus = 'all';
-                search.value = '';
-                selectTab(tabs[0]);
-                openAccountTools(name, tab);
+                modern?.inspect(name,tab,query);
                 return;
             }
             selectTab(tabs[0]);
@@ -5895,7 +5865,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     commandDialog.querySelector('#activity-items').onclick = () => {
         const bot = commandView.bot;
         commandDialog.close();
-        if (!document.querySelector('#item-desk').open) void itemDesk.open(bot);
+        if (!document.querySelector('#item-desk').open) void itemDesk.open(bot,'tray');
     };
     commandHistoryOpen.onclick = () => openHistory(commandView.bot);
     onButtonClick('[data-history-bot]', async button => {
@@ -6622,7 +6592,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
         function mapMode() {
             const overview = !!fleet && !view;
-            field('workspaces').hidden = !fleet;
             mapTitle.textContent = overview ? 'Fleet map' : 'Travel · ' + view.bot;
             feed.hidden = pins.hidden = !fleet;
             field('browse').hidden = !fleet;
@@ -6881,14 +6850,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
 
         field('show-all').onclick = () => { fleet.group = undefined; showRoster(); };
-        field('workspaces').onclick = event => {
-            const page = event.target.closest('[data-workspace]')?.dataset.workspace;
-            if (!page || !fleet || view?.writing) return;
-            const account = view?.bot ?? deskSelected;
-            map.close();
-            selectTab(tabs[0]);
-            if (page !== 'fleet') void itemDesk.open(account, page, {fromCard:page==='trade'});
-        };
         function travelers() {
             return fleet.party ?? (currentBot()?.mode === 'managed' ? [view.bot] : []);
         }
@@ -8049,9 +8010,27 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (action === 'banking') return itemDesk.open(names[0], 'banking', {selection:names});
         if (action === 'compare') return compareSkills(names);
         if (action === 'stock') return itemDesk.open(names[0], 'stock', {selection:names});
-        if (Number(action)) return itemDesk.open(names[0], 'trade', {mode:Number(action),selection:names});
+        if (action === '2') return itemDesk.open(names[0], 'collect', {selection:names});
+        if (Number(action)) return;
         return reviewTeam(names, action);
     });
+
+    function questProgress(){
+        const body=dailyPanel('Quest progress');
+        const filter=node('input');filter.type='search';filter.placeholder='Search quests';filter.setAttribute('aria-label','Search quests');
+        const scope=dailySelect([['','All accounts'],...cards.map(c=>[c.dataset.name,'Incomplete · '+c.dataset.name])]);
+        const output=node('div','','compare-scroll');
+        function draw(){
+            const oldSearch=questSearch.value,oldScope=questScope.value;
+            syncQuestScope();
+            questSearch.value=filter.value;questScope.value=scope.value;
+            try{output.innerHTML=renderQuestGrid(matchingRows(),Math.max(1,Math.min(12,Math.floor((output.clientWidth-140)/24))))}
+            finally{questSearch.value=oldSearch;questScope.value=oldScope;}
+        }
+        output.addEventListener('click',e=>{if(e.target.closest('[data-audit-bot]'))daily.close()});
+        filter.oninput=scope.onchange=draw;
+        body.append(planField('Search',filter),planField('Account',scope),output);draw();
+    }
 
     async function compareSkills(names) {
         const body = dailyPanel('Compare skills');
@@ -8437,7 +8416,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             planButton('Clear filters', () => {
                 query.value = type.value = outcome.value = filter.value = '';
                 void load();
-            }), planButton('Check supplies', () => { daily.close(); openBanks(); }),
+            }), planButton('Supplies', () => { daily.close(); itemDesk.open(deskSelected,'stock'); }),
             planButton('Audit runs', () => { daily.close(); openAudit(new URLSearchParams({ mode: 'runs', bot: filter.value })); }));
         const accounts = node('details');
         accounts.append(node('summary', 'Account controls'), list);

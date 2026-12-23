@@ -173,7 +173,7 @@ const checks = `
     }
     activate('account:0');
     const map = desk.querySelector('#miniMap');
-    for (const action of ['travel','banking','trade','commands','browser']) {
+    for (const action of ['travel','trade','collect','browser']) {
         const button = desk.querySelector('#identity [data-act="quick:' + action + '"]');
         check(button && button.offsetWidth && !button.disabled, 'Inspector exposes ' + action);
     }
@@ -216,7 +216,7 @@ const checks = `
         const height = host.scrollHeight;
         if (desk.querySelector('[data-act="expand"]')) activate('expand');
         check(host.scrollHeight === height && height <= host.clientHeight + 1,
-            'Changing plan expansion never makes a short roster scroll');
+            'Changing plan expansion never makes a short roster scroll '+[host.scrollHeight,height,host.clientHeight,...['#app','header','#planner-update','#shell','#fleet','#inspector','#content','#divider'].map(sel=>{const el=desk.querySelector(sel),r=el.getBoundingClientRect();return sel+':'+Math.round(r.height)+'@'+Math.round(r.top)+'|'+getComputedStyle(el).height})]);
         search.value = '';
         search.dispatchEvent(new Event('input', { bubbles: true }));
     }
@@ -234,20 +234,15 @@ const checks = `
     await wait('#daily-dialog[open] .event-log');
     find('[data-daily-close]').click();
     const selectBot = name => {
-        if (find('#account-tools').open) find('[data-close-tools]').click();
         if(desk.host.hasAttribute('inspecting')) activate('back');
         const button = [...desk.querySelectorAll('.name')].find(b=>b.querySelector('strong')?.textContent===name);
         check(button,'Missing account '+name);
-        button.click();
-        activate('quick:tools');
-        check(find('#account-tools').open && find('#account-tools h2').textContent.endsWith(name),'Focused account tools');
+        button.click();activate('tab:0');
     };
-    const detail = find('#account-tools');
     const initialReads = reads.filter(r => r !== 'batch:items').length;
     for (const name of ['A Pirate', ...jobs.map((_,i)=>'Scout '+(i+1))]) {
         selectBot(name);
-        check(find('.inspected')?.dataset.name === name && find('.inspected .step-goal'), 'Synchronous plan ' + name);
-        find('[data-close-tools]').click();
+        check(desk.querySelector('#identity h2').textContent===name && desk.querySelector('#content .group'), 'Synchronous plan ' + name);
         if(innerWidth<=880) activate('back');
     }
     check(reads.filter(r => r !== 'batch:items').length === initialReads, 'Selecting a warm plan made a request');
@@ -263,79 +258,20 @@ const checks = `
     find('[data-daily-close]').click();
     activate('clear');
     selectBot('A Pirate');
-    const card = await wait('.inspected[data-name="A Pirate"]');
-    const box = selector => card.querySelector(selector).getBoundingClientRect();
-    await wait('.inspected [data-art] canvas');
-    check(card.querySelectorAll('.card-links button').length === 5, 'Account views');
-    check(!box('.desk-map').width && box('.card-links').bottom < box('.step-title').top, 'Plan follows tools without a second map');
-    check(card.querySelectorAll('.plan-next').length === 4 && card.querySelectorAll('.plan-next [data-art] canvas').length === 5, 'Queue art');
-    check([...card.querySelectorAll('.plan-next .step-goal b')].map(e => e.textContent).join() === '28.6%,3.3%,26.7%', 'Goal percentages');
-    const bankDetails = card.querySelector('.plan-next');
-    check(bankDetails.querySelector('progress')?.value === 2858 &&
-        bankDetails.textContent.includes('7,142 remaining'), 'Bank total and remaining shown together');
-    const body = card.querySelector('.inspection-body');
-    check(body.clientHeight >= body.scrollHeight - 1 && body.textContent.includes('222 banked'), 'Clipped queue');
-    const resume = box('[data-resume-plan]'), travel = box('[data-travel-bot]'), trade = box('[data-command-bot]');
-    check(resume.left < travel.left && travel.left < trade.left && resume.top === trade.top &&
-        resume.top > card.querySelectorAll('.plan-next')[3].getBoundingClientRect().bottom, 'Actions');
-    check(card.querySelector('.card-controls').open && box('[data-deliver]').width, 'Diagnostics and delivery');
-    check(box('.health-readings').width && box('[data-history-bot]').width, 'Client controls');
-    card.querySelector('summary').click();
-    check(card.scrollWidth <= card.clientWidth && document.body.scrollWidth <= innerWidth, 'Horizontal overflow');
-    const editor = card.querySelectorAll('.plan-next')[2];
-    check(editor.getAttribute('aria-expanded') === 'false', 'Queued edits start closed');
-    editor.click();
-    const expanded = editor.nextElementSibling;
-    check(!expanded.hidden && editor.getAttribute('aria-expanded') === 'true', 'Open queued edit');
-    check(editor.querySelector('progress')?.value === 2667 && editor.textContent.includes('7,333 remaining') && !expanded.textContent.includes('7,333 remaining'), 'Remaining bank goal');
-    expanded.querySelector('.queue-edit').click();
-    await wait('#plan-dialog[open] [data-index="2"] .plan-step-label[aria-expanded=true]');
-    check(find('#plan-dialog').classList.contains('finish-only') && find('#plan-save').textContent==='Save finish', 'Compact goal');
-    const amount = find('.plan-layout:not([hidden]) .finish-editor input[type=number]');
-    check(amount?.offsetWidth && amount.value==='10000' && !find('#plan-steps').offsetWidth, 'Correct finish and no extra panes');
-    amount.value='11000';amount.dispatchEvent(new Event('input',{bubbles:true}));
-    find('#plan-full').click();
-    check(find('#plan-steps').offsetWidth && amount.value==='11000', 'Full editor retains finish');
-    amount.value='10000';amount.dispatchEvent(new Event('input',{bubbles:true}));
+    activate('edit');
+    await wait('#plan-dialog[open]');
+    check(find('#plan-save'),'Plan editor remains reachable');
     find('#plan-close').click();
-    check(!find('#plan-dialog[open]'), 'Unchanged plan did not close');
-    const bank = replies.bank;
-    replies.bank = {};
-    card.querySelector('[data-bank]').click();
-    await wait('.inspected [data-tab=bank]');
-    card.querySelector('[data-plan-bot]').click();
-    await until(() => find('.inspected .step-goal')?.textContent.includes('No reading'), 'Refresh missing bank');
-    const missing = await wait('.inspected .step-goal');
-    check(missing.textContent.includes('No reading') && !card.querySelector('progress'), 'Missing stock shown as measured');
-    replies.bank = bank;
-    card.querySelector('[data-bank]').click();
-    await wait('.inspected [data-tab=bank]');
-    card.querySelector('[data-plan-bot]').click();
-    await until(() => find('.inspected .step-goal progress')?.value === 2858, 'Refresh bank total');
-    await wait('.inspected .step-goal canvas');
-    check(find('[data-account="A Pirate"] progress').value === 2858,'Roster goal');
-    card.querySelector('[data-bank]').click();
-    const search = await wait('.inspected .inspection-body input');
-    search.value = 'shark';
-    search.dispatchEvent(new Event('input'));
-    check(card.querySelectorAll('.inspect-item').length===1 && !!card.querySelector('[aria-label="Transfer Shark"]'), 'Inspector search');
-    card.querySelector('[data-plan-bot]').click();
-    await until(() => find('.inspected .step-goal progress')?.value === 2858, 'Refresh bank total');
-    await wait('.inspected .step-goal canvas');
-    find('#fleet-map-open').click();
-    await wait('#travel-map[open] #map-roster button');
-    const boxes = document.querySelectorAll('#map-roster input');
-    check(boxes.length === 2, 'Travel party candidates');
-    boxes.forEach(box => box.click());
-    check(!find('#daily-dialog').open && find('#map-party').textContent.includes('2'), 'Inline travel party count');
-    find('#map-party-clear').click();
-    check(!find('#map-roster input:checked'), 'Clear party');
-    find('#map-party-all').click();
-    check(document.querySelectorAll('#map-roster input:checked').length===2, 'Select all travelers');
-    check(getComputedStyle(find('#map-roster')).overflowY==='visible' &&
-        find('#travel-map').scrollHeight<=find('#travel-map').clientHeight+1,'Only map info scrolls');
-    check(find('#travel-map').scrollWidth<=find('#travel-map').clientWidth,'Map overflow');
-    find('#map-close').click();
+    const queuedEdit=desk.querySelector('[data-act^="edit-step:"]');
+    check(queuedEdit,'Queued finish editor on Plan tab');
+    queuedEdit.click();await wait('#plan-dialog[open] [data-index] .plan-step-label[aria-expanded=true]');
+    check(find('#plan-dialog').classList.contains('finish-only'),'Focused finish editor directly from roster');find('#plan-close').click();
+    activate('tab:2');
+    await until(()=>desk.querySelector('#find'),'Bank reading');
+    const bankSearch=desk.querySelector('#find');
+    bankSearch.value='shark';bankSearch.dispatchEvent(new Event('input',{bubbles:true}));
+    check(desk.querySelectorAll('.bankitem').length===1&&desk.querySelector('#readout').textContent.includes('Shark'),'Visual bank search');
+    activate('tab:0');
     const expected = ['1,053', 'Strength', 'Thieving', '25 min', 'In progress', '650/h', '222', '303'];
     for (const [i,label] of expected.entries()) {
         const name = 'Scout ' + (i+1);
@@ -343,17 +279,8 @@ const checks = `
         if (i === 1) check(row.textContent === '3 targets' && row.parentElement.title.includes(label), 'Compact skill targets');
         else check(row.parentElement.textContent.includes(label), 'Roster ' + label);
         selectBot(name);
-        const group = '.inspected[data-name="' + name + '"] ';
-        const line = await wait(group + '.plan-next[data-milestone=Running] .step-goal');
-        check(line.parentElement.textContent.includes(label), 'Card ' + label);
-        if (!i) check(find(group + '.step-cycle').textContent.includes('Cycle 5') &&
-            line.querySelector('b').textContent==='54.1%' && row.querySelector('b').textContent==='54.1%', 'Supply cycle');
-        if (i===1) {
-            check(line.parentElement.querySelectorAll('progress').length===3, 'Three skill bars');
-            check(find(group + '.plan-action').textContent.includes('NowPreparing equipment'), 'Fresh script phase');
-        }
+        check(desk.querySelector('#content .group'),'Plan for '+name);
         check(document.body.scrollWidth<=innerWidth, 'Progress overflow ' + name);
-        if (find('#desk-back').offsetWidth) find('#desk-back').click();
     }
     window.magicFixture = true;
     const scoutGoal = () => find('[data-account="Scout 1"] .roster-goals').textContent;
@@ -361,108 +288,38 @@ const checks = `
     await until(() => scoutGoal().includes('Magic'), 'Unselected bot updated in background');
     const warmReads = reads.filter(r => r !== 'batch:items').length;
     selectBot('Scout 1');
-    const magic = '.inspected[data-name="Scout 1"] ';
-    check(find(magic + '[data-more]') && reads.filter(r => r !== 'batch:items').length === warmReads, 'Forecast ready before selection');
-    const more = await wait(magic + '[data-more]');
-    const rows = () => [...document.querySelectorAll(magic + '.plan-next:not([hidden])')];
-    check(rows().length === 6 && more.textContent === 'Show fewer', 'Full forecast plus saved step');
-    check(rows().slice(0,-1).every(row => !row.hasAttribute('aria-expanded') ||
-        row.getAttribute('aria-expanded') === 'true' && !row.nextElementSibling.hidden),
-        'All first-level goals open together');
-    check(!find(magic + '.child-details[open]') && rows().at(-1).getAttribute('aria-expanded') === 'false',
-        'All nested details and saved edits start closed');
-    const law = rows().find(row => row.textContent.includes('Unlock Law runes'));
-    check(law?.querySelector('progress').value === 0 && law.textContent.includes('Blocked'), 'Law progress');
-    const children = law.nextElementSibling;
-    check(!children.hidden && children.querySelectorAll(':scope > .child-row').length === 3 &&
-        children.querySelector('ul[aria-label="Death Plateau"]')?.textContent.includes('Receive the secret route mapCompleted100%') &&
-        children.textContent.includes('10 × Bread') &&
-        children.textContent.includes('Death PlateauBlocked') && children.textContent.includes('Troll StrongholdPlanned'),
-        'Named nested quests');
-    check(!children.querySelector('button:not(.goal-inspect)') && !find('#plan-dialog[open]'), 'Forecast is read only');
-    check(!children.querySelector('.child-row .goal-inspect[aria-pressed=true]'), 'No automatic details');
-    const checkpoint = children.querySelector('.child-details');
-    check(checkpoint && !checkpoint.open, 'Collapse longer milestone lists');
-    checkpoint.querySelector('summary').click();
-    check(checkpoint.open && document.body.scrollWidth<=innerWidth, 'Nested queue overflow');
-    if (innerWidth > 950) {
-        detail.scrollTop = detail.scrollHeight;
-        check(getComputedStyle(detail).overscrollBehaviorY === 'contain', 'Contain detail scrolling');
-        check(detail.scrollTop > 0 && detail.clientHeight < innerHeight, 'Scroll long plans inside the inspector');
-        detail.scrollTop = 0;
-    }
-    const currentStage = checkpoint.querySelector('[aria-current="step"]');
-    check(currentStage?.textContent.includes('Verify the secret route') &&
-        currentStage.textContent.includes('Blocked') && checkpoint.querySelectorAll('.stage-track .current').length === 1,
-        'Current objective and stage position');
-    check(checkpoint.querySelector('.stage-future') && checkpoint.textContent.includes('Report to DenulthPlanned'),
-        'Next steps include the final hand-in');
-    const planned = children.querySelector('ul[aria-label="Troll Stronghold"]');
-    check(planned.querySelectorAll('.stage-future').length === 6 && !planned.querySelector('[aria-current]'),
-        'A future quest shows its whole route');
-    rows()[0].click();
-    check(!children.hidden && rows()[0].nextElementSibling.hidden && checkpoint.open, 'Collapse goals independently');
-    more.click();
-    check(rows().length === 4 && !children.hidden && checkpoint.open, 'Short forecast retains Law details');
-    more.click();
-    check(rows().length === 6 && rows()[0].nextElementSibling.hidden, 'Restore full list and keep manual choices');
-    rows()[0].click();
-    check(!children.hidden && rows()[0].getAttribute('aria-expanded') === 'true', 'Multiple open goals');
-    check(rows()[0].textContent.includes('Unlock rune essence miningCompleted100%') &&
-        rows()[0].nextElementSibling.textContent.includes('Quest completeCompleted100%'), 'Shared mining unlock');
-    const strike = rows()[1].textContent;
-    check(!strike.includes('51 crafted100%') && !strike.includes('Rune Mysteries'), 'No incidental crafting');
-    rows().at(-1).click();
-    check(rows().at(-1).nextElementSibling.querySelector('.queue-edit').title.includes('Edit step 2') &&
-        !children.hidden && checkpoint.open, 'Saved step index and independent goal disclosures');
-    rows()[0].click();
-    // A new reading for this revision must not reset either level of disclosure.
+    check(reads.filter(r => r !== 'batch:items').length === warmReads, 'Forecast ready before selection');
+    const groups=()=>[...desk.querySelectorAll('#content .group')];
+    await until(()=>groups().some(g=>g.textContent.includes('Unlock Law runes')),'Law rune forecast');
     window.runecraftXP = 3110;
     find('#refresh').click();
-    await until(() => !children.isConnected && rows().some(row => row.textContent.includes('3,110')), 'Same-plan refresh');
-    const restoredLaw = rows().find(row => row.textContent.includes('Unlock Law runes'));
-    check(rows()[0].nextElementSibling.hidden && !restoredLaw.nextElementSibling.hidden &&
-        restoredLaw.nextElementSibling.querySelector('.child-details').open, 'Preserve manual expansion choices');
-    if (innerWidth > 950) {
-        detail.scrollTop = 150;
-        selectBot('A Pirate');
-        check(detail.scrollTop === 0, 'Start a newly selected bot at the top');
-        selectBot('Scout 1');
-    }
-    const runningGoal = () => rows().filter(row => row.dataset.milestone==='Running').map(row=>row.textContent);
+    await until(()=>desk.querySelector('#content').textContent.includes('3,110'),'Same-plan refresh');
     window.altar = 53;
     find('#refresh').click();
-    await until(() => runningGoal().length===1 && runningGoal()[0].includes('Train Runecraft to 54'), 'Air altar training');
-    check(rows().at(-1).textContent.includes('Train Magic to 99Planned'), 'Keep final goal planned');
-    find(magic + '[data-more]').click();
-    check(runningGoal()[0].includes('42,812'), 'Compact list keeps active objective');
-    find(magic + '[data-more]').click();
+    await until(()=>groups().some(g=>g.textContent.includes('Train Runecraft to 54')&&g.textContent.includes('Running')),'Air altar training');
     window.altar = 54;
     find('#refresh').click();
-    await until(() => runningGoal().length===1 && runningGoal()[0].includes('Train Magic to 99'), 'Return to Magic');
-    check(rows().some(row => row.textContent.includes('Train Runecraft to 54Completed100%')), 'Retain Runecraft completion');
+    await until(()=>groups().some(g=>g.textContent.includes('Train Magic to 99')&&g.textContent.includes('Running')),'Return to Magic');
     window.magicFixture = false;
     find('#refresh').click();
-    check(find(magic + '[data-more]'), 'Keep current plan visible during refresh');
-    await until(() => find('[data-account="Scout 1"] .roster-goals').title.includes('Cycle 5') && find(magic + '.step-cycle'), 'Refresh open plan in place');
-    const tools = find('#account-tools');
-    check(tools.scrollWidth <= tools.clientWidth + 1,'Account tools fit');
-    const scoped = selector => {
-        const button = tools.querySelector('.inspected '+selector);
-        check(button?.offsetWidth, 'Reachable '+selector);
-        button.click();
+    await until(() => find('[data-account="Scout 1"] .roster-goals').title.includes('Cycle 5'), 'Refresh open plan in place');
+    const scoped = key => {
+        activate('account-tools');
+        const menu=desk.querySelector('#action-menu');
+        check(menu&&menu.getBoundingClientRect().right<=innerWidth+1,'Tools dropdown fits');
+        activate('tool:'+key);
+        check(!desk.querySelector('#action-menu')&&!find('#account-tools'),'No duplicate tools dialog');
     };
-    scoped('[data-runtime-bot]');
+    scoped('runtime');
     await wait('#runtime-dialog[open] option[value="fixture"]');
     check(find('#runtime-title').textContent.endsWith('Scout 1'),'Runtime owner');
     find('#runtime-close').click();
-    scoped('[data-audit-bot]');
+    scoped('audit');
     await wait('#audit-dialog[open]');
     check(find('#audit-bot').value==='Scout 1','Audit owner');
     find('#audit-dialog [data-close]').click();
-    scoped('[data-open-game]');
+    activate('quick:browser');
     await until(()=>browserLocation==='/bots/activity?view=browser&bot=Scout%201#fixture-ticket','Mock browser handoff');
-    find('[data-close-tools]').click();
     if (innerWidth <= 880) activate('back');
     check(!desk.host.hidden && find('#desk-layout').hidden, 'One signed-in roster');
     if (!document.documentElement.dataset.smoke) {

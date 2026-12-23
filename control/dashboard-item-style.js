@@ -104,4 +104,8 @@ td button[data-a^="inspect-stock:"]:hover{text-decoration:underline}
  .tx-meeting{padding:6px 8px}
  .tx-meeting small{flex-basis:125px}
 }
+
+#app[hidden],#modal[hidden]{display:none!important}#modal{width:100%;max-width:740px;margin:auto;background:var(--paper);color:inherit}#modal .head{position:sticky;top:0;background:var(--paper);z-index:1}#modal .pad{padding:20px}#modal .head h2{overflow-wrap:anywhere}#app{padding-bottom:20px}.tray{position:sticky;bottom:0;left:auto;right:auto;border-radius:10px}.traybody{padding-inline:10px}.toast{bottom:15px}
+
+.tx-stock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(85px,1fr));gap:5px;max-height:210px;overflow:auto}.tx-stock-cell{display:flex;flex-direction:column;font-size:11px;padding:5px;gap:3px;min-width:0;overflow-wrap:anywhere}.tx-stock-cell span{max-width:100%}
 `;

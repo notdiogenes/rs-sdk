@@ -342,6 +342,15 @@ footer.selected{flex-wrap:wrap;position:sticky;bottom:0;z-index:1;gap:4px}
 @media(max-height:500px) and (min-width:540px){
  .quick button{min-height:30px;flex:auto;padding-block:4px}
 }
+
+.action-menu{position:fixed;z-index:50;display:grid;min-width:205px;max-width:calc(100vw - 10px);max-height:90vh;overflow:auto;padding:6px;border:1px solid #56645d;background:#1b2425;box-shadow:0 12px 35px #0009;border-radius:9px;gap:3px}
+.action-menu button{justify-content:flex-start;text-align:left;padding:9px 11px}.action-menu small{padding:7px;color:var(--muted)}
+.item-actions{display:grid;gap:7px;padding:9px 0;border-top:1px solid var(--line);font-size:12px}
+.item-quantities,.item-buttons{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.item-actions button{padding:5px 8px;font-size:12px}.item-actions input[type=number]{width:70px;padding:5px;color:var(--text);background:#111919;border:1px solid var(--line);border-radius:5px}.item-actions label{display:flex;gap:5px;align-items:center}.item-quantities button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+
+@media(min-width:881px){#inspector{height:calc(100dvh - var(--roster-chrome,67px) - 2 * var(--inset));max-height:calc(100dvh - var(--roster-chrome,67px) - 2 * var(--inset))}}
+
+.goal-edit{display:flex;justify-content:flex-end;padding:4px 10px 8px}.goal-edit button{font-size:11px;padding:4px 7px}
 `;
 export const markup = `<header><div class="wrap top"><div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40" width="36" height="36"><circle cx="20" cy="20" r="14.5" fill="none" stroke="#ba985b" stroke-width="1.6"/><path d="M20 0L24 16 39 20 24 24 20 40 16 24 1 20 16 16Z" fill="#f3d38c"/><path d="M20 0V20L24 16M39 20H20L24 24M20 40V20L16 24M1 20H20L16 16" fill="#aa7843"/><circle cx="20" cy="20" r="3.5" fill="#172221" stroke="#fada94"/></svg>Fleet Desk</div>
 <nav aria-label="Views" id="nav"></nav><div class="spacer"></div>

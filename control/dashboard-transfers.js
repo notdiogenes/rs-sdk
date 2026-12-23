@@ -1,4 +1,3 @@
-const modes = ['Direct trade', 'Distribute', 'Collect', 'Restock'];
 const limit = 2147483646;
 const amount = (value, min = 0) => Number.isSafeInteger(value) && value >= min && value <= limit;
 const qty = (f, k, source = 'bank') => f[source][k] || 0;
@@ -206,7 +205,7 @@ export function transferView(
             .join('') +
         '</div>';
     const from = fleet[d.owner],
-        to = fleet[d.partner];
+        to = fleet[d.partner] || {name:'',pack:{},bank:{},worn:{},manual:false};
     const rows = allocations(d, fleet),
         total = rows.reduce((s, r) => s + r.n, 0);
     const collectingHere = d.delivery && d.mode === 2;
@@ -232,16 +231,11 @@ export function transferView(
     const options = [...new Set(fleet.flatMap((f) => f.bankOrder))].sort((a, b) => N(a).localeCompare(N(b)));
     if (d.key != null && !options.includes(d.key)) options.unshift(d.key);
     const item =
-        '<div class="flex">' +
-        (d.key != null ? img(d.key, 36) : '') +
-        '<label class="grow"><small>Item</small>' +
-        select(
-            'tx-key',
-            options.map((k) => [k, N(k) + ' · ' + k]),
-            d.key,
-            'Bank item',
-        ) +
-        '</label></div>';
+        '<label>Find banked item<input type="search" id="tx-item-filter" aria-label="Find banked item" value="'+esc(d.itemFilter||'')+'"></label>'+
+        '<div class="tx-stock-grid">'+options.filter(k=>N(k).toLowerCase().includes((d.itemFilter||'').toLowerCase())||String(k)===d.itemFilter).map(k=>
+            btn('key:'+k,img(k,28)+'<span>'+N(k)+'</span><small>'+fmt(fleet.reduce((n,f)=>n+qty(f,k),0))+'</small>',
+                'tx-stock-cell '+(d.key===k?'active':''),false,'aria-pressed="'+(d.key===k)+'" title="'+N(k)+'"')).join('')+'</div>'+
+        '<p>Selected: '+(d.key==null?'None':N(d.key))+'</p>';
     function direct() {
         const keys = Object.keys(from[d.source])
             .map(Number)
@@ -283,6 +277,7 @@ export function transferView(
                     '<div class="tx-choice">' +
                     [
                         [1, '1'],
+                        [5, '5'],
                         [10, '10'],
                         [50, '50'],
                         [Math.floor(have / 2), 'Half'],
@@ -342,7 +337,7 @@ export function transferView(
                 esc(to.name) + ' · ' + (to.live ? (28 - used(to)) + ' free slots' : 'Backpack unknown') +
                 ' · ' + (to.known ? stamp(to) : 'Bank unknown')) + ' ' +
                 (destination === 'bank' ? 'Deposit each delivery after trading.' : 'Keep the delivery in the backpack.') +
-                '</small></div></section></div>';
+                '</small>'+btn('advanced','Manual recipient…','tiny',!d.cart.length)+'</div></section></div>';
     }
 
     function groupView() {
@@ -459,23 +454,9 @@ export function transferView(
             (collectingHere ? ' Review to run now or wait for safe checkpoints.' : '')
         : 'Only the supplier travels. Recipients keep deliveries in their backpacks.';
     return (
-        '<div class="tx stack"><div class="heading spread wrap"><h1>Transfers</h1>' +
+        '<div class="tx stack"><div class="heading spread wrap"><h1>'+ (d.mode===2?'Collect to ':'Trade from ')+esc(from.name)+'</h1>' +
         (dirty(d) ? '<small class="gold">' + (persisted ? '✓ Draft saved on this device' : 'Draft kept for this session') +
             '</small>' + btn('discard','Discard draft','tiny') : '') +
-        '<div class="flex gap">' + B('page:stock', I('inventory') + ' Check fleet stock', 'tiny') +
-        (d.delivery ? '' : btn('advanced', 'Advanced trade', 'tiny')) + '</div>' +
-        '</div><div class="tabs">' +
-        modes
-            .map((label, i) =>
-                btn(
-                    'mode:' + i,
-                    I(['swap', 'users', 'bank', 'grid'][i]) + label + ((dirty(drafts[i]) || (!i && saved.some(([,row]) => dirty(row)))) ? ' •' : ''),
-                    i === d.mode ? 'active' : '',
-                    false,
-                    'aria-pressed="' + (i === d.mode) + '"',
-                ),
-            )
-            .join('') +
         '</div><div class="tx-meeting flex gap wrap">' +
         btn('delivery', '<span aria-hidden="true"></span>Deliver to recipient', 'tx-switch', false,
             'role="switch" aria-checked="' + !!d.delivery + '"') +
@@ -495,15 +476,13 @@ export function transferView(
                 ' handoff' +
                 (count === 1 ? '' : 's')) +
         '</b><small>Bank balances are snapshots. Review covers only this transfer.</small></div>' +
-        (staged ? B('review', 'Tray (' + staged + ')', issue ? 'main' : 'soft') : B('add', '+ Action', 'soft')) +
-        (!issue || !staged
-            ? btn(
+
+        btn(
                   'review',
                   'Review ' + (d.delivery ? 'delivery' : ['trade', 'distribution', 'collection', 'restock'][d.mode]) + ' →',
                   'main',
                   !!issue,
-              )
-            : '') +
+              ) +
         '</div></div></div>'
     );
 }

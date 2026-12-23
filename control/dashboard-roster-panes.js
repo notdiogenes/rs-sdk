@@ -69,7 +69,7 @@ export function readout(a){
  const pic=row?thing(row[0]):t===3?sprite('worn',slots[i][3],4,3):ui('bag',24);
  return `<div class="picked">${pic}<div><strong>${row?esc(row[1]):t===3?label:'Empty slot'}</strong><small>${row||t!==3?label:'Gear'}${t!==3&&row&&a.ready[t===1?2:1]?' · '+fmt(stock)+(t===1?' in bank':' carried'):''}</small></div><b>${badge}</b></div>`
 }
-export function panel(a){
+export function panel(a,actions=''){
  const t=a.tab;
  if(!a.ready[t])return '<div class="empty">'+(a.loading?'Reading…':'No current reading.')+'</div>';
  const title=['','Backpack','Bank','Worn equipment','Skills'][t];
@@ -77,7 +77,7 @@ export function panel(a){
  const toolbar=t===2?`<div class="banktools"><label class="search">${ui('search')}<input type="search" id="find" value="${esc(a.find)}" placeholder="Search bank" aria-label="Search bank"></label>${btn('sortbank',ui('sort',14)+(a.byName?'A–Z':'Slot order'),'layout',pressed(a.byName))}</div>`:'';
  return `<div class="cap"><h3>${title}</h3><small>${hint}</small></div>${toolbar}
  <div class="gamepane p${t}"><div id="items">${[null,backpack,bankCells,gear,skillGrid][t](a)}</div>
- <div id="readout" aria-live="polite">${readout(a)}</div>${t===3?'<details class="bonuses"><summary>Equipment bonuses</summary><div id="statsbonus">'+bonuses(a)+'</div></details>':''}</div>`;
+ <div id="readout" aria-live="polite">${readout(a)}${actions}</div>${t===3?'<details class="bonuses"><summary>Equipment bonuses</summary><div id="statsbonus">'+bonuses(a)+'</div></details>':''}</div>`;
 }
 export function bonuses(a){
  if(a.wear.some(it=>it&&!bonusData[it[0]]))return '<small>Bonuses unavailable for one or more equipped items.</small>';

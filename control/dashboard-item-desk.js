@@ -54,15 +54,36 @@ function readList(key) {
     }
 }
 
-export function createItemDesk({ host, roster, request, readings, submit, accept, busy, compose, inspect, label: describeStep, activity, timeline, countChanged, selection = () => [], draftCount = () => {}, navigate }) {
+export function createItemDesk({ host, roster, request, readings, submit, accept, busy, compose, inspect, label: describeStep, activity, timeline, countChanged, readingsChanged=()=>{}, selection = () => [], draftCount = () => {}, navigate }) {
     const root = host.firstElementChild.attachShadow({ mode: 'open' });
     root.innerHTML =
         '<style>' +
         itemStyle +
-        '</style><div id="app"></div><dialog id="modal" aria-labelledby="item-question"></dialog><div id="toast" class="toast" role="status"></div>';
+        '</style><div id="app"></div><section id="modal" hidden aria-labelledby="item-question"></section><div id="toast" class="toast" role="status"></div>';
     const $ = (s) => root.querySelector(s),
         app = $('#app'),
         modal = $('#modal');
+    let focusedView, batchContext, origin;
+    Object.defineProperty(modal,'open',{get:()=>!modal.hidden});
+    modal.showModal=()=>{
+        modal.hidden=false;
+        app.hidden=true;
+        host.classList.add('item-review');
+        modal.querySelector('button')?.focus({preventScroll:true});
+    };
+    modal.close=()=>{
+        if(modal.hidden)return;
+        modal.hidden=true;
+        host.classList.remove('item-review');
+        app.hidden=false;
+    };
+    function closeReview(){
+        modal.close();
+        const wasReview=standalone;standalone=undefined;
+        if(focusedView==='banking'&&wasReview&&batchContext)return bankSelection(batchContext);
+        if(['action','tray','banking'].includes(focusedView))host.close();
+        else {host.setAttribute('aria-label',app.querySelector('.brand')?.textContent||'Fleet Desk');app.querySelector('button')?.focus({preventScroll:true});}
+    }
     let items = {},
         ids = [],
         names = [],
@@ -202,6 +223,13 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
     }
     async function load(name, view = 'pack', refresh = false, context = {}) {
         if (sending) return;
+        if(!refresh){
+            modal.close();
+            standalone=undefined;
+            focusedView=view;
+            const active=document.activeElement?.shadowRoot?.activeElement;
+            if(active?.dataset.act)origin={root:active.getRootNode(),act:active.dataset.act};
+        }
         const v = ++version;
         const next = roster();
         if (!next.length) return;
@@ -233,16 +261,21 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             names = next.map((r) => r.name);
         }
         void loadArt();
-        if (!refresh) host.classList.toggle('bank-overlay', view === 'banking');
+        if (!refresh) {host.classList.remove('bank-overlay');host.classList.toggle('item-compact',['action','banking','tray'].includes(view));}
         if (!host.open) host.showModal();
-        const force = refresh || view === 'banking';
+        const force = refresh || ['action','banking'].includes(view);
         const cached = !force && readings?.peekItems(names);
         if (!refresh && !cached) app.innerHTML = '<header>Loading items… ' + B('exit', 'Close') + '</header>';
         else if (refresh) notify('Refreshing fleet…');
         let result;
         try {
-            result = cached || await readings.readItems(names,force);
+            if(force&&view==='action'&&readings.peekItems(names)){
+                await readings.readItems([name],true);
+                result=readings.peekItems(names)||await readings.readItems(names);
+            }else result = cached || await readings.readItems(names,force);
+            readingsChanged();
         } catch {
+            readingsChanged();
             if (v !== version || !host.open) return;
             if (refresh) notify('Refresh unavailable. Showing last reading.');
             else app.innerHTML = '<header>Items unavailable. ' + B('exit','Close') + '</header>';
@@ -285,23 +318,30 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                 openStock();
                 if (context.item != null) { stockText = ''; chooseStock(context.item); }
             }
-            if (view === 'trade') openTransfers(context.fromCard ? {owner:bot,mode:0} :
+            if (view === 'trade') openTransfers(context.fromCard ? {...context,owner:bot,mode:context.mode??0} :
                 context.sender ? {...context, owner:names.indexOf(context.sender)} : context);
+            if (view === 'collect') openTransfers({...context,owner:bot,mode:2,fromCard:true});
             if (view === 'deliver') openTransfers({delivery:bot});
         } else {
             if (page === 'items' && !amt(fleet[bot], id, src)) id = null;
             if (page === 'stock' && !fleet.some((f) => f.bank[id] || f.pack[id] || f.worn[id])) ensureStock();
             notify('Snapshots refreshed');
         }
-        app.hidden = host.classList.contains('bank-overlay');
-        render(refresh);
-        if (!refresh) host.scrollTo(0, 0);
-        if (view === 'tray') q.length ? review() : addMenu();
-        if (view === 'banking' && !refresh) bankSelection(context);
+        app.hidden = modal.open;
+        if(view==='action'&&!refresh){
+            render();
+            rosterAction(context);
+        }else{
+            render(refresh);
+            if (!refresh) host.scrollTo(0, 0);
+            if (view === 'tray') review();
+            if (view === 'banking' && !refresh) bankSelection(context);
+        }
         if (cached && !modal.open) {
             const opened = v;
             void readings.readItems(names).then(fresh => {
                 if (opened !== version || !host.open || sending || modal.open || fresh.at === cached.at) return;
+                readingsChanged();
                 caps = fresh.metadata;
                 fleet = fresh.rows.map(([p,w,b],i) => snapshot(accounts[i],p,w,b?.bank,fleet[i]));
                 ids = Object.keys(items).map(Number).sort((a,b) => N(a).localeCompare(N(b)));
@@ -319,27 +359,10 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         ensureStock();
     }
     function top() {
-        return (
-            '<header><div class="brand">' +
-            fleetActionIcon('inventory') +
-            ' Items</div><nav>' +
-            [
-                ['fleet','Fleet'],
-                ['stock', I('inventory') + ' Fleet stock'],
-                ['transfers', I('trade') + ' Transfers' + (draftTotal(workspaceState) ? ' (' + draftTotal(workspaceState) + ')' : '')],
-                ['map', I('travel') + ' Fleet map'],
-                ['items', 'Backpack & bank'],
-            ]
-                .map(([k, t]) => B('page:' + k, t, k === page ? 'active' : ''))
-                .join('') +
-            '</nav><div class="grow"></div><small class="wide">Read at ' +
-            lastRead +
-            '</small>' +
-            B('timeline', 'Activity', 'plain') +
-            B('refresh', I('reset') + ' Refresh', 'plain') +
-            B('exit', 'Close') +
-            '</header>'
-        );
+        const title=page==='stock'?'Supplies':page==='transfers'?(tx?.mode===2?'Collect':'Trade'):page==='log'?'Command receipts':focusedView==='tray'?'Command tray':'Item actions';
+        if(!modal.open)host.setAttribute('aria-label',title);
+        return '<header><div class="brand">'+esc(title)+'</div><div class="grow"></div><small class="wide">Read at '+lastRead+'</small>'+
+            B('refresh', I('reset')+' Refresh','plain')+B('exit','Close')+'</header>';
     }
     function heading() {
         const f = fleet[bot];
@@ -473,9 +496,11 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             '</div><div class="pad stack">' +
             body +
             '</div>';
+        host.setAttribute('aria-label',modal.querySelector('h2').textContent);
         paintArt(modal);
         if (!modal.open) modal.showModal();
-        modal.scrollTop = 0;
+        else modal.querySelector('button')?.focus({preventScroll:true});
+        host.scrollTo(0,0);
     }
     function cell(k, n, s, caption = '', index) {
         if (s !== 'bank' && bagTerm && (k == null || !matches(k, bagTerm))) return '<div class="slot blank"></div>';
@@ -599,6 +624,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         await load(null, null, true);
         if (!host.open || v + 1 !== version) return;
         if (message) return dialog('Check inventory', '<p>' + esc(message) + '</p>');
+        if(focusedView==='action')return dialog('Inventory updated','<p>'+esc((payload.action==='eat'?'Ate ':'Dropped '+fmt(payload.count)+' × ')+items[payload.id].name)+'</p>');
         notify((payload.action === 'eat' ? 'Ate ' : 'Dropped ' + fmt(payload.count) + ' × ') + items[payload.id].name);
     }
     function matches(k, text) {
@@ -834,7 +860,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             '<div class="heading spread wrap"><h1>Fleet stock</h1><p>' +
             group.length +
             ' accounts · Observed totals · — unavailable</p>' + (comparing ? B('everyone','Show all') : '') +
-            B('page:transfers', I('trade') + ' Open Transfers') + '</div>';
+            '</div>';
         if (!valid)
             return (
                 title +
@@ -869,13 +895,13 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                         '<small>' +
                         (f.known ? stamp(f) : 'Not observed') +
                         '</small></td><td>' +
-                        (f.known ? fmt(n) : '—') + '</td><td>' +
-                        (f.live ? fmt(amt(f, id, 'pack')) : '—') +
+                        (f.known ? n?B('inspect-stock:'+i+':bank',fmt(n),'plain',false,'aria-label="Inspect bank for '+esc(f.name)+'"'):fmt(n) : '—') + '</td><td>' +
+                        (f.live ? amt(f,id,'pack')?B('inspect-stock:'+i+':inventory',fmt(amt(f,id,'pack')),'plain',false,'aria-label="Inspect backpack for '+esc(f.name)+'"'):0 : '—') +
                         '</td><td>' +
-                        (f.equipped ? amt(f, id, 'gear') : '—') +
+                        (f.equipped ? amt(f,id,'gear')?B('inspect-stock:'+i+':equipment',fmt(amt(f,id,'gear')),'plain',false,'aria-label="Inspect gear for '+esc(f.name)+'"'):0 : '—') +
                         '</td><td><div class="stock-actions">' +
-                        B('locate:' + i, 'Manage', 'tiny plain', false, 'aria-label="Manage items for ' + esc(f.name) + '"') +
-                        B('supply:' + i + ':' + source, 'Transfer', 'tiny', !f.managed || !amt(f,id,source)) +
+                        B('inspect-stock:' + i, 'Inspect', 'tiny plain', !counts(f), 'aria-label="Inspect item for ' + esc(f.name) + '"') +
+                        B('supply:' + i + ':' + source, 'Trade', 'tiny', !f.managed || !amt(f,id,source)) +
                         '</div></td></tr>'
                     );
                 })
@@ -916,6 +942,74 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             render(true);
             review(scope);
         });
+    }
+    function rosterAction(context) {
+        const {kind,source,focusItem:k,slot,count,quantity,noted,defer}=context;
+        const f=fleet[bot];
+        const reject=msg=>dialog('Check item', '<p>'+esc(msg)+'</p>');
+        if(!f?.managed && !['eat','drop'].includes(kind))return reject('This account is not managed.');
+        if(kind==='loadouts')return loadouts();
+        if(kind==='deposit-all'){
+            const actions=Object.entries(f.pack).filter(([,n])=>n>0).map(([id,n])=>action('Deposit',+id,n,'pack'));
+            if(!actions.length)return reject('No live backpack items are available.');
+            return review({title:'deposit backpack · '+esc(f.name),actions});
+        }
+        if(source==='pack'&&(f.entries[slot]?.id!==k||f.entries[slot]?.count!==count))return reject('That backpack slot changed. Select the item again.');
+        if(source==='gear'&&(amt(f,k,source)!==count||!f.equipped))return reject('Equipment changed. Select the item again.');
+        if(source==='bank'&&(!f.known||!amt(f,k,source)))return reject('Bank stock changed. Select the item again.');
+        src=source;id=k;selectedSlot=slot;qty=quantity;
+        if(kind==='eat'||kind==='drop'){
+            const entry=f.entries[slot];
+            if(!f.controls||!(kind==='eat'?entry?.canEat:entry?.canDrop))return reject('This immediate action is no longer available.');
+            // Let the explicit action use the exact slot, never a fallback matching item.
+            return confirmImmediate(kind);
+        }
+        if(kind==='trade'){
+            focusedView='trade';
+            host.classList.remove('item-compact');
+            openTransfers({owner:bot,mode:0,item:k,source,quantity});render();return;
+        }
+        let n=quantity;
+        if(kind==='Equip'){
+            n=stack(k)?(source==='pack'?amt(f,k,source):quantity):1;
+        }
+        if(source==='gear')n=count;
+        let a=action(kind,k,n,source);
+        if((kind==='Deposit'||kind==='Withdraw')&&source!=='gear'&&(defer||noted&&kind==='Withdraw')){
+            a=custom({action:kind.toLowerCase(),items:[{item:String(k),label:items[k]?.name,quantity:n,noted:kind==='Withdraw'&&!!noted}],...(defer&&{queueAtBank:true})},bot);
+        }
+        return review({title:esc(kind==='Equip'&&source==='bank'?'withdraw & equip':kind.toLowerCase())+' · '+esc(f.name),actions:[a]});
+    }
+    function editCustom(row,index,scope){
+        const step=structuredClone(row.step);
+        if(step.action==='travel'){
+            const name=names[row.b],actions=scope?.actions??q;
+            host.close();
+            compose(name,{...step,revising:true,reviewOnly:!!scope},command=>{
+                if(actions[index]!==row||names[row.b]!==name)throw Error('The tray changed. Reopen the action.');
+                actions[index]=custom(command,row.b);
+                queueMicrotask(()=>{void load(name,'tray').then(loaded=>{if(loaded&&scope)review(scope)})});
+            });
+            return;
+        }
+        if(!step.items?.length)return dialog('Edit action','<p>'+describe(row)+'</p>'+B('remaining','Back to review'));
+        const banking=['deposit','withdraw'].includes(step.action);
+        dialog('Edit action · '+esc(names[row.b]),step.items.map((it,i)=>
+            '<div class="line flex">'+img(Number(it.item),24)+'<label class="grow">'+esc(it.label||items[Number(it.item)]?.name||it.item)+
+            '<input type="number" aria-label="Quantity for '+esc(it.label||it.item)+'" id="custom-qty-'+i+'" value="'+it.quantity+'" min="1" max="2147483646" step="1" required></label>'+
+            (banking&&caps.catalog?.notes?.[Number(it.item)]?'<label><input type="checkbox" id="custom-note-'+i+'" '+(it.noted?'checked':'')+'> Notes</label>':'')+'</div>').join('')+
+            (banking&&caps.canQueueAtBank?'<label><input type="checkbox" id="custom-defer" '+(step.queueAtBank?'checked':'')+'> Wait for bank</label>':'')+
+            '<div class="flex">'+B('remaining','Back to review')+'<button class="main" id="custom-save">Update</button></div>');
+        $('#custom-save').onclick=()=>{
+            for(const [i,it] of step.items.entries()){
+                const input=$('#custom-qty-'+i);if(!input.reportValidity())return;
+                it.quantity=input.valueAsNumber;
+                if($('#custom-note-'+i))it.noted=$('#custom-note-'+i).checked;
+            }
+            if($('#custom-defer'))step.queueAtBank=$('#custom-defer').checked;
+            (scope?.actions??q)[index]=custom(step,row.b);
+            render(true);review(scope);
+        };
     }
     function action(kind, k = id, n = qty, source = src) {
         return { kind, k, n, source, b: bot };
@@ -1161,7 +1255,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             blocked = true;
         }
         dialog(
-            scope ? 'Review ' + scope.title : 'Review tray',
+            scope ? 'Review ' + scope.title : 'Command tray',
             actions.length
                 ? transferSummary(actions) + (scope && q.length ? '<p>' + q.length + ' staged in tray · excluded from this review</p>' : '') + '<small>Estimated changes in order for each sender. Bots pause their work for commands. Completed actions stay applied if a later step fails.</small><p class="warn">' +
                       issue +
@@ -1199,7 +1293,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                       (immediate ? B('run-now', 'Run now · ' + actions.length + (actions.length === 1 ? ' worker' : ' workers'), 'main', blocked) : '') +
                       B('run', immediate ? 'Wait for safe checkpoints' : 'Send · ' + actions.length + ' action' + (actions.length === 1 ? '' : 's'), immediate ? 'soft' : 'main', blocked) + '</div>' +
                       '</div>'
-                : '<p>Choose a bot in Items, then stage supplies, gear, a trade or a trip.</p>' + B('close', 'Choose items', 'main'),
+                : '<p>Your tray is empty. Select an item or action on the roster to add it here.</p>' + B('close', 'Return to roster', 'main'),
         );
     }
     async function complete(immediate = false) {
@@ -1257,6 +1351,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         accountLog = -1;
         render();
         host.scrollTo(0, 0);
+        void readings.readItems(names,true).then(readingsChanged).catch(readingsChanged);
     }
     function logPage() {
         const shown = history.filter((a) => accountLog === -1 || a.b === accountLog || a.to?.includes(accountLog));
@@ -1432,6 +1527,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             return;
         }
         let key = context.mode ?? (owner == null ? workspaceState.last ?? 0 : 0);
+        if([1,3].includes(Number(key)))key=0;
         if (delivery != null) {
             // A shortcut may have been edited to point to another recipient.
             const prefix = 'deliver-' + delivery;
@@ -1471,6 +1567,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         }
         if (item != null) Object.assign(tx, {cart:[[item, quantity ?? 1]], source, search:'', key:item});
         if (group) tx.selected = group.selected;
+        if(tx.mode===2&&tx===saved&&context.owner!=null&&!group&&tx.owner!==context.owner)tx.selected=[];
         workspaceState.last = key;
         workspaceState.drafts[key] = tx;
     }
@@ -1561,10 +1658,10 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         }
     }
     function transferPage() {
-        if (tx.owner == null || (!tx.mode && (tx.partner == null || tx.owner === tx.partner)))
+        if (tx.owner == null)
             return (
                 '<div class="heading"><h1>Transfers</h1><p>Select two managed bots for fleet transfers.</p></div>' +
-                (tx.owner != null ? B('tx:advanced', 'Advanced trade') : '')
+                (tx.owner != null ? '' : '')
             );
         const p = planTransfers();
         return transferView(tx, p.fleet, {
@@ -1591,7 +1688,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                 '<button id="discard-offer" class="danger">Discard draft</button>');
             $('#discard-offer').onclick = () => {
                 modal.close();
-                const context = {mode:tx.mode};
+                const context = {mode:tx.mode,owner:tx.owner};
                 delete workspaceState.drafts[workspaceState.last];
                 openTransfers(context);
                 render();
@@ -1603,19 +1700,24 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             const selected = selection();
             const group = groupParticipants(fleet, selected);
             if (!group) return dialog('Selection unavailable', '<p>Choose managed accounts in the roster.</p>');
-            if (selected.includes(names[tx.owner])) tx.owner = group.owner;
+            if (tx.mode!==2&&selected.includes(names[tx.owner])) tx.owner = group.owner;
             tx.selected = fleet.flatMap((f,i) => i !== tx.owner && selected.includes(f.name) ? [i] : []);
             tx.edited = true;
             return render(true);
         }
-        if (key === 'advanced' && tx.delivery) return;
-        if (key === 'advanced') return editStep({ action: 'trade', items: tx.cart.length ? tx.cart.map(([k,quantity]) =>
-            ({ item:String(k), label:items[k]?.name, quantity, noted:false })) : [{ item: '' }] }, tx.owner);
+        if(key==='advanced'){
+            const offer=tx,name=names[tx.owner],draft={action:'trade',manualRecipient:true,items:tx.cart.map(([k,quantity])=>({item:String(k),label:items[k]?.name,quantity,noted:false}))};
+            if(!draft.items.length)return;
+            host.close();
+            compose(name,draft,command=>{queueMicrotask(()=>{void addStep(name,command).then(added=>{if(added){finishDraft(offer);remember();}})})});
+            return;
+        }
         if (key === 'review') {
             const p = planTransfers();
             if (p.issue) return render(true);
-            return review({title:'transfer', actions:p.actions, draft:tx});
+            return review({title:tx.mode===2?'collection':'trade', actions:p.actions, draft:tx});
         }
+        if (key === 'mode' && ![0,2].includes(i)) return;
         if (key === 'mode') {
             const previous = tx;
             const mode = i || workspaceState.direct || 0;
@@ -1641,6 +1743,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             tx.search = '';
         }
         if (key === 'destination') tx.destination = x;
+        if(key==='key'){tx.key=i;tx.goals={};tx.reserve=i===995?20000:1;tx.edited=true;}
         if (key === 'pick') {
             const row = tx.cart.find(([k]) => k === i);
             if (row) row[1] = (row[1] || 0) + 1;
@@ -1695,9 +1798,9 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             top() +
             '<main>' +
             (!caps.canUseItemCommands ? '<p class="warn">Update the bot runtime for gear and backpack actions.</p>' : '') +
-            (page === 'items' ? workspace() : page === 'stock' ? stockPage() : page === 'transfers' ? transferPage() : logPage()) +
+            (page === 'items' ? '<div class="empty">Choose items in the roster to issue commands.</div>' : page === 'stock' ? stockPage() : page === 'transfers' ? transferPage() : logPage()) +
             '</main>' +
-            (page === 'transfers' && tx.partner != null ? '' : tray());
+            '';
         if (field?.type !== 'number' || root.activeElement !== field || !refreshAround(field, html))
             app.innerHTML = html;
         paintArt(app);
@@ -1717,29 +1820,38 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         id = k;
     }
     // Check each account independently of any saved tray.
-    function bankSelection({selection, source = 'pack', query = ''}) {
+    function bankSelection({selection, source = 'pack', query = '', item:chosen, quantity=1}) {
+        batchContext={selection,source,query,item:chosen,quantity};
         const group = names.map((name,i) => selection.includes(name) ? i : -1).filter(i => i >= 0);
         dialog('Bank · ' + group.length + (group.length === 1 ? ' account' : ' accounts'),
             '<label>Action<select id="batch-direction"><option value="pack">Deposit from backpack</option>' +
             '<option value="bank">Withdraw from bank</option></select></label>' +
             '<label>Search<input type="search" id="batch-search"></label><label>Item<select id="batch-item"></select></label>' +
-            '<label>Quantity per bot<input id="batch-count" type="number" min="1" max="2147483646" value="1"></label>' +
+            '<div id="batch-grid" class="tx-stock-grid"></div>'+
+            '<label>Quantity per bot<input id="batch-count" type="number" min="1" max="2147483646" value="1"></label>'+
+            '<div id="batch-amounts" class="flex wrap gap"></div>'+
             '<div id="batch-checks" aria-live="polite"></div><button id="batch-stage" class="main">Review</button>');
         const direction = $('#batch-direction'), filter = $('#batch-search'), choice = $('#batch-item');
         const count = $('#batch-count'), submit = $('#batch-stage');
         direction.value = source;
-        filter.value = query;
+        filter.value = query;count.value=String(quantity);
+        let all=quantity==='all';if(all)count.value='1';
         function check() {
-            const k = Number(choice.value), n = count.valueAsNumber;
+            const k = Number(choice.value);
             const checks = $('#batch-checks');
             const actions = [];
+            const selectedGrid=$('#batch-grid');selectedGrid.querySelectorAll('button').forEach(b=>{
+                b.classList.toggle('active',Number(b.dataset.key)===k);
+                b.setAttribute('aria-pressed',String(Number(b.dataset.key)===k));
+            });
             checks.replaceChildren();
             for (const i of group) {
                 const available = amt(fleet[i],k,direction.value);
+                const n=all?available:count.valueAsNumber;
                 const a = { ...action(direction.value === 'pack' ? 'Deposit' : 'Withdraw', k, n, direction.value), b:i };
                 let problem = !choice.value ? 'Choose an item' : !fleet[i].live ? 'Missing backpack reading' :
                     direction.value === 'bank' && !fleet[i].known ? 'Missing bank reading' :
-                    n > available ? 'Insufficient stock' : '';
+                    !Number.isSafeInteger(n)||n<1?'No valid quantity':n > available ? 'Insufficient stock' : '';
                 if (!problem) {
                     const result = simulate([a]);
                     if (result.blocked) problem = result.rows.at(-1).text;
@@ -1749,19 +1861,31 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                 checks.append(line);
                 if (!problem) actions.push(a);
             }
+            const max=Math.max(0,...group.map(i=>amt(fleet[i],k,direction.value)));
+            const presets=[1,5,10,50].filter(n=>n<=max).concat(max?['all']:[]);
+            $('#batch-amounts').replaceChildren(...presets.map(n=>{
+                const b=document.createElement('button');b.textContent=n==='all'?'All per bot':String(n);
+                b.setAttribute('aria-pressed',String(n==='all'?all:!all&&n===count.valueAsNumber));
+                b.onclick=()=>{all=n==='all';count.disabled=all;if(!all)count.value=String(n);check();};return b;
+            }));
+            count.disabled=all;
             submit.disabled = !actions.length;
             submit.textContent = 'Review ' + actions.length + ' of ' + group.length + ' accounts';
-            submit.onclick = () => review({title:'banking', actions});
+            submit.onclick = () => {batchContext={selection,source:direction.value,query:filter.value,item:k,quantity:all?'all':count.valueAsNumber};review({title:'banking', actions})};
         }
         function options() {
             const matching = ids.filter(k => matches(k,filter.value) && group.some(i => amt(fleet[i],k,direction.value)));
             choice.replaceChildren(...matching.map(k => new Option(items[k].name, String(k))));
+            const grid=$('#batch-grid');
+            grid.innerHTML=matching.map(k=>'<button class="tx-stock-cell" data-key="'+k+'">'+img(k,28)+'<span>'+N(k)+'</span><small>'+fmt(group.reduce((n,i)=>n+amt(fleet[i],k,direction.value),0))+'</small></button>').join('');
+            paintArt(grid);
+            for(const b of grid.querySelectorAll('button'))b.onclick=()=>{choice.value=b.dataset.key;check()};
             if (!matching.length) choice.add(new Option('No matching items', ''));
             check();
         }
         direction.onchange = filter.oninput = options;
-        count.oninput = choice.onchange = check;
-        options();
+        count.oninput = ()=>{all=false;check()};choice.onchange=check;
+        options();if(chosen!=null){choice.value=String(chosen);check();}
     }
 
     function bulk(except = false) {
@@ -1823,21 +1947,18 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             j = +y;
         if (sending) return;
         if (a === 'tx') return transferAction(v.split(':').slice(1));
-        if (a === 'close') return modal.close();
+        if (a === 'close') return closeReview();
 
         if (a === 'pick' && x === 'pack') selectedSlot = Number(e.target.closest('[data-a]').dataset.slot);
         if (a === 'now') return confirmImmediate(x);
         if (a === 'execute') return runImmediate();
         if (a === 'add') return addMenu();
         if (a === 'bank-options') {
-            const row = q[i];
-            return editStep({ action: row.kind.toLowerCase(), items: [
-                { item: String(row.k), label: items[row.k].name, quantity: row.n, noted: false },
-            ] }, row.b, i);
+            const row=q[i];return editCustom(custom({action:row.kind.toLowerCase(),items:[{item:String(row.k),label:items[row.k].name,quantity:row.n,noted:false}]},row.b),i);
         }
         if (a === 'revise') {
             const row = (standalone?.actions ?? q)[i];
-            return editStep(row.step, row.b, i, standalone);
+            return editCustom(row,i,standalone);
         }
         if (a === 'supply' || (x === 'trade' && (a === 'options' || a === 'compose'))) {
             const owner = a === 'supply' ? i : modal.open && $('#sender') ? +$('#sender').value : bot;
@@ -1856,11 +1977,11 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             return timeline();
         }
         if (a === 'history') {
-            modal.close();
+            host.close();
             return activity(accountLog === -1 ? names[bot] : names[accountLog]);
         }
-        if (a === 'past') return activity(names[i]);
-        if (a === 'inspect-order') return inspect(names[i]);
+        if (a === 'past') {host.close();return activity(names[i]);}
+        if (a === 'inspect-order') {host.close();return inspect(names[i]);}
         if (a === 'refresh') return load(null, null, true);
         if (a === 'visit') return stage([action('Visit bank', null, 1)]);
         if (a === 'page') {
@@ -1879,9 +2000,9 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         }
         if (a === 'inspect-stock') {
             const f = fleet[i];
-            const view = f.bank[id] ? 'bank' : f.pack[id] ? 'inventory' : f.worn[id] ? 'equipment' : 'bank';
+            const view = y || (f.bank[id] ? 'bank' : f.pack[id] ? 'inventory' : f.worn[id] ? 'equipment' : 'bank');
             host.close();
-            return navigate('inspect', f.name, view, items[id]?.name || String(id));
+            return navigate('inspect', f.name, view, id);
         }
         if (a === 'bot' || a === 'locate') {
             host.scrollTo(0, 0);
@@ -1961,7 +2082,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         }
         if (a === 'loadouts') return loadouts();
         if (a === 'preset') return compare(i);
-        if (a === 'applypreset') return stage(pending);
+        if (a === 'applypreset') {if(focusedView==='action')return review({title:'loadout · '+esc(names[bot]),actions:pending});return stage(pending);}
         if (a === 'delete-layout') {
             layouts.splice(i, 1);
             persist('layouts', layouts.slice(presets.length));
@@ -1986,7 +2107,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             notify('Last staged action removed');
         }
         if (a === 'remaining') return review(standalone);
-        if (a === 'clear' && standalone) return modal.close();
+        if (a === 'clear' && standalone) return closeReview();
         if (a === 'stage-review' && standalone) {
             const combined = q.concat(standalone.actions);
             try {
@@ -1997,7 +2118,9 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                 return dialog('Cannot combine actions', '<p>' + esc(error.message) + '</p>' + B('remaining', 'Back to review'));
             }
             finishDraft(standalone.draft);
-            return stage(standalone.actions);
+            stage(standalone.actions);
+            host.close();
+            return;
         }
         if (a === 'review') return review();
         if (a === 'run') return complete();
@@ -2027,7 +2150,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             else if (a === 'remove') q.splice(i, 1);
             else q.splice(i + (a === 'up' ? -1 : 1), 0, q.splice(i, 1)[0]);
             render(true);
-            if (!q.length) return modal.close();
+            if (!q.length) return closeReview();
             return review();
         }
         if (src === 'bank' && page === 'items' && !bankIds(fleet[bot]).includes(id)) id = null;
@@ -2054,8 +2177,9 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         let { id: key, value, selectionStart } = e.target;
         if (key.startsWith('tx-')) {
             const name=key.slice(3), n=e.target.valueAsNumber;
-            if (name !== 'search') tx.edited = true;
+            if (!['search','item-filter'].includes(name)) tx.edited = true;
             if (name==='search') tx.search=value;
+            else if(name==='item-filter')tx.itemFilter=value;
             else if (name.startsWith('qty-')) tx.cart.find(([k])=>k===+name.slice(4))[1]=n;
             else if (name.startsWith('goal-')) tx.goals[+name.slice(5)]=n;
             else if (['amount','target','reserve'].includes(name)) tx[name]=n;
@@ -2196,24 +2320,22 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
 
     host.addEventListener('cancel', (e) => {
         if (sending) e.preventDefault();
-    });
-    modal.addEventListener('close', () => {
-        if (!modal.open) standalone = undefined;
-        // Review and edit can replace the dialog in the same task.
-        if (host.open && host.classList.contains('bank-overlay') && !modal.open) host.close();
-    });
-    modal.addEventListener('cancel', (e) => {
-        if (sending) e.preventDefault();
+        else if(modal.open){e.preventDefault();closeReview();}
     });
     host.addEventListener('close', () => {
         if (host.open) return;
-        host.classList.remove('bank-overlay');
+        host.classList.remove('bank-overlay','item-compact','item-review');
         app.hidden = false;
+        standalone=undefined;
         version++;
         modal.close();
         clearTimeout(timer);
         $('#toast').textContent = '';
         app.replaceChildren();
+        if(origin&&!document.querySelector('dialog[open]')){
+            origin.root.querySelector('[data-act="'+CSS.escape(origin.act)+'"]')?.focus({preventScroll:true});
+        }
+        origin=undefined;
     });
     let activeAccounts = '';
     function sync(records) {
@@ -2251,10 +2373,12 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         countChanged(0);
     }
     async function addStep(name, step) {
-        if (!await load(name)) return;
+        if (!await load(name,'tray')) return;
         if (names[bot] !== name) return notify('Account unavailable. Choose another bot.');
         try {
             stage([custom(step, bot)]);
+            review();
+            return true;
         } catch (error) { notify(error.message); }
     }
     function receipts() {
@@ -2266,5 +2390,10 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             label:a.step ? describeStep(names[a.b], a.step) : a.kind + (a.k != null ? ' · ' + fmt(a.n) + ' × ' + (items[a.k]?.name || a.k) : '')
         }));
     }
-    return { draftBadge, paintItems, receipts, count:()=>q.length, open: (name, view, context) => load(name, view, false, context), sync, clear, addStep };
+    return { draftBadge, paintItems, receipts, count:()=>q.length, open(name,view='tray',context={}){
+        if(['pack','bank','gear'].includes(view)){
+            navigate('inspect',name,{pack:'inventory',bank:'bank',gear:'equipment'}[view],context.focusItem);return;
+        }
+        return load(name,view,false,context);
+    }, sync, clear, addStep };
 }

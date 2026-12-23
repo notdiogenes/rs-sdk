@@ -2,7 +2,7 @@ import { markup, rosterStyle } from './dashboard-roster-style';
 import { installArt } from './dashboard-roster-art';
 import { btn, esc, expanded, fmt, il, meter, portrait, pressed, ui } from './dashboard-roster-ui';
 import { renderPlan, symbol } from './dashboard-roster-plan';
-import { bankCells, bindReadings, bonuses, panel, readout, sprite, thing } from './dashboard-roster-panes';
+import { bankCells, bindReadings, bonuses, panel, readout, sprite } from './dashboard-roster-panes';
 import { createMap } from './dashboard-roster-map';
 
 // The signed-in roster shares the desk's reading cache, editors and review dialogs.
@@ -17,7 +17,7 @@ const disposeArt=installArt(root);
 const $=id=>root.getElementById(id),mobile=matchMedia('(max-width: 880px)');
 const accounts=[],order=[],controller=new AbortController(),signal=controller.signal;
 const avatars=['A Wayfarer','A Vagrant','A Bohemian','A Pirate','A Nomad','A Drifter','A Wanderer','A Vagabond','Lumb90bdaa0'];
-const navs=[['page:0','users','Roster'],['quick:map','pin','Map'],['quick:items','bag','Items'],['quick:trade','transfer','Transfers'],['page:2','bank','Supplies'],['quick:activity','history','Activity']],tabs=[['plan','Plan'],['bag','Backpack'],['bank','Bank'],['gear','Gear'],['skills','Skills']];
+const navs=[['quick:stock','bank','Supplies'],['quick:activity','history','Activity']],tabs=[['plan','Plan'],['bag','Backpack'],['bank','Bank'],['gear','Gear'],['skills','Skills']];
 // Keep the inspector tab for this browser tab, including full document reloads.
 const tabStorage='fleet-roster-tab';
 let inspectorTab=0;
@@ -25,7 +25,7 @@ try{
  const saved=tabs.findIndex(([key])=>key===sessionStorage.getItem(tabStorage));
  if(saved>=0)inspectorTab=saved;
 }catch{}
-const view={id:0,page:0,query:'',filter:0,sort:-1,reverse:false,width:33.33,checked:api.checked,compact:false};
+const view={id:0,query:'',filter:0,sort:-1,reverse:false,width:33.33,checked:api.checked,compact:false};
 const bot=()=>accounts[view.id],paused=a=>esc(a.state);
 function selectInspectorTab(index){
  inspectorTab=bot().tab=index;
@@ -36,21 +36,21 @@ const dot=a=>`<span class="state ${a.paused?'paused':''}"><i></i>${paused(a)}</s
 let trayCount=api.trayCount();
 const trayLabel=()=>trayCount?'Tray ('+trayCount+')':'Tray';
 function nav(){
-$('nav').innerHTML=navs.map(([act,k,t])=>btn(act,ui(k,17)+t,'',act.startsWith('page:')?pressed(act==='page:'+view.page):'')).join('');
-$('actions').innerHTML=btn('quick:tray',trayLabel(),'traylink','title="Command tray"')+btn('controls',ui('filter',15)+'<span>Controls</span>','about','aria-label="Fleet controls"')+btn('settings',ui('layout',17)+'<span>Layout</span>'+ui('down',12),'layout','aria-label="Layout options"');
+$('nav').innerHTML=navs.map(([act,k,t])=>btn(act,ui(k,17)+t)).join('');
+$('actions').innerHTML=btn('quick:tray',trayLabel(),'traylink','title="Command tray"')+btn('controls',ui('filter',15)+'<span>Fleet</span>'+ui('down',12),'about','aria-label="Fleet controls" aria-expanded="false"')+btn('settings',ui('layout',17)+'<span>Layout</span>'+ui('down',12),'layout','aria-label="Layout options"');
 }
 const states=['Idle','Busy','Attention','Offline','Manual','Agent'];
 function tools(){
 const running=accounts.filter(a=>a.state==='Running').length;
-const key=JSON.stringify([view.page,view.filter,view.query,running,accounts.length,accounts.map(a=>a.state)]);
+const key=JSON.stringify([view.filter,view.query,running,accounts.length,accounts.map(a=>a.state)]);
 if($('tools').last===key&&$('search')?.value===view.query)return;
 $('tools').last=key;
-$('tools').innerHTML=`<div class="toolrow"><h1>${view.page===2?'Bank supplies':'Accounts'}</h1>
+$('tools').innerHTML=`<div class="toolrow"><h1>Accounts</h1>
 <div class="filters">${['All','Running','Paused'].map((t,i)=>btn('filter:'+i,t+' <span>'+[accounts.length,running,accounts.filter(a=>a.paused).length][i]+'</span>','',pressed(i===view.filter))).join('')}<select id="other-status" aria-label="More account filters"><option value="0">${view.filter>2?'All':'More'}</option>${states.map((status,i)=>'<option value="'+(i+3)+'" '+(view.filter===i+3?'selected':'')+'>'+status+' ('+accounts.filter(a=>a.state===status).length+')</option>').join('')}</select></div>
-<label class="search">${ui('search',16)}<input id="search" type="search" autocomplete="off" aria-label="Search" placeholder="${view.page===2?'Search items':'Search accounts'}" value="${esc(view.query)}"><kbd>/</kbd></label></div>`;
+<label class="search">${ui('search',16)}<input id="search" type="search" autocomplete="off" aria-label="Search" placeholder="Search accounts" value="${esc(view.query)}"><kbd>/</kbd></label></div>`;
 }
 function filtered(){
-return order.map(i=>accounts[i]).filter(a=>!view.filter||(view.filter===2?a.paused:a.state===(view.filter===1?'Running':states[view.filter-3]))).filter(a=>[a.name,a.loc,a.task,a.action,a.searchText,...(view.page===2?a.bank.flat():[])].join(' ').toLowerCase().includes(view.query.toLowerCase().trim())).sort((a,b)=>{
+return order.map(i=>accounts[i]).filter(a=>!view.filter||(view.filter===2?a.paused:a.state===(view.filter===1?'Running':states[view.filter-3]))).filter(a=>[a.name,a.loc,a.task,a.action,a.searchText].join(' ').toLowerCase().includes(view.query.toLowerCase().trim())).sort((a,b)=>{
 const sort=view.sort;if(sort<0)return 0;
 const v=x=>[x.name,x.task,x.pct,x.loc][sort];return (view.reverse?-1:1)*(sort===2?v(a)-v(b):v(a).localeCompare(v(b)))});
 }
@@ -64,12 +64,10 @@ const roster=all.map(a=>`<div class="row grid ${view.id===a.id?'chosen':''} ${a.
 <div class="job"><strong>${symbol(a.icon,a.task)}<span>${esc(a.task)}</span></strong><small>${a.paused?'Plan paused':esc(a.action)}</small></div>
 <div class="progress"><div>${esc(a.progress)}</div>${a.pct==null?'':meter(a.pct)}</div>
 <div class="location">${ui('pin',14)}${esc(a.loc)}</div></div>`).join('');
-let extra='';
-if(view.page===2)extra=all.flatMap(a=>a.bank.filter(r=>[a.name,a.loc,a.task,a.action,...r].join(' ').toLowerCase().includes(view.query.trim().toLowerCase())).map(r=>btn('bank:'+a.id+'-'+a.bank.indexOf(r),thing(r[0])+`<strong>${esc(r[1])}</strong><span>${esc(a.name)}</span><b>${fmt(r[2])}</b>${ui('right')}`,'log supplies'))).join('');
 const selected=accounts.filter(a=>view.checked.has(a.name));
 const bulk=(pause)=>btn('bulk:'+(pause?1:0),pause?'Pause':'Resume','',selected.some(a=>a.canPause&&a.resume!==pause)?'':'disabled');
-const footer=n&&view.page===0?`<b>${n} selected</b>${btn('clear','Clear')+btn('team:travel','Travel')+btn('team:banking','Bank')+btn('team:plan','Group plan')+btn('transfers','Transfers')+btn('team:bank','Visit bank')+btn('team:stock','Compare stock')+btn('team:compare','Compare skills')+bulk(true)+bulk(false)}`:`<span>${all.length} of ${accounts.length} accounts</span>${view.page===0?btn('visible','Select visible')+btn('density',ui('filter',14)+(view.compact?'Comfortable':'Compact')):btn('page:0','Back to roster')}`;
-const html=(view.page===0?heading:'')+(all.length?(view.page?extra:roster):`<div class="empty">${ui('search',24)}<b>No matches</b>${btn('reset','Clear search and filters')}</div>`)+`<footer class="${n&&view.page===0?'selected':''}">${footer}</footer>`;
+const footer=n?`<b>${n} selected</b>${btn('clear','Clear')+btn('team:travel','Travel')+btn('team:banking','Bank')+btn('team:plan','Group plan')+btn('team:2','Collect')+btn('team:bank','Visit bank')+btn('team:stock','Compare stock')+btn('team:compare','Compare skills')+bulk(true)+bulk(false)}`:`<span>${all.length} of ${accounts.length} accounts</span>${btn('visible','Select visible')+btn('density',ui('filter',14)+(view.compact?'Comfortable':'Compact'))}`;
+const html=heading+(all.length?roster:`<div class="empty">${ui('search',24)}<b>No matches</b>${btn('reset','Clear search and filters')}</div>`)+`<footer class="${n?'selected':''}">${footer}</footer>`;
 if($('list').last!==html){
  $('list').innerHTML=html;
  $('list').last=html;
@@ -91,28 +89,30 @@ if($('identity').dataset.key===k){
 }
 $('identity').dataset.key=k;
 $('identity').innerHTML=`<div class="identity">${il('back','left','Back to roster','back square')}${portrait(a.avatar)}<div><h2>${esc(a.name)}</h2><div class="meta">${dot(a)}<span>·</span>${esc(a.loc)}</div></div>
-${!a.canPause?btn('edit','Plan','pause'):btn('pause',ui(a.resume?'play':'pause',13)+(a.resume?'Resume':'Pause'),'pause')}${btn('quick:tools','Tools','square account-tools','aria-label="Account tools" aria-haspopup="dialog"')}</div>
+${!a.canPause?btn('edit','Plan','pause'):btn('pause',ui(a.resume?'play':'pause',13)+(a.resume?'Resume':'Pause'),'pause')}${btn('account-tools','Tools'+ui('down',12),'square account-tools','aria-label="Account tools" aria-expanded="false"')}</div>
 <div class="quick" role="group" aria-label="Actions for ${esc(a.name)}">
-${btn('quick:travel',ui('pin',14)+'Travel','travel',a.managed?'':'disabled')+btn('quick:trade','Trade','',a.managed?'':'disabled')+btn('quick:banking','Banking','',a.managed?'':'disabled')+btn('quick:commands','Commands')+
+${btn('quick:travel',ui('pin',14)+'Travel','travel',a.managed?'':'disabled')+btn('quick:trade','Trade','',a.managed?'':'disabled')+btn('quick:collect','Collect','',a.managed?'':'disabled')+
 (a.browser?btn('quick:browser',esc(a.browser),'',a.browserDisabled?'disabled':''):'')+
 btn('quick:tray',trayLabel(),'mobile-tray','title="Command tray"')}</div>
 ${mapHTML()}<div class="tabs">${tabs.map(([k,t],i)=>btn('tab:'+i,(i?sprite('sidepic',[0,3,2,4,1][i],13,1):ui(k,15))+t,'',pressed(a.tab===i))).join('')}</div>`;mapPaint()
 }
 function applySearch(){
  const a=bot();if(a.tab!==2||!$('find'))return;
- a.find=$('find').value;$('content').last=null;$('items').innerHTML=bankCells(a);$('readout').innerHTML=readout(a);
+ a.find=$('find').value;$('content').last=null;$('items').innerHTML=bankCells(a);$('readout').innerHTML=readout(a)+itemActions(a);
 }
 function selectSlot(n,b){
- const a=bot();a.detail[a.tab]=n;$('content').last=null;
+ const a=bot();a.detail[a.tab]=n;a.itemChoice=null;$('content').last=null;
  $('items').querySelector?.('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
  b.setAttribute?.('aria-pressed','true');
- $('readout').innerHTML=readout(a)
+ $('readout').innerHTML=readout(a)+itemActions(a)
  if(a.tab===3)$('statsbonus').innerHTML=bonuses(a)
 }
 function content(){
  const a=bot(),c=$('content');
- const html=(a.tab===0?renderPlan(a,view,{time:api.time}):panel(a))+
-   `<div class="controls">${btn(a.tab===0?'edit':'manage',a.tab===0?'Edit plan':a.tab===4?'Compare skills':'Manage items')}</div>`+
+
+ if(a.tab===2&&a.ready[2])bankCells(a);
+ const html=(a.tab===0?renderPlan(a,view,{time:api.time}):panel(a,itemActions(a)))+
+   (a.tab===0||a.tab===4?`<div class="controls">${btn(a.tab===0?'edit':'manage',a.tab===0?'Edit plan':'Compare skills')}</div>`:'')+
    (a.observed[a.tab]?'<small>Observed '+esc(api.time(a.observed[a.tab]))+'</small>':'');
  if(c.last===html&&c.owner===a.name)return;
  const active=root.activeElement,search=active===$('find')&&!!active;
@@ -122,6 +122,7 @@ function content(){
  c.innerHTML=html;c.last=html;c.owner=a.name;
  if(expanded&&c.querySelector('.bonuses'))c.querySelector('.bonuses').open=true;
  if(search&&$('find')){$('find').focus({preventScroll:true});$('find').setSelectionRange(...selection)}
+ else if(active?.id==='item-quantity'&&$('item-quantity'))$('item-quantity').focus({preventScroll:true});
  else if(active?.dataset.act)target(active.dataset.act)?.focus({preventScroll:true});
  c.scrollTop=scroll;
 }
@@ -175,9 +176,71 @@ function choose(id,bank,origin){
  }
  if(mobile.matches)target('back')?.focus({preventScroll:true});
 }
-function controls(){
+let menuAnchor;
+function closeMenu(){
+ const menu=$('action-menu');if(menu)menu.remove();
+ if(menuAnchor?.isConnected)menuAnchor.setAttribute('aria-expanded','false');
+ menuAnchor=null;
+}
+function dropdown(anchor,html){
+ if(menuAnchor===anchor){closeMenu();return}
+ closeMenu();menuAnchor=anchor;anchor.setAttribute('aria-expanded','true');
+ const menu=document.createElement('div');menu.id='action-menu';menu.className='action-menu';
+ menu.innerHTML=html;root.append(menu);
+ const rect=anchor.getBoundingClientRect();
+ menu.style.top=Math.min(rect.bottom+5,Math.max(5,innerHeight-menu.offsetHeight-5))+'px';
+ menu.style.left=Math.max(5,Math.min(rect.right-menu.offsetWidth,innerWidth-menu.offsetWidth-5))+'px';
+ menu.querySelector('button')?.focus({preventScroll:true});
+}
+function controls(anchor){
  const revision=api.revision?'<small title="'+esc(api.revision)+'">Fleet Desk · '+esc(api.revision.slice(0,10))+'</small>':'';
- modal('Fleet controls',`<div class="sources" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${api.actions.map(([label],i)=>btn('command:'+i,label==='Auto refresh'?(api.auto()?'Pause auto refresh':'Resume auto refresh'):label)).join('')}</div><div class="controls">${btn('preset:miners','Select miners')+btn('preset:fishers','Select fishers')}</div>${revision}`);
+ dropdown(anchor,api.actions.map(([label],i)=>btn('command:'+i,label==='Auto refresh'?(api.auto()?'Pause auto refresh':'Resume auto refresh'):label)).join('')+btn('preset:miners','Select miners')+btn('preset:fishers','Select fishers')+revision);
+}
+function accountMenu(anchor){
+ dropdown(anchor,api.accountActions(bot().name).map(([label,key])=>btn('tool:'+key,esc(label))).join(''));
+}
+function itemContext(a){
+ const source=['','pack','bank','gear'][a.tab],slot=a.detail[a.tab],row=[null,a.bag,a.bank,a.wear][a.tab]?.[slot];
+ if(!source||!row||!a.ready[a.tab]||a.tab===2&&a.find&&!row[1].toLowerCase().includes(a.find.trim().toLowerCase()))return;
+ const reading=api.items(a.name),meta=reading?.metadata,entry=reading?.rows[0]?.[0]?.items?.find(it=>it.slot===slot&&it.id===row[0]);
+ const max=source==='pack'?a.bag.reduce((n,r)=>n+(r?.[0]===row[0]?r[2]:0),0):row[2];
+ return {source,slot,focusItem:row[0],count:row[2],max,entry,meta,managed:a.managed};
+}
+function choiceKey(c){return [c.source,c.slot,c.focusItem,c.count,c.max].join(':')}
+function itemChoice(a,c){
+ const key=choiceKey(c);
+ if(a.itemChoice?.key!==key)a.itemChoice={key,quantity:1,noted:false,defer:false};
+ return a.itemChoice;
+}
+function itemActions(a){
+ const c=itemContext(a),bulk=a.tab===1&&a.ready[1]&&a.bag.some(Boolean)&&a.managed?btn('item:deposit-all','Deposit backpack'):a.tab===3&&a.ready[3]&&a.managed?btn('item:loadouts','Loadouts'):'';
+ if(!c)return bulk?'<div class="item-actions">'+bulk+'</div>':'';
+ const q=itemChoice(a,c),m=c.meta||{},catalog=m.catalog||{},wear=!!catalog.worn?.[c.focusItem],notable=c.source==='bank'&&!!catalog.notes?.[c.focusItem];
+ const canStack=(catalog.stackable||[]).includes(c.focusItem);
+ const fill=Math.min(c.max,(canStack||q.noted)?(a.bag.some(r=>r?.[0]===(q.noted?catalog.notes[c.focusItem]:c.focusItem))||a.bag.includes(null)?c.max:0):a.bag.filter(r=>!r).length);
+ const amounts=[1,5,10,50].filter(n=>n<=c.max).map(n=>btn('quantity:'+n,String(n),'',pressed(q.quantity===n))).join('')+
+ btn('quantity:'+c.max,'All','',pressed(q.quantity===c.max))+(c.max>1?btn('quantity:'+(c.max-1),'All but one','',pressed(q.quantity===c.max-1)):'')+
+ (c.source==='bank'&&fill>0?btn('quantity:'+fill,'Fill','',pressed(q.quantity===fill)):'');
+ const allow=c.managed?'':'disabled',equipAllowed=c.managed&&!q.noted&&!q.defer?'':'disabled';
+ const actions=c.source==='bank'?btn('item:Withdraw','Withdraw','primary',allow)+(wear&&m.canUseItemCommands?btn('item:Equip',canStack?'Withdraw & equip':'Withdraw & equip 1','',equipAllowed):''):
+ c.source==='pack'?btn('item:Deposit','Deposit','primary',allow)+(wear&&m.canUseItemCommands?btn('item:Equip',canStack?'Equip stack':'Equip 1','',equipAllowed):'')+
+ (c.entry?.canEat&&readingControls(a)?btn('item:eat','Eat now'):'')+(c.entry?.canDrop&&readingControls(a)?btn('item:drop','Drop now…'):''):
+ m.canUseItemCommands?btn('item:Unequip','Unequip','primary',allow)+btn('item:Deposit','Unequip & bank','',allow):'';
+ return '<div class="item-actions">'+(c.source!=='gear'&&c.managed?'<div class="item-quantities">'+amounts+'<label>Qty <input id="item-quantity" aria-label="Item quantity" type="number" min="1" max="'+c.max+'" value="'+q.quantity+'"></label></div>':'')+
+ (notable&&c.managed?'<label><input type="checkbox" id="item-noted" '+(q.noted?'checked':'')+'> Withdraw as notes</label>':'')+
+ (c.source!=='gear'&&c.managed&&m.canQueueAtBank?'<label><input type="checkbox" id="item-defer" '+(q.defer?'checked':'')+'> Wait for next bank visit</label>':'')+
+ '<div class="item-buttons">'+actions+(c.source!=='gear'&&c.managed?btn('item:trade','Trade','',!q.noted&&!q.defer?'':'disabled'):'' )+btn('item:stock','Find across fleet')+bulk+'</div></div>';
+}
+function readingControls(a){return api.items(a.name)?.rows[0]?.[0]?.controls===true}
+function handleItem(kind){
+ const a=bot(),c=itemContext(a);
+ if(kind==='deposit-all'||kind==='loadouts'){api.item(a.name,{kind,source:'pack'});return;}
+ if(!c)return;
+ const q=itemChoice(a,c);
+ if(kind==='stock'){api.quick('stock',a.name,{item:c.focusItem});return;}
+ if(!$('item-quantity')||$('item-quantity').checkValidity()||['eat','drop','Unequip'].includes(kind)){
+  api.item(a.name,{...c,kind,quantity:c.source==='gear'?c.count:q.quantity,noted:q.noted,defer:q.defer});
+ }else $('item-quantity').reportValidity();
 }
 function outside(e,el){const r=el.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom}
 function settings(){
@@ -186,40 +249,44 @@ modal('Layout',`<label class="slider wide">Inspector width <output id="amount">$
 }
 function reset(){view.filter=0;view.query='';tools();list()}
 root.addEventListener('click',e=>{
+if(menuAnchor&&!e.target.closest('#action-menu')&&e.target.closest('button')!==menuAnchor)closeMenu();
 if(e.target===$('modal')&&outside(e,$('modal'))){$('modal').close();return}
 const b=e.target.closest('button[data-act]');if(!b){const row=e.target.closest('.row');if(row&&!e.target.matches('input'))row.querySelector('.name').click();return}
 const act=b.dataset.act,[action,arg]=act.split(':'),n=+arg,a=bot(),restore=b.matches(':focus-visible');
 switch(action){
-case 'controls':controls();return;
-case 'command':$('modal').close();api.actions[n][1](a.name);return;
+case 'controls':controls(b);return;
+case 'account-tools':accountMenu(b);return;
+case 'tool':closeMenu();api.accountTool(a.name,arg);return;
+case 'command':closeMenu();api.actions[n][1](a.name);return;
+case 'item':handleItem(arg);return;
+case 'quantity':{const c=itemContext(a);if(c){itemChoice(a,c).quantity=n;$('readout').innerHTML=readout(a)+itemActions(a)}return;}
 case 'edit':api.edit(a.name);return;
+case 'edit-step':api.edit(a.name,a.groups[n]?.focus);return;
 case 'manage':case 'quick':{
  const slot=a.detail[a.tab],row=[null,a.bag,a.bank,a.wear][a.tab]?.[slot];
  if(action==='manage'||(arg==='items'&&[1,2,3].includes(a.tab)))api.manage(a.name,a.tab,{focusItem:row?.[0],slot});
  else api.quick(arg,a.name);
  return;
 }
-case 'transfers':modal('Group transfers', '<p>'+esc([...view.checked].join(' · '))+'</p><div class="controls">'+btn('team:1','Distribute')+btn('team:2','Collect')+btn('team:3','Restock')+'</div>');return;
+
 case 'team':if($('modal').open)$('modal').close();api.team(arg);return;
 case 'close':$('modal').close();return;
 case 'settings':settings();return;
 case 'default':size(100/3);if(view.compact)density();$('modal').close();return;
 case 'account':choose(n,false,act);break;
-case 'bank':{const [id,index]=arg.split('-').map(Number);const dest=accounts[id];dest.find='';dest.byName=false;dest.detail[2]=index||0;choose(id,true,act);break}
 case 'slot':selectSlot(n,b);return;
 case 'clearbank':$('find').value='';applySearch();$('find').focus();return;
 case 'sortbank':a.byName=!a.byName;content();break;
 case 'zoom':case 'center':case 'marker':case 'fullmap':mapClick(action,n);return;
 case 'back':closeInspector();return;
-case 'page':view.page=n;reset();nav();update();break;
 case 'reset':reset();break;
 case 'sort':view.reverse=view.sort===n?!view.reverse:false;view.sort=n;list();break;
 case 'filter':view.filter=n;tools();list();break;
 case 'preset':{
  const match=arg==='miners'?/\b(mining|mine|miner)\b/i:/\b(fish|fishing|fisher|sharks)\b/i;
  view.checked.clear();
- filtered().filter(a=>match.test(a.task)).forEach(a=>view.checked.add(a.name));
- $('modal').close();api.syncSelection();list();return;
+ filtered().filter(a=>a.state!=='Offline'&&match.test(a.task)).forEach(a=>view.checked.add(a.name));
+ closeMenu();api.syncSelection();list();return;
 }
 case 'visible':filtered().forEach(a=>view.checked.add(a.name));api.syncSelection();list();break;
 case 'clear':view.checked.clear();api.syncSelection();list();break;
@@ -247,16 +314,19 @@ root.addEventListener('input',e=>{
 const x=e.target;
 if(x.id==='search'){view.query=x.value;list()}
 if(x.id==='find')applySearch();
+if(x.id==='item-quantity'){const c=itemContext(bot());if(c)itemChoice(bot(),c).quantity=x.valueAsNumber||0;}
 
 if(x.id==='ratio')size(+x.value)
 });
 root.addEventListener('change',e=>{
 const x=e.target;if(x.id==='dense')density();
+if(['item-noted','item-defer'].includes(x.id)){const c=itemContext(bot());if(c){itemChoice(bot(),c)[x.id==='item-noted'?'noted':'defer']=x.checked;content();}return;}
 if(x.id==='other-status'){view.filter=+x.value;tools();list();$('other-status').focus();return}
 if(x.id==='all'||x.hasAttribute('data-id')){
 const ids=x.id==='all'?filtered().map(a=>a.name):[accounts[+x.dataset.id].name];ids.forEach(id=>x.checked?view.checked.add(id):view.checked.delete(id));api.syncSelection();list();
 (x.id==='all'?$('all'):root.querySelector('[data-id="'+x.dataset.id+'"]'))?.focus({preventScroll:true})}
 });
+document.addEventListener('pointerdown',event=>{if(menuAnchor&&!event.composedPath().includes(host))closeMenu()},{signal});
 document.addEventListener('keydown',event=>{
  if(host.hidden||event.defaultPrevented||event.isComposing||document.querySelector('dialog[open]')||$('modal').open)return;
  if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!(mobile.matches&&$('app').classList.contains('inspect'))){
@@ -270,6 +340,7 @@ bar.onlostpointercapture=()=>$('app').classList.remove('drag');
 bar.ondblclick=()=>size(100/3);
 root.addEventListener('keydown',e=>{
 e.stopPropagation();if($('modal').open)return;
+if(e.key==='Escape'&&menuAnchor){const anchor=menuAnchor;closeMenu();anchor.focus();return}
 if(e.target===bar&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();size(({ArrowLeft:view.width+1,ArrowRight:view.width-1,Home:26,End:45})[e.key]);return}
 if(e.target.matches('input'))return;
 if(e.key==='Escape'){if(mobile.matches&&$('app').classList.contains('inspect'))target('back').click();else if(bot().selected&&!bot().tab)target('step:'+bot().selected)?.click();else reset()}
@@ -296,7 +367,7 @@ if(refreshOutput){
  signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
 }
 function update(){
- notices();
+ notices();if(menuAnchor&&!menuAnchor.isConnected)closeMenu();
  const rows=api.rows();
  if(!rows.length)return;
  const previous=new Map(accounts.map(a=>[a.name,a]));
@@ -320,7 +391,7 @@ function update(){
  });
  view.id=Math.max(0,names.indexOf(selected));
  const a=bot();a.tab=tab;
- if((view.page===2||[1,2,3].includes(a.tab))&&!pending&&Date.now()-failedAt>15000){
+ if(([1,2,3].includes(a.tab))&&!pending&&Date.now()-failedAt>15000){
   const stale=names.some(name=>{const data=api.items(name);return !data||Date.now()-data.at>30000});
   if(stale){
    pending=api.load(names).then(()=>{
@@ -358,8 +429,19 @@ try{
  if(Number.isFinite(pref?.width))view.width=pref.width;
  if(pref?.compact){view.compact=true;$('app').classList.add('compact')}
 }catch{}
+const chrome=new ResizeObserver(()=>{
+ const height=root.querySelector('header').offsetHeight+$('planner-update').offsetHeight;
+ $('shell').style.setProperty('--roster-chrome',height+'px');
+});
+chrome.observe(root.querySelector('header'));chrome.observe($('planner-update'));
+signal.addEventListener('abort',()=>chrome.disconnect(),{once:true});
 size(view.width);nav();
-return {show,update,visibleNames:()=>filtered().map(a=>a.name),refreshSelection:()=>{if(!host.hidden)list()},
+return {show,update,inspect(name,tab,key){
+ const a=accounts.find(a=>a.name===name);if(!a)return;
+ const index={inventory:1,bank:2,equipment:3}[tab];if(!index)return;
+ inspectorTab=index;a.find='';a.detail[index]=Math.max(0,[null,a.bag,a.bank,a.wear][index].findIndex(r=>r?.[0]===key));
+ choose(a.id,false,'account:'+a.id);selectInspectorTab(index);update();reveal('slot:'+a.detail[index]);
+ },visibleNames:()=>filtered().map(a=>a.name),refreshSelection:()=>{if(!host.hidden)list()},
  setTrayCount(n){
   if(trayCount===n)return;
   trayCount=n;

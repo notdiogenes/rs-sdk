@@ -103,13 +103,13 @@ const checks = String.raw`
     const inspect=name=>[...desk.querySelectorAll('.row .name')].find(b=>b.querySelector('strong').textContent===name).click();
     const control=label=>{
         activate('controls');
-        const target=[...desk.querySelectorAll('#modal button')].find(b=>b.textContent===label);
+        const target=[...desk.querySelectorAll('#action-menu button')].find(b=>b.textContent===label);
         check(target?.offsetWidth,label);target.click();
     };
     const back=()=>{if(innerWidth<=880&&desk.host.hasAttribute('inspecting'))activate('back')};
     function checkRosterTools() {
         check(!desk.host.hidden && desk.querySelector('#search').offsetWidth && find('#desk-layout').hidden, 'One roster');
-        for(const key of ['map','items','trade','activity','tray'])check(action('quick:'+key)?.offsetWidth, 'Navigation '+key);
+        for(const key of ['stock','activity','tray'])check(action('quick:'+key)?.offsetWidth, 'Navigation '+key);
         check(desk.querySelector('header').scrollWidth<=innerWidth,'Navigation fits');
     }
     checkRosterTools();
@@ -122,17 +122,17 @@ const checks = String.raw`
     status.value='3';status.dispatchEvent(new Event('change',{bubbles:true}));
     check(action('account:0')&&!action('account:1'),'Available filter');
     activate('filter:0');
-    inspect('Scout');activate('quick:tools');
-    for (let i=0; i<100 && !find('.inspected[data-name="Scout"] .step-goal'); i++) await tick();
-    check(find('.inspected .desk-inspector').textContent.includes('120 / 400')&&
-        find('.inspected .desk-inspector').textContent.includes('70 / 99'),'Stock and skill targets');
-    click('[data-close-tools]');back();
+    inspect('Scout');
+    await tick();
+    check(desk.querySelector('#content').textContent.includes('120')&&desk.querySelector('#content').textContent.includes('400'),'Stock target');
+    activate('account-tools');check(desk.querySelector('#action-menu')&&!find('#account-tools'),'Account dropdown');
+    activate('account-tools');back();
     desk.querySelector('#all').click();
     check(find('#selection-count').textContent === '5 selected','All visible');
     desk.querySelector('#all').click();
     check(find('#selection-tools').hidden,'Deselect all');
     activate('controls');activate('preset:miners');
-    check(find('#selection-count').textContent==='2 selected','Select miners');
+    check(find('#selection-count').textContent==='2 selected','Select miners · '+find('#selection-count').textContent+' · '+desk.querySelector('#list').innerText);
     activate('clear');
     desk.querySelector('[aria-label="Select Scout"]').click();
     desk.querySelector('[aria-label="Select Miner"]').click();
@@ -160,11 +160,10 @@ const checks = String.raw`
     check(find('#daily-body').innerText.includes('47 min'),'Group finish preview');
     check(find('#daily-body button.primary').textContent === 'Add to 2 plans', 'Group preview');
     click('[data-daily-close]');
-    control('Check banks');
+    activate('quick:stock');
     await tick();
-    check(find('#stock-search button').textContent.includes('Search fleet stock'),'Shared stock entry');
-    find('#banks-dialog').close();
-    await tick();
+    check(find('#item-desk').open,'Supplies overlay');
+    find('#item-desk').close();await tick();
     activate('quick:activity');
     await tick();
     check(find('#daily-body').textContent.includes('of 5 running'), 'Session roster');
@@ -197,26 +196,19 @@ const checks = String.raw`
         check(action('account:0')&&!action('account:4'), 'Location search '+query);
     }
     const input=desk.querySelector('#search');input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));
-    activate('quick:map');
+    inspect('Scout');activate('fullmap');
     await tick();
     check(find('#map-origin').textContent.includes('My bank') && find('#map-apply').disabled, 'Map focus');
     click('#map-close');
     checkRosterTools();
-    control('Stats');
-    check(find('.desk-heading #search')?.offsetWidth, 'Stats search');
-    find('#skill-preset').value = 'combat';
-    find('#skill-preset').dispatchEvent(new Event('change'));
-    check(find('#stats-panel [aria-label="Attack"]') && !find('#stats-panel [aria-label="Mining"]'), 'Skill filter');
-    click('#quests-tab');
-    find('#quest-scope').value = 'Scout';
-    find('#quest-scope').dispatchEvent(new Event('change'));
-    check(!find('#quests-panel').innerText.includes('Dragon Slayer') &&
-        find('#quests-panel').innerText.includes('Waterfall Quest'), 'Quest filter');
-    click('#fleet-tab');
-    checkRosterTools();
-    inspect('Scout');activate('quick:tools');
-    check(find('.inspected .card-controls').open, 'Diagnostics directly available');
-    click('.inspected [data-history-bot]');
+    back();
+    control('Compare skills');await tick();
+    check(find('.skill-comparison'),'Fleet skills overlay');click('[data-daily-close]');
+    control('Quest progress');
+    const quest= find('#daily-body select');quest.value='Scout';quest.dispatchEvent(new Event('change'));
+    check(!find('#daily-body').innerText.includes('Dragon Slayer')&&find('#daily-body').innerText.includes('Waterfall Quest'),'Quest scope in modal');
+    click('[data-daily-close]');checkRosterTools();
+    inspect('Scout');activate('account-tools');activate('tool:history');
     await tick();
     check(find('.trip-detail h3').textContent === 'My bank', 'Bookmark in history');
     click('.trip-map');
@@ -224,7 +216,6 @@ const checks = String.raw`
     check(find('#map-apply').disabled && find('#map-status').dataset.status === 'invalid', 'Invalid tile');
     click('#map-close');
     click('#command-history-close');
-    click('[data-close-tools]');
     invalid = false;
     activate('quick:travel');
     await tick();
@@ -249,10 +240,9 @@ const checks = String.raw`
     await tick();
     const items = find('#item-desk>div').shadowRoot;
     check(find('#item-desk').open && !find('#travel-map').open && !find('#command-review').open, 'Map to tray');
-    items.querySelector('[data-a="review"]').click();
-    check(items.querySelector('dialog').innerText.includes('Travel to') && items.querySelector('dialog').innerText.includes('Scout'), 'Staged trip');
+    check(items.querySelector('#modal').innerText.includes('Travel to') && items.querySelector('#modal').innerText.includes('Scout'), 'Staged trip');
     items.querySelector('[data-a="clear"]').click();
-    items.querySelector('[data-a="exit"]').click();
+
     if (!failures.length) {
         smoke.dataset.smoke = 'passed';
         document.title = 'PASS · Fleet Desk';

@@ -55,7 +55,7 @@ export function renderPlan(a,view,api) {
         <span class="gtext"><span class="gtitle"><strong>${esc(g.title)}</strong>${tag(st)}</span>
         ${caption || live&&pct!=null ? '<span class="gsub">'+esc(caption)+(live&&pct!=null?'<b>'+pct+'%</b>':'')+'</span>' : ''}
         ${live&&pct!=null?meter(pct,a.paused?'hold':''):''}</span>${toggle?ui('down',15)+'</button>':'</div>'}
-        ${open?children(g,i,g.key):''}</section>`;
+        ${open?children(g,i,g.key):''}${g.focus&&a.managed?'<div class="goal-edit">'+btn('edit-step:'+i,'Edit finish')+'</div>':''}</section>`;
     }
     a.selected='';
     return `<div class="cap"><h3>Goal Progression</h3>${expandable.length?btn('expand',ui('expand',14)+(all?'Collapse all':'Expand all')):''}</div>${a.groups.map(group).join('')||'<div class="empty">'+esc(a.message)+'</div>'}`;

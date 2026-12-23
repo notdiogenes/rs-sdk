@@ -359,9 +359,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
         <button type="button" data-team="bank">Visit bank</button>
         <button type="button" data-team="stock">Compare stock</button>
         <button type="button" data-team="compare">Compare skills</button>
-        <button type="button" data-team="1">Distribute</button>
         <button type="button" data-team="2">Collect</button>
-        <button type="button" data-team="3">Restock</button>
       </div>
       <p class="empty" id="desk-empty" hidden></p>
       <button type="button" id="reset-filters" hidden>Clear filters</button>
@@ -532,11 +530,6 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <p id="banks-status" role="status"></p>
   <div id="banks-panel"></div>
 </div></dialog>
-<dialog id="account-tools" class="split" aria-labelledby="account-tools-title">
-  <div class="account-tools-bar"><h2 id="account-tools-title">Account tools</h2>
-    <button type="button" data-close-tools autofocus>Close</button>
-  </div>
-</dialog>
 <dialog id="action-editor" aria-labelledby="command-title">
   <div class="workspace-header">
     <div><p id="workspace-account"></p><h2 id="command-title">Activity</h2></div>
@@ -545,7 +538,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <form id="command-form" class="workspace-builder" novalidate>
       <div class="workspace-builder-header" id="activity-tools">
         <button type="button" id="command-history-open" aria-haspopup="dialog" aria-controls="command-history">Command history</button>
-        <button type="button" id="activity-items">Open items</button>
+        <button type="button" id="activity-items">Command tray</button>
       </div>
       <section id="command-issued" aria-labelledby="command-issued-title" hidden>
         <h4 id="command-issued-title">Issued actions</h4>
@@ -600,12 +593,6 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     </form>
 </dialog>
 <dialog id="travel-map" aria-labelledby="travel-map-title">
-  <div id="map-workspaces" hidden>
-    <button type="button" data-workspace="fleet">Fleet</button>
-    <button type="button" data-workspace="stock">${fleetActionIcon('inventory')}Fleet stock</button>
-    <button type="button" data-workspace="trade">${fleetActionIcon('trade')}Transfers</button>
-    <strong>${fleetActionIcon('travel')}Fleet map</strong>
-  </div>
   <div class="map-toolbar">
     <h2 id="travel-map-title">Choose destination</h2>
     <button type="button" id="map-bookmarks" aria-haspopup="dialog" aria-controls="map-library">★ Bookmarks</button>
