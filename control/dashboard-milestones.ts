@@ -11,8 +11,13 @@ type Row = {
     title: string; image?: string | number; count?: number; unit?: string; at: number;
     state?: 'Running' | 'In progress' | 'Planned' | 'No longer required';
 };
+type ProgressionReceipt = { run: string; id: number; at: number; data: Record<string, any> };
 export type StepHistory = {
     rows: Row[];
+    fishingProduction?: ProgressionReceipt;
+    fishingTackle?: ProgressionReceipt[];
+    combatFood?: ProgressionReceipt;
+    combatReturn?: ProgressionReceipt;
     // An explicit route key survives individual batches and same-step relaunches.
     objective?: string;
     nested?: boolean;
@@ -154,6 +159,32 @@ export function collectEvents(history: StepHistory, reader: HistoryReader) {
         cursor.id = id;
         if (e.truncated) continue;
         const detail = explainSignal(e);
+        // Preserve only the latest authored order and one receipt per tool
+        // source. This survives paused/blocked views and audit eviction.
+        const receipt = {run:cursor.run,id,at,data:e};
+        if (e.name === 'fishing-production-order' && Array.isArray(e.rows) && e.rows.length <= 16) {
+            history.fishingProduction = receipt;
+            continue;
+        }
+        if (e.name === 'fishing-tackle-route' && valid(e.source) && positive(e.itemId)) {
+            const rows = history.fishingTackle ??= [];
+            const previous = rows.findIndex(row => row.data.source === e.source && row.data.itemId === e.itemId);
+            if (previous >= 0) rows[previous] = receipt;
+            else if (rows.length < 12) rows.push(receipt);
+            continue;
+        }
+        if (e.name === 'combat-food-reserve-requested' && valid(e.title) && positive(e.target)) {
+            history.combatFood = receipt;
+            history.combatReturn = undefined;
+            // A new reserve begins at the current bank observation.
+            history.fishingProduction = undefined;
+            history.fishingTackle = [];
+            continue;
+        }
+        if (['combat-food-reserve-returning','combat-food-reserve-ready'].includes(e.name) && valid(e.title)) {
+            history.combatReturn = receipt;
+            continue;
+        }
         const confirmed = (title:string, image?:string | number, count?:number, unit?:string) => {
             const group = branch(history);
             const active = group.rows.find(r => r.title === title && r.state === 'Running');

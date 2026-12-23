@@ -4,6 +4,7 @@ import { miningPickaxes } from '../sdk/mining-tools';
 import { miningResources } from '../sdk/mining-resources';
 import { airStaff } from '../sdk/magic-training';
 import { strikeRunes } from '../sdk/strike-runes';
+import { fishRecipes } from '../sdk/fish-recipes';
 import { explanationText, explanation } from './activity-explanation-contract';
 
 const known = Number.isFinite;
@@ -92,6 +93,73 @@ function mining(events,current,stages) {
         label:fmt(banked)+' / '+fmt(target)+' banked',value:Math.min(target,banked),max:target,
         percent:(100*Math.min(1,banked/target)).toFixed(1)+'%'});
 }
+
+// Fishing orders are authored by the executing resolver, not inferred from
+// a task name. A saved receipt has the same exact run/event link as Magic.
+function fishingOrder(history,events,state,group) {
+    const newest=(saved,name) => {
+        const event=last(events,name);
+        return event && (!saved || event.at>saved.at || event.at===saved.at && event.id>=saved.id) ? event : saved;
+    };
+    const combat=newest(history?.combatFood,'combat-food-reserve-requested');
+    // Older runs did not publish a title; do not turn an old raw signal
+    // into a new authored progression.
+    const request=combat?.data.title ? combat : undefined;
+    let order=newest(history?.fishingProduction,'fishing-production-order');
+    if (request && order && order.at<request.at) order=undefined;
+    const returned=[history?.combatReturn,last(events,'combat-food-reserve-returning'),last(events,'combat-food-reserve-ready')]
+        .filter(e=>e && request && e.at>=request.at).sort((a,b)=>b.at-a.at || b.id-a.id)[0];
+    if (!order && !request) return null;
+    const d=order?.data, r=request?.data;
+    if (!d?.title && !r?.title) return null;
+    const done=returned?.data.name==='combat-food-reserve-ready' || (!request && d?.action==='complete');
+    const returning=returned?.data.name==='combat-food-reserve-returning';
+    const target=r?.target ?? d?.target;
+    const banked=returned?.data.banked ?? d?.banked ?? r?.banked;
+    const product=d?.product ?? 385;
+    const owner=work('fishing-order',r?.title ?? d.title,product,done?'Complete':state,
+        known(target) && known(banked) ? fmt(banked)+' / '+fmt(target)+' '+(r?.stockLabel || d?.stockLabel || '')+' banked' : undefined,
+        reported(request || order),request || order);
+    const children=owner.children=(Array.isArray(d?.rows) ? d.rows : [])
+        .filter(row=>typeof row.title==='string' && typeof row.key==='string')
+        .map(row=>({...row,status:row.status==='Current'?state:row.status,
+            explanation:explanation(row.explanation),...time(order)}));
+    // A standalone bank/skill goal already shows the same measurement, so
+    // give it the child steps without a second headline or bank counter.
+    const tackle=children.find(row=>row.key==='tackle');
+    const routes=[...(history?.fishingTackle || []),...events.filter(e=>e.data.name==='fishing-tackle-route')];
+    if (tackle) {
+        const bySource=new Map();
+        for (const e of routes.sort((a,b)=>a.at-b.at)) {
+            if (e.run===order.run && e.data.itemId===d.tool && typeof e.data.title==='string')
+                bySource.set(e.data.source,e);
+        }
+        tackle.children=[...bySource.values()].map(e=>{
+            const status=e.data.status;
+            const label=status==='sold-out'?'Out of stock':status==='unavailable'?'Unavailable':
+                status==='complete'?'Complete':state;
+            return work('merchant-'+e.data.source,e.data.title,e.data.itemId,label,undefined,reported(e),e);
+        });
+        if (tackle.status!=='Complete' && tackle.children.some(row=>row.status===state))
+            tackle.status=state;
+    }
+    if (request) {
+        if (typeof (returned?.data.title ?? r.returnTitle)==='string')
+            children.push(work('return',returned?.data.title ?? r.returnTitle,'inventory',
+                done?'Complete':returning?state:'Planned',undefined,reported(returned),returned || request));
+        group.children.push(owner);
+    } else {
+        group.children.push(...children);
+    }
+    return {owner,done,request,active:!done};
+}
+
+// Legacy fishing receipts remain in raw evidence, but a live production
+// order replaces their duplicate flat rows. Match only the old registered
+// goal names, not arbitrary item or quest titles.
+const fishingLegacy = new Set(['combat food reserve','cooked sharks','banked fishing product','Cooking batch',
+    'small fishing net','big fishing net','harpoon','lobster pot','harrys-fishing-shop','gerrant-fishing-shop',
+    'fishing-shop-restock',...Object.values(fishRecipes).map(recipe=>recipe.name.toLowerCase())]);
 
 // Only join milestones on an actual receipt (same launch and event ID).
 function activityRow(row,events,state) {
@@ -225,8 +293,10 @@ export function explainGoals(stages,data,reading) {
     }
     purchases(events,strike,current);
     mining(events,current,stages);
+    const fishing=fishingOrder(history,events,state,current);
     function recorded(rows,parent) {
         for (const row of rows || []) {
+            if (fishing && fishingLegacy.has(row.title)) continue;
             const group=stages.find(s=>s.key===row.parent) || parent;
             if (row.task || row.target || row.objective) {
                 const nested=group.children.find(c=>c.title===row.title && c.children);
@@ -257,7 +327,10 @@ export function explainGoals(stages,data,reading) {
     const notice=plan.evidenceWait || (plan.status==='blocked' || plan.status==='paused' ? plan.message : '');
     const training = plan.work?.inserted && plan.work.finish;
     const batch = phase && current.children.find(c => c.title === phase && c.key?.startsWith('cut-'));
-    if (batch) {
+    if (fishing?.active) {
+        // The authored production order owns the current action. Do not add a
+        // second generic phase/failure row alongside it.
+    } else if (batch) {
         batch.status = state;
         batch.explanation = decision;
         if (proof) Object.assign(batch,time(proof));
@@ -272,6 +345,6 @@ export function explainGoals(stages,data,reading) {
             notice && !/exited with code|\bat .*\.ts:\d+/.test(notice) && notice!==task?notice:'',reason,proof);
         if (clean(task)!==clean(current.title) || row.detail || detailText(row)) current.children.push(row);
     }
-    scriptRows(current,events,stages);
+    if (!fishing?.active) scriptRows(current,events,stages);
     return compactGoals(stages);
 }

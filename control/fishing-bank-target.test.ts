@@ -368,3 +368,147 @@ test('fresh maxed-melee account progresses from net through cooked sharks using 
     expect(cooking.baseLevel).toBe(80);
     expect(methods).toEqual(['Net', 'Net', 'Harpoon', 'Cage', 'Harpoon']);
 });
+
+function shopFallback(stockAfterWait: boolean | undefined) {
+    const f = fixture('catherby', [item(995, 500)], [item(983)]);
+    const {ctx,state} = f;
+    const spot=state.nearbyNpcs[0]!;
+    const harry={id:576,index:2,x:2835,z:3445} as NearbyNpc;
+    const visits:string[]=[];
+    const trips:number[][]=[];
+    let bought=0, waited=0;
+    const success={success:true,message:'Observed'};
+    const travel=ctx.bot.travelTo.bind(ctx.bot), walk=ctx.bot.walkTo.bind(ctx.bot);
+    const arrival=(x:number,z:number) => {
+        if (x===2835 && z===3445) state.nearbyNpcs=[harry];
+        else state.nearbyNpcs=[spot];
+    };
+    spyOn(ctx.bot,'travelTo').mockImplementation(async (target,opts)=>{
+        trips.push([target.x,target.z]); const result=await travel(target,opts); arrival(target.x,target.z); return result;
+    });
+    spyOn(ctx.bot,'walkTo').mockImplementation(async (x,z,tolerance)=>{
+        const result=await walk(x,z,tolerance); arrival(x,z); return result;
+    });
+    Object.assign(ctx.sdk,{waitForTicks:async (ticks:number)=>{waited+=ticks;return state;}});
+    Object.assign(ctx.bot,{
+        openShop:async ()=>{
+            const gerrant=state.player!.worldX===3013;
+            expect(gerrant||state.player!.worldX===2835).toBe(true);
+            visits.push(gerrant?'Gerrant':'Harry');
+            const stocked=gerrant&&(stockAfterWait===undefined || stockAfterWait && waited>=50);
+            Object.assign(state.shop,{isOpen:true,shopItems:[{id:311,count:stocked?2:0,buyPrice:20,baseCost:20}]});
+            return success;
+        },
+        closeShop:async ()=>{state.shop.isOpen=false;return success;},
+        buyFromShop:async (row:ShopItem,count:number)=>{
+            expect(state.player!.worldX).toBe(3013);
+            expect(row.count).toBeGreaterThan(0);
+            expect(count).toBe(1);
+            const money=state.inventory.find(i=>i.id===995)!;
+            money.count-=20;
+            if (!money.count) state.inventory.splice(state.inventory.indexOf(money),1);
+            state.inventory.push(item(311)); bought++;
+            return success;
+        },
+    });
+    return {...f,visits,trips,bought:()=>bought,waited:()=>waited};
+}
+
+test('Harry zero harpoon stock falls back to Gerrant and returns to the original combat bank with food', async () => {
+    const f=shopFallback(undefined);
+    f.state.bank.isOpen=true;
+    await provisionCombatFood(f.ctx,{missing:4,reserve:4,acceptable:row=>row.id===385});
+    expect(f.visits[0]).toBe('Harry');
+    expect(f.visits).toContain('Gerrant');
+    expect(f.bought()).toBe(1);
+    expect(f.trips).toContainEqual([3013,3225]);
+    expect(f.trips.slice(f.trips.findIndex(x=>x[0]===3013)+1)).toContainEqual([2809,3441]);
+    expect(f.stored(385)).toBe(4);
+    expect(f.state.inventory.map(i=>i.id)).toContain(983);
+    expect(f.state.bank.isOpen).toBe(true);
+});
+
+test('both tackle shops empty recheck native restock without repurchasing; persistently empty is bounded', async () => {
+    const restored=shopFallback(true);
+    await fishSharks(restored.ctx,false,undefined,'catherby',1);
+    expect(restored.visits.slice(0,2)).toEqual(['Harry','Gerrant']);
+    expect(restored.waited()).toBeGreaterThanOrEqual(50);
+    expect(restored.bought()).toBe(1);
+    expect(restored.stored(383)).toBe(1);
+    const dry=shopFallback(false);
+    await expect(fishSharks(dry.ctx,false,undefined,'catherby',1)).rejects.toThrow(/harpoon is required.*harrys-fishing-shop.*gerrant-fishing-shop/);
+    expect(dry.waited()).toBe(401);
+    expect(dry.bought()).toBe(0);
+});
+
+test('live controller order explains the exact reserve, levels, selected recipe, failed shop and return, not flat receipt names', async () => {
+    const audit = await import('../sdk/audit-trace');
+    const { collectEvents } = await import('./dashboard-milestones');
+    const { explainGoals } = await import('./dashboard-goal-work');
+    const { planCatalog } = await import('./dashboard-task-catalog');
+    const { renderPlan } = await import('./dashboard-roster-plan');
+    const observed = spyOn(audit,'auditEvent');
+    try {
+        const f=shopFallback(undefined);
+        const fishing=f.state.skills.find(s=>s.name==='Fishing')!, cooking=f.state.skills.find(s=>s.name==='Cooking')!;
+        // Start at the legal shark checkpoint with no tackle, no cooked food.
+        fishing.level=fishing.baseLevel=76;
+        cooking.level=cooking.baseLevel=80;
+        f.state.bank.isOpen=true;
+        await provisionCombatFood(f.ctx,{missing:4,reserve:4,acceptable:row=>row.id===385});
+        const events=observed.mock.calls.map(([kind,name,data],i)=>({id:i+1,at:i+1,data:{kind,name,...data}}));
+        expect(events.some(e=>e.data.name==='fishing-production-order')).toBe(true);
+        const check=events.findIndex(e=>e.data.name==='fishing-tackle-route' && (e.data as any).status==='sold-out');
+        expect(check).toBeGreaterThan(0);
+        const history={rows:[],cursor:{run:'live',id:0}} as import('./dashboard-milestones').StepHistory;
+        const data={catalog:planCatalog,plan:{status:'blocked',index:0,steps:[{task:'train-hill-giants',finish:{type:'levels'}}],
+            history:{0:history}}};
+        const feed=(until:number)=>collectEvents(history,{previous:()=>undefined,events:(_,after)=>
+            events.slice(0,until+1).filter(e=>e.id>after).map(e=>({...e,data:JSON.stringify(e.data)}))});
+        const groups=()=>explainGoals([{key:'active-0',title:'Hill Giants',state:'Blocked',children:[]}],data,{});
+        feed(check);
+        // Use the persisted receipts without the transient audit report, as
+        // Fleet Desk does after a refresh, pause or retention eviction.
+        const reserve=groups()[0].children.find((r:any)=>r.key==='fishing-order');
+        expect(reserve).toMatchObject({title:'Replenish combat food',status:'Blocked',detail:'0 / 4 cooked sharks banked'});
+        expect(reserve.children.map((r:any)=>r.title)).toContain('Train Fishing to 76');
+        expect(reserve.children.map((r:any)=>r.title)).toContain('Train Cooking to 80');
+        expect(reserve.children.find((r:any)=>r.key==='tackle')).toMatchObject({title:'Obtain harpoon',status:'Blocked',
+            children:[{title:'Buy harpoon at Harry’s Fishing Shop',status:'Out of stock'}]});
+        expect(reserve.children.find((r:any)=>r.key==='catch')).toMatchObject({title:'Catch sharks at Catherby',status:'Planned'});
+        expect(reserve.children.find((r:any)=>r.key==='return')).toMatchObject({title:'Return to combat bank',status:'Planned'});
+        const html=renderPlan({groups:groups(),open:new Set(['active-0']),selection:'active-0/fishing-order/tackle'},{},{});
+        expect(html).toContain('0 / 4 cooked sharks banked');
+        expect(html).toContain('Out of stock');
+        expect(html).not.toContain('Cooking batch');
+        expect(html).not.toContain('harrys-fishing-shop');
+        expect(html).not.toContain('>combat food reserve<');
+        feed(events.length-1);
+        const complete=groups()[0].children.find((r:any)=>r.key==='fishing-order');
+        expect(complete).toMatchObject({status:'Complete',detail:'4 / 4 cooked sharks banked'});
+        expect(complete.children.find((r:any)=>r.key==='return')).toMatchObject({status:'Complete'});
+    } finally { observed.mockRestore(); }
+});
+
+test('the exact shark order forecasts tuna, lobsters then sharks from actual level thresholds', async () => {
+    const audit=await import('../sdk/audit-trace');
+    const observed=spyOn(audit,'auditEvent');
+    try {
+        const f=shopFallback(undefined);
+        const fishing=f.state.skills.find(s=>s.name==='Fishing')!,cooking=f.state.skills.find(s=>s.name==='Cooking')!;
+        fishing.level=fishing.baseLevel=35; cooking.level=cooking.baseLevel=30;
+        const stop=new Error('Prepared tackle checkpoint');
+        await expect(fishSharks(f.ctx,true,async()=>{throw stop},'catherby',250)).rejects.toThrow(stop.message);
+        const order=observed.mock.calls.findLast(([,name,data])=>name==='fishing-production-order' && (data as any).action==='tackle')![2] as any;
+        expect(order).toMatchObject({target:250,banked:0,tool:311,rows:[
+            {title:'Train Fishing to 76',label:expect.stringContaining('Level 35 ·'),status:'Planned'},
+            {title:'Train Cooking to 80',label:expect.stringContaining('Level 30 ·'),status:'Planned'},
+            {title:'Obtain harpoon',status:'Current'},
+            {title:'Catch tuna at Catherby',detail:'Fishing 35 · Cooking 30'},
+            {title:'Cook tuna at Catherby'},
+            {title:'Catch and cook lobsters',detail:'Fishing 40 · Cooking 40',status:'Conditional'},
+            {title:'Catch and cook sharks',detail:'Fishing 76 · Cooking 80',status:'Conditional'},
+            {title:'Bank cooked sharks',status:'Planned'}
+        ]});
+    } finally { observed.mockRestore(); }
+});

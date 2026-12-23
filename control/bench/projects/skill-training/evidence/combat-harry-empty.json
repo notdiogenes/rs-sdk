@@ -1,0 +1,122 @@
+{
+  "case": "harry-empty",
+  "date": "2026-12-23",
+  "fixture": {
+    "Fishing": 99,
+    "Cooking": 99,
+    "melee": 99,
+    "bankedRawSharks": 0,
+    "bankedCookedSharks": 0,
+    "harrysHarpoonStock": 0,
+    "bankTarget": 4
+  },
+  "observed": [
+    {
+      "kind": "decision",
+      "name": "fishing-tackle-route",
+      "source": "harrys-fishing-shop",
+      "itemId": 311,
+      "target": 1,
+      "status": "checking"
+    },
+    {
+      "kind": "check",
+      "name": "tool-shop-stock",
+      "source": "harrys-fishing-shop",
+      "itemId": 311,
+      "stock": 0,
+      "price": 5,
+      "requested": 1
+    },
+    {
+      "kind": "setback",
+      "name": "fishing-tackle-route",
+      "source": "harrys-fishing-shop",
+      "itemId": 311,
+      "target": 1,
+      "status": "sold-out",
+      "reason": "zero-stock"
+    },
+    {
+      "kind": "decision",
+      "name": "fishing-tackle-route",
+      "source": "gerrant-fishing-shop",
+      "itemId": 311,
+      "target": 1,
+      "status": "checking"
+    },
+    {
+      "kind": "check",
+      "name": "tool-shop-stock",
+      "source": "gerrant-fishing-shop",
+      "itemId": 311,
+      "stock": 2,
+      "price": 5,
+      "requested": 1
+    },
+    {
+      "kind": "check",
+      "name": "tool-shop-stock",
+      "source": "gerrant-fishing-shop",
+      "itemId": 311,
+      "stock": 2,
+      "price": 5,
+      "requested": 1
+    },
+    {
+      "kind": "milestone",
+      "name": "tool-shop-purchase",
+      "source": "gerrant-fishing-shop",
+      "itemId": 311,
+      "requested": 1,
+      "acquired": 1,
+      "coinsSpent": 5
+    },
+    {
+      "kind": "milestone",
+      "name": "fishing-tackle-route",
+      "source": "gerrant-fishing-shop",
+      "itemId": 311,
+      "target": 1,
+      "status": "complete"
+    },
+    {
+      "kind": "milestone",
+      "name": "combat-food-reserve-ready",
+      "target": 4,
+      "banked": 4
+    }
+  ],
+  "finish": {
+    "outcome": "complete",
+    "elapsedMs": 136389,
+    "position": {
+      "x": 2807,
+      "z": 3441,
+      "plane": 0
+    },
+    "inventory": [
+      {
+        "id": 983,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      }
+    ],
+    "sameLifeAndReloadVerified": true
+  }
+}

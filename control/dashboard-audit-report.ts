@@ -48,7 +48,9 @@ export function readDashboardAudit(db: Database, now: number, params: URLSearchP
                 'mining-upgrade','mining-upgrade-skipped','supply-shop-purchase','magic-talisman-hunt',
                 'mining-product-confirmed','runecraft-batch-confirmed','magic-training-teleport','air-staff-purchased',
                 'fleet-activity','woodcutting-grove','woodcutting-respawn','woodcutting-ranked-groves','woodcutting-switch-grove','production-prerequisite',
-                'requirement-source-skipped','requirement-source-outcome','requirement-satisfied','cooking-batch-completed'];
+                'requirement-source-skipped','requirement-source-outcome','requirement-satisfied','cooking-batch-completed',
+                'fishing-production-order','fishing-tackle-route','combat-food-reserve-requested',
+                'combat-food-reserve-returning','combat-food-reserve-ready'];
             // Discover script-specific events without scanning the full run. Read only
             // metadata in the bounded window, then fetch the newest payload per signal.
             const recent = db.query<{name:string},[string]>(`
@@ -59,7 +61,7 @@ export function readDashboardAudit(db: Database, now: number, params: URLSearchP
 
             const read = (launch:string) => [...new Set([...signals, ...recent.all(launch).map(e=>e.name),
                 'quest-journal-read'])]
-                .flatMap(name => select.all(launch,name,name === 'quest-journal-read' ? 12 : name === 'supply-shop-purchase' || name === 'runecraft-batch-confirmed' ? 8 : 1))
+                .flatMap(name => select.all(launch,name,name === 'quest-journal-read' ? 12 : name === 'supply-shop-purchase' || name === 'runecraft-batch-confirmed' || name === 'fishing-tackle-route' ? 8 : 1))
                 .sort((a,b) => a.id-b.id).map(({id,at,data}) => ({id,at,data:JSON.parse(data)}))
                 .filter(row => row.data && !row.data.truncated)
                 .map(row => ({...row, explanation:explainSignal(row.data)}));

@@ -33,8 +33,13 @@ export async function provisionCombatFood(ctx: ScriptContext, options: {
         throw new Error('Food production requires a mainland bank checkpoint.');
     const target = Math.max(options.missing, pendingReserve || options.reserve || defaultCombatFoodReserve);
     const goal: SupplyGoal = { itemId: cookedSharkId, quantity: target, location: 'bank' };
+    const resuming = pendingReserve > 0;
     pendingReserve = target;
-    auditEvent('decision', 'combat-food-reserve-requested', { target });
+    auditEvent('decision', 'combat-food-reserve-requested', { target, banked:itemCount(start.bank.items,cookedSharkId),
+        title:'Replenish combat food', stockLabel:'cooked sharks', returnTitle:'Return to combat bank',
+        explanation:{purpose:resuming ? 'Resume the outstanding cooked-shark reserve before continuing combat.' :
+            'The bank cannot fill the requested combat trip; replenish the cooked-shark reserve before continuing.',
+            quantity: `Requested trip load: ${options.missing}; acceptable food in bank: ${banked}.` } });
     auditEvent('decision', 'requirement-source', { goal: 'combat food reserve', need: 'cooked sharks',
         source: 'fish-and-cook', itemId: cookedSharkId, target, banked, missing: options.missing,
         path: [{ goal: 'combat food reserve', need: 'cooked sharks', source: 'fish-and-cook' }] });
@@ -51,6 +56,8 @@ export async function provisionCombatFood(ctx: ScriptContext, options: {
         const closed = await bot.closeBank();
         if (sdk.getState()?.bank.isOpen) throw new Error(closed.message);
     }
+    auditEvent('decision','combat-food-reserve-returning',{target, title:'Return to combat bank',
+        explanation:{purpose: `Return to the bank that requested ${target.toLocaleString('en-US')} cooked sharks.`}});
     const returned = await bot.travelTo(returnTo, { tolerance: 2 });
     if (!returned.success) throw new Error('Could not return to combat bank: ' + returned.message);
     const opened = await bot.openBank();
@@ -58,7 +65,8 @@ export async function provisionCombatFood(ctx: ScriptContext, options: {
     if (!after?.bank.isOpen || after.player?.lifeId !== start.player.lifeId ||
         itemCount(after.bank.items, cookedSharkId) < target) throw new Error('Unverified combat food reserve: ' + opened.message);
     pendingReserve = 0;
-    auditEvent('milestone', 'combat-food-reserve-ready', { target, banked: itemCount(after.bank.items, cookedSharkId) });
+    auditEvent('milestone', 'combat-food-reserve-ready', { target, banked: itemCount(after.bank.items, cookedSharkId),
+        title:'Return to combat bank', explanation:{outcome: `Verified ${itemCount(after.bank.items,cookedSharkId).toLocaleString('en-US')} cooked sharks at the original bank.`} });
     auditEvent('milestone', 'requirement-satisfied', { goal: 'combat food reserve', itemId: cookedSharkId,
         target, banked: itemCount(after.bank.items, cookedSharkId) });
 }
