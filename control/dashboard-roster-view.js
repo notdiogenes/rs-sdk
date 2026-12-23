@@ -18,6 +18,7 @@ const $=id=>root.getElementById(id),mobile=matchMedia('(max-width: 880px)');
 const accounts=[],order=[],controller=new AbortController(),signal=controller.signal;
 const avatars=['A Wayfarer','A Vagrant','A Bohemian','A Pirate','A Nomad','A Drifter','A Wanderer','A Vagabond','Lumb90bdaa0'];
 const navs=[['quick:stock','bank','Supplies'],['quick:activity','history','Activity']],tabs=[['plan','Plan'],['bag','Backpack'],['bank','Bank'],['gear','Gear'],['skills','Skills']];
+const tabSprites={bag:3,gear:4,skills:1};
 // Keep the inspector tab for this browser tab, including full document reloads.
 const tabStorage='fleet-roster-tab';
 let inspectorTab=0;
@@ -94,7 +95,7 @@ ${!a.canPause?btn('edit','Plan','pause'):btn('pause',ui(a.resume?'play':'pause',
 ${btn('quick:travel',ui('pin',14)+'Travel','travel',a.managed?'':'disabled')+btn('quick:trade','Trade','',a.managed?'':'disabled')+btn('quick:collect','Collect','',a.managed?'':'disabled')+
 (a.browser?btn('quick:browser',esc(a.browser),'',a.browserDisabled?'disabled':''):'')+
 btn('quick:tray',trayLabel(),'mobile-tray','title="Command tray"')}</div>
-${mapHTML()}<div class="tabs">${tabs.map(([k,t],i)=>btn('tab:'+i,(i?sprite('sidepic',[0,3,2,4,1][i],13,1):ui(k,15))+t,'',pressed(a.tab===i))).join('')}</div>`;mapPaint()
+${mapHTML()}<div class="tabs">${tabs.map(([k,t],i)=>btn('tab:'+i,(tabSprites[k]!==undefined?sprite('sidepic',tabSprites[k],13,1):ui(k,15))+t,'',pressed(a.tab===i))).join('')}</div>`;mapPaint()
 }
 function applySearch(){
  const a=bot();if(a.tab!==2||!$('find'))return;

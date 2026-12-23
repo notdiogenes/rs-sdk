@@ -139,6 +139,9 @@ const checks = `
     const desk = (await wait('fleet-roster')).shadowRoot;
     const activate = act => desk.querySelector('[data-act="' + act + '"]').click();
     check(desk.querySelectorAll('.row').length===9, 'Roster accounts');
+    const bankIcon = desk.querySelector('.tabs [data-act="tab:2"] > svg.ic > path');
+    check(bankIcon && bankIcon.getAttribute('d') === desk.querySelector('nav [data-act="quick:stock"] > svg.ic > path')?.getAttribute('d'),
+        'Bank tab uses the existing bank building icon');
     const selectedTab = () => desk.querySelector('.tabs [aria-pressed="true"]')?.textContent;
     const restored = sessionStorage.getItem('smoke-expected-tab');
     if (restored) {
