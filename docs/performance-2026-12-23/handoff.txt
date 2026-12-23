@@ -1,0 +1,32 @@
+Started at 2026-12-23T10:20:53-05:00
+Bun 1.3.14, model name	: AMD EPYC 9V74 80-Core Processor
+Same fixture, raw procfs sampler; 400 ms ticks, 60 s active warmup, 1800 s measured per revision. One trial at a time.
+
+2026-12-23T10:20:53-05:00 before revision=bab2d0eaf13d793d11a63c0f860abb5da1c90417 tree=832a3a5a6d06b41026e3a6523e57ee959e1c7163
+e9257f0846f4fcbe09549237bc344278ca52bbedc1e45013c92ccaf3ca8eabdf  server/vendor/native-lite/linux-x64/lite-client-rust
+06bc2422015900be25f5c4e5dd8ebaa9a619bcc4b66f1c04f83e04de1e3f753d  control/bench/active-fleet.ts
+572d75fd3b2a67604f83b6144d2b15f83da7e469b811111342beb6aa86713aba  control/bench/active-fleet-worker.ts
+2026-12-23T10:52:06-05:00 before status=0
+
+2026-12-23T10:52:06-05:00 after revision=673762ba6b71ae9dbfc80245d43c427b29077c5a tree=74d4d4649c2d9b34684dd81576fb8747999f442e
+e51f3df5dee1169898dfcccc5ef2a5545a34be06ae18555b2045ffaa690e6445  server/vendor/native-lite/linux-x64/lite-client-rust
+06bc2422015900be25f5c4e5dd8ebaa9a619bcc4b66f1c04f83e04de1e3f753d  control/bench/active-fleet.ts
+572d75fd3b2a67604f83b6144d2b15f83da7e469b811111342beb6aa86713aba  control/bench/active-fleet-worker.ts
+2026-12-23T11:11:35-05:00 after status=1
+2026-12-23T11:11:35-05:00 complete before=0 after=1
+
+2026-12-23T11:12:12-05:00 retry after revision=673762ba6b71ae9dbfc80245d43c427b29077c5a tree=74d4d4649c2d9b34684dd81576fb8747999f442e
+e51f3df5dee1169898dfcccc5ef2a5545a34be06ae18555b2045ffaa690e6445  server/vendor/native-lite/linux-x64/lite-client-rust
+06bc2422015900be25f5c4e5dd8ebaa9a619bcc4b66f1c04f83e04de1e3f753d  control/bench/active-fleet.ts
+572d75fd3b2a67604f83b6144d2b15f83da7e469b811111342beb6aa86713aba  control/bench/active-fleet-worker.ts
+Same measurement configuration; separate passive process diagnostic snapshot every 5 seconds.
+2026-12-23T11:14:28-05:00 retry after status=1
+
+2026-12-23T11:14:53-05:00 third candidate attempt startup available memory: MemAvailable:    7178056 kB
+
+2026-12-23T11:14:54-05:00 retry after revision=673762ba6b71ae9dbfc80245d43c427b29077c5a tree=74d4d4649c2d9b34684dd81576fb8747999f442e
+e51f3df5dee1169898dfcccc5ef2a5545a34be06ae18555b2045ffaa690e6445  server/vendor/native-lite/linux-x64/lite-client-rust
+06bc2422015900be25f5c4e5dd8ebaa9a619bcc4b66f1c04f83e04de1e3f753d  control/bench/active-fleet.ts
+572d75fd3b2a67604f83b6144d2b15f83da7e469b811111342beb6aa86713aba  control/bench/active-fleet-worker.ts
+Same measurement configuration; separate passive process diagnostic snapshot every 5 seconds.
+2026-12-23T11:18:51-05:00 retry after status=1

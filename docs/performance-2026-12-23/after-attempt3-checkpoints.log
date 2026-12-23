@@ -1,0 +1,16 @@
+Warming up active fleet for 60 seconds
+Measuring active fleet for 1800 seconds
+{"stage":"measuring","seconds":60,"ticks":[147,147,64,147,147,217,147,206,147],"attempts":[73,73,16,9,9,32,42,16,15],"xp":[0,0,42000,2750,2750,47828,34162,20497,40995],"samples":58}
+{"stage":"measuring","seconds":155,"ticks":[274,274,274,274,274,344,274,333,274],"attempts":[137,136,30,17,17,67,79,42,33],"xp":[0,0,52500,8250,8250,109320,47827,47827,75157],"samples":108}
+[LOGOUT DEBUG] Server removePlayer() called for afd44c8cba1
+107 | }
+108 | async function until(check: () => boolean | Promise<boolean>, label: string, ms = 60000) {
+109 |     const end = performance.now() + ms;
+110 |     while (!(await check())) {
+111 |         if (hosts.some((s) => s.exitCode !== null) || members.some((s) => s.exitCode !== null))
+112 |             throw Error('Child exited during ' + label);
+                        ^
+error: Child exited during active game measurement
+      at until (/workspace/scratch/8f85c58ebb20/rs-sdk/control/bench/active-fleet.ts:112:19)
+
+Bun v1.3.14 (Linux x64)

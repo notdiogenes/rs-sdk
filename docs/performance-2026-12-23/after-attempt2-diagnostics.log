@@ -1,0 +1,261 @@
+
+2026-12-23T11:12:12-05:00
+MemFree:         2873804 kB
+MemAvailable:    3172968 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+     18       2 R    bun              6856
+      1       0 Ss   codex            6120
+     22      19 R    ps               2472
+      2       1 S    bash             1956
+     19       2 S    bash              972
+
+2026-12-23T11:12:17-05:00
+MemFree:         3010692 kB
+MemAvailable:    3310736 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+     43      18 Dl   bun             268384
+     18       2 Sl   bun             55128
+      1       0 Ss   codex            6120
+     78      19 R    ps               2476
+      2       1 S    bash             1956
+     19       2 S    bash              972
+
+2026-12-23T11:12:22-05:00
+MemFree:         3258284 kB
+MemAvailable:    3618668 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+     43      18 Sl   bun             671280
+     18       2 Sl   bun             56292
+     82      18 Rl   bun             43120
+      1       0 Ss   codex            6120
+     98      19 R    ps               2480
+      2       1 S    bash             1956
+     19       2 S    bash              972
+
+2026-12-23T11:12:27-05:00
+MemFree:         3170384 kB
+MemAvailable:    3632076 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+     43      18 Sl   bun             584916
+    110      18 Sl   bun             88072
+     82      18 Sl   bun             74576
+     18       2 Sl   bun             57032
+    108      82 Sl   lite-client-rus 26968
+      1       0 Ss   codex            6120
+    140      19 R    ps               2496
+      2       1 S    bash             1956
+     19       2 S    bash              972
+
+2026-12-23T11:12:33-05:00
+MemFree:         2834620 kB
+MemAvailable:    3342440 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+     43      18 Sl   bun             581636
+    110      18 Sl   bun             397116
+     82      18 Sl   bun             78568
+     18       2 Sl   bun             58288
+    108      82 Sl   lite-client-rus 31652
+      1       0 Ss   codex            6120
+    175      19 R    ps               2496
+      2       1 S    bash             1956
+     19       2 R    bash              972
+
+2026-12-23T11:12:38-05:00
+MemFree:         1226676 kB
+MemAvailable:    1365276 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+    110      18 Sl   bun             2311308
+     43      18 Rl   bun             562360
+     82      18 Sl   bun             56940
+     18       2 Sl   bun             41200
+    108      82 Sl   lite-client-rus 31440
+      1       0 Ss   codex            6120
+    179      19 R    ps               2492
+      2       1 S    bash             1956
+     19       2 S    bash              972
+
+2026-12-23T11:12:43-05:00
+MemFree:         1214392 kB
+MemAvailable:    1248456 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+    110      18 Dl   bun             2392080
+     43      18 Dl   bun             544044
+     82      18 Dl   bun             35196
+    108      82 Sl   lite-client-rus 29872
+     18       2 Dl   bun             20148
+      1       0 Ss   codex            6120
+    183      19 R    ps               2496
+      2       1 S    bash             1956
+     19       2 S    bash              972
+
+2026-12-23T11:12:48-05:00
+MemFree:         1249056 kB
+MemAvailable:    1275768 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+    110      18 Rl   bun             2423160
+     43      18 Rl   bun             544348
+     82      18 Dl   bun             34768
+    108      82 Sl   lite-client-rus 29948
+     18       2 Rl   bun             19696
+      1       0 Ss   codex            6120
+    187      19 R    ps               2496
+      2       1 S    bash             1956
+     19       2 S    bash              972
+
+2026-12-23T11:12:53-05:00
+MemFree:         1248580 kB
+MemAvailable:    1263556 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+    110      18 Dl   bun             2454880
+     43      18 Rl   bun             545212
+     82      18 Rl   bun             34896
+    108      82 Sl   lite-client-rus 30380
+     18       2 Rl   bun             20136
+      1       0 Ss   codex            6120
+    191      19 R    ps               2492
+      2       1 S    bash             1956
+     19       2 S    bash              972
+
+2026-12-23T11:13:01-05:00
+MemFree:         1266948 kB
+MemAvailable:    1274500 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+    110      18 Rl   bun             2461232
+     43      18 Rl   bun             544180
+     82      18 Rl   bun             34536
+    108      82 Sl   lite-client-rus 29848
+     18       2 Dl   bun             19324
+      1       0 Ss   codex            6120
+    195      19 R    ps               2496
+      2       1 S    bash             1956
+     19       2 S    bash              972
+
+2026-12-23T11:13:20-05:00
+MemFree:         1268636 kB
+MemAvailable:    1270028 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+    110      18 Dl   bun             2460500
+     43      18 Rl   bun             544156
+     82      18 Rl   bun             34576
+    108      82 Sl   lite-client-rus 29852
+     18       2 Rl   bun             19440
+      1       0 Ss   codex            6120
+    199      19 R    ps               2492
+      2       1 S    bash             1956
+     19       2 S    bash              972
+
+2026-12-23T11:13:38-05:00
+MemFree:         1257640 kB
+MemAvailable:    1263156 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+    110      18 Sl   bun             2460860
+     43      18 Rl   bun             544420
+     82      18 Rl   bun             34676
+    108      82 Sl   lite-client-rus 29904
+     18       2 Rl   bun             18756
+      1       0 Ss   codex            6120
+    203      19 R    ps               2492
+      2       1 S    bash             1956
+     19       2 S    bash              972
+
+2026-12-23T11:13:48-05:00
+MemFree:         1252636 kB
+MemAvailable:    1268028 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+    110      18 Rl   bun             2462100
+     43      18 Rl   bun             545768
+     82      18 Rl   bun             34932
+    108      82 Sl   lite-client-rus 30756
+     18       2 Rl   bun             19016
+      1       0 Ss   codex            6120
+    207      19 R    ps               2496
+      2       1 S    bash             1956
+     19       2 S    bash              972
+
+2026-12-23T11:13:56-05:00
+MemFree:         1259060 kB
+MemAvailable:    1272036 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+    110      18 Rl   bun             2463460
+     43      18 Dl   bun             545188
+     82      18 Rl   bun             34612
+    108      82 Sl   lite-client-rus 31008
+     18       2 Rl   bun             18664
+      1       0 Ss   codex            6120
+    211      19 R    ps               2496
+      2       1 S    bash             1956
+     19       2 S    bash              972
+
+2026-12-23T11:14:01-05:00
+MemFree:         1247760 kB
+MemAvailable:    1260148 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+    110      18 Rl   bun             2466192
+     43      18 Rl   bun             545340
+     82      18 Rl   bun             34484
+    108      82 Sl   lite-client-rus 30992
+     18       2 Rl   bun             18724
+      1       0 Ss   codex            6120
+    215      19 R    ps               2492
+      2       1 S    bash             1956
+     19       2 S    bash              972
+
+2026-12-23T11:14:07-05:00
+MemFree:         1237952 kB
+MemAvailable:    1253272 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+    110      18 Rl   bun             2468616
+     43      18 Rl   bun             545128
+     82      18 Rl   bun             34632
+    108      82 Sl   lite-client-rus 29820
+     18       2 Dl   bun             18608
+      1       0 Ss   codex            6120
+    219      19 R    ps               2496
+      2       1 S    bash             1956
+     19       2 S    bash              972
+
+2026-12-23T11:14:15-05:00
+MemFree:         1239428 kB
+MemAvailable:    1247888 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+    110      18 Rl   bun             2471520
+     43      18 Rl   bun             544968
+     82      18 Rl   bun             34520
+    108      82 Sl   lite-client-rus 29920
+     18       2 Rl   bun             18580
+      1       0 Ss   codex            6120
+    230      19 R    ps               2492
+      2       1 S    bash             1956
+     19       2 S    bash              972
+
+2026-12-23T11:14:23-05:00
+MemFree:         1247928 kB
+MemAvailable:    1253960 kB
+SwapFree:              0 kB
+    PID    PPID STAT COMMAND           RSS
+    110      18 Rl   bun             2481936
+     43      18 Rl   bun             545636
+     82      18 Rl   bun             36324
+    108      82 Sl   lite-client-rus 31240
+     18       2 Rl   bun             19584
+      1       0 Ss   codex            6120
+    234      19 R    ps               2496
+      2       1 S    bash             1956
+     19       2 S    bash              972

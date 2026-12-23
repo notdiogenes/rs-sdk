@@ -1,0 +1,29 @@
+{
+  "status": "unqualified: candidate first attempt exited; equal-duration prefix only",
+  "durationMs": 1090890.390581,
+  "weighting": "elapsedMs, total CPU (% one core), combined RSS (MiB)",
+  "before": {
+    "cpu_mean": 46.2921526165367,
+    "cpu_p95": 86.7850350244577,
+    "rss_mean": 3714.7418296511787,
+    "rss_p95": 3786.15625,
+    "cpu_max": 185.550462435497,
+    "rss_max": 3872.41796875
+  },
+  "after": {
+    "cpu_mean": 58.86750910492298,
+    "cpu_p95": 143.60553534211832,
+    "rss_mean": 3442.1924426109613,
+    "rss_p95": 3702.36328125,
+    "cpu_max": 263.55470555678073,
+    "rss_max": 3922.6640625
+  },
+  "changePct": {
+    "cpu_mean": 27.16520139505039,
+    "cpu_p95": 65.4726938828192,
+    "rss_mean": -7.3369671309246876,
+    "rss_p95": -2.2131408007791564,
+    "cpu_max": 42.03936875037453,
+    "rss_max": 1.2975379764137207
+  }
+}

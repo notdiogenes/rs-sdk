@@ -1,0 +1,14 @@
+Warming up active fleet for 60 seconds
+Measuring active fleet for 1800 seconds
+[LOGOUT DEBUG] Server removePlayer() called for afc5a819eb1
+107 | }
+108 | async function until(check: () => boolean | Promise<boolean>, label: string, ms = 60000) {
+109 |     const end = performance.now() + ms;
+110 |     while (!(await check())) {
+111 |         if (hosts.some((s) => s.exitCode !== null) || members.some((s) => s.exitCode !== null))
+112 |             throw Error('Child exited during ' + label);
+                        ^
+error: Child exited during active game measurement
+      at until (/workspace/scratch/8f85c58ebb20/rs-sdk/control/bench/active-fleet.ts:112:19)
+
+Bun v1.3.14 (Linux x64)
