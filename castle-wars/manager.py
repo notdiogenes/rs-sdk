@@ -28,6 +28,19 @@ def systemctl(*args):
                           stdout=subprocess.PIPE, text=True).stdout
 
 
+def same_runtime(game_pid):
+    """Observation only. Game lifecycle operations never require Fleet Desk."""
+    try:
+        web_pid = int(subprocess.run(
+            ['/usr/bin/systemctl', 'show', '--property=MainPID', '--value', 'rs-sdk-public-status.service'],
+            check=True, capture_output=True, text=True, timeout=2).stdout)
+        if web_pid > 0 and game_pid:
+            return os.path.samefile(f'/proc/{game_pid}/exe', f'/proc/{web_pid}/exe')
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return None
+
+
 def snapshot():
     raw = systemctl('show', '--property=ActiveState,MainPID,MemoryCurrent,CPUUsageNSec')
     fields = dict(line.split('=', 1) for line in raw.splitlines())
@@ -128,6 +141,8 @@ def manage(action, directory):
                 raise Refused('Castle Wars is not stopped')
             systemctl(action)
             info = snapshot()
+        if action == 'status' and info['state'] == 'active':
+            info['sharedBun'] = same_runtime(info['pid'])
         # A missing sync checkout must never prevent an emergency stop.
         try:
             info['current'] = (PREFIX / 'game/.release').read_text() == digest(directory)

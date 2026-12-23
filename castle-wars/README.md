@@ -4,13 +4,25 @@ Open **Fleet → Monitor → Castle Wars** on the [authenticated dashboard](http
 
 ## Existing VPS setup
 
-After the [main checkout syncs](../control/install-github-sync.sh), run this once in SSH as the Fleet Desk service user.
+After the [main checkout syncs](../control/install-github-sync.sh), run this in SSH as the Fleet Desk service user, including on hosts with an older manager.
 
 ```sh
-bash ~/rs-sdk-sync/castle-wars/install.sh
+bash ~/rs-sdk-sync/castle-wars/install.sh --shared-bun
 ```
 
 The [installer](install.sh) checks the installed [Castle Wars unit](rs-castle-wars.service) and release checksum, installs a root-owned [manager](manager.py) and enables a private systemd socket owned by the web service user. It tests that socket and installs the package if the game is stopped. A running game is left alone. No Fleet Desk worker, game server or web proxy restart is required by this installer.
+
+## Shared Bun
+
+The [setup check](shared-bun.sh) finds the executable of the running Fleet Desk web service. A transient systemd service runs Bun under a dynamic user and checks its device and inode before installation. If the probe fails, the existing runtime selection stays in place. The [installer](install.sh) adds only a Castle Wars drop-in at `/etc/systemd/system/rs-castle-wars.service.d/60-fleet-bun.conf`. It mounts the executable read-only at the existing game path. The [game unit](rs-castle-wars.service) keeps its own user, process, resource limits and lifecycle. The original private executable remains on disk. [systemd bind mounts](https://man7.org/linux/man-pages/man5/systemd.exec.5.html)
+
+The selection takes effect on the next game start. If the server is running, use **Restart** when players can disconnect. If it is stopped, use **Start** when ready. Check **Fleet → Monitor → Castle Wars** for **Shared Bun**. The [manager](manager.py) compares the running executables on status requests only. **Separate Bun** means the files differ. If the Fleet Desk executable has been moved or replaced, rerun setup once Fleet Desk is using the new file and restart only Castle Wars. The label is omitted when the check is unavailable. [Monitor](monitor.js)
+
+To revert to the private copy, run the following command and use the same start or restart procedure.
+
+```sh
+bash ~/rs-sdk-sync/castle-wars/install.sh --private-bun
+```
 
 ## Operations
 

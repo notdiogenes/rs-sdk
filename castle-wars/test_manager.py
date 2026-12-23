@@ -46,6 +46,19 @@ class Management(unittest.TestCase):
         self.assertEqual(manager.manage('stop', self.root / 'missing')['state'], 'inactive')
         self.assertEqual(self.calls, [('start',), ('restart',), ('stop',)])
 
+    def test_sharing_is_informational_only(self):
+        with patch.object(manager, 'same_runtime', return_value=True) as probe:
+            self.assertNotIn('sharedBun', manager.manage('status', self.release))
+            manager.manage('start', self.release)
+            probe.assert_not_called()
+            self.assertTrue(manager.manage('status', self.release)['sharedBun'])
+            probe.assert_called_once_with(17)
+            probe.reset_mock()
+            manager.manage('restart', self.release)
+            manager.manage('stop', self.root / 'missing')
+            probe.assert_not_called()
+            self.assertEqual(self.calls, [('start',), ('restart',), ('stop',)])
+
     def test_reject_commands_and_bad_data(self):
         for cmd in ('stop other', 'restart', 'shell', 'start\nstop', 'enable'):
             with self.assertRaises(manager.Refused):

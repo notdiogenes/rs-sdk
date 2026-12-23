@@ -2,7 +2,7 @@ import { createConnection } from 'node:net';
 
 const actions = ['start', 'stop', 'restart', 'update'] as const;
 type Command = 'status' | typeof actions[number];
-type Reply = { state?: string; error?: string; memory?: number; cpuNs?: number; pid?: number; current?: boolean };
+type Reply = { state?: string; error?: string; memory?: number; cpuNs?: number; pid?: number; current?: boolean; sharedBun?: boolean | null };
 
 export function castleSocket(command: Command, path = '/run/rs-sdk-castle.sock'): Promise<Reply> {
     return new Promise((resolve, reject) => {

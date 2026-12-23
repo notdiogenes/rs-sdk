@@ -2,6 +2,14 @@
 # One-time setup from the checkout used by Fleet Desk's GitHub sync.
 set -euo pipefail
 cd "$(dirname "$0")"
+source ./shared-bun.sh
+mode=--shared-bun
+if (( $# )); then mode=$1; fi
+if (( $# > 1 )) || [[ $mode != --shared-bun && $mode != --private-bun ]]; then
+    echo 'Usage: bash install.sh [--shared-bun|--private-bun]' >&2
+    exit 2
+fi
+dropin=/etc/systemd/system/rs-castle-wars.service.d/60-fleet-bun.conf
 owner=$(id -un)
 web=rs-sdk-public-status.service
 prefix=/opt/rs-castle-wars
@@ -15,6 +23,9 @@ sudo test -f "$prefix/game/engine/app.js"
 sudo test -x "$prefix/bun"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+if [[ $mode == --shared-bun ]]; then
+    prepare_shared_bun "$prefix/bun" "$tmp/shared.conf"
+fi
 cat >"$tmp/rs-sdk-castle.socket" <<UNIT
 [Unit]
 Description=Fleet Desk Castle Wars controls
@@ -55,6 +66,11 @@ MemoryMax=128M
 UNIT
 sudo install -o root -g root -m 0644 manager.py "$prefix/manager.py"
 sudo install -o root -g root -m 0644 "$tmp"/rs-sdk-castle* /etc/systemd/system/
+if [[ $mode == --shared-bun ]]; then
+    sudo install -D -o root -g root -m 0644 "$tmp/shared.conf" "$dropin"
+else
+    sudo rm -f -- "$dropin"
+fi
 sudo systemctl daemon-reload
 sudo systemctl enable --now rs-sdk-castle.socket
 sudo systemctl is-active --quiet rs-sdk-castle.socket
@@ -81,3 +97,4 @@ if status['state'] == 'inactive' and not status['current']:
         raise SystemExit('Could not verify offline update')
 print('Castle Wars controls ready. State:', status['state'], 'Current release:', status['current'])
 PY
+echo "Bun selection ($mode) takes effect at the next Castle Wars start or restart."

@@ -44,6 +44,7 @@ export function castleMonitor(dialog) {
         state.textContent = labels[data.state] || 'Unknown';
         const values = [];
         const at = performance.now();
+        if (running && typeof data.sharedBun === 'boolean') values.push(data.sharedBun ? 'Shared Bun' : 'Separate Bun');
         if (running && Number.isFinite(data.memory)) values.push((data.memory / 1048576).toFixed(0) + ' MiB');
         if (running && previous?.pid === data.pid && Number.isFinite(data.cpuNs) && Number.isFinite(previous?.cpuNs)
             && data.cpuNs >= previous.cpuNs && at - previous.at >= 500) {
