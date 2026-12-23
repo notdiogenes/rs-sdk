@@ -115,3 +115,10 @@ for (const [id, data] of chunks) {
 fs.writeFileSync(dst + '/server/script.dat', Buffer.concat(parts));
 fs.writeFileSync(dst + '/server/script.idx', idx);
 console.log({ regions: regions.size, scripts: keep.size, original: scripts.size });
+
+// The server only consults frame delays. Keep the original archives for the browser.
+const { default: AnimFrame } = await import('#/cache/graphics/AnimFrame.js');
+AnimFrame.load();
+const delays = new Uint8Array(AnimFrame.instances.length);
+AnimFrame.instances.forEach((frame, id) => { delays[id] = frame.delay; });
+fs.writeFileSync(dst + '/server/frame-delays.dat', delays);

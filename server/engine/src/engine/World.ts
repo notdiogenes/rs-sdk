@@ -74,7 +74,7 @@ import UpdateFriendList from '#/network/game/server/model/UpdateFriendList.js';
 import UpdateIgnoreList from '#/network/game/server/model/UpdateIgnoreList.js';
 import UpdateRebootTimer from '#/network/game/server/model/UpdateRebootTimer.js';
 import ClientSocket from '#/server/ClientSocket.js';
-import { FriendsServerOpcodes } from '#/server/friend/FriendServer.js';
+import { FriendsServerOpcodes } from '#/server/friend/FriendsServerOpcodes.js';
 import { FriendThreadMessage } from '#/server/friend/FriendThread.js';
 import { LoggerEventType } from '#/server/logger/LoggerEventType.js';
 import { cycleWorldFeed } from '#/web/worldfeed.js';
@@ -273,7 +273,9 @@ class World {
                 const inv = InvType.get(id);
 
                 if (inv.scope === InvType.SCOPE_SHARED) {
-                    this.invs.add(Inventory.fromType(id));
+                    // The arena has no world shops. getInventory creates any shared
+                    // container a script actually requests, including its stock.
+                    if (process.env.CASTLE_ONLY !== 'true') this.invs.add(Inventory.fromType(id));
                 } else if (inv.scope === InvType.SCOPE_TEMP) {
                     for (const player of this.playerLoop.all()) {
                         if (player.invs.has(id)) {

@@ -10,6 +10,8 @@ import LinkList from '#/datastruct/LinkList.js';
 import PrivateKey = forge.pki.rsa.PrivateKey;
 import BigInteger = forge.jsbn.BigInteger;
 
+const compactStrings = process.env.CASTLE_ONLY === 'true';
+
 export default class Packet extends DoublyLinkable {
     private static readonly CRC32_POLYNOMIAL: number = 0xedb88320;
 
@@ -267,6 +269,14 @@ export default class Packet extends DoublyLinkable {
     gjstr(terminator: number = 10): string {
         const view: DataView = this.view;
         const length: number = view.byteLength;
+        if (compactStrings && terminator >= 0 && terminator <= 255 && Number.isInteger(terminator) && this.pos >= 0 && this.pos < length) {
+            // Copy one byte per character. Preserve the old cursor and final-byte
+            // behavior even when the packet has no terminator.
+            const start = this.pos;
+            const end = this.data.indexOf(terminator, start);
+            this.pos = end < 0 ? length : end + 1;
+            return Buffer.from(this.data.buffer, this.data.byteOffset + start, this.pos - start - 1).toString('latin1');
+        }
         let str: string = '';
         let b: number;
         while ((b = view.getUint8(this.pos++)) !== terminator && this.pos < length) {

@@ -9,6 +9,9 @@ abstract class EntityList<T extends Entity> extends Array<T | undefined> {
     protected readonly ids: Int32Array;
 
     // runtime
+    // Iterate in ID order up to the last occupied ID. Reread the bound
+    // after each yield because a script can add or remove NPCs mid-tick.
+    private end = 0;
     protected lastUsedIndex: number = 0;
 
     protected constructor(size: number, indexPadding: number) {
@@ -34,7 +37,8 @@ abstract class EntityList<T extends Entity> extends Array<T | undefined> {
     }
 
     *[Symbol.iterator](): ArrayIterator<T> {
-        for (const index of this.ids) {
+        for (let id = 0; id < this.end; id++) {
+            const index = this.ids[id];
             if (index === -1) {
                 continue;
             }
@@ -71,6 +75,7 @@ abstract class EntityList<T extends Entity> extends Array<T | undefined> {
         const index = this.free.values().next().value!;
         this.free.delete(index);
         this.ids[id] = index;
+        this.end = Math.max(this.end, id + 1);
         this[index] = entity;
         this.lastUsedIndex = id;
     }
@@ -83,6 +88,7 @@ abstract class EntityList<T extends Entity> extends Array<T | undefined> {
         const index: number = this.ids[id];
         if (index !== -1) {
             this.ids[id] = -1;
+            while (this.end && this.ids[this.end - 1] === -1) this.end--;
             this.free.add(index);
             delete this[index];
         }
@@ -91,6 +97,7 @@ abstract class EntityList<T extends Entity> extends Array<T | undefined> {
     reset(): void {
         this.length = 0;
         this.ids.fill(-1);
+        this.end = 0;
         this.free.clear();
         for (let i: number = 0; i < this.ids.length; i++) {
             this.free.add(i);

@@ -16,6 +16,11 @@ const NPCS: Array<Npc | null> = Array<Npc | null>(16384).fill(null);
 const NPC_RENDERER = new NpcRenderer();
 const NPC_INFO = new NpcInfoEncoder();
 
+// Keep the range through the end of the tick, even for a removed
+// player or NPC. Its transient renderer entries still need clearing.
+let playerEnd = 0;
+let npcEnd = 0;
+
 const ZONE_MAP = new ZoneMap();
 
 export { NpcInfoProt, PlayerInfoProt, Visibility };
@@ -142,6 +147,7 @@ export function addPlayer(pid: number): void {
     if (pid === -1) {
         return;
     }
+    playerEnd = Math.max(playerEnd, pid + 1);
     PLAYERS[pid] = new Player(pid);
 }
 
@@ -264,6 +270,7 @@ export function addNpc(nid: number, ntype: number): void {
     if (nid === -1 || ntype === -1) {
         return;
     }
+    npcEnd = Math.max(npcEnd, nid + 1);
     NPCS[nid] = new Npc(nid, ntype);
 }
 
@@ -296,15 +303,12 @@ export function getNpcObservers(nid: number): number {
 
 export function cleanup(): void {
     PLAYER_GRID.clear();
-    PLAYER_RENDERER.removeTemporary();
-    NPC_RENDERER.removeTemporary();
-
-    for (const player of PLAYERS) {
-        player?.cleanup();
-    }
-    for (const npc of NPCS) {
-        npc?.cleanup();
-    }
+    PLAYER_RENDERER.removeTemporary(playerEnd);
+    NPC_RENDERER.removeTemporary(npcEnd);
+    while (playerEnd && !PLAYERS[playerEnd - 1]) playerEnd--;
+    while (npcEnd && !NPCS[npcEnd - 1]) npcEnd--;
+    for (let i = 0; i < playerEnd; i++) PLAYERS[i]?.cleanup();
+    for (let i = 0; i < npcEnd; i++) NPCS[i]?.cleanup();
 }
 
 export function cleanupPlayerBuildArea(pid: number): void {

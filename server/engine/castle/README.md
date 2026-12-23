@@ -30,6 +30,10 @@ The default interval is 400 ms. For a faster local game, use `NODE_TICKRATE=100 
 - The [launcher](app.ts) serves only the game and its assets. It skips the gateway, public APIs, management site and separate TCP listener. The [engine](../src/engine/World.ts) skips music loading, the account, friends and logging workers, movement telemetry and spectator updates in this build. The exchange is disabled.
 - This is a conservative reduction. The pack retains shared models, animations, sound effects, interface and configuration tables, and extra scripts that can be dispatched dynamically. Shared engine modules can still include inactive code. The original sources and development dependencies are required to rebuild. [Pack selection](pack.ts) · [Runtime assembly](build.ts)
 
+## Local server optimization
+
+The [server comparison](LOCAL-PERF.md) covers the guest build. The [cache queue](../src/engine/OnDemandQueue.ts) serves Castle Wars requests on the main thread using the same cache as the game. The [packer](pack.ts) writes frame delays, and the [script loader](../src/engine/script/ScriptProvider.ts) decodes instructions on demand. Rebuild the local output before running the checks.
+
 ## Reproduce the checks
 
 The [benchmark results](RESULTS.md) describe the earlier maxed build. Use [that revision](https://github.com/notdiogenes/rs-sdk/tree/51286826f6c3a9b0414d975a4579f4f033f7b99e) for its original fixtures. The commands below now exercise the level-3 guest build. [Guest test log](guest-checks.txt)

@@ -13,7 +13,7 @@ host=35-174-14-23.sslip.io
 url="https://$host/castle-wars/"
 bun=$(command -v bun || echo "$HOME/.bun/bin/bun")
 [[ $EUID != 0 && -x "$bun" ]] || { echo 'Use the regular Fleet Desk user with Bun installed.' >&2; exit 1; }
-echo '81ad73be3f9e71b4a42acc992b28d36a1439d0eecd2a4ec5cbc2b6c2aa69634b  runtime.tar.gz' | sha256sum -c -
+sha256sum -c runtime.sha256
 systemctl is-active --quiet nginx
 grep -Fq "server_name $host;" "$site"
 grep -Fq "include $nginx_dir/https/*.conf;" "$site"

@@ -14,15 +14,20 @@ export default class SeqType extends ConfigType {
             return;
         }
 
-        // adds some startup time but we need it for seqlength
-        if (!AnimFrame.instances.length) {
+        // Only timing data is needed at runtime in the arena.
+        if (process.env.CASTLE_ONLY === 'true') {
+            this.frameDelays = fs.readFileSync(`${dir}/server/frame-delays.dat`);
+        } else if (!AnimFrame.instances.length) {
             AnimFrame.load();
         }
 
         const server = Packet.load(`${dir}/server/seq.dat`);
         const jag = Jagfile.load(`${dir}/client/config`);
         this.parse(server, jag);
+        this.frameDelays = undefined;
     }
+
+    private static frameDelays?: Uint8Array;
 
     static parse(server: Packet, jag: Jagfile) {
         SeqType.configNames = new Map();
@@ -105,7 +110,7 @@ export default class SeqType extends ConfigType {
 
                 this.delay[i] = dat.g2();
                 if (this.delay[i] === 0) {
-                    this.delay[i] = AnimFrame.instances[this.frames[i]]?.delay ?? 0;
+                    this.delay[i] = SeqType.frameDelays?.[this.frames[i]] ?? AnimFrame.instances[this.frames[i]]?.delay ?? 0;
                 }
 
                 if (this.delay[i] === 0) {

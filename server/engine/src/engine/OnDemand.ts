@@ -1,47 +1,16 @@
+import { createOnDemandQueue, type OnDemandMessage, type OnDemandResponse } from '#/engine/OnDemandQueue.js';
 import FileStream from '#/io/FileStream.js';
 import Packet from '#/io/Packet.js';
 import ClientSocket from '#/server/ClientSocket.js';
 
 import { Worker } from 'worker_threads';
 
-type OnDemandRequest = {
-    type: 'request';
-    clientId: string;
-    archive: number;
-    file: number;
-    priority: number;
-};
-
-type OnDemandClientClosed = {
-    type: 'client_closed';
-    clientId: string;
-};
-
-type OnDemandReloadCache = {
-    type: 'reload_cache';
-};
-
-type OnDemandWorkerMessage =
-    | {
-          type: 'chunk';
-          clientId: string;
-          data: Uint8Array;
-      }
-    | {
-          type: 'close_client';
-          clientId: string;
-      };
-
-type OnDemandWorkerRequest = OnDemandRequest | OnDemandClientClosed | OnDemandReloadCache;
-
-type WorkerWithTransfers = Worker & {
-    postMessage(value: OnDemandWorkerRequest): void;
-};
+type CacheTransport = { postMessage(value: OnDemandMessage): void };
 
 class OnDemand {
     cache = new FileStream('data/pack');
 
-    private worker: WorkerWithTransfers | null = null;
+    private worker: CacheTransport | null = null;
     private clients: Map<string, ClientSocket> = new Map();
     private restarting: NodeJS.Timeout | null = null;
 
@@ -107,19 +76,30 @@ class OnDemand {
             clientId: client.uuid,
             archive,
             file,
-            priority
+            priority: priority as 0 | 1 | 2
         });
     }
 
-    private startWorker(): WorkerWithTransfers | null {
+    private startWorker(): CacheTransport | null {
         if (this.worker) {
             return this.worker;
         }
 
-        const worker = new Worker(new URL('./OnDemandThread.ts', import.meta.url)) as WorkerWithTransfers;
+        if (process.env.CASTLE_ONLY === 'true') {
+            // Use the live cache directly. reloadCache already replaces it.
+            this.worker = createOnDemandQueue(
+                (archive, file) => this.cache.read(archive, file),
+                msg => this.onWorkerMessage(msg),
+                () => {},
+                2
+            );
+            return this.worker;
+        }
+
+        const worker = new Worker(new URL('./OnDemandThread.ts', import.meta.url));
         this.worker = worker;
 
-        worker.on('message', (msg: OnDemandWorkerMessage) => this.onWorkerMessage(msg));
+        worker.on('message', (msg: OnDemandResponse) => this.onWorkerMessage(msg));
         worker.on('error', err => {
             console.error('OnDemand worker error:', err);
         });
@@ -141,7 +121,7 @@ class OnDemand {
         return worker;
     }
 
-    private onWorkerMessage(msg: OnDemandWorkerMessage) {
+    private onWorkerMessage(msg: OnDemandResponse) {
         const client = this.clients.get(msg.clientId);
         if (!client || client.state !== 2) {
             this.clients.delete(msg.clientId);

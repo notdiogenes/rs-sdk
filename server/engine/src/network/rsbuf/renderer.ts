@@ -125,10 +125,10 @@ export class PlayerRenderer {
         return this.lows[id];
     }
 
-    removeTemporary(): void {
-        this.highs.fill(0);
+    removeTemporary(end = this.highs.length): void {
+        this.highs.fill(0, 0, end);
         for (const prot of [PlayerInfoProt.ANIM, PlayerInfoProt.FACE_ENTITY, PlayerInfoProt.SAY, PlayerInfoProt.DAMAGE, PlayerInfoProt.DAMAGE2, PlayerInfoProt.FACE_COORD, PlayerInfoProt.CHAT, PlayerInfoProt.SPOT_ANIM]) {
-            this.caches[playerInfoProtIndex(prot)].fill(null);
+            this.caches[playerInfoProtIndex(prot)].fill(null, 0, end);
         }
     }
 
@@ -147,10 +147,12 @@ export class PlayerRenderer {
     }
 }
 
+const npcCapacity = process.env.CASTLE_ONLY === 'true' ? 2048 : 16384;
+
 export class NpcRenderer {
-    private readonly caches: Array<Array<Uint8Array | null>> = Array.from({ length: 8 }, () => Array<Uint8Array | null>(16384).fill(null));
-    private readonly highs = new Uint16Array(16384);
-    private readonly lows = new Uint16Array(16384);
+    private readonly caches: Array<Array<Uint8Array | null>> = Array.from({ length: 8 }, () => Array<Uint8Array | null>(npcCapacity).fill(null));
+    private readonly highs = new Uint16Array(npcCapacity);
+    private readonly lows = new Uint16Array(npcCapacity);
 
     computeInfo(npc: Npc): void {
         const masks = npc.masks;
@@ -230,10 +232,10 @@ export class NpcRenderer {
         return this.lows[id];
     }
 
-    removeTemporary(): void {
-        this.highs.fill(0);
+    removeTemporary(end = this.highs.length): void {
+        this.highs.fill(0, 0, end);
         for (const prot of [NpcInfoProt.ANIM, NpcInfoProt.FACE_ENTITY, NpcInfoProt.SAY, NpcInfoProt.DAMAGE, NpcInfoProt.DAMAGE2, NpcInfoProt.CHANGE_TYPE, NpcInfoProt.SPOT_ANIM, NpcInfoProt.FACE_COORD]) {
-            this.caches[npcInfoProtIndex(prot)].fill(null);
+            this.caches[npcInfoProtIndex(prot)].fill(null, 0, end);
         }
     }
 

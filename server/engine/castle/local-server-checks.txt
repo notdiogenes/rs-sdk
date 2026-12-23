@@ -1,0 +1,31 @@
+[verified]
+Equivalent sequences 1670
+Equivalent scripts, names and triggers 3487 3487 1680
+NPC iteration, reuse and transient cache cleanup passed
+Cache priorities, duplicate requests, disconnects, reloads and chunk contents passed
+[worker-test]
+Standard worker transfer matched local cache 0 244
+[death]
+12/23/2026 1:57:46 PM	 DEBUG	 Loading game map
+12/23/2026 1:57:46 PM	 DEBUG	 1/2048 static NPCs added
+hit then end: {"x":2442,"z":3089,"level":0,"hp":30,"arrows":3000,"bows":1}
+end then death: {"x":2441,"z":3091,"level":0,"hp":30,"arrows":3000,"bows":1}
+in-flight hit: {"x":2441,"z":3090,"level":0,"hp":5,"arrows":3000,"bows":1}
+death then end: {"x":2440,"z":3089,"level":0,"hp":30,"arrows":3000,"bows":1}
+castlewars-end-death ok
+[route]
+loadout ({'name': 'guest1', 'combat': 3, 'bronze': True, 'x': 2441, 'z': 3090, 'level': 0, 'hp': 10, 'team': 0, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1}, {'name': 'guest2', 'combat': 3, 'bronze': True, 'x': 2441, 'z': 3090, 'level': 0, 'hp': 10, 'team': 0, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+pickup ({'name': 'guest1', 'combat': 3, 'bronze': False, 'x': 2371, 'z': 3133, 'level': 3, 'hp': 10, 'team': 0, 'tickets': 0, 'bandages': 1, 'flag': 1, 'sword': 1}, {'name': 'guest2', 'combat': 3, 'bronze': True, 'x': 2373, 'z': 3120, 'level': 0, 'hp': 10, 'team': 1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+capture ({'name': 'guest1', 'combat': 3, 'bronze': False, 'x': 2428, 'z': 3074, 'level': 3, 'hp': 10, 'team': 0, 'tickets': 0, 'bandages': 1, 'flag': 0, 'sword': 1}, {'name': 'guest2', 'combat': 3, 'bronze': True, 'x': 2373, 'z': 3120, 'level': 0, 'hp': 10, 'team': 1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+result ({'name': 'guest1', 'combat': 3, 'bronze': False, 'x': 2441, 'z': 3092, 'level': 0, 'hp': 10, 'team': -1, 'tickets': 2, 'bandages': 0, 'flag': 0, 'sword': 1}, {'name': 'guest2', 'combat': 3, 'bronze': True, 'x': 2441, 'z': 3092, 'level': 0, 'hp': 10, 'team': -1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+[combat]
+loadout ({'name': 'guest1', 'combat': 3, 'bronze': True, 'x': 2441, 'z': 3090, 'level': 0, 'hp': 10, 'team': 0, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1}, {'name': 'guest2', 'combat': 3, 'bronze': True, 'x': 2441, 'z': 3090, 'level': 0, 'hp': 10, 'team': 0, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+hit ({'name': 'guest1', 'combat': 3, 'bronze': True, 'x': 2399, 'z': 3103, 'level': 0, 'hp': 9, 'team': 0, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1}, {'name': 'guest2', 'combat': 3, 'bronze': True, 'x': 2400, 'z': 3103, 'level': 0, 'hp': 9, 'team': 1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+respawn ({'name': 'guest1', 'combat': 3, 'bronze': True, 'x': 2430, 'z': 3078, 'level': 1, 'hp': 10, 'team': 0, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1}, {'name': 'guest2', 'combat': 3, 'bronze': True, 'x': 2400, 'z': 3103, 'level': 0, 'hp': 2, 'team': 1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+bandage ({'name': 'guest1', 'combat': 3, 'bronze': True, 'x': 2424, 'z': 3073, 'level': 0, 'hp': 10, 'team': 0, 'tickets': 0, 'bandages': 1, 'flag': 0, 'sword': 1}, {'name': 'guest2', 'combat': 3, 'bronze': True, 'x': 2400, 'z': 3103, 'level': 0, 'hp': 2, 'team': 1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+pickup ({'name': 'guest1', 'combat': 3, 'bronze': False, 'x': 2371, 'z': 3133, 'level': 3, 'hp': 10, 'team': 0, 'tickets': 0, 'bandages': 1, 'flag': 1, 'sword': 1}, {'name': 'guest2', 'combat': 3, 'bronze': True, 'x': 2400, 'z': 3103, 'level': 0, 'hp': 2, 'team': 1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+capture ({'name': 'guest1', 'combat': 3, 'bronze': False, 'x': 2428, 'z': 3074, 'level': 3, 'hp': 10, 'team': 0, 'tickets': 0, 'bandages': 1, 'flag': 0, 'sword': 1}, {'name': 'guest2', 'combat': 3, 'bronze': True, 'x': 2400, 'z': 3103, 'level': 0, 'hp': 3, 'team': 1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+result ({'name': 'guest1', 'combat': 3, 'bronze': False, 'x': 2442, 'z': 3091, 'level': 0, 'hp': 10, 'team': -1, 'tickets': 2, 'bandages': 0, 'flag': 0, 'sword': 1}, {'name': 'guest2', 'combat': 3, 'bronze': True, 'x': 2441, 'z': 3092, 'level': 0, 'hp': 10, 'team': -1, 'tickets': 0, 'bandages': 0, 'flag': 0, 'sword': 1})
+[tsc --noEmit on both 919a5542 and the local build]
+tools/bench/websocket-compression.ts(20,30): error TS2558: Expected 2 type arguments, but got 1.
+tools/bench/websocket-compression.ts(64,80): error TS2353: Object literal may only specify known properties, and 'perMessageDeflate' does not exist in type 'string[]'.
