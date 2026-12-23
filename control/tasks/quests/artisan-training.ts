@@ -5,7 +5,7 @@ import { fleetBanks } from '../../bank-locations';
 import { nextRequirement, type RequirementSource } from '../../requirements';
 import { rankWoodcuttingGroves, woodcuttingTrees, type WoodcuttingSelection, type WoodcuttingTree } from '../../woodcutting-routes';
 import { craftingMethods, type CraftingMethod } from '../../crafting-selection';
-import { cutProductName, fletchingBankItem, fletchingChoices, fletchingOutputIds, fletchingProductName, fletchingStringingRecipe, minimumFletchingLevel,
+import { bowString as string, fletchingKnife as knife, cutProductName, fletchingBankItem, fletchingChoices, fletchingOutputIds, fletchingProductName, fletchingStringingRecipe, minimumFletchingLevel,
     type FletchingSelection } from '../../fletching-selection';
 import { artisanBankGoal, backpackSpace, depositArtisanSurplus, hasArtisanSurplus, withArtisanBank, withdrawArtisanStock } from '../artisan-bank';
 import { artisanShearsSources } from '../artisan-tools';
@@ -26,11 +26,9 @@ import { collectWool } from './wool';
 const seersBank = [2725, 3493] as const;
 const draynorBank = [3092, 3243] as const;
 const ardougneBank = [2615, 3331] as const;
-const knife = { id: 946, name: 'Knife' };
 const shears = { id: 1735, name: 'Shears' };
 const wool = { id: 1737, name: 'Wool' };
 const flax = { id: 1779, name: 'Flax' };
-const string = { id: 1777, name: 'Bow string' };
 const unstrung = { id: 68, name: 'Yew shortbow (u)' };
 const shortbow = 857;
 
@@ -252,7 +250,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         for (const bank of nearby.slice(0, 2)) {
             if (!check()) return;
             questPhase('fletching-retreat', { bank: bank.name, explanation: {
-                decision: 'Combat can interrupt bow making. Move away and keep the current supplies until combat clears.',
+                decision: `In combat at tick ${sdk.getState()?.tick}. Retreat destination is ${bank.name}.`,
             } }, `Leave combat near ${bank.name} before resuming Fletching`);
             await bot.dismissBlockingUI();
             try {
@@ -426,7 +424,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             const selected = choices.find(choice => count(choice.log));
             if (selected) {
                 await startBowBatch(selected.item, 'Make ' + cutProductName(selected.tree, selected.product),
-                    'Use the highest-priority recipe available for the logs in the backpack.');
+                    `Fletching ${level('Fletching')} · ${woodcuttingTrees[selected.tree].label} logs carried at batch start × ${count(selected.log)}`);
                 if (await fletchLog(selected.log, selected.product)) {
                     misses = 0;
                     await checkpoint();
@@ -596,7 +594,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             const before = count(item);
             let progressed = false;
             await startBowBatch(item, 'String ' + cutProductName(tree, cut),
-                'Use matching unstrung bows first, then cut logs and pair each bow with one bow string.');
+                `At batch start · ${count(string.id)} bow strings · ${count(unstrung)} unstrung bows · ${count(log)} ${tree} logs`);
             if (readyToString()) progressed = await stringBow(unstrung, item);
             else if (readyToCut()) {
                 progressed = await fletchLog(log, cut);

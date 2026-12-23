@@ -3,7 +3,7 @@ import { productionLevels, productionOutput, type Product } from '../sdk/product
 import { baseLevelRange, meleeStylePreference, meleeStylePreferences, meleeTargetSkills, type MeleeLevels, type MeleeStylePreference } from './melee-training';
 import { miningResources, miningSelection, miningSiteChoices, miningTrainers, type MiningTask } from './mining-routes';
 import { woodcuttingBankItem, woodcuttingSelection, woodcuttingTrees, type WoodcuttingTask } from './woodcutting-routes';
-import { fletchingBankItem, fletchingProductName, fletchingProducts, fletchingSelection, fletchingStringingRecipe, fletchingTasks,
+import { fletchingBankItem, fletchingProductName, fletchingProducts, fletchingSelection, fletchingTasks,
     minimumFletchingLevel, type FletchingTask } from './fletching-selection';
 import { craftingMethods, type CraftingMethod } from './crafting-selection';
 import { hostedBotName } from './hosted-bot';
@@ -28,10 +28,10 @@ export const finishContract = {
     maxAlternates: 2,
     conditions: {
         minutes: { label: 'Time spent', evidence: 'credited activity time', unit: 'minutes', baseline: 'step-start',
-            minutes: { min: 1, max: 10_080, default: 30 }, help: 'Credited activity time includes travel and recovery.' },
+            minutes: { min: 1, max: 10_080, default: 30 } },
         level: { label: 'Skill level', evidence: 'base level', unit: 'levels', baseline: 'absolute', level: { ...baseLevelRange, default: 40 } },
         'melee-levels': { label: 'Skill level', evidence: 'base levels', unit: 'levels', baseline: 'absolute', level: baseLevelRange,
-            defaults: { Attack: 50, Strength: 50, Defence: 50, Hitpoints: 60 }, help: 'Finish when all entered base levels are reached.' },
+            defaults: { Attack: 50, Strength: 50, Defence: 50, Hitpoints: 60 } },
         'bank-stock': bankStockFinishRule,
         ...supplyFinishRules,
         forever: { label: 'Until stopped' },
@@ -82,7 +82,6 @@ type Activity = ActivitySettingsContract & {
     usage: 'once' | 'repeatable';
     script: string;
     selectors?: readonly { label: string; value: string }[];
-    plannerNote?: string;
     bankStockItem?: string;
     bankStockIds?: readonly number[];
     finishModes?: readonly Finish['type'][];
@@ -192,7 +191,6 @@ function fletchingActivity(task: FletchingTask | 'train-fletching'): Activity {
         category: 'Fletching', usage: 'repeatable', script: 'train-artisan.ts',
         trains: ['Fletching'], finishModes: ['level', 'minutes', ...(stock ? ['bank-stock'] as const : []), 'forever'],
         ...(stock && { bankStockItem: stock.name, bankStockIds: [stock.id] }),
-        ...(fletchingStringingRecipe(selection) && { plannerNote: 'Uses bow strings from the backpack or bank. Matching unstrung bows are used first.' }),
         options: tickManipulationOptions,
         selectors: [{ label: 'Logs', value: logs }, { label: 'Product', value: result }, { label: 'Method', value: method }],
         ...(minimum > 1 && { requirements: [level('Fletching', minimum)], minimumFinishLevel: minimum + 1 }),
@@ -216,21 +214,21 @@ function craftingActivity(method?: CraftingMethod): Activity {
     };
 }
 
-function skillTrainer(skill: 'Prayer' | 'Magic' | 'Herblore' | 'Firemaking' | 'Slayer', label: string, plannerNote: string): Activity {
+function skillTrainer(skill: 'Prayer' | 'Magic' | 'Herblore' | 'Firemaking' | 'Slayer', label: string): Activity {
     return {
         label, category: skill === 'Firemaking' || skill === 'Herblore' ? skill : 'Combat',
         usage: 'repeatable', script: 'train-skill.ts', provider: 'skill', verification: 'unverified',
-        trains: [skill], finishModes: ['level'], plannerNote,
+        trains: [skill], finishModes: ['level'],
         ...(skill === 'Herblore' && { requirements: [{ type: 'quest', task: 'druidic-ritual' }] }),
     };
 }
 
 export const activityCatalog = {
-    'train-prayer': skillTrainer('Prayer', 'Train Prayer by burying bones', 'Uses regular and big bones, then collects bones from cows.'),
-    'train-magic': skillTrainer('Magic', 'Train Magic automatically', 'Uses Wind Strike and stocked teleports. From Magic 45, prefers Camelot. Long goals can start Death Plateau and Troll Stronghold and train Runecraft to 54 for Law runes.'),
-    'train-firemaking': skillTrainer('Firemaking', 'Train Firemaking with logs', 'Uses a tinderbox and ordinary logs in Lumbridge.'),
-    'train-herblore': skillTrainer('Herblore', 'Train Herblore with guam', 'Requires Druidic Ritual. Uses stored guam, vials of water and eyes of newt.'),
-    'train-slayer': skillTrainer('Slayer', 'Train Slayer on assigned monsters', 'Requires an enchanted gem and an assignment for bronze dragons or otherworldly beings. Start otherworldly beings in Zanaris.'),
+    'train-prayer': skillTrainer('Prayer', 'Train Prayer by burying bones'),
+    'train-magic': skillTrainer('Magic', 'Train Magic automatically'),
+    'train-firemaking': skillTrainer('Firemaking', 'Train Firemaking with logs'),
+    'train-herblore': skillTrainer('Herblore', 'Train Herblore with guam'),
+    'train-slayer': skillTrainer('Slayer', 'Train Slayer on assigned monsters'),
     'inspect-slayer-assignment': {
         label: 'Inspect Slayer assignment', category: 'Setup', usage: 'once', script: 'inspect-slayer-assignment.ts',
     },
@@ -253,7 +251,6 @@ export const activityCatalog = {
     'heroes-quest': {
         label: 'Heroes’ Quest', category: 'Quests', usage: 'once', script: 'quests/heroes-quest.ts', journal: 7363,
         verification: 'unverified',
-        plannerNote: 'Run with an opposite-gang partner on the same Fleet Desk. Both players must select each other.',
         options: [
             { id: 'arravBlackArm', type: 'checkbox', label: 'Join the Black Arm Gang for Shield of Arrav' },
             { id: 'arravPartner', type: 'player', label: 'Opposite-gang partner' },

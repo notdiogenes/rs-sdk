@@ -7,6 +7,7 @@ import { supplyFinishRules } from './dashboard-supply-finish';
 import type { BankSnapshot } from './dashboard-fleet-stats';
 import { checkStepCompatibility, parsePlanRepeat, parseSteps, type ActivityRoutine, type RoutineLink, type Step } from './dashboard-plan';
 import { handleActivityUpdates, type ActivityUpdateSource, type StandaloneUpdates } from './dashboard-activity-updates';
+import { controllerProgression } from './controller-progression';
 import { finishContract, planCatalog, trainingSkills } from './dashboard-task-catalog';
 import type { dashboardDemo } from './dashboard-demo';
 import type { dashboardRuntimeGroups, RuntimeGroup } from './dashboard-runtime-groups';
@@ -250,7 +251,8 @@ async function accountPlanReading(name:string, {plans,controlMode}:Pick<Dashboar
     observed?: Awaited<ReturnType<DashboardWorkerApiRuntime['recordStats']>>) {
     const [plan, mode] = await Promise.all([plans.get(name), controlMode?.current(name)]);
     const bank = observed?.bank;
-    return {plan, sharkBank:bank?.items ? {count:bank.items.find(item => item.id === 385)?.count ?? 0,at:bank.at} : undefined,
+    return {plan, progression:plan && controllerProgression(plan.steps,observed?.skills ?? undefined,bank?.items),
+        sharkBank:bank?.items ? {count:bank.items.find(item => item.id === 385)?.count ?? 0,at:bank.at} : undefined,
         observed:observed && {levels:observed.skills?.levels, quests:observed.journal?.progress,
             experience:observed.skills?.experience, carried:observed.skills?.carried, at:observed.skills?.at},
         manualControl:mode ? mode !== 'managed' : undefined, controlMode:mode ?? undefined};
@@ -291,7 +293,7 @@ async function handleFleetReadings(request:Request, session:string|undefined, ru
     const metadataRead = scope === 'plans' ? planReadingMetadata(runtime) :
         handleCommand(new Request('http://fleet-supervisor/bots/activity?view=command&itemMetadata=1'),null,session,runtime)
             .then(async response => { if (!response.ok) throw Error('Item capabilities unavailable.'); return response.json(); });
-    const batchRead = readingBatch(names,known,async name => {
+    const batchRead = readingBatch(names,known,async (name:string) => {
         const profile = await botProfile(name);
         if (!profile) return null;
         const stats = await Promise.resolve().then(() => recordStats(profile.name)).catch(() => undefined);

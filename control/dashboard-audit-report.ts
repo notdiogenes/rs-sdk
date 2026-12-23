@@ -1,4 +1,4 @@
-import { explainGrove, explainMining, explainRune, explainSignal, explainStaff, explainTool } from './activity-explanations';
+import { explainSignal } from './activity-explanation-contract';
 import type { Database } from 'bun:sqlite';
 import { auditDay, auditKinds, auditRetentionDays, safeAuditName } from './dashboard-audit-schema';
 import { readDashboardAuditInsights } from './dashboard-audit-insights-report';
@@ -57,56 +57,12 @@ export function readDashboardAudit(db: Database, now: number, params: URLSearchP
                 ) WHERE kind IN ('decision','milestone','setback','failure','phase')
                 GROUP BY name ORDER BY MAX(id) DESC LIMIT 20`);
 
-            const quote = db.query<{id:number;data:string},[string,string,number]>(
-                'SELECT id,data FROM audit_events WHERE run_id = ? AND name = ? AND id < ? ORDER BY id DESC LIMIT 1');
-            // Only associate decisions that precede the action in this launch.
-            // A new choice invalidates the previous one, even if the item matches.
-            function previousEvent(launch:string, before:number, ...names:string[]) {
-                const found=names.map(name=>quote.get(launch,name,before))
-                    .sort((a,b)=>(b?.id ?? 0)-(a?.id ?? 0))[0];
-                if (!found) return;
-                const data=JSON.parse(found.data);
-                return data && !data.truncated ? {id:found.id,data} : undefined;
-            }
             const read = (launch:string) => [...new Set([...signals, ...recent.all(launch).map(e=>e.name),
                 'quest-journal-read'])]
                 .flatMap(name => select.all(launch,name,name === 'quest-journal-read' ? 12 : name === 'supply-shop-purchase' || name === 'runecraft-batch-confirmed' ? 8 : 1))
                 .sort((a,b) => a.id-b.id).map(({id,at,data}) => ({id,at,data:JSON.parse(data)}))
                 .filter(row => row.data && !row.data.truncated)
-                .map(row => {
-                    const d=row.data;
-                    const prior=(...names:string[])=>previousEvent(launch,row.id,...names);
-                    const demand=['wind-strike-demand','camelot-demand'];
-                    const explained=(explanation:unknown)=>explanation ? {...row,explanation} : row;
-                    if (d.name==='runecraft-batch-confirmed') {
-                        const choice=prior('strike-rune-source','runecraft-batch-confirmed',...demand);
-                        const plan=choice?.data.plan;
-                        if (!choice || typeof d.rune!=='string' || plan?.essence!==d.essenceUsed || !d.essenceUsed ||
-                            !(plan.kind==='craft' && plan.rune===d.rune.toLowerCase() ||
-                              plan.kind==='law-batch' && d.rune==='Law')) return explained(explainSignal(d));
-                        const order=previousEvent(launch,choice.id,...demand);
-                        if (!order) return explained(explainSignal(d));
-                        const {rc,bootstrap,worn}=order.data;
-                        return {...row,data:{...d,decision:{rc,bootstrap,worn}},
-                            explanation:explainRune(d.rune,order.data,d) ?? explainSignal(d)};
-                    }
-                    if (d.name==='woodcutting-grove') {
-                        const ranking=prior('woodcutting-ranked-groves');
-                        const left=prior('woodcutting-switch-grove');
-                        if (ranking && ranking.data.tree===d.tree && ranking.data.mode===d.mode)
-                            return explained(explainSignal(d) ?? explainGrove(d.grove,ranking.data,
-                                left && left.id>ranking.id ? left.data : undefined));
-                    }
-                    if (d.name==='mining-bank-target-progress' || d.name==='mining-bank-target-confirmed')
-                        return explained(explainSignal(d) ?? explainMining(d,prior(...demand)?.data));
-                    if (d.name!=='supply-shop-purchase') return explained(explainSignal(d));
-                    const staff=d.itemId===1381;
-                    const q=staff ? prior(...demand) : prior('mining-upgrade','mining-upgrade-skipped');
-                    if (!q || !(staff ? q.data.buy : q.data.name==='mining-upgrade' && q.data.id===d.itemId))
-                        return explained(explainSignal(d));
-                    return {...row,decision:q.data,explanation:explainSignal(q.data) ??
-                        (staff ? explainStaff(q.data) : explainTool(q.data))};
-                });
+                .map(row => ({...row, explanation:explainSignal(row.data)}));
             // A safe restart replaces the cursor. Match retained milestones by
             // exact event, timestamp, bot and activity, never just the last run.
             const previous = new Set<string>();

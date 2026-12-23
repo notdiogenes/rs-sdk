@@ -8,6 +8,7 @@ export const strikeRunes = {
     air: { rune: trainingItems.air, talisman: 1438, multiplier: 11 },
     mind: { rune: trainingItems.mind, talisman: 1448, multiplier: 14 },
 } as const;
+export const mindRunecraftLevel = 2;
 export const runeEssence = 1436;
 export const runeMysteriesJournal = 7335;
 export type StrikeRune = keyof typeof strikeRunes;
@@ -28,7 +29,7 @@ export function nextStrikeStep(state: BotWorldState): StrikeStep {
     const a = owns(air.rune), m = owns(mind.rune);
     if (a && m) return { kind: 'ready' };
     const level = skillLevel(state, 'Runecraft');
-    const bootstrap = !m && level < 2;
+    const bootstrap = !m && level < mindRunecraftLevel;
     const rune = !a || bootstrap ? 'air' : 'mind';
     const unlocked = state.questJournal?.[runeMysteriesJournal] === 'complete';
     const essence = owns(runeEssence);

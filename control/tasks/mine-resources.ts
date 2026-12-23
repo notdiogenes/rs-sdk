@@ -1,4 +1,4 @@
-import { explainTool } from '../activity-explanations';
+import { explainTool, type ActivityExplanation } from '../activity-explanations';
 import { readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
@@ -53,7 +53,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
     goal: number | { level: number; returnTo: Tile } | undefined = process.env.RS_ACTIVITY_BANK_TARGET ? Number(process.env.RS_ACTIVITY_BANK_TARGET) : undefined,
     checkpoint?: TaskCheckpoint, preference = process.env.RS_ACTIVITY_MINING_SITE || undefined,
     memory?: MiningSiteMemory, reserveCoins = 0,
-    horizon: { future?: (state: BotWorldState) => number; detour?: typeof miningDetour } = {}) {
+    horizon: { explanation?: ActivityExplanation; future?: (state: BotWorldState) => number; detour?: typeof miningDetour } = {}) {
     const training = typeof goal === 'object' ? goal : undefined;
     const bankTarget = typeof goal === 'number' ? goal : undefined;
     if (training) preference = undefined;
@@ -248,8 +248,8 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         if (!bank.isOpen) throw new Error('Open the bank before checking the mining stock target.');
         const banked = bank.items.filter(item => products.includes(item.id)).reduce((sum, item) => sum + item.count, 0);
         remaining = Math.max(0, bankTarget - banked);
-        if (remaining) auditEvent('milestone', 'mining-bank-target-progress', { resource, banked, target: bankTarget, remaining });
-        else reportBankStockTarget(banked, bankTarget, { resource, items: products, remaining });
+        if (remaining) auditEvent('milestone', 'mining-bank-target-progress', { resource, banked, target: bankTarget, remaining, explanation:horizon.explanation });
+        else reportBankStockTarget(banked, bankTarget, { resource, items: products, remaining, explanation:horizon.explanation });
         return remaining === 0;
     }
 
@@ -271,7 +271,8 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         const { nurmof } = await import('./mining-pickaxes');
         const trip = await (horizon.detour ?? miningDetour)(state, nurmof.tile);
         if (!trip) {
-            auditEvent('decision', 'mining-upgrade-skipped', {remaining, future, reason:'No verified round trip'});
+            auditEvent('decision', 'mining-upgrade-skipped', {remaining, future, reason:'No verified round trip',
+                explanation:explainTool({remaining, future, reason:'No verified round trip'})});
             return;
         }
         await checkpoint?.();
@@ -289,7 +290,7 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
         await closeBank();
         try {
             const receipt = await buyShopSupply({ bot, sdk }, { ...nurmof, itemId: id },
-                () => Number(!carriesPickaxe(current(), id)), { maxUnitPrice: price });
+                () => Number(!carriesPickaxe(current(), id)), { maxUnitPrice: price, explanation:explainTool(offer) });
             if (receipt.acquired !== 1 || receipt.coinsSpent !== receipt.price || !carriesPickaxe(current(), id))
                 throw new Error('Unconfirmed pickaxe upgrade.');
         } catch (error) {

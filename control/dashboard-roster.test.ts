@@ -44,7 +44,7 @@ test('a status, repeated label, timestamp or proof alone never opens an empty pa
         {key:'one',title:'Checkpoint',state:'Completed',label:'Completed',explanation:{decision:'Checkpoint.'},at:19,event:5,run:'r'},
         {key:'two',title:'Task',detail:'2 remaining',explanation:{quantity:'2 remaining'}}]}],open:new Set(['q']),selection:'q/one'};
     assert.doesNotMatch(renderPlan(a,{},{}),/data-act="step:|class="explain"|View evidence/);
-    a.groups[0].children=[];
+    a.groups[0]!.children=[];
     assert.doesNotMatch(renderPlan(a,{},{}),/data-act="group:|Expand all|Collapse all/);
 });
 

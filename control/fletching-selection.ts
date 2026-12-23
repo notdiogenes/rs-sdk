@@ -1,5 +1,8 @@
 import { woodcuttingTrees, type WoodcuttingMode, type WoodcuttingTree } from './woodcutting-routes';
 
+export const bowString = { id: 1777, name: 'Bow string' };
+export const fletchingKnife = { id: 946, name: 'Knife' };
+
 export const fletchingProducts = {
     shafts: { label: 'Arrow shafts', option: 'arrow shaft' },
     shortbow: { label: 'Unstrung shortbows', option: 'shortbow' },

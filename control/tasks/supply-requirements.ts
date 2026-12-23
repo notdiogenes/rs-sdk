@@ -620,7 +620,8 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
             let step = plan();
             if (!step && !permitTraining) {
                 permitTraining = true;
-                auditEvent('decision', 'requirement-training-fallback', { ...root, reason: 'initial-sources-exhausted' });
+                auditEvent('decision', 'requirement-training-fallback', { ...root, reason: 'initial-sources-exhausted',
+                    title: 'Consider training', explanation:{decision:`Initial sources exhausted for ${root.goal}.`} });
                 step = plan();
             }
             if (!step) break;

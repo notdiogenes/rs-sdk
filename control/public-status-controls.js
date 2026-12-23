@@ -4354,7 +4354,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     save();
                 })));
             }
-            if (selected && spec.help) row.append(node('p', spec.help, 'plan-quantity-hint'));
+            if (selected && spec.evidence) {
+                const evidence = [spec.evidence, ...spec.locations || []].join(' · ');
+                row.append(node('p', evidence, 'plan-quantity-hint'));
+            }
             if (position) fields.append(planButton('Remove', () => {
                 if (rule.type) values.set(rule.type, structuredClone(rule));
                 rules.splice(position, 1);
@@ -4577,8 +4580,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
             fields.append(planField('Activity', select));
         }
         if (fields.childElementCount) panel.append(fields);
-        if (meta.plannerNote) panel.append(node('p', meta.plannerNote, 'plan-quantity-hint'));
-        if (category === 'Fishing') panel.append(node('p', 'Fish available at current levels, progressing to sharks.', 'plan-quantity-hint'));
         return { layout, panel };
     }
 
@@ -4698,9 +4699,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             }
             if (step.finish.type === 'melee-levels' && meta.meleeTraining) {
                 const goal = step.finish;
-                const labels = { Balanced: 'Balanced · lowest XP first', Accurate: 'Prefer Accurate · Attack', Aggressive: 'Prefer Aggressive · Strength',
-                    Defensive: 'Prefer Defensive · Defence', Controlled: 'Prefer Controlled · shared XP' };
-                const style = planSelect(meta.meleeTraining.styles.map(key => [key, labels[key] ?? key]), goal.style || 'Balanced', value => { goal.style = value; });
+                const style = planSelect(meta.meleeTraining.styles.map(key => [key, key]), goal.style || 'Balanced', value => { goal.style = value; });
                 stopRow.append(planField('Style preference', style));
                 const levels = node('div', '', 'plan-end plan-melee-levels');
                 let first;
@@ -4737,19 +4736,6 @@ import { createLocationResolver } from '../sdk/location-resolver';
                     planNumber(step.finish.quantity, 0, 100000, value => { step.finish.quantity = value; })));
             }
             panel.append(stopRow);
-            if (step.finish.type === 'melee-levels') {
-                panel.append(node('p', 'All specified base levels must be reached. Leave a level blank to skip it. If only Hitpoints remains, melee training continues.', 'plan-quantity-hint'));
-            } else if (step.finish.type === 'bank-stock' && bankItem(meta)) {
-                panel.append(node('p', 'Includes ' + bankItem(meta) + ' already in the bank.', 'plan-quantity-hint'));
-            } else if (step.finish.type === 'shark-stock-low') {
-                panel.append(node('p', 'Banks loot and restocks with cooked sharks. Checks the total in the bank and backpack during restocking.', 'plan-quantity-hint'));
-            } else if (step.finish.type === 'essence-exhausted') {
-                panel.append(node('p', 'Finishes when rune essence runs out in both inventory and bank.', 'plan-quantity-hint'));
-            } else if (step.finish.type === 'forever') {
-                panel.append(node('p', 'An indefinite grind must be the final activity.', 'plan-quantity-hint'));
-            }
-        } else if (meta.usage === 'once') {
-            panel.append(node('p', 'Finishes when the Quest Journal confirms completion.', 'plan-quantity-hint'));
         }
         for (const el of [...panel.children].slice(optionsEnd)) el.classList.add('finish-editor');
         if (ammo) panel.append(ammo);

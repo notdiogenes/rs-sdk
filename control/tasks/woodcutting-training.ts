@@ -1,4 +1,4 @@
-import { explainGrove } from '../activity-explanations';
+import { explainGrove, explainSwitch } from '../activity-explanations';
 import { countItems } from '../../sdk/action-quantity';
 import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
@@ -360,7 +360,8 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
                 } else if (stumps.length && !occupiedCount) {
                     blocked = undefined;
                     if (!waitingForRespawn) {
-                        questPhase('woodcutting-respawn', { grove: grove.name, stumps: stumps.length },
+                        questPhase('woodcutting-respawn', { grove: grove.name, stumps: stumps.length,
+                            explanation:{quantity:`${stumps.length} stumps at ${grove.name} · next check in ${recheckTicks} ticks`} },
                             `Wait for ${settings.label.toLowerCase()} trees to respawn at ${grove.name}`);
                     }
                     waitingForRespawn = true;
@@ -370,7 +371,7 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
                     if (unoccupied.length || state.tick - blocked.since >= blockedGroveTicks) {
                         switched = {grove:grove.name, reason:unoccupied.length ? 'repeated-action-failures' : reason};
                         auditEvent('decision', 'woodcutting-switch-grove', {
-                            ...switched,
+                            ...switched, explanation:explainSwitch(switched),
                             standing: standing.length, occupied: occupiedCount, blockedTicks: state.tick - blocked.since,
                         });
                         break;

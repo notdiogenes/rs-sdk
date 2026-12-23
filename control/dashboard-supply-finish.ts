@@ -2,7 +2,6 @@ const locations = ['bank', 'backpack'] as const;
 export const bankStockFinishRule = {
     label: 'Bank total', evidence: 'verified bank stock', unit: 'items', baseline: 'absolute',
     quantity: { min: 1, max: 100_000, default: 250 },
-    help: 'Includes stock already in the bank. Fleet Desk confirms any final deposit.',
     milestone: 'mining-bank-target-confirmed',
 } as const;
 
@@ -16,14 +15,12 @@ export function bankStockObservation(entry: Record<string, unknown>, target: num
 export const supplyFinishRules = {
     'essence-exhausted': {
         label: 'Rune essence runs out', evidence: 'verified restock check', supply: 'Rune essence', locations,
-        help: 'Checks Rune essence in the bank and backpack after restocking.',
         unit: 'items', baseline: 'absolute',
         item: 1436, milestone: 'runecraft-essence-exhausted',
         observations: { bank: 'bankEssence', backpack: 'essence' },
     },
     'shark-stock-low': {
         label: 'Cooked shark stock runs low', evidence: 'verified restock check', supply: 'Cooked sharks', locations,
-        help: 'Checks the bank and backpack during restocking.',
         unit: 'items', baseline: 'absolute',
         item: 385, milestone: 'pickpocket-shark-stock-low', observations: { bank: 'banked', backpack: 'carried' },
         quantity: { min: 0, max: 100_000, default: 0 },

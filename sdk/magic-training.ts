@@ -3,7 +3,7 @@ import { itemCount } from './item-requirements';
 import { freeRunes, STAFF_RUNES, RUNE, teleportById } from './navgrid/teleports';
 import { productionPlan, supplyCost } from './supply-planning';
 import { skillXpForLevel } from './production';
-import { runeEssence, runeMysteriesJournal, strikeRunes, type StrikeStep } from './strike-runes';
+import { mindRunecraftLevel, runeEssence, runeMysteriesJournal, strikeRunes, type StrikeStep } from './strike-runes';
 import type { BotWorldState } from './types';
 
 export const lawTalisman = 1458;
@@ -117,8 +117,8 @@ export function windStrikeDemand(state: BotWorldState, goal: number, rejected: R
     const staff = [...STAFF_RUNES].find(([id, runes]) =>
         runes.includes(RUNE.air) && !rejected.has(id) && owns(id))?.[0];
     // Mind crafting is gated at level 2, even when a staff supplies Air runes.
-    const bootstrap = mind.inputs > 0 && rc < 2
-        ? Math.max(1, Math.ceil((skillXpForLevel(2) - (state.skills.find(s => s.name === 'Runecraft')?.experience ?? 0))
+    const bootstrap = mind.inputs > 0 && rc < mindRunecraftLevel
+        ? Math.max(1, Math.ceil((skillXpForLevel(mindRunecraftLevel) - (state.skills.find(s => s.name === 'Runecraft')?.experience ?? 0))
             / Math.max(1, 5 * rules(state).rate))) : 0;
     const extra = productionPlan(air.inputs, Math.max(0, essence - mind.inputs), lawBatch);
     const craftCost = supplyCost(extra.inputs + air.trips, extra.trips + air.trips);
@@ -142,7 +142,7 @@ function nextWindStrikeStep(state: BotWorldState, goal: number, rejected?: Reado
     if (!owns(strikeRunes[rune].talisman)) return { kind: 'drops', target: rune === 'air' ? 'air-talisman' : 'mind-talisman' };
     // Mine one combined deficit, then craft inventory-sized loads at each altar.
     if (essence < target && unlocked) return { kind: 'mine', target };
-    const inputs = rune === 'air' ? (rc < 2 && bootstrap ? bootstrap : airInputs) : mind.inputs;
+    const inputs = rune === 'air' ? (rc < mindRunecraftLevel && bootstrap ? bootstrap : airInputs) : mind.inputs;
     return { kind: 'craft', rune, essence: Math.min(lawBatch, inputs, essence) };
 }
 

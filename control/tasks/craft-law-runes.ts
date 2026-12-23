@@ -1,3 +1,4 @@
+import type { ActivityExplanation } from '../activity-explanation-contract';
 import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
 import { lawBatch, lawLevel, lawTalisman as talismanId } from '../../sdk/magic-training';
 import type { ScriptContext } from '../../sdk/runner';
@@ -37,10 +38,10 @@ function inLawTemple(state: BotWorldState) {
     return !!p && p.level === 0 && Math.floor(p.worldX / 64) === 38 && Math.floor(p.worldZ / 64) === 75;
 }
 
-export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpoint, batchSize?: number) {
+export async function craftLawRunes(ctx: ScriptContext, checkpoint?: TaskCheckpoint, batchSize?: number, explanation?: ActivityExplanation) {
     if (batchSize !== undefined && (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > lawBatch))
         throw new Error('Invalid Law rune batch size.');
-    return runLawRoute(ctx, checkpoint, batchSize);
+    return runLawRoute(ctx, checkpoint, batchSize, explanation);
 }
 
 /** Recover an interrupted altar or ferry leg before looking for a mainland bank. */
@@ -52,7 +53,7 @@ export async function leaveLawRoute(ctx: ScriptContext) {
     }
 }
 
-async function runLawRoute(ctx: ScriptContext, checkpoint?: TaskCheckpoint, request?: number | 'exit') {
+async function runLawRoute(ctx: ScriptContext, checkpoint?: TaskCheckpoint, request?: number | 'exit', explanation?: ActivityExplanation) {
     const batchSize = typeof request === 'number' ? request : undefined;
     const { bot, sdk } = ctx;
     const current = () => {
@@ -290,7 +291,7 @@ async function runLawRoute(ctx: ScriptContext, checkpoint?: TaskCheckpoint, requ
                     && count(next.inventory, lawRuneId) > runes && (skill(next)?.experience ?? 0) > xp);
             }, state => ({ outcome: 'complete', state: auditFrame(state) }));
         auditEvent('milestone', 'runecraft-batch-confirmed', {
-            rune: 'Law', essenceUsed: held, runesCrafted: count(after.inventory, lawRuneId) - runes,
+            rune: 'Law', explanation, essenceUsed: held, runesCrafted: count(after.inventory, lawRuneId) - runes,
             xpGained: skill(after)!.experience - xp, level: skill(after)!.baseLevel,
         });
         // The altar can silently discard the exit interaction during its crafting delay.

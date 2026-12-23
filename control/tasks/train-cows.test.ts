@@ -114,6 +114,6 @@ test('live unknown-HP NPC and player target still block loot', () => {
 
 test('observation preserves cancellation/other errors', async () => {
     const f = fixture('normal');
-    const sdk = { ...f.ctx.sdk, waitForCondition: async () => { throw new Error('connection closed'); } } as ScriptContext['sdk'];
+    const sdk = Object.assign(f.ctx.sdk, { waitForCondition: async () => { throw new Error('connection closed'); } });
     await expect(observeCowRound(sdk, 1)).rejects.toThrow('connection closed');
 });

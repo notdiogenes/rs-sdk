@@ -11,6 +11,9 @@ export async function coverage() {
     for (const id of activityIds) {
         const meta = activity(id), plan = planCatalog.find(m => m.id === id);
         const details:string[] = [];
+        const source = 'control/tasks/' + meta.script;
+        if (!await Bun.file(import.meta.dir + '/tasks/' + meta.script).exists())
+            throw Error('Missing activity script for ' + id + ' in ' + source);
         if (meta.category === 'Quests') {
             const journal = meta.journal && journals[meta.journal];
             if (!meta.journal || !journal) throw Error('Missing journal for ' + id);
@@ -32,7 +35,7 @@ export async function coverage() {
         }
         if (routeTasks.includes(id)) details.push('Conditional objectives');
         const requires = dependencies(meta.requirements ?? [],planCatalog).map(identity).join(', ');
-        rows.push('| ' + id + ' | ' + meta.category + ' | ' + (plan?.finishModes.join(', ') ?? 'Outside plan catalog') +
+        rows.push('| [' + id + '](../' + source + ') | ' + meta.category + ' | ' + (plan?.finishModes.join(', ') ?? 'Outside plan catalog') +
             ' | ' + (requires || '—') + ' | ' + (details.join(', ') || '—') + ' |');
     }
     return [
@@ -56,6 +59,9 @@ export async function coverage() {
         'Independent parts share one stage. Branches and optional discoveries only receive credit when observed.','',
         '| Quest | Stages | Planned objectives |','| --- | ---: | --- |',...routes,'',
         '## Activity catalog','',
+        'Each activity links to its registered script. [Controller projections](../control/controller-progression.ts) use plan requirements, observed skills and recorded bank stock. ' +
+        '[Script receipts](../control/activity-explanation-contract.ts) carry their own details. The browser leaves missing explanations empty. ' +
+        '[Source checks](../control/progression-sources.test.ts) cover the browser bundle and the plan API.','',
         '| Activity | Category | Finish modes | Dependencies | Additional evidence |','| --- | --- | --- | --- | --- |',...rows,'',
     ].join('\n');
 }

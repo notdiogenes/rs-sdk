@@ -60,174 +60,176 @@ Stage numbers refer to the planned objectives below. The highlighted stage is th
 
 ## Activity catalog
 
+Each activity links to its registered script. [Controller projections](../control/controller-progression.ts) use plan requirements, observed skills and recorded bank stock. [Script receipts](../control/activity-explanation-contract.ts) carry their own details. The browser leaves missing explanations empty. [Source checks](../control/progression-sources.test.ts) cover the browser bundle and the plan API.
+
 | Activity | Category | Finish modes | Dependencies | Additional evidence |
 | --- | --- | --- | --- | --- |
-| train-prayer | Combat | level | — | — |
-| train-magic | Combat | level | — | Conditional objectives |
-| train-firemaking | Firemaking | level | — | — |
-| train-herblore | Herblore | level | quest:druidic-ritual | — |
-| train-slayer | Combat | level | — | — |
-| inspect-slayer-assignment | Setup | Outside plan catalog | — | — |
-| chaeldar-assignment | Setup | Outside plan catalog | — | — |
-| slay-bronze-dragons | Combat | complete | — | — |
-| slay-otherworldly-beings | Combat | complete | — | — |
-| lost-city | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_zanaris/scripts/zanaris_journal.rs2) · 3 markers · [phase and page](../control/tasks/quests/lost-city.ts) |
-| dragon-maze-recovery | Setup | Outside plan catalog | — | — |
-| heroes-quest | Quests | complete | quest:shield-of-arrav, quest:lost-city, quest:merlins-crystal, quest:dragon-slayer | [Journal](../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2) · 11 markers · [phase and page](../control/tasks/quests/heroes-quest.ts) |
-| dragon-slayer | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_dragon/scripts/dragon_journal.rs2) · 10 markers · [phase and page](../control/tasks/quests/dragon-slayer.ts) |
-| sheep-shearer | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_sheep/scripts/sheep_journal.rs2) · 0 markers · [phase and page](../control/tasks/quests/sheep-shearer.ts) |
-| romeo-and-juliet | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_romeojuliet/scripts/romeojuliet_journal.rs2) · 5 markers · [phase and page](../control/tasks/quests/romeo-and-juliet.ts) |
-| vampire-slayer | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_vampire/scripts/vampire_journal.rs2) · 2 markers · [phase and page](../control/tasks/quests/vampire-slayer.ts) |
-| ernest-the-chicken | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_haunted/scripts/haunted_journal.rs2) · 1 markers · [phase and page](../control/tasks/quests/ernest-the-chicken.ts) |
-| goblin-diplomacy | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_gobdip/scripts/gobdip_journal.rs2) · 4 markers · [phase and page](../control/tasks/quests/goblin-diplomacy.ts) |
-| druidic-ritual | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_druid/scripts/druid_journal.rs2) · 2 markers · [phase and page](../control/tasks/quests/druidic-ritual.ts) |
-| dwarf-cannon | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_mcannon/scripts/mcannon_journal.rs2) · 7 markers · [phase and page](../control/tasks/quests/dwarf-cannon.ts) |
-| witchs-house | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_ball/scripts/ball_journal.rs2) · 3 markers · [phase and page](../control/tasks/quests/witchs-house.ts) |
-| black-knights-fortress | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_blackknight/scripts/blackknight_journal.rs2) · 3 markers · [phase and page](../control/tasks/quests/black-knights-fortress.ts) |
-| dorics-quest | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_doric/scripts/doric_journal.rs2) · 0 markers · [phase and status only](../control/tasks/quests/dorics-quest.ts) |
-| cooks-assistant | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_cook/scripts/cook_journal.rs2) · 0 markers · [phase and status only](../control/tasks/quests/cooks-assistant.ts) |
-| restless-ghost | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_priest/scripts/priest_journal.rs2) · 3 markers · [phase and page](../control/tasks/quests/restless-ghost.ts) |
-| imp-catcher | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_imp/scripts/imp_journal.rs2) · 0 markers · [phase and status only](../control/tasks/quests/imp-catcher.ts) |
-| rune-mysteries | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_runemysteries/scripts/runemysteries_journal.rs2) · 4 markers · [phase and page](../control/tasks/quests/rune-mysteries.ts) |
-| witchs-potion | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_hetty/scripts/hetty_journal.rs2) · 1 markers · [phase and page](../control/tasks/quests/witchs-potion.ts) |
-| demon-slayer | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_demon/scripts/demon_journal.rs2) · 2 markers · [phase and page](../control/tasks/quests/demon-slayer.ts) |
-| knights-sword | Quests | complete | level:Mining:10 | [Journal](../server/content/scripts/quests/quest_squire/scripts/squire_journal.rs2) · 5 markers · [phase and page](../control/tasks/quests/knights-sword.ts) |
-| pirates-treasure | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_hunt/scripts/hunt_journal.rs2) · 6 markers · [phase and page](../control/tasks/quests/pirates-treasure.ts) |
-| prince-ali-rescue | Quests | complete | level:Hitpoints:20 | [Journal](../server/content/scripts/quests/quest_prince/scripts/prince_journal.rs2) · 4 markers · [phase and page](../control/tasks/quests/prince-ali-rescue.ts) |
-| shield-of-arrav | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_blackarmgang/scripts/blackarmgang_journal.rs2) · 10 markers · [phase and page](../control/tasks/quests/shield-of-arrav.ts) |
-| plague-city | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_elena/scripts/elena_journal.rs2) · 10 markers · [phase and page](../control/tasks/quests/plague-city.ts) |
-| biohazard | Quests | complete | quest:plague-city | [Journal](../server/content/scripts/quests/quest_biohazard/scripts/biohazard_journal.rs2) · 9 markers · [phase and page](../control/tasks/quests/biohazard.ts) |
-| underground-pass | Quests | complete | quest:plague-city, quest:biohazard, level:Ranged:25, level:Thieving:50, level:Attack:40, level:Strength:40, level:Defence:40, level:Hitpoints:40 | [Journal](../server/content/scripts/quests/quest_upass/scripts/upass_journal.rs2) · 14 markers · [phase and page](../control/tasks/quests/underground-pass.ts) |
-| regicide | Quests | complete | quest:plague-city, quest:biohazard, level:Ranged:25, level:Thieving:50, level:Attack:40, level:Strength:40, level:Defence:40, level:Hitpoints:40, quest:underground-pass, level:Agility:56, level:Crafting:10 | [Journal](../server/content/scripts/quests/quest_regicide/scripts/regicide_journal.rs2) · 14 markers · [phase and page](../control/tasks/quests/regicide.ts) |
-| death-plateau | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_death/scripts/death_journal.rs2) · 16 markers · [phase and page](../control/tasks/quests/death-plateau.ts) |
-| tourist-trap | Quests | complete | level:Fletching:10, level:Smithing:20 | [Journal](../server/content/scripts/quests/quest_desertrescue/scripts/desertrescue_journal.rs2) · 16 markers · [phase and page](../control/tasks/quests/tourist-trap.ts) |
-| temple-of-ikov | Quests | complete | level:Thieving:42, level:Ranged:1, level:Hitpoints:20 | [Journal](../server/content/scripts/quests/quest_ikov/scripts/ikov_journal.rs2) · 7 markers · [phase and page](../control/tasks/quests/temple-of-ikov.ts) |
-| troll-stronghold | Quests | complete | quest:death-plateau, level:Agility:15 | [Journal](../server/content/scripts/quests/quest_troll/scripts/troll_journal.rs2) · 6 markers · [phase and page](../control/tasks/quests/troll-stronghold.ts) |
-| merlins-crystal | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_arthur/scripts/arthur_journal.rs2) · 7 markers · [phase and page](../control/tasks/quests/merlins-crystal.ts) |
-| train-woodcutting | Woodcutting | level, minutes, forever | — | — |
-| train-woodcutting-drop | Woodcutting | level, minutes, forever | — | — |
-| chop-normal-bank | Woodcutting | level, minutes, bank-stock, forever | — | — |
-| chop-normal-drop | Woodcutting | level, minutes, forever | — | — |
-| chop-oak-bank | Woodcutting | level, minutes, bank-stock, forever | level:Woodcutting:15 | — |
-| chop-oak-drop | Woodcutting | level, minutes, forever | level:Woodcutting:15 | — |
-| chop-willow-bank | Woodcutting | level, minutes, bank-stock, forever | level:Woodcutting:30 | — |
-| chop-willow-drop | Woodcutting | level, minutes, forever | level:Woodcutting:30 | — |
-| chop-maple-bank | Woodcutting | level, minutes, bank-stock, forever | level:Woodcutting:45 | — |
-| chop-maple-drop | Woodcutting | level, minutes, forever | level:Woodcutting:45 | — |
-| chop-yew-bank | Woodcutting | level, minutes, bank-stock, forever | level:Woodcutting:60 | — |
-| chop-yew-drop | Woodcutting | level, minutes, forever | level:Woodcutting:60 | — |
-| chop-magic-bank | Woodcutting | level, minutes, bank-stock, forever | level:Woodcutting:75 | — |
-| chop-magic-drop | Woodcutting | level, minutes, forever | level:Woodcutting:75 | — |
-| train-fletching | Fletching | level, minutes, forever | — | — |
-| fletch-auto-auto-drop | Fletching | level, minutes, forever | — | — |
-| fletch-normal-auto-bank | Fletching | level, minutes, forever | — | — |
-| fletch-normal-auto-drop | Fletching | level, minutes, forever | — | — |
-| fletch-normal-shafts-bank | Fletching | level, minutes, bank-stock, forever | — | — |
-| fletch-normal-shafts-drop | Fletching | level, minutes, forever | — | — |
-| fletch-normal-shortbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:5 | — |
-| fletch-normal-shortbow-drop | Fletching | level, minutes, forever | level:Fletching:5 | — |
-| fletch-normal-longbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:10 | — |
-| fletch-normal-longbow-drop | Fletching | level, minutes, forever | level:Fletching:10 | — |
-| fletch-normal-strung-shortbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:5 | — |
-| fletch-normal-strung-shortbow-drop | Fletching | level, minutes, forever | level:Fletching:5 | — |
-| fletch-normal-strung-longbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:10 | — |
-| fletch-normal-strung-longbow-drop | Fletching | level, minutes, forever | level:Fletching:10 | — |
-| fletch-oak-auto-bank | Fletching | level, minutes, forever | level:Fletching:20 | — |
-| fletch-oak-auto-drop | Fletching | level, minutes, forever | level:Fletching:20 | — |
-| fletch-oak-shortbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:20 | — |
-| fletch-oak-shortbow-drop | Fletching | level, minutes, forever | level:Fletching:20 | — |
-| fletch-oak-longbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:25 | — |
-| fletch-oak-longbow-drop | Fletching | level, minutes, forever | level:Fletching:25 | — |
-| fletch-oak-strung-shortbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:20 | — |
-| fletch-oak-strung-shortbow-drop | Fletching | level, minutes, forever | level:Fletching:20 | — |
-| fletch-oak-strung-longbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:25 | — |
-| fletch-oak-strung-longbow-drop | Fletching | level, minutes, forever | level:Fletching:25 | — |
-| fletch-willow-auto-bank | Fletching | level, minutes, forever | level:Fletching:35 | — |
-| fletch-willow-auto-drop | Fletching | level, minutes, forever | level:Fletching:35 | — |
-| fletch-willow-shortbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:35 | — |
-| fletch-willow-shortbow-drop | Fletching | level, minutes, forever | level:Fletching:35 | — |
-| fletch-willow-longbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:40 | — |
-| fletch-willow-longbow-drop | Fletching | level, minutes, forever | level:Fletching:40 | — |
-| fletch-willow-strung-shortbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:35 | — |
-| fletch-willow-strung-shortbow-drop | Fletching | level, minutes, forever | level:Fletching:35 | — |
-| fletch-willow-strung-longbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:40 | — |
-| fletch-willow-strung-longbow-drop | Fletching | level, minutes, forever | level:Fletching:40 | — |
-| fletch-maple-auto-bank | Fletching | level, minutes, forever | level:Fletching:50 | — |
-| fletch-maple-auto-drop | Fletching | level, minutes, forever | level:Fletching:50 | — |
-| fletch-maple-shortbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:50 | — |
-| fletch-maple-shortbow-drop | Fletching | level, minutes, forever | level:Fletching:50 | — |
-| fletch-maple-longbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:55 | — |
-| fletch-maple-longbow-drop | Fletching | level, minutes, forever | level:Fletching:55 | — |
-| fletch-maple-strung-shortbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:50 | — |
-| fletch-maple-strung-shortbow-drop | Fletching | level, minutes, forever | level:Fletching:50 | — |
-| fletch-maple-strung-longbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:55 | — |
-| fletch-maple-strung-longbow-drop | Fletching | level, minutes, forever | level:Fletching:55 | — |
-| fletch-yew-auto-bank | Fletching | level, minutes, forever | level:Fletching:65 | — |
-| fletch-yew-auto-drop | Fletching | level, minutes, forever | level:Fletching:65 | — |
-| fletch-yew-shortbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:65 | — |
-| fletch-yew-shortbow-drop | Fletching | level, minutes, forever | level:Fletching:65 | — |
-| fletch-yew-longbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:70 | — |
-| fletch-yew-longbow-drop | Fletching | level, minutes, forever | level:Fletching:70 | — |
-| fletch-yew-strung-shortbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:65 | — |
-| fletch-yew-strung-shortbow-drop | Fletching | level, minutes, forever | level:Fletching:65 | — |
-| fletch-yew-strung-longbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:70 | — |
-| fletch-yew-strung-longbow-drop | Fletching | level, minutes, forever | level:Fletching:70 | — |
-| fletch-magic-auto-bank | Fletching | level, minutes, forever | level:Fletching:80 | — |
-| fletch-magic-auto-drop | Fletching | level, minutes, forever | level:Fletching:80 | — |
-| fletch-magic-shortbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:80 | — |
-| fletch-magic-shortbow-drop | Fletching | level, minutes, forever | level:Fletching:80 | — |
-| fletch-magic-longbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:85 | — |
-| fletch-magic-longbow-drop | Fletching | level, minutes, forever | level:Fletching:85 | — |
-| fletch-magic-strung-shortbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:80 | — |
-| fletch-magic-strung-shortbow-drop | Fletching | level, minutes, forever | level:Fletching:80 | — |
-| fletch-magic-strung-longbow-bank | Fletching | level, minutes, bank-stock, forever | level:Fletching:85 | — |
-| fletch-magic-strung-longbow-drop | Fletching | level, minutes, forever | level:Fletching:85 | — |
-| train-crafting | Crafting | level, minutes, forever | — | — |
-| spin-wool-bank | Crafting | level, minutes, bank-stock, forever | — | — |
-| spin-flax-bank | Crafting | level, minutes, bank-stock, forever | level:Crafting:10 | — |
-| train-agility-gnome | Agility | level, minutes, forever | — | — |
-| train-hitpoints | Combat | minutes, level, forever | — | — |
-| train-cows | Combat | minutes, level, melee-levels, forever | level:Hitpoints:15 | — |
-| train-hill-giants | Combat | minutes, level, melee-levels, forever | level:Hitpoints:15 | — |
-| kill-chaos-druids | Combat | minutes, level, melee-levels, forever | level:Thieving:46 | — |
-| pickpocket-men | Thieving | minutes, level, shark-stock-low, forever | — | — |
-| pickpocket-guards | Thieving | minutes, level, shark-stock-low, forever | level:Thieving:40 | — |
-| pickpocket-knights | Thieving | minutes, level, shark-stock-low, forever | level:Thieving:55 | — |
-| pickpocket-paladins | Thieving | minutes, level, shark-stock-low, forever | level:Thieving:70 | — |
-| pickpocket-heroes | Thieving | minutes, level, shark-stock-low, forever | level:Thieving:80, level:Hitpoints:80 | — |
-| craft-body-runes | Runecraft | minutes, level, essence-exhausted, forever | — | — |
-| craft-law-runes | Runecraft | essence-exhausted, minutes, level, forever | level:Runecraft:54 | — |
-| mine-clay-bank | Mining | minutes, level, bank-stock, forever | — | — |
-| mine-clay-power | Mining | minutes, level, forever | — | — |
-| mine-copper-bank | Mining | minutes, level, bank-stock, forever | — | — |
-| mine-copper-power | Mining | minutes, level, forever | — | — |
-| mine-tin-bank | Mining | minutes, level, bank-stock, forever | — | — |
-| mine-tin-power | Mining | minutes, level, forever | — | — |
-| mine-iron-bank | Mining | minutes, level, bank-stock, forever | level:Mining:15 | — |
-| mine-iron-power | Mining | minutes, level, forever | level:Mining:15 | — |
-| mine-silver-bank | Mining | minutes, level, bank-stock, forever | level:Mining:20 | — |
-| mine-silver-power | Mining | minutes, level, forever | level:Mining:20 | — |
-| mine-coal-bank | Mining | minutes, level, bank-stock, forever | level:Mining:30 | — |
-| mine-coal-power | Mining | minutes, level, forever | level:Mining:30 | — |
-| mine-gold-bank | Mining | minutes, level, bank-stock, forever | level:Mining:40 | — |
-| mine-gold-power | Mining | minutes, level, forever | level:Mining:40 | — |
-| mine-mithril-bank | Mining | minutes, level, bank-stock, forever | level:Mining:55 | — |
-| mine-mithril-power | Mining | minutes, level, forever | level:Mining:55 | — |
-| mine-adamantite-bank | Mining | minutes, level, bank-stock, forever | level:Mining:70 | — |
-| mine-adamantite-power | Mining | minutes, level, forever | level:Mining:70 | — |
-| mine-limestone-bank | Mining | minutes, level, bank-stock, forever | level:Mining:10 | — |
-| mine-limestone-power | Mining | minutes, level, forever | level:Mining:10 | — |
-| mine-gems-bank | Mining | minutes, level, bank-stock, forever | level:Mining:40 | — |
-| mine-gems-power | Mining | minutes, level, forever | level:Mining:40 | — |
-| mine-essence-bank | Mining | minutes, level, bank-stock, forever | — | — |
-| mine-essence-power | Mining | minutes, level, forever | — | — |
-| train-smithing | Setup | Outside plan catalog | — | — |
-| smelt-steel-falador | Smithing | bank-stock | level:Smithing:30 | — |
-| make-cannonballs-falador | Smithing | bank-stock | level:Smithing:35 | — |
-| smelt-mithril-falador | Smithing | bank-stock, minutes, level, forever | — | — |
-| fish-sharks | Fishing | minutes, level, bank-stock, forever | — | — |
-| fish-sharks-cook | Fishing | minutes, level, bank-stock, forever | — | — |
-| fish-sharks-guild | Fishing | minutes, level, bank-stock, forever | level:Fishing:68 | — |
-| fish-sharks-guild-cook | Fishing | minutes, level, bank-stock, forever | level:Fishing:68, level:Cooking:10 | — |
-| skip-tutorial | Setup | Outside plan catalog | — | — |
-| train-hp-pickpocket | Legacy | Outside plan catalog | — | — |
+| [train-prayer](../control/tasks/train-skill.ts) | Combat | level | — | — |
+| [train-magic](../control/tasks/train-skill.ts) | Combat | level | — | Conditional objectives |
+| [train-firemaking](../control/tasks/train-skill.ts) | Firemaking | level | — | — |
+| [train-herblore](../control/tasks/train-skill.ts) | Herblore | level | quest:druidic-ritual | — |
+| [train-slayer](../control/tasks/train-skill.ts) | Combat | level | — | — |
+| [inspect-slayer-assignment](../control/tasks/inspect-slayer-assignment.ts) | Setup | Outside plan catalog | — | — |
+| [chaeldar-assignment](../control/tasks/chaeldar-assignment.ts) | Setup | Outside plan catalog | — | — |
+| [slay-bronze-dragons](../control/tasks/slay-bronze-dragons.ts) | Combat | complete | — | — |
+| [slay-otherworldly-beings](../control/tasks/slay-otherworldly-beings.ts) | Combat | complete | — | — |
+| [lost-city](../control/tasks/quests/lost-city.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_zanaris/scripts/zanaris_journal.rs2) · 3 markers · [phase and page](../control/tasks/quests/lost-city.ts) |
+| [dragon-maze-recovery](../control/tasks/quests/dragon-maze-recovery.ts) | Setup | Outside plan catalog | — | — |
+| [heroes-quest](../control/tasks/quests/heroes-quest.ts) | Quests | complete | quest:shield-of-arrav, quest:lost-city, quest:merlins-crystal, quest:dragon-slayer | [Journal](../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2) · 11 markers · [phase and page](../control/tasks/quests/heroes-quest.ts) |
+| [dragon-slayer](../control/tasks/quests/dragon-slayer.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_dragon/scripts/dragon_journal.rs2) · 10 markers · [phase and page](../control/tasks/quests/dragon-slayer.ts) |
+| [sheep-shearer](../control/tasks/quests/sheep-shearer.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_sheep/scripts/sheep_journal.rs2) · 0 markers · [phase and page](../control/tasks/quests/sheep-shearer.ts) |
+| [romeo-and-juliet](../control/tasks/quests/romeo-and-juliet.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_romeojuliet/scripts/romeojuliet_journal.rs2) · 5 markers · [phase and page](../control/tasks/quests/romeo-and-juliet.ts) |
+| [vampire-slayer](../control/tasks/quests/vampire-slayer.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_vampire/scripts/vampire_journal.rs2) · 2 markers · [phase and page](../control/tasks/quests/vampire-slayer.ts) |
+| [ernest-the-chicken](../control/tasks/quests/ernest-the-chicken.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_haunted/scripts/haunted_journal.rs2) · 1 markers · [phase and page](../control/tasks/quests/ernest-the-chicken.ts) |
+| [goblin-diplomacy](../control/tasks/quests/goblin-diplomacy.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_gobdip/scripts/gobdip_journal.rs2) · 4 markers · [phase and page](../control/tasks/quests/goblin-diplomacy.ts) |
+| [druidic-ritual](../control/tasks/quests/druidic-ritual.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_druid/scripts/druid_journal.rs2) · 2 markers · [phase and page](../control/tasks/quests/druidic-ritual.ts) |
+| [dwarf-cannon](../control/tasks/quests/dwarf-cannon.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_mcannon/scripts/mcannon_journal.rs2) · 7 markers · [phase and page](../control/tasks/quests/dwarf-cannon.ts) |
+| [witchs-house](../control/tasks/quests/witchs-house.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_ball/scripts/ball_journal.rs2) · 3 markers · [phase and page](../control/tasks/quests/witchs-house.ts) |
+| [black-knights-fortress](../control/tasks/quests/black-knights-fortress.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_blackknight/scripts/blackknight_journal.rs2) · 3 markers · [phase and page](../control/tasks/quests/black-knights-fortress.ts) |
+| [dorics-quest](../control/tasks/quests/dorics-quest.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_doric/scripts/doric_journal.rs2) · 0 markers · [phase and status only](../control/tasks/quests/dorics-quest.ts) |
+| [cooks-assistant](../control/tasks/quests/cooks-assistant.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_cook/scripts/cook_journal.rs2) · 0 markers · [phase and status only](../control/tasks/quests/cooks-assistant.ts) |
+| [restless-ghost](../control/tasks/quests/restless-ghost.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_priest/scripts/priest_journal.rs2) · 3 markers · [phase and page](../control/tasks/quests/restless-ghost.ts) |
+| [imp-catcher](../control/tasks/quests/imp-catcher.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_imp/scripts/imp_journal.rs2) · 0 markers · [phase and status only](../control/tasks/quests/imp-catcher.ts) |
+| [rune-mysteries](../control/tasks/quests/rune-mysteries.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_runemysteries/scripts/runemysteries_journal.rs2) · 4 markers · [phase and page](../control/tasks/quests/rune-mysteries.ts) |
+| [witchs-potion](../control/tasks/quests/witchs-potion.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_hetty/scripts/hetty_journal.rs2) · 1 markers · [phase and page](../control/tasks/quests/witchs-potion.ts) |
+| [demon-slayer](../control/tasks/quests/demon-slayer.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_demon/scripts/demon_journal.rs2) · 2 markers · [phase and page](../control/tasks/quests/demon-slayer.ts) |
+| [knights-sword](../control/tasks/quests/knights-sword.ts) | Quests | complete | level:Mining:10 | [Journal](../server/content/scripts/quests/quest_squire/scripts/squire_journal.rs2) · 5 markers · [phase and page](../control/tasks/quests/knights-sword.ts) |
+| [pirates-treasure](../control/tasks/quests/pirates-treasure.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_hunt/scripts/hunt_journal.rs2) · 6 markers · [phase and page](../control/tasks/quests/pirates-treasure.ts) |
+| [prince-ali-rescue](../control/tasks/quests/prince-ali-rescue.ts) | Quests | complete | level:Hitpoints:20 | [Journal](../server/content/scripts/quests/quest_prince/scripts/prince_journal.rs2) · 4 markers · [phase and page](../control/tasks/quests/prince-ali-rescue.ts) |
+| [shield-of-arrav](../control/tasks/quests/shield-of-arrav.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_blackarmgang/scripts/blackarmgang_journal.rs2) · 10 markers · [phase and page](../control/tasks/quests/shield-of-arrav.ts) |
+| [plague-city](../control/tasks/quests/plague-city.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_elena/scripts/elena_journal.rs2) · 10 markers · [phase and page](../control/tasks/quests/plague-city.ts) |
+| [biohazard](../control/tasks/quests/biohazard.ts) | Quests | complete | quest:plague-city | [Journal](../server/content/scripts/quests/quest_biohazard/scripts/biohazard_journal.rs2) · 9 markers · [phase and page](../control/tasks/quests/biohazard.ts) |
+| [underground-pass](../control/tasks/quests/underground-pass.ts) | Quests | complete | quest:plague-city, quest:biohazard, level:Ranged:25, level:Thieving:50, level:Attack:40, level:Strength:40, level:Defence:40, level:Hitpoints:40 | [Journal](../server/content/scripts/quests/quest_upass/scripts/upass_journal.rs2) · 14 markers · [phase and page](../control/tasks/quests/underground-pass.ts) |
+| [regicide](../control/tasks/quests/regicide.ts) | Quests | complete | quest:plague-city, quest:biohazard, level:Ranged:25, level:Thieving:50, level:Attack:40, level:Strength:40, level:Defence:40, level:Hitpoints:40, quest:underground-pass, level:Agility:56, level:Crafting:10 | [Journal](../server/content/scripts/quests/quest_regicide/scripts/regicide_journal.rs2) · 14 markers · [phase and page](../control/tasks/quests/regicide.ts) |
+| [death-plateau](../control/tasks/quests/death-plateau.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_death/scripts/death_journal.rs2) · 16 markers · [phase and page](../control/tasks/quests/death-plateau.ts) |
+| [tourist-trap](../control/tasks/quests/tourist-trap.ts) | Quests | complete | level:Fletching:10, level:Smithing:20 | [Journal](../server/content/scripts/quests/quest_desertrescue/scripts/desertrescue_journal.rs2) · 16 markers · [phase and page](../control/tasks/quests/tourist-trap.ts) |
+| [temple-of-ikov](../control/tasks/quests/temple-of-ikov.ts) | Quests | complete | level:Thieving:42, level:Ranged:1, level:Hitpoints:20 | [Journal](../server/content/scripts/quests/quest_ikov/scripts/ikov_journal.rs2) · 7 markers · [phase and page](../control/tasks/quests/temple-of-ikov.ts) |
+| [troll-stronghold](../control/tasks/quests/troll-stronghold.ts) | Quests | complete | quest:death-plateau, level:Agility:15 | [Journal](../server/content/scripts/quests/quest_troll/scripts/troll_journal.rs2) · 6 markers · [phase and page](../control/tasks/quests/troll-stronghold.ts) |
+| [merlins-crystal](../control/tasks/quests/merlins-crystal.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_arthur/scripts/arthur_journal.rs2) · 7 markers · [phase and page](../control/tasks/quests/merlins-crystal.ts) |
+| [train-woodcutting](../control/tasks/train-artisan.ts) | Woodcutting | level, minutes, forever | — | — |
+| [train-woodcutting-drop](../control/tasks/train-artisan.ts) | Woodcutting | level, minutes, forever | — | — |
+| [chop-normal-bank](../control/tasks/train-artisan.ts) | Woodcutting | level, minutes, bank-stock, forever | — | — |
+| [chop-normal-drop](../control/tasks/train-artisan.ts) | Woodcutting | level, minutes, forever | — | — |
+| [chop-oak-bank](../control/tasks/train-artisan.ts) | Woodcutting | level, minutes, bank-stock, forever | level:Woodcutting:15 | — |
+| [chop-oak-drop](../control/tasks/train-artisan.ts) | Woodcutting | level, minutes, forever | level:Woodcutting:15 | — |
+| [chop-willow-bank](../control/tasks/train-artisan.ts) | Woodcutting | level, minutes, bank-stock, forever | level:Woodcutting:30 | — |
+| [chop-willow-drop](../control/tasks/train-artisan.ts) | Woodcutting | level, minutes, forever | level:Woodcutting:30 | — |
+| [chop-maple-bank](../control/tasks/train-artisan.ts) | Woodcutting | level, minutes, bank-stock, forever | level:Woodcutting:45 | — |
+| [chop-maple-drop](../control/tasks/train-artisan.ts) | Woodcutting | level, minutes, forever | level:Woodcutting:45 | — |
+| [chop-yew-bank](../control/tasks/train-artisan.ts) | Woodcutting | level, minutes, bank-stock, forever | level:Woodcutting:60 | — |
+| [chop-yew-drop](../control/tasks/train-artisan.ts) | Woodcutting | level, minutes, forever | level:Woodcutting:60 | — |
+| [chop-magic-bank](../control/tasks/train-artisan.ts) | Woodcutting | level, minutes, bank-stock, forever | level:Woodcutting:75 | — |
+| [chop-magic-drop](../control/tasks/train-artisan.ts) | Woodcutting | level, minutes, forever | level:Woodcutting:75 | — |
+| [train-fletching](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | — | — |
+| [fletch-auto-auto-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | — | — |
+| [fletch-normal-auto-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | — | — |
+| [fletch-normal-auto-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | — | — |
+| [fletch-normal-shafts-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | — | — |
+| [fletch-normal-shafts-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | — | — |
+| [fletch-normal-shortbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:5 | — |
+| [fletch-normal-shortbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:5 | — |
+| [fletch-normal-longbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:10 | — |
+| [fletch-normal-longbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:10 | — |
+| [fletch-normal-strung-shortbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:5 | — |
+| [fletch-normal-strung-shortbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:5 | — |
+| [fletch-normal-strung-longbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:10 | — |
+| [fletch-normal-strung-longbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:10 | — |
+| [fletch-oak-auto-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:20 | — |
+| [fletch-oak-auto-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:20 | — |
+| [fletch-oak-shortbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:20 | — |
+| [fletch-oak-shortbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:20 | — |
+| [fletch-oak-longbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:25 | — |
+| [fletch-oak-longbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:25 | — |
+| [fletch-oak-strung-shortbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:20 | — |
+| [fletch-oak-strung-shortbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:20 | — |
+| [fletch-oak-strung-longbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:25 | — |
+| [fletch-oak-strung-longbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:25 | — |
+| [fletch-willow-auto-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:35 | — |
+| [fletch-willow-auto-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:35 | — |
+| [fletch-willow-shortbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:35 | — |
+| [fletch-willow-shortbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:35 | — |
+| [fletch-willow-longbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:40 | — |
+| [fletch-willow-longbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:40 | — |
+| [fletch-willow-strung-shortbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:35 | — |
+| [fletch-willow-strung-shortbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:35 | — |
+| [fletch-willow-strung-longbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:40 | — |
+| [fletch-willow-strung-longbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:40 | — |
+| [fletch-maple-auto-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:50 | — |
+| [fletch-maple-auto-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:50 | — |
+| [fletch-maple-shortbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:50 | — |
+| [fletch-maple-shortbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:50 | — |
+| [fletch-maple-longbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:55 | — |
+| [fletch-maple-longbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:55 | — |
+| [fletch-maple-strung-shortbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:50 | — |
+| [fletch-maple-strung-shortbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:50 | — |
+| [fletch-maple-strung-longbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:55 | — |
+| [fletch-maple-strung-longbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:55 | — |
+| [fletch-yew-auto-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:65 | — |
+| [fletch-yew-auto-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:65 | — |
+| [fletch-yew-shortbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:65 | — |
+| [fletch-yew-shortbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:65 | — |
+| [fletch-yew-longbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:70 | — |
+| [fletch-yew-longbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:70 | — |
+| [fletch-yew-strung-shortbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:65 | — |
+| [fletch-yew-strung-shortbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:65 | — |
+| [fletch-yew-strung-longbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:70 | — |
+| [fletch-yew-strung-longbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:70 | — |
+| [fletch-magic-auto-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:80 | — |
+| [fletch-magic-auto-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:80 | — |
+| [fletch-magic-shortbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:80 | — |
+| [fletch-magic-shortbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:80 | — |
+| [fletch-magic-longbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:85 | — |
+| [fletch-magic-longbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:85 | — |
+| [fletch-magic-strung-shortbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:80 | — |
+| [fletch-magic-strung-shortbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:80 | — |
+| [fletch-magic-strung-longbow-bank](../control/tasks/train-artisan.ts) | Fletching | level, minutes, bank-stock, forever | level:Fletching:85 | — |
+| [fletch-magic-strung-longbow-drop](../control/tasks/train-artisan.ts) | Fletching | level, minutes, forever | level:Fletching:85 | — |
+| [train-crafting](../control/tasks/train-artisan.ts) | Crafting | level, minutes, forever | — | — |
+| [spin-wool-bank](../control/tasks/train-artisan.ts) | Crafting | level, minutes, bank-stock, forever | — | — |
+| [spin-flax-bank](../control/tasks/train-artisan.ts) | Crafting | level, minutes, bank-stock, forever | level:Crafting:10 | — |
+| [train-agility-gnome](../control/tasks/train-agility-gnome.ts) | Agility | level, minutes, forever | — | — |
+| [train-hitpoints](../control/tasks/train-hitpoints.ts) | Combat | minutes, level, forever | — | — |
+| [train-cows](../control/tasks/train-cows.ts) | Combat | minutes, level, melee-levels, forever | level:Hitpoints:15 | — |
+| [train-hill-giants](../control/tasks/train-hill-giants.ts) | Combat | minutes, level, melee-levels, forever | level:Hitpoints:15 | — |
+| [kill-chaos-druids](../control/tasks/kill-chaos-druids.ts) | Combat | minutes, level, melee-levels, forever | level:Thieving:46 | — |
+| [pickpocket-men](../control/tasks/pickpocket.ts) | Thieving | minutes, level, shark-stock-low, forever | — | — |
+| [pickpocket-guards](../control/tasks/pickpocket.ts) | Thieving | minutes, level, shark-stock-low, forever | level:Thieving:40 | — |
+| [pickpocket-knights](../control/tasks/pickpocket.ts) | Thieving | minutes, level, shark-stock-low, forever | level:Thieving:55 | — |
+| [pickpocket-paladins](../control/tasks/pickpocket.ts) | Thieving | minutes, level, shark-stock-low, forever | level:Thieving:70 | — |
+| [pickpocket-heroes](../control/tasks/pickpocket.ts) | Thieving | minutes, level, shark-stock-low, forever | level:Thieving:80, level:Hitpoints:80 | — |
+| [craft-body-runes](../control/tasks/craft-body-runes.ts) | Runecraft | minutes, level, essence-exhausted, forever | — | — |
+| [craft-law-runes](../control/tasks/craft-law-runes.ts) | Runecraft | essence-exhausted, minutes, level, forever | level:Runecraft:54 | — |
+| [mine-clay-bank](../control/tasks/mine-resources.ts) | Mining | minutes, level, bank-stock, forever | — | — |
+| [mine-clay-power](../control/tasks/mine-resources.ts) | Mining | minutes, level, forever | — | — |
+| [mine-copper-bank](../control/tasks/mine-resources.ts) | Mining | minutes, level, bank-stock, forever | — | — |
+| [mine-copper-power](../control/tasks/mine-resources.ts) | Mining | minutes, level, forever | — | — |
+| [mine-tin-bank](../control/tasks/mine-resources.ts) | Mining | minutes, level, bank-stock, forever | — | — |
+| [mine-tin-power](../control/tasks/mine-resources.ts) | Mining | minutes, level, forever | — | — |
+| [mine-iron-bank](../control/tasks/mine-resources.ts) | Mining | minutes, level, bank-stock, forever | level:Mining:15 | — |
+| [mine-iron-power](../control/tasks/mine-resources.ts) | Mining | minutes, level, forever | level:Mining:15 | — |
+| [mine-silver-bank](../control/tasks/mine-resources.ts) | Mining | minutes, level, bank-stock, forever | level:Mining:20 | — |
+| [mine-silver-power](../control/tasks/mine-resources.ts) | Mining | minutes, level, forever | level:Mining:20 | — |
+| [mine-coal-bank](../control/tasks/mine-resources.ts) | Mining | minutes, level, bank-stock, forever | level:Mining:30 | — |
+| [mine-coal-power](../control/tasks/mine-resources.ts) | Mining | minutes, level, forever | level:Mining:30 | — |
+| [mine-gold-bank](../control/tasks/mine-resources.ts) | Mining | minutes, level, bank-stock, forever | level:Mining:40 | — |
+| [mine-gold-power](../control/tasks/mine-resources.ts) | Mining | minutes, level, forever | level:Mining:40 | — |
+| [mine-mithril-bank](../control/tasks/mine-resources.ts) | Mining | minutes, level, bank-stock, forever | level:Mining:55 | — |
+| [mine-mithril-power](../control/tasks/mine-resources.ts) | Mining | minutes, level, forever | level:Mining:55 | — |
+| [mine-adamantite-bank](../control/tasks/mine-resources.ts) | Mining | minutes, level, bank-stock, forever | level:Mining:70 | — |
+| [mine-adamantite-power](../control/tasks/mine-resources.ts) | Mining | minutes, level, forever | level:Mining:70 | — |
+| [mine-limestone-bank](../control/tasks/mine-resources.ts) | Mining | minutes, level, bank-stock, forever | level:Mining:10 | — |
+| [mine-limestone-power](../control/tasks/mine-resources.ts) | Mining | minutes, level, forever | level:Mining:10 | — |
+| [mine-gems-bank](../control/tasks/mine-resources.ts) | Mining | minutes, level, bank-stock, forever | level:Mining:40 | — |
+| [mine-gems-power](../control/tasks/mine-resources.ts) | Mining | minutes, level, forever | level:Mining:40 | — |
+| [mine-essence-bank](../control/tasks/mine-resources.ts) | Mining | minutes, level, bank-stock, forever | — | — |
+| [mine-essence-power](../control/tasks/mine-resources.ts) | Mining | minutes, level, forever | — | — |
+| [train-smithing](../control/tasks/train-artisan.ts) | Setup | Outside plan catalog | — | — |
+| [smelt-steel-falador](../control/tasks/smelt-steel-falador.ts) | Smithing | bank-stock | level:Smithing:30 | — |
+| [make-cannonballs-falador](../control/tasks/make-cannonballs-falador.ts) | Smithing | bank-stock | level:Smithing:35 | — |
+| [smelt-mithril-falador](../control/tasks/smelt-mithril-falador.ts) | Smithing | bank-stock, minutes, level, forever | — | — |
+| [fish-sharks](../control/tasks/fish-sharks.ts) | Fishing | minutes, level, bank-stock, forever | — | — |
+| [fish-sharks-cook](../control/tasks/fish-sharks.ts) | Fishing | minutes, level, bank-stock, forever | — | — |
+| [fish-sharks-guild](../control/tasks/fish-sharks.ts) | Fishing | minutes, level, bank-stock, forever | level:Fishing:68 | — |
+| [fish-sharks-guild-cook](../control/tasks/fish-sharks.ts) | Fishing | minutes, level, bank-stock, forever | level:Fishing:68, level:Cooking:10 | — |
+| [skip-tutorial](../control/tasks/skip-tutorial.ts) | Setup | Outside plan catalog | — | — |
+| [train-hp-pickpocket](../control/tasks/train-hp-pickpocket.ts) | Legacy | Outside plan catalog | — | — |

@@ -59,10 +59,10 @@ test('persist work across failures, coalesce pushes and resume polling after res
         q.enqueue(first);
         q.enqueue(latest);
         await new Promise(resolve => setTimeout(resolve, 0));
-        assert.deepEqual(calls, [first]);
+        assert.deepEqual([...calls], [first]);
         assert.equal(delay, 0);
         await q.drain();
-        assert.deepEqual(calls, [first, latest]);
+        assert.deepEqual([...calls], [first, latest]);
         assert.equal(delay, 6000);
         assert.equal(readFileSync(pending, 'utf8'), latest);
         const restarted = syncQueue(dir, async revision => {

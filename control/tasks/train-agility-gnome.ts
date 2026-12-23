@@ -83,9 +83,11 @@ export async function trainAgility(ctx: ScriptContext, targetLevel: number, chec
             failures = 0;
         }
         await bot.dismissBlockingUI();
-        if (step === gnomeCourse.pipe && failures === 1)
-            reportTaskActivity(step.activity,{decision:'The first pipe attempt made no verified progress. The script will try the other pipe.'});
-        const alternate = step === gnomeCourse.pipe && failures === 1
+        const retry = step === gnomeCourse.pipe && failures === 1;
+        if (retry) reportTaskActivity(step.activity,{
+            decision:`Attempt ${failures + 1} · alternate pipe approach at ${alternatePipe.approach.join(', ')}`,
+        });
+        const alternate = retry
             ? await attemptObstacle(ctx, step, alternatePipe) : undefined;
         if (alternate ?? await attemptObstacle(ctx, step)) {
             failures = 0;

@@ -1,6 +1,6 @@
 import { explainRune } from '../activity-explanations';
 import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
-import { runeEssence as essenceId, strikeRunes, type StrikeRune } from '../../sdk/strike-runes';
+import { mindRunecraftLevel, runeEssence as essenceId, strikeRunes, type StrikeRune } from '../../sdk/strike-runes';
 import type { ScriptContext } from '../../sdk/runner';
 import type { BotWorldState, NearbyLoc } from '../../sdk/types';
 import { reportTaskActivity } from '../dashboard-task-activity';
@@ -237,7 +237,7 @@ async function craftRunes(ctx: ScriptContext, checkpoint: TaskCheckpoint | undef
         }
         const essence = count(state.inventory, essenceId);
         const surplus = !batch && rune === air && essence > airNeeded(state);
-        if (batch && (!essence || (!temple && !count(state.inventory, rune.talisman)) || (rune === mind && level < 2)))
+        if (batch && (!essence || (!temple && !count(state.inventory, rune.talisman)) || (rune === mind && level < mindRunecraftLevel)))
             throw new Error(`Missing ${rune.name} runecrafting supplies or level.`);
         if (temple && (temple !== rune || !essence || surplus)) {
             await exit(temple);

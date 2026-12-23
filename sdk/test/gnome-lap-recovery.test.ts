@@ -15,6 +15,6 @@ test('a parent skill can recover from a restart at each stage of an unfinished l
 test('do not start another lap or divert unrelated travel', () => {
     assert.equal(interruptedGnomeLap(null), undefined);
     for (const [worldX, worldZ, level] of [[2484, 3437, 0], [2474, 3436, 0], [2473, 3420, 0],
-        [3012, 3355, 0], [3012, 3355, 2], [2484, 3421, 3]])
+        [3012, 3355, 0], [3012, 3355, 2], [2484, 3421, 3]] as const)
         assert.equal(interruptedGnomeLap({ worldX, worldZ, level }), undefined);
 });

@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { controllerProgression } from './controller-progression';
 import { artisanProgression } from './artisan-progression';
 import { planCatalog } from './dashboard-task-catalog';
 import { planMilestones, queueChildren } from './dashboard-plan-stages';
@@ -6,7 +7,7 @@ import { explainGoals } from './dashboard-goal-work';
 import { renderPlan } from './dashboard-roster-plan';
 
 const task = 'fletch-yew-strung-longbow-bank';
-const finish = { type: 'level', skill: 'Fletching', level: 99 };
+const finish = { type: 'level', skill: 'Fletching', level: 99 } as const;
 const step = { task, finish };
 const target = { ...finish, level: 70 };
 const work = { task: 'train-fletching', inserted: true, finish: target };
@@ -14,7 +15,7 @@ const observed = { levels: { Fletching: 26, Woodcutting: 53 }, experience: { Fle
 const history = { 0: { cursor: { run: 'one' }, rows: [{ task: work.task, target, title: 'Train Fletching', state: 'Running' }] } };
 
 function groups(status: string, reading = {}) {
-    const data = { catalog: planCatalog, observed, plan: { status, steps: [step], index: 0, work, history } };
+    const data = { catalog: planCatalog, observed, progression:controllerProgression([step],observed), plan: { status, steps: [step], index: 0, work, history } };
     return explainGoals(planMilestones(data, reading), data, reading);
 }
 
@@ -29,7 +30,7 @@ test('the blocked yew goal shows actual unlocks, conditional logging and the aut
     expect(wood).toMatchObject({ status: 'Conditional', children: [{ detail: 'Woodcutting 53 → 60' }] });
     expect(bows).toMatchObject({ title: 'String and bank yew longbows', detail: 'Fletching 70 → 99' });
     const html = renderPlan({ groups: stages, open: new Set(['active-0']), selection: 'active-0/level:Fletching:70/cut-56' }, {}, {});
-    expect(html).toContain('Use a knife on oak logs');
+    expect(html).toContain('Knife + oak logs');
     expect(html).not.toContain('Woodcutting 99');
 });
 
@@ -51,7 +52,7 @@ test('explicit Woodcutting 99 continues on willows, fixed yew stays on yew, and 
     expect(artisanProgression('chop-yew-drop', 99, levels)?.rows).toMatchObject([
         { title: 'Chop yew logs', detail: 'Woodcutting 60 → 99' },
     ]);
-    const data = { catalog: planCatalog, observed, plan: { steps: [step], index: -1, status: 'paused' } };
+    const data = { catalog: planCatalog, observed, progression:controllerProgression([step],observed), plan: { steps: [step], index: -1, status: 'paused' } };
     const rows = queueChildren(data, step, planCatalog.find(m => m.id === task), []);
     expect(JSON.stringify(rows)).not.toMatch(/Running|Blocked|Paused|NaN/);
     expect(rows.at(-1).image).toBe(855);

@@ -679,7 +679,7 @@ test('reloads a committed Fleet Desk presentation while the same audit writer ke
     const reports = new Database(join(directory, 'activity-audit.sqlite'), { readonly: true });
     try {
         for (const file of [
-            'activity-explanations.ts', 'dashboard-goal-detail.js', 'dashboard-goal-work.js', 'dashboard-roster-view.js', 'dashboard-roster-plan.js',
+            'activity-explanations.ts', 'activity-explanation-contract.ts', 'dashboard-goal-detail.js', 'dashboard-goal-work.js', 'dashboard-roster-view.js', 'dashboard-roster-plan.js',
             'dashboard-roster-style.js', 'dashboard-roster-ui.js', 'dashboard-roster-map.js', 'dashboard-roster-art.js',
             'dashboard-roster-panes.js', 'dashboard-roster-assets.js',
             'dashboard-presentation-entry.ts', 'dashboard-fleet-page.ts', 'dashboard-fleet-icons.ts', 'dashboard-fleet.css',
@@ -778,7 +778,7 @@ test('resumed progression restores only the launches with exact retained supply 
         const params = new URLSearchParams({bot:'Scout',mode:'progression',run,staffAt:String(at),minedAt:String(at)});
         const report = audit.read(params);
         if (!report || !('prior' in report)) throw new Error('Expected progression');
-        expect(report.prior.map(p => p.run)).toEqual([old]);
+        expect(report.prior?.map(p => p.run)).toEqual([old]);
         expect(report.evidence).toEqual([]);
         audit.append(run,{kind:'decision',name:'example-provider',reason:'Out of stock'});
         audit.append(run,{kind:'decision',name:'wind-strike-demand',rc:1,bootstrap:1,worn:true,mind:{inputs:12}});
@@ -786,9 +786,14 @@ test('resumed progression restores only the launches with exact retained supply 
         audit.append(run,{kind:'milestone',name:'runecraft-batch-confirmed',rune:'Air',essenceUsed:1,runesCrafted:1});
         const refreshed = audit.read(params);
         if (!refreshed || !('prior' in refreshed)) throw new Error('Expected progression');
-        expect(refreshed.evidence[0].data).toMatchObject({name:'example-provider',reason:'Out of stock'});
-        expect(refreshed.evidence.at(-1)?.data).toMatchObject({decision:{rc:1,bootstrap:1,worn:true}});
-        expect(refreshed.evidence.at(-1)).toMatchObject({explanation:{purpose:'Crafting Mind runes requires level 2 Runecraft.'}});
+        expect(refreshed.evidence?.[0]?.data).toMatchObject({name:'example-provider',reason:'Out of stock'});
+        expect(refreshed.evidence?.at(-1)?.data.decision).toBeUndefined();
+        expect(refreshed.evidence?.at(-1)?.explanation).toBeUndefined();
+        const explanation = {purpose:'The script supplied this reason.'};
+        audit.append(run,{kind:'milestone',name:'runecraft-batch-confirmed',rune:'Air',essenceUsed:1,runesCrafted:1,explanation});
+        const emitted = audit.read(params);
+        if (!emitted || !('evidence' in emitted)) throw new Error('Expected progression');
+        expect(emitted.evidence?.at(-1)?.explanation).toEqual(explanation);
         params.delete('minedAt');
         params.set('staffAt',String(at-1));
         expect(audit.read(params)).toMatchObject({prior:[]});

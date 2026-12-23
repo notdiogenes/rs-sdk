@@ -1,4 +1,4 @@
-import { explainSignal } from '../../activity-explanations';
+import { explainSignal } from '../../activity-explanation-contract';
 import { journalEvidence } from '../../quest-progress';
 import { auditEnabled, auditEvent, auditFeedback, auditFrame } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';

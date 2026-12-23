@@ -43,6 +43,16 @@ other objectives through the shared resolver.
   recovery. Record missing providers and unverified handoffs in the issue.
   Apply the gameplay qualification rules below to each affected checkpoint.
 
+## Fleet Desk Goal Progression
+
+- Scripts report decisions with the action or receipt that produced them. Use actual inputs,
+  selected branches and confirmed results. Share thresholds and recipes with execution.
+- The controller owns forecasts and prerequisites. Keep them separate from observed work.
+  Missing evidence leaves the explanation absent. Never invent a reason in the catalog,
+  browser, or audit reader from an event name, nearby timestamp or conversation.
+- Run `bun run test:progression` after changing a trainer, activity contract, or Goal
+  Progression. Update the generated coverage report when the catalog changes.
+
 ## Script projects and verification
 
 For every new quest or activity script, follow [Start a script project](docs/agents/script-project.md)

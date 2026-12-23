@@ -1,3 +1,4 @@
+import type { ActivityExplanation } from '../activity-explanation-contract';
 import { countItems, MAX_SHOP_ACTION_QUANTITY } from '../../sdk/action-quantity';
 import { auditEvent, auditFrame } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
@@ -46,6 +47,7 @@ export type PurchaseFunding = {
 
 type PurchaseOptions = Partial<PurchaseFunding> & {
     /** Limit the order using the observed unit price. The receipt records the actual spend. */
+    explanation?: ActivityExplanation;
     budget?: number;
     maxUnitPrice?: number;
     auditFamily?: 'tool' | 'food';
@@ -57,7 +59,7 @@ const noPurchase: PurchaseReceipt = {
 };
 
 export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit: () => number,
-    { fund, budget, reserveCoins = 0, maxUnitPrice, auditFamily, onPurchase }: PurchaseOptions = {}): Promise<PurchaseReceipt> {
+    { fund, budget, reserveCoins = 0, maxUnitPrice, auditFamily, onPurchase, explanation }: PurchaseOptions = {}): Promise<PurchaseReceipt> {
     const { sdk, bot } = ctx;
     const { id: source, itemId } = shop;
     const life = sdk.getState()?.player?.lifeId;
@@ -160,7 +162,7 @@ export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit
                 const coinsSpent = coins - count(995);
                 const receipt = { requested, quantity, acquired, coinsSpent, stock, price, message: bought.message };
                 auditEvent(acquired === requested ? 'milestone' : 'setback', auditPrefix + '-purchase', {
-                    source, itemId, before, requested, quantity, acquired, coinsSpent, message: bought.message,
+                    source, itemId, before, requested, quantity, acquired, coinsSpent, explanation, message: bought.message,
                     state: auditFrame(current()),
                 });
                 if (acquired < 1) {

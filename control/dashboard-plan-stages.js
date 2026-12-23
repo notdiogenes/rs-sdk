@@ -2,7 +2,6 @@ import { skillXpForLevel } from '../sdk/production';
 import { dependencies, identity, measures, objectives, unlocks } from './progression-spec';
 import { questMilestones, questStages } from './quest-progress';
 import { progressLines } from './dashboard-progress';
-import { artisanProgression } from './artisan-progression';
 
 const fmt = n => n.toLocaleString('en-US');
 const known = Number.isFinite;
@@ -178,17 +177,22 @@ function finishChildren(data,step,meta,lines,ctx,current) {
     return result;
 }
 
-function artisanChildren(data,step,ctx,children,current) {
-    const { finish, task } = step;
+function controllerChildren(data,step,ctx,children,current) {
+    const projection = data.progression?.[data.plan.steps.indexOf(step)];
+    if (projection?.task !== step.task) return;
+    for (const child of children) {
+        const reason = projection.reasons?.[child.key];
+        if (reason && !child.state) child.explanation = reason;
+    }
+    const { finish } = step;
     if (finish.type !== 'level' || finish.anyOf?.length) return;
     const levels = data.observed?.levels || {};
-    const route = artisanProgression(task,finish.level,levels);
+    const route = projection.route;
     if (!route || route.skill !== finish.skill) return;
     const { skill, unlock, prep, source, rows } = route;
     const parent = children.find(row => row.key === 'level:' + skill + ':' + unlock);
     if (parent && prep.length && !parent.state) {
-        parent.children = prep;
-        parent.explanation = {purpose:`These are the preferred methods up to ${skill} ${unlock}. The trainer rechecks supplies and skill levels as it goes.`};
+        parent.children = structuredClone(prep);
         if (known(levels[skill])) parent.title = 'Train ' + skill + ' ' + levels[skill] + ' → ' + unlock;
     }
     if (source) {
@@ -200,11 +204,11 @@ function artisanChildren(data,step,ctx,children,current) {
         if (!row.state) {
             if (!existing && !row.status) row.status = 'Conditional';
             if (known(levels.Woodcutting)) row.label = 'Current level ' + levels.Woodcutting;
-            row.children = source.children;
+            row.children = structuredClone(source.children);
         }
         if (!existing) children.push(row);
     }
-    children.push(...rows);
+    children.push(...structuredClone(rows));
 }
 
 export function queueChildren(data,step,meta,lines,shared = sharedPrerequisites(data),rules) {
@@ -212,7 +216,7 @@ export function queueChildren(data,step,meta,lines,shared = sharedPrerequisites(
     const children = objectives(step,data.catalog,rules).flatMap(spec => spec.type === 'finish'
         ? [...ctx.childrenFor(spec,false),...finishChildren(data,step,meta,lines,ctx,false)]
         : [intermediate(spec,ctx,false)]);
-    artisanChildren(data,step,ctx,children,false);
+    controllerChildren(data,step,ctx,children,false);
     return children;
 }
 
@@ -275,7 +279,7 @@ export function planMilestones(data,reading = {},conditionLabel = rule => rule.t
             if (work.finish?.type === 'level') include(work.finish);
             else if (work.task !== step.task && ctx.byId.get(work.task)?.journal) include({type:'quest',task:work.task});
         }
-        artisanChildren(data,step,ctx,children,true);
+        controllerChildren(data,step,ctx,children,true);
         // A quest's own journal stages describe the finish, not delegated work.
         const childActive = children.some(child => running(child.status));
         let delegated = childActive || rows.some(row => running(row.state));

@@ -1,27 +1,10 @@
-// Shared by the task process, plan controller and read-only audit projection.
-// Only authored, player-facing sentences cross this boundary. A missing
-// explanation is valid. Never substitute logs, variable names or raw payloads.
-export type ActivityExplanation = Partial<Record<'purpose'|'decision'|'quantity'|'outcome',string>>;
-const parts = ['purpose','decision','quantity','outcome'] as const;
+import { mindRunecraftLevel } from '../sdk/strike-runes';
+import { explanation, type ActivityExplanation } from './activity-explanation-contract';
+export * from './activity-explanation-contract';
 type Data = Record<string,any>;
 const count = (n:unknown): n is number => Number.isSafeInteger(n) && Number(n)>=0;
 const fmt = (n:number) => n.toLocaleString('en-US');
 const label = (s:unknown): s is string => typeof s==='string' && s.trim().length>0 && s.length<=100 && !/[<>\r\n]/.test(s);
-
-export function explanation(value:unknown): ActivityExplanation | undefined {
-    if (!value || typeof value!=='object' || Array.isArray(value)) return;
-    const out:ActivityExplanation={};
-    for (const key of parts) {
-        const text=(value as Data)[key];
-        if (typeof text==='string' && text.trim() && text.length<=360 && !/[\r\n]/.test(text)) out[key]=text.trim();
-    }
-    return Object.keys(out).length ? out : undefined;
-}
-
-export function explanationText(value:unknown) {
-    const safe=explanation(value);
-    return safe ? [...new Set(parts.map(k=>safe[k]).filter((s):s is string=>!!s))] : [];
-}
 
 // The controller exposes the reason for delegated work and the actual handoff.
 // A repeat loop only wraps when another cycle is guaranteed by the cycle count.
@@ -73,8 +56,8 @@ export function explainSupply(d:Data) {
 }
 
 export function explainTool(offer:Data) {
-    if (offer.reason==='No verified round trip')
-        return {decision:'The planner could not verify a round trip to the shop, so it kept the current pickaxe.'};
+    if (offer.reason==='No verified round trip' && count(offer.remaining))
+        return {decision:`${offer.reason} · ${fmt(offer.remaining)} left to mine`};
     if (!Number.isFinite(offer.saving) || offer.saving<0 || !count(offer.remaining) || !offer.remaining) return;
     const future=count(offer.future) && offer.future>0;
     const workload=fmt(offer.remaining)+' left to mine for this order'+(future?` and ${fmt(offer.future)} expected later`:'');
@@ -94,12 +77,10 @@ export function explainGrove(grove:string, ranking:Data, prior?:Data) {
     const first=ranking.groves[0]===site;
     const previous=prior?.grove;
     const because=label(previous) && previous!==grove ? explainSwitch(prior!)?.decision : undefined;
-    const bank=ranking.mode==='bank' && label(site.bank?.name);
-    const comparison=bank?'tree count, travel to the grove and the bank trip':'tree count and travel to the grove';
     const details=count(site.trees) && label(ranking.tree)
-        ? `${grove} has ${fmt(site.trees)} ${ranking.tree} tree${site.trees===1?'':'s'}${bank?`. Logs go to ${site.bank.name}`:''}.` : undefined;
+        ? `${grove} has ${fmt(site.trees)} ${ranking.tree} tree${site.trees===1?'':'s'}.` : undefined;
     return explanation({decision:because || (first && ranking.groves.length>1 ?
-        `${grove} ranked first after comparing ${comparison}.` : undefined),quantity:details});
+        `${grove} ranked first among ${fmt(ranking.groves.length)} groves.` : undefined),quantity:details});
 }
 
 export function explainSwitch(d:Data) {
@@ -112,35 +93,36 @@ export function explainSwitch(d:Data) {
 export function explainStaff(d:Data) {
     if (!d.buy || !Number.isFinite(d.purchaseCost) || !Number.isFinite(d.craftCost) ||
         d.purchaseCost>=d.craftCost) return;
-    return {purpose:'An equipped staff of air supplies the Air runes for casting.',
-        decision:'The planner estimated that buying it would take less effort than gathering essence and crafting the remaining Air runes.'};
+    // Costs are relative planner weights. Show the comparison and its workload,
+    // never present a score as elapsed time or money.
+    if (!count(d.casts) || !d.casts) return;
+    return {decision:`For ${fmt(d.casts)} estimated casts, buying the staff required less effort in the plan than crafting Air runes.`};
 }
 
 export function explainRune(rune:string,d:Data,batch?:Data) {
     const wind=d.name==='wind-strike-demand';
     if (!wind && d.name!=='camelot-demand') return;
-    if (rune==='Air' && wind && d.rc===1 && count(d.bootstrap) && d.bootstrap>0 && d.mind?.inputs>0) {
-        const enough=batch && batch.essenceUsed===d.bootstrap && count(batch.level) && batch.level>=2;
+    if (rune==='Air' && wind && count(d.rc) && d.rc>0 && d.rc<mindRunecraftLevel && count(d.bootstrap) && d.bootstrap>0 && d.mind?.inputs>0) {
+        const enough=batch && batch.essenceUsed===d.bootstrap && count(batch.level) && batch.level>=mindRunecraftLevel;
         const amount=d.bootstrap===1?'one piece of rune essence':fmt(d.bootstrap)+' pieces of rune essence';
         return {
-            purpose:'Crafting Mind runes requires level 2 Runecraft.',
-            decision:d.worn===true?'The equipped gear already supplied Air runes, so this trip was for training.':undefined,
-            outcome:enough ? `Using ${amount} raised Runecraft from level 1 to ${batch.level}.` :
-                batch ? undefined : `The planner expects ${amount} at the Air altar to reach level 2.`,
+            purpose:`Crafting Mind runes requires level ${mindRunecraftLevel} Runecraft.`,
+            decision:d.worn===true ? `Air runes covered by equipment · Runecraft ${d.rc} → ${mindRunecraftLevel}` : undefined,
+            outcome:enough ? `Using ${amount} raised Runecraft from level ${d.rc} to ${batch.level}.` :
+                batch ? undefined : `The planner expects ${amount} at the Air altar to reach level ${mindRunecraftLevel}.`,
         };
     }
-    if (wind && rune==='Mind' && d.mind?.inputs>0)
-        return {purpose:'Each Wind Strike needs one Mind rune.',
-            decision:d.worn===true?'Equipped gear covered the Air runes for these casts.':undefined,
-            quantity:count(d.casts) && d.casts>0 ? `The order was based on ${fmt(d.casts)} estimated casts, after counting existing runes.` : undefined};
-    if (!wind && rune==='Law' && d.laws?.inputs>0)
-        return {purpose:'These Law runes are for casting Camelot Teleport.'};
-    if (rune==='Air' && d.airInputs>0 && d.worn===false && !d.staff && !d.buy && !d.bootstrap)
-        return {purpose:`The equipped gear did not cover the Air runes needed for ${wind?'Wind Strike':'Camelot Teleport'}.`};
+    if (rune==='Air' && (d.worn!==false || d.staff || d.buy || d.bootstrap)) return;
+    const inputs = rune==='Air' ? d.airInputs : wind && rune==='Mind' ? d.mind?.inputs :
+        !wind && rune==='Law' ? d.laws?.inputs : undefined;
+    if (!count(inputs) || !inputs || !count(d.casts) || !d.casts) return;
+    const spell = wind ? 'Wind Strike' : 'Camelot Teleport';
+    return {purpose:`${spell} · ${fmt(d.casts)} estimated casts`,
+        quantity:`${fmt(inputs)} essence for ${rune} runes after accounting for stock.`};
 }
 
 export function explainMining(d:Data,order?:Data) {
-    if (d.resource!=='essence' || !order || d.target!==order.target || !count(d.target)) return;
+    if (d.resource!=='essence' || !order || !['wind-strike-demand','camelot-demand'].includes(order.name) || d.target!==order.target || !count(d.target)) return;
     const wind=order.name==='wind-strike-demand';
     const other=wind?order.mind?.inputs:order.laws?.inputs;
     const air=order.airInputs;
@@ -149,31 +131,7 @@ export function explainMining(d:Data,order?:Data) {
         quantity:air && other?`The order sets aside ${fmt(air)} for Air runes and ${fmt(other)} for ${wind?'Mind':'Law'} runes.`:undefined};
 }
 
-// Older launches have typed events but no prose. Interpret only explicit
-// signals, never error messages, phase slugs, scores in isolation or chat.
-export function explainSignal(d:Data):ActivityExplanation | undefined {
-    const declared=explanation(d.explanation);
-    if (d.truncated) return;
-    if (declared) return declared;
-    switch (d.name) {
-        case 'woodcutting-switch-grove': return explainSwitch(d);
-        case 'woodcutting-respawn':
-            if (d.stumps>0) return {decision:'Only stumps were available. The script waits here for regrowth and checks the trees again.'};
-            break;
-        case 'thieving-stun': return {decision:'The next pickpocket attempt will wait until the stun cooldown ends.'};
-        case 'thieving-hp-check':
-            if (d.outcome==='recover-first' && count(d.hp) && count(d.lowThreshold) && d.hp<=d.lowThreshold)
-                return {decision:`Hitpoints fell to ${d.hp}, at or below the safety threshold of ${d.lowThreshold}. Recovery takes priority over another attempt.`};
-            break;
-        case 'mining-upgrade': case 'mining-upgrade-skipped': return explainTool(d);
-        case 'requirement-source': return explainSupply(d);
-        case 'requirement-training-fallback':
-            if (d.reason==='initial-sources-exhausted' && label(d.goal))
-                return {decision:`The available sources for ${d.goal} were exhausted. The planner can now consider training to unlock another source.`};
-            break;
-        case 'cooking-batch-completed':
-            if (d.bankTarget>0 && count(d.sharksProcessed) && d.sharksProcessed>0 && count(d.sharksCooked) && d.sharksCooked<d.sharksProcessed)
-                return {outcome:`Only ${fmt(d.sharksCooked)} of the last ${fmt(d.sharksProcessed)} sharks were successfully cooked. Burnt sharks do not count toward the bank target.`};
-            break;
-    }
+export function explainCooking(d:Data) {
+    if (d.bankTarget>0 && count(d.sharksProcessed) && d.sharksProcessed>0 && count(d.sharksCooked) && d.sharksCooked<d.sharksProcessed)
+        return {outcome:`${fmt(d.sharksCooked)} of the last ${fmt(d.sharksProcessed)} sharks were successfully cooked for the bank target of ${fmt(d.bankTarget)}.`};
 }

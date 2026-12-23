@@ -1,3 +1,4 @@
+import { explainStaff } from './activity-explanations';
 import { renderPlan } from './dashboard-roster-plan';
 import { collectEvents, type StepHistory } from './dashboard-milestones';
 import { expect, test } from 'bun:test';
@@ -198,7 +199,7 @@ test('every catalog finish uses actual script data and omits missing explanation
             name:'route-selection',kind:'decision',title:'Change route',explanation:{decision:'The bridge is closed.'},
             reason:'bridge-closed',distance:47,chat:'private'}}]};
         const groups=explainGoals(planMilestones(data,{rules}),data,{rules,audit});
-        const a:any={groups,open:new Set(groups.map(g=>g.key))};
+        const a:any={groups,open:new Set(groups.map((g:{key:string})=>g.key))};
         renderPlan(a,{},{});
         const action=[...a.steps.values()].find(row=>row.s.title==='Change route');
         assert.ok(action,meta.id+' '+type);
@@ -217,8 +218,8 @@ test('a receipt follows the retained step across a restart without replaying the
         rows:[{title:'Buy a staff of air',image:1381,at:3,parent:'strike'}]}}}};
     const audit = {run:{id:'new'},evidence:[],prior:[{run:'original',evidence:[
         {id:1,at:1,data:{name:'wind-strike-demand',casts:12345}},
-        {id:2,at:2,data:{name:'supply-shop-purchase',itemId:1381,acquired:1,coinsSpent:1500},
-            decision:{buy:true,purchaseCost:251,craftCost:650}},
+        {id:2,at:2,data:{name:'supply-shop-purchase',itemId:1381,acquired:1,coinsSpent:1500,
+            explanation:explainStaff({buy:true,casts:276,purchaseCost:251,craftCost:650})}},
         {id:3,at:3,data:{name:'air-staff-purchased'}},
         {id:4,at:4,data:{name:'supply-shop-purchase',itemId:1273,acquired:1,coinsSpent:1300}},
     ]}]};
@@ -238,7 +239,7 @@ test('one Woodcutting requirement and one bank reading even with legacy history'
             {title:'Woodcutting 60',image:'Woodcutting',at:10}]}}},observed:{levels:{Woodcutting:70}}};
     const input={rules,bank:{items:[{id:meta.bankStockIds![0],count:8563}]}};
     const groups=explainGoals(planMilestones(data,input),data,input);
-    const html=renderPlan({groups,open:new Set(groups.map(g=>g.key))},{},{});
+    const html=renderPlan({groups,open:new Set(groups.map((g:{key:string})=>g.key))},{},{});
     assert.equal(html.match(/Woodcutting 60/g)?.length,1);
     assert.equal(html.match(/8,563/g)?.length,1);
     assert.match(html,/1,437 remaining/);
@@ -254,7 +255,7 @@ test('Temple of Ikov never turns journal metadata into a checkpoint explanation'
         const input={rules,audit:{run:{id:'quest'},evidence:[{id:16,at:32,data:{name:'quest-journal-read',
             component,tail:'I found the lever and have disabled it.',outcome:'complete',checkpoints:['lever']}}]}};
         const groups=explainGoals(planMilestones(data,input),data,input);
-        const a:any={groups,open:new Set(groups.map(g=>g.key))};
+        const a:any={groups,open:new Set(groups.map((g:{key:string})=>g.key))};
         renderPlan(a,{},{});
         const lever=[...a.steps.values()].find(x=>x.s.title==='Disable the lever trap');
         a.selection=lever?.path;
@@ -275,7 +276,7 @@ test('confirmed batches use their own event and never infer a reason from a coun
     const evidence=[{id:25,at:12,data:batch},{id:26,at:12,data:{...batch,essenceUsed:999}}];
     const input={...reading,audit:{run:{id:'now'},evidence}};
     const groups=explainGoals(planMilestones(data,input),data,input);
-    const air=groups.find(g=>g.key==='strike').children.find(c=>c.title==='Craft Air runes');
+    const air=groups.find((g:{key:string})=>g.key==='strike').children.find((c:{title:string})=>c.title==='Craft Air runes');
     assert.equal(air.event,25);
     assert.equal(air.explanation,undefined);
     assert.equal(air.facts,undefined);

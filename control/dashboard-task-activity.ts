@@ -1,4 +1,4 @@
-import { explanation, type ActivityExplanation } from './activity-explanations';
+import { explanation, type ActivityExplanation } from './activity-explanation-contract';
 import type { Database } from 'bun:sqlite';
 import { auditEvent } from '../sdk/audit-trace';
 import type { LastActivity } from './dashboard-last-activity';

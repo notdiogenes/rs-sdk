@@ -3,6 +3,7 @@ import { auditEvent, auditFrame } from '../../sdk/audit-trace';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import type { BotWorldState } from '../../sdk/types';
 import { reportTaskActivity } from '../dashboard-task-activity';
+import { explainCooking } from '../activity-explanations';
 import { reportBankStockTarget } from './bank-stock';
 import { bankLocations, type Tile } from '../bank-locations';
 import { inGnomeStronghold, leaveGnomeStronghold } from './gnome-stronghold';
@@ -405,12 +406,13 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
             auditEvent('setback', 'cooking-action-unconfirmed', { fish: id, remaining, attempt: ++misses, message });
             if (misses >= 4) throw new Error(`Cooking ${name} at ${site.range.name} made no progress after ${misses} attempts. ${message}`);
         }
-        auditEvent('milestone', 'cooking-batch-completed', {
+        const batch = {
             processed, area, bankTarget,
             sharksProcessed: initialSharks - quantity(current(), rawFish.shark.id),
             sharksCooked: quantity(current(), cookedShark) - initialCooked,
             xpGained: (skill(current(), 'Cooking')?.experience ?? 0) - startingXp,
-        });
+        };
+        auditEvent('milestone', 'cooking-batch-completed', { ...batch, explanation:explainCooking(batch) });
     }
 
     async function fishBackpack(stage: Stage) {
@@ -420,11 +422,6 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         let consecutiveDryCasts = 0;
         let searchStarted: number | undefined;
         const activityLabel = `Fishing for ${stage.label} at ${site.name}`;
-        const describeFishing = () => reportTaskActivity(activityLabel, {
-            decision:'The script chooses the closest reachable spot that supports this fishing method.',
-            quantity:Number.isFinite(remaining) && stage.label.toLowerCase().includes('shark')
-                ? `The last bank check left ${remaining.toLocaleString('en-US')} sharks to collect.` : undefined,
-        });
         const catchCount = (state: BotWorldState) =>
             state.inventory.reduce((count, item) => count + (rawFishIds.has(item.id) ? item.count : 0), 0);
         const batchComplete = (state: BotWorldState) =>
@@ -475,9 +472,10 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
                 if (Date.now() - searchStarted >= shorelineSearchTimeout) {
                     throw new Error(`No reachable fishing spot for ${stage.label} at ${site.name}.`);
                 }
+                const retryTicks = 8;
                 reportTaskActivity(`Waiting to recheck ${stage.label} spots at ${site.name}`,
-                    {decision:'The shoreline search found no usable spot. The script will check again in eight game ticks.'});
-                await sdk.waitForTicks(8);
+                    {decision:`No available spot at ${site.name} · next check in ${retryTicks} ticks`});
+                await sdk.waitForTicks(retryTicks);
                 continue;
             }
             if (searchStarted !== undefined) {
@@ -501,9 +499,14 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
                     option: option.text, before: auditFrame(before), after: auditFrame(state), ...extra,
                 });
             };
+            const chosen = `${option.text} at ${spot.tileX ?? spot.x}, ${spot.tileZ ?? spot.z}`;
+            const describeFishing = () => reportTaskActivity(activityLabel, {
+                decision: `${chosen} · cast ${castNumber} · ${caught - initialCatch} caught this cast`,
+                quantity: Number.isFinite(remaining) && stage.fish.id === rawFish.shark.id
+                    ? `The last bank check left ${remaining.toLocaleString('en-US')} sharks to collect.` : undefined,
+            });
             if (before.dialog.isOpen || recasting) reportTaskActivity(`Recasting for ${stage.label} at ${site.name}`,
-                before.dialog.isOpen ? {decision:'Clicking the fishing spot clears the open dialogue and starts the next cast.'} :
-                    {decision:'The previous cast stopped making progress before the load was ready.'});
+                {decision:`${chosen} · cast ${castNumber} · ${before.dialog.isOpen ? 'dialogue open' : 'previous cast inactive'}`});
             else describeFishing();
             const stillHere = (state: BotWorldState) =>
                 state.nearbyNpcs.some(npc => npc.index === spot.index && npc.id === spot.id

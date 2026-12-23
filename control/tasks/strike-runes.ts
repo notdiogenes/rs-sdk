@@ -1,4 +1,4 @@
-import { explainStaff } from '../activity-explanations';
+import { explainStaff, explainRune, explainMining } from '../activity-explanations';
 import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import { itemCount } from '../../sdk/item-requirements';
@@ -65,7 +65,8 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
                 const name=camelot?'camelot-demand':'wind-strike-demand';
                 const demand=camelot ? camelotDemand(s,magicGoal,rejected) : windStrikeDemand(s,magicGoal,rejected);
                 order={name,...demand};
-                auditEvent('decision',name,{...demand,explanation:explainStaff(demand)});
+                const orders = {air:explainRune('Air',order), mind:explainRune('Mind',order), law:explainRune('Law',order)};
+                auditEvent('decision',name,{...demand,orders,explanation:explainStaff(demand)});
             }
             step = plan;
             auditEvent('decision', 'strike-rune-source', { source: plan.kind, plan, objective });
@@ -140,7 +141,7 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
                     const receipt = await buyShopSupply(ctx, {
                         id: 'zaff', npc: /^zaff$/i, tile: [3203, 3433], itemId: airStaff,
                     }, () => Number(!held(airStaff)), {
-                        maxUnitPrice: plan.price,
+                        maxUnitPrice: plan.price, explanation:order && explainStaff(order),
                         fund: async target => {
                             await checkpoint?.();
                             await fundPurchase(ctx, target);
@@ -174,7 +175,7 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
                 if (!held(lawTalisman)) throw new Error('Dunstan did not replace the Law talisman.');
                 break;
             case 'law-batch':
-                await craftLawRunes(ctx, checkpoint, plan.essence);
+                await craftLawRunes(ctx, checkpoint, plan.essence, order && explainRune('Law',order));
                 if (!held(563)) throw new Error('No Law runes after the Entrana batch.');
                 break;
             case 'quest':
@@ -184,7 +185,8 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
                 break;
             case 'mine':
                 await mineResources(ctx, 'mine-essence-bank', plan.target, checkpoint, 'Automatic', undefined, 0,
-                    { future: state => magicGoal === undefined ? 0 : futureMagicEssence(state, magicGoal, plan.target) });
+                    { explanation:explainMining({resource:'essence',target:plan.target},order),
+                        future: state => magicGoal === undefined ? 0 : futureMagicEssence(state, magicGoal, plan.target) });
                 break;
             case 'craft':
                 await craftRuneBatch(ctx, plan.rune, checkpoint, order);

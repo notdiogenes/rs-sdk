@@ -1,4 +1,4 @@
-import type { ActivityExplanation } from '../activity-explanations';
+import type { ActivityExplanation } from '../activity-explanation-contract';
 import { countItems } from '../../sdk/action-quantity';
 import { auditEnabled, auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
@@ -804,9 +804,9 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
             knightWaypoint = undefined;
             knightLegs = 0;
             const pickpocketAction = pickpocketActions.find(([pattern]) => pattern.test(target.name))?.[1];
-            phase('thieving-pickpocket', pickpocketAction ?? 'Picking pockets', {decision:adaptive
-                ? 'The script prefers the highest eligible target tier, then the nearest reachable target in that tier.'
-                : 'The script looks for the closest matching target it can reach and pickpocket.'});
+            phase('thieving-pickpocket', pickpocketAction ?? 'Picking pockets', {
+                decision:`Thieving ${thieving} · ${focus} selection · ${target.name} at ${target.tileX ?? target.x}, ${target.tileZ ?? target.z}`,
+            });
             if (auditing && target.index !== lastTargetIndex) {
                 lastTargetIndex = target.index;
                 auditEvent('milestone', 'thieving-target-acquired', { target: npcEvidence(target) });
@@ -861,9 +861,10 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
             if (success) successes++;
             log('pickpocket', { npc: target.name, success, reason: action.reason, successes, ...after });
             if (isMissingPickpocketTarget(action.reason)) continue;
+            const wait = action.reason === 'stunned' ? 11 : success ? 1 : 3;
             if (action.reason === 'stunned') phase('thieving-stun', 'Waiting for the stun to wear off',
-                {decision:'The last attempt caused a stun. The script waits 11 game ticks before trying again.'});
-            await waitTicks(action.reason === 'stunned' ? 11 : success ? 1 : 3,
+                {decision:`Stun cooldown · ${wait} game ticks`});
+            await waitTicks(wait,
                 action.reason === 'stunned' ? 'Let the stun cooldown elapse before trying again'
                     : success ? 'Wait one tick after a confirmed attempt before retrying'
                         : 'Pause after an unconfirmed attempt before retrying', auditing);

@@ -1,6 +1,6 @@
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
-import { explainGrove, explainMining, explainRune, explainSignal, explainStaff, explainTool, explainWork,
+import { explainGrove, explainCooking, explainMining, explainRune, explainSignal, explainStaff, explainTool, explainWork,
     explanationText } from './activity-explanations';
 import { renderPlan } from './dashboard-roster-plan';
 import { explainGoals } from './dashboard-goal-work';
@@ -26,8 +26,8 @@ test('rune explanations distinguish forecast from a confirmed unlock and preserv
 
 test('purchase explanations only claim comparisons that the planner made',()=>{
     assert.equal(explainStaff({buy:true}),undefined);
-    assert.equal(explainStaff({buy:true,purchaseCost:501,craftCost:500}),undefined);
-    assert.match(text(explainStaff({buy:true,purchaseCost:499,craftCost:500})),/less effort/);
+    assert.equal(explainStaff({buy:true,casts:276,purchaseCost:501,craftCost:500}),undefined);
+    assert.match(text(explainStaff({buy:true,casts:276,purchaseCost:499,craftCost:500})),/less effort/);
     const old={remaining:131,saving:163};
     assert.doesNotMatch(text(explainTool(old)),/detour|expected later|163/);
     assert.match(text(explainTool({...old,travel:46,future:28})),/28 expected later.+detour/);
@@ -80,6 +80,7 @@ test('only a meaningful shortfall explains a cooking batch',()=>{
     const batch={name:'cooking-batch-completed',processed:27,xpGained:126000};
     assert.equal(explainSignal(batch),undefined);
     const stock={...batch,bankTarget:2000,sharksProcessed:27,sharksCooked:25};
-    assert.match(text(explainSignal(stock)),/25 of the last 27/);
-    assert.equal(explainSignal({...stock,sharksCooked:27}),undefined);
+    assert.equal(explainSignal(stock),undefined);
+    assert.match(text(explainSignal({...stock,explanation:explainCooking(stock)})),/25 of the last 27/);
+    assert.equal(explainCooking({...stock,sharksCooked:27}),undefined);
 });
