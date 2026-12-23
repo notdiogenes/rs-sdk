@@ -706,7 +706,7 @@ test('reloads a committed Fleet Desk presentation while the same audit writer ke
         ]) copyFileSync(join(import.meta.dir, file), join(source, file));
         mkdirSync(join(directory, 'sdk'));
         mkdirSync(join(directory, 'sdk/navgrid'));
-        for (const file of ['magic-training.ts', 'navgrid/teleports.ts', 'activity-requirements.ts', 'strike-runes.ts', 'training-supplies.ts', 'location-resolver.ts', 'production.ts', 'supply-planning.ts', 'requirements.ts', 'item-requirements.ts', 'mining-tools.ts', 'mining-resources.ts', 'bronze.ts']) {
+        for (const file of ['magic-training.ts', 'navgrid/teleports.ts', 'activity-requirements.ts', 'strike-runes.ts', 'training-supplies.ts', 'location-resolver.ts', 'production.ts', 'supply-planning.ts', 'requirements.ts', 'item-requirements.ts', 'fish-recipes.ts', 'mining-tools.ts', 'mining-resources.ts', 'bronze.ts']) {
             copyFileSync(join(import.meta.dir, '../sdk', file), join(directory, 'sdk', file));
         }
         git('init', '-q');
