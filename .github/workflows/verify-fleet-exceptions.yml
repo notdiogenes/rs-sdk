@@ -1,0 +1,38 @@
+name: Verify Fleet Desk listener and storage exceptions
+on:
+  push:
+    branches: [verify/progression-perf-20261223]
+permissions:
+  contents: read
+jobs:
+  exceptions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - working-directory: server/webclient
+        run: bun install --frozen-lockfile
+      - working-directory: server/gateway
+        run: bun install --frozen-lockfile
+      - name: Exercise TCP and Unix listener restart and real bounded snapshot storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/fleet-storage"
+          mkdir -p "$base"/{run,disk,limited-cache}
+          cleanup() {
+            for path in "$base"/{limited-cache,disk,run}; do
+              if mountpoint -q "$path"; then sudo umount "$path"; fi
+            done
+          }
+          trap cleanup EXIT
+          sudo mount -t tmpfs -o size=128k,mode=1777 tmpfs "$base/run"
+          sudo mount -t tmpfs -o size=16m,mode=1777 tmpfs "$base/disk"
+          sudo mount -t tmpfs -o size=8m,mode=1777 tmpfs "$base/limited-cache"
+          RS_FLEET_TEST_MOUNTS="$base" bun test control/dashboard-audit.test.ts control/dashboard-revisions.test.ts
