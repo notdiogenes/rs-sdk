@@ -3,6 +3,17 @@ const limit = 2147483646;
 const amount = (value, min = 0) => Number.isSafeInteger(value) && value >= min && value <= limit;
 const qty = (f, k, source = 'bank') => f[source][k] || 0;
 
+// Resolve by roster order so reversing a selection cannot change the sender.
+// When everyone is checked the first managed account owns the operation.
+export function groupParticipants(fleet, selection) {
+    const selected = new Set(selection);
+    const members = fleet.flatMap((f,i) => selected.has(f.name) ? [i] : []);
+    if (!members.length || members.length !== selection.length || members.some(i => !fleet[i].managed)) return null;
+    const outside = fleet.findIndex(f => f.managed && !selected.has(f.name));
+    const owner = outside >= 0 ? outside : members[0];
+    return {owner, selected:members.filter(i => i !== owner)};
+}
+
 export function transferDraft(fleet, bot, item) {
     const managed = fleet.map((_, i) => i).filter((i) => fleet[i].managed);
     const owner = managed.includes(bot) ? bot : managed[0];
@@ -483,7 +494,7 @@ export function transferView(
                 count +
                 ' handoff' +
                 (count === 1 ? '' : 's')) +
-        '</b><small>Bank balances are snapshots. Review includes all staged actions.</small></div>' +
+        '</b><small>Bank balances are snapshots. Review covers only this transfer.</small></div>' +
         (staged ? B('review', 'Tray (' + staged + ')', issue ? 'main' : 'soft') : B('add', '+ Action', 'soft')) +
         (!issue || !staged
             ? btn(

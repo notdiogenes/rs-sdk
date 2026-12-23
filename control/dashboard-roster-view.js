@@ -17,20 +17,25 @@ const disposeArt=installArt(root);
 const $=id=>root.getElementById(id),mobile=matchMedia('(max-width: 880px)');
 const accounts=[],order=[],controller=new AbortController(),signal=controller.signal;
 const avatars=['A Wayfarer','A Vagrant','A Bohemian','A Pirate','A Nomad','A Drifter','A Wanderer','A Vagabond','Lumb90bdaa0'];
-const navs=[['users','Roster'],['history','Activity'],['bank','Supplies']],tabs=[['plan','Plan'],['bag','Backpack'],['bank','Bank'],['gear','Gear'],['skills','Skills']];
-const view={id:0,page:0,query:'',filter:0,sort:-1,reverse:false,width:33.33,checked:new Set(),compact:false};
+const navs=[['page:0','users','Roster'],['quick:map','pin','Map'],['quick:items','bag','Items'],['quick:trade','transfer','Transfers'],['page:2','bank','Supplies'],['quick:activity','history','Activity']],tabs=[['plan','Plan'],['bag','Backpack'],['bank','Bank'],['gear','Gear'],['skills','Skills']];
+const view={id:0,page:0,query:'',filter:0,sort:-1,reverse:false,width:33.33,checked:api.checked,compact:false};
 const bot=()=>accounts[view.id],paused=a=>esc(a.state);
-const {mapHTML,mapPaint,mapClick,camera}=createMap({root,$,bot:()=>bot(),accounts,order,view,choose,modal,api,signal});
+const {mapHTML,mapPaint,mapClick}=createMap({root,$,bot:()=>bot(),accounts,order,view,choose,api,signal});
 const dot=a=>`<span class="state ${a.paused?'paused':''}"><i></i>${paused(a)}</span>`;
+let trayCount=api.trayCount();
+const trayLabel=()=>trayCount?'Tray ('+trayCount+')':'Tray';
 function nav(){
-$('nav').innerHTML=navs.map(([k,t],i)=>btn('page:'+i,ui(k,17)+t,'',pressed(i===view.page))).join('');
-$('actions').innerHTML=btn('controls',ui('filter',15)+'<span>Controls</span>','about','aria-label="Fleet controls"')+btn('settings',ui('layout',17)+'<span>Layout</span>'+ui('down',12),'layout','aria-label="Layout options"');
+$('nav').innerHTML=navs.map(([act,k,t])=>btn(act,ui(k,17)+t,'',act.startsWith('page:')?pressed(act==='page:'+view.page):'')).join('');
+$('actions').innerHTML=btn('quick:tray',trayLabel(),'traylink','title="Command tray"')+btn('controls',ui('filter',15)+'<span>Controls</span>','about','aria-label="Fleet controls"')+btn('settings',ui('layout',17)+'<span>Layout</span>'+ui('down',12),'layout','aria-label="Layout options"');
 }
 function tools(){
 const running=accounts.filter(a=>a.state==='Running').length;
-$('tools').innerHTML=`<div class="toolrow"><h1>${['Accounts','Activity log','Bank supplies'][view.page]}</h1>
+const key=JSON.stringify([view.page,view.filter,view.query,running,accounts.length,accounts.filter(a=>a.paused).length]);
+if($('tools').last===key&&$('search')?.value===view.query)return;
+$('tools').last=key;
+$('tools').innerHTML=`<div class="toolrow"><h1>${view.page===2?'Bank supplies':'Accounts'}</h1>
 <div class="filters">${['All','Running','Paused'].map((t,i)=>btn('filter:'+i,t+' <span>'+[accounts.length,running,accounts.filter(a=>a.paused).length][i]+'</span>','',pressed(i===view.filter))).join('')}</div>
-<label class="search">${ui('search',16)}<input id="search" type="search" autocomplete="off" aria-label="Search" placeholder="${['Search accounts','Search activity','Search items'][view.page]}" value="${esc(view.query)}"><kbd>/</kbd></label></div>`;
+<label class="search">${ui('search',16)}<input id="search" type="search" autocomplete="off" aria-label="Search" placeholder="${view.page===2?'Search items':'Search accounts'}" value="${esc(view.query)}"><kbd>/</kbd></label></div>`;
 }
 function filtered(){
 return order.map(i=>accounts[i]).filter(a=>!view.filter||(view.filter===2?a.paused:a.state==='Running')).filter(a=>[a.name,a.loc,a.task,a.action,...(view.page===2?a.bank.flat():[])].join(' ').toLowerCase().includes(view.query.toLowerCase().trim())).sort((a,b)=>{
@@ -38,25 +43,30 @@ const sort=view.sort;if(sort<0)return 0;
 const v=x=>[x.name,x.task,x.pct,x.loc][sort];return (view.reverse?-1:1)*(sort===2?v(a)-v(b):v(a).localeCompare(v(b)))});
 }
 function list(){
-const all=filtered(), ids=all.map(a=>a.id),n=view.checked.size;
+const all=filtered(), ids=all.map(a=>a.name),n=view.checked.size;
 const heads=['Account','Activity','Progress','Location'];
 const heading=`<div class="columns grid"><input id="all" aria-label="Select visible accounts" type="checkbox" ${all.length&&ids.every(id=>view.checked.has(id))?'checked':''} ${!all.length?'disabled':''}>${heads.map((h,i)=>btn('sort:'+i,h+ui(view.sort===i?'down':'sort',12),view.sort===i?(view.reverse?'sorted':'sorted up'):'')).join('')}</div>`;
 const roster=all.map(a=>`<div class="row grid ${view.id===a.id?'chosen':''} ${a.paused?'hold':''}">
-<input type="checkbox" aria-label="Select ${esc(a.name)}" data-id="${a.id}" ${view.checked.has(a.id)?'checked':''}>
+<input type="checkbox" aria-label="Select ${esc(a.name)}" data-id="${a.id}" ${view.checked.has(a.name)?'checked':''}>
 <button data-act="account:${a.id}" class="name" aria-label="Inspect ${esc(a.name)} · ${paused(a)} · ${esc(a.task)}" ${pressed(a.id===view.id)}>${portrait(a.avatar)}<span><strong>${esc(a.name)}</strong>${dot(a)}</span></button>
 <div class="job"><strong>${symbol(a.icon,a.task)}<span>${esc(a.task)}</span></strong><small>${a.paused?'Plan paused':esc(a.action)}</small></div>
 <div class="progress"><div>${esc(a.progress)}</div>${a.pct==null?'':meter(a.pct)}</div>
 <div class="location">${ui('pin',14)}${esc(a.loc)}</div></div>`).join('');
 let extra='';
-if(view.page===1)extra=all.map(a=>btn('account:'+a.id,portrait(a.avatar)+`<span><strong>${esc(a.name)}</strong><small>${esc(a.task)}</small></span><span>${a.paused?'Plan paused':esc(a.action)}</span>${dot(a)}${ui('right')}`,'log')).join('');
 if(view.page===2)extra=all.flatMap(a=>a.bank.filter(r=>[a.name,a.loc,a.task,a.action,...r].join(' ').toLowerCase().includes(view.query.trim().toLowerCase())).map(r=>btn('bank:'+a.id+'-'+a.bank.indexOf(r),thing(r[0])+`<strong>${esc(r[1])}</strong><span>${esc(a.name)}</span><b>${fmt(r[2])}</b>${ui('right')}`,'log supplies'))).join('');
-const footer=n&&view.page===0?`<b>${n} selected</b>${btn('clear','Clear')+btn('bulk:1',ui('pause',14)+'Pause')+btn('bulk:0',ui('play',14)+'Resume')}`:`<span>${all.length} of ${accounts.length} accounts</span>${view.page===0?btn('visible','Select visible')+btn('density',ui('filter',14)+(view.compact?'Comfortable':'Compact')):btn('page:0','Back to roster')}`;
-$('list').innerHTML=(view.page===0?heading:'')+(all.length?(view.page?extra:roster):`<div class="empty">${ui('search',24)}<b>No matches</b>${btn('reset','Clear search and filters')}</div>`)+`<footer class="${n&&view.page===0?'selected':''}">${footer}</footer>`;
+const selected=accounts.filter(a=>view.checked.has(a.name));
+const bulk=(pause)=>btn('bulk:'+(pause?1:0),pause?'Pause':'Resume','',selected.some(a=>a.canPause&&a.resume!==pause)?'':'disabled');
+const footer=n&&view.page===0?`<b>${n} selected</b>${btn('clear','Clear')+btn('team:travel','Travel')+btn('team:banking','Bank')+btn('team:plan','Group plan')+btn('transfers','Transfers')+bulk(true)+bulk(false)}`:`<span>${all.length} of ${accounts.length} accounts</span>${view.page===0?btn('visible','Select visible')+btn('density',ui('filter',14)+(view.compact?'Comfortable':'Compact')):btn('page:0','Back to roster')}`;
+const html=(view.page===0?heading:'')+(all.length?(view.page?extra:roster):`<div class="empty">${ui('search',24)}<b>No matches</b>${btn('reset','Clear search and filters')}</div>`)+`<footer class="${n&&view.page===0?'selected':''}">${footer}</footer>`;
+if($('list').last!==html){
+ $('list').innerHTML=html;
+ $('list').last=html;
+}
 if($('all'))$('all').indeterminate=ids.some(id=>view.checked.has(id))&&!ids.every(id=>view.checked.has(id));
 }
 function identity(){
 const a=bot();
-const k=JSON.stringify([a.name,a.state,a.canPause]);
+const k=JSON.stringify([a.name,a.state,a.canPause,a.resume,a.browser,a.browserDisabled,a.managed,trayCount]);
 if($('identity').dataset.key===k){
  const meta=root.querySelector('.meta');
  meta.lastChild.textContent=a.loc;
@@ -69,7 +79,11 @@ if($('identity').dataset.key===k){
 }
 $('identity').dataset.key=k;
 $('identity').innerHTML=`<div class="identity">${il('back','left','Back to roster','back square')}${portrait(a.avatar)}<div><h2>${esc(a.name)}</h2><div class="meta">${dot(a)}<span>·</span>${esc(a.loc)}</div></div>
-${!a.canPause?btn('edit','Plan','pause'):btn('pause',ui(a.paused?'play':'pause',13)+(a.paused?'Resume':'Pause'),'pause')}</div>
+${!a.canPause?btn('edit','Plan','pause'):btn('pause',ui(a.resume?'play':'pause',13)+(a.resume?'Resume':'Pause'),'pause')}</div>
+<div class="quick" role="group" aria-label="Actions for ${esc(a.name)}">
+${btn('quick:travel',ui('pin',14)+'Travel','travel',a.managed?'':'disabled')+btn('quick:trade','Trade','',a.managed?'':'disabled')+btn('quick:banking','Banking','',a.managed?'':'disabled')+btn('quick:commands','Commands')+
+(a.browser?btn('quick:browser',esc(a.browser),'',a.browserDisabled?'disabled':''):'')+
+btn('quick:tray',trayLabel(),'mobile-tray','title="Command tray"')}</div>
 ${mapHTML()}<div class="tabs">${tabs.map(([k,t],i)=>btn('tab:'+i,(i?sprite('sidepic',[0,3,2,4,1][i],13,1):ui(k,15))+t,'',pressed(a.tab===i))).join('')}</div>`;mapPaint()
 }
 function applySearch(){
@@ -136,7 +150,6 @@ function choose(id,bank,origin){
   $('fleet').inert=root.querySelector('header').inert=true;
  }
  api.choose(bot().name);
- update();
  $('content').scrollTop=0;
  if(bank){
   // Center the matching slot in the usable space above the sticky item readout.
@@ -157,7 +170,7 @@ function settings(){
 modal('Layout',`<label class="slider wide">Inspector width <output id="amount">${Math.round(view.width)}%</output><input id="ratio" type="range" min="26" max="45" value="${Math.round(view.width)}"></label><p class="wide">Drag the divider or use its arrow keys. Double-click to return to one third.</p>
 <label class="check"><input id="dense" type="checkbox" ${view.compact?'checked':''}>Compact account rows</label><div class="controls">${btn('default','Reset layout')+btn('close','Done','primary')}</div>`)
 }
-function reset(){view.filter=0;view.query='';view.checked.clear();tools();list()}
+function reset(){view.filter=0;view.query='';tools();list()}
 root.addEventListener('click',e=>{
 if(e.target===$('modal')&&outside(e,$('modal'))){$('modal').close();return}
 const b=e.target.closest('button[data-act]');if(!b){const row=e.target.closest('.row');if(row&&!e.target.matches('input'))row.querySelector('.name').click();return}
@@ -166,7 +179,14 @@ switch(action){
 case 'controls':controls();return;
 case 'command':$('modal').close();api.actions[n][1](a.name);return;
 case 'edit':api.edit(a.name);return;
-case 'manage':api.manage(a.name,a.tab);return;
+case 'manage':case 'quick':{
+ const slot=a.detail[a.tab],row=[null,a.bag,a.bank,a.wear][a.tab]?.[slot];
+ if(action==='manage'||(arg==='items'&&[1,2,3].includes(a.tab)))api.manage(a.name,a.tab,{focusItem:row?.[0],slot});
+ else api.quick(arg,a.name);
+ return;
+}
+case 'transfers':modal('Group transfers', '<p>'+esc([...view.checked].join(' · '))+'</p><div class="controls">'+btn('team:1','Distribute')+btn('team:2','Collect')+btn('team:3','Restock')+'</div>');return;
+case 'team':if($('modal').open)$('modal').close();api.team(arg);return;
 case 'close':$('modal').close();return;
 case 'settings':settings();return;
 case 'default':size(100/3);if(view.compact)density();$('modal').close();return;
@@ -175,19 +195,19 @@ case 'bank':{const [id,index]=arg.split('-').map(Number);const dest=accounts[id]
 case 'slot':selectSlot(n,b);return;
 case 'clearbank':$('find').value='';applySearch();$('find').focus();return;
 case 'sortbank':a.byName=!a.byName;content();break;
-case 'zoom':case 'overview':case 'center':case 'marker':case 'fullmap':mapClick(action,n);return;
+case 'zoom':case 'center':case 'marker':case 'fullmap':mapClick(action,n);return;
 case 'back':closeInspector();return;
 case 'page':view.page=n;reset();nav();update();break;
 case 'reset':reset();break;
 case 'sort':view.reverse=view.sort===n?!view.reverse:false;view.sort=n;list();break;
 case 'filter':view.filter=n;tools();list();break;
-case 'visible':filtered().forEach(a=>view.checked.add(a.id));list();break;
-case 'clear':view.checked.clear();list();break;
+case 'visible':filtered().forEach(a=>view.checked.add(a.name));api.syncSelection();list();break;
+case 'clear':view.checked.clear();api.syncSelection();list();break;
 case 'density':density();break;
 case 'bulk':case 'pause':{
-const set=action==='pause'?[a.id]:Array.from(view.checked),pause=action==='pause'?!a.paused:!!n;
+const set=action==='pause'?[a.name]:Array.from(view.checked),pause=action==='pause'?!a.resume:!!n;
 
-api.review(set.map(id=>accounts[id].name),pause?'pause':'resume');return}
+api.review(set,pause?'pause':'resume');return}
 case 'tab':{
  if(n===a.tab)return;
  a.offsets[a.tab]=$('content').scrollTop;
@@ -213,7 +233,7 @@ if(x.id==='ratio')size(+x.value)
 root.addEventListener('change',e=>{
 const x=e.target;if(x.id==='dense')density();
 if(x.id==='all'||x.hasAttribute('data-id')){
-const ids=x.id==='all'?filtered().map(a=>a.id):[+x.dataset.id];ids.forEach(id=>x.checked?view.checked.add(id):view.checked.delete(id));list();
+const ids=x.id==='all'?filtered().map(a=>a.name):[accounts[+x.dataset.id].name];ids.forEach(id=>x.checked?view.checked.add(id):view.checked.delete(id));api.syncSelection();list();
 (x.id==='all'?$('all'):root.querySelector('[data-id="'+x.dataset.id+'"]'))?.focus({preventScroll:true})}
 });
 document.addEventListener('keydown',event=>{
@@ -262,15 +282,20 @@ function update(){
  const names=rows.map(r=>r.name);
  const selected=api.selected();
  const tab=bot()?.tab??3;
- const checked=new Set([...view.checked].map(i=>accounts[i]?.name));
+ const present=new Set(names);
+ for(const name of view.checked)if(!present.has(name))view.checked.delete(name);
  accounts.length=order.length=0;
- view.checked.clear();
  rows.forEach((row,id)=>{
   const a=previous.get(row.name)??{tab,offsets:[],find:'',byName:false,detail:[0,0,0,4,15],open:new Set(),groups:[]};
   Object.assign(a,row,{id,avatar:avatars.includes(row.name)?avatars.indexOf(row.name):id%9});
-  bindReadings(a,api.items(row.name),row.snapshot);
+  const reading=api.items(row.name);
+  const [pack,gear,bank]=reading?.rows[0]||[];
+  const sources=[pack,gear,bank?.bank,row.snapshot];
+  if(!a.sources||sources.some((value,i)=>a.sources[i]!==value)){
+   bindReadings(a,reading,row.snapshot);
+   a.sources=sources;
+  }
   accounts.push(a);order.push(id);
-  if(checked.has(row.name))view.checked.add(id);
  });
  view.id=Math.max(0,names.indexOf(selected));
  const a=bot();a.tab=tab;
@@ -313,7 +338,12 @@ try{
  if(pref?.compact){view.compact=true;$('app').classList.add('compact')}
 }catch{}
 size(view.width);nav();
-return {show,update,dispose(){
+return {show,update,visibleNames:()=>filtered().map(a=>a.name),refreshSelection:()=>{if(!host.hidden)list()},
+ setTrayCount(n){
+  if(trayCount===n)return;
+  trayCount=n;
+  for(const el of root.querySelectorAll('[data-act="quick:tray"]'))el.textContent=trayLabel();
+ },dispose(){
  show(false);controller.abort();mobile.onchange=null;disposeArt();host.remove();
 }};
 }

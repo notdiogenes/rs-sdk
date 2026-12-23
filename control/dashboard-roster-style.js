@@ -176,8 +176,6 @@ th,td{font-size:10px;padding-inline:1px}.switch button{font-size:10px}.tabs butt
 .pinpoint:after{content:'';width:9px;height:9px;border-radius:50%;background:var(--pin);border:2px solid #161918;box-shadow:0 0 0 1px white,0 1px 6px #000b}
 .pinpoint:hover:after,.pinFocus:after{width:11px;height:11px;border-color:#1d211c;box-shadow:0 0 0 2px white,0 0 0 6px #111c,0 0 0 8px #ffc44d88}
 .pinFocus{z-index:2}.pinpoint:focus-visible{outline-offset:4px}
-.mapdialog{width:min(1100px,96vw);max-width:96vw;max-height:96dvh;padding:15px}.giant{height:calc(82dvh - 90px);min-height:170px;margin:0}
-.mapfoot{display:flex;align-items:center;gap:8px;margin-top:10px}.mapfoot small{margin-right:auto}.mapfoot button{color:var(--gold);padding:6px}
 .sprite{display:block;flex:none;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none;aspect-ratio:1;width:100%}
 .tabs{height:44px;padding-inline:9px;gap:1px}
 .tabs button{height:100%;gap:5px;font-size:12px;white-space:nowrap}.tabs .sidepic{width:19px}
@@ -238,7 +236,7 @@ th,td{font-size:10px;padding-inline:1px}.switch button{font-size:10px}.tabs butt
 }
 @media(min-width:881px) and (max-height:810px){
  #shell{--inset:13px}
- .mapbox:not(.giant){height:clamp(88px,14dvh,114px)}.identity{padding-block:9px 7px}.identity .portrait{width:36px;height:36px}
+ .mapbox{height:clamp(88px,14dvh,114px)}.identity{padding-block:9px 7px}.identity .portrait{width:36px;height:36px}
  .tabs{height:38px}#readout{padding-block:7px}.cap{padding-block:8px}.gamepane{gap:9px}
  .skillgrid{width:min(100%,clamp(249px,calc((100dvh - 410px)*.776),330px))}
 }
@@ -257,20 +255,19 @@ th,td{font-size:10px;padding-inline:1px}.switch button{font-size:10px}.tabs butt
  .pause{min-height:40px}
  .log.supplies{column-gap:10px}
  .toolrow .search{flex:1;min-width:min(150px,100%)}
- .mapbox:not(.giant){height:clamp(100px,19dvh,190px)}
+ .mapbox{height:clamp(100px,19dvh,190px)}
  .wear{width:min(100%,clamp(211px,calc((100dvh - 340px)*.79),355px))}
  .baggrid{width:min(100%,clamp(204px,calc((100dvh - 340px)*.64),320px))}
  .skillgrid{width:min(100%,clamp(250px,calc((100dvh - 390px)*.786),383px))}
  .bankitem .thing{max-width:44px}.vault{max-width:486px}
- .mapfoot{flex-wrap:wrap}.mapfoot small{font-size:11px}.mapfoot button{font-size:12px}
 }
 @media(max-height:620px){
- .mapbox:not(.giant){height:79px}.maptag span{display:none}.mapkeys{top:5px}.identity{padding-block:5px}
+ .mapbox{height:79px}.maptag span{display:none}.mapkeys{top:5px}.identity{padding-block:5px}
  .tabs{height:35px}#inspector{min-height:0}.maptag{margin:0;max-width:66%}.meta{font-size:10px}
 }
 @media(max-height:465px){
  .identity .meta,.identity .portrait{display:none}.identity h2{font-size:15px}.pause,.back{padding:5px}
- .mapbox:not(.giant){height:62px}.mapkeys{grid-template-columns:repeat(4,26px);top:5px;right:5px}.mapkeys .square{width:26px;height:26px}
+ .mapbox{height:62px}.mapkeys{grid-template-columns:repeat(4,26px);top:5px;right:5px}.mapkeys .square{width:26px;height:26px}
  .maptag{padding:3px 5px;bottom:4px;left:4px}.tabs{height:32px}
 }
 
@@ -308,6 +305,38 @@ canvas.raster{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 #app .proof{justify-content:flex-end}
 #app .steptext,#app .gsub{overflow-wrap:anywhere}
 #app .proof small{white-space:normal}
+#nav{gap:2px}#nav button{padding-inline:9px;gap:5px}
+#actions{gap:6px}.traylink,.quick button{border:1px solid #3b4846;background:#202928;font-size:12px;padding:8px 9px}
+.traylink{color:var(--gold);white-space:nowrap}
+.quick{display:flex;gap:5px;padding:0 12px 9px}
+.quick button{flex:1 1 auto;padding:8px 5px;min-width:0;gap:4px;line-height:1.2}
+.quick .travel{background:#e8bf7e;color:#211d18;border-color:#e8bf7e;font-weight:650}
+.quick .mobile-tray{display:none}
+.quick button:not(:disabled):hover,.traylink:hover{border-color:var(--gold);filter:brightness(1.12)}
+.quick button:disabled,footer button:disabled{opacity:.48;cursor:default}
+footer.selected{flex-wrap:wrap;position:sticky;bottom:0;z-index:1;gap:4px}
+@container inspect (max-width:435px){
+ .quick{gap:3px;padding-inline:6px}.quick button{font-size:11px;padding-inline:3px}.quick svg{display:none}
+}
+@media(min-width:881px) and (max-width:1190px){
+ .top{gap:12px}#nav button{padding-inline:6px;font-size:12px}
+ #nav svg,.layout span,.layout svg:last-child{display:none}
+}
+@media(max-width:880px){
+ #nav button{padding-inline:1px;font-size:12px}.quick .mobile-tray{display:flex}
+ .quick button{min-height:36px}.quick{flex-wrap:wrap}
+ .quick button{flex:1 1 29%}
+}
+@media(max-width:570px){
+ #nav svg{display:none}#nav button{font-size:11px}#nav button{flex:auto}
+ .traylink{font-size:11px;padding:6px}#actions{gap:3px}
+}
+@media(max-width:390px){
+ .about span{display:none}.about{padding:6px}#nav button{font-size:10.5px}
+}
+@media(max-height:500px) and (min-width:540px){
+ .quick button{min-height:30px;flex:auto;padding-block:4px}
+}
 `;
 export const markup = `<header><div class="wrap top"><div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40" width="36" height="36"><circle cx="20" cy="20" r="14.5" fill="none" stroke="#ba985b" stroke-width="1.6"/><path d="M20 0L24 16 39 20 24 24 20 40 16 24 1 20 16 16Z" fill="#f3d38c"/><path d="M20 0V20L24 16M39 20H20L24 24M20 40V20L16 24M1 20H20L16 16" fill="#aa7843"/><circle cx="20" cy="20" r="3.5" fill="#172221" stroke="#fada94"/></svg>Fleet Desk</div>
 <nav aria-label="Views" id="nav"></nav><div class="spacer"></div>

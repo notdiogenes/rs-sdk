@@ -1,5 +1,5 @@
 import { itemArt } from './dashboard-item-art';
-import { transferDraft, transferSteps, transferView } from './dashboard-transfers';
+import { groupParticipants, transferDraft, transferSteps, transferView } from './dashboard-transfers';
 import { immediateCollectionOrder, itemOrders } from './dashboard-item-orders';
 import { fleetActionIcon } from './dashboard-fleet-icons';
 import { itemStyle } from './dashboard-item-style';
@@ -208,6 +208,13 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         const v = ++version;
         const next = roster();
         if (!next.length) return;
+        const targets = [name, context.sender, ...(context.selection || [])].filter(n => n != null);
+        if (targets.some(n => !next.some(row => row.name === n))) {
+            if (!host.open) host.showModal();
+            app.hidden = false;
+            app.innerHTML = '<header>Account unavailable. Choose the accounts again. ' + B('exit','Close') + '</header>';
+            return;
+        }
         if (!refresh) {
             // Keep tray account indices stable across dashboard reordering.
             let order = names;
@@ -268,6 +275,13 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                 src = 'bank';
                 id = fleet[bot].bankOrder[0] ?? null;
             }
+            if (context.focusItem != null) {
+                const key = context.focusItem;
+                bagTerm = term = '';
+                const sameSlot = src !== 'pack' || fleet[bot].slots[context.slot] === key;
+                id = sameSlot && amt(fleet[bot], key, src) ? key : null;
+                if (src === 'pack' && id != null) selectedSlot = context.slot;
+            }
             comparing = view === 'stock' ? context.selection : undefined;
             if (view === 'stock') {
                 openStock();
@@ -284,7 +298,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         app.hidden = host.classList.contains('bank-overlay');
         render(refresh);
         if (!refresh) host.scrollTo(0, 0);
-        if (view === 'tray' && q.length) review();
+        if (view === 'tray') q.length ? review() : addMenu();
         if (view === 'banking' && !refresh) bankSelection(context);
         if (cached && !modal.open) {
             const opened = v;
@@ -893,16 +907,16 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         }
         return a;
     }
-    function editStep(step, b, index) {
+    function editStep(step, b, index, scope) {
         modal.close();
         const name = names[b];
         compose(name, { ...step, revising: index != null }, command => {
             if (!host.open || name !== names[b]) throw Error('Reopen Items to refresh the account.');
             const a = custom(command, b);
             if (index == null) return stage([a]);
-            q[index] = a;
+            (scope?.actions ?? q)[index] = a;
             render(true);
-            review();
+            review(scope);
         });
     }
     function action(kind, k = id, n = qty, source = src) {
@@ -1112,10 +1126,18 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         render();
         notify(actions.length === 1 ? describe(actions[0]) + ' staged' : actions.length + ' actions staged');
     }
-    function transferSummary() {
+    // A review owns either the tray or a fresh operation. Never merge implicitly.
+    let standalone;
+    function finishDraft(draft) {
+        if (!draft) return;
+        draft.edited = false;
+        if (draft.mode) draft.selected = [];
+        else draft.cart = [];
+    }
+    function transferSummary(actions) {
         const totals = new Map();
         const routes = new Set();
-        for (const {step, b} of q) {
+        for (const {step, b} of actions) {
             if (step?.action !== 'trade' || !step.transfer) continue;
             const route = step.transfer.reserve != null ? [step.partner, names[b]] : [names[b], step.partner];
             routes.add(route.join(' → '));
@@ -1128,23 +1150,25 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         return '<strong class="gold">' + [...totals].map(([k,n]) => fmt(n) + ' × ' + N(k)).join(' · ') +
             ' · ' + (routes.size === 1 ? esc([...routes][0]) : routes.size + ' routes') + '</strong>';
     }
-    function review() {
-        let { rows, blocked } = simulate();
+    function review(scope) {
+        standalone = scope;
+        const actions = scope?.actions ?? q;
+        let { rows, blocked } = simulate(actions);
         let issue = '', immediate;
         try {
-            const orders = itemOrders(q, names, caps.maxCommandSteps);
+            const orders = itemOrders(actions, names, caps.maxCommandSteps);
             immediate = caps.canRunCollectionNow && immediateCollectionOrder(orders);
         } catch (error) {
             issue = esc(error.message);
             blocked = true;
         }
         dialog(
-            'Review actions',
-            q.length
-                ? transferSummary() + '<small>Estimated changes in order for each sender. Bots pause their work for commands. Completed actions stay applied if a later step fails.</small><p class="warn">' +
+            scope ? 'Review ' + scope.title : 'Review tray',
+            actions.length
+                ? transferSummary(actions) + (scope && q.length ? '<p>' + q.length + ' staged in tray · excluded from this review</p>' : '') + '<small>Estimated changes in order for each sender. Bots pause their work for commands. Completed actions stay applied if a later step fails.</small><p class="warn">' +
                       issue +
                       '</p>' +
-                      q
+                      actions
                           .map(
                               (a, i) =>
                                   '<div class="line stack gap"><div class="flex">' +
@@ -1157,9 +1181,9 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                                   (rows[i].error ? 'warn' : 'green') +
                                   '">' +
                                   rows[i].text +
-                                  '</p><div class="flex gap">' +
+                                  '</p>' + (scope ? (a.step && !a.step.coalPlanRevision ? B('revise:' + i, 'Edit action', 'tiny') : '') : '<div class="flex gap">' +
                                   B('up:' + i, '↑', 'tiny', !i, 'aria-label="Move up"') +
-                                  B('down:' + i, '↓', 'tiny', i === q.length - 1, 'aria-label="Move down"') +
+                                  B('down:' + i, '↓', 'tiny', i === actions.length - 1, 'aria-label="Move down"') +
                                   (caps.canQueueAtBank && ['Deposit', 'Withdraw'].includes(a.kind) && a.source !== 'gear'
                                       ? B('bank-options:' + i, 'Options', 'tiny') : '') +
                                   (a.step && !a.step.coalPlanRevision ? B('revise:' + i, 'Edit action', 'tiny') : '') +
@@ -1167,26 +1191,27 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                                       ? B('edit:' + i, 'Edit quantity', 'tiny')
                                       : '') +
                                   B('remove:' + i, 'Remove', 'tiny plain danger') +
-                                  '</div></div>',
+                                  '</div>') + '</div>',
                           )
                           .join('') +
                       (immediate ? '<p class="sm">Run now interrupts the collector and all workers, who withdraw their reviewed items and follow the collector’s current location together.</p>' : '') +
                       '<div class="spread wrap">' +
-                      B('clear', 'Clear tray', 'plain') +
+                      (scope ? B('clear', 'Cancel', 'plain') + B('stage-review', 'Add to tray', 'soft', blocked) : B('clear', 'Clear tray', 'plain')) +
                       '<div class="flex gap wrap">' +
-                      (immediate ? B('run-now', 'Run now · ' + q.length + (q.length === 1 ? ' worker' : ' workers'), 'main', blocked) : '') +
-                      B('run', immediate ? 'Wait for safe checkpoints' : 'Send · ' + q.length + ' action' + (q.length === 1 ? '' : 's'), immediate ? 'soft' : 'main', blocked) + '</div>' +
+                      (immediate ? B('run-now', 'Run now · ' + actions.length + (actions.length === 1 ? ' worker' : ' workers'), 'main', blocked) : '') +
+                      B('run', immediate ? 'Wait for safe checkpoints' : 'Send · ' + actions.length + ' action' + (actions.length === 1 ? '' : 's'), immediate ? 'soft' : 'main', blocked) + '</div>' +
                       '</div>'
                 : '<p>Choose a bot in Items, then stage supplies, gear, a trade or a trip.</p>' + B('close', 'Choose items', 'main'),
         );
     }
     async function complete(immediate = false) {
-        if (sending || !q.length) return;
-        if (simulate().blocked) return review();
-        let orders = itemOrders(q, names, caps.maxCommandSteps);
+        const scope = standalone, actions = scope?.actions ?? q;
+        if (sending || !actions.length) return;
+        if (simulate(actions).blocked) return review(scope);
+        let orders = itemOrders(actions, names, caps.maxCommandSteps);
         if (immediate) {
             const order = caps.canRunCollectionNow && immediateCollectionOrder(orders);
-            if (!order) return review();
+            if (!order) return review(scope);
             orders = [order];
         }
         sending = true;
@@ -1195,8 +1220,10 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         try {
             for (const { bot: name, payload } of orders) {
                 const { command } = await submit(name, payload);
-                const accepted = q.filter((a) => names[a.b] === name);
-                q = q.filter((a) => names[a.b] !== name);
+                const accepted = actions.filter((a) => names[a.b] === name);
+                const remaining = actions.filter((a) => names[a.b] !== name);
+                actions.splice(0, actions.length, ...remaining);
+                finishDraft(scope?.draft);
                 const time = new Date().toLocaleTimeString();
                 for (const a of accepted)
                     history.unshift({
@@ -1221,8 +1248,8 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                 'Check command status',
                 '<p>' +
                     esc(problem) +
-                    '</p><p>Accepted queues were removed from the tray. Check command history before sending any remaining actions again.</p>' +
-                    B('history', 'Command history'),
+                    '</p><p>Accepted actions were removed. Check command history before sending any remaining actions again.</p>' +
+                    B('history', 'Command history') + (actions.length ? B('remaining', 'Review remaining') : ''),
             );
         }
         host.classList.remove('bank-overlay');
@@ -1398,7 +1425,14 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
     }
     function openTransfers(context = {}) {
         page = 'transfers';
-        const { delivery, owner, item, selection, source, quantity } = context;
+        const { delivery, item, selection, source, quantity } = context;
+        const group = selection && groupParticipants(fleet, selection);
+        const owner = group?.owner ?? context.owner;
+        if ((selection && !group) || (owner != null && !fleet[owner]?.managed)) {
+            switchBot(bot);
+            dialog('Transfers unavailable', '<p>Choose managed accounts for this transfer.</p>');
+            return;
+        }
         let key = context.mode ?? (owner == null ? workspaceState.last ?? 0 : 0);
         if (delivery != null) {
             // A shortcut may have been edited to point to another recipient.
@@ -1427,7 +1461,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         }
         const recipient = delivery;
         const start = owner ?? (recipient == null ? bot : fleet.findIndex((f,i) => f.managed && i !== recipient));
-        tx = saved && fleet[saved.owner]?.managed && (owner == null || saved.owner === owner) &&
+        tx = !group && saved && fleet[saved.owner]?.managed && (owner == null || saved.owner === owner) &&
             (fleet[saved.partner]?.managed || fleet[saved.partner]?.manual || saved.mode)
             ? saved : transferDraft(fleet, start, item);
         tx.mode = Number(key) || 0;
@@ -1438,12 +1472,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             tx.chooseRecipient = !tx.mode;
         }
         if (item != null) Object.assign(tx, {cart:[[item, quantity ?? 1]], source, search:'', key:item});
-        if (selection) {
-            const indices = selection.map(n => names.indexOf(n)).filter(i => fleet[i]?.managed);
-            const outside = fleet.findIndex((f,i) => f.managed && !indices.includes(i));
-            if (indices.includes(tx.owner) && outside >= 0) tx.owner = outside;
-            tx.selected = indices.filter(i => i !== tx.owner);
-        }
+        if (group) tx.selected = group.selected;
         workspaceState.last = key;
         workspaceState.drafts[key] = tx;
     }
@@ -1517,27 +1546,24 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         return results.join(' / ');
     }
     function planTransfers() {
-        const base = simulate();
         try {
             if (!caps.catalog?.transfers) throw Error('Update the bot runtime to enable Transfers.');
             if (tx.delivery && (tx.mode || !fleet[tx.partner]?.manual) && !caps.catalog.deliverHere)
                 throw Error('Update the bot runtime to enable Deliver to.');
-            if (base.blocked) throw Error('Resolve the existing tray actions first.');
-            const actions = transferSteps(tx, base.fs, stack, used, caps.maxCommandSteps).map((step) => {
+            const actions = transferSteps(tx, fleet, stack, used, caps.maxCommandSteps).map((step) => {
                 step.items.forEach((row) => (row.label = items[row.item]?.name));
                 return custom(step, tx.owner);
             });
-            const combined = q.concat(actions);
-            itemOrders(combined, names, caps.maxCommandSteps);
-            const check = simulate(combined);
-            if (check.blocked) return { fleet: base.fs, issue: check.rows.find((row) => row.error).text };
-            return { fleet: base.fs, actions };
+            itemOrders(actions, names, caps.maxCommandSteps);
+            const check = simulate(actions);
+            if (check.blocked) return { fleet, issue: check.rows.find((row) => row.error).text };
+            return { fleet, actions };
         } catch (err) {
-            return { fleet: base.fs, issue: esc(err.message) };
+            return { fleet, issue: esc(err.message) };
         }
     }
     function transferPage() {
-        if (tx.partner == null || tx.owner == null || tx.owner === tx.partner)
+        if (tx.owner == null || (!tx.mode && (tx.partner == null || tx.owner === tx.partner)))
             return (
                 '<div class="heading"><h1>Transfers</h1><p>Select two managed bots for fleet transfers.</p></div>' +
                 (tx.owner != null ? B('tx:advanced', 'Advanced trade') : '')
@@ -1576,7 +1602,11 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         }
         if (key === 'unselect') tx.chooseRecipient = true;
         if (key === 'use') {
-            tx.selected = selection().map(name => names.indexOf(name)).filter(i => i !== tx.owner && fleet[i]?.managed);
+            const selected = selection();
+            const group = groupParticipants(fleet, selected);
+            if (!group) return dialog('Selection unavailable', '<p>Choose managed accounts in the roster.</p>');
+            if (selected.includes(names[tx.owner])) tx.owner = group.owner;
+            tx.selected = fleet.flatMap((f,i) => i !== tx.owner && selected.includes(f.name) ? [i] : []);
             tx.edited = true;
             return render(true);
         }
@@ -1586,12 +1616,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         if (key === 'review') {
             const p = planTransfers();
             if (p.issue) return render(true);
-            stage(p.actions);
-            tx.edited = false;
-            if (tx.mode) tx.selected = [];
-            else tx.cart = [];
-            render(true);
-            return review();
+            return review({title:'transfer', actions:p.actions, draft:tx});
         }
         if (key === 'mode') {
             const previous = tx;
@@ -1693,7 +1718,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
     function chooseStock(k) {
         id = k;
     }
-    // Stage only eligible accounts. The ordinary tray still verifies the whole sequence before sending.
+    // Check each account independently of any saved tray.
     function bankSelection({selection, source = 'pack', query = ''}) {
         const group = names.map((name,i) => selection.includes(name) ? i : -1).filter(i => i >= 0);
         dialog('Bank · ' + group.length + (group.length === 1 ? ' account' : ' accounts'),
@@ -1718,7 +1743,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                     direction.value === 'bank' && !fleet[i].known ? 'Missing bank reading' :
                     n > available ? 'Insufficient stock' : '';
                 if (!problem) {
-                    const result = simulate([...q,a]);
+                    const result = simulate([a]);
                     if (result.blocked) problem = result.rows.at(-1).text;
                 }
                 const line = document.createElement('p');
@@ -1728,7 +1753,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             }
             submit.disabled = !actions.length;
             submit.textContent = 'Review ' + actions.length + ' of ' + group.length + ' accounts';
-            submit.onclick = () => { stage(actions); review(); };
+            submit.onclick = () => review({title:'banking', actions});
         }
         function options() {
             const matching = ids.filter(k => matches(k,filter.value) && group.some(i => amt(fleet[i],k,direction.value)));
@@ -1812,7 +1837,10 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
                 { item: String(row.k), label: items[row.k].name, quantity: row.n, noted: false },
             ] }, row.b, i);
         }
-        if (a === 'revise') return editStep(q[i].step, q[i].b, i);
+        if (a === 'revise') {
+            const row = (standalone?.actions ?? q)[i];
+            return editStep(row.step, row.b, i, standalone);
+        }
         if (a === 'supply' || (x === 'trade' && (a === 'options' || a === 'compose'))) {
             const owner = a === 'supply' ? i : modal.open && $('#sender') ? +$('#sender').value : bot;
             modal.close();
@@ -1841,9 +1869,9 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             clearTimeout(timer);
             $('#toast').textContent = '';
             if (x === page) return;
-            if (x === 'map' || x === 'fleet') { host.close(); return navigate(x); }
+            if (x === 'map' || x === 'fleet') { host.close(); return navigate(x, names[page === 'transfers' ? tx.owner : bot]); }
             if (x === 'stock') openStock();
-            else if (x === 'transfers') openTransfers();
+            else if (x === 'transfers') openTransfers({owner:bot, mode:0});
             else if (x === 'items') switchBot(bot);
             else page = 'log';
             multi = false;
@@ -1958,6 +1986,20 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         if (a === 'undo') {
             q.pop();
             notify('Last staged action removed');
+        }
+        if (a === 'remaining') return review(standalone);
+        if (a === 'clear' && standalone) return modal.close();
+        if (a === 'stage-review' && standalone) {
+            const combined = q.concat(standalone.actions);
+            try {
+                itemOrders(combined, names, caps.maxCommandSteps);
+                const check = simulate(combined);
+                if (check.blocked) throw Error(check.rows.find(row => row.error).text);
+            } catch (error) {
+                return dialog('Cannot combine actions', '<p>' + esc(error.message) + '</p>' + B('remaining', 'Back to review'));
+            }
+            finishDraft(standalone.draft);
+            return stage(standalone.actions);
         }
         if (a === 'review') return review();
         if (a === 'run') return complete();
@@ -2158,6 +2200,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         if (sending) e.preventDefault();
     });
     modal.addEventListener('close', () => {
+        if (!modal.open) standalone = undefined;
         // Review and edit can replace the dialog in the same task.
         if (host.open && host.classList.contains('bank-overlay') && !modal.open) host.close();
     });
@@ -2225,5 +2268,5 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             label:a.step ? describeStep(names[a.b], a.step) : a.kind + (a.k != null ? ' · ' + fmt(a.n) + ' × ' + (items[a.k]?.name || a.k) : '')
         }));
     }
-    return { draftBadge, paintItems, receipts, open: (name, view, context) => load(name, view, false, context), sync, clear, addStep };
+    return { draftBadge, paintItems, receipts, count:()=>q.length, open: (name, view, context) => load(name, view, false, context), sync, clear, addStep };
 }

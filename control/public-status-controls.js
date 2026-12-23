@@ -241,9 +241,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
     function deskState(card) {
         const {controlMode, status, planState} = card.dataset;
         if (controlMode !== 'managed') return 'control';
+        if (commandIsActive(latestCommands.get(card.dataset.name))) return 'busy';
         if (planState === 'paused') return 'paused';
         if (planState === 'blocked' || status === 'attention') return 'attention';
-        if (commandIsActive(latestCommands.get(card.dataset.name))) return 'busy';
         if (status === 'offline') return 'offline';
         if (planState === 'running' || card.querySelector('.card-task').dataset.managedRunning === 'true') return 'active';
         return 'idle';
@@ -864,11 +864,14 @@ import { createLocationResolver } from '../sdk/location-resolver';
         });
     }
     function rosterRows() {
+        const jobs = new Map([...deskRows.children].map(row => [row.dataset.account,row.querySelector('.desk-job')]));
         return cards.map(card => {
             const {name, planState, controlMode} = card.dataset;
             const reading = planReadings.get(name);
             const summary = reading?.summary;
-            const job = [...deskRows.children].find(r=>r.dataset.account===name)?.querySelector('.desk-job');
+            const job = jobs.get(name);
+            const client = card.querySelector('[data-open-game]');
+            const managed = controlMode === 'managed';
             const pos = deskPosition(card);
             const state = deskState(card);
             const first = summary?.lines[0];
@@ -876,8 +879,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const detail = job?.querySelector('small')?.textContent;
             return {
                 name, state:({active:'Running',paused:'Paused',attention:'Attention',idle:'Idle',
-                    busy:'Busy',offline:'Offline',control:'Manual'})[state],
-                paused:state==='paused', canPause:controlMode==='managed' && state!=='busy' && ['running','paused'].includes(planState),
+                    busy:'Busy',offline:'Offline',control:controlMode==='agent'?'Agent':'Manual'})[state],
+                managed, browser:client?.textContent, browserDisabled:client?.disabled,
+                paused:state==='paused', resume:['paused','blocked'].includes(planState),
+                canPause:managed && state!=='busy' && ['running','paused','blocked'].includes(planState),
                 task, icon:summary?.skill, action:card.querySelector('.last-activity[data-live-phase] strong')?.textContent ||
                     detail || reading?.data?.plan?.message || '',
                 pos, loc:descriptions.get(name)?.label || (pos ? locations.resolve(pos).label : 'Location unavailable'),
@@ -913,7 +918,23 @@ import { createLocationResolver } from '../sdk/location-resolver';
     }
     function mountRoster() {
         const click = id => () => document.getElementById(id).click();
+        function quick(action,name) {
+            const card = cards.find(card => card.dataset.name === name);
+            if (!card) return;
+            switch (action) {
+                case 'travel': case 'map': return openTripOnMap(name);
+                case 'trade': return itemDesk.open(name,'trade',{fromCard:true});
+                case 'banking': return itemDesk.open(name,'banking',{selection:[name]});
+                case 'commands': return openActionEditor(name);
+                case 'browser': return card.querySelector('[data-open-game]')?.click();
+                case 'tray': return itemDesk.open(name,'tray');
+                case 'items': return itemDesk.open(name,'pack');
+                case 'activity': return sessionActivity();
+            }
+        }
         return createRoster({
+            checked:selectedPlans, syncSelection, quick, trayCount:()=>itemDesk.count(),
+            team:action=>document.querySelector('[data-team="'+action+'"]')?.click(),
             rows:rosterRows,plan:rosterPlan,index:readMapIndex,time:labelTime,
             selected:()=>deskSelected,choose:name=>{
                 deskStatus='all';
@@ -924,7 +945,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             },
             items:name=>planReadings.peekItems([name]),load:names=>planReadings.readItems(names),
             edit:name=>openPlan(name),review:reviewTeam,
-            manage:(name,tab)=>tab===4?compareSkills(cards.map(c=>c.dataset.name)):itemDesk.open(name,['','pack','bank','gear'][tab]),
+            manage:(name,tab,context)=>tab===4?compareSkills(cards.map(c=>c.dataset.name)):itemDesk.open(name,['','pack','bank','gear'][tab],context),
             evidence(name,run,s){
                 const q=new URLSearchParams({bot:name,run:s.run||run,mode:'runs',kind:'all'});
                 if(s.event)q.set('before',String(s.event+1));
@@ -932,9 +953,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             },
             actions:[
                 ['Account tools',useWorkspace],['Group plan',click('group-plan-open')],
-                ['Activity log',click('session-open')],['Fleet stock',click('stock-open')],
-                ['Transfers',click('transfers-open')],['Fleet map',click('fleet-map-open')],
-                ['Command tray',click('commands-open')],['New bot',click('new-bot')],
+                ['Fleet stock',click('stock-open')],['New bot',click('new-bot')],
                 ['Stats',click('stats-tab')],['Quests',click('quests-tab')],
                 ['Updates',click('updates-open')],['Monitor',click('monitor-open')],
                 ['Check banks',click('banks')],['Audit history',click('audit-open')],
@@ -1230,8 +1249,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         for (const name of selectedPlans) if (!roster.some(row => row.name === name)) selectedPlans.delete(name);
         syncSelection();
         descriptions.clear();
-        updateCards();
-        renderCommandCards();
+        renderCommandCards(false);
         refreshCommands();
         setText(fleetEmpty, nextEmpty.textContent);
         renderView();
@@ -5244,6 +5262,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     const itemDesk = createItemDesk({
         host: document.querySelector('#item-desk'), request, readings:planReadings, submit: submitTemporaryCommand, accept: acceptCommand,
         countChanged: n => {
+            modern?.setTrayCount(n);
             const tray = document.querySelector('#commands-open');
             setText(tray, n ? 'Command tray (' + n + ')' : 'Command tray');
             if (n) document.querySelector('#updates-open').before(tray);
@@ -5269,7 +5288,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 return;
             }
             selectTab(tabs[0]);
-            if (page === 'map') openTripOnMap();
+            if (page === 'map') openTripOnMap(name);
         },
         draftCount: count => {
             const badge = document.querySelector('#draft-count');
@@ -5374,7 +5393,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         line.hidden = !useful;
     }
 
-    function renderCommandCards() {
+    function renderCommandCards(render = true) {
         for (const card of cards) {
             updateJourney(card);
             const monitor = card.querySelector('[data-command-monitor]');
@@ -5390,7 +5409,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 : record.status === 'waiting' && record.immediate ? 'Interrupting' : commandStatuses[record.status]);
             setText(monitor.querySelector('[data-command-detail]'), commandMessage(record));
         }
-        if (view === 'fleet-panel') renderView();
+        if (render && view === 'fleet-panel') renderView();
         refreshActivity?.();
     }
 
@@ -6038,6 +6057,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
     }
     commandAction.addEventListener('change', commandActionChanged);
+    function reviewableRoute(status) {
+        return ['ready','requirements','unknown','unrouted'].includes(status);
+    }
     function installTravelPicker() {
         const map = document.querySelector('#travel-map');
         const field = id => document.querySelector('#map-' + id);
@@ -6064,7 +6086,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             z: Math.round(cz - (y - canvas.clientHeight / 2) / scale), level: Number(floor.value),
         });
 
-        const canApply = () => ['ready', 'requirements', 'unknown', 'unrouted'].includes(status.dataset.status);
+        const canApply = () => reviewableRoute(status.dataset.status);
         const pins = field('pins');
         const list = field('roster');
         const feed = field('feed');
@@ -6701,7 +6723,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             if (!fleet || !view) return;
             const bot = currentBot();
             const live = bot?.position;
-            if (fleet.party) apply.textContent = 'Review travel · ' + fleet.party.length;
+            setText(apply, fleet.party ? 'Review travel · ' + fleet.party.length : 'Review travel');
             const problem = view.writing ? 'Sending travel command…'
                 : !live ? 'Waiting for a live position.'
                 : bot.mode !== 'managed' ? 'Turn off ' + bot.mode + ' control on the bot card to issue travel.'
@@ -6789,9 +6811,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
         field('workspaces').onclick = event => {
             const page = event.target.closest('[data-workspace]')?.dataset.workspace;
             if (!page || !fleet || view?.writing) return;
+            const account = view?.bot ?? deskSelected;
             map.close();
             selectTab(tabs[0]);
-            if (page !== 'fleet') void itemDesk.open(deskSelected, page);
+            if (page !== 'fleet') void itemDesk.open(account, page, {fromCard:page==='trade'});
         };
         function travelers() {
             return fleet.party ?? (currentBot()?.mode === 'managed' ? [view.bot] : []);
@@ -6802,7 +6825,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const anchor = fleet.rows.find(row => names.includes(row.name) && row.position && row.mode === 'managed');
             if (!anchor) return browseFleet();
             const keep = names.includes(view?.bot) && currentBot()?.position;
-            fleet.party = names;
+            fleet.party = names.length > 1 ? names : undefined;
             if (!keep) pickBot(anchor.name, true);
             syncTravel();
             showRoster();
@@ -6832,7 +6855,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             if (map.open) return;
             if (active) disposeMap();
             const load = active = new AbortController();
-            fleet = { rows: [], fitted: false, focus, tile, party };
+            fleet = { rows: [], fitted: false, focus, tile, party:party?.length > 1 ? party : undefined };
             field('instructions').textContent = 'Check travelers or select a name for a solo trip. Select a tile to bookmark it.';
             mapMode();
             list.replaceChildren();
@@ -7880,6 +7903,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     const selectedPlans = new Set();
     const sessionEvents = [];
     dailyClose.onclick = () => daily.close();
+    daily.addEventListener('close', () => modern?.refreshSelection());
     daily.oncancel = event => { if (dailyClose.disabled) event.preventDefault(); };
     daily.onclose = scheduleRefresh;
 
@@ -7995,7 +8019,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 if (tile) {
                     const route = await request('/bots/activity?view=travel-route&bot=' + encodeURIComponent(name) + '&' + new URLSearchParams(tile));
                     row.detail.textContent = [route.status, route.message, ...route.needs || []].filter(Boolean).join(' · ');
-                    if (!['ready','requirements'].includes(route.status)) return row;
+                    if (!reviewableRoute(route.status)) return row;
                 } else if (!command) {
                     const {plan} = await request(planUrl(name));
                     if (action === 'pause' ? plan?.status !== 'running' : !['paused','blocked'].includes(plan?.status))
@@ -8140,7 +8164,11 @@ import { createLocationResolver } from '../sdk/location-resolver';
             drawGroup();
         }
         tools.append(planButton('All accounts', () => choose(() => true)),
-            planButton('Visible accounts', () => choose(row => cards.some(c => !c.hidden && c.dataset.name === row.name))),
+            planButton('Visible accounts', () => {
+                const visible = new Set(showRoster() ? modern.visibleNames() :
+                    cards.filter(card => !card.hidden).map(card => card.dataset.name));
+                choose(row => visible.has(row.name));
+            }),
             planButton('Clear', () => choose(() => false)));
         let choosing = !selectedPlans.size;
         const toggle = planButton('', () => { choosing = !choosing; drawGroup(); });
@@ -8156,6 +8184,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         body.replaceChildren(summary, tools, controls, node('small', 'Accounts without a plan start immediately. Completed steps are retained. Paused plans stay paused. Replacing work can interrupt the current activity.'), list, footer);
         function drawGroup() {
             syncSelection();
+            modern?.refreshSelection();
             daily.querySelector('h2').textContent = 'Group plan · ' + selectedPlans.size + ' selected';
             members.textContent = [...selectedPlans].join(' · ') || 'Select accounts';
             toggle.textContent = choosing ? 'Done selecting' : 'Change selection';
@@ -8283,42 +8312,49 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const itemIds = new Map();
         body.setAttribute('aria-busy','true');
         const read = new AbortController();
-        const load = async () => {
-            const metadata = await request('/bots/activity?view=command&itemMetadata=1', undefined, read.signal).catch(() => null);
+        const metadataRequest = request('/bots/activity?view=command&itemMetadata=1', undefined, read.signal).catch(() => null);
+        const requests = new Map();
+        async function load() {
+            const scope = filter.value;
+            body.setAttribute('aria-busy','true');
+            drawActivity();
+            const metadata = await metadataRequest;
             if (read.signal.aborted) return;
             activityNames = metadata?.catalog?.names ?? activityNames;
             for (const [id, name] of Object.entries(activityNames)) {
                 if (name) itemIds.set(name.toLowerCase(), Number(id));
             }
-            await Promise.all(cards.map(async card => {
-                const name = card.dataset.name;
-                const data = await request('/bots/activity?view=diagnostics&bot=' + encodeURIComponent(name), undefined, read.signal).catch(() => null);
-                if (read.signal.aborted) return;
-                const latest = latestCommands.get(name);
-                for (const trip of commandAttempts(data?.commandEvents || [], latest, [])) {
-                    // The runtime copies every step's events to all accounts reserved by a queue.
-                    // The prepared offer identifies the two participants for this specific step.
-                    const prepared = trip.entries.find(e => e.actor && /^Prepared trade for .+? · /.test(e.message));
-                    const recipient = prepared?.message.split(' · ')[0].slice('Prepared trade for '.length);
-                    const current = trip.id === latest?.id && !latest.sequence ? latest : undefined;
-                    const command = current?.command;
-                    const row = logs.get(trip.id);
-                    if (row?.exact) continue;
-                    const pair = recipient ? [prepared.actor, recipient] : command?.partner ?
-                        (command.transfer?.reserve != null ? [command.partner, current.bot] : [current.bot, command.partner]) : null;
-                    const participants = pair || [...new Set([...(row?.names || []), name])];
-                    const label = current ? commandLabel(current.bot, current, true) : trip.title;
-                    logs.set(trip.id, {id:trip.id, names:participants, exact:!!pair,
-                        kind:trip.first.action, status:trip.status, at:Date.parse(trip.first.at),
-                        item:command?.items?.[0]?.item ?? command?.item,
-                        label:label + ' · ' + trip.message, text:trip.text});
-                }
-            }));
-            if (!read.signal.aborted) {
+            const names = scope ? [scope] : cards.map(card => card.dataset.name);
+            for (const name of names) if (!requests.has(name)) requests.set(name, readAccount(name));
+            await Promise.all(names.map(name => requests.get(name)));
+            if (!read.signal.aborted && scope === filter.value) {
                 body.setAttribute('aria-busy','false');
                 drawActivity();
             }
-        };
+        }
+        async function readAccount(name) {
+            const data = await request('/bots/activity?view=diagnostics&bot=' + encodeURIComponent(name), undefined, read.signal).catch(() => null);
+            if (read.signal.aborted) return;
+            const latest = latestCommands.get(name);
+            for (const trip of commandAttempts(data?.commandEvents || [], latest, [])) {
+                // The runtime copies every step's events to all accounts reserved by a queue.
+                // The prepared offer identifies the two participants for this specific step.
+                const prepared = trip.entries.find(e => e.actor && /^Prepared trade for .+? · /.test(e.message));
+                const recipient = prepared?.message.split(' · ')[0].slice('Prepared trade for '.length);
+                const current = trip.id === latest?.id && !latest.sequence ? latest : undefined;
+                const command = current?.command;
+                const row = logs.get(trip.id);
+                if (row?.exact) continue;
+                const pair = recipient ? [prepared.actor, recipient] : command?.partner ?
+                    (command.transfer?.reserve != null ? [command.partner, current.bot] : [current.bot, command.partner]) : null;
+                const participants = pair || [...new Set([...(row?.names || []), name])];
+                const label = current ? commandLabel(current.bot, current, true) : trip.title;
+                logs.set(trip.id, {id:trip.id, names:participants, exact:!!pair,
+                    kind:trip.first.action, status:trip.status, at:Date.parse(trip.first.at),
+                    item:command?.items?.[0]?.item ?? command?.item,
+                    label:label + ' · ' + trip.message, text:trip.text});
+            }
+        }
         const filter = dailySelect([['', 'All accounts'], ...cards.map(({ dataset: { name } }) => [name, name])]);
         const list = node('div');
         const log = node('div', '', 'event-log');
@@ -8327,7 +8363,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         tools.append(planField('Search', query), planField('Type', type), planField('Outcome', outcome), planField('Account', filter),
             planButton('Clear filters', () => {
                 query.value = type.value = outcome.value = filter.value = '';
-                drawActivity();
+                void load();
             }), planButton('Check supplies', () => { daily.close(); openBanks(); }),
             planButton('Audit runs', () => { daily.close(); openAudit(new URLSearchParams({ mode: 'runs', bot: filter.value })); }));
         const accounts = node('details');
@@ -8433,8 +8469,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             previous = state;
         };
         daily.addEventListener('close', () => { read.abort(); refreshActivity = undefined; }, { once: true });
-        filter.onchange = drawActivity;
-        drawActivity();
+        filter.onchange = load;
     }
 
     function keepPlanVisible(bot) {
@@ -8446,7 +8481,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         await sessionReady;
         if (!signedIn) return openSignIn(button);
         if (button === groupOpen) return groupPlans();
-        if (button.id === 'transfers-open') return itemDesk.open(deskSelected, 'trade');
+        if (button.id === 'transfers-open') return itemDesk.open(deskSelected, 'trade', {fromCard:true});
         if (button.id === 'stock-open') return itemDesk.open(deskSelected, 'stock');
         if (button.id === 'session-open') return sessionActivity();
         const bot = button.dataset.resumePlan;

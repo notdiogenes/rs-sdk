@@ -1,5 +1,5 @@
 import { btn, colors, ui, il, esc } from './dashboard-roster-ui';
-export function createMap({root,$,bot,accounts,order,view,choose,modal,api,signal}) {
+export function createMap({root,$,bot,accounts,order,view,choose,api,signal}) {
  const cache=new Map();
  let frame=0;
  function paintWorld(canvas,w,h,scale,x,z,level){
@@ -40,18 +40,17 @@ function centerMap(){
  const p=bot().pos;
  Object.assign(camera,{account:bot().name,hasPosition:!!p,x:p?.x??2900,z:p?.z??3420,level:p?.level??0,zoom:p?4:0,follow:true});
 }
-function mapHTML(big=false){
+function mapHTML(){
  const a=bot();
- return `<div class="mapbox ${big?'giant':''}" id="${big?'big':'mini'}Map"><div class="viewport" id="${big?'big':'mini'}View" tabindex="0" role="region" aria-label="Map of ${esc(a.loc)}. Use arrows to pan, plus or minus to zoom and Home to recenter."><div class="land"><canvas class="sheet"></canvas><div class="markers"></div></div></div>
+ return `<div class="mapbox" id="miniMap"><div class="viewport" id="miniView" tabindex="0" role="region" aria-label="Map of ${esc(a.loc)}. Use arrows to pan, plus or minus to zoom and Home to recenter."><div class="land"><canvas class="sheet"></canvas><div class="markers"></div></div></div>
  <div class="maptag">${ui('pin',13)}<b>${esc(a.loc)}</b><span>${!a.pos?'No position':a.loc.includes(a.pos.x+', '+a.pos.z)?'':[a.pos.x,a.pos.z].join(', ')}</span></div>
- <div class="mapkeys">${il('zoom:1','plus','Zoom in')+il('zoom:-1','minus','Zoom out')+il('center','center','Center on '+esc(a.name))+(big?'':il('fullmap','full','Expand map'))}</div></div>`
+ <div class="mapkeys">${il('zoom:1','plus','Zoom in')+il('zoom:-1','minus','Zoom out')+il('center','center','Center on '+esc(a.name))+il('fullmap','full','Open travel map')}</div></div>`
 }
-function worldBox(){return $('modal').open&&$('modal').classList.contains('mapdialog')?$('bigView'):$('miniView')}
 function mapPaint(){
  if(!bot())return;
  if(camera.account!==bot().name||camera.follow&&bot().pos&&(camera.level!==bot().pos.level||!camera.hasPosition))centerMap();
  if(camera.follow&&bot().pos)Object.assign(camera,bot().pos);
- const v=worldBox();if(!v||!v.querySelector)return;
+ const v=$('miniView');if(!v||!v.querySelector)return;
  const r=v.getBoundingClientRect();if(!r.width||!r.height)return;
  const scale=scaleSteps[camera.zoom],x=camera.x,z=camera.z;
  let html='';
@@ -64,35 +63,27 @@ function mapPaint(){
   const sel=id===view.id;
   html+=btn('marker:'+id,'','pinpoint '+(sel?'pinFocus':''),`aria-label="${sel?'Recenter on':'Inspect'} ${esc(accounts[id].name)}" title="${esc(accounts[id].name)}" style="left:${left}px;top:${top}px;--pin:${sel?'#ffe193':colors[id%colors.length]}"`)
  }
- v.querySelector('.markers').innerHTML=html;
+ const markers=v.querySelector('.markers');
+ if(markers.last!==html){markers.innerHTML=html;markers.last=html}
  const keys=v.parentElement.querySelectorAll('.mapkeys button');
  keys[0].disabled=camera.zoom===scaleSteps.length-1;keys[1].disabled=camera.zoom===0;
 }
 function panTo(x,z){camera.follow=false;camera.x=x;camera.z=z;mapPaint()}
 function zoomMap(n){camera.zoom=Math.max(0,Math.min(scaleSteps.length-1,camera.zoom+n));mapPaint()}
-function wideMap(){
- $('modal').classList.add('mapdialog');
- modal(esc(bot().name)+' · Fleet map',mapHTML(true)+`<div class="mapfoot"><small>Fleet positions · Drag to pan</small>${btn('overview','Show fleet')+btn('center','Recenter')}</div>`);
- mapPaint()
-}
 function mapClick(act,n){
  switch(act){
  case 'zoom':zoomMap(n);break;
- case 'overview':camera.zoom=worldBox().getBoundingClientRect().width>=695?1:0;panTo(2898,3364);break;
  case 'center':centerMap();mapPaint();break;
- case 'fullmap':wideMap();break;
+ case 'fullmap':api.quick('map',bot().name);break;
  case 'marker':{
- const wide=$('modal').open;
- if(n!==view.id){const tab=bot().tab;accounts[n].tab=tab;choose(n,false);if(wide)$('modal').close()}
+ if(n!==view.id)choose(n,false);
  centerMap();mapPaint();break}
  }
 }
 
 function bindMaps(){
- const m=$('modal');if(!m.addEventListener)return;
- m.addEventListener('close',()=>{m.classList.remove('mapdialog');mapPaint()});
  const observer=new ResizeObserver(()=>mapPaint());
- observer.observe($('inspector'));observer.observe(m);signal.addEventListener('abort',()=>observer.disconnect());
+ observer.observe($('inspector'));signal.addEventListener('abort',()=>observer.disconnect());
  root.addEventListener('keydown',e=>{
   if(!e.target.matches('.viewport'))return;
   const d=40/scaleSteps[camera.zoom], move=({ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,d],ArrowDown:[0,-d]})[e.key];
@@ -119,5 +110,5 @@ function bindMaps(){
 
 
  bindMaps();
- return {mapHTML,mapClick,mapPaint,camera};
+ return {mapHTML,mapClick,mapPaint};
 }

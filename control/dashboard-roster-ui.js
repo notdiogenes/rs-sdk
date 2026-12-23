@@ -1,4 +1,5 @@
 const paths={
+transfer:'M3 7h17l-4-4m4 14H3l4-4M3 17l4 4M20 7l-4 4',
 users:'M14 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4a3.5 3.5 0 0 1 0 7M17 14q5 1 5 6',
 history:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2',
 bank:'M2 9h20L12 3 2 9M5 12v6m5-6v6m4-6v6m5-6v6M2 21h20',

@@ -194,7 +194,7 @@ const checks = String.raw`
  mixed[1].action==='travel'&&mixed[1].x===3185&&mixed[1].level===0&&mixed[2].manualRecipient&&
  mixed[2].partner==='My player'&&mixed[2].items[0].quantity===5,'Mixed tray');
  click('exit');await tick();hit('#commands-open');await tick();
- check(!el('dialog').open,'No nested empty tray');click('add');check(el('#sender'),'Add action');
+ check(el('dialog').open && el('#sender'),'Empty tray opens Add action');
  click('close');click('exit');await tick();
  hit('[data-command-bot="Scout"]');await tick();
  check(el('.tx-direct'),'Transfers shortcut');
@@ -255,6 +255,8 @@ const checks = String.raw`
  hit('[data-team="compare"]');await tick();
  check(find('.skill-comparison thead').textContent==='SkillThiefSecond' && find('.skill-comparison tbody').rows.length>20,'Compare selected skills');
  hit('[data-daily-close]');await tick();
+ hit('#stock-open');await tick();set('#stockText','');
+ click('locate:0');click('part:bank');click('visit');click('exit');await tick();
  hit('[data-team="banking"]');await tick();
  check(el('#app').hidden && el('dialog').open,'Banking overlays Fleet without the Items workspace');
  el('#batch-direction').value='bank';el('#batch-direction').dispatchEvent(new Event('change'));
@@ -262,7 +264,11 @@ const checks = String.raw`
  el('#batch-count').value='2';el('#batch-count').dispatchEvent(new Event('input'));
  check(el('#batch-stage').textContent==='Review 1 of 2 accounts','Partial banking preview');
  el('#batch-stage').click();check(el('dialog').innerText.includes('Withdraw 2 × Shark'),'Bulk banking respects amount');
+ check(!el('dialog').innerText.includes('Visit bank') && el('dialog').innerText.includes('excluded from this review'),'Unrelated work excluded');
  click('clear');await tick();check(!find('#item-desk').open,'Banking returns directly to Fleet');
+ hit('#commands-open');await tick();
+ check(el('dialog').innerText.includes('Visit bank'),'Cancel keeps original tray');
+ click('clear');click('exit');await tick();
  hit('[data-team="stock"]');await tick();
  check(el('tbody').rows.length===2,'Compare selected stock');
  click('exit');await tick();

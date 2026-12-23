@@ -155,6 +155,18 @@ const checks = `
     }
     activate('account:0');
     const map = desk.querySelector('#miniMap');
+    for (const action of ['travel','banking','trade','commands','browser']) {
+        const button = desk.querySelector('#identity [data-act="quick:' + action + '"]');
+        check(button && button.offsetWidth && !button.disabled, 'Inspector exposes ' + action);
+    }
+    for (const action of ['quick:travel','fullmap']) {
+        activate(action);
+        await until(() => find('#travel-map').open && find('#map-origin').textContent.includes('A Pirate'),
+            'Open interactive map for the inspected account');
+        check(find('#map-apply').textContent === 'Review travel', 'Solo route');
+        find('#map-close').click();
+        await new Promise(resolve => setTimeout(resolve, 0));
+    }
     for (const [i,selector,count] of [[1,'.bagitem',28],[2,'.bankitem',4],[3,'.socket',11]]) {
         activate('tab:'+i);
         await until(()=>desk.querySelectorAll(selector).length===count, 'Slots in tab '+i);
@@ -190,6 +202,19 @@ const checks = `
         search.value = '';
         search.dispatchEvent(new Event('input', { bubbles: true }));
     }
+    if (innerWidth <= 880) activate('back');
+    desk.querySelector('[data-id="0"]').click();
+    desk.querySelector('[data-id="1"]').click();
+    check(find('#selected-names').textContent === 'A Pirate · Scout 1', 'Same selection in account tools');
+    activate('team:travel');
+    await until(() => find('#travel-map').open && find('#map-apply').textContent.includes('· 2'), 'Travel for both checked names');
+    find('#map-roster input:checked').click();
+    check(find('#map-apply').textContent === 'Review travel', 'One remaining checkbox uses solo review');
+    find('#map-close').click();
+    activate('clear');
+    activate('quick:activity');
+    await wait('#daily-dialog[open] .event-log');
+    find('[data-daily-close]').click();
     activate('controls');
     activate('command:0');
     const roster = find('#desk-rows');
