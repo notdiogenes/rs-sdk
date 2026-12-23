@@ -6,7 +6,9 @@ import { trainHillGiants } from '../tasks/train-hill-giants';
 import { fixture, item, cooked, harpoon } from './fishing-bank';
 
 const key = 983;
-const f = fixture('catherby', [item(harpoon), { ...item(315, 2), name: 'Shrimps' }], [item(key)]);
+const partial = Number(process.env.RS_TEST_COMBAT_BANKED ?? 0);
+const f = fixture('catherby', [item(harpoon), { ...item(315, 2), name: 'Shrimps' },
+    ...(partial ? [item(cooked, partial)] : [])], [item(key)]);
 Object.assign(f.state.player!, { worldX: 3185, worldZ: 3436 });
 f.state.equipment = [{ ...item(1305), name: 'Dragon longsword', slot: 3 }] as typeof f.state.equipment;
 const depart = new Error('Verified next combat journey');
@@ -23,7 +25,7 @@ f.ctx.bot.travelTo = async (target, options) => {
         assert.equal(f.state.player!.worldZ, 3436);
         assert.equal(f.state.player!.lifeId, 1);
         assert.ok(f.log.casts > 1);
-        assert.equal(f.log.cooks, 251); // First fish burns, so produce a replacement.
+        assert.equal(f.log.cooks, 251 - partial); // First fish burns, so produce a replacement.
         throw depart;
     }
     return travel(target, options);

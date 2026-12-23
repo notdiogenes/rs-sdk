@@ -142,12 +142,13 @@ test('coastal production binds the cyclic provider before the combat activity ca
     expect(source).not.toMatch(/import\s*\(\s*['"]\.\/fish-sharks['"]\s*\)/);
 });
 
-test('fresh Fleet SDK worker executes the Hill Giants 250-shark reserve and resumes the combat journey', async () => {
+test.each([0, 225])('fresh Fleet SDK worker completes the Hill Giants 250-shark reserve from %i banked sharks', async banked => {
     const worker = new Worker(join(import.meta.dir, 'runtime-task-worker.ts'), {
         env: {
             RS_FLEET_TASK_ENTRY: join(import.meta.dir, 'test-fixtures/combat-food-worker.ts'),
             RS_FLEET_TASK_DIR: import.meta.dir,
-            RS_ACTIVITY_AUDIT: '1', RS_PLANNED: '1',
+            RS_ACTIVITY_AUDIT: '1', RS_PLANNED: '1', RS_TEST_COMBAT_BANKED: String(banked),
+            RS_ACTIVITY_PENDING_FOOD_RESERVE: banked ? '250' : '0',
         },
     });
     let exited = false;
@@ -166,9 +167,10 @@ test('fresh Fleet SDK worker executes the Hill Giants 250-shark reserve and resu
         if (code !== 0) throw new Error(errors.join('') || output.join('').slice(-2000));
         const lines = output.join('').split('\n');
         const events = lines.filter(line => line.startsWith('[rs-activity-audit] ')).map(line => JSON.parse(line.slice('[rs-activity-audit] '.length)));
-        const request = events.findIndex(e => e.name === 'combat-food-reserve-requested' && e.target === 250 && e.banked === 0);
-        const acquire = events.findIndex(e => e.name === 'item-acquisition' && e.plan.provider === 'fish');
-        const partial = events.findIndex(e => e.name === 'fishing-production-order' && e.banked > 0 && e.banked < 250);
+        const request = events.findIndex(e => e.name === 'combat-food-reserve-requested' && e.target === 250 && e.banked === banked);
+        const acquire = events.findIndex(e => e.name === 'item-acquisition' && e.plan.provider === 'fish' &&
+            e.plan.deficits[0].missing === 250 - banked);
+        const partial = events.findIndex(e => e.name === 'fishing-production-order' && e.banked > banked && e.banked < 250);
         const ready = events.findIndex(e => e.name === 'combat-food-reserve-ready' && e.target === 250 && e.banked === 250);
         const supplies = events.findIndex(e => e.name === 'hill-giant-supplies' && e.food.length === 4 && e.hasBrassKey);
         expect(request).toBeGreaterThanOrEqual(0);

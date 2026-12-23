@@ -1,0 +1,131 @@
+{
+  "case": "full-reserve",
+  "date": "2026-12-23",
+  "bun": "1.3.14",
+  "tickMs": 100,
+  "fixture": {
+    "melee": 99,
+    "Fishing": 99,
+    "Cooking": 99,
+    "bank": [
+      3185,
+      3436,
+      0
+    ],
+    "bankedRawSharks": 250,
+    "bankedCookedSharks": 0,
+    "bankedHarpoon": 1,
+    "bankTarget": 250
+  },
+  "observed": [
+    {
+      "kind": "decision",
+      "name": "combat-food-reserve-requested",
+      "target": 250,
+      "banked": 0,
+      "title": "Replenish combat food",
+      "stockLabel": "cooked sharks",
+      "returnTitle": "Return to combat bank",
+      "explanation": {
+        "purpose": "The bank cannot fill the requested combat trip; replenish the cooked-shark reserve before continuing.",
+        "quantity": "Requested trip load: 4; acceptable food in bank: 0."
+      }
+    },
+    {
+      "kind": "decision",
+      "name": "item-acquisition",
+      "goals": [
+        {
+          "itemId": 385,
+          "quantity": 250,
+          "location": "bank"
+        }
+      ],
+      "plan": {
+        "step": "acquire",
+        "provider": "fish",
+        "deficits": [
+          {
+            "itemId": 385,
+            "carried": 0,
+            "banked": 0,
+            "missing": 250
+          }
+        ],
+        "prerequisites": []
+      }
+    },
+    {
+      "name": "fishing-production-order",
+      "bankedObservations": [
+        0,
+        23,
+        46,
+        72,
+        98,
+        121,
+        146,
+        171,
+        193,
+        220,
+        226,
+        248,
+        250
+      ]
+    },
+    {
+      "name": "cooking-batch-completed",
+      "batches": 12,
+      "sharksProcessed": 276,
+      "sharksCooked": 250
+    },
+    {
+      "kind": "decision",
+      "name": "combat-food-reserve-returning",
+      "target": 250,
+      "title": "Return to combat bank",
+      "explanation": {
+        "purpose": "Return to the bank that requested 250 cooked sharks."
+      }
+    },
+    {
+      "kind": "milestone",
+      "name": "combat-food-reserve-ready",
+      "target": 250,
+      "banked": 250,
+      "title": "Return to combat bank",
+      "explanation": {
+        "outcome": "Verified 250 cooked sharks at the original bank."
+      }
+    },
+    {
+      "name": "bankWithdraw",
+      "amount": 4,
+      "player": {
+        "x": 3185,
+        "z": 3436,
+        "plane": 0,
+        "hp": 99,
+        "inCombat": false
+      }
+    },
+    {
+      "name": "script-finish",
+      "outcome": "complete",
+      "elapsedMs": 319182,
+      "player": {
+        "x": 3185,
+        "z": 3436,
+        "plane": 0,
+        "hp": 99,
+        "inCombat": false
+      }
+    }
+  ],
+  "persistedAfterReload": {
+    "carriedCookedSharks": 4,
+    "bankedCookedSharks": 246,
+    "carriedBrassKey": 1
+  },
+  "scope": "Disposable game: banked raw inputs, fishing for replacement catches, cooking, exact reserve, original bank, trip withdrawal and save reload. Actual Hill Giants departure is exercised separately by the deterministic Fleet worker fixture; hosted 250 reserves remain open."
+}
