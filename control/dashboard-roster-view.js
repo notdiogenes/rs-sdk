@@ -28,17 +28,18 @@ function nav(){
 $('nav').innerHTML=navs.map(([act,k,t])=>btn(act,ui(k,17)+t,'',act.startsWith('page:')?pressed(act==='page:'+view.page):'')).join('');
 $('actions').innerHTML=btn('quick:tray',trayLabel(),'traylink','title="Command tray"')+btn('controls',ui('filter',15)+'<span>Controls</span>','about','aria-label="Fleet controls"')+btn('settings',ui('layout',17)+'<span>Layout</span>'+ui('down',12),'layout','aria-label="Layout options"');
 }
+const states=['Idle','Busy','Attention','Offline','Manual','Agent'];
 function tools(){
 const running=accounts.filter(a=>a.state==='Running').length;
-const key=JSON.stringify([view.page,view.filter,view.query,running,accounts.length,accounts.filter(a=>a.paused).length]);
+const key=JSON.stringify([view.page,view.filter,view.query,running,accounts.length,accounts.map(a=>a.state)]);
 if($('tools').last===key&&$('search')?.value===view.query)return;
 $('tools').last=key;
 $('tools').innerHTML=`<div class="toolrow"><h1>${view.page===2?'Bank supplies':'Accounts'}</h1>
-<div class="filters">${['All','Running','Paused'].map((t,i)=>btn('filter:'+i,t+' <span>'+[accounts.length,running,accounts.filter(a=>a.paused).length][i]+'</span>','',pressed(i===view.filter))).join('')}</div>
+<div class="filters">${['All','Running','Paused'].map((t,i)=>btn('filter:'+i,t+' <span>'+[accounts.length,running,accounts.filter(a=>a.paused).length][i]+'</span>','',pressed(i===view.filter))).join('')}<select id="other-status" aria-label="More account filters"><option value="0">${view.filter>2?'All':'More'}</option>${states.map((status,i)=>'<option value="'+(i+3)+'" '+(view.filter===i+3?'selected':'')+'>'+status+' ('+accounts.filter(a=>a.state===status).length+')</option>').join('')}</select></div>
 <label class="search">${ui('search',16)}<input id="search" type="search" autocomplete="off" aria-label="Search" placeholder="${view.page===2?'Search items':'Search accounts'}" value="${esc(view.query)}"><kbd>/</kbd></label></div>`;
 }
 function filtered(){
-return order.map(i=>accounts[i]).filter(a=>!view.filter||(view.filter===2?a.paused:a.state==='Running')).filter(a=>[a.name,a.loc,a.task,a.action,...(view.page===2?a.bank.flat():[])].join(' ').toLowerCase().includes(view.query.toLowerCase().trim())).sort((a,b)=>{
+return order.map(i=>accounts[i]).filter(a=>!view.filter||(view.filter===2?a.paused:a.state===(view.filter===1?'Running':states[view.filter-3]))).filter(a=>[a.name,a.loc,a.task,a.action,a.searchText,...(view.page===2?a.bank.flat():[])].join(' ').toLowerCase().includes(view.query.toLowerCase().trim())).sort((a,b)=>{
 const sort=view.sort;if(sort<0)return 0;
 const v=x=>[x.name,x.task,x.pct,x.loc][sort];return (view.reverse?-1:1)*(sort===2?v(a)-v(b):v(a).localeCompare(v(b)))});
 }
@@ -56,7 +57,7 @@ let extra='';
 if(view.page===2)extra=all.flatMap(a=>a.bank.filter(r=>[a.name,a.loc,a.task,a.action,...r].join(' ').toLowerCase().includes(view.query.trim().toLowerCase())).map(r=>btn('bank:'+a.id+'-'+a.bank.indexOf(r),thing(r[0])+`<strong>${esc(r[1])}</strong><span>${esc(a.name)}</span><b>${fmt(r[2])}</b>${ui('right')}`,'log supplies'))).join('');
 const selected=accounts.filter(a=>view.checked.has(a.name));
 const bulk=(pause)=>btn('bulk:'+(pause?1:0),pause?'Pause':'Resume','',selected.some(a=>a.canPause&&a.resume!==pause)?'':'disabled');
-const footer=n&&view.page===0?`<b>${n} selected</b>${btn('clear','Clear')+btn('team:travel','Travel')+btn('team:banking','Bank')+btn('team:plan','Group plan')+btn('transfers','Transfers')+bulk(true)+bulk(false)}`:`<span>${all.length} of ${accounts.length} accounts</span>${view.page===0?btn('visible','Select visible')+btn('density',ui('filter',14)+(view.compact?'Comfortable':'Compact')):btn('page:0','Back to roster')}`;
+const footer=n&&view.page===0?`<b>${n} selected</b>${btn('clear','Clear')+btn('team:travel','Travel')+btn('team:banking','Bank')+btn('team:plan','Group plan')+btn('transfers','Transfers')+btn('team:bank','Visit bank')+btn('team:stock','Compare stock')+btn('team:compare','Compare skills')+bulk(true)+bulk(false)}`:`<span>${all.length} of ${accounts.length} accounts</span>${view.page===0?btn('visible','Select visible')+btn('density',ui('filter',14)+(view.compact?'Comfortable':'Compact')):btn('page:0','Back to roster')}`;
 const html=(view.page===0?heading:'')+(all.length?(view.page?extra:roster):`<div class="empty">${ui('search',24)}<b>No matches</b>${btn('reset','Clear search and filters')}</div>`)+`<footer class="${n&&view.page===0?'selected':''}">${footer}</footer>`;
 if($('list').last!==html){
  $('list').innerHTML=html;
@@ -79,7 +80,7 @@ if($('identity').dataset.key===k){
 }
 $('identity').dataset.key=k;
 $('identity').innerHTML=`<div class="identity">${il('back','left','Back to roster','back square')}${portrait(a.avatar)}<div><h2>${esc(a.name)}</h2><div class="meta">${dot(a)}<span>·</span>${esc(a.loc)}</div></div>
-${!a.canPause?btn('edit','Plan','pause'):btn('pause',ui(a.resume?'play':'pause',13)+(a.resume?'Resume':'Pause'),'pause')}</div>
+${!a.canPause?btn('edit','Plan','pause'):btn('pause',ui(a.resume?'play':'pause',13)+(a.resume?'Resume':'Pause'),'pause')}${btn('quick:tools','Tools','square account-tools','aria-label="Account tools" aria-haspopup="dialog"')}</div>
 <div class="quick" role="group" aria-label="Actions for ${esc(a.name)}">
 ${btn('quick:travel',ui('pin',14)+'Travel','travel',a.managed?'':'disabled')+btn('quick:trade','Trade','',a.managed?'':'disabled')+btn('quick:banking','Banking','',a.managed?'':'disabled')+btn('quick:commands','Commands')+
 (a.browser?btn('quick:browser',esc(a.browser),'',a.browserDisabled?'disabled':''):'')+
@@ -164,7 +165,7 @@ function choose(id,bank,origin){
 }
 function controls(){
  const revision=api.revision?'<small title="'+esc(api.revision)+'">Fleet Desk · '+esc(api.revision.slice(0,10))+'</small>':'';
- modal('Fleet controls',`<div class="sources" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${api.actions.map(([label],i)=>btn('command:'+i,label)).join('')}</div>${revision}`);
+ modal('Fleet controls',`<div class="sources" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${api.actions.map(([label],i)=>btn('command:'+i,label==='Auto refresh'?(api.auto()?'Pause auto refresh':'Resume auto refresh'):label)).join('')}</div><div class="controls">${btn('preset:miners','Select miners')+btn('preset:fishers','Select fishers')}</div>${revision}`);
 }
 function outside(e,el){const r=el.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom}
 function settings(){
@@ -202,6 +203,12 @@ case 'page':view.page=n;reset();nav();update();break;
 case 'reset':reset();break;
 case 'sort':view.reverse=view.sort===n?!view.reverse:false;view.sort=n;list();break;
 case 'filter':view.filter=n;tools();list();break;
+case 'preset':{
+ const match=arg==='miners'?/\b(mining|mine|miner)\b/i:/\b(fish|fishing|fisher|sharks)\b/i;
+ view.checked.clear();
+ filtered().filter(a=>match.test(a.task)).forEach(a=>view.checked.add(a.name));
+ $('modal').close();api.syncSelection();list();return;
+}
 case 'visible':filtered().forEach(a=>view.checked.add(a.name));api.syncSelection();list();break;
 case 'clear':view.checked.clear();api.syncSelection();list();break;
 case 'density':density();break;
@@ -233,6 +240,7 @@ if(x.id==='ratio')size(+x.value)
 });
 root.addEventListener('change',e=>{
 const x=e.target;if(x.id==='dense')density();
+if(x.id==='other-status'){view.filter=+x.value;tools();list();$('other-status').focus();return}
 if(x.id==='all'||x.hasAttribute('data-id')){
 const ids=x.id==='all'?filtered().map(a=>a.name):[accounts[+x.dataset.id].name];ids.forEach(id=>x.checked?view.checked.add(id):view.checked.delete(id));api.syncSelection();list();
 (x.id==='all'?$('all'):root.querySelector('[data-id="'+x.dataset.id+'"]'))?.focus({preventScroll:true})}

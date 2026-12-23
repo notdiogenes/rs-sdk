@@ -55,6 +55,17 @@ window.fetch = async (url, options) => {
     if (options?.method === 'POST') { fail('Unexpected write'); throw Error('Unexpected write'); }
     const query = new URL(url, 'https://fixture.invalid').searchParams;
     const view = query.get('view');
+    if (view === 'fleet-readings') {
+        const scope = query.get('scope'), rows = {}, versions = {};
+        const {catalog,skills,...data} = replies.plan;
+        for (const name of query.getAll('bot')) {
+            rows[name] = {data, bank:replies.bank.bank};
+            versions[name] = 'one';
+        }
+        return Response.json({rows,versions,catalogVersion:scope,sharedVersion:scope,
+            catalog:scope==='plans'?catalog:replies.command.catalog,
+            shared:scope==='plans'?{skills}:replies.command});
+    }
     const reply = query.has('session') ? { signedIn: true, configured: true } :
         view !== 'travel-route' ? replies[view] : invalid ? { status: 'invalid', from: point } :
         { status: 'requirements', from: point, needs: ['Bring 30 more gp.'],
@@ -82,39 +93,48 @@ const checks = String.raw`
     }
     await tick();
     check(document.body.scrollWidth <= innerWidth, 'Roster overflow');
-    const wide = innerWidth >= 1280;
+    const desk=find('fleet-roster').shadowRoot;
+    const action=key=>desk.querySelector('[data-act="'+key+'"]');
+    function activate(key){
+        const button=action(key);
+        check(button?.offsetWidth && !button.disabled,'Roster action '+key);
+        button.click();
+    }
+    const inspect=name=>[...desk.querySelectorAll('.row .name')].find(b=>b.querySelector('strong').textContent===name).click();
+    const control=label=>{
+        activate('controls');
+        const target=[...desk.querySelectorAll('#modal button')].find(b=>b.textContent===label);
+        check(target?.offsetWidth,label);target.click();
+    };
+    const back=()=>{if(innerWidth<=880&&desk.host.hasAttribute('inspecting'))activate('back')};
     function checkRosterTools() {
-        check(find('#search').offsetWidth && find('#desk-layout').offsetWidth, 'Roster tools visible');
-        if (!wide) return;
-        check(find('header #transfers-open') && find('header #stock-open'), 'Fleet actions in navigation');
-        const first = find('#selection-tools').hidden ? find('#desk-list') : find('#selection-tools');
-        check(first.getBoundingClientRect().top - find('header').getBoundingClientRect().bottom < 20, 'No heading row');
-        check(find('.desk-filters #search') && find('.desk-filters').offsetHeight < 70, 'Single filter row');
+        check(!desk.host.hidden && desk.querySelector('#search').offsetWidth && find('#desk-layout').hidden, 'One roster');
+        for(const key of ['map','items','trade','activity','tray'])check(action('quick:'+key)?.offsetWidth, 'Navigation '+key);
+        check(desk.querySelector('header').scrollWidth<=innerWidth,'Navigation fits');
     }
     checkRosterTools();
     check(find('[data-account="Walker"] .desk-state').textContent === 'Busy', 'Active command not available');
-    click('[data-status-filter="paused"]');
-    check(find('[data-account="Miner"]')&&!find('[data-account="Scout"]'),'Paused filter');
-    click('[data-status-filter="idle"]');
-    check(find('[data-account="Scout"]')&&!find('[data-account="Walker"]'),'Available filter');
-    click('[data-status-filter="all"]');
-    click('[data-select-bot="Scout"]');
+    activate('filter:2');
+    check(action('account:3')&&!action('account:0'),'Paused filter');
+    const status=desk.querySelector('#other-status');
+    status.value='3';status.dispatchEvent(new Event('change',{bubbles:true}));
+    check(action('account:0')&&!action('account:1'),'Available filter');
+    activate('filter:0');
+    inspect('Scout');activate('quick:tools');
     for (let i=0; i<100 && !find('.inspected[data-name="Scout"] .step-goal'); i++) await tick();
     check(find('.inspected .desk-inspector').textContent.includes('120 / 400')&&
         find('.inspected .desk-inspector').textContent.includes('70 / 99'),'Stock and skill targets');
-    if (find('#desk-back').offsetWidth) click('#desk-back');
-    if (find('#select-visible').offsetWidth) {
-        click('#select-visible');
-        check(find('#selection-count').textContent === '5 selected', 'Header selects visible rows');
-        click('#select-visible');
-        check(find('#selection-tools').hidden, 'Deselect all');
-    }
-    click('[data-team="miners"]');
+    click('[data-close-tools]');back();
+    desk.querySelector('#all').click();
+    check(find('#selection-count').textContent === '5 selected','All visible');
+    desk.querySelector('#all').click();
+    check(find('#selection-tools').hidden,'Deselect all');
+    activate('controls');activate('preset:miners');
     check(find('#selection-count').textContent==='2 selected','Select miners');
-    click('[data-team="clear"]');
-    click('[data-group-name="Scout"]');
-    click('[data-group-name="Miner"]');
-    click('#group-plan-open');
+    activate('clear');
+    desk.querySelector('[aria-label="Select Scout"]').click();
+    desk.querySelector('[aria-label="Select Miner"]').click();
+    activate('team:plan');
     await tick();
     for(let i=0; i<100 && !find('#daily-body select'); i++) await tick();
     const groupRows = () => document.querySelectorAll('#daily-body .daily-line').length;
@@ -138,17 +158,15 @@ const checks = String.raw`
     check(find('#daily-body').innerText.includes('47 min'),'Group finish preview');
     check(find('#daily-body button.primary').textContent === 'Add to 2 plans', 'Group preview');
     click('[data-daily-close]');
-    find('#desk-tools').open = true;
-    click('#banks');
-    find('#desk-tools').open = false;
+    control('Check banks');
     await tick();
     check(find('#stock-search button').textContent.includes('Search fleet stock'),'Shared stock entry');
     find('#banks-dialog').close();
     await tick();
-    click('#session-open');
+    activate('quick:activity');
     await tick();
     check(find('#daily-body').textContent.includes('of 5 running'), 'Session roster');
-    for (let i=0; i<50 && find('#daily-body [aria-busy=true]'); i++) await tick();
+    for (let i=0; i<100 && ![...document.querySelectorAll('.event-label')].some(el=>el.textContent.includes('Cannonball')); i++) await tick();
     const delivery=[...document.querySelectorAll('.event-label')].find(el=>el.textContent.includes('Cannonball'));
     check(delivery?.querySelector('strong')?.textContent==='8,000 × Cannonball' &&
         delivery.querySelector('small')?.textContent==='Delivered to Miner; sender inventory verified.', 'Compact delivery confirmation · ' + delivery?.textContent);
@@ -162,42 +180,27 @@ const checks = String.raw`
     check(people.length===2 && people[1].textContent==='Miner','Separate participants');
     people[1].click();await tick();
     check(find('.inspected').dataset.name==='Miner','Open recipient');
-    if(find('#desk-back').offsetWidth) click('#desk-back');
-    click('[data-select-bot="Scout"]');
-    if(find('#desk-back').offsetWidth) click('#desk-back');
+    back();inspect('Scout');back();
     await tick();
     const position = '#desk-rows [data-show-position="Scout"]';
     check(find(position).textContent.includes('My bank') && find(position).textContent.includes('3185, 3436 · Floor 0'), 'Bookmark + coordinates');
-    const walker = find('[data-account="Walker"]');
-    check(walker.innerText.includes('From My bank → To Brimhaven Dungeon') &&
-        walker.innerText.includes('712, 1201 · Floor 1'), 'Travel and current tile');
-    check(find('[data-account="Relay"]').innerText.includes('From Falador East Bank → To My bank'), 'Sequence origin');
-    const district = find('[data-account="Miner"] [data-show-position]').innerText;
-    check(district.includes('Kandarin') && !district.includes('tiles'), 'Regional map label used as a point');
+    const row = id => action('account:'+id).closest('.row').textContent;
+    check(row(1).includes('From My bank → To Brimhaven Dungeon') && row(1).includes('712, 1201 · Floor 1'), 'Travel and current tile');
+    check(row(2).includes('From Falador East Bank → To My bank'), 'Sequence origin');
+    check(row(3).includes('Kandarin') && !row(3).includes('tiles'), 'Regional map label used as a point');
     check(find('[data-account="Second"] [data-show-position]').disabled, 'No fabricated position');
-    find('#desk-order').value = 'location';
-    find('#desk-order').dispatchEvent(new Event('change'));
-    check(find('[data-account="Scout"] .desk-district').textContent === 'Varrock · 1 bot', 'Location grouping');
-    for (const query of ['varrock', 'my bank', '3185']) {
-        find('#search').value = query;
-        find('#search').dispatchEvent(new Event('input'));
-        check(find(position) && !find('[data-account="Walker"]'), 'Location search ' + query);
+    for (const query of ['varrock','my bank','3185']) {
+        const input=desk.querySelector('#search');
+        input.value=query;input.dispatchEvent(new Event('input',{bubbles:true}));
+        check(action('account:0')&&!action('account:4'), 'Location search '+query);
     }
-    find('#search').value = '';
-    find('#search').dispatchEvent(new Event('input'));
-    click(position);
+    const input=desk.querySelector('#search');input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));
+    activate('quick:map');
     await tick();
     check(find('#map-origin').textContent.includes('My bank') && find('#map-apply').disabled, 'Map focus');
     click('#map-close');
-    find('#desk-order').value = 'status';
-    find('#desk-order').dispatchEvent(new Event('change'));
-    find('#desk-layout').focus();
-    click('#desk-layout');
-    check(document.activeElement === find('#desk-layout') && find('#search').offsetWidth, 'Card controls');
-    check(find('[data-name="Scout"]').offsetWidth, 'Card view');
-    click('#desk-layout');
     checkRosterTools();
-    click('#stats-tab');
+    control('Stats');
     check(find('.desk-heading #search')?.offsetWidth, 'Stats search');
     find('#skill-preset').value = 'combat';
     find('#skill-preset').dispatchEvent(new Event('change'));
@@ -209,9 +212,8 @@ const checks = String.raw`
         find('#quests-panel').innerText.includes('Waterfall Quest'), 'Quest filter');
     click('#fleet-tab');
     checkRosterTools();
-    click('[data-select-bot="Scout"]');
-    check(!find('.inspected .card-controls').open,'Diagnostics collapsed');
-    click('.inspected .card-controls summary');
+    inspect('Scout');activate('quick:tools');
+    check(find('.inspected .card-controls').open, 'Diagnostics directly available');
     click('.inspected [data-history-bot]');
     await tick();
     check(find('.trip-detail h3').textContent === 'My bank', 'Bookmark in history');
@@ -220,8 +222,9 @@ const checks = String.raw`
     check(find('#map-apply').disabled && find('#map-status').dataset.status === 'invalid', 'Invalid tile');
     click('#map-close');
     click('#command-history-close');
+    click('[data-close-tools]');
     invalid = false;
-    click('.inspected [data-travel-bot]');
+    activate('quick:travel');
     await tick();
     const saved = [...document.querySelectorAll('#map-quick button')].find(b => b.textContent.includes('My bank'));
     check(saved?.offsetWidth, 'Rapid map reopen');
@@ -234,7 +237,7 @@ const checks = String.raw`
     click('#map-close');
     await tick();
     check(!find('dialog[open]'), 'Cancel travel');
-    click('.inspected [data-travel-bot]');
+    activate('quick:travel');
     await tick();
     [...document.querySelectorAll('#map-quick button')].find(b => b.textContent.includes('My bank')).click();
     await tick();

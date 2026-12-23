@@ -1,3 +1,4 @@
+import { getItemSheet } from './dashboard-roster-art';
 import { itemArt } from './dashboard-item-art';
 import { groupParticipants, transferDraft, transferSteps, transferView } from './dashboard-transfers';
 import { immediateCollectionOrder, itemOrders } from './dashboard-item-orders';
@@ -134,11 +135,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         if (sheet || loadingArt) return;
         loadingArt = true;
         try {
-            const response = await fetch('/bots/activity?view=item-art&v=' + itemArt.version, { signal: AbortSignal.timeout(10000) });
-            if (!response.ok) throw Error('Item sheet unavailable');
-            const art = await createImageBitmap(await response.blob());
-            if (art.width === itemArt.columns * 32 && art.height === Math.ceil(itemArt.count / itemArt.columns) * 32) sheet = art;
-            else art.close();
+            sheet = await getItemSheet();
         } catch {
             // Retry the sheet when the workspace opens again.
         } finally {

@@ -21,12 +21,12 @@ function fixture() {
         const list = scope === 'plans' ? catalog : {stackable:[]};
         const catalogVersion = scope + ':' + catalogRevision;
         const shared = scope === 'plans' ? {skills:[]} : {canUseItemCommands:true};
-        const batch = await readingBatch(query.getAll('bot'),JSON.parse(query.get('known') || '{}'),async name => readings.get(name));
+        const batch = await readingBatch(query.getAll('bot'),JSON.parse(query.get('known') || '{}'),async (name:string) => readings.get(name));
         return {...batch,catalogVersion,sharedVersion:scope,
             ...(query.get('catalog') !== catalogVersion && {catalog:list}),
             ...(query.get('shared') !== scope && {shared})};
     };
-    const cache = createPlanReadings(request,name => paints.push(name),() => hidden,() => clock);
+    const cache = createPlanReadings(request,(name:string) => paints.push(name),() => hidden,() => clock);
     return {cache,calls,paints,readings,request,advance:(ms:number) => clock+=ms,
         setHidden:(value:boolean) => hidden=value,setOffline:(value:boolean) => offline=value,
         updateCatalog:() => catalogRevision++};
@@ -40,7 +40,9 @@ test('one plan batch and one item batch warm the whole roster, even with overlap
     assert.deepEqual(f.calls[0]!.getAll('bot'),names);
     assert.equal(f.calls[1]!.get('scope'),'items');
     for (const name of names) assert.equal(f.cache.get(name).data.plan.revision,'one');
-    assert.equal(f.cache.peekItems(names).rows.length,4);
+    const items = f.cache.peekItems(names);
+    assert.ok(items);
+    assert.equal(items.rows.length,4);
     await f.cache.readItems(names);
     assert.equal(f.calls.length,2);
 });
@@ -88,6 +90,27 @@ test('batch isolates failed and missing bots from unchanged bots', async () => {
     const after = await readingBatch(names,before.versions,read);
     assert.deepEqual(Object.keys(after.rows),[]);
     assert.deepEqual(Object.keys(after.versions).sort(),['A Bohemian','A Vagrant']);
+});
+
+test('explicit refreshes during a pending read share one fresh result', async () => {
+    const f = fixture();
+    const name = names[0]!;
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const cache = createPlanReadings(async (path: string) => {
+        const reply = structuredClone(await f.request(path));
+        await gate;
+        return reply;
+    }, () => {});
+    const stale = cache.refresh(name);
+    await turn();
+    f.readings.get(name)!.data.plan = plan('fresh');
+    const first = cache.refresh(name);
+    const second = cache.refresh(name);
+    release();
+    await Promise.all([stale, first, second]);
+    assert.equal(cache.get(name).data.plan.revision, 'fresh');
+    assert.equal(f.calls.length, 2);
 });
 
 test('accepted saves and sign-out cannot be reversed by earlier reads', async () => {

@@ -161,6 +161,11 @@ export function createPlanReadings(request, changed, hidden = () => false, clock
     }
 
     return {get:name => plans.views.get(name), preload, refresh:async name => {
+            // A tab switch or editor refresh needs a read that started after the
+            // request. Wait out an older batch, then share the next one.
+            const {pending, epoch} = plans;
+            if (pending) await pending;
+            if (epoch !== plans.epoch) return;
             await batch('plans',[name],true);
             if (!plans.versions.has(name)) throw Error('Plan refresh unavailable.');
         }, saved,

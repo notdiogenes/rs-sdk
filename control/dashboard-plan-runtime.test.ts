@@ -243,7 +243,8 @@ test('an updated routine changes the finish conditions and repeat rule for every
         const reserve = (await run.manager.pause('Reserve'))!;
         run.manager.update('Reserve', [], reserve.revision, undefined, undefined, saved);
         run.manager.start('Independent', steps, saved.repeat);
-        const independent = await run.manager.pause('Independent');
+        await run.manager.pause('Independent');
+        const independent = run.manager.get('Independent');
         run.manager.start(bot, [], undefined, saved);
         await until(() => run.started.length === 1);
 

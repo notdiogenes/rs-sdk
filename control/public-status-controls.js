@@ -352,7 +352,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     const goalDetail = createGoalDetail({node,planButton,request,labelTime,mobile:deskMobile,openAudit,
         refresh(name) {
-            if (showRoster()) return scheduleRoster();
+            if (showRoster()) {
+                scheduleRoster();
+                if (!accountTools.open) return;
+            }
             if (!signedIn || detailView !== 'plan' || deskSelected !== name) return;
             const card = cards.find(c => c.dataset.name === name && c.classList.contains('inspected'));
             if (!card) return;
@@ -681,7 +684,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (!card || card.hidden) return;
         const row = !deskCards && [...deskRows.children].find(row => row.dataset.account === name);
         if (row || deskCards) showRowGoal(row || null, card, card.querySelector('[data-command-monitor]:not([hidden])'));
-        if (showRoster()) return scheduleRoster();
+        if (showRoster()) {
+            scheduleRoster();
+            if (!accountTools.open) return;
+        }
         if (detailView === 'plan' && card.classList.contains('inspected')) void inspectCard(card);
     }, () => document.hidden);
 
@@ -840,22 +846,22 @@ import { createLocationResolver } from '../sdk/location-resolver';
         syncSelection();
     }
 
-    // The roster and operational workspace use the same account selection and session.
-    let modern, workspace = false, refreshFrame;
+    let modern, refreshFrame;
+    const accountTools = document.querySelector('#account-tools');
     const backToRoster = document.createElement('button');
     backToRoster.textContent = 'Roster';
     backToRoster.type = 'button';
     backToRoster.hidden = true;
     document.querySelector('.toolbar').prepend(backToRoster);
     backToRoster.onclick = () => {
-        workspace = deskCards = false;
+        deskCards = false;
         deskStatus = 'all';
         search.value = '';
         if (view !== 'fleet-panel') document.querySelector('#fleet-tab').click();
         renderView();
         saveView();
     };
-    const showRoster = () => signedIn && !workspace && view === 'fleet-panel' && !deskCards && !!cards.length;
+    const showRoster = () => signedIn && view === 'fleet-panel' && !!cards.length;
     function scheduleRoster() {
         if (!showRoster() || refreshFrame) return;
         refreshFrame = requestAnimationFrame(() => {
@@ -878,6 +884,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const task = job?.querySelector('b')?.textContent || summary?.task || card.querySelector('.card-task').textContent;
             const detail = job?.querySelector('small')?.textContent;
             return {
+                searchText:descriptions.get(name)?.search,
                 name, state:({active:'Running',paused:'Paused',attention:'Attention',idle:'Idle',
                     busy:'Busy',offline:'Offline',control:controlMode==='agent'?'Agent':'Manual'})[state],
                 managed, browser:client?.textContent, browserDisabled:client?.disabled,
@@ -911,17 +918,40 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
         return {revision:JSON.stringify([name,plan.revision,plan.index]),groups:compactGoals(groups),run,message:plan.status==='complete'?'Plan completed':'Available for work'};
     }
-    function useWorkspace() {
-        workspace = true;
-        modern.show(false);
-        renderDesk();
+    // Keep the existing controls and delegated handlers. Only the inspected
+    // account is visible inside the dialog, and the roster stays mounted.
+    function openAccountTools(name, tab = 'plan') {
+        const card = cards.find(c => c.dataset.name === name);
+        if (!signedIn || !card || !showRoster()) return;
+        deskSelected = name;
+        deskStatus = 'all';
+        search.value = '';
+        detailView = tab;
+        accountTools.querySelector('h2').textContent = 'Account tools · ' + name;
+        accountTools.dataset.owner = name;
+        accountTools.append(fleetPanel);
+        card.querySelector('.card-controls').open = tab === 'plan';
+        if (!accountTools.open) accountTools.showModal();
+        renderView();
+        accountTools.scrollTop = 0;
+        saveView();
     }
+    accountTools.querySelector('[data-close-tools]').onclick = () => accountTools.close();
+    accountTools.addEventListener('close', () => {
+        if (accountTools.open) return;
+        deskDetail.append(fleetPanel);
+        delete accountTools.dataset.owner;
+        detailRead?.abort();
+        detailRead = undefined;
+        if (showRoster()) scheduleRoster();
+    });
     function mountRoster() {
         const click = id => () => document.getElementById(id).click();
         function quick(action,name) {
             const card = cards.find(card => card.dataset.name === name);
             if (!card) return;
             switch (action) {
+                case 'tools': return openAccountTools(name);
                 case 'travel': case 'map': return openTripOnMap(name);
                 case 'trade': return itemDesk.open(name,'trade',{fromCard:true});
                 case 'banking': return itemDesk.open(name,'banking',{selection:[name]});
@@ -934,7 +964,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
         return createRoster({
             checked:selectedPlans, syncSelection, quick, trayCount:()=>itemDesk.count(),
-            revision:controlsScript.dataset.revision,
+            revision:controlsScript.dataset.revision, auto:()=>auto.getAttribute('aria-pressed')==='true',
             team:action=>document.querySelector('[data-team="'+action+'"]')?.click(),
             rows:rosterRows,plan:rosterPlan,index:readMapIndex,time:labelTime,
             selected:()=>deskSelected,choose:name=>{
@@ -953,12 +983,12 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 openAudit(q);
             },
             actions:[
-                ['Account tools',useWorkspace],['Group plan',click('group-plan-open')],
+                ['Account tools',openAccountTools],['Group plan',click('group-plan-open')],
                 ['Fleet stock',click('stock-open')],['New bot',click('new-bot')],
                 ['Stats',click('stats-tab')],['Quests',click('quests-tab')],
                 ['Updates',click('updates-open')],['Monitor',click('monitor-open')],
                 ['Check banks',click('banks')],['Audit history',click('audit-open')],
-                ['Refresh',click('refresh')],['Sign out',click('dashboard-account')],
+                ['Refresh',click('refresh')],['Auto refresh',click('auto')],['Sign out',click('dashboard-account')],
             ],
         });
     }
@@ -988,7 +1018,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         desk.hidden = !fleet;
         desk.classList.toggle('split', grid);
         arrangeFleet(fleet, grid);
-        deskLayout.hidden = !fleet;
+        deskLayout.hidden = !fleet || signedIn;
         document.querySelector('#desk-list').hidden = !grid;
         deskLayout.setAttribute('aria-pressed', String(deskCards));
         deskLayout.textContent = deskCards ? 'List view' : 'Card view';
@@ -1047,7 +1077,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
         backToRoster.hidden = !signedIn || activeRoster;
         if (activeRoster && !modern) modern = mountRoster();
         modern?.show(activeRoster);
-        if (!activeRoster) void inspectCard(current || null);
+        if (accountTools.open && (!activeRoster || current?.dataset.name !== accountTools.dataset.owner)) accountTools.close();
+        if (!activeRoster || accountTools.open) void inspectCard(current || null);
         deskDetail.hidden = grid && !current;
         const account = current ? current.dataset.name : '';
         if (deskDetail.dataset.accountView !== account) {
@@ -1064,10 +1095,12 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     function installDesk(saved) {
         deskSelected = saved?.selectedBot;
-        deskCards = saved?.cards === true;
+        // Ignore the retired signed-in card layout in older session preferences.
+        deskCards = false;
         if ([...skillPreset.options].some(option => option.value === saved?.preset)) skillPreset.value = saved.preset;
         if (['name', 'location'].includes(saved?.order)) deskOrder.value = saved.order;
         deskLayout.onclick = () => {
+            if (signedIn) return;
             const restoreFocus = document.activeElement === deskLayout;
             deskCards = !deskCards;
             deskStatus = 'all';
@@ -1681,7 +1714,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             }
             const nextScript = next.querySelector('script[data-revision]');
             if (!nextScript) throw new Error('Fleet presentation is unavailable');
-            if (document.querySelector('dialog[open]:not(#updates-dialog)') || (updatesDialog.open && !afterChange)) return;
+            if (document.querySelector('dialog[open]:not(#updates-dialog):not(#account-tools)') || (updatesDialog.open && !afterChange)) return;
             if (nextScript.dataset.revision !== controlsScript.dataset.revision) {
                 window.location.reload();
                 return;
@@ -1738,10 +1771,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     function setSignedIn(value) {
         signedIn = value;
-        if (!value) { goalDetail.reset(); modern?.dispose(); modern = undefined; workspace = false; }
+        if (!value) { accountTools.close(); goalDetail.reset(); modern?.dispose(); modern = undefined; }
         account.textContent = value ? 'Sign out' : 'Sign in';
         if (value) {
-            renderView();
             const names = cards.map(card => card.dataset.name);
             // Prioritize the selected plan over optional map art and update
             // discovery. Stats and commands still load independently.
@@ -1750,6 +1782,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 void loadPlaces();
                 void loadActivityUpdates();
             });
+            deskCards = false;
+            // Establish roster membership before the first item read starts.
+            renderView();
             itemDesk.draftBadge();
             fleetDataReady = loadFleetData();
             refreshCommands();
@@ -5305,7 +5340,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 deskStatus = 'all';
                 search.value = '';
                 selectTab(tabs[0]);
-                chooseBot(name);
+                openAccountTools(name, tab);
                 return;
             }
             selectTab(tabs[0]);

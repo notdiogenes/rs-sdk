@@ -532,6 +532,11 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
   <p id="banks-status" role="status"></p>
   <div id="banks-panel"></div>
 </div></dialog>
+<dialog id="account-tools" class="split" aria-labelledby="account-tools-title">
+  <div class="account-tools-bar"><h2 id="account-tools-title">Account tools</h2>
+    <button type="button" data-close-tools autofocus>Close</button>
+  </div>
+</dialog>
 <dialog id="action-editor" aria-labelledby="command-title">
   <div class="workspace-header">
     <div><p id="workspace-account"></p><h2 id="command-title">Activity</h2></div>

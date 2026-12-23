@@ -3,6 +3,20 @@ import { itemArt } from './dashboard-item-art';
 
 // Binary fonts and decoded bitmap tiles keep the desk's strict image policy intact.
 const bytes = data => Uint8Array.from(atob(data), c => c.charCodeAt(0));
+// The roster and command tray share one decoded sheet. Allow a later retry after a failed load.
+let itemSheet;
+async function loadItemSheet() {
+    const response = await fetch('/bots/activity?view=item-art&v=' + itemArt.version, { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw Error('Item graphics unavailable');
+    const image = await createImageBitmap(await response.blob());
+    if (image.width === itemArt.columns * 32 && image.height === Math.ceil(itemArt.count / itemArt.columns) * 32) return image;
+    image.close();
+    throw Error('Unexpected item graphics dimensions');
+}
+export function getItemSheet() {
+    return itemSheet ??= loadItemSheet().catch(error => { itemSheet = undefined; throw error; });
+}
+
 export function installArt(root) {
     const sheets = new Map();
     for (const weight of ['400', '700']) {
@@ -11,9 +25,7 @@ export function installArt(root) {
     }
     async function sheet(key) {
         if (key !== 'thing') return createImageBitmap(new Blob([bytes(assets[key])], {type:'image/png'}));
-        const response = await fetch('/bots/activity?view=item-art&v=' + itemArt.version);
-        if (!response.ok) throw Error('Item graphics unavailable');
-        return createImageBitmap(await response.blob());
+        return getItemSheet();
     }
     async function paint(el) {
         const key = el.matches('.sprite') ? el.classList[1] : el.matches('.digit') ? 'digit' : el.matches('.rpg') ? 'rpg' : 'vault';

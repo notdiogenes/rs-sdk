@@ -15,7 +15,7 @@ nav button[aria-pressed=true]:after{position:absolute;content:'';bottom:-1px;lef
 #actions{gap:16px}.about,.layout,.pause,.square{padding:8px 11px;font-size:12px;color:#d4dfdc}.about{color:var(--muted)}.layout,.pause,.square,.controls button{border:1px solid #3b4544;background:#212929}.layout:hover,.square:hover,.pause:hover{background:#2b3635}
 #shell{display:grid;grid-template-columns:minmax(0,1fr) 20px clamp(365px,calc(var(--width,33.33%) - 7px),45%);--inset:22px;padding:var(--inset) 0;align-items:start}
 #fleet,#inspector{background:var(--card);border:1px solid var(--line);border-radius:var(--r);min-width:0;overflow:hidden;box-shadow:0 6px 22px #050b0a20;container-type:inline-size}
-#fleet{container-name:roster}#divider{align-self:stretch;cursor:col-resize;display:flex;justify-content:center;touch-action:none;position:relative}
+#fleet{container-name:roster;overflow:clip}#divider{align-self:stretch;cursor:col-resize;display:flex;justify-content:center;touch-action:none;position:relative}
 #divider:before{content:'';position:sticky;top:45vh;height:42px;width:4px;border-radius:5px;background:#374140}
 #divider:hover:before,.drag #divider:before{background:var(--gold)}
 .drag{user-select:none;cursor:col-resize}.toolrow{justify-content:space-between;gap:16px;padding:18px 20px}
@@ -305,6 +305,11 @@ canvas.raster{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 #app .proof{justify-content:flex-end}
 #app .steptext,#app .gsub{overflow-wrap:anywhere}
 #app .proof small{white-space:normal}
+#other-status{font:inherit;color:var(--muted);background:var(--dark);border:0;border-radius:5px;width:67px;padding:6px 4px;font-size:12px}
+#other-status:has(option:not(:first-child):checked){width:110px;color:var(--gold)}
+.identity .account-tools{padding:8px}
+@container inspect (max-width:390px){.identity .portrait{display:none}.identity>div{min-width:0;overflow-wrap:anywhere}}
+@container roster (max-width:440px){.toolrow .filters{max-width:100%;flex-wrap:wrap}.toolrow .filters button{padding-inline:5px}}
 #nav{gap:2px}#nav button{padding-inline:9px;gap:5px}
 #actions{gap:6px}.traylink,.quick button{border:1px solid #3b4846;background:#202928;font-size:12px;padding:8px 9px}
 .traylink{color:var(--gold);white-space:nowrap}
