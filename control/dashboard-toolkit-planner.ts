@@ -33,8 +33,29 @@ function readState(path?: string): Saved | undefined {
     }
 }
 
+type PlannerTransport = {
+    clear(endpoint: string): void;
+    listen(endpoint: string, handle: (request: Request) => Promise<Response>): void;
+    request(endpoint: string, path: string, init: RequestInit): Promise<Response>;
+};
+const unixTransport: PlannerTransport = {
+    clear: clearSocket,
+    listen(endpoint, handle) {
+        Bun.serve({ unix: endpoint, maxRequestBodySize: 65_536,
+            fetch(request, server) {
+                server.timeout(request, 0);
+                return handle(request);
+            },
+        });
+    },
+    request(endpoint, path, init) {
+        return fetch('http://toolkit-planner' + path, { ...init, unix: endpoint });
+    },
+};
+
 export function dashboardToolkitPlanner(socket: string, revisions: ReturnType<typeof dashboardRevisions>,
-    native?: { repo: string; ready(): Promise<void>; current(): NativePlanner | undefined }, statePath?: string) {
+    native?: { repo: string; ready(): Promise<void>; current(): NativePlanner | undefined }, statePath?: string,
+    transport: PlannerTransport = unixTransport) {
     let processReading: MonitorProcess | null = null;
     let start: Promise<void> | undefined;
     const events: Array<{ at: number; bot: string; label: string; kind: 'planner-start' }> = [];
@@ -70,7 +91,7 @@ export function dashboardToolkitPlanner(socket: string, revisions: ReturnType<ty
             }
         }
         signal.throwIfAborted();
-        clearSocket(backend);
+        transport.clear(backend);
         const ready = Promise.withResolvers<boolean>();
         let pending: { token: string; finish(ok: boolean): void } | undefined;
         const child = Bun.spawn([process.execPath, '--no-env-file', pin.path, backend], {
@@ -95,7 +116,7 @@ export function dashboardToolkitPlanner(socket: string, revisions: ReturnType<ty
         async function close() {
             if (running) child.kill('SIGKILL');
             await exited;
-            clearSocket(backend);
+            transport.clear(backend);
         }
         const cancel = () => ready.resolve(false);
         signal.addEventListener('abort', cancel, { once: true });
@@ -112,8 +133,8 @@ export function dashboardToolkitPlanner(socket: string, revisions: ReturnType<ty
                 const path = new URL(request.url).pathname;
                 if (path !== '/route' && path !== '/validate-transport' && path !== '/health')
                     return new Response(null, { status: 404 });
-                return fetch('http://toolkit-planner' + path, {
-                    unix: backend, method: request.method, keepalive: false,
+                return transport.request(backend, path, {
+                    method: request.method, keepalive: false,
                     headers: { 'Content-Type': 'application/json' },
                     body: request.method === 'POST' ? await request.text() : undefined,
                     signal: AbortSignal.any([request.signal, AbortSignal.timeout(60_000)]),
@@ -146,13 +167,8 @@ export function dashboardToolkitPlanner(socket: string, revisions: ReturnType<ty
         return rollout.check().catch(error => console.error('[fleet-toolkit-planner] Release check failed', error));
     }
     async function prepare() {
-        clearSocket(socket);
-        Bun.serve({ unix: socket, maxRequestBodySize: 65_536,
-            fetch(request, server) {
-                server.timeout(request, 0);
-                return rollout.request(request).catch(() => new Response(null, { status: 503 }));
-            },
-        });
+        transport.clear(socket);
+        transport.listen(socket, request => rollout.request(request).catch(() => new Response(null, { status: 503 })));
         await native?.ready().catch(() => {});
         await check();
         setInterval(check, 5000).unref();

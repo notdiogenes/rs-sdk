@@ -2,12 +2,13 @@ import { expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statfsSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { statfs } from 'node:fs/promises';
 import type { BotWorldState } from '../sdk/types';
 import { parseSteps } from './dashboard-plan';
 import { createPlanManager, type PlanBackend } from './dashboard-plan-runner';
 import { dashboardRevisions } from './dashboard-revisions';
 
-function fixture(mounts?: { runtime: string; cache: string }) {
+function fixture(mounts?: { runtime: string; cache: string }, readSpace?: Parameters<typeof dashboardRevisions>[3]) {
     const root = mkdtempSync(join(process.cwd(), '.fleet-revision-test-'));
     const source = join(root, 'control');
     const runtime = mounts?.runtime ?? join(root, 'runtime');
@@ -28,7 +29,7 @@ function fixture(mounts?: { runtime: string; cache: string }) {
 
     mkdirSync(source);
     mkdirSync(runtime, { recursive: true });
-    const revisions = dashboardRevisions(source, runtime, cache);
+    const revisions = dashboardRevisions(source, runtime, cache, readSpace);
     function commit(label: string) {
         git('add', 'control', 'sdk', 'server', 'wiki');
         git('commit', '-qm', label);
@@ -38,8 +39,8 @@ function fixture(mounts?: { runtime: string; cache: string }) {
     return { root, runtime, cache, put, git, commit, revisions, close: () => rmSync(root, { recursive: true, force: true }) };
 }
 
-function snapshotFixture(mounts?: { runtime: string; cache: string }) {
-    const repo = fixture(mounts);
+function snapshotFixture(mounts?: { runtime: string; cache: string }, readSpace?: Parameters<typeof dashboardRevisions>[3]) {
+    const repo = fixture(mounts, readSpace);
     repo.git('init', '-q');
     repo.put('control/tasks/work.ts', `
         import { readFileSync } from 'node:fs';
@@ -129,8 +130,19 @@ test('starts a fifth revision with four running tasks on a separate cache when /
     }
 });
 
-test.skipIf(!constrainedMounts)('reclaims only unused snapshots and permits a retry after the snapshot cache fills', async () => {
-    const repo = snapshotFixture({ runtime: join(constrainedMounts!, 'run'), cache: join(constrainedMounts!, 'limited-cache') });
+async function verifyReclaimAndRetry(realMount: boolean) {
+    // Exercise the same production capacity, reclamation and retry path on an ordinary
+    // filesystem. Only the available block count is simulated. All archives,
+    // pins, orphan directories and launched tasks are real.
+    const repo = snapshotFixture(realMount ? { runtime: join(constrainedMounts!, 'run'), cache: join(constrainedMounts!, 'limited-cache') } : undefined,
+        realMount ? undefined : async path => {
+            const space = await statfs(path);
+            const filler = join(path, 'unrelated-filler');
+            if (!existsSync(filler)) return space;
+            const orphan = join(path, `.fleet-tasks-${'a'.repeat(40)}-orphan`);
+            const bytes = 64 * 1024 + (existsSync(orphan) ? 0 : 128 * 1024);
+            return { bsize: space.bsize, bavail: Math.floor(bytes / space.bsize) };
+        });
     const pins: Awaited<ReturnType<typeof repo.revisions.pinTask>>[] = [];
     const oldSnapshot = join(repo.cache, `.fleet-tasks-${'a'.repeat(40)}-orphan`);
     const filler = join(repo.cache, 'unrelated-filler');
@@ -160,10 +172,13 @@ test.skipIf(!constrainedMounts)('reclaims only unused snapshots and permits a re
     };
     const plans = createPlanManager(repo.root, async () => backend);
     try {
-        for (const revision of repo.commits.slice(0, 4)) pins.push(await repo.revisions.pinTask(revision, 'work.ts'));
+        for (const revision of repo.commits.slice(0, 4)) {
+            try { pins.push(await repo.revisions.pinTask(revision, 'work.ts')); }
+            catch (error) { throw Error('Could not pin initial fixture ' + revision, { cause: error }); }
+        }
         mkdirSync(oldSnapshot);
         writeFileSync(join(oldSnapshot, 'asset'), Buffer.alloc(128 * 1024));
-        writeFileSync(filler, Buffer.alloc(availableBytes(repo.cache) - 64 * 1024));
+        writeFileSync(filler, Buffer.alloc(realMount ? availableBytes(repo.cache) - 64 * 1024 : 4096));
         const [first, second] = await Promise.allSettled([
             repo.revisions.pinTask(repo.commits[4]!, 'work.ts'),
             repo.revisions.pinTask(repo.commits[4]!, 'work.ts'),
@@ -171,7 +186,8 @@ test.skipIf(!constrainedMounts)('reclaims only unused snapshots and permits a re
         expect(first.status).toBe('rejected');
         expect(second).toEqual(first);
         if (first.status !== 'rejected') throw new Error('The full cache accepted the snapshot.');
-        expect(first.reason.message).toContain(`on mount ${repo.cache} (${repo.cache})`);
+        expect(first.reason.message).toContain(`(${repo.cache}) has `);
+        if (realMount) expect(first.reason.message).toContain(`on mount ${repo.cache} (${repo.cache})`);
         expect(first.reason.message).toMatch(/has [\d,]+ bytes available\. [\d,]+ bytes are required/);
         expect(existsSync(filler)).toBe(true);
         expect(existsSync(oldSnapshot)).toBe(false);
@@ -195,7 +211,10 @@ test.skipIf(!constrainedMounts)('reclaims only unused snapshots and permits a re
         await Promise.all(pins.map(pin => pin.release()));
         repo.close();
     }
-}, 15_000);
+}
+test('reclaims only unused snapshots and permits a retry after a reported snapshot cache shortage', () => verifyReclaimAndRetry(false), 15_000);
+test.skipIf(!constrainedMounts)('reclaims only unused snapshots and permits a retry on a physically full mounted cache',
+    () => verifyReclaimAndRetry(true), 15_000);
 
 test('reloads a committed module as a unit, retaining the last compatible policy', async () => {
     const repo = fixture();
@@ -329,7 +348,7 @@ test('uses the supplied legacy policy and script paths outside a Git checkout', 
     }
 });
 
-test('hot-loads committed transports over the existing planner socket and retains the last valid catalog', async () => {
+async function verifyHotLoadTransport(transport: 'tcp' | 'unix') {
     const repo = fixture();
     const transportPath = 'sdk/navgrid/transports.json';
     const socket = join(repo.root, 'toolkit.sock');
@@ -393,17 +412,30 @@ test('hot-loads committed transports over the existing planner socket and retain
             '    record("install", catalog);',
             '    process.send({ type: "transports-installed", token, ok: true, changed: true });',
             '});',
-            'Bun.serve({ unix: process.argv[2], async fetch(request) {',
+            'const server = Bun.serve({ ' + (transport === 'tcp' ? 'port: 0, hostname: "127.0.0.1",' : 'unix: process.argv[2],') + ' async fetch(request) {',
             '    const { id, to } = await request.json();',
             '    return Response.json({ id, plan: [{ waypoints: [to] }] });',
             '} });',
+            ...(transport === 'tcp' ? [
+                'import { writeFileSync } from "node:fs";',
+                'writeFileSync(process.argv[2], String(server.port));',
+            ] : []),
             'process.send({ type: "ready", hotTransportCatalog: true });',
         ].join('\n'));
         const original = repo.commit('Original solver and records');
         repo.put('driver.ts', [
             'import { dashboardToolkitPlanner } from ' + JSON.stringify(plannerModule) + ';',
             'import { dashboardRevisions } from ' + JSON.stringify(revisionModule) + ';',
-            'const planner = dashboardToolkitPlanner(' + JSON.stringify(socket) + ', dashboardRevisions("control", "runtime"));',
+            ...(transport === 'tcp' ? [
+                'import { rmSync, readFileSync, writeFileSync } from "node:fs";',
+                'const transport = {',
+                '    clear(endpoint) { rmSync(endpoint, { force: true }); },',
+                '    listen(endpoint, handle) { const server = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: handle }); writeFileSync(endpoint, String(server.port)); },',
+                '    request(endpoint, path, init) { return fetch("http://127.0.0.1:" + readFileSync(endpoint, "utf8") + path, init); },',
+                '};',
+            ] : []),
+            'const planner = dashboardToolkitPlanner(' + JSON.stringify(socket) + ', dashboardRevisions("control", "runtime")' +
+                (transport === 'tcp' ? ', undefined, undefined, transport' : '') + ');',
             'process.on("disconnect", () => process.exit(0));',
             'process.on("message", async ({ id, revision }) => {',
             '    try { process.send({ id, socket: await planner.socketFor(revision) }); }',
@@ -470,4 +502,6 @@ test('hot-loads committed transports over the existing planner socket and retain
         }
         repo.close();
     }
-}, 30_000);
+}
+test('hot-loads committed transports through a local TCP planner and retains the last valid catalog', () => verifyHotLoadTransport('tcp'), 30_000);
+test('hot-loads committed transports over the existing planner socket and retains the last valid catalog', () => verifyHotLoadTransport('unix'), 30_000);

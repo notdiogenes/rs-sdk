@@ -1,5 +1,5 @@
 // Run from the repository root on Linux after building local game content.
-import { existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, appendFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { randomBytes } from 'node:crypto';
@@ -11,6 +11,14 @@ import { createDashboardMonitor } from '../dashboard-monitor';
 const root = resolve(import.meta.dir, '../..');
 const ticks = Number(process.argv[2] ?? 100);
 if (!Number.isSafeInteger(ticks) || ticks < 40 || ticks > 600) throw Error('Expected 40–600 ticks');
+const durationSeconds = Number(process.env.RS_BENCH_SECONDS || 0);
+if (!Number.isSafeInteger(durationSeconds) || durationSeconds < 0 || durationSeconds > 3600) throw Error('Expected 0–3600 benchmark seconds');
+const warmupSeconds = durationSeconds ? Number(process.env.RS_BENCH_WARMUP_SECONDS ?? '60') : 0;
+if (!Number.isSafeInteger(warmupSeconds) || warmupSeconds < 0 || warmupSeconds > 300) throw Error('Expected 0–300 warmup seconds');
+const tickrate = Number(process.env.RS_BENCH_TICKRATE || 120);
+if (!Number.isSafeInteger(tickrate) || tickrate < 120 || tickrate > 1000) throw Error('Expected 120–1000ms game ticks');
+const rawSamplesPath = process.env.RS_BENCH_SAMPLES;
+if (rawSamplesPath) writeFileSync(rawSamplesPath, '', { flag: 'wx' });
 const tmp = mkdtempSync(join(tmpdir(), 'fleet-active-'));
 const profile = 'bench' + randomBytes(8).toString('hex');
 const saves = join(root, 'server/engine/data/players', profile);
@@ -52,19 +60,64 @@ const accounts = roles.map((role, i) => ({
 type Frame = { tick: number; items: string; x: number; z: number; bank: boolean; xp: number };
 let measuring = false;
 const monitor = createDashboardMonitor(() => pool.monitoredProcesses());
+// Sample identical Linux counters on both revisions, without depending on the changed monitor's
+// host-wide accounting or graph downsampling. Count each PID exactly once.
+const clockTicks = Number(Bun.spawnSync(['getconf', 'CLK_TCK']).stdout.toString());
+const pageBytes = Number(Bun.spawnSync(['getconf', 'PAGESIZE']).stdout.toString());
+if (!(clockTicks > 0 && pageBytes > 0)) throw Error('Missing procfs units');
+type Counters = { pid: number; birth: number; cpu: number; rssMiB: number };
+type RawSample = { at: number; elapsedMs: number; rows: Record<string, { cpu: number; rssMiB: number }>; ticks: number[] };
+const samples: RawSample[] = [];
+let previous: { at: number; rows: Record<string, Counters> } | undefined;
+let expectedSamples = 0;
+function counters(pid: number): Counters {
+    const line = readFileSync('/proc/' + pid + '/stat', 'utf8');
+    const fields = line.slice(line.lastIndexOf(')') + 1).trim().split(/\s+/);
+    if (fields[0] === 'Z' || fields[0] === 'X') throw Error('Exited benchmark PID ' + pid);
+    return { pid, birth: Number(fields[19]), cpu: Number(fields[11]) + Number(fields[12]),
+        rssMiB: Number(fields[21]) * pageBytes / 1048576 };
+}
+function takeSample() {
+    const at = performance.now();
+    const rows: Record<string, Counters> = {};
+    for (const p of pool.monitoredProcesses()) {
+        rows[p.kind === 'task' ? 'sdk' : 'adapter'] = counters(p.pid);
+        if (p.nativeWorker) rows.rust = counters(p.nativeWorker.pid);
+    }
+    if (Object.keys(rows).length !== 3 || new Set(Object.values(rows).map(r => r.pid)).size !== 3)
+        throw Error('Missing or duplicate fleet process');
+    if (previous) {
+        expectedSamples++;
+        const elapsedMs = at - previous.at;
+        const measured = Object.fromEntries(Object.entries(rows).map(([name, r]) => {
+            const old = previous!.rows[name]!;
+            if (r.pid !== old.pid || r.birth !== old.birth || r.cpu < old.cpu)
+                throw Error('Benchmark process identity changed: ' + name);
+            return [name, { cpu: (r.cpu - old.cpu) * 100000 / clockTicks / elapsedMs, rssMiB: r.rssMiB }];
+        }));
+        const sample = { at: Date.now(), elapsedMs, rows: measured, ticks: accounts.map(a => a.tick) };
+        samples.push(sample);
+        if (rawSamplesPath) appendFileSync(rawSamplesPath, JSON.stringify(sample) + '\n');
+    }
+    previous = { at, rows };
+}
+async function drain(stream: ReadableStream<Uint8Array>) {
+    const reader = stream.getReader();
+    try { while (!(await reader.read()).done) {} } finally { reader.releaseLock(); }
+}
 async function until(check: () => boolean | Promise<boolean>, label: string, ms = 60000) {
-    const end = Date.now() + ms;
+    const end = performance.now() + ms;
     while (!(await check())) {
         if (hosts.some((s) => s.exitCode !== null) || members.some((s) => s.exitCode !== null))
             throw Error('Child exited during ' + label);
-        if (Date.now() > end) throw Error('Timeout during ' + label);
+        if (performance.now() > end) throw Error('Timeout during ' + label);
         await Bun.sleep(50);
     }
 }
 async function start(file: string, cwd: string, env: Record<string, string>, url: string) {
     const child = Bun.spawn([process.execPath, '--no-env-file', file], {
         cwd,
-        stdout: 'ignore',
+        stdout: process.env.RS_BENCH_ENGINE_LOG === '1' ? 'inherit' : 'ignore',
         stderr: 'inherit',
         env: { ...process.env, ...env, LOGIN_SERVER: 'false', GATEWAY_PUBLIC_PORT: '0' },
     });
@@ -100,8 +153,10 @@ try {
             join(saves, a.bot + '.sav'),
             createSaveData({
                 position: { x: x!, z: z! },
-                skills: { Fishing: 99, Cooking: 99, Thieving: 99, Hitpoints: 99 },
-                inventory: Array.from({ length: a.role === 'cook' ? 26 : 1 }, () => ({ id, count: 1 })),
+                skills: { Attack: 99, Strength: 99, Defence: 99, Fishing: 99, Cooking: 99, Thieving: 99, Hitpoints: 99 },
+                inventory: Array.from({ length: a.role === 'cook' || (durationSeconds && a.role === 'hero') ? 26 : 1 }, () => ({ id, count: 1 })),
+                ...(durationSeconds && a.role === 'cook' && { bank: [{ id: 383, count: 10000 }] }),
+                ...(durationSeconds && a.role === 'hero' && { bank: [{ id: 385, count: 10000 }] }),
             }),
             { flag: 'wx' },
         );
@@ -111,7 +166,7 @@ try {
         join(root, 'server/engine'),
         {
             NODE_PROFILE: profile,
-            NODE_TICKRATE: '120',
+            NODE_TICKRATE: String(tickrate),
             NODE_PORT: '43594',
             WEB_PORT: '8888',
             NODE_MEMBERS: 'true',
@@ -139,6 +194,8 @@ try {
             GATEWAY_DIRECT: 'false',
             SHOW_CHAT: 'false',
             RS_BENCH_ROLE: a.role,
+            RS_BENCH_DURATION: String(durationSeconds),
+            RS_ACTIVITY_AUDIT: '1',
         };
         writeFileSync(
             envFile,
@@ -188,7 +245,7 @@ try {
         });
         members.push(task);
         tasks.push(task);
-        void new Response(task.stdout).arrayBuffer();
+        void drain(task.stdout);
         void new Response(task.stderr).text().then((t) => {
             if (task.exitCode && task.exitCode !== 137) console.error(t.replaceAll(a.password, '***').slice(-700));
         });
@@ -196,14 +253,33 @@ try {
     await until(() => accounts.every((a) => a.ready && a.tick > 0), 'SDK readiness');
     monitor.start();
     await until(() => monitor.read(2).history.length >= 2, 'monitor baseline');
+    for (const task of tasks) task.send('begin');
+    if (warmupSeconds) {
+        const warm = performance.now();
+        console.error('Warming up active fleet for ' + warmupSeconds + ' seconds');
+        await until(() => performance.now() - warm >= warmupSeconds * 1000, 'active fleet warmup', warmupSeconds * 1000 + 20000);
+    }
     for (const a of accounts) a.start = a.tick;
     measuring = true;
-    const begin = Date.now();
-    for (const task of tasks) task.send('begin');
-    await until(() => accounts.every((a) => a.tick - a.start >= ticks), 'active game ticks', ticks * 500 + 20000);
+    const began = performance.now();
+    takeSample();
+    console.error('Measuring active fleet for ' + (durationSeconds || ticks) + (durationSeconds ? ' seconds' : ' ticks'));
+    let lastSample = began, lastReport = began;
+    await until(() => {
+        const at = performance.now();
+        if (at - lastSample >= 1000) { takeSample(); lastSample = at; }
+        if (at - lastReport >= 60000) {
+            console.error(JSON.stringify({ stage: 'measuring', seconds: Math.round((at - began) / 1000),
+                ticks: accounts.map(a => a.tick - a.start), attempts: accounts.map(a => a.calls.length),
+                xp: accounts.map(a => a.earned), samples: samples.length }));
+            lastReport = at;
+        }
+        return durationSeconds ? at - began >= durationSeconds * 1000
+            : accounts.every((a) => a.tick - a.start >= ticks);
+    }, 'active game measurement', durationSeconds ? durationSeconds * 1000 + 20000 : ticks * (tickrate + 100) + 20000);
+    takeSample();
     measuring = false;
     const snapshot = monitor.read(3600);
-    if (snapshot.downsampled) throw Error('Use fewer ticks to keep all samples');
     const streams = snapshot.processes.flatMap((p) =>
         (p.workers ?? []).map((w) => ({
             role: accounts.find((a) => a.bot === w.bot)?.role,
@@ -220,27 +296,16 @@ try {
     ) {
         throw Error('Missing stream or heap telemetry ' + JSON.stringify(streams));
     }
-    const history = snapshot.history.filter((s) => s.at >= begin);
+    if (!samples.length || samples.length !== expectedSamples || samples.some(s => s.elapsedMs > 5000)) throw Error('Incomplete or delayed counter samples');
     const buckets: Record<string, unknown> = {};
     for (const name of ['adapter', 'rust', 'sdk', 'total']) {
-        const sets = history.map((s) =>
-            s.processes.filter(
-                (p) =>
-                    name === 'total' ||
-                    (p.kind === 'task' ? 'sdk' : p.implementation === 'native' ? 'rust' : 'adapter') === name,
-            ),
-        );
-        if (
-            sets.some(
-                (ps) =>
-                    ps.length !== (name === 'total' ? 3 : 1) ||
-                    ps.some((p) => p.cpuPercent == null || p.rssBytes == null),
-            )
-        )
-            throw Error('Incomplete process sample: ' + name);
+        const sets = samples.map(s => name === 'total' ? Object.values(s.rows) : [s.rows[name]!]);
+        const cpu = sets.map(ps => ps.reduce((sum, p) => sum + p.cpu, 0));
+        const rss = sets.map(ps => ps.reduce((sum, p) => sum + p.rssMiB, 0));
+        const duration = samples.reduce((n, s) => n + s.elapsedMs, 0);
         buckets[name] = {
-            cpu: stats(sets.map((ps) => ps.reduce((sum, p) => sum + p.cpuPercent!, 0))),
-            rssMiB: stats(sets.map((ps) => ps.reduce((sum, p) => sum + p.rssBytes! / 1048576, 0))),
+            cpu: { ...stats([...cpu]), timeWeightedMean: Math.round(cpu.reduce((n,v,i) => n + v * samples[i]!.elapsedMs, 0) / duration * 100) / 100 },
+            rssMiB: stats(rss),
         };
     }
     const results = accounts.map((a) => ({
@@ -255,7 +320,12 @@ try {
     }));
     console.log(
         JSON.stringify({
-            durationMs: Date.now() - begin,
+            durationMs: Math.round(performance.now() - began),
+            sampleCount: samples.length,
+            maxSampleGapMs: Math.round(Math.max(...samples.map(s => s.elapsedMs))),
+            warmupSeconds,
+            tickrate,
+            requestedSeconds: durationSeconds,
             resources: buckets,
             streams,
             actionsMs: stats(accounts.flatMap((a) => a.calls.map((c) => c.ms))),
@@ -263,7 +333,7 @@ try {
         }),
     );
     if (
-        results.some((r) => !r.attempts) ||
+        results.some((r) => !r.attempts || (durationSeconds && r.ticks < durationSeconds * 1000 / tickrate * 0.85)) ||
         !accounts[0]!.steps ||
         !accounts[1]!.bank ||
         !accounts[1]!.changes ||

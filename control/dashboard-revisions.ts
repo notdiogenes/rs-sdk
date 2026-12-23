@@ -22,7 +22,9 @@ export function taskSnapshotCache(stateDirectory: string) {
     return join(stateDirectory, 'task-snapshots');
 }
 
-export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: string, snapshotCache = runtimeDirectory) {
+type SnapshotSpace = (path: string) => Promise<{ bavail: number; bsize: number }>;
+export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: string, snapshotCache = runtimeDirectory,
+    readSpace: SnapshotSpace = statfs) {
     const source = resolve(sourceDirectory);
     const root = dirname(source);
     const gitDirectory = join(root, '.git');
@@ -190,7 +192,7 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
     }
 
     async function snapshotShortage(path: string, required: number) {
-        const { bavail, bsize } = await statfs(path);
+        const { bavail, bsize } = await readSpace(path);
         const findmnt = Bun.which('findmnt');
         const mount = findmnt && Bun.spawnSync([findmnt, '--noheadings', '--output', 'TARGET', '--target', path], { stderr: 'ignore' });
         const mountPath = mount && mount.success ? mount.stdout.toString().trim() : path;
@@ -204,9 +206,9 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
         } catch (error) {
             if ((error as NodeJS.ErrnoException).code !== 'ENOSPC') throw error;
             const parent = dirname(snapshotCache);
-            throw await snapshotShortage(parent, await snapshotBytes(revision, (await statfs(parent)).bsize));
+            throw await snapshotShortage(parent, await snapshotBytes(revision, (await readSpace(parent)).bsize));
         }
-        const space = await statfs(snapshotCache);
+        const space = await readSpace(snapshotCache);
         const required = await snapshotBytes(revision, space.bsize);
         if (space.bavail * space.bsize >= required) return required;
 
@@ -217,7 +219,7 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
             const path = join(snapshotCache, entry.name);
             if (!activeDirectories.has(path)) await rm(path, { recursive: true, force: true });
         }
-        const afterCleanup = await statfs(snapshotCache);
+        const afterCleanup = await readSpace(snapshotCache);
         if (afterCleanup.bavail * afterCleanup.bsize < required) throw await snapshotShortage(snapshotCache, required);
         return required;
     }
@@ -229,23 +231,19 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
             directory = await mkdtemp(join(snapshotCache, `.fleet-tasks-${revision}-`));
             // Include script imports and runtime assets such as gear wiki pages and the
             // local pathfinder and its location metadata. Exclude profiles, credentials, and Git metadata.
-            const archive = Bun.spawn(['git', 'archive', '--format=tar', revision, '--',
+            // Keep the archive in a kernel pipe. Forwarding Git's stdout through a
+            // Bun ReadableStream can surface an unhandled EPIPE if the extractor
+            // closes stdin. pipefail preserves errors from either process.
+            const extraction = Bun.spawn(['bash', '-o', 'pipefail', '-c',
+                'destination=$1; shift; git archive --format=tar "$@" | tar -xf - -C "$destination"',
+                'fleet-snapshot-extraction', directory, revision, '--',
                 ...snapshotPaths, `:(glob)${locationScripts}/**/*.loc`, `:(exclude)${enrollment}`], {
-                cwd: root, stdout: 'pipe', stderr: 'pipe',
+                cwd: root, stdout: 'ignore', stderr: 'pipe', env: { ...process.env, LC_ALL: 'C' },
             });
-            try {
-                const tar = Bun.spawn(['tar', '-xf', '-', '-C', directory], {
-                    stdin: archive.stdout, stdout: 'ignore', stderr: 'pipe', env: { ...process.env, LC_ALL: 'C' },
-                });
-                const [archiveCode, tarCode, archiveError, tarError] = await Promise.all([
-                    archive.exited, tar.exited, new Response(archive.stderr).text(), new Response(tar.stderr).text(),
-                ]);
-                if (archiveCode !== 0 || tarCode !== 0) {
-                    if (tarError.includes('No space left on device')) throw await snapshotShortage(snapshotCache, required);
-                    throw new Error(`Could not extract Fleet Desk tasks at ${revision}: ${(archiveError || tarError).trim()}`);
-                }
-            } finally {
-                if (archive.exitCode === null) archive.kill();
+            const [exitCode, errorText] = await Promise.all([extraction.exited, new Response(extraction.stderr).text()]);
+            if (exitCode !== 0) {
+                if (errorText.includes('No space left on device')) throw await snapshotShortage(snapshotCache, required);
+                throw new Error(`Could not extract Fleet Desk tasks at ${revision}: ${errorText.trim()}`);
             }
             await symlink(join(root, 'node_modules'), join(directory, 'node_modules'), 'dir');
             activeDirectories.add(directory);

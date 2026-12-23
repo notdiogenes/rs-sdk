@@ -193,40 +193,46 @@ test('withholds the fleet snapshot and roster until a dashboard session is authe
     }
 });
 
-test('restarts the Fleet Desk web listener while the Unix supervisor keeps recording the same run', async () => {
+async function verifyListenerRestart(transport: 'tcp' | 'unix') {
     const directory = mkdtempSync(join(tmpdir(), 'fleet-web-'));
     const socket = join(directory, 'worker.sock');
     const recording = recordDashboardAudit(directory);
     const reports = new Database(join(directory, 'activity-audit.sqlite'), { readonly: true });
     const run = recording.begin('Scout', 'pickpocket-knights', null, null, []);
     const cookie = '__Secure-rs-sdk-dashboard=fixture';
-    const supervisor = Bun.serve({
-        unix: socket,
-        fetch(request) {
-            const url = new URL(request.url);
-            if (url.pathname === '/internal/fleet-snapshot') {
-                return Response.json({ bots: [], checkedAt: new Date().toISOString() });
-            }
-            if (request.headers.get('Cookie') !== cookie) return new Response(null, { status: 401 });
-            if (url.pathname === '/internal/audit-access') {
-                return new Response(null, { status: 204, headers: { 'Set-Cookie': cookie } });
-            }
-            if (url.pathname === '/bots/activity' && url.searchParams.get('view') === 'inventory') {
-                return Response.json({ availability: 'live', items: [{ id: 995, slot: 0, name: 'Coins', count: 50 }] },
-                    { headers: { 'Set-Cookie': cookie } });
-            }
-            return new Response(null, { status: 404 });
-        },
-    });
-    const startWeb = () => Bun.serve({
-        port: 0, hostname: '127.0.0.1',
-        fetch: dashboardWebHandler(request => fetch(request, { unix: socket, redirect: 'manual' }),
-            async () => ({ revision: 'fixture', fleetStyle: '', controls: '', fleetPage, auditDashboardLocation, readDashboardAudit }),
-            () => reports, [], async request => request.headers.get('Cookie') === cookie ? cookie : undefined),
-    });
-    let web = startWeb();
-    const request = (path: string, options?: RequestInit) => fetch(new URL(path, web.url), options);
+    let supervisor: ReturnType<typeof Bun.serve> | undefined;
+    let web: ReturnType<typeof Bun.serve> | undefined;
     try {
+        supervisor = Bun.serve({
+            ...(transport === 'unix' ? { unix: socket } : { port: 0, hostname: '127.0.0.1' }),
+            fetch(request) {
+                const url = new URL(request.url);
+                if (url.pathname === '/internal/fleet-snapshot') {
+                    return Response.json({ bots: [], checkedAt: new Date().toISOString() });
+                }
+                if (request.headers.get('Cookie') !== cookie) return new Response(null, { status: 401 });
+                if (url.pathname === '/internal/audit-access') {
+                    return new Response(null, { status: 204, headers: { 'Set-Cookie': cookie } });
+                }
+                if (url.pathname === '/bots/activity' && url.searchParams.get('view') === 'inventory') {
+                    return Response.json({ availability: 'live', items: [{ id: 995, slot: 0, name: 'Coins', count: 50 }] },
+                        { headers: { 'Set-Cookie': cookie } });
+                }
+                return new Response(null, { status: 404 });
+            },
+        });
+        const startWeb = () => Bun.serve({
+            port: 0, hostname: '127.0.0.1',
+            fetch: dashboardWebHandler(request => {
+                if (transport === 'unix') return fetch(request, { unix: socket, redirect: 'manual' });
+                const url = new URL(request.url);
+                return fetch(new Request(new URL(url.pathname + url.search, supervisor!.url), request), { redirect: 'manual' });
+            },
+                async () => ({ revision: 'fixture', fleetStyle: '', controls: '', fleetPage, auditDashboardLocation, readDashboardAudit }),
+                () => reports, [], async request => request.headers.get('Cookie') === cookie ? cookie : undefined),
+        });
+        web = startWeb();
+        const request = (path: string, options?: RequestInit) => fetch(new URL(path, web!.url), options);
         expect((await request('/bots')).status).toBe(200);
         expect((await request('/bots', { headers: { Cookie: cookie } })).status).toBe(200);
         expect((await request('/internal/fleet-snapshot')).status).toBe(404);
@@ -245,13 +251,15 @@ test('restarts the Fleet Desk web listener while the Unix supervisor keeps recor
             signals: [expect.objectContaining({ name: 'pickpocket-attempt-succeeded', count: 1 })],
         });
     } finally {
-        await web.stop(true);
-        await supervisor.stop(true);
+        await web?.stop(true);
+        await supervisor?.stop(true);
         reports.close();
         recording.close();
         rmSync(directory, { recursive: true, force: true });
     }
-});
+}
+test('restarts the Fleet Desk web listener while the TCP supervisor keeps recording the same run', () => verifyListenerRestart('tcp'));
+test('restarts the Fleet Desk web listener while the Unix supervisor keeps recording the same run', () => verifyListenerRestart('unix'));
 
 test('renders named task activity with its own timestamp and ignores reports from another run', async () => {
     const directory = mkdtempSync(join(tmpdir(), 'fleet-activity-'));

@@ -740,6 +740,30 @@ run `RS_BENCH_FLEET_GATEWAY=1 RS_BENCH_REQUIRE_PATCH=1 bun control/bench/active-
 This checks that each Lite client sent patches, that each task applied patches,
 and that neither end reported a resync during the run.
 
+For a sustained 30-minute comparison, use an isolated local world and the
+same benchmark harness, dependencies, configuration, and native release
+selection on each revision. Run one revision at a time to avoid competing
+for CPU or memory.
+
+```sh
+results=$(mktemp -d)
+RS_BENCH_FLEET_GATEWAY=1 RS_BENCH_REQUIRE_PATCH=1 \
+    RS_BENCH_TICKRATE=400 RS_BENCH_SECONDS=1800 RS_BENCH_WARMUP_SECONDS=60 \
+    RS_BENCH_SAMPLES="$results/process-samples.jsonl" \
+    bun control/bench/active-fleet.ts >"$results/benchmark.log" 2>&1
+```
+
+The measured window starts after the active warm-up and uses independent
+Linux process counters for the adapter, Rust worker, and SDK host. CPU is
+expressed as 100% per core. RSS is summed across those three distinct PIDs
+and excludes the benchmark harness and local game engine. Keep the raw
+samples, sample count and maximum sampling gap, per-account tick and action
+counts, and final patch/resync checks with the result. The fixture replenishes
+food and cooking supplies and clears caught fish during sustained runs.
+This is a local gameplay comparison, and the benchmark does not start
+Fleet Desk's shared toolkit planner.
+
+
 For another architecture or a local build, run `bash control/install-native-lite.sh`
 as the Fleet Desk service user from the worker checkout, normally `~/rs-sdk-sync`.
 It installs the committed crate under `~/.config/rs-sdk-control/lite-releases/<source-tree>/`.
