@@ -2,31 +2,22 @@ import { btn, esc, fmt, pressed, ui } from './dashboard-roster-ui';
 import { bankRows, thing } from './dashboard-roster-panes';
 
 export function bankDraft() {
-    return { rows: new Map(), hidden: false, review: false, defer: false, limit: false, anchor: null };
+    return { rows: new Map(), hidden: false, review: false, defer: false, limit: false };
 }
 
 // Never bind a selected quantity to a bank position. Sorting, filtering and
 // refreshed readings can all change the slot occupied by an item.
-export function toggleBank(a, slot, range) {
+export function toggleBank(a, slot) {
+    const row = a.bank[slot];
+    if (!row || !bankRows(a).some(({i})=>i===slot)) return;
     const draft = a.withdrawal ??= bankDraft();
-    const id = a.bank[slot]?.[0];
-    if (id == null) return;
-    const visible = bankRows(a).map(({row}) => row);
-    const from = visible.findIndex(row => row[0] === draft.anchor);
-    const to = visible.findIndex(row => row[0] === id);
-    if (to < 0) return;
+    const [id,name,count] = row;
     draft.review = false;
     draft.limit = false;
     if (!draft.rows.size) draft.hidden = false;
-    if (range && from >= 0) {
-        for (const row of visible.slice(Math.min(from,to), Math.max(from,to)+1)) add(row);
-    } else if (!draft.rows.delete(id)) add(a.bank[slot]);
-    draft.anchor = id;
-    function add([id,name,count]) {
-        if (draft.rows.has(id)) return;
-        if (draft.rows.size >= 28) { draft.limit = true; return; }
-        draft.rows.set(id, {id,name,count,quantity:1,noted:false});
-    }
+    if (draft.rows.delete(id)) return;
+    if (draft.rows.size >= 28) { draft.limit = true; return; }
+    draft.rows.set(id, {id,name,count,quantity:1,noted:false});
 }
 
 export function bankProjection(a, meta = {}) {

@@ -3,7 +3,7 @@ import { installArt } from './dashboard-roster-art';
 import { btn, esc, expanded, fmt, il, meter, portrait, pressed, ui } from './dashboard-roster-ui';
 import { renderPlan, symbol } from './dashboard-roster-plan';
 import { bankCells, bindReadings, bonuses, panel, readout, sprite } from './dashboard-roster-panes';
-import { bankDraft, bankDock, bankProjection, quantityButtons, toggleBank, withdrawalPanel } from './dashboard-bank-selection';
+import { bankDock, bankProjection, quantityButtons, toggleBank, withdrawalPanel } from './dashboard-bank-selection';
 import { createMap } from './dashboard-roster-map';
 
 // The signed-in roster shares the desk's reading cache, editors and review dialogs.
@@ -108,17 +108,20 @@ function packSlot(a,slot){
 }
 function packSlots(a){return a.bag.flatMap((row,slot)=>row?[packSlot(a,slot)]:[])}
 function packSelectionChanged(a){return !a.ready[1]||[...a.packSelection.values()].some(({slot,id,count})=>a.bag[slot]?.[0]!==id||a.bag[slot]?.[2]!==count)}
-function togglePackSlot(a,n,range=false){
+function togglePackSlot(a,n){
  if(!a.bag[n])return;
- a.packSelection??=new Map();
- if(range&&a.packAnchor!=null){
-  for(let i=Math.min(n,a.packAnchor);i<=Math.max(n,a.packAnchor);i++)if(a.bag[i]&&!a.packSelection.has(i))a.packSelection.set(i,packSlot(a,i));
- }else if(a.packSelection.has(n))a.packSelection.delete(n);
- else a.packSelection.set(n,packSlot(a,n));
- a.packAnchor=n;content();
+ if(!a.packSelection){
+  a.packSelection=new Map();
+  const previous=packSlot(a,a.detail[1]);
+  if(previous)a.packSelection.set(previous.slot,previous);
+ }
+ if(!a.packSelection.delete(n))a.packSelection.set(n,packSlot(a,n));
+ a.detail[1]=-1;a.itemChoice=null;
+ if(!a.packSelection.size)endPackSelection(a);
+ content();
 }
 function endPackSelection(a){
- a.packSelection=null;a.packAnchor=null;
+ a.packSelection=null;
 }
 function placeWithdrawal(){
  const el=$('withdrawal');
@@ -172,12 +175,11 @@ function reviewBank(a){
 function bankClick(a,action,id,act){
  if(a.tab!==2||!a.managed)return;
  const d=a.withdrawal,row=d?.rows.get(id);
- if(action==='bank-select')a.withdrawal=d?null:bankDraft();
- else if(!d)return;
- else if(action==='bank-clear')a.withdrawal=bankDraft();
+ if(!d)return;
+ if(action==='bank-clear')a.withdrawal=null;
  else if(action==='bank-toggle'||action==='bank-hide'){d.hidden=!d.hidden;d.review=false}
  else if(action==='bank-edit')d.review=false;
- else if(action==='bank-remove'){d.rows.delete(id);d.limit=false;d.anchor=null}
+ else if(action==='bank-remove'){d.rows.delete(id);d.limit=false;if(!d.rows.size)a.withdrawal=null}
  else if(action==='bank-stock'&&row){api.quick('stock',a.name,{item:id});return}
  else if(action==='bank-amount'&&row)row.quantity=Number(act.split(':')[2]);
  else if(action==='bank-review')return reviewBank(a);
@@ -185,7 +187,7 @@ function bankClick(a,action,id,act){
   if(!d.review||!d.rows.size||bankProjection(a,a.itemMeta).error)return;
   api.item(a.name,{kind:'withdraw-selected',source:'bank',defer:d.defer,
    rows:[...d.rows.values()].map(r=>({...r})),stage:action==='bank-stage',
-   accepted:()=>{if(a.withdrawal===d){a.withdrawal=bankDraft();if(bot()===a)content()}}});
+   accepted:()=>{if(a.withdrawal===d){a.withdrawal=null;if(bot()===a)content()}}});
   return;
  }
  content();
@@ -195,15 +197,37 @@ function bankClick(a,action,id,act){
 
 function selectSlot(n,b,e){
  const a=bot();
- if(a.tab===2&&a.managed&&(a.withdrawal||e.ctrlKey||e.metaKey||e.shiftKey)){
+ const multi=e.ctrlKey||e.metaKey;
+ if(a.tab===2&&a.managed&&multi){
+  if(!a.bank[n])return;
+  if(!a.withdrawal){
+   const previous=itemContext(a);
+   if(previous){
+    const q=itemChoice(a,previous);
+    toggleBank(a,previous.slot);
+    Object.assign(a.withdrawal.rows.get(previous.focusItem),{quantity:q.quantity,noted:q.noted});
+    a.withdrawal.defer=q.defer;
+   }
+  }
   const before=a.withdrawal?.rows.size||0;
-  toggleBank(a,n,e.shiftKey);content();
+  toggleBank(a,n);
+  a.detail[2]=-1;a.itemChoice=null;
+  if(!a.withdrawal?.rows.size)a.withdrawal=null;
+  content();
   const list=$('withdrawal').querySelector('.withdraw-list');
-  if(list&&a.withdrawal.rows.size>before)list.scrollTop=list.scrollHeight;
+  if(list&&a.withdrawal?.rows.size>before)list.scrollTop=list.scrollHeight;
   return;
  }
- if(a.tab===1&&a.managed&&(a.packSelection||e.ctrlKey||e.metaKey||e.shiftKey)){
-  togglePackSlot(a,n,e.shiftKey);return;
+ if(a.tab===1&&a.managed&&multi){
+  togglePackSlot(a,n);return;
+ }
+ if(a.tab===1||a.tab===2){
+  const row=(a.tab===1?a.bag:a.bank)[n];
+  const selected=a.tab===1&&a.packSelection?a.packSelection.has(n):
+   a.tab===2&&a.withdrawal?a.withdrawal.rows.has(row?.[0]):a.detail[a.tab]===n;
+  if(a.tab===1)endPackSelection(a);else a.withdrawal=null;
+  a.detail[a.tab]=row&&!selected?n:-1;
+  a.itemChoice=null;content();return;
  }
  a.detail[a.tab]=n;a.itemChoice=null;$('content').last=null;
  $('items').querySelector?.('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
@@ -327,9 +351,9 @@ function packActions(a){
  const disabled=stale||!selected.length?'disabled':'';
  return '<div class="item-actions pack-selection"><strong>'+selected.length+' selected slot'+(selected.length===1?'':'s')+' · '+fmt(selected.reduce((n,r)=>n+r.count,0))+' items</strong>'+
  (stale?'<small role="status">Selected slots changed. Clear or reselect them.</small>':'')+
- '<div class="item-buttons">'+btn('pack-all','Select all','',a.bag.some(Boolean)?'':'disabled')+btn('pack-clear','Clear','',selected.length?'':'disabled')+'</div>'+
+ '<div class="item-buttons">'+btn('pack-clear','Clear','',selected.length?'':'disabled')+'</div>'+
  '<div class="item-buttons">'+btn('item:deposit-selected','Deposit selected','primary',disabled)+btn('item:deposit-others','Deposit other items','',disabled||!other?'disabled':'')+'</div>'+
- '<small>Select occupied slots, then deposit or drag the selection to Bank.</small></div>';
+ '<small>Ctrl/⌘-click items to add or remove them.</small></div>';
 }
 function itemActions(a){
  if(a.tab===2&&a.withdrawal)return bankDock(a);
@@ -453,9 +477,7 @@ case 'account-tools':accountMenu(b);return;
 case 'tool':closeMenu();api.accountTool(a.name,arg);return;
 case 'command':closeMenu();api.actions[n][1](a.name);return;
 case 'item':handleItem(arg);return;
-case 'pack-select':if(a.packSelection)endPackSelection(a);else a.packSelection=new Map();content();break;
-case 'pack-all':a.packSelection=new Map(packSlots(a).map(r=>[r.slot,r]));a.packAnchor=null;content();break;
-case 'pack-clear':a.packSelection.clear();a.packAnchor=null;content();break;
+case 'pack-clear':endPackSelection(a);content();break;
 case 'quantity':{const c=itemContext(a);if(c){itemChoice(a,c).quantity=n;$('readout').innerHTML=readout(a)+itemActions(a)}return;}
 case 'edit':api.edit(a.name);return;
 case 'edit-step':api.edit(a.name,a.groups[n]?.focus);return;
@@ -556,7 +578,7 @@ if(e.key==='Escape'&&!drag&&!$('withdrawal').hidden&&e.target!==$('find')){
 }
 if(e.target.matches('input'))return;
 if(e.key==='Escape'&&drag){clearDrag();content();return}
-if(e.key==='Escape'&&bot()?.tab===1&&bot().packSelection){endPackSelection(bot());content();target('pack-select')?.focus();return}
+if(e.key==='Escape'&&bot()?.tab===1&&bot().packSelection){endPackSelection(bot());content();target('tab:1')?.focus();return}
 if(e.key==='Escape'){if(mobile.matches&&$('app').classList.contains('inspect'))target('back').click();else if(bot().selected&&!bot().tab)target('step:'+bot().selected)?.click();else reset()}
 if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(mobile.matches&&$('app').classList.contains('inspect'))){e.preventDefault();$('search').focus()}
 });
@@ -593,7 +615,7 @@ function update(){
  for(const name of view.checked)if(!present.has(name))view.checked.delete(name);
  accounts.length=order.length=0;
  rows.forEach((row,id)=>{
-  const a=previous.get(row.name)??{tab,offsets:[],find:'',byName:false,detail:[0,0,0,4,15],open:new Set(),groups:[]};
+  const a=previous.get(row.name)??{tab,offsets:[],find:'',byName:false,detail:[0,-1,-1,4,15],open:new Set(),groups:[]};
   Object.assign(a,row,{id,avatar:avatars.includes(row.name)?avatars.indexOf(row.name):id%9});
   const reading=api.items(row.name);
   // Use the catalog that belongs to the displayed reading. A second cache
@@ -662,7 +684,7 @@ size(view.width);nav();
 return {show,update,inspect(name,tab,key){
  const a=accounts.find(a=>a.name===name);if(!a)return;
  const index={inventory:1,bank:2,equipment:3}[tab];if(!index)return;
- inspectorTab=index;a.find='';a.detail[index]=Math.max(0,[null,a.bag,a.bank,a.wear][index].findIndex(r=>r?.[0]===key));
+ inspectorTab=index;a.find='';endPackSelection(a);a.withdrawal=null;a.itemChoice=null;a.detail[index]=Math.max(0,[null,a.bag,a.bank,a.wear][index].findIndex(r=>r?.[0]===key));
  choose(a.id,false,'account:'+a.id);selectInspectorTab(index);update();reveal('slot:'+a.detail[index]);
  },visibleNames:()=>filtered().map(a=>a.name),refreshSelection:()=>{if(!host.hidden)list()},
  setTrayCount(n){

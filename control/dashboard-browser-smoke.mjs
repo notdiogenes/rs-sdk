@@ -61,13 +61,11 @@ async function run(suite, html, [width, height]) {
             ]) {
                 await page.evaluate(source => document.querySelector('fleet-roster').shadowRoot.querySelector('[data-act="tab:' + source + '"]').click(), source);
                 if (group) {
-                    const selector = source === 2 ? '[data-act="bank-select"]' : '[data-act="pack-select"]';
-                    await page.waitForFunction(sel => document.querySelector('fleet-roster').shadowRoot.querySelector(sel), {}, selector);
-                    await page.evaluate(sel => {
+                    await page.waitForFunction(() => document.querySelector('fleet-roster').shadowRoot.querySelector('[data-act="slot:1"]'));
+                    await page.evaluate(() => {
                         const desk = document.querySelector('fleet-roster').shadowRoot;
-                        desk.querySelector(sel).click();
-                        for (const i of [1, 2]) desk.querySelector('[data-act="slot:' + i + '"]').click();
-                    }, selector);
+                        for (const i of [1, 2]) desk.querySelector('[data-act="slot:' + i + '"]').dispatchEvent(new MouseEvent('click',{bubbles:true,ctrlKey:true}));
+                    });
                 }
                 const positions = await page.waitForFunction((slotIndex, destination) => {
                     const desk = document.querySelector('fleet-roster').shadowRoot;

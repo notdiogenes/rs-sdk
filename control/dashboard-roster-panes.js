@@ -24,7 +24,7 @@ function slotInfo(a,idx,i,row,position){
  const selecting=idx===1?a.packSelection:idx===2?a.withdrawal?.rows:null;
  const chosen=selecting?!!row&&selecting.has(idx===2?row[0]:i):a.detail[idx]===i;
  const draggable=!!row&&a.managed&&(!selecting||chosen);
- return pressed(chosen)+' '+titleFor(label)+(draggable?' draggable="true"':'')+(selecting&&!row?' disabled':'')
+ return pressed(chosen)+' '+titleFor(label)+(draggable?' draggable="true"':'')
 }
 function gear(a){
  const links=[[78,39,2],[78,68,2],[78,105,2],[78,146,2],[22,118,2],[22,154,2],[134,118,2],[134,154,2],[48,81,3],[107,81,3],[58,42,3],[112,41,3]];
@@ -52,7 +52,7 @@ export function bankCells(a){
  const rows=bankRows(a);
  if(!a.bank.length)return '<div class="empty">Bank is empty</div>';
  if(!rows.length)return '<div class="empty">No matches'+btn('clearbank','Clear search')+'</div>';
- if(!rows.some(o=>o.i===a.detail[2]))a.detail[2]=rows[0].i;
+ if(!rows.some(o=>o.i===a.detail[2]))a.detail[2]=-1;
  return `<div class="vault"${a.withdrawal?' data-selecting':''}>${rows.map(({row,i})=>btn('slot:'+i,markItem(row),'bankitem',slotInfo(a,2,i,row,'Bank'))).join('')}</div>`
 }
 export function readout(a){
@@ -64,7 +64,7 @@ export function readout(a){
   return `<div class="picked">${talent(i)}<div><strong>${skillNames[i]}</strong><small>${fmt(xp)} XP</small></div><b>Level ${level}</b></div>
   <div class="xpnext">${next?meter(100*(xp-base)/(next-base))+'<small>'+fmt(next-xp)+' XP to level '+(level+1)+' · '+fmt(next)+' XP</small>':'<small>Maximum level</small>'}</div>`
  }
- if(t===2&&!bankRows(a).length)return '';
+ if((t===1||t===2)&&i<0||t===2&&!bankRows(a).length)return '';
  const row=(t===1?a.bag:t===2?a.bank:a.wear)[i];
  const label=t===1?'Backpack · Slot '+(i+1):t===2?'Bank · Slot '+(i+1):slots[i][0];
  const count=row?.[2]||0,other=t===1?a.bank:a.bag;
@@ -79,8 +79,8 @@ export function panel(a,actions=''){
  const title=['','Backpack','Bank','Worn equipment','Skills'][t];
  const hint=['',a.bag.filter(Boolean).length+' / 28 slots',a.bank.length+' items',a.wear.filter(Boolean).length+' / 11 slots','Base levels'][t];
  const toolbar=t===2?`<div class="banktools"><label class="search">${ui('search')}<input type="search" id="find" value="${esc(a.find)}" placeholder="Search bank" aria-label="Search bank"></label>${btn('sortbank',ui('sort',14)+(a.byName?'A–Z':'Slot order'),'layout',pressed(a.byName))}</div>`:'';
- return `<div class="cap"><h3>${title}</h3><div class="pack-tools"><small>${hint}</small>${t===1&&a.managed?btn('pack-select',a.packSelection?'Done':'Select items','select-items',pressed(!!a.packSelection)):t===2&&a.managed?btn('bank-select',a.withdrawal?'Done':'Select items','select-items',pressed(!!a.withdrawal)):''}</div></div>${toolbar}
- ${t>=1&&t<=3&&a.managed&&!(t===1&&a.packSelection||t===2&&a.withdrawal)?'<small class="drag-hint">Drag an item to a highlighted tab to move it.</small>':''}
+ return `<div class="cap"><h3>${title}</h3><small>${hint}</small></div>${toolbar}
+ ${t>=1&&t<=3&&a.managed&&!(t===1&&a.packSelection||t===2&&a.withdrawal)?'<small class="drag-hint">Drag items to move them.'+(t===1||t===2?' Ctrl/⌘-click to select multiple.':'')+'</small>':''}
  <div class="gamepane p${t}"><div id="items">${[null,backpack,bankCells,gear,skillGrid][t](a)}</div>
  <div id="readout" aria-live="polite">${t===1&&a.packSelection||t===2&&a.withdrawal?'':readout(a)}${actions}</div>${t===3?'<details class="bonuses"><summary>Equipment bonuses</summary><div id="statsbonus">'+bonuses(a)+'</div></details>':''}</div>`;
 }

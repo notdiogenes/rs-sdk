@@ -71,14 +71,19 @@ function selectionFixture() {
 }
 const bankMeta={catalog:{stackable:[563,995],notes:{2353:2354}},canQueueAtBank:true};
 
-test('bank range uses visible sort order, retains quantities by item ID and rejects stock changes',()=>{
+test('bank modifier toggles individual visible items, retains quantities by item ID and rejects stock changes',()=>{
     const a=selectionFixture();
     a.byName=true;
-    toggleBank(a,3,false);
+    toggleBank(a,3);
     a.withdrawal.rows.get(995).quantity=24;
-    toggleBank(a,1,true);
-    assert.deepEqual([...a.withdrawal.rows.keys()],[995,563,385]);
+    toggleBank(a,1);
+    assert.deepEqual([...a.withdrawal.rows.keys()],[995,385]);
+    toggleBank(a,1);
+    assert.deepEqual([...a.withdrawal.rows.keys()],[995]);
+    toggleBank(a,1);
     a.find='shark';
+    toggleBank(a,0);
+    assert.deepEqual([...a.withdrawal.rows.keys()],[995,385]);
     a.bank.reverse();
     assert.equal(bankProjection(a,bankMeta).choices[0]!.quantity,24);
     assert.equal(bankProjection(a,bankMeta).error,'');
@@ -91,7 +96,7 @@ test('noted and already carried stacks share space, Fill reserves other rows, an
     const a=selectionFixture();
     a.bag[0]=[563,'Law rune',1];
     a.bag[1]=[2354,'Steel bar',1];
-    for(const slot of [0,2,1]) toggleBank(a,slot,false);
+    for(const slot of [0,2,1]) toggleBank(a,slot);
     Object.assign(a.withdrawal.rows.get(2353),{quantity:100,noted:true});
     assert.equal(bankProjection(a,bankMeta).choices[2]!.fill,26);
     a.withdrawal.rows.get(385).quantity=26;
@@ -110,8 +115,7 @@ test('noted and already carried stacks share space, Fill reserves other rows, an
 test('selection caps at one withdrawal and never silently replaces the first item',()=>{
     const a=selectionFixture();
     a.bank=Array.from({length:29},(_,i)=>[i,'Item '+i,2]);
-    toggleBank(a,0,false);
-    toggleBank(a,28,true);
+    for(let slot=0;slot<29;slot++)toggleBank(a,slot);
     assert.equal(a.withdrawal.rows.size,28);
     assert.equal(a.withdrawal.rows.has(28),false);
     assert.equal(a.withdrawal.limit,true);

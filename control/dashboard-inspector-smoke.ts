@@ -273,7 +273,9 @@ const checks = `
     await until(()=>desk.querySelector('#find'),'Bank reading');
     const bankSearch=desk.querySelector('#find');
     bankSearch.value='shark';bankSearch.dispatchEvent(new Event('input',{bubbles:true}));
-    check(desk.querySelectorAll('.bankitem').length===1&&desk.querySelector('#readout').textContent.includes('Shark'),'Visual bank search');
+    check(desk.querySelectorAll('.bankitem').length===1,'Visual bank search');
+    desk.querySelector('.bankitem').click();
+    check(desk.querySelector('#readout').textContent.includes('Shark'),'Select search result');
     activate('tab:0');
     const expected = ['1,053', 'Strength', 'Thieving', '25 min', 'In progress', '650/h', '222', '303'];
     for (const [i,label] of expected.entries()) {

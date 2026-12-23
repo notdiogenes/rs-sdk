@@ -348,9 +348,6 @@ footer.selected{flex-wrap:wrap;position:sticky;bottom:0;z-index:1;gap:4px}
 .item-actions{display:grid;gap:7px;padding:9px 0;border-top:1px solid var(--line);font-size:12px}
 .drag-hint{display:block;margin:-5px 2px 8px;color:var(--muted)}
 @media (hover:none),(pointer:coarse){.drag-hint{display:none}}
-.pack-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.cap .select-items{padding:5px 8px;border:1px solid var(--line);font-size:12px;white-space:nowrap}
-.select-items[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 .pack-selection{border-top:0;padding:0}
 .vault[data-selecting] .bankitem[aria-pressed=true]:before,.baggrid[data-selecting] .bagitem[aria-pressed=true]:before{content:'✓';position:absolute;display:grid;place-items:center;inset:auto 1px 1px auto;width:16px;height:16px;background:#ffd07b;color:#231b10;border-radius:3px;font-size:12px;font-weight:800;z-index:3}
 #items button[draggable=true]{cursor:grab}

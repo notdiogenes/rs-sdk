@@ -80,7 +80,23 @@ const checks = String.raw`
  const back=()=>{if(desk.host.hasAttribute('inspecting'))act('back')};
  const account=async i=>{back();act('account:'+i);await tick()};
  const tab=async i=>{act('tab:'+i);await until(()=>desk.querySelector('#items'),'Inspector reading not available')};
- const slot=i=>act('slot:'+i);
+ // Ordinary workflow steps ensure an item is selected; gesture tests use raw clicks.
+ const slot=i=>{if(rb('slot:'+i)?.getAttribute('aria-pressed')!=='true')act('slot:'+i)};
+ const mslot=(i,modifier='ctrlKey')=>{const b=rb('slot:'+i);check(b&&!b.disabled,'Modifier slot '+i);b.dispatchEvent(new MouseEvent('click',{bubbles:true,[modifier]:true}))};
+ const selectedSlots=cls=>[...desk.querySelectorAll(cls+'[aria-pressed=true]')].map(b=>Number(b.dataset.act.split(':')[1])).sort((a,b)=>a-b).join(',');
+ const checkGestures=cls=>{
+  // Start by clearing any ordinary selection, then use real click event semantics.
+  for(const b of [...desk.querySelectorAll(cls+'[aria-pressed=true]')])if(b.isConnected)b.click();
+  act('slot:0');check(selectedSlots(cls)==='0','Plain click selects one');
+  mslot(2);check(selectedSlots(cls)==='0,2','Ctrl extends selection without a range');
+  mslot(1,'metaKey');check(selectedSlots(cls)==='0,1,2','Command extends selection');
+  mslot(2);check(selectedSlots(cls)==='0,1','Modifier deselects an existing item');
+  act('slot:3');check(selectedSlots(cls)==='3','Plain click replaces a batch');
+  act('slot:3');check(selectedSlots(cls)==='','Plain click toggles selected item off');
+  mslot(0);mslot(2,'shiftKey');check(selectedSlots(cls)==='2','Shift is an ordinary click, no range');
+  mslot(0);act('slot:0');check(selectedSlots(cls)==='','Plain click on selected member clears selection');
+  mslot(0);mslot(0);check(selectedSlots(cls)==='','Last modifier deselection closes selection');
+ };
  const item=async kind=>{act('item:'+kind);await opened();check(document.querySelectorAll('dialog[open]').length===1,'One dialog layer')};
  const stage=async()=>{click('stage-review');await tick();check(!host.open,'Return to roster after staging')};
  const send=async()=>{click('run');await until(()=>host.open&&!modal().open&&el('#app').innerText.includes('Command receipts'),'Receipt');await close();if(desk.querySelector('.tabs [aria-pressed=true]')?.dataset.act.match(/^tab:[123]$/))await until(()=>desk.querySelector('#items'),'Readings after send')};
@@ -140,8 +156,9 @@ const checks = String.raw`
  dragEvent(rb('tab:2'),'drop',foreign);await tick();noWrites(beforeDrag,'External data is not an active drag');
  await dragTo(0,2);check(modal().textContent.includes('1 × Yew logs')&&orders.length===beforeDrag,'Drag one slot, not all identical items');await send();
  check(orders.at(-1).body.action==='deposit'&&orders.at(-1).body.items[0].quantity===1,'Single drag payload');
- act('pack-select');slot(0);slot(2);slot(6);
- check(desk.querySelectorAll('.bagitem[aria-pressed=true]').length===3&&rb('slot:10').disabled&&desk.querySelector('#readout').textContent.includes('3 selected slots'),'Independent occupied slot selection');
+ checkGestures('.bagitem');
+ mslot(0);mslot(2);mslot(6);
+ check(desk.querySelectorAll('.bagitem[aria-pressed=true]').length===3&&desk.querySelector('#readout').textContent.includes('3 selected slots'),'Independent occupied slot selection');
  check(!rb('item:drop')&&!rb('item:eat'),'No destructive multi-selection action');
  d=dragStart(2);check(!dragOver(d,3)&&dragOver(d,2),'Selected group only targets Bank');dragDrop(d,2);await opened();
  check(modal().textContent.includes('3 × Yew logs'),'Dragged group aggregates duplicate IDs');await send();
@@ -151,13 +168,10 @@ const checks = String.raw`
  const beforeStale=orders.length;
  d=dragStart(0);changedSlot=true;check(dragOver(d,2),'Group target accepted');dragDrop(d,2);await opened();check(modal().textContent.includes('slot changed')&&!el('[data-a="run"]'),'Fresh read rejects stale group');await close();
  await until(()=>rb('item:deposit-selected')?.disabled&&desk.querySelector('#readout')?.textContent.includes('Selected slots changed'),'Stale group reading');check(rb('item:deposit-selected').disabled&&desk.querySelector('#readout').textContent.includes('Selected slots changed'),'Stale group visibly disabled');
- act('pack-clear');slot(6);changedSlot=false;await item('deposit-others');
+ act('pack-clear');mslot(6);changedSlot=false;await item('deposit-others');
  check(modal().textContent.includes('slot changed')&&!el('[data-a="run"]'),'Complement validates protected slots too');await close();
  noWrites(beforeStale,'Neither stale selection nor stale complement sent');
- act('pack-clear');slot(0);slot(2);act('pack-select');
- // Modifier clicks and account isolation.
- rb('slot:0').dispatchEvent(new MouseEvent('click',{bubbles:true,ctrlKey:true}));rb('slot:2').dispatchEvent(new MouseEvent('click',{bubbles:true,shiftKey:true}));
- check(desk.querySelectorAll('.bagitem[aria-pressed=true]').length===3,'Ctrl and Shift range selection');
+ act('pack-clear');mslot(0);mslot(2);
  d=dragStart(0);await account(1);dragDrop(d,2);await tick();noWrites(beforeStale,'Drag cannot retarget another bot');
  await account(0);check(!rb('item:deposit-selected'),'Selection cleared when changing account');
  // Fresh bank quantity, bank-to-gear, gear-to-bank and gear-to-backpack.
@@ -171,13 +185,13 @@ const checks = String.raw`
  // More distinct selections than the sequence step limit, including an actual stack.
  expandedPack=true;await dragTo(9,1);await close();await tab(1);await dragTo(4,3);
  check(modal().textContent.includes('Equip 1 × Rune pickaxe'),'Pack to gear');await send();check(orders.at(-1).body.action==='equip','Pack to gear payload');
- act('pack-select');slot(0);slot(2);slot(3);await item('deposit-selected');
+ checkGestures('.bagitem');mslot(0);mslot(2);mslot(3);await item('deposit-selected');
  check(modal().textContent.includes('9 × Law rune')&&modal().textContent.includes('1 × Yew logs')&&modal().textContent.includes('1 × Shark'),'Mixed selection stack and distinct item quantities');await send();
  check(orders.at(-1).body.items.map(x=>x.item+':'+x.quantity).join(',')==='563:9,1515:1,385:1','One grouped deposit');
- act('pack-all');check(desk.querySelectorAll('.bagitem[aria-pressed=true]').length===15&&rb('item:deposit-others').disabled,'Select all actual slots');
+ for(let i=0;i<15;i++)if(rb('slot:'+i).getAttribute('aria-pressed')!=='true')mslot(i);check(desk.querySelectorAll('.bagitem[aria-pressed=true]').length===15&&rb('item:deposit-others').disabled,'Select all actual slots');
  await item('deposit-selected');check(!el('[data-a="run"]').disabled,'Large selection stays within command step limit');await send();
  check(orders.at(-1).body.action==='deposit'&&orders.at(-1).body.items.length===14,'Large selection in one deposit step');
- act('pack-select');expandedPack=false;await tab(3);await dragTo(9,1);await close();
+ act('pack-clear');expandedPack=false;await tab(3);await dragTo(9,1);await close();
 
  await tab(2);slot(3);act('quantity:50');await item('Withdraw');
  check(el('[data-a="run"]').disabled,'Capacity guard');click('close');await tick();
@@ -185,7 +199,7 @@ const checks = String.raw`
  await item('Withdraw');await send();
  check(orders.at(-1).body.queueAtBank&&orders.at(-1).body.items[0].noted&&orders.at(-1).body.items[0].quantity===50,'Noted deferred withdrawal');
  // Bank multi-selection uses a non-modal review and one explicit withdrawal.
- await tab(2);act('bank-select');slot(0);slot(1);slot(3);
+ await tab(2);checkGestures('.bankitem');act('slot:0');act('quantity:5');mslot(1);check(desk.querySelector('#bank-qty-563').value==='5','Extending single selection preserves quantity');mslot(3);
  const popup=desk.querySelector('#withdrawal'), qtyFor=id=>desk.querySelector('#bank-qty-'+id);
  const bankPreset=(id,label)=>[...popup.querySelectorAll('[data-act^="bank-amount:'+id+':"]')].find(b=>b.textContent===label);
  check(popup.querySelectorAll('.withdraw-choice').length===3&&!popup.hidden,'Bank selection popup');
@@ -218,23 +232,23 @@ const checks = String.raw`
  d=dragStart(0);check(dragOver(d,1)&&!dragOver(d,3),'Drag selected bank items to backpack only');dragDrop(d,1);
  check(rb('bank-send')&&popup.textContent.includes('Steel bar (noted)'),'Inline mixed drag review');
  noWrites(preBatch,'Review is non-modal and does not send');
- slot(1);check(!rb('bank-send')&&popup.querySelectorAll('.withdraw-choice').length===2,'Editing grid invalidates review');
- slot(1);set(qtyFor(385),'3');act('bank-review');act('bank-send');
+ mslot(1);check(!rb('bank-send')&&popup.querySelectorAll('.withdraw-choice').length===2,'Editing grid invalidates review');
+ mslot(1);set(qtyFor(385),'3');act('bank-review');act('bank-send');
  await until(()=>host.open&&!modal().open&&el('#app').innerText.includes('Command receipts'),'Withdrawal receipt');await close();
  check(orders.length===preBatch+1&&orders.at(-1).bot==='Scout'&&orders.at(-1).body.action==='withdraw'&&
     orders.at(-1).body.items.map(x=>[x.item,x.quantity,x.noted].join(':')).join(',')==='563:5:false,2353:50:true,385:3:false','One exact mixed withdrawal');
  check(popup.hidden&&!rb('bank-send'),'Accepted batch cleared');
  await until(()=>rb('slot:0')&&!rb('slot:0').disabled,'Fresh bank reading after withdrawal');
- slot(0);slot(1);act('bank-review');bankChanged=true;act('bank-send');await opened();
+ mslot(0);mslot(1);act('bank-review');bankChanged=true;act('bank-send');await opened();
  check(modal().textContent.includes('Bank stock changed')&&orders.length===preBatch+1,'Fresh bank stock check rejects entire stale batch');
- await close();bankChanged=false;act('bank-edit');act('bank-clear');slot(3);slot(1);
+ await close();bankChanged=false;act('bank-edit');act('bank-clear');mslot(3);mslot(1);
  desk.querySelector('#bank-defer').click();act('bank-review');act('bank-stage');
  await until(()=>!host.open&&popup.hidden,'Staging clears accepted draft');
  check(orders.length===preBatch+1,'Staging did not send');
  act('quick:tray');await opened();await send();
  check(orders.at(-1).body.action==='withdraw'&&orders.at(-1).body.queueAtBank&&orders.at(-1).body.items.length===2,'Deferred batch preserved through tray');
- slot(1);await account(1);await account(0);await tab(2);
- check(!rb('bank-review')&&rb('bank-select').getAttribute('aria-pressed')==='false','Bank selection account isolation');
+ mslot(1);await account(1);await account(0);await tab(2);
+ check(!rb('bank-review')&&!desk.querySelector('.bankitem[aria-pressed=true]'),'Bank selection account isolation');
  // Trade starts from the selected item and quantity, keeps the selected sender.
  await tab(2);slot(0);act('quantity:50');act('item:trade');await app();
  check(el('.tx-direct')&&el('#tx-qty-563').value==='50'&&!el('[data-recipient]:checked'),'Prefilled offer and explicit recipient');
