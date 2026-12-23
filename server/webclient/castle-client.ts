@@ -5,8 +5,21 @@ import type { BunPlugin } from 'bun';
 export const castleClient: BunPlugin = {
     name: 'castle-client',
     setup(builder) {
+        // Both the main game and the cache worker connect through the same
+        // directory as the client page. Keep the existing root URL usable.
+        builder.onLoad({ filter: /\/io\/OnDemand\.ts$/ }, async ({ path }) => {
+            const code = await Bun.file(path).text();
+            if (!code.includes('host: window.location.host,')) throw Error('Cache socket target changed');
+            return { contents: code.replace('host: window.location.host,', "host: window.location.host + new URL('.', location.href).pathname,"), loader: 'ts' };
+        });
         builder.onLoad({ filter: /\/client\/Client\.ts$/ }, async ({ path }) => {
             let code = await Bun.file(path).text();
+            if (!code.includes('openSocket(window.location.host,') || !code.includes("downloadUrl('/crc')") || !code.includes('downloadUrl(`/${filename}')) {
+                throw Error('Game socket or cache path changed');
+            }
+            code = code.replace('openSocket(window.location.host,', "openSocket(window.location.host + new URL('.', location.href).pathname,")
+                .replace("downloadUrl('/crc')", "downloadUrl('./crc')")
+                .replace('downloadUrl(`/${filename}', 'downloadUrl(`./${filename}');
             function cut(start: string, end: string, replacement = '') {
                 const a = code.indexOf(start);
                 const b = code.indexOf(end, a + start.length);

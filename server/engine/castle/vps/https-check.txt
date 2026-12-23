@@ -1,0 +1,21 @@
+Local HTTPS proxy and extracted game package
+b223fd2b482170c46c77fb252946e341893e74b81ab7f2109101d4f928531a22  runtime.tar.gz
+Auth, cross-origin rejection and CRC passed
+200 https://localhost:8443/castle-wars/
+200 https://localhost:8443/castle-wars/client/client.js?v=my0gzafv
+200 https://localhost:8443/castle-wars/crc
+200 https://localhost:8443/castle-wars/title-564448443
+200 https://localhost:8443/castle-wars/config-1824416505
+200 https://localhost:8443/castle-wars/interface568455052
+200 https://localhost:8443/castle-wars/media-1297876501
+200 https://localhost:8443/castle-wars/textures915347346
+200 https://localhost:8443/castle-wars/wordenc455063218
+200 https://localhost:8443/castle-wars/sounds806733232
+200 https://localhost:8443/castle-wars/versionlist-1426953400
+200 https://localhost:8443/castle-wars/client/ondemandworker.js
+socket wss://localhost:8443/castle-wars/
+socket wss://localhost:8443/castle-wars/
+Player saves after both clients exited
+1900 bluegame.sav
+1900 redgame.sav
+3800 total

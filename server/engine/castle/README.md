@@ -1,5 +1,7 @@
 # Castle Wars experiment
 
+[Lightsail installation](vps/README.md) · [Local play](#build-and-play)
+
 [Benchmarks and play checks](RESULTS.md) · [Raw samples](results.json)
 
 This branch builds a separate local world from the [original engine and game content](https://github.com/notdiogenes/rs-sdk/tree/5a8e496166691606d75e2cea5856082571fce598/server). The full source tree stays available for packing and comparison. Only the generated `castle/out` directory is needed at runtime, along with Bun. [Build](build.sh) · [Package](build.ts)
