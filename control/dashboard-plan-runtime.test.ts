@@ -36,7 +36,7 @@ function fixture() {
         beforeStart: undefined as (() => Promise<void>) | undefined,
         completion: undefined as NonNullable<typeof status.lastTask>['completion'],
     };
-    const started: Array<{ task: string; group: string; revision?: string; elapsedMs: number }> = [];
+    const started: Array<{ task: string; group: string; revision?: string; elapsedMs: number; pendingFoodReserve?: number }> = [];
     const messages: Array<{ type: string; id: string }> = [];
     const stateEvents: string[] = [];
     const channel = taskUpdateChannel(command => messages.push(command));
@@ -80,7 +80,8 @@ function fixture() {
         async start(task, _skill, _target, _options, release) {
             expect(status.task).toBeNull();
             if (settings.beforeStart) await settings.beforeStart();
-            started.push({ task, group: settings.group, revision: release?.revision, elapsedMs: manager.get(bot)!.elapsedMs });
+            started.push({ task, group: settings.group, revision: release?.revision, elapsedMs: manager.get(bot)!.elapsedMs,
+                ...(_options?.pendingFoodReserve && { pendingFoodReserve: _options.pendingFoodReserve }) });
             status.task = { name: task, startedAt: new Date().toISOString(), stopping: false };
             status.lastTask = null;
             maskLastTask = false;
@@ -793,3 +794,21 @@ test('a verified Coal Trucks arrival replaces only the held final activity under
         expect(run.manager.get(bot)?.steps[0]?.options).toEqual({ miningSite: 'Coal Trucks' });
     } finally { await run.close(); }
 }, 25_000);
+
+test('a combat reserve order survives plan pause and worker relaunch without replacing the combat step', async () => {
+    const run = fixture();
+    run.game.skills = ['Attack', 'Strength', 'Defence', 'Hitpoints'].map(name => ({ name, level: 99, baseLevel: 99, experience: 13034431 }));
+    try {
+        run.manager.start(bot, parseSteps([{ task: 'train-hill-giants', finish: { type: 'forever' } }]));
+        await until(() => run.started.length === 1);
+        run.status.task!.pendingFoodReserve = 250;
+        await until(() => run.manager.get(bot)?.pendingFoodReserve?.target === 250);
+        await run.manager.pause(bot);
+        await run.manager.resume(bot);
+        await until(() => run.started.length === 2);
+        expect(run.started[1]).toMatchObject({ task: 'train-hill-giants', pendingFoodReserve: 250 });
+        run.status.task!.pendingFoodReserve = 0;
+        await until(() => run.manager.get(bot)?.pendingFoodReserve === undefined);
+        expect(run.manager.get(bot)?.index).toBe(0);
+    } finally { await run.close(); }
+}, 20_000);

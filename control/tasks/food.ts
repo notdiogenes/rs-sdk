@@ -109,7 +109,7 @@ export async function ensureFood(ctx: QuestContext, target = 3, options: FoodOpt
     ];
     const failed = new Map<string, string>();
     const skipped = new Set<string>();
-    let source = 'inventory', coinsSpent = 0;
+    let source = 'inventory', coinsSpent = 0, retries = 0;
     const root = { goal: 'food', target };
     if (deficit() && state().inventory.length + deficit() > 28) {
         await prepareQuestStep(ctx, { ...bank, slots: deficit() });
@@ -131,7 +131,7 @@ export async function ensureFood(ctx: QuestContext, target = 3, options: FoodOpt
             },
         });
         if (!step) {
-            if (!failed.size) throw new Error('No eligible meal source. ' + [...skipped].join(', '));
+            if (!failed.size || retries++ >= 1) throw new Error('No eligible meal source. ' + [...skipped].join(', '));
             questPhase('food-waiting', { ...root, requested, failures: Object.fromEntries(failed) }, 'Waiting for meal supplies');
             await sdk.waitForTicks(10);
             failed.clear();
@@ -149,7 +149,7 @@ export async function ensureFood(ctx: QuestContext, target = 3, options: FoodOpt
         try {
             if (source === 'baker' && balance < 55 * deficit()) {
                 await ensureQuestCoins(ctx, 55 * deficit(), { ...bank, slots: deficit() + Number(!balance) },
-                    options.coinSpots, { reserveBread: true });
+                    options.coinSpots, { reserveBread: true, protectFood: true });
                 // Funding the visit must not offset what the Baker actually charges.
                 balance = count(995);
             }
@@ -161,6 +161,7 @@ export async function ensureFood(ctx: QuestContext, target = 3, options: FoodOpt
         }
         await sdk.waitForTicks(1);
         const after = held(), acquired = after - before, remaining = deficit();
+        if (acquired > 0) retries = 0;
         coinsSpent += Math.max(0, balance - count(995));
         if (remaining && (acquired <= 0 || reason || source === 'bank' || source.startsWith('ground-meat'))) {
             reason ??= acquired <= 0 ? 'No meals received' : 'Available meals exhausted';

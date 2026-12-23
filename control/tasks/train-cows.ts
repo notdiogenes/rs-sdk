@@ -1,3 +1,4 @@
+import { meleeFood } from '../melee-food';
 import { auditEnabled, auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
 import { withExecutionDeadline } from '../../sdk/execution-context';
 import { runScript, type ScriptContext } from '../../sdk/runner';
@@ -117,8 +118,8 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         }
     }
 
-    async function bankIfFull() {
-        if (sdk.getInventory().length < 27) return;
+    async function bankIfFull(restock = false) {
+        if (!restock && sdk.getInventory().length < 27) return;
         phase('combat-banking');
         const slotsBefore = sdk.getInventory().length;
         const coinsBefore = sdk.findInventoryItem(/^coins$/i)?.count ?? 0;
@@ -136,7 +137,9 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
             const deposit = await bot.depositItem(name, name === 'Coins' ? coinsToDeposit : -1);
             if (!deposit.success) throw new Error(deposit.message);
         }
-        await bot.closeBank();
+        try {
+            if (restock) await meleeFood({ sdk, bot }, checkpoint).withdraw();
+        } finally { await bot.closeBank(); }
         console.log('Banked at Al Kharid');
         const slotsAfter = sdk.getInventory().length;
         auditEvent('check', 'combat-bank-space', { outcome: slotsAfter < 27 ? 'complete' : 'failed',
@@ -276,7 +279,9 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
                     { item: food.name, hpBefore: player.hp, hpGained: result.hpGained, message: result.message });
             } else if (player.hp <= 6) {
                 auditEvent('check', 'combat-food-available', { outcome: 'failed', hp: player.hp });
-                throw new Error('Low HP and out of food');
+                await bankIfFull(true);
+                if (!sdk.getInventory().some(item => edible.test(item.name))) throw new Error('Low HP and out of food');
+                continue;
             }
         }
 

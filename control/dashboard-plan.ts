@@ -318,7 +318,7 @@ export function evaluateStep(saved: Step, state: BotWorldState, elapsedMs = 0, b
         ? { ...step.finish, anyOf: [...step.finish.anyOf ?? [], { type: 'essence-exhausted' } as const] }
         : step.finish;
     const trainer = finishConditionOf(finish, 'level');
-    const launch = trainer && activity(step.task).script === 'train-skill.ts'
+    const launch = trainer && ['train-skill.ts', 'fish-sharks.ts'].includes(activity(step.task).script)
         ? { ...step.options, trainingLevel: trainer.level } : step.options;
     const requested: Work = { task: step.task, finish, inserted: false, ...(launch && { options: launch }) };
     const completion = evaluateFinish(requested, state, elapsedMs, baselines, true);

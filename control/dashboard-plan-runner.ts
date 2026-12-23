@@ -25,6 +25,7 @@ export type Plan = {
     status: 'running' | 'paused' | 'blocked' | 'complete';
     work?: Work;
     resolution?: ResolverProgress;
+    pendingFoodReserve?: { index: number; task: ActivityId; target: number };
     message?: string;
     repeat?: PlanRepeat;
     routine?: RoutineLink;
@@ -264,6 +265,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             revision: randomUUID(),
             elapsedMs: keepsActivity ? plan.elapsedMs : 0,
             resolution: keepsActivity ? plan.resolution : undefined,
+            pendingFoodReserve: keepsActivity ? plan.pendingFoodReserve : undefined,
             finishBaselines: keepsActivity ? plan.finishBaselines : undefined,
             work: keepsActivity || status === 'running' ? plan.work : undefined,
             message: status === plan.status && steps[index] === plan.steps[plan.index] && sameRepeat ? plan.message : undefined,
@@ -381,6 +383,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             if (plan.repeat.type !== 'cycles' || plan.cycles < plan.repeat.cycles) next = 0;
         }
         plan.resolution = undefined;
+        plan.pendingFoodReserve = undefined;
         plan.index = next;
         plan.elapsedMs = 0;
         plan.finishBaselines = undefined;
@@ -729,7 +732,9 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 let missedReading = false;
                 const measure = !work.inserted && (work.finish.type === 'forever' || work.finish.type === 'complete')
                     ? runProgress(launchedActivity(work.task), state) : undefined;
-                const runId = await backend.start(work.task, workSkill(work), workBankTarget(work), work.options,
+                const pendingFood = plan.pendingFoodReserve;
+                const launchOptions = pendingFood?.index === plan.index && pendingFood.task === work.task ? { ...work.options, pendingFoodReserve: pendingFood.target } : work.options;
+                const runId = await backend.start(work.task, workSkill(work), workBankTarget(work), launchOptions,
                     release, workMeleeGoal(work), workSharkStockLimit(work)) ?? backend.activeUpdate?.()?.runId;
                 nextLaunch = undefined;
                 owned = true;
@@ -770,6 +775,15 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     signal.throwIfAborted();
                     const now = Date.now();
                     let status = backend.status();
+                    if (plan.steps[plan.index] === step) {
+                        const observed = status.task?.name === work.task ? status.task.pendingFoodReserve :
+                            status.lastTask?.runId === runId ? status.lastTask?.pendingFoodReserve : undefined;
+                        if (observed !== undefined && Number.isSafeInteger(observed) && observed >= 0 && observed <= 100_000 &&
+                            (observed === 0 ? !!plan.pendingFoodReserve : plan.pendingFoodReserve?.target !== observed || plan.pendingFoodReserve?.task !== work.task)) {
+                            plan.pendingFoodReserve = observed ? { index: plan.index, task: work.task, target: observed } : undefined;
+                            save(plan);
+                        }
+                    }
                     // Drain existing command and checkpoint transitions using the revision they acquired.
                     if (!job.pending && !job.commandActive) syncRoutine(plan);
                     const revised = plan.steps[plan.index];
@@ -892,7 +906,8 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                     const exit = status.lastTask;
                     // A Slayer level can arrive mid-fight. Let the assignment controller
                     // retreat, turn off protection and return to the bank before yielding.
-                    const requiresExit = work.task === 'train-slayer' || done?.condition.type === 'complete';
+                    const requiresExit = work.task === 'train-slayer' || done?.condition.type === 'complete' ||
+                        (launchedActivity(work.task).script === 'fish-sharks.ts' && done?.condition.type === 'level');
                     if (done && safe && (!requiresExit || successfulExit(work, status, runId))) {
                         if (work.inserted && plan.resolution) {
                             if (!work.pointRoute) {
@@ -1097,6 +1112,8 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
             history: retainHistory(plan, steps, removed),
             steps: steps.map((step, index) => sameStep(step, retained[index]) ? retained[index]! : step),
             repeat: nextRepeat,
+            pendingFoodReserve: current?.task === revised?.task && plan.pendingFoodReserve ?
+                { ...plan.pendingFoodReserve, index: nextIndex } : undefined,
         };
         if (!nextRepeat || !plan.repeat) {
             proposed.cycles = undefined;

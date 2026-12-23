@@ -19,6 +19,7 @@ export function taskEnvironment(skill?: string, bankTarget?: number, options?: A
         RS_ACTIVITY_BLOCKED_RANGED_AMMO: options?.blockedRangedAmmo ? JSON.stringify(options.blockedRangedAmmo) : '',
         RS_ACTIVITY_ALLOWED_RANGED_AMMO: options?.allowedRangedAmmo ? JSON.stringify(options.allowedRangedAmmo) : '',
         RS_ACTIVITY_SKILL: skill ?? '',
+        RS_ACTIVITY_PENDING_FOOD_RESERVE: options?.pendingFoodReserve ? String(options.pendingFoodReserve) : '',
         RS_ACTIVITY_TRAINING_LEVEL: options?.trainingLevel ? String(options.trainingLevel) : '',
         RS_ACTIVITY_SMITHING_LEVEL: options?.smithingGoal ? String(options.smithingGoal.level) : '',
         RS_ACTIVITY_IRON_RESERVE: options?.smithingGoal ? String(options.smithingGoal.reserveIron) : '',

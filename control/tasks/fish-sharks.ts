@@ -1,3 +1,8 @@
+import { fishRecipes } from '../../sdk/fish-recipes';
+import { throwIfExecutionAborted } from '../../sdk/execution-context';
+import { buyShopSupply } from './shop-supply';
+import { ensureCoins } from './coin-supply';
+import { cookingReceipt } from './food-cooking';
 import { observedSkill } from '../../sdk/state-lookups';
 import { auditEvent, auditFrame } from '../../sdk/audit-trace';
 import { runScript, type ScriptContext } from '../../sdk/runner';
@@ -30,12 +35,9 @@ const banks = [catherbyBank, { name: 'the bank', x: 2655, z: 3284 }, ...Object.v
 const capacity = 28;
 const coins = 995;
 
-const rawFish = {
-    shrimp: { id: 317, cooking: 1, name: 'shrimp' }, anchovies: { id: 321, cooking: 1, name: 'anchovies' },
-    mackerel: { id: 353, cooking: 10, name: 'mackerel' }, cod: { id: 341, cooking: 18, name: 'cod' },
-    bass: { id: 363, cooking: 43, name: 'bass' }, tuna: { id: 359, cooking: 30, name: 'tuna' },
-    swordfish: { id: 371, cooking: 45, name: 'swordfish' }, lobster: { id: 377, cooking: 40, name: 'lobsters' },
-    shark: { id: 383, cooking: 80, name: 'sharks' },
+const rawFish = Object.fromEntries(Object.entries(fishRecipes).map(([name, recipe]) =>
+    [name, { id: recipe.raw, cooking: recipe.level, name: recipe.name, recipe }])) as {
+    [K in keyof typeof fishRecipes]: { id: number; cooking: number; name: string; recipe: typeof fishRecipes[K] }
 };
 const rawFishIds = new Set(Object.values(rawFish).map(fish => fish.id));
 const cookedShark = 385;
@@ -112,32 +114,64 @@ const guildActivity = activity === 'fish-sharks-guild' || activity === 'fish-sha
 export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
     checkpoint?: TaskCheckpoint, area: FishingArea = guildActivity ? 'guild' : 'catherby',
     bankTarget = process.env.RS_ACTIVITY_BANK_TARGET ? Number(process.env.RS_ACTIVITY_BANK_TARGET) : undefined,
-    goal?: { skill: 'Fishing' | 'Cooking'; level: number }) {
+    goal?: { skill: 'Fishing' | 'Cooking'; level: number },
+    options: { product?: number; preservePack?: boolean; reserveCoins?: number; inline?: boolean } = {}) {
     // An inline caller may itself have a bank target for another product.
     if (goal) bankTarget = undefined;
     if (bankTarget !== undefined && (!Number.isSafeInteger(bankTarget) || bankTarget < 1 || bankTarget > 100_000)) {
         throw new Error('Choose a bank target between 1 and 100,000 sharks.');
     }
     const { bot, sdk } = ctx;
-    const product = cook ? cookedShark : rawFish.shark.id;
+    const product = options.product ?? (cook ? cookedShark : rawFish.shark.id);
+    const targetRecipe = Object.values(fishRecipes).find(recipe => (cook ? recipe.cooked : recipe.raw) === product);
+    if (!targetRecipe) throw new Error('Unsupported fishing product ' + product);
+    const targetRaw = targetRecipe.raw;
+    // Secondary catches share a method with their primary fish.
+    const methodRaw = ({ 321: 317, 341: 353, 363: 353, 371: 359 } as Record<number, number>)[targetRaw] ?? targetRaw;
+    if (options.product !== undefined && !stages.some(stage => stage.fish.id === methodRaw)) {
+        throw new Error('No coastal method for fishing product ' + product);
+    }
     let remaining = Infinity;
     const site = locations[area];
     reportTaskActivity(`Preparing to fish at ${site.name}`);
     await sdk.waitForReady();
-
+    const life = sdk.getState()?.player?.lifeId;
+    const retained = new Set(options.preservePack ? sdk.getInventory().map(item => item.id)
+        .filter(id => id !== product && id !== targetRaw) : []);
+    // Cooking inputs retained by the caller are not production inputs.
+    const spare = () => capacity - current().inventory.length;
+    const coinReserve = Math.max(options.reserveCoins ?? 0, options.preservePack ? quantity(current(), coins) : 0);
     function current() {
+        throwIfExecutionAborted();
         const state = sdk.getState();
-        if (!state?.inGame || !state.player || state.player.isDead || sdk.getStateAge() > 10_000) {
+        if (!state?.inGame || !state.player || state.player.isDead || state.player.lifeId !== life || sdk.getStateAge() > 10_000) {
             throw new Error('Fishing requires a fresh game state and a living player.');
         }
         return { ...state, player: state.player };
     }
 
     function observe(predicate: (state: BotWorldState) => boolean, timeout: number, expectedTimeout = false) {
-        return sdk.waitForCondition(state => !state.inGame || !!state.player?.isDead || predicate(state), timeout, { expectedTimeout }).catch(error => {
+        return sdk.waitForCondition(state => !state.inGame || !state.player || state.player.lifeId !== life || state.player.isDead || predicate(state), timeout, { expectedTimeout }).catch(error => {
             if (error instanceof Error && error.message === 'waitForCondition timed out') return null;
             throw error;
         });
+    }
+
+    function chooseStage(state: BotWorldState) {
+        if (options.product !== undefined) {
+            const exact = site.stages.find(stage => stage.fish.id === methodRaw);
+            if (exact && (skill(state, 'Fishing')?.level ?? 0) >= exact.level &&
+                (!cook || (skill(state, 'Cooking')?.level ?? 0) >= targetRecipe!.level)) return exact;
+        }
+        // During training do not advance to a method above the exact goal.
+        if (options.product !== undefined) {
+            const max = stages.find(stage => stage.fish.id === methodRaw)!.level;
+            const eligible = site.stages.findLast(stage => stage.level <= Math.max(area === 'guild' ? 68 : 1, max) &&
+                (skill(state, 'Fishing')?.level ?? 0) >= stage.level &&
+                (!cook || (skill(state, 'Cooking')?.level ?? 0) >= stage.fish.cooking));
+            if (eligible) return eligible;
+        }
+        return selectFishingStage(state, cook, area);
     }
 
     async function requireAction(label: string, action: Promise<{ success: boolean; message: string }>) {
@@ -220,8 +254,10 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         const banked = bankedSharks(current());
         remaining = Math.max(0, bankTarget - banked);
         if (remaining) return false;
+        if (options.inline) await bankBackpack(site.bank, 'Banking production supplies');
         await requireAction('Close the bank', bot.closeBank());
-        reportBankStockTarget(banked, bankTarget, { item: product, activity: 'fishing', area });
+        if (!options.inline) reportBankStockTarget(banked, bankTarget, { item: product, activity: 'fishing', area });
+        else auditEvent('milestone', 'requirement-satisfied', { goal: 'banked fishing product', itemId: product, target: bankTarget, banked, area });
         return true;
     }
 
@@ -238,7 +274,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
     }
 
     async function bankBackpack(bank: (typeof banks)[number], label: string, keepId?: number) {
-        const items = current().inventory.filter(item => item.id !== keepId);
+        const items = current().inventory.filter(item => item.id !== keepId && !retained.has(item.id));
         if (items.length) reportTaskActivity(`${label} at ${bank.name}`);
         for (const id of new Set(items.map(item => item.id))) await deposit(id);
     }
@@ -263,31 +299,15 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
     }
 
     async function buyTool(tool: Stage['tool']) {
-        await openFishingShop(tool);
-        // In fresh stock the buy price is the standard price. Allow for
-        // the largest stock-based increase while at least one remains.
-        const shop = current().shop;
-        const item = shop.shopItems.find(entry => entry.id === tool.id);
-        if (!item?.count) throw new Error(`Harry’s Fishing Shop is out of ${tool.name}s.`);
-        const multiplier = shop.shopConfig?.sellMultiplier ?? 1000;
-        const haggle = shop.shopConfig?.haggle ?? 10;
-        const budget = Math.max(1, Math.floor(item.baseCost * (multiplier + (tool.stock - 1) * haggle) / 1000));
-        await requireAction('Close the fishing shop', bot.closeShop());
-        await openBank(catherbyBank);
-        const gold = current().bank.items.find(entry => entry.id === coins);
-        if (!gold?.count) throw new Error(`No banked coins to buy a ${tool.name}.`);
-        reportTaskActivity(`Withdrawing coins for a ${tool.name} at ${catherbyBank.name}`);
-        await requireAction('Withdraw fishing supply money', bot.withdrawItem(gold, Math.min(gold.count, budget)));
-        await requireAction('Close the bank', bot.closeBank());
-        try {
-            await openFishingShop(tool);
-            const stock = current().shop.shopItems.find(entry => entry.id === tool.id);
-            if (!stock?.count) throw new Error(`Harry’s Fishing Shop is out of ${tool.name}s.`);
-            reportTaskActivity(`Buying a ${tool.name} at ${harrysShop.name}`);
-            await requireAction(`Buy a ${tool.name}`, bot.buyFromShop(stock, 1));
-        } finally {
-            if (current().shop.isOpen) await requireAction('Close the fishing shop', bot.closeShop());
-        }
+        await buyShopSupply(ctx, {
+            id: 'harrys-fishing-shop', npc: /^Harry$/i, tile: [harrysShop.x, harrysShop.z],
+            itemId: tool.id, tolerance: 0, open: () => openFishingShop(tool),
+        }, () => Number(!quantity(current(), tool.id)), {
+            auditFamily: 'tool', reserveCoins: coinReserve,
+            fund: target => ensureCoins(ctx, target, { bank: 'nearest', keep: /.*/ }, [], {
+                reserveBread: true, protectFood: true,
+            }),
+        });
     }
 
     async function pickUpGuildTool(tool: Stage['tool'], spawn: Tile & { approachX?: number }) {
@@ -342,7 +362,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
                         try {
                             await buyTool(tool);
                         } finally {
-                            if (quantity(current(), coins)) {
+                            if (quantity(current(), coins) && !retained.has(coins)) {
                                 await openBank(catherbyBank);
                                 await bankBackpack(catherbyBank, 'Returning leftover supply coins', tool.id);
                                 await closeBank();
@@ -366,7 +386,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         function nextFish() {
             const state = current();
             const cooking = skill(state, 'Cooking')?.level ?? 0;
-            const recipe = fish.find(entry => entry.cooking <= cooking && quantity(state, entry.id));
+            const recipe = fish.find(entry => entry.cooking <= cooking && !retained.has(entry.id) && quantity(state, entry.id));
             const item = state.inventory.find(item => item.id === recipe?.id);
             return recipe && item ? { recipe, item } : undefined;
         }
@@ -383,19 +403,28 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         for (let next = nextFish(); next; next = nextFish()) {
             const { recipe, item } = next;
             const { id, name } = item;
+            const beforeItems = current().inventory.map(item => ({ ...item }));
             const count = quantity(current(), id);
             const action = misses ? 'Retrying cooking' : 'Cooking';
             reportTaskActivity(`${action} ${recipe.name} at ${site.range.name}`);
             const result = await bot.useItemOnLoc(item, range, { timeout: 5_000 });
             // Both a cook and a burn consume the raw fish. Reconcile the
             // inventory even when the SDK could not confirm the interaction.
-            if (result.success) {
-                await observe(state => quantity(state, id) < count, 5_000);
-            }
+            await observe(state => quantity(state, id) < count, 5_000, true);
             if (quantity(current(), id) >= count) await sdk.waitForTicks(2);
             const remaining = quantity(current(), id);
             if (remaining < count) {
-                processed += count - remaining;
+                let receipt = cookingReceipt(beforeItems, current().inventory, recipe.recipe);
+                if (receipt.acquired + receipt.burned !== receipt.consumed) {
+                    await observe(state => {
+                        const r = cookingReceipt(beforeItems, state.inventory, recipe.recipe);
+                        return r.consumed > 0 && r.acquired + r.burned === r.consumed;
+                    }, 5_000, true);
+                    receipt = cookingReceipt(beforeItems, current().inventory, recipe.recipe);
+                }
+                if (receipt.consumed <= 0 || receipt.acquired + receipt.burned !== receipt.consumed)
+                    throw new Error('Unverified cooking receipt for ' + id);
+                processed += receipt.consumed;
                 if (misses) auditEvent('milestone', 'cooking-retry-recovered', { fish: id, misses });
                 misses = 0;
                 // Relaunching at the range resumes cooking any raw fish left in the backpack.
@@ -420,16 +449,18 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         let recasting = false;
         let casts = 0;
         let consecutiveDryCasts = 0;
+        const exhausted = new Set<number>();
+        let noProgressCasts = 0;
         let searchStarted: number | undefined;
         const activityLabel = `Fishing for ${stage.label} at ${site.name}`;
         const catchCount = (state: BotWorldState) =>
             state.inventory.reduce((count, item) => count + (rawFishIds.has(item.id) ? item.count : 0), 0);
         const batchComplete = (state: BotWorldState) =>
-            state.inventory.length >= capacity || (remaining !== Infinity && quantity(state, rawFish.shark.id) >= remaining)
-            || selectFishingStage(state, cook, area) !== stage;
+            state.inventory.length >= capacity || (remaining !== Infinity && quantity(state, targetRaw) >= remaining)
+            || chooseStage(state) !== stage;
         function availableSpot(state: BotWorldState) {
             return state.nearbyNpcs
-                .filter(npc => npc.id === stage.spot && npc.reachable !== false && npc.optionsWithIndex.some(option => stage.option.test(option.text)))
+                .filter(npc => npc.id === stage.spot && !exhausted.has(npc.index) && npc.reachable !== false && npc.optionsWithIndex.some(option => stage.option.test(option.text)))
                 .sort((a, b) => a.distance - b.distance)[0];
         }
         async function searchSpots() {
@@ -468,13 +499,14 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
                 const state = current();
                 if (availableSpot(state) || batchComplete(state)) continue;
                 // Finish a partial load while waiting for the next spot.
-                if (state.inventory.some(item => item.id !== stage.tool.id)) return;
+                if (state.inventory.some(item => rawFishIds.has(item.id) && !retained.has(item.id))) return;
                 if (Date.now() - searchStarted >= shorelineSearchTimeout) {
                     throw new Error(`No reachable fishing spot for ${stage.label} at ${site.name}.`);
                 }
                 const retryTicks = 8;
                 reportTaskActivity(`Waiting to recheck ${stage.label} spots at ${site.name}`,
                     {decision:`No available spot at ${site.name} · next check in ${retryTicks} ticks`});
+                await checkpoint?.();
                 await sdk.waitForTicks(retryTicks);
                 continue;
             }
@@ -540,6 +572,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
                 const count = catchCount(state);
                 const progressed = count > caught || gained > xp;
                 if (progressed) {
+                    noProgressCasts = 0;
                     consecutiveDryCasts = 0;
                     recasting = false;
                     xp = gained;
@@ -557,10 +590,18 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
                 }
                 if (!stillHere(state) || (!closingPreviousDialog && state.dialog.isOpen)) {
                     recordCast(stillHere(state) ? 'cast-dialog-opened' : 'cast-spot-moved', state);
-                    continue cast;
+                    break;
                 }
             }
             if (batchComplete(current())) return;
+            if (catchCount(current()) > initialCatch) noProgressCasts = 0;
+            else if (++noProgressCasts >= 8) {
+                exhausted.add(spot.index);
+                noProgressCasts = 0;
+                auditEvent('setback', 'fishing-spot-exhausted', { area, fish: stage.label, index: spot.index });
+                if (!availableSpot(current())) throw new Error(`No productive fishing spot for ${stage.label} at ${site.name}.`);
+            }
+            await checkpoint?.();
             recasting = true;
             reportTaskActivity(`Waiting to recast for ${stage.label} at ${site.name}`);
             await sdk.waitForTicks(2);
@@ -603,7 +644,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
     await openBank(nearestBank, true);
     await bankBackpack(nearestBank, 'Banking starting items');
     if (await finishAtBank()) return;
-    const worn = current().equipment;
+    const worn = options.preservePack ? [] : current().equipment;
     if (worn.length) {
         reportTaskActivity('Removing worn gear to bank before fishing');
         await requireAction('Close the bank', bot.closeBank());
@@ -611,7 +652,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         await openBank(nearestBank);
         await bankBackpack(nearestBank, 'Banking worn gear');
     }
-    if (current().inventory.length || current().equipment.length) throw new Error('Starting items were not fully banked.');
+    if (!options.preservePack && (current().inventory.length || current().equipment.length)) throw new Error('Starting items were not fully banked.');
     await requireAction('Close the bank', bot.closeBank());
     auditEvent('milestone', 'fishing-starting-items-banked', { area });
     if (area === 'catherby') {
@@ -621,7 +662,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
 
     let previousStage: Stage | undefined;
     for (;;) {
-        const stage = selectFishingStage(current(), cook, area);
+        const stage = chooseStage(current());
         if (stage !== previousStage) {
             auditEvent('phase', stage.fish === rawFish.shark ? 'fishing-sharks' : 'fishing-training',
                 { fish: stage.label, cook, area });
@@ -630,6 +671,26 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         await openBank(site.bank);
         await bankBackpack(site.bank, 'Banking the fishing catch', stage.tool.id);
         if (await finishAtBank()) return;
+        if (cook) {
+            const cooking = skill(current(), 'Cooking')?.level ?? 0;
+            const raw = Object.values(fishRecipes)
+                .filter(recipe => recipe.level <= cooking && !retained.has(recipe.raw))
+                .sort((a, b) => Number(b.raw === targetRaw) - Number(a.raw === targetRaw) || b.level - a.level)
+                .find(recipe => current().bank.items.some(row => row.id === recipe.raw && row.count > 0)
+                    && (recipe.raw === targetRaw || cooking < targetRecipe!.level || goal?.skill === 'Cooking'));
+            if (raw) {
+                const row = current().bank.items.find(item => item.id === raw.raw)!;
+                const load = Math.min(row.count, spare(), raw.raw === targetRaw ? remaining : Infinity);
+                if (load < 1) throw new Error('No free slot for banked cooking inputs.');
+                const before = quantity(current(), raw.raw);
+                await requireAction('Withdraw banked raw fish', bot.withdrawItem(row, load, { asNote: false }));
+                if (quantity(current(), raw.raw) !== before + load) throw new Error('Unverified raw-fish withdrawal.');
+                await requireAction('Close the bank', bot.closeBank());
+                await cookBackpack();
+                continue;
+            }
+        }
+        if (spare() <= Number(!quantity(current(), stage.tool.id))) throw new Error('No free slot for fishing catch.');
         await prepareTool(stage.tool);
         // The bank closed and the next cast has not been sent.
         await checkpoint?.();
@@ -639,8 +700,11 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
 }
 
 if (import.meta.main) {
+    const skill = process.env.RS_ACTIVITY_SKILL;
+    const level = Number(process.env.RS_ACTIVITY_TRAINING_LEVEL);
+    const goal = (skill === 'Fishing' || skill === 'Cooking') && level > 0 ? { skill, level } as const : undefined;
     reportTaskActivity('Connecting to the game to start fishing');
     await runScript(withTaskUpdateCheckpoints((context, checkpoint) => fishSharks(context,
         cookingActivity || process.argv.includes('--cook'), checkpoint,
-        guildActivity || process.argv.includes('--guild') ? 'guild' : 'catherby')));
+        guildActivity || process.argv.includes('--guild') ? 'guild' : 'catherby', undefined, goal)));
 }

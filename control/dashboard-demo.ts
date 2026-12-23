@@ -69,6 +69,7 @@ type Task = Process & {
     recovery?: { since: string; resumeAt: number };
     finishedScript?: boolean;
     milestones?: string[];
+    pendingFoodReserve?: number;
     completion?: NonNullable<ControllerStatus['lastTask']>['completion'];
     proof?: NonNullable<ControllerStatus['lastTask']>['proof'];
     bankTarget?: number;
@@ -140,7 +141,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     let task: Task | undefined;
     let clientExit: Exit | null = null;
     let taskExit: (Exit & { name: DemoTaskName; runId: string; completion?: Task['completion']; proof?: Task['proof'];
-        updateId?: string; agentRun?: boolean; browserTask?: boolean }) | null = null;
+        updateId?: string; agentRun?: boolean; browserTask?: boolean; pendingFoodReserve?: number }) | null = null;
     let busy = false;
     let taskStopped = false;
     let startingPlanTask = false;
@@ -203,6 +204,12 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                     if (running.auditId) {
                         try {
                             const entry = JSON.parse(line.slice(auditPrefix.length));
+                            if (entry.name === 'combat-food-reserve-requested' && entry.kind === 'decision' &&
+                                Number.isSafeInteger(entry.target) && entry.target >= 1 && entry.target <= 100_000)
+                                running.pendingFoodReserve = entry.target;
+                            if (entry.name === 'combat-food-reserve-ready' && entry.kind === 'milestone' &&
+                                entry.target === running.pendingFoodReserve && entry.banked >= entry.target)
+                                running.pendingFoodReserve = 0;
                             if (entry.kind === 'task-event' && Number.isSafeInteger(entry.plannerId)) {
                                 const started = entry.name === 'toolkit-planner-cold-started';
                                 if (started) {
@@ -556,6 +563,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             throw error;
         }
         const running: Task = {
+            pendingFoodReserve: options?.pendingFoodReserve,
             bot, auditId, process: child, startedAt: new Date().toISOString(), name, definition, activity: definition.label,
             bankTarget, sharkStockLimit, skill, release: selected,
             runId: auditId ?? randomUUID(), revision: launchRevision, script: definition.script, update, agentRun: agentRun || undefined,
@@ -579,7 +587,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             const checkpoint = running.update.state().checkpoint;
             const updateId = exitCode === 0 && checkpoint?.phase === 'accepted' ? checkpoint.id : undefined;
             taskExit = { name, exitCode, at: new Date().toISOString(), completion: running.completion, proof: running.proof,
-                runId: running.runId, updateId, agentRun: running.agentRun, browserTask: !!running.standalone && activeClient.browser };
+                runId: running.runId, updateId, pendingFoodReserve: running.pendingFoodReserve, agentRun: running.agentRun, browserTask: !!running.standalone && activeClient.browser };
             if (task === running) task = undefined;
             event('task-exited', { exitCode, detail: running.process.exitDetail, ...evidence });
             if (auditId) {
@@ -627,10 +635,10 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             bot, tasks: updates?.current().activityIds ?? activityIds,
             client: client ? { startedAt: client.startedAt, stopping: Boolean(client.stopping) } : null,
             task: task ? { name: task.name, startedAt: task.startedAt, stopping: Boolean(task.stopping), activity: task.activity, recovery: task.recovery,
-                agentRun: task.agentRun, milestones: task.milestones } : null,
+                agentRun: task.agentRun, milestones: task.milestones, pendingFoodReserve: task.pendingFoodReserve } : null,
             lastTask: taskExit && !taskStopped ? { name: taskExit.name, exitCode: taskExit.exitCode,
                 finishedAt: taskExit.at, completion: taskExit.completion, proof: taskExit.proof,
-                runId: taskExit.runId, updateId: taskExit.updateId, agentRun: taskExit.agentRun } : null,
+                runId: taskExit.runId, pendingFoodReserve: taskExit.pendingFoodReserve, updateId: taskExit.updateId, agentRun: taskExit.agentRun } : null,
         };
     }
 

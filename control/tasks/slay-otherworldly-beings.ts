@@ -1,3 +1,4 @@
+import { provisionCombatFood, hasPendingCombatFood, cookedSharkId } from './combat-food';
 import { auditEvent, auditFrame } from '../../sdk/audit-trace';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import { reportTaskActivity } from '../dashboard-task-activity';
@@ -18,9 +19,16 @@ export async function slayOtherworldlyBeings(ctx: ScriptContext, targetLevel?: n
     if (!initial?.inGame || !initial.player || initial.player.isDead || sdk.getStateAge() > 10_000)
         throw new Error('A fresh living player is required');
     if (initial.player.combat.inCombat) throw new Error('Start outside combat');
-    if (initial.player.level !== 0 || initial.player.worldX < 3140 || initial.player.worldX > 3270 ||
-        initial.player.worldZ < 9536 || initial.player.worldZ >= 9600 || initial.player.maxHp <= 80)
+    const inZanaris = initial.player.level === 0 && initial.player.worldX >= 3136 && initial.player.worldX <= 3263 &&
+        initial.player.worldZ >= 9536 && initial.player.worldZ < 9600;
+    if (initial.player.maxHp <= 80 || (!inZanaris && !hasPendingCombatFood()))
         throw new Error('Start in Zanaris with more than 80 maximum Hitpoints');
+    if (!inZanaris) {
+        if (!initial.equipment.some(item => /^dramen staff$/i.test(item.name)))
+            throw new Error('Interrupted Zanaris food order requires the Dramen staff for return.');
+        const returned = await bot.travelTo({ ...bank, level: 0 }, { tolerance: 2 });
+        if (!returned.success) throw new Error(returned.message);
+    }
     const life = initial.player.lifeId;
     const player = () => {
         const state = sdk.getState();
@@ -43,6 +51,25 @@ export async function slayOtherworldlyBeings(ctx: ScriptContext, targetLevel?: n
         const opened = await bot.openBank();
         if (!opened.success) throw new Error(opened.message);
         try {
+            const deficit = Math.max(0, 18 - sharks());
+            if ((sdk.findBankItem(shark)?.count ?? 0) < deficit || hasPendingCombatFood()) {
+                // Entering Zanaris again requires the staff to be worn. Keep
+                // this temporary travel loadout through the production detour.
+                if (!hasGear('Dramen staff')) {
+                    if (!sdk.findInventoryItem(/^dramen staff$/i)) {
+                        const staff = sdk.findBankItem(/^dramen staff$/i);
+                        if (!staff) throw new Error('A Dramen staff is needed for the Zanaris food return route.');
+                        const withdrawn = await bot.withdrawItem(staff, 1);
+                        if (!withdrawn.success) throw new Error(withdrawn.message);
+                    }
+                    await bot.closeBank();
+                    const equipped = await bot.equipItem(/^dramen staff$/i);
+                    if (!equipped.success || !hasGear('Dramen staff')) throw new Error('Dramen staff was not equipped.');
+                    const reopened = await bot.openBank();
+                    if (!reopened.success) throw new Error(reopened.message);
+                }
+                await provisionCombatFood(ctx, { missing: deficit, acceptable: item => item.id === cookedSharkId });
+            }
             for (const name of gear) {
                 if (hasGear(name) || sdk.findInventoryItem(new RegExp(`^${name}$`, 'i'))) continue;
                 const item = sdk.findBankItem(new RegExp(`^${name}$`, 'i'));
@@ -50,11 +77,11 @@ export async function slayOtherworldlyBeings(ctx: ScriptContext, targetLevel?: n
                 const result = await bot.withdrawItem(item, 1);
                 if (!result.success) throw new Error(result.message);
             }
-            const deficit = Math.max(0, 18 - sharks());
-            if (deficit) {
+            const remaining = Math.max(0, 18 - sharks());
+            if (remaining) {
                 const food = sdk.findBankItem(shark);
-                if (!food || food.count < deficit) throw new Error(`Need ${deficit} banked sharks`);
-                const result = await bot.withdrawItem(food, deficit);
+                if (!food || food.count < remaining) throw new Error(`Need ${remaining} banked sharks`);
+                const result = await bot.withdrawItem(food, remaining);
                 if (!result.success) throw new Error(result.message);
             }
         } finally {

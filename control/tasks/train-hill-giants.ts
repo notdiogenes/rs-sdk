@@ -52,7 +52,7 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
     const ranged = rangedTraining ? rangedEquipment(context, process.env.RS_ACTIVITY_BLOCKED_RANGED_AMMO
         ? JSON.parse(process.env.RS_ACTIVITY_BLOCKED_RANGED_AMMO) : undefined,
         process.env.RS_ACTIVITY_ALLOWED_RANGED_AMMO ? JSON.parse(process.env.RS_ACTIVITY_ALLOWED_RANGED_AMMO) : undefined) : undefined;
-    const food = meleeFood(context);
+    const food = meleeFood(context, checkpoint);
     const count = (id: number) => countItems(sdk.getInventory(), id);
     const player = () => {
         const state = sdk.getState();

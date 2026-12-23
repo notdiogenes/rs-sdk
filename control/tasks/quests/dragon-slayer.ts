@@ -1,3 +1,5 @@
+import { ensureQuestMeals } from '../quest-meals';
+import { mealCount } from '../food';
 import { auditEvent, auditOperation } from '../../../sdk/audit-trace';
 import { reportTaskActivity } from '../../dashboard-task-activity';
 import { runScript } from '../../../sdk/runner';
@@ -300,19 +302,10 @@ async function prepareCombat(ctx: QuestContext, hitpoints: number) {
     if (sdk.countInventoryItems(questFood) >= targetFood) return;
     reportTaskActivity('Restocking food at Draynor Bank for Dragon Slayer');
     await walk(ctx, bankLocation[0], bankLocation[1], 4);
-    const opened = await bot.openBank();
-    if (!opened.success) throw new Error(opened.message);
-    try {
-        for (const { name } of questFoodSupplies) {
-            const remaining = Math.min(targetFood - sdk.countInventoryItems(questFood), 25 - sdk.getInventory().length);
-            if (remaining <= 0) break;
-            const item = sdk.findBankItem(new RegExp(`^${name}$`, 'i'));
-            if (!item) continue;
-            const taken = await bot.withdrawItem(item, Math.min(remaining, item.count));
-            if (!taken.success) throw new Error(taken.message);
-        }
-    } finally {
-        await bot.closeBank();
+    const target = Math.min(targetFood, mealCount(sdk.getInventory()) + Math.max(0, 25 - sdk.getInventory().length));
+    if (target > mealCount(sdk.getInventory())) {
+        await ensureQuestMeals(ctx, target, { bank: 'nearest', keep: /.*/, freeSlots: 3 });
+        await walk(ctx, bankLocation[0], bankLocation[1], 4);
     }
     auditEvent('check', 'dragon-slayer-combat-supplies', {
         mode: useMelee ? 'melee' : 'magic', food: sdk.countInventoryItems(questFood), targetFood,

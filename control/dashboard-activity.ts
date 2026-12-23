@@ -10,11 +10,12 @@ export type ControllerStatus = {
         stopping: boolean;
         activity?: string;
         milestones?: string[];
+        pendingFoodReserve?: number;
         agentRun?: boolean;
         recovery?: { since: string; resumeAt: number };
     } | null;
     lastTask?: { name: string; exitCode: number; finishedAt: string; completion?: import('./dashboard-supply-finish').SupplyFinishType | 'bank-stock';
-        proof?: TaskCompletionProof; runId?: string; updateId?: string; agentRun?: boolean } | null;
+        pendingFoodReserve?: number; proof?: TaskCompletionProof; runId?: string; updateId?: string; agentRun?: boolean } | null;
 };
 
 export function controllerRequest(path: string, authorization: string, payload?: object, signal?: AbortSignal) {

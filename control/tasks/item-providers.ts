@@ -1,3 +1,4 @@
+import { fishRecipes } from '../../sdk/fish-recipes';
 import { auditEvent } from '../../sdk/audit-trace';
 import { coins, coinRequirement, itemCount, resolveItemRequirements, type ItemAcquisition, type SupplyGoal } from '../../sdk/item-requirements';
 import type { ScriptContext } from '../../sdk/runner';
@@ -55,6 +56,33 @@ const providers: Record<ItemAcquisition['provider'], Acquire> = {
         }
         await ensureCoins(ctx, carried + missing, { bank: 'nearest', keep: /.*/ }, [],
             banked ? { unavailable: new Map([['bank', 'Already credited to the requested balance']]) } : {});
+        return true;
+    },
+    async fish(ctx, plan, _, report, checkpoint, funding) {
+        if (plan.provider !== 'fish') throw new Error('Expected a fish requirement.');
+        const { itemId, carried, banked, missing } = plan.deficits[0];
+        const recipe = Object.values(fishRecipes).find(r => r.raw === itemId || r.cooked === itemId)!;
+        const { fishSharks } = await import('./fish-sharks');
+        const target = carried + banked + missing;
+        if (recipe.raw === fishRecipes.trout.raw || recipe.raw === fishRecipes.salmon.raw) {
+            const { produceRiverFish } = await import('./river-fishing');
+            await produceRiverFish(ctx, recipe.raw === fishRecipes.trout.raw ? 'trout' : 'salmon',
+                recipe.cooked === itemId, target, funding, checkpoint);
+            report(itemId, 'river-fish', itemCount(observe(ctx).state.bank.items, itemId));
+            return true;
+        }
+        await fishSharks(ctx, recipe.cooked === itemId, checkpoint, 'catherby', target, undefined,
+            { product: itemId, preservePack: true, inline: true, reserveCoins: funding.reserveCoins });
+        await openNearestQuestBank(ctx);
+        report(itemId, 'fish', target);
+        return true;
+    },
+    async 'fishing-tackle'(ctx, plan, _, report, checkpoint, funding) {
+        if (plan.provider !== 'fishing-tackle') throw new Error('Expected fishing tackle.');
+        const { itemId, carried, missing } = plan.deficits[0];
+        const { ensureFishingTackle } = await import('./fishing-tackle');
+        await ensureFishingTackle(ctx, itemId, carried + missing, funding, checkpoint);
+        report(itemId, 'fishing-tackle', carried + missing);
         return true;
     },
     async 'ammo-mould'(ctx, _, state, report, checkpoint, funding) {
@@ -133,7 +161,8 @@ export async function advanceItemRequirements(ctx: ScriptContext, goals: readonl
         if (!carriedMiningPickaxe(after)) throw new Error('No eligible pickaxe after replacement.');
         return 'recheck';
     }
-    const gained = plan.deficits.some(d => itemCount(after.inventory, d.itemId) > d.carried);
+    const gained = plan.deficits.some(d => itemCount(after.inventory, d.itemId) > d.carried ||
+        (after.bank.isOpen && itemCount(after.inventory, d.itemId) + itemCount(after.bank.items, d.itemId) > d.carried + d.banked));
     const resumed = plan.provider === 'ammo-mould' && status === 'in-progress' && after.questJournal?.[7356] === 'complete';
     if (gained || resumed) return 'recheck';
     if (!acted) return 'blocked';

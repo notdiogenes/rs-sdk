@@ -54,6 +54,8 @@ type ActivityOption = { id: CheckboxOption; type: 'checkbox'; label: string }
 export type ActivityOptions = Partial<Record<CheckboxOption, true>> & {
     /** Derived for an inserted trainer only. Never read from saved user settings. */
     trainingLevel?: number;
+    /** Controller-owned continuation of an interrupted food reserve order. */
+    pendingFoodReserve?: number;
     smithingGoal?: { level: number; reserveIron: number };
     arravPartner?: string; meleeStyle?: MeleeStylePreference; miningSite?: string; blockedRangedAmmo?: string[]; allowedRangedAmmo?: string[];
 };

@@ -1,3 +1,4 @@
+import { fishRecipes } from './fish-recipes';
 import { bronzeBar } from './bronze';
 import { selectMiningPickaxe } from './mining-tools';
 import { miningResources } from './mining-resources';
@@ -50,7 +51,7 @@ export type ItemPrerequisite =
 
 export const ammoMould = 4;
 export type Ore = 'copper' | 'tin' | 'iron' | 'coal';
-type Source = { provider: 'mine'; ore: Ore } | { provider: 'ammo-mould' | 'coins' | 'bronze' };
+type Source = { provider: 'mine'; ore: Ore } | { provider: 'ammo-mould' | 'coins' | 'bronze' | 'fish' | 'fishing-tackle' };
 const sources = new Map<number, Source>([
     [miningResources.copper.items[0], { provider: 'mine', ore: 'copper' }],
     [miningResources.tin.items[0], { provider: 'mine', ore: 'tin' }],
@@ -59,6 +60,8 @@ const sources = new Map<number, Source>([
     [miningResources.coal.items[0], { provider: 'mine', ore: 'coal' }],
     [ammoMould, { provider: 'ammo-mould' }],
     [coins, { provider: 'coins' }],
+    ...Object.values(fishRecipes).flatMap((recipe): [number, Source][] => [[recipe.raw, { provider: 'fish' }], [recipe.cooked, { provider: 'fish' }]]),
+    ...[301, 303, 305, 309, 311, 314].map((id): [number, Source] => [id, { provider: 'fishing-tackle' }]),
 ]);
 
 export type ItemDeficit = {
@@ -73,6 +76,7 @@ export type ItemAcquisition = { prerequisites: ItemPrerequisite[] } & (
     | { provider: 'ammo-mould'; deficits: [ItemDeficit] }
     | { provider: 'bronze'; deficits: [ItemDeficit] }
     | { provider: 'coins'; deficits: [ItemDeficit] }
+    | { provider: 'fish' | 'fishing-tackle'; deficits: [ItemDeficit] }
     | { provider: 'pickaxe'; deficits: [] }
 );
 
@@ -136,6 +140,9 @@ export function resolveItemRequirements(goals: readonly SupplyGoal[], state: Ite
                 return { step: 'transfer', itemId, to: 'inventory', quantity: banked };
             }
             return { step: 'acquire', provider: 'coins', deficits: [deficit], prerequisites: [] };
+        }
+        if (source.provider === 'fish' || source.provider === 'fishing-tackle') {
+            return { step: 'acquire', provider: source.provider, deficits: [deficit], prerequisites: [] };
         }
         if (quantity !== 1) throw new Error('The ammo mould provider supplies one reusable tool.');
         // A quest in progress may already permit free replacement. Its journal

@@ -40,7 +40,7 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
     const training: MeleeGoal | undefined = goal ?? (preference || skill
         ? { type: 'melee-levels', style: preference ?? 'Balanced', levels: skill ? { [skill]: 99 } : {} } : undefined);
     const equipment = meleeEquipmentUpgrades(context);
-    const food = meleeFood(context);
+    const food = meleeFood(context, checkpoint);
     const lifeId = sdk.getState()?.player?.lifeId;
     const count = (id: number) => countItems(sdk.getInventory(), id);
     let lastPhase = '';

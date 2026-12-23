@@ -1,3 +1,5 @@
+import { itemCount } from '../../sdk/item-requirements';
+import { fishRecipes } from '../../sdk/fish-recipes';
 import { countItems } from '../../sdk/action-quantity';
 import { auditEvent, auditFrame } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
@@ -13,12 +15,8 @@ import { TaskUpdateAccepted } from './update-checkpoint';
 const recipes = [
     { raw: 2132, cooked: 2142, burnt: 2146, level: 1, name: 'Raw beef' },
     { raw: 2138, cooked: 2140, burnt: 2144, level: 1, name: 'Raw chicken' },
-    { raw: 331, cooked: 329, burnt: 343, level: 25, name: 'Raw salmon' },
-    { raw: 335, cooked: 333, burnt: 343, level: 15, name: 'Raw trout' },
-    { raw: 359, cooked: 361, burnt: 367, level: 30, name: 'Raw tuna' },
-    { raw: 371, cooked: 373, burnt: 375, level: 45, name: 'Raw swordfish' },
-    { raw: 377, cooked: 379, burnt: 381, level: 40, name: 'Raw lobster' },
-    { raw: 383, cooked: 385, burnt: 387, level: 80, name: 'Raw shark' },
+    fishRecipes.salmon, fishRecipes.trout, fishRecipes.tuna, fishRecipes.swordfish,
+    fishRecipes.lobster, fishRecipes.shark,
 ] as const;
 type Recipe = typeof recipes[number];
 
@@ -32,6 +30,13 @@ function checkLife({ sdk }: QuestContext) {
         }
         return s.player;
     };
+}
+
+/** Observe the conversion independently of the action acknowledgement. */
+export function cookingReceipt(before: readonly { id: number; count: number }[],
+    after: readonly { id: number; count: number }[], recipe: { raw: number; cooked: number; burnt: number }) {
+    const delta = (id: number) => itemCount(after, id) - itemCount(before, id);
+    return { consumed: -delta(recipe.raw), acquired: delta(recipe.cooked), burned: delta(recipe.burnt) };
 }
 
 /** Try another range only while the same raw unit is still available. */

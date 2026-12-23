@@ -19,6 +19,8 @@ export type CoinSupplyOptions = {
     /** Optional reserve before leaving a nearby Rogue. No travel, bank visit or guarantee of a balance. */
     localRogue?: boolean;
     reserveBread?: boolean;
+    /** Funding production must not consume the parent meal allocation. */
+    protectFood?: boolean;
     unavailable?: ReadonlyMap<string, string>;
     withdrawCoins?: (target: number, slots: number, visit: QuestBankVisit) => Promise<void>;
 };
@@ -329,7 +331,7 @@ export async function ensureCoins(ctx: QuestContext, target: number, bank: Quest
                     continue;
                 }
                 if (p.hp <= 4) {
-                    const food = sdk.findInventoryItem(meals);
+                    const food = options.protectFood ? undefined : sdk.findInventoryItem(meals);
                     if (food) await bot.eatFood(food);
                     if (state().player!.hp <= 4) {
                         questPhase('quest-coin-recover-health', 'Recovering health before pickpocketing again');

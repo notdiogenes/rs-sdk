@@ -175,8 +175,8 @@ export function collectEvents(history: StepHistory, reader: HistoryReader) {
             if (e.name === 'requirement-source' && valid(e.goal)) {
                 const group = branch(history);
                 closeAction(group);
-                const path = Array.isArray(e.path) ? e.path.map((node:{need?:string}) => node?.need) : [];
-                const names = [e.goal, ...path.filter((need:unknown) => valid(need) && need !== e.goal)];
+                const path = Array.isArray(e.path) ? e.path.map((node:{need?:string;goal?:string}) => node?.need ?? node?.goal) : [];
+                const names = [...new Set([e.goal, ...path.filter((need:unknown) => valid(need) && need !== e.goal), ...(valid(e.need) ? [e.need] : [])])];
                 for (const title of names) {
                     put(group, { parent:group.parent, title, state:'Running', at, image:'inventory',run:cursor.run,event:id,reportedExplanation:detail });
                     const item = group.rows.find(row => row.title === title && row.parent === group.parent)!;

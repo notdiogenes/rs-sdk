@@ -1,3 +1,4 @@
+import { provisionCombatFood, cookedSharkId } from './combat-food';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import { executionContext } from '../../sdk/execution-context';
 import { Spells } from '../../sdk/spells';
@@ -100,6 +101,8 @@ export async function slayBronzeDragons(ctx: ScriptContext, targetLevel?: number
                 const amount = Math.min(3-existingPotions, available?.count ?? 0, 28-sdk.getInventory().length);
                 if (amount > 0 && available) await bot.withdrawItem(available,amount);
             }
+            await provisionCombatFood(ctx, { missing: Math.max(0, 18 - count(food)),
+                acceptable: item => item.id === cookedSharkId, reserveCoins: 5000 });
             await withdraw('Shark',18);
         } finally { await bot.closeBank(); }
         while (player().hp <= 90) {

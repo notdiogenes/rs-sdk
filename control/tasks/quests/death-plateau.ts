@@ -1,3 +1,4 @@
+import { makeRiverFish } from '../river-fishing';
 import { combineClaims } from '../../../sdk/item-requirements';
 import { troutSupplies } from '../../../sdk/supply-planning';
 import { createSupplyResolver } from '../supply-requirements';
@@ -180,72 +181,6 @@ async function prepareFishingTackle(ctx: QuestContext, minimum: number) {
     }
 }
 
-async function makeTrout(ctx: QuestContext, reload: () => Promise<void>) {
-    const { bot, sdk } = ctx;
-    if (count(ctx, items.trout) >= 10) return;
-    const fish = async (target: number) => {
-        if (count(ctx, items.rawTrout) >= target) return;
-        // Burnt banked trout may create the first need to fish.
-        if (questSkill(ctx, 'Fishing') < 20) {
-            await reload();
-            return;
-        }
-        await prepareFishingTackle(ctx, target - count(ctx, items.rawTrout));
-        questPhase('death-plateau-fish-trout', 'Fly-fish for trout at Seers’ Village');
-        await travel(ctx, [2716, 3531]);
-        let castsWithoutTrout = 0;
-        while (count(ctx, items.rawTrout) < target) {
-            const spot = await sdk.waitForCondition(s => s.nearbyNpcs.some(npc => npc.id === 315), 8000)
-                .then(s => s.nearbyNpcs.filter(npc => npc.id === 315).sort((a, b) => a.distance - b.distance)[0]!);
-            const raw = count(ctx, items.rawTrout);
-            const salmon = count(ctx, items.rawSalmon);
-            const lure = spot.optionsWithIndex.find(option => /^lure$/i.test(option.text));
-            if (!lure) throw new Error('Could not find the Lure option at the Seers’ Village fishing spot.');
-            const action = await sdk.sendInteractNpc(spot.index, lure.opIndex);
-            if (!action.success) throw new Error(action.message);
-            await sdk.waitForCondition(() => count(ctx, items.rawTrout) > raw || count(ctx, items.rawSalmon) > salmon, 18_000)
-                .catch(() => null);
-            if (count(ctx, items.rawTrout) > raw) castsWithoutTrout = 0;
-            else if (++castsWithoutTrout >= 20) throw new Error('Fishing has produced no trout after repeated lure attempts.');
-            for (let surplus = count(ctx, items.rawSalmon) - salmon; surplus > 0; surplus--) {
-                const fresh = sdk.getInventory().findLast(item => item.id === items.rawSalmon);
-                if (!fresh) break;
-                const dropped = await bot.dropItem(fresh, 1);
-                if (!dropped.success) throw new Error(dropped.message);
-            }
-            if (!hasItem(ctx, items.feather) && count(ctx, items.rawTrout) < target) {
-                await prepareFishingTackle(ctx, target - count(ctx, items.rawTrout));
-                questPhase('death-plateau-fish-trout', 'Return to Seers’ Village to finish fishing trout');
-                await travel(ctx, [2716, 3531]);
-            }
-        }
-    };
-
-    let batchesWithoutProgress = 0;
-    while (count(ctx, items.trout) < 10) {
-        const cooked = count(ctx, items.trout);
-        await fish(10 - cooked);
-        questPhase('death-plateau-cook-trout', 'Cook trout at the Burthorpe campfire');
-        await travel(ctx, [2893, 3531], 0);
-        const fire = await toolkitLoc(ctx, 2893, 3532, [2732]);
-        while (count(ctx, items.rawTrout) && count(ctx, items.trout) < 10) {
-            const before = count(ctx, items.rawTrout);
-            const burnt = count(ctx, items.burntFish);
-            const trout = sdk.getInventory().find(item => item.id === items.rawTrout)!;
-            const applied = await sdk.sendUseItemOnLoc(trout.slot, fire.x, fire.z, fire.id);
-            if (!applied.success) throw new Error(applied.message);
-            await sdk.waitForCondition(() => count(ctx, items.rawTrout) < before, 8000);
-            if (count(ctx, items.burntFish) > burnt) {
-                const fish = sdk.getInventory().findLast(item => item.id === items.burntFish)!;
-                const dropped = await bot.dropItem(fish, 1);
-                if (!dropped.success) throw new Error(dropped.message);
-            }
-        }
-        if (count(ctx, items.trout) > cooked) batchesWithoutProgress = 0;
-        else if (++batchesWithoutProgress >= 4) throw new Error('Cooking has produced no usable trout after four batches.');
-    }
-}
-
 // Preserve the existing wager cushion. Fold earlier purchases into the same
 // bank withdrawal, without forcing an earning trip before the map is ready.
 export function plateauPurse(equipment: number, buyRod: boolean, buyAle: boolean, buySpecial: boolean) {
@@ -333,7 +268,7 @@ export async function prepareMapSupplies(ctx: QuestContext, stage: number, equip
     }
     await prepare(true);
     const trout = await resolveItemSupply(ctx, { name: 'Trout', itemId: items.trout, target: 10, count: () => count(ctx, items.trout), sources: [
-        { id: 'fish-and-cook', acquire: () => makeTrout(ctx, prepare) },
+        { id: 'fish-and-cook', acquire: () => makeRiverFish(ctx, 10, { prepareTackle: minimum => prepareFishingTackle(ctx, minimum), reload: prepare, questPhaseNames: true }) },
     ] });
     if (trout.shortage) throw new Error('Missing trout for Tenzing after fishing and cooking.');
     await resolver.ensureBread(10, { keep: questItems, reservedMeals: /^trout$/i });

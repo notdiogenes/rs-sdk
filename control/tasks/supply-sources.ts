@@ -11,6 +11,8 @@ export type ItemSupplySource = {
     acquire(missing: number): Promise<unknown>;
     unavailable?(): string | undefined;
     recover?(error: unknown): boolean;
+    /** Only for verified incremental sources that can be safely repeated. */
+    repeatPartial?: boolean;
 };
 
 type ItemSupplyOptions = {
@@ -93,6 +95,8 @@ export async function resolveItemSupply(ctx: ScriptContext, {
         const before = held;
         const requested = target - before;
         let reason: string | undefined;
+        auditEvent('decision', 'requirement-source', { ...details, need: provider.id, source: provider.id,
+            path: step.path, before, requested });
         try {
             await provider.work(requested);
         } catch (error) {
@@ -109,13 +113,16 @@ export async function resolveItemSupply(ctx: ScriptContext, {
         held = read();
         const acquired = held - before;
         const remaining = Math.max(0, target - held);
-        if (acquired > 0) source = provider.id;
+        if (acquired > 0) {
+            source = provider.id;
+            if (remaining && !reason && provider.repeatPartial) used.delete(provider.id);
+        }
         else {
             reason ??= 'No item gain observed';
             failures.push({ source: provider.id, reason });
         }
         auditEvent(acquired > 0 ? 'milestone' : 'setback', 'requirement-source-outcome', {
-            ...details, path: step.path, source: provider.id, before, requested, after: held, acquired, remaining,
+            ...details, need: provider.id, path: step.path, source: provider.id, before, requested, after: held, acquired, remaining,
             outcome: !remaining ? 'complete' : acquired > 0 ? 'partial' : 'failed', reason,
         });
         if (remaining) {
@@ -128,5 +135,8 @@ export async function resolveItemSupply(ctx: ScriptContext, {
         ...[...excluded].map(([id, reason]) => id + ' (' + reason + ')'),
         ...[...used].filter(id => !failures.some(f => f.source === id)).map(id => id + ' (partial)'),
     ].join(', ') || 'no registered source';
+    auditEvent(blocker ? 'failure' : 'milestone', blocker ? 'requirement-blocked' : 'requirement-satisfied', {
+        ...details, source, carried: held, remaining: Math.max(0, target - held), blocker,
+    });
     return { count: held, ...(blocker && { blocker }), shortage: Math.max(0, target - held), source, failures };
 }
