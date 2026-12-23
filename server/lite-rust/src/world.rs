@@ -3,6 +3,9 @@
 use crate::catalog::{AnimationCatalog, Sequence};
 use std::{collections::BTreeMap, fs, path::Path, sync::Arc};
 
+#[path = "collision_updates.rs"]
+mod collision_updates;
+use collision_updates::{add_mask, Overlaps};
 #[path = "nearby.rs"]
 pub(crate) mod nearby;
 #[path = "route_actions.rs"]
@@ -144,7 +147,9 @@ pub struct Scene {
     overlay: BTreeMap<OverlayKey, u32>,
     collision: Vec<u32>,
     nearby_cache: nearby::ScanCache,
-    dirty: bool,
+    // First effective value before the next collision read, keyed by world anchor.
+    pending_locs: BTreeMap<OverlayKey, u32>,
+    overlaps: Overlaps,
     built: bool,
     pub npcs: BTreeMap<u16, Entity>,
     pub players: BTreeMap<u16, Entity>,
@@ -216,7 +221,8 @@ impl Scene {
             overlay: Default::default(),
             collision: Vec::new(),
             nearby_cache: Default::default(),
-            dirty: false,
+            pending_locs: BTreeMap::new(),
+            overlaps: BTreeMap::new(),
             built: false,
             npcs: Default::default(),
             players: Default::default(),
@@ -248,6 +254,8 @@ impl Scene {
     fn build_collision(&mut self) {
         self.collision.resize(CELLS, 0);
         self.collision.fill(0);
+        self.overlaps.clear();
+        self.pending_locs.clear();
         for level in 0..4 {
             for x in 0..SIZE {
                 self.collision[cell(level, x, 0)] = 0xffffff;
@@ -263,7 +271,12 @@ impl Scene {
                 for level in bridge..4 {
                     let out = level - bridge;
                     if self.shared.at(4, level, wx, wz) & 1 != 0 {
-                        self.collision[cell(out, x, z)] |= GROUND;
+                        add_mask(
+                            &mut self.collision,
+                            &mut self.overlaps,
+                            cell(out, x, z),
+                            GROUND,
+                        );
                     }
                     if x == 0 || z == 0 || x == SIZE - 1 || z == SIZE - 1 {
                         continue;
@@ -278,22 +291,21 @@ impl Scene {
                             continue;
                         }
                         if let Some(&d) = self.shared.defs.get((v >> 7) as usize) {
-                            apply_loc(&mut self.collision, out, x, z, (v >> 2) & 31, v & 3, d);
+                            loc_masks(out, x, z, (v >> 2) & 31, v & 3, d, |i, mask| {
+                                add_mask(&mut self.collision, &mut self.overlaps, i, mask)
+                            });
                         }
                     }
                 }
             }
         }
         self.nearby_cache.invalidate();
-        self.dirty = false;
     }
     pub fn walk_to_world(&mut self, x: i32, z: i32, running: bool) -> Option<Vec<u8>> {
         if !self.built {
             return None;
         }
-        if self.dirty {
-            self.build_collision();
-        }
+        self.flush_collision();
         let offset = cell(self.level, 0, 0);
         crate::movement::gameclick(
             &self.collision[offset..offset + (SIZE * SIZE) as usize],
@@ -305,9 +317,7 @@ impl Scene {
     }
     #[cfg(test)]
     fn collision_hash(&mut self) -> u32 {
-        if self.dirty && self.built {
-            self.build_collision();
-        }
+        self.flush_collision();
         let mut h = 0x811c9dc5u32;
         for v in &self.collision {
             for b in v.to_le_bytes() {
@@ -350,11 +360,15 @@ impl Scene {
                     self.ground.retain(|&(l, x, z), _| {
                         l != self.level || !(zx..zx + 8).contains(&x) || !(zz..zz + 8).contains(&z)
                     });
-                    let old = self.overlay.len();
-                    self.overlay.retain(|&(_, l, x, z), _| {
-                        l != self.level || !(zx..zx + 8).contains(&x) || !(zz..zz + 8).contains(&z)
+                    self.overlay.retain(|&key, value| {
+                        let (_, l, x, z) = key;
+                        if l == self.level && (zx..zx + 8).contains(&x) && (zz..zz + 8).contains(&z)
+                        {
+                            self.pending_locs.entry(key).or_insert(*value);
+                            return false;
+                        }
+                        true
                     });
-                    self.dirty |= old != self.overlay.len();
                 } else if op == 112 {
                     while !b.0.is_empty() {
                         let next = b.u8()?;
@@ -400,7 +414,9 @@ impl Scene {
                         .overlay
                         .insert(key, value)
                         .unwrap_or_else(|| self.shared.at(key.0, k.0, k.1, k.2));
-                    self.dirty |= old != value;
+                    if old != value {
+                        self.pending_locs.entry(key).or_insert(old);
+                    }
                 }
             }
             60 | 176 => {
@@ -832,14 +848,22 @@ impl Bits<'_> {
         Ok(if v >= 16 { v - 32 } else { v })
     }
 }
-fn apply_loc(flags: &mut [u32], l: i32, x: i32, z: i32, shape: u32, angle: u32, def: [u8; 5]) {
+fn loc_masks(
+    l: i32,
+    x: i32,
+    z: i32,
+    shape: u32,
+    angle: u32,
+    def: [u8; 5],
+    mut emit: impl FnMut(usize, u32),
+) {
     let [w, h, walk, range, active] = def;
     if walk == 0 {
         return;
     }
     if shape == 22 {
         if active != 0 {
-            flags[cell(l, x, z)] |= GROUND;
+            emit(cell(l, x, z), GROUND);
         }
         return;
     }
@@ -852,7 +876,7 @@ fn apply_loc(flags: &mut [u32], l: i32, x: i32, z: i32, shape: u32, angle: u32, 
         let mask = 0x100 | if range != 0 { 0x20000 } else { 0 };
         for xx in x..(x + w).min(SIZE) {
             for zz in z..(z + h).min(SIZE) {
-                flags[cell(l, xx, zz)] |= mask;
+                emit(cell(l, xx, zz), mask);
             }
         }
         return;
@@ -878,8 +902,8 @@ fn apply_loc(flags: &mut [u32], l: i32, x: i32, z: i32, shape: u32, angle: u32, 
         let (dx, dz, f) = directions[(a % 4) as usize];
         let (_, _, back) = directions[((a + 2) % 4) as usize];
         let flag = |v: u32| if range == 0 { v } else { v | (v << 9) };
-        flags[cell(l, x, z)] |= flag(f);
-        flags[cell(l, x + dx, z + dz)] |= flag(back);
+        emit(cell(l, x, z), flag(f));
+        emit(cell(l, x + dx, z + dz), flag(back));
     }
 }
 

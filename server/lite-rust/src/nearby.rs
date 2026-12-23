@@ -230,12 +230,23 @@ pub(super) struct ScanCache {
     locations: Option<(i32, Vec<Value>)>,
     published: bool,
     ground_dirty: bool,
+    locations_dirty: bool,
     npc_keys: Vec<EntityKey>,
     player_keys: Vec<EntityKey>,
 }
 impl ScanCache {
     pub(super) fn ground_changed(&mut self) {
         self.ground_dirty = true;
+    }
+    pub(super) fn locations_changed(&mut self) {
+        self.locations = None;
+    }
+    // Only movement flags on the cached plane can affect next_steps/arrived.
+    // Keep projectile flags in the grid for other consumers.
+    pub(super) fn movement_changed(&self, i: usize, delta: u32) -> bool {
+        self.origin.is_some_and(|(_, _, plane, _, _)| {
+            i / (SIZE * SIZE) as usize == plane as usize && delta & (COLLISION | 0xff) != 0
+        })
     }
     pub(super) fn invalidate(&mut self) {
         self.published = false;
@@ -591,9 +602,7 @@ impl Scene {
     }
 
     fn refresh_for_scan(&mut self) {
-        if self.built && self.dirty {
-            self.build_collision();
-        }
+        self.flush_collision();
         if !self.built || !inside(self.local_x, self.local_z) {
             self.nearby_cache.invalidate();
             return;
@@ -648,7 +657,7 @@ impl Scene {
         let rows = self.collect_locs(catalog, radius, self.reach().as_ref());
         self.nearby_cache.locations = Some((radius, rows));
         // Scans can change the radius between ticks, even without player movement.
-        self.nearby_cache.published = false;
+        self.nearby_cache.locations_dirty = true;
     }
 
     pub(crate) fn nearby(
@@ -724,7 +733,8 @@ impl Scene {
                 Value::Array(self.collect_ground(catalog, DEFAULT_RADIUS, self.reach().as_ref()));
             self.nearby_cache.ground_dirty = false;
         }
-        if !reuse {
+        if !reuse || self.nearby_cache.locations_dirty {
+            self.nearby_cache.locations_dirty = false;
             let locations = &self.nearby_cache.locations.as_ref().unwrap().1;
             out["nearbyLocs"] = Value::Array(locations.clone());
         }
@@ -882,3 +892,7 @@ mod tests {
         assert_eq!((count, hash), (9_064, 0xb58ea2d5));
     }
 }
+
+#[cfg(test)]
+#[path = "collision_parity.rs"]
+mod collision_parity;

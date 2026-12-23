@@ -17,9 +17,7 @@ impl Scene {
         if !self.contains_tile(x, z) {
             return None;
         }
-        if self.dirty {
-            self.build_collision();
-        }
+        self.flush_collision();
         let offset = cell(self.level, 0, 0);
         let flags = &self.collision[offset..offset + (SIZE * SIZE) as usize];
         let dst = (x - self.base_x, z - self.base_z);
