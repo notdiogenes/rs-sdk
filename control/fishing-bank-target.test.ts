@@ -512,3 +512,21 @@ test('the exact shark order forecasts tuna, lobsters then sharks from actual lev
         ]});
     } finally { observed.mockRestore(); }
 });
+
+
+test('a verified current combat trip does not present a previous failed fishing reserve as active work', async () => {
+    const { explainGoals } = await import('./dashboard-goal-work');
+    const { planCatalog } = await import('./dashboard-task-catalog');
+    const history={cursor:{run:'resumed',id:2},rows:[
+        {title:'combat food reserve',run:'blocked',event:1,at:1,state:'Planned',children:[{title:'cooked sharks',run:'blocked',event:1,at:1,state:'Planned'}]},
+        {title:'Cooking batch',run:'blocked',event:2,at:2,count:26,unit:'processed'},
+        {title:'harpoon',run:'blocked',event:3,at:3,state:'Planned'},
+        {title:'combat food',run:'resumed',event:2,at:4}
+    ]};
+    const data={catalog:planCatalog,plan:{status:'running',index:0,steps:[{task:'train-hill-giants',finish:{type:'levels'}}],history:{0:history}}};
+    const groups=()=>explainGoals([{key:'active-0',title:'Hill Giants',state:'Running',children:[]}],data,{});
+    expect(groups()[0].children.map((row:any)=>row.title)).toEqual(['combat food']);
+    expect(history.rows).toHaveLength(4);
+    history.rows.pop();
+    expect(groups()[0].children.map((row:any)=>row.title)).toContain('combat food reserve');
+});

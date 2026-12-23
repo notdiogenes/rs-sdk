@@ -294,9 +294,14 @@ export function explainGoals(stages,data,reading) {
     purchases(events,strike,current);
     mining(events,current,stages);
     const fishing=fishingOrder(history,events,state,current);
+    // A prior launch's flat fishing receipts are not current work after this
+    // launch has verified its combat trip food. They remain in the audit;
+    // never turn that withdrawal into proof of a completed shark reserve.
+    const tripReady=Boolean(run && history?.rows?.some(row=>row.title==='combat food' &&
+        row.run===run && row.event && !row.state));
     function recorded(rows,parent) {
         for (const row of rows || []) {
-            if (fishing && fishingLegacy.has(row.title)) continue;
+            if ((fishing || tripReady && row.run && row.run!==run) && fishingLegacy.has(row.title)) continue;
             const group=stages.find(s=>s.key===row.parent) || parent;
             if (row.task || row.target || row.objective) {
                 const nested=group.children.find(c=>c.title===row.title && c.children);
