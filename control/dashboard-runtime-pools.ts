@@ -75,6 +75,7 @@ type Session = MonitorWorker & {
 type Host = {
     kind: RuntimeKind;
     readonly backend: LiteBackend;
+    adapter?: MonitorProcess['adapter'];
     nativeWorker?: MonitorProcess['nativeWorker'];
     group: RuntimeGroup;
     child: PoolChild;
@@ -170,6 +171,12 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
     function receive(host: Host, payload: unknown) {
         if (!payload || typeof payload !== 'object') return;
         const { type, sessionId, exitCode, error, chunk, message, sessionEnd } = payload as Record<string, unknown>;
+        if (type === 'lite-adapter' && host.kind === 'lite' && host.backend === 'rust') {
+            const profile = (payload as { profile?: MonitorProcess['adapter'] }).profile;
+            if (profile && Number.isFinite(profile.measuredAt) && profile.intervalMs > 0 &&
+                Object.values(profile).every(Number.isFinite)) host.adapter = profile;
+            return;
+        }
         if (type === 'lite-worker' && host.kind === 'lite' && host.backend === 'rust') {
             const { worker } = payload as { worker?: { pid?: unknown; startedAt?: unknown } | null };
             if (worker === null) host.nativeWorker = undefined;
@@ -312,6 +319,7 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             bot: null,
             groupName: host.group.name,
             ...(host.kind === 'lite' && host.backend === 'rust' && { nativeWorkerHost: true, nativeWorker: host.nativeWorker }),
+            ...(host.adapter && { adapter: host.adapter }),
             bots: [...host.sessions.values()].map(session => session.bot),
             ...([...host.sessions.values()].some(s => s.delivery || s.profile || s.heapBytes != null) && {
                 workers: [...host.sessions.values()].map(({ bot, delivery, heapBytes, patches, resyncs, profile }) =>

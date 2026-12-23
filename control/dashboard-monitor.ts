@@ -13,6 +13,7 @@ export type MonitorWorker = {
 };
 
 export type MonitorProcess = {
+    adapter?: import('../server/gateway/adapter-profile').AdapterSample;
     workers?: MonitorWorker[];
     kind: 'client' | 'task' | 'pathfinder' | 'toolkit-planner';
     bot: string | null;
@@ -386,6 +387,9 @@ export function createSpikeRecorder() {
                 if (!source.workers) continue;
                 const target = item.covering.processes.find(p => p.pid === source.pid && p.startedAt === source.startedAt);
                 if (!target?.workers) continue;
+                const a = source.adapter;
+                if (a && a.measuredAt >= item.peak.at && a.measuredAt - a.intervalMs <= item.peak.at &&
+                    (!target.adapter || target.adapter.measuredAt < item.peak.at)) target.adapter = a;
                 for (const worker of source.workers) {
                     const p = worker.profile;
                     const end = p?.measuredAt ?? p?.sampledAt;
@@ -503,7 +507,7 @@ export function createDashboardMonitor(getProcesses: () => MonitorProcess[], get
             spikes.record({ at, processes, host });
             // Worker heaps are included in RSS. Omit profiles from ordinary history.
             current = processes;
-            samples.push({ at, processes: processes.map(({ workers, ...reading }) => reading), host });
+            samples.push({ at, processes: processes.map(({ workers, adapter, ...reading }) => reading), host });
             onSample?.(samples.at(-1)!);
             while (samples.length > MAX_SAMPLES || (samples[0] && samples[0].at < at - RETENTION_MS)) samples.shift();
         } catch (error) {

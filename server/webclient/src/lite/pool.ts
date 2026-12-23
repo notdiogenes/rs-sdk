@@ -1,3 +1,4 @@
+import { adapter, startAdapterProfile, type AdapterSample } from '../../../gateway/adapter-profile.js';
 import { fleetEncoder, type FleetDelta } from '../../../../sdk/fleet-telemetry.js';
 import { openFleetGateway } from '../../../../control/fleet-gateway.js';
 import { redactCredentials } from '../../../../sdk/redact.js';
@@ -8,6 +9,7 @@ type Start = { fleetDelta?: boolean; type: 'lite-start'; sessionId: string; bot:
 type Stop = { type: 'lite-stop'; sessionId: string; force?: boolean };
 type Send = { type: 'lite-send'; sessionId: string; message: unknown };
 type HostMessage = { type: 'lite-ready' }
+    | { type: 'lite-adapter'; profile: AdapterSample }
     | { type: 'lite-worker'; worker: { pid: number; startedAt: string } | null }
     | { type: 'lite-started'; sessionId: string }
     | { type: 'lite-ended'; sessionId: string; exitCode: number; error?: string; sessionEnd?: string }
@@ -108,6 +110,7 @@ export function createLitePool(send: (message: HostMessage) => void, launch: Lau
             const request: Start = {
                 type: command.type, sessionId: id, bot: command.bot, envFile: command.envFile,
                 cacheDir: command.cacheDir, gatewayDirect: command.gatewayDirect, gatewayDir: command.gatewayDir,
+                fleetDelta: command.fleetDelta === true,
             };
             starts = starts.then(() => start(request, session));
         } else if (current && command.type === 'lite-stop') stop(id, current, command.force);
@@ -128,10 +131,20 @@ if (import.meta.main) {
     if (!process.connected) throw new Error('The Lite pool needs a supervisor IPC connection');
     const send = (message: HostMessage) => {
         if (!process.connected) return;
-        try { process.send?.(message); }
+        try {
+            if (adapter && message.type === 'lite-message' &&
+                (message.message.type === 'fleet-state' || message.message.type === 'fleet-delta')) {
+                if (message.message.type === 'fleet-state') adapter.rosterFull++;
+                else adapter.rosterDelta++;
+                const start = performance.now();
+                process.send?.(message);
+                adapter.ipcMs += performance.now() - start;
+            } else process.send?.(message);
+        }
         catch { /* The supervisor closed IPC and will own the process exit. */ }
     };
     if (process.env.RS_LITE_BACKEND === 'rust') {
+        startAdapterProfile(profile => send({ type: 'lite-adapter', profile }));
         const { monitorNativePool } = await import('./native-session.js');
         monitorNativePool(worker => send({ type: 'lite-worker', worker }));
     }

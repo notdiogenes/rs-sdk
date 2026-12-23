@@ -77,6 +77,11 @@ test('SDK snapshots preserve aliases, skill lookup and untouched fields across i
     receive({ type: 'sdk_state_patch', base: 2, changes: { skills: [{ name: 'Fishing', level: 5 }] }, removed: [] });
     expect(Reflect.get(sdk.getState()!.skills, 'Fishing').level).toBe(5);
     expect(Reflect.get(first.skills, 'Fishing').level).toBe(4);
+    receive({ type: 'sdk_state_patch', base: 3, changes: { tick: 5 }, removed: [],
+        rows: { nearbyPlayers: [{ x: 1, z: 2 }, 0] } });
+    expect(sdk.getState()!.nearbyPlayers[0]).toMatchObject({ x: 1, z: 2, worldX: 1, worldZ: 2 });
+    expect(sdk.getState()!.nearbyPlayers[1]).toEqual(second.nearbyPlayers[0]!);
+    expect(second.nearbyPlayers.length).toBe(1);
 });
 
 test('a real gateway keeps legacy and incremental observers independent across resync', async () => {
@@ -117,9 +122,9 @@ test('a real gateway keeps legacy and incremental observers independent across r
         const bot = await connect({ type: 'connected', username });
         const observer = { type: 'sdk_connect', username, mode: 'observe' };
         const legacy = await connect(observer);
-        const a = await connect({ ...observer, statePatches: true });
+        const a = await connect({ ...observer, statePatches: true, rowPatches: true });
         const b = await connect({ ...observer, statePatches: true });
-        const state = { tick: 11, skills: [{ name: 'Cooking', level: 5 }] };
+        const state = { tick: 11, nearbyNpcs: [{ index: 9 }], skills: [{ name: 'Cooking', level: 5 }] };
         bot.send({ type: 'state', sequence: 1, state });
         expect(await legacy.read()).not.toHaveProperty('sequence');
         for (const peer of [a, b]) expect(await peer.read()).toMatchObject({ type: 'sdk_state', sequence: 1, state });
@@ -136,9 +141,93 @@ test('a real gateway keeps legacy and incremental observers independent across r
         expect((await a.read()).base).toBe(1);
         expect((await b.read()).base).toBe(2);
         expect(await legacy.read()).toMatchObject({ type: 'sdk_state', state: { ...state, tick: 13 } });
+        bot.send({ type: 'state_patch', base: 3, changes: { tick: 14 }, removed: [],
+            rows: { nearbyNpcs: [{ index: 4 }, 0] } });
+        const expected = [{ index: 4 }, { index: 9 }];
+        expect(await a.read()).toMatchObject({ base: 2, changes: { tick: 14 }, rows: { nearbyNpcs: [{ index: 4 }, 0] } });
+        const normal = await b.read();
+        expect(normal).not.toHaveProperty('rows');
+        expect(normal.changes).toEqual({ tick: 14, nearbyNpcs: expected });
+        expect(await legacy.read()).toMatchObject({ type: 'sdk_state', state: { ...state, tick: 14, nearbyNpcs: expected } });
     } finally {
         for (const socket of sockets) socket.close();
         gateway.kill();
         await gateway.exited;
     }
 }, 12000);
+
+test('row references require the exact baseline, preserve order and recover on malformed input', () => {
+    const initial = { nearbyNpcs: [{ id: 1 }, { id: 2 }], nearbyLocs: [{ id: 3 }],
+        nearbyPlayers: [{ index: 5 }], groundItems: [{ id: 1, count: 1 }, { id: 1, count: 2 }] };
+    const rows = { nearbyNpcs: [1, { id: 6 }, 0], nearbyPlayers: [0, { index: 9 }],
+        groundItems: [1], nearbyLocs: [0, { id: 7 }] };
+    const expected = { nearbyNpcs: [{ id: 2 }, { id: 6 }, { id: 1 }], nearbyPlayers: [{ index: 5 }, { index: 9 }],
+        groundItems: [{ id: 1, count: 2 }], nearbyLocs: [{ id: 3 }, { id: 7 }] };
+    const frame = { base: 1, changes: {}, removed: [], rows };
+    const full = applyPatch(initial, 1, frame, true)!;
+    expect(full).toEqual(expected);
+    expect(initial.nearbyNpcs).toEqual([{ id: 1 }, { id: 2 }]);
+    const modern = new StatePublisher(true), legacy = new StatePublisher(), skipped = new StatePublisher(true);
+    for (const stream of [modern, legacy, skipped]) stream.next(initial);
+    const patch = modern.next(full);
+    expect(patch.rows).toEqual(rows);
+    expect(applyPatch(initial, 1, JSON.parse(JSON.stringify(patch)))).toEqual(expected);
+    expect(legacy.next(full).changes).toEqual(expected);
+    const third = applyPatch(full, 2, { ...frame, base: 2, rows: { nearbyNpcs: [2, 1] } }, true)!;
+    const catchup = skipped.next(third);
+    expect(catchup.changes).toEqual({ nearbyNpcs: third.nearbyNpcs });
+    expect(catchup.rows).not.toHaveProperty('nearbyNpcs');
+    expect(applyPatch(initial, 1, JSON.parse(JSON.stringify(catchup)))).toEqual(third);
+    expect(modern.next(third).rows).toEqual({ nearbyNpcs: [2, 1] });
+    for (const invalid of [{ bogus: [0] }, { nearbyNpcs: [-1] }, { nearbyNpcs: [2] }, { nearbyLocs: [null] }]) {
+        const receiver = new StateReceiver<typeof initial>();
+        receiver.snapshot(1);
+        let count = 0;
+        for (let i = 0; i < 2; i++) expect(receiver.patch(initial, { ...frame, rows: invalid } as unknown as typeof frame,
+            () => count++)).toBeNull();
+        expect(count).toBe(1);
+        receiver.snapshot(1);
+        expect(receiver.patch(initial, frame, () => count++)).toEqual(expected);
+    }
+});
+
+test('nine interleaved sessions reconstruct identical rows through reorder, removal, skipped sends and reset', () => {
+    const fields = ['nearbyNpcs', 'nearbyPlayers', 'nearbyLocs', 'groundItems'];
+    type State = Record<string, { id: number; value: number }[]>;
+    const sessions = Array.from({ length: 9 }, () => ({
+        native: {} as State, client: {} as State, sequence: 0, publisher: new StatePublisher(true),
+    }));
+    for (let tick = 1; tick <= 150; tick++) {
+        for (const [bot, session] of sessions.entries()) {
+            const changes: State = {};
+            const rows: Record<string, (number | object)[]> = {};
+            const expected: State = {};
+            for (const [offset, field] of fields.entries()) {
+                const values = Array.from({ length: (tick + bot + offset) % 9 }, (_, i) => ({
+                    id: bot * 1000 + offset * 10 + i, value: i === 1 ? tick : i,
+                }));
+                if (tick % 2) values.reverse();
+                expected[field] = values;
+                const prior = session.native[field];
+                if (!prior || !values.length) changes[field] = values;
+                else rows[field] = values.map(v => {
+                    const old = prior.findIndex(item => item.id === v.id && item.value === v.value);
+                    return old === -1 ? v : old;
+                });
+            }
+            session.native = applyPatch(session.native, tick, { base: tick, changes, rows, removed: [] }, true)!;
+            expect(session.native).toEqual(expected);
+            // Pressure checks can skip a subscriber without advancing its baseline.
+            if ((tick + bot) % 13 === 0) continue;
+            if (tick % 47 === 0) session.publisher = new StatePublisher(true);
+            const sent = JSON.parse(JSON.stringify(session.publisher.next(session.native, true)));
+            if (sent.type === 'state') {
+                session.client = sent.state;
+                session.sequence = sent.sequence;
+            } else {
+                session.client = applyPatch(session.client, session.sequence++, sent)!;
+            }
+            expect(session.client).toEqual(expected);
+        }
+    }
+});

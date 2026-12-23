@@ -6,7 +6,7 @@ use crate::{
     sdk_state,
     state::{Character, InterfaceDefs},
     wire::{self, Cancellation, GameSocket},
-    world::{Scene, SharedWorld},
+    world::{nearby::RowSources, Scene, SharedWorld},
 };
 use serde_json::{json, Value};
 use std::{
@@ -61,6 +61,7 @@ impl Output {
         account: &str,
         generation: u64,
         current: &Value,
+        sources: &RowSources,
         previous: Option<&Value>,
         filter_chat: Vec<usize>,
     ) {
@@ -68,7 +69,14 @@ impl Output {
         if guard.get(account).map(|a| a.generation) != Some(generation) {
             return;
         }
-        let message = TickFrame::new(account, current, previous, filter_chat);
+        let mut message = TickFrame::new(account, current, previous, filter_chat);
+        static ROWS: std::sync::LazyLock<bool> =
+            std::sync::LazyLock::new(|| std::env::var("RS_LITE_ROW_PATCHES").as_deref() == Ok("1"));
+        if *ROWS {
+            if let Some(old) = previous {
+                message.compact(old, sources);
+            }
+        }
         let _ = Self::write(&message);
     }
     fn event(&self, account: &str, generation: u64, event: &str, mut fields: Value) {
@@ -126,8 +134,80 @@ struct TickFrame<'a> {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     removed: Vec<&'a str>,
     filter_chat: Vec<usize>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    rows: BTreeMap<&'static str, Vec<WireRow<'a>>>,
 }
+
+#[derive(serde::Serialize)]
+#[serde(untagged)]
+enum WireRow<'a> {
+    Previous(usize),
+    Changed(&'a Value),
+}
+
 impl<'a> TickFrame<'a> {
+    // References always address the preceding account snapshot in wire order.
+    // Arrays are represented in their NEW order, so removals cost nothing.
+    fn compact(&mut self, old: &Value, sources: &RowSources) {
+        let Some(patch) = self.patch.as_mut() else {
+            return;
+        };
+        for field in ["nearbyNpcs", "nearbyPlayers", "nearbyLocs", "groundItems"] {
+            let Some(Value::Array(items)) = patch.get(field).copied() else {
+                continue;
+            };
+            if items.is_empty() {
+                continue;
+            }
+            let mut wire = Vec::with_capacity(items.len());
+            if matches!(field, "nearbyNpcs" | "nearbyPlayers") {
+                let refs = if field == "nearbyNpcs" {
+                    &sources.npcs
+                } else {
+                    &sources.players
+                };
+                if refs.is_empty() {
+                    continue;
+                }
+                for item in items {
+                    let position = item["index"]
+                        .as_u64()
+                        .and_then(|n| u16::try_from(n).ok())
+                        .and_then(|slot| refs.get(&slot))
+                        .copied();
+                    wire.push(position.map_or(WireRow::Changed(item), WireRow::Previous));
+                }
+            } else {
+                let Some(previous) = old.get(field).and_then(Value::as_array) else {
+                    continue;
+                };
+                // A tile can carry several items or layers. Only exact matches
+                // may be reused, even when coordinates and ids coincide.
+                let key = |v: &Value| (v["x"].as_i64(), v["z"].as_i64(), v["id"].as_i64());
+                let by_tile: std::collections::HashMap<_, _> = previous
+                    .iter()
+                    .enumerate()
+                    .map(|(i, v)| (key(v), i))
+                    .collect();
+                for (i, item) in items.iter().enumerate() {
+                    let position = if previous.get(i) == Some(item) {
+                        Some(i)
+                    } else {
+                        by_tile
+                            .get(&key(item))
+                            .copied()
+                            .filter(|&j| previous[j] == *item)
+                    };
+                    wire.push(position.map_or(WireRow::Changed(item), WireRow::Previous));
+                }
+            }
+            if wire.iter().any(|r| matches!(r, WireRow::Previous(_))) {
+                patch.remove(field);
+                self.rows.insert(field, wire);
+            }
+        }
+    }
+
     fn new(
         account: &'a str,
         state: &'a Value,
@@ -139,6 +219,7 @@ impl<'a> TickFrame<'a> {
             account,
             state: Some(state),
             patch: None,
+            rows: BTreeMap::new(),
             removed: vec![],
             filter_chat,
         };
@@ -160,6 +241,51 @@ impl<'a> TickFrame<'a> {
             frame.state = None;
         }
         frame
+    }
+}
+
+// Independently reconstruct what a receiver sees during the stock client replay.
+#[cfg(test)]
+pub(crate) fn replay_tick(
+    decoded: &mut Value,
+    current: &Value,
+    prior: Option<&Value>,
+    sources: &RowSources,
+) {
+    let mut frame = TickFrame::new("replay", current, prior, vec![]);
+    if let Some(old) = prior {
+        frame.compact(old, sources);
+    }
+    let packet: Value = serde_json::from_slice(&serde_json::to_vec(&frame).unwrap()).unwrap();
+    if let Some(full) = packet.get("state") {
+        *decoded = full.clone();
+        return;
+    }
+    for (key, value) in packet["patch"].as_object().unwrap() {
+        decoded[key] = value.clone();
+    }
+    if let Some(removed) = packet["removed"].as_array() {
+        for key in removed {
+            decoded
+                .as_object_mut()
+                .unwrap()
+                .remove(key.as_str().unwrap());
+        }
+    }
+    if let Some(rows) = packet["rows"].as_object() {
+        for (key, entries) in rows {
+            decoded[key] = Value::Array(
+                entries
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|v| {
+                        v.as_u64()
+                            .map_or_else(|| v.clone(), |i| decoded[key][i as usize].clone())
+                    })
+                    .collect(),
+            );
+        }
     }
 }
 
@@ -569,6 +695,7 @@ impl Session {
                         &self.account,
                         self.generation,
                         &state,
+                        self.scene.row_sources(),
                         self.last_state.as_ref(),
                         self.character.filter_chat_indices(),
                     );
@@ -1045,6 +1172,51 @@ pub fn run() -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn ordered_row_patches_preserve_full_command_state() {
+        let original = json!({
+            "tick":1,"nearbyNpcs":[{"index":2},{"index":3}],
+            "nearbyPlayers":[{"index":4}],
+            "nearbyLocs":[{"x":1,"z":2,"id":3,"reachable":false},{"x":1,"z":2,"id":3,"reachable":true}],
+            "groundItems":[{"x":2,"z":1,"id":4,"count":2},{"id":6}]
+        });
+        let mut prior = original.clone();
+        // Entity reuse takes ownership of the prior arrays.
+        prior["nearbyNpcs"].take();
+        prior["nearbyPlayers"].take();
+        let current = json!({
+            "tick":2,"nearbyNpcs":[{"index":3},{"index":2,"animId":6}],
+            "nearbyPlayers":[{"index":5},{"index":4}],
+            "nearbyLocs":[{"x":1,"z":2,"id":3,"reachable":true}],
+            "groundItems":[{"id":6},{"x":2,"z":1,"id":4,"count":3}]
+        });
+        let mut sources = RowSources::default();
+        sources.npcs.insert(3, 1);
+        sources.players.insert(4, 0);
+        let mut frame = TickFrame::new("p", &current, Some(&prior), vec![]);
+        frame.compact(&prior, &sources);
+        let wire = serde_json::to_value(frame).unwrap();
+        assert_eq!(wire["rows"].as_object().unwrap().len(), 4);
+        let mut decoded = wire["patch"].clone();
+        for (key, items) in wire["rows"].as_object().unwrap() {
+            decoded[key] = Value::Array(
+                items
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|v| {
+                        v.as_u64()
+                            .map_or_else(|| v.clone(), |i| original[key][i as usize].clone())
+                    })
+                    .collect(),
+            );
+        }
+        assert_eq!(decoded, current);
+        let mut frame = TickFrame::new("p", &current, Some(&prior), vec![]);
+        frame.compact(&prior, &RowSources::default());
+        assert!(frame.patch.unwrap().contains_key("nearbyNpcs"));
+    }
+
     #[test]
     fn timer_and_command_wakes_do_not_require_a_socket_read() {
         assert!(!check_input(0, 0));

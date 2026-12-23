@@ -350,7 +350,7 @@ export class BotSDK {
 
             this.ws.onopen = () => {
                 this.send({
-                    type: 'sdk_connect', statePatches: true,
+                    type: 'sdk_connect', statePatches: true, rowPatches: true,
                     username: this.config.botUsername,
                     password: this.config.password,
                     clientId: this.sdkClientId,
@@ -2238,7 +2238,7 @@ export class BotSDK {
             this.updateDeliveryMode(mode, incremental && (this.appliedPatches === 1 || this.appliedPatches % 20 === 0));
             // Unchanged fields already have their SDK aliases, filters and skill
             // proxy. Keep references stable without wrapping a proxy again.
-            const changed = (key: string) => !incremental || Object.hasOwn(message.changes!, key);
+            const changed = (key: string) => !incremental || Object.hasOwn(message.changes!, key) || !!message.rows?.[key];
             // Filter out player chat messages unless showChat is enabled. Player
             // chat = public (types 1/2) and private (3/6/7); system/game messages
             // (level-ups, combat, examines) always pass through. Note this also

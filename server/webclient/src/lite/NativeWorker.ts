@@ -1,3 +1,5 @@
+import { adapter } from '../../../gateway/adapter-profile.js';
+import { expandRows } from '../../../../sdk/state-stream.js';
 import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -90,7 +92,7 @@ export class NativeWorker {
     private ensureStarted(): ChildProcessWithoutNullStreams {
         if (this.child) return this.child;
         const [file, ...args] = this.command;
-        const child = spawn(file, args, { stdio: 'pipe' });
+        const child = spawn(file, args, { stdio: 'pipe', env: { ...process.env, RS_LITE_ROW_PATCHES: '1' } });
         this.child = child;
         if (child.pid) this.onProcess?.({ pid: child.pid, startedAt: new Date().toISOString() });
         const kill = () => child.kill();
@@ -120,7 +122,14 @@ export class NativeWorker {
         output.on('line', line => {
             if (this.child !== child) return;
             try {
+                const start = adapter ? performance.now() : 0;
                 const message = JSON.parse(line);
+                if (adapter && message.event === 'tick') {
+                    adapter.frames++;
+                    adapter.nativeChars += line.length;
+                    adapter.parseMs += performance.now() - start;
+                    if (message.rows) adapter.rowFrames++;
+                }
                 if (typeof message.account === 'string' && ['tick', 'bank', 'end', 'transport', 'profile'].includes(message.event)) {
                     const receive = this.listeners.get(message.account);
                     if (!receive) return;
@@ -133,6 +142,9 @@ export class NativeWorker {
                                     throw new Error('Native tick is missing its initial state');
                                 }
                                 state = { ...last, ...message.patch } as BotWorldState;
+                                if (message.rows !== undefined && !expandRows(last, state, message.rows, message.patch, message.removed ?? [], true, adapter)) {
+                                    throw new Error('Invalid native row patch');
+                                }
                                 for (const field of message.removed ?? []) Reflect.deleteProperty(state, field);
                             }
                             this.previous.set(message.account, state);

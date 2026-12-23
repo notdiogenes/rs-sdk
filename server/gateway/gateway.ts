@@ -14,6 +14,7 @@ import { PLAYER_CHAT_TYPES } from './types';
 import { ChatHistory } from '../../sdk/chat-history';
 import { chunkMessage } from '../../sdk/chunking';
 import { localFrames } from './local-frames';
+import { adapter } from './adapter-profile';
 import { StatePublisher, applyPatch } from './state-patches';
 import { repeatsLastFanout } from './state-fanout';
 import { StateFieldSampler, TrafficMeter, formatFieldReport, formatTrafficReport, type ConnectionLabel } from './traffic';
@@ -321,17 +322,26 @@ const SyncModule = {
                 // Only advance the per-subscriber baseline after both pressure
                 // checks. A skipped frame must not create a gap in this stream.
                 if (session.publisher && message.type === 'sdk_state' && message.state) {
-                    const frame = session.publisher.next(message.state);
+                    const frame = session.publisher.next(message.state, true);
                     message = frame.type === 'state'
                         ? { ...message, sequence: frame.sequence }
                         : { type: 'sdk_state_patch', stateReceivedAt: message.stateReceivedAt,
-                            base: frame.base, changes: frame.changes, removed: frame.removed };
+                            base: frame.base, changes: frame.changes, removed: frame.removed, rows: frame.rows };
                 }
+                const start = adapter ? performance.now() : 0;
                 const json = JSON.stringify(message);
+                const encoded = adapter ? performance.now() : 0;
                 traffic?.record('sdk_out', session.targetUsername, session.mode, session.ws.data, json.length);
                 networkPressure.afterSend(session.ws, session.ws.send(json, true));
+                if (adapter && (message.type === 'sdk_state' || message.type === 'sdk_state_patch')) {
+                    adapter.sdkFrames++;
+                    adapter.sdkChars += json.length;
+                    if (message.rows) adapter.sdkRows++;
+                    adapter.stringifyMs += encoded - start;
+                    adapter.sendMs += performance.now() - encoded;
+                }
             } catch (error) {
-                if (session.publisher) session.publisher = new StatePublisher();
+                if (session.publisher) session.publisher = new StatePublisher(session.publisher.rowPatches);
                 console.error(`[Gateway] [${session.sdkClientId}] Failed to send to SDK:`, error);
             }
         }
@@ -399,7 +409,7 @@ const SyncModule = {
 
         gatewayLog?.(`[Gateway] Bot connected: ${clientId} (${username})`);
 
-        this.sendToBot(session, { type: 'status', status: 'Connected to gateway', statePatches: true });
+        this.sendToBot(session, { type: 'status', status: 'Connected to gateway', statePatches: true, rowPatches: true });
 
         for (const sdkSession of this.getSDKSessionsForBot(username)) {
             this.sendToSDK(sdkSession, { type: 'sdk_connected', success: true, maxMessageLength: session.maxMessageLength });
@@ -500,7 +510,7 @@ const SyncModule = {
         }
 
         if (message.type === 'state_patch') {
-            const state = applyPatch(session.lastState, session.sequence, message);
+            const state = applyPatch(session.lastState, session.sequence, message, true);
             if (!state) {
                 session.sequence = undefined;
                 this.sendToBot(session, { type: 'state_resync' });
@@ -614,7 +624,7 @@ const SyncModule = {
 
             const sessionId = newSDKSessionId();
             const session: SDKSession = { ws, sessionId, sdkClientId, targetUsername, mode,
-                publisher: message.statePatches === true ? new StatePublisher() : undefined };
+                publisher: message.statePatches === true ? new StatePublisher(message.rowPatches === true) : undefined };
             sdkSessions.set(sessionId, session);
             wsToType.set(ws, { type: 'sdk', id: sessionId });
 
@@ -660,7 +670,7 @@ const SyncModule = {
         if (message.type === 'sdk_state_resync') {
             const subscriber = this.getSessionForSocket(ws);
             if (!subscriber?.publisher) return;
-            subscriber.publisher = new StatePublisher();
+            subscriber.publisher = new StatePublisher(subscriber.publisher.rowPatches);
             const bot = botSessions.get(subscriber.targetUsername);
             if (bot?.lastState) this.sendToSDK(subscriber, {
                 type: 'sdk_state', state: bot.lastState, stateReceivedAt: bot.lastStateReceivedAt,

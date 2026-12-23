@@ -55,6 +55,7 @@ fn sdk_projection_matches_stock() {
     let mut native_tokens = HashMap::new();
     let mut pubs = 0;
     let mut previous = None;
+    let mut decoded = Value::Null;
     for (index, line) in lines.enumerate() {
         let packet: Dispatch = serde_json::from_str(&line).unwrap();
         if !scene
@@ -80,9 +81,19 @@ fn sdk_projection_matches_stock() {
                 previous.as_mut(),
                 &mut Default::default(),
             );
+            crate::runtime::replay_tick(
+                &mut decoded,
+                &actual,
+                previous.as_ref(),
+                scene.row_sources(),
+            );
             if let Some(old) = previous.as_mut() {
                 crate::runtime::restore_arrays(&mut actual, old);
             }
+            assert_eq!(
+                decoded, actual,
+                "reconstructed native wire snapshot at tick {tick}"
+            );
             previous = Some(actual.clone());
             // Dialog page IDs are opaque per session. Compare presence, reuse
             // of a token, and token rotation exactly; preserve all other keys.

@@ -110,3 +110,31 @@ test('stopping a pending Lite login does not register or publish that session', 
         await rm(dir, { recursive: true, force: true });
     }
 });
+
+test('a queued native start honors negotiated roster deltas and periodic keyframes', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'lite-frames-'));
+    const original = process.env.RS_LITE_BACKEND;
+    process.env.RS_LITE_BACKEND = 'rust';
+    const frames: string[] = [];
+    const pool = createLitePool(output => {
+        if (output.type === 'lite-message' && output.message.type.startsWith('fleet-')) frames.push(output.message.type);
+    }, async (_, publish) => {
+        const { promise, resolve } = Promise.withResolvers<SessionEnd>();
+        for (let tick = 1; tick <= 65; tick++) {
+            publish?.({ type: 'fleet-state', at: tick, state: { tick } } as LiteRunnerMessage);
+        }
+        return { stopped: promise, acceptInventoryCommand: () => {}, stop: () => resolve({ reason: 'stopped' }) };
+    });
+    try {
+        const envFile = join(dir, 'bot.env');
+        await Bun.write(envFile, 'BOT_USERNAME=BotOne\nPASSWORD=test\nSERVER=localhost\n');
+        pool.accept({ type: 'lite-start', sessionId: 'a', bot: 'BotOne', envFile, fleetDelta: true });
+        await until(() => frames.length === 65);
+        expect(frames).toEqual(['fleet-state', ...Array(63).fill('fleet-delta'), 'fleet-state']);
+    } finally {
+        if (original === undefined) delete process.env.RS_LITE_BACKEND;
+        else process.env.RS_LITE_BACKEND = original;
+        await pool.stopAll();
+        await rm(dir, { recursive: true, force: true });
+    }
+});

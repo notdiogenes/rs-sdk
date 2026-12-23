@@ -181,12 +181,13 @@ impl EntityKey {
 
 // Reuse the previous snapshot's owned JSON, without a second per-session
 // copy. Only take the array when replacing it. TickFrame then publishes
-// the complete, newly sorted field, even if the only change was removal.
+// the new order, with prior positions for the rows moved verbatim.
 fn reusable_rows(
     previous: Option<&mut Value>,
     field: &str,
     old: &[EntityKey],
     new: &[EntityKey],
+    positions: &mut HashMap<u16, usize>,
 ) -> HashMap<u16, Value> {
     let Some(Value::Array(rows)) = previous.and_then(|p| p.get_mut(field)).map(Value::take) else {
         return HashMap::new();
@@ -197,14 +198,17 @@ fn reusable_rows(
     let by_slot: HashMap<_, _> = old.iter().map(|key| (key.slot, key)).collect();
     let mut result: HashMap<_, _> = rows
         .into_iter()
-        .filter_map(|v| {
+        .enumerate()
+        .filter_map(|(i, v)| {
             let slot = u16::try_from(v.get("index")?.as_u64()?).ok()?;
+            positions.insert(slot, i);
             Some((slot, v))
         })
         .collect();
     for key in new {
         if by_slot.get(&key.slot).copied() != Some(key) {
             result.remove(&key.slot);
+            positions.remove(&key.slot);
         }
     }
     result
@@ -224,6 +228,18 @@ fn can_reuse(flags: &[u32], visited: &[bool], old: Tile, new: Tile) -> bool {
 }
 
 #[derive(Default)]
+pub(crate) struct RowSources {
+    pub npcs: HashMap<u16, usize>,
+    pub players: HashMap<u16, usize>,
+}
+
+impl Scene {
+    pub(crate) fn row_sources(&self) -> &RowSources {
+        &self.nearby_cache.refs
+    }
+}
+
+#[derive(Default)]
 pub(super) struct ScanCache {
     origin: Option<(i32, i32, i32, i32, i32)>,
     visited: Vec<bool>,
@@ -231,6 +247,7 @@ pub(super) struct ScanCache {
     published: bool,
     ground_dirty: bool,
     locations_dirty: bool,
+    refs: RowSources,
     npc_keys: Vec<EntityKey>,
     player_keys: Vec<EntityKey>,
 }
@@ -672,6 +689,8 @@ impl Scene {
         clock.finish(Stage::Collision);
         self.refresh_locations(catalog, DEFAULT_RADIUS);
         clock.finish(Stage::Locations);
+        self.nearby_cache.refs.npcs.clear();
+        self.nearby_cache.refs.players.clear();
         let reuse = previous.is_some() && self.nearby_cache.published;
         self.nearby_cache.published = true;
         let npcs: Vec<_> = self
@@ -700,6 +719,7 @@ impl Scene {
                     "nearbyNpcs",
                     &self.nearby_cache.npc_keys,
                     &npcs,
+                    &mut self.nearby_cache.refs.npcs,
                 )
             } else {
                 HashMap::new()
@@ -719,6 +739,7 @@ impl Scene {
                     "nearbyPlayers",
                     &self.nearby_cache.player_keys,
                     &players,
+                    &mut self.nearby_cache.refs.players,
                 )
             } else {
                 HashMap::new()
@@ -780,19 +801,30 @@ mod tests {
         let mut changed = k(1);
         changed.x += 1;
         let mut prior = json!({"nearbyNpcs":[{"index":3},{"index":2},{"index":1}]});
+        let mut positions = HashMap::new();
         let mut rows = reusable_rows(
             Some(&mut prior),
             "nearbyNpcs",
             &[k(1), k(2), k(3)],
             &[k(2), changed, k(4)],
+            &mut positions,
         );
+        assert_eq!(positions.get(&2), Some(&1));
+        assert!(!positions.contains_key(&1));
         assert_eq!(rows.remove(&2), Some(json!({"index":2})));
         assert!(rows.get(&1).is_none());
         assert!(rows.get(&4).is_none());
         // A previously visible slot may now be absent or filtered out.
         assert!(prior["nearbyNpcs"].is_null());
         let mut prior = json!({"nearbyPlayers":[{"index":1}]});
-        assert!(reusable_rows(Some(&mut prior), "nearbyPlayers", &[k(1)], &[]).is_empty());
+        assert!(reusable_rows(
+            Some(&mut prior),
+            "nearbyPlayers",
+            &[k(1)],
+            &[],
+            &mut HashMap::new()
+        )
+        .is_empty());
     }
 
     #[test]

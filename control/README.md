@@ -867,6 +867,26 @@ Resyncs count requests for a replacement snapshot after a sequence gap.
 Each counter covers its own worker session. A task may start later or restart
 independently, and the gateway can suppress duplicate updates. Counts on the
 two sides can therefore differ. Older peers can keep sending full frames.
+
+Rust Lite can send ordered row changes for NPCs, players, locations and
+ground items. The adapter opts in when starting the native worker. Each
+SDK socket negotiates `rowPatches` independently alongside `statePatches`.
+Within a `rows` field, an integer selects a zero-based position from the
+previous array and an object replaces a row. The list gives the complete
+new order. After a skipped send the gateway uses complete arrays for fields
+whose references no longer match. A missing sequence or invalid reference
+requires a fresh snapshot. The roster IPC stream has a separate full frame
+on start and every 64 ticks thereafter.
+
+In **CPU and memory peaks**, expand **Bun adapter** for the reporting
+interval containing the selected timestamp. The report includes process
+CPU, main-thread execution where Linux schedstat is available, heap and
+external memory, timer delay, row reuse, frame counts, JSON character
+counts and timings. Parse, encode and send measurements are elapsed times
+and may overlap runtime pauses. A heap decrease alone cannot identify GC
+pause duration. These reports contain counters only and are omitted from
+ordinary chart history.
+
 The SDK worker's JavaScript heap
 estimate refreshes every five seconds after startup. It is part of the pool's
 RSS and is never added to fleet memory. Small heaps are the default. To compare

@@ -331,7 +331,9 @@ export class LiteGatewayRunner {
                 this.resyncs++;
                 this.delivery = 'pending';
             }
-            this.publisher = new StatePublisher();
+            // The embedded gateway receives the actual array objects via stage.
+            // Only serialize references on a negotiated remote connection.
+            this.publisher = new StatePublisher(!this.stage && (msg.rowPatches === true || this.publisher?.rowPatches === true));
             return;
         }
         if (msg.type === 'action') {

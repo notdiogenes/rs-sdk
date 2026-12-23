@@ -3230,7 +3230,27 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const host = peak.host;
         const note = (host?.cpuIssue ? 'Fleet CPU excluded · ' + cpuReason[host.cpuIssue] + '. ' : '') +
             'Host busy ' + monitorCpu(host?.cpu?.busyPercent) + ' · steal ' + monitorCpu(host?.stealPercent);
-        detail.innerHTML = '<p>' + escape(note) + '</p><p>' + escape(processes) + '</p>' + (rows.length ?
+        const adapters = peak.processes.flatMap(p => {
+            const covering = item.covering?.processes.find(q => q.pid === p.pid && q.startedAt === p.startedAt);
+            const a = [covering?.adapter, p.adapter].find(s => s && s.measuredAt >= peak.at &&
+                s.measuredAt - s.intervalMs <= peak.at);
+            if (!a) return [];
+            const ms = n => Number.isFinite(n) ? n.toFixed(2) + ' ms' : '—';
+            const lines = [
+                'Bun adapter · PID ' + p.pid + ' · ' + Math.round(a.intervalMs) + ' ms interval',
+                'CPU ' + ms(a.cpuMs) + ' · main thread ' + ms(a.mainMs) + ' · max event loop delay ' + ms(a.maxLagMs),
+                'Heap ' + monitorRss(a.heapBytes) + ' · change ' + (a.heapChange / 1048576).toFixed(2) +
+                    ' MiB · external ' + monitorRss(a.externalBytes),
+                'Rust input ' + a.frames + ' ticks · ' + a.nativeChars + ' characters · parse ' + ms(a.parseMs),
+                'Row updates ' + a.rowFrames + ' · ' + a.reused + ' reused · ' + a.changed + ' replaced',
+                'Roster ' + a.rosterFull + ' full · ' + a.rosterDelta + ' incremental · send ' + ms(a.ipcMs),
+                'SDK ' + a.sdkFrames + ' frames · ' + a.sdkRows + ' with row updates · ' + a.sdkChars +
+                    ' characters · encode ' + ms(a.stringifyMs) + ' · send ' + ms(a.sendMs),
+            ];
+            return ['<details><summary>' + escape(lines[0]) + '</summary><p>' +
+                lines.slice(1).map(line => escape(line)).join('<br>') + '</p></details>'];
+        }).join('');
+        detail.innerHTML = '<p>' + escape(note) + '</p><p>' + escape(processes) + '</p>' + adapters + (rows.length ?
             '<div class="monitor-table"><table><thead><tr><th>Bot</th><th>Lite</th><th>SDK · highest CPU operation</th><th>Heap change</th></tr></thead><tbody>' +
             rows.join('') + '</tbody></table></div>' : '');
     }

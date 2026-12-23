@@ -5,33 +5,87 @@ export interface StatePatch {
     base: number;
     changes: Record<string, unknown>;
     removed: string[];
+    rows?: RowPatches;
+}
+
+export type RowPatches = Record<string, (object | number)[]>;
+const rowFields = new Set(['nearbyNpcs', 'nearbyPlayers', 'nearbyLocs', 'groundItems']);
+// A transition is valid only for the exact prior array. Tokens avoid retaining
+// either previous snapshots or a chain of earlier transitions.
+type RowVersion = { token: object; from?: object; wire?: (object | number)[] };
+const versions = new WeakMap<object[], RowVersion>();
+
+function transition(before: unknown, after: object[]) {
+    const version = versions.get(after);
+    return version?.from && Array.isArray(before) && versions.get(before)?.token === version.from
+        ? version.wire : undefined;
+}
+
+export function expandRows(previous: object, next: object, rows: RowPatches, changes: object, removed: string[],
+    forward = false, counts?: { reused: number; changed: number }): boolean {
+    if (!rows || typeof rows !== 'object' || Array.isArray(rows)) return false;
+    for (const key of Object.keys(rows)) {
+        if (!rowFields.has(key) || Object.hasOwn(changes, key) || removed.includes(key)) return false;
+        const before = (previous as Record<string, unknown>)[key];
+        const wire = rows[key];
+        if (!Array.isArray(before) || !Array.isArray(wire)) return false;
+        const after = new Array<object>(wire.length);
+        for (let i = 0; i < wire.length; i++) {
+            const entry = wire[i];
+            let item = entry;
+            if (typeof entry === 'number') {
+                if (!Number.isSafeInteger(entry) || entry < 0 || entry >= before.length) return false;
+                item = before[entry];
+                if (counts) counts.reused++;
+            } else if (counts) counts.changed++;
+            if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+            after[i] = item;
+        }
+        (next as Record<string, unknown>)[key] = after;
+        if (forward) {
+            let prior = versions.get(before);
+            if (!prior) versions.set(before, prior = { token: {} });
+            versions.set(after, { token: {}, from: prior.token, wire });
+        }
+    }
+    return true;
 }
 
 export class StatePublisher {
+    constructor(readonly rowPatches = false) {}
     private sequence = 0;
     private last?: Record<string, unknown>;
 
-    next(state: object) {
-        const current: Record<string, unknown> = { ...state };
+    next(state: object, immutable = false):
+        | { type: 'state'; state: object; sequence: number; base?: never; changes?: never; removed?: never; rows?: never }
+        | (StatePatch & { type: 'state_patch'; sequence?: never; state?: never }) {
+        const current: Record<string, unknown> = immutable ? state as Record<string, unknown> : { ...state };
         const last = this.last;
         this.last = current;
         const base = this.sequence++;
         if (!last) return { type: 'state', state, sequence: this.sequence };
         const changes: Record<string, unknown> = Object.create(null);
         const removed: string[] = [];
+        let rows: RowPatches | undefined;
         for (const k in current) {
-            if (current[k] !== last[k] && current[k] !== undefined) changes[k] = current[k];
+            const value = current[k];
+            if (value === last[k] || value === undefined) continue;
+            const wire = this.rowPatches && Array.isArray(value) && rowFields.has(k)
+                ? transition(last[k], value) : undefined;
+            if (wire) (rows ??= {})[k] = wire;
+            else changes[k] = value;
         }
         for (const k in last) if (current[k] === undefined) removed.push(k);
-        return { type: 'state_patch', base, changes, removed };
+        return { type: 'state_patch', base, changes, removed, ...(rows && { rows }) };
     }
 }
 
-export function applyPatch<T extends object>(previous: T | null, sequence: number | undefined, patch: Partial<StatePatch>): T | null {
+export function applyPatch<T extends object>(previous: T | null, sequence: number | undefined, patch: Partial<StatePatch>, forward = false): T | null {
     const { base, changes, removed } = patch;
     if (!previous || !sequence || base !== sequence || !changes || typeof changes !== 'object' ||
         Array.isArray(changes) || !Array.isArray(removed) || !removed.every(k => typeof k === 'string')) return null;
     const next = { ...previous, ...changes };
+    if (patch.rows !== undefined && !expandRows(previous, next, patch.rows, changes, removed, forward)) return null;
     for (const field of removed) Reflect.deleteProperty(next, field);
     return next;
 }

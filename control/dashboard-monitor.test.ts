@@ -284,3 +284,21 @@ test('reject execution mismatches and missing counters, never disqualify by stea
     expect(result.accounting.fleetMachinePercent).toBeCloseTo(25);
     expect(result.accounting.hostBusyPercent).toBeCloseTo(100 / 3);
 });
+
+test('adapter work at a peak must span its timestamp and belong to the same runtime', () => {
+    const recorder = createSpikeRecorder();
+    const sample = (at: number, cpu: number, measuredAt: number, startedAt = 'one') =>
+        recorder.record({ at, processes: [{
+            kind: 'client', bot: null, pid: 42, workers: [], startedAt, cpuPercent: cpu, rssBytes: 10,
+            adapter: { measuredAt, intervalMs: 500, frames: 9, nativeChars: 100, parseMs: 1, rowFrames: 7,
+                reused: 50, changed: 20, rosterFull: 0, rosterDelta: 9, ipcMs: 1, sdkFrames: 9, sdkChars: 98,
+                sdkRows: 7, stringifyMs: 1, sendMs: 1, maxLagMs: 2, heapBytes: 3, externalBytes: 4, rssBytes: 10,
+                heapChange: -2, cpuMs: 5, mainMs: 4 },
+        }] });
+    sample(10000, 80, 9900);
+    sample(10100, 10, 10100, 'other');
+    sample(10200, 10, 9900);
+    sample(10500, 10, 10300);
+    const peak = recorder.read(0).find(p => p.metric === 'cpu')!;
+    expect(peak.covering.processes[0]?.adapter?.measuredAt).toBe(10300);
+});
