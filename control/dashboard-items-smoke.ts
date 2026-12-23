@@ -12,9 +12,9 @@ for (const key of ['stars','layouts']) localStorage.removeItem('fleet-items:' + 
 sessionStorage.removeItem('fleet-desk:workspace:1');
 localStorage.removeItem('fleet-desk:workspace:1');
 let artRequests=0;
-let issued, rejectOnce, testingTransfers=false;
+let issued, rejectOnce, testingTransfers=false, reducedStock=false;
 const smoke = document.documentElement;
-function fail(error) { smoke.dataset.smoke='failed'; document.title='FAIL · '+String(error) }
+function fail(error) { smoke.dataset.smoke='failed'; document.title='FAIL · '+String(error?.stack || error) }
 window.addEventListener('error', e=>fail(e.message));
 window.addEventListener('unhandledrejection', e=>fail(e.reason));
 const item = (id,name,count=1,slot=0)=>({id,name,count,slot,canDrop:true,canEat:id===385});
@@ -28,8 +28,9 @@ window.fetch=async (url,options)=>{
     for (const name of query.getAll('bot')) {
        const read=k=>fetch('/bots/activity?view='+k+'&bot='+encodeURIComponent(name)).then(r=>r.json());
        const [pack,gear,bank]=await Promise.all(['inventory','equipment','bank'].map(read));
+       if (reducedStock && ['Thief','Second'].includes(name)) bank.bank.items.find(x=>x.id===563).count=1;
        rows[name]={data:{},pack,gear,bank:bank.bank};
-       versions[name]=String(testingTransfers);
+       versions[name]=String(testingTransfers)+'/'+String(reducedStock);
     }
     return Response.json({rows,versions,catalogVersion:scope,sharedVersion:scope,
         catalog:scope==='items'?caps.catalog:[],shared:scope==='items'?caps:{skills:[]}});
@@ -76,7 +77,9 @@ const checks = String.raw`
    b.click()
  };
  function set(s,v){
-    const input=el(s);input.value=v;input.dispatchEvent(new Event(input.tagName==='SELECT'?'change':'input',{bubbles:true}));
+    const input=el(s);
+    if(!input)throw Error('Missing item control '+s);
+    input.value=v;input.dispatchEvent(new Event(input.tagName==='SELECT'?'change':'input',{bubbles:true}));
  }
  function check(ok,label){if(!ok)throw Error(label)}
  async function send(){
@@ -160,19 +163,28 @@ const checks = String.raw`
  click('exit');await tick();
  act('account:0');act('quick:tools');await tick();
  const detail=()=>document.querySelector('.inspected .desk-inspector');
+ async function waitForControl(selector,container=detail){
+   for(let i=0;i<60;i++){
+     await tick();
+     const node=container()?.querySelector(selector);
+     if(node)return node;
+   }
+   throw Error('Missing control '+selector);
+ }
  check(document.querySelectorAll('.inspected .card-links svg').length===5,'Five account icons');
- document.querySelector('[data-inventory="Scout"]').click();await tick();
- check(detail().querySelector('[aria-label="Find Yew logs across fleet"]').closest('.inspect-item').querySelector('b').textContent==='8'&&!document.querySelector('#item-desk').open,'Inline bag');
+ document.querySelector('[data-inventory="Scout"]').click();
+ check((await waitForControl('[aria-label="Find Yew logs across fleet"]')).closest('.inspect-item').querySelector('b').textContent==='8'&&!document.querySelector('#item-desk').open,'Inline bag');
  closeTools();act('tab:1');act('account:1');await tick();
  check(desk.querySelectorAll('.bagitem').length===28&&!desk.querySelector('.bagitem .thing'),'Account switch preserves tab');
  act('account:0');act('quick:tools');await tick();
- document.querySelector('[data-bank="Scout"]').click();await tick();
- check(detail().querySelector('[aria-label="Transfer Law rune"]').closest('.inspect-item').querySelector('b').textContent==='200','Inline bank');
+ document.querySelector('[data-bank="Scout"]').click();
+ check((await waitForControl('[aria-label="Transfer Law rune"]')).closest('.inspect-item').querySelector('b').textContent==='200','Inline bank');
  document.querySelector('[data-equipment="Scout"]').click();await tick();
  check(detail().textContent.includes('Bronze pickaxe'),'Inline gear');
  detail().querySelector('button').click();await tick();
  check(el('.gear')?.innerText.includes('Weapon'),'Equipment shortcut');
  const find=s=>document.querySelector(s), hit=s=>find(s).click();
+ const editorReady=()=>waitForControl('#action-editor[open] #command-submit:enabled:not([hidden])',()=>document);
  check(!find('#command-dialog')&&!el('[data-a="commands"]'),'Legacy workspace removed');
  click('tab:pack');set('#bagTerm','385');check(!el('[data-slot]'),'Backpack filter');
  set('#bagTerm','1515');el('[data-slot="2"]').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));
@@ -181,27 +193,27 @@ const checks = String.raw`
  check(!instant.length,'Cancelled drop');
  click('now:drop');click('execute');await tick();
  check(instant.length===1&&instant[0].slot===6&&instant[0].id===1515&&instant[0].count===1,'Exact immediate slot');
- click('pick:bank:2353');click('stage:Withdraw');click('review');click('bank-options:0');await tick();
+ click('pick:bank:2353');click('stage:Withdraw');click('review');click('bank-options:0');await editorReady();
  check(find('#command-stock option[value="2353"]')?.textContent==='Steel bar','Stock picker');
  hit('#action-editor [data-close]');await tick();click('undo');
- click('options:withdraw');await tick();
+ click('options:withdraw');await editorReady();
  check(find('#action-editor').open&&find('[data-command-item]').value==='Steel bar','Options prefill');
  check(find('#action-editor').scrollWidth<=find('#action-editor').clientWidth,'Editor overflow');
  find('[data-command-quantity]').value='40';hit('[data-command-noted]');hit('#command-wait-bank');hit('#command-submit');await tick();
  check(!find('#action-editor').open,'Noted staged');
- click('compose:travel');await tick();
+ click('compose:travel');await editorReady();
  find('#command-travel-x').value=3185;find('#command-travel-y').value=3436;
  find('#command-travel-floor').value='0';hit('#command-submit');await tick();
  click('compose:trade');
  check(el('#replace-offer') && el('dialog').open,'Different sender must not silently overwrite a draft');
- el('#replace-offer').click();click('tx:advanced');await tick();
+ el('#replace-offer').click();click('tx:advanced');await editorReady();
  find('#command-partner').value='My player';hit('#command-manual-recipient');
  find('[data-command-item]').value='Steel bar';find('[data-command-quantity]').value='4';hit('[data-command-noted]');
  hit('#command-submit');await tick();
  check(orders.length===6,'Drafts are local');
  click('exit');await tick();check(find('#commands-open').textContent.includes('(3)'),'Tray count');
  hit('#commands-open');await tick();check(el('dialog').open,'Reopen drafts');
- click('revise:2');await tick();
+ click('revise:2');await editorReady();
  check(find('#command-manual-recipient').checked && find('[data-command-noted]').checked,'Draft settings restored');
  find('[data-command-quantity]').value='5';hit('#command-submit');await tick();
  check(el('dialog').textContent.includes('Manual recipient')&&el('dialog').textContent.includes('Wait for bank'),'Review settings');
@@ -215,14 +227,14 @@ const checks = String.raw`
  click('close');click('exit');await tick();
  hit('[data-command-bot="Scout"]');await tick();
  check(el('.tx-direct'),'Transfers shortcut');
- click('tx:advanced');await tick();
+ click('tx:advanced');await editorReady();
  check(find('#command-action').value==='trade','Trade shortcut');
  find('#command-partner').value='mage';hit('#command-bank-recipient');
  find('[data-command-item]').value='563';find('[data-command-quantity]').value=20;hit('#command-submit');await tick();
  await send();check(orders[7]?.body.bankRecipientItems&&orders[7].body.partner==='Mage','Managed trade with banking');
  click('exit');await tick();
  testingTransfers=true;const start=orders.length;
- hit('#transfers-open');await tick();
+ hit('#transfers-open');await tick();click('refresh');await tick();
  const fits=()=>check(el('#app').scrollWidth<=innerWidth,'Transfers overflow '+innerWidth);
  fits();
  set('#tx-owner','0');el('[data-recipient="1"]').click();
@@ -234,7 +246,7 @@ const checks = String.raw`
    node.dispatchEvent(new DragEvent(type,{dataTransfer:drag,bubbles:true,cancelable:true}));
  click('tx:destination:pack');fits();
  click('tx:review');check(orders.length===start,'Local review');
- click('revise:0');await tick();
+ click('revise:0');await editorReady();
  find('[data-command-quantity]').value='45';hit('#command-submit');await tick();click('run');await tick();
  const direct=orders[start+0].body;
  check(direct.action==='transfer'&&direct.transfer.source==='bank'&&direct.transfer.destination==='pack'&&direct.items.length===2&&direct.items[0].quantity===45,'Edited multi-item offer');
@@ -276,9 +288,13 @@ const checks = String.raw`
  hit('[data-daily-close]');await tick();
  fleetStock();await tick();set('#stockText','');
  click('locate:0');click('part:bank');click('visit');click('exit');await tick();
- act('team:banking');await tick();
+ reducedStock=true;
+ act('team:banking');await waitForControl('dialog[open] #batch-direction',()=>root);
  check(el('#app').hidden && el('dialog').open,'Banking overlays Fleet without the Items workspace');
  el('#batch-direction').value='bank';el('#batch-direction').dispatchEvent(new Event('change'));
+ set('#batch-item','563');set('#batch-count','50');
+ check(el('#batch-stage').disabled&&el('#batch-checks').innerText.includes('Insufficient stock'),'Banking rechecks stock after the fleet preview');
+ reducedStock=false;
  el('#batch-item').value='385';el('#batch-item').dispatchEvent(new Event('change'));
  el('#batch-count').value='2';el('#batch-count').dispatchEvent(new Event('input'));
  check(el('#batch-stage').textContent==='Review 1 of 2 accounts','Partial banking preview');
@@ -341,7 +357,7 @@ const checks = String.raw`
  issued=undefined;
  if(desk.host.hasAttribute('inspecting'))act('back');
  desk.querySelector('[aria-label="Select Thief"]').click();desk.querySelector('[aria-label="Select Second"]').click();
- act('team:banking');await tick();
+ act('team:banking');await waitForControl('dialog[open] #batch-direction',()=>root);
  set('#batch-direction','bank');set('#batch-item','563');set('#batch-count','1');
  el('#batch-stage').click();
  const beforeRetry=orders.length;

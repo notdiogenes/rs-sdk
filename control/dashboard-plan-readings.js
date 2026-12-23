@@ -1,7 +1,7 @@
 // One signed-in page owns fleet readings. Each scope has a single in-flight
 // batch, versioned metadata and account rows. Nothing is persisted to storage.
 export function createPlanReadings(request, changed, hidden = () => false, clock = Date.now) {
-    const make = () => ({rows:new Map(), views:new Map(), versions:new Map(), at:0, epoch:0});
+    const make = () => ({rows:new Map(), views:new Map(), versions:new Map(), times:new Map(), epoch:0});
     const plans = make(), items = make();
     let roster = [];
     const scopes = {plans,items};
@@ -9,8 +9,14 @@ export function createPlanReadings(request, changed, hidden = () => false, clock
     function invalidate(state) {
         state.epoch++;
         state.pending = undefined;
-        state.at = 0;
+        state.times.clear();
+        if (state === items) state.rows.clear();
         state.versions.clear();
+    }
+
+    function fresh(state,name,now) {
+        const at = state.times.get(name);
+        return at !== undefined && now - at < (state === plans ? 12000 : 30000) && state.rows.has(name);
     }
 
     async function batch(scope, names, force = false) {
@@ -24,8 +30,8 @@ export function createPlanReadings(request, changed, hidden = () => false, clock
             if (startEpoch !== state.epoch || covered) return;
             if (state.pending) return batch(scope,wanted,force);
         }
-        if (!force && state.at && clock() - state.at < (scope === 'plans' ? 12000 : 30000) &&
-            wanted.every(name => state.rows.has(name))) return;
+        const now = clock();
+        if (!force && wanted.every(name => fresh(state,name,now))) return;
         const epoch = state.epoch;
         const query = new URLSearchParams({view:'fleet-readings',scope,
             known:JSON.stringify(Object.fromEntries(wanted.filter(name => state.versions.has(name))
@@ -49,8 +55,10 @@ export function createPlanReadings(request, changed, hidden = () => false, clock
                     state.shared = result.shared;
                     state.sharedVersion = result.sharedVersion;
                 }
+                const observedAt = clock();
                 for (const name of wanted) {
                     if (!Object.hasOwn(result.versions,name)) {
+                        state.times.delete(name);
                         state.versions.delete(name);
                         // Keep a previously verified plan during transient failures;
                         // item availability must be re-established before use.
@@ -64,6 +72,7 @@ export function createPlanReadings(request, changed, hidden = () => false, clock
                     const updated = Object.hasOwn(result.rows,name);
                     if (updated) state.rows.set(name,result.rows[name]);
                     state.versions.set(name,result.versions[name]);
+                    state.times.set(name,observedAt);
                     if (scope === 'plans' && (updated || metadataChanged)) {
                         const row = state.rows.get(name);
                         if (!row) continue;
@@ -71,7 +80,6 @@ export function createPlanReadings(request, changed, hidden = () => false, clock
                         changed(name);
                     }
                 }
-                state.at = state.observedAt = clock();
                 if (scope === 'plans' && metadataChanged) for (const [name,row] of state.rows) {
                     if (wanted.includes(name)) continue;
                     state.views.set(name,{...row,data:{...state.shared,catalog:state.catalog,...row.data}});
@@ -79,14 +87,19 @@ export function createPlanReadings(request, changed, hidden = () => false, clock
                 }
             } catch (error) {
                 if (epoch !== state.epoch) return;
-                if (scope === 'plans') for (const name of wanted) {
+                for (const name of wanted) {
                     state.versions.delete(name);
+                    state.times.delete(name);
+                    if (state === items) {
+                        state.rows.delete(name);
+                        continue;
+                    }
                     if (!state.views.has(name)) {
                         state.views.set(name,{error});
                         changed(name);
                     }
                 }
-                else throw error;
+                if (state === items) throw error;
             }
         })();
         state.pending = pending;
@@ -133,8 +146,8 @@ export function createPlanReadings(request, changed, hidden = () => false, clock
         invalidate(plans);
         const row = plans.rows.get(name);
         if (row && plans.views.get(name)?.data) {
-            const data = {...plans.views.get(name).data,plan};
-            plans.rows.set(name,{...row,data:{...row.data,plan}});
+            const data = {...plans.views.get(name).data,plan,progression:undefined};
+            plans.rows.set(name,{...row,data:{...row.data,plan,progression:undefined},summary:undefined});
             plans.views.set(name,{...plans.views.get(name),data});
             delete plans.views.get(name).summary;
             changed(name);
@@ -142,22 +155,28 @@ export function createPlanReadings(request, changed, hidden = () => false, clock
         if (roster.length) void batch('plans',roster,true);
     }
 
+    function itemSnapshot(names,partial) {
+        const now = clock();
+        let at = now;
+        const rows = [];
+        for (const name of names) {
+            const row = fresh(items,name,now) ? items.rows.get(name) : undefined;
+            if (!row && !partial) return;
+            if (row) at = Math.min(at,items.times.get(name));
+            rows.push([row?.pack,row?.gear,{bank:row?.bank}]);
+        }
+        return {metadata:{...items.shared,catalog:items.catalog},at,rows};
+    }
+
     function peekItems(names) {
-        if (!items.shared || !names.every(name => items.rows.has(name))) return;
-        return {metadata:{...items.shared,catalog:items.catalog},at:items.observedAt,
-            rows:names.map(name => {
-                const row = items.rows.get(name);
-                return [row.pack,row.gear,{bank:row.bank}];
-            })};
+        if (items.shared) return itemSnapshot(names,false);
     }
 
     async function readItems(names,force = false) {
-        await batch('items',names,force);
-        return peekItems(names) ?? {metadata:{...items.shared,catalog:items.catalog},at:items.observedAt,
-            rows:names.map(name => {
-                const row = items.rows.get(name);
-                return [row?.pack,row?.gear,{bank:row?.bank}];
-            })};
+        const {pending, epoch} = items;
+        if (force && pending) await pending.catch(() => {});
+        if (epoch === items.epoch) await batch('items',names,force);
+        return itemSnapshot(names,true);
     }
 
     return {get:name => plans.views.get(name), preload, refresh:async name => {

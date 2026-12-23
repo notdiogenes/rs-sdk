@@ -543,10 +543,11 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
         let lastTarget = '';
         const auditing = auditEnabled;
         let currentPhase = '';
-        let currentLabel = '';
+        let currentDescription = '';
         const describe = (label: string, reason?:ActivityExplanation) => {
-            if (label === currentLabel) return;
-            currentLabel = label;
+            const description = JSON.stringify([label,reason]);
+            if (description === currentDescription) return;
+            currentDescription = description;
             reportTaskActivity(label,reason);
         };
         const phase = (name: string, label: string, reason?:ActivityExplanation) => {

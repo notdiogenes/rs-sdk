@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from 'bun:test';
 import type { ScriptContext } from '../sdk/runner';
 import type { BankItem, BotWorldState, InventoryItem } from '../sdk/types';
+import * as activity from './dashboard-task-activity';
 import { adventure } from './tasks/adventure';
 
 const finished = 'Fixture has observed enough pickpockets';
@@ -252,5 +253,26 @@ test('Hitpoints training exits when passive recovery stops making progress', asy
         expect(waits).toBe(3);
     } finally {
         now.mockRestore();
+    }
+});
+
+test('switching between Heroes updates the reported target under the same label', async () => {
+    const {ctx,state} = account('Ardougne',[],[],99,1);
+    state.player!.maxHp = 99;
+    const wait = ctx.sdk.waitForTicks;
+    ctx.sdk.waitForTicks = async ticks => {
+        const result = await wait(ticks);
+        state.nearbyNpcs = [{...state.nearbyNpcs[0]!,index:2,x:2653}];
+        return result;
+    };
+    const report = spyOn(activity,'reportTaskActivity');
+    try {
+        await expect(adventure(ctx).pickpocket('heroes')).rejects.toThrow(finished);
+        const targets = report.mock.calls.filter(([label]) => label === 'Pickpocketing a Hero');
+        expect(targets).toHaveLength(2);
+        expect(JSON.stringify(targets[0]![1])).toContain('2652');
+        expect(JSON.stringify(targets[1]![1])).toContain('2653');
+    } finally {
+        report.mockRestore();
     }
 });

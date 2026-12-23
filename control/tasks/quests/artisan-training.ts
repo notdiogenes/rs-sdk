@@ -221,7 +221,24 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         }
     }
 
-    const inCombat = () => sdk.getState()?.player?.combat?.inCombat === true;
+    let fletchingLife: number | undefined;
+    function fletchingPlayer() {
+        throwIfExecutionAborted();
+        const player = sdk.getState()?.player;
+        const age = sdk.getStateAge();
+        if (!player || player.isDead !== false || !Number.isInteger(player.lifeId) ||
+            (fletchingLife !== undefined && player.lifeId !== fletchingLife) ||
+            !Number.isFinite(age) || age > 10_000 || typeof player.combat?.inCombat !== 'boolean')
+            throw new Error('Fletching requires fresh state from the same living player.');
+        fletchingLife = player.lifeId;
+        return player;
+    }
+    const inCombat = () => fletchingPlayer().combat.inCombat;
+
+    function requireSafeFletchingAction() {
+        if (inCombat()) throw new Error('Combat resumed before the Fletching action.');
+    }
+
     let batchItem: number | undefined;
 
     async function startBowBatch(item: number, title: string, decision: string) {
@@ -234,25 +251,19 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
     // A grove can keep yielding logs during combat even though the next
     // production dialog is interrupted. Never bank the load just to move it.
     async function clearFletchingCombat() {
-        const start = sdk.getState()?.player;
-        if (!start?.combat?.inCombat) return;
+        const start = fletchingPlayer();
+        if (!start.combat.inCombat) return;
         batchItem = undefined;
         const distance = ({ x, z }: { x: number; z: number }) =>
             Math.max(Math.abs(x - start.worldX), Math.abs(z - start.worldZ));
         const nearby = [...fleetBanks].sort((a, b) => distance(a) - distance(b));
-        const check = () => {
-            throwIfExecutionAborted();
-            const player = sdk.getState()?.player;
-            if (!player || player.isDead || player.lifeId !== start.lifeId || (sdk.getStateAge?.() ?? 0) > 10_000)
-                throw new Error('Fletching recovery requires fresh state from the same living player.');
-            return player.combat?.inCombat;
-        };
         for (const bank of nearby.slice(0, 2)) {
-            if (!check()) return;
+            if (!inCombat()) return;
             questPhase('fletching-retreat', { bank: bank.name, explanation: {
                 decision: `In combat at tick ${sdk.getState()?.tick}. Retreat destination is ${bank.name}.`,
             } }, `Leave combat near ${bank.name} before resuming Fletching`);
             await bot.dismissBlockingUI();
+            if (!inCombat()) break;
             try {
                 await travel(ctx, bank.x, bank.z, 3);
             } catch (error) {
@@ -260,17 +271,18 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
                 auditEvent('setback', 'fletching-retreat-failed', { bank: bank.name, message: String(error) });
                 continue;
             }
-            if (check()) await sdk.waitForCondition(state => !state.player?.combat.inCombat,
+            if (inCombat()) await sdk.waitForCondition(state => state.player?.combat?.inCombat === false,
                 8_000, { expectedTimeout: true }).catch(() => null);
-            if (!check()) break;
+            if (!inCombat()) break;
         }
-        if (check()) throw new Error('Still in combat after attempting both Fletching retreats.');
+        if (inCombat()) throw new Error('Still in combat after attempting both Fletching retreats.');
         auditEvent('milestone', 'fletching-combat-cleared', { tick: sdk.getState()?.tick });
     }
 
     async function fletchLog(logId: number, product: string) {
         if (inCombat()) await clearFletchingCombat();
         await bot.dismissBlockingUI();
+        requireSafeFletchingAction();
         const log = find(logId);
         const tool = find(knife.id);
         if (!log || !tool) throw new Error('The log or knife is missing for Fletching.');
@@ -289,6 +301,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
     async function stringBow(unstrungId: number, bowId: number) {
         if (inCombat()) await clearFletchingCombat();
         await bot.dismissBlockingUI();
+        requireSafeFletchingAction();
         const bow = find(unstrungId);
         const bowString = find(string.id);
         if (!bow || !bowString) throw new Error('Bow stringing requires a matching unstrung bow and a bow string.');

@@ -497,7 +497,10 @@ test('stock, reusable staves, a rejected upgrade and level gains change the rema
     state.skills.find(s => s.name === 'Magic')!.experience = 125150;
     state.bank.items = [stack(1458), stack(563, 13), stack(556, 180)];
     expect(camelotDemand(state, 99)).toMatchObject({ buy: true, casts: 630, target: 617 });
-    expect(nextMagicStep(state, 99, new Set([1381]))).toEqual({ kind: 'mine', target: 617 + 495 });
+    const report = mock((_demand:unknown) => {});
+    expect(nextMagicStep(state, 99, new Set([1381]), undefined, report)).toEqual({ kind: 'mine', target: 617 + 495 });
+    expect(report).toHaveBeenCalledTimes(1);
+    expect(report).toHaveBeenCalledWith({name:'camelot-demand',...camelotDemand(state,99,new Set([1381]))});
     rc.baseLevel = 66;
     expect(nextMagicStep(state, 99, new Set([1381]))).toEqual({ kind: 'mine', target: 617 + 425 });
     state.bank.items.push(stack(1397), stack(1436, 617));
@@ -650,4 +653,15 @@ test.each(['plateau', 'troll'] as const)('Magic resumes a started %s dependency 
     await resolver.ensureStrikeRunes(99);
     expect(started).toHaveBeenCalledTimes(1);
     expect(open).not.toHaveBeenCalled();
+});
+
+for (const rune of ['air','mind'] as const) test('short Camelot fallback uses Wind Strike demand for ' + rune, async () => {
+    const {state,resolver} = magicFixture(45);
+    state.questJournal![191] = 'not-started';
+    state.bank.items = [stack(556,5),stack(1438),stack(1448),stack(1436,100)];
+    if (rune === 'air') state.bank.items.push(stack(558,13));
+    const batch = spyOn(craft,'craftRuneBatch').mockImplementation(async () => { throw Error('batch reached'); });
+    await expect(resolver.ensureStrikeRunes(46)).rejects.toThrow('batch reached');
+    expect(batch.mock.calls[0]![1]).toBe(rune);
+    expect(batch.mock.calls[0]![3]).toMatchObject({name:'wind-strike-demand',casts:13,airInputs:8});
 });

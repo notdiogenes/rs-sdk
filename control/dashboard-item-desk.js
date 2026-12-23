@@ -235,12 +235,13 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         void loadArt();
         if (!refresh) host.classList.toggle('bank-overlay', view === 'banking');
         if (!host.open) host.showModal();
-        const cached = !refresh && readings?.peekItems(names);
+        const force = refresh || view === 'banking';
+        const cached = !force && readings?.peekItems(names);
         if (!refresh && !cached) app.innerHTML = '<header>Loading items… ' + B('exit', 'Close') + '</header>';
         else if (refresh) notify('Refreshing fleet…');
         let result;
         try {
-            result = cached || await readings.readItems(names,refresh);
+            result = cached || await readings.readItems(names,force);
         } catch {
             if (v !== version || !host.open) return;
             if (refresh) notify('Refresh unavailable. Showing last reading.');

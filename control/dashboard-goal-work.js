@@ -181,7 +181,7 @@ export function compactGoals(groups) {
         // A promoted requirement already has its measurement on the group.
         if (g.children?.length===1 && g.key && g.children[0].key===g.key) {
             const requirement=g.children[0];
-            if (!detailText(requirement))
+            if (!detailText(requirement) || detailText(requirement) === detailText(g))
                 g.children=requirement.children || [];
         }
         const line=g.lines?.length===1 && g.lines[0];
@@ -259,7 +259,8 @@ export function explainGoals(stages,data,reading) {
     const batch = phase && current.children.find(c => c.title === phase && c.key?.startsWith('cut-'));
     if (batch) {
         batch.status = state;
-        if (proof) Object.assign(batch,time(proof),{explanation:decision});
+        batch.explanation = decision;
+        if (proof) Object.assign(batch,time(proof));
     } else if (!phase && training?.type === 'level' && current.key === 'level:'+training.skill+':'+training.level &&
         (current.explanation || reason) && (!notice || /exited with code/.test(notice))) {
         current.explanation = explanation({...reason,...current.explanation});

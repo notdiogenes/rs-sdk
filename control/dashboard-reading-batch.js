@@ -7,12 +7,16 @@ export function readingVersion(value) {
 /**
  * Include versions for unchanged accounts so callers can distinguish them
  * from missing accounts. Errors are isolated per account.
+ * @template {object} Row
  * @param {readonly string[]} names
- * @param {Readonly<Record<string, string>>} known
- * @param {(name: string) => Promise<unknown>} read
+ * @param {Readonly<Partial<Record<string, string>>>} known
+ * @param {(name: string) => Promise<Row | null | undefined>} read
+ * @returns {Promise<{rows: Partial<Record<string, Row>>, versions: Partial<Record<string, string>>}>}
  */
 export async function readingBatch(names, known, read) {
+    /** @type {Partial<Record<string, Row>>} */
     const rows = Object.create(null);
+    /** @type {Partial<Record<string, string>>} */
     const versions = Object.create(null);
     await Promise.all(names.map(async name => {
         try {

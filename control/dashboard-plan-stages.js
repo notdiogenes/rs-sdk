@@ -177,7 +177,7 @@ function finishChildren(data,step,meta,lines,ctx,current) {
     return result;
 }
 
-function controllerChildren(data,step,ctx,children,current) {
+function applyPrerequisites(data,step,children) {
     const projection = data.progression?.[data.plan.steps.indexOf(step)];
     if (projection?.task !== step.task) return;
     for (const child of children) {
@@ -189,12 +189,20 @@ function controllerChildren(data,step,ctx,children,current) {
     const levels = data.observed?.levels || {};
     const route = projection.route;
     if (!route || route.skill !== finish.skill) return;
-    const { skill, unlock, prep, source, rows } = route;
+    const { skill, unlock, prep } = route;
     const parent = children.find(row => row.key === 'level:' + skill + ':' + unlock);
     if (parent && prep.length && !parent.state) {
         parent.children = structuredClone(prep);
         if (known(levels[skill])) parent.title = 'Train ' + skill + ' ' + levels[skill] + ' → ' + unlock;
     }
+    return route;
+}
+
+function controllerChildren(data,step,ctx,children,current) {
+    const route = applyPrerequisites(data,step,children);
+    if (!route) return;
+    const {source,rows} = route;
+    const levels = data.observed?.levels || {};
     if (source) {
         const rule = {type:'level',skill:'Woodcutting',level:source.level};
         const existing = children.find(row => row.key === identity(rule));
@@ -236,10 +244,13 @@ export function planMilestones(data,reading = {},conditionLabel = rule => rule.t
         for (const {first,provided,rule,key} of shared.values()) {
             if (first !== index || provided) continue;
             const child = ctx.requirement(rule,true);
+            applyPrerequisites(data,step,[child]);
             const unlock = unlocks[rule.task];
             const name = unlock?.title || (rule.type === 'quest' ? 'Complete ' + child.title :
                 'Train ' + rule.skill + ' to ' + rule.level);
-            rows.push(promote(child,key,name,unlock?.image || child.image,[child],false));
+            // Keep the quest stage for journal updates. A promoted skill owns its recipes directly.
+            const children = rule.type === 'level' ? child.children || [] : [child];
+            rows.push(promote(child,key,name,unlock?.image || child.image,children,false));
         }
         if (!count && !current) continue;
         const specs = objectives(step,catalog,reading.rules,current ? {...reading,observed:data.observed} : {});

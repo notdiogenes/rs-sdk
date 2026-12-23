@@ -777,13 +777,28 @@ test('resumed progression restores only the launches with exact retained supply 
         const old = audit.begin('Scout','train-magic',null,null,[]);
         const at = ++now;
         audit.append(old,{kind:'milestone',name:'air-staff-purchased'});
-        audit.append(old,{kind:'milestone',name:'mining-product-confirmed',quantity:1});
         audit.finish(old,0,false);
         now++;
+        const mining = audit.begin('Scout','train-magic',null,null,[]);
+        const minedAt = ++now;
+        audit.append(mining,{kind:'milestone',name:'mining-product-confirmed',quantity:1});
+        audit.finish(mining,0,false);
+        now++;
         const run = audit.begin('Scout','train-magic',null,null,[]);
-        const params = new URLSearchParams({bot:'Scout',mode:'progression',run,staffAt:String(at),minedAt:String(at)});
+        const params = new URLSearchParams({bot:'Scout',mode:'progression',run,staffAt:String(at),minedAt:String(minedAt)});
         const report = audit.progression(params);
-        expect(report.prior.map(p => p.run)).toEqual([old]);
+        const staff = {run:old,evidence:[{id:expect.any(Number),at,data:{kind:'milestone',name:'air-staff-purchased'}}]};
+        const mined = {run:mining,evidence:[{id:expect.any(Number),at:minedAt,
+            data:{kind:'milestone',name:'mining-product-confirmed',quantity:1}}]};
+        expect(report.prior).toMatchObject([staff,mined]);
+        expect(report.prior[0]!.evidence[0]!.id).not.toBe(report.prior[1]!.evidence[0]!.id);
+        for (const [key,remaining] of [['staffAt',mined],['minedAt',staff]] as const) {
+            const single = new URLSearchParams(params);
+            single.delete(key);
+            expect(audit.progression(single).prior).toMatchObject([remaining]);
+            single.set(key,String(key === 'staffAt' ? minedAt : at));
+            expect(audit.progression(single).prior).toMatchObject([remaining]);
+        }
         expect(report.evidence).toEqual([]);
         audit.append(run,{kind:'decision',name:'example-provider',reason:'Out of stock'});
         audit.append(run,{kind:'decision',name:'wind-strike-demand',rc:1,bootstrap:1,worn:true,mind:{inputs:12}});

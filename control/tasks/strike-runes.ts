@@ -3,8 +3,8 @@ import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import { itemCount } from '../../sdk/item-requirements';
 import { nextStrikeStep, runeEssence, runeMysteriesJournal, strikeRunes } from '../../sdk/strike-runes';
-import { airStaff, futureMagicEssence, camelotCasts, camelotDemand, eligibleTeleports, castCost, lawTalisman,
-    nextMagicStep, windStrikeCasts, windStrikeCosts, windStrikeDemand, type MagicStep } from '../../sdk/magic-training';
+import { airStaff, futureMagicEssence, camelotCasts, eligibleTeleports, castCost, lawTalisman,
+    nextMagicStep, windStrikeCasts, windStrikeCosts, type MagicStep } from '../../sdk/magic-training';
 import { buyShopSupply, ShopSupplyError } from './shop-supply';
 import { CoinSourcesExhausted } from './coin-supply';
 import { fundPurchase } from './item-providers';
@@ -57,17 +57,15 @@ export async function ensureStrikeRunes(ctx: ScriptContext, checkpoint?: TaskChe
         let step: MagicStep | undefined;
         await withArtisanBank(ctx, 'Magic supplies', () => openNearestQuestBank(ctx), async () => {
             const s = current();
-            const camelot = magicGoal !== undefined && eligibleTeleports(s)[0]?.id === 'camelot';
-            let objective: Requirement | 'finish' | undefined = camelot ? 'finish' : undefined;
+            let objective: Requirement | 'finish' | undefined;
             const plan = magicGoal === undefined ? nextStrikeStep(s) :
-                nextMagicStep(s, magicGoal, rejected, target => { objective = target; });
-            if (magicGoal!==undefined && (camelot || plan.kind!=='teleport')) {
-                const name=camelot?'camelot-demand':'wind-strike-demand';
-                const demand=camelot ? camelotDemand(s,magicGoal,rejected) : windStrikeDemand(s,magicGoal,rejected);
-                order={name,...demand};
-                const orders = {air:explainRune('Air',order), mind:explainRune('Mind',order), law:explainRune('Law',order)};
-                auditEvent('decision',name,{...demand,orders,explanation:explainStaff(demand)});
-            }
+                nextMagicStep(s, magicGoal, rejected, target => { objective = target; }, demand => {
+                    if (demand.name === 'camelot-demand') objective = 'finish';
+                    order = demand;
+                    const {name,...details} = demand;
+                    const orders = {air:explainRune('Air',order), mind:explainRune('Mind',order), law:explainRune('Law',order)};
+                    auditEvent('decision',name,{...details,orders,explanation:explainStaff(demand)});
+                });
             step = plan;
             auditEvent('decision', 'strike-rune-source', { source: plan.kind, plan, objective });
             if (plan.kind === 'buy-staff') {

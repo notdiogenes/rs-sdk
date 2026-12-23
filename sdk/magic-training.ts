@@ -129,10 +129,16 @@ export function windStrikeDemand(state: BotWorldState, goal: number, rejected: R
         target: Math.min(100_000, airInputs + mind.inputs) };
 }
 
-function nextWindStrikeStep(state: BotWorldState, goal: number, rejected?: ReadonlySet<number>): MagicStep {
+type ReportDemand = (demand:
+    | ({name:'wind-strike-demand'} & ReturnType<typeof windStrikeDemand>)
+    | ({name:'camelot-demand'} & ReturnType<typeof camelotDemand>)) => void;
+
+function nextWindStrikeStep(state: BotWorldState, goal: number, rejected?: ReadonlySet<number>, onDemand?: ReportDemand): MagicStep {
     if (!state.bank.isOpen) return { kind: 'inspect' };
     const owns = (id: number) => itemCount(state.inventory, id) + itemCount(state.bank.items, id);
-    const { rc, mind, airInputs, bootstrap, essence, worn, staff, buy, target } = windStrikeDemand(state, goal, rejected);
+    const demand = windStrikeDemand(state, goal, rejected);
+    onDemand?.({name:'wind-strike-demand',...demand});
+    const { rc, mind, airInputs, bootstrap, essence, worn, staff, buy, target } = demand;
     if (buy) return { kind: 'buy-staff', price: staffPrice };
     if (!worn && staff) return { kind: 'equip-staff', id: staff };
     if (!airInputs && !mind.inputs) return { kind: 'ready' };
@@ -147,22 +153,26 @@ function nextWindStrikeStep(state: BotWorldState, goal: number, rejected?: Reado
 }
 
 export function nextMagicStep(state: BotWorldState, goal: number, rejected?: ReadonlySet<number>,
-    onTraining?: (target: {type:'level'; skill:'Runecraft'; level:number}) => void): MagicStep {
+    onTraining?: (target: {type:'level'; skill:'Runecraft'; level:number}) => void,
+    onDemand?: ReportDemand): MagicStep {
     const stocked = stockedTeleport(state, true);
     if (!state.bank.isOpen || eligibleTeleports(state)[0]?.id !== 'camelot') {
         if (stocked) return { kind: 'teleport', spell: stocked.id };
-        return nextWindStrikeStep(state, goal, rejected);
+        return nextWindStrikeStep(state, goal, rejected, onDemand);
     }
     const owns = (id: number) => itemCount(state.inventory, id) + itemCount(state.bank.items, id);
-    const { casts, laws, canCraft, unlocked, rc, worn, staff, buy, airInputs, essence, target } =
-        camelotDemand(state, goal, rejected);
+    const demand = camelotDemand(state, goal, rejected);
+    const { casts, laws, canCraft, unlocked, rc, worn, staff, buy, airInputs, essence, target } = demand;
+    const needsLaws = !owns(RUNE.law) && !canCraft;
+    const reclaim = state.questJournal?.[191] === 'complete';
+    if (needsLaws && casts < lawBatch && (rc < lawLevel || !reclaim))
+        return nextWindStrikeStep(state, goal, rejected, onDemand);
+    onDemand?.({name:'camelot-demand',...demand});
     const airAccess = (): MagicStep | undefined => {
         if (owns(strikeRunes.air.talisman)) return;
         return unlocked ? { kind: 'drops', target: 'air-talisman' } : { kind: 'quest' };
     };
-    if (!owns(RUNE.law) && !canCraft) {
-        const reclaim = state.questJournal?.[191] === 'complete';
-        if (casts < lawBatch && (rc < lawLevel || !reclaim)) return nextWindStrikeStep(state, goal, rejected);
+    if (needsLaws) {
         if (windStrikeCosts(state).every(r => owns(r.obj) >= r.count)) return { kind: 'ready' };
         if (!owns(lawTalisman)) return reclaim ? { kind: 'reclaim-law' } : { kind: 'law-quest' };
         // Mining, talisman acquisition and crafting all serve the same gate.

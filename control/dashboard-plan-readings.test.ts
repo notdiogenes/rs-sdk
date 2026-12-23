@@ -10,7 +10,7 @@ const turn = () => new Promise(resolve => setTimeout(resolve,0));
 
 function fixture() {
     let clock = 1000, hidden = false, offline = false, catalogRevision = 1;
-    const readings = new Map(names.map(name => [name,{data:{plan:plan('one'), observed:{experience:{Magic:100}}},
+    const readings = new Map(names.map(name => [name,{data:{plan:plan('one'), progression:[{task:'logs',target:1000}], observed:{experience:{Magic:100}}},
         bank:{items:[{id:1515,count:10}]},pack:{items:[]},gear:{items:[]}}]));
     const calls:URLSearchParams[] = [], paints:string[] = [];
     const request = async (path:string) => {
@@ -182,4 +182,93 @@ test('cold selected plan arrives before the rest of the fleet and catalog is reu
     assert.equal(f.calls[1]!.get('catalog'),'plans:1');
     assert.equal(f.calls[2]!.get('scope'),'items');
     assert.equal(f.paints[0],names[0]);
+});
+
+test('refreshing one plan cannot renew another account or its item readings', async () => {
+    const f = fixture();
+    const [a,b] = names as [string,string,...string[]];
+    await f.cache.preload(names);
+    await f.cache.readItems(names);
+    f.readings.get(b)!.data.plan = plan('changed');
+    f.advance(10_000);
+    await f.cache.refresh(a);
+    f.advance(3_000);
+    await f.cache.preload(names);
+    assert.equal(f.cache.get(b).data.plan.revision,'changed');
+    f.advance(15_000);
+    await f.cache.readItems([a],true);
+    f.advance(3_000);
+    assert.ok(f.cache.peekItems([a]));
+    assert.equal(f.cache.peekItems([b]),undefined);
+});
+
+test('a failed reload after saving cannot attach the old projection to the edited target', async () => {
+    const f = fixture();
+    const name = names[0]!;
+    await f.cache.preload(names);
+    await turn();
+    assert.ok(f.cache.get(name).data.progression);
+    f.setOffline(true);
+    const edited = plan('two');
+    edited.steps[0]!.finish.quantity = 60;
+    f.cache.saved(name,edited);
+    await turn();
+    assert.equal(f.cache.get(name).data.plan.steps[0].finish.quantity,60);
+    assert.equal(f.cache.get(name).data.progression,undefined);
+    f.setOffline(false);
+    f.updateCatalog();
+    await f.cache.refresh(names[1]!);
+    assert.equal(f.cache.get(name).data.progression,undefined);
+});
+
+test('an invalidated item snapshot cannot be used for banking', async () => {
+    const f = fixture();
+    await f.cache.readItems(names);
+    assert.ok(f.cache.peekItems(names));
+    f.cache.invalidateItems();
+    assert.equal(f.cache.peekItems(names),undefined);
+    f.setOffline(true);
+    await assert.rejects(f.cache.readItems(names));
+    assert.equal(f.cache.peekItems(names),undefined);
+});
+
+test('batch types preserve row fields and allow missing accounts', async () => {
+    const result = await readingBatch(['Scout'],{},async name => ({name}));
+    const label: string | undefined = result.rows.Scout?.name;
+    assert.equal(label,'Scout');
+    // @ts-expect-error a missing or unchanged account has no row
+    const required: {name:string} = result.rows.Missing;
+    // @ts-expect-error versions are strings
+    const numeric: number | undefined = result.versions.Scout;
+    // @ts-expect-error this reader never supplies a bank
+    const bank = result.rows.Scout?.bank;
+    assert.equal(required,undefined);
+    assert.equal(typeof numeric,'string');
+    assert.equal(bank,undefined);
+});
+
+test('banking waits out an earlier stock read and shares a fresh batch across opens', async () => {
+    const f = fixture();
+    const name = names[0]!;
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const cache = createPlanReadings(async (path:string) => {
+        const reply = structuredClone(await f.request(path));
+        await gate;
+        return reply;
+    }, () => {});
+    const previous = cache.readItems([name]);
+    await turn();
+    f.readings.get(name)!.bank.items[0]!.count = 1;
+    const first = cache.readItems([name],true);
+    const second = cache.readItems([name],true);
+    release();
+    await previous;
+    for (const snapshot of await Promise.all([first,second])) {
+        assert.deepEqual(snapshot?.rows[0]?.[2],{bank:{items:[{id:1515,count:1}]}});
+    }
+    assert.equal(f.calls.length,2);
+    f.setOffline(true);
+    await assert.rejects(cache.readItems([name],true),/Offline/);
+    assert.equal(cache.peekItems([name]),undefined);
 });

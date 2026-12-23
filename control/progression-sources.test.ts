@@ -3,6 +3,7 @@ import { basename } from 'node:path';
 import ts from 'typescript';
 import { buildFleetControls } from './dashboard-presentation';
 import { handleWorkerRequest, type DashboardWorkerApiRuntime } from './dashboard-worker-api';
+import { parseSteps } from './dashboard-plan';
 import { planCatalog } from './dashboard-task-catalog';
 import { controllerProgression } from './controller-progression';
 import { planMilestones, queueChildren } from './dashboard-plan-stages';
@@ -100,7 +101,7 @@ test('no receipt is inferred from a nearby phase, a purchase decision, or a lega
     expect(explainSignal(raw[3]!)).toBeUndefined();
 });
 
-type Row = { explanation?:Record<string,string>; children?:Row[] };
+type Row = { key?:string; state?:string; explanation?:Record<string,string>; children?:Row[] };
 const flatten=(rows:Row[]):Row[]=>rows.flatMap(row=>[row,...flatten(row.children ?? [])]);
 
 test('active and queued details across the entire catalog can only display supplied values',()=>{
@@ -118,11 +119,24 @@ test('active and queued details across the entire catalog can only display suppl
             const input={...data,progression};
             const active=explainGoals(planMilestones(input),input,{});
             const queued=queueChildren(input,entry,meta,[]);
-            for (const row of flatten([...active,...queued])) {
+            for (const rows of [active,queued]) for (const row of flatten(rows)) {
                 const detail=detailText(row);
-                if (detail) expect(detail).toBe(progression ? tag : '');
+                const required = row.key && !row.state && marked[0]?.reasons?.[row.key];
+                if (required || detail) expect(detail).toBe(progression ? tag : '');
             }
         }
+    }
+});
+
+test('active and queued Herblore both retain the controller reason for Druidic Ritual',()=>{
+    const entry={task:'train-herblore',finish:{...finish,skill:'Herblore'} as const};
+    const data={catalog:planCatalog,plan:{...plan,steps:[entry]},observed,progression:controllerProgression([entry],observed)};
+    const active=explainGoals(planMilestones(data),data,{});
+    const queued=queueChildren(data,entry,planCatalog.find(m=>m.id===entry.task),[]);
+    for (const rows of [active,queued]) {
+        const quest=flatten(rows).filter(r=>r.key==='quest:druidic-ritual');
+        expect(quest).toHaveLength(1);
+        expect(detailText(quest[0])).toBe('Train Herblore with guam requires Druidic Ritual.');
     }
 });
 
@@ -135,6 +149,9 @@ test('running work cannot modify a cached forecast or inherit a previous receipt
     const read=(input:object)=>flatten(explainGoals(planMilestones(data),data,input))
         .find((r:Row & {key?:string})=>r.key==='cut-56')!;
     expect(detailText(read({phase,audit}))).toBe('From the exact batch.');
+    expect(detailText(read({phase}))).toBe('');
+    expect(detailText(read({phase,audit:{...audit,run:{id:'previous'}}}))).toBe('');
+    expect(detailText(read({phase,audit:{...audit,evidence:[{id:35,at:6,data:{name:'fleet-activity',label:phase}}]}}))).toBe('');
     const reset=read({});
     expect(detailText(reset)).toContain('Knife + oak logs');
     expect(reset).not.toHaveProperty('event');
@@ -177,4 +194,20 @@ test('historic measurements survive while unmarked legacy reasons stay hidden',(
     expect(legacy).toMatchObject({detail:'23 processed'});
     expect(detailText(legacy)).toBe('');
     expect(detailText(read({reportedExplanation:{outcome:'Reported by the script.'}}))).toBe('Reported by the script.');
+});
+
+test('a promoted shared prerequisite retains its XP and recipe progression once',()=>{
+    const steps=parseSteps([{...step,finish:{...finish,level:80}},{...step,task:'fletch-yew-strung-longbow-drop'}]);
+    const work={task:'train-fletching',inserted:true,finish:{...finish,level:70}};
+    const data={catalog:planCatalog,plan:{...plan,steps,work},observed,progression:controllerProgression(steps,observed)};
+    const active=explainGoals(planMilestones(data),data,{});
+    const queued=queueChildren(data,steps[1],planCatalog.find(m=>m.id===steps[1]!.task),[]);
+    const rows=flatten([...active,...queued]);
+    const shared=rows.filter(r=>r.key==='level:Fletching:70');
+    expect(shared).toHaveLength(1);
+    expect(detailText(shared[0])).toContain('127,480 XP remaining for Fletching 70');
+    const recipes=rows.filter(r=>r.key?.startsWith('cut-'));
+    expect(recipes).toHaveLength(5);
+    expect(recipes).toEqual(shared[0]!.children!);
+    expect(detailText(recipes[0])).toContain('Knife + oak logs');
 });

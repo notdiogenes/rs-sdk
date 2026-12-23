@@ -1,7 +1,41 @@
 import { expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
+import { Worker } from 'node:worker_threads';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+
+const burstSource = `
+    for (let i = 0; i < 3; i++) console.log('[rs-activity-audit] ' + i);
+    process.send({ type: 'ack' });
+    console.log('[rs-activity-audit] last');
+    process.exit(0);
+`;
+
+test('worker batches audit lines before the host and flushes before IPC and exit', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'fleet-burst-'));
+    const script = join(dir, 'burst.ts');
+    try {
+        await Bun.write(script, burstSource);
+        const worker = new Worker(join(import.meta.dir, 'runtime-task-worker.ts'), {
+            env:{RS_FLEET_TASK_ENTRY:script, RS_FLEET_TASK_DIR:dir},
+        });
+        const messages: unknown[] = [];
+        worker.on('message', message => messages.push(message));
+        const code = await new Promise<number>((resolve,reject) => {
+            worker.once('error',reject);
+            worker.once('exit',resolve);
+        });
+        expect(code).toBe(0);
+        expect(messages).toEqual([
+            {type:'ready'},
+            {type:'stdout',chunk:[0,1,2].map(i => '[rs-activity-audit] ' + i + '\n').join('')},
+            {type:'message',message:{type:'ack'}},
+            {type:'stdout',chunk:'[rs-activity-audit] last\n'},
+        ]);
+    } finally {
+        await rm(dir,{recursive:true,force:true});
+    }
+});
 
 test('a pooled SDK worker owns its environment, script entry, output, IPC and exit', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'fleet-sdk-[test]-'));
@@ -79,12 +113,7 @@ test('a pooled SDK worker owns its environment, script entry, output, IPC and ex
         expect((await received('sdk-ended', 'exits')).exitCode).toBe(7);
 
         const burst = join(dir, 'burst.ts');
-        await Bun.write(burst, `
-            for (let i = 0; i < 3; i++) console.log('[rs-activity-audit] ' + i);
-            process.send({ type: 'ack' });
-            console.log('[rs-activity-audit] last');
-            process.exit(0);
-        `);
+        await Bun.write(burst, burstSource);
         start('burst', burst);
         await received('sdk-ended', 'burst');
         const outputs = messages.filter(e => e.sessionId === 'burst' && e.type !== 'sdk-started');

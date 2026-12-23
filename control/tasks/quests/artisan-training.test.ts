@@ -41,7 +41,7 @@ const names: Record<number, string> = {
 function trainingFixture(skill: string, initial: number, gainsNeeded: number, startingItems: number[], bank: Record<number, number>,
     product?: { label: string; item: number; log: number }) {
     const inventory = startingItems.map((id, slot) => ({ id, slot, name: names[id]!, count: 1 }));
-    const player = { worldX: 2981, worldZ: 3313, level: 0 };
+    const player = { worldX: 2981, worldZ: 3313, level: 0, lifeId: 1, isDead: false, combat: { inCombat: false } };
     const withdrawn: { id: number; amount: number }[] = [];
     const deposits: number[] = [];
     const depositRequests: { id: number; amount: number }[] = [];
@@ -78,6 +78,7 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
                 baseLevel: name === skill ? initial + Number(gains >= gainsNeeded) : 1,
                 experience: name === skill ? gains : 0,
             }),
+            getStateAge: () => 1,
             getState: () => ({ player: { ...player }, bank: { isOpen: open, items: bankItems() } }),
             getBankItems: bankItems,
             isBankOpen: () => open,
@@ -542,4 +543,52 @@ test('combat recovery cannot act on stale state or count an unchanged log as pro
         .rejects.toThrow('fresh state');
     expect(cut.firstCut).toBeUndefined();
     expect(run.inventory.map(i => i.id)).toEqual([946, 1521]);
+});
+
+test.each(['combat', 'dead', 'life', 'stale', 'unknown', 'string'] as const)(
+    'Fletching rechecks the player after dismissing UI before using items (%s)', async change => {
+        const stringing = change === 'string';
+        const run = stringing ? trainingFixture('Fletching', 65, 1, [68, 1777], {}) :
+            trainingFixture('Fletching', 26, 1, [946, 1521], {}, { label: 'Oak Long Bow', item: 56, log: 1521 });
+        const {player,ctx} = run;
+        player.combat.inCombat = true;
+        const travel = ctx.bot.travelTo;
+        ctx.bot.travelTo = async (...args) => {
+            player.combat.inCombat = false;
+            return travel(...args);
+        };
+        let dismissals = 0, actions = 0;
+        const dismiss = ctx.bot.dismissBlockingUI;
+        ctx.bot.dismissBlockingUI = async (...args) => {
+            if (++dismissals === 2) {
+                if (change === 'dead') player.isDead = true;
+                else if (change === 'life') player.lifeId++;
+                else if (change === 'stale') ctx.sdk.getStateAge = () => 11000;
+                else if (change === 'unknown') Reflect.deleteProperty(player,'combat');
+                else player.combat.inCombat = true;
+            }
+            return dismiss(...args);
+        };
+        ctx.sdk.sendUseItemOnItem = async () => { actions++; throw Error('unsafe item dispatch'); };
+        const trainer = createArtisanTrainer(ctx);
+        await expect(stringing ? trainer.trainFletching(66, {tree:'yew',product:'strung-shortbow',mode:'drop'}) :
+            trainer.trainFletching(27, {tree:'oak',product:'longbow',mode:'bank'})).rejects.toThrow('Fletching');
+        expect(dismissals).toBe(2);
+        expect(actions).toBe(0);
+    });
+
+test('Fletching rejects a changed life between using the knife and choosing a recipe', async () => {
+    const run = trainingFixture('Fletching', 26, 1, [946, 1521], {}, { label: 'Oak Long Bow', item: 56, log: 1521 });
+    const {sdk} = run.ctx;
+    const use = sdk.sendUseItemOnItem;
+    sdk.sendUseItemOnItem = async (...args) => {
+        const result = await use(...args);
+        run.player.lifeId++;
+        return result;
+    };
+    let clicks = 0;
+    sdk.sendClickDialog = async () => { clicks++; throw Error('unsafe recipe dispatch'); };
+    await expect(createArtisanTrainer(run.ctx).trainFletching(27, {tree:'oak',product:'longbow',mode:'bank'}))
+        .rejects.toThrow('fresh state');
+    expect(clicks).toBe(0);
 });
