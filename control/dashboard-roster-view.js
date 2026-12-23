@@ -163,7 +163,8 @@ function choose(id,bank,origin){
  if(mobile.matches)target('back')?.focus({preventScroll:true});
 }
 function controls(){
- modal('Fleet controls',`<div class="sources" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${api.actions.map(([label],i)=>btn('command:'+i,label)).join('')}</div>`);
+ const revision=api.revision?'<small title="'+esc(api.revision)+'">Fleet Desk · '+esc(api.revision.slice(0,10))+'</small>':'';
+ modal('Fleet controls',`<div class="sources" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${api.actions.map(([label],i)=>btn('command:'+i,label)).join('')}</div>${revision}`);
 }
 function outside(e,el){const r=el.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom}
 function settings(){

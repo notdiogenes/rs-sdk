@@ -910,7 +910,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
     function editStep(step, b, index, scope) {
         modal.close();
         const name = names[b];
-        compose(name, { ...step, revising: index != null }, command => {
+        compose(name, { ...step, revising: index != null, reviewOnly: !!scope }, command => {
             if (!host.open || name !== names[b]) throw Error('Reopen Items to refresh the account.');
             const a = custom(command, b);
             if (index == null) return stage([a]);

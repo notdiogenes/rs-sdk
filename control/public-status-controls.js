@@ -934,6 +934,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
         return createRoster({
             checked:selectedPlans, syncSelection, quick, trayCount:()=>itemDesk.count(),
+            revision:controlsScript.dataset.revision,
             team:action=>document.querySelector('[data-team="'+action+'"]')?.click(),
             rows:rosterRows,plan:rosterPlan,index:readMapIndex,time:labelTime,
             selected:()=>deskSelected,choose:name=>{
@@ -5497,7 +5498,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const travel = commandAction.value === 'travel';
         const transfer = commandView?.editing?.transfer ?? commandView?.draft?.transfer;
         commandDialog.querySelector('#command-title').textContent = commandView?.editing ? 'Edit issued action'
-            : !commandView?.draft || commandComposer.hidden ? 'Activity' : travel ? 'Travel' : trade ? 'Trade' : 'Bank action';
+            : !commandView?.draft || commandComposer.hidden ? 'Commands' : travel ? 'Travel' : trade ? 'Trade' : 'Bank action';
         commandDialog.querySelector('#command-partner-field').hidden = !trade;
         commandPartner.disabled = !trade;
         commandPartner.readOnly = !!commandView?.editing || !!transfer;
@@ -5896,7 +5897,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
         commandEditTitle.hidden = !editing;
         commandEditTitle.textContent = editing ? 'Edit action ' + editing.position : '';
         commandSubmit.hidden = commandComposer.hidden;
-        commandSubmit.textContent = editing ? 'Save action' : view.draft?.revising ? 'Update tray' : 'Add to tray';
+        commandSubmit.textContent = editing ? 'Save action' : view.draft?.reviewOnly ? 'Update review'
+            : view.draft?.revising ? 'Update tray' : 'Add to tray';
         commandSubmit.disabled = editing ? !editable : active || !composing;
         commandStop.hidden = !canStopCommand || !active || !!command.resuming;
         commandStop.disabled = !!command?.stopping;
@@ -5945,6 +5947,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             });
         }
         commandDialog.querySelector('#workspace-account').textContent = bot;
+        commandDialog.querySelector('#command-title').textContent = 'Commands';
         commandSubmit.disabled = true;
         commandWaitBank.disabled = true;
         commandCancelQueued.hidden = true;
