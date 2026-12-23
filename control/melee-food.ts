@@ -1,16 +1,13 @@
+import { meleeFoodNames, meleeFoodTripTarget, cookedSharkId as shark } from './combat-food-policy';
 import type { ScriptContext } from '../sdk/runner';
 import { provisionCombatFood, hasPendingCombatFood } from './tasks/combat-food';
 import type { TaskCheckpoint } from './tasks/update-checkpoint';
 import { resolveItemSupply } from './tasks/supply-sources';
 
-const foodNames = ['Shark', 'Manta ray', 'Sea turtle', 'Swordfish', 'Lobster', 'Salmon', 'Tuna', 'Trout',
-    'Cake', '2/3 cake', 'Slice of cake', 'Cooked meat', 'Cooked chicken', 'Shrimps', 'Shrimp', 'Bread']
-    .map(name => name.toLowerCase());
-const shark = 385;
-
 export function meleeFood(context: ScriptContext, checkpoint?: TaskCheckpoint) {
     const { sdk, bot } = context;
-    const target = (sdk.getSkill('Defence')?.baseLevel ?? 0) >= 40 ? 4 : 6;
+    const target = meleeFoodTripTarget(sdk.getSkill('Defence')?.baseLevel ?? 0);
+    const foodNames: readonly string[] = meleeFoodNames;
     const carried = () => sdk.getInventory().filter(item => foodNames.includes(item.name.toLowerCase()) &&
         item.optionsWithIndex.some(option => /^eat$/i.test(option.text)));
     const banked = (name: string) => sdk.getBankItems().find(entry => entry.name.toLowerCase() === name && entry.count > 0);

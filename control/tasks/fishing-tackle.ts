@@ -1,3 +1,4 @@
+import { shops, eligibleFishingMerchants, type Merchant } from '../fishing-shops';
 import { countItems } from '../../sdk/action-quantity';
 import { auditEvent } from '../../sdk/audit-trace';
 import type { ScriptContext } from '../../sdk/runner';
@@ -7,15 +8,6 @@ import { buyShopSupply, ShopSupplyError, type PurchaseFunding, type ShopSupply }
 import { resolveItemSupply, type ItemSupplySource } from './supply-sources';
 import { type TaskCheckpoint } from './update-checkpoint';
 
-// From the Catherby and Port Sarim shop inventories. Only list items that
-// actually have normal restocking rows at the merchant.
-const shops = {
-    harry: { id: 'harrys-fishing-shop', name: 'Harry’s Fishing Shop', npc: /^Harry$/i,
-        tile: [2835, 3445] as const, stock: {303:100,307:100,311:400,301:400,313:1,305:100} },
-    gerrant: { id: 'gerrant-fishing-shop', name: 'Gerrant’s Fishing Supplies', npc: /^Gerrant$/i,
-        tile: [3013, 3225] as const, stock: {303:100,307:100,309:100,311:400,301:400,313:1,314:1} },
-} as const;
-type Merchant = keyof typeof shops;
 const recoverable = (error: unknown): error is ShopSupplyError => error instanceof ShopSupplyError &&
     ['zero-stock','missing-row','shop-unavailable','unreachable','no-effect'].includes(error.reason);
 
@@ -37,8 +29,7 @@ export function fishingTackleSources(ctx: ScriptContext, tool: { id: number; nam
     const carried = () => countItems(sdk.getInventory(), tool.id);
     const deficit = () => Math.max(0, target - carried());
     const empty = new Set<Merchant>();
-    const eligible = ([preferred, preferred === 'harry' ? 'gerrant' : 'harry'] as const)
-        .filter(key => Object.hasOwn(shops[key].stock, tool.id));
+    const eligible = eligibleFishingMerchants(tool.id,preferred);
     function delay(key: Merchant) {
         return (shops[key].stock as Record<number,number>)[tool.id]!;
     }

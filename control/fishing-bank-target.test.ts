@@ -446,6 +446,7 @@ test('live controller order explains the exact reserve, levels, selected recipe,
     const { collectEvents } = await import('./dashboard-milestones');
     const { explainGoals } = await import('./dashboard-goal-work');
     const { planCatalog } = await import('./dashboard-task-catalog');
+    const { controllerProgression } = await import('./controller-progression');
     const { renderPlan } = await import('./dashboard-roster-plan');
     const observed = spyOn(audit,'auditEvent');
     try {
@@ -461,14 +462,16 @@ test('live controller order explains the exact reserve, levels, selected recipe,
         const check=events.findIndex(e=>e.data.name==='fishing-tackle-route' && (e.data as any).status==='sold-out');
         expect(check).toBeGreaterThan(0);
         const history={rows:[],cursor:{run:'live',id:0}} as import('./dashboard-milestones').StepHistory;
-        const data={catalog:planCatalog,plan:{status:'blocked',index:0,steps:[{task:'train-hill-giants',finish:{type:'levels'}}],
-            history:{0:history}}};
+        const steps=[{task:'train-hill-giants',finish:{type:'forever' as const}}];
+        const progression=controllerProgression(steps,{levels:{Fishing:76,Cooking:80,Defence:99}},[]);
+        const data={catalog:planCatalog,progression,plan:{status:'blocked',index:0,steps,history:{0:history}}};
         const feed=(until:number)=>collectEvents(history,{previous:()=>undefined,events:(_,after)=>
             events.slice(0,until+1).filter(e=>e.id>after).map(e=>({...e,data:JSON.stringify(e.data)}))});
-        const groups=()=>explainGoals([{key:'active-0',title:'Hill Giants',state:'Blocked',children:[]}],data,{});
+        const groups=()=>explainGoals([{key:'active-0',title:'Hill Giants',state:'Blocked',children:[structuredClone(progression[0]!.production)]}],data,{});
         feed(check);
         // Use the persisted receipts without the transient audit report, as
         // Fleet Desk does after a refresh, pause or retention eviction.
+        expect(groups()[0].children.filter((r:any)=>r.key==='fishing-order')).toHaveLength(1);
         const reserve=groups()[0].children.find((r:any)=>r.key==='fishing-order');
         expect(reserve).toMatchObject({title:'Replenish combat food',status:'Blocked',detail:'0 / 4 cooked sharks banked'});
         expect(reserve.children.map((r:any)=>r.title)).toContain('Train Fishing to 76');

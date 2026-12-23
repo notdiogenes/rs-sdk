@@ -112,6 +112,10 @@ function fishingOrder(history,events,state,group) {
     if (!order && !request) return null;
     const d=order?.data, r=request?.data;
     if (!d?.title && !r?.title) return null;
+    // A script-authored order replaces the matching conditional controller
+    // forecast. Keep the forecast for unrelated work, never duplicate it.
+    const forecast=group.children.find(row=>row.key===(request?'fishing-order':'fish-production'));
+    group.children=group.children.filter(row=>row!==forecast);
     const done=returned?.data.name==='combat-food-reserve-ready' || (!request && d?.action==='complete');
     const returning=returned?.data.name==='combat-food-reserve-returning';
     const target=r?.target ?? d?.target;
@@ -120,7 +124,10 @@ function fishingOrder(history,events,state,group) {
     const owner=work('fishing-order',r?.title ?? d.title,product,done?'Complete':state,
         known(target) && known(banked) ? fmt(banked)+' / '+fmt(target)+' '+(r?.stockLabel || d?.stockLabel || '')+' banked' : undefined,
         reported(request || order),request || order);
-    const children=owner.children=(Array.isArray(d?.rows) ? d.rows : [])
+    const children=owner.children=(Array.isArray(d?.rows) ? d.rows :
+        // While travelling to the first production checkpoint the controller
+        // forecast still describes the skills/methods, not completed work.
+        (forecast?.children || []).filter(row=>row.key.startsWith('fish-skill:') || row.key.startsWith('method:')))
         .filter(row=>typeof row.title==='string' && typeof row.key==='string')
         .map(row=>({...row,status:row.status==='Current'?state:row.status,
             explanation:explanation(row.explanation),...time(order)}));
@@ -134,13 +141,13 @@ function fishingOrder(history,events,state,group) {
             if (e.run===order.run && e.data.itemId===d.tool && typeof e.data.title==='string')
                 bySource.set(e.data.source,e);
         }
-        tackle.children=[...bySource.values()].map(e=>{
+        if (bySource.size) tackle.children=[...bySource.values()].map(e=>{
             const status=e.data.status;
             const label=status==='sold-out'?'Out of stock':status==='unavailable'?'Unavailable':
                 status==='complete'?'Complete':state;
             return work('merchant-'+e.data.source,e.data.title,e.data.itemId,label,undefined,reported(e),e);
         });
-        if (tackle.status!=='Complete' && tackle.children.some(row=>row.status===state))
+        if (tackle.status!=='Complete' && tackle.children?.some(row=>row.status===state))
             tackle.status=state;
     }
     if (request) {
@@ -297,10 +304,24 @@ export function explainGoals(stages,data,reading) {
     // A prior launch's flat fishing receipts are not current work after this
     // launch has verified its combat trip food. They remain in the audit;
     // never turn that withdrawal into proof of a completed shark reserve.
-    const tripReady=Boolean(run && history?.rows?.some(row=>row.title==='combat food' &&
-        row.run===run && row.event && !row.state));
+    const tripReceipt=run && history?.rows?.findLast(row=>row.title==='combat food' &&
+        row.run===run && row.event && !row.state);
+    const tripReady=Boolean(tripReceipt);
+    const tripForecast=!fishing && current.children.find(row=>row.key==='fishing-order')?.children?.find(row=>row.key==='trip-load');
+    if (tripForecast && tripReceipt) {
+        const proof=events.find(e=>e.id===tripReceipt.event && e.data.name==='requirement-satisfied' &&
+            e.data.goal==='combat food' && e.data.kind==='milestone');
+        const d=proof?.data;
+        // A completed trip is historical confirmation, not proof of the
+        // reserve target or the number of items currently carried.
+        Object.assign(tripForecast,{title:'Last combat food withdrawal',status:'Complete',
+            detail:known(d?.target)&&known(d?.carried)?fmt(d.carried)+' / '+fmt(d.target)+' food at withdrawal':undefined,
+            explanation:reported(proof)||explanation(tripReceipt.reportedExplanation),
+            run:tripReceipt.run,event:tripReceipt.event,at:tripReceipt.at});
+    }
     function recorded(rows,parent) {
         for (const row of rows || []) {
+            if (tripForecast && row===tripReceipt) continue;
             if ((fishing || tripReady && row.run && row.run!==run) && fishingLegacy.has(row.title)) continue;
             const group=stages.find(s=>s.key===row.parent) || parent;
             if (row.task || row.target || row.objective) {

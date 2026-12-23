@@ -1,5 +1,6 @@
 import { skillXpForLevel } from '../sdk/production';
 import { explanation, type ActivityExplanation } from './activity-explanation-contract';
+import { fishingProgression } from './fishing-progression';
 import { artisanProgression } from './artisan-progression';
 import { planCatalog, type Finish, type Requirement } from './dashboard-task-catalog';
 import { dependencies, identity } from './progression-spec';
@@ -31,6 +32,7 @@ export function controllerProgression(steps:readonly Step[], skills?:Skills, ban
         }
         const route = finish.type === 'level' && !finish.anyOf?.length
             ? artisanProgression(task,finish.level,skills?.levels ?? {},bank) : undefined;
-        return {task, reasons, route};
+        const production = fishingProgression(task,finish,skills,bank);
+        return {task, reasons, route, production};
     });
 }

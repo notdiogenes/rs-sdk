@@ -7,6 +7,7 @@ import { parseSteps } from './dashboard-plan';
 import { planCatalog } from './dashboard-task-catalog';
 import { controllerProgression } from './controller-progression';
 import { planMilestones, queueChildren } from './dashboard-plan-stages';
+import { renderPlan } from './dashboard-roster-plan';
 import { detailText, explainGoals } from './dashboard-goal-work';
 import { explainSignal } from './activity-explanation-contract';
 
@@ -210,4 +211,58 @@ test('a promoted shared prerequisite retains its XP and recipe progression once'
     expect(recipes).toHaveLength(5);
     expect(recipes).toEqual(shared[0]!.children!);
     expect(detailText(recipes[0])).toContain('Knife + oak logs');
+});
+
+test('combat food has a persistent controller forecast while Hill Giants are running and for a queued step',()=>{
+    const entry=parseSteps([{task:'train-hill-giants',finish:{type:'melee-levels',levels:{Attack:99,Strength:99,Defence:99,Hitpoints:99}}}])[0]!;
+    const levels={Attack:75,Strength:75,Defence:75,Hitpoints:75,Fishing:35,Cooking:30};
+    const observed={levels,experience:{Fishing:2000,Cooking:1000}};
+    const bank=[{id:315,count:26},{id:385,count:3},{id:311,count:0},{id:301,count:1}];
+    const plan={status:'running',index:0,steps:[entry],history:{0:{rows:[{title:'combat food',run:'live',event:1,at:1}],cursor:{run:'live',id:1}}}};
+    const data={plan,catalog:planCatalog,observed,progression:controllerProgression([entry],observed,bank)};
+    const active=explainGoals(planMilestones(data),data,{phase:'Fighting a Hill Giant'});
+    const queued=queueChildren(data,entry,planCatalog.find(m=>m.id===entry.task),[]);
+    const html=renderPlan({groups:active,open:new Set(['active-0']),selection:'active-0/fishing-order/method:359/tackle:311'},{},{});
+    expect(html).toContain('3 / 250 cooked sharks at last bank reading · 4 food per trip');
+    expect(html).toContain('Train Fishing 35 → 76');
+    expect(html).toContain('Train Cooking 30 → 80');
+    expect(html).toContain('If unavailable, check Gerrant’s Fishing Supplies');
+    expect(html).toContain('Return to combat bank and withdraw trip food');
+    expect(html).not.toContain('>combat food<');
+    for (const tree of [active.flatMap((g:any)=>g.children),queued]) {
+        const orders=tree.filter((r:any)=>r.key==='fishing-order');
+        expect(orders).toHaveLength(1);
+        const order=orders[0];
+        expect(order).toMatchObject({status:'Conditional',title:'Replenish combat food when needed',detail:'3 / 250 cooked sharks at last bank reading · 4 food per trip'});
+        expect(order.children.find((r:any)=>r.key==='trip-load')).toMatchObject(tree===queued?
+            {title:'Withdraw 4 usable food for combat',detail:'29 usable food at last bank reading'}:
+            {title:'Last combat food withdrawal',status:'Complete',run:'live',event:1});
+        expect(order.children.find((r:any)=>r.key==='fish-skill:Fishing')).toMatchObject({title:'Train Fishing 35 → 76',detail:expect.stringContaining('2,000 /')});
+        expect(order.children.find((r:any)=>r.key==='fish-skill:Cooking')).toMatchObject({title:'Train Cooking 30 → 80',detail:expect.stringContaining('1,000 /')});
+        const methods=order.children.filter((r:any)=>r.key.startsWith('method:'));
+        expect(methods.map((r:any)=>r.title)).toEqual(['Catch and cook tuna at Catherby','Catch and cook lobsters at Catherby','Catch and cook sharks at Catherby']);
+        expect(methods[0].detail).toBe('Fishing 35 · Cooking 30 → Fishing 40 · Cooking 40');
+        const sources=methods[0].children[0].children;
+        expect(sources.map((r:any)=>r.title)).toEqual(['Check bank and backpack for harpoon','Check Harry’s Fishing Shop','If unavailable, check Gerrant’s Fishing Supplies','If shops are empty, recheck restocking stock']);
+        expect(methods[1].children[0].children).toHaveLength(1);
+        expect(methods[2].children).toHaveLength(0); // reuse the earlier conditional harpoon
+        expect(order.children.at(-1).title).toBe('Return to combat bank and withdraw trip food');
+        expect(order.children.find((r:any)=>r.key==='bank')).toMatchObject({title:'Bank 250 cooked sharks',value:3,max:250,status:'Conditional'});
+    }
+});
+
+test('fishing production uses the same controller forecast, does not credit raw fish, and keeps unknown stock unknown',()=>{
+    const entry=parseSteps([{task:'fish-sharks-cook',finish:{type:'bank-stock',quantity:250}}])[0]!;
+    const combat=parseSteps([{task:'train-hill-giants',finish:{type:'forever'}}])[0]!;
+    const observed={levels:{Fishing:80,Cooking:80,Defence:99}};
+    const bank=[{id:383,count:250},{id:385,count:10},{id:311,count:1}];
+    const [fish,fight]=controllerProgression([entry,combat],observed,bank);
+    const route=fish?.production!;
+    expect(route.children?.map(r=>r.key)).toEqual(['fish-skill:Fishing','fish-skill:Cooking','banked-raw:383','method:383']);
+    expect(route.children?.[2]).toMatchObject({detail:'250 raw at last bank reading',status:'Conditional'});
+    expect(fight?.production?.children?.find(r=>r.key==='bank')).toMatchObject({value:10,max:250});
+    const unknown=controllerProgression([combat])[0]?.production;
+    expect(unknown?.detail).toBe('Bank stock unknown');
+    expect(unknown?.children?.find(r=>r.key==='bank')).not.toHaveProperty('value');
+    expect(unknown?.children?.find(r=>r.key==='fish-skill:Fishing')?.detail).toBe('No reading');
 });

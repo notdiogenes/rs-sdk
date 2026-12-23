@@ -200,6 +200,9 @@ function applyPrerequisites(data,step,children) {
 
 function controllerChildren(data,step,ctx,children,current) {
     const route = applyPrerequisites(data,step,children);
+    const projection = data.progression?.[data.plan.steps.indexOf(step)];
+    if (projection?.task===step.task && projection.production)
+        children.push(structuredClone(projection.production));
     if (!route) return;
     const {source,rows} = route;
     const levels = data.observed?.levels || {};

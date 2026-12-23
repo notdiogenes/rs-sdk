@@ -1,12 +1,11 @@
 import { itemCount, type SupplyGoal } from '../../sdk/item-requirements';
 import type { ScriptContext } from '../../sdk/runner';
 import { auditEvent } from '../../sdk/audit-trace';
-import { bankStockFinishRule } from '../dashboard-supply-finish';
+import { defaultCombatFoodReserve, cookedSharkId } from '../combat-food-policy';
+export { defaultCombatFoodReserve, cookedSharkId } from '../combat-food-policy';
 import { advanceItemRequirements } from './item-providers';
 import { type TaskCheckpoint } from './update-checkpoint';
 
-export const cookedSharkId = 385;
-export const defaultCombatFoodReserve = bankStockFinishRule.quantity.default;
 let pendingReserve = Number(process.env.RS_ACTIVITY_PENDING_FOOD_RESERVE || 0);
 if (!Number.isSafeInteger(pendingReserve) || pendingReserve < 0 || pendingReserve > 100_000) pendingReserve = 0;
 export const hasPendingCombatFood = () => pendingReserve > 0;

@@ -1,4 +1,6 @@
 import { fishRecipes } from '../../sdk/fish-recipes';
+import { tackleForecast, type FishingForecastRow } from '../fishing-progression';
+import { rawFish, stages, guildStages, guildToolSpawns, eligibleFishingStage, fishingAreaName, bankedCookingRecipe, type FishingArea, type FishingStage as Stage } from '../fishing-methods';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import { ShopSupplyError } from './shop-supply';
 import { fishingTackleSources } from './fishing-tackle';
@@ -27,58 +29,21 @@ const shoreline = [{ x: 2837, z: 3432 }, beach, { x: 2853, z: 3425 }, { x: 2859,
 const guildApproach = { name: 'the Fishing Guild entrance', x: 2613, z: 3376 };
 const guildEntrance = { x: 2611, z: 3393 };
 const guildDocks = { name: 'the Fishing Guild docks', x: 2611, z: 3414 };
-const guildToolSpawns: Partial<Record<number, Tile & { approachX?: number }>> = {
-    305: { x: 2605, z: 3395 },
-    311: { x: 2605, z: 3396, approachX: 2606 },
-    301: { x: 2608, z: 3397 },
-};
 const shorelineSearchTimeout = 240_000;
 const banks = [catherbyBank, { name: 'the bank', x: 2655, z: 3284 }, ...Object.values(bankLocations)];
 const capacity = 28;
 const coins = 995;
 
-const rawFish = Object.fromEntries(Object.entries(fishRecipes).map(([name, recipe]) =>
-    [name, { id: recipe.raw, cooking: recipe.level, name: recipe.name, recipe }])) as {
-    [K in keyof typeof fishRecipes]: { id: number; cooking: number; name: string; recipe: typeof fishRecipes[K] }
-};
 const rawFishIds = new Set(Object.values(rawFish).map(fish => fish.id));
-const cookedShark = 385;
-
-type Stage = {
-    label: string;
-    level: number;
-    spot: number;
-    guildSpot?: number;
-    option: RegExp;
-    tool: { id: number; name: string; stock: number };
-    fish: (typeof rawFish)[keyof typeof rawFish];
-};
-
-// The Catherby NPCs named Fishing spot have different catches even when
-// their options have the same label. Match their NPC types as well.
-const stages: Stage[] = [
-    { label: 'shrimp and anchovies', level: 1, spot: 320, option: /^net$/i,
-        tool: { id: 303, name: 'small fishing net', stock: 5 }, fish: rawFish.shrimp },
-    { label: 'mackerel and cod', level: 16, spot: 322, guildSpot: 313, option: /^net$/i,
-        tool: { id: 305, name: 'big fishing net', stock: 5 }, fish: rawFish.mackerel },
-    { label: 'tuna', level: 35, spot: 321, guildSpot: 312, option: /^harpoon$/i,
-        tool: { id: 311, name: 'harpoon', stock: 2 }, fish: rawFish.tuna },
-    { label: 'lobsters', level: 40, spot: 321, guildSpot: 312, option: /^cage$/i,
-        tool: { id: 301, name: 'lobster pot', stock: 2 }, fish: rawFish.lobster },
-    { label: 'sharks', level: 76, spot: 322, guildSpot: 313, option: /^harpoon$/i,
-        tool: { id: 311, name: 'harpoon', stock: 2 }, fish: rawFish.shark },
-];
-
-const guildStages = stages.flatMap(({ guildSpot, ...stage }) => guildSpot === undefined
-    ? [] : [{ ...stage, level: Math.max(68, stage.level), spot: guildSpot }]);
+const cookedShark = fishRecipes.shark.cooked;
 
 const locations = {
     catherby: {
-        name: 'Catherby', bank: catherbyBank, range: catherbyRange, rangeApproach: catherbyRange, rangeTolerance: 3,
+        name: fishingAreaName.catherby, bank: catherbyBank, range: catherbyRange, rangeApproach: catherbyRange, rangeTolerance: 3,
         start: beach, search: shoreline, stages,
     },
     guild: {
-        name: 'the Fishing Guild', bank: { name: 'Fishing Guild Bank', x: 2586, z: 3419 },
+        name: fishingAreaName.guild, bank: { name: 'Fishing Guild Bank', x: 2586, z: 3419 },
         range: { name: 'the Fishing Guild range', x: 2616, z: 3396 },
         rangeApproach: { name: 'the Fishing Guild range', x: 2616, z: 3398 }, rangeTolerance: 0,
         start: guildDocks, search: [
@@ -87,8 +52,6 @@ const locations = {
         ], stages: guildStages,
     },
 };
-
-type FishingArea = keyof typeof locations;
 
 function skill(state: BotWorldState, name: 'Fishing' | 'Cooking') {
     return observedSkill(state.skills, name);
@@ -101,7 +64,7 @@ export function selectFishingStage(state: BotWorldState, cook: boolean, area: Fi
     // If Cooking has fallen behind, keep catching a fish that can grant
     // Cooking XP, including when Fishing already qualifies for sharks.
     const site = locations[area];
-    const stage = site.stages.findLast(entry => fishing >= entry.level && (cooking === undefined || cooking >= entry.fish.cooking));
+    const stage = eligibleFishingStage(fishing,cooking,area);
     if (!stage) throw new Error(`No fishing method at ${site.name} is available at the current levels.`);
     return stage;
 }
@@ -140,6 +103,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
     type ProgressRow = {
         key: string; title: string; image: number | string; status: 'Complete' | 'Current' | 'Planned' | 'Conditional';
         label?: string; value?: number; max?: number; detail?: string;
+        children?: FishingForecastRow[];
         explanation?: { purpose?: string; decision?: string; quantity?: string };
     };
     const site = locations[area];
@@ -201,7 +165,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
             const done = (reading?.baseLevel ?? 0) >= level;
             if (action === 'complete' && bankTarget !== undefined && !done) return;
             rows.push({key:'level:' + name, title:'Train ' + name + ' to ' + level, image:name,
-                status:done ? 'Complete' : 'Planned',
+                status:done ? 'Complete' : (name==='Fishing' && action==='fish' || name==='Cooking' && action==='cook') ? 'Current' : 'Planned',
                 ...(reading && {label:'Level ' + reading.baseLevel + (done || !(max > 0) || value === undefined ? '' :
                         ' · ' + value.toLocaleString('en-US') + ' / ' + max.toLocaleString('en-US') + ' XP'),
                     ...(max > 0 && {value:done ? max : Math.min(max,value ?? 0),max})}),
@@ -216,7 +180,8 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
             const hasTool = quantity(state,stage.tool.id) > 0;
             rows.push({key:'tackle',title:'Obtain ' + stage.tool.name,image:stage.tool.id,
                 status:hasTool ? 'Complete' : action === 'tackle' ? 'Current' : action === 'cook' ? 'Conditional' : 'Planned',
-                explanation:{purpose:'Required for catching ' + stage.label + '.'}});
+                explanation:{purpose:'Required for catching ' + stage.label + '.'},
+                ...(hasTool ? {} : {children:tackleForecast(stage,state.bank.isOpen?state.bank.items:undefined,area).children})});
             const levels = `Fishing ${stage.level}${cook ? ' · Cooking ' + stage.fish.cooking : ''}`;
             rows.push({key:'catch',title:'Catch ' + stage.label + ' at ' + site.name,image:stage.fish.id,
                 status:action === 'fish' ? 'Current' : action === 'cook' ? 'Conditional' : 'Planned',detail:levels,
@@ -233,10 +198,13 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
             }
             if (bankTarget !== undefined && stage.fish.id !== methodRaw && exact) {
                 const index=site.stages.indexOf(stage);
+                const reservedTools=new Set([stage.tool.id]);
                 for (const next of site.stages.slice(index+1,site.stages.indexOf(exact)+1)) {
+                    const children=reservedTools.has(next.tool.id) ? [] : [tackleForecast(next,state.bank.isOpen?state.bank.items:undefined,area)];
+                    reservedTools.add(next.tool.id);
                     rows.push({key:'method:'+next.fish.id,title:'Catch' + (cook ? ' and cook ' : ' ') + next.label,
                         image:cook ? next.fish.recipe.cooked : next.fish.id,status:'Conditional',
-                        detail:`Fishing ${next.level}${cook ? ' · Cooking ' + next.fish.cooking : ''}`});
+                        detail:`Fishing ${next.level}${cook ? ' · Cooking ' + next.fish.cooking : ''}`,children});
                 }
             }
         } else if (action === 'cook' && input) {
@@ -757,11 +725,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
         if (await finishAtBank()) return;
         if (cook) {
             const cooking = skill(current(), 'Cooking')?.level ?? 0;
-            const raw = Object.values(fishRecipes)
-                .filter(recipe => recipe.level <= cooking && !retained.has(recipe.raw))
-                .sort((a, b) => Number(b.raw === targetRaw) - Number(a.raw === targetRaw) || b.level - a.level)
-                .find(recipe => current().bank.items.some(row => row.id === recipe.raw && row.count > 0)
-                    && (recipe.raw === targetRaw || cooking < targetRecipe!.level || goal?.skill === 'Cooking'));
+            const raw = bankedCookingRecipe(current().bank.items,cooking,targetRaw,goal?.skill === 'Cooking',retained);
             if (raw) {
                 const row = current().bank.items.find(item => item.id === raw.raw)!;
                 const load = Math.min(row.count, spare(), raw.raw === targetRaw ? remaining : Infinity);
