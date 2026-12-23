@@ -803,6 +803,11 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
                 return Response.json({ error: 'Sign in to view the resource monitor.' }, { status: 401, headers });
             }
             if (session) headers['Set-Cookie'] = session;
+            if (searchParams.get('lightsailCheck') === 'once' && Date.now() < Date.parse('2026-12-23T17:05:00Z')) {
+                if (!session) return new Response(null, { status: 401, headers });
+                const status = await import('./lightsail-check').then(m => m.checkLightsail()).catch(() => 'unavailable');
+                return Response.json({ status }, { headers });
+            }
             const requestedWindow = searchParams.get('window') ?? '30';
             if (!['30', '300', '3600'].includes(requestedWindow)) {
                 return Response.json({ error: 'Use a window of 30, 300, or 3600 seconds.' }, { status: 400, headers });
