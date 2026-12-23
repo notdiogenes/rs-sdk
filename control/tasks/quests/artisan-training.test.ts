@@ -32,6 +32,7 @@ test('the bow string source requests Crafting only when the string is missing', 
 });
 
 const names: Record<number, string> = {
+    56: 'Oak longbow (u)', 66: 'Yew longbow (u)', 855: 'Yew longbow', 1521: 'Oak logs', 1519: 'Willow logs',
     50: 'Shortbow (u)', 64: 'Maple shortbow (u)', 68: 'Yew shortbow (u)', 857: 'Yew shortbow', 946: 'Knife', 995: 'Coins',
     1351: 'Bronze axe', 1359: 'Rune axe', 1511: 'Logs', 1515: 'Yew logs', 1517: 'Maple logs', 1735: 'Shears', 1737: 'Wool',
     1759: 'Ball of wool', 1777: 'Bow string', 1779: 'Flax', 86: "Lucien's pendant",
@@ -103,10 +104,10 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
             getDialog: () => ({ options: [{ text: product?.label ?? '15 Arrow Shafts', index: 4 }] }),
             sendUseItemOnItem: async (source: number, target: number) => {
                 if (inventory.find(item => item.slot === source)?.id === 1777) {
-                    expect(inventory.find(item => item.slot === target)?.id).toBe(68);
+                    expect(inventory.find(item => item.slot === target)?.id).toBe(product?.item ?? 68);
                     remove(source);
                     remove(target);
-                    add(857);
+                    add(product?.item === 66 ? 855 : 857);
                     if (skill === 'Fletching') gains++;
                 } else {
                     logSlot = target;
@@ -183,7 +184,7 @@ function trainingFixture(skill: string, initial: number, gainsNeeded: number, st
         },
     } as unknown as QuestContext;
     return {
-        ctx, inventory, withdrawn, deposits, depositRequests, drops, route, climbs, limits,
+        ctx, inventory, withdrawn, deposits, depositRequests, drops, route, climbs, limits, add, player,
         picked: () => picked, bankVisits: () => bankVisits, firstSpin: () => firstSpin,
         spinAttempts: () => spinAttempts,
     };
@@ -454,4 +455,91 @@ test('fixed-method Crafting counts only the selected output and banks the final 
     expect(bank[1777]).toBe(250);
     expect(bank[1759]).toBe(500);
     expect(run.ctx.sdk.isBankOpen()).toBe(false);
+});
+
+test.each(['before', 'after'] as const)('oak longbows recover from combat %s a dialog click without losing the load', async when => {
+    const run = trainingFixture('Fletching', 26, 1, [1351, 946, ...Array(26).fill(1521)], {},
+        { label: 'Oak Long Bow', item: 56, log: 1521 });
+    const { sdk } = run.ctx;
+    const read = sdk.getState;
+    let fighting = when === 'before';
+    let clicks = 0;
+    sdk.getState = () => {
+        const state = read()!;
+        Object.assign(state.player!, { worldX: 3115, worldZ: 3242, combat: { inCombat: fighting } });
+        return state;
+    };
+    const click = sdk.sendClickDialog;
+    sdk.sendClickDialog = async index => {
+        expect(fighting).toBe(false);
+        if (++clicks === 1 && when === 'after') {
+            fighting = true;
+            return { success: true, message: 'dispatched' };
+        }
+        return click(index);
+    };
+    const travel = run.ctx.bot.travelTo;
+    run.ctx.bot.travelTo = async (...args) => {
+        const result = await travel(...args);
+        fighting = false;
+        return result;
+    };
+    await createArtisanTrainer(run.ctx).trainFletching(27, { tree: 'auto', product: 'auto', mode: 'bank' });
+    expect(run.route).toEqual([[3092, 3243, 0]]);
+    expect(run.inventory.filter(item => item.id === 1521)).toHaveLength(25);
+    expect(run.inventory.filter(item => item.id === 56)).toHaveLength(1);
+    expect(run.bankVisits()).toBe(0);
+});
+
+test.each(['none', 'logs', 'bows'] as const)('yew longbows train Woodcutting only on a verified shortage (%s)', async stock => {
+    const bank = { 1777: 1, 946: 1, 1515: Number(stock === 'logs'), 66: Number(stock === 'bows') };
+    const run = trainingFixture('Fletching', 70, 2, [1351], bank,
+        { label: 'Yew Long Bow', item: 66, log: 1515 });
+    const { sdk } = run.ctx;
+    const read = sdk.getSkill;
+    const chops: number[] = [];
+    sdk.getSkill = name => name === 'Woodcutting'
+        ? { name, level: 59 + chops.length, baseLevel: 59 + chops.length, experience: chops.length }
+        : read(name);
+    sdk.getNearbyPlayers = () => [];
+    sdk.scanNearbyLocs = async () => [{
+        id: chops.length ? 1309 : 1308, x: run.player.worldX, z: run.player.worldZ, distance: 1,
+    }] as Awaited<ReturnType<typeof sdk.scanNearbyLocs>>;
+    sdk.sendInteractLoc = async (_x, _z, id) => {
+        expect(sdk.isBankOpen()).toBe(false);
+        expect(chops.length).toBeLessThan(2);
+        chops.push(id);
+        run.add(id === 1308 ? 1519 : 1515);
+        return { success: true, message: 'Chopped' };
+    };
+    await createArtisanTrainer(run.ctx).trainFletching(Infinity, { tree: 'yew', product: 'strung-longbow', mode: 'bank' }, 1);
+    expect(chops).toEqual(stock === 'none' ? [1308, 1309] : []);
+    expect(run.deposits).toContain(855);
+    expect(sdk.isBankOpen()).toBe(false);
+});
+
+test('combat recovery rechecks the player before using a knife and tries a second route if needed', async () => {
+    const run = trainingFixture('Fletching', 26, 1, [946, 1521], {}, { label: 'Oak Long Bow', item: 56, log: 1521 });
+    const combat = { inCombat: true };
+    Object.assign(run.player, { combat });
+    let attempts = 0;
+    run.ctx.bot.travelTo = async () => {
+        if (++attempts === 1) throw new Error('Unreachable');
+        combat.inCombat = false;
+        return { success: true, message: 'Reached the bank' };
+    };
+    await createArtisanTrainer(run.ctx).trainFletching(27, { tree: 'oak', product: 'longbow', mode: 'drop' });
+    expect(attempts).toBe(2);
+    expect(run.inventory.map(i => i.id)).toEqual([946, 56]);
+});
+
+test('combat recovery cannot act on stale state or count an unchanged log as progress', async () => {
+    const run = trainingFixture('Fletching', 26, 1, [946, 1521], {}, { label: 'Oak Long Bow', item: 56, log: 1521 });
+    Object.assign(run.player, { combat: { inCombat: true } });
+    run.ctx.sdk.getStateAge = () => 11_000;
+    const cut = trackFletchingStart(run.ctx);
+    await expect(createArtisanTrainer(run.ctx).trainFletching(27, { tree: 'oak', product: 'longbow', mode: 'bank' }))
+        .rejects.toThrow('fresh state');
+    expect(cut.firstCut).toBeUndefined();
+    expect(run.inventory.map(i => i.id)).toEqual([946, 1521]);
 });

@@ -268,7 +268,15 @@ export function explainGoals(stages,data,reading) {
     const live=current.children.find(c=>c.currentStage || active(c));
     const task=phase || meta?.label || step.task;
     const notice=plan.evidenceWait || (plan.status==='blocked' || plan.status==='paused' ? plan.message : '');
-    if (live && (!phase || live.title===phase || live.detail?.includes(phase))) {
+    const training = plan.work?.inserted && plan.work.finish;
+    const batch = phase && current.children.find(c => c.title === phase && c.key?.startsWith('cut-'));
+    if (batch) {
+        batch.status = state;
+        if (proof) Object.assign(batch,time(proof));
+    } else if (!phase && training?.type === 'level' && current.key === 'level:'+training.skill+':'+training.level &&
+        current.explanation && (!notice || /exited with code/.test(notice))) {
+        current.explanation = explanation({...reason,...current.explanation});
+    } else if (live && (!phase || live.title===phase || live.detail?.includes(phase))) {
         live.explanation ||= reason;
         if (proof && !live.event) Object.assign(live,time(proof));
     } else if (phase || notice || reason) {

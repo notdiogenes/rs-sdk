@@ -4,7 +4,7 @@ import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import type { NearbyLoc, NearbyPlayer } from '../../sdk/types';
 import { minimumFletchingLevel } from '../fletching-selection';
-import { gnomeWoodcuttingBank, groveDistance, groveRadius, rankWoodcuttingGroves, woodcuttingBankItem, woodcuttingTrees, type WoodcuttingSelection,
+import { automaticWoodcuttingTrees, gnomeWoodcuttingBank, groveDistance, groveRadius, rankWoodcuttingGroves, woodcuttingBankItem, woodcuttingTrees, type WoodcuttingSelection,
     type WoodcuttingTree, type WoodcuttingMode } from '../woodcutting-routes';
 import { artisanBankGoal, depositArtisanSurplus, withArtisanBank } from './artisan-bank';
 import { changeFloor, openNearestQuestBank, questPhase, travel, type QuestContext } from './quests/shared';
@@ -20,7 +20,6 @@ export const axes = [
 export const axeEquipped = ({ sdk }: QuestContext) => sdk.getEquipment().some(item => axes.some(axe => axe.id === item.id));
 export const carriedAxe = ({ sdk }: QuestContext) => axes.find(axe => sdk.getInventory().some(item => item.id === axe.id));
 
-const defaultTrees = ['normal', 'oak', 'willow'] as const;
 const cuttingAnimations = new Set([867, 869, 871, 873, 875, 877, 879]);
 const isChopping = (animation?: number) => animation !== undefined && cuttingAnimations.has(animation);
 const tile = (player: { worldX: number; worldZ: number }) => ({ x: player.worldX, z: player.worldZ });
@@ -112,7 +111,7 @@ export async function trainWoodcuttingAtGroves(ctx: QuestContext, selection: Woo
     targetLevel: number, checkpoint: () => Promise<void>, { bankTarget, prepare }: TrainingOptions = {}) {
     const { sdk, bot } = ctx;
     const { tree: requested, mode } = selection;
-    const logs = new Set<number>((requested === 'auto' ? defaultTrees : [requested]).map(tree => woodcuttingTrees[tree].log));
+    const logs = new Set<number>((requested === 'auto' ? automaticWoodcuttingTrees : [requested]).map(tree => woodcuttingTrees[tree].log));
     const level = () => sdk.getSkill('Woodcutting')?.baseLevel ?? 1;
     const full = () => sdk.getInventory().length >= 28;
 
@@ -153,7 +152,7 @@ export async function trainWoodcuttingAtGroves(ctx: QuestContext, selection: Woo
         throw new Error(`${woodcuttingTrees[requested].label} trees require Woodcutting ${woodcuttingTrees[requested].level}.`);
     }
     const selectedTree = () => requested === 'auto'
-        ? defaultTrees.findLast(tree => woodcuttingTrees[tree].level <= level()) ?? 'normal'
+        ? automaticWoodcuttingTrees.findLast(tree => woodcuttingTrees[tree].level <= level()) ?? 'normal'
         : requested;
     if (prepare) await prepare(selectedTree(), stock ? depositAndCheckStock : undefined);
     else if (stock) {
@@ -163,7 +162,7 @@ export async function trainWoodcuttingAtGroves(ctx: QuestContext, selection: Woo
     }
     while (!stockMet() && level() < targetLevel) {
         const tree = selectedTree();
-        const next = requested === 'auto' && defaultTrees.find(tree => woodcuttingTrees[tree].level > level());
+        const next = requested === 'auto' && automaticWoodcuttingTrees.find(tree => woodcuttingTrees[tree].level > level());
         const goal = next ? Math.min(targetLevel, woodcuttingTrees[next].level) : targetLevel;
         const minimum = minimumFletchingLevel({ tree, product: 'auto', mode });
         const needsSetupLogs = () => selection.tickManipulation === true && (sdk.getSkill('Fletching')?.level ?? 1) < minimum && !findTickChopLog(sdk);

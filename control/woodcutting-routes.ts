@@ -9,6 +9,7 @@ export const woodcuttingTrees = {
     magic: { label: 'Magic', level: 75, log: 1513, locs: [1306], stumps: [1342], size: 2 },
 } as const;
 
+export const automaticWoodcuttingTrees = ['normal', 'oak', 'willow'] as const;
 export type WoodcuttingTree = keyof typeof woodcuttingTrees;
 export type WoodcuttingMode = 'bank' | 'drop';
 export type WoodcuttingSelection = { tree: WoodcuttingTree | 'auto'; mode: WoodcuttingMode; tickManipulation?: boolean };

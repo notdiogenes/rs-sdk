@@ -1,10 +1,11 @@
 import { resolveSkillDialogProduct } from '../../../sdk/action-quantity';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
+import { fleetBanks } from '../../bank-locations';
 import { nextRequirement, type RequirementSource } from '../../requirements';
 import { rankWoodcuttingGroves, woodcuttingTrees, type WoodcuttingSelection, type WoodcuttingTree } from '../../woodcutting-routes';
 import { craftingMethods, type CraftingMethod } from '../../crafting-selection';
-import { fletchingBankItem, fletchingChoices, fletchingOutputIds, fletchingProductName, fletchingStringingRecipe, minimumFletchingLevel,
+import { cutProductName, fletchingBankItem, fletchingChoices, fletchingOutputIds, fletchingProductName, fletchingStringingRecipe, minimumFletchingLevel,
     type FletchingSelection } from '../../fletching-selection';
 import { artisanBankGoal, backpackSpace, depositArtisanSurplus, hasArtisanSurplus, withArtisanBank, withdrawArtisanStock } from '../artisan-bank';
 import { artisanShearsSources } from '../artisan-tools';
@@ -222,7 +223,55 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         }
     }
 
+    const inCombat = () => sdk.getState()?.player?.combat?.inCombat === true;
+    let batchItem: number | undefined;
+
+    async function startBowBatch(item: number, title: string, decision: string) {
+        if (inCombat()) await clearFletchingCombat();
+        if (batchItem === item) return;
+        batchItem = item;
+        questPhase('fletching-batch', { item, explanation: { decision } }, title);
+    }
+
+    // A grove can keep yielding logs during combat even though the next
+    // production dialog is interrupted. Never bank the load just to move it.
+    async function clearFletchingCombat() {
+        const start = sdk.getState()?.player;
+        if (!start?.combat?.inCombat) return;
+        batchItem = undefined;
+        const distance = ({ x, z }: { x: number; z: number }) =>
+            Math.max(Math.abs(x - start.worldX), Math.abs(z - start.worldZ));
+        const nearby = [...fleetBanks].sort((a, b) => distance(a) - distance(b));
+        const check = () => {
+            throwIfExecutionAborted();
+            const player = sdk.getState()?.player;
+            if (!player || player.isDead || player.lifeId !== start.lifeId || (sdk.getStateAge?.() ?? 0) > 10_000)
+                throw new Error('Fletching recovery requires fresh state from the same living player.');
+            return player.combat?.inCombat;
+        };
+        for (const bank of nearby.slice(0, 2)) {
+            if (!check()) return;
+            questPhase('fletching-retreat', { bank: bank.name, explanation: {
+                decision: 'Combat can interrupt bow making. Move away and keep the current supplies until combat clears.',
+            } }, `Leave combat near ${bank.name} before resuming Fletching`);
+            await bot.dismissBlockingUI();
+            try {
+                await travel(ctx, bank.x, bank.z, 3);
+            } catch (error) {
+                throwIfExecutionAborted();
+                auditEvent('setback', 'fletching-retreat-failed', { bank: bank.name, message: String(error) });
+                continue;
+            }
+            if (check()) await sdk.waitForCondition(state => !state.player?.combat.inCombat,
+                8_000, { expectedTimeout: true }).catch(() => null);
+            if (!check()) break;
+        }
+        if (check()) throw new Error('Still in combat after attempting both Fletching retreats.');
+        auditEvent('milestone', 'fletching-combat-cleared', { tick: sdk.getState()?.tick });
+    }
+
     async function fletchLog(logId: number, product: string) {
+        if (inCombat()) await clearFletchingCombat();
         await bot.dismissBlockingUI();
         const log = find(logId);
         const tool = find(knife.id);
@@ -233,13 +282,14 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         const option = () => resolveSkillDialogProduct(sdk.getDialog()?.options ?? [], product);
         await sdk.waitForCondition(() => !!option(), 4_000, { expectedTimeout: true }).catch(() => null);
         const chosen = option();
-        if (!chosen) return false;
+        if (!chosen || inCombat()) return false;
         await sdk.sendClickDialog(chosen.index);
         await sdk.waitForCondition(() => xp('Fletching') > before, 6_000, { expectedTimeout: true }).catch(() => null);
         return xp('Fletching') > before;
     }
 
     async function stringBow(unstrungId: number, bowId: number) {
+        if (inCombat()) await clearFletchingCombat();
         await bot.dismissBlockingUI();
         const bow = find(unstrungId);
         const bowString = find(string.id);
@@ -286,6 +336,18 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         await openNearestQuestBank(ctx);
     }
 
+    // Only called after checking matching stock. The Woodcutting trainer owns
+    // its loadout, so the caller must reload bow supplies on return.
+    async function unlockFletchingTree(tree: WoodcuttingTree, selection: FletchingSelection) {
+        const { label, level: required } = woodcuttingTrees[tree];
+        if (level('Woodcutting') >= required) return;
+        const objective = { type: 'level', skill: 'Woodcutting', level: required };
+        auditEvent('decision', 'activity-objective', { objective, tree });
+        await trainWoodcutting(required, { tree: 'auto', mode: selection.mode, tickManipulation: selection.tickManipulation });
+        if (level('Woodcutting') < required) throw new Error(`Cutting ${label.toLowerCase()} trees requires Woodcutting ${required}.`);
+        auditEvent('decision', 'activity-objective', { objective: 'finish' });
+    }
+
     async function trainSelectedFletching(target: number, selection: FletchingSelection, bankTarget?: number) {
         const minimum = minimumFletchingLevel(selection);
         if (level('Fletching') < minimum) throw new Error(`This product requires Fletching ${minimum}.`);
@@ -308,6 +370,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         }
 
         async function bankForFletching(choices: Choices, phase: string) {
+            batchItem = undefined;
             await withArtisanBank(ctx, phase, () => openFletchingBank(selection.mode === 'bank' ? grove : undefined), async () => {
                 const keep = loadout(choices);
                 const deposit = () => depositArtisanSurplus(ctx, keep);
@@ -362,6 +425,8 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             }
             const selected = choices.find(choice => count(choice.log));
             if (selected) {
+                await startBowBatch(selected.item, 'Make ' + cutProductName(selected.tree, selected.product),
+                    'Use the highest-priority recipe available for the logs in the backpack.');
                 if (await fletchLog(selected.log, selected.product)) {
                     misses = 0;
                     await checkpoint();
@@ -371,6 +436,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             }
 
             const bankProducts = selection.mode === 'bank';
+            batchItem = undefined;
             if (!bankProducts && outputs().size) {
                 questPhase('fletching-drop', 'Drop finished Fletching products');
                 for (const id of outputIds) {
@@ -395,10 +461,13 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
                     id: 'harvest',
                     unavailable: () => stock?.met() ? 'Bank stock goal reached' : undefined,
                     acquire: async () => {
-                        const harvest = choices.find(({ tree }) => canGather(tree));
-                        if (!harvest) {
-                            const tree = woodcuttingTrees[choices[0]!.tree];
-                            throw new Error(`Fletching restock: No eligible logs in the bank. Cutting ${tree.label.toLowerCase()} trees requires Woodcutting ${tree.level}.`);
+                        const harvest = choices.find(({ tree }) => canGather(tree)) ?? choices[0]!;
+                        if (!canGather(harvest.tree)) {
+                            await unlockFletchingTree(harvest.tree, selection);
+                            await bankForFletching(choices, 'Fletching after Woodcutting');
+                            if (stock?.met()) return;
+                            if (!count(knife.id)) await ensureKnife(true);
+                            if (choices.some(({ log }) => count(log))) return;
                         }
                         if (!hasAxe()) {
                             try {
@@ -437,9 +506,11 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
 
         const openBank = () => openFletchingBank(selection.mode === 'bank' ? grove : undefined);
 
-        async function restock() {
+        async function restock(): Promise<boolean> {
+            batchItem = undefined;
             let harvesting = false;
             let needsKnife = false;
+            let trainFirst = false;
             await withArtisanBank(ctx, 'Fletching bow supplies', openBank, async () => {
                 const axe = canGather() && !axeEquipped(ctx) ? carriedAxe(ctx) : undefined;
                 const deposit = () => depositArtisanSurplus(ctx, id => {
@@ -458,7 +529,8 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
                 const logs = available(log);
                 harvesting = bows + logs === 0;
                 if (harvesting && !canGather()) {
-                    throw new Error(`No matching unstrung bows or logs are banked. Cutting ${woodcuttingTrees[tree].label.toLowerCase()} trees requires Woodcutting ${woodcuttingTrees[tree].level}.`);
+                    trainFirst = true;
+                    return;
                 }
                 // Each bow needs two slots. Reserve a knife slot only for batches that need logs.
                 const harvestSlots = 28 - 1 - Number(!axeEquipped(ctx));
@@ -473,6 +545,11 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
                 if (harvesting && !hasAxe()) await withdrawAxe();
                 for (const [id, quantity] of load) await withdrawArtisanStock(ctx, id, quantity - count(id));
             });
+            if (trainFirst) {
+                await unlockFletchingTree(tree, selection);
+                grove = undefined;
+                return restock();
+            }
             if (needsKnife && !count(knife.id)) await ensureKnife(true);
             return harvesting;
         }
@@ -518,6 +595,8 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
 
             const before = count(item);
             let progressed = false;
+            await startBowBatch(item, 'String ' + cutProductName(tree, cut),
+                'Use matching unstrung bows first, then cut logs and pair each bow with one bow string.');
             if (readyToString()) progressed = await stringBow(unstrung, item);
             else if (readyToCut()) {
                 progressed = await fletchLog(log, cut);

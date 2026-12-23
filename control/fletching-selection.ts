@@ -115,3 +115,20 @@ export function fletchingBankItem(selection: FletchingSelection) {
     const name = fletchingProductName(selection);
     if (id !== undefined && name) return { id, name };
 }
+
+// The same choice ordering drives the trainer and its level-by-level forecast.
+// These are preferred recipes. A carried lower tier can still be used first.
+export function fletchingStages(selection: FletchingSelection, target: number) {
+    const levels = Object.values(fletchingRecipes).flatMap(recipes => Object.values(recipes).map(r => r.level));
+    const changes = [...new Set(levels)].sort((a, b) => a - b).flatMap(level => {
+        const choice = fletchingChoices(selection, level)[0];
+        return choice && level < target && choice.item !== fletchingChoices(selection, level - 1)[0]?.item
+            ? [{ ...choice, level }] : [];
+    });
+    return changes.map((choice, i) => ({ ...choice, until: changes[i + 1]?.level ?? target }));
+}
+
+export function cutProductName(tree: WoodcuttingTree, product: string) {
+    return product === fletchingProducts.shafts.option ? fletchingProducts.shafts.label.toLowerCase()
+        : (tree === 'normal' ? '' : woodcuttingTrees[tree].label.toLowerCase() + ' ') + product + 's';
+}

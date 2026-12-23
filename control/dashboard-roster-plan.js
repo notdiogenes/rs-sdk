@@ -3,6 +3,8 @@ import { btn, esc, expanded, item, meter, ui } from './dashboard-roster-ui';
 import { thing } from './dashboard-roster-panes';
 
 export function symbol(key, title) {
+    if (key === 'Fletching') return thing(946);
+    if (Number.isInteger(key) && /^(Chop |Make |String and )/.test(title)) return thing(key);
     const text = (key + ' ' + title).toLowerCase();
     for (const [pattern, icon] of [
         [/staff/, 'staff'], [/air rune/, 'air'], [/mind rune/, 'mind'], [/law rune/, 'law'],
