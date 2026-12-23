@@ -1,0 +1,15 @@
+bun test v1.3.14 (0d9b296a)
+
+control/dashboard-revisions.test.ts:
+(pass) starts a fifth revision with four running tasks on a separate cache when /run is constrained [370.92ms]
+(pass) reclaims only unused snapshots and permits a retry after a reported snapshot cache shortage [7986.23ms]
+(pass) hot-loads committed transports through a local TCP planner and retains the last valid catalog [10436.39ms]
+
+control/dashboard-audit.test.ts:
+(pass) restarts the Fleet Desk web listener while the TCP supervisor keeps recording the same run [33.35ms]
+
+ 4 pass
+ 25 filtered out
+ 0 fail
+ 48 expect() calls
+Ran 4 tests across 2 files. [18.99s]

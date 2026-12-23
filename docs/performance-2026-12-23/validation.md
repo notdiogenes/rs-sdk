@@ -1,0 +1,29 @@
+# 2026-12-23 — controlled Fleet Desk validation
+
+## Agent handoff — start here
+
+Status at 10:29 EST: fix deployed and runtime restarted; serial controlled benchmark is still running. Do not interpret the short qualification or live monitor snapshot as a completed 30-minute comparison.
+
+- Main / deployed web and all 11 resumed activity revisions: `10f0b34be6931811f1419b165a9288439ce5cea4`.
+- [Fix and benchmark harness](https://github.com/notdiogenes/rs-sdk/commit/10f0b34be6931811f1419b165a9288439ce5cea4).
+- Benchmark before: `bab2d0eaf13d793d11a63c0f860abb5da1c90417`; after: `673762ba6b71ae9dbfc80245d43c427b29077c5a`. The subsequent fix only changes the snapshot archive/planner transport and tests plus the common benchmark harness, which is identical in both checkouts. No shared toolkit planner is started in the benchmark.
+- Started 10:20:53 EST. 60 seconds active warmup followed by 1,800 measured seconds per revision, serially to avoid interference. Do not use parallel trials. The 400-ms isolated local game world runs nine accounts using walk, bank, cook, two fish and four Hero-pickpocket profiles. Maxed melee accounts, embedded Rust Lite/gateway and SDK task host, audit on, initial and replenished supplies. The raw sampler reads CPU ticks and RSS for adapter, Rust worker and SDK host, counting distinct PIDs once. CPU is percent of one core. The local engine, harness and production shared route planner are excluded.
+- Driver, logs and raw samples live in the task workspace under `controlled-20261223`. Driver is `run-controlled-benchmarks.sh`. Inspect handoff.txt and both final result records, confirm exit status zero / workload sustained / complete sample and patch evidence, compute delta, retain raw samples and record any failure.
+
+## Local regression checks
+
+Bun 1.3.14. 42 goal progression tests, 46 focused performance tests, and 4 targeted storage/planner/audit regression tests passed (0 failures). Root and webclient TypeScript checks exited successfully. The four targeted tests include deterministic cache-shortage retry using actual archive extraction, pinned cache separation and TCP integration coverage of listener restart and planner reload.
+
+The archive stream originally produced unhandled EPIPE on repeated fixture teardown; the fix uses a kernel pipe with pipefail, preserving real tar failures and cleanup. This environment reports EPERM binding Unix sockets, and does not permit the real bounded tmpfs mount fixture. The original Unix and mounted-storage tests remain in the suite (not relabeled passed). A separate [verification workflow](https://github.com/notdiogenes/rs-sdk/commit/f82b311886bc903dc26819ff7499f0ac7cc2db7b) is set up for a compatible GitHub Actions runner; the workflow query returned no runs as of 10:25 EST.
+
+## Fleet Desk live observations (EST)
+
+Source: authenticated [Fleet Desk](https://35-174-14-23.sslip.io/bots).
+
+- 10:23:51 before today's controlled runtime restart: 11 running accounts; 22 patch streams, all zero resyncs; 5 processes, fleet RSS 835 MiB, latest CPU 29.9%; monitor 60-sample mean CPU 22.4%, p95 29.9%, RSS mean 835 MiB, p95 839 MiB; host available memory 422 MiB. These are live snapshots, not matched before/after performance trials.
+- 10:24: display revision `10f0b34be6`; A Wayfarer goal expanded correctly and the observed current grove selection linked to [run evidence](https://35-174-14-23.sslip.io/bots?audit=1&mode=runs&days=35&bot=A+Wayfarer&run=6a0af291-d7d4-4cf4-8ec2-da89c435f4a4&runPhase=&kind=all&before=32610346).
+- User explicitly approved a controlled Bot Runtime restart. It was requested at 10:27 EST; the UI reported completion at 10:28. Plan status initially restored before all connections were live (not a completion signal by itself).
+- 10:28:37: new route planner PID 343014, five fleet processes, fleet RSS 741 MiB, current CPU 28.0%, host available 582 MiB. 11 Lite → Gateway and 11 Gateway → SDK streams all patch; 22 individual stream rows have nonzero patch counts and zero resyncs.
+- 10:29: roster fully populated with 11 running live descriptions and zero paused, attention and offline. Updates reports “All activities are current”, 11 current running entries all pinned to `10f0b34b`, plus the confirmed restart result. This completes deployment and plan-resume verification. No settings or plan definitions were changed.
+
+Live monitor observations and local tests are distinct from the still-running serial controlled trials.

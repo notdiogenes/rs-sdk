@@ -1,0 +1,99 @@
+bun test v1.3.14 (0d9b296a)
+
+control/runtime-profile.test.ts:
+(pass) thread measurements reset each interval and outer operations span nested calls [0.38ms]
+(pass) standard heap trials require available memory and stay bounded [0.54ms]
+(pass) high aggregate CPU defers maintenance independently of the planner [0.30ms]
+(pass) lookup indexes follow replaced fields, preserve first matches and isolate sessions [0.65ms]
+(pass) SDK stage totals reset independently and ignore invalid measurements [0.28ms]
+
+control/runtime-task-host.test.ts:
+(pass) worker batches audit lines before the host and flushes before IPC and exit [30.31ms]
+(pass) a pooled SDK worker owns its environment, script entry, output, IPC and exit [1077.46ms]
+
+control/dashboard-monitor.test.ts:
+(pass) reports filesystem blocks available to the service and handles a missing path [2.64ms]
+(pass) the monitor adds filesystem usage when the runtime returns an older snapshot [9.89ms]
+(pass) parses CPU ticks, RSS, and process birth despite spaces and parentheses in comm [0.56ms]
+(pass) parses available bytes and full pressure, with missing host metrics reported separately [0.13ms]
+(pass) keeps endpoints and process and host extremes in a bounded history [28.05ms]
+(pass) samples each PID once and ignores missing or reused descriptors [1513.58ms]
+(pass) samples a shared native child once across accounts, exit and replacement [2515.88ms]
+(pass) raw monitor distributions exclude incomplete totals and separate reused PIDs [8.67ms]
+(pass) out-of-range fleet totals retain raw CPU without changing RSS or capping real peaks [0.21ms]
+(pass) retain bounded peaks with matching worker intervals, reject another PID lifetime and expire [3.24ms]
+(pass) replay the 197.6% peak against 80.2% steal and retain the rejected trace [0.90ms]
+(pass) reject execution mismatches and missing counters, never disqualify by steal alone [0.39ms]
+(pass) adapter work at a peak must span its timestamp and belong to the same runtime [0.31ms]
+(pass) SDK peaks survive larger client peaks and only use the matching host interval [0.24ms]
+
+control/planner-runtime.test.ts:
+(pass) drains an in-flight search and admits nine clients on one verified replacement [3.76ms]
+[fleet-toolkit-planner] Rolling back b 110 |                 const text = await source.toolkitTransportCatalog(catalog);
+111 |                 if (!await next.install(text)) throw Error('Failed to restore the transport catalog');
+112 |             }
+113 |             await probePlanner(next, controller.signal);
+114 |             controller.signal.throwIfAborted();
+115 |             if (upgrade && available() < 256 * MiB) throw Error('Insufficient memory after probe');
+                                                                ^
+error: Insufficient memory after probe
+      at boot (/workspace/scratch/8f85c58ebb20/rs-sdk/control/planner-rollout.ts:115:59)
+      at async reconcile (/workspace/scratch/8f85c58ebb20/rs-sdk/control/planner-rollout.ts:235:33)
+
+(pass) pressure before drain preserves service and pressure during startup restores it without thrashing [0.94ms]
+[fleet-toolkit-planner] Rolling back b 52 |     }));
+53 |     if (!response.ok) throw Error('Route probe HTTP ' + response.status);
+54 |     const reply = await response.json() as { id?: number; error?: string; plan?: { waypoints?: {x:number; z:number}[] }[] };
+55 |     const last = reply.plan?.at(-1)?.waypoints?.at(-1);
+56 |     if (!service.live() || reply.id !== 1 || reply.error || last?.x !== to.x || last.z !== to.z)
+57 |         throw Error('Planner did not reach the probe destination');
+                   ^
+error: Planner did not reach the probe destination
+      at probePlanner (/workspace/scratch/8f85c58ebb20/rs-sdk/control/planner-rollout.ts:57:15)
+      at async boot (/workspace/scratch/8f85c58ebb20/rs-sdk/control/planner-rollout.ts:113:19)
+      at async reconcile (/workspace/scratch/8f85c58ebb20/rs-sdk/control/planner-rollout.ts:235:33)
+
+(pass) rollback survives restart and unrelated pushes after failed [0.59ms]
+[fleet-toolkit-planner] Rolling back b 26 |             },
+27 |             async toolkitTransportCatalog(revision) { return revision; },
+28 |         },
+29 |         async launch(_, revision) {
+30 |             f.log.push('start ' + revision);
+31 |             if (f.badStart === revision) throw Error('Failed start');
+                                                    ^
+error: Failed start
+      at launch (/workspace/scratch/8f85c58ebb20/rs-sdk/control/planner-runtime.test.ts:31:48)
+      at boot (/workspace/scratch/8f85c58ebb20/rs-sdk/control/planner-rollout.ts:107:34)
+      at reconcile (/workspace/scratch/8f85c58ebb20/rs-sdk/control/planner-rollout.ts:235:33)
+
+(pass) rollback survives restart and unrelated pushes after badStart [0.58ms]
+(pass) catalog changes reuse the solver and replay on worker loss [0.30ms]
+(pass) post-probe rollback with nine clients and durable catalog after cpu [0.97ms]
+(pass) post-probe rollback with nine clients and durable catalog after memory [0.20ms]
+(pass) post-probe rollback with nine clients and durable catalog after exit [0.17ms]
+(pass) post-probe rollback with nine clients and durable catalog after http [1.63ms]
+(pass) post-probe rollback with nine clients and durable catalog after invalid [0.76ms]
+(pass) post-probe rollback with nine clients and durable catalog after unavailable [0.44ms]
+(pass) normal misses, canceled requests, transient pressure and isolated failures do not reject a planner [0.96ms]
+
+server/gateway/state-patches.test.ts:
+(pass) native patch preserves old subscriber snapshots, same-tick changes and removed fields [0.57ms]
+(pass) missing or stale base needs a new full snapshot [0.06ms]
+(pass) an SDK requests one snapshot per gap and resumes only from a fresh baseline [0.11ms]
+(pass) SDK snapshots preserve aliases, skill lookup and untouched fields across incremental updates [1.08ms]
+(pass) a real gateway keeps legacy and incremental observers independent across resync [117.99ms]
+(pass) row references require the exact baseline, preserve order and recover on malformed input [0.69ms]
+(pass) nine interleaved sessions reconstruct identical rows through reorder, removal, skipped sends and reset [23.58ms]
+(pass) partial changes require negotiation, matching array baseline and safe existing fields [0.51ms]
+
+sdk/test/combat-audit.test.ts:
+(pass) combat audit logs fresh positive hits across publishes, including equal hits in the same tick [0.91ms]
+(pass) observed defeats are counted once per visible life and slot reuse clears the old target [0.19ms]
+(pass) server credit records NPC and player outcomes once and ignores player chat [0.29ms]
+(pass) a reset establishes a new baseline and keeps subsequent old-client events [0.11ms]
+(pass) unchanged event lists still observe new deaths and expire stale targets [0.15ms]
+
+ 46 pass
+ 0 fail
+ 2824 expect() calls
+Ran 46 tests across 6 files. [5.52s]

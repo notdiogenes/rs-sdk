@@ -1,0 +1,61 @@
+$ bun test control/progression-sources.test.ts control/dashboard-progression.test.ts control/dashboard-plan-stages.test.ts control/artisan-progression.test.ts control/activity-explanations.test.ts control/dashboard-roster.test.ts
+bun test v1.3.14 (0d9b296a)
+
+control/dashboard-progression.test.ts:
+(pass) catalog audit stays current and every offered finish renders in each plan state [148.03ms]
+(pass) all quest mappings match their own game journal without inferring unobserved stages [25.96ms]
+(pass) old reads migrate once and survive eviction, failures, duplicate reports and other bots [23.22ms]
+(pass) every quest previews its route, advances one objective at a time and closes only with game proof [5.01ms]
+(pass) missing pages, parallel objectives and alternate paths do not create false completion [0.24ms]
+(pass) A Vagrant shows the prison objective and future hand-in after reload, pause or a block [2.19ms]
+
+control/activity-explanations.test.ts:
+(pass) rune explanations distinguish forecast from a confirmed unlock and preserve actual quantities [0.99ms]
+(pass) purchase explanations only claim comparisons that the planner made [2.06ms]
+(pass) grove choices distinguish a ranked site from a switch and never assume the destination [1.14ms]
+(pass) the controller explains dependencies and repeat boundaries without promising a later cycle [0.53ms]
+(pass) raw event fields, timestamps, and scoring tables stay out of the rendered inspector [3.38ms]
+(pass) only a meaningful shortfall explains a cooking batch [0.26ms]
+
+control/dashboard-plan-stages.test.ts:
+(pass) the same durable objectives survive supply changes, missing readings and inserted work [7.87ms]
+(pass) short and non-member routes only present authored targets [0.42ms]
+(pass) saved steps use verified bank progress and the real finishing skill [0.44ms]
+(pass) shared catalog and custom prerequisites move once, preserving saved and queued finishes [1.07ms]
+(pass) a shared unlock needs evidence, and an earlier authored quest already has its own row [0.85ms]
+(pass) A Vagrant retains quest progress when a later bank attempt blocks the parent [0.51ms]
+(pass) travel and remaining supply chain affect tool choice without changing the order [1.45ms]
+(pass) shop scoring counts routed turns, asymmetric return and portals without a 6400 tile jump [1.00ms]
+(pass) show completed purchases, actual mining progress and forecast below the selected milestone [2.73ms]
+(pass) every catalog finish uses actual script data and omits missing explanations [151.48ms]
+(pass) a receipt follows the retained step across a restart without replaying the old casting forecast [2.39ms]
+(pass) one Woodcutting requirement and one bank reading even with legacy history [1.66ms]
+(pass) Temple of Ikov never turns journal metadata into a checkpoint explanation [2.66ms]
+(pass) confirmed batches use their own event and never infer a reason from a count of one [3.41ms]
+
+control/progression-sources.test.ts:
+(pass) the browser bundle and audit reader cannot author explanations or import producers [422.72ms]
+(pass) both worker endpoints derive the same routes without persisting them or leaking bank contents [696.78ms]
+(pass) no receipt is inferred from a nearby phase, a purchase decision, or a legacy event name [128.22ms]
+(pass) active and queued details across the entire catalog can only display supplied values [296.20ms]
+(pass) active and queued Herblore both retain the controller reason for Druidic Ritual [0.92ms]
+(pass) running work cannot modify a cached forecast or inherit a previous receipt [3.50ms]
+(pass) activity and controller explanation fields must depend on input [660.91ms]
+(pass) historic measurements survive while unmarked legacy reasons stay hidden [2.35ms]
+(pass) a promoted shared prerequisite retains its XP and recipe progression once [2.70ms]
+
+control/dashboard-roster.test.ts:
+(pass) inventory preserves gaps, worn slot numbers and bank stack counts [5.55ms]
+(pass) step evidence stays with a nested goal and escapes observed text [1.36ms]
+(pass) a status, repeated label, timestamp or proof alone never opens an empty panel [0.61ms]
+(pass) group labels do not repeat a completion badge or the active state [0.31ms]
+
+control/artisan-progression.test.ts:
+(pass) the blocked yew goal shows actual unlocks, conditional logging and the authored finish once [2.88ms]
+(pass) a live batch attaches its receipt to the recipe and preserves the route [1.11ms]
+(pass) explicit Woodcutting 99 continues on willows, fixed yew stays on yew, and queued levels have no live state [0.86ms]
+
+ 42 pass
+ 0 fail
+ 7925 expect() calls
+Ran 42 tests across 6 files. [3.51s]
