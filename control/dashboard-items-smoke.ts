@@ -85,6 +85,7 @@ const checks = String.raw`
  const mslot=(i,modifier='ctrlKey')=>{const b=rb('slot:'+i);check(b&&!b.disabled,'Modifier slot '+i);b.dispatchEvent(new MouseEvent('click',{bubbles:true,[modifier]:true}))};
  const selectedSlots=cls=>[...desk.querySelectorAll(cls+'[aria-pressed=true]')].map(b=>Number(b.dataset.act.split(':')[1])).sort((a,b)=>a-b).join(',');
  const checkGestures=cls=>{
+  check(!desk.querySelector('.drag-hint'),'No redundant item help text');
   // Start by clearing any ordinary selection, then use real click event semantics.
   for(const b of [...desk.querySelectorAll(cls+'[aria-pressed=true]')])if(b.isConnected)b.click();
   act('slot:0');check(selectedSlots(cls)==='0','Plain click selects one');
@@ -160,6 +161,7 @@ const checks = String.raw`
  mslot(0);mslot(2);mslot(6);
  check(desk.querySelectorAll('.bagitem[aria-pressed=true]').length===3&&desk.querySelector('#readout').textContent.includes('3 selected slots'),'Independent occupied slot selection');
  check(!rb('item:drop')&&!rb('item:eat'),'No destructive multi-selection action');
+ check(!desk.querySelector('#readout').textContent.includes('Ctrl/⌘-click'),'No redundant selection help text');
  d=dragStart(2);check(!dragOver(d,3)&&dragOver(d,2),'Selected group only targets Bank');dragDrop(d,2);await opened();
  check(modal().textContent.includes('3 × Yew logs'),'Dragged group aggregates duplicate IDs');await send();
  check(orders.at(-1).body.items.length===1&&orders.at(-1).body.items[0].quantity===3,'Exact group drag payload');

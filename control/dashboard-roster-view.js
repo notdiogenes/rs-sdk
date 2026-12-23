@@ -353,7 +353,7 @@ function packActions(a){
  (stale?'<small role="status">Selected slots changed. Clear or reselect them.</small>':'')+
  '<div class="item-buttons">'+btn('pack-clear','Clear','',selected.length?'':'disabled')+'</div>'+
  '<div class="item-buttons">'+btn('item:deposit-selected','Deposit selected','primary',disabled)+btn('item:deposit-others','Deposit other items','',disabled||!other?'disabled':'')+'</div>'+
- '<small>Ctrl/⌘-click items to add or remove them.</small></div>';
+ '</div>';
 }
 function itemActions(a){
  if(a.tab===2&&a.withdrawal)return bankDock(a);
