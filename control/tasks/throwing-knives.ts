@@ -1,3 +1,5 @@
+import { planBronzeLoad, bronzeOres } from '../../sdk/bronze';
+import { carriedMiningPickaxe } from '../../sdk/mining-tools';
 import { countItems } from '../../sdk/action-quantity';
 import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
@@ -7,7 +9,7 @@ import { resolveItemSupply } from './supply-sources';
 import { buyShopSupply, ShopSupplyError } from './shop-supply';
 import { questSkill } from './quests/quest-combat';
 import { ensureQuestCoins } from './quests/quest-coins';
-import { continueDialog, makeQuestBankSpace, openNearestQuestBank, prepareQuestStep, questPhase, travel,
+import { continueDialog, fitQuestBankSpace, makeQuestBankSpace, openNearestQuestBank, prepareQuestStep, questPhase, travel,
     type QuestContext, type QuestStepSupplies } from './quests/shared';
 import type { TaskCheckpoint } from './update-checkpoint';
 
@@ -132,7 +134,7 @@ export async function smithThrowingKnives(ctx: QuestContext, target: number, opt
             ...bank, slots, withdraw: supplies, withdrawAny, ...visit,
         }),
     });
-    await prepareQuestStep(ctx, { ...bank, slots: 8, observeBank, withdraw: [
+    await prepareQuestStep(ctx, { ...bank, slots: 0, observeBank, withdraw: [
         { id: hammer, name: 'Hammer', count: 1 },
     ] });
     const barBatch = () => Math.min(8, Math.ceil(remaining() / 5));
@@ -185,17 +187,71 @@ export async function smithThrowingKnives(ctx: QuestContext, target: number, opt
                 return [{ id: 'buy-hammer', work: () => buyHammer(ctx, bank) }];
             case 'bronze-bars':
                 return [{ id: 'source-bronze-bars', work: async () => {
-                    const batch = barBatch();
-                    const slots = [436, 438].reduce((total, id) => total + Math.max(0, batch - count(ctx, id)), 0);
-                    await prepareQuestStep(ctx, { ...bank, slots, observeBank });
+                    const desired = barBatch();
+                    // Observe banked bars first. An ore-pair load is only needed
+                    // for the deficit, and the pickaxe itself may need a slot.
+                    await openNearestQuestBank(ctx);
+                    let batch: number;
+                    try {
+                        const banked = (id: number) => ctx.sdk.getBankItems().find(row => row.id === id)?.count ?? 0;
+                        const carried = (id: number) => count(ctx, id);
+                        const bars = Math.min(desired, banked(bronzeBar));
+                        // A usable stock of bars needs only one slot each.
+                        // Smith those before acquiring an ore-pair batch.
+                        const pairs = bars ? 0 : desired;
+                        const needsTool = !carriedMiningPickaxe(state()) &&
+                            bronzeOres.some(id => carried(id) + banked(id) < pairs);
+                        const slots = bars + bronzeOres.reduce((n, id) => n + Math.max(0, pairs - carried(id)), 0) + Number(needsTool);
+                        const available = await fitQuestBankSpace(ctx, slots, keep, undefined, options.bankIfNeeded);
+                        const load = planBronzeLoad(desired, 'stock', carried, banked, available, needsTool);
+                        batch = load.bars || load.pairs;
+                        auditEvent('decision', 'throwing-knives-bronze-load', { desired, batch, available, ...load,
+                            title: 'Plan bronze supplies', explanation: { quantity: `${batch} bars per load; ${available} free inventory slots.` } });
+                        if (!batch) throw new Error('No space for a bronze bar or ore pair after protecting the required loadout.');
+                        // Transfer stock in the same bank session. The shared
+                        // resolver handles only the remaining acquisition.
+                        const withdraw = async (id: number, amount: number) => {
+                            while (amount > 0) {
+                                state();
+                                const row = ctx.sdk.getBankItems().find(entry => entry.id === id);
+                                if (!row) break;
+                                const before = carried(id);
+                                const result = await ctx.bot.withdrawItem(row, amount, { asNote: false });
+                                state();
+                                const gained = carried(id) - before;
+                                if (gained <= 0 || gained > amount) throw new Error('Bronze supply transfer was not confirmed: ' + result.message);
+                                amount -= gained;
+                            }
+                        };
+                        if (load.bars) await withdraw(bronzeBar, load.bars);
+                        else for (const ore of load.ores) if (ore.withdraw) await withdraw(ore.itemId, ore.withdraw);
+                        observeBank(ctx.sdk.getBankItems());
+                    } finally {
+                        if (ctx.sdk.isBankOpen()) await ctx.bot.closeBank();
+                    }
                     await ensureBronzeBar(batch);
                 } }];
             case 'iron-bars':
                 return [{ id: 'withdraw-iron-bars', work: async () => {
-                    const batch = barBatch();
-                    await prepareQuestStep(ctx, { ...bank, slots: batch,
-                        withdraw: [{ id: ironBar, name: 'Iron bar', count: batch }], observeBank });
-                    ironBankExhausted = count(ctx, ironBar) < batch;
+                    const desired = barBatch();
+                    await openNearestQuestBank(ctx);
+                    try {
+                        const banked = ctx.sdk.getBankItems().find(row => row.id === ironBar)?.count ?? 0;
+                        const batch = Math.min(desired, banked);
+                        const available = await fitQuestBankSpace(ctx, batch, keep, undefined, options.bankIfNeeded);
+                        const amount = Math.min(batch, available);
+                        if (amount > 0) {
+                            const row = ctx.sdk.getBankItems().find(row => row.id === ironBar)!;
+                            const before = count(ctx, ironBar);
+                            const result = await ctx.bot.withdrawItem(row, amount, { asNote: false });
+                            if (count(ctx, ironBar) <= before) throw new Error(result.message);
+                        }
+                        ironBankExhausted = banked === 0;
+                        if (!amount && banked > 0) throw new Error('No capacity for an iron bar after protecting the required loadout.');
+                        observeBank(ctx.sdk.getBankItems());
+                    } finally {
+                        if (ctx.sdk.isBankOpen()) await ctx.bot.closeBank();
+                    }
                 } }];
         }
     }

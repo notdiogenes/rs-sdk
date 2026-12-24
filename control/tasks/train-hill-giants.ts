@@ -1,3 +1,4 @@
+import { depositLoadoutSurplus } from './loadout';
 import { countItems } from '../../sdk/action-quantity';
 import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted, withExecutionDeadline } from '../../sdk/execution-context';
@@ -135,11 +136,11 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         if (inShed(currentPlayer())) await crossShedDoor(false);
     }
     async function depositBackpack() {
-        for (const id of new Set(sdk.getInventory().map(item => item.id))) {
-            const amount = id === brassKey.id ? count(id) - 1 : -1;
-            if (amount === 0) continue;
-            requireSuccess(await bot.depositItem(sdk.getInventory().find(item => item.id === id)!, amount));
-        }
+        const meals = new Set(food.carried().map(item => item.id));
+        await depositLoadoutSurplus(context, id => id === brassKey.id ? 1 : meals.has(id) ? Infinity : 0);
+        const retained = food.retainedForTrip();
+        retained.set(brassKey.id, 1);
+        await depositLoadoutSurplus(context, id => retained.get(id) ?? 0);
     }
     async function bank() {
         await leaveDungeon();

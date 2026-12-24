@@ -1,3 +1,4 @@
+import { depositLoadoutSurplus } from './loadout';
 import { countItems } from '../../sdk/action-quantity';
 import { auditEnabled, auditEvent, auditFeedback, auditFrame } from '../../sdk/audit-trace';
 import { runScript, type ScriptContext } from '../../sdk/runner';
@@ -236,10 +237,10 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
     }
 
     async function depositBackpack() {
-        for (const id of new Set(sdk.getInventory().map(item => item.id))) {
-            const item = sdk.getInventory().find(entry => entry.id === id);
-            if (item) requireSuccess(await bot.depositItem(item, -1));
-        }
+        const meals = new Set(food.carried().map(item => item.id));
+        await depositLoadoutSurplus(context, id => meals.has(id) ? Infinity : 0);
+        const retained = food.retainedForTrip();
+        await depositLoadoutSurplus(context, id => retained.get(id) ?? 0);
     }
 
     async function bankTrip() {

@@ -29,6 +29,15 @@ other objectives through the shared resolver.
   supplies, plan only deficits and account for rewards. Recheck after each
   effect, interruption or death. Prevent cycles and explain exhausted options
   with the unmet goal and attempted sources.
+- Assess the live inventory and equipment at every fleet activity entry.
+  Reconcile surplus by item ID and required quantity at the owner's first safe
+  banking checkpoint, never by a blanket name pattern. Preserve journal items,
+  recovery gear and necessary inputs; do not drop them to make space. Verify
+  bank transfers and actual equipment removal. Skip already-ready loadouts,
+  account for banked stock before choosing batch sizes, and reduce a batch
+  when protected items limit working space. Report deferred cleanup and the
+  confirmed outcome in Goal Progression. Use the shared
+  [loadout executor](control/tasks/loadout.ts) for new preparation paths.
 - Forecast supplies through the next skill, order or quest milestone with
   [shared supply planning](sdk/supply-planning.ts). Combine compatible claims,
   credit held and banked stock, and compare reusable tools with repeated

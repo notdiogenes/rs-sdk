@@ -6,7 +6,7 @@ import { rangedEquipment } from '../melee-equipment';
 import { rangedAmmoKey } from '../ranged-training-ammo';
 import { restockHillGiantAmmo } from './hill-giant-ammo';
 import { trainHillGiants } from './train-hill-giants';
-import { throwingKnivesHeld, withdrawOpenBankThrowingKnives } from './throwing-knives';
+import { smithThrowingKnives, throwingKnivesHeld, withdrawOpenBankThrowingKnives } from './throwing-knives';
 
 const bow = { id: 841, name: 'Shortbow', count: 1 };
 const bronzeArrows = { id: 882, name: 'Bronze arrow', count: 100 };
@@ -28,7 +28,7 @@ function fixture(banked: Omit<BankItem, 'slot'>[]) {
     let x = 3185, z = 3436;
     const item = (entry: Omit<BankItem, 'slot'>, slot: number) => ({ ...entry, slot, optionsWithIndex: ammoOption });
     const add = (entry: Omit<BankItem, 'slot'>, qty: number) => {
-        if (entry.id === bronzeBars.id) {
+        if (entry.id === bronzeBars.id || entry.id === 385) {
             for (let i = 0; i < qty; i++) inventory.push(item({ ...entry, count: 1 }, inventory.length));
             return;
         }
@@ -191,4 +191,17 @@ test('a stocked Ranged bot rotates camps and engages after twenty misses', async
     expect(attempts).toBe(21);
     expect(walks).toHaveLength(5);
     expect(new Set(walks.map(tile => tile.join(','))).size).toBe(3);
+});
+
+test('banked bronze bars use a single bank session even when protected items leave fewer than sixteen slots', async () => {
+    const f = fixture([{ ...bronzeBars, count: 8 }]);
+    f.add(hammer, 1);
+    f.add({ id: 385, name: 'Shark', count: 18 }, 18);
+    await smithThrowingKnives(f.context, 40, { ids: [864], keep: /^Shark$/i });
+    expect(f.calls.filter(call => call === 'open bank')).toHaveLength(0); // already open
+    expect(f.calls.filter(call => call === 'close bank')).toHaveLength(1);
+    expect(f.calls).toContain('withdraw 2349 × 8');
+    expect(f.calls.filter(call => call === 'forge knives')).toHaveLength(8);
+    expect(countItems(f.inventory, 385)).toBe(18);
+    expect(throwingKnivesHeld(f.context)).toBe(40);
 });

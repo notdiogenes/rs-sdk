@@ -5,7 +5,7 @@ import { resolveItemSupply } from '../supply-sources';
 import { smithThrowingKnives, throwingKnifeIds as knives, throwingKnivesHeld, withdrawThrowingKnives } from '../throwing-knives';
 import { availableQuestTarget, questSkill } from './quest-combat';
 import { questPhase, travel, type QuestContext } from './shared';
-import { foodItem, ikovKnifeOptions } from './temple-of-ikov-supplies';
+import { foodItem, ikovKnifeOptions, prepareIkovRangedLoadout } from './temple-of-ikov-supplies';
 
 export const ikovWarriorRangedLevel = 40;
 const trainingStock = 100;
@@ -128,6 +128,7 @@ export async function ensureIkovWarriorRanged(ctx: QuestContext, leaveTemple: ()
     const ready = () => questSkill(ctx, 'Ranged') >= ikovWarriorRangedLevel;
     if (ready()) return;
     await leaveTemple();
+    await prepareIkovRangedLoadout(ctx);
 
     const options = ikovKnifeOptions(ctx);
     let bankMayHaveKnives = true;

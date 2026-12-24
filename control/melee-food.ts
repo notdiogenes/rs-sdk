@@ -15,6 +15,23 @@ export function meleeFood(context: ScriptContext, checkpoint?: TaskCheckpoint) {
     return {
         target,
         carried,
+        /** Evaluate the trip against the latest open-bank stock, preferring
+         * the existing food order and keeping carried food ahead of equivalent
+         * banked food. Do this after banking noted supplies and loot. */
+        retainedForTrip() {
+            const retained = new Map<number, number>();
+            let remaining = target;
+            for (const name of foodNames) {
+                for (const item of carried().filter(row => row.name.toLowerCase() === name)) {
+                    const keep = Math.min(remaining, item.count);
+                    if (keep) retained.set(item.id, (retained.get(item.id) ?? 0) + keep);
+                    remaining -= keep;
+                }
+                remaining = Math.max(0, remaining - (banked(name)?.count ?? 0));
+                if (!remaining) break;
+            }
+            return retained;
+        },
         next() {
             const items = carried();
             return items.find(item => item.id === shark) ?? items[0];

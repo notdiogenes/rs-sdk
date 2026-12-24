@@ -1,39 +1,19 @@
 import { countItems } from '../../sdk/action-quantity';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
-import type { BotWorldState, InventoryItem } from '../../sdk/types';
+import type { BotWorldState } from '../../sdk/types';
 import { finishContract } from '../dashboard-task-catalog';
 import { reportBankStockTarget } from './bank-stock';
 import type { QuestContext } from './quests/shared';
 
-type RetainedQuantity = (id: number) => number;
+import { depositLoadoutSurplus, inventorySurplus, type RetainedQuantity } from './loadout';
 
 export const backpackSpace = ({ sdk }: QuestContext) => 28 - sdk.getInventory().length;
 
-function inventoryCounts(items: readonly InventoryItem[]) {
-    const counts = new Map<number, number>();
-    for (const { id, count } of items) counts.set(id, (counts.get(id) ?? 0) + count);
-    return counts;
-}
-
 export function hasArtisanSurplus({ sdk }: QuestContext, keep: RetainedQuantity) {
-    return [...inventoryCounts(sdk.getInventory())].some(([id, count]) => count > keep(id));
+    return inventorySurplus(sdk.getInventory(), keep).length > 0;
 }
 
-export async function depositArtisanSurplus({ sdk, bot }: QuestContext, keep: RetainedQuantity) {
-    const count = (id: number) => countItems(sdk.getInventory(), id);
-    for (const [id] of inventoryCounts(sdk.getInventory())) {
-        const retained = keep(id);
-        let held = count(id);
-        while (held > retained) {
-            throwIfExecutionAborted();
-            const item = sdk.getInventory().find(entry => entry.id === id)!;
-            const result = await bot.depositItem(item, retained === 0 ? -1 : held - retained);
-            const remaining = count(id);
-            if (remaining >= held || remaining < retained) throw new Error(result.message);
-            held = remaining;
-        }
-    }
-}
+export const depositArtisanSurplus = depositLoadoutSurplus;
 
 export function artisanBankGoal({ sdk }: QuestContext, item: { id: number; name: string } | undefined, target: number | undefined) {
     if (target === undefined) return;

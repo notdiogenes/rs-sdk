@@ -276,20 +276,31 @@ export async function openNearestQuestBank(ctx: QuestContext) {
     throw new Error('Could not open a nearby bank or reach a known bank.');
 }
 
-export async function makeQuestBankSpace({ bot, sdk }: QuestContext, slots: number,
+/** Free up to the requested working space at a legal bank checkpoint.
+ * Some production providers can use a smaller load when protected items remain. */
+export async function fitQuestBankSpace({ bot, sdk }: QuestContext, slots: number,
     keep?: RegExp, protect = (_item: InventoryItem) => false, bankIfNeeded?: QuestStepSupplies['bankIfNeeded']) {
     const free = () => 28 - sdk.getInventory().length;
+    if (!Number.isInteger(slots) || slots < 0 || slots > 28) throw new Error('Invalid quest working space.');
     while (free() < slots) {
+        throwIfExecutionAborted();
         const inventory = sdk.getInventory();
         const unprotected = inventory.findLast(entry => !keep?.test(entry.name) && !protect(entry));
         const item = unprotected ??
             (bankIfNeeded && inventory.findLast(entry => !protect(entry) && bankIfNeeded(entry)));
-        if (!item) throw new Error(`Need ${slots} free inventory slots for this quest step; the carried quest items fill the backpack`);
+        if (!item) break;
         const before = free();
         const deposited = await bot.depositItem(item, item.count);
-        if (!deposited.success || free() <= before) throw new Error(`Could not free a slot by banking ${item.name}`);
-        if (!unprotected) auditEvent('check', 'quest-bank-space-release', { item, before, freeSlots: free(), requiredSlots: slots });
+        if (free() <= before) throw new Error(`Could not free a slot by banking ${item.name}: ${deposited.message}`);
+        auditEvent('check', 'quest-bank-space-release', { item, before, freeSlots: free(), requiredSlots: slots });
     }
+    return free();
+}
+
+export async function makeQuestBankSpace(ctx: QuestContext, slots: number,
+    keep?: RegExp, protect?: (item: InventoryItem) => boolean, bankIfNeeded?: QuestStepSupplies['bankIfNeeded']) {
+    const free = await fitQuestBankSpace(ctx, slots, keep, protect, bankIfNeeded);
+    if (free < slots) throw new Error(`Need ${slots} free inventory slots for this quest step; the carried quest items fill the backpack`);
 }
 
 export async function prepareQuestStep(ctx: QuestContext, {

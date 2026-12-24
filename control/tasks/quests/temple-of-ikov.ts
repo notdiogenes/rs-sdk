@@ -5,7 +5,7 @@ import { availableQuestTarget, questSkill, withQuestProtection } from './quest-c
 import { continueDialog, questPhase, readQuest, travel, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal } from './toolkit-quest';
 import { count, equip, ensureIkovSupplies, foodItem, has, ikovBowIds, ikovItems, lightenForBridge, putAwayWarriorWeapon,
-    stockWarriorFood, type Tile } from './temple-of-ikov-supplies';
+    stockWarriorFood, prepareIkovRangedLoadout, type Tile } from './temple-of-ikov-supplies';
 import { ensureIkovWarriorRanged, ikovWarriorRangedLevel, recoverIkovProjectiles } from './temple-of-ikov-ranged';
 
 const journal = 7378;
@@ -752,6 +752,7 @@ if (import.meta.main) await runToolkitQuest('Temple of Ikov', journal, async ctx
     }
     const beforeWarrior = stage === 'start' || stage === 'temple';
     if (beforeWarrior) await ensureIkovWarriorRanged(ctx, () => leaveTemple(ctx));
+    if (stage === 'start') await prepareIkovRangedLoadout(ctx, false, () => leaveTemple(ctx));
     const needsRoots = (beforeWarrior && protectedLoadout(ctx)) || stage === 'warrior-defeated' || stage === 'roots-requested';
     await ensureIkovSupplies(ctx, { beforeWarrior, needsRoots, leaveTemple: () => leaveTemple(ctx) });
     if (stage === 'start' || (beforeWarrior && !has(ctx, lucienPendant))) {

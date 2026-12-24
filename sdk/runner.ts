@@ -410,7 +410,15 @@ export async function runScript(
     try {
         // Set up connection monitoring
         disconnectReject = err => executionController.abort(err);
-        const scriptPromise = executionContext.run({ signal: executionController.signal }, () => abortable(script(ctx)));
+        const scriptPromise = executionContext.run({ signal: executionController.signal }, () => abortable((async () => {
+            // Only the fleet controller opts into this entry gate. Standalone
+            // SDK calls and inline quest providers own their safe checkpoints.
+            if ((process.env.RS_FLEET_LOADOUT === '1' || (process.env.RS_FLEET_LOADOUT === undefined && process.env.RS_PLANNED === '1')) && process.env.RS_ACTIVITY) {
+                const { prepareManagedActivity } = await import('../control/tasks/managed-loadout');
+                await prepareManagedActivity(ctx, process.env.RS_ACTIVITY);
+            }
+            return script(ctx);
+        })()));
         if (timeout) timeoutId = setTimeout(() => executionController.abort(new Error(`Script timeout after ${timeout}ms`)), timeout);
 
         // Add connection monitoring if not ignored

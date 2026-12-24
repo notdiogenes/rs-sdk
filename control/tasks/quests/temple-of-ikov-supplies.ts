@@ -1,3 +1,5 @@
+import { reconcileBankLoadout } from '../loadout';
+import { carriedMiningPickaxe } from '../../../sdk/mining-tools';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { resolveSkillDialogProduct } from '../../../sdk/action-quantity';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
@@ -178,8 +180,85 @@ async function withdrawIkovSupply(ctx: QuestContext, ids: readonly number[], des
     }
 }
 
+/** The Ranged prerequisite can bank bow stock and woodcutting materials.
+ * Preserve journal items and existing smithing inputs, and recover future
+ * bow materials from the bank when the quest actually selects that route. */
+export async function prepareIkovRangedLoadout(ctx: QuestContext, training = true, beforeBank?: () => Promise<void>) {
+    const { sdk, bot } = ctx;
+    await beforeBank?.();
+    const initial = sdk.getState();
+    if (!initial?.player) throw new Error('Ikov preparation requires live player state.');
+    if (initial.player.combat?.inCombat) {
+        // A Ranged batch can finish before the combat flag clears.
+        const life = initial.player.lifeId;
+        await sdk.waitForCondition(next => !!next.player && next.player.lifeId === life &&
+            !next.player.isDead && !next.player.combat?.inCombat, 12_000);
+    }
+    const state = sdk.getState();
+    if (!state?.player || state.player.lifeId !== initial.player.lifeId)
+        throw new Error('Ikov preparation changed player life.');
+    const protectedIds = [ikovItems.lucienPendant, ikovItems.armadylPendant, ikovItems.boots,
+        ikovItems.wornBoots, ikovItems.shinyKey, ikovItems.staff, 83];
+    const retain = new Map<number, number>(protectedIds.map(id => [id, 1]));
+    retain.set(ikovItems.iceArrows, Infinity);
+    retain.set(995, Infinity);
+    if (training) retain.set(2347, 1);
+    retain.set(946, 1);
+    retain.set(590, 1);
+    if (training) {
+        // Carry at most one production load of bars or their ore deficit,
+        // not eight of every ingredient and both finished bar types.
+        const iron = questSkill(ctx, 'Smithing') >= 22 ? Math.min(8, count(ctx, 2351)) : 0;
+        const bronze = Math.min(8 - iron, count(ctx, 2349));
+        retain.set(2351, iron);
+        retain.set(2349, bronze);
+        for (const id of [436, 438]) retain.set(id, 8 - iron - bronze);
+    } else {
+        // Retain the selected usable bow, or one set of materials for a
+        // possible bow. Store the rest for later activities.
+        const bow = ikovBowIds(ctx).find(id => has(ctx, id));
+        if (bow !== undefined && !sdk.getEquipment().some(item => item.id === bow)) retain.set(bow, 1);
+        if (bow === undefined && !throwingKnivesHeld(ctx)) {
+            for (const id of [68, 1515, 1777]) retain.set(id, 1);
+            const axe = axeIds.find(id => has(ctx, id));
+            if (axe !== undefined && !sdk.getEquipment().some(item => item.id === axe)) retain.set(axe, 1);
+        }
+        retain.set(ikovItems.roots, 20);
+    }
+    for (const id of throwingKnifeIds) retain.set(id, Infinity);
+    const lit = sdk.getInventory().find(item => ikovItems.lights.includes(item.id));
+    const light = lit ?? sdk.getInventory().find(item => rawLights.some(row => row.id === item.id));
+    if (light) retain.set(light.id, 1);
+    const pick = carriedMiningPickaxe(state);
+    if (training && pick && !sdk.getEquipment().some(item => item.id === pick.id)) retain.set(pick.id, 1);
+    let meals = 4;
+    for (const item of sdk.getInventory().filter(foodItem)) {
+        const quantity = Math.min(meals, item.count);
+        retain.set(item.id, (retain.get(item.id) ?? 0) + quantity);
+        meals -= quantity;
+        if (!meals) break;
+    }
+    const keepEquipment = (item: { id: number }) => protectedIds.includes(item.id) || item.id === ikovItems.iceArrows ||
+        throwingKnifeIds.includes(item.id) || (training ? item.id === pick?.id :
+            ikovBowIds(ctx).includes(item.id) || axeIds.includes(item.id));
+    try {
+        await reconcileBankLoadout(ctx, { retain: id => retain.get(id) ?? 0, keepEquipment, freeSlots: 1 },
+            async () => {
+                const player = sdk.getState()?.player;
+                if (!player || player.level !== 0 || player.worldZ >= 6400)
+                    throw new Error('Ikov preparation requires the mainland checkpoint.');
+                await openNearestQuestBank(ctx);
+            });
+    } finally {
+        if (sdk.isBankOpen()) {
+            const closed = await bot.closeBank();
+            if (sdk.isBankOpen()) throw new Error('Could not close Ikov preparation bank: ' + closed.message);
+        }
+    }
+}
+
 export const ikovKnifeOptions = (ctx: QuestContext): ThrowingKnifeOptions => ({
-    keep: new RegExp(keepPreparation.source.replace('limpwurt root|', ''), 'i'),
+    keep: /^(?:coins|(?:lit |unlit )?(?:candle|torch)|tinderbox|.*pendant.*|boots of lightness|ice arrows|shiny key|staff of armadyl|knife|lever|lobster|swordfish|shark|salmon|trout|tuna|bread|cake|2\/3 cake|slice of cake|chocolate slice|cooked meat|cooked chicken)$/i,
     bankIfNeeded: item => (foodItem(item) && food(ctx) > 4) ||
         ((item.id === 1777 || ikovItems.bows.some(bow => bow.id === item.id)) && count(ctx, item.id) > item.count),
     phase: label => phase('throwing-knives', label),

@@ -1,3 +1,4 @@
+import { depositLoadoutSurplus } from './loadout';
 import type { ActivityExplanation } from '../activity-explanation-contract';
 import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
 import { lawBatch, lawLevel, lawTalisman as talismanId } from '../../sdk/magic-training';
@@ -185,11 +186,7 @@ async function runLawRoute(ctx: ScriptContext, checkpoint?: TaskCheckpoint, requ
     }
 
     async function depositOtherItems() {
-        const ids = current().inventory.map(item => item.id).filter(id => id !== talismanId && id !== essenceId);
-        for (const id of new Set(ids)) {
-            const item = current().inventory.find(entry => entry.id === id);
-            if (item) await deposit(item);
-        }
+        await depositLoadoutSurplus(ctx, id => id === talismanId || id === essenceId ? Infinity : 0, current, () => current().inventory);
     }
 
     function verifyLoadout() {

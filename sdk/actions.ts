@@ -3224,24 +3224,22 @@ export class BotActions {
             return { success: false, message: `Item not found in equipment: ${target}` };
         }
 
-        const invCountBefore = this.sdk.getInventory().length;
-        const result = await this.sdk.sendUseEquipmentItem(item.slot, 1);
-        if (!result.success) {
-            return { success: false, message: result.message };
-        }
+        const worn = this.sdk.getEquipment().find(entry => entry.slot === item!.slot && entry.id === item!.id);
+        if (!worn) return { success: false, message: `Equipment slot changed before removing ${item.name}` };
+        const before = countItems(this.sdk.getInventory(), worn.id);
+        const confirmed = (state: BotWorldState) =>
+            !state.equipment.some(entry => entry.slot === worn.slot && entry.id === worn.id) &&
+            countItems(state.inventory, worn.id) >= before + worn.count;
+        const result = await this.sdk.sendUseEquipmentItem(worn.slot, 1);
+        if (!result.success) return { success: false, message: result.message };
 
         try {
-            await this.sdk.waitForCondition(state =>
-                state.inventory.length > invCountBefore ||
-                state.inventory.some(i => i.id === item!.id),
-                5000
-            );
-
-            const unequippedItem = this.sdk.findInventoryItem(new RegExp(item.name, 'i'));
-            return { success: true, message: `Unequipped ${item.name}`, item: unequippedItem || undefined };
+            await this.sdk.waitForCondition(confirmed, 5000);
         } catch {
-            return { success: false, message: `Failed to unequip ${item.name}` };
+            const latest = this.sdk.getState();
+            if (!latest || !confirmed(latest)) return { success: false, message: `Failed to unequip ${worn.name}` };
         }
+        return { success: true, message: `Unequipped ${worn.name}`, item: this.sdk.getInventory().find(entry => entry.id === worn.id) };
     }
 
     /** Get all currently equipped items. */

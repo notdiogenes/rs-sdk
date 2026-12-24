@@ -404,7 +404,7 @@ test('Crafting reports a blocked deposit from its preparation phase before spinn
     run.limits.deposit = 0;
 
     await expect(createArtisanTrainer(run.ctx).trainStandaloneCrafting(11))
-        .rejects.toThrow('Crafting preparation for Flax: partial deposit');
+        .rejects.toThrow('Crafting preparation for Flax: Could not reconcile Coins: partial deposit');
 
     expect(run.firstSpin()).toBeUndefined();
     expect(run.ctx.sdk.isBankOpen()).toBe(false);
