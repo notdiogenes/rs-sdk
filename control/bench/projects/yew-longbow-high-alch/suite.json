@@ -447,33 +447,91 @@
         "completion"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
-        "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
-        "Q01": null,
-        "S01": null,
-        "V01": null
+        "H01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "H02": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "N01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "N02": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "T01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "I01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "I02": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "D01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "A01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "R01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "R02": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "C01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "Q01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "S01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "V01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        }
       },
       "cases": [
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "bows": 60,
+            "nature": 65
+          },
           "scenarios": [],
           "checks": [
-            "handoff-1"
+            "handoff-1",
+            "multi-inventory",
+            "per-cast-effects",
+            "depletion-proof",
+            "protected-stock"
           ],
           "reloadChecks": [
-            "saved-checkpoint"
+            "saved-checkpoint",
+            "completed-noop"
+          ]
+        },
+        {
+          "id": "nature-limited",
+          "outcome": "pass",
+          "fixture": {
+            "bows": 65,
+            "nature": 60
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "multi-inventory",
+            "per-cast-effects",
+            "depletion-proof",
+            "protected-stock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint",
+            "completed-noop"
           ]
         }
       ]

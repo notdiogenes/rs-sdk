@@ -27,8 +27,23 @@ runes and unnoted strung yew longbows; it does not gather or fletch supplies.
 The worker must receive verified depletion proof from the actual run, not
 merely a successful exit.
 
-The disposable gameplay workflow seeds 60 strung bows and 65 Nature runes,
-then asserts multiple bank withdrawals, per-cast game effects, completion,
-and saved state after reload. This is planned live verification, not a claim
-of success. Five earlier logic-only tests passed in the local Node harness;
-live game execution and Fleet Desk rollout remain pending.
+## Disposable gameplay
+
+Use the existing [script-project harness](../../../../docs/agents/script-project.md#run-a-cohort)
+against a prepared local engine, not a separate CI workflow.
+
+From the repository root, after building the engine per
+[local setup](../../../../docs/agents/quest-development.md#bring-up-a-playable-local-account):
+
+```sh
+python3 control/bench/script-project/main.py run \
+  control/bench/projects/yew-longbow-high-alch/suite.json end-to-end \
+  ../yew-alch-end-to-end --engine . --candidate . --jobs 2
+```
+
+The two clean stocked cases seed 60 bows / 65 Nature runes and 65 bows /
+60 Nature runes respectively. Each requires at least three bow withdrawals,
+60 verified casts, the correct combined remaining stock, unchanged protected
+inventory, a saved/reloaded checkpoint, and a completed-account rerun with
+zero casts. The individual checkpoint and fault-qualification cohorts remain
+unwired; these clean end-to-end controls do not qualify those rows.
