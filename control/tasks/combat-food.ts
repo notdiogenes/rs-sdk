@@ -1,3 +1,4 @@
+import { executionContext } from '../../sdk/execution-context';
 import { itemCount, type SupplyGoal } from '../../sdk/item-requirements';
 import type { ScriptContext } from '../../sdk/runner';
 import { auditEvent } from '../../sdk/audit-trace';
@@ -6,9 +7,20 @@ export { defaultCombatFoodReserve, cookedSharkId } from '../combat-food-policy';
 import { advanceItemRequirements } from './item-providers';
 import { type TaskCheckpoint } from './update-checkpoint';
 
-let pendingReserve = Number(process.env.RS_ACTIVITY_PENDING_FOOD_RESERVE || 0);
-if (!Number.isSafeInteger(pendingReserve) || pendingReserve < 0 || pendingReserve > 100_000) pendingReserve = 0;
-export const hasPendingCombatFood = () => pendingReserve > 0;
+const reserves = new WeakMap<object, { pending: number }>();
+const standalone = {};
+function combatFoodReserve() {
+    const fleet = executionContext.getStore()?.fleet;
+    const owner = fleet ?? standalone;
+    let reserve = reserves.get(owner);
+    if (!reserve) {
+        const value = Number((fleet?.env ?? process.env).RS_ACTIVITY_PENDING_FOOD_RESERVE || 0);
+        reserve = { pending: Number.isSafeInteger(value) && value > 0 && value <= 100_000 ? value : 0 };
+        reserves.set(owner, reserve);
+    }
+    return reserve;
+}
+export const hasPendingCombatFood = () => combatFoodReserve().pending > 0;
 
 /** Call only at a legal mainland bank checkpoint. A recurring combat trip
  * withdraws a small load; production replenishes the absolute reserve only
@@ -18,11 +30,12 @@ export async function provisionCombatFood(ctx: ScriptContext, options: {
     reserve?: number; reserveCoins?: number; checkpoint?: TaskCheckpoint;
 }) {
     const { sdk, bot } = ctx;
+    const reserve = combatFoodReserve();
     const start = sdk.getState();
     if (!start?.bank.isOpen || !start.player || start.player.isDead || start.player.combat?.inCombat)
         throw new Error('Combat food production needs an open, safe bank.');
     const banked = start.bank.items.filter(options.acceptable).reduce((n, row) => n + row.count, 0);
-    if (!pendingReserve && banked >= options.missing) return;
+    if (!reserve.pending && banked >= options.missing) return;
     const returnTo = { x: start.player.worldX, z: start.player.worldZ, level: start.player.level };
     // The SDK has a tested Zanaris ladder and staff-gated return route.
     // Other enclosed areas must supply their own legal checkpoint.
@@ -30,10 +43,10 @@ export async function provisionCombatFood(ctx: ScriptContext, options: {
         start.equipment.some(item => /^dramen staff$/i.test(item.name));
     if (returnTo.level !== 0 || (returnTo.z >= 6400 && !zanaris))
         throw new Error('Food production requires a mainland bank checkpoint.');
-    const target = Math.max(options.missing, pendingReserve || options.reserve || defaultCombatFoodReserve);
+    const target = Math.max(options.missing, reserve.pending || options.reserve || defaultCombatFoodReserve);
     const goal: SupplyGoal = { itemId: cookedSharkId, quantity: target, location: 'bank' };
-    const resuming = pendingReserve > 0;
-    pendingReserve = target;
+    const resuming = reserve.pending > 0;
+    reserve.pending = target;
     auditEvent('decision', 'combat-food-reserve-requested', { target, banked:itemCount(start.bank.items,cookedSharkId),
         title:'Replenish combat food', stockLabel:'cooked sharks', returnTitle:'Return to combat bank',
         explanation:{purpose:resuming ? 'Resume the outstanding cooked-shark reserve before continuing combat.' :
@@ -63,7 +76,7 @@ export async function provisionCombatFood(ctx: ScriptContext, options: {
     const after = sdk.getState();
     if (!after?.bank.isOpen || after.player?.lifeId !== start.player.lifeId ||
         itemCount(after.bank.items, cookedSharkId) < target) throw new Error('Unverified combat food reserve: ' + opened.message);
-    pendingReserve = 0;
+    reserve.pending = 0;
     auditEvent('milestone', 'combat-food-reserve-ready', { target, banked: itemCount(after.bank.items, cookedSharkId),
         title:'Return to combat bank', explanation:{outcome: `Verified ${itemCount(after.bank.items,cookedSharkId).toLocaleString('en-US')} cooked sharks at the original bank.`} });
     auditEvent('milestone', 'requirement-satisfied', { goal: 'combat food reserve', itemId: cookedSharkId,

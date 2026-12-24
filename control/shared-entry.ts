@@ -19,6 +19,7 @@ export function sharedEntry(script: unknown, env: Record<string, string | undefi
     const control = taskControlDirectory(script, revision, configDir);
     if (!control) return;
     if (script === join(control, 'tasks/fish-sharks.ts')) return 'fishing';
+    if (script === join(control, 'tasks/train-cows.ts')) return 'cows';
     if (script === join(control, 'tasks/pickpocket.ts')) return 'pickpocket';
     if (script === join(import.meta.dir, 'bench/active-fleet-worker.ts') && env.RS_BENCH_ROLE) return 'bench';
 }

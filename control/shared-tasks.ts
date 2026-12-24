@@ -42,6 +42,8 @@ async function run(entry: Parameters<Run>[0], channel: Parameters<Run>[1]) {
         await requireLiveClient(sdk, env.BOT_USERNAME!, env.SERVER);
         const result = entry === 'fishing'
             ? await abortable((await import('./tasks/fish-sharks')).runFishing({ sdk, bot }))
+            : entry === 'cows'
+            ? await abortable((await import('./tasks/train-cows')).runCowTraining({ sdk, bot }))
             : await abortable((await import('./tasks/pickpocket')).runPickpocket(env, { sdk, bot }));
         if (!result.success) throw result.error ?? new Error('Shared task failed');
     } finally {
@@ -65,6 +67,7 @@ export function routeTaskLogs() {
 export function createSharedTasks(post: (message: object) => void,
     owns: (bot: string, url?: string, key?: string) => boolean, execute: Run = run) {
     const slots = new Map<string, Slot>();
+    const npcClaims = new Map<string, AbortSignal>();
     function start({ sessionId, bot, script, env }: Start) {
         if (slots.has(sessionId)) return;
         const revision = process.env.RS_FLEET_RUNTIME_REVISION;
@@ -104,7 +107,7 @@ export function createSharedTasks(post: (message: object) => void,
                 else timer ??= setTimeout(flush, 8);
             },
             fleet: {
-                env, offerFrames: offerLocalFrames,
+                env, npcClaims, offerFrames: offerLocalFrames,
                 send(message) {
                     if (slots.get(sessionId) !== slot || controller.signal.aborted) return false;
                     flush();

@@ -1,6 +1,7 @@
 import { meleeFood } from '../melee-food';
 import { auditEnabled, auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
-import { withExecutionDeadline } from '../../sdk/execution-context';
+import { closestNpc } from './closest-npc';
+import { executionContext, withExecutionDeadline } from '../../sdk/execution-context';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import { readFileSync } from 'node:fs';
 import { reportTaskActivity } from '../dashboard-task-activity';
@@ -8,8 +9,6 @@ import { meleeGoalMet, meleeSkills as melee, meleeStylePreference, meleeTargetSk
 import type { BotWorldState, GroundItem, NearbyNpc } from '../../sdk/types';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
-const planned = process.env.RS_PLANNED === '1';
-const focus = melee.find(skill => skill === process.env.RS_ACTIVITY_SKILL);
 const cow = /^(cow|cow calf)$/i;
 const swords = ['Adamant longsword', 'Mithril longsword', 'Steel longsword'];
 const swordRequirements = [30, 20, 5] as const;
@@ -59,10 +58,45 @@ function isStackable(name: string, count: number) {
     return stackable.get(name);
 }
 
-export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCheckpoint,
-    goal: MeleeGoal | undefined = process.env.RS_ACTIVITY_MELEE_GOAL ? parseMeleeGoal(JSON.parse(process.env.RS_ACTIVITY_MELEE_GOAL)) : undefined,
-    prayerLevel?: number) {
-    const preference = meleeStylePreference(process.env.RS_ACTIVITY_MELEE_STYLE);
+export async function trainCows(ctx: ScriptContext, checkpoint?: TaskCheckpoint, goal?: MeleeGoal, prayerLevel?: number) {
+    const scope = executionContext.getStore();
+    const claims = scope?.fleet?.npcClaims;
+    const signal = scope?.signal;
+    const env = scope?.fleet?.env ?? process.env;
+    const key = (npc: NearbyNpc) => JSON.stringify([env.SERVER, ctx.sdk.getState()?.player?.level, npc.index, npc.id]);
+    let held: string | undefined;
+    function release() {
+        if (held && claims?.get(held) === signal) claims?.delete(held);
+        held = undefined;
+    }
+    function free(npc: NearbyNpc) {
+        const owner = claims?.get(key(npc));
+        return !owner || owner === signal || owner.aborted;
+    }
+    function reserve(npc: NearbyNpc) {
+        signal?.throwIfAborted();
+        if (!claims || !signal) return;
+        release();
+        held = key(npc);
+        claims.set(held, signal);
+    }
+    signal?.addEventListener('abort', release, { once: true });
+    try {
+        await trainWithTargets(ctx, { free, reserve, release }, checkpoint, goal, prayerLevel);
+    } finally {
+        signal?.removeEventListener('abort', release);
+        release();
+    }
+}
+
+async function trainWithTargets({ sdk, bot }: ScriptContext, targets: {
+    free(npc: NearbyNpc): boolean; reserve(npc: NearbyNpc): void; release(): void;
+}, checkpoint?: TaskCheckpoint, goal?: MeleeGoal, prayerLevel?: number) {
+    const env = executionContext.getStore()?.fleet?.env ?? process.env;
+    const planned = env.RS_PLANNED === '1';
+    const focus = melee.find(skill => skill === env.RS_ACTIVITY_SKILL);
+    if (!goal && env.RS_ACTIVITY_MELEE_GOAL) goal = parseMeleeGoal(JSON.parse(env.RS_ACTIVITY_MELEE_GOAL));
+    const preference = meleeStylePreference(env.RS_ACTIVITY_MELEE_STYLE);
     const trainingGoal: MeleeGoal | undefined = goal ?? (preference ? { type: 'melee-levels', style: preference,
         levels: focus ? { [focus]: 99 } : {} } : undefined);
     let current = '';
@@ -231,16 +265,17 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         for (const [index, blocked] of blockedTargets) {
             if (blocked.until <= state.tick) blockedTargets.delete(index);
         }
-        return state.nearbyNpcs.filter(npc => cow.test(npc.name) && npc.hp !== 0 && npc.reachable !== false
-            && npc.optionsWithIndex.some(option => /^attack$/i.test(option.text))
-            && blockedTargets.get(npc.index)?.id !== npc.id).sort((a, b) => a.distance - b.distance)[0];
+        return closestNpc(state.nearbyNpcs, cow, /^attack$/i, true,
+            npc => npc.hp !== 0 && blockedTargets.get(npc.index)?.id !== npc.id && targets.free(npc));
     }
 
+    let busyWaits = 0;
     let fights = 0;
     let misses = 0;
     for (;;) {
         const entry = sdk.getState()?.player;
         if (entry?.isDead) {
+            targets.release();
             phase('combat-respawn');
             reportTaskActivity('Waiting to respawn after combat');
             auditEvent('setback', 'activity-death', { before: auditFrame(sdk.getState()) });
@@ -309,9 +344,18 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         const roundLife = sdk.getState()?.player?.lifeId;
         const roundTick = sdk.getState()?.tick ?? 0;
         if (!cowCombatActive(sdk.getState())) {
+            targets.release();
             let target = availableCow();
             if (!target) {
                 phase('combat-search');
+                // A crowded pen needs a short wait, not an immediate walk to another waypoint.
+                if (busyWaits < 3 && closestNpc(sdk.getState()?.nearbyNpcs ?? [], cow, /^attack$/i, false, npc => npc.hp !== 0)) {
+                    busyWaits++;
+                    reportTaskActivity('Waiting for a free cow');
+                    await sdk.waitForTicks(3);
+                    continue;
+                }
+                busyWaits = 0;
                 reportTaskActivity('Looking for cows in the Lumbridge pen');
                 const penSpots = [[3254, 3258], [3265, 3262], [3248, 3284], [3258, 3292]] as const;
                 const [x, z] = penSpots[misses % penSpots.length] ?? penSpots[0];
@@ -325,6 +369,8 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
                 if (!target) continue;
             }
             if (goalReached()) return;
+            busyWaits = 0;
+            targets.reserve(target);
             phase('combat-fight');
             roundStarted = performance.now();
             const animal = /^cow calf$/i.test(target.name) ? 'cow calf' : 'cow';
@@ -338,6 +384,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
                 { target: { id: target.id, index: target.index, x: target.x, z: target.z }, skill: training,
                     reason: attack.reason, message: attack.message, after: auditFrame(sdk.getState()) });
             if (!attack.success) {
+                targets.release();
                 if (attack.reason === 'npc_not_found' || attack.reason === 'already_in_combat') {
                     blockedTargets.set(target.index, { id: target.id, until: (sdk.getState()?.tick ?? 0) + targetRetryTicks });
                 }
@@ -372,7 +419,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
                 observed.combatEvents.some(event => event.tick >= roundTick &&
                     ((event.type === 'damage_dealt' && event.targetType === 'npc' && event.targetIndex === target.index) ||
                     (event.type === 'damage_taken' && event.sourceType === 'npc' && event.sourceIndex === target.index))));
-            if (target && !recentHit) {
+            if (target && !recentHit && targets.free(target)) {
                 const refreshed = await bot.attack(target);
                 auditEvent('check', 'combat-target-refreshed', { index: target.index, outcome: refreshed.success ? 'dispatched' : 'unconfirmed',
                     message: refreshed.message, after: auditFrame(sdk.getState()) });
@@ -380,6 +427,7 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
             // Recheck health, gear and the live target on the next pass.
             continue;
         }
+        targets.release();
         if (observed?.player?.combat.inCombat && !cowCombatActive(observed)) {
             auditEvent('check', 'combat-target-cleared', { outcome: 'target-defeated-or-absent',
                 index: observed.player.combat.targetIndex, after: auditFrame(observed) });
@@ -387,8 +435,17 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
         const experience = before.map(s => ({ skill: s.name,
             gained: Math.max(0, (sdk.getSkill(s.name)?.experience ?? s.experience) - s.experience) }));
         const xpGained = experience.reduce((sum, s) => sum + s.gained, 0);
+        // The SDK can acknowledge an already-selected cow before combat actually starts.
+        // An ended round with no XP and the same live NPC needs the regular contention backoff.
+        let retryAfterTick: number | undefined;
+        if (!xpGained && roundTarget && observed?.inGame && observed.player && !observed.player.isDead &&
+            !lifeChanged && !cowCombatActive(observed) && observed.nearbyNpcs.some(npc =>
+                npc.index === roundTarget.index && npc.id === roundTarget.id && npc.hp !== 0)) {
+            retryAfterTick = observed.tick + targetRetryTicks;
+            blockedTargets.set(roundTarget.index, { id: roundTarget.id, until: retryAfterTick });
+        }
         auditEvent(xpGained ? 'milestone' : 'setback', xpGained ? 'combat-round-xp-gained' : 'combat-round-no-xp',
-            { xpGained, experience, target: roundTarget && { id: roundTarget.id, index: roundTarget.index, x: roundTarget.x, z: roundTarget.z },
+            { xpGained, experience, retryAfterTick, target: roundTarget && { id: roundTarget.id, index: roundTarget.index, x: roundTarget.x, z: roundTarget.z },
                 elapsedMs: Math.round(performance.now() - roundStarted), after: auditFrame(sdk.getState()) });
         if (sdk.getState()?.player?.isDead || lifeChanged) {
             phase('combat-respawn');
@@ -407,8 +464,12 @@ export async function trainCows({ sdk, bot }: ScriptContext, checkpoint?: TaskCh
     }
 }
 
-if (import.meta.main) {
+export function runCowTraining(connection?: ScriptContext) {
     reportTaskActivity('Connecting to the game to train melee on cows');
-    const result = await runScript(withTaskUpdateCheckpoints(trainCows), { printState: false });
+    return runScript(withTaskUpdateCheckpoints(trainCows), { printState: false, connection });
+}
+
+if (import.meta.main) {
+    const result = await runCowTraining();
     if (!result.success) process.exitCode = 1;
 }

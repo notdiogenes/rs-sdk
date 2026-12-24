@@ -720,6 +720,8 @@ test('a pinned task shares only its managed Rust adapter and exact runtime relea
             for (const [bot, path, rev, eligible] of [
                 ['one', base + 'pickpocket.ts', revision, true],
                 ['two', base + 'fish-sharks.ts', revision, true],
+                ['three', base + 'train-cows.ts', revision, true],
+                ['stale', base + 'train-cows.ts', 'b'.repeat(40), false],
                 ['old', base + 'pickpocket.ts', 'b'.repeat(40), false],
                 ['external', '/elsewhere/control/tasks/pickpocket.ts', revision, false],
                 ['custom', base + 'other.ts', revision, false],
