@@ -19,6 +19,7 @@ def verify_melee(initial):
 
 
 DORIC_ADAPTER = MELEE_SETUP + '''
+import json
 from collections import Counter
 
 ORE = {434: 6, 436: 4, 440: 2}
@@ -27,14 +28,18 @@ def counts(state):
     return Counter({item_id: sum(item["count"] for item in state["inventory"] if item["id"] == item_id)
                     for item_id in ORE})
 
+def loadout(case):
+    return Counter(ORE) - Counter({440: 1}) if case["fixture"].get("bankIron") else Counter(ORE)
+
 def seed_config(case):
     return {"skills": MELEE, "position": {"x": 2953, "z": 3451, "level": 0},
-            "inventory": [{"id": item_id, "count": 1} for item_id, count in ORE.items() for _ in range(count)]}
+            "inventory": [{"id": item_id, "count": 1} for item_id, count in loadout(case).items() for _ in range(count)],
+            "bank": [{"id": 440, "count": 1}] if case["fixture"].get("bankIron") else []}
 
 def exercise(game, case, initial):
     verify_melee(initial)
     assert initial["questJournal"]["7336"] == "not-started"
-    assert counts(initial) == ORE
+    assert counts(initial) == loadout(case)
     task = game.start_script("control/tasks/quests/dorics-quest.ts")
     if task.wait() != 0:
         raise RuntimeError("Doric controller failed, see task.log")
@@ -42,6 +47,13 @@ def exercise(game, case, initial):
     assert observed["questPoints"] - initial["questPoints"] == 1
     assert not +counts(observed)
     evidence = {"quest": "complete", "questPointsGained": 1, "oresConsumed": ORE}
+    if case["fixture"].get("bankIron"):
+        prefix = "[rs-activity-audit] "
+        rows = [json.loads(line[len(prefix):]) for line in (game.directory / "task.log").read_text().splitlines()
+                if line.startswith(prefix)]
+        assert any(row.get("name") == "quest-bank-loadout" and row.get("outcome") == "complete" and
+                   any(item["name"] == "Iron ore" and item["carried"] == 2 for item in row["supplies"]) for row in rows)
+        evidence["ironAfterBank"] = 2
     return {"outcome": "pass", "checks": {"handoff-1": evidence},
             "handoffs": [{"step": case["steps"][0], "tick": observed["tick"], "evidence": evidence}]}
 
@@ -64,14 +76,14 @@ DORIC_SPEC = {
 }
 
 
-def fixture(root):
+def fixture(root, bank_iron=False):
     project = bootstrap(DORIC_SPEC, root)
     (project / "adapter.py").write_text(DORIC_ADAPTER)
     suite = project / "suite.json"
     spec = load(suite)
     cohort = spec["cohorts"]["end-to-end"]
     cohort["coverage"] = dict.fromkeys(cohort["coverage"], {"inapplicable": "Delivery timing control only"})
-    cohort["cases"][0]["fixture"] = {}
+    cohort["cases"][0]["fixture"] = {"bankIron": bank_iron}
     write(suite, spec)
     return suite
 
@@ -99,7 +111,7 @@ def metrics(run):
 def compare(args):
     root = args.output.resolve()
     root.mkdir(mode=0o700)
-    suite = fixture(root)
+    suite = fixture(root, args.bank_iron)
     results = []
     identity = None
     simulation_inputs = {}
@@ -135,7 +147,8 @@ def compare(args):
     medians = {mode: {key: median(row[key] for row in results if row["treatment"] == mode) for key in fields}
                for mode in sorted({r["treatment"] for r in results})}
     ratios = {key: round(medians["realtime"][key] / medians["lockstep"][key], 3) for key in fields}
-    write(root / "comparison.json", dict(inputs=identity, simulationInputs=simulation_inputs, trials=results, medians=medians, speedup=ratios))
+    write(root / "comparison.json", dict(bankIron=args.bank_iron, inputs=identity, simulationInputs=simulation_inputs,
+                                         trials=results, medians=medians, speedup=ratios))
     print(json.dumps(dict(medians=medians, speedup=ratios)))
 
 
@@ -145,5 +158,6 @@ if __name__ == "__main__":
     parser.add_argument("--engine", type=Path, default=ROOT)
     parser.add_argument("--bun", default="bun")
     parser.add_argument("--seeds", type=int, nargs="+", default=[100, 101, 100])
+    parser.add_argument("--bank-iron", action="store_true", help="leave one iron ore in the bank and verify resupply")
     parser.add_argument("--chaos", action="store_true", help="also run each delivery with all disturbances enabled")
     compare(parser.parse_args())
