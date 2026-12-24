@@ -5,7 +5,7 @@ import { alchYewLongbows } from './yew-longbow-alchemy';
 function fixture(bows: number, nature: number, fire?: number) {
     const inventory = new Map<number, number>([[66, 1]]); // unstrung bow must be preserved
     const bank = new Map<number, number>([[855, bows], [561, nature], [554, fire ?? 0]]);
-    let opened = false, tick = 0, xp = 0, castCount = 0, bankVisits = 0;
+    let opened = false, tick = 0, xp = 0, castCount = 0, bankVisits = 0, nextActionTick = 0;
     const items = (stock: Map<number, number>, pack = false) =>
         [...stock].flatMap(([id, count]) => count <= 0 ? [] :
             pack && id === 855 ? Array.from({ length: count }, () => ({ id, count: 1 })) : [{ id, count }])
@@ -23,6 +23,8 @@ function fixture(bows: number, nature: number, fire?: number) {
         waitForTicks: async (n: number) => { tick += n; },
         sendSpellOnItem: async (slot: number, spell: number) => {
             expect(opened).toBe(false);
+            expect(tick).toBeGreaterThanOrEqual(nextActionTick);
+            nextActionTick = tick + 7;
             expect(spell).toBe(1178);
             expect(items(inventory, true)[slot].id).toBe(855);
             expect(inventory.get(561)).toBeGreaterThan(0);
@@ -40,7 +42,7 @@ function fixture(bows: number, nature: number, fire?: number) {
     };
     const bot = {
         dismissBlockingUI: async () => {},
-        openBank: async () => { opened = true; bankVisits++; return { success: true }; },
+        openBank: async () => { expect(tick).toBeGreaterThanOrEqual(nextActionTick); opened = true; bankVisits++; return { success: true }; },
         closeBank: async () => { opened = false; return { success: true }; },
         withdrawItem: async (item: { id: number }, amount: number, options: { asNote: boolean }) => {
             expect(opened).toBe(true);

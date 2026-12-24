@@ -76,7 +76,14 @@ export async function alchYewLongbows({ sdk, bot }: ScriptContext, audit: Audit 
             await bot.dismissBlockingUI();
             if (!sdk.isBankOpen()) {
                 if (sdk.getState()?.modalOpen) await bot.closeInterface();
-                const result = await bot.openBank();
+                const rejected = sdk.getState()?.opFeedback?.opRejectedCount ?? 0;
+                let result = await bot.openBank();
+                if (!sdk.isBankOpen() && (sdk.getState()?.opFeedback?.opRejectedCount ?? 0) > rejected) {
+                    audit('decision', 'alch-bank-retry', { ...evidence(), message: result.message });
+                    await sdk.waitForTicks(1);
+                    await bot.dismissBlockingUI();
+                    result = await bot.openBank();
+                }
                 if (!sdk.isBankOpen()) throw new Error('Start within reach of a bank: ' + result.message);
             }
             const totalBows = held(BOW) + banked(BOW);
@@ -137,6 +144,10 @@ export async function alchYewLongbows({ sdk, bot }: ScriptContext, audit: Audit 
             after.coins > before.coins && (after.magicXp ?? 0) > (before.magicXp ?? 0)) {
             casts++;
             audit('milestone', 'alch-cast-confirmed', { ...after, casts });
+            // The RuneScript applies p_delay(3) after the effect. The dispatch
+            // frame is not the effect frame: wait from observation before
+            // dispatching another spell or opening the bank.
+            await sdk.waitForTicks(3);
         } else if (after.bows === before.bows && after.nature === before.nature) {
             // A dispatch acknowledgement is not proof of the game effect. Reobserve and retry.
             audit('decision', 'alch-cast-retry', { before, after, dispatch: dispatched.message });

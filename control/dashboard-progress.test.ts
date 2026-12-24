@@ -76,3 +76,14 @@ test('open ended rates ignore withdrawals, reconnects and reset on a new run', (
     expect(runProgress({},state(0))(state(1),3000).xp).toBe(1);
     expect(runProgress({bankStockIds:[385]},state(20))(state(20),3000).produced).toBe(0);
 });
+
+test('alchemy depletion shows each observed input, without inventing an unknown carried count', () => {
+    const finish = {type:'alch-supplies-exhausted'};
+    const data = model(finish);
+    const bank = {items:[{id:855,count:35},{id:561,count:5}]};
+    expect(needsBank({finish},{})).toBe(true);
+    expect(lines({...data,observed:{carried:{855:25,561:60}}},bank).map(row=>row.label))
+        .toEqual(['60 yew longbows left','65 nature runes left']);
+    expect(lines(data,bank).map(row=>row.label)).toEqual(['35 yew longbows banked','5 nature runes banked']);
+    expect(lines(data).map(row=>row.label)).toEqual(['Yew longbows · No reading','Nature runes · No reading']);
+});
