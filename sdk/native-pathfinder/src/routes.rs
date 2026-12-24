@@ -3,6 +3,7 @@ use super::{
     *,
 };
 use std::time::{SystemTime, UNIX_EPOCH};
+use crate::planner::route_coins;
 fn millis() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -37,9 +38,44 @@ fn handle(planner: &mut Planner, job: &Job) -> Option<Reply> {
     let wait = start.saturating_sub(q["queuedAt"].as_u64()?);
     let mut result = if start >= q["queueDeadline"].as_u64()? {
         json!({"id":id,"plan":null,"reason":"route_search_unavailable","error":"The shared toolkit planner queue timed out."})
+    } else if q["opts"].get("npcSize").is_some() {
+        let mut result = json!({"id":id,"plan":null});
+        if let Some(stand) = planner.npc_stand(&q) {
+            result["npcStand"] = stand;
+        }
+        result
     } else {
         match planner.solve(&q, &job.reply) {
-            Ok(plan) => json!({"id":id,"plan":plan}),
+            Ok(plan) => {
+                let mut result = json!({"id":id,"plan":plan});
+                let caps = &q["opts"]["transports"];
+                let balance = caps["coins"].as_i64().unwrap_or(0).max(0);
+                let remaining = q["opts"]["maxMs"].as_u64().filter(|&n| n > 0)
+                    .map(|budget| budget.saturating_sub(millis().saturating_sub(start)));
+                if result["plan"].is_null() && caps.is_object() && balance < 100_000
+                    && remaining.is_none_or(|n| n > 0) && !job.reply.is_closed() {
+                    let mut alternative = q.clone();
+                    alternative["opts"]["cache"] = json!(false);
+                    alternative["opts"]["transports"]["coins"] = json!(100_000);
+                    if let Some(ms) = remaining {
+                        alternative["opts"]["maxMs"] = json!(ms);
+                    }
+                    match planner.solve(&alternative, &job.reply) {
+                        Ok(plan) if !plan.is_null() => {
+                            let needed = route_coins(&plan, &[]);
+                            if needed > balance {
+                                result["reason"] = json!("insufficient_transport_funds");
+                                result["error"] = json!(format!("No affordable route found: a route requires {needed} gp, but the backpack has {balance} gp."));
+                            }
+                        }
+                        Err(Failure::Compatibility) => {
+                            return Some(json_response(StatusCode::UNPROCESSABLE_ENTITY, json!({"fallback":true})));
+                        }
+                        _ => {}
+                    }
+                }
+                result
+            },
             Err(Failure::Deadline) => {
                 json!({"id":id,"plan":null,"reason":"search_budget_exhausted","error":"Toolkit route search reached its time limit."})
             }

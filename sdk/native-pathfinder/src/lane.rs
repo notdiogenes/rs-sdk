@@ -1,7 +1,7 @@
 #![allow(non_snake_case)]
 use rsmod::rsmod::{
     collision::collision::CollisionFlagMap, reach_strategy::ReachStrategy, CollisionStrategies,
-    CollisionType, Normal, PathFinder,
+    has_line_of_sight, collision_flag::CollisionFlag, CollisionType, Normal, PathFinder,
 };
 use std::cell::RefCell;
 thread_local! {
@@ -37,6 +37,9 @@ pub unsafe fn reached(
     f: u8,
 ) -> bool {
     access(|m| ReachStrategy::reached(m, l, x, z, tx, tz, w, h, sz, a, s, f))
+}
+pub unsafe fn npcSight(l: i32, x: i32, z: i32, tx: i32, tz: i32, size: u8) -> bool {
+    access(|m| has_line_of_sight(m, l, x, z, tx, tz, 1, 1, size, size, CollisionFlag::PLAYER as u32))
 }
 pub unsafe fn findLongPath(
     l: i32,

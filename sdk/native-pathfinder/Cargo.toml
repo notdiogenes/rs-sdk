@@ -22,3 +22,8 @@ libc = "0.2"
 
 [dev-dependencies]
 hyper = { version = "1", features = ["client"] }
+
+
+# The HTTP suite verifies real route search budgets, not unoptimized debug speed.
+[profile.test]
+opt-level = 3

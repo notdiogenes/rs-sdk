@@ -5,7 +5,7 @@ import { writeFileSync } from 'node:fs';
 warmToolkitPlanner();
 const cases = Object.entries(requests).map(([name, request]) => {
     const reply = solveToolkitRoute(request);
-    if (reply.error) throw new Error(name + ': ' + reply.error);
-    return { name, request, plan: reply.plan };
+    if (reply.error && reply.reason !== 'insufficient_transport_funds') throw new Error(name + ': ' + reply.error);
+    return { name, request, plan: reply.plan, npcStand: reply.npcStand, reason: reply.reason, error: reply.error };
 });
 writeFileSync('sdk/native-pathfinder/expected.json', JSON.stringify(cases) + '\n');

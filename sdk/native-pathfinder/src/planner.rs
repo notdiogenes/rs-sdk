@@ -25,6 +25,48 @@ fn arr(v: &V) -> &[V] {
 fn has(v: &V, x: &V) -> bool {
     arr(v).contains(x)
 }
+fn coins(v: &V) -> i64 {
+    v.as_i64().unwrap_or(0).max(0)
+}
+fn probe(p: &V, probes: &[V]) -> bool {
+    p["action"]["probeAdmission"] == true && probes.contains(&p["id"])
+}
+fn charge(p: &V, balance: i64, probes: &[V]) -> i64 {
+    if probe(p, probes) {
+        0
+    } else if p["req"]["coinFare"] == "shilo-cart" {
+        (balance / 20).clamp(10, 200)
+    } else {
+        coins(&p["req"]["coins"])
+    }
+}
+fn coins_before(p: &V, downstream: i64, probes: &[V]) -> i64 {
+    if probe(p, probes) {
+        return downstream;
+    }
+    if p["req"]["coinFare"] != "shilo-cart" {
+        return downstream.saturating_add(coins(&p["req"]["coins"]));
+    }
+    let (mut lo, mut hi) = (downstream, downstream.saturating_add(200));
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2;
+        if mid - charge(p, mid, probes) >= downstream {
+            hi = mid;
+        } else {
+            lo = mid + 1;
+        }
+    }
+    lo
+}
+pub fn route_coins(plan: &V, probes: &[V]) -> i64 {
+    arr(plan).iter().rev().fold(0, |needed, leg| {
+        if let Some(p) = leg.get("portal") {
+            coins_before(p, needed, probes)
+        } else {
+            needed
+        }
+    })
+}
 fn dist(a: C, b: C) -> i32 {
     (a.1 - b.1).abs().max((a.2 - b.2).abs())
 }
@@ -54,18 +96,25 @@ struct Data {
     teles: Vec<V>,
     mask: Vec<(i32, i32, i32, u32, u32)>,
     fill: Vec<(i32, i32)>,
+    #[serde(default)]
+    sight: Vec<(i32, i32, i32, u32)>,
     objects: V,
     staff: V,
 }
 impl Data {
     // Each planner has an independent copy-on-write snapshot. Install the toolkit
     // collision differences once, without ever modifying the walking worker.
-    fn install(&self) {
+    fn install(&mut self) {
         unsafe {
             for &(x, z) in &self.fill {
                 rsmod::deallocateIfPresent(x, z, 0);
             }
             for &(l, x, z, _, f) in &self.mask {
+                rsmod::__set(x, z, l, f);
+            }
+            // These are the final v3 flags, not raw closed-door flags.
+            // Release the one-time overlay immediately after applying it.
+            for (l, x, z, f) in std::mem::take(&mut self.sight) {
                 rsmod::__set(x, z, l, f);
             }
         }
@@ -85,7 +134,7 @@ pub struct Planner {
 }
 impl Planner {
     pub fn new() -> Result<Self, crate::AppError> {
-        let data: Data =
+        let mut data: Data =
             serde_json::from_reader(GzDecoder::new(&include_bytes!("../data/graph.gz")[..]))?;
         let comp = inflate(include_bytes!("../data/components.gz"))?;
         let keys = inflate(include_bytes!("../data/zones.gz"))?;
@@ -129,8 +178,58 @@ impl Planner {
         }
         v
     }
-    pub fn solve(&mut self, q: &V, client: &oneshot::Sender<Reply>) -> Result<V, Failure> {
+    // Match solveToolkitRoute's NPC branch before checking graph/travel options.
+    // The original walking worker must never be used for this v3 collision view.
+    pub fn npc_stand(&self, q: &V) -> Option<V> {
         let (a, b, o) = (at(&q["from"]), at(&q["to"]), &q["opts"]);
+        let size = o["npcSize"].as_u64().filter(|size| (1..=64).contains(size))? as u8;
+        if a.0 != b.0 {
+            return None;
+        }
+        let coord = |C(l, x, z)| json!({"level":l,"x":x,"z":z});
+        if let Some(range) = o.get("npcRange") {
+            let range = range.as_i64().filter(|r| (1..=10).contains(r))? as i32;
+            let distance = (b.1 - a.1).max(b.2 - a.2)
+                .max(a.1 - b.1 - i32::from(size) + 1)
+                .max(a.2 - b.2 - i32::from(size) + 1);
+            if distance > 0 && distance <= range
+                && unsafe { rsmod::npcSight(a.0, a.1, a.2, b.1, b.2, size) } {
+                return Some(coord(a));
+            }
+            if range > 2 {
+                return None;
+            }
+        }
+        let reached = |c: C| unsafe {
+            rsmod::reached(c.0, c.1, c.2, b.1, b.2, size, size, 1, 0, -2, 0)
+        };
+        if reached(a) {
+            return Some(coord(a));
+        }
+        let path = unsafe {
+            rsmod::findLongPath(a.0, a.1, a.2, b.1, b.2, 1, size, size, 0, -2,
+                true, 0, 500, CollisionType::NORMAL)
+        };
+        let packed = *path.last()?;
+        let stand = C((packed >> 28) as i32, ((packed >> 14) & 16383) as i32, (packed & 16383) as i32);
+        reached(stand).then(|| coord(stand))
+    }
+    pub fn solve(&mut self, q: &V, client: &oneshot::Sender<Reply>) -> Result<V, Failure> {
+        let (a, b) = (at(&q["from"]), at(&q["to"]));
+        let mut opts = q["opts"].clone();
+        // Only a nearby admission is eligible for the no-cash probe, never
+        // a future entrance reached after a different transport or teleport.
+        if opts["transports"].is_object() {
+            let balance = coins(&opts["transports"]["coins"]);
+            let probes: Vec<_> = self.data.edges.iter().filter(|e| {
+                e.transport && e.p["action"]["kind"] == "npc" &&
+                    e.p["action"]["probeAdmission"] == true &&
+                    coins(&e.p["req"]["coins"]) > balance &&
+                    at(&e.p).0 == a.0 && dist(at(&e.p), a) <= 8
+            }).map(|e| e.p["id"].clone()).collect();
+            opts["transports"]["admissionProbes"] = json!(probes);
+        }
+        let o = &opts;
         if o["graph"] != "v3" || o["maxPortals"].as_u64().is_some_and(|n| n > 64) {
             return Err(Failure::Compatibility);
         }
@@ -175,6 +274,8 @@ impl Planner {
             adj,
             max: o["maxPortals"].as_i64().unwrap_or(3) as i32,
             range: o["maxWalk"].as_i64().unwrap_or(700) as i32,
+            coins: o["transports"].is_object().then(|| coins(&o["transports"]["coins"])),
+            probes: arr(&o["transports"]["admissionProbes"]),
         };
         let answer = json!(ctx.choose(a, b, o));
         if grid.get() {
@@ -208,7 +309,7 @@ impl Planner {
                 return false;
             }
         }
-        if n(&r["coins"]) > n(&c["coins"])
+        if (coins(&r["coins"]) > coins(&c["coins"]) && !probe(p, arr(&c["admissionProbes"])))
             || (r["axe"] == true && c["hasAxe"] != true)
             || (r["wilderness"] == true && c["wilderness"] != true)
             || (r["members"] == true && c["members"] == false)
@@ -307,6 +408,8 @@ struct Search<'a> {
     adj: Map<u16, Vec<u16>>,
     max: i32,
     range: i32,
+    coins: Option<i64>,
+    probes: &'a [V],
 }
 type Plan = Vec<V>;
 fn point(c: C) -> V {
@@ -329,7 +432,25 @@ fn cost(plan: &Plan) -> i32 {
         })
         .sum()
 }
-impl Search<'_> {
+impl<'a> Search<'a> {
+    fn with_funds(&self, balance: Option<i64>, probes: &'a [V]) -> Self {
+        let edges: Vec<_> = self.edges.iter().copied().filter(|e| {
+            !e.transport || balance.is_none_or(|n| {
+                coins(&e.p["req"]["coins"]) <= n || probe(&e.p, probes)
+            })
+        }).collect();
+        let mut adj: Map<u16, Vec<u16>> = Map::new();
+        for e in &edges {
+            for &s in &e.input {
+                adj.entry(s).or_default().extend(e.output.iter().copied());
+            }
+        }
+        Self {
+            start: self.start, budget: self.budget, client: self.client, grid: self.grid,
+            p: self.p, edges, adj, max: self.max, range: self.range,
+            coins: balance, probes,
+        }
+    }
     fn cancelled(&self) -> bool {
         self.client.is_closed() || self.budget.is_some_and(|d| self.start.elapsed() > d)
     }
@@ -426,7 +547,7 @@ impl Search<'_> {
         }
         let d = self.hops(a, self.max);
         let start = minimum(&d, &self.p.near(b))?.max(1);
-        (start..=self.max).find_map(|k| self.plan(a, b, k, None, &d, &mut vec![]))
+        (start..=self.max).find_map(|k| self.plan(a, b, k, None, &d, &mut vec![], 0))
     }
     fn plan(
         &self,
@@ -436,8 +557,9 @@ impl Search<'_> {
         op: Option<&Edge>,
         d: &Map<u16, i32>,
         used: &mut Vec<(i32, i32, i32, i32)>,
+        downstream: i64,
     ) -> Option<Plan> {
-        if self.cancelled() {
+        if self.cancelled() || self.coins.is_some_and(|c| downstream > c) {
             return None;
         }
         let last = |s: C| {
@@ -481,6 +603,10 @@ impl Search<'_> {
             if self.cancelled() {
                 return None;
             }
+            let required = coins_before(&e.p, downstream, self.probes);
+            if self.coins.is_some_and(|c| required > c) {
+                continue;
+            }
             let Some(w) = last(end) else { continue };
             if a.0 == loc.0 && dist(a, loc) <= self.range {
                 if let Some(mut f) = self.approach(a, loc, Some(e)) {
@@ -490,7 +616,7 @@ impl Search<'_> {
             }
             if a.0 != loc.0 || k > 1 {
                 used.push(key);
-                let result = self.plan(a, loc, k - 1, Some(e), d, used);
+                let result = self.plan(a, loc, k - 1, Some(e), d, used, required);
                 used.pop();
                 if let Some(mut f) = result {
                     f.last_mut().unwrap()["portal"] = e.p.clone();
@@ -530,7 +656,7 @@ impl Search<'_> {
             if self.cancelled() || tc + lower(c, b) >= bound {
                 break;
             }
-            if let Some(mut rest) = self.walk(c, b) {
+            if let Some(mut rest) = self.with_funds(self.coins, &[]).walk(c, b) {
                 let v = tc + cost(&rest);
                 if v < bound {
                     bound = v;
@@ -580,13 +706,22 @@ impl Search<'_> {
                         Some(e),
                         &self.hops(a, k),
                         &mut vec![(x.1, x.2, z.1, z.2)],
+                        coins_before(&e.p, 0, self.probes),
                     )
                 })
             }) else {
                 continue;
             };
-            if let Some(rest) = self.walk(z, b) {
-                pre.last_mut().unwrap()["portal"] = e.p.clone();
+            pre.last_mut().unwrap()["portal"] = e.p.clone();
+            let remaining = self.coins.map(|balance| {
+                pre.iter().fold(balance, |left, leg| {
+                    leg.get("portal").map_or(left, |p| left - charge(p, left, self.probes))
+                })
+            });
+            if remaining.is_some_and(|left| left < 0) {
+                continue;
+            }
+            if let Some(rest) = self.with_funds(remaining, &[]).walk(z, b) {
                 let v = cost(&pre) + tc - 5 + cost(&rest);
                 if v < bound {
                     bound = v;

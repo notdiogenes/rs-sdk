@@ -140,3 +140,34 @@ test('one process serves v3 travel and walking, preserving its last valid transp
     expect((await endpoint.install('[]'))?.ok).toBe(true);
     expect((await post('validate-transport', { id, version })).current).toBe(false);
 });
+
+test('native planner returns the same NPC interaction and line-of-sight results without a Bun fallback', async () => {
+    const { solveToolkitRoute } = await import('../navgrid/planner-engine');
+    const here = { level: 0, x: 2743, z: 3157 };
+    const wall = { level: 0, x: 3208, z: 3208 };
+    const hut = { level: 0, x: 2822, z: 3555 };
+    const cases = [
+        { from: here, to: { ...here, x: here.x + 2 }, opts: { npcSize: 1, npcRange: 10 }, expected: here },
+        { from: here, to: here, opts: { npcSize: 1, npcRange: 10 }, expected: undefined },
+        { from: here, to: { ...here, x: here.x + 11 }, opts: { npcSize: 1, npcRange: 10 }, expected: undefined },
+        { from: wall, to: { ...wall, z: wall.z + 1 }, opts: { npcSize: 1, npcRange: 10 }, expected: undefined },
+        { from: hut, to: { level: 0, x: 2820, z: 3557 }, opts: { npcSize: 1 },
+            expected: { level: 0, x: 2820, z: 3556 } },
+        { from: here, to: { ...here, level: 1 }, opts: { npcSize: 1 }, expected: undefined },
+    ];
+    for (const graph of ['v3', 'base'] as const) {
+        for (const [index, { from, to, opts, expected }] of cases.entries()) {
+            const id = index + 100;
+            const now = Date.now();
+            const query = { id, from, to, opts: { ...opts, graph }, queuedAt: now, queueDeadline: now + 30_000 };
+            const reference = solveToolkitRoute(query);
+            expect(reference.npcStand).toEqual(expected);
+            const result = await raw(native, '/route', 'POST', JSON.stringify(query));
+            expect(result.status).toBe(200);
+            expect(result.json.id).toBe(id);
+            expect(result.json.plan).toBeNull();
+            expect(result.json.npcStand).toEqual(reference.npcStand);
+            expect(result.json.shared.pid).toBe(children[1]!.pid);
+        }
+    }
+});

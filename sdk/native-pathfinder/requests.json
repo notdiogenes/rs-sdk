@@ -426,5 +426,430 @@
       "z": 3209,
       "level": 0
     }
+  },
+  "brimhaven-funded": {
+    "type": "plan",
+    "to": {
+      "x": 2713,
+      "z": 9564,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 30000,
+      "transports": {
+        "coins": 905
+      },
+      "travel": false
+    },
+    "id": 19,
+    "from": {
+      "x": 2683,
+      "z": 3272,
+      "level": 0
+    }
+  },
+  "brimhaven-underfunded": {
+    "type": "plan",
+    "to": {
+      "x": 2713,
+      "z": 9564,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 30000,
+      "transports": {
+        "coins": 875
+      },
+      "travel": false
+    },
+    "id": 20,
+    "from": {
+      "x": 2683,
+      "z": 3272,
+      "level": 0
+    }
+  },
+  "brimhaven-prepaid-probe": {
+    "type": "plan",
+    "to": {
+      "x": 2713,
+      "z": 9564,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "maxPortals": 6,
+      "maxMs": 30000,
+      "transports": {
+        "coins": 0
+      },
+      "travel": false
+    },
+    "id": 21,
+    "from": {
+      "x": 2745,
+      "z": 3152,
+      "level": 0
+    }
+  },
+  "npc-open-shot-base": {
+    "id": 22,
+    "from": {
+      "x": 2743,
+      "z": 3157,
+      "level": 0
+    },
+    "to": {
+      "x": 2745,
+      "z": 3157,
+      "level": 0
+    },
+    "opts": {
+      "graph": "base",
+      "npcSize": 1,
+      "npcRange": 10
+    }
+  },
+  "npc-overlap-base": {
+    "id": 23,
+    "from": {
+      "x": 2743,
+      "z": 3157,
+      "level": 0
+    },
+    "to": {
+      "x": 2743,
+      "z": 3157,
+      "level": 0
+    },
+    "opts": {
+      "graph": "base",
+      "npcSize": 1,
+      "npcRange": 10
+    }
+  },
+  "npc-out-of-range-base": {
+    "id": 24,
+    "from": {
+      "x": 2743,
+      "z": 3157,
+      "level": 0
+    },
+    "to": {
+      "x": 2754,
+      "z": 3157,
+      "level": 0
+    },
+    "opts": {
+      "graph": "base",
+      "npcSize": 1,
+      "npcRange": 10
+    }
+  },
+  "npc-wall-blocked-base": {
+    "id": 25,
+    "from": {
+      "x": 3208,
+      "z": 3208,
+      "level": 0
+    },
+    "to": {
+      "x": 3208,
+      "z": 3209,
+      "level": 0
+    },
+    "opts": {
+      "graph": "base",
+      "npcSize": 1,
+      "npcRange": 10
+    }
+  },
+  "npc-tenzing-approach-base": {
+    "id": 26,
+    "from": {
+      "x": 2822,
+      "z": 3555,
+      "level": 0
+    },
+    "to": {
+      "x": 2820,
+      "z": 3557,
+      "level": 0
+    },
+    "opts": {
+      "graph": "base",
+      "npcSize": 1
+    }
+  },
+  "npc-floor-mismatch-base": {
+    "id": 27,
+    "from": {
+      "x": 2743,
+      "z": 3157,
+      "level": 0
+    },
+    "to": {
+      "x": 2743,
+      "z": 3157,
+      "level": 1
+    },
+    "opts": {
+      "graph": "base",
+      "npcSize": 1
+    }
+  },
+  "npc-two-tile-footprint-base": {
+    "id": 28,
+    "from": {
+      "x": 3106,
+      "z": 9827,
+      "level": 0
+    },
+    "to": {
+      "x": 3117,
+      "z": 9833,
+      "level": 0
+    },
+    "opts": {
+      "graph": "base",
+      "npcSize": 2,
+      "npcRange": 10
+    }
+  },
+  "npc-near-large-target-base": {
+    "id": 29,
+    "from": {
+      "x": 3106,
+      "z": 9827,
+      "level": 0
+    },
+    "to": {
+      "x": 3106,
+      "z": 9827,
+      "level": 0
+    },
+    "opts": {
+      "graph": "base",
+      "npcSize": 2,
+      "npcRange": 10
+    }
+  },
+  "npc-invalid-size-base": {
+    "id": 30,
+    "from": {
+      "x": 2743,
+      "z": 3157,
+      "level": 0
+    },
+    "to": {
+      "x": 2745,
+      "z": 3157,
+      "level": 0
+    },
+    "opts": {
+      "graph": "base",
+      "npcSize": 0,
+      "npcRange": 10
+    }
+  },
+  "npc-invalid-range-base": {
+    "id": 31,
+    "from": {
+      "x": 2743,
+      "z": 3157,
+      "level": 0
+    },
+    "to": {
+      "x": 2745,
+      "z": 3157,
+      "level": 0
+    },
+    "opts": {
+      "graph": "base",
+      "npcSize": 1,
+      "npcRange": 11
+    }
+  },
+  "npc-open-shot-v3": {
+    "id": 32,
+    "from": {
+      "x": 2743,
+      "z": 3157,
+      "level": 0
+    },
+    "to": {
+      "x": 2745,
+      "z": 3157,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "npcSize": 1,
+      "npcRange": 10
+    }
+  },
+  "npc-overlap-v3": {
+    "id": 33,
+    "from": {
+      "x": 2743,
+      "z": 3157,
+      "level": 0
+    },
+    "to": {
+      "x": 2743,
+      "z": 3157,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "npcSize": 1,
+      "npcRange": 10
+    }
+  },
+  "npc-out-of-range-v3": {
+    "id": 34,
+    "from": {
+      "x": 2743,
+      "z": 3157,
+      "level": 0
+    },
+    "to": {
+      "x": 2754,
+      "z": 3157,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "npcSize": 1,
+      "npcRange": 10
+    }
+  },
+  "npc-wall-blocked-v3": {
+    "id": 35,
+    "from": {
+      "x": 3208,
+      "z": 3208,
+      "level": 0
+    },
+    "to": {
+      "x": 3208,
+      "z": 3209,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "npcSize": 1,
+      "npcRange": 10
+    }
+  },
+  "npc-tenzing-approach-v3": {
+    "id": 36,
+    "from": {
+      "x": 2822,
+      "z": 3555,
+      "level": 0
+    },
+    "to": {
+      "x": 2820,
+      "z": 3557,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "npcSize": 1
+    }
+  },
+  "npc-floor-mismatch-v3": {
+    "id": 37,
+    "from": {
+      "x": 2743,
+      "z": 3157,
+      "level": 0
+    },
+    "to": {
+      "x": 2743,
+      "z": 3157,
+      "level": 1
+    },
+    "opts": {
+      "graph": "v3",
+      "npcSize": 1
+    }
+  },
+  "npc-two-tile-footprint-v3": {
+    "id": 38,
+    "from": {
+      "x": 3106,
+      "z": 9827,
+      "level": 0
+    },
+    "to": {
+      "x": 3117,
+      "z": 9833,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "npcSize": 2,
+      "npcRange": 10
+    }
+  },
+  "npc-near-large-target-v3": {
+    "id": 39,
+    "from": {
+      "x": 3106,
+      "z": 9827,
+      "level": 0
+    },
+    "to": {
+      "x": 3106,
+      "z": 9827,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "npcSize": 2,
+      "npcRange": 10
+    }
+  },
+  "npc-invalid-size-v3": {
+    "id": 40,
+    "from": {
+      "x": 2743,
+      "z": 3157,
+      "level": 0
+    },
+    "to": {
+      "x": 2745,
+      "z": 3157,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "npcSize": 0,
+      "npcRange": 10
+    }
+  },
+  "npc-invalid-range-v3": {
+    "id": 41,
+    "from": {
+      "x": 2743,
+      "z": 3157,
+      "level": 0
+    },
+    "to": {
+      "x": 2745,
+      "z": 3157,
+      "level": 0
+    },
+    "opts": {
+      "graph": "v3",
+      "npcSize": 1,
+      "npcRange": 11
+    }
   }
 }

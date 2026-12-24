@@ -35,10 +35,13 @@ if (Bun.argv[2]==="base"){
 warmToolkitPlanner();
 withV3Cuts(()=>{
  const base=new Uint32Array(readFileSync(dir+"base").buffer);
- const mask=[], fill=[]; const comp=new Uint16Array(Z.length/3*64);
+ const mask=[], fill=[], sight=[]; const comp=new Uint16Array(Z.length/3*64);
  scan((i,x,z,l)=>{
   const f=flags(x,z,l);
   if(f!==base[i]) mask.push([l,x,z,base[i],f]);
+  // The native walking snapshot predates projectile clipping. Retain the
+  // final v3 flags for projectile-blocking tiles even if base and v3 agree.
+  if(f!==0xffffffff && (f & 0x3fe00)) sight.push([l,x,z,f]);
   const v=componentAt(l,x,z);
   if(v>65535)throw Error("component overflow");
   comp[i]=v;
@@ -53,6 +56,6 @@ withV3Cuts(()=>{
  const teles=TELEPORTS.map(t=>({t,leg:teleportLeg(t)}));
  writeFileSync(dir+"components.gz", Bun.gzipSync(new Uint8Array(comp.buffer)));
  writeFileSync(dir+"zones.gz",Bun.gzipSync(new Uint8Array(Z.buffer)));
- writeFileSync(dir+"graph.gz",Bun.gzipSync(new TextEncoder().encode(JSON.stringify({edges,teles,mask,fill,objects,staff:Object.fromEntries(STAFF_RUNES)}))));
+ writeFileSync(dir+"graph.gz",Bun.gzipSync(new TextEncoder().encode(JSON.stringify({edges,teles,mask,fill,sight,objects,staff:Object.fromEntries(STAFF_RUNES)}))));
  console.log(reachStats(), {edges:edges.length,mask:mask.length,fill:fill.length,teles:teles.length});
 });

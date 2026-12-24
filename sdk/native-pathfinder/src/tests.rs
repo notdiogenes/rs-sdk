@@ -123,9 +123,14 @@ async fn http_and_door_state() {
         assert_eq!(status, StatusCode::OK, "{}", case["name"]);
         assert_eq!(answer["id"], q["id"]);
         assert_eq!(answer["plan"], case["plan"], "{}", case["name"]);
+        assert_eq!(answer["reason"], case["reason"], "{}", case["name"]);
+        assert_eq!(answer["error"], case["error"], "{}", case["name"]);
+        assert_eq!(answer["npcStand"], case["npcStand"], "{}", case["name"]);
         assert_eq!(answer["shared"]["pid"], std::process::id());
         assert_eq!(answer["hotTransportCatalog"], true);
-        sample = q;
+        if q["opts"].get("npcSize").is_none() {
+            sample = q;
+        }
     }
     let mut legacy = sample.clone();
     legacy["opts"]["graph"] = json!("base");
