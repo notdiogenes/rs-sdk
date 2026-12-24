@@ -180,7 +180,8 @@ async function withdrawIkovSupply(ctx: QuestContext, ids: readonly number[], des
 
 export const ikovKnifeOptions = (ctx: QuestContext): ThrowingKnifeOptions => ({
     keep: new RegExp(keepPreparation.source.replace('limpwurt root|', ''), 'i'),
-    bankIfNeeded: item => foodItem(item) && food(ctx) > 4,
+    bankIfNeeded: item => (foodItem(item) && food(ctx) > 4) ||
+        ((item.id === 1777 || ikovItems.bows.some(bow => bow.id === item.id)) && count(ctx, item.id) > item.count),
     phase: label => phase('throwing-knives', label),
 });
 
