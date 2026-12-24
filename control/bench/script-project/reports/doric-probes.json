@@ -1,0 +1,242 @@
+{
+  "forced": [
+    {
+      "cohort": "end-to-end",
+      "campaignSeed": 100,
+      "candidate": "e9a22672bd76c84d783cd2e6668289c6698d0e30",
+      "engine": "e9a22672bd76c84d783cd2e6668289c6698d0e30",
+      "mode": "lockstep",
+      "tickMs": null,
+      "faults": [
+        "drop"
+      ],
+      "dropAt": 14,
+      "verified": 0,
+      "expectedBlocks": 0,
+      "failures": 1,
+      "gate": "fail",
+      "freshGatePasses": 0,
+      "incomplete": 0,
+      "unchanged": true,
+      "interrupted": false,
+      "configSha256": "3bda5896693feee91030caf461434ea023df0062cff82070cdb1b15717aab5e1",
+      "initialSaveSha256": "2578b3154c35d6958f8f498683a974539780c8bbc9c833f69bef6fd7291dcf22",
+      "caseSeed": 129343565763732,
+      "controllerExit": 1,
+      "initialJournal": "not-started",
+      "entryTick": 4,
+      "actionsBefore": [
+        [
+          "walkTo",
+          5
+        ],
+        [
+          "walkTo",
+          7
+        ],
+        [
+          "talkToNpc",
+          7
+        ],
+        [
+          "clickDialogOption",
+          11
+        ],
+        [
+          "clickDialogOption",
+          13
+        ],
+        [
+          "clickDialogOption",
+          15
+        ]
+      ],
+      "simulation": {
+        "confirmed": true,
+        "lateTicks": [],
+        "events": [
+          {
+            "kind": "engine",
+            "tick": 0,
+            "seed": 129343565763732,
+            "faults": [
+              "drop"
+            ]
+          },
+          {
+            "kind": "anchor",
+            "tick": 2
+          },
+          {
+            "kind": "barrier",
+            "tick": 2,
+            "acks": 1,
+            "clients": 1
+          },
+          {
+            "kind": "drop",
+            "tick": 16,
+            "closed": 1
+          }
+        ]
+      },
+      "firstError": "waitForTicks(2) safety timeout - no state updates received"
+    },
+    {
+      "cohort": "end-to-end",
+      "campaignSeed": 100,
+      "candidate": "e9a22672bd76c84d783cd2e6668289c6698d0e30",
+      "engine": "e9a22672bd76c84d783cd2e6668289c6698d0e30",
+      "mode": "lockstep",
+      "tickMs": null,
+      "faults": [
+        "restart"
+      ],
+      "dropAt": 14,
+      "verified": 0,
+      "expectedBlocks": 0,
+      "failures": 1,
+      "gate": "fail",
+      "freshGatePasses": 0,
+      "incomplete": 0,
+      "unchanged": true,
+      "interrupted": false,
+      "configSha256": "3bda5896693feee91030caf461434ea023df0062cff82070cdb1b15717aab5e1",
+      "initialSaveSha256": "519615dd08b373a43e34b59e768c1b19e421cacf8387325adf594c18c913217e",
+      "caseSeed": 129343565763732,
+      "controllerExit": 1,
+      "initialJournal": "not-started",
+      "entryTick": 4,
+      "actionsBefore": [
+        [
+          "walkTo",
+          5
+        ],
+        [
+          "walkTo",
+          7
+        ],
+        [
+          "talkToNpc",
+          7
+        ],
+        [
+          "clickDialogOption",
+          11
+        ],
+        [
+          "clickDialogOption",
+          13
+        ],
+        [
+          "clickDialogOption",
+          15
+        ]
+      ],
+      "simulation": {
+        "confirmed": true,
+        "lateTicks": [],
+        "events": [
+          {
+            "kind": "engine",
+            "tick": 0,
+            "seed": 129343565763732,
+            "faults": [
+              "restart"
+            ]
+          },
+          {
+            "kind": "anchor",
+            "tick": 2
+          },
+          {
+            "kind": "barrier",
+            "tick": 2,
+            "acks": 1,
+            "clients": 1
+          },
+          {
+            "kind": "restart",
+            "tick": 16,
+            "closed": 1
+          }
+        ]
+      },
+      "firstError": "waitForTicks(2) safety timeout - no state updates received"
+    }
+  ],
+  "scopedCase": {
+    "cohort": "load",
+    "campaignSeed": 101,
+    "candidate": "e9a22672bd76c84d783cd2e6668289c6698d0e30",
+    "engine": "e9a22672bd76c84d783cd2e6668289c6698d0e30",
+    "mode": "lockstep",
+    "tickMs": null,
+    "faults": [],
+    "dropAt": null,
+    "verified": 1,
+    "expectedBlocks": 0,
+    "failures": 0,
+    "gate": "simulation",
+    "freshGatePasses": 0,
+    "incomplete": 0,
+    "unchanged": true,
+    "interrupted": false
+  },
+  "smokes": [
+    {
+      "cohort": "end-to-end",
+      "campaignSeed": 218863005530687,
+      "candidate": "edf51487356f6de31caa12f5c82817c3ef5f95cf",
+      "engine": "edf51487356f6de31caa12f5c82817c3ef5f95cf",
+      "mode": "realtime",
+      "tickMs": 400,
+      "faults": [],
+      "dropAt": null,
+      "verified": 1,
+      "expectedBlocks": 0,
+      "failures": 0,
+      "gate": "pass",
+      "freshGatePasses": 1,
+      "incomplete": 0,
+      "unchanged": true,
+      "interrupted": false
+    },
+    {
+      "cohort": "end-to-end",
+      "campaignSeed": 56919367760817,
+      "candidate": "edf51487356f6de31caa12f5c82817c3ef5f95cf",
+      "engine": "edf51487356f6de31caa12f5c82817c3ef5f95cf",
+      "mode": "lockstep",
+      "tickMs": null,
+      "faults": [],
+      "dropAt": null,
+      "verified": 1,
+      "expectedBlocks": 0,
+      "failures": 0,
+      "gate": "simulation",
+      "freshGatePasses": 0,
+      "incomplete": 0,
+      "unchanged": true,
+      "interrupted": false
+    },
+    {
+      "cohort": "leave-island",
+      "campaignSeed": 138430637518106,
+      "candidate": "edf51487356f6de31caa12f5c82817c3ef5f95cf",
+      "engine": "edf51487356f6de31caa12f5c82817c3ef5f95cf",
+      "mode": "realtime",
+      "tickMs": 400,
+      "faults": [],
+      "dropAt": null,
+      "verified": 3,
+      "expectedBlocks": 0,
+      "failures": 0,
+      "gate": "pass",
+      "freshGatePasses": 3,
+      "incomplete": 0,
+      "unchanged": true,
+      "interrupted": false
+    }
+  ]
+}

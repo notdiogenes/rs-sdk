@@ -1,0 +1,1879 @@
+{
+  "bankIron": true,
+  "inputs": {
+    "candidate": "e9a22672bd76c84d783cd2e6668289c6698d0e30",
+    "engine": "e9a22672bd76c84d783cd2e6668289c6698d0e30",
+    "candidateChecksums": {
+      "control/tasks/quests/dorics-quest.ts": "704732a95a6efa8e49247077da70dcd70208c0e468635a5c725be182fe6c5b7e",
+      "control/tasks/quests/shared.ts": "8d70c00e101ecaf8283cde5ec4002b73bffc655e6ca55b35e66d1fa9dfc515e6",
+      "sdk/runner.ts": "3e8cfb1ef2970f929c0ec63f1b03bcb072306ce009ba64445586f3f24dd4c4c1"
+    },
+    "bun": "1.3.14",
+    "python": "3.12.16",
+    "suiteChecksums": {
+      "suite.json": "a2f1fafea517ecb8c55a34c2c33307c82591b03fadf10369b57139e069b57bfe",
+      "adapter.py": "f3775e183df40ab83adc0368237821fb213db51f82a5a00800a1ba9c4bdbfa2f",
+      "runner/main.py": "195cc3716d1f4df97c35f691f1b729adae12df72b586f9bffb4fdbb10c16981c",
+      "runner/suite.py": "0e8c6f5e43ebc013252aeff69af2e59261988ec260cdb9586c32bd4195713dc1",
+      "runner/local_game.py": "bfdb31128a091376321efd3aae914c015619493d3f796d0bf7110420cffc844f",
+      "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+      "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+    }
+  },
+  "simulationInputs": {
+    "lockstep/planner": "4ca212376b87bb84bab05768a5e3d912593c373ebab913a7620c943aec4b3db1",
+    "lockstep/world": "1df47e940281149d7809753e5904f01183d49f19ec2f1123ae64a6791c16a6e4",
+    "lockstep/client/lite.mjs": "16bd9bf8fb274cf6445d7c449c97da2b58b03a5f08916f6192c7bc4740419cbe",
+    "lockstep/client/controller.mjs": "1898edbd93b2a22017d30431919fc57cfb722f01b5828e1bec566f6fdb70fba4",
+    "lockstep/engine/faults.ts": "6833c5e609bd8081bde1fbc0a6b92d03f719531631ffc34554e0d456e8808d48",
+    "lockstep/engine/LICENSE": "204828a6969820d1aa21e3c28f281c883aa12f01b77b1a36e696f32b32d347f2",
+    "lockstep/engine/engine.ts": "81e7dedfae6c684547b749c350df766e342f31f526e146a8c97f25de008d7cb2",
+    "lockstep/engine/doors.ts": "689ad459fab9d8d8d2908ca1667a78509d80dc735d93f065f8688a73cf2d0412",
+    "lockstep/engine/resources.ts": "f49f09584d72ee5cca3673ad8460ab55f26fe9d2885d9d8edea6dd71bfbc12bc",
+    "lockstep/engine/clock.ts": "a1138fa7be49a46919c0caa71c69c00fc516bef56f11792bc5ac98ca37cdf108"
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "treatment": "realtime",
+      "mode": "realtime",
+      "campaignSeed": 100,
+      "fixtureSeed": 129343565763732,
+      "scriptMs": 62299,
+      "exerciseMs": 62545,
+      "fixtureMs": 73862,
+      "firstTick": 7,
+      "finishTick": 159,
+      "gate": "replay",
+      "freshGatePasses": 0,
+      "game": {
+        "revision": 289
+      },
+      "reward": {
+        "quest": "complete",
+        "questPointsGained": 1,
+        "oresConsumed": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "ironAfterBank": 2
+      },
+      "saved": {
+        "quest": "complete",
+        "questPoints": 1
+      },
+      "events": [],
+      "lateTicks": [],
+      "disturbances": {},
+      "configSha256": "c617d75d783e8baea051cd99b2938c2992bfbe9ac36e5424d567c1f1b6f05ae7",
+      "initialSaveSha256": "40f3c430c4a5bd3ab7de662803344748c88a86daa4668769a3dfa380e92dfd0b",
+      "controllerExit": 0,
+      "initialJournal": "not-started",
+      "entryTick": 3,
+      "actionsBefore": [
+        [
+          "walkTo",
+          7
+        ],
+        [
+          "walkTo",
+          15
+        ],
+        [
+          "talkToNpc",
+          9
+        ],
+        [
+          "clickDialogOption",
+          19
+        ],
+        [
+          "clickDialogOption",
+          21
+        ],
+        [
+          "clickDialogOption",
+          23
+        ],
+        [
+          "clickDialogOption",
+          25
+        ],
+        [
+          "clickDialogOption",
+          27
+        ],
+        [
+          "clickDialogOption",
+          29
+        ],
+        [
+          "clickDialogOption",
+          31
+        ],
+        [
+          "clickDialogOption",
+          33
+        ],
+        [
+          "walkTo",
+          37
+        ],
+        [
+          "interactLoc",
+          37
+        ],
+        [
+          "walkTo",
+          41
+        ],
+        [
+          "walkTo",
+          42
+        ],
+        [
+          "walkTo",
+          56
+        ],
+        [
+          "walkTo",
+          61
+        ],
+        [
+          "walkTo",
+          63
+        ],
+        [
+          "walkTo",
+          63
+        ],
+        [
+          "walkTo",
+          67
+        ],
+        [
+          "walkTo",
+          69
+        ],
+        [
+          "walkTo",
+          71
+        ],
+        [
+          "walkTo",
+          71
+        ],
+        [
+          "walkTo",
+          75
+        ],
+        [
+          "walkTo",
+          77
+        ],
+        [
+          "walkTo",
+          79
+        ],
+        [
+          "walkTo",
+          83
+        ],
+        [
+          "walkTo",
+          83
+        ],
+        [
+          "walkTo",
+          85
+        ],
+        [
+          "walkTo",
+          87
+        ],
+        [
+          "walkTo",
+          87
+        ],
+        [
+          "walkTo",
+          88
+        ],
+        [
+          "interactLoc",
+          89
+        ],
+        [
+          "bankWithdraw",
+          91
+        ],
+        [
+          "closeModal",
+          93
+        ],
+        [
+          "walkTo",
+          95
+        ],
+        [
+          "walkTo",
+          98
+        ],
+        [
+          "walkTo",
+          100
+        ],
+        [
+          "walkTo",
+          103
+        ],
+        [
+          "walkTo",
+          103
+        ],
+        [
+          "walkTo",
+          107
+        ],
+        [
+          "walkTo",
+          109
+        ],
+        [
+          "walkTo",
+          111
+        ],
+        [
+          "walkTo",
+          121
+        ],
+        [
+          "walkTo",
+          125
+        ],
+        [
+          "walkTo",
+          127
+        ],
+        [
+          "walkTo",
+          127
+        ],
+        [
+          "walkTo",
+          129
+        ],
+        [
+          "walkTo",
+          131
+        ],
+        [
+          "walkTo",
+          136
+        ],
+        [
+          "walkTo",
+          136
+        ],
+        [
+          "walkTo",
+          139
+        ],
+        [
+          "walkTo",
+          141
+        ],
+        [
+          "walkTo",
+          141
+        ],
+        [
+          "walkTo",
+          142
+        ],
+        [
+          "talkToNpc",
+          145
+        ],
+        [
+          "clickDialogOption",
+          147
+        ],
+        [
+          "clickDialogOption",
+          149
+        ],
+        [
+          "clickDialogOption",
+          151
+        ],
+        [
+          "clickDialogOption",
+          153
+        ],
+        [
+          "clickDialogOption",
+          155
+        ]
+      ],
+      "checkpointSha256": "dba5d963f4a22b6e7ef7f61d6013b0cc9799ed5279744ebd4d3bdd16eba8f41d",
+      "reloadedOreCount": 0
+    },
+    {
+      "trial": 1,
+      "treatment": "lockstep",
+      "mode": "lockstep",
+      "campaignSeed": 100,
+      "fixtureSeed": 129343565763732,
+      "scriptMs": 11255,
+      "exerciseMs": 11418,
+      "fixtureMs": 20423,
+      "firstTick": 5,
+      "finishTick": 162,
+      "gate": "simulation",
+      "freshGatePasses": 0,
+      "game": {
+        "revision": 289
+      },
+      "reward": {
+        "quest": "complete",
+        "questPointsGained": 1,
+        "oresConsumed": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "ironAfterBank": 2
+      },
+      "saved": {
+        "quest": "complete",
+        "questPoints": 1
+      },
+      "events": [
+        {
+          "kind": "engine",
+          "tick": 0,
+          "seed": 129343565763732,
+          "faults": []
+        },
+        {
+          "kind": "anchor",
+          "tick": 2
+        },
+        {
+          "kind": "barrier",
+          "tick": 2,
+          "acks": 1,
+          "clients": 1
+        },
+        {
+          "kind": "barrier",
+          "tick": 101,
+          "acks": 100,
+          "clients": 1
+        },
+        {
+          "kind": "checkpoint",
+          "tick": 164,
+          "acks": 163
+        }
+      ],
+      "lateTicks": [
+        7
+      ],
+      "disturbances": {},
+      "configSha256": "c617d75d783e8baea051cd99b2938c2992bfbe9ac36e5424d567c1f1b6f05ae7",
+      "initialSaveSha256": "1ec95d64ef52849e4486f7b776d5c507eef793ed934750e1d93f1f93bb6cb5a7",
+      "controllerExit": 0,
+      "initialJournal": "not-started",
+      "entryTick": 4,
+      "actionsBefore": [
+        [
+          "walkTo",
+          5
+        ],
+        [
+          "walkTo",
+          7
+        ],
+        [
+          "talkToNpc",
+          7
+        ],
+        [
+          "clickDialogOption",
+          11
+        ],
+        [
+          "clickDialogOption",
+          13
+        ],
+        [
+          "clickDialogOption",
+          15
+        ],
+        [
+          "clickDialogOption",
+          17
+        ],
+        [
+          "clickDialogOption",
+          19
+        ],
+        [
+          "clickDialogOption",
+          21
+        ],
+        [
+          "clickDialogOption",
+          23
+        ],
+        [
+          "clickDialogOption",
+          25
+        ],
+        [
+          "walkTo",
+          29
+        ],
+        [
+          "interactLoc",
+          29
+        ],
+        [
+          "walkTo",
+          35
+        ],
+        [
+          "walkTo",
+          35
+        ],
+        [
+          "walkTo",
+          51
+        ],
+        [
+          "walkTo",
+          56
+        ],
+        [
+          "walkTo",
+          58
+        ],
+        [
+          "walkTo",
+          58
+        ],
+        [
+          "walkTo",
+          63
+        ],
+        [
+          "walkTo",
+          65
+        ],
+        [
+          "walkTo",
+          67
+        ],
+        [
+          "walkTo",
+          67
+        ],
+        [
+          "walkTo",
+          72
+        ],
+        [
+          "walkTo",
+          74
+        ],
+        [
+          "walkTo",
+          76
+        ],
+        [
+          "walkTo",
+          80
+        ],
+        [
+          "walkTo",
+          80
+        ],
+        [
+          "walkTo",
+          82
+        ],
+        [
+          "walkTo",
+          85
+        ],
+        [
+          "walkTo",
+          85
+        ],
+        [
+          "interactLoc",
+          86
+        ],
+        [
+          "bankWithdraw",
+          89
+        ],
+        [
+          "closeModal",
+          91
+        ],
+        [
+          "walkTo",
+          93
+        ],
+        [
+          "walkTo",
+          96
+        ],
+        [
+          "walkTo",
+          98
+        ],
+        [
+          "walkTo",
+          101
+        ],
+        [
+          "walkTo",
+          101
+        ],
+        [
+          "walkTo",
+          106
+        ],
+        [
+          "walkTo",
+          108
+        ],
+        [
+          "walkTo",
+          110
+        ],
+        [
+          "walkTo",
+          120
+        ],
+        [
+          "walkTo",
+          124
+        ],
+        [
+          "walkTo",
+          126
+        ],
+        [
+          "walkTo",
+          126
+        ],
+        [
+          "walkTo",
+          128
+        ],
+        [
+          "walkTo",
+          131
+        ],
+        [
+          "walkTo",
+          136
+        ],
+        [
+          "walkTo",
+          136
+        ],
+        [
+          "walkTo",
+          140
+        ],
+        [
+          "walkTo",
+          142
+        ],
+        [
+          "walkTo",
+          142
+        ],
+        [
+          "walkTo",
+          143
+        ],
+        [
+          "walkTo",
+          146
+        ],
+        [
+          "talkToNpc",
+          146
+        ],
+        [
+          "clickDialogOption",
+          150
+        ],
+        [
+          "clickDialogOption",
+          152
+        ],
+        [
+          "clickDialogOption",
+          154
+        ],
+        [
+          "clickDialogOption",
+          156
+        ],
+        [
+          "clickDialogOption",
+          158
+        ]
+      ],
+      "checkpointSha256": "e4b0fff1e68699791d0e1775e89db9d26ac9d0988f27b205efb5844eb8988170",
+      "reloadedOreCount": 0
+    },
+    {
+      "trial": 2,
+      "treatment": "realtime",
+      "mode": "realtime",
+      "campaignSeed": 101,
+      "fixtureSeed": 238441900434126,
+      "scriptMs": 69228,
+      "exerciseMs": 69524,
+      "fixtureMs": 82623,
+      "firstTick": 8,
+      "finishTick": 174,
+      "gate": "replay",
+      "freshGatePasses": 0,
+      "game": {
+        "revision": 289
+      },
+      "reward": {
+        "quest": "complete",
+        "questPointsGained": 1,
+        "oresConsumed": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "ironAfterBank": 2
+      },
+      "saved": {
+        "quest": "complete",
+        "questPoints": 1
+      },
+      "events": [],
+      "lateTicks": [],
+      "disturbances": {},
+      "configSha256": "c617d75d783e8baea051cd99b2938c2992bfbe9ac36e5424d567c1f1b6f05ae7",
+      "initialSaveSha256": "e8abd0ebc04abdc0457a899aeb03616ae280d454db9132d77e8dcf7d4f528d76",
+      "controllerExit": 0,
+      "initialJournal": "not-started",
+      "entryTick": 3,
+      "actionsBefore": [
+        [
+          "walkTo",
+          8
+        ],
+        [
+          "talkToNpc",
+          10
+        ],
+        [
+          "clickDialogOption",
+          20
+        ],
+        [
+          "clickDialogOption",
+          22
+        ],
+        [
+          "clickDialogOption",
+          24
+        ],
+        [
+          "clickDialogOption",
+          26
+        ],
+        [
+          "clickDialogOption",
+          28
+        ],
+        [
+          "clickDialogOption",
+          30
+        ],
+        [
+          "clickDialogOption",
+          32
+        ],
+        [
+          "clickDialogOption",
+          34
+        ],
+        [
+          "walkTo",
+          38
+        ],
+        [
+          "interactLoc",
+          39
+        ],
+        [
+          "walkTo",
+          43
+        ],
+        [
+          "walkTo",
+          44
+        ],
+        [
+          "walkTo",
+          58
+        ],
+        [
+          "walkTo",
+          63
+        ],
+        [
+          "walkTo",
+          65
+        ],
+        [
+          "walkTo",
+          65
+        ],
+        [
+          "walkTo",
+          70
+        ],
+        [
+          "walkTo",
+          72
+        ],
+        [
+          "walkTo",
+          74
+        ],
+        [
+          "walkTo",
+          74
+        ],
+        [
+          "walkTo",
+          80
+        ],
+        [
+          "walkTo",
+          82
+        ],
+        [
+          "walkTo",
+          84
+        ],
+        [
+          "walkTo",
+          89
+        ],
+        [
+          "walkTo",
+          89
+        ],
+        [
+          "walkTo",
+          91
+        ],
+        [
+          "walkTo",
+          94
+        ],
+        [
+          "walkTo",
+          94
+        ],
+        [
+          "walkTo",
+          95
+        ],
+        [
+          "interactLoc",
+          96
+        ],
+        [
+          "bankWithdraw",
+          98
+        ],
+        [
+          "closeModal",
+          100
+        ],
+        [
+          "walkTo",
+          103
+        ],
+        [
+          "walkTo",
+          106
+        ],
+        [
+          "walkTo",
+          108
+        ],
+        [
+          "walkTo",
+          113
+        ],
+        [
+          "walkTo",
+          113
+        ],
+        [
+          "walkTo",
+          114
+        ],
+        [
+          "walkTo",
+          117
+        ],
+        [
+          "walkTo",
+          121
+        ],
+        [
+          "walkTo",
+          121
+        ],
+        [
+          "walkTo",
+          123
+        ],
+        [
+          "walkTo",
+          133
+        ],
+        [
+          "walkTo",
+          137
+        ],
+        [
+          "walkTo",
+          139
+        ],
+        [
+          "walkTo",
+          139
+        ],
+        [
+          "walkTo",
+          141
+        ],
+        [
+          "walkTo",
+          143
+        ],
+        [
+          "walkTo",
+          148
+        ],
+        [
+          "walkTo",
+          148
+        ],
+        [
+          "walkTo",
+          151
+        ],
+        [
+          "walkTo",
+          154
+        ],
+        [
+          "walkTo",
+          154
+        ],
+        [
+          "walkTo",
+          155
+        ],
+        [
+          "talkToNpc",
+          158
+        ],
+        [
+          "clickDialogOption",
+          160
+        ],
+        [
+          "clickDialogOption",
+          163
+        ],
+        [
+          "clickDialogOption",
+          165
+        ],
+        [
+          "clickDialogOption",
+          167
+        ],
+        [
+          "clickDialogOption",
+          170
+        ]
+      ],
+      "checkpointSha256": "b30f767252920b8f08dd520673172c5afe1233fbae90de7f5627c5a353126765",
+      "reloadedOreCount": 0
+    },
+    {
+      "trial": 2,
+      "treatment": "lockstep",
+      "mode": "lockstep",
+      "campaignSeed": 101,
+      "fixtureSeed": 238441900434126,
+      "scriptMs": 13941,
+      "exerciseMs": 14122,
+      "fixtureMs": 24993,
+      "firstTick": 5,
+      "finishTick": 162,
+      "gate": "simulation",
+      "freshGatePasses": 0,
+      "game": {
+        "revision": 289
+      },
+      "reward": {
+        "quest": "complete",
+        "questPointsGained": 1,
+        "oresConsumed": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "ironAfterBank": 2
+      },
+      "saved": {
+        "quest": "complete",
+        "questPoints": 1
+      },
+      "events": [
+        {
+          "kind": "engine",
+          "tick": 0,
+          "seed": 238441900434126,
+          "faults": []
+        },
+        {
+          "kind": "anchor",
+          "tick": 2
+        },
+        {
+          "kind": "barrier",
+          "tick": 2,
+          "acks": 1,
+          "clients": 1
+        },
+        {
+          "kind": "barrier",
+          "tick": 101,
+          "acks": 100,
+          "clients": 1
+        },
+        {
+          "kind": "checkpoint",
+          "tick": 165,
+          "acks": 164
+        }
+      ],
+      "lateTicks": [],
+      "disturbances": {},
+      "configSha256": "c617d75d783e8baea051cd99b2938c2992bfbe9ac36e5424d567c1f1b6f05ae7",
+      "initialSaveSha256": "11ab06491100c881f5dd6cef32f6d243887619547fa8388b23ab608a23d9030f",
+      "controllerExit": 0,
+      "initialJournal": "not-started",
+      "entryTick": 4,
+      "actionsBefore": [
+        [
+          "walkTo",
+          5
+        ],
+        [
+          "walkTo",
+          7
+        ],
+        [
+          "walkTo",
+          9
+        ],
+        [
+          "talkToNpc",
+          7
+        ],
+        [
+          "clickDialogOption",
+          13
+        ],
+        [
+          "clickDialogOption",
+          15
+        ],
+        [
+          "clickDialogOption",
+          17
+        ],
+        [
+          "clickDialogOption",
+          19
+        ],
+        [
+          "clickDialogOption",
+          21
+        ],
+        [
+          "clickDialogOption",
+          23
+        ],
+        [
+          "clickDialogOption",
+          25
+        ],
+        [
+          "clickDialogOption",
+          27
+        ],
+        [
+          "walkTo",
+          31
+        ],
+        [
+          "interactLoc",
+          31
+        ],
+        [
+          "walkTo",
+          37
+        ],
+        [
+          "walkTo",
+          38
+        ],
+        [
+          "walkTo",
+          52
+        ],
+        [
+          "walkTo",
+          57
+        ],
+        [
+          "walkTo",
+          59
+        ],
+        [
+          "walkTo",
+          59
+        ],
+        [
+          "walkTo",
+          64
+        ],
+        [
+          "walkTo",
+          66
+        ],
+        [
+          "walkTo",
+          68
+        ],
+        [
+          "walkTo",
+          68
+        ],
+        [
+          "walkTo",
+          73
+        ],
+        [
+          "walkTo",
+          75
+        ],
+        [
+          "walkTo",
+          77
+        ],
+        [
+          "walkTo",
+          81
+        ],
+        [
+          "walkTo",
+          81
+        ],
+        [
+          "walkTo",
+          83
+        ],
+        [
+          "walkTo",
+          86
+        ],
+        [
+          "walkTo",
+          86
+        ],
+        [
+          "interactLoc",
+          87
+        ],
+        [
+          "bankWithdraw",
+          90
+        ],
+        [
+          "closeModal",
+          92
+        ],
+        [
+          "walkTo",
+          94
+        ],
+        [
+          "walkTo",
+          97
+        ],
+        [
+          "walkTo",
+          99
+        ],
+        [
+          "walkTo",
+          102
+        ],
+        [
+          "walkTo",
+          102
+        ],
+        [
+          "walkTo",
+          107
+        ],
+        [
+          "walkTo",
+          109
+        ],
+        [
+          "walkTo",
+          111
+        ],
+        [
+          "walkTo",
+          121
+        ],
+        [
+          "walkTo",
+          125
+        ],
+        [
+          "walkTo",
+          127
+        ],
+        [
+          "walkTo",
+          127
+        ],
+        [
+          "walkTo",
+          129
+        ],
+        [
+          "walkTo",
+          132
+        ],
+        [
+          "walkTo",
+          137
+        ],
+        [
+          "walkTo",
+          137
+        ],
+        [
+          "walkTo",
+          140
+        ],
+        [
+          "walkTo",
+          142
+        ],
+        [
+          "walkTo",
+          142
+        ],
+        [
+          "walkTo",
+          143
+        ],
+        [
+          "walkTo",
+          146
+        ],
+        [
+          "talkToNpc",
+          146
+        ],
+        [
+          "clickDialogOption",
+          150
+        ],
+        [
+          "clickDialogOption",
+          152
+        ],
+        [
+          "clickDialogOption",
+          154
+        ],
+        [
+          "clickDialogOption",
+          156
+        ],
+        [
+          "clickDialogOption",
+          158
+        ]
+      ],
+      "checkpointSha256": "c0f1d15922c17d0d6998e8311c342655f5172f187fce5ab6aac520e65a0a46b2",
+      "reloadedOreCount": 0
+    },
+    {
+      "trial": 3,
+      "treatment": "lockstep",
+      "mode": "lockstep",
+      "campaignSeed": 100,
+      "fixtureSeed": 129343565763732,
+      "scriptMs": 10431,
+      "exerciseMs": 10591,
+      "fixtureMs": 19676,
+      "firstTick": 5,
+      "finishTick": 162,
+      "gate": "simulation",
+      "freshGatePasses": 0,
+      "game": {
+        "revision": 289
+      },
+      "reward": {
+        "quest": "complete",
+        "questPointsGained": 1,
+        "oresConsumed": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "ironAfterBank": 2
+      },
+      "saved": {
+        "quest": "complete",
+        "questPoints": 1
+      },
+      "events": [
+        {
+          "kind": "engine",
+          "tick": 0,
+          "seed": 129343565763732,
+          "faults": []
+        },
+        {
+          "kind": "anchor",
+          "tick": 2
+        },
+        {
+          "kind": "barrier",
+          "tick": 2,
+          "acks": 1,
+          "clients": 1
+        },
+        {
+          "kind": "barrier",
+          "tick": 101,
+          "acks": 100,
+          "clients": 1
+        },
+        {
+          "kind": "checkpoint",
+          "tick": 164,
+          "acks": 163
+        }
+      ],
+      "lateTicks": [],
+      "disturbances": {},
+      "configSha256": "c617d75d783e8baea051cd99b2938c2992bfbe9ac36e5424d567c1f1b6f05ae7",
+      "initialSaveSha256": "bd9adee34650a953612966ac38bc8e319a1b7d5c66f0503585352909263f6a49",
+      "controllerExit": 0,
+      "initialJournal": "not-started",
+      "entryTick": 4,
+      "actionsBefore": [
+        [
+          "walkTo",
+          5
+        ],
+        [
+          "walkTo",
+          7
+        ],
+        [
+          "talkToNpc",
+          7
+        ],
+        [
+          "clickDialogOption",
+          11
+        ],
+        [
+          "clickDialogOption",
+          13
+        ],
+        [
+          "clickDialogOption",
+          15
+        ],
+        [
+          "clickDialogOption",
+          17
+        ],
+        [
+          "clickDialogOption",
+          19
+        ],
+        [
+          "clickDialogOption",
+          21
+        ],
+        [
+          "clickDialogOption",
+          23
+        ],
+        [
+          "clickDialogOption",
+          25
+        ],
+        [
+          "walkTo",
+          29
+        ],
+        [
+          "interactLoc",
+          29
+        ],
+        [
+          "walkTo",
+          35
+        ],
+        [
+          "walkTo",
+          35
+        ],
+        [
+          "walkTo",
+          51
+        ],
+        [
+          "walkTo",
+          56
+        ],
+        [
+          "walkTo",
+          58
+        ],
+        [
+          "walkTo",
+          58
+        ],
+        [
+          "walkTo",
+          63
+        ],
+        [
+          "walkTo",
+          65
+        ],
+        [
+          "walkTo",
+          67
+        ],
+        [
+          "walkTo",
+          67
+        ],
+        [
+          "walkTo",
+          72
+        ],
+        [
+          "walkTo",
+          74
+        ],
+        [
+          "walkTo",
+          76
+        ],
+        [
+          "walkTo",
+          80
+        ],
+        [
+          "walkTo",
+          80
+        ],
+        [
+          "walkTo",
+          82
+        ],
+        [
+          "walkTo",
+          85
+        ],
+        [
+          "walkTo",
+          85
+        ],
+        [
+          "interactLoc",
+          86
+        ],
+        [
+          "bankWithdraw",
+          89
+        ],
+        [
+          "closeModal",
+          91
+        ],
+        [
+          "walkTo",
+          93
+        ],
+        [
+          "walkTo",
+          96
+        ],
+        [
+          "walkTo",
+          98
+        ],
+        [
+          "walkTo",
+          101
+        ],
+        [
+          "walkTo",
+          101
+        ],
+        [
+          "walkTo",
+          106
+        ],
+        [
+          "walkTo",
+          108
+        ],
+        [
+          "walkTo",
+          110
+        ],
+        [
+          "walkTo",
+          120
+        ],
+        [
+          "walkTo",
+          124
+        ],
+        [
+          "walkTo",
+          126
+        ],
+        [
+          "walkTo",
+          126
+        ],
+        [
+          "walkTo",
+          128
+        ],
+        [
+          "walkTo",
+          131
+        ],
+        [
+          "walkTo",
+          136
+        ],
+        [
+          "walkTo",
+          136
+        ],
+        [
+          "walkTo",
+          140
+        ],
+        [
+          "walkTo",
+          142
+        ],
+        [
+          "walkTo",
+          142
+        ],
+        [
+          "walkTo",
+          143
+        ],
+        [
+          "walkTo",
+          146
+        ],
+        [
+          "talkToNpc",
+          146
+        ],
+        [
+          "clickDialogOption",
+          150
+        ],
+        [
+          "clickDialogOption",
+          152
+        ],
+        [
+          "clickDialogOption",
+          154
+        ],
+        [
+          "clickDialogOption",
+          156
+        ],
+        [
+          "clickDialogOption",
+          158
+        ]
+      ],
+      "checkpointSha256": "39e40af0913aa26fc55294e79fbbf2e87b7573393fcdd72e98ed92a55030c830",
+      "reloadedOreCount": 0
+    },
+    {
+      "trial": 3,
+      "treatment": "realtime",
+      "mode": "realtime",
+      "campaignSeed": 100,
+      "fixtureSeed": 129343565763732,
+      "scriptMs": 64964,
+      "exerciseMs": 65162,
+      "fixtureMs": 77019,
+      "firstTick": 7,
+      "finishTick": 165,
+      "gate": "replay",
+      "freshGatePasses": 0,
+      "game": {
+        "revision": 289
+      },
+      "reward": {
+        "quest": "complete",
+        "questPointsGained": 1,
+        "oresConsumed": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "ironAfterBank": 2
+      },
+      "saved": {
+        "quest": "complete",
+        "questPoints": 1
+      },
+      "events": [],
+      "lateTicks": [],
+      "disturbances": {},
+      "configSha256": "c617d75d783e8baea051cd99b2938c2992bfbe9ac36e5424d567c1f1b6f05ae7",
+      "initialSaveSha256": "8b12911a039597075716f417f49c8a50532842081a2a84dcca3b29e1dc0a6933",
+      "controllerExit": 0,
+      "initialJournal": "not-started",
+      "entryTick": 3,
+      "actionsBefore": [
+        [
+          "walkTo",
+          7
+        ],
+        [
+          "talkToNpc",
+          9
+        ],
+        [
+          "clickDialogOption",
+          21
+        ],
+        [
+          "clickDialogOption",
+          23
+        ],
+        [
+          "clickDialogOption",
+          25
+        ],
+        [
+          "clickDialogOption",
+          27
+        ],
+        [
+          "clickDialogOption",
+          29
+        ],
+        [
+          "clickDialogOption",
+          31
+        ],
+        [
+          "clickDialogOption",
+          33
+        ],
+        [
+          "clickDialogOption",
+          35
+        ],
+        [
+          "walkTo",
+          39
+        ],
+        [
+          "interactLoc",
+          39
+        ],
+        [
+          "walkTo",
+          43
+        ],
+        [
+          "walkTo",
+          43
+        ],
+        [
+          "walkTo",
+          58
+        ],
+        [
+          "walkTo",
+          64
+        ],
+        [
+          "walkTo",
+          67
+        ],
+        [
+          "walkTo",
+          67
+        ],
+        [
+          "walkTo",
+          71
+        ],
+        [
+          "walkTo",
+          73
+        ],
+        [
+          "walkTo",
+          75
+        ],
+        [
+          "walkTo",
+          75
+        ],
+        [
+          "walkTo",
+          79
+        ],
+        [
+          "walkTo",
+          81
+        ],
+        [
+          "walkTo",
+          83
+        ],
+        [
+          "walkTo",
+          87
+        ],
+        [
+          "walkTo",
+          87
+        ],
+        [
+          "walkTo",
+          89
+        ],
+        [
+          "walkTo",
+          91
+        ],
+        [
+          "walkTo",
+          91
+        ],
+        [
+          "walkTo",
+          92
+        ],
+        [
+          "interactLoc",
+          93
+        ],
+        [
+          "bankWithdraw",
+          95
+        ],
+        [
+          "closeModal",
+          97
+        ],
+        [
+          "walkTo",
+          99
+        ],
+        [
+          "walkTo",
+          102
+        ],
+        [
+          "walkTo",
+          104
+        ],
+        [
+          "walkTo",
+          107
+        ],
+        [
+          "walkTo",
+          107
+        ],
+        [
+          "walkTo",
+          111
+        ],
+        [
+          "walkTo",
+          113
+        ],
+        [
+          "walkTo",
+          115
+        ],
+        [
+          "walkTo",
+          125
+        ],
+        [
+          "walkTo",
+          129
+        ],
+        [
+          "walkTo",
+          131
+        ],
+        [
+          "walkTo",
+          131
+        ],
+        [
+          "walkTo",
+          133
+        ],
+        [
+          "walkTo",
+          135
+        ],
+        [
+          "walkTo",
+          140
+        ],
+        [
+          "walkTo",
+          140
+        ],
+        [
+          "walkTo",
+          143
+        ],
+        [
+          "walkTo",
+          145
+        ],
+        [
+          "walkTo",
+          145
+        ],
+        [
+          "walkTo",
+          146
+        ],
+        [
+          "walkTo",
+          149
+        ],
+        [
+          "talkToNpc",
+          149
+        ],
+        [
+          "clickDialogOption",
+          153
+        ],
+        [
+          "clickDialogOption",
+          155
+        ],
+        [
+          "clickDialogOption",
+          157
+        ],
+        [
+          "clickDialogOption",
+          159
+        ],
+        [
+          "clickDialogOption",
+          161
+        ]
+      ],
+      "checkpointSha256": "d3588bc011b2f8fbaf2921fd535da4344842295feefe51b64ce1529ade3ad5b7",
+      "reloadedOreCount": 0
+    }
+  ],
+  "medians": {
+    "lockstep": {
+      "scriptMs": 11255,
+      "exerciseMs": 11418,
+      "fixtureMs": 20423
+    },
+    "realtime": {
+      "scriptMs": 64964,
+      "exerciseMs": 65162,
+      "fixtureMs": 77019
+    }
+  },
+  "speedup": {
+    "scriptMs": 5.772,
+    "exerciseMs": 5.707,
+    "fixtureMs": 3.771
+  },
+  "batches": [
+    [
+      100
+    ],
+    [
+      101,
+      100
+    ]
+  ]
+}

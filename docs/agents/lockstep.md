@@ -69,6 +69,8 @@ Read `coverage.json` alongside the receipt. It separates applicability, planned 
 
 ## Compare the clocks
 
+Read the [Doric experiment and sanitized receipts](../../control/bench/script-project/reports/doric.md) for the measured time savings, replay variation and unresolved disconnect cases.
+
 ```sh
 out=$(mktemp -d)
 python3 control/bench/script-project/doric.py "$out/stocked" --seeds 101 100 101 --chaos

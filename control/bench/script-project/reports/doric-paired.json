@@ -1,0 +1,1405 @@
+{
+  "bankIron": false,
+  "inputs": {
+    "candidate": "e9a22672bd76c84d783cd2e6668289c6698d0e30",
+    "engine": "e9a22672bd76c84d783cd2e6668289c6698d0e30",
+    "candidateChecksums": {
+      "control/tasks/quests/dorics-quest.ts": "704732a95a6efa8e49247077da70dcd70208c0e468635a5c725be182fe6c5b7e",
+      "control/tasks/quests/shared.ts": "8d70c00e101ecaf8283cde5ec4002b73bffc655e6ca55b35e66d1fa9dfc515e6",
+      "sdk/runner.ts": "3e8cfb1ef2970f929c0ec63f1b03bcb072306ce009ba64445586f3f24dd4c4c1"
+    },
+    "bun": "1.3.14",
+    "python": "3.12.16",
+    "suiteChecksums": {
+      "suite.json": "c57f72b1fdc65de32d9a619b616d802dccf7b8e9f7e3b81a90cbd1163e195906",
+      "adapter.py": "f3775e183df40ab83adc0368237821fb213db51f82a5a00800a1ba9c4bdbfa2f",
+      "runner/main.py": "195cc3716d1f4df97c35f691f1b729adae12df72b586f9bffb4fdbb10c16981c",
+      "runner/suite.py": "0e8c6f5e43ebc013252aeff69af2e59261988ec260cdb9586c32bd4195713dc1",
+      "runner/local_game.py": "bfdb31128a091376321efd3aae914c015619493d3f796d0bf7110420cffc844f",
+      "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+      "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+    }
+  },
+  "simulationInputs": {
+    "lockstep/planner": "4ca212376b87bb84bab05768a5e3d912593c373ebab913a7620c943aec4b3db1",
+    "lockstep/world": "1df47e940281149d7809753e5904f01183d49f19ec2f1123ae64a6791c16a6e4",
+    "lockstep/client/lite.mjs": "16bd9bf8fb274cf6445d7c449c97da2b58b03a5f08916f6192c7bc4740419cbe",
+    "lockstep/client/controller.mjs": "1898edbd93b2a22017d30431919fc57cfb722f01b5828e1bec566f6fdb70fba4",
+    "lockstep/engine/faults.ts": "6833c5e609bd8081bde1fbc0a6b92d03f719531631ffc34554e0d456e8808d48",
+    "lockstep/engine/LICENSE": "204828a6969820d1aa21e3c28f281c883aa12f01b77b1a36e696f32b32d347f2",
+    "lockstep/engine/engine.ts": "81e7dedfae6c684547b749c350df766e342f31f526e146a8c97f25de008d7cb2",
+    "lockstep/engine/doors.ts": "689ad459fab9d8d8d2908ca1667a78509d80dc735d93f065f8688a73cf2d0412",
+    "lockstep/engine/resources.ts": "f49f09584d72ee5cca3673ad8460ab55f26fe9d2885d9d8edea6dd71bfbc12bc",
+    "lockstep/engine/clock.ts": "a1138fa7be49a46919c0caa71c69c00fc516bef56f11792bc5ac98ca37cdf108",
+    "lockstep/door-states": "cfdfcdfd3f53dd0f49d124b6f55fef100a0da25438d1869acc2624e87f42c2bc"
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "treatment": "realtime",
+      "mode": "realtime",
+      "campaignSeed": 101,
+      "fixtureSeed": 238441900434126,
+      "scriptMs": 22582,
+      "exerciseMs": 22753,
+      "fixtureMs": 35462,
+      "firstTick": 9,
+      "finishTick": 60,
+      "gate": "replay",
+      "freshGatePasses": 0,
+      "game": {
+        "revision": 289
+      },
+      "reward": {
+        "quest": "complete",
+        "questPointsGained": 1,
+        "oresConsumed": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        }
+      },
+      "saved": {
+        "quest": "complete",
+        "questPoints": 1
+      },
+      "events": [],
+      "lateTicks": [],
+      "disturbances": {},
+      "configSha256": "3bda5896693feee91030caf461434ea023df0062cff82070cdb1b15717aab5e1",
+      "initialSaveSha256": "6156d3aa265317e13ed5840ca278adfaa2081e4bf4338c78cf70b02e3acb1332",
+      "controllerExit": 0,
+      "initialJournal": "not-started",
+      "entryTick": 3,
+      "actionsBefore": [
+        [
+          "walkTo",
+          9
+        ],
+        [
+          "walkTo",
+          20
+        ],
+        [
+          "talkToNpc",
+          11
+        ],
+        [
+          "clickDialogOption",
+          24
+        ],
+        [
+          "clickDialogOption",
+          26
+        ],
+        [
+          "clickDialogOption",
+          28
+        ],
+        [
+          "clickDialogOption",
+          30
+        ],
+        [
+          "clickDialogOption",
+          32
+        ],
+        [
+          "clickDialogOption",
+          34
+        ],
+        [
+          "clickDialogOption",
+          36
+        ],
+        [
+          "clickDialogOption",
+          38
+        ],
+        [
+          "walkTo",
+          42
+        ],
+        [
+          "walkTo",
+          44
+        ],
+        [
+          "talkToNpc",
+          44
+        ],
+        [
+          "clickDialogOption",
+          48
+        ],
+        [
+          "clickDialogOption",
+          50
+        ],
+        [
+          "clickDialogOption",
+          52
+        ],
+        [
+          "clickDialogOption",
+          54
+        ],
+        [
+          "clickDialogOption",
+          56
+        ]
+      ],
+      "checkpointSha256": "3147444cf53968da1145338f230863fd324d40ea84c171f45028cf5e375dad0f",
+      "reloadedOreCount": 0
+    },
+    {
+      "trial": 1,
+      "treatment": "lockstep",
+      "mode": "lockstep",
+      "campaignSeed": 101,
+      "fixtureSeed": 238441900434126,
+      "scriptMs": 6372,
+      "exerciseMs": 6522,
+      "fixtureMs": 13999,
+      "firstTick": 5,
+      "finishTick": 49,
+      "gate": "simulation",
+      "freshGatePasses": 0,
+      "game": {
+        "revision": 289
+      },
+      "reward": {
+        "quest": "complete",
+        "questPointsGained": 1,
+        "oresConsumed": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        }
+      },
+      "saved": {
+        "quest": "complete",
+        "questPoints": 1
+      },
+      "events": [
+        {
+          "kind": "engine",
+          "tick": 0,
+          "seed": 238441900434126,
+          "faults": []
+        },
+        {
+          "kind": "anchor",
+          "tick": 2
+        },
+        {
+          "kind": "barrier",
+          "tick": 2,
+          "acks": 1,
+          "clients": 1
+        },
+        {
+          "kind": "checkpoint",
+          "tick": 51,
+          "acks": 50
+        }
+      ],
+      "lateTicks": [],
+      "disturbances": {},
+      "configSha256": "3bda5896693feee91030caf461434ea023df0062cff82070cdb1b15717aab5e1",
+      "initialSaveSha256": "71e88383dc35a9dee26c3354525f51713b7c35201b80fb4ce98f52af801b31eb",
+      "controllerExit": 0,
+      "initialJournal": "not-started",
+      "entryTick": 4,
+      "actionsBefore": [
+        [
+          "walkTo",
+          5
+        ],
+        [
+          "walkTo",
+          7
+        ],
+        [
+          "walkTo",
+          9
+        ],
+        [
+          "talkToNpc",
+          7
+        ],
+        [
+          "clickDialogOption",
+          13
+        ],
+        [
+          "clickDialogOption",
+          15
+        ],
+        [
+          "clickDialogOption",
+          17
+        ],
+        [
+          "clickDialogOption",
+          19
+        ],
+        [
+          "clickDialogOption",
+          21
+        ],
+        [
+          "clickDialogOption",
+          23
+        ],
+        [
+          "clickDialogOption",
+          25
+        ],
+        [
+          "clickDialogOption",
+          27
+        ],
+        [
+          "walkTo",
+          31
+        ],
+        [
+          "walkTo",
+          33
+        ],
+        [
+          "talkToNpc",
+          33
+        ],
+        [
+          "clickDialogOption",
+          37
+        ],
+        [
+          "clickDialogOption",
+          39
+        ],
+        [
+          "clickDialogOption",
+          41
+        ],
+        [
+          "clickDialogOption",
+          43
+        ],
+        [
+          "clickDialogOption",
+          45
+        ]
+      ],
+      "checkpointSha256": "219e5aeaa2ff7a493a650bc35e65ff9cd9835de7af65dda12526b1d2ef242412",
+      "reloadedOreCount": 0
+    },
+    {
+      "trial": 1,
+      "treatment": "chaos",
+      "mode": "lockstep",
+      "campaignSeed": 101,
+      "fixtureSeed": 238441900434126,
+      "scriptMs": 6425,
+      "exerciseMs": 6574,
+      "fixtureMs": 15302,
+      "firstTick": 5,
+      "finishTick": 58,
+      "gate": "simulation",
+      "freshGatePasses": 0,
+      "game": {
+        "revision": 289
+      },
+      "reward": {
+        "quest": "complete",
+        "questPointsGained": 1,
+        "oresConsumed": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        }
+      },
+      "saved": {
+        "quest": "complete",
+        "questPoints": 1
+      },
+      "events": [
+        {
+          "kind": "engine",
+          "tick": 0,
+          "seed": 238441900434126,
+          "faults": [
+            "jitter",
+            "doors",
+            "compete",
+            "drop",
+            "restart"
+          ]
+        },
+        {
+          "kind": "doors",
+          "tick": 0,
+          "changed": 529
+        },
+        {
+          "kind": "anchor",
+          "tick": 2
+        },
+        {
+          "kind": "barrier",
+          "tick": 2,
+          "acks": 1,
+          "clients": 1
+        },
+        {
+          "kind": "jitter",
+          "tick": 14,
+          "ticks": 1
+        },
+        {
+          "kind": "jitter",
+          "tick": 19,
+          "ticks": 2
+        },
+        {
+          "kind": "compete",
+          "tick": 22,
+          "rocks": 0,
+          "trees": 8
+        },
+        {
+          "kind": "jitter",
+          "tick": 27,
+          "ticks": 1
+        },
+        {
+          "kind": "jitter",
+          "tick": 30,
+          "ticks": 2
+        },
+        {
+          "kind": "jitter",
+          "tick": 40,
+          "ticks": 2
+        },
+        {
+          "kind": "compete",
+          "tick": 42,
+          "rocks": 0,
+          "trees": 9
+        },
+        {
+          "kind": "jitter",
+          "tick": 48,
+          "ticks": 1
+        },
+        {
+          "kind": "checkpoint",
+          "tick": 60,
+          "acks": 59
+        }
+      ],
+      "lateTicks": [],
+      "disturbances": {
+        "jitter": 6,
+        "doors": 1,
+        "compete": 2,
+        "drop": 0,
+        "restart": 0
+      },
+      "configSha256": "3bda5896693feee91030caf461434ea023df0062cff82070cdb1b15717aab5e1",
+      "initialSaveSha256": "e06e88f9e782a7d1695f32304226109dcce4375ce342a8b9125ba8640842602e",
+      "controllerExit": 0,
+      "initialJournal": "not-started",
+      "entryTick": 4,
+      "actionsBefore": [
+        [
+          "walkTo",
+          5
+        ],
+        [
+          "walkTo",
+          7
+        ],
+        [
+          "walkTo",
+          9
+        ],
+        [
+          "talkToNpc",
+          7
+        ],
+        [
+          "clickDialogOption",
+          13
+        ],
+        [
+          "clickDialogOption",
+          16
+        ],
+        [
+          "clickDialogOption",
+          18
+        ],
+        [
+          "clickDialogOption",
+          22
+        ],
+        [
+          "clickDialogOption",
+          24
+        ],
+        [
+          "clickDialogOption",
+          26
+        ],
+        [
+          "clickDialogOption",
+          29
+        ],
+        [
+          "clickDialogOption",
+          33
+        ],
+        [
+          "walkTo",
+          37
+        ],
+        [
+          "walkTo",
+          39
+        ],
+        [
+          "talkToNpc",
+          39
+        ],
+        [
+          "clickDialogOption",
+          45
+        ],
+        [
+          "clickDialogOption",
+          47
+        ],
+        [
+          "clickDialogOption",
+          50
+        ],
+        [
+          "clickDialogOption",
+          52
+        ],
+        [
+          "clickDialogOption",
+          54
+        ]
+      ],
+      "checkpointSha256": "bbd02051008e948003bd0d28645477f62e6cff43830684b2d2943831ad4ffde5",
+      "reloadedOreCount": 0
+    },
+    {
+      "trial": 2,
+      "treatment": "lockstep",
+      "mode": "lockstep",
+      "campaignSeed": 100,
+      "fixtureSeed": 129343565763732,
+      "scriptMs": 6023,
+      "exerciseMs": 6165,
+      "fixtureMs": 14406,
+      "firstTick": 5,
+      "finishTick": 47,
+      "gate": "simulation",
+      "freshGatePasses": 0,
+      "game": {
+        "revision": 289
+      },
+      "reward": {
+        "quest": "complete",
+        "questPointsGained": 1,
+        "oresConsumed": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        }
+      },
+      "saved": {
+        "quest": "complete",
+        "questPoints": 1
+      },
+      "events": [
+        {
+          "kind": "engine",
+          "tick": 0,
+          "seed": 129343565763732,
+          "faults": []
+        },
+        {
+          "kind": "anchor",
+          "tick": 2
+        },
+        {
+          "kind": "barrier",
+          "tick": 2,
+          "acks": 1,
+          "clients": 1
+        },
+        {
+          "kind": "checkpoint",
+          "tick": 49,
+          "acks": 48
+        }
+      ],
+      "lateTicks": [],
+      "disturbances": {},
+      "configSha256": "3bda5896693feee91030caf461434ea023df0062cff82070cdb1b15717aab5e1",
+      "initialSaveSha256": "b37e9a2ec4b2884ca1e436785482dde35d1ed647910bc390de3cf6ecec7f8ed7",
+      "controllerExit": 0,
+      "initialJournal": "not-started",
+      "entryTick": 4,
+      "actionsBefore": [
+        [
+          "walkTo",
+          5
+        ],
+        [
+          "walkTo",
+          7
+        ],
+        [
+          "talkToNpc",
+          7
+        ],
+        [
+          "clickDialogOption",
+          11
+        ],
+        [
+          "clickDialogOption",
+          13
+        ],
+        [
+          "clickDialogOption",
+          15
+        ],
+        [
+          "clickDialogOption",
+          17
+        ],
+        [
+          "clickDialogOption",
+          19
+        ],
+        [
+          "clickDialogOption",
+          21
+        ],
+        [
+          "clickDialogOption",
+          23
+        ],
+        [
+          "clickDialogOption",
+          25
+        ],
+        [
+          "walkTo",
+          29
+        ],
+        [
+          "walkTo",
+          31
+        ],
+        [
+          "talkToNpc",
+          31
+        ],
+        [
+          "clickDialogOption",
+          35
+        ],
+        [
+          "clickDialogOption",
+          37
+        ],
+        [
+          "clickDialogOption",
+          39
+        ],
+        [
+          "clickDialogOption",
+          41
+        ],
+        [
+          "clickDialogOption",
+          43
+        ]
+      ],
+      "checkpointSha256": "59209df288ffbaa3e22ee872d4ff24688c75e6398030dcd0185fc76f68d4f80e",
+      "reloadedOreCount": 0
+    },
+    {
+      "trial": 2,
+      "treatment": "realtime",
+      "mode": "realtime",
+      "campaignSeed": 100,
+      "fixtureSeed": 129343565763732,
+      "scriptMs": 20057,
+      "exerciseMs": 20198,
+      "fixtureMs": 31687,
+      "firstTick": 7,
+      "finishTick": 53,
+      "gate": "replay",
+      "freshGatePasses": 0,
+      "game": {
+        "revision": 289
+      },
+      "reward": {
+        "quest": "complete",
+        "questPointsGained": 1,
+        "oresConsumed": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        }
+      },
+      "saved": {
+        "quest": "complete",
+        "questPoints": 1
+      },
+      "events": [],
+      "lateTicks": [],
+      "disturbances": {},
+      "configSha256": "3bda5896693feee91030caf461434ea023df0062cff82070cdb1b15717aab5e1",
+      "initialSaveSha256": "376408a14153414fffcaaa23bc18242365237ff0d2e2ab8b75a5a5060c6d6f3e",
+      "controllerExit": 0,
+      "initialJournal": "not-started",
+      "entryTick": 3,
+      "actionsBefore": [
+        [
+          "walkTo",
+          7
+        ],
+        [
+          "talkToNpc",
+          9
+        ],
+        [
+          "clickDialogOption",
+          20
+        ],
+        [
+          "clickDialogOption",
+          22
+        ],
+        [
+          "clickDialogOption",
+          24
+        ],
+        [
+          "clickDialogOption",
+          26
+        ],
+        [
+          "clickDialogOption",
+          28
+        ],
+        [
+          "clickDialogOption",
+          30
+        ],
+        [
+          "clickDialogOption",
+          32
+        ],
+        [
+          "clickDialogOption",
+          34
+        ],
+        [
+          "talkToNpc",
+          38
+        ],
+        [
+          "clickDialogOption",
+          41
+        ],
+        [
+          "clickDialogOption",
+          43
+        ],
+        [
+          "clickDialogOption",
+          45
+        ],
+        [
+          "clickDialogOption",
+          47
+        ],
+        [
+          "clickDialogOption",
+          49
+        ]
+      ],
+      "checkpointSha256": "e9504a33cc2e12fbcef3a04d04906fc39f65d2452006c1f48b50595f7c889d0a",
+      "reloadedOreCount": 0
+    },
+    {
+      "trial": 2,
+      "treatment": "chaos",
+      "mode": "lockstep",
+      "campaignSeed": 100,
+      "fixtureSeed": 129343565763732,
+      "scriptMs": 7069,
+      "exerciseMs": 7257,
+      "fixtureMs": 16518,
+      "firstTick": 5,
+      "finishTick": 47,
+      "gate": "simulation",
+      "freshGatePasses": 0,
+      "game": {
+        "revision": 289
+      },
+      "reward": {
+        "quest": "complete",
+        "questPointsGained": 1,
+        "oresConsumed": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        }
+      },
+      "saved": {
+        "quest": "complete",
+        "questPoints": 1
+      },
+      "events": [
+        {
+          "kind": "engine",
+          "tick": 0,
+          "seed": 129343565763732,
+          "faults": [
+            "jitter",
+            "doors",
+            "compete",
+            "drop",
+            "restart"
+          ]
+        },
+        {
+          "kind": "doors",
+          "tick": 0,
+          "changed": 493
+        },
+        {
+          "kind": "anchor",
+          "tick": 2
+        },
+        {
+          "kind": "barrier",
+          "tick": 2,
+          "acks": 1,
+          "clients": 1
+        },
+        {
+          "kind": "compete",
+          "tick": 22,
+          "rocks": 0,
+          "trees": 10
+        },
+        {
+          "kind": "compete",
+          "tick": 42,
+          "rocks": 0,
+          "trees": 4
+        },
+        {
+          "kind": "checkpoint",
+          "tick": 49,
+          "acks": 48
+        }
+      ],
+      "lateTicks": [],
+      "disturbances": {
+        "jitter": 0,
+        "doors": 1,
+        "compete": 2,
+        "drop": 0,
+        "restart": 0
+      },
+      "configSha256": "3bda5896693feee91030caf461434ea023df0062cff82070cdb1b15717aab5e1",
+      "initialSaveSha256": "b564350ae7a19eb6fabfc3ab8699bd0981412018b600f39b488cd0294a10822f",
+      "controllerExit": 0,
+      "initialJournal": "not-started",
+      "entryTick": 4,
+      "actionsBefore": [
+        [
+          "walkTo",
+          5
+        ],
+        [
+          "walkTo",
+          7
+        ],
+        [
+          "talkToNpc",
+          7
+        ],
+        [
+          "clickDialogOption",
+          11
+        ],
+        [
+          "clickDialogOption",
+          13
+        ],
+        [
+          "clickDialogOption",
+          15
+        ],
+        [
+          "clickDialogOption",
+          17
+        ],
+        [
+          "clickDialogOption",
+          19
+        ],
+        [
+          "clickDialogOption",
+          21
+        ],
+        [
+          "clickDialogOption",
+          23
+        ],
+        [
+          "clickDialogOption",
+          25
+        ],
+        [
+          "walkTo",
+          29
+        ],
+        [
+          "walkTo",
+          31
+        ],
+        [
+          "talkToNpc",
+          31
+        ],
+        [
+          "clickDialogOption",
+          35
+        ],
+        [
+          "clickDialogOption",
+          37
+        ],
+        [
+          "clickDialogOption",
+          39
+        ],
+        [
+          "clickDialogOption",
+          41
+        ],
+        [
+          "clickDialogOption",
+          43
+        ]
+      ],
+      "checkpointSha256": "8f98258f060e3cb4b9932d884bc9f252b658713937bb959c939d17db7c58976a",
+      "reloadedOreCount": 0
+    },
+    {
+      "trial": 3,
+      "treatment": "realtime",
+      "mode": "realtime",
+      "campaignSeed": 101,
+      "fixtureSeed": 238441900434126,
+      "scriptMs": 22211,
+      "exerciseMs": 22386,
+      "fixtureMs": 33888,
+      "firstTick": 8,
+      "finishTick": 59,
+      "gate": "replay",
+      "freshGatePasses": 0,
+      "game": {
+        "revision": 289
+      },
+      "reward": {
+        "quest": "complete",
+        "questPointsGained": 1,
+        "oresConsumed": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        }
+      },
+      "saved": {
+        "quest": "complete",
+        "questPoints": 1
+      },
+      "events": [],
+      "lateTicks": [],
+      "disturbances": {},
+      "configSha256": "3bda5896693feee91030caf461434ea023df0062cff82070cdb1b15717aab5e1",
+      "initialSaveSha256": "1a632b5acded2076460e8f4d2e1573cf0af4363cb1ea1b651ae6b9d413c89304",
+      "controllerExit": 0,
+      "initialJournal": "not-started",
+      "entryTick": 3,
+      "actionsBefore": [
+        [
+          "walkTo",
+          8
+        ],
+        [
+          "walkTo",
+          19
+        ],
+        [
+          "talkToNpc",
+          10
+        ],
+        [
+          "clickDialogOption",
+          23
+        ],
+        [
+          "clickDialogOption",
+          25
+        ],
+        [
+          "clickDialogOption",
+          27
+        ],
+        [
+          "clickDialogOption",
+          29
+        ],
+        [
+          "clickDialogOption",
+          31
+        ],
+        [
+          "clickDialogOption",
+          33
+        ],
+        [
+          "clickDialogOption",
+          35
+        ],
+        [
+          "clickDialogOption",
+          37
+        ],
+        [
+          "walkTo",
+          41
+        ],
+        [
+          "walkTo",
+          43
+        ],
+        [
+          "talkToNpc",
+          43
+        ],
+        [
+          "clickDialogOption",
+          47
+        ],
+        [
+          "clickDialogOption",
+          49
+        ],
+        [
+          "clickDialogOption",
+          51
+        ],
+        [
+          "clickDialogOption",
+          53
+        ],
+        [
+          "clickDialogOption",
+          55
+        ]
+      ],
+      "checkpointSha256": "90d4c9790ec4cab7413390c48cd04149e6d246865ff0153a428b09a1229be5ef",
+      "reloadedOreCount": 0
+    },
+    {
+      "trial": 3,
+      "treatment": "lockstep",
+      "mode": "lockstep",
+      "campaignSeed": 101,
+      "fixtureSeed": 238441900434126,
+      "scriptMs": 6489,
+      "exerciseMs": 6696,
+      "fixtureMs": 15292,
+      "firstTick": 5,
+      "finishTick": 49,
+      "gate": "simulation",
+      "freshGatePasses": 0,
+      "game": {
+        "revision": 289
+      },
+      "reward": {
+        "quest": "complete",
+        "questPointsGained": 1,
+        "oresConsumed": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        }
+      },
+      "saved": {
+        "quest": "complete",
+        "questPoints": 1
+      },
+      "events": [
+        {
+          "kind": "engine",
+          "tick": 0,
+          "seed": 238441900434126,
+          "faults": []
+        },
+        {
+          "kind": "anchor",
+          "tick": 2
+        },
+        {
+          "kind": "barrier",
+          "tick": 2,
+          "acks": 1,
+          "clients": 1
+        },
+        {
+          "kind": "checkpoint",
+          "tick": 51,
+          "acks": 50
+        }
+      ],
+      "lateTicks": [],
+      "disturbances": {},
+      "configSha256": "3bda5896693feee91030caf461434ea023df0062cff82070cdb1b15717aab5e1",
+      "initialSaveSha256": "158e2709639b75264b35968331e79c8f62b7f636ede46436e0beeb3d8f9993d2",
+      "controllerExit": 0,
+      "initialJournal": "not-started",
+      "entryTick": 4,
+      "actionsBefore": [
+        [
+          "walkTo",
+          5
+        ],
+        [
+          "walkTo",
+          7
+        ],
+        [
+          "walkTo",
+          9
+        ],
+        [
+          "talkToNpc",
+          7
+        ],
+        [
+          "clickDialogOption",
+          13
+        ],
+        [
+          "clickDialogOption",
+          15
+        ],
+        [
+          "clickDialogOption",
+          17
+        ],
+        [
+          "clickDialogOption",
+          19
+        ],
+        [
+          "clickDialogOption",
+          21
+        ],
+        [
+          "clickDialogOption",
+          23
+        ],
+        [
+          "clickDialogOption",
+          25
+        ],
+        [
+          "clickDialogOption",
+          27
+        ],
+        [
+          "walkTo",
+          31
+        ],
+        [
+          "walkTo",
+          33
+        ],
+        [
+          "talkToNpc",
+          33
+        ],
+        [
+          "clickDialogOption",
+          37
+        ],
+        [
+          "clickDialogOption",
+          39
+        ],
+        [
+          "clickDialogOption",
+          41
+        ],
+        [
+          "clickDialogOption",
+          43
+        ],
+        [
+          "clickDialogOption",
+          45
+        ]
+      ],
+      "checkpointSha256": "b67e13f6b20c80b644516d26fe6ebfaee5531e8a3608e76c4cd693005ada2a9b",
+      "reloadedOreCount": 0
+    },
+    {
+      "trial": 3,
+      "treatment": "chaos",
+      "mode": "lockstep",
+      "campaignSeed": 101,
+      "fixtureSeed": 238441900434126,
+      "scriptMs": 6125,
+      "exerciseMs": 6292,
+      "fixtureMs": 13974,
+      "firstTick": 5,
+      "finishTick": 58,
+      "gate": "simulation",
+      "freshGatePasses": 0,
+      "game": {
+        "revision": 289
+      },
+      "reward": {
+        "quest": "complete",
+        "questPointsGained": 1,
+        "oresConsumed": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        }
+      },
+      "saved": {
+        "quest": "complete",
+        "questPoints": 1
+      },
+      "events": [
+        {
+          "kind": "engine",
+          "tick": 0,
+          "seed": 238441900434126,
+          "faults": [
+            "jitter",
+            "doors",
+            "compete",
+            "drop",
+            "restart"
+          ]
+        },
+        {
+          "kind": "doors",
+          "tick": 0,
+          "changed": 529
+        },
+        {
+          "kind": "anchor",
+          "tick": 2
+        },
+        {
+          "kind": "barrier",
+          "tick": 2,
+          "acks": 1,
+          "clients": 1
+        },
+        {
+          "kind": "jitter",
+          "tick": 14,
+          "ticks": 1
+        },
+        {
+          "kind": "jitter",
+          "tick": 19,
+          "ticks": 2
+        },
+        {
+          "kind": "compete",
+          "tick": 22,
+          "rocks": 0,
+          "trees": 8
+        },
+        {
+          "kind": "jitter",
+          "tick": 27,
+          "ticks": 1
+        },
+        {
+          "kind": "jitter",
+          "tick": 30,
+          "ticks": 2
+        },
+        {
+          "kind": "jitter",
+          "tick": 38,
+          "ticks": 2
+        },
+        {
+          "kind": "compete",
+          "tick": 42,
+          "rocks": 0,
+          "trees": 9
+        },
+        {
+          "kind": "jitter",
+          "tick": 46,
+          "ticks": 1
+        },
+        {
+          "kind": "checkpoint",
+          "tick": 60,
+          "acks": 59
+        }
+      ],
+      "lateTicks": [],
+      "disturbances": {
+        "jitter": 6,
+        "doors": 1,
+        "compete": 2,
+        "drop": 0,
+        "restart": 0
+      },
+      "configSha256": "3bda5896693feee91030caf461434ea023df0062cff82070cdb1b15717aab5e1",
+      "initialSaveSha256": "cf68ff3b8f770c53e8d9dfe88eb860e9fcb0d643dc89ea8213ba65f70663d9bb",
+      "controllerExit": 0,
+      "initialJournal": "not-started",
+      "entryTick": 4,
+      "actionsBefore": [
+        [
+          "walkTo",
+          5
+        ],
+        [
+          "walkTo",
+          7
+        ],
+        [
+          "walkTo",
+          9
+        ],
+        [
+          "talkToNpc",
+          7
+        ],
+        [
+          "clickDialogOption",
+          13
+        ],
+        [
+          "clickDialogOption",
+          16
+        ],
+        [
+          "clickDialogOption",
+          18
+        ],
+        [
+          "clickDialogOption",
+          22
+        ],
+        [
+          "clickDialogOption",
+          24
+        ],
+        [
+          "clickDialogOption",
+          26
+        ],
+        [
+          "clickDialogOption",
+          29
+        ],
+        [
+          "clickDialogOption",
+          33
+        ],
+        [
+          "walkTo",
+          37
+        ],
+        [
+          "walkTo",
+          41
+        ],
+        [
+          "talkToNpc",
+          41
+        ],
+        [
+          "clickDialogOption",
+          45
+        ],
+        [
+          "clickDialogOption",
+          48
+        ],
+        [
+          "clickDialogOption",
+          50
+        ],
+        [
+          "clickDialogOption",
+          52
+        ],
+        [
+          "clickDialogOption",
+          54
+        ]
+      ],
+      "checkpointSha256": "372480e1dd81ddf893af770baed764e7cc8d0f5fabd751a3f405ac0afe0740e8",
+      "reloadedOreCount": 0
+    }
+  ],
+  "medians": {
+    "chaos": {
+      "scriptMs": 6425,
+      "exerciseMs": 6574,
+      "fixtureMs": 15302
+    },
+    "lockstep": {
+      "scriptMs": 6372,
+      "exerciseMs": 6522,
+      "fixtureMs": 14406
+    },
+    "realtime": {
+      "scriptMs": 22211,
+      "exerciseMs": 22386,
+      "fixtureMs": 33888
+    }
+  },
+  "speedup": {
+    "scriptMs": 3.486,
+    "exerciseMs": 3.432,
+    "fixtureMs": 2.352
+  }
+}

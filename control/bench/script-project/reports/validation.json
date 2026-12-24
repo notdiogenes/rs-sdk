@@ -1,0 +1,104 @@
+{
+  "base": "15bbc980c74bed8d6ba334a063078ad3746f2cb9",
+  "candidate": "e9a22672bd76c84d783cd2e6668289c6698d0e30",
+  "note": "Local checks ran during development. The full Bun run preceded the isolated Fleet Desk fixture correction.",
+  "scriptBenchWithLocalGame": 46,
+  "faladorBench": 22,
+  "questRegressions": {
+    "passed": 286,
+    "skipped": 0,
+    "failed": 0
+  },
+  "generatedApi": "verified",
+  "fullBunCheck": {
+    "progression": {
+      "passed": 47,
+      "failed": 0
+    },
+    "rootTypes": "passed",
+    "webclientTypes": "passed",
+    "suite": {
+      "passed": 1928,
+      "skipped": 1,
+      "failed": 3
+    },
+    "failures": [
+      "hot-loads committed transports over the existing planner socket and retains the last valid catalog",
+      "reloads a committed Fleet Desk presentation while the same audit writer keeps a run active",
+      "restarts the Fleet Desk web listener while the Unix supervisor keeps recording the same run"
+    ],
+    "skipped": "reclaims only unused snapshots and permits a retry on a physically full mounted cache"
+  },
+  "baseReproduction": {
+    "filteredToThreeFailures": {
+      "passed": 0,
+      "skipped": 0,
+      "failed": 3
+    },
+    "failures": [
+      "hot-loads committed transports over the existing planner socket and retains the last valid catalog",
+      "reloads a committed Fleet Desk presentation while the same audit writer keeps a run active",
+      "restarts the Fleet Desk web listener while the Unix supervisor keeps recording the same run"
+    ],
+    "errors": [
+      "EPERM listening on toolkit.sock",
+      "EPERM listening on worker.sock",
+      "Could not resolve ./dashboard-roster-history"
+    ]
+  },
+  "fixtureCorrection": {
+    "commit": "06036e07a098368a0e49490910b7c26ad1b2bcbe",
+    "test": "reloads a committed Fleet Desk presentation while the same audit writer keeps a run active",
+    "isolatedRerun": {
+      "passed": 1,
+      "skipped": 0,
+      "failed": 0
+    }
+  },
+  "engineTypeCheckSameAsBase": [
+    "tools/bench/websocket-compression.ts(20,30): error TS2558: Expected 2 type arguments, but got 1.",
+    "tools/bench/websocket-compression.ts(64,80): error TS2353: Object literal may only specify known properties, and 'perMessageDeflate' does not exist in type 'string[]'."
+  ],
+  "liveBenchRerun": {
+    "tests": 46,
+    "failed": 0,
+    "smokes": [
+      {
+        "candidate": "06036e07a098368a0e49490910b7c26ad1b2bcbe",
+        "cohort": "end-to-end",
+        "jobs": 3,
+        "mode": "lockstep",
+        "campaignSeed": 178537427916644,
+        "gate": "simulation",
+        "tickMs": null,
+        "verified": 1,
+        "failures": 0,
+        "freshGatePasses": 0
+      },
+      {
+        "candidate": "06036e07a098368a0e49490910b7c26ad1b2bcbe",
+        "cohort": "end-to-end",
+        "jobs": 3,
+        "mode": "realtime",
+        "campaignSeed": 186443242009559,
+        "gate": "pass",
+        "tickMs": 400,
+        "verified": 1,
+        "failures": 0,
+        "freshGatePasses": 1
+      },
+      {
+        "candidate": "06036e07a098368a0e49490910b7c26ad1b2bcbe",
+        "cohort": "leave-island",
+        "jobs": 3,
+        "mode": "realtime",
+        "campaignSeed": 23654097839759,
+        "gate": "pass",
+        "tickMs": 400,
+        "verified": 3,
+        "failures": 0,
+        "freshGatePasses": 3
+      }
+    ]
+  }
+}
