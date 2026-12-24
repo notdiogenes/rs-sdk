@@ -77,8 +77,8 @@ const checks = String.raw`
  const opened=()=>until(()=>host.open&&modal().open,'Review not opened');
  const app=()=>until(()=>host.open&&el('#app main')&&!el('#app').hidden,'Overlay not opened');
  const close=async()=>{if(host.open)host.close();await tick();check(!find('dialog[open]'),'No leftover dialogs')};
- const back=()=>{if(desk.host.hasAttribute('inspecting'))act('back')};
- const account=async i=>{back();act('account:'+i);await tick()};
+ const back=async()=>{if(desk.host.hasAttribute('inspecting')){act('back');await until(()=>!desk.host.hasAttribute('inspecting'),'Return to roster')}};
+ const account=async i=>{await back();act('account:'+i);await tick()};
  const tab=async i=>{act('tab:'+i);await until(()=>desk.querySelector('#items'),'Inspector reading not available')};
  // Ordinary workflow steps ensure an item is selected; gesture tests use raw clicks.
  const slot=i=>{if(rb('slot:'+i)?.getAttribute('aria-pressed')!=='true')act('slot:'+i)};
@@ -101,7 +101,7 @@ const checks = String.raw`
  const item=async kind=>{act('item:'+kind);await opened();check(document.querySelectorAll('dialog[open]').length===1,'One dialog layer')};
  const stage=async()=>{click('stage-review');await tick();check(!host.open,'Return to roster after staging')};
  const send=async()=>{click('run');await until(()=>host.open&&!modal().open&&el('#app').innerText.includes('Command receipts'),'Receipt');await close();if(desk.querySelector('.tabs [aria-pressed=true]')?.dataset.act.match(/^tab:[123]$/))await until(()=>desk.querySelector('#items'),'Readings after send')};
- const stock=async()=>{back();act('quick:stock');await app()};
+ const stock=async()=>{await back();act('quick:stock');await app()};
  const rb=key=>desk.querySelector('[data-act="'+key+'"]');
  const dragEvent=(node,type,data)=>node.dispatchEvent(new DragEvent(type,{bubbles:true,cancelable:true,composed:true,dataTransfer:data}));
  const dragStart=i=>{const source=rb('slot:'+i),data=new DataTransfer();check(source?.draggable,'Occupied draggable slot');dragEvent(source,'dragstart',data);return {source,data}};
@@ -134,7 +134,7 @@ const checks = String.raw`
  check(!desk.querySelector('.identity .meta').textContent.includes(desk.querySelector('.maptag b').textContent),'Location appears on map, not identity');
  act('quantity:8');await item('Deposit');check(modal().textContent.includes('8 × Yew logs'),'Visual quantity');await stage();
  await tab(2);check(!desk.querySelector('.cap h3')&&desk.querySelector('.cap small').textContent.includes('items'),'Bank has count without duplicate title');slot(3);act('quantity:5');await item('Withdraw');check(modal().textContent.includes('5 × Steel bar'),'Visual bank withdrawal');await stage();
- back();act('quick:tray');await opened();
+ await back();act('quick:tray');await opened();
  check(modal().textContent.includes('8 × Yew logs')&&modal().textContent.includes('5 × Steel bar'),'Mixed tray');
  click('up:1');click('edit:0');set(el('#editQty'),'12');click('update');
  check(modal().textContent.includes('12 × Steel bar'),'Tray edit and reorder');
@@ -287,7 +287,7 @@ const checks = String.raw`
  act('quick:collect');await app();click('tx:all');click('tx:delivery');click('tx:review');await opened();
  check(el('[data-a="run-now"]').textContent.includes('8 workers'),'Immediate collection');click('run-now');await until(()=>el('#app').innerText.includes('Command receipts'),'Immediate receipt');await close();
  check(orders.at(-1).body.action==='collect-now'&&orders.at(-1).body.steps.length===8,'One immediate collection request');
- back();desk.querySelector('[aria-label="Select Thief"]').click();desk.querySelector('[aria-label="Select Second"]').click();
+ await back();desk.querySelector('[aria-label="Select Thief"]').click();desk.querySelector('[aria-label="Select Second"]').click();
  reducedStock=true;act('team:banking');await opened();set(el('#batch-direction'),'bank');
  const cell=el('#batch-grid [data-key="563"]');check(cell,'Visible group item');cell.click();
  [...el('#batch-amounts').querySelectorAll('button')].find(b=>b.textContent==='All per bot').click();el('#batch-stage').click();

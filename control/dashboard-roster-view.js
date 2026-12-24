@@ -5,6 +5,7 @@ import { renderPlan, symbol } from './dashboard-roster-plan';
 import { bankCells, bindReadings, bonuses, panel, readout, sprite } from './dashboard-roster-panes';
 import { bankDock, bankProjection, quantityButtons, toggleBank, withdrawalPanel } from './dashboard-bank-selection';
 import { createMap } from './dashboard-roster-map';
+import { createInspectorHistory } from './dashboard-roster-history';
 
 // The signed-in roster shares the desk's reading cache, editors and review dialogs.
 // A shadow tree isolates the game layout from table, modal and card rules.
@@ -272,9 +273,11 @@ else if(r.bottom>port.bottom-8)area.scrollTop+=r.bottom-port.bottom+10
 }
 
 let source=null;
+const inspectorHistory=createInspectorHistory(window.history);
 function closeInspector(){
  clearDrag();
  if(!source)return;
+ closeMenu();
  const {act,scroll}=source;source=null;
  $('app').classList.remove('inspect');
  host.removeAttribute('inspecting');
@@ -282,6 +285,21 @@ function closeInspector(){
  host.scrollTop=scroll;
  (target(act)||$('search'))?.focus({preventScroll:true});
 }
+function returnToFleet(){
+ if(!source)return;
+ if(!inspectorHistory.back())closeInspector();
+}
+function restoreInspector(){
+ if(host.hidden)return;
+ const name=inspectorHistory.name();
+ if(!mobile.matches||!name){closeInspector();return}
+ const a=accounts.find(a=>a.name===name);
+ if(a&&(!source||bot()?.name!==name))choose(a.id,false);
+ else if(!a)closeInspector();
+}
+window.addEventListener('popstate',()=>{
+ inspectorHistory.settled();restoreInspector();
+},{signal});
 function choose(id,bank,origin){
  clearDrag();
  if(bot()&&view.id!==id){endPackSelection(bot());bot().withdrawal=null;}
@@ -294,6 +312,7 @@ function choose(id,bank,origin){
   $('app').classList.add('inspect');
   $('fleet').inert=root.querySelector('header').inert=true;
  }
+ if(mobile.matches)inspectorHistory.open(bot().name);
  api.choose(bot().name);
  $('content').scrollTop=0;
  if(bank){
@@ -495,7 +514,7 @@ case 'slot':selectSlot(n,b,e);return;
 case 'clearbank':$('find').value='';applySearch();$('find').focus();return;
 case 'sortbank':a.byName=!a.byName;content();break;
 case 'zoom':case 'center':case 'marker':case 'fullmap':mapClick(action,n);return;
-case 'back':closeInspector();return;
+case 'back':returnToFleet();return;
 case 'reset':reset();break;
 case 'sort':view.reverse=view.sort===n?!view.reverse:false;view.sort=n;list();break;
 case 'filter':view.filter=n;tools();list();break;
@@ -580,7 +599,7 @@ if(e.key==='Escape'&&bot()?.tab===1&&bot().packSelection){endPackSelection(bot()
 if(e.key==='Escape'){if(mobile.matches&&$('app').classList.contains('inspect'))target('back').click();else if(bot().selected&&!bot().tab)target('step:'+bot().selected)?.click();else reset()}
 if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(mobile.matches&&$('app').classList.contains('inspect'))){e.preventDefault();$('search').focus()}
 });
-mobile.onchange=()=>{closeInspector();placeWithdrawal()};
+mobile.onchange=()=>{if(!mobile.matches)returnToFleet();placeWithdrawal()};
 
 function saveLayout(){
  try{localStorage.setItem('fleet-roster-layout',JSON.stringify({width:view.width,compact:view.compact}))}catch{}
@@ -656,6 +675,8 @@ function update(){
  if(!active || active!==$('search'))tools();
  list();identity();dragTargets();content();
  if(active?.dataset.act&&!active.isConnected)target(active.dataset.act)?.focus({preventScroll:true});
+ // Reloading or traversing forward to an inspector entry restores its account.
+ if(!source&&!host.hidden&&mobile.matches&&inspectorHistory.name())restoreInspector();
 }
 function show(on){
  if(!on)clearDrag();

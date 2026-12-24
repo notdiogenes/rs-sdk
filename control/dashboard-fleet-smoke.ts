@@ -106,7 +106,12 @@ const checks = String.raw`
         const target=[...desk.querySelectorAll('#action-menu button')].find(b=>b.textContent===label);
         check(target?.offsetWidth,label);target.click();
     };
-    const back=()=>{if(innerWidth<=880&&desk.host.hasAttribute('inspecting'))activate('back')};
+    const back=async()=>{
+        if(!desk.host.hasAttribute('inspecting'))return;
+        activate('back');
+        for(let i=0;i<100&&desk.host.hasAttribute('inspecting');i++)await tick();
+        check(!desk.host.hasAttribute('inspecting'),'Return to roster');
+    };
     function checkRosterTools() {
         check(!desk.host.hidden && desk.querySelector('#search').offsetWidth && find('#desk-layout').hidden, 'One roster');
         for(const key of ['stock','activity','tray'])check(action('quick:'+key)?.offsetWidth, 'Navigation '+key);
@@ -126,7 +131,7 @@ const checks = String.raw`
     await tick();
     check(desk.querySelector('#content').textContent.includes('120')&&desk.querySelector('#content').textContent.includes('400'),'Stock target');
     activate('account-tools');check(desk.querySelector('#action-menu')&&!find('#account-tools'),'Account dropdown');
-    activate('account-tools');back();
+    activate('account-tools');await back();
     desk.querySelector('#all').click();
     check(find('#selection-count').textContent === '5 selected','All visible');
     desk.querySelector('#all').click();
@@ -181,7 +186,7 @@ const checks = String.raw`
     check(people.length===2 && people[1].textContent==='Miner','Separate participants');
     people[1].click();await tick();
     check(find('.inspected').dataset.name==='Miner','Open recipient');
-    back();inspect('Scout');back();
+    await back();inspect('Scout');await back();
     await tick();
     const position = '#desk-rows [data-show-position="Scout"]';
     check(find(position).textContent.includes('My bank') && find(position).textContent.includes('3185, 3436 · Floor 0'), 'Bookmark + coordinates');
@@ -201,7 +206,7 @@ const checks = String.raw`
     check(find('#map-origin').textContent.includes('My bank') && find('#map-apply').disabled, 'Map focus');
     click('#map-close');
     checkRosterTools();
-    back();
+    await back();
     control('Compare skills');await tick();
     check(find('.skill-comparison'),'Fleet skills overlay');click('[data-daily-close]');
     control('Quest progress');

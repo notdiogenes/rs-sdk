@@ -138,6 +138,11 @@ const checks = `
         [...document.querySelectorAll('[data-account]')].every(row => row.querySelector('.roster-goal')), 'Preload all nine');
     const desk = (await wait('fleet-roster')).shadowRoot;
     const activate = act => desk.querySelector('[data-act="' + act + '"]').click();
+    const back = async () => {
+        if (!desk.host.hasAttribute('inspecting')) return;
+        activate('back');
+        await until(() => !desk.host.hasAttribute('inspecting'), 'Return to roster');
+    };
     check(desk.querySelectorAll('.row').length===9, 'Roster accounts');
     const bankIcon = desk.querySelector('.tabs [data-act="tab:2"] > svg.ic > path');
     check(bankIcon && bankIcon.getAttribute('d') === desk.querySelector('nav [data-act="quick:stock"] > svg.ic > path')?.getAttribute('d'),
@@ -169,7 +174,7 @@ const checks = `
             check(pane.scrollWidth <= pane.clientWidth + 1 && inspector.scrollWidth <= inspector.clientWidth + 1,
                 'No horizontal overflow on mobile tab '+tab);
         }
-        activate('back');
+        await back();
         check(host.scrollTop === offset && desk.activeElement?.dataset.act === 'account:8',
             'Back restores the tapped row and list position');
         check(!desk.querySelector('#fleet').inert && !desk.querySelector('header').inert, 'Roster controls work after Back');
@@ -223,7 +228,7 @@ const checks = `
         search.value = '';
         search.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    if (innerWidth <= 880) activate('back');
+    if (innerWidth <= 880) await back();
     desk.querySelector('[data-id="0"]').click();
     desk.querySelector('[data-id="1"]').click();
     check(find('#selected-names').textContent === 'A Pirate · Scout 1', 'Same selection in account tools');
@@ -236,17 +241,17 @@ const checks = `
     activate('quick:activity');
     await wait('#daily-dialog[open] .event-log');
     find('[data-daily-close]').click();
-    const selectBot = name => {
-        if(desk.host.hasAttribute('inspecting')) activate('back');
+    const selectBot = async name => {
+        await back();
         const button = [...desk.querySelectorAll('.name')].find(b=>b.querySelector('strong')?.textContent===name);
         check(button,'Missing account '+name);
         button.click();activate('tab:0');
     };
     const initialReads = reads.filter(r => r !== 'batch:items').length;
     for (const name of ['A Pirate', ...jobs.map((_,i)=>'Scout '+(i+1))]) {
-        selectBot(name);
+        await selectBot(name);
         check(desk.querySelector('#identity h2').textContent===name && desk.querySelector('#content .group'), 'Synchronous plan ' + name);
-        if(innerWidth<=880) activate('back');
+        if(innerWidth<=880) await back();
     }
     check(reads.filter(r => r !== 'batch:items').length === initialReads, 'Selecting a warm plan made a request');
     desk.host.scrollTop = 0;
@@ -260,7 +265,7 @@ const checks = `
     check(document.body.scrollWidth <= innerWidth, 'Comparison overflow');
     find('[data-daily-close]').click();
     activate('clear');
-    selectBot('A Pirate');
+    await selectBot('A Pirate');
     activate('edit');
     await wait('#plan-dialog[open]');
     check(find('#plan-save'),'Plan editor remains reachable');
@@ -283,7 +288,7 @@ const checks = `
         const row = await wait('[data-account="' + name + '"] .roster-goal');
         if (i === 1) check(row.textContent === '3 targets' && row.parentElement.title.includes(label), 'Compact skill targets');
         else check(row.parentElement.textContent.includes(label), 'Roster ' + label);
-        selectBot(name);
+        await selectBot(name);
         check(desk.querySelector('#content .group'),'Plan for '+name);
         check(document.body.scrollWidth<=innerWidth, 'Progress overflow ' + name);
     }
@@ -292,7 +297,7 @@ const checks = `
     find('#refresh').click();
     await until(() => scoutGoal().includes('Magic'), 'Unselected bot updated in background');
     const warmReads = reads.filter(r => r !== 'batch:items').length;
-    selectBot('Scout 1');
+    await selectBot('Scout 1');
     check(reads.filter(r => r !== 'batch:items').length === warmReads, 'Forecast ready before selection');
     const groups=()=>[...desk.querySelectorAll('#content .group')];
     await until(()=>groups().some(g=>g.textContent.includes('Unlock Law runes')),'Law rune forecast');
@@ -325,7 +330,7 @@ const checks = `
     find('#audit-dialog [data-close]').click();
     activate('quick:browser');
     await until(()=>browserLocation==='/bots/activity?view=browser&bot=Scout%201#fixture-ticket','Mock browser handoff');
-    if (innerWidth <= 880) activate('back');
+    if (innerWidth <= 880) await back();
     check(!desk.host.hidden && find('#desk-layout').hidden, 'One signed-in roster');
     if (!document.documentElement.dataset.smoke) {
         document.documentElement.dataset.smoke = 'passed';

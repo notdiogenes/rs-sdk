@@ -2034,7 +2034,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     function updateAuditLink(scope, more) {
         const params = new URLSearchParams({ audit: '1', ...Object.fromEntries(scope), ...more });
         auditShare = '/bots?' + params;
-        history.replaceState(null, '', auditShare);
+        history.replaceState(history.state, '', auditShare);
         auditCopy.disabled = false;
         auditCopy.textContent = 'Copy link';
     }
@@ -2344,7 +2344,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         auditDiagnostics.replaceChildren();
         auditCopy.disabled = true;
         auditOlder.hidden = true;
-        if (!auditPending && new URLSearchParams(location.search).has('audit')) history.replaceState(null, '', '/bots');
+        if (!auditPending && new URLSearchParams(location.search).has('audit')) history.replaceState(history.state, '', '/bots');
         scheduleRefresh();
     });
     auditOlder.addEventListener('click', () => loadAudit(true));

@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import puppeteer from 'puppeteer';
 
 const url = 'https://fixture.invalid/';
+const previous = 'https://previous.invalid/';
 const sizes = [[1366, 900], [768, 1024], [390, 844], [320, 568]];
 const browser = await puppeteer.launch({ pipe: true });
 
@@ -14,7 +15,9 @@ async function run(suite, html, [width, height]) {
         await page.setViewport({ width, height, isMobile: width <= 880, hasTouch: width <= 880 });
         await page.setRequestInterception(true);
         page.on('request', request => {
-            if (request.isNavigationRequest() && [url, url + '?native=1'].includes(request.url()))
+            if (request.isNavigationRequest() && request.url() === previous)
+                return request.respond({ status: 200, contentType: 'text/html', body: '<title>Previous website</title>' });
+            if (request.isNavigationRequest() && [url, url + '?native=1', new URL('/bots', url).href].includes(request.url()))
                 return request.respond({ status: 200, contentType: 'text/html', body: html });
             return request.abort();
         });
@@ -27,6 +30,7 @@ async function run(suite, html, [width, height]) {
             if (result !== 'passed' || overflow > 0 || errors.length)
                 throw Error([title, overflow > 0 && 'Horizontal overflow', ...errors].filter(Boolean).join(' · '));
         };
+        if (suite === 'inspector-back') await page.goto(previous);
         await page.goto(url);
         await checkPage();
         if (suite === 'inspector') {
@@ -42,6 +46,45 @@ async function run(suite, html, [width, height]) {
             await page.evaluate(() => sessionStorage.setItem('fleet-roster-tab', 'invalid-tab'));
             await page.reload();
             await checkPage();
+        }
+        if (suite === 'inspector-back') {
+            const roster = () => page.waitForFunction(() => {
+                const desk = document.querySelector('fleet-roster')?.shadowRoot;
+                return desk && !desk.host.hasAttribute('inspecting') && !desk.querySelector('#fleet').inert;
+            }, { timeout: 5000 });
+            const select = async index => {
+                // Actual mobile input, not a programmatic click.
+                const point = await page.evaluate(index => {
+                    const button = document.querySelector('fleet-roster').shadowRoot.querySelector('[data-act="account:' + index + '"]');
+                    button.scrollIntoView({ block: 'center' });
+                    const r = button.getBoundingClientRect();
+                    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+                }, index);
+                await page.touchscreen.tap(point.x, point.y);
+                await page.waitForFunction(() => document.querySelector('fleet-roster')?.hasAttribute('inspecting'));
+            };
+            if (await page.evaluate(() => document.querySelector('fleet-roster')?.hasAttribute('inspecting')))
+                await page.evaluate(() => document.querySelector('fleet-roster').shadowRoot.querySelector('[data-act="back"]').click());
+            await roster();
+            await select(0);
+            const name = await page.evaluate(() => document.querySelector('fleet-roster').shadowRoot.querySelector('#identity h2').textContent);
+            await page.evaluate(() => document.querySelector('fleet-roster').shadowRoot.querySelector('[data-act="tab:3"]').click());
+            await page.goBack();
+            await roster();
+            if (new URL(page.url()).origin !== new URL(url).origin) throw Error('Back left Fleet Desk');
+            await page.goForward();
+            await page.waitForFunction(name => {
+                const desk = document.querySelector('fleet-roster')?.shadowRoot;
+                return desk?.host.hasAttribute('inspecting') && desk.querySelector('#identity h2').textContent === name &&
+                    desk.querySelector('[data-act="tab:3"]').getAttribute('aria-pressed') === 'true';
+            }, { timeout: 5000 }, name);
+            await page.evaluate(() => document.querySelector('fleet-roster').shadowRoot.querySelector('[data-act="back"]').click());
+            await roster();
+            await select(1);
+            await page.goBack();
+            await roster();
+            await page.goBack();
+            if (page.url() !== previous) throw Error('Back from the fleet did not leave Fleet Desk');
         }
         if (suite === 'items' && width === 1366) {
             // Exercise an actual Chromium mouse drag as well as the synthetic event
@@ -128,6 +171,7 @@ try {
     for (const suite of ['fleet', 'inspector', 'items']) {
         const html = execFileSync('bun', ['control/dashboard-' + suite + '-smoke.ts'], { maxBuffer: 8 * 1024 * 1024 });
         await Promise.all(sizes.map(size => run(suite, html, size)));
+        if (suite === 'inspector') await Promise.all(sizes.filter(([width]) => width <= 880).map(size => run('inspector-back', html, size)));
     }
 } finally {
     await browser.close();
