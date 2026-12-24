@@ -1,3 +1,4 @@
+import { carriedWeightGrams, itemWeightGrams, observedWeightGrams } from '../../../sdk/item-weight';
 import { reconcileBankLoadout } from '../loadout';
 import { carriedMiningPickaxe } from '../../../sdk/mining-tools';
 import { auditEvent } from '../../../sdk/audit-trace';
@@ -430,40 +431,76 @@ async function gatherRoots(ctx: QuestContext, target: number, meals: number) {
     throw new Error(`Temple of Ikov obtained ${count(ctx, ikovItems.roots)} of ${target} limpwurt roots.`);
 }
 
+// The outbound crossing also needs room/weight for the lever collected on
+// the west side. Both directions have the same strict negative-weight check.
+const leverWeight = itemWeightGrams(83)!;
+export function ikovBridgeWeight(ctx: QuestContext, collectingLever = false) {
+    const { sdk } = ctx;
+    const reportedKg = sdk.getState()?.player?.runWeight;
+    const grams = observedWeightGrams(sdk.getInventory(), sdk.getEquipment(), reportedKg);
+    // A negative whole-kilogram packet is independently sufficient proof;
+    // zero is ambiguous unless the precise projection corroborates it.
+    const upperBound = grams ?? (reportedKg !== undefined && reportedKg < 0 ? reportedKg * 1000 : undefined);
+    const reserveGrams = collectingLever ? leverWeight : 0;
+    return { reportedKg, grams, reserveGrams, ready: upperBound !== undefined && upperBound + reserveGrams < 0 };
+}
+
 export async function lightenForBridge(ctx: QuestContext) {
     const { bot, sdk } = ctx;
-    const required = [86, 87, 88, 89, 78, 225, 85, 84, 83, ...rangedGear];
+    if (ikovBridgeWeight(ctx, true).ready && free(ctx) >= 1) return;
     phase('lighten-pack', 'Bank extra weight before crossing the bridge');
-    await openNearestQuestBank(ctx);
-    async function deposit(item: ReturnType<typeof sdk.getInventory>[number]) {
-        const before = count(ctx, item.id);
-        const result = await bot.depositItem(item, item.count);
-        if (!result.success || count(ctx, item.id) >= before) throw new Error(`Could not bank ${item.name} before the bridge.`);
+    // Restore health for the short bridge trip before sacrificing any meals.
+    // The warrior phase independently restores its combat food after the gate.
+    await healTo(ctx, max => Math.ceil(max * 0.9), () => gatherFood(ctx, 1));
+    const inventory = sdk.getInventory(), equipment = sdk.getEquipment();
+    const bow = ikovBowIds(ctx).find(id => has(ctx, id));
+    const protectedIds = [83, 84, 85, 86, 87, 89, ikovItems.iceArrows, ...throwingKnifeIds, ...(bow === undefined ? [] : [bow])];
+    // Keep the selected warrior weapon, ammo and unique quest items. Other
+    // gear is banked, not discarded. Keep already-worn weight reducers.
+    const keepEquipment = (item: { id: number }) => protectedIds.includes(item.id) || (itemWeightGrams(item.id) ?? 0) < 0;
+    const worn = equipment.filter(keepEquipment);
+    const seen = new Set(worn.map(item => item.id));
+    const base = inventory.filter(item => {
+        if (!protectedIds.includes(item.id)) return false;
+        if (item.id === ikovItems.iceArrows || throwingKnifeIds.includes(item.id)) return true;
+        if (seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+    });
+    const retain = new Map<number, number>();
+    const add = (id: number, quantity: number) => retain.set(id, (retain.get(id) ?? 0) + quantity);
+    for (const item of base) add(item.id, item.count);
+    const weight = carriedWeightGrams(base, worn);
+    if (weight === undefined || weight + leverWeight >= 0)
+        throw new Error('Required Ikov quest gear cannot be verified below the bridge weight limit.');
+    let grams = weight;
+    let slots = base.length;
+    // Keep as much existing food and subsequent root stock as fits; no fixed
+    // minimum overrides the bridge. A free slot is reserved for the lever.
+    const optional = inventory.filter(item => foodItem(item) || item.id === ikovItems.roots)
+        .sort((a, b) => Number(foodItem(b)) - Number(foodItem(a)) || (itemWeightGrams(a.id) ?? Infinity) - (itemWeightGrams(b.id) ?? Infinity));
+    for (const item of optional) {
+        const mass = itemWeightGrams(item.id);
+        if (mass === undefined || slots >= 27 || grams + mass * item.count + leverWeight >= 0) continue;
+        add(item.id, item.count);
+        grams += mass * item.count;
+        slots++;
     }
+    auditEvent('decision', 'ikov-bridge-plan', { weightGrams: grams, reserveGrams: leverWeight, retained: [...retain],
+        equipment: worn.map(item => item.id), food: [...retain].reduce((sum, [id, quantity]) => sum + (optional.some(item => item.id === id && foodItem(item)) ? quantity : 0), 0) });
     try {
-        for (const item of sdk.getInventory().filter(entry => !required.includes(entry.id) && !foodItem(entry))) await deposit(item);
-        for (const worn of sdk.getEquipment().filter(item => !required.includes(item.id))) {
-            await bot.closeBank();
-            const removed = await bot.unequipItem(worn);
-            if (!removed.success) throw new Error(removed.message);
-            const opened = await bot.openBank();
-            if (!opened.success) throw new Error(opened.message);
-            const item = sdk.getInventory().find(entry => entry.id === worn.id);
-            if (item) await deposit(item);
-        }
-        while ((sdk.getState()?.player?.runWeight ?? 0) >= 0 && food(ctx) > 3) {
-            const item = sdk.getInventory().find(foodItem);
-            if (!item) break;
-            await deposit(item);
-            await sdk.waitForTicks(2);
-        }
+        await reconcileBankLoadout(ctx, { retain: id => retain.get(id) ?? 0, keepEquipment, freeSlots: 1 },
+            () => openNearestQuestBank(ctx));
     } finally {
-        if (sdk.isBankOpen()) await bot.closeBank();
+        if (sdk.isBankOpen()) {
+            const closed = await bot.closeBank();
+            if (sdk.isBankOpen()) throw new Error('Could not close Ikov bridge bank: ' + closed.message);
+        }
     }
     await sdk.waitForTicks(2);
-    const weight = sdk.getState()?.player?.runWeight;
-    auditEvent('check', 'ikov-bridge-loadout', { weight, food: food(ctx) });
-    if (weight === undefined || weight >= 0) throw new Error('Could not assemble a negative-weight bridge loadout.');
+    const verified = ikovBridgeWeight(ctx, true);
+    auditEvent(verified.ready ? 'check' : 'setback', 'ikov-bridge-loadout', { ...verified, weight: verified.reportedKg, food: food(ctx), free: free(ctx) });
+    if (!verified.ready || free(ctx) < 1) throw new Error('Could not verify a negative-weight bridge loadout including the return lever.');
 }
 
 export async function ensureIkovSupplies(ctx: QuestContext, { beforeWarrior, needsRoots, leaveTemple, useKnives = false }: {

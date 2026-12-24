@@ -7,7 +7,7 @@ test.each([
     ['east of the bridge', 2651],
     ['west of the bridge', 2647],
 ])('Ikov exits from %s after the fear gate moves the player during a failed approach walk', async (_side, x) => {
-    const player = { worldX: x, worldZ: 9828, level: 0, isDead: false };
+    const player = { worldX: x, worldZ: 9828, level: 0, isDead: false, runWeight: -4 };
     const west = x === 2647;
     const walks: [number, number][] = [];
     const interactions: number[] = [];
@@ -27,6 +27,8 @@ test.each([
         },
         sdk: {
             getState: () => ({ player }),
+            getInventory: () => [],
+            getEquipment: () => [],
             sendWalk: async (x: number, z: number, running: boolean) => {
                 expect([x, z, running]).toEqual([2648, 9828, false]);
                 Object.assign(player, { worldX: 2651, worldZ: 9828 });

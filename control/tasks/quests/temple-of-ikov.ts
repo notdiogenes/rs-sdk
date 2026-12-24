@@ -4,7 +4,7 @@ import { throwingKnifeIds as throwingKnives, throwingKnivesHeld } from '../throw
 import { availableQuestTarget, questSkill, withQuestProtection } from './quest-combat';
 import { continueDialog, questPhase, readQuest, travel, walk, type QuestContext } from './shared';
 import { runToolkitQuest, toolkitJournal } from './toolkit-quest';
-import { count, equip, ensureIkovSupplies, foodItem, has, ikovBowIds, ikovItems, lightenForBridge, putAwayWarriorWeapon,
+import { count, equip, ensureIkovSupplies, foodItem, has, ikovBowIds, ikovItems, ikovBridgeWeight, lightenForBridge, putAwayWarriorWeapon,
     stockWarriorFood, prepareIkovRangedLoadout, type Tile } from './temple-of-ikov-supplies';
 import { ensureIkovWarriorRanged, ikovWarriorRangedLevel, recoverIkovProjectiles } from './temple-of-ikov-ranged';
 
@@ -282,6 +282,9 @@ async function crossBridge(ctx: QuestContext, west: boolean) {
     const stand: Tile = west ? [2651, 9828] : [2647, 9828];
     const trigger: Tile = west ? [2650, 9828] : [2648, 9828];
     await walk(ctx, ...stand, 0);
+    const loadout = ikovBridgeWeight(ctx, west && !has(ctx, 83));
+    if (!loadout.ready) throw new Error("Cannot safely cross the Ikov bridge without confirmed negative weight.");
+    auditEvent('check', 'ikov-bridge-weight', { west, ...loadout });
     const step = await ctx.sdk.sendWalk(...trigger, false);
     const crossed = await wait(ctx, () => west ? player(ctx).worldX <= 2647 : player(ctx).worldX >= 2651, 8_000);
     auditEvent(crossed ? 'check' : 'setback', 'ikov-bridge-crossing', { west, step, after: auditFrame(ctx.sdk.getState()) });
@@ -302,7 +305,7 @@ export async function repairSouthGate(ctx: QuestContext) {
             auditEvent(cleared ? 'check' : 'setback', 'ikov-clear-south-gate', { step, after: auditFrame(ctx.sdk.getState()) });
             if (!cleared) throw new Error('Could not leave the locked south gate.');
         }
-        if ((player(ctx).runWeight ?? 0) >= 0) {
+        if (!ikovBridgeWeight(ctx, true).ready || ctx.sdk.getInventory().length >= 28) {
             await leaveTemple(ctx);
             await lightenForBridge(ctx);
             await enter(ctx);
@@ -569,11 +572,11 @@ async function retreatFromWarrior(ctx: QuestContext) {
     await leaveTemple(ctx);
 }
 
-async function approachWarrior(ctx: QuestContext, requiredArrows: number, useKnives: boolean) {
+async function approachWarrior(ctx: QuestContext, requiredArrows: number) {
     const extra = !protectedLoadout(ctx);
     async function restock() {
         await leaveTemple(ctx);
-        await stockWarriorFood(ctx, extra, useKnives);
+        await stockWarriorFood(ctx, extra, true);
         await enter(ctx);
     }
     const needsFood = () => player(ctx).hp < Math.ceil(player(ctx).maxHp * 0.9) ||
@@ -601,7 +604,7 @@ export async function defeatWarrior(ctx: QuestContext) {
     const bows = ikovBowIds(ctx);
     const style = bows.some(id => has(ctx, id)) ? 'bow' : 'knives';
     const requiredArrows = style === 'knives' ? 1 : arrowBudget(ctx);
-    await approachWarrior(ctx, requiredArrows, style === 'knives');
+    await approachWarrior(ctx, requiredArrows);
     let stalledTrips = 0;
     for (let trip = 0; ; trip++) {
         phase('fire-warrior', style === 'knives' ? 'Defeat the Fire Warrior of Lesarkus with throwing knives'
@@ -657,8 +660,7 @@ export async function defeatWarrior(ctx: QuestContext) {
             await ensureIkovSupplies(ctx, { beforeWarrior: true, needsRoots: false, leaveTemple: () => leaveTemple(ctx), useKnives: true });
             await enter(ctx);
         }
-        await approachWarrior(ctx, shortage?.supply === 'arrows' ? requiredArrows : Math.min(25, requiredArrows),
-            style === 'knives');
+        await approachWarrior(ctx, shortage?.supply === 'arrows' ? requiredArrows : Math.min(25, requiredArrows));
     }
 }
 

@@ -1,3 +1,4 @@
+export { itemWeightGrams, carriedWeightGrams, observedWeightGrams } from './item-weight';
 import { byField, named, quantity, registerSkills } from './state-lookups';
 export { productionPlan, supplyCost, troutSupplies } from './supply-planning';
 export { exactTradeOffer } from './trade-helpers';
