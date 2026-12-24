@@ -1,3 +1,4 @@
+import { CombatTargetGuard } from '../../sdk/combat-target-guard';
 import { depositLoadoutSurplus } from './loadout';
 import { countItems } from '../../sdk/action-quantity';
 import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
@@ -385,7 +386,7 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
     let searches = 0, failedAttacks = 0;
     let seekingSince: number | undefined;
     let lastFailure = '';
-    const unavailable = new Map<number, number>();
+    const guard = new CombatTargetGuard();
     const pendingLoot = new Map<string, { x: number; z: number }>();
     const pendingProjectiles = new Map<string, ProjectileDrop>();
     function recordProjectileTile(id: number | undefined, npc: NearbyNpc) {
@@ -442,6 +443,7 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         }
 
         const game = sdk.getState()!;
+        guard.observe(game);
         const combat = currentPlayer().combat;
         if (!combat.inCombat) {
             seekingSince ??= performance.now();
@@ -451,7 +453,7 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         } else seekingSince = undefined;
         const giants = game.nearbyNpcs.filter(npc => npc.id === giant && npc.hp !== 0);
         const target = combat.inCombat ? giants.find(npc => npc.index === combat.targetIndex && combat.targetType === 'npc')
-            : giants.filter(npc => !npc.inCombat && npc.reachable !== false && (unavailable.get(npc.index) ?? 0) <= game.tick)
+            : giants.filter(npc => !npc.inCombat && npc.reachable !== false && !guard.blockedUntil(npc, game.tick))
                 .sort((a, b) => a.distance - b.distance)[0];
         if (!target || (!combat.inCombat && failedAttacks >= 4)) {
             phase('hill-giant-search', 'Looking for Hill Giants in Edgeville Dungeon');
@@ -462,7 +464,7 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
             // A recently missed target can move back into range. Give it a short
             // chance to do so, then rotate camps even if the same slots persist.
             if (failedAttacks < 4 && giants.some(n => !n.inCombat && n.reachable !== false &&
-                (unavailable.get(n.index) ?? 0) > game.tick)) {
+                guard.blockedUntil(n, game.tick))) {
                 await sdk.waitForTicks(2);
                 continue;
             }
@@ -478,11 +480,12 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         phase('hill-giant-fight', 'Fighting a Hill Giant');
         const projectile = ranged?.projectile();
         if (!combat.inCombat) {
+            guard.begin(game, target);
             const engaged = await auditOperation('hill-giant-attack', 'Engage the selected Hill Giant',
                 { id: target.id, index: target.index, x: target.x, z: target.z }, () => sdk.getState(),
                 () => bot.attack(target), result => ({ outcome: result.success ? 'engaged' : 'failed', ...result }));
             if (!engaged.success) {
-                unavailable.set(target.index, (sdk.getState()?.tick ?? 0) + 8);
+                guard.defer(sdk.getState(), target, engaged.reason);
                 await sdk.waitForTicks(1);
                 failedAttacks++;
                 lastFailure = engaged.message;
@@ -509,6 +512,8 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         const killed = after.combatEvents.some(event => event.type === 'kill' && event.targetType === 'npc' &&
             event.targetIndex === target.index && (event.observationId ?? event.tick) > (game.revision ?? game.tick)) ||
             !after.nearbyNpcs.some(npc => npc.id === giant && npc.index === target.index && npc.hp !== 0);
+        if (killed) guard.forget(target.index);
+        else guard.observe(after);
         auditEvent(killed ? 'milestone' : 'result', killed ? 'hill-giant-killed' : 'hill-giant-fight-ended', {
             index: target.index, elapsedMs: Math.round(performance.now() - started), after: auditFrame(after),
         });

@@ -5,24 +5,21 @@ import type { ScriptContext } from '../../sdk/runner';
 import { needsCamelotRestock, castCost, eligibleTeleports, stockedTeleport, windStrikeCosts } from '../../sdk/magic-training';
 import { teleportById } from '../../sdk/navgrid/teleports';
 import { Spells } from '../../sdk/spells';
-import { nextGuamStep, slayerTrainer, trainingItems as ids } from '../../sdk/training-supplies';
+import { nextGuamStep, trainingItems as ids } from '../../sdk/training-supplies';
 import type { BotWorldState } from '../../sdk/types';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { depositArtisanSurplus, withArtisanBank, withdrawArtisanStock } from './artisan-bank';
 import { ensureCoins } from './coin-supply';
-import { inspectSlayerAssignment } from './inspect-slayer-assignment';
 import { ensureMerlinTool } from './merlin-tools';
 import { createArtisanTrainer } from './quests/artisan-training';
 import { availableQuestTarget } from './quests/quest-combat';
-import { openNearestQuestBank, prepareQuestStep, travel } from './quests/shared';
+import { openNearestQuestBank, travel } from './quests/shared';
 import { buyShopSupply } from './shop-supply';
-import { slayBronzeDragons } from './slay-bronze-dragons';
-import { slayOtherworldlyBeings } from './slay-otherworldly-beings';
 import { createSupplyResolver } from './supply-requirements';
 import { trainCows } from './train-cows';
 import type { TaskCheckpoint } from './update-checkpoint';
 
-type Skill = 'Prayer' | 'Slayer' | 'Magic' | 'Firemaking' | 'Herblore';
+type Skill = 'Prayer' | 'Magic' | 'Firemaking' | 'Herblore';
 
 export async function trainAdditionalSkill(ctx: ScriptContext, skill: Skill, level: number,
     checkpoint: TaskCheckpoint, current: () => BotWorldState) {
@@ -183,26 +180,8 @@ export async function trainAdditionalSkill(ctx: ScriptContext, skill: Skill, lev
         await progress(before);
     }
 
-    async function slayer() {
-        if (!held(ids.gem)) await prepareQuestStep(ctx, { bank: 'nearest',
-            withdraw: [{ id: ids.gem, name: 'Enchanted gem', count: 1 }] });
-        const assignment = await inspectSlayerAssignment(ctx);
-        const trainer = slayerTrainer(assignment);
-        auditEvent('decision', 'slayer-trainer', { trainer, ...assignment });
-        if (trainer === 'slay-otherworldly-beings') await slayOtherworldlyBeings(ctx, level);
-        else {
-            const previous = process.env.NAV_TELEPORTS;
-            try { await slayBronzeDragons(ctx, level); }
-            finally {
-                if (previous === undefined) delete process.env.NAV_TELEPORTS;
-                else process.env.NAV_TELEPORTS = previous;
-            }
-        }
-        if (stat().baseLevel < level) throw new Error(`Slayer ${level} needs another supported assignment after ${assignment.target}.`);
-    }
-
     reportTaskActivity(`Training ${skill} to level ${level}`);
-    const act = { Prayer: prayer, Herblore: herb, Magic: magic, Firemaking: fire, Slayer: slayer }[skill];
+    const act = { Prayer: prayer, Herblore: herb, Magic: magic, Firemaking: fire }[skill];
     while (stat().baseLevel < level) {
         throwIfExecutionAborted();
         await checkpoint();

@@ -4,6 +4,8 @@
 
 Resume from [#216](https://github.com/notdiogenes/rs-sdk/issues/216) on [feature/216-skill-providers](https://github.com/notdiogenes/rs-sdk/tree/feature/216-skill-providers). [PR #218](https://github.com/notdiogenes/rs-sdk/pull/218) contains the [implementation](https://github.com/notdiogenes/rs-sdk/commit/6bdd864aa9e7c84773c32a0222ee932571e2dcd3). Keep quest stages in their controllers. Use [the shared dispatcher](../../../tasks/skill-training.ts) for the requested base level.
 
+The automatic Slayer trainer has retired. Its earlier results below are historical.
+
 ## Results on 2026-12-20
 
 [Magic supply results and replays](test-reports/I02.md) cover essence mining, Air, Mind and Law crafting, lost talismans, Wizard rune drops and Camelot teleports. Use `--runes two-essence` for the shortest two-altar check.
@@ -14,7 +16,7 @@ The [local game runs](test-reports/clean.md) start near the action with known st
 
 ## Replay
 
-Run from the repository root with Bun 1.3.14 and the [local game prerequisites](../../../../docs/agents/script-project.md). Give the replay a new output directory. Use Prayer, Magic, Firemaking, Herblore or Slayer.
+Run from the repository root with Bun 1.3.14 and the [local game prerequisites](../../../../docs/agents/script-project.md). Give the replay a new output directory. Use Prayer, Magic, Firemaking, or Herblore.
 
 ```sh
 bun run typecheck

@@ -12,7 +12,7 @@ import { bankStockFinishRule, supplyFinishRules, type SupplyFinish } from './das
 import type { bankLocations } from './bank-locations';
 
 export const trainingSkills = ['Hitpoints', 'Thieving', 'Attack', 'Strength', 'Defence', 'Ranged', 'Runecraft', 'Mining', 'Fishing', 'Cooking', 'Agility', 'Fletching', 'Smithing', 'Woodcutting', 'Crafting',
-    'Prayer', 'Magic', 'Firemaking', 'Herblore', 'Slayer'] as const;
+    'Prayer', 'Magic', 'Firemaking', 'Herblore'] as const;
 export type TrainingSkill = typeof trainingSkills[number];
 export type FinishCondition =
     | (MeleeLevels & { style?: MeleeStylePreference })
@@ -216,7 +216,7 @@ function craftingActivity(method?: CraftingMethod): Activity {
     };
 }
 
-function skillTrainer(skill: 'Prayer' | 'Magic' | 'Herblore' | 'Firemaking' | 'Slayer', label: string): Activity {
+function skillTrainer(skill: 'Prayer' | 'Magic' | 'Herblore' | 'Firemaking', label: string): Activity {
     return {
         label, category: skill === 'Firemaking' || skill === 'Herblore' ? skill : 'Combat',
         usage: 'repeatable', script: 'train-skill.ts', provider: 'skill', verification: 'unverified',
@@ -236,18 +236,11 @@ export const activityCatalog = {
     },
     'train-firemaking': skillTrainer('Firemaking', 'Train Firemaking with logs'),
     'train-herblore': skillTrainer('Herblore', 'Train Herblore with guam'),
-    'train-slayer': skillTrainer('Slayer', 'Train Slayer on assigned monsters'),
     'inspect-slayer-assignment': {
         label: 'Inspect Slayer assignment', category: 'Setup', usage: 'once', script: 'inspect-slayer-assignment.ts',
     },
     'chaeldar-assignment': {
         label: 'Get Chaeldar Slayer assignment', category: 'Setup', usage: 'once', script: 'chaeldar-assignment.ts',
-    },
-    'slay-bronze-dragons': {
-        label: 'Finish bronze dragons Slayer task', category: 'Combat', usage: 'once', script: 'slay-bronze-dragons.ts',
-    },
-    'slay-otherworldly-beings': {
-        label: 'Finish otherworldly beings Slayer task', category: 'Combat', usage: 'once', script: 'slay-otherworldly-beings.ts',
     },
     'lost-city': {
         label: 'Lost City', category: 'Quests', usage: 'once', script: 'quests/lost-city.ts', journal: 7367,

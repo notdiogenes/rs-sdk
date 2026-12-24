@@ -67,7 +67,7 @@ export async function trainSkill(ctx: ScriptContext, task: ActivityId, skill: Tr
                 if (task === 'kill-chaos-druids') return killChaosDruids(ctx, check, goal);
                 return trainCows(ctx, check, goal);
             }
-            case 'Prayer': case 'Slayer': case 'Magic': case 'Firemaking': case 'Herblore':
+            case 'Prayer': case 'Magic': case 'Firemaking': case 'Herblore':
                 return trainAdditionalSkill(ctx, skill, level, check, current);
             default: throw new Error('Use the dedicated provider for ' + skill);
         }

@@ -55,8 +55,7 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
             'control/tasks/quests/wizards-tower.ts',
         ].includes(path)) return true;
         if (script === 'train-skill.ts' && [
-            'control/tasks/train-cows.ts', 'control/tasks/slay-bronze-dragons.ts', 'control/tasks/slay-otherworldly-beings.ts',
-            'control/tasks/inspect-slayer-assignment.ts', 'control/tasks/quests/quest-combat.ts',
+            'control/tasks/train-cows.ts', 'control/tasks/quests/quest-combat.ts',
             'control/tasks/quests/shared.ts', 'control/tasks/quests/artisan-training.ts', 'control/dashboard-task-catalog.ts',
             'control/bank-locations.ts', 'control/melee-training.ts',
         ].includes(path)) return true;

@@ -2,7 +2,7 @@
 
 Generated with `bun control/dashboard-progression-coverage.ts > docs/fleet-progression-coverage.md`.
 
-170 registered activities, 164 selectable and 6 outside the plan catalog. 468 selectable activity and finish combinations.
+167 registered activities, 161 selectable and 6 outside the plan catalog. 465 selectable activity and finish combinations.
 
 Every selectable activity uses the same [objectives](../control/progression-spec.ts), [readings](../control/dashboard-progress.js) and [history](../control/dashboard-milestones.ts). The dependency column includes transitive catalog requirements. Saved user requirements and conditional routes are resolved per plan. Current work can change without changing the objective. Confirmed finishes stay at 100% across cycles. Supplies count as goals only for explicit targets.
 
@@ -10,8 +10,8 @@ Every selectable activity uses the same [objectives](../control/progression-spec
 
 | Finish | Measurement | Activities |
 | --- | --- | ---: |
-| complete | completion | 34 |
-| level | skill | 127 |
+| complete | completion | 32 |
+| level | skill | 126 |
 | melee-levels | skills | 3 |
 | bank-stock | stock | 52 |
 | minutes | time | 122 |
@@ -70,11 +70,8 @@ Each activity links to its registered script. [Controller projections](../contro
 | [high-alch-yew-longbows](../control/tasks/high-alch-yew-longbows.ts) | Combat | alch-supplies-exhausted | — | — |
 | [train-firemaking](../control/tasks/train-skill.ts) | Firemaking | level | — | — |
 | [train-herblore](../control/tasks/train-skill.ts) | Herblore | level | quest:druidic-ritual | — |
-| [train-slayer](../control/tasks/train-skill.ts) | Combat | level | — | — |
 | [inspect-slayer-assignment](../control/tasks/inspect-slayer-assignment.ts) | Setup | Outside plan catalog | — | — |
 | [chaeldar-assignment](../control/tasks/chaeldar-assignment.ts) | Setup | Outside plan catalog | — | — |
-| [slay-bronze-dragons](../control/tasks/slay-bronze-dragons.ts) | Combat | complete | — | — |
-| [slay-otherworldly-beings](../control/tasks/slay-otherworldly-beings.ts) | Combat | complete | — | — |
 | [lost-city](../control/tasks/quests/lost-city.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_zanaris/scripts/zanaris_journal.rs2) · 3 markers · [phase and page](../control/tasks/quests/lost-city.ts) |
 | [dragon-maze-recovery](../control/tasks/quests/dragon-maze-recovery.ts) | Setup | Outside plan catalog | — | — |
 | [heroes-quest](../control/tasks/quests/heroes-quest.ts) | Quests | complete | quest:shield-of-arrav, quest:lost-city, quest:merlins-crystal, quest:dragon-slayer | [Journal](../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2) · 11 markers · [phase and page](../control/tasks/quests/heroes-quest.ts) |

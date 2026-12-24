@@ -904,9 +904,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                         if (now - missingFinishSince > 20_000) throw error;
                     }
                     const exit = status.lastTask;
-                    // A Slayer level can arrive mid-fight. Let the assignment controller
-                    // retreat, turn off protection and return to the bank before yielding.
-                    const requiresExit = work.task === 'train-slayer' || done?.condition.type === 'complete' ||
+                    const requiresExit = done?.condition.type === 'complete' ||
                         (launchedActivity(work.task).script === 'fish-sharks.ts' && done?.condition.type === 'level');
                     if (done && safe && (!requiresExit || successfulExit(work, status, runId))) {
                         if (work.inserted && plan.resolution) {

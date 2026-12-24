@@ -1,3 +1,4 @@
+import { CombatTargetGuard } from '../../sdk/combat-target-guard';
 import { closestNpc } from './closest-npc';
 import type { ActivityExplanation } from '../activity-explanation-contract';
 import { countItems } from '../../sdk/action-quantity';
@@ -287,6 +288,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
     };
 
     async function trainHitpoints(goal: number, shop = false) {
+        const guard = new CombatTargetGuard();
         let current = '';
         const phase = (name: string) => {
             if (!auditEnabled || current === name) return;
@@ -320,6 +322,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
                     reportCombatActivity('Waiting to respawn after combat');
                 }
                 await waitAlive(auditEnabled);
+                guard.observe(sdk.getState());
                 const stronger = level('Attack') >= 12 && level('Hitpoints') >= 15;
                 const spots = stronger ? [[3154, 3325], [3156, 3342]] as const : [[3225, 3300], [3185, 3277]] as const;
                 const targetName = stronger ? /^(?:cow|cow calf)$/i : /^chicken$/i;
@@ -353,8 +356,14 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
                 await equipBest();
                 await trainStyle();
                 await checkpoint?.();
-                if (sdk.getState()?.player?.combat.inCombat) continue;
-                const target = closest(targetName, attackable, true);
+                const state = sdk.getState();
+                if (!state?.player || state.player.combat.inCombat) continue;
+                const target = closest(targetName, attackable, true,
+                    npc => npc.hp !== 0 && !guard.blockedUntil(npc, state.tick));
+                if (!target && guard.size && closest(targetName, attackable, true, npc => npc.hp !== 0)) {
+                    await sdk.waitForTicks(1);
+                    continue;
+                }
                 if (!target) {
                     phase('combat-search');
                     auditEvent('setback', 'combat-target-unavailable', { npc: targetName.source, waypoint: spot, misses, state: auditFrame(sdk.getState()) });
@@ -371,7 +380,13 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
                 phase('combat-fight');
                 const opponent = trainingOpponent(target.name);
                 reportCombatActivity(opponent ? `Attacking ${opponent}` : 'Starting a training fight');
+                guard.begin(state, target);
                 const attack = await bot.attack(target);
+                if (!attack.success) {
+                    if (attack.reason === 'already_in_combat' || attack.reason === 'npc_not_found') {
+                        guard.defer(sdk.getState(), target, attack.reason);
+                    } else guard.forget(target.index);
+                }
                 auditEvent(attack.success ? 'milestone' : 'setback', attack.success ? 'combat-engaged' : 'combat-engage-failed',
                     { target: npcEvidence(target, attackable), reason: attack.reason, message: attack.message, after: auditFrame(sdk.getState()) });
                 if (attack.success) misses = 0;

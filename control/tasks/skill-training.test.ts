@@ -1,11 +1,11 @@
 import { expect, spyOn, test } from 'bun:test';
 import type { ScriptContext } from '../../sdk/runner';
 import type { BotWorldState } from '../../sdk/types';
-import { nextGuamStep, slayerTrainer } from '../../sdk/training-supplies';
+import { nextGuamStep } from '../../sdk/training-supplies';
 import { fleetSkills } from '../dashboard-fleet-stats';
 import { activity, activityIds, planCatalog, trainingSkills, type TrainingSkill } from '../dashboard-task-catalog';
 import { taskEnvironment } from '../dashboard-task-policy';
-import { nextWork, parseSteps } from '../dashboard-plan';
+import { checkStepCompatibility, nextWork, parseSteps, type Step } from '../dashboard-plan';
 import { nextActivityRequirement } from '../activity-requirements';
 import { hasActivityProvider } from './activity-providers';
 import { advanceBankedRequirement } from './resolve-activity';
@@ -15,8 +15,6 @@ import * as fishing from './fish-sharks';
 import * as agility from './train-agility-gnome';
 import * as ritual from './quests/druidic-ritual';
 import * as runes from './craft-body-runes';
-import * as slayer from './slay-otherworldly-beings';
-import * as gem from './inspect-slayer-assignment';
 
 const bank = { x: 3185, z: 3436 };
 const goal = (skill: TrainingSkill, level: number) => ({ type: 'level', skill, level } as const);
@@ -37,9 +35,9 @@ function fixture() {
     return { ctx, state, skill };
 }
 
-test('all fleet skills have registered training and the maxed melee baseline skips already met requirements', () => {
+test('all supported skills have registered training and the maxed melee baseline skips already met requirements', () => {
     const { state } = fixture();
-    expect([...trainingSkills].sort()).toEqual(fleetSkills.map(([name]) => name).sort());
+    expect([...trainingSkills].sort()).toEqual(fleetSkills.map(([name]) => name).filter(name => name !== 'Slayer').sort());
     for (const name of trainingSkills) {
         const providers = activityIds.filter(id => activity(id).trains?.includes(name) && activity(id).prerequisiteTraining !== false);
         expect(providers.length).toBeGreaterThan(0);
@@ -50,7 +48,7 @@ test('all fleet skills have registered training and the maxed melee baseline ski
     }
 });
 
-test.each(['Herblore', 'Magic', 'Prayer', 'Slayer', 'Firemaking'] as const)('%s can run directly and return to a saved parent', name => {
+test.each(['Herblore', 'Magic', 'Prayer', 'Firemaking'] as const)('%s can run directly and return to a saved parent', name => {
     const { state, skill } = fixture();
     const task = 'train-' + name.toLowerCase();
     const finish = goal(name, 10);
@@ -138,23 +136,17 @@ test('bank inspection prefers an unfinished potion, then ingredients, and explai
     expect(nextGuamStep(state).kind).toBe('identify');
 });
 
-test('Slayer uses the assignment from the gem and stops when the requested level is credited', async () => {
-    const { ctx, state, skill } = fixture();
-    state.inventory.push({ id: 4155, name: 'Enchanted gem', count: 1, slot: 0, optionsWithIndex: [] });
-    const read = spyOn(gem, 'inspectSlayerAssignment').mockResolvedValue({ target: 'Otherworldly Beings', remaining: 2 });
-    const run = spyOn(slayer, 'slayOtherworldlyBeings').mockImplementation(async (_, level) => {
-        expect(level).toBe(7);
-        skill('Slayer').baseLevel = 7;
-    });
-    try {
-        expect(await advanceBankedRequirement(ctx, [goal('Slayer', 7)], bank)).toBe(true);
-        await trainSkill(ctx, 'train-slayer', 'Slayer', 7);
-        expect(run).toHaveBeenCalledTimes(1);
-        expect(read).toHaveBeenCalledTimes(1);
-    } finally { read.mockRestore(); run.mockRestore(); }
-    expect(slayerTrainer({ target: 'bronze dragons', remaining: 4 })).toBe('slay-bronze-dragons');
-    expect(() => slayerTrainer({ target: 'Banshees', remaining: 5 })).toThrow('Banshees');
-    expect(() => slayerTrainer({ target: null, remaining: 0 })).toThrow('current assignment');
+test('Slayer assignments stay available without offering retired training tasks', () => {
+    expect(activityIds).toContain('inspect-slayer-assignment');
+    expect(activityIds).toContain('chaeldar-assignment');
+    expect(fleetSkills.some(([name]) => name === 'Slayer')).toBe(true);
+    for (const task of ['slay-bronze-dragons', 'slay-otherworldly-beings', 'train-slayer']) {
+        expect(planCatalog.some(row => row.id === task)).toBe(false);
+        expect(() => parseSteps([{ task }])).toThrow();
+        expect(checkStepCompatibility({ task } as Step).status).toBe('review');
+    }
+    expect(() => parseSteps([{ task: 'mine-coal-bank', finish: { type: 'forever' },
+        requirements: [{ type: 'level', skill: 'Slayer', level: 7 }] }])).toThrow();
 });
 
 test('unavailable or failed trainers yield to eligible alternatives or explain exhaustion', () => {
@@ -176,56 +168,6 @@ test('a late reward suppresses a second dispatch and invalid targets never begin
     await expect(trainSkill(ctx, 'train-magic', 'Prayer', 3)).rejects.toThrow('Unsupported');
     await expect(trainSkill(ctx, 'train-magic', 'Magic', 100)).rejects.toThrow('Unsupported');
 });
-
-test('plan manager waits for Slayer to leave combat before starting the original task', async () => {
-    const { mkdtempSync, rmSync } = await import('node:fs');
-    const { createPlanManager } = await import('../dashboard-plan-runner');
-    const { state, skill } = fixture();
-    const dir = mkdtempSync('.plan-test-');
-    const log: string[] = [];
-    const status: ReturnType<import('../dashboard-plan-runner').PlanBackend['status']> = {
-        bot: 'Test', tasks: [], client: null, task: null,
-    };
-    const manager = createPlanManager(dir, async () => ({
-        status: () => status,
-        async prepare() { status.client = { startedAt: new Date().toISOString(), stopping: false }; },
-        async observe() { state.tick++; return state; },
-        async start(task, name, quantity, options) {
-            const env = taskEnvironment(name, quantity, options);
-            log.push([task, env.RS_ACTIVITY_SKILL, env.RS_ACTIVITY_TRAINING_LEVEL, env.RS_ACTIVITY_BANK_TARGET].join('/'));
-            status.task = { name: task, startedAt: new Date().toISOString(), stopping: false };
-            return 'run-' + log.length;
-        },
-        async stop() { status.task = null; },
-    }));
-    async function until(check: () => boolean) {
-        const end = Date.now() + 9_000;
-        while (!check()) {
-            if (Date.now() > end) throw new Error('Expected plan handoff. ' + JSON.stringify(manager.get('Test')));
-            await Bun.sleep(50);
-        }
-    }
-    try {
-        skill('Mining').baseLevel = 30;
-        manager.start('Test', parseSteps([{ task: 'mine-coal-bank', finish: { type: 'bank-stock', quantity: 50 },
-            requirements: [goal('Slayer', 7)] }]));
-        await until(() => log.length === 1);
-        expect(log).toEqual(['train-slayer/Slayer/7/']);
-        skill('Slayer').baseLevel = 7;
-        const before = state.tick;
-        await until(() => state.tick > before);
-        expect(status.task?.name).toBe('train-slayer');
-        status.task = null;
-        status.lastTask = { name: 'train-slayer', finishedAt: new Date().toISOString(), exitCode: 0, runId: 'run-1' };
-        await until(() => log.length > 1);
-        expect(log).toEqual(['train-slayer/Slayer/7/', 'mine-coal-bank///50']);
-        expect(manager.get('Test')?.index).toBe(0);
-    } finally {
-        await manager.pause('Test');
-        manager.close();
-        rmSync(dir, { recursive: true, force: true });
-    }
-}, 32_000);
 
 test.each(['no-xp', 'no-cost', 'wrong-tile', 'confirmed'])('Camelot checks a new cast at the landing tile (%s)', async effect => {
     const { ctx, state, skill } = fixture();

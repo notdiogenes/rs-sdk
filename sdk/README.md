@@ -210,6 +210,37 @@ await bot.buyFromShop(); // Waits for item in inventory
 await bot.walkTo(x, z); // Uses pathfinding, waits for arrival
 ```
 
+### Combat target retries
+
+Create one `CombatTargetGuard` per activity and account to opt in. Use it
+when choosing a new NPC. Existing attack calls, quest encounters, spell
+casting and ongoing fights keep their own timing.
+
+```typescript
+import { CombatTargetGuard } from './sdk/index';
+
+const targets = new CombatTargetGuard({ emptyRounds: 2, cooldownTicks: 8 });
+
+async function chooseAndAttack(state: BotWorldState, candidates: NearbyNpc[]) {
+    targets.observe(state);
+    if (!state.player || state.player.isDead || state.player.combat.inCombat) return;
+    const npc = candidates.find(n => n.hp !== 0 && !n.inCombat &&
+        n.reachable !== false && !targets.blockedUntil(n, state.tick));
+    if (!npc) return;
+    targets.begin(state, npc);
+    const result = await bot.attack(npc);
+    if (!result.success) targets.defer(sdk.getState(), npc, result.reason);
+}
+```
+
+Observe fresh state on each combat loop, including while fighting. A brief
+engagement ends within six ticks by default. The guard counts consecutive
+empty rounds against the same living NPC. Damage, combat XP, a kill, or a
+longer fight clears the streak. Another NPC stays eligible during the delay.
+Call `targets.forget(index)` on a confirmed respawn. The guard also
+recognizes adjacent appearances, player life and plane changes, and missing
+targets. A deferral emits `combat-target-deferred` when auditing is enabled.
+
 ## State Access
 
 ```typescript

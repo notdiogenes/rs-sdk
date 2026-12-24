@@ -770,7 +770,10 @@ Fleet Desk shares the adapter for audited pickpocket, cow training and shark
 fishing or cooking tasks by default when the pinned task matches the running
 revision. Cow trainers in one adapter reserve live targets by server, plane
 and NPC identity. They skip busy cows and defer a live target for eight ticks
-after a round ends without XP.
+after a brief round without progress. Hill Giant, Hitpoints and Chaos Druid
+training defer a target after two consecutive brief engagements without
+progress. A fresh spawn can be attacked immediately. See the SDK's
+[opt-in target guard](../sdk/README.md#combat-target-retries).
 The group must use Rust, client-and-task mode, the embedded gateway and both
 shared routing services. Each adapter keeps its snapshot until it exits.
 Other activities, different pinned revisions and external sessions keep their

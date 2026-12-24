@@ -1,3 +1,4 @@
+import { CombatTargetGuard } from '../../sdk/combat-target-guard';
 import { depositLoadoutSurplus } from './loadout';
 import { countItems } from '../../sdk/action-quantity';
 import { auditEnabled, auditEvent, auditFeedback, auditFrame } from '../../sdk/audit-trace';
@@ -45,12 +46,15 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
     const lifeId = sdk.getState()?.player?.lifeId;
     const count = (id: number) => countItems(sdk.getInventory(), id);
     let lastPhase = '';
-    const retryAt = new Map<number, number>();
+    const guard = new CombatTargetGuard();
+    const routeRetryAt = new Map<number, number>();
     const armedRespawns = new Map<number, number>();
     let staging: DruidPrediction | undefined;
     let supportsClientAttackWindow = true;
     const lootRetryAt = new Map<string, number>();
     const respawns = trackChaosDruidRespawns(observation => {
+        guard.forget(observation.index);
+        routeRetryAt.delete(observation.index);
         const state = sdk.getState();
         const player = state?.player;
         const adjacent = !!player && tileDistance({ x: player.worldX, z: player.worldZ }, observation) === 1;
@@ -104,7 +108,8 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
         if (!insideTower(state) || state.player!.combat.inCombat) return;
         const from = { x: state.player!.worldX, z: state.player!.worldZ };
         return state.nearbyNpcs.flatMap(npc => {
-            if (npc.id !== druid || npc.hp === 0 || npc.inCombat || (retryAt.get(npc.index) ?? 0) > state.tick) return [];
+            if (npc.id !== druid || npc.hp === 0 || npc.inCombat ||
+                guard.blockedUntil(npc, state.tick) || (routeRetryAt.get(npc.index) ?? 0) > state.tick) return [];
             const attack = npc.optionsWithIndex.find(option => /^attack$/i.test(option.text));
             const tile = npcTile(npc);
             const route = attack && towerRoute(from, tile, 1);
@@ -305,7 +310,7 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
         const step = initial.route[0];
         if (step) {
             const arrived = await towerStep(step, 'attack', initial.npc.index);
-            if (!arrived) retryAt.set(initial.npc.index, (sdk.getState()?.tick ?? 0) + 2);
+            if (!arrived) routeRetryAt.set(initial.npc.index, (sdk.getState()?.tick ?? 0) + 2);
             return;
         }
 
@@ -317,6 +322,7 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
         auditEvent('intent', target.fresh ? 'chaos-druid-attack-on-respawn' : 'chaos-druid-attack', {
             index, tile: target.tile, before: auditFrame(before),
         });
+        guard.begin(before, target.npc);
         const sent = await sdk.sendInteractNpc(index, target.opIndex);
         await observeAttack(before, index, sent);
     }
@@ -332,10 +338,13 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
             ownEvents(state).some(event => event.type === 'kill' || event.type === 'damage_dealt') ||
             state.tick >= dispatchedTick + 3, 6000) : sdk.getState()!;
         const events = ownEvents(after);
+        if (events.some(event => event.type === 'kill' || (event.type === 'damage_dealt' && event.damage > 0))) {
+            guard.forget(index);
+        }
         if (events.some(event => event.type === 'kill')) {
             auditEvent('milestone', 'chaos-druid-killed', { index, after: auditFrame(after) });
         } else if (!fighting(after) && !events.some(event => event.type === 'damage_dealt')) {
-            retryAt.set(index, after.tick + 8);
+            guard.defer(after, { id: druid, index });
             auditEvent('setback', 'chaos-druid-engage', {
                 index, message: sent.success ? 'No combat engagement observed' : sent.message,
                 feedback: auditFeedback(after, before.tick), after: auditFrame(after),
@@ -354,6 +363,7 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
                 continue;
             }
             stocked = true;
+            guard.observe(sdk.getState());
 
             if (player().combat.inCombat) {
                 await sdk.waitForTicks(1);
@@ -405,6 +415,10 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
                         before: auditFrame(before), after: auditFrame(sdk.getState()),
                     });
                     if (result.success) {
+                        // The client can attack a respawn before it appears in our local snapshot.
+                        const live = sdk.getState();
+                        const spawned = live?.nearbyNpcs.find(n => n.index === index && n.id === druid);
+                        if (live && spawned) guard.begin(live, spawned);
                         await observeAttack(before, index, result);
                     } else if (/unknown action|unsupported/i.test(result.message)) {
                         supportsClientAttackWindow = false;

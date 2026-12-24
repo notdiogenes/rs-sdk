@@ -17,5 +17,5 @@ The issue’s first section is the current handoff. See [PR #218](https://github
 ## Remaining limits
 
 - [Herblore](../../../../sdk/training-supplies.ts) can use stored unfinished potions, identify guam and buy eyes of newt. With insufficient stock it still needs guam and a vial of water.
-- [Slayer](../../../tasks/training-supplies.ts) needs an enchanted gem and an existing supported assignment. Start Otherworldly Beings in Zanaris. The other registered assignment is Bronze Dragons.
-- The [clean controls](test-reports/clean.md) exercised the five level changes. Full qualification of fallback, interruption and pair cases remains open. The replay adapter accepts only the five isolated clean controls. Integration and deployment remain pending.
+- The Slayer checkpoint is historical. The current suite covers Prayer, Magic, Firemaking and Herblore.
+- The [clean controls](test-reports/clean.md) record the original five level changes. Fallback, interruption and pair cases remain open for the four active trainers.

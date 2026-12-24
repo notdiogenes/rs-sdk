@@ -1,3 +1,4 @@
+export { CombatTargetGuard, type CombatTargetOptions } from './combat-target-guard';
 export { itemWeightGrams, carriedWeightGrams, observedWeightGrams } from './item-weight';
 import { byField, named, quantity, registerSkills } from './state-lookups';
 export { productionPlan, supplyCost, troutSupplies } from './supply-planning';
@@ -8,7 +9,7 @@ export { planBronzeLoad, bronzeBar, bronzeOres, type BronzeMode } from './bronze
 export { miningUpgrade, selectMiningPickaxe, eligibleMiningPickaxes, carriedMiningPickaxe, miningPickaxes } from './mining-tools';
 export { resolveItemRequirements, coinRequirement, type SupplyGoal, type ItemRequirement, type ItemPlan, type ItemAcquisition } from './item-requirements';
 export { nextStrikeStep, strikeRunes, runeEssence, runeMysteriesJournal, type StrikeRune, type StrikeStep } from './strike-runes';
-export { nextGuamStep, slayerTrainer, trainingItems } from './training-supplies';
+export { nextGuamStep, trainingItems } from './training-supplies';
 export { createActivityResolver, type ActivityRequirement, type ActivityProvider, type ActivityStep } from './activity-requirements';
 export { nextRequirement, type RequirementSource, type RequirementPath } from './requirements';
 export { resolveProductionGoal, planProductionBatch, planSteelGathering, productionLevels, productionOutput,

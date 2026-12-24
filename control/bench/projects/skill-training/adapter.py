@@ -9,14 +9,13 @@ SEEDS = {
     'Herblore': (3185, 3436, 3, [91, 221], {}),
     'Magic': (3235, 3295, 1, [556, 558], {}),
     'Firemaking': (3225, 3237, 1, [590, 1511, 1511, 1511], {}),
-    'Slayer': (3153, 9578, 1, [4155], {1305: 1, 1127: 1, 1079: 1, 1201: 1, 385: 30}),
 }
 
 
 def skill_for(case):
     skill = case['fixture']['skill']
     require(skill in SEEDS and case['steps'] == [skill.lower()] and not case['scenarios'],
-            'Only the five isolated level checks have gameplay fixtures.')
+            'Only the four isolated level checks have gameplay fixtures.')
     return skill
 
 
@@ -28,9 +27,6 @@ def seed_config(case):
                   bank=[dict(id=i, count=n) for i, n in bank.items()])
     if skill == 'Herblore':
         config['varps'] = {80: 4}
-    if skill == 'Slayer':
-        config['varps'] = {394: 2, 395: 55, 147: 6, 176: 10}
-        config['skills']['Prayer'] = 99
     return config
 
 
@@ -53,7 +49,7 @@ def exercise(game, case, initial):
     after = stat(state, skill)
     require(after['baseLevel'] > start and after['experience'] > stat(initial, skill)['experience'],
             'Trainer ended before the required effect')
-    if skill in ('Magic', 'Slayer'):
+    if skill == 'Magic':
         # Logout is unavailable immediately following a hit.
         game.wait_for_state(lambda s: s['tick'] >= state['tick'] + 35 and not s['player']['combat']['inCombat'])
     return dict(outcome='pass', checks={'handoff-1': True}, before=stat(initial, skill), after=after,

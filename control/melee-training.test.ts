@@ -1,3 +1,4 @@
+import { adventure } from './tasks/adventure';
 import { expect, test } from 'bun:test';
 import type { ScriptContext } from '../sdk/runner';
 import type { BankItem, BotWorldState, CombatStyleState, GroundItem, InventoryItem, NearbyLoc, NearbyNpc, SkillState } from '../sdk/types';
@@ -819,4 +820,110 @@ test('Hill Giants picks up and buries Big Bones after the post-kill combat flag 
     expect(fixture.calls).toContain('Big bones');
     expect(fixture.buried()).toBe(1);
     expect(fixture.context.sdk.getSkill('Attack')?.baseLevel).toBe(93);
+});
+
+test.each([false, true])('Hill Giants defer only the repeatedly empty target (ranged %p)', async ranged => {
+    const { context: { sdk, bot }, inventory, equipment } = gameFixture(true);
+    const game = sdk.getState()!;
+    Object.assign(game.player!, { hp: 99, maxHp: 99, worldX: 3116, worldZ: 9843 });
+    game.skills = skills(99, 99, 99, 99);
+    inventory.push(...Array.from({ length: 12 }, (_, i) => backpackItem(i, 385, 'Shark', 'Eat')));
+    if (ranged) {
+        equipment.splice(0, equipment.length, backpackItem(3, 857, 'Yew shortbow'),
+            { ...backpackItem(13, 882, 'Bronze arrow'), count: 500 });
+        game.skills.push({ name: 'Ranged', level: 99, baseLevel: 99, experience: 15_000_000 });
+        game.combatStyle = { ...combat(), styles: [
+            { index: 0, name: 'Rapid', type: 'Rapid', trainsSkills: ['Ranged'], damageType: 'Ranged' },
+        ] };
+    }
+    const picks: number[] = [];
+    const stop = new Error('observed third target');
+    game.nearbyNpcs = [npc, { ...npc, index: 7, distance: 2 }];
+    Object.assign(sdk, {
+        getState: () => game, getSkill: (name: string) => game.skills.find(s => s.name === name),
+        scanGroundItems: async () => [],
+        waitForTicks: async (ticks: number) => {
+            game.tick += ticks;
+            game.player!.combat.inCombat = false;
+            return game;
+        },
+    });
+    Object.assign(bot, { attack: async (target: NearbyNpc) => {
+        picks.push(target.index);
+        if (picks.length === 3) throw stop;
+        game.tick++;
+        Object.assign(game.player!.combat, { inCombat: true, targetType: 'npc', targetIndex: target.index });
+        return { success: true, message: 'Already fighting Hill giant' };
+    } });
+    const previous = process.env.RS_PLANNED;
+    try {
+        process.env.RS_PLANNED = '1';
+        await expect(trainHillGiants({ sdk, bot }, undefined, undefined, ranged)).rejects.toBe(stop);
+        expect(picks).toEqual([6, 6, 7]);
+    } finally {
+        if (previous === undefined) delete process.env.RS_PLANNED;
+        else process.env.RS_PLANNED = previous;
+    }
+});
+
+test('Hitpoints can attack a different cow immediately after two empty engagements', async () => {
+    const game = world(skills(99, 99, 99, 99));
+    Object.assign(game.player!, { hp: 99, maxHp: 99 });
+    const cow = game.nearbyNpcs[0]!;
+    game.nearbyNpcs.push({ ...cow, index: 2, distance: 2 });
+    const picks: number[] = [];
+    const stop = new Error('third attack');
+    const ctx = {
+        sdk: {
+            getState: () => game, getSkill: (name: string) => game.skills.find(s => s.name === name),
+            countInventoryItems: () => 0, findInventoryItem: () => undefined, getInventory: () => [],
+            waitForTicks: async (ticks: number) => {
+                game.tick += ticks;
+                game.player!.combat.inCombat = false;
+                return game;
+            },
+        },
+        bot: { attack: async (target: NearbyNpc) => {
+            picks.push(target.index);
+            if (picks.length === 3) throw stop;
+            game.tick++;
+            Object.assign(game.player!.combat, { inCombat: true, targetType: 'npc', targetIndex: target.index });
+            return { success: true, message: 'Already fighting Cow' };
+        } },
+    } as unknown as ScriptContext;
+    await expect(adventure(ctx).trainHitpoints(Infinity)).rejects.toBe(stop);
+    expect(picks).toEqual([1, 1, 2]);
+});
+
+test('Chaos druid attacks retain one retry and then defer the same live druid', async () => {
+    const { context, finished } = towerFixture();
+    const { sdk } = context;
+    const game = sdk.getState()!;
+    Object.assign(game.player!, { hp: 99, maxHp: 99, worldX: 2562 });
+    game.skills = skills(99, 99, 99, 99);
+    game.nearbyNpcs[0]!.inCombat = false;
+    game.combatEvents = [];
+    const ticks: number[] = [];
+    let dispatched = false;
+    function step() {
+        if (game.tick++ > 125) throw new Error('No retry after cooldown');
+        Object.assign(game.player!.combat, { inCombat: dispatched, targetType: 'npc', targetIndex: 41 });
+        dispatched = false;
+        return game;
+    }
+    Object.assign(sdk, {
+        sendInteractNpc: async () => {
+            ticks.push(game.tick);
+            if (ticks.length === 3) throw finished;
+            dispatched = true;
+            return success;
+        },
+        waitForTicks: step,
+        waitForCondition: async (check: (s: BotWorldState) => boolean) => {
+            while (!check(game)) step();
+            return game;
+        },
+    });
+    await expect(killChaosDruids(context)).rejects.toBe(finished);
+    expect(ticks).toEqual([100, 102, 112]);
 });

@@ -1,3 +1,4 @@
+import { CombatTargetGuard } from '../../sdk/combat-target-guard';
 import { meleeFood } from '../melee-food';
 import { auditEnabled, auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
 import { closestNpc } from './closest-npc';
@@ -18,7 +19,6 @@ const lootRadius = 4;
 const lootAttemptLimit = 3;
 const lootBudgetMs = 6_000;
 const pickupConfirmationMs = 1_800;
-const targetRetryTicks = 8;
 const fightObservationMs = 6_000;
 
 /** The client's combat flag can retain an NPC target after it dies/despawns.
@@ -258,15 +258,13 @@ async function trainWithTargets({ sdk, bot }: ScriptContext, targets: {
             candidateCount: candidates.length, attempted, picked, stalePiles, skippedForSpace, elapsedMs: Math.round(performance.now() - started) });
     }
 
-    const blockedTargets = new Map<number, { id: number; until: number }>();
+    const guard = new CombatTargetGuard({ emptyRounds: 1 });
     function availableCow() {
         const state = sdk.getState();
         if (!state) return;
-        for (const [index, blocked] of blockedTargets) {
-            if (blocked.until <= state.tick) blockedTargets.delete(index);
-        }
+        guard.observe(state);
         return closestNpc(state.nearbyNpcs, cow, /^attack$/i, true,
-            npc => npc.hp !== 0 && blockedTargets.get(npc.index)?.id !== npc.id && targets.free(npc));
+            npc => npc.hp !== 0 && !guard.blockedUntil(npc, state.tick) && targets.free(npc));
     }
 
     let busyWaits = 0;
@@ -364,13 +362,14 @@ async function trainWithTargets({ sdk, bot }: ScriptContext, targets: {
                 await sdk.waitForTicks(3);
                 target = availableCow();
                 if (!target) auditEvent('setback', 'combat-target-unavailable', { waypoint: { x, z },
-                    misses: misses + 1, blockedTargets: blockedTargets.size, walk: { success: walk.success, message: walk.message }, after: auditFrame(sdk.getState()) });
+                    misses: misses + 1, blockedTargets: guard.size, walk: { success: walk.success, message: walk.message }, after: auditFrame(sdk.getState()) });
                 if (!target && ++misses >= 20) throw new Error('No reachable cow after rescanning the Lumbridge pen');
                 if (!target) continue;
             }
             if (goalReached()) return;
             busyWaits = 0;
             targets.reserve(target);
+            guard.begin(sdk.getState()!, target);
             phase('combat-fight');
             roundStarted = performance.now();
             const animal = /^cow calf$/i.test(target.name) ? 'cow calf' : 'cow';
@@ -386,8 +385,8 @@ async function trainWithTargets({ sdk, bot }: ScriptContext, targets: {
             if (!attack.success) {
                 targets.release();
                 if (attack.reason === 'npc_not_found' || attack.reason === 'already_in_combat') {
-                    blockedTargets.set(target.index, { id: target.id, until: (sdk.getState()?.tick ?? 0) + targetRetryTicks });
-                }
+                    guard.defer(sdk.getState(), target, attack.reason);
+                } else guard.forget(target.index);
                 reportTaskActivity('Waiting to try another cow');
                 await sdk.waitForTicks(3);
                 if (++misses >= 12) throw new Error(`Could not engage a cow: ${attack.message}`);
@@ -435,15 +434,7 @@ async function trainWithTargets({ sdk, bot }: ScriptContext, targets: {
         const experience = before.map(s => ({ skill: s.name,
             gained: Math.max(0, (sdk.getSkill(s.name)?.experience ?? s.experience) - s.experience) }));
         const xpGained = experience.reduce((sum, s) => sum + s.gained, 0);
-        // The SDK can acknowledge an already-selected cow before combat actually starts.
-        // An ended round with no XP and the same live NPC needs the regular contention backoff.
-        let retryAfterTick: number | undefined;
-        if (!xpGained && roundTarget && observed?.inGame && observed.player && !observed.player.isDead &&
-            !lifeChanged && !cowCombatActive(observed) && observed.nearbyNpcs.some(npc =>
-                npc.index === roundTarget.index && npc.id === roundTarget.id && npc.hp !== 0)) {
-            retryAfterTick = observed.tick + targetRetryTicks;
-            blockedTargets.set(roundTarget.index, { id: roundTarget.id, until: retryAfterTick });
-        }
+        const retryAfterTick = guard.observe(observed);
         auditEvent(xpGained ? 'milestone' : 'setback', xpGained ? 'combat-round-xp-gained' : 'combat-round-no-xp',
             { xpGained, experience, retryAfterTick, target: roundTarget && { id: roundTarget.id, index: roundTarget.index, x: roundTarget.x, z: roundTarget.z },
                 elapsedMs: Math.round(performance.now() - roundStarted), after: auditFrame(sdk.getState()) });
