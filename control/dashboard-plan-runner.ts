@@ -14,7 +14,7 @@ import { activity, planCatalog, finishContract, type ActivityId, type ActivityOp
 import type { DashboardWorkerUpdates, WorkerRelease } from './dashboard-task-policy-contract';
 import type { ActiveTaskUpdate } from './dashboard-task-update';
 import type { MeleeGoal } from './melee-training';
-import { isSupplyFinishType, supplyFinishLimit, supplyFinishRules } from './dashboard-supply-finish';
+import { isSupplyFinishType, supplyFinishItems, supplyFinishLimit, supplyFinishRules } from './dashboard-supply-finish';
 
 export type Plan = {
     bot: string;
@@ -146,8 +146,8 @@ function verifiedCompletion(work: Work, status: ControllerStatus, activityFor: t
         if (proof.observed < condition.quantity || !expected?.length || expected.length !== proof.items?.length ||
             !expected.every(item => proof.items?.includes(item))) return;
     } else {
-        const rule = supplyFinishRules[condition.type];
-        if (proof.observed > supplyFinishLimit(condition) || proof.items?.length !== 1 || proof.items[0] !== rule.item) return;
+        if (proof.observed > supplyFinishLimit(condition) || proof.items?.length !== 1 ||
+            !supplyFinishItems(condition.type).includes(proof.items[0])) return;
     }
     return { verified: finishEvidence(condition, proof.observed, proof.items), at: proof.at, runId };
 }

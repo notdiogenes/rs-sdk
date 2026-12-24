@@ -15,7 +15,7 @@ type Item = { id: number; count: number };
 const count = (items: readonly Item[], id: number) =>
     items.reduce((sum, item) => sum + (item.id === id ? item.count : 0), 0);
 
-export async function alchYewLongbows({ sdk, bot }: ScriptContext, audit: Audit = () => {}) {
+export async function alchYewLongbows({ sdk, bot }: ScriptContext, audit: Audit = () => {}, report = (_label: string) => {}) {
     let casts = 0;
     const held = (id: number) => count(sdk.getInventory(), id);
     const banked = (id: number) => count(sdk.getBankItems(), id);
@@ -72,6 +72,7 @@ export async function alchYewLongbows({ sdk, bot }: ScriptContext, audit: Audit 
         }
 
         if (!ready() || sdk.isBankOpen()) {
+            report('Checking High Alchemy bank supplies');
             await bot.dismissBlockingUI();
             if (!sdk.isBankOpen()) {
                 if (sdk.getState()?.modalOpen) await bot.closeInterface();
@@ -84,7 +85,10 @@ export async function alchYewLongbows({ sdk, bot }: ScriptContext, audit: Audit 
             // Exhaustion is verified against BOTH bank and inventory.
             if (totalBows === 0 || totalNature === 0) {
                 const reason = totalBows === 0 ? 'yew-longbows-depleted' : 'nature-runes-depleted';
+                const itemId = totalBows === 0 ? BOW : NATURE;
+                const bankedCount = banked(itemId), carried = held(itemId);
                 await closeBank();
+                audit('milestone', 'alch-supplies-exhausted', { itemId, banked: bankedCount, carried });
                 audit('milestone', 'alch-complete', { ...evidence(), totalBows, totalNature, reason });
                 console.log('High Alchemy complete: ' + reason + '; casts=' + casts);
                 return { casts, reason, totalBows, totalNature };
@@ -107,6 +111,7 @@ export async function alchYewLongbows({ sdk, bot }: ScriptContext, audit: Audit 
             }
             await closeBank();
             if (!ready()) throw new Error('Bank supplies exist but a castable inventory could not be prepared.');
+            report('High Alchemy on strung yew longbows');
             continue;
         }
 

@@ -420,6 +420,18 @@ test('supply finish proof requires counts from every declared location and the s
     expect(supplyFinishObservation('shark-stock-low', { ...sharks, carried: 2 }, 3)).toBeUndefined();
 });
 
+test('alchemy completion requires real depletion of either exact input', () => {
+    const entry = { kind: 'milestone', name: 'alch-supplies-exhausted', banked: 0, carried: 0 };
+    expect(supplyFinishObservation('alch-supplies-exhausted', { ...entry, itemId: 855 })).toEqual({ observed: 0, items: [855] });
+    expect(supplyFinishObservation('alch-supplies-exhausted', { ...entry, itemId: 561 })).toEqual({ observed: 0, items: [561] });
+    expect(supplyFinishObservation('alch-supplies-exhausted', { ...entry, itemId: 66 })).toBeUndefined();
+    expect(supplyFinishObservation('alch-supplies-exhausted', { ...entry, itemId: 855, banked: 1 })).toBeUndefined();
+    expect(supplyFinishObservation('alch-supplies-exhausted', { ...entry, itemId: 561, carried: undefined })).toBeUndefined();
+    expect(planCatalog.find(row => row.id === 'high-alch-yew-longbows')).toMatchObject({
+        category: 'Combat', finishModes: ['alch-supplies-exhausted'], defaultFinish: 'alch-supplies-exhausted',
+    });
+});
+
 test('the public catalog offers exactly the finish conditions accepted for each activity', () => {
     for (const entry of planCatalog) {
         const finishes: Record<Finish['type'], Finish> = {
@@ -428,7 +440,7 @@ test('the public catalog offers exactly the finish conditions accepted for each 
             level: { type: 'level', skill: entry.trains?.[0] ?? 'Fishing', level: Math.max(40, entry.minimumFinishLevel ?? 1) },
             'bank-stock': { type: 'bank-stock', quantity: 250 },
             'shark-stock-low': { type: 'shark-stock-low', quantity: 0 },
-            'essence-exhausted': { type: 'essence-exhausted' }, forever: { type: 'forever' },
+            'essence-exhausted': { type: 'essence-exhausted' }, 'alch-supplies-exhausted': { type: 'alch-supplies-exhausted' }, forever: { type: 'forever' },
         };
         for (const finish of Object.values(finishes)) {
             const parse = () => parseSteps([{ task: entry.id, finish }]);

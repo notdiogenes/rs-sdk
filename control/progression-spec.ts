@@ -7,7 +7,7 @@ import { runeEssence } from '../sdk/strike-runes';
 // A finish must opt into a measurement. Only the runner can complete an authored step.
 export const measures = {
     complete:'completion', level:'skill', 'melee-levels':'skills', 'bank-stock':'stock',
-    minutes:'time', 'essence-exhausted':'depletion', 'shark-stock-low':'depletion', forever:'open',
+    minutes:'time', 'essence-exhausted':'depletion', 'alch-supplies-exhausted':'depletion', 'shark-stock-low':'depletion', forever:'open',
 } as const satisfies Record<Finish['type'],string>;
 
 type Step = {task:string; finish:Finish; requirements?:readonly Requirement[]};

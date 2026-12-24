@@ -228,6 +228,12 @@ function skillTrainer(skill: 'Prayer' | 'Magic' | 'Herblore' | 'Firemaking' | 'S
 export const activityCatalog = {
     'train-prayer': skillTrainer('Prayer', 'Train Prayer by burying bones'),
     'train-magic': skillTrainer('Magic', 'Train Magic automatically'),
+    'high-alch-yew-longbows': {
+        label: 'High Alchemy — yew longbows', category: 'Combat', usage: 'repeatable',
+        script: 'high-alch-yew-longbows.ts', trains: ['Magic'], prerequisiteTraining: false,
+        finishModes: ['alch-supplies-exhausted'], defaultFinish: 'alch-supplies-exhausted',
+        verification: 'unverified',
+    },
     'train-firemaking': skillTrainer('Firemaking', 'Train Firemaking with logs'),
     'train-herblore': skillTrainer('Herblore', 'Train Herblore with guam'),
     'train-slayer': skillTrainer('Slayer', 'Train Slayer on assigned monsters'),

@@ -15,17 +15,20 @@ From the repository root, list the project checkpoints with `python3 control/ben
 - Link each stage postmortem under `stage-reports/` from its row in the tracking issue.
 - Publish one Markdown report per executed test under `test-reports/` and link it in the tracking issue.
 
-## Quick run
+## Fleet Desk activity
 
-Start an existing attached client beside a usable bank, with Magic 55 or higher, a fire-providing staff equipped or banked/carried Fire runes, and held or banked strung yew longbows and Nature runes.
+The candidate registers **High Alchemy — yew longbows** under Combat, with the
+single finish condition **Yew longbows or Nature runes run out**. Launch only
+from the Fleet Desk activity picker once the catalog revision is deployed.
 
-From the repository root:
+Start the bot beside a usable bank with Magic 55 or higher and an equipped
+fire-providing staff or existing Fire runes. The activity uses existing Nature
+runes and unnoted strung yew longbows; it does not gather or fletch supplies.
+The worker must receive verified depletion proof from the actual run, not
+merely a successful exit.
 
-```sh
-RS_ACTIVITY_AUDIT=1 bun control/tasks/high-alch-yew-longbows.ts BOT_NAME
-bun test control/tasks/yew-longbow-alchemy.test.ts
-```
-
-The controller accepts only bow ID 855 and uses unnoted bank withdrawals. The stop condition is the first exhausted combined bank/inventory bow or Nature stock. It leaves unrelated inventory intact and does not gather supplies or fletch. Fire shortage is a prerequisite block. No Fleet Desk catalog/resolver changes.
-
-Five mocked logic cases passed in a local Node harness. The live engine, reload, death recovery, and fixture qualification are pending. The generated adapter is a scaffold, not a runnable gameplay suite.
+The disposable gameplay workflow seeds 60 strung bows and 65 Nature runes,
+then asserts multiple bank withdrawals, per-cast game effects, completion,
+and saved state after reload. This is planned live verification, not a claim
+of success. Five earlier logic-only tests passed in the local Node harness;
+live game execution and Fleet Desk rollout remain pending.
