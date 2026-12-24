@@ -1,0 +1,20 @@
+{
+  "cohort": "end-to-end",
+  "campaignSeed": 3215,
+  "candidate": "22db8847ce587e521c583851d8ce7e5171baa749",
+  "engine": "22db8847ce587e521c583851d8ce7e5171baa749",
+  "bun": "1.3.14",
+  "python": "3.12.16",
+  "liteBackend": "bun",
+  "tickMs": 400,
+  "world": null,
+  "jobs": 1,
+  "verified": 2,
+  "expectedBlocks": 0,
+  "failures": 0,
+  "incomplete": 0,
+  "unchanged": true,
+  "interrupted": false,
+  "gate": "replay",
+  "freshGatePasses": 0
+}

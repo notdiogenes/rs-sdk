@@ -3,7 +3,7 @@ import { fleetPositions } from './dashboard-fleet-positions';
 import { randomBytes } from 'node:crypto';
 import { readingBatch, readingVersion } from './dashboard-reading-batch';
 import { needsSupplies } from './progression-spec';
-import { supplyFinishRules } from './dashboard-supply-finish';
+import { supplyFinishItems, supplyFinishRules, type SupplyFinishType } from './dashboard-supply-finish';
 import type { BankSnapshot } from './dashboard-fleet-stats';
 import { checkStepCompatibility, parsePlanRepeat, parseSteps, type ActivityRoutine, type RoutineLink, type Step } from './dashboard-plan';
 import { handleActivityUpdates, type ActivityUpdateSource, type StandaloneUpdates } from './dashboard-activity-updates';
@@ -270,7 +270,7 @@ function withReadingSprites<T extends object|null>(value:T):T {
 const bankTargets = new Map(planCatalog.map(meta => [meta.id,meta.bankStockIds ?? []]));
 function planBank(bank:BankSnapshot|null, plan:Awaited<ReturnType<DashboardWorkerApiRuntime['plans']['get']>>|null|undefined, supplies:boolean) {
     if (!bank?.items || supplies) return bank;
-    const ids = new Set(Object.values(supplyFinishRules).map(rule => Number(rule.item)));
+    const ids = new Set((Object.keys(supplyFinishRules) as SupplyFinishType[]).flatMap(supplyFinishItems));
     for (const step of plan?.steps ?? []) for (const id of bankTargets.get(step.task) ?? []) ids.add(id);
     return {...bank,items:bank.items.filter(item => ids.has(item.id))};
 }

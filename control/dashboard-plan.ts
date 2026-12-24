@@ -135,6 +135,7 @@ const finishRules: { [Type in FinishKind]: FinishRule<Type> } = {
         },
     },
     'essence-exhausted': { parse: () => ({ type: 'essence-exhausted' }) },
+    'alch-supplies-exhausted': { parse: () => ({ type: 'alch-supplies-exhausted' }) },
     forever: { parse: () => ({ type: 'forever' }) },
     'bank-stock': {
         parse(ending) {

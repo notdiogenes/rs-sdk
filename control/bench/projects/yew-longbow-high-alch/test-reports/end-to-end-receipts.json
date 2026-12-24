@@ -1,0 +1,334 @@
+[
+  {
+    "account": "spba2635001",
+    "candidate": "22db8847ce587e521c583851d8ce7e5171baa749",
+    "engine": "22db8847ce587e521c583851d8ce7e5171baa749",
+    "campaignSeed": 3215,
+    "case": {
+      "id": "nature-limited",
+      "outcome": "pass",
+      "fixture": {
+        "bows": 65,
+        "nature": 60
+      },
+      "scenarios": [],
+      "checks": [
+        "handoff-1",
+        "multi-inventory",
+        "per-cast-effects",
+        "depletion-proof",
+        "protected-stock"
+      ],
+      "reloadChecks": [
+        "saved-checkpoint",
+        "completed-noop"
+      ],
+      "values": {},
+      "seed": 166056827567889,
+      "steps": [
+        "completion"
+      ]
+    },
+    "gameVersion": {
+      "revision": 289
+    },
+    "saveSha256": "c23f7aac417449c316131164424631d04a524b8b3acaec23a5bb73f86d869804",
+    "checkpointSaveSha256": "d8e9a7b6e9a902d00de058900640574c190d47af226d15526c65d068fa969f19",
+    "startedAt": "2026-12-24T18:17:50.844959+00:00",
+    "finishedAt": "2026-12-24T18:21:20.797640+00:00",
+    "outcome": "pass",
+    "candidateChecksums": {
+      "control/tasks/high-alch-yew-longbows.ts": "dea375da553ec523fca5f4c74913d6bd7905e634d401459fc3fe37d9a3729e84",
+      "control/tasks/yew-longbow-alchemy.ts": "6469b44d6a13c8ddcda20c3ac8a04e95ce3def6dbf318c5bd30807a67f28b7e6",
+      "sdk/runner.ts": "d27bf95ce818c9795e29b8b308751e6f02ad8e0c711e5673ba478ca5d39ab435",
+      "sdk/actions.ts": "94707566e7d80f7bd76027c152f7bf9c3adc857ff4d1491343dbc24d5d7c2840",
+      "sdk/index.ts": "f2b46f46324b0041f61f2453f5b1de616a5d6f23a522f006b49248de81221e69",
+      "sdk/types.ts": "829ad5e445d526b7f1c71c30062eac3030fbc730e1e0158e28c512ac3563f684",
+      "sdk/spells.ts": "d80f555332e080eb1d0b4df8b4f7e23279b1e40da19468b7c9cd6776eb512248",
+      "control/fletching-selection.ts": "93c5daa57d9f86bc61459b99e1d3a74309063e14cf9111d15d74daee5fa15605",
+      "sdk/navgrid/teleports.ts": "c4808b9cf53b9967884c80a89c60272a8b6bde3b9ced5b6be89ad286ac0d9158",
+      "server/content/scripts/skill_magic/configs/magic_spells.dbrow": "c8ff8a90cd8303c75615981fda33bf2c01c2459a0e64118dbe647e0bd8040f9d",
+      "server/content/scripts/skill_magic/scripts/spells/alchemy.rs2": "eef5413898c08f11e6ecb66497f3b60d563944472227b7e39a046c65a9aed50c"
+    },
+    "suiteChecksums": {
+      "suite.json": "d00d5ed141e3dc7a3ee927c0fbccad20f393795f02bcd706f7fc2b06e6663013",
+      "adapter.py": "dcf310975d71f7f8840a0981672af6ec0c92625f1b92a448aff8bedee7a52371",
+      "runner/main.py": "a4fd6aca3dbbac75d505b3f2617b942fa1bff25ce91d38d8e7e04da625582834",
+      "runner/suite.py": "892248191c0fbb6e9a3710508552aecff50ca98e24579bb4648384e50a9810d2",
+      "runner/local_game.py": "922dfdd92d559d716e4e4735c1c2390c21c0863cdcae8af3355e089eb51820d5",
+      "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+      "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+    },
+    "observation": {
+      "outcome": "pass",
+      "checks": {
+        "handoff-1": {
+          "casts": 60,
+          "bowWithdrawals": [
+            25,
+            25,
+            10
+          ],
+          "remainingBows": 5,
+          "remainingNature": 0,
+          "depletedItem": 561,
+          "proof": {
+            "kind": "milestone",
+            "name": "alch-supplies-exhausted",
+            "itemId": 561,
+            "banked": 0,
+            "carried": 0
+          },
+          "coinDelta": 46080,
+          "magicXpDelta": 97500
+        },
+        "multi-inventory": [
+          25,
+          25,
+          10
+        ],
+        "per-cast-effects": 60,
+        "depletion-proof": {
+          "kind": "milestone",
+          "name": "alch-supplies-exhausted",
+          "itemId": 561,
+          "banked": 0,
+          "carried": 0
+        },
+        "protected-stock": 1
+      },
+      "faults": {},
+      "handoffs": [
+        {
+          "step": "completion",
+          "tick": 484,
+          "evidence": {
+            "casts": 60,
+            "bowWithdrawals": [
+              25,
+              25,
+              10
+            ],
+            "remainingBows": 5,
+            "remainingNature": 0,
+            "depletedItem": 561,
+            "proof": {
+              "kind": "milestone",
+              "name": "alch-supplies-exhausted",
+              "itemId": 561,
+              "banked": 0,
+              "carried": 0
+            },
+            "coinDelta": 46080,
+            "magicXpDelta": 97500
+          }
+        }
+      ]
+    },
+    "reloadChecks": {
+      "saved-checkpoint": {
+        "remainingBows": 5,
+        "remainingNature": 0
+      },
+      "completed-noop": {
+        "kind": "milestone",
+        "name": "alch-complete",
+        "tick": 12,
+        "lifeId": 1,
+        "bows": 0,
+        "nature": 0,
+        "fire": 0,
+        "coins": 46081,
+        "fireStaff": true,
+        "magicXp": 144034,
+        "casts": 0,
+        "totalBows": 5,
+        "totalNature": 0,
+        "reason": "nature-runes-depleted"
+      }
+    },
+    "scriptExits": [
+      {
+        "script": "high-alch-yew-longbows.ts",
+        "log": "task.log",
+        "exit": 0
+      },
+      {
+        "script": "logout.ts",
+        "log": "logout.log",
+        "exit": 0
+      },
+      {
+        "script": "high-alch-yew-longbows.ts",
+        "log": "completed-rerun.log",
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "account": "spba2635002",
+    "candidate": "22db8847ce587e521c583851d8ce7e5171baa749",
+    "engine": "22db8847ce587e521c583851d8ce7e5171baa749",
+    "campaignSeed": 3215,
+    "case": {
+      "id": "clean",
+      "outcome": "pass",
+      "fixture": {
+        "bows": 60,
+        "nature": 65
+      },
+      "scenarios": [],
+      "checks": [
+        "handoff-1",
+        "multi-inventory",
+        "per-cast-effects",
+        "depletion-proof",
+        "protected-stock"
+      ],
+      "reloadChecks": [
+        "saved-checkpoint",
+        "completed-noop"
+      ],
+      "values": {},
+      "seed": 136013860114627,
+      "steps": [
+        "completion"
+      ]
+    },
+    "gameVersion": {
+      "revision": 289
+    },
+    "saveSha256": "3ae3c1c67ab60c72798f4047c86a97c3f7138b7662faaef4dadf0a82c7b970ba",
+    "checkpointSaveSha256": "31df7a5ec826896ba0682f54db2b60b8415dd1bc3e7e0153469488f5cd153824",
+    "startedAt": "2026-12-24T18:21:20.800006+00:00",
+    "finishedAt": "2026-12-24T18:24:48.217787+00:00",
+    "outcome": "pass",
+    "candidateChecksums": {
+      "control/tasks/high-alch-yew-longbows.ts": "dea375da553ec523fca5f4c74913d6bd7905e634d401459fc3fe37d9a3729e84",
+      "control/tasks/yew-longbow-alchemy.ts": "6469b44d6a13c8ddcda20c3ac8a04e95ce3def6dbf318c5bd30807a67f28b7e6",
+      "sdk/runner.ts": "d27bf95ce818c9795e29b8b308751e6f02ad8e0c711e5673ba478ca5d39ab435",
+      "sdk/actions.ts": "94707566e7d80f7bd76027c152f7bf9c3adc857ff4d1491343dbc24d5d7c2840",
+      "sdk/index.ts": "f2b46f46324b0041f61f2453f5b1de616a5d6f23a522f006b49248de81221e69",
+      "sdk/types.ts": "829ad5e445d526b7f1c71c30062eac3030fbc730e1e0158e28c512ac3563f684",
+      "sdk/spells.ts": "d80f555332e080eb1d0b4df8b4f7e23279b1e40da19468b7c9cd6776eb512248",
+      "control/fletching-selection.ts": "93c5daa57d9f86bc61459b99e1d3a74309063e14cf9111d15d74daee5fa15605",
+      "sdk/navgrid/teleports.ts": "c4808b9cf53b9967884c80a89c60272a8b6bde3b9ced5b6be89ad286ac0d9158",
+      "server/content/scripts/skill_magic/configs/magic_spells.dbrow": "c8ff8a90cd8303c75615981fda33bf2c01c2459a0e64118dbe647e0bd8040f9d",
+      "server/content/scripts/skill_magic/scripts/spells/alchemy.rs2": "eef5413898c08f11e6ecb66497f3b60d563944472227b7e39a046c65a9aed50c"
+    },
+    "suiteChecksums": {
+      "suite.json": "d00d5ed141e3dc7a3ee927c0fbccad20f393795f02bcd706f7fc2b06e6663013",
+      "adapter.py": "dcf310975d71f7f8840a0981672af6ec0c92625f1b92a448aff8bedee7a52371",
+      "runner/main.py": "a4fd6aca3dbbac75d505b3f2617b942fa1bff25ce91d38d8e7e04da625582834",
+      "runner/suite.py": "892248191c0fbb6e9a3710508552aecff50ca98e24579bb4648384e50a9810d2",
+      "runner/local_game.py": "922dfdd92d559d716e4e4735c1c2390c21c0863cdcae8af3355e089eb51820d5",
+      "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+      "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed"
+    },
+    "observation": {
+      "outcome": "pass",
+      "checks": {
+        "handoff-1": {
+          "casts": 60,
+          "bowWithdrawals": [
+            25,
+            25,
+            10
+          ],
+          "remainingBows": 0,
+          "remainingNature": 5,
+          "depletedItem": 855,
+          "proof": {
+            "kind": "milestone",
+            "name": "alch-supplies-exhausted",
+            "itemId": 855,
+            "banked": 0,
+            "carried": 0
+          },
+          "coinDelta": 46080,
+          "magicXpDelta": 97500
+        },
+        "multi-inventory": [
+          25,
+          25,
+          10
+        ],
+        "per-cast-effects": 60,
+        "depletion-proof": {
+          "kind": "milestone",
+          "name": "alch-supplies-exhausted",
+          "itemId": 855,
+          "banked": 0,
+          "carried": 0
+        },
+        "protected-stock": 1
+      },
+      "faults": {},
+      "handoffs": [
+        {
+          "step": "completion",
+          "tick": 482,
+          "evidence": {
+            "casts": 60,
+            "bowWithdrawals": [
+              25,
+              25,
+              10
+            ],
+            "remainingBows": 0,
+            "remainingNature": 5,
+            "depletedItem": 855,
+            "proof": {
+              "kind": "milestone",
+              "name": "alch-supplies-exhausted",
+              "itemId": 855,
+              "banked": 0,
+              "carried": 0
+            },
+            "coinDelta": 46080,
+            "magicXpDelta": 97500
+          }
+        }
+      ]
+    },
+    "reloadChecks": {
+      "saved-checkpoint": {
+        "remainingBows": 0,
+        "remainingNature": 5
+      },
+      "completed-noop": {
+        "kind": "milestone",
+        "name": "alch-complete",
+        "tick": 10,
+        "lifeId": 1,
+        "bows": 0,
+        "nature": 0,
+        "fire": 0,
+        "coins": 46081,
+        "fireStaff": true,
+        "magicXp": 144034,
+        "casts": 0,
+        "totalBows": 0,
+        "totalNature": 5,
+        "reason": "yew-longbows-depleted"
+      }
+    },
+    "scriptExits": [
+      {
+        "script": "high-alch-yew-longbows.ts",
+        "log": "task.log",
+        "exit": 0
+      },
+      {
+        "script": "logout.ts",
+        "log": "logout.log",
+        "exit": 0
+      },
+      {
+        "script": "high-alch-yew-longbows.ts",
+        "log": "completed-rerun.log",
+        "exit": 0
+      }
+    ]
+  }
+]

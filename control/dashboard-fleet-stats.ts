@@ -2,6 +2,7 @@ import { Database } from 'bun:sqlite';
 import { join } from 'node:path';
 import type { FleetViewState } from '../sdk/fleet-telemetry';
 import type { BankItem, BotWorldState, QuestJournal } from '../sdk/types';
+import { supplyFinishItems, supplyFinishRules, type SupplyFinishType } from './dashboard-supply-finish';
 
 export const fleetSkills = [
     ['Attack', 'Atk'], ['Strength', 'Str'], ['Defence', 'Def'], ['Hitpoints', 'HP'], ['Ranged', 'Rng'],
@@ -11,6 +12,7 @@ export const fleetSkills = [
 ] as const;
 
 const minute = 60_000;
+const carriedSupplyItems = [...new Set((Object.keys(supplyFinishRules) as SupplyFinishType[]).flatMap(supplyFinishItems))];
 type SkillSnapshot = { at: number; combat: number | null; levels: Record<string, number>;
     experience?: Record<string, number>; carried?: Record<number, number> };
 export type BankSnapshot = { at: number; stacks: number; coins: number; items?: BankItem[] };
@@ -96,7 +98,7 @@ export function dashboardFleetStats(directory: string) {
             }
             if (Object.keys(levels).length) {
                 const combat = nonnegativeInteger(player.combatLevel) ? player.combatLevel : null;
-                const carried = Array.isArray(state.inventory) ? Object.fromEntries([385, 1436].map(id =>
+                const carried = Array.isArray(state.inventory) ? Object.fromEntries(carriedSupplyItems.map(id =>
                     [id, state.inventory.filter(item => item.id === id).reduce((n, item) => n + item.count, 0)])) : undefined;
                 skills = { at, combat, levels, experience, carried };
                 db.query(`INSERT INTO fleet_stats (bot, skills) VALUES (?, ?)

@@ -15,7 +15,7 @@ const stock = (bank, ids) => bank?.items && ids?.length ?
     bank.items.reduce((n, item) => n + (ids.includes(item.id) ? item.count : 0), 0) : undefined;
 
 export function needsBank(step, meta) {
-    return !!step.options?.finishOnEssenceExhausted || rules(step).some(r => r.type === 'essence-exhausted' ||
+    return !!step.options?.finishOnEssenceExhausted || rules(step).some(r => r.type === 'essence-exhausted' || r.type === 'alch-supplies-exhausted' ||
         (meta?.bankStockIds?.length && ['bank-stock', 'forever'].includes(r.type)));
 }
 
@@ -102,6 +102,17 @@ export function progressLines(data, index, bank, conditionLabel) {
                     : conditionLabel(rule, name) + ' · No reading';
                 add(text, known(count) ? fmt(count) + '/' + fmt(rule.quantity) + ' ' + item : text,
                     count, rule.quantity, null, current && ids?.[0], bank?.at);
+                break;
+            }
+            case 'alch-supplies-exhausted': {
+                for (const [item, label] of [[855, 'Yew longbows'], [561, 'Nature runes']]) {
+                    const banked = current ? stock(bank, [item]) : undefined;
+                    const pack = current ? observed?.carried?.[item] : undefined;
+                    const total = known(banked) && known(pack) ? banked + pack : undefined;
+                    const detail = known(total) ? fmt(total) + ' ' + label.toLowerCase() + ' left' :
+                        known(banked) ? fmt(banked) + ' ' + label.toLowerCase() + ' banked' : label + ' · No reading';
+                    add(detail, detail, null, null, null, current && item, bank?.at);
+                }
                 break;
             }
             case 'shark-stock-low':

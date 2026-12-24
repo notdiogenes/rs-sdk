@@ -19,10 +19,16 @@ test('records Slayer levels and preserves XP comparisons with pre-Slayer samples
 
         const nextAttack = { ...attack, experience: 1_620 };
         const state = sample([nextAttack, slayer]);
-        state.inventory = [{ slot: 1, name: 'Shark', id: 385, count: 1 }] as BotWorldState['inventory'];
+        state.inventory = [
+            { slot: 1, name: 'Shark', id: 385, count: 1 },
+            { slot: 2, name: 'Yew longbow', id: 855, count: 1 },
+            { slot: 3, name: 'Yew longbow', id: 855, count: 1 },
+            { slot: 4, name: 'Nature rune', id: 561, count: 60 },
+            { slot: 5, name: 'Yew longbow (u)', id: 66, count: 1 },
+        ] as BotWorldState['inventory'];
         const current = observe('Scout', state, minute + 1_000);
         expect(current.skills?.experience).toEqual({ Attack: 1_620, Slayer: 200 });
-        expect(current.skills?.carried).toEqual({ 385: 1, 1436: 0 });
+        expect(current.skills?.carried).toEqual({ 385: 1, 1436: 0, 855: 2, 561: 60 });
         expect(current.skills?.levels).toEqual({ Attack: 12, Slayer: 3 });
         expect(current.xpGained).toBe(120);
         expect(observe('Scout').skills).toEqual(current.skills);

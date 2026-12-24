@@ -1,0 +1,540 @@
+{
+  "slug": "yew-longbow-high-alch",
+  "title": "Yew longbow High Alchemy",
+  "kind": "activity",
+  "goal": "Bankstand and High Alchemy strung yew longbows using existing supplies until the combined held and banked stock of either strung bows or Nature runes is empty. No gathering, fletching, shared resolver integration, or travel route.",
+  "script": "control/tasks/high-alch-yew-longbows.ts",
+  "sources": [
+    "[High Alchemy requirements and rune costs](https://github.com/notdiogenes/rs-sdk/blob/01bfe8ddb80c3a38497b177ede11e4c432e636c9/server/content/scripts/skill_magic/configs/magic_spells.dbrow)",
+    "[Native spell effect and delay](https://github.com/notdiogenes/rs-sdk/blob/01bfe8ddb80c3a38497b177ede11e4c432e636c9/server/content/scripts/skill_magic/scripts/spells/alchemy.rs2)",
+    "[Strung/unstrung bow item IDs](https://github.com/notdiogenes/rs-sdk/blob/01bfe8ddb80c3a38497b177ede11e4c432e636c9/control/fletching-selection.ts)",
+    "[Rune and staff IDs](https://github.com/notdiogenes/rs-sdk/blob/01bfe8ddb80c3a38497b177ede11e4c432e636c9/sdk/navgrid/teleports.ts)",
+    "[High Alchemy component](https://github.com/notdiogenes/rs-sdk/blob/01bfe8ddb80c3a38497b177ede11e4c432e636c9/sdk/spells.ts)",
+    "[Bank actions](https://github.com/notdiogenes/rs-sdk/blob/01bfe8ddb80c3a38497b177ede11e4c432e636c9/sdk/API.md)",
+    "[Standalone runner](https://github.com/notdiogenes/rs-sdk/blob/01bfe8ddb80c3a38497b177ede11e4c432e636c9/sdk/runner.ts)",
+    "[Script project checks](https://github.com/notdiogenes/rs-sdk/blob/01bfe8ddb80c3a38497b177ede11e4c432e636c9/docs/agents/script-project.md)"
+  ],
+  "checksumFiles": [
+    "control/tasks/high-alch-yew-longbows.ts",
+    "control/tasks/yew-longbow-alchemy.ts",
+    "sdk/runner.ts",
+    "sdk/actions.ts",
+    "sdk/index.ts",
+    "sdk/types.ts",
+    "sdk/spells.ts",
+    "control/fletching-selection.ts",
+    "sdk/navgrid/teleports.ts",
+    "server/content/scripts/skill_magic/configs/magic_spells.dbrow",
+    "server/content/scripts/skill_magic/scripts/spells/alchemy.rs2"
+  ],
+  "checkpoints": [
+    {
+      "id": "restock",
+      "kind": "prep",
+      "entry": "Living disposable account at a usable bank with 99 base melee and Hitpoints, Magic 55+, and existing supplies in bank or inventory. Fire staff equipped or existing Fire runes.",
+      "effect": "Read bank plus held counts; withdraw missing Nature/Fire runes and a capacity-limited batch of unnoted strung yew longbows, verify inventory and close bank, or observe verified stock depletion.",
+      "resume": "Reinspect actual held and banked quantities; preserve unrelated inventory.",
+      "next": [
+        "cast",
+        "finish"
+      ]
+    },
+    {
+      "id": "cast",
+      "kind": "work",
+      "entry": "Bank closed, live player, strung yew longbow #855, Nature rune, and available Fire supply.",
+      "effect": "Observe one strung bow and one Nature rune consumed, coins and Magic XP increased; repeat while supplies remain.",
+      "resume": "Reconcile observed inventory, XP and life before dispatching another cast.",
+      "next": [
+        "cast",
+        "restock"
+      ]
+    },
+    {
+      "id": "finish",
+      "kind": "finish",
+      "entry": "Bank and inventory have been inspected after a supply shortage.",
+      "effect": "Complete only when combined bank and inventory bows or Nature runes are zero; bank closed.",
+      "resume": "Reopen bank and verify depletion again; no extra cast on rerun.",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "restock",
+      "item": "Strung yew longbow",
+      "itemId": 855,
+      "count": 1,
+      "resolver": "Local bank loop (no shared resolver for this prototype)",
+      "limits": "Use exact strung ID only; do not fletch or acquire more.",
+      "handoff": "Observed held item count permits first cast",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank-stock",
+          "requires": "Banked unnoted #855",
+          "behavior": "bank-withdrawal",
+          "fault": "No carried supply; bank has stock",
+          "case": "withdraw-855"
+        }
+      ]
+    },
+    {
+      "cohort": "restock",
+      "item": "Nature rune",
+      "itemId": 561,
+      "count": 1,
+      "resolver": "Local bank loop (no shared resolver for this prototype)",
+      "limits": "Existing stock only; zero total is completion.",
+      "handoff": "Observed held item count permits first cast",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank-stock",
+          "requires": "Banked Nature runes",
+          "behavior": "bank-withdrawal",
+          "fault": "No carried supply; bank has stock",
+          "case": "withdraw-561"
+        }
+      ]
+    },
+    {
+      "cohort": "restock",
+      "item": "Fire rune",
+      "itemId": 554,
+      "count": 5,
+      "resolver": "Local bank loop (no shared resolver for this prototype)",
+      "limits": "Only needed absent a fire-providing equipped staff; shortage blocks rather than completes.",
+      "handoff": "Observed held item count permits first cast",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank-stock",
+          "requires": "Banked Fire runes",
+          "behavior": "bank-withdrawal",
+          "fault": "No carried supply; bank has stock",
+          "case": "withdraw-554"
+        }
+      ]
+    },
+    {
+      "cohort": "cast",
+      "item": "Staff of fire (or other supported fire-providing staff)",
+      "itemId": 1387,
+      "count": 1,
+      "resolver": "Existing equipped item only",
+      "limits": "Optional alternative to Fire rune stock; do not acquire or auto-equip.",
+      "handoff": "Cast with Nature rune while equipped staff supplies Fire",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "equipped",
+          "requires": "Staff already equipped",
+          "candidateReason": "Seed the equipped staff as existing gear; no staff acquisition in this scope."
+        }
+      ]
+    }
+  ],
+  "version": 2,
+  "cohorts": {
+    "restock": {
+      "steps": [
+        "restock"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "withdraw-855",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank-stock",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "withdraw-561",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank-stock",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "withdraw-554",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank-stock",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "cast": {
+      "steps": [
+        "cast"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "finish": {
+      "steps": [
+        "finish"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "restock--cast": {
+      "steps": [
+        "restock",
+        "cast"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "restock--finish": {
+      "steps": [
+        "restock",
+        "finish"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "cast--cast": {
+      "steps": [
+        "cast",
+        "cast"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "cast--restock": {
+      "steps": [
+        "cast",
+        "restock"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "H02": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "N01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "N02": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "T01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "I01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "I02": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "D01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "A01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "R01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "R02": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "C01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "Q01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "S01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        },
+        "V01": {
+          "inapplicable": "This owner-requested clean end-to-end control exercises the full stocked loop only; scenario qualification remains pending in the individual checkpoint and pair cohorts."
+        }
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "bows": 60,
+            "nature": 65
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "multi-inventory",
+            "per-cast-effects",
+            "depletion-proof",
+            "protected-stock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint",
+            "completed-noop"
+          ]
+        },
+        {
+          "id": "nature-limited",
+          "outcome": "pass",
+          "fixture": {
+            "bows": 65,
+            "nature": 60
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "multi-inventory",
+            "per-cast-effects",
+            "depletion-proof",
+            "protected-stock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint",
+            "completed-noop"
+          ]
+        }
+      ]
+    }
+  }
+}

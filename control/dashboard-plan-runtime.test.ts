@@ -812,3 +812,24 @@ test('a combat reserve order survives plan pause and worker relaunch without rep
         expect(run.manager.get(bot)?.index).toBe(0);
     } finally { await run.close(); }
 }, 20_000);
+
+
+test('Fleet Desk advances High Alchemy only on current-run proof for either depleted input', async () => {
+    const run = fixture();
+    const steps = parseSteps(Array.from({ length: 2 }, () => ({
+        task: 'high-alch-yew-longbows', finish: { type: 'alch-supplies-exhausted' },
+    })));
+    const proof = (runId: string, item: number) => ({ runId, items: [item], observed: 0, at: Date.now() });
+    try {
+        run.manager.start(bot, steps);
+        await until(() => run.started.length === 1);
+        run.end({ completion: 'alch-supplies-exhausted', proof: proof('run:1', 66) });
+        await until(() => run.manager.get(bot)?.evidenceWait?.includes('verified completion') === true);
+        expect(run.manager.get(bot)?.index).toBe(0);
+        run.status.lastTask!.proof = proof('run:1', 855);
+        await until(() => run.started.length === 2);
+        run.end({ completion: 'alch-supplies-exhausted', proof: proof('run:2', 561) });
+        await until(() => run.manager.get(bot)?.status === 'complete');
+        expect(run.manager.get(bot)?.lastFinished).toMatchObject({ runId: 'run:2', observed: 0, items: [561] });
+    } finally { await run.close(); }
+}, 25_000);

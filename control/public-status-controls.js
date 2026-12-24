@@ -4107,6 +4107,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         : finish.type === 'melee-levels' ? (Object.entries(finish.levels ?? {}).map(([skill, level]) => skill + ' ' + level).join(' and ') || 'Choose a target')
         : finish.type === 'minutes' ? (Number.isFinite(finish.minutes) ? `${finish.minutes} min` : 'Set duration')
         : finish.type === 'essence-exhausted' ? 'Until rune essence runs out'
+        : finish.type === 'alch-supplies-exhausted' ? 'Until yew longbows or Nature runes run out'
         : finish.type === 'shark-stock-low' ? (Number.isFinite(finish.quantity) ? `Until ${finish.quantity.toLocaleString()} or fewer cooked sharks` : 'Set shark stock threshold')
         : finish.type === 'bank-stock' ? `Until ${(Number.isFinite(finish.quantity) ? finish.quantity.toLocaleString('en-US') : '…')} ${stockItem ? stockItem + ' ' : ''}in bank`
         : finish.type === 'forever' ? 'Until stopped' : finish.type === 'complete' ? 'Until complete' : 'Choose a finish condition';
@@ -4243,7 +4244,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     const finishNames = {
         minutes: 'Time spent', level: 'Skill level', 'melee-levels': 'Melee level targets', 'bank-stock': 'Bank total',
-        'essence-exhausted': 'Rune essence runs out', 'shark-stock-low': 'Cooked shark stock runs low',
+        'essence-exhausted': 'Rune essence runs out', 'alch-supplies-exhausted': 'Yew longbows or Nature runes run out', 'shark-stock-low': 'Cooked shark stock runs low',
         forever: 'Until stopped', complete: 'Quest completion',
     };
     const widePlan = window.matchMedia('(min-width:860px)');
