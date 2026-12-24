@@ -54,18 +54,25 @@ struct Data {
     teles: Vec<V>,
     mask: Vec<(i32, i32, i32, u32, u32)>,
     fill: Vec<(i32, i32)>,
+    #[serde(default)]
+    sight: Vec<(i32, i32, i32, u32)>,
     objects: V,
     staff: V,
 }
 impl Data {
     // Each planner has an independent copy-on-write snapshot. Install the toolkit
     // collision differences once, without ever modifying the walking worker.
-    fn install(&self) {
+    fn install(&mut self) {
         unsafe {
             for &(x, z) in &self.fill {
                 rsmod::deallocateIfPresent(x, z, 0);
             }
             for &(l, x, z, _, f) in &self.mask {
+                rsmod::__set(x, z, l, f);
+            }
+            // These are the final v3 flags, not raw closed-door flags.
+            // Release the one-time overlay immediately after applying it.
+            for (l, x, z, f) in std::mem::take(&mut self.sight) {
                 rsmod::__set(x, z, l, f);
             }
         }
@@ -85,7 +92,7 @@ pub struct Planner {
 }
 impl Planner {
     pub fn new() -> Result<Self, crate::AppError> {
-        let data: Data =
+        let mut data: Data =
             serde_json::from_reader(GzDecoder::new(&include_bytes!("../data/graph.gz")[..]))?;
         let comp = inflate(include_bytes!("../data/components.gz"))?;
         let keys = inflate(include_bytes!("../data/zones.gz"))?;
@@ -128,6 +135,42 @@ impl Planner {
             }
         }
         v
+    }
+    // Match solveToolkitRoute's NPC branch before checking graph/travel options.
+    // The original walking worker must never be used for this v3 collision view.
+    pub fn npc_stand(&self, q: &V) -> Option<V> {
+        let (a, b, o) = (at(&q["from"]), at(&q["to"]), &q["opts"]);
+        let size = o["npcSize"].as_u64().filter(|size| (1..=64).contains(size))? as u8;
+        if a.0 != b.0 {
+            return None;
+        }
+        let coord = |C(l, x, z)| json!({"level":l,"x":x,"z":z});
+        if let Some(range) = o.get("npcRange") {
+            let range = range.as_i64().filter(|r| (1..=10).contains(r))? as i32;
+            let distance = (b.1 - a.1).max(b.2 - a.2)
+                .max(a.1 - b.1 - i32::from(size) + 1)
+                .max(a.2 - b.2 - i32::from(size) + 1);
+            if distance > 0 && distance <= range
+                && unsafe { rsmod::npcSight(a.0, a.1, a.2, b.1, b.2, size) } {
+                return Some(coord(a));
+            }
+            if range > 2 {
+                return None;
+            }
+        }
+        let reached = |c: C| unsafe {
+            rsmod::reached(c.0, c.1, c.2, b.1, b.2, size, size, 1, 0, -2, 0)
+        };
+        if reached(a) {
+            return Some(coord(a));
+        }
+        let path = unsafe {
+            rsmod::findLongPath(a.0, a.1, a.2, b.1, b.2, 1, size, size, 0, -2,
+                true, 0, 500, CollisionType::NORMAL)
+        };
+        let packed = *path.last()?;
+        let stand = C((packed >> 28) as i32, ((packed >> 14) & 16383) as i32, (packed & 16383) as i32);
+        reached(stand).then(|| coord(stand))
     }
     pub fn solve(&mut self, q: &V, client: &oneshot::Sender<Reply>) -> Result<V, Failure> {
         let (a, b, o) = (at(&q["from"]), at(&q["to"]), &q["opts"]);

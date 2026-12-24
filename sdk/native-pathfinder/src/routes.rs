@@ -37,6 +37,12 @@ fn handle(planner: &mut Planner, job: &Job) -> Option<Reply> {
     let wait = start.saturating_sub(q["queuedAt"].as_u64()?);
     let mut result = if start >= q["queueDeadline"].as_u64()? {
         json!({"id":id,"plan":null,"reason":"route_search_unavailable","error":"The shared toolkit planner queue timed out."})
+    } else if q["opts"].get("npcSize").is_some() {
+        let mut result = json!({"id":id,"plan":null});
+        if let Some(stand) = planner.npc_stand(&q) {
+            result["npcStand"] = stand;
+        }
+        result
     } else {
         match planner.solve(&q, &job.reply) {
             Ok(plan) => json!({"id":id,"plan":plan}),
