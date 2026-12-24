@@ -32,18 +32,22 @@ For hosted headless play on `rs-sdk.maxbittker.com`, start with the
 [agent quickstart](docs/agent-quickstart.md). It covers first login, Tutorial
 Island, waiting for a private message from A Pirate, and verified logout.
 
-For every new or resumed script project, follow the [mandatory agent handoff](docs/agents/script-project.md#mandatory-agent-handoff).
-Start the tracking issue with **Agent handoff — start here**. Verify its baseline,
-next assignment and commands when taking over. Update it in place after every
-assignment and merge, preserve prior evidence and run `check-handoff`.
+Start with the [script development loop](docs/agents/lockstep.md). Read or create
+the [issue handoff](docs/agents/script-project.md#mandatory-agent-handoff), verify
+the revision and resume at the nearest legal checkpoint. Refresh the handoff
+and status table after each assignment and merge. Preserve earlier evidence.
 
-For quest script work, follow [Quest Development](docs/agents/quest-development.md).
-For every quest or activity, [write checkpoint test tasks from observed gameplay](docs/agents/script-project.md#write-checkpoint-test-tasks-from-gameplay).
-Qualify each checkpoint and pair with its clean control and every applicable suite case.
+- Cover every required item and dependency. Check shared resolvers first. Stop
+  source research when the supported behaviors and recovery paths are covered.
+  Use [representative I02 cases](docs/agents/script-project.md#specify-and-test-item-fallbacks).
+- Use the [stage scenarios](docs/agents/fleet-desk-bench-suite.md#mandatory-scenarios)
+  to decide what to prove. Use local lockstep for iteration and targeted chaos
+  for discovery. Keep simulation and replay receipts out of qualification counts.
+- [Reuse matching results](docs/agents/scoped-validation.md#decide-what-to-rerun).
+  Qualify changed stages and their affected pairs with fresh 400 ms campaigns.
+  Verify both parents before a pair. Honor the requested test scope.
 
-For every quest and activity, follow the [item fallback requirements](docs/agents/script-project.md#specify-and-test-item-fallbacks).
-List all feasible sources per item in the issue, extend shared resolvers and
-their tests for missing routes, and prove each route with a forced I02 case.
+For quests, follow [Quest Development](docs/agents/quest-development.md).
 
 Follow the [repository script lifetime and audit rules](AGENTS.md#script-lifetime-and-audit-evidence).
 Use no scheduled timeout for scripts or gameplay tests. Require [same-run

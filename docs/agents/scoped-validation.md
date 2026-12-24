@@ -2,6 +2,8 @@
 
 A completed result belongs to a checkpoint and the inputs it exercised or could reach. Keep a pass across commits when its recorded inputs and runtime still match. Apply this rule to new and resumed quests, setup, supply, repeatable work, finish stages and overlapping pairs. See [script projects](script-project.md), [quest gates](quest-development.md#count-local-stage-and-pair-results) and [Fleet Desk coverage](fleet-desk-bench-suite.md#execution-and-release-evidence).
 
+A [lockstep run](lockstep.md) can isolate an affected case. Only fresh real-time evidence can qualify a row or serve as a pair prerequisite. A changed runner or server tree affects the existing scope identity. Compare recorded inputs before retaining or replacing earlier evidence. Preserve historical counts separately.
+
 ## Declare a checkpoint
 
 Install the root dependencies with `bun install --frozen-lockfile`. Keep listing controller files and data in `checksumFiles` and project helpers in `adapterFiles`. Add `dependencyScopes` in the project specification or generated `suite.json` as each checkpoint is wired. Start with the [one-stage activity](script-project.md#project-specification) or the [tested multi-stage example](../../control/bench/script-project/test_scopes.py).

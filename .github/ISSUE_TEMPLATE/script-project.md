@@ -24,7 +24,7 @@ assignees: ""
 # TODO Replace with a working local command.
 ```
 
-**Required checks** Use 99 Attack, 99 Strength, 99 Defence and 99 Hitpoints for every account. Verify these base levels before launch. Keep structured audit logs. Use no scheduled timeout. Prove same-run death and catastrophic loss recovery through the declared handoff without relaunch. Seed verified upstream work and exercise an adjacent pair when the handoff still needs proof. Qualify each representative I02 behavior through the normal controller. Force higher-priority sources unavailable when the case calls for it.
+**Required checks** Use 99 Attack, 99 Strength, 99 Defence and 99 Hitpoints for every account. Verify these base levels before launch. Keep structured audit logs. Follow the [development loop](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/lockstep.md). Only fresh 400 ms cases count toward qualification. Use no scheduled timeout. Prove same-run death and catastrophic loss recovery through the declared handoff without relaunch. Seed verified upstream work and exercise an adjacent pair when the handoff still needs proof. Qualify each representative I02 behavior through the normal controller. Force higher-priority sources unavailable when the case calls for it.
 
 **Update rule** Refresh the handoff and status table after every assignment and merge, including interrupted work. Preserve earlier receipts and results in Evidence and history.
 
@@ -44,13 +44,13 @@ Seed a standalone stage at its own legal entry. For a pair, [verify both parents
 
 ## Open test tasks and fallback gaps
 
-List the next tasks and unresolved cases. Use one case per observable condition. State what gameplay showed, the seeded starting state, the exact trigger or fault order, and what must pass live and after reload. Link the runnable suite case and its receipt. Give additional seeds a specific timing, combat, contention, or recovery purpose. [Write test tasks from gameplay](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#write-checkpoint-test-tasks-from-gameplay)
+List the next tasks and unresolved cases. Use one case per observable condition. Reuse the same checks across clocks. Link coverage.json and separate simulation outcomes, observed faults and fresh passes. State what gameplay showed, the seeded starting state, the exact trigger or fault order, and what must pass live and after reload. Link the runnable suite case and its receipt. Give additional seeds a specific timing, combat, contention, or recovery purpose. [Write test tasks from gameplay](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#write-checkpoint-test-tasks-from-gameplay)
 
 | Checkpoint and case | Starting state and trigger | Required outcome and reload proof | Status or evidence |
 | --- | --- | --- | --- |
 | | | | |
 
-Link one ranked [item source index](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#specify-and-test-item-fallbacks). Give each open supply case a stable source ID, consuming checkpoint, required quantity, forced condition and expected handoff. Select one representative route for each distinct travel, acquisition or recovery behavior. Record candidates and why they are excluded or deferred. Test switching sources once when the controller has an alternate-source branch.
+Link one ranked [item source index](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/script-project.md#specify-and-test-item-fallbacks). Give each open supply case a stable source ID, consuming checkpoint, required quantity, forced condition and expected handoff. Select one representative route for each distinct travel, acquisition or recovery behavior. Group equivalent locations. Record known deferred candidates and stop when supported behaviors are covered. Test switching sources once when the controller has an alternate-source branch.
 
 | Source or behavior | Offline screen | Pickup evidence | Normal controller route |
 | --- | --- | --- | --- |
@@ -71,7 +71,7 @@ Keep full source eligibility and dependencies in the index. Mark shared helpers 
 
 | Check | Status | Evidence |
 | --- | --- | --- |
-| Exploratory gameplay | 🟡 Planned | — |
+| Exploratory gameplay | 🟡 Planned | Lockstep and chaos evidence, zero qualification credit |
 | Local suite qualification | 🟡 Planned | See Stage and pair status |
 | End-to-end and completed-account rerun | 🟡 Planned | Full quest start or full activity cycle |
 | Deployment | 🟡 Planned | Link the deployed revision |

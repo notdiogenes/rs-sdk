@@ -4,6 +4,8 @@ The suite covers every quest, prep, skill, combat, setup, and legacy task, inclu
 
 ## Applying the suite
 
+Follow the [development loop](lockstep.md) for both quests and activities. The scenario IDs below determine the required evidence. Use the same manifest and assertions for lockstep diagnostics and real-time verification. Record the trigger once in the case and reuse its checks. An engine disturbance alone establishes no scenario result.
+
 Assume every bot has 99 Attack, 99 Strength, 99 Defence and 99 Hitpoints.
 Use these base levels for new scripts, implementations and gameplay tests.
 Verify them at login. A fresh account has the same melee levels. Seed other
@@ -97,13 +99,14 @@ evidence:
 | Layer | Required run | What it establishes |
 | --- | --- | --- |
 | Shared logic | Drive event ordering and fixture combinations through the actual decision code, including dropped and delayed observations. | Exact assertions for retry decisions, task ownership, effect reconciliation, and completion logic. |
-| Local game | Run the normal entry point against disposable accounts. Use isolated worlds for independent replays and a shared world for contention. Include every applicable fault branch and a clean control. | The actual game effect, resulting save, recovery action, and next handoff on the candidate. [Local fixtures](https://github.com/notdiogenes/rs-sdk/blob/a27db4f331701719089c362c2225a45a9fc03224/docs/agents/quest-bench-fixtures.md) |
+| Local lockstep | Iterate on a wired case with the normal entry point. Add only relevant perturbations. | Diagnostic outcomes, replay candidates and missing trigger evidence. Zero fresh credit. |
+| Local game at 400 ms | Run the normal entry point against disposable accounts. Use isolated worlds for independent replays and a shared world for contention. Include every applicable fault branch and a clean control. | The actual game effect, resulting save, recovery action, and next handoff on the candidate. [Local fixtures](https://github.com/notdiogenes/rs-sdk/blob/a27db4f331701719089c362c2225a45a9fc03224/docs/agents/quest-bench-fixtures.md) |
 | Fleet Desk handoff | Use the local plan executor for mixed quest/skill switches, stop/restart, and compatible relaunch where supported. Record old exit, new start, and ownership of dispatch. | The same client can carry state to a new task and the new task can recover safely. |
 | End-to-end | Run eligible untouched quests through rewards from stocked and empty-bank starts where supported. Run skill scripts through full acquire, work, and bank cycles and their configured finish or interruption. | Journal, reward, output, finish, and clean exit or saved next work cycle are consistent with the task contract. [Close-out requirements](https://github.com/notdiogenes/rs-sdk/blob/a27db4f331701719089c362c2225a45a9fc03224/docs/agents/quest-development.md#close-out-verification) |
 
 Apply the [stage and overlapping-pair rules](quest-development.md#count-local-stage-and-pair-results) to quests. Track generated coverage separately by task profile, checkpoint, fault, and seed. Keep an explicit applicability matrix so missing cases remain visible. Each row reports verified success, verified safe block, or failure, with stimulus evidence. A script that never reached the fault, an unobserved handoff, and an interrupted worker with incomplete evidence receive zero passing credit.
 
-Qualify each registered checkpoint and reachable adjacent pair with a fresh campaign that verifies its clean control, each applicable case and every planned variant. Include the declared boundaries, applicable legal starting states and failure and recovery conditions. Add explicit cases or seed variation for concrete risks observed during gameplay. The case plan determines the run count. Record a reason for every scenario marked inapplicable. Missing task contracts and untested applicable cases leave the campaign incomplete.
+Qualify each registered checkpoint and reachable adjacent pair with a fresh 400 ms campaign that verifies its clean control, each applicable case and every planned variant. Include the declared boundaries, applicable legal starting states and failure and recovery conditions. Add explicit cases or seed variation for concrete risks observed during gameplay. The case plan determines the run count. Record a reason for every scenario marked inapplicable. Missing task contracts and untested applicable cases leave the campaign incomplete.
 
 Use [scoped validation](scoped-validation.md) for quest and activity checkpoints, including setup, supply, work cycles and their transitions. Keep a completed campaign when its dependencies and runtime still match. Recheck every consumer of a changed shared helper or SDK method, including recovery paths. Before a pair, verify both individual passes against their respective current inputs. A transition-only change requires the pair again. A whole-script impact report identifies scripts to inspect. It cannot by itself disqualify every checkpoint or award any passes.
 

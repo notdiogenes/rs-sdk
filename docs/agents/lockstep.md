@@ -1,0 +1,80 @@
+# Local development for quests and activities
+
+**Start at the nearest legal checkpoint.** Use this page to choose the next run. The [script project contract](script-project.md) defines manifests and handoffs. The [bench scenarios](fleet-desk-bench-suite.md#mandatory-scenarios) define what the controller must prove. The [quest release checklist](quest-development.md#close-out-verification) still governs VPS sign-off.
+
+## Development order
+
+1. Read the [issue handoff](script-project.md#mandatory-agent-handoff). Confirm the revision, scope and last observed effect. [Compare existing evidence](scoped-validation.md#decide-what-to-rerun) before scheduling gameplay. Reuse matching results.
+2. Seed a disposable account at the closest legal entry. Verify the journal or task state, tile, inventory and [base levels](script-project.md#account-baseline) after login. Wire one clean case through the ordinary controller to its next observable effect and reload. Run it locally in lockstep. Use real time directly for wall-clock behavior, unsupported clients or a suspect simulator result.
+3. From observed gameplay, identify branch conditions and the smallest fixtures that can expose them. Record applicability once in the suite. Exercise an affected case, fix the first missed effect and replay the same seed. Use extra seeds for a named uncertainty. Stop exploration when the required paths have evidence.
+4. On stable inputs run the complete affected cohort fresh, at **400 ms**. Verify both current parents before an adjacent pair. Start at the first entry and observe both handoffs in one invocation. Stop at the handoff into verified work unless a longer run was requested. Follow the [recovery](script-project.md#test-death-and-catastrophic-loss), [full-cycle and release checks](fleet-desk-bench-suite.md#execution-and-release-evidence).
+5. Refresh the issue with the next assignment, revision, reproduction command, unresolved cases and evidence. Group exploratory runs in the stage notes. Keep the original failing seed and the minimized reproducer. Count only current qualifying evidence in the status table.
+
+## When to stop looking for sources
+
+Account for every required item, quantity, object interaction, access condition, consumable, replacement and prerequisite on the supported path. Check inventory, equipment, bank, the [shared resolver](../../control/tasks/supply-requirements.ts) and [quest supplies](../../control/tasks/quests/quest-world-supplies.ts) first. Extend reusable logic and its regression tests there. Keep journal-specific exchanges in the script.
+
+Choose **one reachable representative per distinct behavior**. A different gate, plane, transport, tool, transaction, risk or recovery decision can justify another case. A different coordinate reached by the same logic can share evidence. If the controller switches sources, make the preferred source unavailable and prove that switch. For a single temporary source, show the wait and recovery.
+
+For example, for Snape grass pickups using the same route and interaction, prove one pickup through the next handoff. Add a blocked-first-source case if switching is supported. Stop once the required quantity, supported alternatives and recovery decisions are accounted for. Group known equivalent locations under a reason for deferral. Open-ended map cataloguing is separate work. Expand when a supported path remains uncovered, a replay exposes a gap or the owner requests a broader survey.
+
+Use [behavior coverage](script-project.md#declare-the-source-cases) for new I02 rows. Preserve archived plans. Record offline reachability, pickup-only probes and controller routes separately. A qualifying route must show the shortage, normal travel, exact source and inventory evidence, downstream handoff and reload. A permanent block requires proof that every supported route is unavailable.
+
+## Which test takes priority?
+
+**The stage case takes priority.** For each applicable scenario, define the fault, observable trigger, expected recovery or protected block and saved result. Reuse a simulator event when it exercises that exact condition. One fixture can cover multiple IDs when its adapter proves each trigger. Keep a specific injection for any missing transition, timing boundary or known incident. A successful chaos run alone earns no scenario credit.
+
+| Question | First test | Evidence still required |
+| --- | --- | --- |
+| Can this stage advance? | Clean, nearest legal entry | Effect, exact handoff and reload |
+| What if a resource disappears? | `compete` for nearby rocks or trees | The intended target changed, then the controller recovered. Force it explicitly if missed. |
+| What if a door starts closed? | `doors` | Observe the relevant door and crossing. A world-wide change count is insufficient. |
+| What if input arrives late? | `jitter` | Show which decision or action was affected. Delay observations separately for a stale-state case. |
+| What if connectivity is lost? | Force `drop` or `restart` at a known boundary | Observe disconnection, restoration, state reread and safe continuation or the specified stop. |
+| What if items are lost, a reward repeats or the player dies? | Explicit I02, Q01 or C01 fixture | Verify exact state before and after, including same-invocation recovery after death, repeated death and catastrophic loss. |
+
+Keep [audit and lifetime rules](script-project.md#script-lifetime-and-audit-evidence) in force. Avoid scheduled gameplay timeouts. Preserve evidence of a stalled client or an incomplete campaign. Reproduce a simulation-only failure in real time with a targeted fixture before drawing conclusions about production.
+
+## Run one case
+
+Use the [local setup](quest-development.md#bring-up-a-playable-local-account) with Bun pinned by [CI](../../.github/workflows/ci.yml), Python 3.9+ and a packed engine that contains [the simulator](../../server/engine/tools/lockstep). Use a clean engine revision for dependency-scoped cases. Run from the repository root. Give every run a new private output directory outside the checkout.
+
+```sh
+bench=control/bench/script-project/main.py
+suite=control/bench/projects/falador-steel-cannonballs/suite.json
+out=$(mktemp -d)
+python3 "$bench" list "$suite"
+python3 "$bench" run "$suite" load "$out/clean" --engine . --lockstep --case clean --seed 101
+```
+
+`--case` runs the named wired case and its generated variants. The rest of that cohort may still be under construction. Its own declared triggers, live checks, required handoffs and reload checks remain mandatory. To replay, keep the manifest, code, mode, case selection, campaign `--seed` and fault options fixed. Add `--fixture-seed` from the receipt to select one variant of **that** plan. Switching from an entire cohort to `--case` can change the generated seeds.
+
+For a full, reviewed cohort omit `--case`. Use `--jobs 2` through `--jobs 4` for isolated worlds when appropriate. For qualification omit `--lockstep`, `--case`, `--chaos`, `--drop-at` and both seed flags. Pass `--qualified LEFT RIGHT` with the two current summaries for a scoped pair. Check `summary.json` for `gate: pass`, stable inputs, matching coverage and fresh credit. A recorded real-time replay has `gate: replay`. A successful lockstep run has `gate: simulation` even without a supplied seed. Both earn zero fresh passes.
+
+## Choose a disturbance
+
+Add `--chaos jitter,doors` to select a subset or `--chaos` to enable all five. These are [bench-local controls](../../server/engine/tools/lockstep/faults.ts).
+
+| Switch | Effect |
+| --- | --- |
+| `jitter` | Delay selected buffered input for one or two ticks. |
+| `doors` | Vary eligible doors and gates at boot and periodically change a subset. |
+| `compete` | Periodically deplete nearby eligible rocks and trees using the engine's location lifecycle. |
+| `drop` | Close the seeded account's socket. |
+| `restart` | Close connected clients and refuse login for 30 game ticks. The process stays up. |
+
+For short cases use `--chaos drop --drop-at 14` or `--chaos restart --drop-at 14`. The offset is measured in engine ticks from first login. A positive offset requires exactly one disconnect type. The simulator leaves recovery to the tested client and controller. Never relaunch a failed script to turn the original case green.
+
+Read `coverage.json` alongside the receipt. It separates applicability, planned cases, observed triggers, verified results and missing disturbances. Door counts describe world changes, and the resource events describe nearby depletion. Neither identifies the target a particular script needed. An adapter can inspect `game.simulation_events()` for the engine tick, then corroborate the effect with game state and return the relevant `faults` evidence. Preserve explicit real-time triggers for qualification. A requested switch with a zero count means the disturbance was unobserved.
+
+## Compare the clocks
+
+```sh
+out=$(mktemp -d)
+python3 control/bench/script-project/doric.py "$out/stocked" --seeds 101 100 101 --chaos
+python3 control/bench/script-project/doric.py "$out/bank" --seeds 100 --bank-iron
+```
+
+[The comparison](../../control/bench/script-project/doric.py) alternates the first clock, uses fresh disposable accounts and verifies the reward and reload. Each output has a `comparison.json` with the input hashes, trial measurements and median ratios. `scriptMs` comes from the controller audit, `exerciseMs` includes the adapter's live observation, and `fixtureMs` includes setup, logout, reload and teardown. Exclude failed or interrupted comparisons from speed claims and preserve the failures. Keep credentials, saves and raw logs private.
+
+The [engine clock](../../server/engine/tools/lockstep/engine.ts) waits for fresh input from connected clients. [Bun Lite](../../control/bench/script-project/lockstep/lite.mjs) drains a tick and sends a reply after [controller processing](../../control/bench/script-project/lockstep/controller.mjs). A pending action may need a later game tick to settle. Inspect `lateTicks` for dispatch releases. Simulation seeds the world cycle and disturbances. Network scheduling, workers, controller timers and the 20 ms Lite action loop still use wall time. Treat a seed as a way to reproduce conditions. Check actual event traces and verify timing-sensitive findings at 400 ms. Use real time for native Lite parity, multi-client coordination and release decisions.

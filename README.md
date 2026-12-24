@@ -138,6 +138,8 @@ The gateway listens on `ws://localhost:7780` by default (configurable via `AGENT
 
 ## Development checks
 
+For quests and activities, follow the [local development loop](docs/agents/lockstep.md) to run one seeded case, compare Doric’s Quest across clocks and qualify the affected stages.
+
 Install the root and webclient dependencies, then run the same checks as CI:
 
 ```sh

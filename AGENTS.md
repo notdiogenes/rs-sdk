@@ -64,41 +64,20 @@ other objectives through the shared resolver.
 
 ## Script projects and verification
 
-For every new quest or activity script, follow [Start a script project](docs/agents/script-project.md)
-to create the repo-backed bench suite, handoff, and tracking issue.
-Begin the issue body with **Agent handoff — start here**. On resumption, read
-that section first and verify the branch, revision and next assignment against
-the repository. Add it to older issues when resuming them. Refresh it in place
-after every assignment and merge, including blocked or interrupted work.
-Follow the [mandatory handoff requirements](docs/agents/script-project.md#mandatory-agent-handoff)
-and preserve the evidence below it.
+Start with the [script development loop](docs/agents/lockstep.md). Read or create
+the [issue handoff](docs/agents/script-project.md#mandatory-agent-handoff), verify
+the revision and resume at the nearest legal checkpoint. Refresh the handoff
+and status table after each assignment and merge. Preserve earlier evidence.
 
-**Write checkpoint tests from observed gameplay.** Use the
-[checkpoint test task workflow](docs/agents/script-project.md#write-checkpoint-test-tasks-from-gameplay)
-to seed a legal stage entry and capture the trigger, recovery and saved handoff. Qualify each
-checkpoint and pair with its clean control and all applicable suite cases.
-Use extra seeds when the task calls for evidence across timing or other game variation.
-
-**Start close to the behavior under test.** Across quest and script work, seed the nearest legal checkpoint and verify the new game effect or transition. Reuse independently verified steps on matching inputs. Exercise an adjacent pair when the transition still needs proof. Stop at the observed handoff into the verified chain. Follow any longer scope explicitly requested by the repository owner. [Checkpoint test scope](docs/agents/script-project.md#choose-the-test-boundary)
-
-**Screen item sources before writing route cases.** Follow the
-[item fallback workflow](docs/agents/script-project.md#specify-and-test-item-fallbacks).
-Record offline screens and local pickup probes separately. Qualify one normal
-controller route per distinct travel, acquisition or recovery behavior.
-
-**Scope completed test results to their dependencies.** Follow
-[scoped validation](docs/agents/scoped-validation.md) for every new or resumed
-script. Declare checkpoint and fallback inputs. Run the impact comparison
-before resetting a row. Preserve qualifying evidence across unrelated edits.
-Require both individual results on the current inputs before a pair.
-
-**Specify and test every item fallback.** For quests and activities, put every
-required item, its dependencies and all feasible acquisition and replacement
-sources in the tracking issue. Reuse the [shared requirement planner](control/requirements.ts)
-and [supply resolver](control/tasks/supply-requirements.ts). Add missing reusable
-sources and regressions there. Force earlier sources to fail and verify each
-remaining route through the next handoff. Follow the [I02 criteria](docs/agents/script-project.md#specify-and-test-item-fallbacks)
-before marking a checkpoint ready.
+- Cover every required item and dependency. Check shared resolvers first. Stop
+  source research when the supported behaviors and recovery paths are covered.
+  Use [representative I02 cases](docs/agents/script-project.md#specify-and-test-item-fallbacks).
+- Use the [stage scenarios](docs/agents/fleet-desk-bench-suite.md#mandatory-scenarios)
+  to decide what to prove. Use local lockstep for iteration and targeted chaos
+  for discovery. Keep simulation and replay receipts out of qualification counts.
+- [Reuse matching results](docs/agents/scoped-validation.md#decide-what-to-rerun).
+  Qualify changed stages and their affected pairs with fresh 400 ms campaigns.
+  Verify both parents before a pair. Honor the requested test scope.
 
 **Fetch hosted bot status, logs, and audit evidence through the JSON API first.**
 If the user names a bot and asks what it ran, what happened, or why it is stuck,
