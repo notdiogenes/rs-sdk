@@ -146,7 +146,7 @@ function verifiedCompletion(work: Work, status: ControllerStatus, activityFor: t
         if (proof.observed < condition.quantity || !expected?.length || expected.length !== proof.items?.length ||
             !expected.every(item => proof.items?.includes(item))) return;
     } else {
-        if (proof.observed > supplyFinishLimit(condition) || proof.items?.length !== 1 ||
+        if (proof.observed > supplyFinishLimit(condition) || proof.items?.length !== 1 || proof.items[0] === undefined ||
             !supplyFinishItems(condition.type).includes(proof.items[0])) return;
     }
     return { verified: finishEvidence(condition, proof.observed, proof.items), at: proof.at, runId };

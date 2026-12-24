@@ -26,7 +26,7 @@ function fixture(bows: number, nature: number, fire?: number) {
             expect(tick).toBeGreaterThanOrEqual(nextActionTick);
             nextActionTick = tick + 7;
             expect(spell).toBe(1178);
-            expect(items(inventory, true)[slot].id).toBe(855);
+            expect(items(inventory, true)[slot]?.id).toBe(855);
             expect(inventory.get(561)).toBeGreaterThan(0);
             if (fire !== undefined) {
                 expect(inventory.get(554)).toBeGreaterThanOrEqual(5);
