@@ -4,7 +4,7 @@ Bankstand and High Alchemy strung yew longbows using existing supplies until the
 
 ## Agent handoff — start here
 
-Working branch: [script-project/yew-longbow-high-alch](https://github.com/notdiogenes/rs-sdk/tree/script-project/yew-longbow-high-alch). Tracking issue to be linked after publication. Resume from the live issue’s first section. Update it in place after every assignment and merge. Keep the original evidence below it.
+Working branch: [script-project/yew-longbow-high-alch](https://github.com/notdiogenes/rs-sdk/tree/script-project/yew-longbow-high-alch). Tracking issue: [#222](https://github.com/notdiogenes/rs-sdk/issues/222). Controller baseline: [9cb1afaf7fc8ef03b9948d85f2848dd5ea58f443](https://github.com/notdiogenes/rs-sdk/commit/9cb1afaf7fc8ef03b9948d85f2848dd5ea58f443). Resume from the live issue’s first section. Update it in place after every assignment and merge. Keep the original evidence below it.
 
 From the repository root, list the project checkpoints with `python3 control/bench/script-project/main.py list control/bench/projects/yew-longbow-high-alch/suite.json`.
 

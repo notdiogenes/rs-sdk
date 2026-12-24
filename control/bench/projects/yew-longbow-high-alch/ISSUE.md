@@ -1,12 +1,14 @@
 ## Agent handoff — start here
 
+Live tracking issue: [#222](https://github.com/notdiogenes/rs-sdk/issues/222).
+
 **Next assignment** Seed a disposable local account at `restock` and observe its handoff. Write its cases and wire them to the adapter for `control/tasks/high-alch-yew-longbows.ts`.
 
 **Goal** Bankstand and High Alchemy strung yew longbows using existing supplies until the combined held and banked stock of either strung bows or Nature runes is empty. No gathering, fletching, shared resolver integration, or travel route.
 
 **Baseline** [main at 01bfe8ddb80c3a38497b177ede11e4c432e636c9](https://github.com/notdiogenes/rs-sdk/commit/01bfe8ddb80c3a38497b177ede11e4c432e636c9).
 
-**Working branch** [script-project/yew-longbow-high-alch](https://github.com/notdiogenes/rs-sdk/tree/script-project/yew-longbow-high-alch); initial controller and mocked tests, no PR. Live verification pending.
+**Working branch** [script-project/yew-longbow-high-alch](https://github.com/notdiogenes/rs-sdk/tree/script-project/yew-longbow-high-alch); controller and mocked tests at [9cb1afaf7fc8ef03b9948d85f2848dd5ea58f443](https://github.com/notdiogenes/rs-sdk/commit/9cb1afaf7fc8ef03b9948d85f2848dd5ea58f443); no PR. Local mock logic passed; live engine qualification pending.
 
 **Acceptance criteria** Entry: Living disposable account at a usable bank with 99 base melee and Hitpoints, Magic 55+, and existing supplies in bank or inventory. Fire staff equipped or existing Fire runes.
 
@@ -90,7 +92,7 @@ Track a full quest or activity run separately when the release scope or reposito
 
 Link the pinned suite, controller, game sources, setup, and prior engineering work. Keep history and exploratory results here with their own revision and outcome. Link human-readable stage reports and the underlying test receipts from the current row. A report should say what was tested, what actually happened, and what remains open. Preserve prior receipts when the candidate or inputs change.
 
-- Suite manifest at `control/bench/projects/yew-longbow-high-alch/suite.json`
+- [Published suite](https://github.com/notdiogenes/rs-sdk/blob/9cb1afaf7fc8ef03b9948d85f2848dd5ea58f443/control/bench/projects/yew-longbow-high-alch/suite.json) · [Entrypoint](https://github.com/notdiogenes/rs-sdk/blob/9cb1afaf7fc8ef03b9948d85f2848dd5ea58f443/control/tasks/high-alch-yew-longbows.ts) · [Controller](https://github.com/notdiogenes/rs-sdk/blob/9cb1afaf7fc8ef03b9948d85f2848dd5ea58f443/control/tasks/yew-longbow-alchemy.ts) · [Mock tests](https://github.com/notdiogenes/rs-sdk/blob/9cb1afaf7fc8ef03b9948d85f2848dd5ea58f443/control/tasks/yew-longbow-alchemy.test.ts)
 - Controller and five mocked cases implemented. All five passed under Node 24 using a local node:test assertion adapter; Bun and the packed game engine were unavailable, so no gameplay, reload, or Fleet Desk evidence is claimed.
 - The prototype requires a reachable bank, Magic 55, and an equipped fire-providing staff or enough existing Fire runes. Fire shortage is a block, not a successful depletion finish.
 - Death/catastrophic loss and fixture qualification are pending; a fresh life is reobserved, but travel/reacquisition and Fleet Desk integration are outside this first-pass scope.
