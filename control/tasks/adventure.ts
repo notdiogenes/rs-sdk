@@ -1,3 +1,4 @@
+import { closestNpc } from './closest-npc';
 import type { ActivityExplanation } from '../activity-explanation-contract';
 import { countItems } from '../../sdk/action-quantity';
 import { auditEnabled, auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
@@ -113,9 +114,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
         };
     };
     const closest = (name: RegExp, option: RegExp, combat = false, eligible?: (npc: NearbyNpc) => boolean) =>
-        sdk.getState()?.nearbyNpcs.filter(npc => name.test(npc.name) && npc.reachable !== false &&
-            npc.optionsWithIndex.some(entry => option.test(entry.text)) && (!combat || !npc.inCombat) && (!eligible || eligible(npc)))
-            .sort((a, b) => a.distance - b.distance)[0];
+        closestNpc(sdk.getState()?.nearbyNpcs ?? [], name, option, combat, eligible);
     const reach = async (x: number, z: number, tolerance: number, {
         auditing = false, intent = 'Reach the next activity waypoint', level,
     }: { auditing?: boolean; intent?: string; level?: number } = {}) => {

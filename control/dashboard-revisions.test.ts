@@ -505,3 +505,24 @@ async function verifyHotLoadTransport(transport: 'tcp' | 'unix') {
 }
 test('hot-loads committed transports through a local TCP planner and retains the last valid catalog', () => verifyHotLoadTransport('tcp'), 30_000);
 test('hot-loads committed transports over the existing planner socket and retains the last valid catalog', () => verifyHotLoadTransport('unix'), 30_000);
+
+test('the shared adapter keeps one immutable snapshot until its final release', async () => {
+    const repo = snapshotFixture();
+    try {
+        const revision = repo.commits[0]!;
+        const first = await repo.revisions.pinTask(revision, 'work.ts');
+        const releaseAdapter = first.retain!();
+        await first.release();
+        await first.release();
+        expect(existsSync(first.path)).toBeTrue();
+        const next = await repo.revisions.pinTask(revision, 'work.ts');
+        expect(next.path).toBe(first.path);
+        await releaseAdapter();
+        await releaseAdapter();
+        expect(existsSync(next.path)).toBeTrue();
+        await next.release();
+        expect(existsSync(next.path)).toBeFalse();
+    } finally {
+        repo.close();
+    }
+});

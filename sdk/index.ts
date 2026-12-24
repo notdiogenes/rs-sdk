@@ -55,7 +55,9 @@ import type {
 } from './types';
 import type { TradeState } from './types';
 import { PRAYER_INDICES, PRAYER_NAMES, PLAYER_CHAT_TYPES, isPlayerChat, TRADE_REQUEST_CHAT_TYPE } from './types';
-import { ChatHistory } from './chat-history';
+import { ChatHistory, FLEET_CHAT_HISTORY_LIMIT } from './chat-history';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { offerLocalFrames } from './local-sdk-frames';
 import { executionContext, executionWait, throwIfExecutionAborted, withExecutionDeadline } from './execution-context';
 import { actionRetryTick, waitForActionRetry } from './action-retry';
 import { redactCredentials } from './redact';
@@ -220,14 +222,15 @@ export class BotSDK {
     private stateMode: StateDeliveryMode = 'pending';
 
     private appliedPatches = 0;
+    private localFrameCount = 0;
     private resyncs = 0;
 
     private updateDeliveryMode(mode: StateDeliveryMode, report = false) {
         if (!report && this.stateMode === mode) return;
         this.stateMode = mode;
-        if (typeof process !== 'undefined' && process.env.RS_FLEET_TASK_ENTRY && process.connected) {
-            process.send?.({ type: 'sdk-stream', mode, patches: this.appliedPatches, resyncs: this.resyncs });
-        }
+        const message = { type: 'sdk-stream', mode, patches: this.appliedPatches, resyncs: this.resyncs };
+        if (this.fleetSend) this.fleetSend({ ...message, localFrames: this.localFrameCount });
+        else if (typeof process !== 'undefined' && process.env.RS_FLEET_TASK_ENTRY && process.connected) process.send?.(message);
     }
 
     private stateReceivedAt: number = 0;
@@ -241,7 +244,9 @@ export class BotSDK {
      * messages (and each sync only carries 50), so without this an agent could
      * never read further back than ~50 lines. See sdk/chat-history.ts.
      */
-    private chatHistory = new ChatHistory();
+    private readonly fleetSend = executionContext.getStore()?.fleet?.send;
+    private chatHistory = new ChatHistory(this.fleetSend || (typeof process !== 'undefined' && process.env.RS_FLEET_TASK_ENTRY)
+        ? FLEET_CHAT_HISTORY_LIMIT : undefined);
     /** Cursor consumed by getNewChat(): value of chatHistory.seen at last read. */
     private chatReadCursor: number = 0;
     private pendingActions = new Map<string, PendingAction>();
@@ -332,6 +337,12 @@ export class BotSDK {
                 return;
             }
             const socket = this.ws = new WebSocket(url);
+            const local = this.fleetSend
+                ? (executionContext.getStore()?.fleet?.offerFrames ?? offerLocalFrames)(this.config.botUsername)
+                : undefined;
+            // A pinned SDK and its host use separate async stores. Restore both
+            // on WebSocket callbacks so audit lines reach the owning task.
+            const bind = <T,>(fn: (value: T) => void) => local ? AsyncLocalStorage.bind(fn) : fn;
             this.receiver.reset();
             this.updateDeliveryMode('pending');
 
@@ -355,15 +366,28 @@ export class BotSDK {
                     username: this.config.botUsername,
                     password: this.config.password,
                     clientId: this.sdkClientId,
+                    ...(local && { localFrames: local.token }),
                     mode: this.config.connectionMode
                 });
             };
 
-            this.ws.onmessage = (event) => {
-                if (socket === this.ws) this.handleMessage(event.data);
-            };
+            this.ws.onmessage = bind((event: MessageEvent) => {
+                if (socket !== this.ws) return;
+                if (local && typeof event.data === 'string' && event.data.startsWith('@')) {
+                    const frame = local.take(event.data);
+                    if (frame) {
+                        this.localFrameCount++;
+                        this.handleMessage(frame as SyncToSDKMessage);
+                    } else {
+                        this.resyncs++;
+                        this.updateDeliveryMode('pending', true);
+                        this.send({ type: 'sdk_state_resync' });
+                    }
+                } else this.handleMessage(event.data);
+            });
 
-            this.ws.onclose = () => {
+            this.ws.onclose = bind(() => {
+                local?.close();
                 console.warn(`[LOGOUT DEBUG] SDK WebSocket closed - autoReconnect=${this.config.autoReconnect}, intentionalDisconnect=${this.intentionalDisconnect}`);
                 // A close before the handshake completed must settle the
                 // pending connect() - otherwise its awaiters hang forever
@@ -390,15 +414,15 @@ export class BotSDK {
                 } else {
                     this.setConnectionState('disconnected');
                 }
-            };
+            });
 
-            this.ws.onerror = (error) => {
+            this.ws.onerror = bind(() => {
                 console.warn('[LOGOUT DEBUG] SDK WebSocket error event');
                 clearTimeout(deadline);
                 reject(new Error('WebSocket error'));
-            };
+            });
 
-            const checkConnected = (event: MessageEvent) => {
+            const checkConnected = bind((event: MessageEvent) => {
                 try {
                     const msg = JSON.parse(event.data);
                     if (msg.type === 'sdk_connected') {
@@ -445,7 +469,7 @@ export class BotSDK {
                         this.ws?.close();
                     }
                 } catch {}
-            };
+            });
             this.ws.addEventListener('message', checkConnected);
         })).catch(error => {
             // Re-probe on the next attempt: a direct port that stopped answering
@@ -1155,7 +1179,7 @@ export class BotSDK {
         if (!this.isConnected()) {
             throw new Error(`Not connected (state: ${this.connectionState})`);
         }
-        if (typeof process !== 'undefined' && process.env.RS_PLANNED === '1' && this.state && this.getStateAge() > 5_000) {
+        if (typeof process !== 'undefined' && (executionContext.getStore()?.fleet?.env ?? process.env).RS_PLANNED === '1' && this.state && this.getStateAge() > 5_000) {
             const tick = this.state.tick;
             await this.waitForObservation(state => state.tick !== tick, Infinity, 'Waiting for game updates');
             if (!this.isConnected()) throw new Error(`Not connected (state: ${this.connectionState})`);
@@ -2118,7 +2142,7 @@ export class BotSDK {
         expectedTimeout = false,
     ): Promise<BotWorldState> {
         let deadline: Error | undefined;
-        const gameTime = typeof process !== 'undefined' && process.env.RS_PLANNED === '1';
+        const gameTime = typeof process !== 'undefined' && (executionContext.getStore()?.fleet?.env ?? process.env).RS_PLANNED === '1';
         const waiting = executionWait<BotWorldState>((resolve, reject) => {
             const expire = () => {
                 deadline = new Error(timeoutMessage);
@@ -2209,11 +2233,11 @@ export class BotSDK {
         }
     }
 
-    private handleMessage(data: string) {
+    private handleMessage(data: string | SyncToSDKMessage) {
         const start = performance.now();
         let message: SyncToSDKMessage;
         try {
-            message = JSON.parse(data);
+            message = typeof data === 'string' ? JSON.parse(data) : data;
             observeWorker('parseMs', performance.now() - start);
             observeWorker('frames', 1);
         } catch {

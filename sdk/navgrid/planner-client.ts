@@ -33,8 +33,10 @@ async function sharedPost(socket: string, path: string, body: () => string, budg
     const stop = signal ? AbortSignal.any([limit, signal]) : limit;
     for (;;) {
         stop.throwIfAborted();
-        const response = await fetch('http://toolkit-planner/' + path, {
-            unix: socket, method: 'POST', headers: { 'Content-Type': 'application/json' },
+        const bench = /^bench:[0-9a-f]{40}$/.test(socket);
+        const response = await fetch((bench ? 'http://127.0.0.1:17781/' : 'http://toolkit-planner/') + path, {
+            ...(!bench && { unix: socket }), method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...(bench && { authorization: socket }) },
             body: body(), signal: AbortSignal.any([stop, AbortSignal.timeout(budget)]),
         });
         if (response.status !== 503 || response.headers.get('X-Fleet-Planner') !== 'updating') return response;

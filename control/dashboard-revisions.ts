@@ -4,7 +4,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 type Loaded<T> = { revision: string | undefined; value: T };
-type TaskRelease = { revision: string | undefined; path: string; sha: string; release(): Promise<void> };
+type TaskRelease = { revision: string | undefined; path: string; sha: string; retain?(): () => Promise<void>; release(): Promise<void> };
 type Snapshot = { directory: Promise<string>; references: number };
 type LoadOptions = {
     resolveRevision?(): Promise<string | undefined>;
@@ -267,13 +267,17 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
             snapshot = { directory: serializeSnapshotOperation(() => extractTaskSnapshot(commit)), references: 0 };
             snapshots.set(commit, snapshot);
         }
-        snapshot.references++;
         const pinned = snapshot;
-        let released = false;
-        async function release() {
-            if (released) return;
-            released = true;
-            if (--pinned.references !== 0) return;
+        function retain() {
+            pinned.references++;
+            let released = false;
+            return async () => {
+                if (released) return;
+                released = true;
+                if (--pinned.references === 0) await remove();
+            };
+        }
+        async function remove() {
             snapshots.delete(commit);
             await serializeSnapshotOperation(async () => {
                 const directory = await pinned.directory.catch(() => undefined);
@@ -282,8 +286,9 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
                 finally { activeDirectories.delete(directory); }
             });
         }
+        const release = retain();
         try {
-            return { path: join(await pinned.directory, filename), release };
+            return { path: join(await pinned.directory, filename), release, retain };
         } catch (error) {
             await release();
             throw error;

@@ -3,6 +3,14 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 /** A scope belongs to one execution, never to the lifetime of a bot connection. */
 export interface ExecutionContext {
     signal: AbortSignal;
+    /** Per-account telemetry channel for a task hosted in the local adapter. */
+    fleet?: {
+        env: Readonly<Record<string, string | undefined>>;
+        /** Supplied by the embedded gateway when a pinned SDK has its own module registry. */
+        offerFrames?: typeof import('./local-sdk-frames').offerLocalFrames;
+        send(message: object): boolean;
+        subscribe(listener: (message: unknown) => void): () => void;
+    };
     log?: (level: 'log' | 'warn' | 'error', args: unknown[]) => void;
     /** A null socket disables the local planner for this execution. */
     toolkitPlannerSocket?: string | null;

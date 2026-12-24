@@ -230,7 +230,7 @@ const LIVE_CLIENT_WAIT_MS = 10_000;
  * `tick` every game tick, so wait for one - this compares ticks rather than
  * `getStateAge()`, which mixes gateway and local clocks.
  */
-async function requireLiveClient(sdk: BotSDK, username: string, server: string | undefined): Promise<void> {
+export async function requireLiveClient(sdk: BotSDK, username: string, server: string | undefined): Promise<void> {
     const cached = sdk.getState();
     if (cached) {
         try {
@@ -396,9 +396,17 @@ export async function runScript(
     const onSigterm = () => signalCleanup('SIGTERM', 143);
     const onSigint = () => signalCleanup('SIGINT', 130);
     const onSighup = () => signalCleanup('SIGHUP', 129);
-    process.on('SIGTERM', onSigterm);
-    process.on('SIGINT', onSigint);
-    process.on('SIGHUP', onSighup);
+    const parent = executionContext.getStore();
+    const env = parent?.fleet?.env ?? process.env;
+    const cancelled = () => executionController.abort(parent?.signal.reason);
+    if (parent?.fleet) {
+        if (parent.signal.aborted) cancelled();
+        else parent.signal.addEventListener('abort', cancelled, { once: true });
+    } else {
+        process.on('SIGTERM', onSigterm);
+        process.on('SIGINT', onSigint);
+        process.on('SIGHUP', onSighup);
+    }
 
     // Execute script with connection monitoring
     let result: any;
@@ -410,12 +418,12 @@ export async function runScript(
     try {
         // Set up connection monitoring
         disconnectReject = err => executionController.abort(err);
-        const scriptPromise = executionContext.run({ signal: executionController.signal }, () => abortable((async () => {
+        const scriptPromise = executionContext.run({ ...parent, signal: executionController.signal }, () => abortable((async () => {
             // Only the fleet controller opts into this entry gate. Standalone
             // SDK calls and inline quest providers own their safe checkpoints.
-            if ((process.env.RS_FLEET_LOADOUT === '1' || (process.env.RS_FLEET_LOADOUT === undefined && process.env.RS_PLANNED === '1')) && process.env.RS_ACTIVITY) {
+            if ((env.RS_FLEET_LOADOUT === '1' || (env.RS_FLEET_LOADOUT === undefined && env.RS_PLANNED === '1')) && env.RS_ACTIVITY) {
                 const { prepareManagedActivity } = await import('../control/tasks/managed-loadout');
-                await prepareManagedActivity(ctx, process.env.RS_ACTIVITY);
+                await prepareManagedActivity(ctx, env.RS_ACTIVITY);
             }
             return script(ctx);
         })()));
@@ -462,6 +470,7 @@ export async function runScript(
         }
         // Remove signal handlers
         auditUnsubscribe?.();
+        parent?.signal.removeEventListener('abort', cancelled);
         process.off('SIGTERM', onSigterm);
         process.off('SIGINT', onSigint);
         process.off('SIGHUP', onSighup);

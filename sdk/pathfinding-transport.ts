@@ -16,10 +16,11 @@ export async function requestPathfinding(socket: string, request: PathfindingReq
     const signal = executionSignal ? AbortSignal.any([executionSignal, deadline]) : deadline;
     try {
         signal.throwIfAborted();
-        const response = await fetch('http://pathfinding/query', {
-            unix: socket,
+        const bench = /^bench:[0-9a-f]{40}$/.test(socket);
+        const response = await fetch(bench ? 'http://127.0.0.1:17781/query' : 'http://pathfinding/query', {
+            ...(!bench && { unix: socket }),
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', ...(bench && { authorization: socket }) },
             body: JSON.stringify(request),
             signal,
         });

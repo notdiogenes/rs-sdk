@@ -1,5 +1,7 @@
 import { sdkCounters, type SdkStages } from './runtime-profile';
 import { fleetDecoder, type FleetDelta, type FleetStateFrame } from '../sdk/fleet-telemetry';
+import { sharedEntry } from './shared-entry';
+import type { TaskRelease } from './dashboard-task-policy-contract';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import type { MonitorProcess, MonitorWorker } from './dashboard-monitor';
@@ -54,9 +56,10 @@ export type RuntimeTaskProcess = RuntimeProcess & {
 };
 
 type LiteStart = { gatewayDir?: string; bot: string; envFile: string; cacheDir: string; receive(message: unknown): void };
-type SdkStart = { bot: string; script: string; cwd: string; env: Record<string, string | undefined>; receive(message: unknown): void };
+type SdkStart = { pinned?: TaskRelease; bot: string; script: string; cwd: string; env: Record<string, string | undefined>; receive(message: unknown): void };
 type PoolChild = Pick<Bun.Subprocess, 'pid' | 'exited' | 'exitCode' | 'send' | 'kill'>;
 type PoolOptions = {
+    runtimeRevision?: string;
     webclient?: string;
     nativeCacheDir?: string;
     configDir?: string;
@@ -65,6 +68,7 @@ type PoolOptions = {
 };
 
 type Session = MonitorWorker & {
+    runtime: RuntimeKind;
     decode?: ReturnType<typeof fleetDecoder>;
     start: Record<string, unknown>;
     launched: boolean;
@@ -77,6 +81,7 @@ type Session = MonitorWorker & {
 };
 
 type Host = {
+    releaseSnapshot?: () => Promise<void>;
     kind: RuntimeKind;
     readonly backend: LiteBackend;
     sdkHost?: MonitorProcess['sdkHost'];
@@ -117,6 +122,8 @@ function outputStream() {
 export function createDashboardRuntimePools(options: PoolOptions = {}) {
     const webclient = options.webclient ?? join(import.meta.dir, '../server/webclient');
     const pools = new Map<string, Host>();
+    const shared = webclient === join(import.meta.dir, '../server/webclient') &&
+        (process.env.RS_FLEET_SHARED_TASKS === '1' || (!!options.runtimeRevision && process.env.RS_FLEET_SHARED_TASKS !== '0'));
     const sessions = new Set<string>();
     const hostKey = (kind: RuntimeKind, group: RuntimeGroup) => `${kind}\0${group.id}\0${kind === 'lite' ? (group.backend ?? 'bun') : ''}`;
     const botKey = (kind: RuntimeKind, bot: string) => `${kind}\0${bot.toLowerCase()}`;
@@ -132,6 +139,9 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             env: {
                 ...process.env,
                 ...(lite && { GATEWAY_DIRECT: 'false', RS_LITE_BACKEND: backend }),
+                ...(lite && shared && backend === 'rust' && {
+                    RS_FLEET_SHARED_TASKS: '1', RS_ACTIVITY_AUDIT: '1', RS_FLEET_RUNTIME_REVISION: options.runtimeRevision ?? '',
+                }),
                 ...(lite && backend === 'rust' && options.nativeCacheDir && {
                     RS_LITE_RUST_CACHE_DIR: process.env.RS_LITE_RUST_CACHE_DIR || options.nativeCacheDir,
                 }),
@@ -145,7 +155,7 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
         const session = host.sessions.get(sessionId);
         if (!session) return;
         host.sessions.delete(sessionId);
-        sessions.delete(botKey(host.kind, session.bot));
+        sessions.delete(botKey(session.runtime, session.bot));
         session.exitCode = code;
         session.exitDetail = exitDetail;
         try {
@@ -166,7 +176,7 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
 
     function sendStart(host: Host, sessionId: string, session: Session) {
         try {
-            host.child.send({ type: `${host.kind}-start`, sessionId, ...session.start });
+            host.child.send({ type: `${session.runtime}-start`, sessionId, ...session.start });
             session.launched = true;
         } catch {
             finish(host, sessionId, 1, 'Could not start a session in the runtime group.');
@@ -213,25 +223,26 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
         const target = host.sessions.get(sessionId);
         if (!target || !target.launched) return;
         switch (type) {
-            case `${host.kind}-message`:
+            case `${target.runtime}-message`:
                 if (message && typeof message === 'object') {
-                    const { type, mode, heapBytes, profile, patches, resyncs } = message as Record<string, unknown>;
-                    if (host.kind === 'lite' && host.backend === 'rust' && (type === 'fleet-state' || type === 'fleet-delta')) {
+                    const { type, mode, heapBytes, profile, patches, resyncs, localFrames } = message as Record<string, unknown>;
+                    if (target.runtime === 'lite' && host.backend === 'rust' && (type === 'fleet-state' || type === 'fleet-delta')) {
                         const frame = (target.decode ??= fleetDecoder())(message as FleetStateFrame | FleetDelta);
                         if (frame) target.receive(frame);
                         break;
                     }
-                    if (type === host.kind + '-stream') {
+                    if (type === target.runtime + '-stream') {
+                        if (typeof localFrames === 'number' && Number.isSafeInteger(localFrames) && localFrames >= 0) target.localFrames = localFrames;
                         if (mode === 'patch' || mode === 'full' || mode === 'pending') target.delivery = mode;
                         if (typeof patches === 'number' && Number.isSafeInteger(patches) && patches >= 0) target.patches = patches;
                         if (typeof resyncs === 'number' && Number.isSafeInteger(resyncs) && resyncs >= 0) target.resyncs = resyncs;
                         break;
                     }
-                    if (host.kind === 'lite' && type === 'lite-profile') {
+                    if (target.runtime === 'lite' && type === 'lite-profile') {
                         target.profile = readProfile(message);
                         break;
                     }
-                    if (host.kind === 'sdk' && type === 'worker-heap') {
+                    if (target.runtime === 'sdk' && type === 'worker-heap') {
                         target.profile = readProfile(profile);
                         if (typeof heapBytes === 'number' && Number.isSafeInteger(heapBytes) && heapBytes >= 0) target.heapBytes = heapBytes;
                         break;
@@ -239,16 +250,16 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
                 }
                 target.receive(message);
                 break;
-            case `${host.kind}-stdout`:
+            case `${target.runtime}-stdout`:
                 if (typeof chunk === 'string') target.stdout?.write(chunk);
                 break;
-            case `${host.kind}-stderr`:
+            case `${target.runtime}-stderr`:
                 if (typeof chunk === 'string') target.stderr?.write(chunk);
                 break;
-            case `${host.kind}-ended`:
+            case `${target.runtime}-ended`:
                 finish(host, sessionId, typeof exitCode === 'number' && Number.isSafeInteger(exitCode) ? exitCode : 1,
                     typeof error === 'string' ? error : undefined,
-                    host.kind === 'lite' && typeof sessionEnd === 'string' ? sessionEnd.slice(0, 256) : undefined);
+                    target.runtime === 'lite' && typeof sessionEnd === 'string' ? sessionEnd.slice(0, 256) : undefined);
                 break;
         }
     }
@@ -275,6 +286,7 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             clearTimeout(host.idle);
             host.retiring = true;
             if (pools.get(key) === host) pools.delete(key);
+            void host.releaseSnapshot?.().catch(error => console.error('[fleet-runtime] Could not release the task snapshot.', error));
             for (const id of host.sessions.keys()) finish(host, id, exitCode || 1, 'The runtime group process exited.',
                 `Shared ${kind === 'lite' ? 'Lite adapter' : 'SDK host'} exited (code ${exitCode})`);
         }).catch(error => console.error('[fleet-runtime] Could not observe group process exit.', error));
@@ -282,13 +294,22 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
     }
 
     function launch(kind: RuntimeKind, group: RuntimeGroup, bot: string, start: Record<string, unknown>,
-        onMessage: (message: unknown) => void, channels?: { stdout: Session['stdout']; stderr: Session['stderr'] }) {
+        onMessage: (message: unknown) => void, channels?: { stdout: Session['stdout']; stderr: Session['stderr'] }, pinned?: TaskRelease) {
         const key = botKey(kind, bot);
         if (sessions.has(key)) throw new Error(`${bot} already has an active ${kind === 'lite' ? 'Lite' : 'SDK'} runtime session.`);
-        const host = hostFor(kind, group);
+        const lite = shared && kind === 'sdk' && group.mode === 'client-and-task' && group.backend === 'rust'
+            ? pools.get(hostKey('lite', group)) : undefined;
+        const colocate = lite && !lite.retiring && lite.child.exitCode === null &&
+            (!pinned?.revision || (pinned.revision === options.runtimeRevision && pinned.path === start.script && !!pinned.retain)) &&
+            sharedEntry(start.script, start.env as SdkStart['env'], pinned?.revision, options.configDir) &&
+            [...lite.sessions.values()].some(s => s.runtime === 'lite' && s.launched && s.start.gatewayDir && s.bot === bot);
+        const host = hostFor(colocate ? 'lite' : kind, group);
+        // A cached Bun module can load further imports after a task restarts.
+        // Keep one reference per live adapter, independent of each task's lease.
+        if (colocate && pinned?.retain) host.releaseSnapshot ??= pinned.retain();
         const id = randomUUID();
         const exit = Promise.withResolvers<number>();
-        const session: Session = { bot, start, receive: onMessage, resolveExit: exit.resolve, launched: false, exitCode: null, ...channels };
+        const session: Session = { runtime: kind, bot, start, receive: onMessage, resolveExit: exit.resolve, launched: false, exitCode: null, ...channels };
         sessions.add(key);
         host.sessions.set(id, session);
         if (host.ready) sendStart(host, id, session);
@@ -322,10 +343,10 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             ...(gatewayDir && group.backend === 'rust' && { gatewayDir }) }, receive);
     }
 
-    function startSdk(group: RuntimeGroup, { bot, script, cwd, env, receive }: SdkStart): RuntimeTaskProcess {
+    function startSdk(group: RuntimeGroup, { bot, script, cwd, env, receive, pinned }: SdkStart): RuntimeTaskProcess {
         const stdout = outputStream();
         const stderr = outputStream();
-        return Object.assign(launch('sdk', group, bot, { bot, script, cwd, env }, receive, { stdout, stderr }),
+        return Object.assign(launch('sdk', group, bot, { bot, script, cwd, env }, receive, { stdout, stderr }, pinned),
             { stdout: stdout.stream, stderr: stderr.stream });
     }
 
@@ -337,10 +358,10 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             ...(host.kind === 'lite' && host.backend === 'rust' && { nativeWorkerHost: true, nativeWorker: host.nativeWorker }),
             ...(host.sdkHost && { sdkHost: host.sdkHost }),
             ...(host.adapter && { adapter: host.adapter }),
-            bots: [...host.sessions.values()].map(session => session.bot),
+            bots: [...new Set([...host.sessions.values()].map(session => session.bot))],
             ...([...host.sessions.values()].some(s => s.delivery || s.profile || s.heapBytes != null) && {
-                workers: [...host.sessions.values()].map(({ bot, delivery, heapBytes, patches, resyncs, profile }) =>
-                    ({ bot, delivery, heapBytes, patches, resyncs, ...(profile && { profile }) })),
+                workers: [...host.sessions.values()].map(({ runtime, bot, delivery, heapBytes, patches, resyncs, localFrames, profile }) =>
+                    ({ ...(localFrames != null && { localFrames }), ...(runtime !== host.kind && { kind: 'task' as const }), bot, delivery, heapBytes, patches, resyncs, ...(profile && { profile }) })),
             }),
             pid: host.child.pid,
             startedAt: host.startedAt,

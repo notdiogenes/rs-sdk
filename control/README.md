@@ -764,6 +764,42 @@ This is a local gameplay comparison, and the benchmark does not start
 Fleet Desk's shared toolkit planner.
 
 
+#### Shared activity tasks and paired fleet runs
+
+Fleet Desk shares the adapter for audited pickpocket and shark fishing or
+cooking tasks by default when the pinned task matches the running revision.
+The group must use Rust, client-and-task mode, the embedded gateway and both
+shared routing services. Each adapter keeps its snapshot until it exits.
+Other activities, different pinned revisions and external sessions keep their
+separate workers. Set `RS_FLEET_SHARED_TASKS=0` and restart the bot runtime
+to restore dedicated workers. A process exit
+affects all co-hosted tasks. Normal cancellations and task errors are scoped
+to one account. Each SDK receives its own copy of local state. The authenticated
+socket delivers ordered frame IDs and uses ordinary JSON when staging is full.
+Fleet history retains 20 messages. The live game messages and the standalone
+500-message history are unchanged.
+
+For local Linux comparisons, build the game content and locked Rust release
+in two worktrees. Install the same harness in both, with the original
+filter-and-sort selector extracted as `control/tasks/closest-npc.ts` in the
+baseline. The paired runner checks matching harness files and selects each
+checkout's release binary directly.
+
+```sh
+python3 control/bench/run-paired.py /path/to/before /path/to/after /path/to/new-results
+```
+
+Each run uses fresh local accounts and a 400 ms world tick. After login and
+60 s of active warm-up, collect 1,800 s of gameplay. The Ardougne workload
+uses Heroes. Mixed accounts repeat walking, banking, cooking, fishing twice
+and pickpocketing four times, truncating to the requested size. Each run
+counts the adapter, native client, dedicated SDK host when present, and a
+single Bun process serving both route handlers over authenticated loopback.
+The game engine and benchmark driver are excluded. CPU is 100% per core.
+The harness records resource samples, minute checkpoints and action results.
+A completed run is reusable only with the same input manifest. A partial
+run is preserved separately when the command resumes.
+
 For another architecture or a local build, run `bash control/install-native-lite.sh`
 as the Fleet Desk service user from the worker checkout, normally `~/rs-sdk-sync`.
 It installs the committed crate under `~/.config/rs-sdk-control/lite-releases/<source-tree>/`.

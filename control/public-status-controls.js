@@ -3202,7 +3202,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 const row = bots.get(worker.bot) ?? {};
                 bots.set(worker.bot, row);
                 const find = sample => sample?.processes.find(p => p.pid === process.pid && p.startedAt === process.startedAt)
-                    ?.workers?.find(w => w.bot === worker.bot);
+                    ?.workers?.find(w => w.bot === worker.bot && w.kind === worker.kind);
                 const next = find(item.covering);
                 const matched = [next, worker].find(w => {
                     const end = w?.profile?.measuredAt ?? w?.profile?.sampledAt;
@@ -3211,7 +3211,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 const profile = matched?.profile;
                 const ms = n => Number.isFinite(n) ? n.toFixed(2) + ' ms' : '—';
                 const cost = profile ? monitorCpu(profile.cpuPercent) + ' · ' + ms(profile.cpuMsPerTick) + '/tick' : '—';
-                if (process.kind === 'task') {
+                if ((worker.kind ?? process.kind) === 'task') {
                     const prev = find(before)?.heapBytes, end = find(after)?.heapBytes;
                     row.heap = Number.isFinite(prev) && Number.isFinite(end)
                         ? (end > prev ? '+' : '') + ((end - prev) / 1048576).toFixed(1) + ' MiB' : '—';
@@ -3333,8 +3333,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
             for (const worker of process.workers ?? []) {
                 const row = bots.get(worker.bot) ?? {};
                 bots.set(worker.bot, row);
-                row[process.kind] = worker;
-                counts[process.kind].push(worker.delivery);
+                const kind = worker.kind ?? process.kind;
+                row[kind] = worker;
+                counts[kind].push(worker.delivery);
             }
         }
         setHidden(details, !bots.size);
@@ -3344,10 +3345,11 @@ import { createLocationResolver } from '../sdk/location-resolver';
         setText(monitorField('streams'), 'Lite → Gateway  ' + summary(counts.client) + '    /    Gateway → SDK  ' + summary(counts.task));
         const mode = worker => {
             const label = ({ patch: 'Patches', full: 'Full frames', pending: 'Pending' })[worker?.delivery] ?? '—';
-            if (worker?.delivery !== 'patch' || !Number.isSafeInteger(worker.patches)) return label;
+            const local = Number.isSafeInteger(worker?.localFrames) ? ' · ' + worker.localFrames.toLocaleString() + ' local frames' : '';
+            if (worker?.delivery !== 'patch' || !Number.isSafeInteger(worker.patches)) return label + local;
             const recovery = Number.isSafeInteger(worker.resyncs) ? ' · ' + worker.resyncs + ' resyncs' : '';
             return '<span title="Session totals reported on the first patch and every 20 patches">' +
-                worker.patches.toLocaleString() + ' patches' + recovery + '</span>';
+                worker.patches.toLocaleString() + ' patches' + recovery + '</span>' + local;
         };
         const usage = worker => {
             const p = worker?.profile;

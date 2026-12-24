@@ -16,7 +16,7 @@ type Packet = { type: string; sessionId?: string; bot?: string; message?: unknow
 const alpha = { id: 'alpha', name: 'Alpha', mode: 'client-and-task' } satisfies RuntimeGroup;
 const beta = { id: 'beta', name: 'Beta', mode: 'client-and-task' } satisfies RuntimeGroup;
 
-function fakePools(autoReady = true) {
+function fakePools(autoReady = true, options: { runtimeRevision?: string; configDir?: string } = {}) {
     const traffic: Packet[] = [];
     const hosts: Array<{
         pid: number;
@@ -28,6 +28,7 @@ function fakePools(autoReady = true) {
         exit(code: number): void;
     }> = [];
     const pools = createDashboardRuntimePools({
+        ...options,
         spawn(kind, receive) {
             const result = Promise.withResolvers<number>();
             let exitCode: number | null = null;
@@ -701,4 +702,42 @@ test('stream and heap telemetry are scoped to a live worker and stay out of task
     await task.exited;
     emit({ type: 'sdk-stream', mode: 'full' });
     expect(pools.monitoredProcesses()[0]?.workers).toBeUndefined();
+});
+
+test('a pinned task shares only its managed Rust adapter and exact runtime release', async () => {
+    const previous = process.env.RS_FLEET_SHARED_TASKS;
+    const revision = 'a'.repeat(40);
+    const group = { ...alpha, backend: 'rust' as const };
+    const env = { RS_ACTIVITY_AUDIT: '1', GATEWAY_URL: 'ws://127.0.0.1:3131/gateway',
+        RS_PATHFINDING_SOCKET: '/fleet/routes', RS_TOOLKIT_PLANNER_SOCKET: '/fleet/toolkit' };
+    const base = '/fleet/rs-sdk-public-status/task-snapshots/.fleet-tasks-' + revision + '-Ab12XY/control/tasks/';
+    try {
+        for (const enabled of [true, false]) {
+            if (enabled) delete process.env.RS_FLEET_SHARED_TASKS;
+            else process.env.RS_FLEET_SHARED_TASKS = '0';
+            const { pools, hosts } = fakePools(true, { configDir: '/fleet/rs-sdk-control', runtimeRevision: revision });
+            let holders = 0;
+            for (const [bot, path, rev, eligible] of [
+                ['one', base + 'pickpocket.ts', revision, true],
+                ['two', base + 'fish-sharks.ts', revision, true],
+                ['old', base + 'pickpocket.ts', 'b'.repeat(40), false],
+                ['external', '/elsewhere/control/tasks/pickpocket.ts', revision, false],
+                ['custom', base + 'other.ts', revision, false],
+            ] as const) {
+                const client = pools.startLite(group, { bot, gatewayDir: '/fleet', envFile: 'bot.env', cacheDir: 'cache', receive() {} });
+                await Bun.sleep(0);
+                const task = pools.startSdk(group, { bot, script: path, cwd: '/fleet', env, receive() {},
+                    pinned: { revision: rev, path, sha: null, async release() {},
+                        retain() { holders++; return async () => { holders--; }; } } });
+                expect(task.pid === client.pid).toBe(eligible && enabled);
+            }
+            expect(holders).toBe(enabled ? 1 : 0);
+            for (const host of hosts) host.exit(0);
+            await Bun.sleep(0);
+            expect(holders).toBe(0);
+        }
+    } finally {
+        if (previous === undefined) delete process.env.RS_FLEET_SHARED_TASKS;
+        else process.env.RS_FLEET_SHARED_TASKS = previous;
+    }
 });

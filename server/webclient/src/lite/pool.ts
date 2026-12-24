@@ -124,7 +124,11 @@ export function createLitePool(send: (message: HostMessage) => void, launch: Lau
         for (const [id, session] of sessions) stop(id, session, true);
         await Promise.allSettled([starts, ...endings]);
     }
-    return { accept, stopAll };
+    function ownsGateway(bot: string, url: string | undefined, key: string | undefined) {
+        return !!url && !!key && [...sessions.values()].some(s => s.bot === bot.toLowerCase() && !s.cancel.signal.aborted &&
+            s.gateway?.gatewayUrl === url && s.gateway.gatewayPassword === key);
+    }
+    return { accept, stopAll, ownsGateway };
 }
 
 if (import.meta.main) {
@@ -149,14 +153,20 @@ if (import.meta.main) {
         monitorNativePool(worker => send({ type: 'lite-worker', worker }));
     }
     const pool = createLitePool(send);
+    const tasks = process.env.RS_LITE_BACKEND === 'rust' && process.env.RS_FLEET_SHARED_TASKS === '1'
+        ? (await import('../../../../control/shared-tasks.js')).createSharedTasks(
+            message => { if (process.connected) process.send?.(message); }, pool.ownsGateway)
+        : undefined;
+    if (tasks) (await import("../../../../control/shared-tasks.js")).routeTaskLogs();
     let stopping = false;
     const shutdown = () => {
         if (stopping) return;
         stopping = true;
         const limit = setTimeout(() => process.exit(0), 5000);
+        tasks?.stopAll();
         void pool.stopAll().finally(() => { clearTimeout(limit); process.exit(0); });
     };
-    process.on('message', pool.accept);
+    process.on('message', value => { if (!tasks?.accept(value)) pool.accept(value); });
     process.once('disconnect', shutdown);
     process.once('SIGINT', shutdown);
     process.once('SIGTERM', shutdown);

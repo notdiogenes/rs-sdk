@@ -1,4 +1,4 @@
-import { executionWait } from '../../sdk/execution-context';
+import { executionContext, executionWait } from '../../sdk/execution-context';
 import type { ScriptContext, ScriptFunction } from '../../sdk/runner';
 import { classifyTaskUpdateSafety } from '../task-update-safety';
 
@@ -107,8 +107,9 @@ export function createTaskUpdateCheckpoint(sdk: StateSource, channel: Channel, h
 
 export function withTaskUpdateCheckpoints(script: (context: ScriptContext, checkpoint?: TaskCheckpoint) => Promise<unknown>): ScriptFunction {
     return async context => {
-        if (typeof process.send !== 'function' || !process.connected) return script(context);
-        const checkpoint = createTaskUpdateCheckpoint(context.sdk, {
+        const fleet = executionContext.getStore()?.fleet;
+        if (!fleet && (typeof process.send !== 'function' || !process.connected)) return script(context);
+        const checkpoint = createTaskUpdateCheckpoint(context.sdk, fleet ?? {
             send(message) {
                 if (!process.connected) return false;
                 try {
@@ -129,7 +130,7 @@ export function withTaskUpdateCheckpoints(script: (context: ScriptContext, check
             if (!(error instanceof TaskUpdateAccepted)) throw error;
         } finally {
             checkpoint.close();
-            process.channel?.unref();
+            if (!fleet) process.channel?.unref();
         }
     };
 }

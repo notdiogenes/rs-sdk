@@ -24,6 +24,7 @@ export type TaskRelease = {
     revision: string | undefined;
     path: string;
     sha: string | null;
+    retain?(): () => Promise<void>;
     release(): Promise<void>;
 };
 

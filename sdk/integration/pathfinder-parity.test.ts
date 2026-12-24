@@ -161,7 +161,8 @@ test('native planner returns the same NPC interaction and line-of-sight results 
             const now = Date.now();
             const query = { id, from, to, opts: { ...opts, graph }, queuedAt: now, queueDeadline: now + 30_000 };
             const reference = solveToolkitRoute(query);
-            expect(reference.npcStand).toEqual(expected);
+            if (expected === undefined) expect(reference.npcStand).toBeUndefined();
+            else expect(reference.npcStand).toEqual(expected);
             const result = await raw(native, '/route', 'POST', JSON.stringify(query));
             expect(result.status).toBe(200);
             expect(result.json.id).toBe(id);

@@ -1,5 +1,5 @@
 import { auditEvent, auditOperation } from '../../sdk/audit-trace';
-import { runScript } from '../../sdk/runner';
+import { runScript, type ScriptContext } from '../../sdk/runner';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { adventure, type PickpocketTarget } from './adventure';
 import { leaveTutorial } from './tutorial';
@@ -10,8 +10,8 @@ export const targets: Record<string, PickpocketTarget> = {
     'pickpocket-knights': 'knights', 'pickpocket-paladins': 'paladins',
     'pickpocket-heroes': 'heroes',
 };
-if (import.meta.main) {
-    const target = targets[process.env.RS_ACTIVITY ?? ''];
+export async function runPickpocket(env: Readonly<Record<string, string | undefined>>, connection?: ScriptContext) {
+    const target = targets[env.RS_ACTIVITY ?? ''];
 
     reportTaskActivity('Connecting to the game to start pickpocketing');
     const result = await runScript(withTaskUpdateCheckpoints(async (ctx, checkpoint) => {
@@ -22,13 +22,17 @@ if (import.meta.main) {
                 if (target === 'men') await leaveTutorial(ctx);
                 else await ctx.sdk.waitForReady();
             }, () => ({ outcome: 'ready' }));
-        const rawLimit = process.env.RS_ACTIVITY_SHARK_STOCK_LIMIT;
+        const rawLimit = env.RS_ACTIVITY_SHARK_STOCK_LIMIT;
         const limit = rawLimit ? Number(rawLimit) : undefined;
         if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 0 || limit > 100_000)) throw new Error('Invalid shark stock threshold.');
-        const bank = limit !== undefined || process.env.RS_ACTIVITY_PICKPOCKET_BANKING === '1';
+        const bank = limit !== undefined || env.RS_ACTIVITY_PICKPOCKET_BANKING === '1';
         const stock = await adventure(ctx, checkpoint).pickpocket(target, bank, undefined, limit);
         if (stock) auditEvent('milestone', 'pickpocket-shark-stock-low', { ...stock, limit });
-    }), { printState: false });
+    }), { printState: false, connection });
 
-    if (!result.success) process.exitCode = 1;
+    return result;
+}
+
+if (import.meta.main) {
+    if (!(await runPickpocket(process.env)).success) process.exitCode = 1;
 }

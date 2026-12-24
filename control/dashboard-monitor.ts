@@ -1,6 +1,9 @@
 import { readFile, statfs } from 'node:fs/promises';
 
 export type MonitorWorker = {
+    /** Present when a task shares its client process. */
+    kind?: 'task';
+    localFrames?: number;
     bot: string;
     delivery?: 'full' | 'patch' | 'pending';
     patches?: number;
@@ -399,7 +402,7 @@ export function createSpikeRecorder() {
                     const p = worker.profile;
                     const end = p?.measuredAt ?? p?.sampledAt;
                     if (!p || !end || end < item.peak.at || end - p.intervalMs > item.peak.at) continue;
-                    if (!target.workers.some(w => w.bot === worker.bot)) target.workers.push(worker);
+                    if (!target.workers.some(w => w.bot === worker.bot && w.kind === worker.kind)) target.workers.push(worker);
                 }
             }
         }

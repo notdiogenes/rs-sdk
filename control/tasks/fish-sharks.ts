@@ -1,7 +1,7 @@
 import { fishRecipes } from '../../sdk/fish-recipes';
 import { tackleForecast, type FishingForecastRow } from '../fishing-progression';
 import { rawFish, stages, guildStages, guildToolSpawns, eligibleFishingStage, fishingAreaName, bankedCookingRecipe, type FishingArea, type FishingStage as Stage } from '../fishing-methods';
-import { throwIfExecutionAborted } from '../../sdk/execution-context';
+import { executionContext, throwIfExecutionAborted } from '../../sdk/execution-context';
 import { ShopSupplyError } from './shop-supply';
 import { fishingTackleSources } from './fishing-tackle';
 import { ensureCoins } from './coin-supply';
@@ -72,13 +72,13 @@ export function selectFishingStage(state: BotWorldState, cook: boolean, area: Fi
 const quantity = (state: BotWorldState, id: number) =>
     state.inventory.reduce((count, item) => count + (item.id === id ? item.count : 0), 0);
 
-const activity = process.env.RS_ACTIVITY;
-const cookingActivity = activity === 'fish-sharks-cook' || activity === 'fish-sharks-guild-cook';
-const guildActivity = activity === 'fish-sharks-guild' || activity === 'fish-sharks-guild-cook';
+const fishingEnv = () => executionContext.getStore()?.fleet?.env ?? process.env;
+const cookingActivity = (activity = fishingEnv().RS_ACTIVITY) => activity === 'fish-sharks-cook' || activity === 'fish-sharks-guild-cook';
+const guildActivity = (activity = fishingEnv().RS_ACTIVITY) => activity === 'fish-sharks-guild' || activity === 'fish-sharks-guild-cook';
 
-export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
-    checkpoint?: TaskCheckpoint, area: FishingArea = guildActivity ? 'guild' : 'catherby',
-    bankTarget = process.env.RS_ACTIVITY_BANK_TARGET ? Number(process.env.RS_ACTIVITY_BANK_TARGET) : undefined,
+export async function fishSharks(ctx: ScriptContext, cook = cookingActivity(),
+    checkpoint?: TaskCheckpoint, area: FishingArea = guildActivity() ? 'guild' : 'catherby',
+    bankTarget = fishingEnv().RS_ACTIVITY_BANK_TARGET ? Number(fishingEnv().RS_ACTIVITY_BANK_TARGET) : undefined,
     goal?: { skill: 'Fishing' | 'Cooking'; level: number },
     options: { product?: number; preservePack?: boolean; reserveCoins?: number; inline?: boolean } = {}) {
     // An inline caller may itself have a bank target for another product.
@@ -749,12 +749,15 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity,
     }
 }
 
-if (import.meta.main) {
-    const skill = process.env.RS_ACTIVITY_SKILL;
-    const level = Number(process.env.RS_ACTIVITY_TRAINING_LEVEL);
+export function runFishing(connection?: ScriptContext, args: string[] = []) {
+    const env = fishingEnv();
+    const skill = env.RS_ACTIVITY_SKILL;
+    const level = Number(env.RS_ACTIVITY_TRAINING_LEVEL);
     const goal = (skill === 'Fishing' || skill === 'Cooking') && level > 0 ? { skill, level } as const : undefined;
     reportTaskActivity('Connecting to the game to start fishing');
-    await runScript(withTaskUpdateCheckpoints((context, checkpoint) => fishSharks(context,
-        cookingActivity || process.argv.includes('--cook'), checkpoint,
-        guildActivity || process.argv.includes('--guild') ? 'guild' : 'catherby', undefined, goal)));
+    return runScript(withTaskUpdateCheckpoints((context, checkpoint) => fishSharks(context,
+        cookingActivity() || args.includes('--cook'), checkpoint,
+        guildActivity() || args.includes('--guild') ? 'guild' : 'catherby', undefined, goal)), { connection, printState: !connection });
 }
+
+if (import.meta.main) await runFishing(undefined, process.argv);

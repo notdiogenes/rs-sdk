@@ -18,6 +18,8 @@ import type { GameMessage } from './types';
 
 /** Messages retained by the SDK, independent of the client's 100-deep ring. */
 export const CHAT_HISTORY_LIMIT = 500;
+/** Background fleet workers keep recent history independently of live state. */
+export const FLEET_CHAT_HISTORY_LIMIT = 20;
 
 function messageCursor(message: GameMessage): number {
     return message.observationId ?? message.tick;

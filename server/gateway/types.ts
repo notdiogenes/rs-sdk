@@ -49,6 +49,7 @@ export type SDKConnectionMode = 'control' | 'observe';
 
 // Messages from SDK → Gateway
 export interface SDKMessage {
+    localFrames?: string;
     statePatches?: boolean;
     rowPatches?: boolean;
     partialRows?: boolean;

@@ -11,7 +11,8 @@ import type {
     SDKConnectionMode
 } from './types';
 import { PLAYER_CHAT_TYPES } from './types';
-import { ChatHistory } from '../../sdk/chat-history';
+import { ChatHistory, FLEET_CHAT_HISTORY_LIMIT } from '../../sdk/chat-history';
+import { claimLocalFrames } from '../../sdk/local-sdk-frames';
 import { chunkMessage } from '../../sdk/chunking';
 import { localFrames } from './local-frames';
 import { adapter } from './adapter-profile';
@@ -233,6 +234,7 @@ function getSessionStatus(session: BotSession): SessionStatus {
  * claim another client's id and rebind its session (cross-account action injection).
  */
 interface SDKSession {
+    stage?: ReturnType<typeof claimLocalFrames>;
     publisher?: StatePublisher;
     ws: any;
     sessionId: string;
@@ -262,7 +264,7 @@ const chatHistories = new Map<string, ChatHistory>();
 function chatHistoryFor(username: string): ChatHistory {
     let history = chatHistories.get(username);
     if (!history) {
-        history = new ChatHistory();
+        history = new ChatHistory(fleetKeys.has(username) ? FLEET_CHAT_HISTORY_LIMIT : undefined);
         chatHistories.set(username, history);
     }
     return history;
@@ -329,7 +331,9 @@ const SyncModule = {
                             base: frame.base, changes: frame.changes, removed: frame.removed, rows: frame.rows };
                 }
                 const start = adapter ? performance.now() : 0;
-                const json = JSON.stringify(message);
+                const staged = message.type === 'sdk_state' || message.type === 'sdk_state_patch'
+                    ? session.stage?.(message) : undefined;
+                const json = staged ?? JSON.stringify(message);
                 const encoded = adapter ? performance.now() : 0;
                 traffic?.record('sdk_out', session.targetUsername, session.mode, session.ws.data, json.length);
                 networkPressure.afterSend(session.ws, session.ws.send(json, true));
@@ -624,6 +628,8 @@ const SyncModule = {
 
             const sessionId = newSDKSessionId();
             const session: SDKSession = { ws, sessionId, sdkClientId, targetUsername, mode,
+                stage: !import.meta.main && fleetKeys.has(targetUsername)
+                    ? claimLocalFrames(targetUsername, message.localFrames) : undefined,
                 publisher: message.statePatches === true ? new StatePublisher(message.rowPatches === true, message.partialRows === true) : undefined };
             sdkSessions.set(sessionId, session);
             wsToType.set(ws, { type: 'sdk', id: sessionId });

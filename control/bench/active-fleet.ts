@@ -30,7 +30,14 @@ const tasks: RuntimeProcess[] = [];
 const group = { name: 'Local', id: 'active', mode: 'client-and-task' as const, backend: 'rust' as const };
 const embedded = process.env.RS_BENCH_FLEET_GATEWAY === '1';
 const gatewayUrl = 'ws://127.0.0.1:17780';
-const roles = ['walk', 'bank', 'cook', 'fish', 'fish', 'hero', 'hero', 'hero', 'hero'];
+const size = Number(process.env.RS_BENCH_SIZE ?? 9);
+if (!Number.isSafeInteger(size) || size < 1 || size > 100) throw Error('Expected 1–100 bots');
+const workload = process.env.RS_BENCH_WORKLOAD ?? 'mixed';
+if (!['ardougne', 'mixed'].includes(workload)) throw Error('Expected ardougne or mixed');
+const shared = process.env.RS_FLEET_SHARED_TASKS === '1';
+const routeSocket = process.env.RS_BENCH_PATHFINDER === '1' ? 'bench:' + randomBytes(20).toString('hex') : undefined;
+let planner: Bun.Subprocess | undefined;
+const lineup = ['walk', 'bank', 'cook', 'fish', 'fish', 'hero', 'hero', 'hero', 'hero'];
 const positions = [
     [3222, 3218],
     [2586, 3419],
@@ -42,6 +49,8 @@ const positions = [
     [2630, 3288],
     [2631, 3288],
 ];
+const slots = Array.from({ length: size }, (_, i) => workload === 'ardougne' ? 5 + i % 4 : i % lineup.length);
+const roles = slots.map(slot => lineup[slot]!);
 const accounts = roles.map((role, i) => ({
     role,
     bot: 'af' + randomBytes(4).toString('hex') + i,
@@ -54,11 +63,13 @@ const accounts = roles.map((role, i) => ({
     steps: 0,
     bank: false,
     earned: 0,
+    completed: 0,
     last: undefined as Frame | undefined,
     calls: [] as { action: string; ok: boolean; ms: number }[],
 }));
 type Frame = { tick: number; items: string; x: number; z: number; bank: boolean; xp: number };
 let measuring = false;
+let startedAt = 0;
 const monitor = createDashboardMonitor(() => pool.monitoredProcesses());
 // Sample identical Linux counters on both revisions, without depending on the changed monitor's
 // host-wide accounting or graph downsampling. Count each PID exactly once.
@@ -84,7 +95,10 @@ function takeSample() {
         rows[p.kind === 'task' ? 'sdk' : 'adapter'] = counters(p.pid);
         if (p.nativeWorker) rows.rust = counters(p.nativeWorker.pid);
     }
-    if (Object.keys(rows).length !== 3 || new Set(Object.values(rows).map(r => r.pid)).size !== 3)
+    if (planner) rows.pathfinder = counters(planner.pid);
+    const count = (shared ? 2 : 3) + Number(!!planner);
+    if (!rows.adapter || !rows.rust || !!rows.sdk === shared ||
+        Object.keys(rows).length !== count || new Set(Object.values(rows).map(r => r.pid)).size !== count)
         throw Error('Missing or duplicate fleet process');
     if (previous) {
         expectedSamples++;
@@ -100,6 +114,7 @@ function takeSample() {
         if (rawSamplesPath) appendFileSync(rawSamplesPath, JSON.stringify(sample) + '\n');
     }
     previous = { at, rows };
+    return at;
 }
 async function drain(stream: ReadableStream<Uint8Array>) {
     const reader = stream.getReader();
@@ -140,14 +155,14 @@ function stats(values: number[]) {
     };
 }
 try {
-    for (const port of [17780, 8888, 43594]) {
+    for (const port of [17780, 8888, 43594, ...(routeSocket ? [17781] : [])]) {
         const probe = Bun.listen({ hostname: '127.0.0.1', port, socket: { data() {} } });
         probe.stop(true);
     }
     mkdirSync(join(root, 'server/engine/data/players'), { recursive: true });
     mkdirSync(saves);
     for (const [i, a] of accounts.entries()) {
-        const [x, z] = positions[i]!;
+        const [x, z] = positions[slots[i]!]!;
         const id = a.role === 'cook' ? 383 : a.role === 'fish' ? 311 : 385;
         writeFileSync(
             join(saves, a.bot + '.sav'),
@@ -170,7 +185,8 @@ try {
             NODE_PORT: '43594',
             WEB_PORT: '8888',
             NODE_MEMBERS: 'true',
-            NODE_RATELIMIT_DEVICE_LOGIN: '20',
+            NODE_RATELIMIT_DEVICE_LOGIN: '200',
+            NODE_RATELIMIT_ADDRESS_LOGIN: '200',
             GE_DATABASE: join(tmp, 'market.sqlite'),
             WEB_TRANSPORT_WORKER: 'false',
             BUILD_VERIFY: 'false',
@@ -184,6 +200,17 @@ try {
         { AGENT_PORT: '17780', GATEWAY_HOSTNAME: '127.0.0.1' },
         'http://127.0.0.1:17780',
     );
+    if (routeSocket) {
+        planner = Bun.spawn([process.execPath, '--no-env-file', 'control/bench/route-server.ts'], {
+            cwd: root, stdout: 'ignore', stderr: 'inherit', env: { ...process.env, RS_BENCH_ROUTE_TOKEN: routeSocket },
+        });
+        hosts.push(planner);
+        await until(async () => {
+            const resp = await fetch('http://127.0.0.1:17781/health', { headers: { authorization: routeSocket } }).catch(() => null);
+            await resp?.body?.cancel();
+            return !!resp?.ok;
+        }, 'pathfinder');
+    }
     for (const a of accounts) {
         const envFile = join(tmp, a.bot + '.env');
         const env = {
@@ -194,6 +221,7 @@ try {
             GATEWAY_DIRECT: 'false',
             SHOW_CHAT: 'false',
             RS_BENCH_ROLE: a.role,
+            ...(routeSocket && { RS_PATHFINDING_SOCKET: routeSocket, RS_TOOLKIT_PLANNER_SOCKET: routeSocket }),
             RS_BENCH_DURATION: String(durationSeconds),
             RS_ACTIVITY_AUDIT: '1',
         };
@@ -229,9 +257,12 @@ try {
             cwd: root,
             env,
             receive(msg) {
-                const v = msg as Frame & { ready?: boolean; action: string; ok: boolean; ms: number };
+                const v = msg as Frame & { ready?: boolean; action: string; ok: boolean; ms: number; startedAt: number };
                 if (v.ready) a.ready = true;
-                if (v.action && measuring) a.calls.push(v);
+                if (v.action && measuring && v.startedAt >= startedAt) {
+                    a.calls.push(v);
+                    if (v.ok) a.completed++;
+                }
                 if (!v.tick) return;
                 if (measuring && a.last) {
                     a.changes += Number(a.last.items !== v.items);
@@ -260,31 +291,33 @@ try {
         await until(() => performance.now() - warm >= warmupSeconds * 1000, 'active fleet warmup', warmupSeconds * 1000 + 20000);
     }
     for (const a of accounts) a.start = a.tick;
+    const began = takeSample();
+    startedAt = Date.now();
     measuring = true;
-    const began = performance.now();
-    takeSample();
     console.error('Measuring active fleet for ' + (durationSeconds || ticks) + (durationSeconds ? ' seconds' : ' ticks'));
     let lastSample = began, lastReport = began;
     await until(() => {
         const at = performance.now();
-        if (at - lastSample >= 1000) { takeSample(); lastSample = at; }
+        if (at - lastSample >= 1000 && (!durationSeconds || at - began < durationSeconds * 1000 - 500)) { takeSample(); lastSample = at; }
         if (at - lastReport >= 60000) {
             console.error(JSON.stringify({ stage: 'measuring', seconds: Math.round((at - began) / 1000),
                 ticks: accounts.map(a => a.tick - a.start), attempts: accounts.map(a => a.calls.length),
-                xp: accounts.map(a => a.earned), samples: samples.length }));
+                success: accounts.map(a => a.completed), xp: accounts.map(a => a.earned), samples: samples.length }));
             lastReport = at;
         }
         return durationSeconds ? at - began >= durationSeconds * 1000
             : accounts.every((a) => a.tick - a.start >= ticks);
     }, 'active game measurement', durationSeconds ? durationSeconds * 1000 + 20000 : ticks * (tickrate + 100) + 20000);
     takeSample();
+    const durationMs = samples.reduce((n, sample) => n + sample.elapsedMs, 0);
     measuring = false;
     const snapshot = monitor.read(3600);
     const streams = snapshot.processes.flatMap((p) =>
         (p.workers ?? []).map((w) => ({
             role: accounts.find((a) => a.bot === w.bot)?.role,
-            kind: p.kind,
+            kind: (w as { kind?: 'client' | 'task' }).kind ?? p.kind,
             mode: w.delivery,
+            localFrames: (w as { localFrames?: number }).localFrames,
             patches: w.patches, resyncs: w.resyncs,
             heapMiB: w.heapBytes == null ? undefined : Math.round((w.heapBytes / 1048576) * 100) / 100,
         })),
@@ -292,13 +325,13 @@ try {
     if (
         process.env.RS_BENCH_REQUIRE_PATCH === '1' &&
         (streams.length !== 2 * accounts.length ||
-            streams.some((s) => s.mode !== 'patch' || (embedded && (!s.patches || s.resyncs !== 0)) || (s.kind === 'task' && !s.heapMiB)))
+            streams.some((s) => s.mode !== 'patch' || (embedded && (!s.patches || s.resyncs !== 0)) || (s.kind === 'task' && (shared ? !s.localFrames : !s.heapMiB))))
     ) {
         throw Error('Missing stream or heap telemetry ' + JSON.stringify(streams));
     }
     if (!samples.length || samples.length !== expectedSamples || samples.some(s => s.elapsedMs > 5000)) throw Error('Incomplete or delayed counter samples');
     const buckets: Record<string, unknown> = {};
-    for (const name of ['adapter', 'rust', 'sdk', 'total']) {
+    for (const name of [...Object.keys(samples[0]!.rows), 'total']) {
         const sets = samples.map(s => name === 'total' ? Object.values(s.rows) : [s.rows[name]!]);
         const cpu = sets.map(ps => ps.reduce((sum, p) => sum + p.cpu, 0));
         const rss = sets.map(ps => ps.reduce((sum, p) => sum + p.rssMiB, 0));
@@ -312,6 +345,10 @@ try {
         role: a.role,
         ticks: a.tick - a.start,
         attempts: a.calls.length,
+        actions: Object.fromEntries([...new Set(a.calls.map(c => c.action))].map(name => {
+            const calls = a.calls.filter(c => c.action === name);
+            return [name, { count: calls.length, success: calls.filter(c => c.ok).length }];
+        })),
         success: a.calls.filter((c) => c.ok).length,
         steps: a.steps,
         inventoryChanges: a.changes,
@@ -320,7 +357,7 @@ try {
     }));
     console.log(
         JSON.stringify({
-            durationMs: Math.round(performance.now() - began),
+            startedAt, durationMs: Math.round(durationMs), size, workload, shared, sharedPathfinder: !!planner,
             sampleCount: samples.length,
             maxSampleGapMs: Math.round(Math.max(...samples.map(s => s.elapsedMs))),
             warmupSeconds,
@@ -333,13 +370,12 @@ try {
         }),
     );
     if (
+        (durationSeconds >= 1800 && results.some(r => !r.success ||
+            (['hero', 'fish', 'cook'].includes(r.role) && r.xp <= 0))) ||
         results.some((r) => !r.attempts || (durationSeconds && r.ticks < durationSeconds * 1000 / tickrate * 0.85)) ||
-        !accounts[0]!.steps ||
-        !accounts[1]!.bank ||
-        !accounts[1]!.changes ||
-        !accounts[2]!.changes ||
-        !results.some((r) => r.role === 'hero' && r.success && r.xp > 0) ||
-        !results.some((r) => r.role === 'fish' && r.success && r.xp > 0)
+        results.some(r => (r.role === 'walk' && !r.steps) || (r.role === 'bank' && (!r.bank || !r.inventoryChanges)) ||
+            (r.role === 'cook' && !r.inventoryChanges)) ||
+        ['hero', 'fish'].some(role => roles.includes(role) && !results.some(r => r.role === role && r.success && r.xp > 0))
     )
         throw Error('Incomplete active workload');
 } finally {

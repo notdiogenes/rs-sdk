@@ -1,7 +1,7 @@
 import { countItems } from '../../sdk/action-quantity';
 import { auditEvent, auditFrame } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
-import type { BotWorldState } from '../../sdk/types';
+import type { BotWorldState, GroundItem } from '../../sdk/types';
 import { nextRequirement, type RequirementSource } from '../requirements';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood } from './quests/quest-combat';
 import { prepareQuestStep, questPhase, travel, type QuestBankVisit, type QuestContext, type QuestStepSupplies } from './quests/shared';
@@ -38,7 +38,7 @@ export function nearMerlinsBatGround(state: BotWorldState | null | undefined) {
     return grounds.some(ground => atGroundTile(state, ground.tiles[0], 18));
 }
 
-function nearbyBones(state: BotWorldState) {
+function nearbyBones(state: BotWorldState): GroundItem | undefined {
     return state.groundItems.filter(item => item.id === bones.id && item.reachable !== false)
         .sort((a, b) => a.distance - b.distance)[0];
 }

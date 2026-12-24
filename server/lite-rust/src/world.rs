@@ -1,7 +1,12 @@
 // RS289 build-area collision and per-account entity and zone updates.
 // Static loc/terrain data is the stock Lite client's LOC1 version 2 cache.
 use crate::catalog::{AnimationCatalog, Sequence};
-use std::{collections::BTreeMap, fs, path::Path, sync::Arc};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    path::Path,
+    sync::Arc,
+};
 
 #[path = "collision_updates.rs"]
 mod collision_updates;
@@ -25,6 +30,7 @@ struct Layer {
 }
 #[cfg_attr(test, derive(Default))]
 pub struct SharedWorld {
+    reachability: nearby::SharedReachability,
     layers: [Layer; 5],
     defs: Vec<[u8; 5]>,
 }
@@ -73,6 +79,7 @@ impl SharedWorld {
             return Err("invalid locdefs.bin".into());
         }
         Ok(Self {
+            reachability: Default::default(),
             layers,
             defs: defs
                 .chunks_exact(5)
@@ -92,7 +99,7 @@ pub struct Entity {
     pub x: i32,
     pub z: i32,
     pub kind: i32,
-    pub(crate) appearance: Vec<u8>,
+    pub(crate) appearance: Arc<[u8]>,
     pub(crate) animation: Option<(u16, u8)>,
     pub(crate) face_entity: u16,
     face_square: (u16, u16),
@@ -113,7 +120,7 @@ impl Default for Entity {
             x: 0,
             z: 0,
             kind: -1,
-            appearance: Vec::new(),
+            appearance: Arc::default(),
             animation: None,
             face_entity: u16::MAX,
             face_square: (0, 0),
@@ -153,7 +160,10 @@ pub struct Scene {
     built: bool,
     pub npcs: BTreeMap<u16, Entity>,
     pub players: BTreeMap<u16, Entity>,
-    player_appearances: BTreeMap<u16, Vec<u8>>,
+    player_appearances: BTreeMap<u16, Arc<[u8]>>,
+    updates: Vec<u16>,
+    // The same slot number can be present in both tables.
+    animated: BTreeSet<(bool, u16)>,
     pub(crate) npc_order: Vec<u16>,
     pub(crate) player_order: Vec<u16>,
     pub(crate) local_entity: Entity,
@@ -196,12 +206,20 @@ impl Scene {
     pub fn advance_cycle(&mut self) {
         self.client_cycle = self.client_cycle.saturating_add(1);
         let speed = (420.0 / self.tick_interval_ms).ceil().max(1.0) as i32;
-        for e in std::iter::once(&mut self.local_entity)
-            .chain(self.players.values_mut())
-            .chain(self.npcs.values_mut())
-        {
-            e.age(&self.animations, self.client_cycle, speed);
-        }
+        self.local_entity
+            .age(&self.animations, self.client_cycle, speed);
+        self.animated.retain(|&(npc, slot)| {
+            let table = if npc {
+                &mut self.npcs
+            } else {
+                &mut self.players
+            };
+            let Some(entity) = table.get_mut(&slot) else {
+                return false;
+            };
+            entity.age(&self.animations, self.client_cycle, speed);
+            entity.needs_age()
+        });
     }
 
     pub fn new(shared: Arc<SharedWorld>, animations: Arc<AnimationCatalog>) -> Self {
@@ -227,6 +245,8 @@ impl Scene {
             npcs: Default::default(),
             players: Default::default(),
             player_appearances: Default::default(),
+            updates: Vec::new(),
+            animated: BTreeSet::new(),
             npc_order: Vec::new(),
             player_order: Vec::new(),
             local_entity: Entity::default(),
@@ -463,7 +483,8 @@ impl Scene {
             bytes: buf,
             offset: 0,
         };
-        let mut updates = Vec::new();
+        let updates = &mut self.updates;
+        updates.clear();
         if !npc && bits.read(1)? == 1 {
             let change = bits.read(2)?;
             if change > 0 {
@@ -513,8 +534,10 @@ impl Scene {
             remove_entity(ents, id);
         }
         order.truncate(count);
-        let mut retained = Vec::with_capacity(count);
-        for &id in order.iter() {
+        // Compact in place so the visible slot order keeps its capacity.
+        let mut retained = 0;
+        for i in 0..count {
+            let id = order[i];
             let e = ents.get_mut(&id).ok_or("missing entity slot")?;
             if bits.read(1)? != 0 {
                 match bits.read(2)? {
@@ -534,9 +557,10 @@ impl Scene {
                     }
                 }
             }
-            retained.push(id);
+            order[retained] = id;
+            retained += 1;
         }
-        *order = retained;
+        order.truncate(retained);
         let key_width = if npc { 14 } else { 11 };
         let sentinel = (1 << key_width) - 1;
         while bits.offset + if npc { 21 } else { 10 } < buf.len() * 8 {
@@ -552,7 +576,7 @@ impl Scene {
                 updates.push(slot as u16);
             }
             let appearance = if npc {
-                Vec::new()
+                Arc::default()
             } else {
                 self.player_appearances
                     .remove(&(slot as u16))
@@ -571,7 +595,7 @@ impl Scene {
             order.push(slot as u16);
         }
         let mut body = Bytes(&buf[bits.offset.div_ceil(8)..]);
-        for slot in updates {
+        for &slot in updates.iter() {
             let entity = if !npc && slot == LOCAL_PLAYER {
                 &mut self.local_entity
             } else {
@@ -585,6 +609,9 @@ impl Scene {
                 !npc && slot == LOCAL_PLAYER,
                 &mut self.pending_chat,
             )?;
+            if (npc || slot != LOCAL_PLAYER) && entity.needs_age() {
+                self.animated.insert((npc, slot));
+            }
         }
         if !body.0.is_empty() {
             return Err("entity payload length mismatch".into());
@@ -637,6 +664,9 @@ impl Entity {
             self.animation = Some((id, delay));
             self.primary_clock = FrameClock::default();
         }
+    }
+    fn needs_age(&self) -> bool {
+        self.animation.is_some() || self.spotanim() >= 0
     }
     fn age(&mut self, a: &AnimationCatalog, cycle: u32, speed: i32) {
         let spot = self.spotanim();
@@ -710,7 +740,7 @@ impl Entity {
             if npc {
                 self.hit_update(b.array()?, cycle);
             } else {
-                self.appearance = b.counted()?;
+                self.appearance = b.counted()?.into();
             }
         }
         if mask & 2 != 0 {
@@ -953,6 +983,7 @@ mod tests {
         let leave = encode(&[(1, 0), (8, 1), (1, 1), (2, 3)]);
         let reset_visibility = encode(&[(1, 0), (8, 0)]);
         let world = Arc::new(SharedWorld {
+            reachability: Default::default(),
             layers: Default::default(),
             defs: Vec::new(),
         });
@@ -976,6 +1007,29 @@ mod tests {
         let mut new_login = Scene::new(world, Arc::default());
         new_login.packet(188, &enter(None), -1).unwrap();
         assert_eq!(identity(&new_login), None);
+    }
+
+    #[test]
+    fn only_active_slots_advance_and_delayed_spots_expire() {
+        let mut scene = Scene::new(Arc::default(), Arc::default());
+        scene.players.insert(7, Entity::default());
+        scene.player_order.push(7);
+        // Local player unchanged, one player with extended update, sentinel.
+        let mut packet = vec![0, 0xcf, 0xfe];
+        // 1 + 8 + 1 + 2 + 11 bits followed by a delayed spot animation.
+        packet.extend([0x80, 1, 0, 1, 0, 0, 0, 2]);
+        scene.entities(false, &packet).unwrap();
+        assert!(scene.animated.contains(&(false, 7)));
+        scene.advance_cycle();
+        assert_eq!(scene.players[&7].spotanim(), 1);
+        scene.advance_cycle();
+        assert_eq!(scene.players[&7].spotanim(), -1);
+        assert!(scene.animated.is_empty());
+        scene.entities(false, &packet).unwrap();
+        scene.entities(false, &[0, 0]).unwrap();
+        scene.advance_cycle();
+        assert!(scene.animated.is_empty());
+        assert_eq!(scene.client_cycle, 3);
     }
 
     #[test]
@@ -1021,6 +1075,7 @@ mod tests {
     #[test]
     fn sessions_share_static_locations_and_isolate_mutations() {
         let shared = Arc::new(SharedWorld {
+            reachability: Default::default(),
             layers: Default::default(),
             defs: vec![[1, 1, 0, 0, 0], [1, 2, 1, 1, 0]],
         });

@@ -79,6 +79,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     const commands = dashboardCommands(runtimeDir);
     const manualControlEnabled = (bot: string) => controlModes.current(bot) !== 'managed';
     const pools = createDashboardRuntimePools({
+        runtimeRevision: revision,
         dependencies: join(dirname(botsDir), 'server/webclient/node_modules'),
         configDir, nativeCacheDir: join(runtimeDir, 'native-lite-cache'),
     });

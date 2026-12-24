@@ -6,6 +6,7 @@ use crate::catalog::Catalog;
 use crate::state::{appearance_identity, Character};
 use serde_json::{json, Value};
 use std::collections::{HashMap, VecDeque};
+use std::sync::{Arc, Mutex};
 
 type Tile = (i32, i32);
 type Footprint = (i32, i32, i32, i32, i32);
@@ -155,7 +156,7 @@ struct EntityKey {
     spot: i32,
     health: Option<[u8; 4]>,
     combat_tick: Option<u32>,
-    appearance: Vec<u8>,
+    appearance: Arc<[u8]>,
 }
 
 impl EntityKey {
@@ -173,7 +174,7 @@ impl EntityKey {
             appearance: if npc.is_none() {
                 entity.appearance.clone()
             } else {
-                Vec::new()
+                Arc::default()
             },
         }
     }
@@ -241,10 +242,52 @@ impl Scene {
     }
 }
 
+struct ReachEntry {
+    plane: (i32, i32, i32),
+    source: Tile,
+    flags: Box<[u32]>,
+    visited: Arc<Vec<bool>>,
+}
+
+// Shared only within one set of loaded assets. The exact plane comparison
+// includes each account's applied object changes. Never share entity rows.
+#[derive(Default)]
+pub(super) struct SharedReachability(Mutex<VecDeque<ReachEntry>>);
+
+impl SharedReachability {
+    fn refresh(&self, cache: &mut ScanCache, plane: (i32, i32, i32), flags: &[u32], source: Tile) {
+        const CAPACITY: usize = 16;
+        if let Ok(mut entries) = self.0.lock() {
+            if let Some(i) = entries.iter().position(|e| {
+                e.plane == plane
+                    && (e.source == source || can_reuse(flags, &e.visited, e.source, source))
+                    && e.flags.as_ref() == flags
+            }) {
+                let hit = entries.remove(i).unwrap();
+                cache.visited = hit.visited.clone();
+                entries.push_front(hit);
+                return;
+            }
+        }
+        // Do the flood fill outside the shared lock.
+        cache.fill(flags, source);
+        if let Ok(mut entries) = self.0.lock() {
+            entries.truncate(CAPACITY - 1);
+            entries.push_front(ReachEntry {
+                plane,
+                source,
+                flags: flags.into(),
+                visited: cache.visited.clone(),
+            });
+        }
+    }
+}
+
 #[derive(Default)]
 pub(super) struct ScanCache {
     origin: Option<(i32, i32, i32, i32, i32)>,
-    visited: Vec<bool>,
+    visited: Arc<Vec<bool>>,
+    queue: VecDeque<Tile>,
     locations: Option<(i32, Vec<Value>)>,
     published: bool,
     ground_dirty: bool,
@@ -252,6 +295,7 @@ pub(super) struct ScanCache {
     refs: RowSources,
     npc_keys: Vec<EntityKey>,
     player_keys: Vec<EntityKey>,
+    scratch_keys: Vec<EntityKey>,
 }
 impl ScanCache {
     pub(super) fn ground_changed(&mut self) {
@@ -273,16 +317,21 @@ impl ScanCache {
         self.locations = None;
     }
     fn fill(&mut self, flags: &[u32], src: Tile) {
-        self.visited.resize(flags.len(), false);
-        self.visited.fill(false);
-        let mut queue = VecDeque::new();
-        self.visited[index(src.0, src.1)] = true;
+        if Arc::get_mut(&mut self.visited).is_none() {
+            self.visited = Arc::default();
+        }
+        let visited = Arc::get_mut(&mut self.visited).unwrap();
+        visited.resize(flags.len(), false);
+        visited.fill(false);
+        let queue = &mut self.queue;
+        queue.clear();
+        visited[index(src.0, src.1)] = true;
         queue.push_back(src);
         while let Some((x, z)) = queue.pop_front() {
             for (nx, nz, _) in next_steps(flags, x, z) {
                 let i = index(nx, nz);
-                if !self.visited[i] {
-                    self.visited[i] = true;
+                if !visited[i] {
+                    visited[i] = true;
                     queue.push_back((nx, nz));
                 }
             }
@@ -646,7 +695,12 @@ impl Scene {
                         && can_reuse(flags, &self.nearby_cache.visited, (x, z), position)
                 });
             if !reuse {
-                self.nearby_cache.fill(flags, position);
+                self.shared.reachability.refresh(
+                    &mut self.nearby_cache,
+                    (self.base_x, self.base_z, self.level),
+                    flags,
+                    position,
+                );
             }
             self.nearby_cache.published = false;
             self.nearby_cache.locations = None;
@@ -695,32 +749,20 @@ impl Scene {
         self.nearby_cache.refs.players.clear();
         let reuse = previous.is_some() && self.nearby_cache.published;
         self.nearby_cache.published = true;
-        let npcs: Vec<_> = self
-            .npc_order
-            .iter()
-            .filter_map(|slot| {
-                self.npcs
-                    .get(slot)
-                    .map(|e| EntityKey::new(*slot, e, self.client_cycle, Some(character)))
-            })
-            .collect();
-        let players: Vec<_> = self
-            .player_order
-            .iter()
-            .filter_map(|slot| {
-                self.players
-                    .get(slot)
-                    .map(|e| EntityKey::new(*slot, e, self.client_cycle, None))
-            })
-            .collect();
+        let mut keys = std::mem::take(&mut self.nearby_cache.scratch_keys);
+        keys.extend(self.npc_order.iter().filter_map(|slot| {
+            self.npcs
+                .get(slot)
+                .map(|e| EntityKey::new(*slot, e, self.client_cycle, Some(character)))
+        }));
         let mut out = Value::Object(Default::default());
-        if !reuse || npcs != self.nearby_cache.npc_keys {
+        if !reuse || keys != self.nearby_cache.npc_keys {
             let retained = if reuse {
                 reusable_rows(
                     previous.as_deref_mut(),
                     "nearbyNpcs",
                     &self.nearby_cache.npc_keys,
-                    &npcs,
+                    &keys,
                     &mut self.nearby_cache.refs.npcs,
                 )
             } else {
@@ -732,15 +774,21 @@ impl Scene {
                 retained,
                 self.reach().as_ref(),
             ));
-            self.nearby_cache.npc_keys = npcs;
+            std::mem::swap(&mut self.nearby_cache.npc_keys, &mut keys);
         }
-        if !reuse || players != self.nearby_cache.player_keys {
+        keys.clear();
+        keys.extend(self.player_order.iter().filter_map(|slot| {
+            self.players
+                .get(slot)
+                .map(|e| EntityKey::new(*slot, e, self.client_cycle, None))
+        }));
+        if !reuse || keys != self.nearby_cache.player_keys {
             let retained = if reuse {
                 reusable_rows(
                     previous.as_deref_mut(),
                     "nearbyPlayers",
                     &self.nearby_cache.player_keys,
-                    &players,
+                    &keys,
                     &mut self.nearby_cache.refs.players,
                 )
             } else {
@@ -748,8 +796,10 @@ impl Scene {
             };
             out["nearbyPlayers"] =
                 Value::Array(self.collect_players(catalog, retained, self.reach().as_ref()));
-            self.nearby_cache.player_keys = players;
+            std::mem::swap(&mut self.nearby_cache.player_keys, &mut keys);
         }
+        keys.clear();
+        self.nearby_cache.scratch_keys = keys;
         clock.finish(Stage::Entities);
         if !reuse || self.nearby_cache.ground_dirty {
             out["groundItems"] =
@@ -778,7 +828,29 @@ impl Scene {
 mod tests {
     use super::*;
     use crate::world::SharedWorld;
-    use std::sync::Arc;
+
+    #[test]
+    fn accounts_share_only_compatible_flood_fills() {
+        let mut flags = vec![0; (SIZE * SIZE) as usize];
+        let (mut a, mut b) = (ScanCache::default(), ScanCache::default());
+        let shared = SharedReachability::default();
+        let plane = (100, 200, 0);
+        shared.refresh(&mut a, plane, &flags, (44, 44));
+        shared.refresh(&mut b, plane, &flags, (45, 44));
+        assert!(Arc::ptr_eq(&a.visited, &b.visited));
+        flags[index(46, 44)] = COLLISION;
+        shared.refresh(&mut b, plane, &flags, (44, 44));
+        assert!(!Arc::ptr_eq(&a.visited, &b.visited));
+        assert!(a.visited[index(46, 44)]);
+        assert!(!b.visited[index(46, 44)]);
+        flags[index(46, 44)] = 0;
+        shared.refresh(&mut b, (100, 200, 1), &flags, (44, 44));
+        assert!(!Arc::ptr_eq(&a.visited, &b.visited));
+        for i in 1..20 {
+            shared.refresh(&mut b, (i, 200, 0), &flags, (44, 44));
+        }
+        assert_eq!(shared.0.lock().unwrap().len(), 16);
+    }
 
     #[test]
     fn reuse_requires_a_return_path_and_the_old_search_to_include_the_new_tile() {
@@ -837,9 +909,9 @@ mod tests {
         let key = EntityKey::new(42, &e, 9, None);
         assert!(key != EntityKey::new(42, &e, 10, None));
         assert!(key != EntityKey::new(43, &e, 9, None));
-        e.appearance.push(7);
+        e.appearance = Arc::from([7]);
         assert!(key != EntityKey::new(42, &e, 9, None));
-        e.appearance.clear();
+        e.appearance = Arc::default();
         e.animation = Some((33, 0));
         assert!(key != EntityKey::new(42, &e, 9, None));
     }
@@ -847,6 +919,7 @@ mod tests {
     #[test]
     fn scans_refresh_when_the_route_or_collision_changes() {
         let world = Arc::new(SharedWorld {
+            reachability: Default::default(),
             layers: Default::default(),
             defs: vec![[1, 1, 0, 0, 0], [1, 1, 1, 1, 0]],
         });
