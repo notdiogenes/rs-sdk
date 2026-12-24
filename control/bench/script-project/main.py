@@ -12,6 +12,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import time
 from threading import Event
 
 import scopes
@@ -69,6 +70,9 @@ def run_fixture(args, spec, case, case_num, adapter, metadata, bun, scoped=None)
     account = f"sp{metadata['accountTag']}{case_num:03x}"
     game = LocalGame(args.candidate, args.engine, bun, directory, args.world, account)
     receipt = {**metadata, "case": case, "account": account, "startedAt": timestamp(), "outcome": "fail"}
+    started = time.monotonic()
+    if args.lockstep:
+        game.simulate(case["seed"], args.faults, args.drop_at)
     try:
         if scoped:
             receipt['caseDigest'] = scoped.case_digest(args.cohort, case)
@@ -89,7 +93,9 @@ def run_fixture(args, spec, case, case_num, adapter, metadata, bun, scoped=None)
         with game.started(config) as initial:
             receipt.update(gameVersion=game.version, saveSha256=digest(directory / "initial.sav"),
                            initial=snapshot(initial))
+            before = time.monotonic()
             result = adapter.exercise(game, case, initial)
+            receipt["exerciseMs"] = round((time.monotonic() - before) * 1000)
             receipt["observation"] = result
             entry = (args.candidate / spec["script"]).resolve()
             invocations = [process for path, process, _ in game.scripts if path == entry]
@@ -118,6 +124,8 @@ def run_fixture(args, spec, case, case_num, adapter, metadata, bun, scoped=None)
             receipt["reloadChecks"] = reload_evidence
             checks(reload_evidence, case["reloadChecks"], "reload check")
             receipt["checkpointSaveSha256"] = digest(directory / "checkpoint.sav")
+        if args.lockstep:
+            require(simulation_evidence(game)["confirmed"], "Missing lockstep login, client or controller replies")
         receipt["outcome"] = case["outcome"]
     except Exception as error:
         receipt["error"] = str(error) or type(error).__name__
@@ -125,6 +133,9 @@ def run_fixture(args, spec, case, case_num, adapter, metadata, bun, scoped=None)
         receipt["scriptExits"] = [{"script": str(path), "log": log, "exit": process.poll()}
                                   for path, process, log in game.scripts]
         receipt["finishedAt"] = timestamp()
+        receipt["elapsedMs"] = round((time.monotonic() - started) * 1000)
+        if args.lockstep:
+            receipt["simulation"] = simulation_evidence(game)
         write(directory / "receipt.json", receipt)
         print(f"{account} {case['id']} {receipt['outcome']} {receipt.get('error', '')}", flush=True)
     return receipt
@@ -145,10 +156,61 @@ def load_adapter(path):
     return adapter
 
 
+FAULTS = ("jitter", "doors", "compete", "drop", "restart")
+
+
+def simulation_evidence(game):
+    rows = game.simulation_events()
+    late = game.directory / "controller.ack.late"
+    seen = game.directory / "controller.ack.seen"
+    kinds = {row["kind"] for row in rows}
+    return dict(confirmed={"engine", "anchor", "barrier"} <= kinds and seen.is_file(),
+                lateTicks=list(map(int, late.read_text().splitlines())) if late.exists() else [],
+                events=rows)
+
+
+def coverage_matrix(coverage, fixtures, receipts, summary):
+    """Separate planned tests, proven effects and raw engine disturbances."""
+    results = {row["case"]["seed"]: row for row in receipts}
+    cases = []
+    for case in fixtures:
+        row = results.get(case["seed"], {})
+        triggers = row.get("observation", {}).get("faults", {}) if isinstance(row.get("observation"), dict) else {}
+        events = row.get("simulation", {}).get("events", [])
+        counts = {name: sum(event["kind"] in (("doors", "flip") if name == "doors" else (name,))
+                            and event.get("changed", 1) > 0 for event in events) for name in summary["faults"]}
+        cases.append(dict(id=case["id"], seed=case["seed"], scenarios=case["scenarios"],
+                          observed=[name for name in case["scenarios"] if isinstance(triggers, dict) and triggers.get(name)],
+                          outcome=row.get("outcome", "incomplete"), disturbances=counts,
+                          notObserved=[name for name, count in counts.items() if not count]))
+    scenarios = {}
+    for name, policy in coverage.items():
+        planned = [c for c in cases if name in c["scenarios"]]
+        seen = [c for c in planned if name in c["observed"]]
+        scenarios[name] = dict(policy=policy, planned=len(planned), triggered=len(seen),
+                               verified=sum(c["outcome"] in ("pass", "block") for c in seen))
+    return dict(gate=summary["gate"], freshGatePasses=summary["freshGatePasses"],
+                scenarios=scenarios, cases=cases)
+
+
+def simulation_options(args):
+    require(args.lockstep or args.case is None, "--case is for lockstep development only")
+    require(args.lockstep or (args.chaos is None and args.drop_at is None),
+            "Chaos requires --lockstep")
+    faults = list(FAULTS) if args.chaos == "all" else ([] if args.chaos is None else args.chaos.split(","))
+    require(set(faults) <= set(FAULTS) and len(set(faults)) == len(faults),
+            f"Choose comma-separated disturbances from {', '.join(FAULTS)}")
+    if args.drop_at is not None:
+        require(args.drop_at > 0 and len({"drop", "restart"} & set(faults)) == 1,
+                "--drop-at requires a positive tick and exactly one of drop or restart")
+    return faults
+
+
 def campaign(args, spec):
+    args.faults = simulation_options(args)
     require(not args.legacy_plan or args.seed is not None, "An archived plan requires its recorded --seed")
     seed = args.seed if args.seed is not None else secrets.randbits(48)
-    fixtures = plan(spec, args.cohort, seed, legacy=args.legacy_plan)
+    fixtures = plan(spec, args.cohort, seed, legacy=args.legacy_plan, only=args.case)
     if args.fixture_seed is not None:
         require(args.seed is not None, "A targeted replay needs the recorded campaign --seed")
         fixtures = [case for case in fixtures if case["seed"] == args.fixture_seed]
@@ -183,15 +245,24 @@ def campaign(args, spec):
         paths.update(scoped.data)
     runner_inputs = scoped.runners if scoped else checked_paths(scopes.TOOLS, scopes.RUNNER)
     project_files.update({f"runner/{name}": file for name, file in runner_inputs.items()})
+    if args.lockstep:
+        project_files["lockstep/planner"] = args.candidate / "sdk/navgrid/planner-client.ts"
+        project_files["lockstep/world"] = args.engine / "server/engine/src/engine/World.ts"
+        if "doors" in args.faults:
+            project_files["lockstep/door-states"] = args.engine / "sdk/navgrid/door-states.json"
+        for folder, base in (("client", scopes.TOOLS / "lockstep"), ("engine", args.engine / "server/engine/tools/lockstep")):
+            require(base.is_dir(), f"Missing lockstep {folder} in {base}")
+            project_files.update({f"lockstep/{folder}/{p.name}": p for p in base.iterdir() if p.is_file()})
     project_inputs = hashes(project_files)
     require(load_suite(suite) == spec, "Suite inputs changed during planning")
     checksums = hashes(paths)
     metadata = {
-        "cohort": args.cohort, "campaignSeed": seed, "accountTag": secrets.token_hex(3),
+        "onlyCase": args.case, "cohort": args.cohort, "campaignSeed": seed, "accountTag": secrets.token_hex(3),
         "candidate": revision(args.candidate), "engine": revision(args.engine),
         "bun": subprocess.check_output([bun, "--version"], text=True).strip(),
         "python": sys.version.split()[0],
-        "liteBackend": "bun", "tickMs": TICK_MS, "world": args.world, "jobs": args.jobs,
+        "liteBackend": "bun", "tickMs": None if args.lockstep else TICK_MS, "world": args.world, "jobs": args.jobs,
+        "mode": "lockstep" if args.lockstep else "realtime", "faults": args.faults, "dropAt": args.drop_at,
         "candidateChecksums": checksums, "suiteChecksums": project_inputs,
     }
     args.output.mkdir(mode=0o700)
@@ -236,8 +307,14 @@ def campaign(args, spec):
         replay = args.seed is not None
         summary = dict(metadata, verified=passes, expectedBlocks=blocks, failures=failures,
                        incomplete=len(fixtures)-len(receipts), unchanged=unchanged, interrupted=interrupted,
-                       gate=("replay" if replay else "pass") if success else "fail",
-                       freshGatePasses=passes if success and not replay else 0)
+                       gate=("simulation" if args.lockstep else "replay" if replay else "pass") if success else "fail",
+                       freshGatePasses=passes if success and not replay and not args.lockstep else 0)
+        matrix = coverage_matrix(spec["cohorts"][args.cohort]["coverage"], fixtures, receipts, summary)
+        write(args.output / "coverage.json", matrix)
+        if args.faults:
+            missing = [name for name in args.faults if not any(c["disturbances"][name] for c in matrix["cases"])]
+            if missing:
+                print("Requested but unobserved in campaign: " + ", ".join(missing))
         write(args.output / "summary.json", summary)
         print(json.dumps({key: summary[key] for key in
                           ("gate", "verified", "expectedBlocks", "failures", "incomplete", "freshGatePasses")}))
@@ -270,6 +347,10 @@ def parser():
             current.add_argument("--world", type=int)
             current.add_argument("--jobs", type=int, default=1)
             current.add_argument("--fixture-seed", type=int)
+            current.add_argument("--case", help="only plan this wired case in lockstep, even while writing other cases")
+            current.add_argument("--lockstep", action="store_true", help="accelerated local diagnostics, zero gate credit")
+            current.add_argument("--chaos", nargs="?", const="all", help="all or comma-separated " + ",".join(FAULTS))
+            current.add_argument("--drop-at", type=int, help="single drop/restart tick after initial login")
     screen = commands.add_parser("screen-sources", help="screen item approaches with the offline navigation graph")
     screen.add_argument("queries", type=Path)
     screen.add_argument("--candidate", type=Path, default=ROOT)

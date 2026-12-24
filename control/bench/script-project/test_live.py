@@ -9,49 +9,8 @@ import sys
 from tempfile import mkdtemp
 import unittest
 
+from doric import DORIC_ADAPTER, DORIC_SPEC, MELEE_SETUP
 from suite import ROOT, bootstrap, load, write
-
-
-MELEE_SETUP = '''
-MELEE = dict.fromkeys(("Attack", "Strength", "Defence", "Hitpoints"), 99)
-
-def verify_melee(initial):
-    assert {s["name"]: s["baseLevel"] for s in initial["skills"] if s["name"] in MELEE} == MELEE
-'''
-
-
-DORIC_ADAPTER = MELEE_SETUP + '''
-from collections import Counter
-
-ORE = {434: 6, 436: 4, 440: 2}
-
-def counts(state):
-    return Counter({item_id: sum(item["count"] for item in state["inventory"] if item["id"] == item_id)
-                    for item_id in ORE})
-
-def seed_config(case):
-    return {"skills": MELEE, "position": {"x": 2953, "z": 3451, "level": 0},
-            "inventory": [{"id": item_id, "count": 1} for item_id, count in ORE.items() for _ in range(count)]}
-
-def exercise(game, case, initial):
-    verify_melee(initial)
-    assert initial["questJournal"]["7336"] == "not-started"
-    assert counts(initial) == ORE
-    task = game.start_script("control/tasks/quests/dorics-quest.ts")
-    assert task.wait() == 0, "See task.log"
-    observed = game.wait_for_state(lambda state: state.get("questJournal", {}).get("7336") == "complete")
-    assert observed["questPoints"] - initial["questPoints"] == 1
-    assert not +counts(observed)
-    evidence = {"quest": "complete", "questPointsGained": 1, "oresConsumed": ORE}
-    return {"outcome": "pass", "checks": {"handoff-1": evidence},
-            "handoffs": [{"step": case["steps"][0], "tick": observed["tick"], "evidence": evidence}]}
-
-def verify_reload(game, case, live, reloaded):
-    assert reloaded["questJournal"]["7336"] == "complete"
-    assert reloaded["questPoints"] == live["questPoints"]
-    assert counts(reloaded) == counts(live)
-    return {"saved-checkpoint": {"quest": "complete", "questPoints": reloaded["questPoints"]}}
-'''
 
 
 TUTORIAL_ADAPTER = MELEE_SETUP + '''
@@ -87,7 +46,7 @@ def verify_reload(game, case, live, reloaded):
 
 @unittest.skipUnless(os.environ.get("SCRIPT_BENCH_ENGINE"), "Set SCRIPT_BENCH_ENGINE for local game smoke tests")
 class LiveScriptSuiteTest(unittest.TestCase):
-    def run_smoke(self, spec, adapter, cohort_id, passes, dimensions=None):
+    def run_smoke(self, spec, adapter, cohort_id, passes, dimensions=None, *, lockstep=False):
         root = Path(os.environ["SCRIPT_BENCH_SMOKE_OUTPUT"]).resolve() if "SCRIPT_BENCH_SMOKE_OUTPUT" in os.environ else None
         if root:
             root.mkdir(parents=True, exist_ok=True)
@@ -108,9 +67,13 @@ class LiveScriptSuiteTest(unittest.TestCase):
                    "--engine", os.environ["SCRIPT_BENCH_ENGINE"],
                    "--bun", os.environ.get("SCRIPT_BENCH_BUN", "bun"),
                    "--jobs", os.environ.get("SCRIPT_BENCH_JOBS", "1")]
+        if lockstep:
+            command.append("--lockstep")
         subprocess.run(command, cwd=ROOT, check=True)
         summary = load(run / "summary.json")
-        self.assertEqual(summary["freshGatePasses"], passes)
+        self.assertEqual(summary["freshGatePasses"], 0 if lockstep else passes)
+        self.assertEqual(summary["gate"], "simulation" if lockstep else "pass")
+        self.assertEqual(load(run / "coverage.json")["gate"], summary["gate"])
         if "dependencyScopes" in spec:
             self.assertEqual(summary["scope"]["cohort"], cohort_id)
             dependencies = load(run / "dependencies.json")
@@ -127,16 +90,10 @@ class LiveScriptSuiteTest(unittest.TestCase):
         self.assertTrue(all(receipt["candidateChecksums"] == summary["candidateChecksums"] for receipt in receipts))
 
     def test_quest_reward_survives_reload(self):
-        spec = {
-            "slug": "doric-smoke", "title": "Doric's Quest smoke", "kind": "quest",
-            "goal": "Deliver Doric's ore and verify the reward.",
-            "script": "control/tasks/quests/dorics-quest.ts", "sources": ["quest_doric.rs2"],
-            "checksumFiles": ["control/tasks/quests/shared.ts", "sdk/runner.ts"],
-            "checkpoints": [{"id": "deliver-ores", "kind": "journal", "entry": "Untouched journal and ore",
-                             "effect": "Ore consumed and one quest point earned",
-                             "resume": "Reload a completed journal", "next": []}],
-        }
-        self.run_smoke(spec, DORIC_ADAPTER, "end-to-end", 1)
+        self.run_smoke(DORIC_SPEC, DORIC_ADAPTER, "end-to-end", 1)
+
+    def test_lockstep_doric_reload_earns_no_credit(self):
+        self.run_smoke(DORIC_SPEC, DORIC_ADAPTER, "end-to-end", 1, lockstep=True)
 
     def test_activity_checkpoint_runs_each_fresh_variant(self):
         spec = {

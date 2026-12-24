@@ -43,11 +43,14 @@ if (Environment.easyStartup) {
 await World.start();
 startWorldWatchdog(() => World.currentTick);
 
-const tcpServer = new TcpServer();
-tcpServer.start();
+// The disposable bench uses only the loopback WebSocket transport.
+if (!World.benchClock) {
+    const tcpServer = new TcpServer();
+    tcpServer.start();
+}
 
 await startWeb();
-await startManagementWeb();
+if (!World.benchClock) await startManagementWeb();
 
 register.setDefaultLabels({ nodeId: Environment.node.id });
 collectDefaultMetrics({ register });

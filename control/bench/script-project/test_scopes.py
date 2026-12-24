@@ -142,7 +142,8 @@ class ProjectScopesTest(unittest.TestCase):
                   failures=0, incomplete=0, unchanged=True, interrupted=False, tickMs=400,
                   expectedBlocks=0, liteBackend='bun', scope=self.scope.identity(key, env))
         self.scope.require_pass(key, ok, env)
-        for change in [dict(gate='replay'), dict(failures=1), dict(incomplete=1), dict(expectedBlocks=4),
+        for change in [dict(mode="lockstep"), dict(faults=["drop"]), dict(gate="simulation"),
+                       dict(gate='replay'), dict(failures=1), dict(incomplete=1), dict(expectedBlocks=4),
                        dict(unchanged=False), dict(interrupted=True), dict(freshGatePasses=2),
                        dict(verified=2, freshGatePasses=2),
                        dict(scope=self.scope.identity('work', env)), dict(scope=None)]:

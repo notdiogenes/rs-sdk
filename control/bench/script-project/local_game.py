@@ -100,6 +100,21 @@ class LocalGame:
             "RS_LITE_CACHE_DIR": os.environ.get("RS_BENCH_LITE_CACHE_DIR") or str(directory / "cache"),
         }
 
+    simulation = None
+
+    def simulation_events(self):
+        """An engine event can support an adapter's trigger check. Verify its local effect separately."""
+        path = self.directory / "simulation.jsonl"
+        if not self.simulation or not path.exists():
+            return []
+        return [json.loads(line) for line in path.read_text().splitlines(keepends=True) if line.endswith("\n")]
+
+    def simulate(self, seed, faults, drop_at):
+        self.simulation = dict(seed=seed, faults=faults, dropAt=drop_at, account=self.account,
+                               events=str(self.directory / "simulation.jsonl"))
+        self.task_env.update(RS_BENCH_ACK=str(self.directory / "controller.ack"), LITE_SOCKET_WAKEUP="true",
+                             RS_TOOLKIT_PLANNER_SOCKET="")
+
     def prepare_engine(self, helper, env, allowed):
         """Attach a project fixture to this world's server, never the controller or gateway."""
         path = Path(helper).resolve()
@@ -134,8 +149,10 @@ class LocalGame:
                                 self.directory / "seed-config.json"], self.candidate, {}, "seed.log")
             require(seed.wait(timeout=30) == 0, "Save generation failed; see seed.log")
             shutil.copyfile(self.save, self.directory / "initial.sav")
-            engine = self._spawn([self.bun, *self.engine_args, "src/app.ts"], self.engine / "server/engine", {
+            entry = "tools/lockstep/engine.ts" if self.simulation else "src/app.ts"
+            engine = self._spawn([self.bun, *self.engine_args, entry], self.engine / "server/engine", {
                 **self.engine_env,
+                **({"RS_BENCH_SIM": json.dumps(self.simulation), "EASY_STARTUP": "false"} if self.simulation else {}),
                 "NODE_PORT": str(self.engine_port), "WEB_PORT": str(self.web_port),
                 "WEB_MANAGEMENT_PORT": str(self.management_port), "HISCORES_WEB_PORT": str(self.hiscores_port),
                 "NODE_PROFILE": self.profile, "NODE_TICKRATE": str(TICK_MS), "NODE_MEMBERS": "true",
@@ -164,6 +181,9 @@ class LocalGame:
         return response.get("state")
 
     def wait_for_state(self, predicate, *, timeout=30):
+        if self.simulation:
+            (self.directory / "controller.ack.arm").unlink(missing_ok=True)
+
         def sample():
             state = self.state()
             return state if state and predicate(state) else None
@@ -173,7 +193,10 @@ class LocalGame:
     def attach(self, log):
         # The gateway retains the previous client's frame while the new Lite session starts.
         started_at = time.monotonic()
-        self.lite = self._spawn([self.bun, "server/webclient/src/lite/runner.ts", self.account],
+        if self.simulation and log == "lite.log":
+            (self.directory / "controller.ack.arm").touch()
+        extra = ["--preload", TOOLS / "lockstep/lite.mjs"] if self.simulation else []
+        self.lite = self._spawn([self.bun, *extra, "server/webclient/src/lite/runner.ts", self.account],
                                 self.engine, self.task_env, log)
         first = None
 
@@ -182,6 +205,8 @@ class LocalGame:
             state = self.state(fresh_since=started_at)
             if not state or not state.get("inGame") or not state.get("player"):
                 return None
+            if self.simulation and log == "lite.log":
+                return state if state["tick"] == 4 else None
             first = state["tick"] if first is None else first
             return state if state["tick"] >= first + 2 else None
 
@@ -201,6 +226,8 @@ class LocalGame:
             self.scope['traces'].append(trace)
             env = dict(env, RS_BENCH_SDK_TRACE=str(trace))
             command.extend(("--preload", TOOLS / "observe-sdk.mjs"))
+        if self.simulation and script != TOOLS / "logout.ts":
+            command.extend(("--preload", TOOLS / "lockstep/controller.mjs"))
         for module in preload:
             command.extend(("--preload", module))
         command.extend((script, *args))
@@ -209,6 +236,9 @@ class LocalGame:
         return process
 
     def reload(self):
+        if self.simulation:
+            (self.directory / "controller.ack.arm").unlink(missing_ok=True)
+            (self.directory / "simulation.jsonl.stop").touch()
         # Lite can disconnect before the login worker writes the logout save.
         # The engine rejects a new login while the logout is pending. Wait for
         # advancing ticks from the replacement client before copying the file.

@@ -21,6 +21,11 @@ let worker: Worker | undefined;
 let nextId = 0;
 const pending = new Map<number, (result: RouteReply) => void>();
 
+/** A private search can finish without another world tick. Used by the local bench. */
+export function pendingToolkitRoutes(): number {
+    return pending.size;
+}
+
 function toolkitSocket(): string | null | undefined {
     const scoped = executionContext.getStore()?.toolkitPlannerSocket;
     return scoped === undefined ? process.env.RS_TOOLKIT_PLANNER_SOCKET : scoped;

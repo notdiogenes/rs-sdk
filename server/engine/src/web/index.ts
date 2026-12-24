@@ -76,7 +76,7 @@ export async function startWeb() {
     setTransportSecret(secret);
     const engine = Bun.serve<WebSocketData, WebSocketRoutes>({
         port: offThread ? 0 : Environment.WEB_PORT,
-        hostname: offThread ? '127.0.0.1' : '0.0.0.0',
+        hostname: offThread || World.benchClock ? '127.0.0.1' : '0.0.0.0',
         async fetch(req, server) {
             if (offThread && !isTransportRequest(req)) return new Response('Forbidden', { status: 403 });
             const url = new URL(req.url ?? '', `http://${req.headers.get('host')}`);

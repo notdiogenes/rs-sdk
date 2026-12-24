@@ -250,6 +250,7 @@ def bootstrap(spec, projects):
             "Keep the original evidence below it.\n\n"
             f"From the repository root, list the project checkpoints with "
             f"`python3 control/bench/script-project/main.py list {suite_argument(suite_path)}`.\n\n"
+            "- [Development loop, lockstep and real-time qualification](../../../../docs/agents/lockstep.md)\n"
             "- [Contract, fixture inputs, and coverage](suite.json)\n"
             "- [Initial issue draft](ISSUE.md) · [Mandatory handoff](../../../../docs/agents/script-project.md#mandatory-agent-handoff)\n"
             "- [Declare checkpoint inputs and verify retained results](../../../../docs/agents/scoped-validation.md)\n"
@@ -381,12 +382,13 @@ def issue_body(spec, suite_path=None):
     body = body.replace("- Published project and suite TODO", f"- Suite manifest at `{suite_label}`\n{sources}")
     fields = {
         "Next assignment": (f"Seed a disposable local account at `{first['id']}` and observe its handoff. "
-                            f"Write its cases and wire them to the adapter for `{spec['script']}`."),
+                            f"Write its cases and wire them to the adapter for `{spec['script']}`. "
+                            "Try the clean case locally with `--lockstep --case clean`."),
         "Goal": spec["goal"],
         "Acceptance criteria": (f"Entry: {first['entry']}\n\n"
                                 f"Effect: {first['effect']}\n\n"
                                 f"Resume: {first['resume']}\n\n"
-                                "Verify the clean control and all applicable planned cases on matching inputs."),
+                                "Verify the clean control and all applicable planned cases on matching inputs in a fresh 400 ms campaign."),
         "Local replay": (f"Use Python 3 from the repository root to inspect `{first['id']}`. "
                          "Record the runnable seed and gameplay command after its cases are wired."),
     }
@@ -434,7 +436,7 @@ def nonempty_strings(values):
     return isinstance(values, list) and bool(values) and all(text(value) for value in values)
 
 
-def plan(spec, key, seed, *, legacy=False):
+def plan(spec, key, seed, *, legacy=False, only=None):
     validate_spec(spec)
     expected = cohort_layout(spec)
     require(spec.get("version") in (1, 2) and isinstance(spec.get("cohorts"), dict), "Invalid suite manifest")
@@ -447,7 +449,7 @@ def plan(spec, key, seed, *, legacy=False):
     require(isinstance(coverage, dict) and set(coverage) == required, "Review all bench scenario IDs")
     unresolved = [name for name, status in coverage.items()
                   if status != "apply" and not (isinstance(status, dict) and text(status.get("inapplicable")))]
-    require(not unresolved, f"{key} has unresolved applicability: {', '.join(unresolved)}")
+    require(only is not None or not unresolved, f"{key} has unresolved applicability: {', '.join(unresolved)}")
     applicable = {name for name, status in coverage.items() if status == "apply"}
     sources = {source["case"]: (item, source) for item, source in fallback_sources(spec, key)}
     # Historical v1 suites predate the item inventory. Keep their receipts replayable.
@@ -461,6 +463,10 @@ def plan(spec, key, seed, *, legacy=False):
     rows = []
     ids = set()
     covered = set()
+    if only is not None:
+        require(not legacy, "A development case cannot use an archived plan")
+        cases = [c for c in cases if isinstance(c, dict) and c.get("id") == only]
+        require(len(cases) == 1, f"Missing or duplicate development case {only}")
     for case in cases:
         require(isinstance(case, dict), f"{key} has an invalid fixture case")
         name = case.get("id")
@@ -487,11 +493,12 @@ def plan(spec, key, seed, *, legacy=False):
             case = dict(case, supplyTarget={"id": item["itemId"], "count": item["count"], "source": source["id"]})
         for dimensions in variant_matrix(case, rng):
             rows.append(dict(case, values=dimensions))
-    require(applicable == covered, f"{key} is missing cases for {', '.join(sorted(applicable - covered))}")
-    missing = sources.keys() - ids
-    require(not missing, f"{key} missing I02 cases: {', '.join(sorted(missing))}")
-    require(any(row["outcome"] == "pass" and not row["scenarios"] for row in rows),
-            f"{key} needs a clean control")
+    if only is None:
+        require(applicable == covered, f"{key} is missing cases for {', '.join(sorted(applicable - covered))}")
+        missing = sources.keys() - ids
+        require(not missing, f"{key} missing I02 cases: {', '.join(sorted(missing))}")
+        require(any(row["outcome"] == "pass" and not row["scenarios"] for row in rows),
+                f"{key} needs a clean control")
     if legacy and key != "end-to-end":
         # Reconstruct the original seeds when inspecting or replaying an archived ten-pass campaign.
         passing = [row for row in rows if row["outcome"] == "pass"]

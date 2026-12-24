@@ -117,6 +117,15 @@ type LogoutRequest = {
 };
 
 class World {
+    // Installed only by tools/lockstep in a disposable world. Production has no
+    // simulator imports, environment switch or additional network endpoints.
+    benchClock?: {
+        begin(): void;
+        schedule(next: () => void): void;
+        holdInput(player: NetworkPlayer): boolean;
+        refuseLogin(): boolean;
+    };
+
     private loginThread = new Worker(new URL('../server/login/LoginThread.ts', import.meta.url));
     private friendThread = new Worker(new URL('../server/friend/FriendThread.ts', import.meta.url));
     private loggerThread = new Worker(new URL('../server/logger/LoggerThread.ts', import.meta.url));
@@ -391,6 +400,8 @@ class World {
             this.nextTick = Math.max(this.nextTick, start - this.tickRate * 2);
             const drift: number = Math.max(0, start - this.nextTick);
 
+            this.benchClock?.begin();
+
             // world processing
             // - world queue
             // - npc hunt
@@ -592,7 +603,14 @@ class World {
 
             // ----
 
-            setTimeout(this.cycle.bind(this), Math.max(0, this.tickRate - (Date.now() - start) - drift));
+            if (this.benchClock) {
+                this.benchClock.schedule(() => {
+                    this.nextTick = Date.now();
+                    this.cycle();
+                });
+            } else {
+                setTimeout(this.cycle.bind(this), Math.max(0, this.tickRate - (Date.now() - start) - drift));
+            }
         } catch (err) {
             if (err instanceof Error) {
                 printError('eep eep cabbage! An unhandled error occurred during the cycle: ' + err.message);
@@ -707,6 +725,11 @@ class World {
                 // - client input tracking
                 player.processInputTracking();
 
+                if (this.benchClock && isClientConnected(player) && this.benchClock.holdInput(player)) {
+                    player.userPath = [];
+                    player.opcalled = false;
+                    continue;
+                }
                 if (isClientConnected(player) && player.decodeIn()) {
                     if (player.userPath.length > 0 || player.opcalled) {
                         if (player.delayed) {
@@ -956,6 +979,11 @@ class World {
             processed++;
             const player = queuedPlayer;
             if (player instanceof NetworkPlayer && (!isClientConnected(player) || player.client.state < 0)) continue;
+            if (this.benchClock?.refuseLogin() && isClientConnected(player)) {
+                player.client.send(Uint8Array.of(14));
+                player.client.close();
+                continue;
+            }
             // prevent logging in if a player save is being flushed
             if (this.logoutRequests.has(player.username)) {
                 player.addSessionLog(LoggerEventType.ENGINE, 'Tried to log in - old session is mid-logout');

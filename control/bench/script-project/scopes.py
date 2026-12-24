@@ -201,7 +201,8 @@ class Scopes:
         return sorted(set(calls))
 
     def require_pass(self, key, summary, env):
-        require(summary.get('cohort') == key and summary.get('gate') == 'pass'
+        require(summary.get('mode', 'realtime') == 'realtime' and not summary.get('faults')
+                and summary.get('cohort') == key and summary.get('gate') == 'pass'
                 and summary.get('unchanged') is True and summary.get('interrupted') is False
                 and summary.get('failures') == summary.get('incomplete') == 0
                 and summary.get('freshGatePasses') == summary.get('verified')
