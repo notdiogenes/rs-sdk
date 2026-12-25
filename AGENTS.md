@@ -29,6 +29,11 @@ other objectives through the shared resolver.
   supplies, plan only deficits and account for rewards. Recheck after each
   effect, interruption or death. Prevent cycles and explain exhausted options
   with the unmet goal and attempted sources.
+- Treat a trainable skill deficit as prerequisite work. Check carried and
+  banked supply before training for a production source. At a safe checkpoint,
+  use the [shared resolver](control/tasks/resolve-activity.ts), verify the
+  base level, recheck supplies and finish the parent goal in the same run.
+  Require a passing [low-skill regression](docs/agents/script-project.md#trainable-prerequisites).
 - Assess the live inventory and equipment at every fleet activity entry.
   Reconcile surplus by item ID and required quantity at the owner's first safe
   banking checkpoint, never by a blanket name pattern. Preserve journal items,

@@ -38,7 +38,11 @@ def seed_config(case):
             pack[1275] = 1
     elif profile == 'empty':
         pack = Counter({1275:1})
-    elif profile in ('banked','blocked'):
+    elif profile == 'level-one':
+        pack, level = Counter(), 1
+        if first == 'gather':
+            loc = (3011,3355,0)
+    elif profile in ('banked','partial-iron'):
         pack[440] -= 1
         level = 1
         if profile == 'banked':
@@ -99,6 +103,23 @@ def observe(game, case, initial):
     return final, rows, attached
 
 
+def training_evidence(rows, gathered, initial_iron):
+    def positions(name, **fields):
+        return [i for i,r in enumerate(rows) if r['name']==name and all(r.get(k)==v for k,v in fields.items())]
+    confirmed=positions('production-prerequisite-confirmed',task='mine-copper-bank')
+    iron=[i for i in positions('interactLoc',outcome='dispatched')
+          if rows[i]['parameters'].get('locId') in (2092,2093)]
+    trained=positions('doric-checkpoint',step='trained')
+    sources=positions('requirement-source-outcome',source='doric-mine',itemId=440,remaining=0)
+    require(len(confirmed)==len(trained)==1 and iron and sources and
+            confirmed[0]<trained[0]<iron[0]<sources[-1]<rows.index(gathered),'Missing training or iron handoff')
+    step=rows[trained[0]]
+    level=next(s['level'] for s in step['state']['skills'] if s['name']=='Mining')
+    require(step['journal']=='in-progress' and level>=15 and rows[sources[-1]]['acquired']==2-initial_iron,
+            'Missing level or lost prior iron')
+    return [rows[confirmed[0]], step, rows[sources[-1]]]
+
+
 def exercise(game,case,initial):
     final, rows, attached = observe(game,case,initial)
     current = stock.counts(final['inventory'])
@@ -125,11 +146,9 @@ def exercise(game,case,initial):
                 and stock.tile(initial)==stock.tile(final),'Unverified or destructive route block')
         faults['N01']=dict(start=stock.tile(initial),end=stock.tile(final))
         return dict(outcome='block',reason=case['reason'],checks=checks,faults=faults)
-    if case['outcome']=='block':
-        require(any(r['name']=='doric-controller' and 'reach level 15 Mining' in r['reason'] for r in rows)
-                and final['questJournal']['7336']=='in-progress' and final['questPoints']==0 and entry==current,
-                'Unverified or destructive block')
-        return dict(outcome='block',reason=case['reason'],checks=checks,faults=faults)
+    if case['fixture'].get('load')=='banked':
+        require(not any(r['name']=='production-prerequisite' for r in rows) and xp(initial)==0,
+                'Unexpected training for supplied iron')
     if fault:
         checks['injection']=triggers
         if fault in ('drop','receipt'):
@@ -173,13 +192,17 @@ def exercise(game,case,initial):
     if 'supplyTarget' in case:
         target=case['supplyTarget']
         i,source=target['id'],target['source']
-        require(entry[i]<target['count'] and current[i]>=target['count'],'No supply delta')
+        gathered=next(r for r in reversed(checkpoints) if r['step']=='gather')
+        supplied=stock.counts(gathered['state']['inventory'])[i]
+        require(entry[i]<target['count'] and supplied>=target['count'],'No supply delta')
         if source=='bank':
             withdrawals=[r for r in rows if r['name']=='bankWithdraw' and r['outcome']=='dispatched']
             source_bag=stock.saved(game.directory/'initial.sav')[2]
             evidence=[r for r in rows if (r['name']=='doric-tool' and r['source']=='bank' and r['id']==i) or
                       (r['name']=='quest-bank-loadout' and any(s['id']==i and s['carried']>s['before'] for s in r.get('supplies',[])))]
             require(withdrawals and source_bag[i]>=current[i]-entry[i],'Missing bank stock or dispatch')
+        elif source=='train-then-mine':
+            evidence=training_evidence(rows, gathered, entry[i])
         elif source=='doric-mine':
             evidence=[r for r in rows if r['name']=='requirement-source-outcome' and r.get('goal')==NAMES[i]
                     and r.get('source')==source and r.get('remaining')==0 and r['acquired']>0]
@@ -189,8 +212,8 @@ def exercise(game,case,initial):
                         and r['before']['player']['plane']==2 and r['after']['player']['plane']==0
                         for r in rows),'No descent from the replacement pickaxe landing')
         require(evidence,'Missing source evidence for '+str(i))
-        checks['source-'+source]=dict(tick=handoffs[-1]['tick'],evidence=evidence)
-        checks['required-items']=dict(id=i,count=current[i])
+        checks['source-'+source]=dict(tick=gathered['tick'],evidence=evidence)
+        checks['required-items']=dict(id=i,count=supplied)
     if steps[-1] in ('deliver','completion'):
         done=initial['questJournal']['7336']=='complete'
         require(final['questPoints']==1 and final['questJournal']['7336']=='complete','Missing credit')

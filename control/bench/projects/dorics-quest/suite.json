@@ -21,7 +21,10 @@
     "sdk/runner.ts",
     "sdk/index.ts",
     "sdk/execution-context.ts",
-    "control/bench/projects/falador-steel-cannonballs/support.py"
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/tasks/resolve-activity.ts",
+    "control/tasks/activity-providers.ts",
+    "control/tasks/mine-resources.ts"
   ],
   "adapterFiles": [
     "faults.ts"
@@ -64,7 +67,7 @@
       "count": 6,
       "sourceCoverage": "behavior",
       "resolver": "control/tasks/quests/dorics-quest.ts#bankKit and control/tasks/supply-requirements.ts",
-      "limits": "Mining 15 to mine iron. Bank iron below 15. Only usable tools count.",
+      "limits": "Use carried and banked stock. For missing iron, train Mining to 15 and recheck supplies. Only usable tools count.",
       "handoff": "Carry the complete delivery kit",
       "sources": [
         {
@@ -90,7 +93,7 @@
       "count": 4,
       "sourceCoverage": "behavior",
       "resolver": "control/tasks/quests/dorics-quest.ts#bankKit and control/tasks/supply-requirements.ts",
-      "limits": "Mining 15 to mine iron. Bank iron below 15. Only usable tools count.",
+      "limits": "Use carried and banked stock. For missing iron, train Mining to 15 and recheck supplies. Only usable tools count.",
       "handoff": "Carry the complete delivery kit",
       "sources": [
         {
@@ -115,8 +118,8 @@
       "itemId": 440,
       "count": 2,
       "sourceCoverage": "behavior",
-      "resolver": "control/tasks/quests/dorics-quest.ts#bankKit and control/tasks/supply-requirements.ts",
-      "limits": "Mining 15 to mine iron. Bank iron below 15. Only usable tools count.",
+      "resolver": "control/tasks/resolve-activity.ts#advanceStockRequirement and control/tasks/quests/dorics-quest.ts#mine",
+      "limits": "Use carried and banked stock. For missing iron, train Mining to 15 and recheck supplies. Only usable tools count.",
       "handoff": "Carry the complete delivery kit",
       "sources": [
         {
@@ -132,6 +135,13 @@
           "case": "mine-iron",
           "requires": "Usable pickaxe and appropriate Mining level",
           "fault": "mine iron"
+        },
+        {
+          "id": "train-then-mine",
+          "behavior": "train-then-mine",
+          "case": "train-iron",
+          "requires": "Mining 1 with insufficient carried and banked iron",
+          "fault": "No banked iron or pickaxe"
         }
       ]
     },
@@ -142,7 +152,7 @@
       "count": 1,
       "sourceCoverage": "behavior",
       "resolver": "control/tasks/quests/dorics-quest.ts#bankKit and control/tasks/supply-requirements.ts",
-      "limits": "Mining 15 to mine iron. Bank iron below 15. Only usable tools count.",
+      "limits": "Use carried and banked stock. For missing iron, train Mining to 15 and recheck supplies. Only usable tools count.",
       "handoff": "Carry the complete delivery kit",
       "sources": [
         {
@@ -161,7 +171,7 @@
       "count": 1,
       "sourceCoverage": "behavior",
       "resolver": "control/tasks/quests/dorics-quest.ts#bankKit and control/tasks/supply-requirements.ts",
-      "limits": "Mining 15 to mine iron. Bank iron below 15. Only usable tools count.",
+      "limits": "Use carried and banked stock. For missing iron, train Mining to 15 and recheck supplies. Only usable tools count.",
       "handoff": "Carry the complete delivery kit",
       "sources": [
         {
@@ -170,6 +180,44 @@
           "case": "replace-tool",
           "requires": "Empty bank and no usable pickaxe",
           "fault": "replace tool"
+        }
+      ]
+    },
+    {
+      "cohort": "gather--deliver",
+      "item": "Iron ore",
+      "itemId": 440,
+      "count": 2,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/resolve-activity.ts#advanceStockRequirement and control/tasks/quests/dorics-quest.ts#mine",
+      "limits": "Use carried and banked stock. For missing iron, train Mining to 15 and recheck supplies. Only usable tools count.",
+      "handoff": "Verify both ores before consuming the kit and completing Doric",
+      "sources": [
+        {
+          "id": "train-then-mine",
+          "behavior": "train-then-mine",
+          "case": "resume-level-one",
+          "requires": "Mining 1 with insufficient carried and banked iron",
+          "fault": "No banked iron or pickaxe"
+        }
+      ]
+    },
+    {
+      "cohort": "end-to-end",
+      "item": "Iron ore",
+      "itemId": 440,
+      "count": 2,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/resolve-activity.ts#advanceStockRequirement and control/tasks/quests/dorics-quest.ts#mine",
+      "limits": "Use carried and banked stock. For missing iron, train Mining to 15 and recheck supplies. Only usable tools count.",
+      "handoff": "Verify both ores before consuming the kit and completing Doric",
+      "sources": [
+        {
+          "id": "train-then-mine",
+          "behavior": "train-then-mine",
+          "case": "level-one",
+          "requires": "Mining 1 with insufficient carried and banked iron",
+          "fault": "No banked iron or pickaxe"
         }
       ]
     }
@@ -492,21 +540,22 @@
           }
         },
         {
-          "id": "no-iron",
+          "id": "train-iron",
           "scenarios": [
             "I02"
           ],
-          "outcome": "block",
+          "outcome": "pass",
           "checks": [
-            "observed"
+            "observed",
+            "required-items",
+            "source-train-then-mine"
           ],
           "reloadChecks": [
             "saved-checkpoint"
           ],
           "fixture": {
-            "load": "blocked"
-          },
-          "reason": "Iron ore unavailable below Mining 15"
+            "load": "partial-iron"
+          }
         },
         {
           "id": "replace-tool",
@@ -758,9 +807,7 @@
           "inapplicable": "Only mining has a depletable target. Doric has no exclusive claim."
         },
         "I01": "apply",
-        "I02": {
-          "inapplicable": "Only preparation sources material and replacement tools. Delivery recovery re-enters that same provider."
-        },
+        "I02": "apply",
         "D01": {
           "inapplicable": "No new choice after agreement. Acceptance exercises interruption before the agreement."
         },
@@ -814,6 +861,24 @@
           "fixture": {
             "load": "banked"
           }
+        },
+        {
+          "id": "resume-level-one",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed",
+            "required-items",
+            "source-train-then-mine"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "level-one"
+          }
         }
       ]
     },
@@ -840,9 +905,7 @@
         "I01": {
           "inapplicable": "Only preparation allocates slots. Delivery frees twelve before coins arrive."
         },
-        "I02": {
-          "inapplicable": "Only preparation sources material and replacement tools. Delivery recovery re-enters that same provider."
-        },
+        "I02": "apply",
         "D01": {
           "inapplicable": "No new choice after agreement. Acceptance exercises interruption before the agreement."
         },
@@ -893,6 +956,25 @@
           ],
           "fixture": {
             "load": "empty"
+          }
+        },
+        {
+          "id": "level-one",
+          "scenarios": [
+            "I02",
+            "Q01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed",
+            "required-items",
+            "source-train-then-mine"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "level-one"
           }
         }
       ]

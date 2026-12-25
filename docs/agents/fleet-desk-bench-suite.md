@@ -38,6 +38,8 @@ For one-shot setup and standalone scripts, declare the requested outcome and ass
 
 **Death and catastrophic loss require a passing recovery case.** Exercise the [same-run tests](script-project.md#test-death-and-catastrophic-loss) under `C01` with `I02` for lost supplies. Keep these cases separate from partner disruption, prerequisite blocks and restart tests. Use the [closest legal seed and observed recovery boundary](script-project.md#choose-the-test-boundary) unless the repository owner explicitly requests a longer run. Exiting on death, including after repeated deaths, fails the case.
 
+A trainable skill shortage requires a passing [prerequisite recovery](script-project.md#trainable-prerequisites). For I02, verify the acquired level before the dependent action and verify completion after reload.
+
 Apply each relevant row at every checkpoint where its fault can occur. Each fixture declares one expected outcome before the run. A recoverable fixture passes by reaching its next milestone. A blocked fixture passes by reporting its specific prerequisite or exhausted source and preserving the required state. A wait fixture passes when it waits on the declared condition and advances when the condition is released.
 
 | Test | Fixture and forced condition | Evidence required at pass |

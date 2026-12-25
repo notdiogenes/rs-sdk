@@ -20,6 +20,15 @@ class DoricRecoveryTest(unittest.TestCase):
         faults = {c['fixture'].get('fault') for row in suite['cohorts'].values() for c in row['cases']}
         self.assertTrue({'accept-twice', 'receipt', 'pre-credit', 'post-credit', 'mine-death', 'iron', 'drop'} <= faults)
 
+    def test_required_mining_training_is_never_a_planned_block(self):
+        suite = load_suite(ROOT / 'control/bench/projects/dorics-quest/suite.json')
+        for key, case in [('gather', 'train-iron'), ('gather--deliver', 'resume-level-one'),
+                          ('end-to-end', 'level-one')]:
+            row, = plan(suite, key, 100, only=case)
+            self.assertEqual(row['outcome'], 'pass')
+            self.assertEqual(row['supplyTarget'], {'id': 440, 'count': 2, 'source': 'train-then-mine'})
+            self.assertIn('saved-checkpoint', row['reloadChecks'])
+
     @unittest.skipUnless(os.environ.get('SCRIPT_BENCH_ENGINE'), 'Set SCRIPT_BENCH_ENGINE for local game tests')
     def test_interrupted_dialogue(self):
         with TemporaryDirectory() as tmp:

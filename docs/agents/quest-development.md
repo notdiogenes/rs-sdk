@@ -107,7 +107,7 @@ In an empty-bank test, the preparation or quest script earns its own coins and a
 
 For a preparation-only run, audit each in-game source and the resulting loadout. Stop at the agreed journal stage, log out, and reload to verify the saved state.
 
-Where other skills or prior quests are required, omit one of those prerequisites to verify the expected block while retaining maxed melee. Use eligible builds for stage completion. For partnered quests, cover both roles and missing or delayed partners. [Combat planning](../../control/tasks/quests/quest-combat.ts)
+Retain maxed melee. Omit a trainable skill prerequisite and require [same-run recovery](script-project.md#trainable-prerequisites) through the saved handoff. Test the prior journal state as well as a fresh start. Reserve expected blocks for documented unavailable paths after checking eligible alternatives. For partnered quests, cover both roles and missing or delayed partners. [Combat planning](../../control/tasks/quests/quest-combat.ts)
 
 Force the applicable depleted or unaffordable shops, contested spawns or drops, and consumed or lost items after a stage transition. Use a separate case when the controller takes a different travel, acquisition, or recovery path. Screen representative locations offline from the seeded stage entry. A local teleport or position seed can verify a pickup separately. Qualify the representative with normal gameplay travel, the exact acquisition and the saved handoff. Record each observed acquisition and the exact ID and quantity held before the next handoff. Track the time spent searching, banking, traveling, and returning to the same unproductive source. [Shared regressions](../../control/tasks/quests/shared.test.ts)
 
