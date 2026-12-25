@@ -31,6 +31,8 @@ class HandoffTest(unittest.TestCase):
             self.assertIn("## Evidence and history", rest)
             self.assertIn("99 Attack, 99 Strength, 99 Defence and 99 Hitpoints", opening)
             self.assertIn("Keep structured audit logs", opening)
+            self.assertIn("Develop quests in lockstep by default", opening)
+            self.assertIn("`--realtime`", opening)
             with self.assertRaisesRegex(ValueError, "TODO|Baseline|Next assignment"):
                 validate_handoff(body)
             for name in ("Required checks", "Update rule"):

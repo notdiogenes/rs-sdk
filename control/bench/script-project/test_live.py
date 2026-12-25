@@ -67,8 +67,9 @@ class LiveScriptSuiteTest(unittest.TestCase):
                    "--engine", os.environ["SCRIPT_BENCH_ENGINE"],
                    "--bun", os.environ.get("SCRIPT_BENCH_BUN", "bun"),
                    "--jobs", os.environ.get("SCRIPT_BENCH_JOBS", "1")]
-        if lockstep:
-            command.append("--lockstep")
+        # Exercise both manifest defaults and the explicit quest qualification path.
+        if not lockstep and spec["kind"] == "quest":
+            command.append("--realtime")
         subprocess.run(command, cwd=ROOT, check=True)
         summary = load(run / "summary.json")
         self.assertEqual(summary["freshGatePasses"], 0 if lockstep else passes)
@@ -92,7 +93,7 @@ class LiveScriptSuiteTest(unittest.TestCase):
     def test_quest_reward_survives_reload(self):
         self.run_smoke(DORIC_SPEC, DORIC_ADAPTER, "end-to-end", 1)
 
-    def test_lockstep_doric_reload_earns_no_credit(self):
+    def test_default_doric_reload_uses_lockstep_without_credit(self):
         self.run_smoke(DORIC_SPEC, DORIC_ADAPTER, "end-to-end", 1, lockstep=True)
 
     def test_activity_checkpoint_runs_each_fresh_variant(self):

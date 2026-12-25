@@ -203,11 +203,13 @@ def coverage_matrix(coverage, fixtures, receipts, summary):
                 **diagnostic_status(summary["gate"] != "fail", summary["faults"], observed))
 
 
-def simulation_options(args):
+def simulation_options(args, kind):
+    if args.lockstep is None:
+        args.lockstep = kind == "quest"
     require(args.lockstep or args.case is None or args.seed is not None,
             "A real-time --case needs an explicit --seed for diagnostic replay")
     require(args.lockstep or (args.chaos is None and args.drop_at is None),
-            "Chaos requires --lockstep")
+            "Chaos requires lockstep")
     faults = list(FAULTS) if args.chaos == "all" else ([] if args.chaos is None else args.chaos.split(","))
     require(set(faults) <= set(FAULTS) and len(set(faults)) == len(faults),
             f"Choose comma-separated disturbances from {', '.join(FAULTS)}")
@@ -217,8 +219,19 @@ def simulation_options(args):
     return faults
 
 
+def verify_pair_parents(args, kind, scoped, env):
+    if "--" not in args.cohort:
+        return
+    # Only a quest simulation can develop a pair before its parents qualify.
+    if kind == "quest" and args.lockstep and not args.qualified:
+        return
+    require(args.qualified, "Pass both individual results with --qualified LEFT RIGHT")
+    for step, path in zip(args.cohort.split("--"), args.qualified):
+        scoped.require_pass(step, scopes.evidence(path), env)
+
+
 def campaign(args, spec):
-    args.faults = simulation_options(args)
+    args.faults = simulation_options(args, spec["kind"])
     require(not args.legacy_plan or args.seed is not None, "An archived plan requires its recorded --seed")
     seed = args.seed if args.seed is not None else secrets.randbits(48)
     fixtures = plan(spec, args.cohort, seed, legacy=args.legacy_plan, only=args.case)
@@ -248,10 +261,7 @@ def campaign(args, spec):
     if scopes.active(spec, args.cohort):
         scoped = scopes.Scopes(suite, args.candidate, bun, [args.cohort], spec=spec)
         env = scopes.environment(bun, args.engine)
-        if '--' in args.cohort:
-            require(getattr(args, 'qualified', None), 'Pass both individual results with --qualified LEFT RIGHT')
-            for step, path in zip(args.cohort.split('--'), args.qualified):
-                scoped.require_pass(step, scopes.evidence(path), env)
+        verify_pair_parents(args, spec["kind"], scoped, env)
         paths.update(scoped.sources)
         paths.update(scoped.data)
     runner_inputs = scoped.runners if scoped else checked_paths(scopes.TOOLS, scopes.RUNNER)
@@ -283,7 +293,7 @@ def campaign(args, spec):
         metadata['scope'] = scoped.identity(args.cohort, env)
         write(args.output / 'dependencies.json', scoped.inputs[args.cohort])
     write(args.output / "plan.json", {**metadata, "fixtures": fixtures})
-    print(f"{args.cohort} seed={seed} fixtures={len(fixtures)} output={args.output}", flush=True)
+    print(f"{args.cohort} mode={metadata['mode']} seed={seed} fixtures={len(fixtures)} output={args.output}", flush=True)
     receipts = []
     unchanged = False
     interrupted = False
@@ -360,7 +370,11 @@ def parser():
             current.add_argument("--jobs", type=int, default=1)
             current.add_argument("--fixture-seed", type=int)
             current.add_argument("--case", help="one wired case for lockstep or a seeded real-time replay")
-            current.add_argument("--lockstep", action="store_true", help="accelerated local diagnostics, zero gate credit")
+            clock = current.add_mutually_exclusive_group()
+            clock.add_argument("--lockstep", action="store_true", help="quest default, zero qualification credit")
+            clock.add_argument("--realtime", dest="lockstep", action="store_false",
+                               help="400 ms world (activity default). Required for fresh quest qualification.")
+            current.set_defaults(lockstep=None)
             current.add_argument("--chaos", nargs="?", const="all", help="all or comma-separated " + ",".join(FAULTS))
             current.add_argument("--drop-at", type=int, help="single drop/restart tick after initial login")
     screen = commands.add_parser("screen-sources", help="screen item approaches with the offline navigation graph")

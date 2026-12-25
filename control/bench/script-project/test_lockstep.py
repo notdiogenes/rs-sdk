@@ -1,19 +1,36 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import Mock, call, patch
 
-from main import coverage_matrix, parser, simulation_evidence, simulation_options
+from main import coverage_matrix, parser, simulation_evidence, simulation_options, verify_pair_parents
 from local_game import LocalGame
 from suite import bootstrap, load, plan
 from test_suite import specification
 
 
 class LockstepTest(unittest.TestCase):
-    def options(self, *args):
-        return simulation_options(parser().parse_args(["run", "suite.json", "prepare", "out", "--engine", ".", *args]))
+    def options(self, *args, kind="activity"):
+        self.args = parser().parse_args(["run", "suite.json", "prepare", "out", "--engine", ".", *args])
+        return simulation_options(self.args, kind)
 
-    def test_opt_in_only(self):
+    def test_quest_defaults_to_lockstep_and_realtime_is_explicit(self):
+        for args in [(), ("--case", "clean"), ("--seed", "102"), ("--lockstep",)]:
+            self.assertEqual(self.options(*args, kind="quest"), [])
+            self.assertTrue(self.args.lockstep)
+        self.assertEqual(self.options("--chaos", "compete", kind="quest"), ["compete"])
+        for args in [(), ("--case", "clean", "--seed", "102")]:
+            self.assertEqual(self.options("--realtime", *args, kind="quest"), [])
+            self.assertFalse(self.args.lockstep)
+        for args in [("--chaos",), ("--case", "clean")]:
+            with self.assertRaises(ValueError):
+                self.options("--realtime", *args, kind="quest")
+        with patch("sys.stderr"), self.assertRaises(SystemExit):
+            self.options("--lockstep", "--realtime", kind="quest")
+
+    def test_activity_keeps_realtime_default_and_lockstep_opt_in(self):
         self.assertEqual(self.options(), [])
+        self.assertFalse(self.args.lockstep)
         self.assertEqual(self.options("--case", "clean", "--seed", "102"), [])
         with self.assertRaisesRegex(ValueError, "Chaos requires"):
             self.options("--case", "clean", "--seed", "102", "--chaos", "compete")
@@ -23,6 +40,25 @@ class LockstepTest(unittest.TestCase):
                      ("--lockstep", "--chaos", "drop", "--drop-at", "0")]:
             with self.subTest(args=args), self.assertRaises(ValueError):
                 self.options(*args)
+
+    def test_only_quest_development_can_explore_a_pair_without_qualified_parents(self):
+        scoped = Mock()
+        self.options(kind="quest")
+        self.args.cohort = "prepare--work"
+        verify_pair_parents(self.args, "quest", scoped, {})
+        scoped.require_pass.assert_not_called()
+        for kind, lockstep in (("quest", False), ("activity", True), ("activity", False)):
+            self.args.lockstep = lockstep
+            with self.assertRaisesRegex(ValueError, "--qualified"):
+                verify_pair_parents(self.args, kind, scoped, {})
+        self.args.qualified = [Path("a"), Path("b")]
+        for mode in (True, False):
+            self.args.lockstep = mode
+            scoped.reset_mock()
+            with patch("main.scopes.evidence", side_effect=["left", "right"]):
+                verify_pair_parents(self.args, "quest", scoped, {})
+            self.assertEqual(scoped.require_pass.call_args_list,
+                             [call("prepare", "left", {}), call("work", "right", {})])
 
     def test_early_case_preserves_its_requirements_and_full_plan_stays_strict(self):
         with TemporaryDirectory() as directory:

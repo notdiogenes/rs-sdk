@@ -259,7 +259,9 @@ def bootstrap(spec, projects):
             "Keep the original evidence below it.\n\n"
             f"From the repository root, list the project checkpoints with "
             f"`python3 control/bench/script-project/main.py list {suite_argument(suite_path)}`.\n\n"
-            "- [Development loop, lockstep and real-time qualification](../../../../docs/agents/lockstep.md)\n"
+            "Develop one wired case with `--lockstep --case clean`. Quests default to lockstep. "
+            "For final qualification run the full cohort with `--realtime` and no case or seed filters. "
+            "[Clock selection and qualification](../../../../docs/agents/lockstep.md#choose-the-clock)\n\n"
             "- [Contract, fixture inputs, and coverage](suite.json)\n"
             "- [Initial issue draft](ISSUE.md) · [Mandatory handoff](../../../../docs/agents/script-project.md#mandatory-agent-handoff)\n"
             "- [Declare checkpoint inputs and verify retained results](../../../../docs/agents/scoped-validation.md)\n"
@@ -392,12 +394,13 @@ def issue_body(spec, suite_path=None):
     fields = {
         "Next assignment": (f"Seed a disposable local account at `{first['id']}` and observe its handoff. "
                             f"Write its cases and wire them to the adapter for `{spec['script']}`. "
-                            "Try the clean case locally with `--lockstep --case clean`."),
+                            "Run the clean case locally with `--lockstep --case clean`."),
         "Goal": spec["goal"],
         "Acceptance criteria": (f"Entry: {first['entry']}\n\n"
                                 f"Effect: {first['effect']}\n\n"
                                 f"Resume: {first['resume']}\n\n"
-                                "Verify the clean control and all applicable planned cases on matching inputs in a fresh 400 ms campaign."),
+                                "For final qualification verify the clean control and all applicable planned cases "
+                                "on matching inputs in a fresh 400 ms campaign with `--realtime`."),
         "Local replay": (f"Use Python 3 from the repository root to inspect `{first['id']}`. "
                          "Record the runnable seed and gameplay command after its cases are wired."),
     }

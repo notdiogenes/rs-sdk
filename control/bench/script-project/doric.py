@@ -122,13 +122,14 @@ def compare(args):
             run = root / f"{index + 1:02}-{mode}"
             command = [sys.executable, Path(__file__).with_name("main.py"), "run", suite, "end-to-end", run,
                        "--engine", args.engine.resolve(), "--bun", args.bun, "--seed", str(seed)]
-            if mode != "realtime":
-                command.append("--lockstep")
+            command.append("--realtime" if mode == "realtime" else "--lockstep")
             if mode == "chaos":
                 command.append("--chaos")
             subprocess.run(command, check=True, cwd=ROOT)
             row = metrics(run)
             summary = load(run / "summary.json")
+            require(summary["mode"] == ("realtime" if mode == "realtime" else "lockstep"),
+                    "Comparison ran on the wrong clock")
             current = {key: summary[key] for key in ("candidate", "engine", "candidateChecksums", "bun", "python")}
             current["suiteChecksums"] = {k: v for k, v in summary["suiteChecksums"].items()
                                          if not k.startswith("lockstep/")}

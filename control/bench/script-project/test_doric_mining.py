@@ -48,8 +48,8 @@ class DoricMiningTest(unittest.TestCase):
                    "--engine", Path(os.environ["SCRIPT_BENCH_ENGINE"]).resolve(),
                    "--bun", os.environ.get("SCRIPT_BENCH_BUN", "bun"),
                    "--seed", str(seed), "--case", "mine-440"]
-        if lockstep:
-            command.append("--lockstep")
+        if not lockstep:
+            command.append("--realtime")
         subprocess.run(command, cwd=ROOT, check=True)
         summary = load(out / "summary.json")
         self.assertEqual((summary["status"], summary["correctness"], summary["coverageGaps"]), ("PASS", "PASS", []))

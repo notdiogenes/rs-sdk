@@ -18,13 +18,13 @@ assignees: ""
 
 **Acceptance criteria** TODO Give the live effect, observed handoff into verified work, saved result where required, and any longer scope explicitly requested by the repository owner. Verify the clean control and every applicable case and planned variant on matching inputs.
 
-**Local replay** TODO Give the repository-relative command, prerequisites, fixture or seed, and expected result. Verify it from the named checkout. At kickoff, use a working inspection command and explain what still needs wiring.
+**Local replay** TODO Give the repository-relative command, clock, prerequisites, fixture or seed and expected result. Verify it from the named checkout. At kickoff, use a working inspection command and explain what still needs wiring.
 
 ```sh
 # TODO Replace with a working local command.
 ```
 
-**Required checks** Use 99 Attack, 99 Strength, 99 Defence and 99 Hitpoints for every account. Verify these base levels before launch. Keep structured audit logs. Follow the [development loop](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/lockstep.md). Only fresh 400 ms cases count toward qualification. Use no scheduled timeout. Prove same-run death and catastrophic loss recovery through the declared handoff without relaunch. Seed verified upstream work and exercise an adjacent pair when the handoff still needs proof. Qualify each representative I02 behavior through the normal controller. Force higher-priority sources unavailable when the case calls for it.
+**Required checks** Use 99 Attack, 99 Strength, 99 Defence and 99 Hitpoints for every account. Verify these base levels before launch. Keep structured audit logs. Follow the [development loop](https://github.com/notdiogenes/rs-sdk/blob/main/docs/agents/lockstep.md). Develop quests in lockstep by default. Only fresh, complete 400 ms campaigns with `--realtime` qualify quests. Simulations and seeded replays earn no credit. Use no scheduled timeout. Prove same-run death and catastrophic loss recovery through the declared handoff without relaunch. Seed verified upstream work and exercise an adjacent pair when the handoff still needs proof. Qualify each representative I02 behavior through the normal controller. Force higher-priority sources unavailable when the case calls for it.
 
 **Update rule** Refresh the handoff and status table after every assignment and merge, including interrupted work. Preserve earlier receipts and results in Evidence and history.
 
