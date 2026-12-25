@@ -1,6 +1,6 @@
 """Shared diagnostic seed selection. Predictions rank work, only verified outcomes cover it."""
 
-from suite import require
+from suite import plan, require
 
 
 def choose_candidate(ranking, used_worlds, priorities):
@@ -96,3 +96,22 @@ def explore(ranking, trials, priorities, budget, run):
                 break
         if len(trials) == before:
             break
+
+
+def screen_campaigns(manifest, cohort, case_id, count, rank):
+    """Map singleton campaigns through the real planner, then score them without gameplay.
+
+    A provider returns one dictionary per candidate with seed, world and numeric
+    priority scores. The caller owns the domain model and its calibration data.
+    """
+    candidates = []
+    for seed in range(1, count + 1):
+        cases = plan(manifest, cohort, seed, only=case_id)
+        require(len(cases) == 1, "Screen a single fixture variant at a time")
+        candidates.append((seed, cases[0]["seed"]))
+    ranking = rank(candidates)
+    require(len(ranking) == count, "Incomplete screening results")
+    for result, (seed, fixture) in zip(ranking, candidates):
+        require(result["seed"] == seed and type(result["world"]) is int, "Mismatched screening result")
+        result["fixture"] = fixture
+    return ranking

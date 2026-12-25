@@ -9,7 +9,7 @@ import sys
 
 from doric_fixture import mining_fixture, verify_all
 from doric_mining import GEMS, ITEMS, NEEDED
-from seed_coverage import explore, summarize, verify_diagnostic
+from seed_coverage import explore, screen_campaigns, summarize, verify_diagnostic
 from suite import ROOT, load, load_suite, plan, require, write
 
 HERE = Path(__file__).resolve().parent
@@ -19,11 +19,6 @@ COHORT = "end-to-end"
 
 
 def screen(manifest, count, clean, competition, bun):
-    # Use the actual planner. The campaign seed and the world seed are different.
-    candidates = []
-    for seed in range(1, count + 1):
-        case, = plan(manifest, COHORT, seed, only=CASE)
-        candidates.append((seed, case["seed"]))
     anchor, = [e["tick"] for e in clean if e["kind"] == "anchor"]
     rolls = []
     for e in clean:
@@ -36,10 +31,13 @@ def screen(manifest, count, clean, competition, bun):
     targets = sorted({e["index"] for e in competition if e["kind"] == "competition-roll"
                       and e["rock"] in ROCKS and e["target"]})
     require(rolls, "Missing calibration draws")
-    payload = dict(candidates=candidates, rolls=rolls, targets=targets)
-    raw = subprocess.check_output([bun, HERE / "mining-screen.mjs"], input=json.dumps(payload), text=True)
-    return [dict(seed=s, fixture=candidates[s - 1][1], world=w, gems=g, misses=m, losses=c)
-            for s, w, g, m, c in json.loads(raw)]
+
+    def rank(candidates):
+        payload = dict(candidates=candidates, rolls=rolls, targets=targets)
+        raw = subprocess.check_output([bun, HERE / "mining-screen.mjs"], input=json.dumps(payload), text=True)
+        return [dict(seed=s, world=w, gems=g, misses=m, losses=c) for s, w, g, m, c in json.loads(raw)]
+
+    return screen_campaigns(manifest, COHORT, CASE, count, rank)
 
 
 BEHAVIORS = {
@@ -53,15 +51,19 @@ BEHAVIORS = {
 }
 
 
+def ore_rolls(events):
+    return [e for e in events if e["kind"] == "mining" and e["roll"] == "ore"]
+
+
 def behaviors(events, handoff, saved):
     """Only count locally observed effects, never forecasts or nearby resource counts."""
     evidence = {"delivery": handoff["tick"]}
-    ore = [e for e in events if e["kind"] == "mining" and e["roll"] == "ore"]
+    ore = ore_rolls(events)
     winners = Counter(ROCKS[e["rock"]] for e in ore if e["result"] == 1)
     require(winners == NEEDED, "Missing or unexpected successful mining rolls")
     attempts = []
     for e in ore:
-        if attempts and tile(attempts[-1]) != tile(e):
+        if attempts and (tile(attempts[-1]) != tile(e) or attempts[-1]["rock"] != e["rock"]):
             attempts.clear()
         if not e["result"]:
             attempts.append(e)
@@ -83,7 +85,7 @@ def behaviors(events, handoff, saved):
         if recovery:
             key = "reclaimed" if tile(recovery) == tile(loss) else "reselected"
             evidence[key] = dict(lost=tile(loss), mined=tile(recovery), tick=loss["tick"], success=recovery["tick"])
-    if not losses and len(ore) == sum(NEEDED.values()) and not any(e.get("roll") == "gem" for e in events):
+    if not losses and len(ore) == sum(NEEDED.values()) and not any(e["kind"] == "mining" and e["roll"] == "gem" for e in events):
         evidence["first-pass"] = len(ore)
     return evidence
 
@@ -122,7 +124,7 @@ def observe(directory, manifest, seed, faults):
     saved = receipt["reloadChecks"]["saved-checkpoint"]
     require(saved["bag"] == {"1275": 1, "995": 180, **handoff["evidence"]["gems"]}, "Unexpected saved inventory")
     trial.update(evidence=behaviors(events, handoff, saved), checkpoint=saved,
-                 failedRolls=sum(e.get("roll") == "ore" and e["result"] == 0 for e in events),
+                 failedRolls=sum(e["result"] == 0 for e in ore_rolls(events)),
                  checkpointSaveSha256=receipt["checkpointSaveSha256"])
     return trial
 
@@ -147,12 +149,14 @@ def main():
     parser.add_argument("--bun", default="bun")
     parser.add_argument("--screen", type=int, default=32768)
     parser.add_argument("--budget", type=int, default=14, help="live runs including both calibration seeds")
-    parser.add_argument("--replay", type=Path, help="rerun retained cases and verify their individual behaviors")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--probe", choices=["sapphire", "competition", "retry"], help="one explicit diagnostic outside seed selection")
+    mode.add_argument("--replay", type=Path, help="rerun retained cases and verify their individual behaviors")
     args = parser.parse_args()
     out = args.output.resolve()
     require(args.replay or (102 <= args.screen and 2 <= args.budget <= args.screen), "Invalid screen or budget")
     out.mkdir(mode=0o700, parents=True)
-    suite = mining_fixture(out)
+    suite = mining_fixture(out, args.probe)
     manifest = load_suite(suite)
 
     def run(seed, faults):
@@ -171,15 +175,40 @@ def main():
         return trial
 
     missing = {}
+    if args.probe:
+        trial = run(101, [])
+        trial["probe"] = args.probe
+        trial["id"] = "probe-" + args.probe
+        if trial["outcome"] != "pass":
+            write(out / "probe.json", trial)
+            return 1
+        events = load(out / "101/001-mine-440/receipt.json")["simulation"]["events"]
+        if args.probe == "retry":
+            require(sum(e["kind"] == "mining-probe" and e["roll"] == "ore" for e in events) == 2
+                    and "multiple-retries" in trial["evidence"], "Repeated mining retry not observed")
+        elif args.probe == "sapphire":
+            require(any(e["kind"] == "mining-probe" and e["roll"] == "gem" for e in events)
+                    and trial["checkpoint"]["gems"].get("1623", 0) > 0, "Sapphire did not persist")
+        else:
+            lost = {ROCKS[e["rock"]] for e in events if e["kind"] == "competition-roll"
+                    and e["target"] and e["depleted"] and e.get("forced")}
+            require(lost == {434, 440} and {"reclaimed", "reselected"} <= trial["evidence"].keys(),
+                    "Targeted competition did not produce verified recovery")
+        write(out / "probe.json", trial)
+        return 0
     if args.replay:
         saved = load(args.replay)
         previously = {t["id"]: t for t in saved["trials"]}
-        ranking, trials = [], []
+        ranking, trials, expected = [], [], {}
         for key in saved["keep"]:
             old = previously[key]
+            case, = plan(manifest, COHORT, old["seed"], only=CASE)
+            require(key == trial_id(old["seed"], old["faults"]) and old["fixture"] == case["seed"],
+                    "Replay plan changed. Regenerate the candidate pool.")
+            expected[key] = old.get("expected", sorted(old.get("evidence", {})))
             trial = run(old["seed"], old["faults"])
             trials.append(trial)
-            lost = old.get("evidence", {}).keys() - trial.get("evidence", {}).keys()
+            lost = set(expected[key]) - trial.get("evidence", {}).keys()
             if lost:
                 missing[key] = sorted(lost)
     else:
@@ -191,6 +220,12 @@ def main():
         explore(ranking, trials, PRIORITIES, args.budget, run)
     result = report(ranking, trials)
     result["missedOnReplay"] = missing
+    if args.replay:
+        # Preserve the original witnesses when an attempted reproduction loses
+        # coverage. Do not let another replay silently lower the expectation.
+        result["keep"] = list(dict.fromkeys([*result["keep"], *saved["keep"]]))
+        for t in trials:
+            t["expected"] = expected[t["id"]]
     write(out / "seed-coverage.json", result)
     print(json.dumps({k: v for k, v in result.items() if k not in ("registry", "trials")}))
     return int(bool(missing or result["failures"]))

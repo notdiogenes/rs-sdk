@@ -10,10 +10,7 @@ import { randomStream } from './clock.js';
 
 type Res = { kind: 'rock' | 'tree'; next: number; respawn: number };
 
-export function competitors(world: typeof World, seed: number, record?: (kind: string, data: object) => void) {
-    const competeRng = randomStream(seed ^ 0x51ab);
-    let index = 0;
-    const draw = () => { index++; return competeRng(); };
+export function miningResources() {
     const RES = new Map<number, Res>();
     {
         const tid = DbTableType.getId('mining_table');
@@ -34,6 +31,14 @@ export function competitors(world: typeof World, seed: number, record?: (kind: s
             }
         }
     }
+    return RES;
+}
+
+export function competitors(world: typeof World, seed: number, record?: (kind: string, data: object) => void) {
+    const competeRng = randomStream(seed ^ 0x51ab);
+    let index = 0;
+    const draw = () => { index++; return competeRng(); };
+    const RES = miningResources();
     {
         const tid = DbTableType.getId('woodcutting_trees');
         const pid = ParamType.getId('next_loc_stage');

@@ -26,6 +26,14 @@ def seed_config(case):
 
 
 def prepare_game(game, case):
+    probe = case["fixture"].get("probe")
+    if probe:
+        require(game.simulation is not None and probe in ("sapphire", "competition", "retry"), "Probe requires lockstep")
+        game.simulation["miningProbe"] = {
+            "sapphire": {"sapphire": True},
+            "retry": {"misses": 2},
+            "competition": {"exhaust": [list(ITEMS[item][2]) for item in (434, 440)]},
+        }[probe]
     if game.simulation is not None:
         game.simulation["traceMining"] = True
 

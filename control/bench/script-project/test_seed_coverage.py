@@ -2,9 +2,15 @@
 
 from itertools import combinations
 from random import Random
+from pathlib import Path
+import shutil
+import sys
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
-from doric_seeds import behaviors
+from doric_seeds import behaviors, main, mining_fixture, ore_rolls, screen
+from suite import load, load_suite, write
 from seed_coverage import explore, minimize, summarize, verify_diagnostic
 
 
@@ -76,3 +82,56 @@ class ObservedMiningTest(unittest.TestCase):
         self.assertIn("reselected", self.observed(dict(loss, x=9)))
         for change in [dict(target=False), dict(depleted=False), dict(tick=35)]:
             self.assertFalse({"reclaimed", "reselected"} & self.observed(dict(loss, **change)).keys())
+
+    def test_retries_need_consecutive_failures_on_the_same_rock(self):
+        a = dict(self.rolls[0], tick=3, result=0)
+        b = dict(a, tick=6)
+        self.assertIn("first-pass", self.observed())
+        self.assertEqual(self.observed(a, b)["multiple-retries"]["misses"], [3, 6])
+        self.assertNotIn("multiple-retries", self.observed(dict(a, x=4), b))
+        self.assertNotIn("retry", self.observed(dict(a, x=4)))
+        self.assertNotIn("first-pass", self.observed(a))
+
+    def test_bonus_roll_without_a_gem_is_not_a_drop(self):
+        evidence = self.observed(dict(kind="mining", roll="gem", result=88))
+        self.assertNotIn("gem", evidence)
+        self.assertNotIn("first-pass", evidence)
+        with self.assertRaises(ValueError):
+            behaviors(self.rolls, dict(tick=9, evidence={"gems": {"1623": 1}}), {"gems": {}})
+
+    def test_probe_markers_have_no_result_and_do_not_count_as_rolls(self):
+        before = dict(kind="mining-probe", tick=4, roll="ore", original=1, value=0)
+        after = dict(self.rolls[0], tick=4, result=0)
+        self.assertEqual(ore_rolls([before, after]), [after])
+        self.assertIn("retry", self.observed(before, after))
+
+
+class SeedScreenTest(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("bun"), "Bun required for offline roll screening")
+    def test_ranking_uses_planner_and_actual_random_implementations(self):
+        with TemporaryDirectory() as tmp:
+            manifest = load_suite(mining_fixture(Path(tmp)))
+            # Recorded seed 101 copper miss at world tick 234, anchor tick 2.
+            draws = [dict(kind="anchor", tick=2),
+                     dict(kind="mining", roll="bonus", tick=234, index=86, rock=2090)]
+            competition = [dict(kind="competition-roll", target=True, index=1100, rock=2108)]
+            rows = screen(manifest, 102, draws, competition, "bun")
+            self.assertEqual(rows[100], dict(seed=101, world=574805134, fixture=238441900434126,
+                                             gems=0, misses=1, losses=0))
+            self.assertEqual(rows[101]["losses"], 0)
+
+    def test_missing_behavior_survives_next_replay(self):
+        with TemporaryDirectory() as tmp:
+            old = Path(tmp) / "input.json"
+            run = dict(id="101", seed=101, faults=[], fixture=238441900434126, outcome="pass",
+                       gate="simulation", freshGatePasses=0, evidence={"delivery": 100})
+            write(old, dict(keep=["101"], trials=[dict(run, evidence={"delivery": 90, "retry": 12})]))
+            for i in range(2):
+                out = Path(tmp) / str(i)
+                cmd = ["seeds", str(out), "--engine", ".", "--replay", str(old)]
+                with patch.object(sys, "argv", cmd), patch("doric_seeds.subprocess.run") as start, \
+                        patch("doric_seeds.observe", return_value=dict(run)), patch("builtins.print"):
+                    start.return_value.returncode = 0
+                    self.assertEqual(main(), 1)
+                old = out / "seed-coverage.json"
+                self.assertEqual(load(old)["missedOnReplay"], {"101": ["retry"]})

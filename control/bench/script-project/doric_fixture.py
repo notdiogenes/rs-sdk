@@ -8,7 +8,7 @@ from main import verify_outcome
 from suite import bootstrap, load, plan, write
 
 
-def mining_fixture(directory):
+def mining_fixture(directory, probe=None):
     fallbacks = [
         dict(cohort="end-to-end", item=name, itemId=item, count=count, sourceCoverage="behavior",
              resolver="control/tasks/supply-sources.ts#resolveItemSupply",
@@ -29,6 +29,8 @@ def mining_fixture(directory):
     for case in manifest["cohorts"]["end-to-end"]["cases"]:
         if "I02" in case["scenarios"]:
             case.update(fixture={"noMaterials": True})
+            if probe:
+                case["fixture"]["probe"] = probe
             case["checks"].append("all-mined")
     write(suite, manifest)
     return suite
