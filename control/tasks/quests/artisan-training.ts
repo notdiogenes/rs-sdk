@@ -8,7 +8,7 @@ import { craftingMethods, type CraftingMethod } from '../../crafting-selection';
 import { bowString as string, fletchingKnife as knife, cutProductName, fletchingBankItem, fletchingChoices, fletchingOutputIds, fletchingProductName, fletchingStringingRecipe, minimumFletchingLevel,
     type FletchingSelection } from '../../fletching-selection';
 import { artisanBankGoal, backpackSpace, depositArtisanSurplus, hasArtisanSurplus, withArtisanBank, withdrawArtisanStock } from '../artisan-bank';
-import { artisanShearsSources } from '../artisan-tools';
+import { artisanShearsSources, pickUpArtisanKnife } from '../artisan-tools';
 import { resolveItemSupply } from '../supply-sources';
 import {
     axeEquipped, axes, carriedAxe, openWoodcuttingBank, tickLogReserve, trainWoodcuttingAtGroves, woodcuttingLoadout,
@@ -19,7 +19,7 @@ import type { TaskCheckpoint } from '../update-checkpoint';
 import { questSkill } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
 import {
-    buyQuestSupply, changeFloor, groundItem, openNearestQuestBank, prepareQuestStep, questLoc, questPhase, travel, walk,
+    buyQuestSupply, changeFloor, openNearestQuestBank, prepareQuestStep, questLoc, questPhase, travel, walk,
     type QuestContext, type QuestStepSupplies,
 } from './shared';
 import { collectWool } from './wool';
@@ -390,11 +390,6 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         return made > 0;
     }
 
-    async function pickUpKnife() {
-        const site: Tile = atDraynor ? [3224, 3202] : [2700, 3407];
-        await groundItem(ctx, /^knife$/i, ...site);
-    }
-
     async function ensureKnife(bankChecked = false) {
         const result = await resolveItemSupply(ctx, {
             name: knife.name, itemId: knife.id, count: () => count(knife.id), checkpoint, sources: [{
@@ -405,7 +400,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
                 id: atDraynor ? 'lumbridge-knife' : 'temple-knife',
                 acquire: async () => {
                     if (!bankChecked) await prepareQuestStep(ctx, { ...bankOptions, bank: 'nearest', slots: 1 });
-                    await pickUpKnife();
+                    await pickUpArtisanKnife(ctx, atDraynor);
                 },
             }],
         });

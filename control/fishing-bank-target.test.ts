@@ -4,6 +4,8 @@ import { fishRecipes } from '../sdk/fish-recipes';
 import { resolveItemRequirements } from '../sdk/item-requirements';
 import { provisionCombatFood } from './tasks/combat-food';
 import { fishSharks } from './tasks/fish-sharks';
+import { prepareSharkTackle, gauntlets, knife, log } from './tasks/shark-tackle';
+import { cookSharksFast, harpoonSharksFast } from './tasks/shark-timing';
 
 import { fixture, item, raw, cooked, burnt, harpoon } from './test-fixtures/fishing-bank';
 
@@ -450,4 +452,119 @@ test('a verified current combat trip does not present a previous failed fishing 
     expect(history.rows).toHaveLength(4);
     history.rows.pop();
     expect(groups()[0].children.map((row:any)=>row.title)).toContain('combat food reserve');
+});
+
+test('Guild kit takes one knife and one log from stock, skips short detours and leaves partial kits banked', async () => {
+    for (const [ids, goal, ready] of [
+        [[knife, log], 2, true], [[knife, 1351], 54, false], [[knife], 2000, false], [[], 2000, false],
+    ] as const) {
+        const f = fixture('guild', ids.map(id => item(id, 3)));
+        f.state.bank.isOpen = true;
+        const result = await prepareSharkTackle(f.ctx, goal, async () => { throw Error('unexpected trip'); });
+        expect(result).toBe(ready);
+        expect(f.state.inventory.map(i => i.id)).toEqual(ready ? [knife, log] : []);
+        for (const id of ids) expect(f.stored(id)).toBe(ready ? 2 : 3);
+    }
+});
+
+test('Guild uses banked gauntlets and retries only raw slots after a miss to reach exactly 2,000 cooked', async () => {
+    const f = fixture('guild', [item(gauntlets), item(raw, 3), item(harpoon), item(cooked, 1998)]);
+    Object.assign(f.ctx.bot, {
+        equipItem(gloves: InventoryItem) {
+            f.state.equipment.push(gloves);
+            f.state.inventory = [];
+            return { success: true };
+        },
+    });
+    const observe = f.ctx.sdk.waitForCondition.bind(f.ctx.sdk);
+    const sent: number[] = [];
+    const withdraw = f.ctx.bot.withdrawItem.bind(f.ctx.bot);
+    Object.assign(f.ctx.bot, { async withdrawItem(...args: Parameters<typeof withdraw>) {
+        const result = await withdraw(...args);
+        f.state.inventory.forEach((i, slot) => { i.slot = slot; });
+        return result;
+    } });
+    Object.assign(f.ctx.sdk, {
+        async waitForCondition(predicate: (s: BotWorldState) => boolean) {
+            if (f.state.bank.isOpen) return observe(predicate, 5000);
+            for (let n = 0; n < 15 && !predicate(f.state); n++) f.state.tick++;
+            expect(predicate(f.state)).toBe(true);
+            return f.state;
+        },
+        sendUseItemOnLoc(slot: number) {
+            expect(f.state.equipment[0]?.id).toBe(gauntlets);
+            sent.push(slot);
+            if (slot === 0) f.state.inventory[slot] = item(cooked);
+            return { success: slot === 0 };
+        },
+    });
+    await fishSharks(f.ctx, true, undefined, 'guild', 2000);
+    expect(sent).toEqual([0, 1]);
+    expect(f.log.cooks).toBe(2);
+    expect(f.log.casts).toBe(0);
+    expect(f.stored(cooked)).toBe(2000);
+    expect(f.stored(raw)).toBe(0);
+    expect(f.stored(burnt)).toBe(1);
+});
+
+function sharkClock() {
+    const f = fixture('guild', [], [item(knife), item(log), item(harpoon)]);
+    Object.assign(f.state.nearbyNpcs[0]!, { x: 2586, z: 3418 });
+    const current = () => ({ ...f.state, player: f.state.player! });
+    async function observe(predicate: (s: BotWorldState) => boolean) {
+        for (let i = 0; i < 30 && !predicate(f.state); i++) f.state.tick++;
+        return predicate(f.state) ? f.state : null;
+    }
+    const ok = { success: true };
+    Object.assign(f.ctx.sdk, {
+        getDialog: () => ({ options: [{ text: '15 Arrow Shafts', componentId: 8889 }] }),
+        sendClickComponent: () => ok, sendCloseModal: () => ok, sendUseItemOnItem: () => ok,
+    });
+    return { ...f, clock: { sdk: f.ctx.sdk, current, observe } };
+}
+
+test('three-tick harpoon recasts at +2 and starts the next cycle at +3, then stops on a lost log', async () => {
+    const { clock, state } = sharkClock();
+    const ticks: number[] = [];
+    Object.assign(clock.sdk, { sendInteractNpc: () => {
+        ticks.push(state.tick);
+        if (ticks.length === 4) state.inventory = state.inventory.filter(i => i.id !== log);
+        return { success: true };
+    } });
+    expect(await harpoonSharksFast(clock, () => state.nearbyNpcs[0], () => false)).toBe(false);
+    expect(ticks).toEqual([1, 3, 4, 6]);
+});
+
+test('three-tick harpoon hands a persistent dry spot back to the ordinary cast loop', async () => {
+    const { clock, state } = sharkClock();
+    expect(await harpoonSharksFast(clock, () => state.nearbyNpcs[0], () => false)).toBe(false);
+    expect(state.tick).toBeGreaterThanOrEqual(191);
+    expect(state.tick).toBeLessThan(195);
+});
+
+test('never credit a raw shark disappearance without a cooked or burnt receipt', async () => {
+    const { clock, state } = sharkClock();
+    state.inventory = [item(raw), { ...item(raw), slot: 1 }];
+    Object.assign(clock.sdk, { sendUseItemOnLoc(slot: number) {
+        state.inventory = state.inventory.filter(i => i.slot !== slot);
+        return { success: true };
+    } });
+    await expect(cookSharksFast(clock, state.nearbyLocs[0]!)).rejects.toThrow('Unverified shark cooking batch');
+});
+
+test('Guild timing opt-out keeps the original range and skips optional gear', async () => {
+    const original = process.env.RS_SHARK_TIMING;
+    process.env.RS_SHARK_TIMING = '0';
+    try {
+        const f = fixture('guild', [item(knife), item(log), item(gauntlets), item(raw, 3)]);
+        await fishSharks(f.ctx, true, undefined, 'guild', 2);
+        expect(f.stored(cooked)).toBe(2);
+        expect(f.log.cooks).toBe(3);
+        expect(f.stored(gauntlets)).toBe(1);
+        expect(f.stored(knife)).toBe(1);
+        expect(f.stored(log)).toBe(1);
+    } finally {
+        if (original === undefined) delete process.env.RS_SHARK_TIMING;
+        else process.env.RS_SHARK_TIMING = original;
+    }
 });

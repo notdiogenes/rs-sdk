@@ -140,3 +140,15 @@ test('Death Plateau and Magic include supply trainer updates', () => {
         }
     }
 });
+
+test('shark timing updates reach the Guild and leave active Knight trips alone', () => {
+    for (const helper of ['shark-tackle', 'shark-timing', 'artisan-tools', 'woodcutting-tick-chop', 'woodcutting-training']) {
+        const paths = ['control/tasks/' + helper + '.ts'];
+        expect(activityAffected('fish-sharks-guild-cook', paths)).toBe(true);
+        expect(activityAffected('fish-sharks-guild', paths)).toBe(true);
+        expect(activityAffected('pickpocket-knights', paths)).toBe(false);
+        expect(activityAffected('fish-sharks-cook', paths)).toBe(false);
+    }
+    for (const task of ['sheep-shearer', 'prince-ali-rescue', 'train-fletching'] as const)
+        expect(activityAffected(task, ['control/tasks/artisan-tools.ts'])).toBe(true);
+});

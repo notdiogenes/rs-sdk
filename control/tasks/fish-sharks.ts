@@ -5,6 +5,8 @@ import { executionContext, throwIfExecutionAborted } from '../../sdk/execution-c
 import { ShopSupplyError } from './shop-supply';
 import { fishingTackleSources } from './fishing-tackle';
 import { ensureCoins } from './coin-supply';
+import { gauntlets, knife, log, prepareSharkTackle, wearCookingGauntlets } from './shark-tackle';
+import { cookSharksFast, harpoonSharksFast } from './shark-timing';
 import { cookingReceipt } from './food-cooking';
 import { observedSkill } from '../../sdk/state-lookups';
 import { auditEvent, auditFrame } from '../../sdk/audit-trace';
@@ -91,6 +93,10 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity(),
     const targetRecipe = Object.values(fishRecipes).find(recipe => (cook ? recipe.cooked : recipe.raw) === product);
     if (!targetRecipe) throw new Error('Unsupported fishing product ' + product);
     const targetRaw = targetRecipe.raw;
+    const guildSharks = area === 'guild' && targetRaw === rawFish.shark.id && !options.preservePack && !options.inline;
+    const timed = guildSharks && fishingEnv().RS_SHARK_TIMING !== '0';
+    let checkedTackle = false, fastFishing = false, missedLoads = 0;
+    const keepGloves = (id: number) => timed && cook && id === gauntlets;
     // Secondary catches share a method with their primary fish.
     const methodRaw = ({ 321: 317, 341: 353, 363: 353, 371: 359 } as Record<number, number>)[targetRaw] ?? targetRaw;
     if (options.product !== undefined && !stages.some(stage => stage.fish.id === methodRaw)) {
@@ -439,6 +445,10 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity(),
         const initialCooked = quantity(current(), cookedShark);
         let processed = 0;
         let misses = 0;
+        if (timed && first.recipe.id === rawFish.shark.id && initialSharks > 1) {
+            processed = await cookSharksFast({ sdk, current, observe }, range);
+            await checkpoint?.();
+        }
         let lastInput: number | undefined, lastCookingLevel: number | undefined;
         for (let next = nextFish(); next; next = nextFish()) {
             const { recipe, item } = next;
@@ -527,6 +537,19 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity(),
             }
         }
 
+        if (fastFishing && stage.fish.id === rawFish.shark.id) {
+            const done = await harpoonSharksFast({ sdk, current, observe }, availableSpot, batchComplete);
+            // A spot can vanish for one load. Retry on the next trip with
+            // intact tools, then stop on consecutive failures or lost tackle.
+            missedLoads = done ? 0 : missedLoads + 1;
+            if (!quantity(current(), log) || !quantity(current(), knife) || missedLoads >= 2) {
+                fastFishing = false;
+                retained.delete(knife);
+                retained.delete(log);
+            }
+            if (done) return;
+            reportTaskActivity('Returning to ordinary shark fishing');
+        }
         cast: while (!batchComplete(current())) {
             const spot = availableSpot(current());
             const option = spot?.optionsWithIndex.find(entry => stage.option.test(entry.text));
@@ -695,7 +718,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity(),
     await openBank(nearestBank, true);
     await bankBackpack(nearestBank, 'Banking starting items');
     if (await finishAtBank()) return;
-    const worn = options.preservePack ? [] : current().equipment;
+    const worn = options.preservePack ? [] : current().equipment.filter(i => !keepGloves(i.id));
     if (worn.length) {
         reportTaskActivity('Removing worn gear to bank before fishing');
         await requireAction('Close the bank', bot.closeBank());
@@ -703,7 +726,8 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity(),
         await openBank(nearestBank);
         await bankBackpack(nearestBank, 'Banking worn gear');
     }
-    if (!options.preservePack && (current().inventory.length || current().equipment.length)) throw new Error('Starting items were not fully banked.');
+    if (!options.preservePack && (current().inventory.length || current().equipment.some(i => !keepGloves(i.id)))) throw new Error('Starting items were not fully banked.');
+    if (timed && cook) await wearCookingGauntlets(ctx, () => openBank(nearestBank));
     await requireAction('Close the bank', bot.closeBank());
     auditEvent('milestone', 'fishing-starting-items-banked', { area });
     if (area === 'catherby') {
@@ -739,6 +763,15 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity(),
             }
         }
         if (spare() <= Number(!quantity(current(), stage.tool.id))) throw new Error('No free slot for fishing catch.');
+        if (timed && !checkedTackle && stage.fish.id === rawFish.shark.id) {
+            checkedTackle = true;
+            fastFishing = await prepareSharkTackle(ctx, goal ? 0 : remaining, () => openBank(site.bank, true));
+            if (fastFishing) {
+                retained.add(knife);
+                retained.add(log);
+            }
+            auditEvent('decision', 'shark-tackle-ready', { fastFishing, gauntlets: current().equipment.some(i => i.id === gauntlets) });
+        }
         publishOrder('tackle', stage);
         await prepareTool(stage.tool);
         // The bank closed and the next cast has not been sent.

@@ -588,6 +588,24 @@ bank and backpack total is at most 250. Leave High Alchemy off. Save a separate
 routine to keep the Heroes plan available. Load the new routine from a running
 plan to preserve a matching fishing step.
 
+The standalone Guild shark activities use three-tick harpooning by default.
+The bot takes one knife and one ordinary log from stock and carries them
+beside the harpoon, leaving 25 slots for fish. For refills over 54 fish it
+can make one supply trip to collect a missing knife and cut a missing log
+with an available axe. A level goal alone does not trigger that trip.
+Missing tools, an unavailable recipe or 190 ticks without a catch return
+the bot to ordinary casting. With both tools intact, it can try again on
+the next load. Two consecutive failed loads end the attempts for that run.
+
+The Guild cooking activity keeps or equips cooking gauntlets when available.
+It waits for the first raw shark to leave the pack before using the range
+every three ticks. The controller reconciles cooked and burnt counts and
+retries remaining raw fish individually. Check `shark-tackle-ready`,
+`shark-harpoon-cycle`, `shark-range-cycle` and `cooking-batch-completed`
+in the audit. Use the next bank reading to measure actual output. Set
+`RS_SHARK_TIMING=0` in the task environment to use the original routine.
+Catherby and protected inline supply work retain their existing methods.
+
 Men, Guards, Knights, Paladins, Heroes and the adaptive trainer act on fresh
 system results. Banking uses a limit of 500 successful steals. Food, backpack
 space and the cooked shark stop can trigger an earlier bank visit or handoff.

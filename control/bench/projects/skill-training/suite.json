@@ -40,6 +40,8 @@
     "control/tasks/smithing-iron.ts",
     "control/tasks/gather-ore.ts",
     "control/tasks/fish-sharks.ts",
+    "control/tasks/shark-timing.ts",
+    "control/tasks/shark-tackle.ts",
     "control/tasks/food.ts",
     "control/tasks/coin-supply.ts",
     "control/tasks/resolve-activity.ts",

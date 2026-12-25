@@ -64,9 +64,13 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (path === 'control/melee-equipment.ts' || path === 'control/melee-food.ts') return usesMeleeEquipment(script);
         if (path === 'control/combat-projectiles.ts') return ['train-hill-giants.ts', 'quests/temple-of-ikov.ts'].includes(script);
         if (path === 'control/ranged-training-ammo.ts') return script === 'train-hill-giants.ts';
+        const guildFishing = task === 'fish-sharks-guild' || task === 'fish-sharks-guild-cook';
+        if (path === 'control/tasks/shark-tackle.ts' || path === 'control/tasks/shark-timing.ts') return guildFishing;
+        if (path === 'control/tasks/artisan-tools.ts') return guildFishing || artisan.has(script) ||
+            script === 'train-skill.ts' || task === 'prince-ali-rescue' || task === 'sheep-shearer';
         if (path === 'control/woodcutting-routes.ts' || path === 'control/tasks/woodcutting-training.ts' ||
             path === 'control/tasks/woodcutting-tick-chop.ts' || path === 'control/fletching-selection.ts') {
-            return category === 'Woodcutting' || category === 'Fletching';
+            return guildFishing || category === 'Woodcutting' || category === 'Fletching';
         }
         if (faladorSteel.has(script) && [
             'control/dashboard-task-catalog.ts', 'control/mining-routes.ts', 'control/tasks/mine-resources.ts',

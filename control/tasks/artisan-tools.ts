@@ -22,3 +22,8 @@ export function artisanShearsSources(ctx: QuestContext, {
         },
     };
 }
+
+export async function pickUpArtisanKnife(ctx: QuestContext, lumbridge = false) {
+    const [x, z]: [number, number] = lumbridge ? [3224, 3202] : [2700, 3407];
+    await groundItem(ctx, /^knife$/i, x, z);
+}
