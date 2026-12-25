@@ -82,6 +82,7 @@ class LocalGame:
         self.engine_port, self.web_port, self.management_port, self.hiscores_port, self.gateway_port = local_ports(world)
         self.bot_env = directory / "bot.env"
         self.processes = []
+        self.resource_processes = []
         self.scripts = []
         self.lite = None
         self.engine_args = []
@@ -132,6 +133,10 @@ class LocalGame:
             process = subprocess.Popen(command, cwd=cwd, env=dict(os.environ, **env),
                                        stdout=stream, stderr=subprocess.STDOUT)
         self.processes.append(process)
+        # Only stable roles go into the trace. Adapter log names can contain account details.
+        role = {"engine.log": "engine", "gateway.log": "gateway", "seed.log": "seed",
+                "lite.log": "lite", "reload-lite.log": "lite", "logout.log": "logout"}.get(log, "script")
+        self.resource_processes.append((process, role))
         return process
 
     @contextmanager

@@ -60,6 +60,14 @@ class DoricMiningTest(unittest.TestCase):
         self.assertEqual(load(out / "coverage.json")["scenarios"]["I02"],
                          dict(policy="apply", planned=1, triggered=1, verified=1))
         receipt = load(out / "001-mine-440/receipt.json")
+        resources = receipt["resources"]
+        self.assertEqual(summary["resources"][resources["status"]], 1)
+        self.assertIn("runner/bench_resources.py", receipt["suiteChecksums"])
+        if resources["status"] == "ok":
+            lines = (out / "001-mine-440" / resources["trace"]).read_text().splitlines()
+            self.assertEqual(len(lines), resources["samples"])
+            self.assertEqual(summary["resources"]["peakFixtureRssBytes"], resources["workers"]["peakRssBytes"])
+            self.assertEqual(summary["resources"]["maxGapMs"], max(json.loads(line)["gapMs"] for line in lines))
         verify_all(self.manifest, receipt["observation"], receipt["campaignSeed"])
         if probe == "iron-loss":
             self.assertEqual(receipt["case"]["seed"], 190357881916493)

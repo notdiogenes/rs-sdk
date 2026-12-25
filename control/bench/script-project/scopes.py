@@ -10,7 +10,7 @@ import sys
 from suite import cohort_layout, load, load_suite, plan, require, validate_spec
 
 TOOLS = Path(__file__).resolve().parent
-RUNNER = ('main.py', 'suite.py', 'local_game.py', 'seed.ts', 'logout.ts')
+RUNNER = ('main.py', 'suite.py', 'local_game.py', 'seed.ts', 'logout.ts', 'bench_resources.py')
 ANALYZER = ('scopes.py', 'dependency-graph.mjs', 'observe-sdk.mjs')
 VERSION = 1
 
@@ -119,7 +119,9 @@ class Scopes:
         # The full graph guards source edits within a run, even for unlisted transitive modules.
         self.sources = checked_paths(self.candidate, self.graph['sources'])
         require(hashes(self.sources) == self.graph['sources'], 'Inputs changed during dependency analysis')
-        self.runners = checked_paths(tools, RUNNER)
+        # Impact analysis can read historical checkouts from before resource sampling.
+        self.runners = checked_paths(tools, [name for name in RUNNER if name != 'bench_resources.py'
+                                             or tools == TOOLS or (tools / name).is_file()])
         if (tools / 'scopes.py').exists():
             self.runners.update(checked_paths(tools, ANALYZER))
         self.adapters = checked_paths(self.suite.parent, ['adapter.py', *spec.get('adapterFiles', [])])

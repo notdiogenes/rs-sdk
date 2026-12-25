@@ -16,6 +16,7 @@ import time
 from threading import Event
 
 import scopes
+from bench_resources import ResourceMonitor, campaign_resources
 from local_game import LocalGame, TICK_MS, digest
 from scopes import checked_paths, hashes
 from suite import (ROOT, bootstrap, cohort_layout, diagnostic_status, issue_body, load, load_suite, plan, require,
@@ -71,8 +72,10 @@ def run_fixture(args, spec, case, case_num, adapter, metadata, bun, scoped=None)
     game = LocalGame(args.candidate, args.engine, bun, directory, args.world, account)
     receipt = {**metadata, "case": case, "account": account, "startedAt": timestamp(), "outcome": "fail"}
     started = time.monotonic()
+    monitor = ResourceMonitor(directory, game.resource_processes)
     if args.lockstep:
         game.simulate(case["seed"], args.faults, args.drop_at)
+    monitor.start()
     try:
         if scoped:
             receipt['caseDigest'] = scoped.case_digest(args.cohort, case)
@@ -93,6 +96,7 @@ def run_fixture(args, spec, case, case_num, adapter, metadata, bun, scoped=None)
         with game.started(config) as initial:
             receipt.update(gameVersion=game.version, saveSha256=digest(directory / "initial.sav"),
                            initial=snapshot(initial))
+            monitor.phase = "exercise"
             before = time.monotonic()
             result = adapter.exercise(game, case, initial)
             receipt["exerciseMs"] = round((time.monotonic() - before) * 1000)
@@ -118,6 +122,7 @@ def run_fixture(args, spec, case, case_num, adapter, metadata, bun, scoped=None)
             live = game.state()
             require(live and live.get("inGame"), "Client left before the live checkpoint was recorded")
             receipt["final"] = snapshot(live)
+            monitor.phase = "reload"
             reloaded = game.reload()
             receipt["reloaded"] = snapshot(reloaded)
             reload_evidence = adapter.verify_reload(game, case, live, reloaded)
@@ -130,6 +135,7 @@ def run_fixture(args, spec, case, case_num, adapter, metadata, bun, scoped=None)
     except Exception as error:
         receipt["error"] = str(error) or type(error).__name__
     finally:
+        receipt["resources"] = monitor.finish()
         receipt["scriptExits"] = [{"script": str(path), "log": log, "exit": process.poll()}
                                   for path, process, log in game.scripts]
         receipt["finishedAt"] = timestamp()
@@ -313,6 +319,7 @@ def campaign(args, spec):
         success = not interrupted and unchanged and len(receipts) == len(fixtures) and failures == 0
         replay = args.seed is not None
         summary = dict(metadata, verified=passes, expectedBlocks=blocks, failures=failures,
+                       resources=campaign_resources(receipts),
                        incomplete=len(fixtures)-len(receipts), unchanged=unchanged, interrupted=interrupted,
                        gate=("simulation" if args.lockstep else "replay" if replay else "pass") if success else "fail",
                        freshGatePasses=passes if success and not replay and not args.lockstep else 0)
