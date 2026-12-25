@@ -10,6 +10,8 @@
 4. On stable inputs run the complete affected cohort fresh, at **400 ms**. Verify both current parents before an adjacent pair. Start at the first entry and observe both handoffs in one invocation. Stop at the handoff into verified work unless a longer run was requested. Follow the [recovery](script-project.md#test-death-and-catastrophic-loss), [full-cycle and release checks](fleet-desk-bench-suite.md#execution-and-release-evidence).
 5. Refresh the issue with the next assignment, revision, reproduction command, unresolved cases and evidence. Group exploratory runs in the stage notes. Keep the original failing seed and the minimized reproducer. Count only current qualifying evidence in the status table.
 
+Keep compilation, type checking, cache builds and other heavy test suites separate from gameplay on the same machine. Finish them first or wait until the last world has closed. Use one world for timing comparisons. [Check resource use](#check-cpu-and-memory) before scaling up.
+
 ## Read the result
 
 Judge each run by its declared checks. Judge exploratory coverage across successful runs in the same test set. Seeds repeat starting conditions. Timing, rolls and recovery choices can vary.
@@ -66,6 +68,18 @@ python3 "$bench" run "$suite" load "$out/clean" --engine . --lockstep --case cle
 For a targeted 400 ms comparison, keep `--case` and supply the same explicit `--seed`. Omit `--lockstep` and the simulator's chaos options. Reproduce the fault through a declared fixture on both clocks and verify that it fired.
 
 For a full, reviewed cohort omit `--case`. Use `--jobs 2` through `--jobs 4` for isolated worlds when appropriate. For qualification omit `--lockstep`, `--case`, `--chaos`, `--drop-at` and both seed flags. Pass `--qualified LEFT RIGHT` with the two current summaries for a scoped pair. Check `summary.json` for `gate: pass`, stable inputs, matching coverage and fresh credit. A recorded real-time replay has `gate: replay`. A successful lockstep run has `gate: simulation` even without a supplied seed. Both earn zero fresh passes.
+
+## Check CPU and memory
+
+Start at `--jobs 1`. The [shared monitor](../../control/bench/script-project/bench_resources.py) runs automatically on both clocks. It samples Linux counters every second of wall time, including startup and save verification. See [Doric’s measured planner windows](../../control/bench/script-project/reports/doric-resources.json) for an example. Check the following files in the private output directory.
+
+- `summary.json` → `resources` counts fixtures with `ok`, `partial` or `unavailable` readings. It reports the highest sampled host load, lowest available host memory and largest single-fixture worker peaks across the campaign. Parallel cases share a host. Avoid adding their peaks together.
+- Each `receipt.json` → `resources` contains sampled peaks by role, the number of readings and the longest gap in milliseconds. These diagnostics survive failed cases and never change the verdict.
+- Each `resources.jsonl` records setup, exercise and reload. Match `atMs` to the planner audit’s `observedAt` in Unix milliseconds. CPU covers the preceding `gapMs`. Memory is an instantaneous reading. A large gap leaves activity inside it unresolved.
+
+Host `busyPct`, `ioWaitPct` and `stealPct` use whole-machine capacity. Worker `cpuPct` uses 100% per core. Worker RSS sums resident pages across the fixture’s direct child processes. Shared pages may count more than once. Short-lived processes can fall between samples. The first reading for a process has no CPU delta. Unavailable counters are omitted or null, including optional Linux CPU and memory pressure averages. Check container limits separately on constrained runners.
+
+For a timeout, preserve the failed run. Check the request window for high host CPU, falling available memory, pressure or a sampling gap. Compare it with the same fixture in isolation on the same revision before changing any deadline. A successful retry alone cannot identify the cause. Increase parallelism only after observing adequate headroom.
 
 ## Choose a disturbance
 

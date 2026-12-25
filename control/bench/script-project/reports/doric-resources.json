@@ -1,0 +1,268 @@
+{
+  "revision": "aea1edf06b6e7cffb6097154742495d536f26121",
+  "execution": "One world at a time, no concurrent builds or test suites",
+  "tests": {
+    "offlinePassed": 70,
+    "optInSkippedByDiscovery": 6
+  },
+  "runs": {
+    "lockstep": {
+      "campaignSeed": 102,
+      "startedAt": "2026-12-25T02:37:04.970518+00:00",
+      "finishedAt": "2026-12-25T02:37:36.907027+00:00",
+      "outcome": "pass",
+      "jobs": 1,
+      "elapsedMs": 31937,
+      "exerciseMs": 21434,
+      "checkpointSaveSha256": "49129843b288765f5796566b7e35adb062d589a37a67e61d19205fe4b47f39dc",
+      "fixtureSeed": 190357881916493,
+      "gate": "simulation",
+      "freshGatePasses": 0,
+      "recovery": {
+        "loss": {
+          "tick": 260,
+          "rock": 2093,
+          "x": 2971,
+          "z": 3237,
+          "target": true,
+          "depleted": true
+        },
+        "firstTick": 258,
+        "retryTick": 285,
+        "retryAfterTicks": 27,
+        "firstIronTick": 289,
+        "kitTick": 299
+      },
+      "reload": {
+        "quest": "complete",
+        "questPoints": 1,
+        "bag": {
+          "1275": 1,
+          "995": 180
+        },
+        "miningXp": 53749,
+        "gems": {},
+        "oresRemaining": 0
+      },
+      "resources": {
+        "status": "ok",
+        "intervalMs": 1000,
+        "samples": 33,
+        "host": {
+          "minAvailableBytes": 6098530304,
+          "peakBusyPct": 85.73,
+          "peakStealPct": 5.83,
+          "peakIoWaitPct": 3.28
+        },
+        "workers": {
+          "peakRssBytes": 1931194368,
+          "peakCpuPct": 273.77
+        },
+        "roles": {
+          "engine": {
+            "peakRssBytes": 773287936,
+            "peakCpuPct": 170.84
+          },
+          "gateway": {
+            "peakRssBytes": 84406272,
+            "peakCpuPct": 34.96
+          },
+          "lite": {
+            "peakRssBytes": 270110720,
+            "peakCpuPct": 267.77
+          },
+          "script": {
+            "peakRssBytes": 1132871680,
+            "peakCpuPct": 128.87
+          },
+          "logout": {
+            "peakRssBytes": 453427200
+          }
+        },
+        "trace": "resources.jsonl",
+        "maxGapMs": 1027
+      },
+      "hostBusyPeakPhase": "setup",
+      "firstPlanner": {
+        "startMs": 1798166234057,
+        "endMs": 1798166237556,
+        "elapsedMs": 3500,
+        "outcome": "replied",
+        "samples": [
+          {
+            "atMs": 1798166234983,
+            "gapMs": 1001,
+            "hostBusyPct": 22.09,
+            "hostAvailableBytes": 6346514432,
+            "script": {
+              "rssBytes": 837394432,
+              "processes": 1,
+              "cpuPct": 128.87
+            }
+          },
+          {
+            "atMs": 1798166235984,
+            "gapMs": 1001,
+            "hostBusyPct": 26.01,
+            "hostAvailableBytes": 6326112256,
+            "script": {
+              "rssBytes": 920571904,
+              "processes": 1,
+              "cpuPct": 121.9
+            }
+          },
+          {
+            "atMs": 1798166236985,
+            "gapMs": 1001,
+            "hostBusyPct": 14.43,
+            "hostAvailableBytes": 6162231296,
+            "script": {
+              "rssBytes": 1090596864,
+              "processes": 1,
+              "cpuPct": 106.91
+            }
+          }
+        ]
+      },
+      "optionalHostCounters": {
+        "cpuSomeAvg10": null,
+        "memoryFullAvg10": null
+      }
+    },
+    "realtime": {
+      "campaignSeed": 102,
+      "startedAt": "2026-12-25T02:37:44.358526+00:00",
+      "finishedAt": "2026-12-25T02:40:47.378807+00:00",
+      "outcome": "pass",
+      "jobs": 1,
+      "elapsedMs": 183020,
+      "exerciseMs": 172450,
+      "checkpointSaveSha256": "948455ca1ee0ea0464d1010c684621e8ef4073044fe5c294b6f2d2b8191cce2d",
+      "fixtureSeed": 190357881916493,
+      "gate": "replay",
+      "freshGatePasses": 0,
+      "recovery": {
+        "loss": {
+          "tick": 264,
+          "rock": 2093,
+          "x": 2971,
+          "z": 3237,
+          "target": true,
+          "depleted": true
+        },
+        "firstTick": 255,
+        "retryTick": 280,
+        "retryAfterTicks": 25,
+        "firstIronTick": 284,
+        "kitTick": 293
+      },
+      "reload": {
+        "quest": "complete",
+        "questPoints": 1,
+        "bag": {
+          "1275": 1,
+          "995": 180
+        },
+        "miningXp": 53749,
+        "gems": {},
+        "oresRemaining": 0
+      },
+      "resources": {
+        "status": "ok",
+        "intervalMs": 1000,
+        "samples": 183,
+        "host": {
+          "minAvailableBytes": 4147552256,
+          "peakBusyPct": 52.6,
+          "peakStealPct": 13.16,
+          "peakIoWaitPct": 4.81
+        },
+        "workers": {
+          "peakRssBytes": 1956569088,
+          "peakCpuPct": 309.62
+        },
+        "roles": {
+          "engine": {
+            "peakRssBytes": 645246976,
+            "peakCpuPct": 204.06
+          },
+          "gateway": {
+            "peakRssBytes": 86958080,
+            "peakCpuPct": 29.96
+          },
+          "lite": {
+            "peakRssBytes": 237760512,
+            "peakCpuPct": 272.78
+          },
+          "script": {
+            "peakRssBytes": 1127518208,
+            "peakCpuPct": 133.91
+          },
+          "logout": {
+            "peakRssBytes": 470614016,
+            "peakCpuPct": 112.92
+          }
+        },
+        "trace": "resources.jsonl",
+        "maxGapMs": 1084
+      },
+      "hostBusyPeakPhase": "exercise",
+      "firstPlanner": {
+        "startMs": 1798166273359,
+        "endMs": 1798166276862,
+        "elapsedMs": 3503,
+        "outcome": "replied",
+        "samples": [
+          {
+            "atMs": 1798166273388,
+            "gapMs": 1002,
+            "hostBusyPct": 8.21,
+            "hostAvailableBytes": 6863187968,
+            "script": {
+              "rssBytes": 479608832,
+              "processes": 1,
+              "cpuPct": 39.92
+            }
+          },
+          {
+            "atMs": 1798166274389,
+            "gapMs": 1001,
+            "hostBusyPct": 18.74,
+            "hostAvailableBytes": 6538559488,
+            "script": {
+              "rssBytes": 821727232,
+              "processes": 1,
+              "cpuPct": 133.91
+            }
+          },
+          {
+            "atMs": 1798166275391,
+            "gapMs": 1001,
+            "hostBusyPct": 17.44,
+            "hostAvailableBytes": 6473818112,
+            "script": {
+              "rssBytes": 895700992,
+              "processes": 1,
+              "cpuPct": 120.83
+            }
+          },
+          {
+            "atMs": 1798166276391,
+            "gapMs": 1001,
+            "hostBusyPct": 15.05,
+            "hostAvailableBytes": 6285090816,
+            "script": {
+              "rssBytes": 1080180736,
+              "processes": 1,
+              "cpuPct": 108.92
+            }
+          }
+        ]
+      },
+      "optionalHostCounters": {
+        "cpuSomeAvg10": null,
+        "memoryFullAvg10": null
+      }
+    }
+  }
+}

@@ -69,6 +69,10 @@ the [issue handoff](docs/agents/script-project.md#mandatory-agent-handoff), veri
 the revision and resume at the nearest legal checkpoint. Refresh the handoff
 and status table after each assignment and merge. Preserve earlier evidence.
 
+- Finish compilation, type checking and cache builds before starting local
+  gameplay. Keep them off the same machine during play, logout and reload.
+  Start timing runs with one world. [Check CPU and memory](docs/agents/lockstep.md#check-cpu-and-memory)
+  before increasing parallelism or diagnosing a timeout.
 - Cover every required item and dependency. Check shared resolvers first. Stop
   source research when the supported behaviors and recovery paths are covered.
   Use [representative I02 cases](docs/agents/script-project.md#specify-and-test-item-fallbacks).
