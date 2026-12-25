@@ -242,9 +242,19 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
     }
 
     let batchItem: number | undefined;
+    let bankCloseTick: number | undefined;
 
     async function startBowBatch(item: number, title: string, decision: string) {
+        // CloseModal is processed at the end of the tick. A same-tick knife
+        // action can open a recipe which that pending close immediately removes.
+        if (bankCloseTick !== undefined && sdk.getState()?.tick === bankCloseTick) {
+            fletchingPlayer();
+            await sdk.waitForTicks(1);
+        }
+        bankCloseTick = undefined;
+        if (sdk.isBankOpen()) throw new Error('Bank still open before Fletching.');
         if (inCombat()) await clearFletchingCombat();
+        await checkpoint();
         if (batchItem === item) return;
         batchItem = item;
         questPhase('fletching-batch', { item, explanation: { decision } }, title);
@@ -445,7 +455,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
 
         async function bankForFletching(choices: Choices, phase: string) {
             batchItem = undefined;
-            await withArtisanBank(ctx, phase, () => openFletchingBank(selection.mode === 'bank' ? grove : undefined), async () => {
+            bankCloseTick = await withArtisanBank(ctx, phase, () => openFletchingBank(selection.mode === 'bank' ? grove : undefined), async () => {
                 const keep = loadout(choices);
                 const deposit = () => depositArtisanSurplus(ctx, keep);
                 if (stock) {
@@ -587,7 +597,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             let harvesting = false;
             let needsKnife = false;
             let trainFirst = false;
-            await withArtisanBank(ctx, 'Fletching bow supplies', openBank, async () => {
+            bankCloseTick = await withArtisanBank(ctx, 'Fletching bow supplies', openBank, async () => {
                 const axe = canGather() && !axeEquipped(ctx) ? carriedAxe(ctx) : undefined;
                 const deposit = () => depositArtisanSurplus(ctx, id => {
                     if (id === unstrung || id === log || id === string.id) return Infinity;
@@ -676,6 +686,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             if (!readyToString() && readyToCut()) {
                 const limit = Math.min(count(string.id), bowLimit(target, stock));
                 progressed = await fletchLog(log, cut, { item: unstrung, limit });
+                if (progressed) await checkpoint();
             }
             if (readyToString() && level('Fletching') < target)
                 progressed = await stringBow(unstrung, item, bowLimit(target, stock));

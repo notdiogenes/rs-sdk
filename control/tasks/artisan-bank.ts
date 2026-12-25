@@ -75,9 +75,11 @@ export async function withdrawArtisanStock(ctx: QuestContext, id: number, limit:
     }
 }
 
+/** Return the close dispatch tick for callers that open a new dialog immediately afterwards. */
 export async function withArtisanBank(ctx: QuestContext, phase: string, open: () => Promise<void>,
     transfer: () => Promise<void>) {
     const { sdk, bot } = ctx;
+    let closeTick: number | undefined;
     try {
         if (!sdk.isBankOpen()) await open();
         if (!sdk.isBankOpen()) throw new Error('Bank interface did not open.');
@@ -86,6 +88,10 @@ export async function withArtisanBank(ctx: QuestContext, phase: string, open: ()
         throwIfExecutionAborted();
         throw new Error(`${phase}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
     } finally {
-        if (sdk.isBankOpen()) await bot.closeBank();
+        if (sdk.isBankOpen()) {
+            closeTick = sdk.getState()?.tick;
+            await bot.closeBank();
+        }
     }
+    return closeTick;
 }

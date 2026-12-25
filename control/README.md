@@ -1305,7 +1305,11 @@ The cache rollout requires one bot runtime restart on existing split hosts.
 The Fleet Desk **Updates** panel compares managed runs with the latest
 release and checks saved settings for unfinished steps. **Update all
 compatible runs** schedules each eligible task at its next safe checkpoint.
-Mining, fishing, pickpocketing, and combat training can report checkpoints.
+For one running activity, choose **Update when safe**. Bow Fletching checks
+for a requested update after restocking, after a confirmed cut batch, and
+after a confirmed group of strings. A replacement checks the bank and
+carried supplies again before continuing toward the same stock target.
+Mining, fishing, pickpocketing, and combat training also report checkpoints.
 The worker waits for the old task to exit before launching its replacement
 on the connected client. **Update now** checks fresh game state, health,
 combat, and open game windows before stopping a task on request.

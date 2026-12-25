@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 import { createArtisanTrainer, nextYewBowRequirement } from './artisan-training';
+import { createTaskUpdateCheckpoint, TaskUpdateAccepted } from '../update-checkpoint';
+import { taskUpdateChannel } from '../../dashboard-task-update';
 import type { QuestContext } from './shared';
 
 test('an unstrung yew shortbow and bow string skip all three training steps', () => {
@@ -644,6 +646,109 @@ function bowBatchFixture(bank: Record<number, number>, interruptAfter = Infinity
     };
     return { ...run, queued, strung };
 }
+
+// Fleet Desk can publish the closed bank on a new revision of the same tick.
+function bankTickFixture(closeTicks: number) {
+    const run = bowBatchFixture({ 946: 1, 1515: 26, 1777: 26 });
+    const { sdk, bot } = run.ctx;
+    const state = sdk.getState, close = bot.closeBank, wait = sdk.waitForTicks, use = sdk.sendUseItemOnItem;
+    let tick = 100;
+    const closes: number[] = [], knives: number[] = [];
+    sdk.getState = () => ({ ...state()!, tick });
+    bot.closeBank = async () => {
+        closes.push(tick);
+        tick += closeTicks;
+        return close();
+    };
+    sdk.waitForTicks = async (n = 1) => {
+        tick += n;
+        return wait(n);
+    };
+    sdk.sendUseItemOnItem = async (source, target) => {
+        if (run.inventory.find(i => i.slot === source)?.id === 946) {
+            expect(sdk.isBankOpen()).toBe(false);
+            knives.push(tick);
+        }
+        return use(source, target);
+    };
+    return { ...run, closes, knives };
+}
+
+test.each([0, 1, 2])('a bank close taking %i ticks never cancels the next bow dialog or adds a redundant wait', async ticks => {
+    const run = bankTickFixture(ticks);
+    await createArtisanTrainer(run.ctx).trainFletching(Infinity, strungYews, 26);
+    expect(run.knives.map((t, i) => t - run.closes[i]!)).toEqual(Array(2).fill(Math.max(1, ticks)));
+    expect(run.queued).toEqual([13, 13]);
+    expect(run.deposits.filter(id => id === 855)).toHaveLength(26);
+});
+
+test('unstrung bows also wait for the tick after a same-tick bank close', async () => {
+    const run = bankTickFixture(0);
+    await createArtisanTrainer(run.ctx).trainFletching(Infinity, yewLongbows, 13);
+    expect(run.knives).toEqual([run.closes[0]! + 1]);
+});
+
+test('a life change on the bank close tick stops the first knife action', async () => {
+    const run = bankTickFixture(0);
+    const wait = run.ctx.sdk.waitForTicks;
+    run.ctx.sdk.waitForTicks = async n => {
+        run.player.lifeId++;
+        return wait(n);
+    };
+    await expect(createArtisanTrainer(run.ctx).trainFletching(Infinity, strungYews, 13)).rejects.toThrow('fresh state');
+    expect(run.knives).toEqual([]);
+});
+
+test.each(['restock', 'cut', 'string'] as const)('a safe update during %s resumes the same bow target without repeating work', async stage => {
+    const run = bankTickFixture(0);
+    const { sdk, bot } = run.ctx;
+    const state = sdk.getState;
+    sdk.getState = () => {
+        const s = state()!;
+        Object.assign(s.player!, { hp: 99, maxHp: 99 });
+        s.player!.combat = { ...s.player!.combat, lastDamageTick: -1 };
+        return Object.assign(s, { inGame: true, modalOpen: sdk.isBankOpen(), interface: { isOpen: sdk.isBankOpen() },
+            dialog: sdk.getDialog(), shop: { isOpen: false } });
+    };
+    let receive: (message: unknown) => void = () => {};
+    const parent = taskUpdateChannel(message => receive(message));
+    let publish = () => {};
+    const child = createTaskUpdateCheckpoint({
+        getState: sdk.getState, getStateAge: sdk.getStateAge,
+        onStateUpdate(listener) {
+            publish = () => listener(sdk.getState()!);
+            return () => { publish = () => {}; };
+        },
+    }, {
+        subscribe(listener) { receive = listener; return () => { receive = () => {}; }; },
+        send(message) {
+            parent.receive(message);
+            if (message.type === 'fleet-update-ready') {
+                parent.commit(message.id);
+                void sdk.waitForTicks(1).then(() => publish());
+            }
+            return true;
+        },
+    });
+    const close = bot.closeBank, queue = sdk.sendCountDialog, use = sdk.sendUseItemOnItem;
+    if (stage === 'restock') bot.closeBank = async () => { parent.request('release'); return close(); };
+    if (stage === 'cut') sdk.sendCountDialog = async n => { parent.request('release'); return queue(n); };
+    if (stage === 'string') sdk.sendUseItemOnItem = async (from, to) => {
+        if (run.inventory.find(i => i.slot === from)?.id === 1777) parent.request('release');
+        return use(from, to);
+    };
+    const trainer = createArtisanTrainer(run.ctx, { checkpoint: child.atBoundary });
+    await expect(trainer.trainFletching(Infinity, strungYews, 13)).rejects.toBeInstanceOf(TaskUpdateAccepted);
+    expect(parent.state().checkpoint?.phase).toBe('accepted');
+    child.close();
+    expect(sdk.isBankOpen()).toBe(false);
+    expect(run.queued).toEqual(stage === 'restock' ? [] : [13]);
+    expect(run.strung).toHaveLength(stage === 'string' ? 5 : 0);
+    await createArtisanTrainer(run.ctx).trainFletching(Infinity, strungYews, 13);
+    expect(run.queued).toEqual([13]);
+    expect(run.strung).toHaveLength(13);
+    expect(run.deposits.filter(id => id === 855)).toHaveLength(13);
+});
 
 test('Make X restarts only the unfinished cuts after a level-up and stops at the bank deficit', async () => {
     const bank = { 946: 1, 1515: 40, 66: 23 };
