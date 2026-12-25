@@ -41,8 +41,10 @@ function signal(sdk) {
     renameSync(temp, path);
 }
 BotSDK.prototype.handleMessage = function (...args) {
-    if (!this.state) useSimulationClock(this, tickMs);
+    const previousTick = this.state?.tick;
+    if (previousTick === undefined) useSimulationClock(this, tickMs);
     const result = receive.apply(this, args);
+    if (this.state?.tick < previousTick) useSimulationClock(this, tickMs);
     if (this.state && !queued) {
         queued = true;
         setImmediate(() => signal(this));
