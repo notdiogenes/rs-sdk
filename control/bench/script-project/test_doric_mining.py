@@ -11,46 +11,10 @@ from tempfile import mkdtemp
 import unittest
 from unittest.mock import patch
 
-from doric import DORIC_SPEC
+from doric_fixture import mining_fixture, verify_all
 import doric_mining as mining
 from main import verify_outcome
-from suite import ROOT, bootstrap, load, plan, write
-
-
-def mining_fixture(directory):
-    fallbacks = [
-        dict(cohort="end-to-end", item=name, itemId=item, count=count, sourceCoverage="behavior",
-             resolver="control/tasks/supply-sources.ts#resolveItemSupply",
-             limits="Mining 41 with a rune pickaxe", handoff="Deliver all three materials to Doric",
-             sources=[dict(id="doric-mine", requires="Mining level and usable pickaxe", behavior="mine-rock",
-                           fault="No materials carried or banked", case=f"mine-{item}")])
-        for item, (name, count, _) in mining.ITEMS.items()
-    ]
-    files = [*DORIC_SPEC["checksumFiles"], mining.STOCK_READER, "control/tasks/supply-sources.ts",
-             "control/tasks/supply-requirements.ts", "sdk/requirements.ts", "sdk/mining-tools.ts"]
-    entry = dict(DORIC_SPEC["checkpoints"][0], entry="Untouched journal, rune pickaxe and empty bank")
-    spec = dict(DORIC_SPEC, slug="doric-mine", title="Doric mining regression", checksumFiles=files,
-                itemFallbacks=fallbacks, checkpoints=[entry])
-    project = bootstrap(spec, directory)
-    shutil.copyfile(mining.__file__, project / "adapter.py")
-    suite = project / "suite.json"
-    manifest = load(suite)
-    for case in manifest["cohorts"]["end-to-end"]["cases"]:
-        if "I02" in case["scenarios"]:
-            case.update(fixture={"noMaterials": True})
-            case["checks"].append("all-mined")
-    write(suite, manifest)
-    return suite
-
-
-def verify_all(manifest, observation):
-    # The normal runner already checks the selected case. Validate each projection
-    # against its own declared target without creating any extra gameplay passes.
-    proofs = observation["checks"]["all-mined"]
-    for item in mining.ITEMS:
-        case, = plan(manifest, "end-to-end", 101, only=f"mine-{item}")
-        checks = {**proofs[str(item)], "all-mined": proofs}
-        verify_outcome(dict(observation, checks=checks), case)
+from suite import ROOT, load, plan, write
 
 
 class DoricMiningTest(unittest.TestCase):
@@ -78,9 +42,11 @@ class DoricMiningTest(unittest.TestCase):
         self.assertEqual(load(out / "coverage.json")["scenarios"]["I02"],
                          dict(policy="apply", planned=1, triggered=1, verified=1))
         receipt = load(out / "001-mine-440/receipt.json")
-        verify_all(self.manifest, receipt["observation"])
+        verify_all(self.manifest, receipt["observation"], receipt["campaignSeed"])
         self.assertNotEqual(receipt["saveSha256"], receipt["checkpointSaveSha256"])
-        self.assertEqual(receipt["reloadChecks"]["saved-checkpoint"]["bag"], {"1275": 1, "995": 180})
+        bonus = receipt["observation"]["handoffs"][0]["evidence"]["gems"]
+        self.assertTrue(set(map(int, bonus)) <= set(mining.GEMS))
+        self.assertEqual(receipt["reloadChecks"]["saved-checkpoint"]["bag"], {"1275": 1, "995": 180, **bonus})
         self.assertEqual(receipt["reloaded"]["questJournal"]["7336"], "complete")
         self.assertEqual(receipt["reloaded"]["questPoints"], receipt["initial"]["questPoints"] + 1)
         self.assertEqual(mining.mining_xp(receipt["reloaded"]), mining.mining_xp(receipt["final"]))
@@ -103,7 +69,7 @@ class DoricMiningTest(unittest.TestCase):
                            handoffs=[dict(step="completion", tick=5, evidence={"quest": "complete"})])
         verify_outcome(observation, self.case)
         write(self.directory / "observation.json", observation)
-        verify_all(self.manifest, load(self.directory / "observation.json"))
+        verify_all(self.manifest, load(self.directory / "observation.json"), 101)
         with self.assertRaisesRegex(ValueError, "all-mined"):
             verify_outcome(dict(observation, checks=checks["all-mined"][440]), self.case)
         for index, change in [(1, dict(outcome="failed")), (2, dict(acquired=5)), (3, dict(remaining=1)),
@@ -129,3 +95,22 @@ class DoricMiningTest(unittest.TestCase):
             reader.return_value["bank"] = {440: 1}
             with self.assertRaises(ValueError):
                 mining.verify_reload(None, {}, state, state)
+
+    def test_only_observed_uncut_gems_may_persist(self):
+        base = dict(questJournal={"7336": "complete"}, questPoints=1,
+                    skills=[dict(name="Mining", experience=53749)],
+                    inventory=[dict(id=1275, count=1), dict(id=995, count=180)])
+        for gem in mining.GEMS:
+            state = dict(base, inventory=base["inventory"] + [dict(id=gem, count=1)] * 2)
+            self.assertTrue(mining.rewarded(state, {gem: 2}))
+            self.assertFalse(mining.rewarded(state, {}))
+            self.assertFalse(mining.rewarded(state, {gem: 1}))
+            with patch.object(mining.stock, "check_reload",
+                              return_value=dict(bag=Counter({995: 180, 1275: 1, gem: 2}), worn={}, bank={})):
+                self.assertEqual(mining.verify_reload(None, {}, state, state)["saved-checkpoint"]["gems"], {gem: 2})
+                other = dict(base, inventory=base["inventory"] + [dict(id=gem, count=1)])
+                for bad in (base, other, dict(base, inventory=base["inventory"] + [dict(id=gem + 2, count=2)])):
+                    with self.assertRaises(ValueError):
+                        mining.verify_reload(None, {}, state, bad)
+        for item in (440, 1618, 1625, 995, 1275):
+            self.assertFalse(mining.rewarded(dict(base, inventory=base["inventory"] + [dict(id=item, count=1)])))

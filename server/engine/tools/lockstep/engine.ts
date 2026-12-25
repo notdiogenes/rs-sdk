@@ -9,7 +9,7 @@ if (!raw || Environment.node.production || Environment.easyStartup || !/^sp[0-9a
     || process.env.LOGIN_SERVER !== 'false' || process.env.WEB_TRANSPORT_WORKER !== 'false') {
     throw new Error('Lockstep requires a disposable offline bench profile');
 }
-const { seed, account, events, faults, dropAt } = JSON.parse(raw);
+const { seed, account, events, faults, dropAt, traceMining } = JSON.parse(raw);
 if (!Number.isSafeInteger(seed) || !/^sp[0-9a-f]{9}$/.test(account)) throw new Error('Invalid bench seed or account');
 const worldSeed = mix(seed, Math.floor(seed / 2 ** 32));
 const World = (await import('#/engine/World.js')).default;
@@ -23,8 +23,9 @@ let stopped = false;
 function record(kind: string, data: object = {}) {
     appendFileSync(events, JSON.stringify({ kind, tick: World.currentTick, ...data }) + '\n');
 }
-const chaos = disturbances(World, worldSeed, account, faults, dropAt, record);
+const chaos = disturbances(World, worldSeed, account, faults, dropAt, record, traceMining);
 const originalRandom = Math.random;
+const resetDraws = traceMining ? (await import('./mining.js')).traceMining(account, record) : undefined;
 record('engine', { seed, faults });
 World.benchClock = {
     begin() {
@@ -34,6 +35,7 @@ World.benchClock = {
         const n = tick - (anchor ?? 0);
         Math.random = randomStream(mix(worldSeed, n));
         JavaRandom.setSeed(mix(worldSeed ^ 0x5bd1e995, n) & 0x7fffffff);
+        resetDraws?.();
         if (!stopped && existsSync(events + '.stop')) {
             stopped = true;
             record('checkpoint', { acks });

@@ -11,6 +11,7 @@ STOCK_READER = "control/bench/projects/falador-steel-cannonballs/support.py"
 stock = load_adapter(ROOT / STOCK_READER)
 LEVELS = dict(Attack=99, Strength=99, Defence=99, Hitpoints=99, Mining=41)
 PICK, COINS = 1275, 995
+GEMS = (1617, 1619, 1621, 1623)  # mining_gem_table, uncut only
 ITEMS = {
     434: ("Clay", 6, (2108, 2109)),
     436: ("Copper ore", 4, (2090, 2091)),
@@ -22,6 +23,15 @@ NEEDED = {item: count for item, (_, count, _) in ITEMS.items()}
 def seed_config(case):
     return dict(skills=LEVELS, position=dict(x=2953, z=3451, level=0),
                 inventory=[dict(id=PICK, count=1)], bank=[])
+
+
+def prepare_game(game, case):
+    if game.simulation is not None:
+        game.simulation["traceMining"] = True
+
+
+def gems(bag):
+    return {item: bag[item] for item in GEMS if bag.get(item, 0) > 0}
 
 
 def mining_xp(state):
@@ -37,11 +47,12 @@ def observe_kit(game, task):
             if state and state.get("inGame") and state.get("skills"):
                 bag = stock.counts(state["inventory"])
                 held = {item: bag[item] for item in ITEMS}
-                if held != previous:
-                    sample = dict(tick=state["tick"], held=held, miningXp=mining_xp(state),
+                bonus = gems(bag)
+                if (held, bonus) != previous:
+                    sample = dict(tick=state["tick"], held=held, gems=bonus, miningXp=mining_xp(state),
                                   journal=state.get("questJournal", {}).get("7336"))
                     print(json.dumps(sample), file=stream, flush=True)
-                    previous = held
+                    previous = held, bonus
                     if held == NEEDED and sample["journal"] == "in-progress":
                         return sample
             time.sleep(0.035)
@@ -77,9 +88,11 @@ def mining_checks(case, rows, full):
     return {**proofs[case["supplyTarget"]["id"]], "all-mined": proofs}
 
 
-def rewarded(state):
+def rewarded(state, bonus=None):
+    bag = stock.counts(state["inventory"])
+    expected = gems(bag) if bonus is None else bonus
     return (state.get("questJournal", {}).get("7336") == "complete" and state.get("questPoints") == 1
-            and stock.counts(state["inventory"]) == {PICK: 1, COINS: 180})
+            and bag == {PICK: 1, COINS: 180, **expected})
 
 
 def exercise(game, case, initial):
@@ -92,9 +105,9 @@ def exercise(game, case, initial):
     full = observe_kit(game, task)
     require(task.wait() == 0, "Doric controller failed, see task.log")
     # The journal can change a few frames before the Mining reward arrives.
-    end = game.wait_for_state(lambda s: rewarded(s) and mining_xp(s) > full["miningXp"])
+    end = game.wait_for_state(lambda s: rewarded(s, full["gems"]) and mining_xp(s) > full["miningXp"])
     require(full["tick"] < end["tick"] and full["miningXp"] > mining_xp(initial), "No Mining gain before delivery")
-    evidence = dict(quest="complete", questPointsGained=1, coins=180, oresConsumed=full["held"],
+    evidence = dict(quest="complete", questPointsGained=1, coins=180, oresConsumed=full["held"], gems=full["gems"],
                     gatheringXp=full["miningXp"] - mining_xp(initial), rewardXp=mining_xp(end) - full["miningXp"])
     return dict(outcome="pass", checks=mining_checks(case, stock.events(game), full),
                 faults={"I02": dict(entryTick=initial["tick"], missing=NEEDED, bankEmpty=True)},
@@ -102,9 +115,9 @@ def exercise(game, case, initial):
 
 
 def verify_reload(game, case, live, reloaded):
-    require(rewarded(live) and rewarded(reloaded) and mining_xp(live) == mining_xp(reloaded),
+    require(rewarded(live) and rewarded(reloaded, gems(stock.counts(live["inventory"]))) and mining_xp(live) == mining_xp(reloaded),
             "Journal, points, coins, pickaxe or Mining XP changed across reload")
     saved = stock.check_reload(game, case, live, reloaded)
     require(not saved["bank"] and not saved["worn"], "Unexpected equipment or bank contents after delivery")
     return {"saved-checkpoint": dict(quest="complete", questPoints=reloaded["questPoints"], bag=saved["bag"],
-                                     miningXp=mining_xp(reloaded), oresRemaining=0)}
+                                     miningXp=mining_xp(reloaded), gems=gems(saved["bag"]), oresRemaining=0)}

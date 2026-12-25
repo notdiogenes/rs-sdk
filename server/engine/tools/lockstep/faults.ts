@@ -7,7 +7,7 @@ import { simDoorsInit, simDoorsTick } from './doors.js';
 import { competitors } from './resources.js';
 
 export function disturbances(world: typeof World, seed: number, account: string, faults: string[],
-    dropAt: number | null, record: (kind: string, data?: object) => void) {
+    dropAt: number | null, record: (kind: string, data?: object) => void, traceMining = false) {
     const jitter = randomStream(seed ^ 0x1a7e);
     const drop = randomStream(seed ^ 0x51e6);
     const held = new WeakMap<NetworkPlayer, number>();
@@ -21,7 +21,7 @@ export function disturbances(world: typeof World, seed: number, account: string,
             const now = world.currentTick;
             if (now === 0) {
                 if (faults.includes('doors')) record('doors', { changed: simDoorsInit(world, seed) });
-                if (faults.includes('compete')) compete = competitors(world, seed);
+                if (faults.includes('compete')) compete = competitors(world, seed, traceMining ? record : undefined);
             }
             if (faults.includes('doors')) {
                 const changed = simDoorsTick(world);

@@ -10,8 +10,10 @@ import { randomStream } from './clock.js';
 
 type Res = { kind: 'rock' | 'tree'; next: number; respawn: number };
 
-export function competitors(world: typeof World, seed: number) {
+export function competitors(world: typeof World, seed: number, record?: (kind: string, data: object) => void) {
     const competeRng = randomStream(seed ^ 0x51ab);
+    let index = 0;
+    const draw = () => { index++; return competeRng(); };
     const RES = new Map<number, Res>();
     {
         const tid = DbTableType.getId('mining_table');
@@ -51,9 +53,11 @@ export function competitors(world: typeof World, seed: number) {
     }
     return (account: string) => {
         const counts = { rocks: 0, trees: 0 };
+        let target;
         const zones = new Set<Zone>();
         for (const p of world.playerLoop.all()) {
             if (p.username !== account) continue;
+            target = p.target;
             for (let zx = (p.x - 40) >> 3; zx <= (p.x + 40) >> 3; zx++)
                 for (let zz = (p.z - 40) >> 3; zz <= (p.z + 40) >> 3; zz++)
                     zones.add(world.gameMap.getZone(zx << 3, zz << 3, p.level));
@@ -63,9 +67,14 @@ export function competitors(world: typeof World, seed: number) {
                 const r = RES.get(loc.type);
                 if (!r) continue;   // depleted rocks/stumps are other loc types: never matched
                 if (!loc.isActive || loc.isChanged()) continue;   // already depleted / felled by someone
-                if (competeRng() >= 0.05) continue;
+                const depleted = draw() < 0.05;
+                if (record && r.kind === 'rock') {
+                    record('competition-roll', { index: index - 1, rock: loc.type, x: loc.x, z: loc.z,
+                        target: target === loc, depleted });
+                }
+                if (!depleted) continue;
                 // the scripts' duration: ~scale_by_playercount(base); a normal tree's base is 120 + random(80)
-                const base = r.respawn > 0 ? r.respawn : 120 + Math.floor(competeRng() * 80);
+                const base = r.respawn > 0 ? r.respawn : 120 + Math.floor(draw() * 80);
                 const dur = world.scaleByPlayerCount(base);
                 world.changeLoc(loc, r.next, loc.shape, loc.angle, dur);   // = loc_change(next, dur)
                 if (r.kind === 'rock') { counts.rocks++; } else { counts.trees++; }
