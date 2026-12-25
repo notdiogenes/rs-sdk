@@ -2,7 +2,7 @@
 
 A completed result belongs to a checkpoint and the inputs it exercised or could reach. Keep a pass across commits when its recorded inputs and runtime still match. Apply this rule to new and resumed quests, setup, supply, repeatable work, finish stages and overlapping pairs. See [script projects](script-project.md), [quest gates](quest-development.md#count-local-stage-and-pair-results) and [Fleet Desk coverage](fleet-desk-bench-suite.md#execution-and-release-evidence).
 
-A [lockstep run](lockstep.md) can isolate an affected case. Only fresh real-time evidence can qualify a row or serve as a pair prerequisite. A changed runner or server tree affects the existing scope identity. Compare recorded inputs before retaining or replacing earlier evidence. Preserve historical counts separately.
+Use [lockstep by default](lockstep.md#choose-the-clock) for quest development, including exploratory pairs. Only fresh real-time evidence can qualify a row or serve as a pair prerequisite. A changed runner or server tree affects the existing scope identity. Compare recorded inputs before retaining or replacing earlier evidence. Preserve historical counts separately.
 
 ## Declare a checkpoint
 
@@ -52,14 +52,14 @@ python3 "$bench/impact.py" "$suite" --base "$BASE" --scripts
 python3 "$bench/impact.py" "$suite" --cohort prepare --verify ../prepare-run
 python3 "$bench/impact.py" "$suite" --cohort work --verify ../work-run
 python3 "$bench/main.py" run "$suite" prepare--work ../pair-run \
-  --qualified ../prepare-run ../work-run --engine .
+  --realtime --qualified ../prepare-run ../work-run --engine .
 python3 "$bench/impact.py" "$suite" --cohort prepare--work \
   --verify ../prepare-run ../work-run ../pair-run
 ```
 
 The report lists changed functions, fixture IDs, source declarations, test files and parent stages. `--scripts` adds whole-script comparisons for task entry points, including projects without stage declarations. Use `--head` to compare two local commits. Give `--engine` to the verifier when running a separately pinned engine. Verify a pair with both stage results and the pair result. For release, omit `--cohort` and supply one current result per declared stage and pair. Check remaining full-file gates, all I02 sources, failure replays, recovery, rerun and end-to-end evidence separately.
 
-A fresh stage qualifies when the clean control and every applicable case and planned variant meet their declared outcomes. A pair covers both stages' applicable cases and its own transition fixtures. Both current individual summaries are required before launch. The parent digests can differ from each other. For a repeatable work cycle such as `work--work`, supply the same verified individual summary in both argument positions. Use the [declared test boundary](script-project.md#choose-the-test-boundary) to seed verified prerequisites and exercise the transition that needs evidence. Preserve the scope of each receipt when reusing it. A targeted replay binds its exact seed, generated case, supply requirements and applicable helpers. It never earns fresh credit.
+A fresh 400 ms stage campaign with `--realtime` qualifies when the clean control and every applicable case and planned variant meet their declared outcomes. A pair covers both stages' applicable cases and its own transition fixtures. Pass both current individual summaries with `--qualified` for scoped real-time pairs and all scoped activity pairs. A lockstep quest pair may exercise both handoffs before individual qualification. If supplied, parent summaries must still qualify. Simulation evidence cannot qualify either parent or the pair. The parent digests can differ from each other. For a repeatable work cycle such as `work--work`, supply the same verified individual summary in both argument positions. Use the [declared test boundary](script-project.md#choose-the-test-boundary) to seed verified prerequisites and exercise the transition that needs evidence. Preserve the scope of each receipt when reusing it. A targeted replay binds its exact seed, generated case, supply requirements and applicable helpers. It never earns fresh credit.
 
 ## Repository impact report
 

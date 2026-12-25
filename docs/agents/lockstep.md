@@ -2,12 +2,24 @@
 
 **Start at the nearest legal checkpoint.** Use this page to choose the next run. The [script project contract](script-project.md) defines manifests and handoffs. The [bench scenarios](fleet-desk-bench-suite.md#mandatory-scenarios) define what the controller must prove. The [quest release checklist](quest-development.md#close-out-verification) still governs VPS sign-off.
 
+## Choose the clock
+
+**Develop every new or resumed quest in local lockstep by default.** This includes preparation, journal stages, puzzles, supply routes, combat, recovery, adjacent handoffs and full-route debugging. Use the same controller, fixtures, effects and reload assertions through final qualification.
+
+| Purpose | [Shared runner](../../control/bench/script-project/main.py) flags for a quest | Evidence on success |
+| --- | --- | --- |
+| Develop or replay a case | No clock flag, or explicit `--lockstep`. Add `--case` or `--seed` as needed. | `gate: simulation`, zero fresh credit |
+| Investigate timing or a simulator discrepancy | `--realtime --seed N` with the same selection | `gate: replay`, zero fresh credit |
+| Qualify a stable checkpoint or pair | `--realtime` on the full reviewed cohort, with no case, seed or chaos flags | `gate: pass` at 400 ms with current inputs |
+
+The manifest's `kind` sets the default. Activities retain their real-time default. Pass `--lockstep` to develop an activity in simulation. Log the mode and reason when testing a quest in real time during development, including native client parity, shared-world coordination or behavior the simulator cannot exercise. Keep the [VPS sign-off](quest-development.md#close-out-verification) separate.
+
 ## Development order
 
 1. Read the [issue handoff](script-project.md#mandatory-agent-handoff). Confirm the revision, scope and last observed effect. [Compare existing evidence](scoped-validation.md#decide-what-to-rerun) before scheduling gameplay. Reuse matching results.
-2. Seed a disposable account at the closest legal entry. Verify the journal or task state, tile, inventory and [base levels](script-project.md#account-baseline) after login. Wire one clean case through the ordinary controller to its next observable effect and reload. Run it locally in lockstep. Use real time directly for wall-clock behavior, unsupported clients or a suspect simulator result.
+2. Seed a disposable account at the closest legal entry. Verify the journal or task state, tile, inventory and [base levels](script-project.md#account-baseline) after login. Wire one clean case through the ordinary controller to its next observable effect and reload. Run it locally in lockstep. Use the [clock rules](#choose-the-clock) for timing or client-specific diagnostics.
 3. Identify the branches that matter and the smallest fixtures that can expose them. Record applicability once. Start with a baseline. [Check correctness and coverage separately](#read-the-result). Replay a defect from the original conditions. Use extra seeds or targeted chaos for a named uncertainty. Stop when the required paths have evidence.
-4. On stable inputs run the complete affected cohort fresh, at **400 ms**. Verify both current parents before an adjacent pair. Start at the first entry and observe both handoffs in one invocation. Stop at the handoff into verified work unless a longer run was requested. Follow the [recovery](script-project.md#test-death-and-catastrophic-loss), [full-cycle and release checks](fleet-desk-bench-suite.md#execution-and-release-evidence).
+4. For final qualification run the complete affected cohort fresh with `--realtime` at **400 ms**. Verify both current parents before qualifying an adjacent pair. Start at the first entry and observe both handoffs in one invocation. Stop at the handoff into verified work unless a longer run was requested. Follow the [recovery](script-project.md#test-death-and-catastrophic-loss), [full-cycle and release checks](fleet-desk-bench-suite.md#execution-and-release-evidence).
 5. Refresh the issue with the next assignment, revision, reproduction command, unresolved cases and evidence. Group exploratory runs in the stage notes. Keep the original failing seed and the minimized reproducer. Count only current qualifying evidence in the status table.
 
 Keep compilation, type checking, cache builds and other heavy test suites separate from gameplay on the same machine. Finish them first or wait until the last world has closed. Use one world for timing comparisons. [Check resource use](#check-cpu-and-memory) before scaling up.
@@ -55,6 +67,30 @@ Keep [audit and lifetime rules](script-project.md#script-lifetime-and-audit-evid
 
 Use the [local setup](quest-development.md#bring-up-a-playable-local-account) with Bun pinned by [CI](../../.github/workflows/ci.yml), Python 3.9+ and a packed engine that contains [the simulator](../../server/engine/tools/lockstep). Use a clean engine revision for dependency-scoped cases. Run from the repository root. Give every run a new private output directory outside the checkout.
 
+For a runnable quest example, this [Doric smoke test](../../control/bench/script-project/test_live.py) creates a temporary quest manifest and runs without a clock flag. It verifies completion, reload and zero fresh credit.
+
+```sh
+out=$(mktemp -d)
+SCRIPT_BENCH_ENGINE="$PWD" SCRIPT_BENCH_SMOKE_OUTPUT="$out" PYTHONPATH=control/bench/script-project \
+  python3 -m unittest -v test_live.LiveScriptSuiteTest.test_default_doric_reload_uses_lockstep_without_credit
+```
+
+For your own wired quest, run the selected checkpoint from the issue handoff. Set `suite` to its manifest path and `stage` to the checkpoint ID.
+
+```sh
+bench=control/bench/script-project/main.py
+out=$(mktemp -d)
+python3 "$bench" run "$suite" "$stage" "$out/clean" --engine . --case clean
+```
+
+Once that quest checkpoint is ready, run its entire reviewed cohort for final qualification. Use a new output directory and omit case, seed and chaos options.
+
+```sh
+python3 "$bench" run "$suite" "$stage" "$out/fresh" --engine . --realtime
+```
+
+For an **activity** such as cannonball production, request lockstep explicitly.
+
 ```sh
 bench=control/bench/script-project/main.py
 suite=control/bench/projects/falador-steel-cannonballs/suite.json
@@ -65,9 +101,9 @@ python3 "$bench" run "$suite" load "$out/clean" --engine . --lockstep --case cle
 
 `--case` runs the named wired case and its generated variants. The rest of that cohort may still be under construction. Its own declared triggers, live checks, required handoffs and reload checks remain mandatory. To replay, keep the manifest, code, mode, case selection, campaign `--seed` and fault options fixed. Add `--fixture-seed` from the receipt to select one variant of **that** plan. Switching from an entire cohort to `--case` can change the generated seeds.
 
-For a targeted 400 ms comparison, keep `--case` and supply the same explicit `--seed`. Omit `--lockstep` and the simulator's chaos options. Reproduce the fault through a declared fixture on both clocks and verify that it fired.
+For a targeted comparison switch to `--realtime`, keep the original `--case` selection and supply the same explicit `--seed`. Remove the simulator’s chaos options. Reproduce the fault through a declared fixture on both clocks and verify that it fired.
 
-For a full, reviewed cohort omit `--case`. Use `--jobs 2` through `--jobs 4` for isolated worlds when appropriate. For qualification omit `--lockstep`, `--case`, `--chaos`, `--drop-at` and both seed flags. Pass `--qualified LEFT RIGHT` with the two current summaries for a scoped pair. Check `summary.json` for `gate: pass`, stable inputs, matching coverage and fresh credit. A recorded real-time replay has `gate: replay`. A successful lockstep run has `gate: simulation` even without a supplied seed. Both earn zero fresh passes.
+For a scoped real-time pair, pass `--qualified LEFT RIGHT` with both current summaries. A lockstep quest pair may run before either parent qualifies. Supplied parent evidence is always checked. Check `summary.json` for `gate: pass`, stable inputs, matching coverage and fresh credit. A recorded real-time replay has `gate: replay`. A successful lockstep run has `gate: simulation` even without a supplied seed. Both earn zero fresh passes. See the [clock selection and reload results](../../control/bench/script-project/reports/quest-default.json).
 
 ## Check CPU and memory
 

@@ -32,20 +32,28 @@ For hosted headless play on `rs-sdk.maxbittker.com`, start with the
 [agent quickstart](docs/agent-quickstart.md). It covers first login, Tutorial
 Island, waiting for a private message from A Pirate, and verified logout.
 
-Start with the [script development loop](docs/agents/lockstep.md). Read or create
-the [issue handoff](docs/agents/script-project.md#mandatory-agent-handoff), verify
+**Use [lockstep by default](docs/agents/lockstep.md#choose-the-clock) for every new or resumed quest.**
+Use real time during development for timing, unsupported clients or coordination
+checks and record why. Follow the [script development loop](docs/agents/lockstep.md).
+Read or create the [issue handoff](docs/agents/script-project.md#mandatory-agent-handoff), verify
 the revision and resume at the nearest legal checkpoint. Refresh the handoff
 and status table after each assignment and merge. Preserve earlier evidence.
 
+- Finish compilation, type checking and cache builds before starting local
+  gameplay. Keep them off the same machine during play, logout and reload.
+  Start timing runs with one world. [Check CPU and memory](docs/agents/lockstep.md#check-cpu-and-memory)
+  before increasing parallelism or diagnosing a timeout.
 - Cover every required item and dependency. Check shared resolvers first. Stop
   source research when the supported behaviors and recovery paths are covered.
   Use [representative I02 cases](docs/agents/script-project.md#specify-and-test-item-fallbacks).
 - Use the [stage scenarios](docs/agents/fleet-desk-bench-suite.md#mandatory-scenarios)
   to decide what to prove. Use local lockstep for iteration and targeted chaos
-  for discovery. Keep simulation and replay receipts out of qualification counts.
+  for discovery. [Report correctness and coverage separately](docs/agents/lockstep.md#read-the-result).
+  Use focused probes for required gaps. Keep simulation and replay receipts out of qualification counts.
 - [Reuse matching results](docs/agents/scoped-validation.md#decide-what-to-rerun).
-  Qualify changed stages and their affected pairs with fresh 400 ms campaigns.
-  Verify both parents before a pair. Honor the requested test scope.
+  For final qualification run the full affected cohorts with `--realtime` at
+  400 ms, without seed or case filters. Verify both current parents before
+  qualifying a pair. Honor the requested test scope.
 
 For quests, follow [Quest Development](docs/agents/quest-development.md).
 

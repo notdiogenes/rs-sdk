@@ -113,9 +113,9 @@ You don't need to run your own gateway or web client bundler in order to run aut
 
 ## Running the server locally
 
-Running the server locally has many advantages, primary being the ability to set a high tickrate. 
+For quest development use the [shared lockstep bench](docs/agents/lockstep.md#choose-the-clock). It starts disposable local services and selects lockstep automatically for quest manifests. Use `--realtime` for final 400 ms qualification.
 
-You can set tickrate in `server/engine/.env` via the `NODE_TICKRATE` variable (default is 400ms, try 200ms or 30ms for faster gameplay, especially useful for headless testing). You can also change it at runtime with the in-game `::speed <ms>` command (minimum 20ms, doesn't persist across restarts).
+For other manual server experiments, set `NODE_TICKRATE` in `server/engine/.env` (default 400 ms) or use the in-game `::speed <ms>` command (minimum 20 ms, resets on restart). Changing the tick interval does not enable lockstep.
 
 The chat profanity filter can be disabled with `NODE_PROFANITY_FILTER=false` (default on). The server censors chat before broadcasting and injects the setting into the browser client; headless lite runners have no config channel from the server, so also set `PROFANITY_FILTER=false` in the bot's `bot.env` (or process env) to stop their local re-censoring.
 
@@ -138,7 +138,7 @@ The gateway listens on `ws://localhost:7780` by default (configurable via `AGENT
 
 ## Development checks
 
-For quests and activities, follow the [local development loop](docs/agents/lockstep.md) to run one seeded case, compare Doric’s Quest across clocks and qualify the affected stages.
+For quests and activities, follow the [local development loop](docs/agents/lockstep.md) to develop a case in lockstep and qualify the affected stages in real time. The Doric comparison is an optional timing diagnostic.
 
 Install the root and webclient dependencies, then run the same checks as CI:
 

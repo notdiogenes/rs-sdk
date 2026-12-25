@@ -1,0 +1,91 @@
+{
+  "revision": "dd88845ae8d4a94cfe6675ec849bc4127794807d",
+  "scope": "Local clock selection and qualification accounting. Smoke fixtures only. No quest release decision.",
+  "execution": "One world at a time. A null clockFlag means the manifest default was used.",
+  "tests": {
+    "offlinePassed": 72,
+    "optInSkippedByDiscovery": 6,
+    "gameplayFixturesPassed": 8,
+    "reloadChecksPassed": 8
+  },
+  "runs": [
+    {
+      "test": "doric-smoke",
+      "kind": "quest",
+      "clockFlag": null,
+      "mode": "lockstep",
+      "cohort": "end-to-end",
+      "onlyCase": null,
+      "campaignSeed": 183745924669480,
+      "gate": "simulation",
+      "verified": 1,
+      "freshGatePasses": 0,
+      "reloadChecksPassed": 1
+    },
+    {
+      "test": "doric-smoke",
+      "kind": "quest",
+      "clockFlag": "--realtime",
+      "mode": "realtime",
+      "cohort": "end-to-end",
+      "onlyCase": null,
+      "campaignSeed": 246322306197980,
+      "gate": "pass",
+      "verified": 1,
+      "freshGatePasses": 1,
+      "reloadChecksPassed": 1
+    },
+    {
+      "test": "doric-mine",
+      "kind": "quest",
+      "clockFlag": null,
+      "mode": "lockstep",
+      "cohort": "end-to-end",
+      "onlyCase": "mine-440",
+      "campaignSeed": 102,
+      "gate": "simulation",
+      "verified": 1,
+      "freshGatePasses": 0,
+      "reloadChecksPassed": 1
+    },
+    {
+      "test": "doric-comparison",
+      "kind": "quest",
+      "clockFlag": "--lockstep",
+      "mode": "lockstep",
+      "cohort": "end-to-end",
+      "onlyCase": null,
+      "campaignSeed": 101,
+      "gate": "simulation",
+      "verified": 1,
+      "freshGatePasses": 0,
+      "reloadChecksPassed": 1
+    },
+    {
+      "test": "doric-comparison",
+      "kind": "quest",
+      "clockFlag": "--realtime",
+      "mode": "realtime",
+      "cohort": "end-to-end",
+      "onlyCase": null,
+      "campaignSeed": 101,
+      "gate": "replay",
+      "verified": 1,
+      "freshGatePasses": 0,
+      "reloadChecksPassed": 1
+    },
+    {
+      "test": "tutorial-smoke",
+      "kind": "activity",
+      "clockFlag": null,
+      "mode": "realtime",
+      "cohort": "leave-island",
+      "onlyCase": null,
+      "campaignSeed": 9426413405560,
+      "gate": "pass",
+      "verified": 3,
+      "freshGatePasses": 3,
+      "reloadChecksPassed": 3
+    }
+  ]
+}

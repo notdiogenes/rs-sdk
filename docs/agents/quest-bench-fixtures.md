@@ -1,6 +1,10 @@
 # Quest Bench Fixtures
 
+Use the [shared lockstep bench](lockstep.md#run-one-case) for quest development. Reuse the fixture conditions below at the closest legal checkpoint. Historical commands reproduce their original environments. Fresh [400 ms qualification](lockstep.md#choose-the-clock) remains separate.
+
 ## Launch a local cohort
+
+Use this manual launcher for shared-world coordination or timing checks that require multiple attached clients. Record these as diagnostics.
 
 Prepare the accounts and attach their local Lite clients. From the repository root, pass the quest script basename without `.ts`, followed by one `account:offset-seconds` argument per account. Choose offsets for the contention being tested.
 

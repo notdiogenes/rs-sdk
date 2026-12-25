@@ -2,7 +2,7 @@
 
 Use this workflow for every new or resumed script project, including quests, preparation, skill loops, combat, setup and standalone activities.
 
-Start with the [development loop](lockstep.md) for test order, when to stop researching sources and how to interpret simulator results. This page defines the project and evidence format.
+Develop new and resumed quests in [lockstep by default](lockstep.md#choose-the-clock). Use the [development loop](lockstep.md) for test order, when to stop researching sources and how to interpret simulator results. This page defines the project and evidence format.
 
 ## Account baseline
 
@@ -49,7 +49,7 @@ The validator checks the layout, color-coded status labels and obvious machine-s
 3. [Specify item requirements and supported fallbacks](#specify-and-test-item-fallbacks) in `itemFallbacks` before running the initializer. It writes the issue, handoff README, manifest, and adapter under `control/bench/projects/<slug>/`. The manifest includes representative source cases, individual checkpoints, declared adjacent pairs and an end-to-end cohort. The issue draft lists every checkpoint and adjacent pair, with end-to-end tracked under release status. Running the initializer again with the same destination preserves the existing project.
 4. [Write checkpoint test tasks from gameplay](#write-checkpoint-test-tasks-from-gameplay) and wire them into the generated cases using [Fleet Desk bench coverage](fleet-desk-bench-suite.md). Resolve scenario applicability per cohort, add a clean control and the relevant faults, and turn each known incident into a recorded replay. Use the [Regicide bench](https://github.com/notdiogenes/rs-sdk/blob/cae3de92ada49432cb7af4c61be1888370ac796a/control/bench/regicide-182/README.md) for examples of a real fixture, fault trigger, and saved checkpoint.
 5. Publish the project files on a branch, [complete and validate the handoff](#mandatory-agent-handoff) and file the issue in this repo. Link the suite files at the published revision, the branch, and the issue from the handoff README. Include the exact local command for a checkpoint and what an agent needs to wire or rerun. The [GitHub issue template](../../.github/ISSUE_TEMPLATE/script-project.md) supports manual kickoff.
-6. Follow the requested test scope. Iterate on the selected case first. When qualifying a stage, run its full cohort in real time and update the issue row, its stage report, and the reports for the tests that ran. Apply [scoped validation](scoped-validation.md) before resetting completed work. Keep adjacent pairs pending until each individual checkpoint matches its own current checksums. Keep Fleet Desk and production verification subject to the user's requested scope.
+6. Follow the requested test scope. Iterate on the selected case first. When qualifying a stage, run its full cohort in real time and update the issue row, its stage report, and the reports for the tests that ran. Apply [scoped validation](scoped-validation.md) before resetting completed work. Develop quest pairs in lockstep while their qualification is pending. Verify both current parents before qualifying each pair. Keep Fleet Desk and production verification subject to the user's requested scope.
 
 ### Project specification
 
@@ -196,19 +196,27 @@ For the tutorial example, pass `env={"RS_BENCH_STOP": case["steps"][-1]}` to `ga
 
 Finish compilation and type checking before running gameplay on the same host. Keep builds separate through logout and reload. [Read the resource trace](lockstep.md#check-cpu-and-memory) when investigating stalls or choosing how many worlds to run.
 
-For development use [one wired case in lockstep](lockstep.md#run-one-case) while the rest of the cohort is under construction. The full plan and real-time run require every scenario decision. [Read correctness and coverage separately](lockstep.md#read-the-result). Use `coverage.json` to reconcile observed triggers and verified outcomes with the case plan.
+Use [one wired case in lockstep](lockstep.md#run-one-case) for development. Full cohorts require every scenario decision. Use explicit `--realtime` for final qualification or a focused timing check. [Read correctness and coverage separately](lockstep.md#read-the-result). Use `coverage.json` to reconcile observed triggers and verified outcomes with the case plan.
 
 Use Python 3.9 or newer, the [Bun version pinned in CI](../../.github/workflows/ci.yml), and a prepared local engine checkout with dependencies and packed content. The [local fixture setup](quest-development.md#bring-up-a-playable-local-account) covers the engine build, game revision, and Lite client. Each case creates its own local world, account, profile, cache, and market database. For contention or mixed task switches, the adapter arranges the additional clients or plan execution in the disposable world. Keep raw saves, local credentials, and logs outside the repo. Publish sanitized evidence and durable fixture definitions.
+
+The activity example below requests lockstep explicitly. Quest manifests use it automatically.
 
 ```sh
 bench=control/bench/script-project/main.py
 suite=control/bench/projects/falador-steel-cannonballs/suite.json
 out=$(mktemp -d)
-python3 "$bench" plan "$suite" load --seed 123
-python3 "$bench" run "$suite" load "$out/fresh" --engine .
+python3 "$bench" run "$suite" load "$out/clean" --engine . --lockstep --case clean
 ```
 
-For a targeted replay, add `--seed` with the recorded `campaignSeed` and `--fixture-seed` with the fixture's `seed` from its receipt. Use a new output directory for every run. The runner selects local ports for each fixture. Use `--jobs` to run up to four isolated cases concurrently or `--world` for a fixed port set on a serial run.
+For final qualification on stable inputs, inspect the planned cases and run the complete cohort fresh. Use the same variables as above.
+
+```sh
+python3 "$bench" plan "$suite" load --seed 123
+python3 "$bench" run "$suite" load "$out/fresh" --engine . --realtime
+```
+
+For a targeted replay, keep the original clock and case selection. Add `--seed` with the recorded `campaignSeed` and `--fixture-seed` with the fixture's `seed` from its receipt. Use a new output directory for every run. The runner selects local ports for each fixture. Use `--jobs` to run up to four isolated cases concurrently or `--world` for a fixed port set on a serial run.
 
 `plan.json` records the full selection. Each case writes `receipt.json` with source checksums, initial and checkpoint save hashes, live and reloaded snapshots, fault observations, and script exits. `summary.json` reports the gate, fresh verified passes, expected blocks, failures, and incomplete cases. Qualify a checkpoint or pair with a fresh 400 ms campaign covering the clean control and every applicable case and planned variant on stable inputs. The test plan determines the number of runs. After it passes, compare each [completed checkpoint and pair](scoped-validation.md#decide-what-to-rerun) against its own inputs before scheduling more gameplay. A seeded replay records its result separately. Use the task's existing unit tests and the [shared logic, Fleet Desk, and end-to-end checks](fleet-desk-bench-suite.md#execution-and-release-evidence) alongside the local campaign.
 

@@ -8,6 +8,8 @@ Read [Issue #184](https://github.com/notdiogenes/rs-sdk/issues/184) for the curr
 - [Ranked requirements](item-fallbacks.md) · [Bread cases](bread-cases.json) · [Meal cases](food-cases.json) · [I02 evidence](test-reports/I02.md) · [Death and recovery](test-reports/C01.md)
 - [Project handoff requirements](../../../../docs/agents/script-project.md#mandatory-agent-handoff) · [Quest verification gates](../../../../docs/agents/quest-development.md#count-local-stage-and-pair-results)
 
+For new work, use the [shared quest development loop](../../../../docs/agents/lockstep.md#choose-the-clock). Wire the relevant archived case into the current quest adapter. Develop in lockstep and qualify the affected cohorts with fresh `--realtime` runs. The custom probes below reproduce earlier conditions at their original clock speeds.
+
 ## Local replay on main
 
 From the repository root use Python 3 and the [CI version of Bun](../../../../.github/workflows/ci.yml). For a fresh checkout, follow the [quest setup](../../../../docs/agents/quest-development.md#bring-up-a-playable-local-account) through the engine build. The [bread runner](bread-runs.py) starts its own disposable game, gateway and Lite account.
@@ -67,7 +69,7 @@ For a shorter run, replace `all` with case names such as `baker-empty baker-miss
 
 ### Stage and pair verification
 
-The [gate runner](gates.py) reads [archived fixtures](#historical-stage-and-pair-fixtures) from Git, copies their assertions into a temporary directory and uses the current checkout as the controller and engine. The [empty-bank check](gate_audit.py) compares the meal charge with the purchase. Run from the repository root on the same revision throughout.
+The following commands document the historical qualification workflow. Use the matching archived runner for reproduction. The [gate runner](gates.py) reads [archived fixtures](#historical-stage-and-pair-fixtures) from Git, copies their assertions into a temporary directory and uses the current checkout as the controller and engine. The [empty-bank check](gate_audit.py) compares the meal charge with the purchase. Run from the repository root on the same revision throughout.
 
 ```sh
 git fetch --depth=1 origin d1eb0156d286bc9b9c03bdc2581725e51f504e8b

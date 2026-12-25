@@ -64,8 +64,10 @@ other objectives through the shared resolver.
 
 ## Script projects and verification
 
-Start with the [script development loop](docs/agents/lockstep.md). Read or create
-the [issue handoff](docs/agents/script-project.md#mandatory-agent-handoff), verify
+**Use [lockstep by default](docs/agents/lockstep.md#choose-the-clock) for every new or resumed quest.**
+Use real time during development for timing, unsupported clients or coordination
+checks and record why. Follow the [script development loop](docs/agents/lockstep.md).
+Read or create the [issue handoff](docs/agents/script-project.md#mandatory-agent-handoff), verify
 the revision and resume at the nearest legal checkpoint. Refresh the handoff
 and status table after each assignment and merge. Preserve earlier evidence.
 
@@ -81,8 +83,9 @@ and status table after each assignment and merge. Preserve earlier evidence.
   for discovery. [Report correctness and coverage separately](docs/agents/lockstep.md#read-the-result).
   Use focused probes for required gaps. Keep simulation and replay receipts out of qualification counts.
 - [Reuse matching results](docs/agents/scoped-validation.md#decide-what-to-rerun).
-  Qualify changed stages and their affected pairs with fresh 400 ms campaigns.
-  Verify both parents before a pair. Honor the requested test scope.
+  For final qualification run the full affected cohorts with `--realtime` at
+  400 ms, without seed or case filters. Verify both current parents before
+  qualifying a pair. Honor the requested test scope.
 
 **Fetch hosted bot status, logs, and audit evidence through the JSON API first.**
 If the user names a bot and asks what it ran, what happened, or why it is stuck,
