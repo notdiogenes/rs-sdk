@@ -272,6 +272,18 @@ function planned(patch: object, occupied = 0, max = 8, fleet = transferFleet) {
         max,
     ) as any[];
 }
+test('Collect plans bank trips and deliveries using room at the bank, even for full workers', () => {
+    const fleet = transferFleet.map(f => ({ ...f, bank: { ...f.bank, 385: 30 } }));
+    const draft = { ...transferDraft(fleet, 0, 385), selected: [1], mode: 2, reserve: 0 };
+    const steps = (delivery: boolean, key: number, collectorSlots = 0) => transferSteps(
+        { ...draft, delivery, key }, fleet, (k: number) => k === 563,
+        (f: typeof fleet[number]) => f === fleet[0] ? collectorSlots : 28, 8,
+    );
+    expect(steps(false, 385).map(s => s.items[0].quantity)).toEqual([28, 2]);
+    expect(steps(true, 563)[0].items[0].quantity).toBe(5000);
+    expect(() => steps(true, 563, 28)).toThrow('Free backpack space on Scout');
+});
+
 test('delivery uses carried targets and checks combined collection space', () => {
     const fleet = transferFleet.map((f, i) => ({ ...f, known: !i, pack: {385:i} }));
     const distribute = planned({ mode: 1, delivery: true, amount: 2 }, 0, 8, fleet);

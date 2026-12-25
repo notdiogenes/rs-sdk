@@ -32,6 +32,8 @@ window.fetch=async (url,options)=>{
        const read=k=>fetch('/bots/activity?view='+k+'&bot='+encodeURIComponent(name)).then(r=>r.json());
        const [pack,gear,bank]=await Promise.all(['inventory','equipment','bank'].map(read));
        if (reducedStock && ['Thief','Second'].includes(name)) bank.bank.items.find(x=>x.id===563).count=name==='Thief'?1:2;
+       // Collect must reach review and submission with a full worker and no law rune stack.
+       if(name==='Farmer') pack.items=Array.from({length:28},(_,i)=>item(1515,'Yew logs',1,i));
        rows[name]={data:{},pack,gear,bank:bank.bank};
        versions[name]=String(testingTransfers)+'/'+String(reducedStock)+'/'+String(changedSlot)+'/'+String(expandedPack)+'/'+String(bankChanged);
     }

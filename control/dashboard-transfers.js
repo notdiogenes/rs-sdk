@@ -80,12 +80,13 @@ export function transferSteps(d, fleet, stack, used, maxSteps) {
         const next = () => {
             if (steps.length - start >= Math.max(1, maxSteps || 0)) {
                 if (d.mode === 2 && maxSteps)
-                    throw Error('Too many bank trips for ' + partner.name + '. Increase the reserve or free backpack space.');
+                    throw Error('Too many bank trips for ' + partner.name + '. Increase the reserve or free space on the collector.');
                 throw Error('Too many handoffs for one queue. Reduce the quantity or select fewer bots.');
             }
             step = { action: 'trade', partner: partner.name, transfer, items: [] };
             steps.push(step);
-            sendFree = source === 'bank' ? 28 - used(from) : 28;
+            // Collect workers make room during their withdrawal. The collector still needs space.
+            sendFree = source === 'bank' && transfer.reserve == null ? 28 - used(from) : 28;
             receiveFree = 28 - used(to);
         };
         for (const [k, n] of orders) {
@@ -414,7 +415,7 @@ export function transferView(
                 '<div class="tx-collect">' +
                 panel(d.delivery ? 'Collect into one backpack' : 'Collect into one bank', settings + '<label>Keep in each worker’s bank' +
                     field('reserve', d.reserve, 'Keep on each worker') +
-                    '</label><h2 class="gold">Incoming · ' +
+                    '</label><small>Workers bank items as needed to make room before withdrawing.</small><h2 class="gold">Incoming · ' +
                     fmt(total) + '</h2>', 'tx-hub') +
                 '<div class="tx-flow"><svg viewBox="0 0 100 ' +
                 rows.length +

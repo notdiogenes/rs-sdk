@@ -174,7 +174,7 @@ async function openNearestBank({ name, bot, sdk }: Session, report: CommandRepor
     throw new Error('Could not open a nearby bank or reach one of the closest known banks.');
 }
 
-async function bank(session: Session, action: 'deposit' | 'withdraw', items: CommandItem[], notes: Map<number, number>,
+async function bank(session: Session, action: 'deposit' | 'withdraw', items: CommandItem[], catalog: ItemCatalog,
     effects: () => void, { report, log }: CommandExecution, bankOnly?: true, reserve?: number): Promise<CommandOutcome> {
     const { bot, sdk } = session;
     const withdraw = action === 'withdraw';
@@ -191,14 +191,23 @@ async function bank(session: Session, action: 'deposit' | 'withdraw', items: Com
             await sdk.waitForCondition(state => state.bank.isOpen, 10_000);
             log(`Opened the bank at ${position(sdk.getState()?.player)}.`, session.name);
         } else await openNearestBank(session, report, log);
-        const prepared = resolveCommandItems(withdraw ? sdk.getState()!.bank.items : sdk.getInventory(), items, withdraw, notes);
+        const prepared = resolveCommandItems(withdraw ? sdk.getState()!.bank.items : sdk.getInventory(), items, withdraw, catalog.notes);
         for (const { id, name, quantity, carriedId } of prepared) {
-            const before = countInventoryById(sdk.getInventory()).get(carriedId)?.count ?? 0;
-            const entry = withdraw ? sdk.getState()?.bank.items.find(item => item.id === id) : sdk.getInventory().find(item => item.id === id);
-            if (!entry) throw new Error(`${name} is no longer available.`);
-            if (reserve !== undefined && entry.count - quantity < reserve) {
-                throw new Error(`${session.name} needs to keep ${reserve} × ${name}. Refresh Transfers before collecting.`);
+            const readEntry = () => {
+                const entry = withdraw ? sdk.getState()?.bank.items.find(item => item.id === id) : sdk.getInventory().find(item => item.id === id);
+                if (!entry) throw new Error(`${name} is no longer available.`);
+                if (reserve !== undefined && entry.count - quantity < reserve) {
+                    throw new Error(`${session.name} needs to keep ${reserve} × ${name}. Refresh Transfers before collecting.`);
+                }
+                return entry;
+            };
+            // Only Collect has a reserve (including zero). Check it before depositing
+            // anything and refresh the bank slot if the backpack changed.
+            let entry = readEntry();
+            if (reserve !== undefined && await bankTradeBackpack(session, prepared, catalog.notes, catalog.stackable, effects, report)) {
+                entry = readEntry();
             }
+            const before = countInventoryById(sdk.getInventory()).get(carriedId)?.count ?? 0;
             report(`${withdraw ? 'Withdrawing' : 'Depositing'} ${quantity} × ${name}.`, session.name);
             effects();
             const result = withdraw ? await bot.withdrawItem(entry, quantity, { asNote: id !== carriedId })
@@ -668,13 +677,13 @@ export async function runBankTransfer(sender: Session, recipient: Session, comma
         const incoming = command.items.map(item => ({ id: Number(item.item), name: item.item, quantity: item.quantity }));
         const stacks = new Set(catalog.stackable);
         for (const item of [...sender.sdk.getInventory(), ...recipient.sdk.getInventory()]) if (item.count > 1) stacks.add(item.id);
-        for (const account of rule.source === 'bank' ? [sender, recipient] : [recipient]) {
+        for (const account of rule.source === 'bank' && rule.reserve === undefined ? [sender, recipient] : [recipient]) {
             const issue = tradeCapacityIssue(account.sdk.getInventory(), incoming, stacks);
             if (issue) throw new Error(account.name + ' ' + issue);
         }
     }
     const withdrawal = rule?.source === 'pack' ? { status: 'succeeded' as const, message: 'Using carried items.' }
-        : await bank(sender, 'withdraw', command.items, catalog.notes, effects, execution, undefined, rule?.reserve);
+        : await bank(sender, 'withdraw', command.items, catalog, effects, execution, undefined, rule?.reserve);
     if (withdrawal.status !== 'succeeded') return withdrawal;
     log(withdrawal.message, sender.name);
     const result = await runFleetTrade(sender, recipient, command.items, catalog, effects, report, command.bankRecipientItems, log, !!rule, delivery);
@@ -682,7 +691,7 @@ export async function runBankTransfer(sender: Session, recipient: Session, comma
     if (delivery || rule?.destination === 'pack') return result;
     report(result.message, recipient.name);
     try {
-        const deposit = await bank(recipient, 'deposit', command.items, catalog.notes, effects, execution);
+        const deposit = await bank(recipient, 'deposit', command.items, catalog, effects, execution);
         return { ...deposit, message: result.message + ' ' + deposit.message };
     } catch (error) {
         return { status: 'uncertain', message: result.message + ' Check the recipient bank and backpack before retrying. ' +
@@ -904,10 +913,7 @@ export async function collectionDeliveryTarget(profile: Profile, items: CommandI
 export async function prepareCollectionDonor(session: Session, items: CommandItem[], reserve: number, locate: DeliveryLocator,
     catalog: ItemCatalog, effects: () => void, execution: CommandExecution): Promise<CommandOutcome> {
     const { report, log } = execution;
-    const incoming = items.map(item => ({ id: Number(item.item), name: item.item, quantity: item.quantity }));
-    const issue = tradeCapacityIssue(session.sdk.getInventory(), incoming, catalog.stackable);
-    if (issue) throw new Error(session.name + ' ' + issue);
-    const withdrawal = await bank(session, 'withdraw', items, catalog.notes, effects, execution, undefined, reserve);
+    const withdrawal = await bank(session, 'withdraw', items, catalog, effects, execution, undefined, reserve);
     if (withdrawal.status !== 'succeeded') return withdrawal;
     log(withdrawal.message, session.name);
     const follow = () => followRecipient(session, locate, target => {
@@ -1015,7 +1021,7 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
             return command.action === 'trade' ? command.manualRecipient
                 ? runManualRecipientTrade(sessions[0]!, command.partner, command.items, catalog, effects, report, log)
                 : runFleetTrade(sessions[0]!, sessions[1]!, command.items, catalog, effects, report, command.bankRecipientItems, log)
-                : bank(sessions[0]!, command.action, command.items, catalog.notes, effects, execution, bankOnly);
+                : bank(sessions[0]!, command.action, command.items, catalog, effects, execution, bankOnly);
         });
     } catch (error) {
         if (signal.aborted) {

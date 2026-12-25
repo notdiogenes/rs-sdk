@@ -25,6 +25,47 @@ function collection(destination: 'bank' | 'here'): [CommandStep, ...CommandStep[
     })) as [CommandStep, ...CommandStep[]];
 }
 
+test.each(['short reserve', 'full bank', 'changed reserve', 'ready'])('Collect makes only the required room before travel · %s', async scenario => {
+    const shark = { id: 385, name: 'Shark', count: scenario === 'short reserve' ? 4 : 5, slot: 0 };
+    const bank = { isOpen: true, items: [shark] };
+    const pack = Array.from({ length: 27 }, (_, slot) => ({ id: 1515, name: 'Yew logs', count: 1, slot }));
+    const events: string[] = [];
+    const session = {
+        name: 'First',
+        sdk: {
+            getState: () => ({ bank, player: target, inGame: true }), getStateAge: () => 0,
+            getInventory: () => pack,
+        },
+        bot: {
+            async depositItem(entry: typeof shark, n: number) {
+                assert.equal(n, 1);
+                events.push('deposit');
+                if (scenario === 'full bank') return { success: false, message: 'Bank is full.' };
+                pack.splice(pack.indexOf(entry), 1);
+                if (scenario === 'changed reserve') bank.items = [{ ...shark, count: 4 }];
+                return { success: true };
+            },
+            async withdrawItem(_: unknown, n: number) {
+                events.push('withdraw');
+                assert.equal(pack.length, 25);
+                for (let i = 0; i < n; i++) pack.push({ ...shark, count: 1, slot: pack.length });
+                return { success: true };
+            },
+            async closeBank() { bank.isOpen = false; events.push('close'); return { success: true }; },
+        },
+    } as unknown as Parameters<typeof prepareCollectionDonor>[0];
+    const run = prepareCollectionDonor(session, [{ item: '385', quantity: 3, noted: false }], 2,
+        async () => { events.push('locate'); return target; }, catalog, () => {}, { immediate: true, report() {}, log() {} });
+    if (scenario === 'ready') {
+        assert.equal((await run).status, 'succeeded');
+        assert.deepEqual(events, ['deposit', 'deposit', 'withdraw', 'close', 'locate']);
+    } else {
+        await assert.rejects(run, scenario === 'full bank' ? /Bank is full/ : /needs to keep/);
+        assert.deepEqual(events, scenario === 'short reserve' ? ['close'] :
+            scenario === 'full bank' ? ['deposit', 'close'] : ['deposit', 'deposit', 'close']);
+    }
+});
+
 test.each([['bank', false, false], ['here', false, false], ['here', true, false], ['here', true, true]] as const)('three donors independently resume during %s collection (immediate: %s, teleport: %s)', async (destination, immediate, moving) => {
     const dir = mkdtempSync(join(process.cwd(), '.fleet-transfer-handoff-'));
     const commands = dashboardCommands(dir);
@@ -39,12 +80,17 @@ test.each([['bank', false, false], ['here', false, false], ['here', true, false]
         interface: { isOpen: false }, nearbyPlayers: [],
         nearbyNpcs: i ? [{ name: 'Banker', distance: 1, optionsWithIndex: [{ text: 'Bank', opIndex: 2 }] }] : [],
         pack: 0,
+        // First must make one slot, Second can merge into an existing stack, Third has room.
+        cargo: Array.from({ length: i === 1 ? 28 : i === 2 ? 27 : 0 }, (_, slot) =>
+            ({ id: 1515, name: 'Yew logs', count: 1, slot: slot + (i === 2 ? 1 : 0) })),
+        carried: i === 2 ? 7 : 0,
     }));
     let collectorTrades = 0;
     const sessions = states.map((state, i) => {
         const sdk = {
             getState: () => state, getStateAge: () => 0,
-            getInventory: () => state.pack ? [coin(state.pack)] : [],
+            getInventory: () => state.pack + state.carried
+                ? [...state.cargo, coin(state.pack + state.carried)] : state.cargo,
             findNearbyPlayer: (pattern: RegExp) => {
                 const other = states.find(s => pattern.test(s.name))!;
                 return { name: other.name, distance: Math.abs(state.player.worldX - other.player.worldX), reachable: true };
@@ -57,10 +103,19 @@ test.each([['bank', false, false], ['here', false, false], ['here', true, false]
                 async openBank() { state.bank.isOpen = true; return { success: true }; },
                 async closeBank() { state.bank.isOpen = false; return { success: true }; },
                 async withdrawItem(_: unknown, n: number) {
+                    assert.ok(state.bank.isOpen && (state.carried || state.cargo.length < 28));
                     state.bank.items[0]!.count -= n; state.pack += n;
                     events.push('withdraw ' + state.name); return { success: true };
                 },
-                async depositItem(_: unknown, n: number) {
+                async depositItem(entry: ReturnType<typeof coin>, n: number) {
+                    if (i) {
+                        assert.ok(state.bank.isOpen);
+                        assert.equal(entry.id, 1515);
+                        assert.equal(n, 1);
+                        state.cargo.splice(state.cargo.indexOf(entry), 1);
+                        events.push('make room ' + state.name);
+                        return { success: true };
+                    }
                     state.bank.items[0]!.count += n; state.pack -= n;
                     events.push('deposit ' + n); return { success: true };
                 },
@@ -166,6 +221,8 @@ test.each([['bank', false, false], ['here', false, false], ['here', true, false]
             assert.equal(events.filter(e => e === 'resume ' + name).length, 1);
             assert.equal(commands.latest(name)?.status, 'succeeded');
         }
+        assert.deepEqual(events.filter(e => e.startsWith('make room')), ['make room First']);
+        assert.ok(events.indexOf('make room First') < events.indexOf('withdraw First'));
         assert.equal(events.at(-1), 'resume Collector');
         assert.equal(order.parallelDelivery, destination === 'here' ? true : undefined);
         assert.equal(commands.recentEvents('Collector').filter(e => e.kind === 'succeeded').length, 3);

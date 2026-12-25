@@ -1213,7 +1213,9 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         const seen = new Set(),
             results = [];
         if ((target != null || reserve != null) && step.items.length !== 1) throw Error('Choose one protected item.');
-        // Keep every stack in both temporary backpacks until the whole offer fits.
+        // A worker makes room at the bank. Project the net transfer without guessing
+        // which carried items will be deposited from the live backpack.
+        const collecting = reserve != null && source === 'bank';
         for (const row of step.items) {
             const k = Number(row.item),
                 n = row.quantity,
@@ -1238,9 +1240,11 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
             if (end + n > 2147483647) throw Error('Recipient stack limit exceeded.');
             if (source === 'bank') {
                 change(from, 'bank', k, -n);
-                change(from, 'pack', k, n);
+                if (!collecting) change(from, 'pack', k, n);
             }
-            if (amt(from, k, 'pack') < n) throw Error('Not enough ' + N(k) + ' in the backpack.');
+            if (collecting && stack(k) && amt(from, k, 'pack') + n > 2147483647)
+                throw Error('Worker stack limit exceeded.');
+            if (!collecting && amt(from, k, 'pack') < n) throw Error('Not enough ' + N(k) + ' in the backpack.');
             change(recipient, 'pack', k, n);
             results.push(
                 N(k) +
@@ -1260,7 +1264,7 @@ export function createItemDesk({ host, roster, request, readings, submit, accept
         }
         for (const { item, quantity } of step.items) {
             const k = Number(item);
-            change(from, 'pack', k, -quantity);
+            if (!collecting) change(from, 'pack', k, -quantity);
             if (destination === 'bank') {
                 change(recipient, 'pack', k, -quantity);
                 change(recipient, 'bank', baseId[k] ?? k, quantity);

@@ -708,9 +708,11 @@ bank the goods. With delivery on, each recipient keeps the goods in its backpack
 - **Distribute** sends an amount per bot or divides a total equally. The
   sender keeps any remainder.
 - **Collect** moves each selected worker’s excess to the collector. You can
-  select every other eligible bot in one collection. The
-  collector owns one queue and checks each donor's bank reserve before
-  withdrawing. For bank collection, later donors continue their activities
+  select every other eligible bot in one collection, even with full worker
+  backpacks. Each worker checks its bank reserve, deposits only enough to
+  make room for the withdrawal and verifies the space before withdrawing.
+  The collector still needs room to receive the goods.
+  For bank collection, later donors continue their activities
   until their turn; completed donors resume independently. With delivery
   enabled and distinct donors, donors withdraw and follow the collector's live
   location independently, including rerouting when the recipient teleports.
