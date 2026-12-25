@@ -10,7 +10,7 @@ import sys
 from doric_fixture import mining_fixture, verify_all
 from doric_mining import GEMS, ITEMS, NEEDED
 from seed_coverage import explore, screen_campaigns, summarize, verify_diagnostic
-from suite import ROOT, load, load_suite, plan, require, write
+from suite import ROOT, diagnostic_status, load, load_suite, plan, require, write
 
 HERE = Path(__file__).resolve().parent
 ROCKS = {rock: item for item, (_, _, ids) in ITEMS.items() for rock in ids}
@@ -129,8 +129,8 @@ def observe(directory, manifest, seed, faults):
     return trial
 
 
-def report(ranking, trials):
-    result = summarize(BEHAVIORS, trials, ["101"])
+def report(ranking, trials, expected=None):
+    result = summarize(BEHAVIORS, trials, ["101"], expected)
     by_seed = {r["seed"]: r for r in ranking}
     for t in trials:
         if t["seed"] in by_seed:
@@ -142,6 +142,27 @@ def report(ranking, trials):
                 registry=BEHAVIORS, trials=trials, **result)
 
 
+PROBE_TARGETS = {"retry": {"multiple-retries"}, "sapphire": {"gem"}, "competition": {"reclaimed", "reselected"}}
+
+
+def probe_status(probe, trial, events):
+    """Require the injected condition as well as the observed effect for probe credit."""
+    if probe == "retry":
+        triggered = sum(e["kind"] == "mining-probe" and e["roll"] == "ore" for e in events) == 2
+    elif probe == "sapphire":
+        triggered = any(e["kind"] == "mining-probe" and e["roll"] == "gem" for e in events)
+    else:
+        lost = {ROCKS[e["rock"]] for e in events if e["kind"] == "competition-roll"
+                and e["target"] and e["depleted"] and e.get("forced")}
+        triggered = lost == {434, 440}
+    passed = trial["outcome"] == "pass"
+    if passed and triggered and probe == "sapphire" and trial["checkpoint"]["gems"].get("1623", 0) <= 0:
+        return dict(probeTriggered=True, outcome="fail", error="Sapphire did not persist",
+                    **diagnostic_status(False, PROBE_TARGETS[probe], []))
+    effects = trial["evidence"] if passed and triggered else {}
+    return dict(probeTriggered=triggered, **diagnostic_status(passed, PROBE_TARGETS[probe], effects))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
@@ -151,7 +172,7 @@ def main():
     parser.add_argument("--budget", type=int, default=14, help="live runs including both calibration seeds")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--probe", choices=["sapphire", "competition", "retry"], help="one explicit diagnostic outside seed selection")
-    mode.add_argument("--replay", type=Path, help="rerun retained cases and verify their individual behaviors")
+    mode.add_argument("--replay", type=Path, help="rerun retained cases and measure their combined coverage")
     args = parser.parse_args()
     out = args.output.resolve()
     require(args.replay or (102 <= args.screen and 2 <= args.budget <= args.screen), "Invalid screen or budget")
@@ -174,28 +195,16 @@ def main():
         print(key, trial["outcome"], sorted(trial.get("evidence", {})), flush=True)
         return trial
 
-    missing = {}
+    expected = None
     if args.probe:
         trial = run(101, [])
         trial["probe"] = args.probe
         trial["id"] = "probe-" + args.probe
-        if trial["outcome"] != "pass":
-            write(out / "probe.json", trial)
-            return 1
         events = load(out / "101/001-mine-440/receipt.json")["simulation"]["events"]
-        if args.probe == "retry":
-            require(sum(e["kind"] == "mining-probe" and e["roll"] == "ore" for e in events) == 2
-                    and "multiple-retries" in trial["evidence"], "Repeated mining retry not observed")
-        elif args.probe == "sapphire":
-            require(any(e["kind"] == "mining-probe" and e["roll"] == "gem" for e in events)
-                    and trial["checkpoint"]["gems"].get("1623", 0) > 0, "Sapphire did not persist")
-        else:
-            lost = {ROCKS[e["rock"]] for e in events if e["kind"] == "competition-roll"
-                    and e["target"] and e["depleted"] and e.get("forced")}
-            require(lost == {434, 440} and {"reclaimed", "reselected"} <= trial["evidence"].keys(),
-                    "Targeted competition did not produce verified recovery")
-        write(out / "probe.json", trial)
-        return 0
+        verdict = probe_status(args.probe, trial, events)
+        write(out / "probe.json", {**trial, **verdict})
+        print(json.dumps(verdict))
+        return int(verdict["correctness"] == "FAIL")
     if args.replay:
         saved = load(args.replay)
         previously = {t["id"]: t for t in saved["trials"]}
@@ -208,18 +217,15 @@ def main():
             expected[key] = old.get("expected", sorted(old.get("evidence", {})))
             trial = run(old["seed"], old["faults"])
             trials.append(trial)
-            lost = set(expected[key]) - trial.get("evidence", {}).keys()
-            if lost:
-                missing[key] = sorted(lost)
     else:
         trials = [run(101, []), run(102, ["compete"])]
-        require(all(t["outcome"] == "pass" for t in trials), "Calibration failed, inspect the private receipts")
-        events = [load(out / t["id"] / "001-mine-440/receipt.json")["simulation"]["events"] for t in trials]
-        ranking = screen(manifest, args.screen, *events, args.bun)
-        write(out / "rankings.json", ranking)
-        explore(ranking, trials, PRIORITIES, args.budget, run)
-    result = report(ranking, trials)
-    result["missedOnReplay"] = missing
+        ranking = []
+        if all(t["outcome"] == "pass" for t in trials):
+            events = [load(out / t["id"] / "001-mine-440/receipt.json")["simulation"]["events"] for t in trials]
+            ranking = screen(manifest, args.screen, *events, args.bun)
+            write(out / "rankings.json", ranking)
+            explore(ranking, trials, PRIORITIES, args.budget, run)
+    result = report(ranking, trials, expected)
     if args.replay:
         # Preserve the original witnesses when an attempted reproduction loses
         # coverage. Do not let another replay silently lower the expectation.
@@ -228,7 +234,7 @@ def main():
             t["expected"] = expected[t["id"]]
     write(out / "seed-coverage.json", result)
     print(json.dumps({k: v for k, v in result.items() if k not in ("registry", "trials")}))
-    return int(bool(missing or result["failures"]))
+    return int(result["correctness"] == "FAIL")
 
 
 if __name__ == "__main__":

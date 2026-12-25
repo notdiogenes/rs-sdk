@@ -53,6 +53,19 @@ class LockstepTest(unittest.TestCase):
         self.assertEqual(matrix["cases"][2]["notObserved"], ["doors", "drop"])
         self.assertEqual(matrix["cases"][3]["outcome"], "incomplete")
         self.assertEqual(matrix["freshGatePasses"], 0)
+        self.assertEqual(matrix["status"], "FAIL")
+        self.assertEqual(matrix["coverageGaps"], ["doors", "drop", "jitter"])
+
+    def test_campaign_disturbance_coverage_uses_all_verified_cases(self):
+        cases = [dict(id="sample", seed=i, scenarios=[]) for i in range(2)]
+        results = [dict(case=cases[0], outcome="pass", simulation=dict(events=[dict(kind="jitter")])),
+                   dict(case=cases[1], outcome="block", simulation=dict(events=[dict(kind="flip")]))]
+        summary = dict(gate="simulation", faults=["doors", "jitter", "drop"], freshGatePasses=0)
+        matrix = coverage_matrix({}, cases, results, summary)
+        self.assertEqual((matrix["correctness"], matrix["status"], matrix["coverageGaps"]),
+                         ("PASS", "COVERAGE GAP", ["drop"]))
+        results[0]["simulation"]["events"].append(dict(kind="drop"))
+        self.assertEqual(coverage_matrix({}, cases, results, summary)["status"], "PASS")
 
     def test_engine_alone_cannot_confirm_lockstep(self):
         with TemporaryDirectory() as directory:

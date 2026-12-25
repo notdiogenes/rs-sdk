@@ -1,6 +1,6 @@
 """Shared diagnostic seed selection. Predictions rank work, only verified outcomes cover it."""
 
-from suite import plan, require
+from suite import diagnostic_status, plan, require
 
 
 def choose_candidate(ranking, used_worlds, priorities):
@@ -39,8 +39,9 @@ def minimize(coverage):
     return selected, "greedy"
 
 
-def summarize(registry, trials, pinned=()):
+def summarize(registry, trials, pinned=(), expected=None):
     """Keep mandatory baselines and all failures separately from the minimized passing pool."""
+    require(trials, "No diagnostic trials")
     coverage = {}
     failed = []
     seen = set()
@@ -61,8 +62,21 @@ def summarize(registry, trials, pinned=()):
     selected, method = minimize({k: coverage[k] for k in sorted(coverage, key=order.get)})
     observed = set().union(*coverage.values())
     require(set().union(*(coverage[k] for k in selected)) == observed, "Incomplete cover")
+    # Search targets the registry. Replay targets only the original retained
+    # behaviors. A different passing case may now supply the same evidence.
+    targets = registry.keys()
+    missed = {}
+    if expected is not None:
+        require(expected.keys() == seen, "Missing or unexpected replay cases")
+        targets = set().union(*expected.values())
+        require(targets <= registry.keys(), "Unknown replay behavior")
+        for key, labels in expected.items():
+            lost = set(labels) - coverage.get(key, set())
+            if lost:
+                missed[key] = sorted(lost)
     return dict(method=method, observed=sorted(observed), uncovered=sorted(registry.keys() - observed),
-                selected=selected, failures=failed, keep=list(dict.fromkeys([*pinned, *selected, *failed])))
+                selected=selected, failures=failed, keep=list(dict.fromkeys([*pinned, *selected, *failed])),
+                missedOnReplay=missed, **diagnostic_status(not failed, targets, observed))
 
 
 def verify_diagnostic(receipt, summary, expected_case, faults):

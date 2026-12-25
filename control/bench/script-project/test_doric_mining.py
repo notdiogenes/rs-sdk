@@ -38,6 +38,7 @@ class DoricMiningTest(unittest.TestCase):
                    "--lockstep", "--seed", "101", "--case", "mine-440"]
         subprocess.run(command, cwd=ROOT, check=True)
         summary = load(out / "summary.json")
+        self.assertEqual((summary["status"], summary["correctness"], summary["coverageGaps"]), ("PASS", "PASS", []))
         self.assertEqual((summary["gate"], summary["verified"], summary["freshGatePasses"]), ("simulation", 1, 0))
         self.assertEqual(load(out / "coverage.json")["scenarios"]["I02"],
                          dict(policy="apply", planned=1, triggered=1, verified=1))

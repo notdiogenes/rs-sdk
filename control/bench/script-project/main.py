@@ -18,7 +18,7 @@ from threading import Event
 import scopes
 from local_game import LocalGame, TICK_MS, digest
 from scopes import checked_paths, hashes
-from suite import (ROOT, bootstrap, cohort_layout, issue_body, load, load_suite, plan, require,
+from suite import (ROOT, bootstrap, cohort_layout, diagnostic_status, issue_body, load, load_suite, plan, require,
                    validate_handoff, validate_spec, write)
 
 
@@ -189,8 +189,12 @@ def coverage_matrix(coverage, fixtures, receipts, summary):
         seen = [c for c in planned if name in c["observed"]]
         scenarios[name] = dict(policy=policy, planned=len(planned), triggered=len(seen),
                                verified=sum(c["outcome"] in ("pass", "block") for c in seen))
+    # Only verified cases can contribute to campaign-wide disturbance coverage.
+    observed = {name for case in cases if case["outcome"] in ("pass", "block")
+                for name, count in case["disturbances"].items() if count}
     return dict(gate=summary["gate"], freshGatePasses=summary["freshGatePasses"],
-                scenarios=scenarios, cases=cases)
+                scenarios=scenarios, cases=cases,
+                **diagnostic_status(summary["gate"] != "fail", summary["faults"], observed))
 
 
 def simulation_options(args):
@@ -311,13 +315,11 @@ def campaign(args, spec):
                        freshGatePasses=passes if success and not replay and not args.lockstep else 0)
         matrix = coverage_matrix(spec["cohorts"][args.cohort]["coverage"], fixtures, receipts, summary)
         write(args.output / "coverage.json", matrix)
-        if args.faults:
-            missing = [name for name in args.faults if not any(c["disturbances"][name] for c in matrix["cases"])]
-            if missing:
-                print("Requested but unobserved in campaign: " + ", ".join(missing))
+        summary.update({key: matrix[key] for key in ("status", "correctness", "coverageTargets", "coverageGaps")})
         write(args.output / "summary.json", summary)
         print(json.dumps({key: summary[key] for key in
-                          ("gate", "verified", "expectedBlocks", "failures", "incomplete", "freshGatePasses")}))
+                          ("status", "correctness", "coverageGaps", "gate", "verified", "expectedBlocks",
+                           "failures", "incomplete", "freshGatePasses")}))
     return 0 if success else 1
 
 

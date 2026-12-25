@@ -28,6 +28,15 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def diagnostic_status(passed, targets, observed):
+    """Missing exploratory evidence never overrides the case contract or release gate."""
+    targets = set(targets)
+    gaps = sorted(targets.difference(observed))
+    return dict(correctness="PASS" if passed else "FAIL",
+                status="FAIL" if not passed else "COVERAGE GAP" if gaps else "PASS",
+                coverageTargets=sorted(targets), coverageGaps=gaps)
+
+
 def load(path):
     return json.loads(path.read_text())
 

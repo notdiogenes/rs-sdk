@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from doric_seeds import behaviors, main, mining_fixture, ore_rolls, screen
+from doric_seeds import behaviors, main, mining_fixture, ore_rolls, probe_status, screen
 from suite import load, load_suite, write
 from seed_coverage import explore, minimize, summarize, verify_diagnostic
 
@@ -43,9 +43,24 @@ class CoverageTest(unittest.TestCase):
         self.assertEqual(result["selected"], ["both"])
         self.assertEqual(result["keep"], ["base", "both", "bug"])
         self.assertEqual(result["uncovered"], ["c"])
+        self.assertEqual((result["correctness"], result["status"], result["coverageGaps"]), ("FAIL", "FAIL", ["c"]))
         for change in [dict(gate="pass"), dict(freshGatePasses=1), dict(evidence={"a": False})]:
             with self.assertRaises(ValueError):
                 summarize(dict(a=""), [dict(runs[0], **change)])
+
+    def test_replay_credits_a_different_passing_witness_without_lowering_targets(self):
+        passed = dict(outcome="pass", gate="simulation", freshGatePasses=0)
+        trials = [dict(passed, id="1", evidence={"a": 1}), dict(passed, id="2", evidence={"b": 1})]
+        registry = dict(a="", b="", c="")
+        search = summarize(registry, trials)
+        self.assertEqual((search["status"], search["coverageGaps"]), ("COVERAGE GAP", ["c"]))
+        replay = summarize(registry, trials, expected={"1": ["b"], "2": ["a"]})
+        self.assertEqual(replay["missedOnReplay"], {"1": ["b"], "2": ["a"]})
+        self.assertEqual(replay["uncovered"], ["c"])
+        self.assertEqual((replay["correctness"], replay["status"], replay["coverageGaps"]), ("PASS", "PASS", []))
+        for expected in ({"1": ["a"]}, {"1": [], "2": ["unknown"]}):
+            with self.assertRaises(ValueError):
+                summarize(registry, trials, expected=expected)
 
     def test_budget_no_duplicate_world_and_stop_on_observed_effect(self):
         ranking = [dict(seed=i, world=i // 2, gems=10-i) for i in range(6)]
@@ -105,6 +120,26 @@ class ObservedMiningTest(unittest.TestCase):
         self.assertEqual(ore_rolls([before, after]), [after])
         self.assertIn("retry", self.observed(before, after))
 
+    def test_missing_injection_cannot_earn_credit_or_mask_a_lost_gem(self):
+        trial = dict(outcome="pass", evidence={"gem": {"1623": 1}}, checkpoint={"gems": {"1623": 1}})
+        marker = dict(kind="mining-probe", roll="gem")
+        missing = probe_status("sapphire", trial, [])
+        self.assertEqual((missing["correctness"], missing["status"], missing["coverageGaps"]),
+                         ("PASS", "COVERAGE GAP", ["gem"]))
+        self.assertEqual(probe_status("sapphire", trial, [marker])["status"], "PASS")
+        lost = probe_status("sapphire", dict(trial, checkpoint={"gems": {}}), [marker])
+        self.assertEqual((lost["status"], lost["outcome"]), ("FAIL", "fail"))
+        failed = probe_status("retry", {"outcome": "fail"}, [])
+        self.assertEqual(failed["status"], "FAIL")
+
+    def test_partial_competition_probe_names_the_missing_recovery(self):
+        events = [dict(kind="competition-roll", target=True, depleted=True, forced=True, rock=r)
+                  for r in (2108, 2092)]
+        trial = dict(outcome="pass", evidence={"reclaimed": 1})
+        result = probe_status("competition", trial, events)
+        self.assertTrue(result["probeTriggered"])
+        self.assertEqual((result["status"], result["coverageGaps"]), ("COVERAGE GAP", ["reselected"]))
+
 
 class SeedScreenTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which("bun"), "Bun required for offline roll screening")
@@ -120,18 +155,25 @@ class SeedScreenTest(unittest.TestCase):
                                              gems=0, misses=1, losses=0))
             self.assertEqual(rows[101]["losses"], 0)
 
-    def test_missing_behavior_survives_next_replay(self):
+    def test_repeated_gap_is_nonfatal_but_a_failed_run_still_exits_one(self):
         with TemporaryDirectory() as tmp:
             old = Path(tmp) / "input.json"
             run = dict(id="101", seed=101, faults=[], fixture=238441900434126, outcome="pass",
                        gate="simulation", freshGatePasses=0, evidence={"delivery": 100})
             write(old, dict(keep=["101"], trials=[dict(run, evidence={"delivery": 90, "retry": 12})]))
-            for i in range(2):
+            for i in range(3):
+                failed = i == 2
+                result = dict(run, outcome="fail") if failed else dict(run)
                 out = Path(tmp) / str(i)
                 cmd = ["seeds", str(out), "--engine", ".", "--replay", str(old)]
                 with patch.object(sys, "argv", cmd), patch("doric_seeds.subprocess.run") as start, \
-                        patch("doric_seeds.observe", return_value=dict(run)), patch("builtins.print"):
-                    start.return_value.returncode = 0
-                    self.assertEqual(main(), 1)
+                        patch("doric_seeds.observe", return_value=result), patch("builtins.print"):
+                    start.return_value.returncode = int(failed)
+                    self.assertEqual(main(), int(failed))
                 old = out / "seed-coverage.json"
-                self.assertEqual(load(old)["missedOnReplay"], {"101": ["retry"]})
+                report = load(old)
+                self.assertEqual(report["coverageTargets"], ["delivery", "retry"])
+                self.assertEqual(report["coverageGaps"], ["delivery", "retry"] if failed else ["retry"])
+                self.assertEqual(report["missedOnReplay"], {"101": report["coverageGaps"]})
+                self.assertEqual(report["status"], "FAIL" if failed else "COVERAGE GAP")
+                self.assertEqual(report["correctness"], "FAIL" if failed else "PASS")
