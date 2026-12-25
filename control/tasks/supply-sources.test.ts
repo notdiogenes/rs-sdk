@@ -106,3 +106,36 @@ test('external stock at the checkpoint prevents a second dispatch after a lost r
     });
     expect(f.calls).toEqual([['first', 1]]);
 });
+
+test('Doric resolves three items independently through the same mine and retries only a short fill', async () => {
+    const { ctx } = fixture();
+    const bag = new Map<number, number>();
+    const requests: [number, number][] = [];
+    const ores = [[434, 'Clay', 6], [436, 'Copper ore', 4], [440, 'Iron ore', 2]] as const;
+    async function gather() {
+        const shortages = [];
+        for (const [id, name, target] of ores) {
+            const count = () => bag.get(id) ?? 0;
+            const result = await resolveItemSupply(ctx, {
+                name, target, count,
+                sources: [{
+                    id: 'doric-mine',
+                    async acquire(missing) {
+                        requests.push([id, missing]);
+                        // A successful interaction still leaves one copper ore outstanding.
+                        const gained = id === 436 && count() === 0 ? missing - 1 : missing;
+                        bag.set(id, count() + gained);
+                    },
+                }],
+            });
+            shortages.push(result.shortage);
+        }
+        return shortages;
+    }
+
+    expect(await gather()).toEqual([0, 1, 0]);
+    expect(await gather()).toEqual([0, 0, 0]);
+    expect(await gather()).toEqual([0, 0, 0]);
+    expect(requests).toEqual([[434, 6], [436, 4], [440, 2], [436, 1]]);
+    expect([...bag]).toEqual([[434, 6], [436, 4], [440, 2]]);
+});

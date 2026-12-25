@@ -80,3 +80,15 @@ python3 control/bench/script-project/doric.py "$out/bank" --seeds 100 --bank-iro
 [The comparison](../../control/bench/script-project/doric.py) alternates the first clock, uses fresh disposable accounts and verifies the reward and reload. Each output has a `comparison.json` with the input hashes, trial measurements and median ratios. `scriptMs` comes from the controller audit, `exerciseMs` includes the adapter's live observation, and `fixtureMs` includes setup, logout, reload and teardown. Exclude failed or interrupted comparisons from speed claims and preserve the failures. Keep credentials, saves and raw logs private.
 
 The [engine clock](../../server/engine/tools/lockstep/engine.ts) waits for fresh input from connected clients. [Bun Lite](../../control/bench/script-project/lockstep/lite.mjs) drains a tick and sends a reply after [controller processing](../../control/bench/script-project/lockstep/controller.mjs). A pending action may need a later game tick to settle. Inspect `lateTicks` for dispatch releases. Simulation seeds the world cycle and disturbances. Network scheduling, workers, controller timers and the 20 ms Lite action loop still use wall time. Treat a seed as a way to reproduce conditions. Check actual event traces and verify timing-sensitive findings at 400 ms. Use real time for native Lite parity, multi-client coordination and release decisions.
+
+## Doric mining regression
+
+Run one shared resolver test on the prepared local engine from the repository root. Keep the output path to inspect the receipt.
+
+```sh
+out=$(mktemp -d)
+SCRIPT_BENCH_ENGINE="$PWD" SCRIPT_BENCH_SMOKE_OUTPUT="$out" \
+  PYTHONPATH=control/bench/script-project python3 -m unittest -v test_doric_mining.DoricMiningTest.test_live_mining_reload
+```
+
+The [adapter](../../control/bench/script-project/doric_mining.py) starts with a rune pickaxe, 41 Mining and an empty bank. The [test](../../control/bench/script-project/test_doric_mining.py) uses seed 101 and checks clay, copper and iron against their I02 targets in one invocation. It verifies the journal, one quest point, 180 coins, Mining XP, retained pickaxe and consumed materials after logout and reattachment. This records one diagnostic case with zero qualification credit. The offline adapter tests and [shared resolver short-fill test](../../control/tasks/supply-sources.test.ts) run without a game server.
