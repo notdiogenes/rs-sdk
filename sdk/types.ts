@@ -1019,13 +1019,15 @@ export interface InteractNpcResult {
 }
 
 export interface PickpocketResult {
+    /** Tick of the initial failure message, two ticks before damage. */
+    failureTick?: number;
     success: boolean;
     message: string;
     xpGained?: number;
     /**
      * 'target_not_found' = the selected NPC is no longer present at its index.
      * 'dispatch_failed' = never reached the game (client stalled or dropped it).
-     * 'rejected' = the server discarded the op. Retryable, cheaply.
+     * 'rejected' = a map flag cleared and no attempt was acknowledged during the idle window.
      * 'not_started' = no attempt message and no rejection either; unaccounted for.
      * 'timeout' = the attempt did start, then never resolved.
      */

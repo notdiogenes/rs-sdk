@@ -1,3 +1,4 @@
+import { pocketCooldown } from '../pickpocket-timing';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { bankLocations } from '../../bank-locations';
@@ -92,15 +93,21 @@ async function earnMarketCoins(ctx: QuestContext, target: number) {
             npc.optionsWithIndex.some(option => /^pickpocket$/i.test(option.text)))
             .sort((a, b) => Number(a.id === 32) - Number(b.id === 32) || a.distance - b.distance)[0];
         const before = coins();
+        let settled = false;
         if (npc) {
             const result = await ctx.bot.pickpocketNpc(npc);
+            const delay = pocketCooldown(result, npc.name, ctx.sdk.getState()!.tick);
+            if (delay || result.success) {
+                await ctx.sdk.waitForTicks(delay || 1);
+                settled = true;
+            }
             auditEvent('check', 'upass-market-coin-attempt', { id: npc.id, gained: coins() - before,
                 carried: coins(), target, message: result.message });
         }
         if (coins() > before) misses = 0;
         else {
             misses++;
-            await ctx.sdk.waitForTicks(8);
+            if (!settled) await ctx.sdk.waitForTicks(8);
         }
     }
 }

@@ -1,3 +1,4 @@
+import { pocketCooldown } from '../pickpocket-timing';
 import { carriedMiningPickaxe, createSupplyResolver } from '../supply-requirements';
 import { resolveItemSupply, type ItemSupplySource } from '../supply-sources';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
@@ -195,8 +196,8 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
                             continue;
                         }
                         absent = 0;
-                        await bot.pickpocketNpc(targetNpc);
-                        await sdk.waitForTicks(2);
+                        const result = await bot.pickpocketNpc(targetNpc);
+                        await sdk.waitForTicks(pocketCooldown(result, targetNpc.name, sdk.getState()!.tick) || 1);
                     }
                 })),
                 supplySource('goblin-coin-drops', () => lootFromNpc(ctx, /^Coins$/i, /^Goblin$/i, 3251, 3226, target)),

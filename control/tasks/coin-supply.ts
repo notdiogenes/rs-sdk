@@ -1,3 +1,4 @@
+import { pocketCooldown } from './pickpocket-timing';
 import { countItems } from '../../sdk/action-quantity';
 import { auditEvent, auditFrame } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
@@ -348,7 +349,7 @@ export async function ensureCoins(ctx: QuestContext, target: number, bank: Quest
                 const result = await bot.pickpocketNpc(npc);
                 state();
                 // The failure message precedes stun damage. Heroes have a longer cooldown.
-                if (result.reason === 'stunned') await sdk.waitForTicks(pocket.id === 'hero' ? 13 : 11);
+                if (result.reason === 'stunned') await sdk.waitForTicks(pocketCooldown(result, npc.name, state().tick));
                 else if (held() === before) await sdk.waitForTicks(result.success ? 1 : 8);
                 const after = held();
                 auditEvent('check', 'quest-coin-pickpocket', { ...root, source: pocket.id, tile, npc: npc.id,

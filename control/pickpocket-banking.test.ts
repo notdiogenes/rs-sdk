@@ -2,7 +2,7 @@ import { expect, spyOn, test } from 'bun:test';
 import type { ScriptContext } from '../sdk/runner';
 import type { BankItem, BotWorldState, InventoryItem } from '../sdk/types';
 import * as activity from './dashboard-task-activity';
-import { adventure } from './tasks/adventure';
+import { adventure, lootBatch } from './tasks/adventure';
 
 const finished = 'Fixture has observed enough pickpockets';
 const edible = [{ text: 'Eat', opIndex: 1 }];
@@ -205,7 +205,8 @@ test('waits for passive recovery when the backpack has no food', async () => {
 });
 
 test('banks a batch of stackable loot and returns to Lumbridge', async () => {
-    const a = account('Lumbridge', Array.from({ length: 8 }, (_, slot) => item(385, 'Shark', 1, slot)), [], 60, 100);
+    expect(lootBatch).toBe(500);
+    const a = account('Lumbridge', Array.from({ length: 8 }, (_, slot) => item(385, 'Shark', 1, slot)), [], 60, lootBatch);
     await expect(adventure(a.ctx).pickpocket('men', true)).rejects.toThrow(finished);
     expect(a.deposited).toEqual([995]);
     expect(a.withdrawn).toEqual([]);
@@ -259,9 +260,9 @@ test('Hitpoints training exits when passive recovery stops making progress', asy
 test('switching between Heroes updates the reported target under the same label', async () => {
     const {ctx,state} = account('Ardougne',[],[],99,1);
     state.player!.maxHp = 99;
-    const wait = ctx.sdk.waitForTicks;
-    ctx.sdk.waitForTicks = async ticks => {
-        const result = await wait(ticks);
+    const pick = ctx.bot.pickpocketNpc;
+    ctx.bot.pickpocketNpc = async npc => {
+        const result = await pick(npc);
         state.nearbyNpcs = [{...state.nearbyNpcs[0]!,index:2,x:2653}];
         return result;
     };
@@ -275,4 +276,35 @@ test('switching between Heroes updates the reported target under the same label'
     } finally {
         report.mockRestore();
     }
+});
+
+test('Heroes keep a 499-steal stack until the next success and never sleep after a confirmed win', async () => {
+    const a = account('Ardougne', Array.from({ length: 8 }, (_, i) => item(385, 'Shark', 1, i)), [], 60, 499);
+    await expect(adventure(a.ctx).pickpocket('heroes', true)).rejects.toThrow(finished);
+    expect(a.visits()).toBe(0);
+    expect(a.state.tick).toBe(1);
+});
+
+test('a low shark finish takes precedence over optional queued alchemy supplies', async () => {
+    const a = account('Ardougne', [], [item(385, 'Shark', 250), item(855, 'Yew longbow', 80), item(561, 'Nature rune', 100)]);
+    await expect(adventure(a.ctx).pickpocket('knights', true, undefined, 250, undefined, { stunAlchemy: true }))
+        .resolves.toEqual({ banked: 250, carried: 0 });
+    expect(a.withdrawn).toEqual([]);
+});
+
+test('a new life after closing the bank invalidates the old shark total before stealing', async () => {
+    const a = account('Ardougne', Array.from({ length: 8 }, (_, slot) => item(385, 'Shark', 1, slot)),
+        [item(385, 'Shark', 249)]);
+    a.state.player!.lifeId = 1;
+    const close = a.ctx.bot.closeBank.bind(a.ctx.bot);
+    spyOn(a.ctx.bot, 'closeBank').mockImplementationOnce(async () => {
+        const result = await close();
+        a.state.inventory = [];
+        a.state.player!.lifeId = 2;
+        return result;
+    });
+    const picks = spyOn(a.ctx.bot, 'pickpocketNpc');
+    await expect(adventure(a.ctx).pickpocket('heroes', true, undefined, 250)).resolves.toEqual({ banked: 249, carried: 0 });
+    expect(a.visits()).toBe(2);
+    expect(picks).not.toHaveBeenCalled();
 });

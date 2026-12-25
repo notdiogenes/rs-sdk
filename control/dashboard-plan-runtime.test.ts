@@ -833,3 +833,31 @@ test('Fleet Desk advances High Alchemy only on current-run proof for either depl
         expect(run.manager.get(bot)?.lastFinished).toMatchObject({ runId: 'run:2', observed: 0, items: [561] });
     } finally { await run.close(); }
 }, 25_000);
+
+test('switch from Heroes to the Knights routine preserves the Guild step and repeats on verified low shark stock', async () => {
+    const run = fixture();
+    run.game.skills = ['Thieving', 'Hitpoints', 'Cooking', 'Fishing'].map(name =>
+        ({ name, baseLevel: 99, level: 99, experience: 998458 })) as BotWorldState['skills'];
+    const fish = { task: 'fish-sharks-guild-cook', finish: { type: 'bank-stock', quantity: 2000 } };
+    const finish = { type: 'shark-stock-low', quantity: 250 };
+    const repeat = { type: 'forever' } as const;
+    try {
+        const old = run.manager.saveRoutine({ name: 'Fish Sharks & Pickpocket Heroes', repeat,
+            steps: parseSteps([fish, { task: 'pickpocket-heroes', options: { banking: true }, finish }]) });
+        const next = run.manager.saveRoutine({ name: 'Fish Sharks & Pickpocket Knights', repeat,
+            steps: parseSteps([fish, { task: 'pickpocket-knights', options: { banking: true, coordinatePockets: true }, finish }]) });
+        run.manager.start(bot, [], undefined, old);
+        await until(() => run.started.length === 1);
+        run.end({ completion: 'bank-stock' });
+        await until(() => run.started.length === 2);
+        run.manager.update(bot, [], run.manager.get(bot)!.revision, undefined, undefined, next);
+        await until(() => run.started.length === 3);
+        expect(run.manager.get(bot)).toMatchObject({ index: 1, routine: { name: next.name }, steps: next.steps });
+        expect(run.manager.listRoutines()).toContainEqual(old);
+        run.end({ completion: 'shark-stock-low' });
+        await until(() => run.started.length === 4);
+        expect(run.started.map(r => r.task)).toEqual([
+            'fish-sharks-guild-cook', 'pickpocket-heroes', 'pickpocket-knights', 'fish-sharks-guild-cook',
+        ]);
+    } finally { await run.close(); }
+}, 30_000);

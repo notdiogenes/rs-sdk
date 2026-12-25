@@ -115,6 +115,9 @@ const NEVER_AUTO_CLOSE = new Set([
  * op costs one attempt instead of the 10s action timeout.
  */
 const PICKPOCKET_ACK_TICKS = 3;
+// A clear during pathing can precede the actual attempt by eleven ticks.
+// Only the uncertain path needs extra time. A result still resolves immediately.
+const PICKPOCKET_ROUTE_TICKS = 12;
 
 export class BotActions {
     private helpers: ActionHelpers;
@@ -4906,6 +4909,7 @@ export class BotActions {
             return { success: false, message: `No pickpocket/steal option on ${npc.name}`, reason: 'no_pickpocket_option' };
         }
 
+        const standard = /^pickpocket$/i.test(pickOpt.text);
         const thievingBefore = this.sdk.getSkill('Thieving')?.experience || 0;
         const msgBaseline = this.helpers.getMessageTick();
         const rejectCursor = this.helpers.opRejectionCursor();
@@ -4936,11 +4940,13 @@ export class BotActions {
         try {
             const finalState = await this.sdk.waitForCondition(state => {
                 const thievingNow = state.skills.find(s => s.name === 'Thieving')?.experience || 0;
-                let resolved = thievingNow > thievingBefore;
+                // Standard pickpockets publish the result before the next XP frame.
+                // An XP delta alone can belong to the previous attempt.
+                let resolved = !standard && thievingNow > thievingBefore;
                 for (const msg of state.gameMessages) {
-                    if (!this.helpers.isMessageAfter(msg, msgBaseline)) continue;
+                    if (msg.type !== 0 || msg.sender || !this.helpers.isMessageAfter(msg, msgBaseline)) continue;
                     const text = msg.text.toLowerCase();
-                    if (!attemptAcked && msg.type === 0 && !msg.sender && text.startsWith('you attempt to pick')) {
+                    if (!attemptAcked && text.startsWith('you attempt to pick')) {
                         attemptAcked = true;
                         if (auditEnabled) {
                             const seen = state.nearbyNpcs.find(entry => entry.index === npc.index && entry.id === npc.id);
@@ -4951,13 +4957,11 @@ export class BotActions {
                             });
                         }
                     }
+                    if (/^you pick the .+ pocket[.!]?$/.test(text)) resolved = true;
                     if (text.includes('stun') || text.includes('caught') || text.includes('you fail to pick') ||
                         text.includes("can't reach") || text.includes('cannot reach')) resolved = true;
                 }
                 if (resolved) return true;
-
-                // Discarded by the server - no resolution is coming.
-                if (this.helpers.wasOpRejectedSince(rejectCursor, state)) return true;
 
                 if (state.player && (state.player.x !== lastX || state.player.z !== lastZ)) {
                     lastX = state.player.x;
@@ -4965,27 +4969,33 @@ export class BotActions {
                     lastMoveTick = state.tick;
                 }
 
-                // Standing still, neither acked nor rejected: the op is lost.
-                if (!attemptAcked && state.tick - lastMoveTick >= PICKPOCKET_ACK_TICKS) return true;
+                // A map flag also clears on arrival. Wait for an idle window before classifying it.
+                const idleLimit = standard && this.helpers.wasOpRejectedSince(rejectCursor, state)
+                    ? PICKPOCKET_ROUTE_TICKS : PICKPOCKET_ACK_TICKS;
+                if (!attemptAcked && state.tick - lastMoveTick >= idleLimit) return true;
 
                 return false;
             }, 10000);
 
             const thievingAfter = this.sdk.getSkill('Thieving')?.experience || 0;
             const xpGained = thievingAfter - thievingBefore;
-            if (xpGained > 0) {
+            if (!standard && xpGained > 0) {
                 return { success: true, message: `Pickpocketed ${npc.name}`, xpGained };
             }
 
             // Check what happened
             for (const msg of finalState.gameMessages) {
-                if (this.helpers.isMessageAfter(msg, msgBaseline)) {
+                if (msg.type === 0 && !msg.sender && this.helpers.isMessageAfter(msg, msgBaseline)) {
                     const text = msg.text.toLowerCase();
+                    if (/^you pick the .+ pocket[.!]?$/.test(text)) {
+                        return { success: true, message: msg.text };
+                    }
                     if (text.includes("can't reach") || text.includes('cannot reach')) {
                         return { success: false, message: `Can't reach ${npc.name}`, reason: 'cant_reach' };
                     }
                     if (text.includes('stunned') || text.includes('caught') || text.includes('stun') || text.includes('you fail to pick')) {
-                        return { success: false, message: `Stunned while pickpocketing ${npc.name}`, reason: 'stunned' };
+                        return { success: false, message: `Stunned while pickpocketing ${npc.name}`, reason: 'stunned',
+                            failureTick: text.startsWith('you fail to pick') ? msg.tick : undefined };
                     }
                 }
             }
@@ -4993,7 +5003,7 @@ export class BotActions {
             if (this.helpers.wasOpRejectedSince(rejectCursor, finalState)) {
                 return {
                     success: false,
-                    message: `Server discarded the pickpocket op on ${npc.name} - stunned, mid-action, or a modal is open`,
+                    message: `No pickpocket acknowledgement from ${npc.name} after the map flag cleared`,
                     reason: 'rejected'
                 };
             }

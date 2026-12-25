@@ -10,6 +10,19 @@ const HIGH_ALCHEMY = 1178;
 const FIRE_COST = 5;
 const PACK_SIZE = 28;
 
+export const yewAlchemy = { BOW, NATURE, FIRE, FIRE_COST, COINS, HIGH_ALCHEMY, FIRE_STAVES } as const;
+
+type AlchMaterials = { bows: number; nature: number; fire: number; fireStaff: boolean };
+export function castableYews(items: AlchMaterials) {
+    return Math.min(items.bows, items.nature, items.fireStaff ? Infinity : Math.floor(items.fire / FIRE_COST));
+}
+
+type AlchReceipt = AlchMaterials & { coins: number; magicXp?: number };
+export function confirmedYewCast(before: AlchReceipt, after: AlchReceipt) {
+    return after.bows === before.bows - 1 && after.nature === before.nature - 1 &&
+        after.coins > before.coins && (after.magicXp ?? 0) > (before.magicXp ?? 0);
+}
+
 type Audit = (kind: string, name: string, evidence: object) => void;
 type Item = { id: number; count: number };
 const count = (items: readonly Item[], id: number) =>
@@ -21,7 +34,7 @@ export async function alchYewLongbows({ sdk, bot }: ScriptContext, audit: Audit 
     const banked = (id: number) => count(sdk.getBankItems(), id);
     const fireStaff = () => sdk.getEquipment().some(item => FIRE_STAVES.has(item.id));
     const magic = () => sdk.getSkill('Magic');
-    const ready = () => held(BOW) > 0 && held(NATURE) > 0 && (fireStaff() || held(FIRE) >= FIRE_COST);
+    const ready = () => castableYews(evidence()) > 0;
     const evidence = () => ({
         tick: sdk.getState()?.tick, lifeId: sdk.getState()?.player?.lifeId,
         bows: held(BOW), nature: held(NATURE), fire: held(FIRE), coins: held(COINS),
@@ -140,8 +153,7 @@ export async function alchYewLongbows({ sdk, bot }: ScriptContext, audit: Audit 
             audit('decision', 'alch-life-changed', { before, after });
             continue;
         }
-        if (after.bows === before.bows - 1 && after.nature === before.nature - 1 &&
-            after.coins > before.coins && (after.magicXp ?? 0) > (before.magicXp ?? 0)) {
+        if (confirmedYewCast(before, after)) {
             casts++;
             audit('milestone', 'alch-cast-confirmed', { ...after, casts });
             // This also gates the first bank action after the last bow.

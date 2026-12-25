@@ -1,3 +1,4 @@
+import { pocketCooldown } from '../pickpocket-timing';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { bankLocations } from '../../bank-locations';
@@ -96,7 +97,7 @@ export async function prepareBiohazardSupplies(ctx: QuestContext, fight = true) 
             const before = count(coinsId);
             const result = await bot.pickpocketNpc(npc);
             if (result.reason === 'stunned') stuns++;
-            await sdk.waitForTicks(result.reason === 'stunned' ? 9 : 2);
+            await sdk.waitForTicks(result.reason === 'stunned' ? pocketCooldown(result, npc.name, sdk.getState()!.tick) : 1);
             const balance = count(coinsId);
             if (balance > before) {
                 attemptsWithoutMoney = 0;

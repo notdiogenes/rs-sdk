@@ -470,9 +470,11 @@ test('both fishing locations support optional raw or cooked shark totals and kee
 test('accepts only declared activity options and carries pickpocket banking into eligible prerequisite work', () => {
     const finish = { type: 'forever' };
     const task = 'pickpocket-heroes';
-    const options = { banking: true } as const;
+    const options = { banking: true, coordinatePockets: true, stunAlchemy: true } as const;
     expect(planCatalog.find(entry => entry.id === task)?.options).toEqual([
         { id: 'banking', type: 'checkbox', label: 'Bank loot and restock food' },
+        { id: 'coordinatePockets', type: 'checkbox', label: 'Coordinate positions with nearby pickpocketers' },
+        { id: 'stunAlchemy', type: 'checkbox', label: 'High Alch strung yew longbows during stuns (55 Magic)' },
     ]);
     const [step] = parseSteps([{ task, finish, options }]);
     expect(step?.options).toEqual(options);

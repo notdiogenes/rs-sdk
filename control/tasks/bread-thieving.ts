@@ -1,3 +1,4 @@
+import { pocketCooldown } from './pickpocket-timing';
 import { countItems } from '../../sdk/action-quantity';
 import { auditEvent, auditFrame } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
@@ -249,7 +250,7 @@ export async function pickpocketBread(ctx: QuestContext, target: number): Promis
             const result = await bot.pickpocketNpc(npc);
             // The SDK can observe the failure message two ticks before stun damage is applied.
             stunned = result.reason === 'stunned';
-            await sdk.waitForTicks(stunned ? 11 : 1);
+            await sdk.waitForTicks(stunned ? pocketCooldown(result, npc.name, sdk.getState()!.tick) : 1);
             player();
             const after = count(ctx, bread);
             auditEvent('check', 'bread-watchman', { npc: npc.index, result, target, before, after,

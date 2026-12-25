@@ -44,7 +44,7 @@ export type Finish = FinishCondition & { version?: typeof finishContract.version
 export type Requirement = ActivityRequirement<TrainingSkill>;
 export type PrerequisiteProvider = 'mining' | 'smithing' | 'dwarf-cannon' | 'druidic-ritual' | 'rune-mysteries' | 'death-plateau' | 'troll-stronghold' | 'skill';
 
-type CheckboxOption = 'banking' | 'finishOnEssenceExhausted' | 'arravBlackArm' | 'rangedTraining' | 'tickManipulation';
+type CheckboxOption = 'banking' | 'stunAlchemy' | 'coordinatePockets' | 'finishOnEssenceExhausted' | 'arravBlackArm' | 'rangedTraining' | 'tickManipulation';
 type ActivityOption = { id: CheckboxOption; type: 'checkbox'; label: string }
     | { id: 'arravPartner'; type: 'player'; label: string }
     | { id: 'meleeStyle'; type: 'choice'; label: string; choices: readonly MeleeStylePreference[] }
@@ -68,8 +68,14 @@ export type ActivitySettingsContract = {
 export const initialSettingsVersion = 1;
 export const princeAliMinHitpoints = 20;
 
+const pocketTechniques = [
+    { id: 'coordinatePockets', type: 'checkbox', label: 'Coordinate positions with nearby pickpocketers' },
+    { id: 'stunAlchemy', type: 'checkbox', label: 'High Alch strung yew longbows during stuns (55 Magic)' },
+] satisfies readonly ActivityOption[];
+
 const pickpocketOptions = [
     { id: 'banking', type: 'checkbox', label: 'Bank loot and restock food' },
+    ...pocketTechniques,
 ] satisfies readonly ActivityOption[];
 
 const tickManipulationOptions = [
@@ -474,7 +480,7 @@ export const activityCatalog = {
     'fish-sharks-guild-cook': sharkFishing('Fish and cook sharks at the Fishing Guild', 'Fishing Guild', true),
     'skip-tutorial': { label: 'Skip Tutorial Island', category: 'Setup', usage: 'once', script: 'skip-tutorial.ts' },
     'train-hp-pickpocket': {
-        label: 'Train Hitpoints, then pickpocket', category: 'Legacy', usage: 'repeatable', script: 'train-hp-pickpocket.ts',
+        label: 'Train Hitpoints, then pickpocket', category: 'Legacy', usage: 'repeatable', script: 'train-hp-pickpocket.ts', options: pocketTechniques,
     },
 } satisfies Record<string, Activity>;
 

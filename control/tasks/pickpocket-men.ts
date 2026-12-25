@@ -1,14 +1,9 @@
-import { runScript, type ScriptContext } from '../../sdk/runner';
-import { reportTaskActivity } from '../dashboard-task-activity';
-import { adventure } from './adventure';
-import { leaveTutorial } from './tutorial';
+import type { ScriptContext } from '../../sdk/runner';
+import { taskEnv } from '../fleet-task';
+import { runPickpocket } from './pickpocket';
 
 export function runFleetTask(connection?: ScriptContext) {
-    reportTaskActivity('Connecting to the game to pickpocket men in Lumbridge');
-    return runScript(async ctx => {
-        await leaveTutorial(ctx);
-        await adventure(ctx).pickpocket('men');
-    }, { connection, printState: false });
+    return runPickpocket({ ...taskEnv(), RS_ACTIVITY: 'pickpocket-men' }, connection);
 }
 
 if (import.meta.main) await runFleetTask();

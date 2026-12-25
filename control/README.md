@@ -581,6 +581,27 @@ restocking. Choose a remaining count below the fishing target. When the step
 finishes, the repeat rule can start another cycle. Cycle count and credited time
 persist with the plan.
 
+**Fish Sharks & Pickpocket Knights** repeats until stopped. Use **Fish and cook
+sharks at the Fishing Guild** to bank 2,000 cooked sharks. Then use **Pickpocket
+Ardougne Knights** with banking and coordinated positions enabled until the verified
+bank and backpack total is at most 250. Leave High Alchemy off. Save a separate
+routine to keep the Heroes plan available. Load the new routine from a running
+plan to preserve a matching fishing step.
+
+Men, Guards, Knights, Paladins, Heroes and the adaptive trainer act on fresh
+system results. Banking uses a limit of 500 successful steals. Food, backpack
+space and the cooked shark stop can trigger an earlier bank visit or handoff.
+Two optional settings are independent and off by default.
+
+- **Coordinate positions with nearby pickpocketers** uses observed pickpocket
+  animations to spread players across free sides of an NPC. Players outside
+  the first four keep stealing. Inspect `pickpocket-position` for movement.
+- **High Alch strung yew longbows during stuns (55 Magic)** attempts one cast
+  inside a confirmed stun. Bring unnoted strung yew longbows, one nature rune
+  per bow and either five fire runes per bow or an equipped fire staff.
+  Banking loads up to 12 casts after food. Missing inputs skip the cast.
+  Inspect `pickpocket-stun-alch-result` for bow, rune, coin and Magic XP changes.
+
 Use **Remove** on a completed activity, then save to remove it from the plan.
 Removing completed activities preserves the current task and credited time.
 A change to the current activity can also keep its task running when it needs

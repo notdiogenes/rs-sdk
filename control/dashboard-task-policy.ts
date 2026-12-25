@@ -25,6 +25,8 @@ export function taskEnvironment(skill?: string, bankTarget?: number, options?: A
         RS_ACTIVITY_IRON_RESERVE: options?.smithingGoal ? String(options.smithingGoal.reserveIron) : '',
         RS_ACTIVITY_BANK_TARGET: bankTarget === undefined ? '' : String(bankTarget),
         RS_ACTIVITY_MINING_SITE: options?.miningSite ?? '',
+        RS_ACTIVITY_PICKPOCKET_COORDINATE: options?.coordinatePockets ? '1' : '',
+        RS_ACTIVITY_PICKPOCKET_ALCH: options?.stunAlchemy ? '1' : '',
         RS_ACTIVITY_PICKPOCKET_BANKING: options?.banking ? '1' : '',
         RS_ACTIVITY_SHARK_STOCK_LIMIT: sharkStockLimit === undefined ? '' : String(sharkStockLimit),
         RS_ACTIVITY_TICK_MANIPULATION: options?.tickManipulation ? '1' : '',

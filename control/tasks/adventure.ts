@@ -11,6 +11,9 @@ import { reportTaskActivity } from '../dashboard-task-activity';
 import { activity } from '../dashboard-task-catalog';
 import { taskUpdateMinimumHp } from '../task-update-safety';
 import { resolveItemSupply } from './supply-sources';
+import { pocketCooldown, type PocketOptions } from './pickpocket-timing';
+import { alchDuringStun, isYewCastSupply, stockPocketYews } from './pickpocket-alchemy';
+import { pocketFormation } from './pickpocket-position';
 import type { TaskCheckpoint } from './update-checkpoint';
 
 const swords = [
@@ -32,7 +35,7 @@ const isPickpocketSupply = (item: InventoryItem) => item.id === coins || isPickp
 const foodTarget = 8;
 const inventoryCapacity = 28;
 const bankAt = inventoryCapacity - 2;
-const lootBatch = 100;
+export const lootBatch = 500;
 const foodRetryMs = 5 * 60_000;
 const hitpointsRecoveryTimeoutMs = 120_000;
 const attackable = /^attack$/i;
@@ -467,7 +470,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
     const foodSlots = (food = isPickpocketFood) => sdk.getInventory().filter(food).length;
     const inventoryAmount = (id: number) => sdk.getInventory().filter(item => item.id === id).reduce((sum, item) => sum + item.count, 0);
     async function bankPickpocketSupplies(lumbridge: boolean, restockFromBank: boolean, auditing: boolean,
-        describe: (label: string) => void, keepFood: boolean, sharkStockLimit?: number) {
+        describe: (label: string) => void, keepFood: boolean, sharkStockLimit?: number, alch = false) {
         if (!world()?.bank.isOpen) {
             const [x, z] = lumbridge ? [3092, 3243] : [2656, 3283];
             if (distance(x, z) > 4) describe(lumbridge ? pickpocketActiveLabels.walkToDraynor : pickpocketActiveLabels.walkToArdougne);
@@ -494,7 +497,8 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
             const slotsBefore = sdk.getInventory().length;
             for (const id of itemIds) {
                 const item = sdk.getInventory().find(entry => entry.id === id);
-                if (!item || (restockFromBank ? retainFood && food(item) : isPickpocketSupply(item))) continue;
+                if (!item || (restockFromBank ? retainFood && food(item) :
+                    isPickpocketSupply(item) || alch && isYewCastSupply(id))) continue;
                 const deposited = await auditOperation('bank-deposit', 'Deposit the full stack of this item',
                     { id, item: item.name, amount: -1 }, world, () => bot.depositItem(item, -1),
                     result => ({ ...actionResult(result), amountDeposited: result.amountDeposited }));
@@ -531,6 +535,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
                 })),
             });
             const withdrawn = foodSlots(food) - before;
+            if (alch && foodSlots(food) > 0) await stockPocketYews(context);
             if (auditing) auditEvent(withdrawn ? 'milestone' : 'decision', 'thieving-bank-food', {
                 outcome: withdrawn ? 'restocked' : before >= foodTarget ? 'already-stocked' : 'no-food-withdrawn',
                 foodSlots: foodSlots(food), withdrawn, after: auditFrame(world()),
@@ -541,7 +546,10 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
         }
     }
 
-    async function pickpocket(focus: PickpocketTarget, banking = false, goal?: { coins: number; stop(): boolean }, sharkStockLimit?: number, targetLevel?: number) {
+    async function pickpocket(focus: PickpocketTarget, banking = false, goal?: { coins: number; stop(): boolean }, sharkStockLimit?: number,
+        targetLevel?: number, options: PocketOptions = {}) {
+        const position = options.coordinatePockets ? pocketFormation(context) : undefined;
+        const alch = !!options.stunAlchemy && !goal;
         let nextScan = 0;
         let knightWaypoint: number | undefined;
         let knightLegs = 0;
@@ -552,6 +560,8 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
         let nextFood = 0;
         let nextBank = 0;
         let backpackReady = false;
+        let supplyLife = world()?.player?.lifeId;
+        const changedLife = () => world()?.player?.isDead || world()?.player?.lifeId !== supplyLife;
         let successes = 0;
         let successesAtBank = 0;
         let lastTarget = '';
@@ -625,7 +635,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
             const began = performance.now();
             const foodBefore = foodSlots(food);
             try {
-                lowStock = await bankPickpocketSupplies(lumbridge, banking, auditing, describe, reason !== 'starting-backpack', sharkStockLimit);
+                lowStock = await bankPickpocketSupplies(lumbridge, banking, auditing, describe, reason !== 'starting-backpack', sharkStockLimit, alch);
                 successesAtBank = successes;
                 banked = true;
             } catch (error) {
@@ -648,24 +658,31 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
         };
         const hasBankableItems = (items: InventoryItem[]) => banking
             ? items.some(item => !food(item)) || items.length > foodTarget
-            : items.some(item => !isPickpocketSupply(item));
+            : items.some(item => !isPickpocketSupply(item) && !(alch && isYewCastSupply(item.id)));
         while ((targetLevel === undefined || (sdk.getSkill('Thieving')?.baseLevel ?? 0) < targetLevel) &&
             !goal?.stop() && (!goal || countItems(sdk.getInventory(), coins) < goal.coins)) {
             const respawnRequired = !!world()?.player?.isDead;
             if (respawnRequired) phase('thieving-respawn', 'Waiting to respawn');
             await waitAlive(auditing);
+            if (respawnRequired || changedLife()) {
+                supplyLife = world()?.player?.lifeId;
+                backpackReady = false;
+                nextBank = nextFood = 0;
+                rejectedTargets.clear();
+            }
             await offerCheckpoint();
             // A timed predecessor can stop halfway through an inventory load.
             if (goal && !sdk.getInventory().some(item => item.id === coins) && sdk.getInventory().length >= inventoryCapacity) {
                 throw new Error('A free backpack slot is required to collect coins.');
             }
             if (!goal && !backpackReady) {
-                if ((sharkStockLimit !== undefined || world()?.bank.isOpen || hasBankableItems(sdk.getInventory())) &&
+                if ((sharkStockLimit !== undefined || (alch && banking) || world()?.bank.isOpen || hasBankableItems(sdk.getInventory())) &&
                     !await visitSupplyBank('starting-backpack')) {
                     phase('thieving-bank-retry', 'Waiting to retry banking');
                     await waitTicks(12, 'Wait to retry banking the starting backpack', auditing);
                     continue;
                 }
+                if (changedLife()) continue;
                 if (lowStock) return lowStock;
                 backpackReady = true;
             }
@@ -688,6 +705,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
             if (!banking) await goToArea();
             if (bankForSpace || bankForFood || bankForBatch) {
                 const banked = await visitSupplyBank(bankForFood ? 'food-reserve' : bankForSpace ? 'inventory-space' : 'loot-batch');
+                if (changedLife()) continue;
                 if (lowStock) return lowStock;
                 if (sharkStockLimit !== undefined && bankForFood && !banked) {
                     await waitTicks(12, 'Wait to verify shark stock at the bank', auditing);
@@ -731,6 +749,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
                 await goToArea();
             }
 
+            if (changedLife()) continue;
             await offerCheckpoint();
             if (sdk.getState()?.tick !== rejectedAtTick) rejectedTargets.clear();
             const thieving = level('Thieving');
@@ -818,6 +837,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
             }
             knightWaypoint = undefined;
             knightLegs = 0;
+            if (position && await position(target)) continue;
             const pickpocketAction = pickpocketActions.find(([pattern]) => pattern.test(target.name))?.[1];
             phase('thieving-pickpocket', pickpocketAction ?? 'Picking pockets', {
                 decision:`Thieving ${thieving} · ${focus} selection · ${target.name} at ${target.tileX ?? target.x}, ${target.tileZ ?? target.z}`,
@@ -831,13 +851,13 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
                 log('pickpocket-target', { npc: target.name, ...metrics() });
             }
             const { success, action, after } = await auditOperation('pickpocket-npc',
-                'Use Pickpocket on the selected target to gain Thieving XP and loot. Check for XP, coin gain, or game feedback.',
+                'Use Pickpocket on the selected target to gain Thieving XP and loot. Match the fresh system result to this attempt.',
                 { target: npcEvidence(target), focus }, world, async () => {
                     const before = metrics();
                     const revision = sdk.getState()?.revision;
                     const beforeFrame = auditing ? auditFrame(sdk.getState()) : undefined;
                     const began = auditing ? performance.now() : 0;
-                    const action = await bot.pickpocketNpc(target);
+                    let action = await bot.pickpocketNpc(target);
                     const missingTarget = isMissingPickpocketTarget(action.reason);
                     if (missingTarget) {
                         const tick = sdk.getState()?.tick;
@@ -853,7 +873,12 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
                     const newSystemMessage = (message: (typeof messages)[number]) => message.type === 0 &&
                         (message.observationId != null && revision != null ? message.observationId > revision : message.tick > (before.tick ?? -1));
                     const successMessage = messages.some(message => !message.sender && /^You pick the .*pocket/i.test(message.text) && newSystemMessage(message));
-                    const success = action.success || xpGained > 0 || successMessage;
+                    const failure = messages.find(message => !message.sender && /^You fail to pick the /i.test(message.text) && newSystemMessage(message));
+                    if (failure && !action.success) {
+                        action = { success: false, reason: 'stunned', message: failure.text, failureTick: failure.tick };
+                    }
+                    // XP and coins can settle on the following attempt.
+                    const success = action.success || (action.reason !== 'stunned' && successMessage);
                     const outcome = success ? 'succeeded' : action.reason?.replaceAll('_', '-') ?? 'unconfirmed';
                     const observedXp = before.thievingXp != null && after.thievingXp != null ? xpGained : action.xpGained ?? 0;
                     const seen = auditing ? world()?.nearbyNpcs.find(npc => npc.index === target.index && npc.id === target.id) : undefined;
@@ -861,7 +886,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
                         targetAtResult: auditing ? { visible: !!seen, pickpocketVisible: !!seen?.optionsWithIndex.some(option => pocket.test(option.text)) } : undefined,
                         xpGained: Math.max(0, observedXp), coinsGained: Math.max(0, after.coins - before.coins),
                         hpLost: Math.max(0, (before.hp ?? 0) - (after.hp ?? 0)),
-                        confirmation: xpGained > 0 ? 'xp-gain' : successMessage ? 'game-message' : action.success ? 'sdk-observation' : undefined,
+                        confirmation: successMessage ? 'game-message' : action.success ? 'sdk-observation' : undefined,
                         sdk: actionResult(action).sdk,
                         feedback: auditing ? messages.filter(message => !message.sender && newSystemMessage(message) &&
                             /attempt to pick|pick the .*pocket|fail to pick|stun|caught|can.t reach|cannot reach/i.test(message.text))
@@ -876,13 +901,21 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
             if (success) successes++;
             log('pickpocket', { npc: target.name, success, reason: action.reason, successes, ...after });
             if (isMissingPickpocketTarget(action.reason)) continue;
-            const wait = action.reason === 'stunned' ? 11 : success ? 1 : 3;
-            if (action.reason === 'stunned') phase('thieving-stun', 'Waiting for the stun to wear off',
-                {decision:`Stun cooldown · ${wait} game ticks`});
-            await waitTicks(wait,
-                action.reason === 'stunned' ? 'Let the stun cooldown elapse before trying again'
-                    : success ? 'Wait one tick after a confirmed attempt before retrying'
-                        : 'Pause after an unconfirmed attempt before retrying', auditing);
+            if (action.reason === 'stunned') {
+                const tick = world()!.tick;
+                const retryAt = tick + pocketCooldown(action, target.name, tick);
+                phase('thieving-stun', 'Waiting for the stun to wear off',
+                    { decision: `Resume after the ${target.name} stun at tick ${retryAt}.` });
+                if (alch && action.failureTick !== undefined) {
+                    await alchDuringStun(context, action.failureTick, retryAt, low, checkpoint);
+                }
+                const left = retryAt - (world()?.tick ?? retryAt);
+                if (left > 0) await waitTicks(left, 'Let the stun cooldown elapse before trying again', auditing);
+            } else if (!success) {
+                await waitTicks(3, 'Pause after an unconfirmed attempt before retrying', auditing);
+            } else if (goal || targetLevel !== undefined) {
+                await waitTicks(1, 'Verify the coin or level goal after the reward arrives', auditing);
+            }
         }
     }
 
