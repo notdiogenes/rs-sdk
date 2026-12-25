@@ -135,7 +135,8 @@ class LocalGame:
         self.processes.append(process)
         # Only stable roles go into the trace. Adapter log names can contain account details.
         role = {"engine.log": "engine", "gateway.log": "gateway", "seed.log": "seed",
-                "lite.log": "lite", "reload-lite.log": "lite", "logout.log": "logout"}.get(log, "script")
+                "lite.log": "lite", "reload-lite.log": "lite", "reattach-lite.log": "lite",
+                "logout.log": "logout"}.get(log, "script")
         self.resource_processes.append((process, role))
         return process
 
@@ -240,6 +241,20 @@ class LocalGame:
         process = self._spawn(command, self.candidate, dict(env or {}, **self.task_env), log)
         self.scripts.append(((self.candidate / script).resolve(), process, log))
         return process
+
+    def supervise_once(self, task):
+        """For explicit disconnect fixtures only. Replace Lite, never the controller."""
+        while task.poll() is None:
+            if self.lite.poll() is not None:
+                require("Game session ended (disconnected)" in (self.directory / "lite.log").read_text(),
+                        "Unexpected Lite exit")
+                if self.simulation:
+                    # The replacement starts at tick 1. Let it reach the gateway
+                    # before requiring acknowledgements from the same controller.
+                    (self.directory / "controller.ack").unlink(missing_ok=True)
+                return self.attach("reattach-lite.log")
+            time.sleep(0.04)
+        return None
 
     def reload(self):
         if self.simulation:

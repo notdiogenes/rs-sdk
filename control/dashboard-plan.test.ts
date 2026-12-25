@@ -260,7 +260,7 @@ test('rejects invalid plans and respects the game finish condition of one-time q
 
 test.each([
     ['cooks-assistant', 7333, 'verified'], ['romeo-and-juliet', 7343, 'verified'], ['restless-ghost', 7337, 'verified'],
-    ['sheep-shearer', 7344, 'verified'], ['dorics-quest', 7336, 'verified'], ['druidic-ritual', 7355, 'verified'],
+    ['sheep-shearer', 7344, 'verified'], ['dorics-quest', 7336, 'unverified'], ['druidic-ritual', 7355, 'verified'],
     ['ernest-the-chicken', 7339, 'verified'],
     ['imp-catcher', 7340, 'verified'], ['rune-mysteries', 7335, 'verified'], ['witchs-potion', 7348, 'verified'],
     ['dwarf-cannon', 7356, 'unverified'], ['demon-slayer', 7334, 'unverified'], ['knights-sword', 7346, 'unverified'],

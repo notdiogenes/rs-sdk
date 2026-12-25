@@ -1,0 +1,914 @@
+{
+  "version": 2,
+  "slug": "dorics-quest",
+  "title": "Doric’s Quest",
+  "kind": "quest",
+  "goal": "Recover lost supplies and finish Doric’s Quest exactly once, including save and reload.",
+  "script": "control/tasks/quests/dorics-quest.ts",
+  "sources": [
+    "server/content/scripts/quests/quest_doric/scripts/quest_doric.rs2",
+    "docs/agents/quest-development.md"
+  ],
+  "checksumFiles": [
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/loadout.ts",
+    "control/tasks/supply-requirements.ts",
+    "control/tasks/supply-sources.ts",
+    "sdk/mining-tools.ts",
+    "sdk/actions.ts",
+    "sdk/runner.ts",
+    "sdk/index.ts",
+    "sdk/execution-context.ts",
+    "control/bench/projects/falador-steel-cannonballs/support.py"
+  ],
+  "adapterFiles": [
+    "faults.ts"
+  ],
+  "checkpoints": [
+    {
+      "id": "accept",
+      "kind": "journal",
+      "entry": "Untouched journal",
+      "effect": "Doric accepts the agreement and the journal is in progress",
+      "resume": "Read component 7336 before choosing a dialogue",
+      "next": [
+        "gather"
+      ]
+    },
+    {
+      "id": "gather",
+      "kind": "prep",
+      "entry": "In progress with zero to twelve materials",
+      "effect": "Carry six clay, four copper ore and two iron ore",
+      "resume": "Count exact item IDs, check stock, mine deficits",
+      "next": [
+        "deliver"
+      ]
+    },
+    {
+      "id": "deliver",
+      "kind": "finish",
+      "entry": "In progress with complete kit",
+      "effect": "Doric consumes the kit, journal completes, reward closes",
+      "resume": "On completion exit without a second handover",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "gather",
+      "item": "Clay",
+      "itemId": 434,
+      "count": 6,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/dorics-quest.ts#bankKit and control/tasks/supply-requirements.ts",
+      "limits": "Mining 15 to mine iron. Bank iron below 15. Only usable tools count.",
+      "handoff": "Carry the complete delivery kit",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "case": "partial-bank",
+          "requires": "Stored Clay",
+          "fault": "partial bank"
+        },
+        {
+          "id": "doric-mine",
+          "behavior": "mining",
+          "case": "mine-clay",
+          "requires": "Usable pickaxe and appropriate Mining level",
+          "fault": "mine clay"
+        }
+      ]
+    },
+    {
+      "cohort": "gather",
+      "item": "Copper ore",
+      "itemId": 436,
+      "count": 4,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/dorics-quest.ts#bankKit and control/tasks/supply-requirements.ts",
+      "limits": "Mining 15 to mine iron. Bank iron below 15. Only usable tools count.",
+      "handoff": "Carry the complete delivery kit",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "case": "bank-copper",
+          "requires": "Stored Copper ore",
+          "fault": "bank copper"
+        },
+        {
+          "id": "doric-mine",
+          "behavior": "mining",
+          "case": "mine-copper",
+          "requires": "Usable pickaxe and appropriate Mining level",
+          "fault": "mine copper"
+        }
+      ]
+    },
+    {
+      "cohort": "gather",
+      "item": "Iron ore",
+      "itemId": 440,
+      "count": 2,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/dorics-quest.ts#bankKit and control/tasks/supply-requirements.ts",
+      "limits": "Mining 15 to mine iron. Bank iron below 15. Only usable tools count.",
+      "handoff": "Carry the complete delivery kit",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "case": "bank-iron",
+          "requires": "Stored Iron ore",
+          "fault": "bank iron"
+        },
+        {
+          "id": "doric-mine",
+          "behavior": "mining",
+          "case": "mine-iron",
+          "requires": "Usable pickaxe and appropriate Mining level",
+          "fault": "mine iron"
+        }
+      ]
+    },
+    {
+      "cohort": "gather",
+      "item": "Rune pickaxe",
+      "itemId": 1275,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/dorics-quest.ts#bankKit and control/tasks/supply-requirements.ts",
+      "limits": "Mining 15 to mine iron. Bank iron below 15. Only usable tools count.",
+      "handoff": "Carry the complete delivery kit",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "case": "bank-tool",
+          "requires": "Mining 41, banked tool",
+          "fault": "bank tool"
+        }
+      ]
+    },
+    {
+      "cohort": "gather",
+      "item": "Bronze pickaxe",
+      "itemId": 1265,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/dorics-quest.ts#bankKit and control/tasks/supply-requirements.ts",
+      "limits": "Mining 15 to mine iron. Bank iron below 15. Only usable tools count.",
+      "handoff": "Carry the complete delivery kit",
+      "sources": [
+        {
+          "id": "pickaxe-spawn",
+          "behavior": "pickup",
+          "case": "replace-tool",
+          "requires": "Empty bank and no usable pickaxe",
+          "fault": "replace tool"
+        }
+      ]
+    }
+  ],
+  "cohorts": {
+    "accept": {
+      "steps": [
+        "accept"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "A single quest invocation on a dedicated client. Prior production ownership belongs to the Fleet Desk handoff suite."
+        },
+        "H02": {
+          "inapplicable": "No prior task or worker replacement in the local quest runner."
+        },
+        "N01": "apply",
+        "N02": {
+          "inapplicable": "No scripted crossing or alternate movement primitive. Falador and Lumbridge paths use the shared navigator."
+        },
+        "T01": {
+          "inapplicable": "Only mining has a depletable target. Doric has no exclusive claim."
+        },
+        "I01": {
+          "inapplicable": "Only preparation allocates slots. Delivery frees twelve before coins arrive."
+        },
+        "I02": {
+          "inapplicable": "Only preparation sources material and replacement tools. Delivery recovery re-enters that same provider."
+        },
+        "D01": "apply",
+        "A01": {
+          "inapplicable": "No resource dispatch. The active iron loss exercises a zero-yield click in preparation."
+        },
+        "R01": {
+          "inapplicable": "The irreversible debit and credit boundary is tested at delivery."
+        },
+        "R02": "apply",
+        "C01": "apply",
+        "Q01": {
+          "inapplicable": "Checkpoint journal and item deltas are mandatory on every run. Repeated completion is exercised at delivery."
+        },
+        "S01": {
+          "inapplicable": "Single quest with no repeatable production cycle."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific runtime assets or worker rollout in this local run."
+        }
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "outcome": "pass",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {}
+        },
+        {
+          "id": "lost-dialogue",
+          "scenarios": [
+            "D01",
+            "R02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "fault": "drop"
+          }
+        },
+        {
+          "id": "accept-twice",
+          "scenarios": [
+            "C01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "stock",
+            "fault": "accept-twice"
+          }
+        },
+        {
+          "id": "second-floor",
+          "scenarios": [
+            "N01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "stairs"
+          }
+        },
+        {
+          "id": "unreachable",
+          "scenarios": [
+            "N01"
+          ],
+          "outcome": "block",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "isolated"
+          },
+          "reason": "No route from isolated upper tile"
+        }
+      ]
+    },
+    "gather": {
+      "steps": [
+        "gather"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "A single quest invocation on a dedicated client. Prior production ownership belongs to the Fleet Desk handoff suite."
+        },
+        "H02": {
+          "inapplicable": "No prior task or worker replacement in the local quest runner."
+        },
+        "N01": {
+          "inapplicable": "Shared travel from the surface. Floor transition exercised at acceptance."
+        },
+        "N02": {
+          "inapplicable": "No scripted crossing or alternate movement primitive. Falador and Lumbridge paths use the shared navigator."
+        },
+        "T01": "apply",
+        "I01": "apply",
+        "I02": "apply",
+        "D01": {
+          "inapplicable": "No new choice after agreement. Acceptance exercises interruption before the agreement."
+        },
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "The irreversible debit and credit boundary is tested at delivery."
+        },
+        "R02": {
+          "inapplicable": "Session replacement is exercised during acceptance and at the delivery receipt."
+        },
+        "C01": "apply",
+        "Q01": {
+          "inapplicable": "Checkpoint journal and item deltas are mandatory on every run. Repeated completion is exercised at delivery."
+        },
+        "S01": {
+          "inapplicable": "Single quest with no repeatable production cycle."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific runtime assets or worker rollout in this local run."
+        }
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "outcome": "pass",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {}
+        },
+        {
+          "id": "partial-bank",
+          "scenarios": [
+            "I01",
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed",
+            "required-items",
+            "source-bank"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "clutter",
+            "free": 0
+          }
+        },
+        {
+          "id": "bank-copper",
+          "scenarios": [
+            "I01",
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed",
+            "required-items",
+            "source-bank"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "clutter",
+            "free": 3
+          }
+        },
+        {
+          "id": "bank-iron",
+          "scenarios": [
+            "I01",
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed",
+            "required-items",
+            "source-bank"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "clutter",
+            "free": 4
+          }
+        },
+        {
+          "id": "bank-tool",
+          "scenarios": [
+            "I01",
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed",
+            "required-items",
+            "source-bank"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "clutter",
+            "free": 5
+          }
+        },
+        {
+          "id": "mine-clay",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed",
+            "required-items",
+            "source-doric-mine"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "clay"
+          }
+        },
+        {
+          "id": "mine-copper",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed",
+            "required-items",
+            "source-doric-mine"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "copper"
+          }
+        },
+        {
+          "id": "mine-iron",
+          "scenarios": [
+            "I02",
+            "T01",
+            "A01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed",
+            "required-items",
+            "source-doric-mine"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "iron",
+            "fault": "iron"
+          }
+        },
+        {
+          "id": "no-iron",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "block",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "blocked"
+          },
+          "reason": "Iron ore unavailable below Mining 15"
+        },
+        {
+          "id": "replace-tool",
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed",
+            "required-items",
+            "source-pickaxe-spawn"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "lost",
+            "fault": "mine-death"
+          }
+        }
+      ]
+    },
+    "deliver": {
+      "steps": [
+        "deliver"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "A single quest invocation on a dedicated client. Prior production ownership belongs to the Fleet Desk handoff suite."
+        },
+        "H02": {
+          "inapplicable": "No prior task or worker replacement in the local quest runner."
+        },
+        "N01": {
+          "inapplicable": "Shared travel from the surface. Floor transition exercised at acceptance."
+        },
+        "N02": {
+          "inapplicable": "No scripted crossing or alternate movement primitive. Falador and Lumbridge paths use the shared navigator."
+        },
+        "T01": {
+          "inapplicable": "Only mining has a depletable target. Doric has no exclusive claim."
+        },
+        "I01": {
+          "inapplicable": "Only preparation allocates slots. Delivery frees twelve before coins arrive."
+        },
+        "I02": {
+          "inapplicable": "Only preparation sources material and replacement tools. Delivery recovery re-enters that same provider."
+        },
+        "D01": {
+          "inapplicable": "No new choice after agreement. Acceptance exercises interruption before the agreement."
+        },
+        "A01": {
+          "inapplicable": "No resource dispatch. The active iron loss exercises a zero-yield click in preparation."
+        },
+        "R01": "apply",
+        "R02": "apply",
+        "C01": "apply",
+        "Q01": "apply",
+        "S01": {
+          "inapplicable": "Single quest with no repeatable production cycle."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific runtime assets or worker rollout in this local run."
+        }
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "outcome": "pass",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {}
+        },
+        {
+          "id": "already-done",
+          "scenarios": [
+            "Q01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "done"
+          }
+        },
+        {
+          "id": "pre-credit",
+          "scenarios": [
+            "C01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "reserve",
+            "fault": "pre-credit"
+          }
+        },
+        {
+          "id": "post-credit",
+          "scenarios": [
+            "C01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "stock",
+            "fault": "post-credit"
+          }
+        },
+        {
+          "id": "lost-receipt",
+          "scenarios": [
+            "R01",
+            "R02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "fault": "receipt"
+          }
+        }
+      ]
+    },
+    "accept--gather": {
+      "steps": [
+        "accept",
+        "gather"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "A single quest invocation on a dedicated client. Prior production ownership belongs to the Fleet Desk handoff suite."
+        },
+        "H02": {
+          "inapplicable": "No prior task or worker replacement in the local quest runner."
+        },
+        "N01": {
+          "inapplicable": "Shared travel from the surface. Floor transition exercised at acceptance."
+        },
+        "N02": {
+          "inapplicable": "No scripted crossing or alternate movement primitive. Falador and Lumbridge paths use the shared navigator."
+        },
+        "T01": {
+          "inapplicable": "Only mining has a depletable target. Doric has no exclusive claim."
+        },
+        "I01": "apply",
+        "I02": {
+          "inapplicable": "Only preparation sources material and replacement tools. Delivery recovery re-enters that same provider."
+        },
+        "D01": {
+          "inapplicable": "No new choice after agreement. Acceptance exercises interruption before the agreement."
+        },
+        "A01": {
+          "inapplicable": "No resource dispatch. The active iron loss exercises a zero-yield click in preparation."
+        },
+        "R01": {
+          "inapplicable": "The irreversible debit and credit boundary is tested at delivery."
+        },
+        "R02": {
+          "inapplicable": "Session replacement is exercised during acceptance and at the delivery receipt."
+        },
+        "C01": {
+          "inapplicable": "Native interruption and repeated death are isolated in the corresponding individual checkpoints."
+        },
+        "Q01": {
+          "inapplicable": "Checkpoint journal and item deltas are mandatory on every run. Repeated completion is exercised at delivery."
+        },
+        "S01": {
+          "inapplicable": "Single quest with no repeatable production cycle."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific runtime assets or worker rollout in this local run."
+        }
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "outcome": "pass",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {}
+        },
+        {
+          "id": "short-one",
+          "scenarios": [
+            "I01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "banked"
+          }
+        }
+      ]
+    },
+    "gather--deliver": {
+      "steps": [
+        "gather",
+        "deliver"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "A single quest invocation on a dedicated client. Prior production ownership belongs to the Fleet Desk handoff suite."
+        },
+        "H02": {
+          "inapplicable": "No prior task or worker replacement in the local quest runner."
+        },
+        "N01": {
+          "inapplicable": "Shared travel from the surface. Floor transition exercised at acceptance."
+        },
+        "N02": {
+          "inapplicable": "No scripted crossing or alternate movement primitive. Falador and Lumbridge paths use the shared navigator."
+        },
+        "T01": {
+          "inapplicable": "Only mining has a depletable target. Doric has no exclusive claim."
+        },
+        "I01": "apply",
+        "I02": {
+          "inapplicable": "Only preparation sources material and replacement tools. Delivery recovery re-enters that same provider."
+        },
+        "D01": {
+          "inapplicable": "No new choice after agreement. Acceptance exercises interruption before the agreement."
+        },
+        "A01": {
+          "inapplicable": "No resource dispatch. The active iron loss exercises a zero-yield click in preparation."
+        },
+        "R01": {
+          "inapplicable": "The irreversible debit and credit boundary is tested at delivery."
+        },
+        "R02": {
+          "inapplicable": "Session replacement is exercised during acceptance and at the delivery receipt."
+        },
+        "C01": {
+          "inapplicable": "Native interruption and repeated death are isolated in the corresponding individual checkpoints."
+        },
+        "Q01": {
+          "inapplicable": "Checkpoint journal and item deltas are mandatory on every run. Repeated completion is exercised at delivery."
+        },
+        "S01": {
+          "inapplicable": "Single quest with no repeatable production cycle."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific runtime assets or worker rollout in this local run."
+        }
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "outcome": "pass",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {}
+        },
+        {
+          "id": "short-one",
+          "scenarios": [
+            "I01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "banked"
+          }
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "A single quest invocation on a dedicated client. Prior production ownership belongs to the Fleet Desk handoff suite."
+        },
+        "H02": {
+          "inapplicable": "No prior task or worker replacement in the local quest runner."
+        },
+        "N01": {
+          "inapplicable": "Shared travel from the surface. Floor transition exercised at acceptance."
+        },
+        "N02": {
+          "inapplicable": "No scripted crossing or alternate movement primitive. Falador and Lumbridge paths use the shared navigator."
+        },
+        "T01": {
+          "inapplicable": "Only mining has a depletable target. Doric has no exclusive claim."
+        },
+        "I01": {
+          "inapplicable": "Only preparation allocates slots. Delivery frees twelve before coins arrive."
+        },
+        "I02": {
+          "inapplicable": "Only preparation sources material and replacement tools. Delivery recovery re-enters that same provider."
+        },
+        "D01": {
+          "inapplicable": "No new choice after agreement. Acceptance exercises interruption before the agreement."
+        },
+        "A01": {
+          "inapplicable": "No resource dispatch. The active iron loss exercises a zero-yield click in preparation."
+        },
+        "R01": {
+          "inapplicable": "The irreversible debit and credit boundary is tested at delivery."
+        },
+        "R02": {
+          "inapplicable": "Session replacement is exercised during acceptance and at the delivery receipt."
+        },
+        "C01": {
+          "inapplicable": "Native interruption and repeated death are isolated in the corresponding individual checkpoints."
+        },
+        "Q01": "apply",
+        "S01": {
+          "inapplicable": "Single quest with no repeatable production cycle."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific runtime assets or worker rollout in this local run."
+        }
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "outcome": "pass",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {}
+        },
+        {
+          "id": "fresh-mine",
+          "scenarios": [
+            "Q01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "load": "empty"
+          }
+        }
+      ]
+    }
+  },
+  "dependencyScopes": {
+    "stopEnv": "RS_DORIC_STOP",
+    "stages": {
+      "accept": [
+        "faults.ts"
+      ],
+      "gather": [
+        "faults.ts"
+      ],
+      "deliver": [
+        "faults.ts"
+      ]
+    }
+  }
+}

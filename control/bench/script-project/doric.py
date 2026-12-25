@@ -41,12 +41,22 @@ def exercise(game, case, initial):
     assert initial["questJournal"]["7336"] == "not-started"
     assert counts(initial) == loadout(case)
     task = game.start_script("control/tasks/quests/dorics-quest.ts")
+    supervised = game.simulation and set(game.simulation["faults"]).intersection(("drop", "restart"))
+    attached = game.supervise_once(task) if supervised else None
     if task.wait() != 0:
         raise RuntimeError("Doric controller failed, see task.log")
     observed = game.wait_for_state(lambda state: state.get("questJournal", {}).get("7336") == "complete")
     assert observed["questPoints"] - initial["questPoints"] == 1
     assert not +counts(observed)
     evidence = {"quest": "complete", "questPointsGained": 1, "oresConsumed": ORE}
+    if supervised and any(e["kind"] in supervised and e.get("closed") for e in game.simulation_events()):
+        prefix = "[rs-activity-audit] "
+        rows = [json.loads(line[len(prefix):]) for line in (game.directory / "task.log").read_text().splitlines()
+                if line.startswith(prefix)]
+        resumed = [r for r in rows if r["name"] == "quest-resumed" and r["reason"] == "reattach"]
+        assert attached and len(resumed) == 1 and len([r for r in rows if r["name"] == "doric-checkpoint"
+                                                      and r["step"] == "resume"]) >= 2
+        evidence["reattached"] = {"tick": attached["tick"], "journal": attached["questJournal"]["7336"]}
     if case["fixture"].get("bankIron"):
         prefix = "[rs-activity-audit] "
         rows = [json.loads(line[len(prefix):]) for line in (game.directory / "task.log").read_text().splitlines()
