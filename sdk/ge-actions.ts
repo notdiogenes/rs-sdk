@@ -1,3 +1,4 @@
+import { gameplayNow } from './execution-context';
 import type { BotSDK } from './index';
 import type { BotActions } from './actions';
 import type { GEState, GEOfferRequest, GEActionResult } from './ge-types';
@@ -62,7 +63,7 @@ export class GEActions {
                 // the interface mid-sequence. This never travels; only open() does. Reopening
                 // is best effort: whatever goes wrong here, work() reports the caller's own
                 // failure ('no_interface') rather than a confusing routing error.
-                if (approach) await this.openNearby(Date.now() + REOPEN_MS).catch(() => undefined);
+                if (approach) await this.openNearby(gameplayNow(this.sdk) + REOPEN_MS).catch(() => undefined);
             }
             return await work();
         } catch (error) {
@@ -79,7 +80,7 @@ export class GEActions {
     }
     private async step(send: () => Promise<ActionResult>, done: (s: GEState) => boolean, deadline: number): Promise<GEState> {
         const before = this.state();
-        if (Date.now() >= deadline) throw new GEFailure('GE action deadline reached before dispatch.', 'timeout');
+        if (gameplayNow(this.sdk) >= deadline) throw new GEFailure('GE action deadline reached before dispatch.', 'timeout');
         const result = await send();
         if (!result.success)
             throw new GEFailure(result.message, result.reason ?? 'dispatch_failed', result.reason === 'timeout' || result.reason === 'disconnected');
@@ -93,7 +94,7 @@ export class GEActions {
                     (w.ge.revision > before.revision &&
                         w.ge.actionRevision > before.actionRevision &&
                         (!!w.ge.error || ((!w.ge.receipt || w.ge.receipt.token !== before.receipt?.token) && done(w.ge)))),
-                Math.max(1, deadline - Date.now()),
+                Math.max(1, deadline - gameplayNow(this.sdk)),
             );
         } catch {
             throw new GEFailure('GE result was not observed. The action may have applied; inspect getGEState() before retrying.', 'timeout', true);
@@ -163,7 +164,7 @@ export class GEActions {
                 continue;
             }
             try {
-                await this.sdk.waitForCondition((w) => w.modalOpen && !!w.ge, Math.max(MIN_OBSERVE_MS, deadline - Date.now()));
+                await this.sdk.waitForCondition((w) => w.modalOpen && !!w.ge, Math.max(MIN_OBSERVE_MS, deadline - gameplayNow(this.sdk)));
             } catch {
                 failure = {
                     success: false,
@@ -193,10 +194,10 @@ export class GEActions {
                 };
             // Interactions walk the final tiles themselves, so only travel when neither
             // target is in reach yet.
-            const inReach = await this.openNearby(Date.now() + timeout);
+            const inReach = await this.openNearby(gameplayNow(this.sdk) + timeout);
             if (inReach?.success) return inReach;
             const travel = await this.bot.travelTo({ ...GE_STAND, level: 0 }, { tolerance: GE_APPROACH_TOLERANCE });
-            const arrived = await this.openNearby(Date.now() + timeout);
+            const arrived = await this.openNearby(gameplayNow(this.sdk) + timeout);
             if (arrived) return arrived;
             throw new GEFailure(
                 travel.success
@@ -210,7 +211,7 @@ export class GEActions {
         return this.run(async () => {
             if (!['buy', 'sell'].includes(side) || !/^[a-zA-Z0-9 '()*-]{0,48}$/.test(query))
                 throw new GEFailure('Invalid GE side or search query (maximum 48 ASCII characters).', 'invalid_argument');
-            const deadline = Date.now() + timeout;
+            const deadline = gameplayNow(this.sdk) + timeout;
             await this.home(deadline);
             const slot = Array.from({ length: GE_OFFER_SLOTS }, (_, i) => i).find((i) => !this.state().offers.some((o) => o.slot === i));
             if (slot === undefined) throw new GEFailure('All offer slots are occupied. Collect finished offers to free a slot.', 'no_slot');
@@ -243,7 +244,7 @@ export class GEActions {
                     `Use a canonical item ID, buy/sell, positive integer quantity/price, total at most 2,147,483,647 gp and slot 0–${GE_OFFER_SLOTS - 1}.`,
                     'invalid_argument',
                 );
-            const deadline = Date.now() + timeout;
+            const deadline = gameplayNow(this.sdk) + timeout;
             await this.home(deadline);
             const slot = request.slot ?? Array.from({ length: GE_OFFER_SLOTS }, (_, i) => i).find((i) => !this.state().offers.some((o) => o.slot === i));
             if (slot === undefined || this.state().offers.some((o) => o.slot === slot))
@@ -289,7 +290,7 @@ export class GEActions {
     async cancel(offerId: number, timeout: number): Promise<GEActionResult> {
         return this.run(async () => {
             if (!this.validNumber(offerId)) throw new GEFailure('Invalid offer ID.', 'invalid_argument');
-            const deadline = Date.now() + timeout;
+            const deadline = gameplayNow(this.sdk) + timeout;
             await this.select(offerId, deadline);
             const offer = this.state().offers.find((o) => o.id === offerId)!;
             if (offer.state !== 'open')
@@ -314,7 +315,7 @@ export class GEActions {
     }
     async collect(offerId: number | undefined, notes: boolean, timeout: number): Promise<GEActionResult> {
         return this.run(async () => {
-            const deadline = Date.now() + timeout;
+            const deadline = gameplayNow(this.sdk) + timeout;
             if (offerId !== undefined) {
                 if (!this.validNumber(offerId)) throw new GEFailure('Invalid offer ID.', 'invalid_argument');
                 await this.select(offerId, deadline);

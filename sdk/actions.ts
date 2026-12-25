@@ -7,7 +7,7 @@ import { rangedStyle } from './npc-reach';
 import { crossObstacle } from './obstacle';
 import { auditEnabled, auditEvent } from './audit-trace';
 import { actionRetryTick, waitForActionRetry } from './action-retry';
-import { executionContext, executionWait, throwIfExecutionAborted, withExecutionDeadline } from './execution-context';
+import { executionContext, executionWait, gameplayNow, throwIfExecutionAborted, withExecutionDeadline } from './execution-context';
 import type { GEActions } from './ge-actions';
 import type { GEOfferRequest, GEActionResult } from './ge-types';
 import { ActionHelpers, ALREADY_FIGHTING_REFUSALS, NO_RUNES_REFUSALS } from './actions-helpers';
@@ -357,7 +357,7 @@ export class BotActions {
         predicate: (state: NonNullable<ReturnType<BotSDK['getState']>>) => boolean,
         timeout: number
     ): Promise<NonNullable<ReturnType<BotSDK['getState']>>> {
-        const deadline = Date.now() + timeout;
+        const deadline = gameplayNow(this.sdk) + timeout;
         // A multi-option dialog is a choice the caller must answer, never
         // "safe" to dismiss - see dismissBlockingUI.
         const hasSafeBlockingUI = (state: NonNullable<ReturnType<BotSDK['getState']>>) =>
@@ -365,7 +365,7 @@ export class BotActions {
             (state.interface?.isOpen && !state.shop?.isOpen && !state.bank?.isOpen && !state.ge?.isOpen
                 && !NEVER_AUTO_CLOSE.has(state.interface.interfaceId));
 
-        while (Date.now() < deadline) {
+        while (gameplayNow(this.sdk) < deadline) {
             throwIfExecutionAborted();
             let current = this.sdk.getState();
 
@@ -376,7 +376,7 @@ export class BotActions {
                 // fail after the retry cap. Never report success while the
                 // blocker is still observably open.
                 if (current && hasSafeBlockingUI(current)) {
-                    const remaining = deadline - Date.now();
+                    const remaining = deadline - gameplayNow(this.sdk);
                     if (remaining <= 0) break;
                     await this.sdk.waitForStateChange(Math.min(remaining, 2_000)).catch(() => {});
                     continue;
@@ -387,7 +387,7 @@ export class BotActions {
             // so the next action never inherits a level-up/modal blocker.
             if (current && predicate(current)) return current;
 
-            const remaining = deadline - Date.now();
+            const remaining = deadline - gameplayNow(this.sdk);
             if (remaining <= 0) break;
             await this.sdk.waitForStateChange(Math.min(remaining, 2_000)).catch(() => {});
         }
@@ -1095,7 +1095,7 @@ export class BotActions {
         return withExecutionDeadline(timeout, walk, () => {
             const player = this.sdk.getState()?.player;
             return { success: false, reason: 'timeout', message: `Walk timed out after ${timeout}ms: at (${player?.worldX}, ${player?.worldZ}), destination (${x}, ${z})` };
-        });
+        }, this.sdk);
     }
 
     /** Travel via known transitions until arrival or a route failure. An optional timeout limits the whole trip. */
@@ -1115,7 +1115,7 @@ export class BotActions {
         const travel = () => this.runTravel(destination, tolerance, report, true, allowedTeleports, fallbackWithoutTeleports);
         const result = timeout === null ? await travel() : await withExecutionDeadline(timeout, travel, () => ({
             success: false, reason: 'timeout', message: `Travel timed out on the way to (${x}, ${z}) on floor ${level}.`,
-        }));
+        }), this.sdk);
         const state = this.sdk.getState();
         const last = state?.player;
         const end = last && { x: last.worldX, z: last.worldZ, level: last.level };
@@ -1877,8 +1877,8 @@ export class BotActions {
         // hundred-million-element array before sending a single packet.
         let remaining = requestedAmount;
         let packetsSent = 0;
-        const deadline = Date.now() + SHOP_ACTION_DEADLINE_MS;
-        while (remaining > 0 && packetsSent < MAX_SHOP_ACTION_PACKETS && Date.now() < deadline) {
+        const deadline = gameplayNow(this.sdk) + SHOP_ACTION_DEADLINE_MS;
+        while (remaining > 0 && packetsSent < MAX_SHOP_ACTION_PACKETS && gameplayNow(this.sdk) < deadline) {
             const stepAmount = nextShopStep(remaining);
             const countBefore = countInvItems();
 
@@ -1970,8 +1970,8 @@ export class BotActions {
         // anchor slot, so reusing sellItem.slot sold whatever slid into it.
         let remaining = requestedAmount;
         let packetsSent = 0;
-        const deadline = Date.now() + SHOP_ACTION_DEADLINE_MS;
-        while (remaining > 0 && packetsSent < MAX_SHOP_ACTION_PACKETS && Date.now() < deadline) {
+        const deadline = gameplayNow(this.sdk) + SHOP_ACTION_DEADLINE_MS;
+        while (remaining > 0 && packetsSent < MAX_SHOP_ACTION_PACKETS && gameplayNow(this.sdk) < deadline) {
             const currentPlayerItems = this.sdk.getState()?.shop.playerItems ?? [];
             const currentSellItem = currentPlayerItems.find(i => i.id === sellItem.id);
             if (!currentSellItem) return outcome();
@@ -2033,7 +2033,7 @@ export class BotActions {
     private async sellAllToShop(sellItem: ShopItem, requestedAmount: number, msgBaseline: number): Promise<ShopSellResult> {
         let totalSold = 0;
         let packetsSent = 0;
-        const deadline = Date.now() + SHOP_ACTION_DEADLINE_MS;
+        const deadline = gameplayNow(this.sdk) + SHOP_ACTION_DEADLINE_MS;
 
         const getTotalCount = (playerItems: ShopItem[]) => {
             return playerItems.filter(i => i.id === sellItem.id).reduce((sum, i) => sum + i.count, 0);
@@ -2041,7 +2041,7 @@ export class BotActions {
 
         // Bounded rather than `while (true)`: a shop that accepts the packet but
         // never decrements used to spin here until the caller gave up.
-        while (packetsSent < MAX_SHOP_ACTION_PACKETS && Date.now() < deadline) {
+        while (packetsSent < MAX_SHOP_ACTION_PACKETS && gameplayNow(this.sdk) < deadline) {
             const state = this.sdk.getState();
             if (!state?.shop.isOpen) {
                 break;
@@ -2217,16 +2217,16 @@ export class BotActions {
 
         const startTick = this.sdk.getState()?.tick || 0;
         const msgBaseline = this.helpers.getMessageTick();
-        const startTime = Date.now();
+        const startTime = gameplayNow(this.sdk);
 
-        while (Date.now() - startTime < timeout) {
+        while (gameplayNow(this.sdk) - startTime < timeout) {
             try {
                 await this.sdk.waitForCondition(s => {
                     if (s.interface?.isOpen === true || s.dialog?.isOpen === true) return true;
                     // Detect "can't reach" early instead of waiting for full timeout
                     if (this.helpers.checkCantReachMessage(msgBaseline)) return true;
                     return false;
-                }, Math.min(2000, timeout - (Date.now() - startTime)));
+                }, Math.min(2000, timeout - (gameplayNow(this.sdk) - startTime)));
 
                 const currentState = this.sdk.getState();
 
@@ -2605,13 +2605,13 @@ export class BotActions {
             }
         }
 
-        const deadline = Date.now() + timeout;
+        const deadline = gameplayNow(this.sdk) + timeout;
         let msgBaseline = this.helpers.getMessageTick();
         const REREQUEST_INTERVAL = 8_000;
         const BUSY_RETRY_DELAY = 3_000;
 
         let failReason: 'busy' | null = null;
-        while (Date.now() < deadline) {
+        while (gameplayNow(this.sdk) < deadline) {
             throwIfExecutionAborted();
             failReason = null;
             const current = resolvePlayer();
@@ -2628,10 +2628,10 @@ export class BotActions {
                         return true;
                     }
                     return state.trade?.isOpen === true;
-                }, Math.min(REREQUEST_INTERVAL, Math.max(1, deadline - Date.now())));
+                }, Math.min(REREQUEST_INTERVAL, Math.max(1, deadline - gameplayNow(this.sdk))));
 
                 if (failReason) {
-                    if (options.retryOnBusy && Date.now() + BUSY_RETRY_DELAY < deadline) {
+                    if (options.retryOnBusy && gameplayNow(this.sdk) + BUSY_RETRY_DELAY < deadline) {
                         // Partner is mid-trade with someone else - back off and retry.
                         msgBaseline = this.helpers.getMessageTick();
                         await this.sdk.waitForCondition(
@@ -2673,7 +2673,7 @@ export class BotActions {
      * resets both players' accepts server-side.
      */
     async offerTradeItems(items: TradeItemSpec[], timeout: number = 15_000): Promise<ActionResult> {
-        const deadline = Date.now() + timeout;
+        const deadline = gameplayNow(this.sdk) + timeout;
 
         for (const spec of items) {
             const state = this.sdk.getState();
@@ -2702,7 +2702,7 @@ export class BotActions {
                     refused = this.helpers.findRefusal(msgBaseline, ["you can't trade this item"]);
                     if (refused) return true;
                     return !!s.trade && countMatching(s.trade.myOffer, spec.item) >= expected;
-                }, Math.max(1, deadline - Date.now()));
+                }, Math.max(1, deadline - gameplayNow(this.sdk)));
                 if (refused) {
                     return { success: false, message: `${item.name} is not tradeable`, reason: 'untradeable' };
                 }
@@ -2732,7 +2732,7 @@ export class BotActions {
         const invBefore = countInventoryById(this.sdk.getState()?.inventory ?? []);
         const msgBaseline = this.helpers.getMessageTick();
         const offers = { mine: before.myOffer, theirs: before.theirOffer };
-        const deadline = Date.now() + timeout;
+        const deadline = gameplayNow(this.sdk) + timeout;
 
         await this.sdk.sendAcceptTrade();
 
@@ -2744,7 +2744,7 @@ export class BotActions {
                     if (!t || !t.isOpen) return true;               // completed, declined, or the offer->confirm blip
                     if (t.screen !== screenBefore) return true;      // advanced to confirm
                     return t.myAccepted;                             // registered, waiting on partner
-                }, Math.max(1, deadline - Date.now()));
+                }, Math.max(1, deadline - gameplayNow(this.sdk)));
             } catch {
                 return { success: false, message: 'No visible response to accept', reason: 'timeout' };
             }
@@ -2781,11 +2781,11 @@ export class BotActions {
         if (!trade.isOpen) {
             return { success: true, message: 'No trade was open' };
         }
-        const deadline = Date.now() + timeout;
+        const deadline = gameplayNow(this.sdk) + timeout;
         for (let attempt = 0; attempt < 2; attempt++) {
             await this.sdk.sendDeclineTrade();
             try {
-                await this.waitForActionCondition(s => s.trade?.isOpen !== true, Math.max(1, deadline - Date.now()));
+                await this.waitForActionCondition(s => s.trade?.isOpen !== true, Math.max(1, deadline - gameplayNow(this.sdk)));
             } catch {
                 return { success: false, message: 'Trade screen did not close', reason: 'timeout' };
             }
@@ -2829,7 +2829,7 @@ export class BotActions {
         const requestTimeout = options.requestTimeout ?? 30_000;
 
         const opened = await this.tradeWith(target, requestTimeout, { retryOnBusy: options.retryOnBusy, approach: options.approach });
-        const deadline = Date.now() + timeout;
+        const deadline = gameplayNow(this.sdk) + timeout;
         if (!opened.success) {
             return {
                 success: false,
@@ -2865,7 +2865,7 @@ export class BotActions {
             tradeTimeout = 60_000,
             timeout = 600_000,
         } = options;
-        const deadline = Date.now() + timeout;
+        const deadline = gameplayNow(this.sdk) + timeout;
         const trades: TradeResult[] = [];
         // maxTrades counts COMPLETED trades: a declined/failed/empty session
         // must not consume the serving window (a lowballer would end a
@@ -2884,7 +2884,7 @@ export class BotActions {
             if (maxTrades !== undefined && completed() >= maxTrades) {
                 return { success: true, message: `Completed ${completed()} trade(s) (${trades.length} session(s))`, trades, reason: 'max_trades' };
             }
-            const remaining = deadline - Date.now();
+            const remaining = deadline - gameplayNow(this.sdk);
             if (remaining <= 0) {
                 return { success: true, message: `Serving window ended after ${completed()} completed trade(s) (${trades.length} session(s))`, trades, reason: 'timeout' };
             }
@@ -2918,7 +2918,7 @@ export class BotActions {
 
             const result = await this.runOpenTradeSession(
                 { give: options.give, want: options.want, accept: options.accept, rejectAfterMs: options.rejectAfterMs },
-                Date.now() + Math.min(tradeTimeout, Math.max(1, deadline - Date.now()))
+                gameplayNow(this.sdk) + Math.min(tradeTimeout, Math.max(1, deadline - gameplayNow(this.sdk)))
             );
             trades.push(result);
             onTrade?.(result);
@@ -2944,16 +2944,16 @@ export class BotActions {
         let lastEvalAt = 0;
         const offerAcceptable = (theirOffer: TradeItem[]): boolean => {
             const key = JSON.stringify(theirOffer.map(i => [i.id, i.count]));
-            if (key !== lastOfferKey || Date.now() - lastEvalAt >= REEVAL_INTERVAL_MS) {
+            if (key !== lastOfferKey || gameplayNow(this.sdk) - lastEvalAt >= REEVAL_INTERVAL_MS) {
                 lastOfferKey = key;
-                lastEvalAt = Date.now();
+                lastEvalAt = gameplayNow(this.sdk);
                 lastOfferDecision = acceptOffer(theirOffer);
             }
             return lastOfferDecision;
         };
         // rejectAfterMs bounds how long an unacceptable offer may occupy the
         // screen; without it a non-buyer holds the session until the timeout.
-        const rejectDeadline = options.rejectAfterMs !== undefined ? Date.now() + options.rejectAfterMs : Infinity;
+        const rejectDeadline = options.rejectAfterMs !== undefined ? gameplayNow(this.sdk) + options.rejectAfterMs : Infinity;
         const startState = this.sdk.getState();
         const partner = this.sdk.getTradeState().partner ?? undefined;
         const invBefore = countInventoryById(startState?.inventory ?? []);
@@ -2982,7 +2982,7 @@ export class BotActions {
 
         // 1. Put our items in.
         if (options.give?.length) {
-            const offered = await this.offerTradeItems(options.give, Math.max(1, deadline - Date.now()));
+            const offered = await this.offerTradeItems(options.give, Math.max(1, deadline - gameplayNow(this.sdk)));
             noteOffers(this.sdk.getTradeState());
             if (!offered.success) {
                 if (!this.sdk.getTradeState().isOpen) {
@@ -3002,7 +3002,7 @@ export class BotActions {
             const tick = this.sdk.getState()?.tick ?? 0;
             await this.sdk.waitForCondition(
                 s => s.tick > tick,
-                Math.min(2_000, Math.max(1, deadline - Date.now()))
+                Math.min(2_000, Math.max(1, deadline - gameplayNow(this.sdk)))
             ).catch(() => {});
         };
 
@@ -3012,7 +3012,7 @@ export class BotActions {
         let lastAcceptTick = -1;
         while (true) {
             throwIfExecutionAborted();
-            if (Date.now() >= deadline) {
+            if (gameplayNow(this.sdk) >= deadline) {
                 return fail('Trade timed out on the offer screen', 'timeout', true);
             }
             const trade = this.sdk.getTradeState();
@@ -3026,7 +3026,7 @@ export class BotActions {
             if (trade.screen === 'confirm') break;
 
             const acceptable = offerAcceptable(trade.theirOffer);
-            if (!acceptable && Date.now() >= rejectDeadline) {
+            if (!acceptable && gameplayNow(this.sdk) >= rejectDeadline) {
                 return fail(
                     `Partner's offer still unacceptable after ${options.rejectAfterMs}ms - declined`,
                     'want_not_met',
@@ -3060,7 +3060,7 @@ export class BotActions {
         lastAcceptTick = -1;
         while (true) {
             throwIfExecutionAborted();
-            if (Date.now() >= deadline) {
+            if (gameplayNow(this.sdk) >= deadline) {
                 return fail('Trade timed out on the confirm screen', 'timeout', true);
             }
             const trade = this.sdk.getTradeState();
@@ -4411,8 +4411,8 @@ export class BotActions {
         }
 
         // Wait for XP gain or timeout
-        const startTime = Date.now();
-        while (Date.now() - startTime < timeout) {
+        const startTime = gameplayNow(this.sdk);
+        while (gameplayNow(this.sdk) - startTime < timeout) {
             const state = this.sdk.getState();
             if (!state) {
                 await this.sdk.waitForTicks(1);
@@ -4487,7 +4487,7 @@ export class BotActions {
         const timeout = options.timeout ?? 30_000;
         if (!Number.isFinite(timeout) || timeout <= 0) return { success: false, reason: 'timeout', message: 'mineRock requires a positive finite timeout', oresMined: 0, xpGained: 0 };
         return withExecutionDeadline(timeout, () => this._mineRockOnce(target, timeout),
-            () => ({ success: false, reason: 'timeout', message: `Mining timed out after ${timeout}ms`, oresMined: 0, xpGained: 0 }));
+            () => ({ success: false, reason: 'timeout', message: `Mining timed out after ${timeout}ms`, oresMined: 0, xpGained: 0 }), this.sdk);
     }
 
     private async _mineRockOnce(target: NearbyLoc | string | RegExp, timeout: number): Promise<MineRockResult> {
@@ -5282,8 +5282,8 @@ export class BotActions {
         }
 
         // Wait for XP gain or timeout
-        const startTime = Date.now();
-        while (Date.now() - startTime < timeout) {
+        const startTime = gameplayNow(this.sdk);
+        while (gameplayNow(this.sdk) - startTime < timeout) {
             const state = this.sdk.getState();
             if (!state) {
                 await this.sdk.waitForTicks(1);
@@ -5389,8 +5389,8 @@ export class BotActions {
         }
 
         // Wait for XP gain or failure
-        const startTime = Date.now();
-        while (Date.now() - startTime < timeout) {
+        const startTime = gameplayNow(this.sdk);
+        while (gameplayNow(this.sdk) - startTime < timeout) {
             const state = this.sdk.getState();
             if (!state) {
                 await this.sdk.waitForTicks(1);
@@ -5494,8 +5494,8 @@ export class BotActions {
         }
 
         // Wait for XP gain or failure
-        const startTime = Date.now();
-        while (Date.now() - startTime < timeout) {
+        const startTime = gameplayNow(this.sdk);
+        while (gameplayNow(this.sdk) - startTime < timeout) {
             const state = this.sdk.getState();
             if (!state) {
                 await this.sdk.waitForTicks(1);

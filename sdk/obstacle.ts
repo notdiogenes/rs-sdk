@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { throwIfExecutionAborted } from './execution-context';
+import { gameplayNow, throwIfExecutionAborted } from './execution-context';
 import type { BotSDK } from './index';
 import type { Coord, Portal } from './navgrid/levels';
 import transports from './navgrid/transports.json';
@@ -59,7 +59,7 @@ export async function crossObstacle(sdk: BotSDK, options: Crossing): Promise<Act
     const visible = (s: BotWorldState) => s.nearbyLocs?.some(o => o.level === loc.level && o.x === loc.x && o.z === loc.z &&
         (loc.locId === undefined || o.id === loc.locId || o.id === loc.altLocId));
     const timeout = options.timeout ?? 12_000;
-    let deadline = Date.now() + timeout;
+    let deadline = gameplayNow(sdk) + timeout;
     let sentAt: number | undefined;
     let missing = false;
     let inTransit = false;
@@ -79,14 +79,14 @@ export async function crossObstacle(sdk: BotSDK, options: Crossing): Promise<Act
         if (landed(s)) return done;
         const tick = s.tick;
         if (accepted && options.handleDialogue && ui(s)) return { success: true, message: 'Continue crossing dialogue.', reason: 'dialogue' };
-        if (Date.now() >= deadline) break;
+        if (gameplayNow(sdk) >= deadline) break;
         if (!at(s, from) || !unchanged(s)) inTransit = true;
         // An animation can move the player through intermediate tiles. Observe
         // the landing, but never click from the other side or after a fall.
         if (!inTransit) {
             if (usable && !usable(s)) return fail('Requirements changed for ' + label + '.', 'portal_unavailable');
             const present = visible(s);
-            if (previous !== present) deadline = Date.now() + timeout;
+            if (previous !== present) deadline = gameplayNow(sdk) + timeout;
             previous = present;
             if (!present && sentAt !== undefined) missing = true;
             // A cut can announce success before the server removes the blocker.
@@ -122,7 +122,7 @@ export async function crossObstacle(sdk: BotSDK, options: Crossing): Promise<Act
                 if (now.tick !== tick || !at(now, from) || (accepted && options.handleDialogue && ui(now))) continue;
             }
         }
-        const left = deadline - Date.now();
+        const left = deadline - gameplayNow(sdk);
         if (left <= 0) break;
         try {
             await sdk.waitForCondition(next => !active(next) || landed(next) || next.tick > tick || !!(accepted && options.handleDialogue && ui(next)) ||

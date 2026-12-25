@@ -1,6 +1,6 @@
 import { crossObstacle, singleObjectOperation } from '../obstacle';
 import { auditEvent } from '../audit-trace';
-import { abortable, executionContext, throwIfExecutionAborted } from '../execution-context';
+import { abortable, executionContext, gameplayNow, throwIfExecutionAborted } from '../execution-context';
 import type { BotSDK } from '../index';
 import { sameWalkingRegion } from '../travel-route';
 import type { ActionResult, BotWorldState, NearbyLoc, NearbyNpc } from '../types';
@@ -311,7 +311,7 @@ class ToolkitRouteExecution {
         Promise<BotWorldState | undefined> {
         this.driveFailure = undefined;
         const patterns = options.choices?.map(text => new RegExp(text, 'i')) ?? [];
-        const deadline = Date.now() + (options.timeout ?? 12_000);
+        const deadline = gameplayNow(this.sdk) + (options.timeout ?? 12_000);
         const clicked = new Set<string>();
         // A transport only owns dialogue opened by its own action. In particular,
         // a ship landing may be observed before the previous conversation clears.
@@ -334,7 +334,7 @@ class ToolkitRouteExecution {
                         ? choices[0] : options.defaultChoice ? choices[0] : undefined);
                 if (match) return { key, option: match.index };
             };
-            const left = deadline - Date.now();
+            const left = deadline - gameplayNow(this.sdk);
             const state = left > 0 ? await this.observe(s => ready(s) || !!action(s), left) : undefined;
             if (!state) {
                 const last = this.sdk.getState();

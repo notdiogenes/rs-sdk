@@ -59,7 +59,8 @@ import { PRAYER_INDICES, PRAYER_NAMES, PLAYER_CHAT_TYPES, isPlayerChat, TRADE_RE
 import { ChatHistory, FLEET_CHAT_HISTORY_LIMIT } from './chat-history';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { offerLocalFrames } from './local-sdk-frames';
-import { executionContext, executionWait, throwIfExecutionAborted, withExecutionDeadline } from './execution-context';
+import { ActionDeadlineError, executionContext, executionWait, scheduleGameTimeout, simulationTickMs,
+    throwIfExecutionAborted, withExecutionDeadline } from './execution-context';
 import { actionRetryTick, waitForActionRetry } from './action-retry';
 import { redactCredentials } from './redact';
 import { TemporaryDoorBlocklist } from './pathfinding-doors';
@@ -907,10 +908,7 @@ export class BotSDK {
         let cursor = this.chatHistory.seen;
 
         return executionWait<GameMessage | null>((resolve) => {
-            const timeoutId = setTimeout(() => {
-                resolve(null);
-            }, timeout);
-
+            const cancelTimer = scheduleGameTimeout(this, timeout, () => resolve(null));
             const unsubscribe = this.onStateUpdate(() => {
                 const fresh = this.chatHistory.since(cursor);
                 cursor = this.chatHistory.seen;
@@ -919,7 +917,7 @@ export class BotSDK {
                     resolve(match);
                 }
             });
-            return () => { clearTimeout(timeoutId); unsubscribe(); };
+            return () => { cancelTimer(); unsubscribe(); };
         });
     }
 
@@ -1273,7 +1271,7 @@ export class BotSDK {
                 await send();
             }
             return this.waitForCondition(complete, timeout, { expectedTimeout: true });
-        }, () => { throw new Error('Interaction effect was not confirmed before the timeout.'); });
+        }, () => { throw new Error('Interaction effect was not confirmed before the timeout.'); }, this);
     }
 
     /** Dispatch a Woodcutting swing and its Fletching setup and cancellation together in the client. */
@@ -2143,13 +2141,14 @@ export class BotSDK {
         expectedTimeout = false,
     ): Promise<BotWorldState> {
         let deadline: Error | undefined;
-        const gameTime = typeof process !== 'undefined' && (executionContext.getStore()?.fleet?.env ?? process.env).RS_PLANNED === '1';
+        const tickMs = simulationTickMs(this);
+        const gameTime = !tickMs && typeof process !== 'undefined' && (executionContext.getStore()?.fleet?.env ?? process.env).RS_PLANNED === '1';
         const waiting = executionWait<BotWorldState>((resolve, reject) => {
             const expire = () => {
                 deadline = new Error(timeoutMessage);
                 reject(deadline);
             };
-            const timeoutId = gameTime || timeout === Infinity ? undefined : setTimeout(expire, timeout);
+            const cancelTimer = gameTime ? undefined : scheduleGameTimeout(this, timeout, expire);
             let lastTick = this.state?.tick;
             let lastUpdateAt = performance.now();
             let timeLeft = timeout;
@@ -2168,7 +2167,7 @@ export class BotSDK {
                     reject(error);
                 }
             });
-            return () => { clearTimeout(timeoutId); unsubscribe(); };
+            return () => { cancelTimer?.(); unsubscribe(); };
         });
         if (!auditEnabled) return waiting;
         const before = auditFrame(this.state);
@@ -2177,7 +2176,8 @@ export class BotSDK {
             if (expectedTimeout && deadline && error === deadline) throw error;
             const elapsedMs = Math.round(performance.now() - began);
             auditEvent('check', 'state-observation', {
-                outcome: elapsedMs + 50 >= timeout ? 'timeout' : 'failed', elapsedMs, timeoutMs: timeout,
+                outcome: error === deadline || error instanceof ActionDeadlineError ? 'timeout' : 'failed',
+                elapsedMs, timeoutMs: timeout, ...(tickMs ? { tickMs, timeoutTicks: Math.ceil(timeout / tickMs) } : {}),
                 message: error instanceof Error ? error.message : timeoutMessage,
                 before, after: auditFrame(this.state), feedback: auditFeedback(this.state, before?.tick ?? 0),
             });

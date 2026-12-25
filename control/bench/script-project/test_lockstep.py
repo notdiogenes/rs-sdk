@@ -14,6 +14,9 @@ class LockstepTest(unittest.TestCase):
 
     def test_opt_in_only(self):
         self.assertEqual(self.options(), [])
+        self.assertEqual(self.options("--case", "clean", "--seed", "102"), [])
+        with self.assertRaisesRegex(ValueError, "Chaos requires"):
+            self.options("--case", "clean", "--seed", "102", "--chaos", "compete")
         self.assertEqual(self.options("--lockstep", "--chaos", "restart", "--drop-at", "4"), ["restart"])
         for args in [("--chaos",), ("--case", "clean"), ("--lockstep", "--chaos", "dead"),
                      ("--lockstep", "--chaos", "drop,drop"), ("--lockstep", "--chaos", "--drop-at", "4"),

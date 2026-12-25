@@ -198,7 +198,8 @@ def coverage_matrix(coverage, fixtures, receipts, summary):
 
 
 def simulation_options(args):
-    require(args.lockstep or args.case is None, "--case is for lockstep development only")
+    require(args.lockstep or args.case is None or args.seed is not None,
+            "A real-time --case needs an explicit --seed for diagnostic replay")
     require(args.lockstep or (args.chaos is None and args.drop_at is None),
             "Chaos requires --lockstep")
     faults = list(FAULTS) if args.chaos == "all" else ([] if args.chaos is None else args.chaos.split(","))
@@ -251,6 +252,7 @@ def campaign(args, spec):
     project_files.update({f"runner/{name}": file for name, file in runner_inputs.items()})
     if args.lockstep:
         project_files["lockstep/planner"] = args.candidate / "sdk/navgrid/planner-client.ts"
+        project_files["lockstep/game-clock"] = args.candidate / "sdk/execution-context.ts"
         project_files["lockstep/world"] = args.engine / "server/engine/src/engine/World.ts"
         if "doors" in args.faults:
             project_files["lockstep/door-states"] = args.engine / "sdk/navgrid/door-states.json"
@@ -267,6 +269,7 @@ def campaign(args, spec):
         "python": sys.version.split()[0],
         "liteBackend": "bun", "tickMs": None if args.lockstep else TICK_MS, "world": args.world, "jobs": args.jobs,
         "mode": "lockstep" if args.lockstep else "realtime", "faults": args.faults, "dropAt": args.drop_at,
+        "simulationTickMs": TICK_MS if args.lockstep else None,
         "candidateChecksums": checksums, "suiteChecksums": project_inputs,
     }
     args.output.mkdir(mode=0o700)
@@ -349,7 +352,7 @@ def parser():
             current.add_argument("--world", type=int)
             current.add_argument("--jobs", type=int, default=1)
             current.add_argument("--fixture-seed", type=int)
-            current.add_argument("--case", help="only plan this wired case in lockstep, even while writing other cases")
+            current.add_argument("--case", help="one wired case for lockstep or a seeded real-time replay")
             current.add_argument("--lockstep", action="store_true", help="accelerated local diagnostics, zero gate credit")
             current.add_argument("--chaos", nargs="?", const="all", help="all or comma-separated " + ",".join(FAULTS))
             current.add_argument("--drop-at", type=int, help="single drop/restart tick after initial login")

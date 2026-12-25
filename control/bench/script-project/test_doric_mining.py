@@ -2,6 +2,7 @@
 
 from collections import Counter
 from copy import deepcopy
+import json
 import os
 from pathlib import Path
 import shutil
@@ -13,37 +14,56 @@ from unittest.mock import patch
 
 from doric_fixture import mining_fixture, verify_all
 import doric_mining as mining
-from main import verify_outcome
+from main import TICK_MS, verify_outcome
 from suite import ROOT, load, plan, write
 
 
 class DoricMiningTest(unittest.TestCase):
-    def prepare_fixture(self, root=None):
+    def prepare_fixture(self, root=None, probe=None):
         if root:
             Path(root).mkdir(parents=True, exist_ok=True)
         self.directory = Path(mkdtemp(dir=root, prefix="doric-mine-")).resolve()
         if not root:
             self.addCleanup(shutil.rmtree, self.directory)
-        self.suite = mining_fixture(self.directory)
+        self.suite = mining_fixture(self.directory, probe)
         self.manifest = load(self.suite)
         self.case, = plan(self.manifest, "end-to-end", 101, only="mine-440")
 
     @unittest.skipUnless(os.environ.get("SCRIPT_BENCH_ENGINE"), "Set SCRIPT_BENCH_ENGINE for local game tests")
     def test_live_mining_reload(self):
-        self.prepare_fixture(os.environ.get("SCRIPT_BENCH_SMOKE_OUTPUT"))
+        self.live_run(101)
+
+    @unittest.skipUnless(os.environ.get("SCRIPT_BENCH_ENGINE"), "Set SCRIPT_BENCH_ENGINE for local game tests")
+    def test_iron_loss_lockstep(self):
+        self.live_run(102, "iron-loss")
+
+    @unittest.skipUnless(os.environ.get("SCRIPT_BENCH_ENGINE"), "Set SCRIPT_BENCH_ENGINE for local game tests")
+    def test_iron_loss_realtime(self):
+        self.live_run(102, "iron-loss", lockstep=False)
+
+    def live_run(self, seed, probe=None, lockstep=True):
+        self.prepare_fixture(os.environ.get("SCRIPT_BENCH_SMOKE_OUTPUT"), probe)
         out = self.directory / "run"
         command = [sys.executable, Path(__file__).with_name("main.py"), "run", self.suite, "end-to-end", out,
                    "--engine", Path(os.environ["SCRIPT_BENCH_ENGINE"]).resolve(),
                    "--bun", os.environ.get("SCRIPT_BENCH_BUN", "bun"),
-                   "--lockstep", "--seed", "101", "--case", "mine-440"]
+                   "--seed", str(seed), "--case", "mine-440"]
+        if lockstep:
+            command.append("--lockstep")
         subprocess.run(command, cwd=ROOT, check=True)
         summary = load(out / "summary.json")
         self.assertEqual((summary["status"], summary["correctness"], summary["coverageGaps"]), ("PASS", "PASS", []))
-        self.assertEqual((summary["gate"], summary["verified"], summary["freshGatePasses"]), ("simulation", 1, 0))
+        self.assertEqual((summary["gate"], summary["verified"], summary["freshGatePasses"]),
+                         ("simulation" if lockstep else "replay", 1, 0))
+        self.assertEqual(summary["simulationTickMs"], TICK_MS if lockstep else None)
+        self.assertEqual(summary["tickMs"], None if lockstep else TICK_MS)
         self.assertEqual(load(out / "coverage.json")["scenarios"]["I02"],
                          dict(policy="apply", planned=1, triggered=1, verified=1))
         receipt = load(out / "001-mine-440/receipt.json")
         verify_all(self.manifest, receipt["observation"], receipt["campaignSeed"])
+        if probe == "iron-loss":
+            self.assertEqual(receipt["case"]["seed"], 190357881916493)
+            self.assertTrue(receipt["observation"]["checks"]["iron-loss"]["loss"]["depleted"])
         self.assertNotEqual(receipt["saveSha256"], receipt["checkpointSaveSha256"])
         bonus = receipt["observation"]["handoffs"][0]["evidence"]["gems"]
         self.assertTrue(set(map(int, bonus)) <= set(mining.GEMS))
@@ -81,6 +101,23 @@ class DoricMiningTest(unittest.TestCase):
                 mining.mining_checks(self.case, broken, full)
         with self.assertRaisesRegex(ValueError, "pre-delivery"):
             mining.mining_checks(self.case, rows, dict(full, held={434: 6, 436: 3, 440: 2}))
+
+    def test_active_iron_loss_needs_a_matching_target_and_a_retry_before_any_iron(self):
+        def click(tick):
+            return dict(kind="action", name="interactLoc", outcome="dispatched", before=dict(tick=tick),
+                        parameters=dict(x=2971, z=3237, optionIndex=1, locId=2093))
+
+        def check(ticks=(258, 285, 293), first_ore=290, **change):
+            loss = dict(rock=2093, x=2971, z=3237, target=True, depleted=True)
+            event = "IRON_LOSS " + json.dumps({**loss, **change})
+            samples = [dict(tick=first_ore, held={"440": 1})]
+            return mining.iron_loss_check(event, [click(t) for t in ticks], samples, first_ore + 10)
+
+        self.assertEqual(check()["retryAfterTicks"], 27)
+        for invalid in (dict(depleted=False), dict(target=False), dict(x=2972), dict(rock=2092),
+                        dict(ticks=(258, 293)), dict(first_ore=264), dict(ticks=(258, 557, 564), first_ore=560)):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                check(**invalid)
 
     def test_reload_rejects_lost_rewards_or_saved_ore(self):
         state = dict(questJournal={"7336": "complete"}, questPoints=1,

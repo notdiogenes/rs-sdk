@@ -1,6 +1,7 @@
 """Build a reusable single-session Doric mining project for the shared bench."""
 
 import shutil
+from pathlib import Path
 
 from doric import DORIC_SPEC
 import doric_mining as mining
@@ -18,7 +19,9 @@ def mining_fixture(directory, probe=None):
         for item, (name, count, _) in mining.ITEMS.items()
     ]
     files = [*DORIC_SPEC["checksumFiles"], mining.STOCK_READER, "control/tasks/supply-sources.ts",
-             "control/tasks/supply-requirements.ts", "sdk/requirements.ts", "sdk/mining-tools.ts"]
+             "control/tasks/supply-requirements.ts", "sdk/requirements.ts", "sdk/mining-tools.ts",
+             "sdk/actions.ts", "sdk/index.ts", "sdk/execution-context.ts", "sdk/obstacle.ts",
+             "sdk/navgrid/travel-executor.ts"]
     entry = dict(DORIC_SPEC["checkpoints"][0], entry="Untouched journal, rune pickaxe and empty bank")
     spec = dict(DORIC_SPEC, slug="doric-mine", title="Doric mining regression", checksumFiles=files,
                 itemFallbacks=fallbacks, checkpoints=[entry])
@@ -26,12 +29,18 @@ def mining_fixture(directory, probe=None):
     shutil.copyfile(mining.__file__, project / "adapter.py")
     suite = project / "suite.json"
     manifest = load(suite)
+    if probe == "iron-loss":
+        helper = Path(__file__).parent / "reports" / "doric-iron-loss.ts"
+        shutil.copyfile(helper, project / helper.name)
+        manifest["adapterFiles"] = [helper.name]
     for case in manifest["cohorts"]["end-to-end"]["cases"]:
         if "I02" in case["scenarios"]:
             case.update(fixture={"noMaterials": True})
             if probe:
                 case["fixture"]["probe"] = probe
             case["checks"].append("all-mined")
+            if probe == "iron-loss":
+                case["checks"].append("iron-loss")
     write(suite, manifest)
     return suite
 
@@ -43,4 +52,6 @@ def verify_all(manifest, observation, seed):
     for item in mining.ITEMS:
         case, = plan(manifest, "end-to-end", seed, only=f"mine-{item}")
         checks = {**proofs[str(item)], "all-mined": proofs}
+        if "iron-loss" in case["checks"]:
+            checks["iron-loss"] = observation["checks"]["iron-loss"]
         verify_outcome(dict(observation, checks=checks), case)

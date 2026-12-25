@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { BotSDK } from '../index';
 import { BotActions } from '../actions';
+import { useSimulationClock } from '../execution-context';
 
 function harness() {
     const sdk = new BotSDK({ botUsername: 'test', password: 'test', autoLaunchBrowser: false });
@@ -158,4 +159,18 @@ test('new combat interrupts a pending mining wait without a second click', async
     expect(await h.bot.mineRock(/copper ore/i, { timeout: 50 })).toMatchObject({
         success: false, reason: 'rejected', oresMined: 0, message: 'Mining interrupted by combat',
     });
+});
+
+test('simulated mining credits an ore and XP received on the final tick', async () => {
+    const h = harness();
+    useSimulationClock(h.sdk, 400);
+    const work = h.bot.mineRock(/copper ore/i, { timeout: 8500 });
+    await Bun.sleep(0);
+    const state = h.internal.state;
+    state.tick += 22;
+    state.skills[0].experience = 437;
+    state.inventory = [{ id: 436, name: 'Copper ore', count: 1, slot: 0 }];
+    for (const listener of h.internal.stateListeners) listener(state);
+    expect(await work).toMatchObject({ success: true, oresMined: 1, xpGained: 437 });
+    expect(h.internal.stateListeners.size).toBe(0);
 });

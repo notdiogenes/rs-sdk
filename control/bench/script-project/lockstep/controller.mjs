@@ -7,6 +7,8 @@ import { resolve } from 'node:path';
 const path = process.env.RS_BENCH_ACK;
 if (!path || !/^ws:\/\/127\.0\.0\.1:\d+$/.test(process.env.GATEWAY_URL)) throw Error('Expected local bench gateway');
 const { BotSDK } = await import(resolve('sdk/index.ts'));
+const { useSimulationClock } = await import(resolve('sdk/execution-context.ts'));
+const tickMs = Number(process.env.RS_BENCH_TICK_MS);
 const { pendingToolkitRoutes } = await import(resolve('sdk/navgrid/planner-client.ts'));
 const receive = BotSDK.prototype.handleMessage;
 let queued = false;
@@ -39,6 +41,7 @@ function signal(sdk) {
     renameSync(temp, path);
 }
 BotSDK.prototype.handleMessage = function (...args) {
+    if (!this.state) useSimulationClock(this, tickMs);
     const result = receive.apply(this, args);
     if (this.state && !queued) {
         queued = true;

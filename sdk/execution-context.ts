@@ -20,6 +20,61 @@ export interface ExecutionContext {
 
 export const executionContext = new AsyncLocalStorage<ExecutionContext>();
 
+interface TickSource {
+    getState(): { tick: number } | null;
+    onStateUpdate(listener: (state: { tick: number }) => void): () => void;
+}
+
+// A simulated client can share a process with live clients. Never scale process timers.
+const simulatedTicks = new WeakMap<TickSource, number>();
+
+export function useSimulationClock(client: TickSource, tickMs: number): void {
+    if (!Number.isFinite(tickMs) || tickMs <= 0) throw new Error('Invalid simulation tick duration');
+    simulatedTicks.set(client, tickMs);
+}
+
+export function simulationTickMs(client: TickSource): number | undefined {
+    return simulatedTicks.get(client);
+}
+
+/** Elapsed-time arithmetic for gameplay loops must use the same clock as their waits. */
+export function gameplayNow(client: TickSource): number {
+    const tickMs = simulatedTicks.get(client);
+    return tickMs ? (client.getState()?.tick ?? 0) * tickMs : Date.now();
+}
+
+const TICK_SILENCE_MS = 15_000;
+
+/** A gameplay deadline counts elapsed ticks under acceleration. Silence stays on real time. */
+export function scheduleGameTimeout(client: TickSource | undefined, ms: number, expire: () => void): () => void {
+    if (ms === Infinity) return () => {};
+    const tickMs = client && simulatedTicks.get(client);
+    if (!client || !tickMs || !(ms > 0)) {
+        const timer = setTimeout(expire, ms);
+        return () => clearTimeout(timer);
+    }
+    let remaining = Math.ceil(ms / tickMs);
+    let previous = client.getState()?.tick;
+    let silence = setTimeout(expire, TICK_SILENCE_MS);
+    let boundary: ReturnType<typeof setImmediate> | undefined;
+    const unsubscribe = client.onStateUpdate(({ tick }) => {
+        if (previous !== undefined && tick <= previous) return;
+        if (previous !== undefined) remaining -= tick - previous;
+        previous = tick;
+        clearTimeout(silence);
+        // Let the final frame and its promise continuations deliver a receipt.
+        // A later frame must never extend the budget, even in the same event loop turn.
+        if (remaining < 0) expire();
+        else if (remaining === 0) boundary = setImmediate(expire);
+        else silence = setTimeout(expire, TICK_SILENCE_MS);
+    });
+    return () => {
+        clearTimeout(silence);
+        if (boundary) clearImmediate(boundary);
+        unsubscribe();
+    };
+}
+
 function abortError(signal: AbortSignal): Error {
     return signal.reason instanceof Error ? signal.reason : new Error(String(signal.reason ?? 'Execution cancelled'));
 }
@@ -63,22 +118,25 @@ export function abortable<T>(promise: Promise<T>, signal = executionContext.getS
     return executionWait<T>((resolve, reject) => { promise.then(resolve, reject); return () => {}; }, signal);
 }
 
-/** Bound a helper's whole route, including nested door attempts and waits. Its own deadline returns onTimeout(); a parent cancellation still throws. */
-export async function withExecutionDeadline<T>(timeout: number, work: () => Promise<T>, onTimeout: () => T): Promise<T> {
+export class ActionDeadlineError extends Error {}
+
+/** Bound the whole action, including nested attempts. A parent cancellation still throws. */
+export async function withExecutionDeadline<T>(timeout: number, work: () => Promise<T>, onTimeout: () => T,
+    client?: TickSource): Promise<T> {
     throwIfExecutionAborted();
     const parent = executionContext.getStore();
     const controller = new AbortController();
-    const timedOut = new Error('Deadline exceeded');
+    const timedOut = new ActionDeadlineError('Deadline exceeded');
     const abort = () => controller.abort(parent?.signal.reason);
     parent?.signal.addEventListener('abort', abort, { once: true });
-    const timer = setTimeout(() => controller.abort(timedOut), timeout);
+    const cancelTimer = scheduleGameTimeout(client, timeout, () => controller.abort(timedOut));
     try {
         return await executionContext.run({ ...parent, signal: controller.signal }, () => abortable(work()));
     } catch (error) {
         if (error === timedOut) return onTimeout();
         throw error;
     } finally {
-        clearTimeout(timer);
+        cancelTimer();
         parent?.signal.removeEventListener('abort', abort);
         if (!controller.signal.aborted) controller.abort(new Error('Action finished'));
     }

@@ -112,7 +112,8 @@ class LocalGame:
     def simulate(self, seed, faults, drop_at):
         self.simulation = dict(seed=seed, faults=faults, dropAt=drop_at, account=self.account,
                                events=str(self.directory / "simulation.jsonl"))
-        self.task_env.update(RS_BENCH_ACK=str(self.directory / "controller.ack"), LITE_SOCKET_WAKEUP="true",
+        self.task_env.update(RS_BENCH_ACK=str(self.directory / "controller.ack"), RS_BENCH_TICK_MS=str(TICK_MS),
+                             LITE_SOCKET_WAKEUP="true",
                              RS_TOOLKIT_PLANNER_SOCKET="")
 
     def prepare_engine(self, helper, env, allowed):

@@ -1,6 +1,7 @@
 """One Doric delivery from an empty bank, with per-item I02 evidence."""
 
 import json
+from pathlib import Path
 import time
 
 from main import load_adapter
@@ -27,6 +28,8 @@ def seed_config(case):
 
 def prepare_game(game, case):
     probe = case["fixture"].get("probe")
+    if probe == "iron-loss":
+        return Path(__file__).with_name("doric-iron-loss.ts"), {"RS_BENCH_ACTOR": game.account}
     if probe:
         require(game.simulation is not None and probe in ("sapphire", "competition", "retry"), "Probe requires lockstep")
         game.simulation["miningProbe"] = {
@@ -103,6 +106,28 @@ def rewarded(state, bonus=None):
             and bag == {PICK: 1, COINS: 180, **expected})
 
 
+def iron_loss_check(engine_log, rows, samples, kit_tick):
+    """Match the one forced loss to the first iron dispatch and require a fresh attempt."""
+    lost = [json.loads(line.removeprefix("IRON_LOSS ")) for line in engine_log.splitlines()
+            if line.startswith("IRON_LOSS ")]
+    require(len(lost) == 1 and lost[0]["target"] and lost[0]["depleted"], "Expected one active iron target loss")
+    loss = lost[0]
+    clicks = [row for row in rows if row.get("kind") == "action" and row.get("name") == "interactLoc"
+              and row["outcome"] == "dispatched" and row["parameters"].get("optionIndex") == 1
+              and row["parameters"].get("locId") in ITEMS[440][2]]
+    require(len(clicks) >= 3, "Expected a retry and both iron ores after depletion")
+    first = clicks[0]["parameters"]
+    require((first["locId"], first["x"], first["z"]) == (loss["rock"], loss["x"], loss["z"]),
+            "Depleted a different iron target")
+    # Engine ticks and SDK ticks have different origins. Compare only client ticks here.
+    start, retry = (row["before"]["tick"] for row in clicks[:2])
+    gained = next((s["tick"] for s in samples if s["held"]["440"] > 0), None)
+    require(gained is not None and start < retry < gained <= kit_tick and retry - start <= 150,
+            "No timely iron retry before the first ore")
+    return dict(loss=loss, firstTick=start, retryTick=retry, retryAfterTicks=retry - start,
+                firstIronTick=gained, kitTick=kit_tick)
+
+
 def exercise(game, case, initial):
     bag, worn, bank = stock.saved(game.directory / "initial.sav")
     require(bag == stock.counts(initial["inventory"]) == {PICK: 1} and not worn and not bank, "Expected only a pickaxe")
@@ -117,7 +142,12 @@ def exercise(game, case, initial):
     require(full["tick"] < end["tick"] and full["miningXp"] > mining_xp(initial), "No Mining gain before delivery")
     evidence = dict(quest="complete", questPointsGained=1, coins=180, oresConsumed=full["held"], gems=full["gems"],
                     gatheringXp=full["miningXp"] - mining_xp(initial), rewardXp=mining_xp(end) - full["miningXp"])
-    return dict(outcome="pass", checks=mining_checks(case, stock.events(game), full),
+    rows = stock.events(game)
+    checks = mining_checks(case, rows, full)
+    if "iron-loss" in case["checks"]:
+        samples = [json.loads(line) for line in (game.directory / "stock.jsonl").read_text().splitlines()]
+        checks["iron-loss"] = iron_loss_check((game.directory / "engine.log").read_text(), rows, samples, full["tick"])
+    return dict(outcome="pass", checks=checks,
                 faults={"I02": dict(entryTick=initial["tick"], missing=NEEDED, bankEmpty=True)},
                 handoffs=[dict(step=case["steps"][0], tick=end["tick"], evidence=evidence)])
 
