@@ -52,6 +52,24 @@ export function advanceBankedRequirement(ctx: ScriptContext, requirements: reado
     return advance(ctx, requirements, { returnTo, checkpoint, reserveIron });
 }
 
+/** At a checkpoint where the bag may be banked, train only for an actual
+ * production deficit. A true result invalidates the caller's loadout. */
+export async function advanceStockRequirement(ctx: ScriptContext, task: ActivityId, target: number,
+    checkpoint?: TaskCheckpoint) {
+    const state = ctx.sdk.getState();
+    const { bankStockIds, requirements } = activity(task);
+    if (!bankStockIds?.length || !Number.isSafeInteger(target) || target < 1)
+        throw new Error('Expected a stock activity and a positive target.');
+    if (!state?.bank.isOpen || !state.inGame || !state.player || state.player.isDead || ctx.sdk.getStateAge() > 10_000)
+        throw new Error('Stock prerequisites require a fresh open bank and a living player.');
+    const available = [...state.inventory, ...state.bank.items].reduce((n, item) =>
+        n + (bankStockIds.includes(item.id) ? item.count : 0), 0);
+    auditEvent('decision', 'requirement-stock-check', { task, target, available });
+    if (available >= target || !requirements?.length) return false;
+    const { worldX: x, worldZ: z } = state.player;
+    return advanceBankedRequirement(ctx, requirements, { x, z }, checkpoint);
+}
+
 /** The quest controller owns the current stage and protected items. */
 export async function resumeQuestRequirement(ctx: ScriptContext, task: ActivityId) {
     await advance(ctx, [{ type: 'quest', task }]);

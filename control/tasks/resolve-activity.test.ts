@@ -4,7 +4,7 @@ import type { BotWorldState, QuestJournal } from '../../sdk/types';
 import { activity } from '../dashboard-task-catalog';
 import { nextWork, parseSteps } from '../dashboard-plan';
 import { nextActivityRequirement } from '../activity-requirements';
-import { advanceBankedRequirement, resumeQuestRequirement } from './resolve-activity';
+import { advanceBankedRequirement, advanceStockRequirement, resumeQuestRequirement } from './resolve-activity';
 import { ensureFaladorSupplies } from './falador-supplies';
 import * as mining from './mine-resources';
 import * as quest from './quests/dwarf-cannon';
@@ -145,6 +145,32 @@ test('a changed life cannot confirm the provider even when its level was reached
     try {
         await expect(advanceBankedRequirement(f.ctx, activity('knights-sword').requirements!, bank))
             .rejects.toThrow('same life');
+    } finally {
+        train.mockRestore();
+    }
+});
+
+test('a stock shortage trains through the catalog only when inventory and bank together fall short', async () => {
+    const f = fixture();
+    const iron = { id: 440, count: 1, slot: 0, name: 'Iron ore' };
+    f.state.inventory = [iron] as typeof f.state.inventory;
+    f.state.bank.items = [iron];
+    const train = spyOn(mining, 'mineResources').mockImplementation(async (_, task, goal) => {
+        expect(task).toBe('mine-copper-bank');
+        expect(goal).toEqual({ level: 15, returnTo: bank });
+        expect(f.state.bank.isOpen).toBe(false);
+        f.miner.baseLevel = 15;
+    });
+    try {
+        const prepare = () => advanceStockRequirement(f.ctx, 'mine-iron-bank', 2);
+        expect(await prepare()).toBe(false);
+        expect(f.closes).toHaveLength(0);
+        f.state.bank.items = [];
+        expect(await prepare()).toBe(true);
+        await expect(prepare()).rejects.toThrow('fresh open bank');
+        f.state.bank.isOpen = true;
+        expect(await prepare()).toBe(false);
+        expect(train).toHaveBeenCalledTimes(1);
     } finally {
         train.mockRestore();
     }

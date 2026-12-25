@@ -7,6 +7,7 @@ import { defineFleetTask, taskEnv } from '../../fleet-task';
 import { reportTaskActivity } from '../../dashboard-task-activity';
 import { bankLocations } from '../../bank-locations';
 import { reconcileBankLoadout } from '../loadout';
+import { advanceStockRequirement } from '../resolve-activity';
 import { ensureMiningPickaxe, resolveItemSupply } from '../supply-requirements';
 import { recoverQuestLife } from './recover-life';
 import { continueDialog, openNearestQuestBank, questLog, questPhase, readQuest, talkAt, travel, waitForQuestJournal } from './shared';
@@ -30,6 +31,16 @@ function record(ctx: ScriptContext, step: string, extra: object = {}) {
 }
 
 async function bankKit(ctx: ScriptContext) {
+    // The trainer can bank the previous kit and produce usable copper.
+    // Read the new bag, bank and tool before choosing any further sources.
+    while (await prepareKit(ctx)) {
+        await settle(ctx);
+        record(ctx, 'trained');
+        questPhase('doric-mine-ores', 'Rechecking Doric’s supplies after training');
+    }
+}
+
+async function prepareKit(ctx: ScriptContext) {
     const { sdk, bot } = ctx;
     // A new life can still carry the combat flag from the lethal hit.
     if (sdk.getState()?.player?.combat?.inCombat) {
@@ -52,6 +63,7 @@ async function bankKit(ctx: ScriptContext) {
         await reconcileBankLoadout(ctx, { retain: keep, keepEquipment: item => item.id === tool?.id,
             freeSlots: missing(ctx) + Number(!tool) }, open);
         if (!sdk.isBankOpen()) await open();
+        if (await advanceStockRequirement(ctx, 'mine-iron-bank', 2)) return true;
         const supplies = [];
         for (const ore of ores) {
             const before = held(ctx, ore.id);
@@ -65,8 +77,6 @@ async function bankKit(ctx: ScriptContext) {
         }
         auditEvent('check', 'quest-bank-loadout', { outcome: missing(ctx) ? 'shortage' : 'complete', supplies });
         if (!missing(ctx)) return;
-        if (held(ctx, 440) < 2 && (sdk.getSkill('Mining')?.baseLevel ?? 1) < 15)
-            throw new Error('Doric needs two iron ore. Bring them or reach level 15 Mining.');
         if (!tool) {
             const pick = eligibleMiningPickaxes(sdk.getState()!).find(p => sdk.getBankItems().some(i => i.id === p.id && i.count > 0));
             if (pick) {

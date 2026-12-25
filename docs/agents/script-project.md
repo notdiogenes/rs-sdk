@@ -120,6 +120,12 @@ Inventory **every required item** for each relevant checkpoint, option, repeat c
 2. **Bound the search.** Screen a representative source offline for each supported travel, acquisition, recovery or switch behavior. Check the item ID, quantity, coordinates, plane, interaction and eligibility against the game data. Use the [navigation toolkit](../../sdk/navgrid/README.md) from the legal entry with the actual skills, journal, items and transports. Record the revision and any unresolved approach. Follow the [stopping rule](lockstep.md#when-to-stop-looking-for-sources). Use `sourceCoverage: "behavior"` on new source rows.
 3. **Verify the controller.** Force earlier routes unavailable, observe the selected behavior and recount the deficit after withdrawals, transactions or loss. Audit skipped sources, stock, costs, item deltas and what remains. Wait for meaningful stock or respawn changes. A permanent prerequisite refusal requires evidence that every supported route is unavailable and protected state is intact.
 
+### Trainable prerequisites
+
+When a source needs a skill, check the exact stock deficit before selecting that source. At a checkpoint where the bag may be banked, call [advanceStockRequirement](../../control/tasks/resolve-activity.ts) for a stock activity, or use the shared level resolver for a direct skill requirement. If the trainer would disturb protected items, arrange safe storage or a compatible provider first. Register missing reusable training paths and keep the case open until they work.
+
+Use I02 for the missing supply. Require a pass from the lowest supported base level with no tool, funds or stock. Verify training before any reward, reuse its products and recheck inventory, equipment and the journal. Follow the original controller through the dependent action and reload. Include a partial deficit and a low-level control where stock removes the need to train. A trainable deficit cannot earn an expected block. [Doric’s Quest](../../control/bench/projects/dorics-quest/README.md)
+
 ### Record the three kinds of evidence
 
 | Evidence | What earns it |
