@@ -26,29 +26,39 @@ interface TickSource {
 }
 
 // A simulated client can share a process with live clients. Never scale process timers.
-const simulatedTicks = new WeakMap<TickSource, number>();
+const simulatedTicks = new WeakMap<TickSource, { tickMs: number; tick?: number; advancedAt: number }>();
+const TICK_SILENCE_MS = 15_000;
 
 export function useSimulationClock(client: TickSource, tickMs: number): void {
     if (!Number.isFinite(tickMs) || tickMs <= 0) throw new Error('Invalid simulation tick duration');
-    simulatedTicks.set(client, tickMs);
+    simulatedTicks.set(client, { tickMs, advancedAt: 0 });
 }
 
 export function simulationTickMs(client: TickSource): number | undefined {
-    return simulatedTicks.get(client);
+    return simulatedTicks.get(client)?.tickMs;
 }
 
 /** Elapsed-time arithmetic for gameplay loops must use the same clock as their waits. */
 export function gameplayNow(client: TickSource): number {
-    const tickMs = simulatedTicks.get(client);
-    return tickMs ? (client.getState()?.tick ?? 0) * tickMs : Date.now();
+    const clock = simulatedTicks.get(client);
+    if (!clock) return Date.now();
+    const tick = client.getState()?.tick ?? 0;
+    // Some loops catch a short observation timeout and poll again. They must
+    // not renew the silence watchdog indefinitely while the same tick is held.
+    const now = performance.now();
+    if (clock.tick === undefined || tick > clock.tick) {
+        clock.tick = tick;
+        clock.advancedAt = now;
+    } else if (now - clock.advancedAt >= TICK_SILENCE_MS) {
+        throw new Error('Simulation clock stalled for 15 seconds');
+    }
+    return clock.tick * clock.tickMs;
 }
-
-const TICK_SILENCE_MS = 15_000;
 
 /** A gameplay deadline counts elapsed ticks under acceleration. Silence stays on real time. */
 export function scheduleGameTimeout(client: TickSource | undefined, ms: number, expire: () => void): () => void {
     if (ms === Infinity) return () => {};
-    const tickMs = client && simulatedTicks.get(client);
+    const tickMs = client && simulationTickMs(client);
     if (!client || !tickMs || !(ms > 0)) {
         const timer = setTimeout(expire, ms);
         return () => clearTimeout(timer);

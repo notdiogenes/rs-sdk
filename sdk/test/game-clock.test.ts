@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { BotSDK } from '../index';
 import { executionContext, executionWait, gameplayNow, useSimulationClock, withExecutionDeadline } from '../execution-context';
 import type { BotWorldState } from '../types';
@@ -35,6 +35,24 @@ test('a condition observed on the last tick wins and releases the deadline', asy
     publish(101);
     expect((await pending).tick).toBe(101);
     expect(listeners.size).toBe(0);
+});
+
+test('retry loops cannot renew a stalled tick indefinitely and resume on progress', () => {
+    const { sdk, publish } = fixture();
+    const now = spyOn(performance, 'now');
+    try {
+        now.mockReturnValue(0);
+        expect(gameplayNow(sdk)).toBe(40000);
+        now.mockReturnValue(14999);
+        publish(100);
+        expect(gameplayNow(sdk)).toBe(40000);
+        now.mockReturnValue(15000);
+        expect(() => gameplayNow(sdk)).toThrow('Simulation clock stalled');
+        publish(101);
+        expect(gameplayNow(sdk)).toBe(40400);
+    } finally {
+        now.mockRestore();
+    }
 });
 
 test('simulation does not consume wall time or affect another client', async () => {
