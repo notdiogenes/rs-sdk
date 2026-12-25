@@ -59,6 +59,12 @@ python3 "$bench/main.py" run "$suite" end-to-end "$out/restart" --engine . --see
 
 Prioritize a supervised disconnect fixture and a partial-supply case that must mine from the world. Compare those against the two profiles here before extending default chaos coverage. The measured [Doric controller](../../../tasks/quests/dorics-quest.ts) retains a 900,000 ms overall timeout. Review that legacy setting against the [script lifetime rule](../../../../docs/agents/script-project.md#script-lifetime-and-audit-evidence) independently of the clock experiment.
 
+## Mining and save persistence follow-up
+
+On 24 December 2026, one [seed 101 lockstep run](doric-mining.json) started with a rune pickaxe and an empty bank. The shared resolver acquired 6 clay, 4 copper ore and 2 iron ore before delivery. The script took 15.780 s and the full case took 25.272 s. [Run the regression](../../../../docs/agents/lockstep.md#doric-mining-regression)
+
+After logout and reattachment, the journal still showed completion. The character retained one quest point, 180 coins, the pickaxe and 53,749 Mining XP. All 12 materials were consumed. Interface 297 was open at logout and absent on reload. The case verified I02 once with zero qualification credit. [Save and reload evidence](doric-mining.json)
+
 ## Validation and limits
 
 - The local live-enabled script bench passed 46 tests, the Falador bench passed 22 and the quest tests passed 286. The scoped Falador `load` clean case ran in lockstep with zero credit. [Checks](validation.json) · [Smoke and scoped results](doric-probes.json)
