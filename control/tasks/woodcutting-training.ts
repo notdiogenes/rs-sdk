@@ -99,7 +99,7 @@ export async function openWoodcuttingBank(ctx: QuestContext, { bank }: Woodcutti
     if (!opened.success) throw new Error(opened.message);
 }
 
-const tickLogReserve = 2;
+export const tickLogReserve = 2;
 
 export function woodcuttingLoadout(ctx: QuestContext, tickManipulation?: boolean) {
     const axe = axeEquipped(ctx) ? undefined : carriedAxe(ctx)?.id;
@@ -208,8 +208,8 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
         return { ...state, player: state.player };
     }
 
-    const stumpAt = (state: ReturnType<typeof current>, tree: NearbyLoc) =>
-        state.nearbyLocs.some(loc => stumpIds.includes(loc.id) && loc.x === tree.x && loc.z === tree.z);
+    const stumpAt = (locs: NearbyLoc[], tree: NearbyLoc) =>
+        locs.some(loc => stumpIds.includes(loc.id) && loc.x === tree.x && loc.z === tree.z);
 
     async function chopWithTickManipulation(tree: NearbyLoc): Promise<boolean> {
         if (!tickChop) return false;
@@ -225,7 +225,7 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
         auditEvent('decision', 'woodcutting-tick-manipulation', { tree: { x: tree.x, z: tree.z }, log: prepared.logId });
         while (!done() && !shouldUnload()) {
             const state = current();
-            if (stumpAt(state, tree)) return true;
+            if (stumpAt(state.nearbyLocs, tree)) return true;
             if (treeDistance(tile(state.player), tree, settings.size) > 1) return false;
             const experience = xp();
             if (experience > previousXp) {
@@ -234,10 +234,20 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
                 await checkpoint();
             }
             if (isChopping(state.player.animId)) lastActive = state.tick;
+            // Fletching can mask the axe animation on a long run without XP.
+            // Only a fresh server message counts, never the dispatch itself.
+            for (const message of state.gameMessages ?? []) {
+                if (message.tick > lastActive && message.type === 0 && !message.sender &&
+                    message.text === 'You swing your axe at the tree.') lastActive = message.tick;
+            }
             if (state.tick - lastActive >= 24) return false;
             if (state.tick >= nextSwing) {
                 const swing = await tickChop.swing(tree, prepared).catch(unavailable);
-                if (!swing) return stumpAt(current(), tree);
+                if (swing === 'tree_unavailable') {
+                    // The client can see the stump before the next SDK snapshot.
+                    return stumpAt(await sdk.scanNearbyLocs(settings.size + 1), tree);
+                }
+                if (!swing) return stumpAt(current().nearbyLocs, tree);
                 nextSwing = Math.max(state.tick, swing.dispatchTick) + tickChopInterval;
             }
             await sdk.waitForCondition(next => next.tick > state.tick, 5000);
@@ -250,26 +260,41 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
         const start = current();
         const before = xp();
         const sendChop = () => sdk.sendInteractLoc(tree.x, tree.z, tree.id, 1);
+        // A gain completes this chop even if the client reports the tree gone
+        // before its stump appears. Rescan instead of clicking that tile again.
+        const tickChopFinished = async () => await chopWithTickManipulation(tree) || xp() > before;
         let nearest = treeDistance(tile(start.player), tree, settings.size);
-        let tryTickChop = !!tickChop;
+        let tryTickChop = tickChop?.ready();
         if (tryTickChop && nearest <= 1) {
-            tryTickChop = false;
-            if (await chopWithTickManipulation(tree)) return;
+            if (await tickChopFinished()) return;
+            // We may have passed the tree en route to the grove during recipe discovery.
+            tryTickChop = treeDistance(tile(current().player), tree, settings.size) > 1;
         }
         const action = await sendChop();
         if (!action.success) return { message: action.message, felled: false };
         let lastActive = current().tick;
+        let retargeted = false;
         while (xp() <= before) {
             await sdk.waitForTicks(1);
             const state = current();
             if (xp() > before) break;
             const distance = treeDistance(tile(state.player), tree, settings.size);
-            if (distance <= 1 && stumpAt(state, tree)) {
+            if (stumpAt(state.nearbyLocs, tree)) {
                 return { message: 'The tree was felled before a log was gained.', felled: true };
             }
-            if (tryTickChop && distance <= 1 && isChopping(state.player.animId)) {
+            // A queued travel step can carry us past the tree after the first click.
+            // Retry once after losing adjacency, without interrupting a dry streak.
+            if (!retargeted && nearest <= 1 && distance > 1 && state.tick - lastActive >= recheckTicks) {
+                retargeted = true;
+                const retry = await sendChop();
+                if (!retry.success) return { message: retry.message, felled: false };
+                lastActive = current().tick;
+                nearest = distance;
+                continue;
+            }
+            if (tryTickChop && distance <= 1) {
                 tryTickChop = false;
-                if (await chopWithTickManipulation(tree)) return;
+                if (await tickChopFinished()) return;
                 const restarted = await sendChop();
                 if (!restarted.success) return { message: restarted.message, felled: false };
                 lastActive = current().tick;
@@ -301,17 +326,20 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
             const failures = new Map<string, number>();
             let blocked: { reason: 'occupied' | 'no-reachable-tree'; since: number } | undefined;
             let waitingForRespawn = false;
-            let needsTravel = true;
+            let needsTravel: 'approach' | 'route' | undefined = 'approach';
             while (!done()) {
                 current();
-                if (shouldUnload() && await unload?.(site)) needsTravel = true;
+                if (shouldUnload() && await unload?.(site)) needsTravel = 'approach';
                 if (done()) return site;
+                let direct = false;
                 try {
                     if (needsTravel) {
                         questPhase('woodcutting-grove', { tree, mode, grove: grove.name, explanation }, `Chop ${settings.label.toLowerCase()} trees at ${grove.name}`);
                         await leaveGnomeBank(ctx);
-                        await travel(ctx, grove.x, grove.z, 2);
-                        needsTravel = false;
+                        const player = current().player;
+                        direct = needsTravel === 'approach' && player.level === 0 && groveDistance(tile(player), grove) <= groveRadius;
+                        if (!direct) await travel(ctx, grove.x, grove.z, 2);
+                        needsTravel = undefined;
                     }
                 } catch (error) {
                     current();
@@ -340,6 +368,12 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
                 const target = unoccupied.filter(loc => attempts(loc) < attemptsPerTree)
                     .sort((a, b) => attempts(a) - attempts(b) || a.distance - b.distance)[0];
 
+                // When already inside the grove, try a reachable tree before walking to the anchor.
+                // If the scan or interaction fails, use the normal route once.
+                if (direct && !target?.reachable) {
+                    needsTravel = 'route';
+                    continue;
+                }
                 if (target) {
                     blocked = undefined;
                     if (waitingForRespawn) {
@@ -353,6 +387,7 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
                         continue;
                     }
                     if (!miss.felled) failures.set(locKey(target), attempts(target) + 1);
+                    if (direct) needsTravel = 'route';
                     auditEvent('setback', 'woodcutting-tree-unavailable', {
                         grove: grove.name, tree: { x: target.x, z: target.z, id: target.id },
                         attempts: attempts(target), felled: miss.felled, message: miss.message,

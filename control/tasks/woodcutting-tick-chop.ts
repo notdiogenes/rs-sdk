@@ -30,6 +30,7 @@ export function woodcuttingTickChop(sdk: BotSDK, recipe?: TickChopRecipe) {
     const inventory = () => sdk.getInventory();
     const knife = () => inventory().find(item => item.id === knifeId);
     const log = (id: number) => inventory().find(item => item.id === id);
+    const ready = () => !!knife() && !!(recipe ? log(recipe.logId) : findTickChopLog(sdk));
 
     async function prepare() {
         const tool = knife();
@@ -48,7 +49,13 @@ export function woodcuttingTickChop(sdk: BotSDK, recipe?: TickChopRecipe) {
             components.set(key, component);
             return { logId: choice.logId, component };
         } finally {
-            if (sdk.getDialog()) accepted(await sdk.sendCloseModal());
+            if (sdk.getDialog()) {
+                // The first tree input can be rejected on the recipe dialog's close tick.
+                // Cached swings never open this discovery dialog.
+                const tick = sdk.getState()?.tick;
+                accepted(await sdk.sendCloseModal());
+                if (sdk.getState()?.tick === tick) await sdk.waitForTicks(1);
+            }
         }
     }
 
@@ -63,7 +70,8 @@ export function woodcuttingTickChop(sdk: BotSDK, recipe?: TickChopRecipe) {
                 itemId: material.id, componentId: prepared.component,
             });
             if (result.success) return { dispatchTick: Number.isSafeInteger(result.data?.dispatchTick) ? result.data.dispatchTick : tick };
-            if (result.reason === 'tree_unavailable' || result.reason === 'item_not_found' || result.reason === 'inventory_full') return false;
+            if (result.reason === 'tree_unavailable') return 'tree_unavailable' as const;
+            if (result.reason === 'item_not_found' || result.reason === 'inventory_full') return false;
             if (result.reason !== 'unsupported_action' && result.message !== 'Unknown action type: woodcuttingSwing') accepted(result);
             clientSwingSupported = false;
         }
@@ -79,5 +87,5 @@ export function woodcuttingTickChop(sdk: BotSDK, recipe?: TickChopRecipe) {
         return { dispatchTick: tick };
     }
 
-    return { prepare, swing };
+    return { ready, prepare, swing };
 }

@@ -130,6 +130,14 @@ function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode,
             },
             openBank: async () => { bankVisits++; bankOpen = true; return result; },
             closeBank: async () => { bankOpen = false; },
+            withdrawItem: async (item: { id: number }, amount: number) => {
+                expect(bankOpen).toBe(true);
+                const available = stock.get(item.id) ?? 0;
+                expect(amount).toBeLessThanOrEqual(available);
+                stock.set(item.id, available - amount);
+                for (let i = 0; i < amount; i++) inventory.push({ ...log(inventory.length), id: item.id });
+                return result;
+            },
             depositItem: async (item: InventoryItem, amount: number) => {
                 expect(bankOpen).toBe(true);
                 depositRequests.push([item.id, amount]);
@@ -148,7 +156,7 @@ function fixture(tree: 'magic' | 'yew', mode: WoodcuttingMode,
         },
     } as unknown as QuestContext;
     return {
-        first: first!, second: second!, ctx, walks, chopped, deposits, depositRequests, drops, axe, equipment,
+        first: first!, second: second!, ctx, walks, chopped, deposits, depositRequests, drops, axe, equipment, standing,
         firstCut: () => firstCut, bankVisits: () => bankVisits, tick: () => tick,
         stock, waitsForBank: () => waitsForBank,
         setBackpack: (ids: number[]) => { inventory = ids.map((id, slot) => ({ ...log(slot), id })); },
@@ -171,6 +179,60 @@ test('Woodcutting skips a crowded grove, banks the full log load, and returns to
     expect(run.tick()).toBeGreaterThanOrEqual(15);
     expect(run.drops).toEqual([]);
     expect(run.ctx.sdk.getInventory()).toContain(run.axe);
+});
+
+function tickFixture() {
+    const run = fixture('yew', 'bank');
+    run.setBackpack([1351, 946, 1511]);
+    const { sdk } = run.ctx;
+    const state = sdk.getState()!;
+    const swings: number[] = [];
+    const closes: number[] = [];
+    let dialog = false;
+    const ok = { success: true };
+    state.gameMessages = [];
+    Object.assign(sdk, {
+        getDialog: () => dialog ? { options: [{ text: 'Arrow shafts', index: 4, componentId: 8889 }] } : null,
+        sendUseItemOnItem: async () => { dialog = true; return ok; },
+        sendCloseModal: async () => { dialog = false; closes.push(state.tick); return ok; },
+        waitForCondition: async (predicate: (next: BotWorldState) => boolean) => {
+            if (!predicate(state)) await sdk.waitForTicks(1);
+            if (!predicate(state)) throw new Error('Missing tick or recipe');
+            return state;
+        },
+        sendWoodcuttingSwing: async () => { swings.push(state.tick); return ok; },
+    });
+    return { ...run, swings, closes, state };
+}
+
+test.each([true, false])('three-tick chopping through a dry streak requires fresh server feedback (%s)', async fresh => {
+    const run = tickFixture();
+    const { state, swings, closes } = run;
+    const swing = run.ctx.sdk.sendWoodcuttingSwing;
+    run.ctx.sdk.sendWoodcuttingSwing = async action => {
+        state.gameMessages.push({ type: 0, sender: '', fromSelf: false,
+            text: 'You swing your axe at the tree.', tick: fresh ? state.tick : 0 });
+        return swing(action);
+    };
+    await workAtWoodcuttingGroves(run.ctx, 'yew', 'bank', () => run.tick() >= 34 || !!run.chopped.length,
+        async () => {}, { tickManipulation: true });
+    expect(closes).toEqual([0]);
+    expect(swings).toEqual(Array.from({ length: fresh ? 11 : 8 }, (_, i) => 1 + 3 * i));
+    expect(run.chopped).toHaveLength(fresh ? 0 : 1);
+});
+
+test.each(['gain', 'stump', 'standing'])('a rejected swing checks fresh tree and XP evidence (%s)', async evidence => {
+    const run = tickFixture();
+    const { sdk } = run.ctx;
+    const skill = sdk.getSkill;
+    let lost = false;
+    Object.assign(sdk, {
+        getSkill: (name: string) => name === 'Woodcutting' && lost && evidence === 'gain' ? { experience: 1 } : skill(name),
+        scanNearbyLocs: async () => run.standing.map(loc => lost && evidence === 'stump' ? { ...loc, id: 1357 } : loc),
+        sendWoodcuttingSwing: async () => { lost = true; return { success: false, reason: 'tree_unavailable' }; },
+    });
+    await workAtWoodcuttingGroves(run.ctx, 'yew', 'bank', () => lost, async () => {}, { tickManipulation: true });
+    expect(run.chopped).toHaveLength(evidence === 'standing' ? 1 : 0);
 });
 
 test('Woodcutting drop mode keeps its axe and lets active magic chopping continue through long rolls', async () => {
@@ -210,6 +272,34 @@ test('Woodcutting retries a temporary failure on a standing tree before switchin
 
     expect(run.walks).toEqual([[run.first.grove.x, run.first.grove.z, 0]]);
     expect(run.chopped).toEqual([[run.first.grove.x + 1, run.first.grove.z, 1309]]);
+});
+
+test.each([0, 1])('Woodcutting tries a nearby reachable tree before routing to the grove (%i failures)', async failedDispatches => {
+    const run = fixture('yew', 'bank', { failedDispatches });
+    const { x, z } = run.first.grove;
+    Object.assign(run.ctx.sdk.getState()!.player!, { worldX: x + 5, worldZ: z });
+    run.standing.push({ id: 1309, x: x + 1, z, distance: 4, reachable: true } as NearbyLoc);
+    await trainWoodcuttingAtGroves(run.ctx, { tree: 'yew', mode: 'bank' }, 61, async () => {});
+    expect(run.chopped).toEqual([[x + 1, z, 1309]]);
+    expect(run.walks).toEqual(failedDispatches ? [[x, z, 0]] : []);
+});
+
+test('Woodcutting retargets once after walking past an adjacent tree', async () => {
+    const run = fixture('yew', 'bank', { swingTicks: 30 });
+    const { sdk } = run.ctx;
+    const chop = sdk.sendInteractLoc;
+    const clicks: number[] = [];
+    sdk.sendInteractLoc = async (...args) => {
+        clicks.push(run.tick());
+        if (clicks.length === 1) {
+            sdk.getState()!.player!.worldX -= 3;
+            return { success: true, message: 'Walking past the tree' };
+        }
+        return chop(...args);
+    };
+    await trainWoodcuttingAtGroves(run.ctx, { tree: 'yew', mode: 'bank' }, 61, async () => {});
+    expect(clicks).toEqual([0, 3]);
+    expect(run.tick()).toBe(33);
 });
 
 test('Woodcutting stays when brief competition clears before the switch window', async () => {
@@ -318,6 +408,29 @@ test('the final Woodcutting deposit excludes the two carried tick manipulation l
     expect(run.depositRequests).toEqual([[1515, 1]]);
     expect(run.ctx.sdk.getInventory().filter(item => item.id === 1515)).toHaveLength(2);
     expect(run.stock.get(1515)).toBe(250);
+});
+
+test.each([1, 2, 5])('Woodcutting reuses up to two of %i normal logs without withdrawing target stock', async available => {
+    const run = fixture('yew', 'bank');
+    run.setBackpack([1351, 946]);
+    run.stock.set(1511, available);
+    run.stock.set(1515, 249);
+    await createArtisanTrainer(run.ctx).trainWoodcutting(Infinity, { tree: 'yew', mode: 'bank', tickManipulation: true }, 250);
+    const retained = Math.min(available, 2);
+    expect(run.firstCut()).toEqual([1351, 946, ...Array(retained).fill(1511)]);
+    expect(run.stock.get(1511)).toBe(available - retained);
+    expect(run.stock.get(1515)).toBe(250);
+    expect(run.chopped).toHaveLength(1);
+    expect(run.bankVisits()).toBe(2);
+});
+
+test('Woodcutting lets ordinary chopping run until the first usable log arrives', async () => {
+    const run = fixture('yew', 'bank', { swingTicks: 6, fletchingLevel: 65 });
+    run.setBackpack([1351, 946]);
+    await createArtisanTrainer(run.ctx).trainWoodcutting(61, { tree: 'yew', mode: 'bank', tickManipulation: true });
+    expect(run.chopped).toHaveLength(1);
+    expect(run.tick()).toBe(6);
+    expect(run.bankVisits()).toBe(0);
 });
 
 test('an inventory decrease alone cannot verify completion of a Woodcutting bank target', async () => {

@@ -11,9 +11,10 @@ import { artisanBankGoal, backpackSpace, depositArtisanSurplus, hasArtisanSurplu
 import { artisanShearsSources } from '../artisan-tools';
 import { resolveItemSupply } from '../supply-sources';
 import {
-    axeEquipped, axes, carriedAxe, openWoodcuttingBank, trainWoodcuttingAtGroves, woodcuttingLoadout,
+    axeEquipped, axes, carriedAxe, openWoodcuttingBank, tickLogReserve, trainWoodcuttingAtGroves, woodcuttingLoadout,
     workAtWoodcuttingGroves, type WoodcuttingBankCheck, type WoodcuttingGrove,
 } from '../woodcutting-training';
+import { findTickChopLog } from '../woodcutting-tick-chop';
 import type { TaskCheckpoint } from '../update-checkpoint';
 import { questSkill } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
@@ -208,6 +209,10 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             if (targetMet) return;
             if (!hasAxe()) await withdrawAxe();
             if (needsKnife()) await withdrawArtisanStock(ctx, knife.id, 1);
+            // Reuse normal logs at an existing bank stop. Never draw down the target stock.
+            if (selection.tickManipulation && tree !== 'normal' && hasAxe() && !needsKnife() && !findTickChopLog(sdk)) {
+                await withdrawArtisanStock(ctx, woodcuttingTrees.normal.log, tickLogReserve);
+            }
             if (hasAxe()) await depositArtisanSurplus(ctx, keep());
         });
         if (targetMet) return;
