@@ -367,6 +367,24 @@ test('collection stays one queue with an explicit direction and cannot turn into
     }
 });
 
+test('Collect counts bank trips per worker and preserves the tray limit for other actions', () => {
+    const fleet = Array.from({ length: 13 }, (_, i) => ({
+        ...transferFleet[0]!, name: 'Bot' + i, bank: { 385: 30, 563: 5000 },
+    }));
+    const roster = fleet.map(f => f.name);
+    const selected = fleet.slice(1).map((_, i) => i + 1);
+    const steps = planned({ mode: 2, selected, reserve: 1 }, 0, 8, fleet);
+    expect(steps.map(s => s.items[0].quantity)).toEqual(selected.flatMap(() => [28, 1]));
+    const actions = steps.map(step => ({ kind: 'Custom', step, b: 0, to: [roster.indexOf(step.partner)] }));
+    const orders = itemOrders(actions, roster, 8);
+    expect(orders).toHaveLength(1);
+    expect(orders[0]!.payload.steps.map((s: any) => s.partner)).toEqual(roster.slice(1).flatMap(n => [n, n]));
+    expect(() => itemOrders([...actions, { b: 0, kind: 'Visit bank' }], roster, 8)).toThrow('limit');
+    expect(() => planned({ mode: 2, selected, reserve: 1 }, 27, 8, fleet)).toThrow('bank trips');
+    expect(() => planned({ mode: 2, selected, reserve: 27, delivery: true }, 0, 8, fleet)).toThrow('Free backpack');
+    expect(() => planned({ mode: 1, selected, amount: 1 }, 0, 8, fleet)).toThrow('Too many');
+});
+
 test('worker rejects transfer batches until the runtime can enforce stock rules', async () => {
     let transfers = false, deliverHere = false, deliveryRules = false;
     const queued: unknown[] = [];
@@ -428,12 +446,15 @@ test('Run now submits only one reviewed collection, including a single worker', 
     expect(immediateCollectionOrder(itemOrders([...actions, actions[0]], names, 8))).toBeNull();
     let supported = false;
     const submitted: unknown[] = [];
+    const workers = Array.from({ length: 12 }, (_, i) => 'Donor' + i);
+    const managed = new Set([...names, ...workers]);
     const api = {
         sessions: { authenticate: async () => 'session' }, demo: { allowed: async () => false },
-        botProfile: async (name: string) => names.includes(name) ? { name } : null,
+        botProfile: async (name: string) => managed.has(name) ? { name } : null,
         commands: {
             itemMetadata: async () => ({ transfers: true, deliverHere: true, deliveryRules: true }),
             supportsImmediateCollection: async () => supported,
+            queueSequence: async (bot: string, steps: unknown[]) => { submitted.push({ bot, steps }); return { id: 'queued' }; },
             submitCollectionNow: async (bot: string, steps: unknown[]) => { submitted.push({ bot, steps }); return { id: 'collection' }; },
         },
     } as unknown as Parameters<typeof handleWorkerRequest>[1];
@@ -452,4 +473,14 @@ test('Run now submits only one reviewed collection, including a single worker', 
     expect((await submit(immediate.payload)).status).toBe(202);
     expect(submitted).toEqual([{ bot: 'Scout', steps: immediate.payload.steps.map((step: Record<string, unknown>) => ({ command: { ...step, action: 'trade' } })) }]);
     expect((await submit({ action: 'collect-now', steps: [first] })).status).toBe(202);
+    const fleetSteps = workers.map(partner => ({ ...first, partner }));
+    for (const action of ['sequence', 'collect-now']) {
+        expect((await submit({ action, steps: [] })).status).toBe(400);
+        expect((await submit({ action, steps: [...fleetSteps, fleetSteps[0]] })).status).toBe(400);
+        const mixed = fleetSteps.with(0, { ...fleetSteps[0], transfer: { ...first.transfer, reserve: 20 } });
+        expect((await submit({ action, steps: mixed })).status).toBe(400);
+        expect((await submit({ action, steps: fleetSteps })).status).toBe(202);
+        expect(submitted.at(-1)).toEqual({ bot: 'Scout', steps: fleetSteps.map(step => ({ command: { ...step, action: 'trade' } })) });
+    }
+    expect(submitted).toHaveLength(4);
 });

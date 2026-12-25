@@ -3,7 +3,7 @@
 import { buildFleetControls } from './dashboard-presentation';
 import { fleetPage } from './dashboard-fleet-page';
 const art = Buffer.from(await Bun.file(new URL('./dashboard-items.webp', import.meta.url)).arrayBuffer()).toString('base64');
-const names = ['Scout', 'Mage', 'Drifter', 'Thief', 'Second', 'Third', 'Miner', 'Smith', 'Fisher'];
+const names = ['Scout', 'Mage', 'Drifter', 'Thief', 'Second', 'Third', 'Miner', 'Smith', 'Fisher', 'Cook', 'Ranger', 'Hunter', 'Farmer'];
 const controls = await buildFleetControls(import.meta.dir);
 const fixture = String.raw`
 const names = ${JSON.stringify(names)};
@@ -122,7 +122,7 @@ const checks = String.raw`
  check(!desk.querySelector('#app').innerText.includes('.action-menu{'),'No rendered CSS source');
  check(!desk.querySelector('nav [data-act="quick:items"]')&&!desk.querySelector('nav [data-act="quick:trade"]'),'No duplicate workspace');
  await stock();
- check(el('tbody').rows.length===9&&!el('header nav'),'Supplies only');
+ check(el('tbody').rows.length===names.length&&!el('header nav'),'Supplies only');
  check(el('.brand').textContent==='Supplies'&&!el('#app').textContent.includes('Fleet stock')&&!el('[aria-label^="Inspect item for"]'),'One Supplies title and one account inspection route');
  check(!el('.board')&&!el('#bankBody')&&!el('#bagTerm'),'Retired workspace is absent');
  await until(()=>el('[data-art="563"] canvas'),'Missing item art');
@@ -283,10 +283,11 @@ const checks = String.raw`
  check(el('[data-a="tx:review"]').disabled,'Blank reserve');
  set(el('#tx-reserve'),'185');click('tx:review');await opened();
  check(!el('[data-a="run-now"]'),'Bank collection not immediate');await send();
- check(orders.at(-1).bot==='Scout'&&orders.at(-1).body.steps.length===8&&orders.at(-1).body.steps.every(s=>s.transfer.reserve===185&&s.items[0].quantity===15),'Collect to inspected bot');
+ const allWorkers=steps=>steps.map(s=>s.partner).join()===names.slice(1).join();
+ check(orders.at(-1).bot==='Scout'&&allWorkers(orders.at(-1).body.steps)&&orders.at(-1).body.steps.every(s=>s.transfer.reserve===185&&s.items[0].quantity===15),'Collect to inspected bot');
  act('quick:collect');await app();click('tx:all');click('tx:delivery');click('tx:review');await opened();
- check(el('[data-a="run-now"]').textContent.includes('8 workers'),'Immediate collection');click('run-now');await until(()=>el('#app').innerText.includes('Command receipts'),'Immediate receipt');await close();
- check(orders.at(-1).body.action==='collect-now'&&orders.at(-1).body.steps.length===8,'One immediate collection request');
+ check(el('[data-a="run-now"]').textContent.includes((names.length-1)+' workers'),'Immediate collection');click('run-now');await until(()=>el('#app').innerText.includes('Command receipts'),'Immediate receipt');await close();
+ check(orders.at(-1).body.action==='collect-now'&&allWorkers(orders.at(-1).body.steps),'One immediate collection request');
  await back();desk.querySelector('[aria-label="Select Thief"]').click();desk.querySelector('[aria-label="Select Second"]').click();
  reducedStock=true;act('team:banking');await opened();set(el('#batch-direction'),'bank');
  const cell=el('#batch-grid [data-key="563"]');check(cell,'Visible group item');cell.click();

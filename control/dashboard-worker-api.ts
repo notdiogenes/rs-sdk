@@ -24,6 +24,7 @@ import { hostedBotName } from './hosted-bot';
 import type { InventoryCommand, parseInventoryCommand } from '../sdk/inventory-command';
 import { collectionDelivery, isBankCommand, parseFleetCommand, type BankCommand, type CommandRecord, type FleetCommand } from './dashboard-commands';
 import { maxCommandSteps, type CommandStep, type BankQueueRecord } from './dashboard-deferred-deposits';
+import { fitsCommandLimit } from './dashboard-item-orders';
 
 type BotWorker = ReturnType<typeof dashboardDemo>;
 export type RelaunchMode = 'safe' | 'immediate';
@@ -624,7 +625,8 @@ async function handleCommand(request: Request, bot: string | null, session: stri
             }
             if (!commands.editStep) return reply({ error: 'Editing commands is unavailable on this supervisor.' }, 503);
             const command = parseFleetCommand(body.command);
-            if (!command || !Number.isInteger(body.position) || body.position < 1 || body.position > maxCommandSteps ||
+            // The active or deferred queue checks the position against its actual steps.
+            if (!command || !Number.isSafeInteger(body.position) || body.position < 1 ||
                 (body.revision !== undefined && typeof body.revision !== 'string')) {
                 return reply({ error: 'Check the action settings.' }, 400);
             }
@@ -637,8 +639,8 @@ async function handleCommand(request: Request, bot: string | null, session: stri
         if (!session || !commands.submitCollectionNow || !await commands.supportsImmediateCollection?.()) {
             return reply({ error: 'Sign in and update the bot runtime before running a collection now.' }, 503);
         }
-        if (!Array.isArray(body.steps) || !body.steps.length || body.steps.length > maxCommandSteps) {
-            return reply({ error: `Choose between 1 and ${maxCommandSteps} collection workers.` }, 400);
+        if (!Array.isArray(body.steps) || !body.steps.length || !fitsCommandLimit(body.steps, maxCommandSteps)) {
+            return reply({ error: 'Choose one or more distinct workers for a single collection.' }, 400);
         }
         const steps: CommandStep[] = [];
         for (const entry of body.steps) {
@@ -655,8 +657,8 @@ async function handleCommand(request: Request, bot: string | null, session: stri
     }
     if (body?.action === 'sequence') {
         if (!commands.queueSequence) return reply({ error: 'Action sequences are unavailable on this supervisor.' }, 503);
-        if (!Array.isArray(body.steps) || body.steps.length < 2 || body.steps.length > maxCommandSteps) {
-            return reply({ error: `Choose between 2 and ${maxCommandSteps} actions.` }, 400);
+        if (!Array.isArray(body.steps) || body.steps.length < 2 || !fitsCommandLimit(body.steps, maxCommandSteps)) {
+            return reply({ error: `Choose 2 to ${maxCommandSteps} actions or a single collection.` }, 400);
         }
         const steps: CommandStep[] = [];
         for (const entry of body.steps) {

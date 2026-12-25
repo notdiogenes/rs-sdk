@@ -51,8 +51,8 @@ export function allocations(d, fleet) {
     });
 }
 
-// Plan a bounded sequence. One queue owner reserves all partners, even when
-// the owner receives items. The runtime checks each rule at the bank again.
+// Bound repeated trips without counting other workers against a collector.
+// The runtime checks each rule at the bank again.
 export function transferSteps(d, fleet, stack, used, maxSteps) {
     const primary = fleet[d.owner];
     if (!primary?.managed) throw Error('Choose a managed account.');
@@ -75,10 +75,14 @@ export function transferSteps(d, fleet, stack, used, maxSteps) {
             if (!f.known && (f === from ? source : destination) === 'bank')
                 throw Error('Visit the bank with ' + f.name + ' first.');
         }
+        const start = d.mode === 2 && maxSteps ? steps.length : 0;
         let step, sendFree, receiveFree;
         const next = () => {
-            if (steps.length >= Math.max(1, maxSteps || 0))
+            if (steps.length - start >= Math.max(1, maxSteps || 0)) {
+                if (d.mode === 2 && maxSteps)
+                    throw Error('Too many bank trips for ' + partner.name + '. Increase the reserve or free backpack space.');
                 throw Error('Too many handoffs for one queue. Reduce the quantity or select fewer bots.');
+            }
             step = { action: 'trade', partner: partner.name, transfer, items: [] };
             steps.push(step);
             sendFree = source === 'bank' ? 28 - used(from) : 28;

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type { BotWorldState } from '../sdk/types';
 import type { BankCommand, CommandRecord, CommandSequence, CommandStep, FleetCommand } from './dashboard-commands';
 import { deferredDeposits } from './dashboard-deferred-deposits';
+import { handleWorkerRequest } from './dashboard-worker-api';
 import type { RuntimeCall } from './dashboard-runtime-transport';
 
 const deposit = { action: 'deposit', items: [{ item: 'Law rune', quantity: 10, noted: false }] } satisfies BankCommand;
@@ -130,6 +131,44 @@ test('upcoming settings survive supervisor replacement and Stop survives an in-f
         expect(afterStop.pending('Scout')).toBe(false);
         expect(run.submits()).toBe(1);
     } finally { accept.resolve(); run.close(); }
+});
+
+test('a fleet-wide Collect stays one queue through submission, late edits and a supervisor reload', async () => {
+    const run = fixture();
+    const workers = Array.from({ length: 12 }, (_, i) => 'Donor' + i);
+    const steps = workers.map(partner => ({
+        action: 'transfer', partner, items: [{ item: '563', quantity: 15, noted: false }],
+        transfer: { source: 'bank', destination: 'bank', reserve: 185 },
+    }));
+    const queue = run.open();
+    const api = {
+        sessions: { authenticate: async () => 'session' }, demo: { allowed: async () => false },
+        botProfile: async (name: string) => name === 'Scout' || workers.includes(name) ? { name } : null,
+        commands: {
+            itemMetadata: async () => ({ transfers: true, deliverHere: true, deliveryRules: true }),
+            queueSequence: queue.enqueueSequence, editStep: queue.editStep,
+        },
+    } as unknown as Parameters<typeof handleWorkerRequest>[1];
+    const post = (body: unknown) => handleWorkerRequest(new Request('https://fixture.invalid/bots/activity?view=command&bot=Scout', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }), api);
+    try {
+        for (const invalid of [[...steps, { action: 'travel', x: 3012, y: 3355 }], Array(9).fill(steps[0]),
+            [...steps, { ...steps[0], partner: 'Absent' }]]) {
+            expect((await post({ action: 'sequence', steps: invalid })).status).toBe(400);
+        }
+        expect(queue.pending('Scout')).toBe(false);
+        expect((await post({ action: 'sequence', steps })).status).toBe(202);
+        const saved = queue.latest('Scout', null)!;
+        const edit = { action: 'edit-command-step', commandId: saved.id, revision: saved.editRevision,
+            command: { ...steps.at(-1), items: [{ item: '563', quantity: 10, noted: false }] } };
+        expect((await post({ ...edit, position: 13 })).status).toBe(409);
+        expect((await post({ ...edit, position: 12 })).status).toBe(200);
+        await run.open().poll();
+        expect(run.submits()).toBe(1);
+        expect(run.steps()?.map(({ command }) => command.action === 'trade' && command.partner)).toEqual(workers);
+        expect(run.steps()?.at(-1)?.command).toMatchObject({ items: edit.command.items, transfer: steps[0]!.transfer });
+    } finally { run.close(); }
 });
 
 test('a stopped pending sequence stays visible over a previous completed command', async () => {

@@ -366,8 +366,10 @@ Use `action: "deposit"` or `action: "withdraw"` with the same item format for
 banking. Use `{ "action": "travel", "x": 3092, "y": 3243 }` for travel.
 Include `"level": 0` through `"level": 3` to target a specific floor.
 Include `"bank": true` when the coordinates are a ground-floor bank preset.
-To queue a sequence, POST `{ "action": "sequence", "steps": [...] }` with two
-to eight command bodies in order. A deposit or withdrawal, including one in a
+To queue a sequence, POST `{ "action": "sequence", "steps": [...] }` with at least
+two command bodies in order. The usual eight-action limit has one exception.
+A single Collect can include every eligible worker for the same item, reserve
+and destination. A deposit or withdrawal, including one in a
 sequence, may include `"queueAtBank": true`.
 GET the same URL for the latest command, including its actions, edit revision,
 and `waiting`, `running`, `succeeded`, `failed`, `stopped`, or `uncertain` status.
@@ -380,7 +382,7 @@ the participating activities and dispatches eligible workers together; **Wait
 for safe checkpoints** retains the usual scheduling. Donors follow the
 collector's live location, trade one worker at a time, and resume their prior
 activities independently after their handoffs. The immediate delivery API uses
-`{ "action": "collect-now", "steps": [...] }` with one to eight distinct
+`{ "action": "collect-now", "steps": [...] }` with one or more distinct
 managed collection workers, a bank source, a `here` destination and a reserve.
 This option is available only for a standalone collection, not a mixed tray.
 POST `{ "action": "edit-command-step", "commandId": "ID", "position": 2, "revision": "EDIT_REVISION", "command": { ... } }`
@@ -666,7 +668,8 @@ bank the goods. With delivery on, each recipient keeps the goods in its backpack
 
 - **Distribute** sends an amount per bot or divides a total equally. The
   sender keeps any remainder.
-- **Collect** moves each selected worker’s excess to the collector. The
+- **Collect** moves each selected worker’s excess to the collector. You can
+  select every other eligible bot in one collection. The
   collector owns one queue and checks each donor's bank reserve before
   withdrawing. For bank collection, later donors continue their activities
   until their turn; completed donors resume independently. With delivery
@@ -682,15 +685,16 @@ bank the goods. With delivery on, each recipient keeps the goods in its backpack
 
 Review stages the proposed handoffs in the shared command tray. Only **Send**
 issues them. Participants are reserved until their last needed handoff (or
-queue completion for mixed sequences). Allow up to eight
-actions per queue, including separate trips for non-stackable items.
+queue completion for mixed sequences). For a standalone Collect, the limit
+is eight trips per worker for bank collection or one handoff per worker for
+delivery. Other queues, including mixed trays, allow up to eight actions.
 The supervisor and bot runtime must both support Transfers. After deployment
 restart the old bot runtime from Updates to activate the new command rules.
 Check **Activity** or **Command history** for outcomes. A failed step stops
 that queue without reversing earlier effects. Favorites and custom loadouts
 are stored in this browser. Loadouts top up missing supplies and leave other
 items alone. Run `bun control/dashboard-items-smoke.ts > items.html` and open
-the fixture locally to exercise item and queue workflows with nine test accounts.
+the fixture locally to exercise item and queue workflows with thirteen test accounts.
 
 The inventory dialog reads the selected bot's fresh backpack contents from
 game state. It reports offline or stale state when a current snapshot is

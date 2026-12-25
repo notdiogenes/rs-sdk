@@ -1,3 +1,25 @@
+// Share the queue size check between the tray and API. A single Collect can
+// span the fleet, with repeat trips counted separately for each bank donor.
+export function fitsCommandLimit(steps, maxSteps) {
+    if (steps.length <= Math.max(1, maxSteps || 0)) return true;
+    if (!maxSteps) return false;
+    const rule = steps[0]?.transfer;
+    if (rule?.reserve == null || !['bank', 'here'].includes(rule.destination)) return false;
+    const item = steps[0].items?.[0]?.item;
+    const trips = new Map();
+    for (const step of steps) {
+        if (!['trade', 'transfer'].includes(step?.action) || step.queueAtBank || step.manualRecipient ||
+            step.transfer?.source !== 'bank' || step.transfer.destination !== rule.destination ||
+            step.transfer.reserve !== rule.reserve || step.items?.[0]?.item !== item ||
+            typeof step.partner !== 'string') return false;
+        const worker = step.partner.trim().toLowerCase();
+        const count = (trips.get(worker) || 0) + 1;
+        if (count > (rule.destination === 'here' ? 1 : maxSteps)) return false;
+        trips.set(worker, count);
+    }
+    return true;
+}
+
 // Compile a reviewed tray into independent Fleet Desk sequences. The runtime
 // reserves a sender and managed partners; pure transfers release finished partners.
 export function itemOrders(actions, names, maxSteps) {
@@ -69,14 +91,13 @@ export function itemOrders(actions, names, maxSteps) {
             default:
                 throw Error('Unknown item action.');
         }
-        if (steps.length > Math.max(1, maxSteps || 0)) {
-            throw Error(sender + ' exceeds the command limit. Split the tray into smaller batches.');
-        }
     }
-    return Array.from(orders, ([bot, steps]) => ({
-        bot,
-        payload: steps.length === 1 ? steps[0] : { action: 'sequence', steps },
-    }));
+    return Array.from(orders, ([bot, steps]) => {
+        if (!fitsCommandLimit(steps, maxSteps)) {
+            throw Error(bot + ' exceeds the command limit. Split the tray into smaller batches.');
+        }
+        return { bot, payload: steps.length === 1 ? steps[0] : { action: 'sequence', steps } };
+    });
 }
 
 
