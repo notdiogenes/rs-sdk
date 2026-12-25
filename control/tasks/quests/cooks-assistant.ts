@@ -1,5 +1,5 @@
 import { ensureWaterContainer } from '../supply-requirements';
-import { runScript } from '../../../sdk/runner';
+import { defineFleetTask } from '../../fleet-task';
 import { prepareQuestStep, changeFloor, groundItem, questLog, questPhase, waitForQuestJournal, readQuest, talk, walk } from './shared';
 import { collectFlour, lumbridgeMill as mill } from './flour';
 
@@ -14,7 +14,7 @@ const bucket = /^bucket$/i;
 const cookChoices = [/what.s wrong/i, /yes,? i.ll help/i];
 const keep = /^(?:pot of flour|egg|bucket of milk|pot|bucket|grain)$/i;
 
-const result = await runScript(async ctx => {
+export const runFleetTask = defineFleetTask(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
     questPhase('quest-journal-preflight', 'Checking the quest journal');
@@ -73,9 +73,8 @@ const result = await runScript(async ctx => {
     await visitCook();
     await waitForQuestJournal(ctx, journal, 'complete', 12_000);
     questLog('quest-complete', { quest: "Cook's Assistant", evidence: 'journal' });
-}, { printState: false, timeout: 900_000 });
-
-if (!result.success) {
+}, { printState: false, timeout: 900_000 }, result => {
     questLog('quest-failed', { quest: "Cook's Assistant", error: result.error?.message });
-    process.exitCode = 1;
-}
+});
+
+if (import.meta.main) await runFleetTask();

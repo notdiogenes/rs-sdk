@@ -728,7 +728,9 @@ test('unverified snapshots cannot opt in by using an allowed task filename', asy
             ] as const) {
                 const client = pools.startLite(group, { bot, gatewayDir: '/fleet', envFile: 'bot.env', cacheDir: 'cache', receive() {} });
                 await Bun.sleep(0);
-                const task = pools.startSdk(group, { bot, script: path, cwd: '/fleet', env, receive() {},
+                const task = pools.startSdk(group, { bot, script: path, cwd: '/fleet',
+                    env: { ...env, RS_ACTIVITY: path.endsWith('fish-sharks.ts') ? 'fish-sharks'
+                        : path.endsWith('train-cows.ts') ? 'train-cows' : 'pickpocket-heroes' }, receive() {},
                     pinned: { revision: rev, path, sha: null, async release() {},
                         retain() { holders++; return async () => { holders--; }; } } });
                 expect(task.pid === client.pid).toBe(eligible && enabled);
@@ -779,7 +781,10 @@ test('compatible snapshots share across releases, retain independent leases and 
         expect(traffic.find(p => p.bot === 'giant' && p.type === 'sdk-start')).toMatchObject({ adapterCheck: compatible });
         expect(counts.get(runtime)).toBe(1);
         expect(counts.get(next)).toBe(1);
-        expect((await launch('wood', 'train-artisan.ts', 'train-woodcutting')).placement?.reason).toBe('Activity not supported');
+        expect((await launch('wood', 'train-artisan.ts', 'train-woodcutting')).pid).toBe(original.pid);
+        expect((await launch('alch', 'high-alch-yew-longbows.ts', 'high-alch-yew-longbows')).pid).toBe(original.pid);
+        expect((await launch('quest', 'quests/dorics-quest.ts', 'dorics-quest')).pid).toBe(original.pid);
+        expect((await launch('wrong', 'train-artisan.ts', 'train-cows')).placement?.reason).toBe('Activity not supported');
         expect((await launch('foreign', 'train-hill-giants.ts', 'train-hill-giants', next, compatible, true)).placement?.reason).toBe('Browser session');
         expect((await launch('old', 'pickpocket.ts', 'pickpocket-heroes', next, changed)).placement?.reason).toBe('Shared adapter dependencies changed');
         expect((await launch('gitless', 'pickpocket.ts', 'pickpocket-heroes', next, unknown)).placement?.reason).toBe('Adapter compatibility unverified');

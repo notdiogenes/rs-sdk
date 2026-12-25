@@ -1,4 +1,5 @@
-import { runScript, type ScriptContext } from '../../../sdk/runner';
+import { defineFleetTask } from '../../fleet-task';
+import type { ScriptContext } from '../../../sdk/runner';
 import { reportTaskActivity } from '../../dashboard-task-activity';
 import { resolveItemSupply } from '../supply-sources';
 import { questFood } from './quest-combat';
@@ -131,10 +132,8 @@ export async function druidicRitual(ctx: ScriptContext) {
     questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });
 }
 
-if (import.meta.main) {
-    const result = await runScript(druidicRitual, { printState: false, timeout: 1_200_000 });
-    if (!result.success) {
-        questLog('quest-failed', { quest, error: result.error?.message });
-        process.exitCode = 1;
-    }
-}
+export const runFleetTask = defineFleetTask(druidicRitual, { printState: false, timeout: 1_200_000 }, result => {
+    questLog('quest-failed', { quest, error: result.error?.message });
+});
+
+if (import.meta.main) await runFleetTask();

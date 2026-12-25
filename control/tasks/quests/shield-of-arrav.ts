@@ -1,7 +1,8 @@
+import { taskEnv } from '../../fleet-task';
 import { exactTradeOffer } from '../../../sdk/trade-helpers';
 import { hostedBotName } from '../../hosted-bot';
 import { changeFloor, continueDialog, itemNamed, lootFromNpc, prepareQuestStep, questPhase, talkAt, talkToReldo, walk, type QuestContext } from './shared';
-import { runToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
+import { defineToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
 
 // Both gang routes and meeting points are adapted from the Stun Toolkit's q-shield-of-arrav.ts.
 const journal = 7345;
@@ -217,8 +218,8 @@ async function blackArm(ctx: QuestContext, partner: RegExp, text: string) {
     }
 }
 
-await runToolkitQuest('Shield of Arrav', journal, async ctx => {
-    const name = process.env.RS_ACTIVITY_ARRAV_PARTNER;
+export const runFleetTask = defineToolkitQuest('Shield of Arrav', journal, async ctx => {
+    const name = taskEnv().RS_ACTIVITY_ARRAV_PARTNER;
     if (!name || !hostedBotName.test(name)) {
         throw new Error('Set Partner bot on the Shield of Arrav plan step. Use the opposite gang on that bot’s plan.');
     }
@@ -226,7 +227,7 @@ await runToolkitQuest('Shield of Arrav', journal, async ctx => {
     if (self && self.toLowerCase() === name.toLowerCase()) throw new Error('Shield of Arrav requires a different account as the partner.');
     const partner = itemNamed(name);
     const text = await toolkitJournal(ctx, journal, /^shield of arrav$/i);
-    const black = process.env.RS_ACTIVITY_ARRAV_BLACK_ARM === '1';
+    const black = taskEnv().RS_ACTIVITY_ARRAV_BLACK_ARM === '1';
     if ((black && /allowed me to join the Phoenix Gang/i.test(text)) || (!black && /allowed me to join the Black Arm Gang/i.test(text))) {
         throw new Error('The selected gang does not match the gang recorded in your Shield of Arrav journal.');
     }
@@ -235,3 +236,5 @@ await runToolkitQuest('Shield of Arrav', journal, async ctx => {
     questPhase('arrav-claim', 'Claiming the Shield of Arrav reward from King Roald');
     await talkAt(ctx, 3222, 3476, /^king roald$/i, []);
 });
+
+if (import.meta.main) await runFleetTask();

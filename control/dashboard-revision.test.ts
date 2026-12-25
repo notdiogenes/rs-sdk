@@ -122,7 +122,7 @@ test('only process-owner changes match the worker restart condition after activa
         update('dashboard-plan-runner.ts');
         expect(worker('changed')).toBe(0);
         for (const path of ['fleet-gateway.ts', '../sdk/state-stream.ts', 'dashboard-runtime-pools.ts', 'runtime-task-host.ts', 'runtime-task-worker.ts',
-            'shared-entry.ts', 'shared-tasks.ts', '../sdk/execution-context.ts', '../sdk/local-sdk-frames.ts', 'dashboard-toolkit-planner.ts']) {
+            'fleet-task.ts', 'shared-entry.ts', 'shared-tasks.ts', '../sdk/execution-context.ts', '../sdk/local-sdk-frames.ts', 'dashboard-toolkit-planner.ts']) {
             expect(worker('record')).toBe(0);
             update(path);
             expect(worker('changed')).toBe(0);

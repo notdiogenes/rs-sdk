@@ -1,5 +1,5 @@
 import { carriedMiningPickaxe, ensureMiningPickaxe, resolveItemSupply } from '../supply-requirements';
-import { runScript } from '../../../sdk/runner';
+import { defineFleetTask } from '../../fleet-task';
 import { reportTaskActivity } from '../../dashboard-task-activity';
 import { prepareQuestStep, itemNamed, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, travel, walk } from './shared';
 
@@ -9,7 +9,7 @@ const ores = [['Clay', 6, 2986, 3240, [2108, 2109]], ['Copper ore', 4, 2978, 324
 const keep = /^(?:clay|copper ore|iron ore|.* pickaxe)$/i;
 const bank = [2946, 3369] as const;
 
-const result = await runScript(async ctx => {
+export const runFleetTask = defineFleetTask(async ctx => {
     const { sdk, bot } = ctx;
     await sdk.waitForReady();
     questPhase('quest-journal-preflight', 'Checking the quest journal');
@@ -74,9 +74,8 @@ const result = await runScript(async ctx => {
     await visit();
     await waitForQuestJournal(ctx, journal, 'complete', 12_000);
     questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });
-}, { printState: false, timeout: 900_000 });
-
-if (!result.success) {
+}, { printState: false, timeout: 900_000 }, result => {
     questLog('quest-failed', { quest, error: result.error?.message });
-    process.exitCode = 1;
-}
+});
+
+if (import.meta.main) await runFleetTask();

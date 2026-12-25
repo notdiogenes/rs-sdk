@@ -1,3 +1,5 @@
+import { taskEnv, taskDirectory } from '../fleet-task';
+import { runScript } from '../../sdk/runner';
 import { explainTool, type ActivityExplanation } from '../activity-explanations';
 import { readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -49,9 +51,9 @@ const miningLevelUp = (state: BotWorldState) => state.dialog?.isOpen &&
 const fishingLevel = (state: BotWorldState) => state.skills.find(entry => entry.name === 'Fishing')?.level ?? 0;
 class MiningSuppliesError extends Error {}
 
-export async function mineResources({ bot, sdk }: ScriptContext, task = process.env.RS_ACTIVITY ?? 'mine-iron-bank',
-    goal: number | { level: number; returnTo: Tile } | undefined = process.env.RS_ACTIVITY_BANK_TARGET ? Number(process.env.RS_ACTIVITY_BANK_TARGET) : undefined,
-    checkpoint?: TaskCheckpoint, preference = process.env.RS_ACTIVITY_MINING_SITE || undefined,
+export async function mineResources({ bot, sdk }: ScriptContext, task = taskEnv().RS_ACTIVITY ?? 'mine-iron-bank',
+    goal: number | { level: number; returnTo: Tile } | undefined = taskEnv().RS_ACTIVITY_BANK_TARGET ? Number(taskEnv().RS_ACTIVITY_BANK_TARGET) : undefined,
+    checkpoint?: TaskCheckpoint, preference = taskEnv().RS_ACTIVITY_MINING_SITE || undefined,
     memory?: MiningSiteMemory, reserveCoins = 0,
     horizon: { explanation?: ActivityExplanation; future?: (state: BotWorldState) => number; detour?: typeof miningDetour } = {}) {
     const training = typeof goal === 'object' ? goal : undefined;
@@ -616,11 +618,12 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = process.
     }
 }
 
-if (import.meta.main) {
+export function runFleetTask(connection?: ScriptContext) {
     reportTaskActivity('Connecting to the game to start mining');
-    const { runScript } = await import('../../sdk/runner');
-    const task = process.env.RS_ACTIVITY ?? 'mine-iron-bank';
+    const task = taskEnv().RS_ACTIVITY ?? 'mine-iron-bank';
     miningSelection(task); // validate before building a path
-    const memory = process.env.RS_PLANNED === '1' ? miningSiteMemory(join(process.cwd(), `.${task}-site`)) : undefined;
-    await runScript(withTaskUpdateCheckpoints((context, checkpoint) => mineResources(context, task, undefined, checkpoint, undefined, memory)));
+    const memory = taskEnv().RS_PLANNED === '1' ? miningSiteMemory(join(taskDirectory(), `.${task}-site`)) : undefined;
+    return runScript(withTaskUpdateCheckpoints((context, checkpoint) => mineResources(context, task, undefined, checkpoint, undefined, memory)), { connection, printState: !connection });
 }
+
+if (import.meta.main) await runFleetTask();

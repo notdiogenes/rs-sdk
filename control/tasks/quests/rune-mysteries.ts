@@ -1,4 +1,4 @@
-import { runScript } from '../../../sdk/runner';
+import { defineFleetTask } from '../../fleet-task';
 import { continueDialog, journalText, prepareQuestStep, questLog, questPhase, readQuest, talk, talkAt, travel, waitForQuestJournal, type QuestContext } from './shared';
 import { leaveWizardsTower } from './wizards-tower';
 
@@ -101,10 +101,8 @@ export async function runeMysteries(ctx: QuestContext) {
     await leaveWizardsTower(ctx);
 }
 
-if (import.meta.main) {
-    const result = await runScript(runeMysteries, { printState: false, timeout: 900_000 });
-    if (!result.success) {
-        questLog('quest-failed', { quest, error: result.error?.message });
-        process.exitCode = 1;
-    }
-}
+export const runFleetTask = defineFleetTask(runeMysteries, { printState: false, timeout: 900_000 }, result => {
+    questLog('quest-failed', { quest, error: result.error?.message });
+});
+
+if (import.meta.main) await runFleetTask();

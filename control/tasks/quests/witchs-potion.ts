@@ -1,7 +1,7 @@
 import { countItems } from '../../../sdk/action-quantity';
 import { resolveItemSupply } from '../supply-sources';
 import { continueDialog, itemNamed, lootFromNpc, prepareQuestStep, questPhase, readQuest, talk, walk, type QuestContext } from './shared';
-import { runToolkitQuest, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
+import { defineToolkitQuest, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
 
 // Ingredient and cauldron sequence adapted from the Stun Toolkit's q-witchs-potion.ts.
 const journal = 7348;
@@ -13,7 +13,7 @@ async function hetty(ctx: QuestContext, choices: RegExp[] = []) {
     await talk(ctx, /^hetty$/i, choices);
 }
 
-await runToolkitQuest("Witch's Potion", journal, async ctx => {
+export const runFleetTask = defineToolkitQuest("Witch's Potion", journal, async ctx => {
     const { bot, sdk } = ctx;
     const journalPage = () => toolkitJournal(ctx, journal, /^witch.s potion$/i);
     const canDrink = /I should drink from the cauldron/i;
@@ -58,3 +58,5 @@ await runToolkitQuest("Witch's Potion", journal, async ctx => {
     }
     throw new Error('Drinking from the cauldron did not complete Witch’s Potion.');
 });
+
+if (import.meta.main) await runFleetTask();

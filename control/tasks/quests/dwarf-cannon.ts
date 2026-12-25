@@ -1,5 +1,5 @@
 import { auditEvent, auditFeedback, auditFrame } from '../../../sdk/audit-trace';
-import { runScript } from '../../../sdk/runner';
+import { defineFleetTask } from '../../fleet-task';
 import type { BotWorldState, QuestProgress } from '../../../sdk/types';
 import { bankLocations } from '../../bank-locations';
 import { resolveItemSupply } from '../supply-sources';
@@ -530,10 +530,8 @@ export async function dwarfCannon(ctx: QuestContext) {
     }
 }
 
-if (import.meta.main) {
-    const result = await runScript(dwarfCannon, { printState: false, timeout: 2_700_000, onDisconnect: 'wait' });
-    if (!result.success) {
-        questLog('quest-failed', { quest, error: result.error?.message });
-        process.exitCode = 1;
-    }
-}
+export const runFleetTask = defineFleetTask(dwarfCannon, { printState: false, timeout: 2_700_000, onDisconnect: 'wait' }, result => {
+    questLog('quest-failed', { quest, error: result.error?.message });
+});
+
+if (import.meta.main) await runFleetTask();

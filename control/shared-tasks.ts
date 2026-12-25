@@ -1,13 +1,15 @@
 import { acceptsAdapterRelease, type AdapterCheck } from './adapter-compatibility';
 import { format } from 'node:util';
 import { abortable, executionContext, type ExecutionContext } from '../sdk/execution-context';
-import { sharedEntry, taskControlDirectory } from './shared-entry';
+import type { FleetTask } from './fleet-task';
+import { activity, isActivity } from './dashboard-task-catalog';
+import { sharedEntry, taskControlDirectory, type TaskBinding } from './shared-entry';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { offerLocalFrames } from '../sdk/local-sdk-frames';
 
 type TaskEnv = Record<string, string | undefined>;
-type Start = { type: 'sdk-start'; sessionId: string; bot: string; script: string; env: TaskEnv; adapterCheck?: AdapterCheck };
+type Start = { type: 'sdk-start'; sessionId: string; bot: string; script: string; env: TaskEnv; cwd?: string; binding?: TaskBinding; adapterCheck?: AdapterCheck };
 type Command = Start | { type: 'sdk-stop'; sessionId: string; force?: boolean } |
     { type: 'sdk-message'; sessionId: string; message: unknown };
 type Slot = {
@@ -23,33 +25,35 @@ export function runPinnedActivity(entry: Parameters<Run>[0], scope: ExecutionCon
     return executionContext.run(scope, () => run(entry, scope.fleet!));
 }
 
+// This module is imported from the selected immutable snapshot. Resolve the
+// task relative to that snapshot and independently verify the activity ID.
+export async function loadFleetTask(id: string | undefined, entry: string): Promise<FleetTask> {
+    if (!isActivity(id) || activity(id).script !== entry) throw new Error('Activity and pinned task script disagree');
+    const task = await import(pathToFileURL(join(import.meta.dir, 'tasks', entry)).href);
+    if (typeof task.runFleetTask !== 'function') throw new Error(entry + ' must export runFleetTask');
+    return task.runFleetTask;
+}
+
 async function run(entry: Parameters<Run>[0], channel: Parameters<Run>[1]) {
     const { env } = channel;
+    const start = entry === 'bench' ? undefined : await abortable(loadFleetTask(env.RS_ACTIVITY, entry));
     const { BotSDK } = await import('../sdk/index');
     const { BotActions } = await import('../sdk/actions');
     const sdk = new BotSDK({
         botUsername: env.BOT_USERNAME!, password: env.PASSWORD!, gatewayUrl: env.GATEWAY_URL,
-        pathfindingSocket: env.RS_PATHFINDING_SOCKET, autoReconnect: false, autoLaunchBrowser: false,
+        pathfindingSocket: env.RS_PATHFINDING_SOCKET, autoReconnect: start?.reconnect ?? false, autoLaunchBrowser: false,
         showChat: entry === 'bench' || env.SHOW_CHAT?.toLowerCase() !== 'false',
     });
     try {
         await abortable(sdk.connect());
         const bot = new BotActions(sdk);
-        if (entry === 'bench') {
+        if (!start) {
             const { runActivity } = await import('./bench/active-fleet-worker');
             return await abortable(runActivity(sdk, bot, channel));
         }
         const { requireLiveClient } = await import('../sdk/runner');
         await requireLiveClient(sdk, env.BOT_USERNAME!, env.SERVER);
-        const result = entry === 'fishing'
-            ? await abortable((await import('./tasks/fish-sharks')).runFishing({ sdk, bot }))
-            : entry === 'hill-giants'
-            ? await abortable((await import('./tasks/train-hill-giants')).runHillGiantTraining({ sdk, bot }))
-            : entry === 'fletching'
-            ? await abortable((await import('./tasks/train-artisan')).runArtisanTraining(env, { sdk, bot }))
-            : entry === 'cows'
-            ? await abortable((await import('./tasks/train-cows')).runCowTraining({ sdk, bot }))
-            : await abortable((await import('./tasks/pickpocket')).runPickpocket(env, { sdk, bot }));
+        const result = await abortable(start({ sdk, bot }));
         if (!result.success) throw result.error ?? new Error('Shared task failed');
     } finally {
         await sdk.disconnect();
@@ -73,13 +77,13 @@ export function createSharedTasks(post: (message: object) => void,
     owns: (bot: string, url?: string, key?: string) => boolean, execute: Run = run) {
     const slots = new Map<string, Slot>();
     const npcClaims = new Map<string, AbortSignal>();
-    function start({ sessionId, bot, script, env, adapterCheck }: Start) {
+    function start({ sessionId, bot, script, env, cwd, binding, adapterCheck }: Start) {
         if (slots.has(sessionId)) return;
         // Only the pool sends the revision pair, never the activity environment.
         const runtime = process.env.RS_FLEET_RUNTIME_REVISION;
         const revision = adapterCheck?.task ?? runtime;
         const configDir = process.env.RS_CONTROL_CONFIG_DIR;
-        const entry = sharedEntry(script, env, revision, configDir);
+        const entry = sharedEntry(script, env, revision, configDir, binding);
         if ((adapterCheck && !acceptsAdapterRelease(adapterCheck, runtime, revision)) || !entry || !bot || env.BOT_USERNAME?.toLowerCase() !== bot.toLowerCase() ||
             !owns(bot, env.GATEWAY_URL, env.PASSWORD) ||
             [...slots.values()].some(slot => slot.bot === bot.toLowerCase())) {
@@ -114,7 +118,7 @@ export function createSharedTasks(post: (message: object) => void,
                 else timer ??= setTimeout(flush, 8);
             },
             fleet: {
-                env, npcClaims, offerFrames: offerLocalFrames,
+                env, cwd, npcClaims, offerFrames: offerLocalFrames,
                 send(message) {
                     if (slots.get(sessionId) !== slot || controller.signal.aborted) return false;
                     flush();

@@ -1,6 +1,6 @@
 import { ensureQuestCoins, fillQuestWater } from './quest-world-supplies';
 import { changeFloor, continueDialog, lootFromNpc, prepareQuestStep, questPhase, readQuest, talk, talkAt, travel, walk, type QuestContext } from './shared';
-import { runToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc } from './toolkit-quest';
+import { defineToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { leaveWizardsTower } from './wizards-tower';
 
 // Keys, Silverlight and the Delrith encounter adapted from the Stun Toolkit's q-demon-slayer.ts.
@@ -68,7 +68,7 @@ async function takeSewerKey(ctx: QuestContext) {
     await leaveSewer(ctx);
 }
 
-await runToolkitQuest('Demon Slayer', journal, async ctx => {
+export const runFleetTask = defineToolkitQuest('Demon Slayer', journal, async ctx => {
     const { bot, sdk } = ctx;
     const has = (id: number) => sdk.getInventory().some(item => item.id === id);
     const hasSword = () => has(2402) || !!sdk.findEquipmentItem(silverlight);
@@ -190,3 +190,5 @@ await runToolkitQuest('Demon Slayer', journal, async ctx => {
     questPhase('demon-slayer-incantation', 'Reciting the incantation to banish Delrith');
     await continueDialog(ctx, [/^carlem aber camerinthum purchai gabindo$/i]);
 }, 2_700_000);
+
+if (import.meta.main) await runFleetTask();

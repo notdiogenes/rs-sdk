@@ -5,7 +5,7 @@ import type { ActiveTaskUpdate } from './dashboard-task-update';
 // those modules and the live process must match. Compare committed paths, never
 // the mutable checkout (the worker can outlive many Git updates).
 const boundary = new Set([
-    'control/adapter-compatibility.ts', 'control/shared-entry.ts', 'control/shared-tasks.ts',
+    'control/adapter-compatibility.ts', 'control/fleet-task.ts', 'control/shared-entry.ts', 'control/shared-tasks.ts',
     'control/dashboard-runtime-pools.ts', 'control/dashboard-task-policy-contract.ts',
     'control/dashboard-task-update.ts', 'control/tasks/update-checkpoint.ts', 'control/fletching-selection.ts',
     'sdk/execution-context.ts', 'sdk/local-sdk-frames.ts', 'sdk/index.ts', 'sdk/runner.ts',

@@ -1,3 +1,4 @@
+import { taskEnv } from '../fleet-task';
 import { auditEvent, auditOperation } from '../../sdk/audit-trace';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import { reportTaskActivity } from '../dashboard-task-activity';
@@ -33,6 +34,8 @@ export async function runPickpocket(env: Readonly<Record<string, string | undefi
     return result;
 }
 
-if (import.meta.main) {
-    if (!(await runPickpocket(process.env)).success) process.exitCode = 1;
+export function runFleetTask(connection?: ScriptContext) {
+    return runPickpocket(taskEnv(), connection);
 }
+
+if (import.meta.main) await runFleetTask();

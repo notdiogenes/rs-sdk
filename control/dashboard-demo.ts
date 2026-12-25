@@ -549,7 +549,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 RS_ACTIVITY: name, RS_FLEET_LOADOUT: agentRun ? '0' : '1', RS_ACTIVITY_AUDIT: auditId ? '1' : '0', RS_PLANNED: planned ? '1' : '0',
             };
             child = group?.mode === 'client-and-task' && runtime
-                ? runtime.pools.startSdk(group, { bot, script, cwd: writableDir, env, pinned, adapterCheck, browser: placedClient.browser, receive: update.receive })
+                ? runtime.pools.startSdk(group, { bot, script, cwd: writableDir, env, pinned, adapterCheck,
+                    binding: { id: name, script: definition.script }, browser: placedClient.browser, receive: update.receive })
                 : Bun.spawn([process.execPath, '--no-env-file', script], {
                 cwd: writableDir,
                 stdin: 'ignore', stdout: 'pipe', stderr: 'pipe',

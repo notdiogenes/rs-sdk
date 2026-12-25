@@ -1,6 +1,6 @@
 import { carriedMiningPickaxe, ensureMiningPickaxe } from '../supply-requirements';
 import { changeFloor, continueDialog, prepareQuestStep, questPhase, talkAt, talkToReldo, walk, type QuestContext } from './shared';
-import { runToolkitQuest, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
+import { defineToolkitQuest, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
 
 // Route and portrait recovery adapted from the Stun Toolkit's q-knights-sword.ts.
 const journal = 7346;
@@ -68,7 +68,7 @@ async function findPortrait(ctx: QuestContext) {
     throw new Error("Could not take the portrait from Sir Vyvin's cupboard.");
 }
 
-await runToolkitQuest("The Knight's Sword", journal, async ctx => {
+export const runFleetTask = defineToolkitQuest("The Knight's Sword", journal, async ctx => {
     const { bot, sdk } = ctx;
     const has = (id: number) => sdk.getInventory().some(item => item.id === id);
     const surface = async () => { await leaveDungeon(ctx); await leaveCastle(ctx); };
@@ -153,3 +153,5 @@ await runToolkitQuest("The Knight's Sword", journal, async ctx => {
     questPhase('knights-sword-hand-in', 'Returning the replacement sword to the Squire');
     await squire(ctx);
 });
+
+if (import.meta.main) await runFleetTask();

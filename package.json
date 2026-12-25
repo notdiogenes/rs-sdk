@@ -2,7 +2,7 @@
   "name": "server",
   "private": true,
   "scripts": {
-    "test:progression": "bun test control/progression-sources.test.ts control/dashboard-progression.test.ts control/dashboard-plan-stages.test.ts control/artisan-progression.test.ts control/activity-explanations.test.ts control/dashboard-roster.test.ts",
+    "test:progression": "bun test control/shared-catalog.test.ts control/progression-sources.test.ts control/dashboard-progression.test.ts control/dashboard-plan-stages.test.ts control/artisan-progression.test.ts control/activity-explanations.test.ts control/dashboard-roster.test.ts",
     "check": "bun run test:progression && bun run typecheck && bun run typecheck:webclient && bun run test",
     "docs:api": "bun sdk/generate-api-docs.ts",
     "docs:api:check": "bun sdk/generate-api-docs.ts --check",

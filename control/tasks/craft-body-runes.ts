@@ -1,3 +1,4 @@
+import { runScript } from '../../sdk/runner';
 import { explainRune } from '../activity-explanations';
 import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
 import { mindRunecraftLevel, runeEssence as essenceId, strikeRunes, type StrikeRune } from '../../sdk/strike-runes';
@@ -309,8 +310,9 @@ async function craftRunes(ctx: ScriptContext, checkpoint: TaskCheckpoint | undef
     }
 }
 
-if (import.meta.main) {
+export function runFleetTask(connection?: ScriptContext) {
     reportTaskActivity('Connecting to the game to start runecrafting');
-    const { runScript } = await import('../../sdk/runner');
-    await runScript(withTaskUpdateCheckpoints(craftBodyRunes));
+    return runScript(withTaskUpdateCheckpoints(craftBodyRunes), { connection, printState: !connection });
 }
+
+if (import.meta.main) await runFleetTask();

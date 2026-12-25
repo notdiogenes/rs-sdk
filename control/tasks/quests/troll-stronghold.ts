@@ -10,7 +10,7 @@ import { withVerifiedQuestCrossing } from '../../../sdk/obstacle';
 import { crossAt, hasItem, leaveTenzingHut, openTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
 import { availableQuestTarget, equipQuestMeleeWeapon, fightQuestNpc, planQuestFight, QuestFightRetreated, questFood, questSkill, withQuestProtection } from './quest-combat';
 import { continueDialog, openNearestQuestBank, prepareQuestStep, questPhase, readQuest, talk, travel as travelToDestination, waitForQuestJournal, type QuestContext } from './shared';
-import { executeToolkitQuest, runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
+import { executeToolkitQuest, defineToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { crossingPrayerPoints, crossThrowerTrolls, missilePrayerLevel, prayerPotion } from './troll-stronghold-pass';
 
 const journal = 191;
@@ -668,5 +668,6 @@ export function trollStronghold(ctx: QuestContext) {
     return executeToolkitQuest(ctx, 'Troll Stronghold', journal, stagesForQuest);
 }
 
-if (import.meta.main) await runToolkitQuest('Troll Stronghold', journal, stagesForQuest, null);
+export const runFleetTask = defineToolkitQuest('Troll Stronghold', journal, stagesForQuest, null);
 
+if (import.meta.main) await runFleetTask();

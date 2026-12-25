@@ -54,7 +54,7 @@ test('shared accounts stop, fail, restart and receive controls independently', a
     });
     const start = (bot: string, sessionId: string, key = 'local') => pool.accept({
         type: 'sdk-start', sessionId, bot, script: join(import.meta.dir, 'tasks/pickpocket.ts'),
-        env: { BOT_USERNAME: bot, PASSWORD: key, RS_ACTIVITY_AUDIT: '1', GATEWAY_URL: 'ws://127.0.0.1:1337/gateway',
+        env: { RS_ACTIVITY: 'pickpocket-heroes', BOT_USERNAME: bot, PASSWORD: key, RS_ACTIVITY_AUDIT: '1', GATEWAY_URL: 'ws://127.0.0.1:1337/gateway',
             RS_PATHFINDING_SOCKET: 'a', RS_TOOLKIT_PLANNER_SOCKET: 'b' },
     });
     start('invalid', '0', 'wrong');
@@ -90,7 +90,7 @@ test('the adapter rejects stale or failed comparisons before starting the task',
             const sessionId = String(replies.length);
             pool.accept({ type: 'sdk-start', bot: 'Scout', sessionId, adapterCheck,
                 script: join(import.meta.dir, 'tasks/pickpocket.ts'),
-                env: { BOT_USERNAME: 'Scout', RS_ACTIVITY_AUDIT: '1', GATEWAY_URL: 'ws://127.0.0.1:1000/gateway',
+                env: { RS_ACTIVITY: 'pickpocket-heroes', BOT_USERNAME: 'Scout', RS_ACTIVITY_AUDIT: '1', GATEWAY_URL: 'ws://127.0.0.1:1000/gateway',
                     RS_FLEET_RUNTIME_REVISION: adapterCheck.runtime, RS_PATHFINDING_SOCKET: 'a', RS_TOOLKIT_PLANNER_SOCKET: 'b' } });
             expect(replies.at(-1)).toMatchObject({ type: 'sdk-ended', sessionId, exitCode: 1 });
         }

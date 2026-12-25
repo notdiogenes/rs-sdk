@@ -2,7 +2,7 @@ import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
 import { resolveItemSupply } from '../supply-sources';
 import { changeFloor, continueDialog, journalText, questPhase, readQuest, talk, talkAt, travel, waitForQuestJournal, walk, type QuestContext } from './shared';
 import { questSkill, withQuestProtection } from './quest-combat';
-import { runToolkitQuest, toolkitFight } from './toolkit-quest';
+import { defineToolkitQuest, toolkitFight } from './toolkit-quest';
 import { equip, kit, meleeWeapon, prepareUndergroundPass } from './underground-pass-supplies';
 import {
     at, cavernWalk, cityGate, cross, crossGrid, effect, emptyFoodContainers, exactWalk, food, held, inGridPit, loc, makeRoom, onComponent, position,
@@ -913,4 +913,6 @@ async function undergroundPass(ctx: QuestContext) {
     await finishQuest(ctx);
 }
 
-if (import.meta.main) await runToolkitQuest('Underground Pass', journal, undergroundPass, null);
+export const runFleetTask = defineToolkitQuest('Underground Pass', journal, undergroundPass, null);
+
+if (import.meta.main) await runFleetTask();

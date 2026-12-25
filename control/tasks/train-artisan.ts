@@ -1,3 +1,4 @@
+import { taskEnv } from '../fleet-task';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { activity, isActivity } from '../dashboard-task-catalog';
@@ -50,7 +51,8 @@ export async function runArtisanTraining(env: Readonly<Record<string, string | u
     }), { printState: false, connection });
 }
 
-if (import.meta.main) {
-    const result = await runArtisanTraining(process.env);
-    if (!result.success) process.exitCode = 1;
+export function runFleetTask(connection?: ScriptContext) {
+    return runArtisanTraining(taskEnv(), connection);
 }
+
+if (import.meta.main) await runFleetTask();

@@ -1,4 +1,4 @@
-import { runScript } from '../../../sdk/runner';
+import { defineFleetTask } from '../../fleet-task';
 import { questFood } from './quest-combat';
 import { prepareQuestStep, changeFloor, continueDialog, groundItem, itemNamed, journalText, questLoc, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, useTogether, walk, type QuestContext } from './shared';
 
@@ -213,7 +213,7 @@ async function completeErnest(ctx: QuestContext) {
     questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });
 }
 
-const result = await runScript(async ctx => {
+export const runFleetTask = defineFleetTask(async ctx => {
     const { sdk } = ctx;
     await sdk.waitForReady();
     const originalLife = sdk.getState()?.player?.lifeId;
@@ -226,9 +226,8 @@ const result = await runScript(async ctx => {
         await sdk.waitForCondition(s => !!s.player && !s.player.isDead && s.player.lifeId !== originalLife, 18_000);
         await completeErnest(ctx);
     }
-}, { printState: false, timeout: 1_200_000 });
-
-if (!result.success) {
+}, { printState: false, timeout: 1_200_000 }, result => {
     questLog('quest-failed', { quest, error: result.error?.message });
-    process.exitCode = 1;
-}
+});
+
+if (import.meta.main) await runFleetTask();

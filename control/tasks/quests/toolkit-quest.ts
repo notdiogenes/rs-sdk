@@ -1,5 +1,5 @@
 import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
-import { runScript } from '../../../sdk/runner';
+import { defineFleetTask } from '../../fleet-task';
 import type { NearbyNpc } from '../../../sdk/types';
 import { itemNamed, journalText, prepareQuestStep, questLog, questPhase, readQuest, waitForQuestJournal, type QuestContext } from './shared';
 import { questFood } from './quest-combat';
@@ -21,14 +21,11 @@ export async function executeToolkitQuest(ctx: QuestContext, quest: string, jour
     questLog('quest-complete', { quest, evidence: 'journal' });
 }
 
-export async function runToolkitQuest(quest: string, journal: number, body: (ctx: QuestContext) => Promise<void>,
+export function defineToolkitQuest(quest: string, journal: number, body: (ctx: QuestContext) => Promise<void>,
     timeout: number | null = 1_800_000, afterComplete?: (ctx: QuestContext) => Promise<void>) {
-    const result = await runScript(ctx => executeToolkitQuest(ctx, quest, journal, body, afterComplete),
-        { printState: false, timeout: timeout ?? undefined });
-    if (!result.success) {
-        questLog('quest-failed', { quest, error: result.error?.message });
-        process.exitCode = 1;
-    }
+    return defineFleetTask(ctx => executeToolkitQuest(ctx, quest, journal, body, afterComplete),
+        { printState: false, timeout: timeout ?? undefined },
+        result => questLog('quest-failed', { quest, error: result.error?.message }));
 }
 
 export function toolkitJournal(ctx: QuestContext, journal: number, title: RegExp): Promise<string> {

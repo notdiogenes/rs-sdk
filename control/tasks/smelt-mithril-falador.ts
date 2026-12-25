@@ -1,3 +1,4 @@
+import { taskEnv } from '../fleet-task';
 import { auditEvent } from '../../sdk/audit-trace';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import { Spells } from '../../sdk/spells';
@@ -23,7 +24,7 @@ const carried = (state: BotWorldState, id: number) =>
     state.inventory.reduce((total, item) => total + (item.id === id ? item.count : 0), 0);
 
 export async function smeltMithrilFalador(ctx: ScriptContext, checkpoint?: TaskCheckpoint,
-    target = process.env.RS_ACTIVITY_BANK_TARGET ? Number(process.env.RS_ACTIVITY_BANK_TARGET) : undefined) {
+    target = taskEnv().RS_ACTIVITY_BANK_TARGET ? Number(taskEnv().RS_ACTIVITY_BANK_TARGET) : undefined) {
     const { bot, sdk } = ctx;
     if (target !== undefined && (!Number.isSafeInteger(target) || target < 1 || target > 100_000)) {
         throw new Error('Choose a bank target between 1 and 100,000 mithril bars.');
@@ -227,7 +228,9 @@ export async function smeltMithrilFalador(ctx: ScriptContext, checkpoint?: TaskC
     if (target !== undefined) reportBankStockTarget(banked, target, { item: mithrilBar });
 }
 
-if (import.meta.main) {
+export function runFleetTask(connection?: ScriptContext) {
     reportTaskActivity('Connecting to the game to start mithril smelting');
-    await runScript(withTaskUpdateCheckpoints(smeltMithrilFalador));
+    return runScript(withTaskUpdateCheckpoints(smeltMithrilFalador), { connection, printState: !connection });
 }
+
+if (import.meta.main) await runFleetTask();

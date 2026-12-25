@@ -3,7 +3,7 @@ import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { throwingKnifeIds as throwingKnives, throwingKnivesHeld } from '../throwing-knives';
 import { availableQuestTarget, questSkill, withQuestProtection } from './quest-combat';
 import { continueDialog, questPhase, readQuest, travel, walk, type QuestContext } from './shared';
-import { runToolkitQuest, toolkitJournal } from './toolkit-quest';
+import { defineToolkitQuest, toolkitJournal } from './toolkit-quest';
 import { count, equip, ensureIkovSupplies, foodItem, has, ikovBowIds, ikovItems, ikovBridgeWeight, lightenForBridge, putAwayWarriorWeapon,
     stockWarriorFood, prepareIkovRangedLoadout, type Tile } from './temple-of-ikov-supplies';
 import { ensureIkovWarriorRanged, ikovWarriorRangedLevel, recoverIkovProjectiles } from './temple-of-ikov-ranged';
@@ -740,7 +740,7 @@ async function finish(ctx: QuestContext, lucienSide: boolean) {
     if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx);
 }
 
-if (import.meta.main) await runToolkitQuest('Temple of Ikov', journal, async ctx => {
+export const runFleetTask = defineToolkitQuest('Temple of Ikov', journal, async ctx => {
     phase('preflight', 'Check Temple of Ikov requirements and journal');
     for (const [skill, minimum] of [['Thieving', 42], ['Ranged', 1], ['Hitpoints', 20]] as const) {
         const level = questSkill(ctx, skill);
@@ -778,3 +778,5 @@ if (import.meta.main) await runToolkitQuest('Temple of Ikov', journal, async ctx
     await leaveTemple(ctx);
     await finish(ctx, false);
 }, 5_400_000);
+
+if (import.meta.main) await runFleetTask();

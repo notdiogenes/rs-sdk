@@ -1,7 +1,7 @@
 import { resolveItemSupply } from '../supply-sources';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { buyQuestSupply, groundItem, changeFloor, continueDialog, prepareQuestStep, questPhase, talkAt, travel, walk, type QuestContext } from './shared';
-import { runToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc } from './toolkit-quest';
+import { defineToolkitQuest, toolkitFight, toolkitJournal, toolkitLoc } from './toolkit-quest';
 
 // Plantation, customs and chest route adapted from the Stun Toolkit's q-pirates-treasure.ts.
 const journal = 7341;
@@ -177,7 +177,7 @@ async function prepareSpade(ctx: QuestContext) {
     if (result.shortage) throw new Error('A spade is required to dig up the treasure.');
 }
 
-await runToolkitQuest("Pirate's Treasure", journal, async ctx => {
+export const runFleetTask = defineToolkitQuest("Pirate's Treasure", journal, async ctx => {
     const { bot, sdk } = ctx;
     const has = (item: RegExp) => !!sdk.findInventoryItem(item);
     const inStore = () => {
@@ -307,3 +307,5 @@ await runToolkitQuest("Pirate's Treasure", journal, async ctx => {
     if (!dug.success) throw new Error(dug.message);
     await continueDialog(ctx);
 }, 2_700_000);
+
+if (import.meta.main) await runFleetTask();

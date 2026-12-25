@@ -26,9 +26,12 @@ const toolkit = dashboardToolkitPlanner(join(dirname(socket), 'toolkit.sock'), r
     current: () => pathfindingReady && monitoredPathfinder?.implementation === 'native'
         ? { socket: pathfindingSocket, pid: monitoredPathfinder.pid } : undefined,
 }, join(stateDir, 'planner-release.json'));
-const releaseOptions = { resolveRevision: toolkit.taskRevision };
+const releaseOptions = {
+    resolveRevision: toolkit.taskRevision,
+    taskScripts: (policy: DashboardTaskPolicy) => policy.activityIds.map(id => policy.activity(id).script),
+};
 const legacy = mode === '--runtime' ? undefined : await import('./dashboard-worker-policy');
-const reloadLegacy = legacy && revisions.load('dashboard-worker-policy.ts', legacy.isWorkerPolicy, 'worker policy', legacy, releaseOptions);
+const reloadLegacy = legacy && revisions.load<NonNullable<typeof legacy>>('dashboard-worker-policy.ts', legacy.isWorkerPolicy, 'worker policy', legacy, releaseOptions);
 const reload = reloadLegacy ?? revisions.load('dashboard-task-policy.ts', isTaskPolicy, 'task policy', builtInPolicy, releaseOptions);
 let policy: DashboardTaskPolicy = builtInPolicy;
 const updates: DashboardWorkerUpdates = {

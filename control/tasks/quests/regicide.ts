@@ -9,7 +9,7 @@ import {
     pickupRegicideItem, prepareCrafting, prepareJourney, prepareLime, weaveCloth,
 } from './regicide-supplies';
 import { changeFloor, continueDialog, journalText, prepareQuestStep, readQuest, travel, waitForQuestJournal, walk, type QuestContext } from './shared';
-import { runToolkitQuest, toolkitFight } from './toolkit-quest';
+import { defineToolkitQuest, toolkitFight } from './toolkit-quest';
 import { at, exactWalk, food, held, makeRoom, position, recoverHealth, requireEffect, travelOutOfWestArdougne, waitForEffect, worn } from './underground-pass-route';
 import { equip, meleeWeapon } from './underground-pass-supplies';
 
@@ -482,4 +482,6 @@ export async function runRegicide(ctx: QuestContext) {
     }
 }
 
-if (import.meta.main) await runToolkitQuest('Regicide', journal, runRegicide, null, closeReward);
+export const runFleetTask = defineToolkitQuest('Regicide', journal, runRegicide, null, closeReward);
+
+if (import.meta.main) await runFleetTask();

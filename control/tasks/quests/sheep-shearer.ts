@@ -1,5 +1,5 @@
 import { auditEvent } from '../../../sdk/audit-trace';
-import { runScript } from '../../../sdk/runner';
+import { defineFleetTask } from '../../fleet-task';
 import { returnFromCrandor } from './dragon-slayer-return';
 import { reportTaskActivity } from '../../dashboard-task-activity';
 import {
@@ -15,7 +15,7 @@ const fred = /^fred the farmer$/i;
 const ball = /^ball of wool$/i;
 const keep = /^(?:wool|ball of wool|shears|coins)$/i;
 
-const result = await runScript(async ctx => {
+export const runFleetTask = defineFleetTask(async ctx => {
     const { bot, sdk } = ctx;
     const balls = () => sdk.countInventoryItems(ball);
     const speakToFred = async (choices: RegExp[] = []) => {
@@ -55,9 +55,8 @@ const result = await runScript(async ctx => {
     if (readQuest(ctx, journal) !== 'complete') await continueDialog(ctx);
     await waitForQuestJournal(ctx, journal, 'complete', 30000);
     questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });
-}, { printState: false, timeout: 1_800_000 });
-
-if (!result.success) {
+}, { printState: false, timeout: 1_800_000 }, result => {
     questLog('quest-failed', { quest, error: result.error?.message });
-    process.exitCode = 1;
-}
+});
+
+if (import.meta.main) await runFleetTask();

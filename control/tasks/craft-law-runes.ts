@@ -1,3 +1,4 @@
+import { runScript } from '../../sdk/runner';
 import { depositLoadoutSurplus } from './loadout';
 import type { ActivityExplanation } from '../activity-explanation-contract';
 import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
@@ -300,8 +301,9 @@ async function runLawRoute(ctx: ScriptContext, checkpoint?: TaskCheckpoint, requ
     }
 }
 
-if (import.meta.main) {
+export function runFleetTask(connection?: ScriptContext) {
     reportTaskActivity('Connecting to the game to start Law runecrafting');
-    const { runScript } = await import('../../sdk/runner');
-    await runScript(withTaskUpdateCheckpoints(craftLawRunes));
+    return runScript(withTaskUpdateCheckpoints(craftLawRunes), { connection, printState: !connection });
 }
+
+if (import.meta.main) await runFleetTask();

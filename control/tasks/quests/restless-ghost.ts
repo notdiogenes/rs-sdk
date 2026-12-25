@@ -1,4 +1,4 @@
-import { runScript } from '../../../sdk/runner';
+import { defineFleetTask } from '../../fleet-task';
 import { resolveItemSupply } from '../supply-sources';
 import { reportTaskActivity } from '../../dashboard-task-activity';
 import { prepareQuestStep, continueDialog, groundItem, journalText, questLog, questPhase, waitForQuestJournal, readQuest, talk, travel } from './shared';
@@ -14,7 +14,7 @@ const grave = { x: 3250, z: 3193 };
 const ghost = /^restless ghost$/i;
 const open = /^open$/i;
 const search = /^search$/i;
-const result = await runScript(async ctx => {
+export const runFleetTask = defineFleetTask(async ctx => {
     const { bot, sdk } = ctx;
     await sdk.waitForReady();
     questPhase('quest-journal-preflight', 'Checking the quest journal');
@@ -94,8 +94,8 @@ const result = await runScript(async ctx => {
     if (sdk.findInventoryItem(skull)) throw new Error('Could not place the skull in the ghost’s coffin');
     await waitForQuestJournal(ctx, journal, 'complete', 12_000);
     questLog('quest-complete', { quest, evidence: 'journal' });
-}, { printState: false, timeout: 900_000 });
-if (!result.success) {
+}, { printState: false, timeout: 900_000 }, result => {
     questLog('quest-failed', { quest, error: result.error?.message });
-    process.exitCode = 1;
-}
+});
+
+if (import.meta.main) await runFleetTask();

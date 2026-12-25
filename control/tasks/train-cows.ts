@@ -460,6 +460,8 @@ export function runCowTraining(connection?: ScriptContext) {
     return runScript(withTaskUpdateCheckpoints(trainCows), { printState: false, connection });
 }
 
+export { runCowTraining as runFleetTask };
+
 if (import.meta.main) {
     const result = await runCowTraining();
     if (!result.success) process.exitCode = 1;

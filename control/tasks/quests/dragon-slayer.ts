@@ -2,7 +2,7 @@ import { ensureQuestMeals } from '../quest-meals';
 import { mealCount } from '../food';
 import { auditEvent, auditOperation } from '../../../sdk/audit-trace';
 import { reportTaskActivity } from '../../dashboard-task-activity';
-import { runScript } from '../../../sdk/runner';
+import { defineFleetTask } from '../../fleet-task';
 import { Spells } from '../../../sdk/spells';
 import { gatherOre } from '../gather-ore';
 import { buyShopSupply } from '../shop-supply';
@@ -836,53 +836,50 @@ export async function checkDragonMazeBasement(ctx: QuestContext, inspectBasement
     await melzarsMaze(ctx, inspectBasement);
 }
 
-if (import.meta.main) {
-    const result = await runScript(async ctx => {
-        const { sdk } = ctx;
-        reportTaskActivity('Preparing for Dragon Slayer');
-        await sdk.waitForReady();
-        await waitForQuestJournal(ctx, journal, 'available', 15000);
-        if (readQuest(ctx, journal) === 'complete') {
-            await returnToOziach(ctx);
-            return;
-        }
-        await exitZanaris(ctx);
-        await getBriefing(ctx);
-        let page = await journalText(ctx, journal, title);
-        if (!nedHired.test(page) && !finishedSailing.test(page)) {
-            if (has(ctx, 1535) || has(ctx, 1538)) await leaveMazeWithMap(ctx);
-            if (has(ctx, 1537) || has(ctx, 1538)) await leaveDwarvenMine(ctx);
-            if (shipRepaired.test(page)) await leaveShip(ctx);
-            if (!has(ctx, 1538) && !inMazeBasement(ctx) && !area(ctx, 2930, 3248, 14) && !inDwarvenMine(ctx) && !inShipHold(ctx)) {
-                questPhase('dragon-slayer-map-preflight', 'Checking the bank for Crandor map pieces');
-                await prepareQuestStep(ctx, { bank: mapSupplyBank(ctx), slots: 13, withdraw: [
-                    { name: 'Maze key', count: 1 }, ...mapPieces, { name: 'Crandor map', count: 1 },
-                ] });
-                await getShield(ctx);
-            }
-            if (!has(ctx, 1538)) {
-                if (inDwarvenMine(ctx) && !has(ctx, 1537)) await oracleMap(ctx);
-                if (!has(ctx, 1535)) await melzarsMaze(ctx);
-                if (!has(ctx, 1537)) await oracleMap(ctx);
-                if (!has(ctx, 1536)) await ensureWormbrainMap(ctx, mapSupplyBank(ctx));
-                questPhase('dragon-slayer-assemble-map', 'Assembling the Crandor map');
-                const first = inventory(ctx, 1535);
-                const second = inventory(ctx, 1536);
-                if (!first || !second) throw new Error('The map parts are missing or banked');
-                await sdk.sendUseItemOnItem(first.slot, second.slot);
-                await sdk.waitForCondition(() => has(ctx, 1538), 8000);
-                await continueDialog(ctx);
-            }
-            if (!shipRepaired.test(page)) await prepareShip(ctx, page);
-            page = await journalText(ctx, journal, title);
-        }
-        await fightElvarg(ctx, page);
-        questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });
+export const runFleetTask = defineFleetTask(async ctx => {
+    const { sdk } = ctx;
+    reportTaskActivity('Preparing for Dragon Slayer');
+    await sdk.waitForReady();
+    await waitForQuestJournal(ctx, journal, 'available', 15000);
+    if (readQuest(ctx, journal) === 'complete') {
         await returnToOziach(ctx);
-    }, { printState: false, timeout: 7_200_000 });
-
-    if (!result.success) {
-        questLog('quest-failed', { quest, error: result.error?.message });
-        process.exitCode = 1;
+        return;
     }
-}
+    await exitZanaris(ctx);
+    await getBriefing(ctx);
+    let page = await journalText(ctx, journal, title);
+    if (!nedHired.test(page) && !finishedSailing.test(page)) {
+        if (has(ctx, 1535) || has(ctx, 1538)) await leaveMazeWithMap(ctx);
+        if (has(ctx, 1537) || has(ctx, 1538)) await leaveDwarvenMine(ctx);
+        if (shipRepaired.test(page)) await leaveShip(ctx);
+        if (!has(ctx, 1538) && !inMazeBasement(ctx) && !area(ctx, 2930, 3248, 14) && !inDwarvenMine(ctx) && !inShipHold(ctx)) {
+            questPhase('dragon-slayer-map-preflight', 'Checking the bank for Crandor map pieces');
+            await prepareQuestStep(ctx, { bank: mapSupplyBank(ctx), slots: 13, withdraw: [
+                { name: 'Maze key', count: 1 }, ...mapPieces, { name: 'Crandor map', count: 1 },
+            ] });
+            await getShield(ctx);
+        }
+        if (!has(ctx, 1538)) {
+            if (inDwarvenMine(ctx) && !has(ctx, 1537)) await oracleMap(ctx);
+            if (!has(ctx, 1535)) await melzarsMaze(ctx);
+            if (!has(ctx, 1537)) await oracleMap(ctx);
+            if (!has(ctx, 1536)) await ensureWormbrainMap(ctx, mapSupplyBank(ctx));
+            questPhase('dragon-slayer-assemble-map', 'Assembling the Crandor map');
+            const first = inventory(ctx, 1535);
+            const second = inventory(ctx, 1536);
+            if (!first || !second) throw new Error('The map parts are missing or banked');
+            await sdk.sendUseItemOnItem(first.slot, second.slot);
+            await sdk.waitForCondition(() => has(ctx, 1538), 8000);
+            await continueDialog(ctx);
+        }
+        if (!shipRepaired.test(page)) await prepareShip(ctx, page);
+        page = await journalText(ctx, journal, title);
+    }
+    await fightElvarg(ctx, page);
+    questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });
+    await returnToOziach(ctx);
+}, { printState: false, timeout: 7_200_000 }, result => {
+    questLog('quest-failed', { quest, error: result.error?.message });
+});
+
+if (import.meta.main) await runFleetTask();

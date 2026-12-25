@@ -1,5 +1,5 @@
 import { auditEvent } from '../../../sdk/audit-trace';
-import { runScript } from '../../../sdk/runner';
+import { defineFleetTask } from '../../fleet-task';
 import { reportTaskActivity } from '../../dashboard-task-activity';
 import { prepareQuestStep, changeFloor, groundItem, journalText, questLog, questPhase, waitForQuestJournal, readQuest, talk, walk } from './shared';
 
@@ -10,7 +10,7 @@ const stairs = { x: 3156, z: 3435 };
 const keep = /^(?:message|cadava berries|cadava potion)$/i;
 const choices = [/i guess i could find him/i, /certainly,? i will do so/i, /can i help find her/i];
 
-const result = await runScript(async ctx => {
+export const runFleetTask = defineFleetTask(async ctx => {
     const { sdk } = ctx;
     await sdk.waitForReady();
     questPhase('quest-journal-preflight', 'Checking the quest journal');
@@ -103,9 +103,8 @@ const result = await runScript(async ctx => {
     }
     await waitForQuestJournal(ctx, journal, 'complete', 12_000);
     questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });
-}, { printState: false, timeout: 900_000 });
-
-if (!result.success) {
+}, { printState: false, timeout: 900_000 }, result => {
     questLog('quest-failed', { quest, error: result.error?.message });
-    process.exitCode = 1;
-}
+});
+
+if (import.meta.main) await runFleetTask();

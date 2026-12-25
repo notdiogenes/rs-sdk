@@ -1,3 +1,4 @@
+import { taskEnv } from '../../../fleet-task';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -30,11 +31,11 @@ type SignalName = Signal | Rendezvous | `trading-${Rendezvous}` | `stock-checked
 type Receipt = ReturnType<typeof snapshot> & { name: string; partner: string; role: Gang; signal: SignalName;
     at: number; nonce: string; ack?: string };
 
-// Only the two local quest processes share these observations. Never pass
+// Only the two quest partners share these observations. Never pass
 // credentials, an inventory dump or an actionable command between accounts.
 // A new world run gets a new namespace. A process restart in the same world
 // still needs a reply to its new challenge before crossing a handoff.
-export function openHeroesPartner(ctx: QuestContext, role: Gang, settings: Settings | NodeJS.ProcessEnv = process.env) {
+export function openHeroesPartner(ctx: QuestContext, role: Gang, settings: Settings | NodeJS.ProcessEnv = taskEnv()) {
     const own = ctx.sdk.getState()?.player?.name;
     const { SERVER, GATEWAY_URL, BOT_USERNAME, RS_ACTIVITY_HEROES_PARTNER: other, RS_ACTIVITY_HEROES_RUN: run } = settings;
     if (!own || !other || !hostedBotName.test(other) || other !== other.trim() || canonicalPlayer(own) === canonicalPlayer(other))

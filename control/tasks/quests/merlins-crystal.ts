@@ -1,6 +1,6 @@
 import { auditEvent, auditState } from '../../../sdk/audit-trace';
 import { executionContext, executionWait, throwIfExecutionAborted } from '../../../sdk/execution-context';
-import { runScript } from '../../../sdk/runner';
+import { defineFleetTask, taskEnv } from '../../fleet-task';
 import { inMerlinWilderness, leaveMerlinWilderness, prepareMerlinWilderness } from './merlins-crystal-wilderness';
 import type { BotWorldState, NearbyNpc } from '../../../sdk/types';
 import { carriedCandle, findMerlinCandle } from '../merlin-candles';
@@ -2109,11 +2109,11 @@ function lostMerlinItems(before: BotWorldState, after: BotWorldState) {
     });
 }
 
-const run = await runScript(async ctx => {
+export const runFleetTask = defineFleetTask(async ctx => {
     const { sdk } = ctx;
     await sdk.waitForReady();
     const parent = executionContext.getStore();
-    const route = process.env.RS_MERLINS_BENCH_ROUTE;
+    const route = taskEnv().RS_MERLINS_BENCH_ROUTE;
     let lostLife: BotWorldState | undefined;
     for (;;) {
         let lastAlive = await waitForMerlinLife(ctx, lostLife?.player?.lifeId);
@@ -2158,11 +2158,10 @@ const run = await runScript(async ctx => {
             parent?.signal.removeEventListener('abort', cancel);
         }
     }
-}, { printState: false });
-
-if (!run.success) {
+}, { printState: false }, run => {
     auditEvent('failure', 'merlins-crystal-controller', {
         message: run.error?.message, state: run.finalState && auditState(run.finalState),
     });
-    process.exitCode = 1;
-}
+});
+
+if (import.meta.main) await runFleetTask();

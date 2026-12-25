@@ -4,7 +4,7 @@ import { buyShopSupply } from '../shop-supply';
 import { resolveItemSupply } from '../supply-sources';
 import { questFood } from './quest-combat';
 import { toolkitFight } from './toolkit-quest';
-import { runScript } from '../../../sdk/runner';
+import { defineFleetTask } from '../../fleet-task';
 import type { BotWorldState, NearbyNpc } from '../../../sdk/types';
 import { prepareQuestStep, questLog, questPhase, readQuest, talkAt, travel, waitForQuestJournal, type QuestContext } from './shared';
 import { climbWizardsTower, leaveWizardsTower } from './wizards-tower';
@@ -203,10 +203,8 @@ async function impCatcher(ctx: QuestContext) {
     await leaveWizardsTower(ctx);
 }
 
-if (import.meta.main) {
-    const result = await runScript(impCatcher, { printState: false });
-    if (!result.success) {
-        questLog('quest-failed', { quest, error: result.error?.message });
-        process.exitCode = 1;
-    }
-}
+export const runFleetTask = defineFleetTask(impCatcher, { printState: false }, result => {
+    questLog('quest-failed', { quest, error: result.error?.message });
+});
+
+if (import.meta.main) await runFleetTask();

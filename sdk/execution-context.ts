@@ -6,6 +6,7 @@ export interface ExecutionContext {
     /** Per-account telemetry channel for a task hosted in the local adapter. */
     fleet?: {
         env: Readonly<Record<string, string | undefined>>;
+        cwd?: string;
         /** Local to this adapter, including tasks loaded from separate pinned snapshots. */
         npcClaims?: Map<string, AbortSignal>;
         /** Supplied by the embedded gateway when a pinned SDK has its own module registry. */

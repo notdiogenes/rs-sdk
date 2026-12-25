@@ -1,14 +1,16 @@
-import { runScript } from '../../sdk/runner';
+import { runScript, type ScriptContext } from '../../sdk/runner';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { adventure } from './adventure';
 import { withTaskUpdateCheckpoints } from './update-checkpoint';
 
-reportTaskActivity('Connecting to the game to train Hitpoints and pickpocket');
-const result = await runScript(withTaskUpdateCheckpoints(async (ctx, checkpoint) => {
-    await ctx.sdk.waitForReady();
-    const { trainHitpoints, pickpocket } = adventure(ctx, checkpoint);
-    await trainHitpoints(60, true);
-    await pickpocket('adaptive');
-}), { printState: false });
+export function runFleetTask(connection?: ScriptContext) {
+    reportTaskActivity('Connecting to the game to train Hitpoints and pickpocket');
+    return runScript(withTaskUpdateCheckpoints(async (ctx, checkpoint) => {
+        await ctx.sdk.waitForReady();
+        const { trainHitpoints, pickpocket } = adventure(ctx, checkpoint);
+        await trainHitpoints(60, true);
+        await pickpocket('adaptive');
+    }), { connection, printState: false });
+}
 
-if (!result.success) process.exitCode = 1;
+if (import.meta.main) await runFleetTask();

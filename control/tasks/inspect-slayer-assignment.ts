@@ -62,7 +62,8 @@ export async function inspectSlayerAssignment({ sdk, bot }: ScriptContext) {
     }
 }
 
-if (import.meta.main) {
-    const result = await runScript(inspectSlayerAssignment, { printState: false });
-    if (!result.success) process.exitCode = 1;
+export function runFleetTask(connection?: ScriptContext) {
+    return runScript(inspectSlayerAssignment, { connection, printState: false });
 }
+
+if (import.meta.main) await runFleetTask();

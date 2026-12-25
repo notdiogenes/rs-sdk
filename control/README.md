@@ -770,10 +770,34 @@ Fleet Desk's shared toolkit planner.
 
 #### Shared activity tasks and paired fleet runs
 
-Fleet Desk shares the adapter for audited pickpocket, cow and Hill Giant
-training, Fletching, and shark fishing or cooking tasks. Only Fletching
-uses the adapter from the artisan trainer. Cow trainers in one adapter
-reserve live targets by server, plane
+Every catalog activity must support the shared Lite adapter, including quests,
+setup activities and all artisan methods. An import must be safe before a
+character connects. Export `runFleetTask` and use `import.meta.main` only for
+direct launches. A minimal task can use the helper in [fleet-task.ts](fleet-task.ts).
+
+```ts
+import { defineFleetTask } from '../fleet-task';
+
+export const runFleetTask = defineFleetTask(async ({ sdk }) => {
+    await sdk.waitForReady();
+    // Run the activity using this account's SDK and bot.
+}, { printState: false });
+
+if (import.meta.main) await runFleetTask();
+```
+
+For a custom runner, pass the supplied connection to `runScript` and return
+its result. Read `taskEnv()` and `taskDirectory()` inside the run. Keep
+mutable state local to that run. Never change process settings, install
+process handlers or terminate the host from a task.
+
+The controller checks the committed files for the required export before
+accepting a policy. A failed check leaves the previous valid policy active.
+The adapter checks the activity and script against the selected snapshot.
+Run `bun run test:progression` to exercise every catalog ID and verify that
+each entry uses exactly one supplied connection.
+
+Cow trainers in one adapter reserve live targets by server, plane
 and NPC identity. They skip busy cows and defer a live target for eight ticks
 after a brief round without progress. Hill Giant, Hitpoints and Chaos Druid
 training defer a target after two consecutive brief engagements without
@@ -792,7 +816,8 @@ account. **Updates** shows both revisions when they differ. If the release
 check fails, **Runtime restart needed** appears and the controller blocks
 both immediate and checkpoint updates. Bulk updates skip those tasks. Use
 **Restart bot runtime** in **Updates** to load the new release together.
-Browser sessions and unsupported activities keep separate workers.
+Browser sessions and groups without the required local client or routing
+services keep separate workers. Monitor shows the placement reason.
 Set `RS_FLEET_SHARED_TASKS=0` and restart the bot runtime
 to restore dedicated workers. A process exit
 affects all co-hosted tasks. Normal cancellations and task errors are scoped

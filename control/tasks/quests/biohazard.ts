@@ -1,8 +1,9 @@
+import { taskEnv } from '../../fleet-task';
 import type { NearbyNpc } from '../../../sdk/types';
 import { biohazardKit, biohazardRobesReady, makeBiohazardRoom, prepareBiohazardSupplies } from './biohazard-supplies';
 import { questFood } from './quest-combat';
 import { changeFloor, continueDialog, groundItem, journalText, questPhase, readQuest, travel, waitForQuestJournal, walk, type QuestContext } from './shared';
-import { runToolkitQuest, toolkitFight, toolkitLoc } from './toolkit-quest';
+import { defineToolkitQuest, toolkitFight, toolkitLoc } from './toolkit-quest';
 
 const journal = 7352;
 const plagueCityJournal = 7372;
@@ -51,7 +52,7 @@ function checkpoint(ctx: QuestContext, phase: string, questStage?: number) {
     const state = ctx.sdk.getState();
     const p = player(ctx);
     console.log(JSON.stringify({
-        kind: 'biohazard-checkpoint', account: process.env.BOT_USERNAME, phase, questStage,
+        kind: 'biohazard-checkpoint', account: taskEnv().BOT_USERNAME, phase, questStage,
         journal: state?.questJournal?.[journal], questPoints: state?.questPoints, tick: state?.tick,
         position: [p.worldX, p.worldZ, p.level], hp: p.hp,
         inventory: ctx.sdk.getInventory().map(({ id, count }) => ({ id, count })),
@@ -557,4 +558,6 @@ export async function biohazard(ctx: QuestContext) {
     checkpoint(ctx, 'complete', 16);
 }
 
-if (import.meta.main) await runToolkitQuest('Biohazard', journal, biohazard, null);
+export const runFleetTask = defineToolkitQuest('Biohazard', journal, biohazard, null);
+
+if (import.meta.main) await runFleetTask();

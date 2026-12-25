@@ -1,12 +1,14 @@
-import { runScript } from '../../sdk/runner';
+import { runScript, type ScriptContext } from '../../sdk/runner';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { adventure } from './adventure';
 import { leaveTutorial } from './tutorial';
 
-reportTaskActivity('Connecting to the game to pickpocket men in Lumbridge');
-const result = await runScript(async ctx => {
-    await leaveTutorial(ctx);
-    await adventure(ctx).pickpocket('men');
-}, { printState: false });
+export function runFleetTask(connection?: ScriptContext) {
+    reportTaskActivity('Connecting to the game to pickpocket men in Lumbridge');
+    return runScript(async ctx => {
+        await leaveTutorial(ctx);
+        await adventure(ctx).pickpocket('men');
+    }, { connection, printState: false });
+}
 
-if (!result.success) process.exitCode = 1;
+if (import.meta.main) await runFleetTask();

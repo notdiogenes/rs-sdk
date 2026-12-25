@@ -1,3 +1,4 @@
+import { taskEnv } from '../fleet-task';
 import { auditEvent, auditFrame } from '../../sdk/audit-trace';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import { gnomeAgilityObstacle, gnomeCourse, type CourseStep } from '../gnome-agility-course';
@@ -101,9 +102,10 @@ export async function trainAgility(ctx: ScriptContext, targetLevel: number, chec
     auditEvent('milestone', 'gnome-agility-target-reached', { level: sdk.getSkill('Agility')?.baseLevel, targetLevel });
 }
 
-if (import.meta.main) {
+export function runFleetTask(connection?: ScriptContext) {
     reportTaskActivity('Connect to the game for Gnome Stronghold Agility');
-    const level = process.env.RS_PLANNED === '1' ? Infinity : 15;
-    const result = await runScript(withTaskUpdateCheckpoints((ctx, checkpoint) => trainAgility(ctx, level, checkpoint)), { printState: false });
-    if (!result.success) process.exitCode = 1;
+    const level = taskEnv().RS_PLANNED === '1' ? Infinity : 15;
+    return runScript(withTaskUpdateCheckpoints((ctx, checkpoint) => trainAgility(ctx, level, checkpoint)), { connection, printState: false });
 }
+
+if (import.meta.main) await runFleetTask();

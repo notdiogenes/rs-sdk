@@ -8,7 +8,7 @@ import { collectPasteIngredients } from './prince-ali-paste';
 import { collectBronzeBar, collectSoftClay } from './prince-ali-ore';
 import { collectPrinceSupply } from './prince-ali-supplies';
 import { ensureQuestCoins } from './quest-world-supplies';
-import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
+import { defineToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { artisanShearsSources } from '../artisan-tools';
 import { ensureWoolBalls } from './wool';
 
@@ -135,7 +135,7 @@ async function reachKeli(ctx: QuestContext) {
     throw new Error('Could not reach Lady Keli through the jail entrance.');
 }
 
-await runToolkitQuest('Prince Ali Rescue', princeAliJournal, async ctx => {
+export const runFleetTask = defineToolkitQuest('Prince Ali Rescue', princeAliJournal, async ctx => {
     const { bot, sdk } = ctx;
     const player = sdk.getState()?.player;
     if (!player || player.maxHp < princeAliMinHitpoints) {
@@ -304,3 +304,5 @@ await runToolkitQuest('Prince Ali Rescue', princeAliJournal, async ctx => {
     questPhase('prince-ali-reward', 'Reporting Prince Ali’s escape to Hassan');
     await hassan(ctx);
 }, null);
+
+if (import.meta.main) await runFleetTask();

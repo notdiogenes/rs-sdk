@@ -760,4 +760,6 @@ export function runFishing(connection?: ScriptContext, args: string[] = []) {
         guildActivity() || args.includes('--guild') ? 'guild' : 'catherby', undefined, goal)), { connection, printState: !connection });
 }
 
+export { runFishing as runFleetTask };
+
 if (import.meta.main) await runFishing(undefined, process.argv);

@@ -1,6 +1,6 @@
 import { auditEvent, auditState } from '../../../sdk/audit-trace';
 import { executionContext, executionWait, throwIfExecutionAborted } from '../../../sdk/execution-context';
-import { runScript } from '../../../sdk/runner';
+import { defineFleetTask, taskEnv } from '../../fleet-task';
 import type { BotWorldState } from '../../../sdk/types';
 import { freshHeroesState, visibleHeroesPlayer } from './heroes-quest/state';
 import { continueDialog, journalText, questPhase, travel, type QuestContext } from './shared';
@@ -168,7 +168,7 @@ async function reachEntrana(ctx: QuestContext, page: string, stop?: string) {
     // the same entry point and recovery paths as a normal run.
     const { prepareHeroesIceKit } = await import('./heroes-quest/ice-kit');
     const state = await freshHeroesState(ctx);
-    if (process.env.RS_HEROES_STOP === 'ice-kit' || stop === 'ice-kit') return prepareHeroesIceKit(ctx, page);
+    if (taskEnv().RS_HEROES_STOP === 'ice-kit' || stop === 'ice-kit') return prepareHeroesIceKit(ctx, page);
     const { crossHeroesRockslide, heroesRockslideSide } = await import('./heroes-quest/rockslide');
     async function reachEast() {
         const side = heroesRockslideSide(state);
@@ -181,7 +181,7 @@ async function reachEntrana(ctx: QuestContext, page: string, stop?: string) {
         throwIfExecutionAborted();
         return slide;
     }
-    if (process.env.RS_HEROES_STOP === 'rockslide' || stop === 'rockslide') return reachEast();
+    if (taskEnv().RS_HEROES_STOP === 'rockslide' || stop === 'rockslide') return reachEast();
     const { continueHeroesIceLair, heroesIceLairStep } = await import('./heroes-quest/ice-lair');
     const inLair = heroesIceLairStep(state);
     async function reachLair() {
@@ -193,14 +193,14 @@ async function reachEntrana(ctx: QuestContext, page: string, stop?: string) {
         throwIfExecutionAborted();
         return lair;
     }
-    if (process.env.RS_HEROES_STOP === 'ice-lair' || stop === 'ice-lair') return reachLair();
+    if (taskEnv().RS_HEROES_STOP === 'ice-lair' || stop === 'ice-lair') return reachLair();
     async function reachGloves() {
         const lair = await reachLair();
         if (lair.next !== 'ice-gloves') return lair;
         const { continueHeroesIceGloves } = await import('./heroes-quest-gloves');
         return continueHeroesIceGloves(ctx);
     }
-    if (process.env.RS_HEROES_STOP === 'ice-gloves' || stop === 'ice-gloves') return reachGloves();
+    if (taskEnv().RS_HEROES_STOP === 'ice-gloves' || stop === 'ice-gloves') return reachGloves();
 
     // At the guild, resolve the first objective through the ice kit, even if
     // the journal reports banked gloves. Away from the guild a saved voyage
@@ -221,13 +221,13 @@ async function reachEntrana(ctx: QuestContext, page: string, stop?: string) {
     return continueHeroesEntrana(ctx);
 }
 
-export async function runHeroesIceRoute(ctx: QuestContext, page: string, stop = process.env.RS_HEROES_STOP) {
+export async function runHeroesIceRoute(ctx: QuestContext, page: string, stop = taskEnv().RS_HEROES_STOP) {
     const mountain = () => reachEntrana(ctx, page, stop);
-    if (process.env.RS_HEROES_STOP === 'ice-kit' || stop === 'ice-kit') return mountain();
-    if (process.env.RS_HEROES_STOP === 'rockslide' || stop === 'rockslide') return mountain();
-    if (process.env.RS_HEROES_STOP === 'ice-lair' || stop === 'ice-lair') return mountain();
-    if (process.env.RS_HEROES_STOP === 'ice-gloves' || stop === 'ice-gloves') return mountain();
-    if (process.env.RS_HEROES_STOP === 'entrana' || stop === 'entrana') return mountain();
+    if (taskEnv().RS_HEROES_STOP === 'ice-kit' || stop === 'ice-kit') return mountain();
+    if (taskEnv().RS_HEROES_STOP === 'rockslide' || stop === 'rockslide') return mountain();
+    if (taskEnv().RS_HEROES_STOP === 'ice-lair' || stop === 'ice-lair') return mountain();
+    if (taskEnv().RS_HEROES_STOP === 'ice-gloves' || stop === 'ice-gloves') return mountain();
+    if (taskEnv().RS_HEROES_STOP === 'entrana' || stop === 'entrana') return mountain();
 
     const { continueHeroesFireFeather, onHeroesEntrana } = await import('./heroes-quest/fire-feather');
     const { continueHeroesSarimReturn, LostFireFeather, sarimReturnPosition } = await import('./heroes-quest/sarim-return');
@@ -265,15 +265,15 @@ export async function runHeroesIceRoute(ctx: QuestContext, page: string, stop = 
     }
 }
 
-export async function runHeroesObjectives(ctx: QuestContext, page: string, stop = process.env.RS_HEROES_STOP) {
+export async function runHeroesObjectives(ctx: QuestContext, page: string, stop = taskEnv().RS_HEROES_STOP) {
     const island = () => runHeroesIceRoute(ctx, page, stop);
-    if (process.env.RS_HEROES_STOP === 'ice-kit' || stop === 'ice-kit') return island();
-    if (process.env.RS_HEROES_STOP === 'rockslide' || stop === 'rockslide') return island();
-    if (process.env.RS_HEROES_STOP === 'ice-lair' || stop === 'ice-lair') return island();
-    if (process.env.RS_HEROES_STOP === 'ice-gloves' || stop === 'ice-gloves') return island();
-    if (process.env.RS_HEROES_STOP === 'entrana' || stop === 'entrana') return island();
-    if (process.env.RS_HEROES_STOP === 'fire-feather' || stop === 'fire-feather') return island();
-    if (process.env.RS_HEROES_STOP === 'sarim-return' || stop === 'sarim-return') return island();
+    if (taskEnv().RS_HEROES_STOP === 'ice-kit' || stop === 'ice-kit') return island();
+    if (taskEnv().RS_HEROES_STOP === 'rockslide' || stop === 'rockslide') return island();
+    if (taskEnv().RS_HEROES_STOP === 'ice-lair' || stop === 'ice-lair') return island();
+    if (taskEnv().RS_HEROES_STOP === 'ice-gloves' || stop === 'ice-gloves') return island();
+    if (taskEnv().RS_HEROES_STOP === 'entrana' || stop === 'entrana') return island();
+    if (taskEnv().RS_HEROES_STOP === 'fire-feather' || stop === 'fire-feather') return island();
+    if (taskEnv().RS_HEROES_STOP === 'sarim-return' || stop === 'sarim-return') return island();
     const start = await freshHeroesState(ctx);
     const { sarimReturnPosition } = await import('./heroes-quest/sarim-return');
     const position = sarimReturnPosition(start.player);
@@ -286,7 +286,7 @@ export async function runHeroesObjectives(ctx: QuestContext, page: string, stop 
     return continueHeroesEelRoute(ctx, stop);
 }
 
-export async function completeHeroesObjectives(ctx: QuestContext, page: string, stop = process.env.RS_HEROES_STOP) {
+export async function completeHeroesObjectives(ctx: QuestContext, page: string, stop = taskEnv().RS_HEROES_STOP) {
     const { heroesGangProgress } = await import('./heroes-quest/gang-journal');
     const stage = heroesGangProgress(page);
     const item = !stage || stage === 1 ? await runHeroesObjectives(ctx, page, stop) : undefined;
@@ -298,22 +298,22 @@ export async function completeHeroesObjectives(ctx: QuestContext, page: string, 
         if (!item) throw new Error('Already past the requested Heroes’ Quest item stage ' + stop);
         return item;
     }
-    if (process.env.RS_HEROES_STOP === 'ice-kit' || stop === 'ice-kit') return atItem();
-    if (process.env.RS_HEROES_STOP === 'rockslide' || stop === 'rockslide') return atItem();
-    if (process.env.RS_HEROES_STOP === 'ice-lair' || stop === 'ice-lair') return atItem();
-    if (process.env.RS_HEROES_STOP === 'ice-gloves' || stop === 'ice-gloves') return atItem();
-    if (process.env.RS_HEROES_STOP === 'entrana' || stop === 'entrana') return atItem();
-    if (process.env.RS_HEROES_STOP === 'fire-feather' || stop === 'fire-feather') return atItem();
-    if (process.env.RS_HEROES_STOP === 'sarim-return' || stop === 'sarim-return') return atItem();
-    if (process.env.RS_HEROES_STOP === 'eel-kit' || stop === 'eel-kit') return atItem();
-    if (process.env.RS_HEROES_STOP === 'eel-oil' || stop === 'eel-oil') return atItem();
-    if (process.env.RS_HEROES_STOP === 'eel-rod' || stop === 'eel-rod') return atItem();
-    if (process.env.RS_HEROES_STOP === 'eel-entry' || stop === 'eel-entry') return atItem();
-    if (process.env.RS_HEROES_STOP === 'eel-jail' || stop === 'eel-jail') return atItem();
-    if (process.env.RS_HEROES_STOP === 'eel-key' || stop === 'eel-key') return atItem();
-    if (process.env.RS_HEROES_STOP === 'eel-gate' || stop === 'eel-gate') return atItem();
-    if (process.env.RS_HEROES_STOP === 'eel-fish' || stop === 'eel-fish') return atItem();
-    if (process.env.RS_HEROES_STOP === 'eel-cook' || stop === 'eel-cook') return atItem();
+    if (taskEnv().RS_HEROES_STOP === 'ice-kit' || stop === 'ice-kit') return atItem();
+    if (taskEnv().RS_HEROES_STOP === 'rockslide' || stop === 'rockslide') return atItem();
+    if (taskEnv().RS_HEROES_STOP === 'ice-lair' || stop === 'ice-lair') return atItem();
+    if (taskEnv().RS_HEROES_STOP === 'ice-gloves' || stop === 'ice-gloves') return atItem();
+    if (taskEnv().RS_HEROES_STOP === 'entrana' || stop === 'entrana') return atItem();
+    if (taskEnv().RS_HEROES_STOP === 'fire-feather' || stop === 'fire-feather') return atItem();
+    if (taskEnv().RS_HEROES_STOP === 'sarim-return' || stop === 'sarim-return') return atItem();
+    if (taskEnv().RS_HEROES_STOP === 'eel-kit' || stop === 'eel-kit') return atItem();
+    if (taskEnv().RS_HEROES_STOP === 'eel-oil' || stop === 'eel-oil') return atItem();
+    if (taskEnv().RS_HEROES_STOP === 'eel-rod' || stop === 'eel-rod') return atItem();
+    if (taskEnv().RS_HEROES_STOP === 'eel-entry' || stop === 'eel-entry') return atItem();
+    if (taskEnv().RS_HEROES_STOP === 'eel-jail' || stop === 'eel-jail') return atItem();
+    if (taskEnv().RS_HEROES_STOP === 'eel-key' || stop === 'eel-key') return atItem();
+    if (taskEnv().RS_HEROES_STOP === 'eel-gate' || stop === 'eel-gate') return atItem();
+    if (taskEnv().RS_HEROES_STOP === 'eel-fish' || stop === 'eel-fish') return atItem();
+    if (taskEnv().RS_HEROES_STOP === 'eel-cook' || stop === 'eel-cook') return atItem();
     if (item) {
         if (stop && !['phoenix', 'black-arm', 'gang'].includes(item.next)) return item;
         if (!['phoenix', 'black-arm', 'gang'].includes(item.next))
@@ -343,9 +343,9 @@ export async function completeHeroesObjectives(ctx: QuestContext, page: string, 
 
 // Protect an exposed returning player before opening the quest journal.
 async function protectBeforeJournal(ctx: QuestContext, lifeId: number) {
-    if (process.env.RS_HEROES_STOP === 'accept') return;
-    if (process.env.RS_HEROES_STOP === 'ice-kit') return;
-    if (process.env.RS_HEROES_STOP === 'rockslide') return;
+    if (taskEnv().RS_HEROES_STOP === 'accept') return;
+    if (taskEnv().RS_HEROES_STOP === 'ice-kit') return;
+    if (taskEnv().RS_HEROES_STOP === 'rockslide') return;
     const state = ctx.sdk.getState();
     if (visibleHeroesPlayer(state) && state.player.combat.inCombat &&
         state.equipment.some(item => item.slot === 5 && item.id === 1540)) {
@@ -361,7 +361,7 @@ async function runHeroes(ctx: QuestContext) {
     for (;;) {
         const result = await checkHeroesEntry(ctx);
         if (result.step === 'blocked') throw new Error('Heroes’ Quest requires ' + result.need);
-        if (process.env.RS_HEROES_STOP === 'preflight') return;
+        if (taskEnv().RS_HEROES_STOP === 'preflight') return;
         const current = sdk.getState();
         if (!visibleHeroesPlayer(current) || current.player.isDead || current.player.hp <= 0 || sdk.getStateAge() >= 2000) continue;
         const lifeId = current.player.lifeId;
@@ -391,7 +391,7 @@ async function runHeroes(ctx: QuestContext) {
                 if (result.step === 'resume') await protectBeforeJournal(ctx, lifeId);
                 const page = await accept(ctx);
                 throwIfExecutionAborted();
-                if (process.env.RS_HEROES_STOP === 'accept') return;
+                if (taskEnv().RS_HEROES_STOP === 'accept') return;
                 await completeHeroesObjectives(ctx, page);
                 throwIfExecutionAborted();
             });
@@ -407,10 +407,8 @@ async function runHeroes(ctx: QuestContext) {
     }
 }
 
-if (import.meta.main) {
-    const run = await runScript(runHeroes, { printState: false });
-    if (!run.success) {
-        auditEvent('failure', 'heroes-exit', { message: run.error?.message, state: run.finalState && auditState(run.finalState) });
-        process.exitCode = 1;
-    }
-}
+export const runFleetTask = defineFleetTask(runHeroes, { printState: false }, run => {
+    auditEvent('failure', 'heroes-exit', { message: run.error?.message, state: run.finalState && auditState(run.finalState) });
+});
+
+if (import.meta.main) await runFleetTask();

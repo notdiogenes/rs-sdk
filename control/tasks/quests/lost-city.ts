@@ -1,6 +1,6 @@
 import { resolveItemSupply } from '../supply-sources';
 import { auditEvent, auditOperation } from '../../../sdk/audit-trace';
-import { runScript } from '../../../sdk/runner';
+import { defineFleetTask } from '../../fleet-task';
 import { Spells } from '../../../sdk/spells';
 import { reportTaskActivity } from '../../dashboard-task-activity';
 import { createArtisanTrainer } from './artisan-training';
@@ -108,7 +108,7 @@ async function leaveShip(ctx: QuestContext, x: number, z: number, plank: number)
         }, () => ({ outcome: 'complete' }));
 }
 
-const result = await runScript(async ctx => {
+export const runFleetTask = defineFleetTask(async ctx => {
     const { sdk, bot } = ctx;
     const player = () => sdk.getState()?.player;
     const inside = () => {
@@ -291,9 +291,8 @@ const result = await runScript(async ctx => {
     }
     await waitForQuestJournal(ctx, journal, 'complete', 16000);
     questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });
-}, { printState: false, timeout: 5_400_000 });
-
-if (!result.success) {
+}, { printState: false, timeout: 5_400_000 }, result => {
     questLog('quest-failed', { quest, error: result.error?.message });
-    process.exitCode = 1;
-}
+});
+
+if (import.meta.main) await runFleetTask();

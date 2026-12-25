@@ -544,6 +544,8 @@ export function runHillGiantTraining(connection?: ScriptContext) {
     return runScript(withTaskUpdateCheckpoints(trainHillGiants), { printState: false, connection });
 }
 
+export { runHillGiantTraining as runFleetTask };
+
 if (import.meta.main) {
     const result = await runHillGiantTraining();
     if (!result.success) process.exitCode = 1;

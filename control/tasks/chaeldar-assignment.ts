@@ -27,7 +27,8 @@ export async function chaeldarAssignment(ctx: ScriptContext) {
     await walk(ctx, 3152, 9578, 2);
 }
 
-if (import.meta.main) {
-    const result = await runScript(chaeldarAssignment, { printState: false });
-    if (!result.success) process.exitCode = 1;
+export function runFleetTask(connection?: ScriptContext) {
+    return runScript(chaeldarAssignment, { connection, printState: false });
 }
+
+if (import.meta.main) await runFleetTask();

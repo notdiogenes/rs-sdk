@@ -10,7 +10,7 @@ import { crossAt, hasItem, inTenzingHut, leaveTenzingHut, openTenzingHut, positi
 import { deathPlateauProgress } from './death-plateau-progress';
 import { questSkill } from './quest-combat';
 import { changeFloor, continueDialog, openNearestQuestBank, prepareQuestStep, questPhase, talk, type QuestContext } from './shared';
-import { executeToolkitQuest, runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
+import { executeToolkitQuest, defineToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 
 const journal = 8438;
 const catherbyBank: Tile = [2809, 3441];
@@ -634,4 +634,6 @@ export function deathPlateau(ctx: QuestContext) {
     return executeToolkitQuest(ctx, 'Death Plateau', journal, stagesForQuest);
 }
 
-if (import.meta.main) await runToolkitQuest('Death Plateau', journal, stagesForQuest, null);
+export const runFleetTask = defineToolkitQuest('Death Plateau', journal, stagesForQuest, null);
+
+if (import.meta.main) await runFleetTask();

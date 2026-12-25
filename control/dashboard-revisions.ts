@@ -6,7 +6,8 @@ import { pathToFileURL } from 'node:url';
 type Loaded<T> = { revision: string | undefined; value: T };
 type TaskRelease = { revision: string | undefined; path: string; sha: string; retain?(): () => Promise<void>; release(): Promise<void> };
 type Snapshot = { directory: Promise<string>; references: number };
-type LoadOptions = {
+type LoadOptions<T> = {
+    taskScripts?(policy: T): readonly string[];
     resolveRevision?(): Promise<string | undefined>;
     lastGoodPath?: string;
 };
@@ -119,7 +120,32 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
         }
     }
 
-    function load<T>(entry: string, valid: (module: unknown) => boolean, label: string, fallback?: T, options: LoadOptions = {}) {
+    // Verify committed source without executing tasks in the controller. Once a
+    // release is active, a later release only has to scan changed script blobs.
+    let verifiedTasks = new Map<string, string>();
+    async function verifyTaskEntries(revision: string, scripts: readonly string[]) {
+        const files = new Set(scripts.map(script => {
+            if (!/^[a-z0-9-]+(?:\/[a-z0-9-]+)*\.ts$/.test(script)) throw new Error('Invalid Fleet Desk task script.');
+            return 'control/tasks/' + script;
+        }));
+        const tree = await git('ls-tree', '-r', '-z', revision, '--', ...files);
+        const verified = new Map<string, string>();
+        const scanner = new Bun.Transpiler({ loader: 'ts' });
+        for (const row of tree.split('\0')) {
+            const match = /^100(?:644|755) blob ([a-f0-9]+)\t(.+)$/.exec(row);
+            if (!match || !files.delete(match[2]!)) continue;
+            const path = match[2]!, blob = match[1]!;
+            if (verifiedTasks.get(path) !== blob &&
+                !scanner.scan(await git('cat-file', 'blob', blob)).exports.includes('runFleetTask')) {
+                throw new Error(path + ' must export runFleetTask for the shared adapter.');
+            }
+            verified.set(path, blob);
+        }
+        if (files.size) throw new Error('Missing Fleet Desk task script: ' + [...files].join(', '));
+        verifiedTasks = verified;
+    }
+
+    function load<T>(entry: string, valid: (module: unknown) => boolean, label: string, fallback?: T, options: LoadOptions<T> = {}) {
         let current: Loaded<T> | undefined;
         let failedRevision: string | undefined;
         let retryAfter = 0;
@@ -136,7 +162,9 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
                     if (!revision || !commitHash.test(revision)) throw new Error('Unknown Fleet Desk revision.');
                     if (current && revision === failedRevision && Date.now() < retryAfter) return current;
                     const bundle = await build(entry, revision, label);
-                    current = await instantiate<T>(bundle, valid, label);
+                    const candidate = await instantiate<T>(bundle, valid, label);
+                    if (options.taskScripts) await verifyTaskEntries(revision, options.taskScripts(candidate.value));
+                    current = candidate;
                     failedRevision = undefined;
                     if (options.lastGoodPath) {
                         const path = options.lastGoodPath;

@@ -52,6 +52,16 @@ other objectives through the shared resolver.
   recovery. Record missing providers and unverified handoffs in the issue.
   Apply the gameplay qualification rules below to each affected checkpoint.
 
+## Fleet Desk task entry points
+
+Every new or changed Fleet Desk activity must support the shared adapter.
+Follow the [shared task contract](control/README.md#shared-activity-tasks-and-paired-fleet-runs).
+Export `runFleetTask` from the catalog script. Only start standalone runs
+under `import.meta.main`. Reuse the supplied connection, resolve account
+settings and files through `taskEnv()` and `taskDirectory()` during execution,
+and keep mutable task state per run. Run `bun run test:progression` to
+check every catalog entry before publishing.
+
 ## Fleet Desk Goal Progression
 
 - Scripts report decisions with the action or receipt that produced them. Use actual inputs,

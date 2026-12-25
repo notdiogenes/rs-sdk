@@ -1,3 +1,4 @@
+import { taskEnv } from '../fleet-task';
 import { CombatTargetGuard } from '../../sdk/combat-target-guard';
 import { depositLoadoutSurplus } from './loadout';
 import { countItems } from '../../sdk/action-quantity';
@@ -33,12 +34,17 @@ class FreshPlayerStateError extends Error {
 const isStackableLoot = (item: GroundItem) => item.id === coin || rune.test(item.name);
 const isLoot = (item: GroundItem) => isStackableLoot(item) || item.id === vialOfWater || item.id === snapeGrass || herb.test(item.name);
 
+function configuredMeleeGoal() {
+    const goal = taskEnv().RS_ACTIVITY_MELEE_GOAL;
+    return goal ? parseMeleeGoal(JSON.parse(goal)) : undefined;
+}
+
 export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskCheckpoint,
-    goal = process.env.RS_ACTIVITY_MELEE_GOAL ? parseMeleeGoal(JSON.parse(process.env.RS_ACTIVITY_MELEE_GOAL)) : undefined) {
+    goal = configuredMeleeGoal()) {
     const { sdk, bot } = context;
     await sdk.waitForReady();
-    const preference = meleeStylePreference(process.env.RS_ACTIVITY_MELEE_STYLE);
-    const skill = meleeSkills.find(name => name === process.env.RS_ACTIVITY_SKILL);
+    const preference = meleeStylePreference(taskEnv().RS_ACTIVITY_MELEE_STYLE);
+    const skill = meleeSkills.find(name => name === taskEnv().RS_ACTIVITY_SKILL);
     const training: MeleeGoal | undefined = goal ?? (preference || skill
         ? { type: 'melee-levels', style: preference ?? 'Balanced', levels: skill ? { [skill]: 99 } : {} } : undefined);
     const equipment = meleeEquipmentUpgrades(context);
@@ -471,8 +477,9 @@ export async function killChaosDruids(context: ScriptContext, checkpoint?: TaskC
     }
 }
 
-if (import.meta.main) {
+export function runFleetTask(connection?: ScriptContext) {
     reportTaskActivity('Connecting to kill Chaos druids in Ardougne');
-    const result = await runScript(withTaskUpdateCheckpoints(killChaosDruids), { printState: false });
-    if (!result.success) process.exitCode = 1;
+    return runScript(withTaskUpdateCheckpoints(killChaosDruids), { connection, printState: false });
 }
+
+if (import.meta.main) await runFleetTask();

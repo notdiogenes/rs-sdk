@@ -4,7 +4,7 @@ import { freeRunes, RUNE } from '../../../sdk/navgrid/teleports';
 import type { GroundItem } from '../../../sdk/types';
 import { reportTaskActivity } from '../../dashboard-task-activity';
 import { buyQuestSupply, changeFloor, continueDialog, groundItem, itemNamed, prepareQuestStep, questPhase, talk, talkAt, travel, useTogether, walk, type QuestContext } from './shared';
-import { runToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
+import { defineToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 
 // Sewer and rescue route adapted from the Stun Toolkit's q-plague-city.ts.
 const journal = 7372;
@@ -598,4 +598,6 @@ async function plagueCity(ctx: QuestContext) {
     await sdk.waitForCondition(state => !state.inventory.some(item => item.id === 1505), 10_000);
 }
 
-if (import.meta.main) await runToolkitQuest('Plague City', journal, plagueCity, null);
+export const runFleetTask = defineToolkitQuest('Plague City', journal, plagueCity, null);
+
+if (import.meta.main) await runFleetTask();

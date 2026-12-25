@@ -1,5 +1,5 @@
 import { auditEvent } from '../../../sdk/audit-trace';
-import { runScript } from '../../../sdk/runner';
+import { defineFleetTask } from '../../fleet-task';
 import { reportTaskActivity } from '../../dashboard-task-activity';
 import { checkDragonMazeBasement } from './dragon-slayer';
 import { questLog, questPhase, type QuestContext } from './shared';
@@ -35,7 +35,7 @@ async function inspectDrops({ sdk, bot }: QuestContext) {
     questLog('dragon-maze-recovery-result', { recovered });
 }
 
-const result = await runScript(async ctx => {
+export const runFleetTask = defineFleetTask(async ctx => {
     const { sdk } = ctx;
     reportTaskActivity("Preparing to recover equipment from Melzar's Maze");
     await sdk.waitForReady();
@@ -45,9 +45,8 @@ const result = await runScript(async ctx => {
     });
     // The north wall blocked the direct ladder approach. Use the quest's normal room route.
     await checkDragonMazeBasement(ctx, inspectDrops);
-}, { printState: false, timeout: 900_000 });
-
-if (!result.success) {
+}, { printState: false, timeout: 900_000 }, result => {
     questLog('dragon-maze-recovery-failed', { error: result.error?.message });
-    process.exitCode = 1;
-}
+});
+
+if (import.meta.main) await runFleetTask();

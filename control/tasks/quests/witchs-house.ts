@@ -1,5 +1,5 @@
 import { auditEnabled, auditEvent, auditFrame } from '../../../sdk/audit-trace';
-import { runScript } from '../../../sdk/runner';
+import { defineFleetTask } from '../../fleet-task';
 import { reportTaskActivity } from '../../dashboard-task-activity';
 import { prepareQuestStep, buyQuestSupply, changeFloor, continueDialog, equipQuestSword, groundItem, journalText, questLog, questPhase, waitForQuestJournal, readQuest, talkAt, walk, type QuestContext } from './shared';
 
@@ -13,7 +13,7 @@ async function locById({ sdk }: QuestContext, id: number) {
     return loc;
 }
 
-const result = await runScript(async ctx => {
+export const runFleetTask = defineFleetTask(async ctx => {
     const { bot, sdk } = ctx;
     reportTaskActivity("Preparing for the Witch's House quest");
     await sdk.waitForReady();
@@ -223,9 +223,8 @@ const result = await runScript(async ctx => {
     }
     await waitForQuestJournal(ctx, journal, 'complete', 12_000);
     questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });
-}, { printState: false, timeout: 1_200_000 });
-
-if (!result.success) {
+}, { printState: false, timeout: 1_200_000 }, result => {
     questLog('quest-failed', { quest, error: result.error?.message });
-    process.exitCode = 1;
-}
+});
+
+if (import.meta.main) await runFleetTask();

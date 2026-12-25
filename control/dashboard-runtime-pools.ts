@@ -1,7 +1,7 @@
 import { sdkCounters, type SdkStages } from './runtime-profile';
 import { fleetDecoder, type FleetDelta, type FleetStateFrame } from '../sdk/fleet-telemetry';
 import { acceptsAdapterRelease, releaseIssue, type AdapterCheck, type AdapterPlacement } from './adapter-compatibility';
-import { sharedEntry, taskControlDirectory } from './shared-entry';
+import { sharedEntry, taskControlDirectory, type TaskBinding } from './shared-entry';
 import type { TaskRelease } from './dashboard-task-policy-contract';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
@@ -58,7 +58,7 @@ export type RuntimeTaskProcess = RuntimeProcess & {
 };
 
 type LiteStart = { gatewayDir?: string; bot: string; envFile: string; cacheDir: string; receive(message: unknown): void };
-type SdkStart = { pinned?: TaskRelease; adapterCheck?: AdapterCheck; browser?: boolean; bot: string; script: string; cwd: string; env: Record<string, string | undefined>; receive(message: unknown): void };
+type SdkStart = { binding?: TaskBinding; pinned?: TaskRelease; adapterCheck?: AdapterCheck; browser?: boolean; bot: string; script: string; cwd: string; env: Record<string, string | undefined>; receive(message: unknown): void };
 type PoolChild = Pick<Bun.Subprocess, 'pid' | 'exited' | 'exitCode' | 'send' | 'kill'>;
 type PoolOptions = {
     runtimeRevision?: string;
@@ -328,7 +328,10 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             if (env.RS_ACTIVITY_AUDIT !== '1') return 'Activity audit unavailable';
             if (!/^ws:\/\/127\.0\.0\.1:\d+\/gateway$/.test(env.GATEWAY_URL ?? '')) return 'External gateway';
             if (!env.RS_PATHFINDING_SOCKET || !env.RS_TOOLKIT_PLANNER_SOCKET) return 'Shared routes unavailable';
-            if (!sharedEntry(start.script, env, pinned?.revision, options.configDir)) return 'Activity not supported';
+            if (!sharedEntry(start.script, env, pinned?.revision, options.configDir, start.binding as TaskBinding | undefined)) {
+                if (start.binding) throw new Error('Fleet Desk activity does not match its assigned shared task');
+                return 'Activity not supported';
+            }
         }
         const unavailable = kind === 'sdk' ? fallback() : undefined;
         const mismatch = kind === 'sdk' && !unavailable && pinned?.revision &&
@@ -383,10 +386,10 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             ...(gatewayDir && group.backend === 'rust' && { gatewayDir }) }, receive);
     }
 
-    function startSdk(group: RuntimeGroup, { bot, script, cwd, env, receive, pinned, adapterCheck, browser }: SdkStart): RuntimeTaskProcess {
+    function startSdk(group: RuntimeGroup, { bot, script, cwd, env, receive, pinned, adapterCheck, browser, binding }: SdkStart): RuntimeTaskProcess {
         const stdout = outputStream();
         const stderr = outputStream();
-        return Object.assign(launch('sdk', group, bot, { bot, script, cwd, env }, receive, { stdout, stderr }, pinned, adapterCheck, browser),
+        return Object.assign(launch('sdk', group, bot, { bot, script, cwd, env, ...(binding && { binding }) }, receive, { stdout, stderr }, pinned, adapterCheck, browser),
             { stdout: stdout.stream, stderr: stderr.stream });
     }
 

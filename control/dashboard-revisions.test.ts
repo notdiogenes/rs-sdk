@@ -526,3 +526,28 @@ test('the shared adapter keeps one immutable snapshot until its final release', 
         repo.close();
     }
 });
+
+test('a new policy cannot replace working tasks with a missing or CLI-only entry', async () => {
+    const repo = fixture();
+    try {
+        repo.git('init', '-q');
+        repo.put('sdk/file.ts', '');
+        repo.put('server/vendor/rsmod-pathfinder/file.js', '');
+        repo.put('wiki/items/file.md', '');
+        repo.put('control/policy.ts', "export const scripts = ['quests/one.ts', 'quests/one.ts'];");
+        repo.put('control/tasks/quests/one.ts', 'export async function runFleetTask() {}');
+        const good = repo.commit('Valid catalog');
+        const load = repo.revisions.load<{ scripts: string[] }>('policy.ts', () => true, 'fixture', undefined,
+            { taskScripts: policy => policy.scripts });
+        expect((await load()).revision).toBe(good);
+        repo.put('control/tasks/quests/one.ts', 'if (import.meta.main) process.exit(0);');
+        repo.commit('Drop shared entry from the existing file');
+        expect((await load()).revision).toBe(good);
+        repo.put('control/policy.ts', "export const scripts = ['new.ts'];");
+        repo.commit('Missing file');
+        expect((await load()).revision).toBe(good);
+        repo.put('control/tasks/new.ts', 'export const runFleetTask = async () => {};');
+        const repaired = repo.commit('Working replacement');
+        expect((await load()).revision).toBe(repaired);
+    } finally { repo.close(); }
+});

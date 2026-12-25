@@ -1,3 +1,4 @@
+import { taskEnv } from '../fleet-task';
 import { auditEnabled, auditEvent, auditState } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import { runScript, type ScriptContext } from '../../sdk/runner';
@@ -217,14 +218,14 @@ async function loadBatch(ctx: ScriptContext, life: number, load: Stock) {
 
 export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: TaskCheckpoint,
     product: Product = 'steel',
-    target = process.env.RS_ACTIVITY_BANK_TARGET ? Number(process.env.RS_ACTIVITY_BANK_TARGET) : undefined) {
+    target = taskEnv().RS_ACTIVITY_BANK_TARGET ? Number(taskEnv().RS_ACTIVITY_BANK_TARGET) : undefined) {
     if (product !== 'steel' && product !== 'cannonballs') throw new Error('Choose steel or cannonballs.');
     if (target !== undefined && (!Number.isSafeInteger(target) || target < 1 || target > 100_000)) {
         throw new Error('Choose a bank target between 1 and 100,000.');
     }
     const { sdk, bot } = ctx;
     const output = productionOutput[product];
-    const stopCount = Number(process.env.RS_BENCH_STOP_COUNT ?? 1);
+    const stopCount = Number(taskEnv().RS_BENCH_STOP_COUNT ?? 1);
     if (stopCount !== 1 && stopCount !== 2) throw new Error('Expected one or two furnace steps.');
     let steelSteps = 0, castSteps = 0;
     // Without a numeric target, only output actually seen in the bank can
@@ -277,7 +278,7 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
                     delivered = true;
                     pendingDeposit = undefined;
                     handoff(ctx, life, 'deposit', confirmed);
-                    if (process.env.RS_BENCH_STOP === 'deposit') return;
+                    if (taskEnv().RS_BENCH_STOP === 'deposit') return;
                 }
                 const banked = confirmed[output] ?? 0;
                 const complete = target !== undefined && banked >= target;
@@ -290,7 +291,7 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
                 if (complete || batch.kind === 'blocked' || batch.kind === 'finish') {
                     if (complete && !creditedDeposit && !(entry.bank.isOpen && near(entry, bank, 4))) {
                         handoff(ctx, life, 'load', confirmed);
-                        if (process.env.RS_BENCH_STOP === 'load') return;
+                        if (taskEnv().RS_BENCH_STOP === 'load') return;
                     }
                     if (live(ctx, life).bank.isOpen) await requireAction(bot.closeBank());
                     live(ctx, life);
@@ -309,7 +310,7 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
                 const remaining = atBank(ctx, life).bank;
                 await requireAction(bot.closeBank());
                 handoff(ctx, life, 'load', remaining);
-                if (process.env.RS_BENCH_STOP === 'load') return;
+                if (taskEnv().RS_BENCH_STOP === 'load') return;
                 await checkpoint?.();
             } else {
                 requireSmithing(ctx, productionLevels[product]);
@@ -318,7 +319,7 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
                 for (let i = 0; i < batch.count; i++) {
                     await doFaladorFurnaceAction(ctx, 'steel', life);
                     if (++steelSteps >= stopCount) {
-                        if (process.env.RS_BENCH_STOP === 'steel') return;
+                        if (taskEnv().RS_BENCH_STOP === 'steel') return;
                     }
                 }
             }
@@ -326,7 +327,7 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
                 for (let i = 0; i < batch.count; i++) {
                     await doFaladorFurnaceAction(ctx, 'cast', life);
                     if (++castSteps >= stopCount) {
-                        if (process.env.RS_BENCH_STOP === 'cast') return;
+                        if (taskEnv().RS_BENCH_STOP === 'cast') return;
                     }
                 }
             }
@@ -353,8 +354,10 @@ export async function faladorSteelCannonballs(ctx: ScriptContext, checkpoint?: T
     }
 }
 
-if (import.meta.main) {
-    const product = process.env.RS_FALADOR_PRODUCT ?? 'steel';
+export function runFleetTask(connection?: ScriptContext) {
+    const product = taskEnv().RS_FALADOR_PRODUCT ?? 'steel';
     if (product !== 'steel' && product !== 'cannonballs') throw new Error('Choose steel or cannonballs.');
-    await runScript(withTaskUpdateCheckpoints((ctx, checkpoint) => faladorSteelCannonballs(ctx, checkpoint, product)));
+    return runScript(withTaskUpdateCheckpoints((ctx, checkpoint) => faladorSteelCannonballs(ctx, checkpoint, product)), { connection, printState: !connection });
 }
+
+if (import.meta.main) await runFleetTask();

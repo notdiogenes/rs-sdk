@@ -1,4 +1,4 @@
-import { runScript } from '../../../sdk/runner';
+import { defineFleetTask } from '../../fleet-task';
 import { ensureCoins } from '../coin-supply';
 import { buyShopSupply } from '../shop-supply';
 import { resolveItemSupply } from '../supply-sources';
@@ -14,7 +14,7 @@ const garlic = /^garlic$/i;
 const keep = new RegExp(`^(?:stake|hammer|beer|coins|garlic|.* sword|.* longsword)$|${questFood.source}`, 'i');
 const countDraynor = { name: 'Count Draynor', hitpoints: 25, incomingHit: 3, meleeLevel: 1, minimumFood: 2 };
 
-const result = await runScript(async ctx => {
+export const runFleetTask = defineFleetTask(async ctx => {
     const { sdk, bot } = ctx;
     await sdk.waitForReady();
     questPhase('quest-journal-preflight', 'Checking the quest journal');
@@ -125,9 +125,8 @@ const result = await runScript(async ctx => {
     await bot.closeInterface();
     await leaveCrypt();
     questLog('quest-complete', { quest, evidence: 'journal', questPoints: sdk.getState()?.questPoints });
-}, { printState: false, timeout: 1_200_000 });
-
-if (!result.success) {
+}, { printState: false, timeout: 1_200_000 }, result => {
     questLog('quest-failed', { quest, error: result.error?.message });
-    process.exitCode = 1;
-}
+});
+
+if (import.meta.main) await runFleetTask();

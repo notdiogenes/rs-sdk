@@ -300,6 +300,9 @@ export async function runScript(
         onDisconnect = 'error',
         reconnectTimeout = 60000
     } = options;
+    if (!connection && executionContext.getStore()?.fleet) {
+        throw new Error('A shared task must use the adapter connection.');
+    }
     // Default disconnectAfter to true for CLI (managed connections), false for external connections
     const disconnectAfter = options.disconnectAfter ?? !connection;
 
