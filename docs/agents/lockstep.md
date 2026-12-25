@@ -92,3 +92,26 @@ SCRIPT_BENCH_ENGINE="$PWD" SCRIPT_BENCH_SMOKE_OUTPUT="$out" \
 ```
 
 The [adapter](../../control/bench/script-project/doric_mining.py) starts with a rune pickaxe, 41 Mining and an empty bank. The [test](../../control/bench/script-project/test_doric_mining.py) uses seed 101 and checks clay, copper and iron against their I02 targets in one invocation. It verifies the journal, one quest point, 180 coins, Mining XP, retained pickaxe and consumed materials after logout and reattachment. This records one diagnostic case with zero qualification credit. The offline adapter tests and [shared resolver short-fill test](../../control/tasks/supply-sources.test.ts) run without a game server.
+
+## Select regression seeds
+
+Use [the Doric mining search](../../control/bench/script-project/doric_seeds.py) for a specific coverage gap. For a routine change, use the baseline above or a focused probe. The search uses the normal bench in disposable worlds. Both calibration sessions count against the live budget. Private outputs include accounts and saves. [Measured results and replay limitations](../../control/bench/script-project/reports/doric-seeds.md)
+
+```sh
+out=$(mktemp -d)
+bench=control/bench/script-project/doric_seeds.py
+python3 "$bench" "$out/search" --engine . --screen 32768 --budget 14
+python3 "$bench" "$out/replay" --engine . --replay "$out/search/seed-coverage.json"
+```
+
+The [shared selector](../../control/bench/script-project/seed_coverage.py) screens singleton cases using the campaign planner. Give each provider a behavior registry, calibrated ranking function and evidence checks. Explore uncovered goals within the budget, skipping duplicate world seeds. A forecast earns no coverage. Keep a separate fixture for any required behavior that remains missing.
+
+The report lists the selected cases, uncovered behaviors, failed cases and retained baseline. Selection is exact with up to 16 observed behaviors or 16 distinct coverage sets. Larger searches label the result greedy. Replay returns a nonzero status if a retained behavior disappears even when the quest passes. Preserve the original receipt and compare the recorded events. [Replay examples](../../control/bench/script-project/reports/doric-seeds.json#L598-L782)
+
+For a focused test, choose one of the following commands. Each uses campaign seed 101. These explicit fixtures run separately from the search and record their interventions. The [game](../../server/content/scripts/skill_mining/scripts/mining.rs2) handles mining, loot, XP and rock respawns. The [adapter](../../control/bench/script-project/doric_mining.py) verifies the same uncut gems before delivery and after reload.
+
+```sh
+python3 "$bench" "$out/sapphire" --engine . --probe sapphire
+python3 "$bench" "$out/retry" --engine . --probe retry
+python3 "$bench" "$out/competition" --engine . --probe competition
+```
