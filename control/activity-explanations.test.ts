@@ -42,6 +42,8 @@ test('grove choices distinguish a ranked site from a switch and never assume the
     const changed=text(explainGrove(second,ranking,{grove:first,reason:'occupied'}));
     assert.ok(changed.includes(first) && changed.includes(second));
     assert.match(changed,/Other players/);
+    const depleted=text(explainGrove(second,ranking,{grove:first, reason:'yew-respawn', estimatedWaitTicks:59, switchTicks:50}));
+    assert.match(depleted,/All yews.*estimated 59-tick wait.*50-tick travel allowance/);
     assert.doesNotMatch(changed,/ranked first|score/);
     assert.equal(explainGrove('Unrelated site',ranking),undefined);
 });

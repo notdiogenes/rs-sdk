@@ -4,7 +4,7 @@ import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import type { NearbyLoc, NearbyPlayer } from '../../sdk/types';
 import { minimumFletchingLevel } from '../fletching-selection';
-import { automaticWoodcuttingTrees, gnomeWoodcuttingBank, groveDistance, groveRadius, rankWoodcuttingGroves, woodcuttingBankItem, woodcuttingTrees, type WoodcuttingSelection,
+import { automaticWoodcuttingTrees, gnomeWoodcuttingBank, groveDistance, groveRadius, rankWoodcuttingGroves, woodcuttingBankItem, woodcuttingTrees, yewRespawnDecision, type WoodcuttingSelection,
     type WoodcuttingTree, type WoodcuttingMode } from '../woodcutting-routes';
 import { artisanBankGoal, depositArtisanSurplus, withArtisanBank } from './artisan-bank';
 import { changeFloor, openNearestQuestBank, questPhase, travel, type QuestContext } from './quests/shared';
@@ -198,6 +198,7 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
     const done = () => until() || (!unload && full());
     const shouldUnload = () => full() || readyToUnload?.() === true;
     const tickChop = tickManipulation ? woodcuttingTickChop(sdk, tickManipulation === true ? undefined : tickManipulation) : undefined;
+    const lastStanding = new Map<string, number>();
 
     function current() {
         throwIfExecutionAborted();
@@ -208,8 +209,14 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
         return { ...state, player: state.player };
     }
 
-    const stumpAt = (locs: NearbyLoc[], tree: NearbyLoc) =>
-        locs.some(loc => stumpIds.includes(loc.id) && loc.x === tree.x && loc.z === tree.z);
+    function stumpAt(locs: NearbyLoc[], target: NearbyLoc, tick?: number) {
+        for (const loc of locs) {
+            if (loc.x !== target.x || loc.z !== target.z) continue;
+            if (stumpIds.includes(loc.id)) return true;
+            if (tree === 'yew' && tick !== undefined && loc.id === target.id) lastStanding.set(locKey(target), tick);
+        }
+        return false;
+    }
 
     async function chopWithTickManipulation(tree: NearbyLoc): Promise<boolean> {
         if (!tickChop) return false;
@@ -225,7 +232,7 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
         auditEvent('decision', 'woodcutting-tick-manipulation', { tree: { x: tree.x, z: tree.z }, log: prepared.logId });
         while (!done() && !shouldUnload()) {
             const state = current();
-            if (stumpAt(state.nearbyLocs, tree)) return true;
+            if (stumpAt(state.nearbyLocs, tree, state.tick)) return true;
             if (treeDistance(tile(state.player), tree, settings.size) > 1) return false;
             const experience = xp();
             if (experience > previousXp) {
@@ -279,7 +286,7 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
             const state = current();
             if (xp() > before) break;
             const distance = treeDistance(tile(state.player), tree, settings.size);
-            if (stumpAt(state.nearbyLocs, tree)) {
+            if (stumpAt(state.nearbyLocs, tree, state.tick)) {
                 return { message: 'The tree was felled before a log was gained.', felled: true };
             }
             // A queued travel step can carry us past the tree after the first click.
@@ -314,7 +321,7 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
         auditEvent('decision', 'woodcutting-ranked-groves', {
             tree, mode, groves: sites.map(({ grove, bank, trees }) => ({ grove, bank, trees })),
         });
-        let switched: {grove:string;reason:string} | undefined;
+        let switched: { grove: string; reason: string; estimatedWaitTicks?: number; switchTicks?: number } | undefined;
         let reachable = false;
         let lastRouteError: unknown;
         for (const site of sites) {
@@ -322,7 +329,7 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
             const { grove } = site;
             const explanation = explainGrove(grove.name, {tree,mode,groves:sites}, switched);
             switched = undefined;
-            const seen = new Set<string>();
+            lastStanding.clear();
             const failures = new Map<string, number>();
             let blocked: { reason: 'occupied' | 'no-reachable-tree'; since: number } | undefined;
             let waitingForRespawn = false;
@@ -354,8 +361,8 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
                 const nearby = scanned.length ? scanned : state.nearbyLocs;
                 const standing = nearby.filter(loc => treeIds.includes(loc.id) && loc.reachable !== false &&
                     groveDistance(loc, grove) <= groveRadius);
-                for (const loc of standing) seen.add(locKey(loc));
-                const stumps = nearby.filter(loc => stumpIds.includes(loc.id) && seen.has(locKey(loc)));
+                for (const loc of standing) lastStanding.set(locKey(loc), state.tick);
+                const stumps = nearby.filter(loc => stumpIds.includes(loc.id) && lastStanding.has(locKey(loc)));
                 for (const loc of stumps) failures.delete(locKey(loc));
                 // Include other species so a player chopping a neighboring tree
                 // does not claim a tree of the selected species.
@@ -394,8 +401,22 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
                     });
                 } else if (stumps.length && !occupiedCount) {
                     blocked = undefined;
+                    // Only leave a fully observed, depleted yew grove. The fallback
+                    // grove has no untried destination, so do not bounce back.
+                    const respawn = tree === 'yew' && !standing.length && stumps.length === site.trees &&
+                        lastStanding.size === site.trees && site === sites[0] && sites.length > 1
+                        ? yewRespawnDecision(state.tick - Math.min(...lastStanding.values())) : undefined;
+                    if (respawn?.shouldSwitch) {
+                        switched = { grove: grove.name, reason: 'yew-respawn', ...respawn };
+                        auditEvent('decision', 'woodcutting-switch-grove', {
+                            ...switched, tick: state.tick, stumps: stumps.length,
+                            destination: sites[1]!.grove.name, explanation: explainSwitch(switched),
+                        });
+                        await checkpoint();
+                        break;
+                    }
                     if (!waitingForRespawn) {
-                        questPhase('woodcutting-respawn', { grove: grove.name, stumps: stumps.length,
+                        questPhase('woodcutting-respawn', { grove: grove.name, stumps: stumps.length, ...respawn,
                             explanation:{quantity:`${stumps.length} stumps at ${grove.name} · next check in ${recheckTicks} ticks`} },
                             `Wait for ${settings.label.toLowerCase()} trees to respawn at ${grove.name}`);
                     }

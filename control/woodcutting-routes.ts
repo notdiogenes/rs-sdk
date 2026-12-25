@@ -32,6 +32,19 @@ export const gnomeWoodcuttingBank = {
 
 export const groveRadius = 8;
 
+// Yews have a 200-tick base timer scaled down to 100 by world population.
+// The client only sees nearby players. Use the midpoint as an estimate.
+const estimatedYewRespawnTicks = 150;
+
+// Local lockstep took 38–49 ticks to the next roll, plus up to eight
+// extra ticks to bank at Catherby on the shorter outbound route.
+const switchTicks = 50;
+
+export function yewRespawnDecision(oldestTicks: number) {
+    const estimatedWaitTicks = Math.max(0, estimatedYewRespawnTicks - oldestTicks);
+    return { oldestTicks, estimatedWaitTicks, switchTicks, shouldSwitch: estimatedWaitTicks > switchTicks };
+}
+
 // Counts are surface tree locations within groveRadius of each map anchor.
 const groves: Record<WoodcuttingTree, readonly Grove[]> = {
     normal: [

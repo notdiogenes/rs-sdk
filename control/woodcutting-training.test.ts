@@ -3,7 +3,7 @@ import type { BotWorldState, InventoryItem, NearbyLoc } from '../sdk/types';
 import { trainWoodcuttingAtGroves, workAtWoodcuttingGroves } from './tasks/woodcutting-training';
 import { createArtisanTrainer } from './tasks/quests/artisan-training';
 import type { QuestContext } from './tasks/quests/shared';
-import { rankWoodcuttingGroves, woodcuttingTrees, type WoodcuttingMode } from './woodcutting-routes';
+import { rankWoodcuttingGroves, woodcuttingTrees, yewRespawnDecision, type WoodcuttingMode } from './woodcutting-routes';
 
 const origin = { x: 2725, z: 3493 };
 
@@ -264,6 +264,42 @@ test('Woodcutting waits at a quiet grove for a confirmed stump to respawn', asyn
     expect(run.walks).toEqual([[run.first.grove.x, run.first.grove.z, 0]]);
     expect(run.chopped).toEqual(Array(2).fill([run.first.grove.x + 1, run.first.grove.z, 1309]));
     expect(run.tick()).toBeGreaterThanOrEqual(45);
+});
+
+test('the oldest observed yew limits the wait estimate and a tie favors staying', () => {
+    expect(yewRespawnDecision(100)).toMatchObject({
+        oldestTicks: 100, estimatedWaitTicks: 50, shouldSwitch: false,
+    });
+    expect(yewRespawnDecision(91).shouldSwitch).toBe(true);
+    expect(yewRespawnDecision(160).shouldSwitch).toBe(false);
+});
+
+test.each([0, 100])('the first yew stump controls whether to move once or wait (%i ticks older)', async lead => {
+    const run = fixture('yew', 'bank', { cuts: 3 });
+    run.setBackpack([1351]);
+    const { bot, sdk } = run.ctx;
+    const travel = bot.travelTo;
+    const wait = sdk.waitForTicks;
+    bot.travelTo = async (...args) => {
+        const result = await travel(...args);
+        const first = run.standing[0]!;
+        const site = run.walks.length === 1 ? run.first : run.second;
+        for (let i = 1; i < site.trees; i++) run.standing.push({ ...first, z: first.z + i, distance: i + 1 });
+        return result;
+    };
+    sdk.waitForTicks = async ticks => {
+        const state = await wait(ticks);
+        if (lead && run.chopped.length === 1) {
+            run.standing[0]!.id = 1357;
+            return wait(lead);
+        }
+        for (const loc of run.standing) loc.id = ticks === 1 ? 1357 : 1309;
+        return state;
+    };
+    await trainWoodcuttingAtGroves(run.ctx, { tree: 'yew', mode: 'bank' }, 61, async () => {});
+    const sites = lead ? [run.first] : [run.first, run.second];
+    expect(run.walks).toEqual(sites.map(({ grove }) => [grove.x, grove.z, 0]));
+    expect(run.tick()).toBe(lead + 6);
 });
 
 test('Woodcutting retries a temporary failure on a standing tree before switching groves', async () => {

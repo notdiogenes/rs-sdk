@@ -85,6 +85,9 @@ export function explainGrove(grove:string, ranking:Data, prior?:Data) {
 
 export function explainSwitch(d:Data) {
     if (!label(d.grove)) return;
+    if (d.reason==='yew-respawn' && count(d.estimatedWaitTicks) && count(d.switchTicks)) {
+        return {decision:`All yews at ${d.grove} were down. The estimated ${fmt(d.estimatedWaitTicks)}-tick wait exceeded the ${fmt(d.switchTicks)}-tick travel allowance.`};
+    }
     if (d.reason==='occupied') return {decision:`Other players were using all the available trees at ${d.grove}.`};
     if (d.reason==='no-reachable-tree') return {decision:`There were no reachable trees at ${d.grove}.`};
     if (d.reason==='repeated-action-failures') return {decision:`Repeated attempts to chop at ${d.grove} failed.`};
