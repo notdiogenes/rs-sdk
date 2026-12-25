@@ -25,7 +25,7 @@ To isolate the interruption, I used the [local engine preload](doric-iron-loss.t
 | [Lockstep](doric-verdicts.json#L380-L426) | 281 | Stopped before retry or reload |
 | [400 ms](doric-verdicts.json#L427-L500) | 21 | Retried at tick 279, collected both iron by tick 292, delivered and reloaded |
 
-Keep the lockstep failure open. A follow-up should recheck the target and inventory after an interrupted swing and verify recovery under both clocks. This change leaves the quest and SDK unchanged. The real-time result is one local diagnostic and earns no release credit. [Recovery guidance](../../../../docs/agents/lockstep.md#read-the-result)
+This experiment left the lockstep failure open and the quest and SDK unchanged. The [follow-up SDK fix and permanent regression](doric-clock.md) verified recovery under both clocks. These local diagnostics earn no release credit. [Recovery guidance](../../../../docs/agents/lockstep.md#read-the-result)
 
 ## Reproduction and validation
 

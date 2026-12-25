@@ -63,6 +63,8 @@ python3 "$bench" run "$suite" load "$out/clean" --engine . --lockstep --case cle
 
 `--case` runs the named wired case and its generated variants. The rest of that cohort may still be under construction. Its own declared triggers, live checks, required handoffs and reload checks remain mandatory. To replay, keep the manifest, code, mode, case selection, campaign `--seed` and fault options fixed. Add `--fixture-seed` from the receipt to select one variant of **that** plan. Switching from an entire cohort to `--case` can change the generated seeds.
 
+For a targeted 400 ms comparison, keep `--case` and supply the same explicit `--seed`. Omit `--lockstep` and the simulator's chaos options. Reproduce the fault through a declared fixture on both clocks and verify that it fired.
+
 For a full, reviewed cohort omit `--case`. Use `--jobs 2` through `--jobs 4` for isolated worlds when appropriate. For qualification omit `--lockstep`, `--case`, `--chaos`, `--drop-at` and both seed flags. Pass `--qualified LEFT RIGHT` with the two current summaries for a scoped pair. Check `summary.json` for `gate: pass`, stable inputs, matching coverage and fresh credit. A recorded real-time replay has `gate: replay`. A successful lockstep run has `gate: simulation` even without a supplied seed. Both earn zero fresh passes.
 
 ## Choose a disturbance
@@ -93,7 +95,11 @@ python3 control/bench/script-project/doric.py "$out/bank" --seeds 100 --bank-iro
 
 [The comparison](../../control/bench/script-project/doric.py) alternates the first clock, uses fresh disposable accounts and verifies the reward and reload. Each output has a `comparison.json` with the input hashes, trial measurements and median ratios. `scriptMs` comes from the controller audit, `exerciseMs` includes the adapter's live observation, and `fixtureMs` includes setup, logout, reload and teardown. Exclude failed or interrupted comparisons from speed claims and preserve the failures. Keep credentials, saves and raw logs private.
 
-The [engine clock](../../server/engine/tools/lockstep/engine.ts) waits for fresh input from connected clients. [Bun Lite](../../control/bench/script-project/lockstep/lite.mjs) drains a tick and sends a reply after [controller processing](../../control/bench/script-project/lockstep/controller.mjs). A pending action may need a later game tick to settle. Inspect `lateTicks` for dispatch releases. Simulation seeds the world cycle and disturbances. Network scheduling, workers, controller timers and the 20 ms Lite action loop still use wall time. Treat a seed as a way to reproduce conditions. Check actual event traces and verify timing-sensitive findings at 400 ms. Use real time for native Lite parity, multi-client coordination and release decisions.
+The [engine clock](../../server/engine/tools/lockstep/engine.ts) waits for fresh input from connected clients. [Bun Lite](../../control/bench/script-project/lockstep/lite.mjs) drains a tick and sends a reply after [controller processing](../../control/bench/script-project/lockstep/controller.mjs). A pending action may need a later game tick to settle. Inspect `lateTicks` for dispatch releases.
+
+Use the [SDK gameplay clock](../../sdk/execution-context.ts) for action budgets and remaining time inside their loops. In lockstep an 8,500 ms deadline allows 22 observed client ticks at 400 ms per tick, rounded up. Check `timeoutTicks` and the before/after ticks in the observation audit. A 15-second wall-clock guard handles stalled ticks. Live SDK clients keep their wall-clock deadlines.
+
+Simulation seeds the world cycle and disturbances. Network scheduling, workers, independent controller timers and the 20 ms Lite action loop still use wall time. Check actual event traces and verify timing-sensitive findings at 400 ms. Use real time for native Lite parity, multi-client coordination and release decisions.
 
 ## Doric mining regression
 
@@ -106,6 +112,16 @@ SCRIPT_BENCH_ENGINE="$PWD" SCRIPT_BENCH_SMOKE_OUTPUT="$out" \
 ```
 
 The [adapter](../../control/bench/script-project/doric_mining.py) starts with a rune pickaxe, 41 Mining and an empty bank. The [test](../../control/bench/script-project/test_doric_mining.py) uses seed 101 and checks clay, copper and iron against their I02 targets in one invocation. It verifies the journal, one quest point, 180 coins, Mining XP, retained pickaxe and consumed materials after logout and reattachment. This records one diagnostic case with zero qualification credit. The offline adapter tests and [shared resolver short-fill test](../../control/tasks/supply-sources.test.ts) run without a game server.
+
+For changes to SDK deadlines or interrupted mining, run the [iron depletion regression](../../control/bench/script-project/reports/doric-clock.md) on both clocks. This uses seed 102 and forces the first targeted iron rock to deplete once. Require a matching rock and tile, a retry within the quest's existing limit before the first ore, the full delivery and a verified reload. Compare tick budgets and outcomes. Identical event traces are unnecessary.
+
+```sh
+out=$(mktemp -d)
+SCRIPT_BENCH_ENGINE="$PWD" SCRIPT_BENCH_SMOKE_OUTPUT="$out" \
+  PYTHONPATH=control/bench/script-project python3 -m unittest -v \
+  test_doric_mining.DoricMiningTest.test_iron_loss_lockstep \
+  test_doric_mining.DoricMiningTest.test_iron_loss_realtime
+```
 
 ## Select regression seeds
 
