@@ -520,7 +520,7 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <summary id="monitor-streams">Worker details</summary>
     <p>JavaScript heap is included in process memory. A dash means no reading is available.</p>
     <div class="monitor-table"><table aria-label="Worker state delivery and memory">
-      <thead><tr><th scope="col">Bot</th><th scope="col">Lite → Gateway</th><th scope="col">Gateway → SDK</th><th scope="col">SDK heap</th></tr></thead>
+      <thead><tr><th scope="col">Bot</th><th scope="col">Task host</th><th scope="col">Lite → Gateway</th><th scope="col">Gateway → SDK</th><th scope="col">SDK heap</th></tr></thead>
       <tbody id="monitor-worker-rows"></tbody>
     </table></div>
   </details>

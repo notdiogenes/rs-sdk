@@ -1,3 +1,4 @@
+import { adapterUpdateBlock } from './adapter-compatibility';
 import { activityAffected } from './dashboard-activity-compatibility';
 import type { Step } from './dashboard-plan';
 import type { createPlanManager } from './dashboard-plan-runner';
@@ -20,7 +21,8 @@ type Row = {
     label: string;
     index: number;
     state: 'running' | 'queued';
-    status: 'current' | 'available' | 'review';
+    status: 'current' | 'available' | 'review' | 'runtime';
+    placement?: ActiveTaskUpdate['placement'];
     reason?: string;
     fromRevision?: string;
     planRevision: string;
@@ -35,6 +37,7 @@ async function describeRow(row: Row, step: Step, running: ActiveTaskUpdate | und
     const policy = release.value;
     if (running) {
         row.runId = running.runId;
+        row.placement = running.placement;
         row.fromRevision = running.revision;
         row.checkpoint = waiting ? 'waiting' : running.supported ? 'supported' : 'unsupported';
     }
@@ -60,6 +63,13 @@ async function describeRow(row: Row, step: Step, running: ActiveTaskUpdate | und
     } else if (!running && compatibility.migrated) {
         row.status = 'available';
         row.reason = 'Saved settings will be converted when this step starts.';
+    }
+    if (running && row.status !== 'review') {
+        const reason = await adapterUpdateBlock(running, release, source);
+        if (reason) {
+            row.status = 'runtime';
+            row.reason = reason;
+        }
     }
     return row;
 }

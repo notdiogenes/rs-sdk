@@ -74,3 +74,29 @@ test('shared accounts stop, fail, restart and receive controls independently', a
         { text: 'ready', name: 'alice' }, { text: 'resumed', name: 'bob' },
     ]);
 });
+
+test('the adapter rejects stale or failed comparisons before starting the task', () => {
+    const before = process.env.RS_FLEET_RUNTIME_REVISION;
+    const runtime = 'a'.repeat(40);
+    const task = 'b'.repeat(40);
+    const replies: object[] = [];
+    const pool = createSharedTasks(message => replies.push(message), () => true, async () => {
+        throw new Error('An unverified task started');
+    });
+    try {
+        process.env.RS_FLEET_RUNTIME_REVISION = runtime;
+        for (const adapterCheck of [{ runtime: 'c'.repeat(40), task }, { runtime, task, issue: 'dependencies' },
+            { runtime, task, issue: 'unverified' }]) {
+            const sessionId = String(replies.length);
+            pool.accept({ type: 'sdk-start', bot: 'Scout', sessionId, adapterCheck,
+                script: join(import.meta.dir, 'tasks/pickpocket.ts'),
+                env: { BOT_USERNAME: 'Scout', RS_ACTIVITY_AUDIT: '1', GATEWAY_URL: 'ws://127.0.0.1:1000/gateway',
+                    RS_FLEET_RUNTIME_REVISION: adapterCheck.runtime, RS_PATHFINDING_SOCKET: 'a', RS_TOOLKIT_PLANNER_SOCKET: 'b' } });
+            expect(replies.at(-1)).toMatchObject({ type: 'sdk-ended', sessionId, exitCode: 1 });
+        }
+        expect(replies).toHaveLength(3);
+    } finally {
+        if (before === undefined) delete process.env.RS_FLEET_RUNTIME_REVISION;
+        else process.env.RS_FLEET_RUNTIME_REVISION = before;
+    }
+});

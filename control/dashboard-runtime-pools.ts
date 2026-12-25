@@ -1,6 +1,7 @@
 import { sdkCounters, type SdkStages } from './runtime-profile';
 import { fleetDecoder, type FleetDelta, type FleetStateFrame } from '../sdk/fleet-telemetry';
-import { sharedEntry } from './shared-entry';
+import { acceptsAdapterRelease, releaseIssue, type AdapterCheck, type AdapterPlacement } from './adapter-compatibility';
+import { sharedEntry, taskControlDirectory } from './shared-entry';
 import type { TaskRelease } from './dashboard-task-policy-contract';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
@@ -41,6 +42,7 @@ type ProcessSignal = 'SIGINT' | 'SIGTERM' | 'SIGKILL';
 
 export type RuntimeProcess = {
     readonly pid: number;
+    readonly placement?: AdapterPlacement;
     readonly exitCode: number | null;
     readonly exited: Promise<number>;
     readonly groupId?: string;
@@ -56,7 +58,7 @@ export type RuntimeTaskProcess = RuntimeProcess & {
 };
 
 type LiteStart = { gatewayDir?: string; bot: string; envFile: string; cacheDir: string; receive(message: unknown): void };
-type SdkStart = { pinned?: TaskRelease; bot: string; script: string; cwd: string; env: Record<string, string | undefined>; receive(message: unknown): void };
+type SdkStart = { pinned?: TaskRelease; adapterCheck?: AdapterCheck; browser?: boolean; bot: string; script: string; cwd: string; env: Record<string, string | undefined>; receive(message: unknown): void };
 type PoolChild = Pick<Bun.Subprocess, 'pid' | 'exited' | 'exitCode' | 'send' | 'kill'>;
 type PoolOptions = {
     runtimeRevision?: string;
@@ -81,7 +83,8 @@ type Session = MonitorWorker & {
 };
 
 type Host = {
-    releaseSnapshot?: () => Promise<void>;
+    snapshots?: Map<string, () => Promise<void>>;
+    newestSnapshot?: string;
     kind: RuntimeKind;
     readonly backend: LiteBackend;
     sdkHost?: MonitorProcess['sdkHost'];
@@ -151,10 +154,23 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
         });
     }
 
+    // Keep the most recent import root warm and older ones only while in use.
+    // A single adapter may host several independently pinned Git snapshots.
+    function collectSnapshots(host: Host) {
+        if (!host.snapshots) return;
+        for (const [revision, release] of host.snapshots) {
+            if (!host.retiring && (host.newestSnapshot === revision ||
+                [...host.sessions.values()].some(s => s.placement?.task === revision))) continue;
+            host.snapshots.delete(revision);
+            void release().catch(error => console.error('[fleet-runtime] Could not release the task snapshot.', error));
+        }
+    }
+
     function finish(host: Host, sessionId: string, code: number, error?: string, exitDetail?: string) {
         const session = host.sessions.get(sessionId);
         if (!session) return;
         host.sessions.delete(sessionId);
+        collectSnapshots(host);
         sessions.delete(botKey(session.runtime, session.bot));
         session.exitCode = code;
         session.exitDetail = exitDetail;
@@ -286,7 +302,7 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             clearTimeout(host.idle);
             host.retiring = true;
             if (pools.get(key) === host) pools.delete(key);
-            void host.releaseSnapshot?.().catch(error => console.error('[fleet-runtime] Could not release the task snapshot.', error));
+            collectSnapshots(host);
             for (const id of host.sessions.keys()) finish(host, id, exitCode || 1, 'The runtime group process exited.',
                 `Shared ${kind === 'lite' ? 'Lite adapter' : 'SDK host'} exited (code ${exitCode})`);
         }).catch(error => console.error('[fleet-runtime] Could not observe group process exit.', error));
@@ -294,27 +310,51 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
     }
 
     function launch(kind: RuntimeKind, group: RuntimeGroup, bot: string, start: Record<string, unknown>,
-        onMessage: (message: unknown) => void, channels?: { stdout: Session['stdout']; stderr: Session['stderr'] }, pinned?: TaskRelease) {
+        onMessage: (message: unknown) => void, channels?: { stdout: Session['stdout']; stderr: Session['stderr'] }, pinned?: TaskRelease, check?: AdapterCheck, browser?: boolean) {
         const key = botKey(kind, bot);
         if (sessions.has(key)) throw new Error(`${bot} already has an active ${kind === 'lite' ? 'Lite' : 'SDK'} runtime session.`);
-        const lite = shared && kind === 'sdk' && group.mode === 'client-and-task' && group.backend === 'rust'
-            ? pools.get(hostKey('lite', group)) : undefined;
-        const colocate = lite && !lite.retiring && lite.child.exitCode === null &&
-            (!pinned?.revision || (pinned.revision === options.runtimeRevision && pinned.path === start.script && !!pinned.retain)) &&
-            sharedEntry(start.script, start.env as SdkStart['env'], pinned?.revision, options.configDir) &&
-            [...lite.sessions.values()].some(s => s.runtime === 'lite' && s.launched && s.start.gatewayDir && s.bot === bot);
-        const host = hostFor(colocate ? 'lite' : kind, group);
-        // A cached Bun module can load further imports after a task restarts.
-        // Keep one reference per live adapter, independent of each task's lease.
-        if (colocate && pinned?.retain) host.releaseSnapshot ??= pinned.retain();
+        const lite = pools.get(hostKey('lite', group));
+        const env = start.env as SdkStart['env'];
+        function fallback() {
+            if (browser) return 'Browser session';
+            if (!shared) return 'Adapter sharing disabled';
+            if (group.mode !== 'client-and-task') return 'Client-only group';
+            if (group.backend !== 'rust') return 'Requires Rust Lite';
+            if (!lite || lite.retiring || lite.child.exitCode !== null) return 'Adapter unavailable';
+            if (![...lite.sessions.values()].some(s => s.runtime === 'lite' && s.launched && s.start.gatewayDir && s.bot === bot))
+                return 'No embedded Lite client';
+            if (typeof start.script !== 'string' || !taskControlDirectory(start.script, pinned?.revision, options.configDir) ||
+                (pinned?.revision && (pinned.path !== start.script || !pinned.retain))) return 'Unverified task snapshot';
+            if (env.RS_ACTIVITY_AUDIT !== '1') return 'Activity audit unavailable';
+            if (!/^ws:\/\/127\.0\.0\.1:\d+\/gateway$/.test(env.GATEWAY_URL ?? '')) return 'External gateway';
+            if (!env.RS_PATHFINDING_SOCKET || !env.RS_TOOLKIT_PLANNER_SOCKET) return 'Shared routes unavailable';
+            if (!sharedEntry(start.script, env, pinned?.revision, options.configDir)) return 'Activity not supported';
+        }
+        const unavailable = kind === 'sdk' ? fallback() : undefined;
+        const mismatch = kind === 'sdk' && !unavailable && pinned?.revision &&
+            !acceptsAdapterRelease(check, options.runtimeRevision, pinned.revision);
+        const reason = mismatch ? releaseIssue(check) : unavailable;
+        const placement: AdapterPlacement | undefined = kind === 'sdk' ? {
+            mode: reason ? 'sdk' : 'adapter', reason, task: pinned?.revision, runtime: options.runtimeRevision,
+            ...(mismatch && { restartRequired: true as const }),
+        } : undefined;
+        const host = hostFor(placement?.mode === 'adapter' ? 'lite' : kind, group);
+        if (placement?.mode === 'adapter' && pinned?.revision && pinned.retain) {
+            host.snapshots ??= new Map();
+            if (!host.snapshots.has(pinned.revision)) host.snapshots.set(pinned.revision, pinned.retain());
+            host.newestSnapshot = pinned.revision;
+            collectSnapshots(host);
+            if (pinned.revision !== options.runtimeRevision) start.adapterCheck = check;
+        }
         const id = randomUUID();
         const exit = Promise.withResolvers<number>();
-        const session: Session = { runtime: kind, bot, start, receive: onMessage, resolveExit: exit.resolve, launched: false, exitCode: null, ...channels };
+        const session: Session = { runtime: kind, bot, placement, start, receive: onMessage, resolveExit: exit.resolve, launched: false, exitCode: null, ...channels };
         sessions.add(key);
         host.sessions.set(id, session);
         if (host.ready) sendStart(host, id, session);
         return {
             pid: host.child.pid,
+            placement,
             groupId: group.id,
             backend: kind === 'lite' ? group.backend ?? 'bun' : undefined,
             get exitCode() { return session.exitCode; },
@@ -343,10 +383,10 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             ...(gatewayDir && group.backend === 'rust' && { gatewayDir }) }, receive);
     }
 
-    function startSdk(group: RuntimeGroup, { bot, script, cwd, env, receive, pinned }: SdkStart): RuntimeTaskProcess {
+    function startSdk(group: RuntimeGroup, { bot, script, cwd, env, receive, pinned, adapterCheck, browser }: SdkStart): RuntimeTaskProcess {
         const stdout = outputStream();
         const stderr = outputStream();
-        return Object.assign(launch('sdk', group, bot, { bot, script, cwd, env }, receive, { stdout, stderr }, pinned),
+        return Object.assign(launch('sdk', group, bot, { bot, script, cwd, env }, receive, { stdout, stderr }, pinned, adapterCheck, browser),
             { stdout: stdout.stream, stderr: stderr.stream });
     }
 
@@ -359,9 +399,9 @@ export function createDashboardRuntimePools(options: PoolOptions = {}) {
             ...(host.sdkHost && { sdkHost: host.sdkHost }),
             ...(host.adapter && { adapter: host.adapter }),
             bots: [...new Set([...host.sessions.values()].map(session => session.bot))],
-            ...([...host.sessions.values()].some(s => s.delivery || s.profile || s.heapBytes != null) && {
-                workers: [...host.sessions.values()].map(({ runtime, bot, delivery, heapBytes, patches, resyncs, localFrames, profile }) =>
-                    ({ ...(localFrames != null && { localFrames }), ...(runtime !== host.kind && { kind: 'task' as const }), bot, delivery, heapBytes, patches, resyncs, ...(profile && { profile }) })),
+            ...([...host.sessions.values()].some(s => s.delivery || s.profile || s.placement || s.heapBytes != null) && {
+                workers: [...host.sessions.values()].map(({ runtime, bot, delivery, heapBytes, patches, resyncs, localFrames, profile, placement }) =>
+                    ({ ...(placement && { placement }), ...(localFrames != null && { localFrames }), ...(runtime !== host.kind && { kind: 'task' as const }), bot, delivery, heapBytes, patches, resyncs, ...(profile && { profile }) })),
             }),
             pid: host.child.pid,
             startedAt: host.startedAt,

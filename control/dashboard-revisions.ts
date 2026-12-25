@@ -68,7 +68,7 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
         const key = `${from}:${to}`;
         let result = comparisons.get(key);
         if (!result) {
-            result = git('diff', '--name-only', '-z', from, to, '--').then(body => body.split('\0').filter(Boolean));
+            result = git('diff', '--no-renames', '--name-only', '-z', from, to, '--').then(body => body.split('\0').filter(Boolean));
             comparisons.set(key, result);
             if (comparisons.size > 32) comparisons.delete(comparisons.keys().next().value!);
         }

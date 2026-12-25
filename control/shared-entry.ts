@@ -1,6 +1,7 @@
+import { isFletchingTask } from './fletching-selection';
 import { basename, dirname, isAbsolute, join } from 'node:path';
 
-// The pool and child both check the exact checkout or the runtime's own
+// The pool and child both check the exact checkout or the selected
 // revision in Fleet Desk's private task cache. A filename alone never opts in.
 export function taskControlDirectory(script: string, revision?: string, configDir?: string) {
     const control = dirname(dirname(script));
@@ -20,6 +21,10 @@ export function sharedEntry(script: unknown, env: Record<string, string | undefi
     if (!control) return;
     if (script === join(control, 'tasks/fish-sharks.ts')) return 'fishing';
     if (script === join(control, 'tasks/train-cows.ts')) return 'cows';
+    if (script === join(control, 'tasks/train-hill-giants.ts') && env.RS_ACTIVITY === 'train-hill-giants') return 'hill-giants';
+    if (script === join(control, 'tasks/train-artisan.ts') &&
+        (env.RS_ACTIVITY === 'train-fletching' || isFletchingTask(env.RS_ACTIVITY ?? '')) &&
+        (!env.RS_ACTIVITY_SKILL || env.RS_ACTIVITY_SKILL === 'Fletching')) return 'fletching';
     if (script === join(control, 'tasks/pickpocket.ts')) return 'pickpocket';
     if (script === join(import.meta.dir, 'bench/active-fleet-worker.ts') && env.RS_BENCH_ROLE) return 'bench';
 }

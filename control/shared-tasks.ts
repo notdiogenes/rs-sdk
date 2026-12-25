@@ -1,3 +1,4 @@
+import { acceptsAdapterRelease, type AdapterCheck } from './adapter-compatibility';
 import { format } from 'node:util';
 import { abortable, executionContext, type ExecutionContext } from '../sdk/execution-context';
 import { sharedEntry, taskControlDirectory } from './shared-entry';
@@ -6,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { offerLocalFrames } from '../sdk/local-sdk-frames';
 
 type TaskEnv = Record<string, string | undefined>;
-type Start = { type: 'sdk-start'; sessionId: string; bot: string; script: string; env: TaskEnv };
+type Start = { type: 'sdk-start'; sessionId: string; bot: string; script: string; env: TaskEnv; adapterCheck?: AdapterCheck };
 type Command = Start | { type: 'sdk-stop'; sessionId: string; force?: boolean } |
     { type: 'sdk-message'; sessionId: string; message: unknown };
 type Slot = {
@@ -42,6 +43,10 @@ async function run(entry: Parameters<Run>[0], channel: Parameters<Run>[1]) {
         await requireLiveClient(sdk, env.BOT_USERNAME!, env.SERVER);
         const result = entry === 'fishing'
             ? await abortable((await import('./tasks/fish-sharks')).runFishing({ sdk, bot }))
+            : entry === 'hill-giants'
+            ? await abortable((await import('./tasks/train-hill-giants')).runHillGiantTraining({ sdk, bot }))
+            : entry === 'fletching'
+            ? await abortable((await import('./tasks/train-artisan')).runArtisanTraining(env, { sdk, bot }))
             : entry === 'cows'
             ? await abortable((await import('./tasks/train-cows')).runCowTraining({ sdk, bot }))
             : await abortable((await import('./tasks/pickpocket')).runPickpocket(env, { sdk, bot }));
@@ -68,12 +73,14 @@ export function createSharedTasks(post: (message: object) => void,
     owns: (bot: string, url?: string, key?: string) => boolean, execute: Run = run) {
     const slots = new Map<string, Slot>();
     const npcClaims = new Map<string, AbortSignal>();
-    function start({ sessionId, bot, script, env }: Start) {
+    function start({ sessionId, bot, script, env, adapterCheck }: Start) {
         if (slots.has(sessionId)) return;
-        const revision = process.env.RS_FLEET_RUNTIME_REVISION;
+        // Only the pool sends the revision pair, never the activity environment.
+        const runtime = process.env.RS_FLEET_RUNTIME_REVISION;
+        const revision = adapterCheck?.task ?? runtime;
         const configDir = process.env.RS_CONTROL_CONFIG_DIR;
         const entry = sharedEntry(script, env, revision, configDir);
-        if (!entry || !bot || env.BOT_USERNAME?.toLowerCase() !== bot.toLowerCase() ||
+        if ((adapterCheck && !acceptsAdapterRelease(adapterCheck, runtime, revision)) || !entry || !bot || env.BOT_USERNAME?.toLowerCase() !== bot.toLowerCase() ||
             !owns(bot, env.GATEWAY_URL, env.PASSWORD) ||
             [...slots.values()].some(slot => slot.bot === bot.toLowerCase())) {
             post({ type: 'sdk-ended', sessionId, exitCode: 1, error: 'Invalid shared task or inactive local gateway' });

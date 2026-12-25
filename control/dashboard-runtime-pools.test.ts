@@ -679,7 +679,7 @@ test('stream and heap telemetry are scoped to a live worker and stay out of task
     emit({ type: 'sdk-stream', mode: 'patch', patches: -1, resyncs: 'invalid' });
     emit({ type: 'worker-heap', heapBytes: 123 });
     emit({ type: 'worker-heap', heapBytes: -1 });
-    expect(pools.monitoredProcesses()[0]?.workers).toEqual([{ bot: 'Scout', delivery: 'patch', heapBytes: 123, patches: 60, resyncs: 1 }]);
+    expect(pools.monitoredProcesses()[0]?.workers).toEqual([{ bot: 'Scout', delivery: 'patch', heapBytes: 123, patches: 60, resyncs: 1, placement: { mode: 'sdk', reason: 'Adapter sharing disabled' } }]);
     const profile = { ticks: 25, intervalMs: 10000, cpuPercent: 4, cpuMsPerTick: 16, heapMode: 'small', packets: 5, skippedReads: 50, peakStateMs: 1.5 };
     emit({ type: 'worker-heap', profile: { ...profile, unwanted: 'ignore' } });
     const sampled = pools.monitoredProcesses()[0]?.workers?.[0]?.profile;
@@ -704,7 +704,7 @@ test('stream and heap telemetry are scoped to a live worker and stay out of task
     expect(pools.monitoredProcesses()[0]?.workers).toBeUndefined();
 });
 
-test('a pinned task shares only its managed Rust adapter and exact runtime release', async () => {
+test('unverified snapshots cannot opt in by using an allowed task filename', async () => {
     const previous = process.env.RS_FLEET_SHARED_TASKS;
     const revision = 'a'.repeat(40);
     const group = { ...alpha, backend: 'rust' as const };
@@ -741,5 +741,57 @@ test('a pinned task shares only its managed Rust adapter and exact runtime relea
     } finally {
         if (previous === undefined) delete process.env.RS_FLEET_SHARED_TASKS;
         else process.env.RS_FLEET_SHARED_TASKS = previous;
+    }
+});
+
+test('compatible snapshots share across releases, retain independent leases and explain every fallback', async () => {
+    const { checkAdapterRelease } = await import('./adapter-compatibility');
+    const runtime = '1'.repeat(40), next = '2'.repeat(40);
+    const group = { ...alpha, backend: 'rust' as const };
+    const { pools, hosts, traffic } = fakePools(true, { configDir: '/fleet/rs-sdk-control', runtimeRevision: runtime });
+    const counts = new Map<string, number>();
+    const compatible = await checkAdapterRelease({ changedPaths: async () => ['README.md', 'control/tasks/pickpocket.ts'] }, runtime, next);
+    const changed = await checkAdapterRelease({ changedPaths: async () => ['sdk/local-sdk-frames.ts'] }, runtime, next);
+    const unknown = await checkAdapterRelease({ changedPaths: async () => { throw new Error('Missing Git object'); } }, runtime, next);
+    async function launch(bot: string, script: string, task: string, rev = next, check = compatible, browser = false) {
+        const path = '/fleet/rs-sdk-public-status/task-snapshots/.fleet-tasks-' + rev + '-Ab12XY/control/tasks/' + script;
+        const env = { RS_ACTIVITY_AUDIT: '1', GATEWAY_URL: 'ws://127.0.0.1:3131/gateway', RS_ACTIVITY: task,
+            RS_PATHFINDING_SOCKET: '/fleet/routes', RS_TOOLKIT_PLANNER_SOCKET: '/fleet/toolkit' };
+        const client = pools.startLite(group, { bot, gatewayDir: '/fleet', envFile: 'bot.env', cacheDir: 'cache', receive() {} });
+        await Bun.sleep(0);
+        const child = pools.startSdk(group, { bot, script: path, cwd: '/fleet', env, receive() {}, browser, adapterCheck: check,
+            pinned: { revision: rev, path, sha: null, async release() {}, retain() {
+                counts.set(rev, (counts.get(rev) ?? 0) + 1);
+                return async () => { counts.set(rev, counts.get(rev)! - 1); };
+            } } });
+        const entry = pools.monitoredProcesses().find(proc => proc.pid === child.pid)?.workers?.find(row => row.bot === bot && row.placement);
+        expect(child.placement).toBeDefined();
+        expect(entry?.placement).toEqual(child.placement!);
+        expect(child.pid === client.pid).toBe(entry?.placement?.mode === 'adapter');
+        return child;
+    }
+    try {
+        const original = await launch('original', 'train-cows.ts', 'train-cows', runtime, { runtime, task: runtime });
+        const giant = await launch('giant', 'train-hill-giants.ts', 'train-hill-giants');
+        const fletcher = await launch('fletcher', 'train-artisan.ts', 'fletch-yew-strung-longbow-bank');
+        expect([original.pid, giant.pid, fletcher.pid]).toEqual([original.pid, original.pid, original.pid]);
+        expect(giant.placement).toMatchObject({ mode: 'adapter', runtime, task: next });
+        expect(traffic.find(p => p.bot === 'giant' && p.type === 'sdk-start')).toMatchObject({ adapterCheck: compatible });
+        expect(counts.get(runtime)).toBe(1);
+        expect(counts.get(next)).toBe(1);
+        expect((await launch('wood', 'train-artisan.ts', 'train-woodcutting')).placement?.reason).toBe('Activity not supported');
+        expect((await launch('foreign', 'train-hill-giants.ts', 'train-hill-giants', next, compatible, true)).placement?.reason).toBe('Browser session');
+        expect((await launch('old', 'pickpocket.ts', 'pickpocket-heroes', next, changed)).placement?.reason).toBe('Shared adapter dependencies changed');
+        expect((await launch('gitless', 'pickpocket.ts', 'pickpocket-heroes', next, unknown)).placement?.reason).toBe('Adapter compatibility unverified');
+        expect((await launch('stale', 'pickpocket.ts', 'pickpocket-heroes', '3'.repeat(40))).placement)
+            .toMatchObject({ mode: 'sdk', restartRequired: true });
+        const packet = traffic.find(p => p.bot === 'original' && p.type === 'sdk-start')!;
+        hosts.find(h => h.pid === original.pid)!.receive({ type: 'sdk-ended', sessionId: packet.sessionId, exitCode: 0 });
+        expect(counts.get(runtime)).toBe(0);
+        expect(counts.get(next)).toBe(1);
+    } finally {
+        hosts.forEach(h => h.exit(0));
+        await Bun.sleep(0);
+        expect(counts.get(next)).toBe(0);
     }
 });

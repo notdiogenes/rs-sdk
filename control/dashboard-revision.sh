@@ -52,7 +52,7 @@ case "$role" in
             "$source_dir/../server/content/pack/obj.pack"
             "$source_dir/dashboard-runtime-groups.ts" "$source_dir/dashboard-runtime-pools.ts"
             "$source_dir/runtime-task-host.ts" "$source_dir/runtime-task-worker.ts"
-            "$source_dir/shared-entry.ts" "$source_dir/shared-tasks.ts"
+            "$source_dir/shared-entry.ts" "$source_dir/shared-tasks.ts" "$source_dir/adapter-compatibility.ts" "$source_dir/fletching-selection.ts"
             "$source_dir/../sdk/execution-context.ts" "$source_dir/../sdk/local-sdk-frames.ts"
             "$source_dir/runtime-profile.ts" "$source_dir/fleet-health.ts"
             "$source_dir/../sdk/state-lookups.ts" "$source_dir/../sdk/planner-memory.ts"

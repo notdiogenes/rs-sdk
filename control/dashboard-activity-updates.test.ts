@@ -126,7 +126,8 @@ test('a compatible relaunch waits for safety and child exit, then preserves the 
     const started: Array<{ revision?: string; options?: Step['options']; elapsedMs: number }> = [];
     const sent: Array<{ type: string; id: string }> = [];
     const channel = taskUpdateChannel(command => { sent.push(command); });
-    let taskRun: Pick<ActiveTaskUpdate, 'runId' | 'revision'> | undefined;
+    let taskRun: Pick<ActiveTaskUpdate, 'runId' | 'revision' | 'placement'> | undefined;
+    let dependenciesChanged = true;
     let safe = false;
     let stops = 0;
     const backend: PlanBackend = {
@@ -150,6 +151,7 @@ test('a compatible relaunch waits for safety and child exit, then preserves the 
     const manager = createPlanManager(scratch, async () => backend, {
         async load() { return oldRelease; },
         current: () => builtInPolicy,
+        changedPaths: async () => dependenciesChanged ? ['sdk/local-sdk-frames.ts'] : ['control/tasks/pickpocket.ts'],
     });
     const steps = parseSteps([
         { task: 'pickpocket-men', finish: { type: 'minutes', minutes: 30 }, options: { banking: true } },
@@ -162,7 +164,17 @@ test('a compatible relaunch waits for safety and child exit, then preserves the 
         const client = status.client;
         const revision = manager.get(bot)!.revision;
         expect(() => manager.requestUpdate(bot, 0, revision, 'run:1', newRelease, 'now')).toThrow('outside combat');
-        manager.requestUpdate(bot, 0, revision, 'run:1', newRelease, 'safe');
+        // Direct controller calls bypass the Updates dialog and its request handler.
+        taskRun!.placement = { mode: 'adapter', runtime: oldRelease.revision, task: oldRelease.revision };
+        for (const mode of ['safe', 'now'] as const) {
+            await expect(Promise.resolve(manager.requestUpdate(bot, 0, revision, 'run:1', newRelease, mode)))
+                .rejects.toThrow('Restart the bot runtime');
+        }
+        expect(manager.activeUpdate(bot).waiting).toBe(false);
+        expect(sent).toHaveLength(0);
+        expect(stops).toBe(0);
+        dependenciesChanged = false;
+        await manager.requestUpdate(bot, 0, revision, 'run:1', newRelease, 'safe');
         await waitUntil(() => sent.length === 1);
         const id = sent[0]!.id;
         expect(sent[0]).toEqual({ type: 'fleet-update-request', id });
@@ -204,3 +216,48 @@ test('a compatible relaunch waits for safety and child exit, then preserves the 
         rmSync(scratch, { recursive: true, force: true });
     }
 }, 24_000);
+
+test('incompatible adapter updates are withheld in bulk and rejected individually without stopping the run', async () => {
+    const plan = activityPlan('Scout', 'pickpocket-heroes');
+    const placement = { mode: 'adapter' as const, runtime: 'c'.repeat(40), task: oldRelease.revision };
+    const running = { runId: 'running', revision: oldRelease.revision, supported: true, placement };
+    let scheduled = 0;
+    const plans: Parameters<typeof handleActivityUpdates>[1] = {
+        list: () => [plan], activeUpdate: () => ({ running, waiting: false, message: undefined }),
+        requestUpdate() { scheduled++; }, cancelUpdate() {},
+    };
+    const source = { load: async () => newRelease, changedPaths: async (from: string) =>
+        from === placement.runtime ? ['sdk/execution-context.ts'] : ['control/tasks/pickpocket.ts'] };
+    const request = (action?: string) => handleActivityUpdates(new Request('https://fleet.test/bots/activity?view=updates',
+        action ? { method: 'POST', body: JSON.stringify({ action, revision: newRelease.revision,
+            bot: plan.bot, index: 0, runId: running.runId, planRevision: plan.revision }) } : undefined), plans, source);
+    expect(await (await request()).json()).toMatchObject({ rows: [{ status: 'runtime', placement }] });
+    expect(await (await request('compatible')).json()).toMatchObject({ scheduled: 0 });
+    for (const action of ['request', 'now']) expect((await request(action)).status).toBe(409);
+    expect(scheduled).toBe(0);
+    source.changedPaths = async () => ['control/tasks/pickpocket.ts'];
+    expect(await (await request('compatible')).json()).toMatchObject({ scheduled: 1 });
+    expect(scheduled).toBe(1);
+});
+
+test('Updates reports dependency drift on a current task, while intentional separate workers stay current', async () => {
+    const plan = activityPlan('Scout', 'pickpocket-heroes');
+    const placement: ActiveTaskUpdate['placement'] = {
+        mode: 'sdk', runtime: oldRelease.revision, task: newRelease.revision, restartRequired: true,
+    };
+    const running: ActiveTaskUpdate = { runId: 'running', revision: newRelease.revision, supported: true, placement };
+    const plans: Parameters<typeof handleActivityUpdates>[1] = {
+        list: () => [plan], activeUpdate: () => ({ running, waiting: false, message: undefined }),
+        requestUpdate() { throw new Error('Unexpected update'); }, cancelUpdate() {},
+    };
+    const source = { load: async () => newRelease, changedPaths: async () => ['control/shared-tasks.ts'] };
+    const get = async () => (await (await handleActivityUpdates(new Request('https://test/updates'), plans, source)).json() as
+        { rows: { status: string; reason?: string }[] }).rows[0];
+    expect(await get()).toMatchObject({ status: 'runtime', reason: expect.stringContaining('Restart the bot runtime') });
+    running.placement = { ...placement, restartRequired: undefined, reason: 'Browser session' };
+    expect(await get()).toMatchObject({ status: 'current' });
+    running.placement = { mode: 'adapter', runtime: newRelease.revision, task: newRelease.revision };
+    running.activity = 'pickpocket-heroes';
+    running.script = 'old-pickpocket.ts';
+    expect(await get()).toMatchObject({ status: 'runtime', reason: expect.stringContaining('entry point changed') });
+});

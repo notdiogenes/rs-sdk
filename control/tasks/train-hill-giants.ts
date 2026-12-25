@@ -2,7 +2,7 @@ import { CombatTargetGuard } from '../../sdk/combat-target-guard';
 import { depositLoadoutSurplus } from './loadout';
 import { countItems } from '../../sdk/action-quantity';
 import { auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
-import { throwIfExecutionAborted, withExecutionDeadline } from '../../sdk/execution-context';
+import { executionContext, throwIfExecutionAborted, withExecutionDeadline } from '../../sdk/execution-context';
 import { runScript, type ScriptContext } from '../../sdk/runner';
 import type { BotWorldState, GroundItem, NearbyLoc, NearbyNpc } from '../../sdk/types';
 import { bankLocations } from '../bank-locations';
@@ -42,18 +42,26 @@ const underground = (p: Player) => p.level === 0 && p.worldX >= 3072 && p.worldX
 const inShed = (p: Player) => p.level === 0 && p.worldX >= 3115 && p.worldX <= 3117 && p.worldZ >= 3450 && p.worldZ <= 3453;
 const samePile = (a: GroundItem, b: Pick<GroundItem, 'id' | 'x' | 'z'>) => a.id === b.id && a.x === b.x && a.z === b.z;
 
+const trainingEnv = () => executionContext.getStore()?.fleet?.env ?? process.env;
+
+function configuredGoal() {
+    const value = trainingEnv().RS_ACTIVITY_MELEE_GOAL;
+    return value ? parseMeleeGoal(JSON.parse(value)) : undefined;
+}
+
 export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskCheckpoint,
-    goal = process.env.RS_ACTIVITY_MELEE_GOAL ? parseMeleeGoal(JSON.parse(process.env.RS_ACTIVITY_MELEE_GOAL)) : undefined,
-    rangedTraining = !goal && (process.env.RS_ACTIVITY_SKILL === 'Ranged' ||
-        (!process.env.RS_ACTIVITY_SKILL && process.env.RS_ACTIVITY_RANGED_TRAINING === '1')),
+    goal = configuredGoal(),
+    rangedTraining = !goal && (trainingEnv().RS_ACTIVITY_SKILL === 'Ranged' ||
+        (!trainingEnv().RS_ACTIVITY_SKILL && trainingEnv().RS_ACTIVITY_RANGED_TRAINING === '1')),
     rangedLevel?: number) {
+    const env = trainingEnv();
     const { sdk, bot } = context;
     await sdk.waitForReady();
     const equipment = meleeEquipmentUpgrades(context, rangedTraining);
-    const preference = meleeStylePreference(process.env.RS_ACTIVITY_MELEE_STYLE);
-    const ranged = rangedTraining ? rangedEquipment(context, process.env.RS_ACTIVITY_BLOCKED_RANGED_AMMO
-        ? JSON.parse(process.env.RS_ACTIVITY_BLOCKED_RANGED_AMMO) : undefined,
-        process.env.RS_ACTIVITY_ALLOWED_RANGED_AMMO ? JSON.parse(process.env.RS_ACTIVITY_ALLOWED_RANGED_AMMO) : undefined) : undefined;
+    const preference = meleeStylePreference(env.RS_ACTIVITY_MELEE_STYLE);
+    const ranged = rangedTraining ? rangedEquipment(context, env.RS_ACTIVITY_BLOCKED_RANGED_AMMO
+        ? JSON.parse(env.RS_ACTIVITY_BLOCKED_RANGED_AMMO) : undefined,
+        env.RS_ACTIVITY_ALLOWED_RANGED_AMMO ? JSON.parse(env.RS_ACTIVITY_ALLOWED_RANGED_AMMO) : undefined) : undefined;
     const food = meleeFood(context, checkpoint);
     const count = (id: number) => countItems(sdk.getInventory(), id);
     const player = () => {
@@ -374,7 +382,7 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         }
     }
 
-    const finishGoal = goal ?? (ranged || process.env.RS_PLANNED === '1' ? undefined : defaultGoal);
+    const finishGoal = goal ?? (ranged || env.RS_PLANNED === '1' ? undefined : defaultGoal);
     const metGoal = () => rangedLevel !== undefined
         ? (sdk.getSkill('Ranged')?.baseLevel ?? 0) >= rangedLevel
         : finishGoal && meleeGoalMet(finishGoal, sdk.getState()?.skills ?? []);
@@ -429,7 +437,7 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
         if (!currentPlayer().combat.inCombat) {
             await equipBest();
             const state = sdk.getState()!;
-            const focus = meleeSkills.find(skill => skill === process.env.RS_ACTIVITY_SKILL);
+            const focus = meleeSkills.find(skill => skill === env.RS_ACTIVITY_SKILL);
             const trainingGoal = goal ?? { ...defaultGoal, ...(focus && { levels: { [focus]: 99 } }), style: preference ?? defaultGoal.style };
             const style = ranged ? rangedTrainingStyle(state.combatStyle)
                 : meleeTrainingStyle(trainingGoal, state.skills, state.combatStyle);
@@ -531,8 +539,12 @@ export async function trainHillGiants(context: ScriptContext, checkpoint?: TaskC
     }
 }
 
-if (import.meta.main) {
+export function runHillGiantTraining(connection?: ScriptContext) {
     reportTaskActivity('Connecting to train on Hill Giants');
-    const result = await runScript(withTaskUpdateCheckpoints(trainHillGiants), { printState: false });
+    return runScript(withTaskUpdateCheckpoints(trainHillGiants), { printState: false, connection });
+}
+
+if (import.meta.main) {
+    const result = await runHillGiantTraining();
     if (!result.success) process.exitCode = 1;
 }

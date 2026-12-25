@@ -2,9 +2,11 @@ type Command = { type: 'fleet-update-request' | 'fleet-update-cancel' | 'fleet-u
 type Checkpoint = { id: string; phase: 'waiting' | 'ready' | 'committed' | 'accepted' };
 
 export type ActiveTaskUpdate = {
+    placement?: import('./adapter-compatibility').AdapterPlacement;
     runId: string;
     revision?: string;
     script?: string;
+    activity?: string;
     supported: boolean;
     checkpoint?: Checkpoint;
 };

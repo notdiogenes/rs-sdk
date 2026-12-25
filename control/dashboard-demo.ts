@@ -1,3 +1,4 @@
+import { adapterUpdateBlock, checkAdapterRelease } from './adapter-compatibility';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -518,6 +519,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         try {
             const scriptSha = pinned?.sha ?? (audit ? await Bun.file(script).arrayBuffer()
                 .then(bytes => createHash('sha256').update(new Uint8Array(bytes)).digest('hex')).catch(() => null) : null);
+            const adapterCheck = await checkAdapterRelease(updates, revision, launchRevision);
             const toolkitSocket = await pathfinding?.toolkit?.socketFor(launchRevision).catch(error => {
                 console.error('[fleet-toolkit-planner] Could not compare task and planner releases. Using the pinned task planner.', error);
                 return undefined;
@@ -547,7 +549,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 RS_ACTIVITY: name, RS_FLEET_LOADOUT: agentRun ? '0' : '1', RS_ACTIVITY_AUDIT: auditId ? '1' : '0', RS_PLANNED: planned ? '1' : '0',
             };
             child = group?.mode === 'client-and-task' && runtime
-                ? runtime.pools.startSdk(group, { bot, script, cwd: writableDir, env, pinned, receive: update.receive })
+                ? runtime.pools.startSdk(group, { bot, script, cwd: writableDir, env, pinned, adapterCheck, browser: placedClient.browser, receive: update.receive })
                 : Bun.spawn([process.execPath, '--no-env-file', script], {
                 cwd: writableDir,
                 stdin: 'ignore', stdout: 'pipe', stderr: 'pipe',
@@ -739,7 +741,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     }
 
     const taskUpdateInfo = (running: Task) => ({
-        runId: running.runId, revision: running.revision, script: running.script, ...running.update.state(),
+        runId: running.runId, revision: running.revision, script: running.script, activity: running.name,
+        placement: running.process.placement, ...running.update.state(),
     });
 
     function standaloneActivity() {
@@ -775,6 +778,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         if (!running?.standalone || running.runId !== runId || !activeClient || busy || commandInProgress || standaloneUpdate) {
             throw new Error('The running activity changed. Reload updates before retrying.');
         }
+        const block = await adapterUpdateBlock(taskUpdateInfo(running), release, updates);
+        if (block) throw new Error(block);
         const compatibility = release.value.checkStepCompatibility(running.standalone);
         if (compatibility.status === 'review') throw new Error(compatibility.reason);
         if (mode === 'safe' && !running.update.state().supported) throw new Error('This run does not provide safe checkpoints.');
@@ -1181,7 +1186,9 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         const handles = [['client', client], ['task', task]] as const;
         return handles.flatMap(([kind, handle]) => handle?.process?.exitCode === null
             && !handle.process.groupId
-            ? [{ kind, bot: handle.bot, pid: handle.process.pid, startedAt: handle.startedAt }]
+            ? [{ kind, bot: handle.bot, pid: handle.process.pid, startedAt: handle.startedAt,
+                ...(kind === 'task' && { workers: [{ bot: handle.bot,
+                    placement: { mode: 'dedicated' as const, reason: 'Dedicated task', runtime: revision, task: task?.revision } }] }) }]
             : []);
     }
 

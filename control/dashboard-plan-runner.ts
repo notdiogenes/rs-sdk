@@ -1,3 +1,4 @@
+import { adapterUpdateBlock } from './adapter-compatibility';
 import { explainWork, type ActivityExplanation } from './activity-explanations';
 import { historyFor, upgradeHistory, startActivity, observeMilestones, finishRequirement, closeAction, collectEvents, type StepHistory, type HistoryReader } from './dashboard-milestones';
 import { runProgress, type RunProgress } from './dashboard-run-progress';
@@ -175,7 +176,7 @@ function assignmentMatches(check: () => boolean) {
 }
 
 export function createPlanManager(directory: string, backendFor: (bot: string, signal: AbortSignal) => Promise<PlanBackend>,
-    updates?: Pick<DashboardWorkerUpdates, 'load' | 'current'>, reportFinish?: (record: PlanFinishRecord) => void, historyReader?: HistoryReader) {
+    updates?: Pick<DashboardWorkerUpdates, 'load' | 'current' | 'changedPaths'>, reportFinish?: (record: PlanFinishRecord) => void, historyReader?: HistoryReader) {
     const db = new Database(join(directory, 'activity-plans.sqlite'), { create: true });
     db.exec('CREATE TABLE IF NOT EXISTS activity_plan (bot TEXT PRIMARY KEY COLLATE NOCASE, data TEXT NOT NULL)');
     db.exec('CREATE TABLE IF NOT EXISTS activity_routine (name TEXT PRIMARY KEY COLLATE NOCASE, data TEXT NOT NULL)');
@@ -437,6 +438,19 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
     }
 
     function requestUpdate(bot: string, index: number, planRevision: string, runId: string,
+        release: WorkerRelease, mode: 'safe' | 'now', reviewed?: Step) {
+        const running = jobs.get(bot.toLowerCase())?.backend?.activeUpdate?.();
+        if (running?.runId === runId && (running.placement?.mode === 'adapter' || running.placement?.restartRequired)) {
+            // Re-read run, plan and pending state in queueUpdate after the asynchronous Git check.
+            return adapterUpdateBlock(running, release, updates).then(reason => {
+                if (reason) throw new PlanEditConflict(reason);
+                queueUpdate(bot, index, planRevision, runId, release, mode, reviewed);
+            });
+        }
+        queueUpdate(bot, index, planRevision, runId, release, mode, reviewed);
+    }
+
+    function queueUpdate(bot: string, index: number, planRevision: string, runId: string,
         release: WorkerRelease, mode: 'safe' | 'now', reviewed?: Step) {
         const job = jobs.get(bot.toLowerCase());
         const running = job?.backend?.activeUpdate?.();

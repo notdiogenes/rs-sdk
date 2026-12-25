@@ -770,18 +770,30 @@ Fleet Desk's shared toolkit planner.
 
 #### Shared activity tasks and paired fleet runs
 
-Fleet Desk shares the adapter for audited pickpocket, cow training and shark
-fishing or cooking tasks by default when the pinned task matches the running
-revision. Cow trainers in one adapter reserve live targets by server, plane
+Fleet Desk shares the adapter for audited pickpocket, cow and Hill Giant
+training, Fletching, and shark fishing or cooking tasks. Only Fletching
+uses the adapter from the artisan trainer. Cow trainers in one adapter
+reserve live targets by server, plane
 and NPC identity. They skip busy cows and defer a live target for eight ticks
 after a brief round without progress. Hill Giant, Hitpoints and Chaos Druid
 training defer a target after two consecutive brief engagements without
 progress. A fresh spawn can be attacked immediately. See the SDK's
 [opt-in target guard](../sdk/README.md#combat-target-retries).
 The group must use Rust, client-and-task mode, the embedded gateway and both
-shared routing services. Each adapter keeps its snapshot until it exits.
-Other activities, different pinned revisions and external sessions keep their
-separate workers. Set `RS_FLEET_SHARED_TASKS=0` and restart the bot runtime
+shared routing services. The controller compares the pinned task with the
+running release using Git. It can share the adapter across commits when the
+shared entry points, SDK interfaces and gateway dependencies listed in
+[adapter-compatibility.ts](adapter-compatibility.ts) are unchanged. A missing
+comparison or a changed dependency keeps the task on an SDK worker. The
+adapter retains active task snapshots and the last snapshot it loaded.
+
+Open **Monitor** and check **Task host** for the placement and reason per
+account. **Updates** shows both revisions when they differ. If the release
+check fails, **Runtime restart needed** appears and the controller blocks
+both immediate and checkpoint updates. Bulk updates skip those tasks. Use
+**Restart bot runtime** in **Updates** to load the new release together.
+Browser sessions and unsupported activities keep separate workers.
+Set `RS_FLEET_SHARED_TASKS=0` and restart the bot runtime
 to restore dedicated workers. A process exit
 affects all co-hosted tasks. Normal cancellations and task errors are scoped
 to one account. Each SDK receives its own copy of local state. The authenticated

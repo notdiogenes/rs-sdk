@@ -2803,7 +2803,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     const updatesUrl = '/bots/activity?view=updates';
     const workerRestartUrl = '/bots/activity?view=worker-restart';
-    const updateLabels = { review: 'Review required', available: 'Update available', current: 'Current' };
+    const updateLabels = { runtime: 'Runtime restart needed', review: 'Review required', available: 'Update available', current: 'Current' };
     const workerRestartLabels = { legacy: 'Fleet Desk worker', supervisor: 'Fleet Desk supervisor', runtime: 'bot runtime' };
     const workerRestartMessages = {
         idle: () => '',
@@ -2860,6 +2860,15 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
     }
 
+    function adapterLabel(placement) {
+        if (!placement) return '';
+        const mode = { adapter: 'Lite adapter', sdk: 'SDK worker', dedicated: 'Dedicated' }[placement.mode];
+        if (!mode) return '';
+        const versions = placement.runtime && placement.task && placement.runtime !== placement.task
+            ? ' · runtime ' + placement.runtime.slice(0, 8) + ' / task ' + placement.task.slice(0, 8) : '';
+        return mode + (placement.reason && placement.mode !== 'dedicated' ? ' · ' + placement.reason : '') + versions;
+    }
+
     function renderUpdates() {
         const rows = updatesData?.rows ?? [];
         const busy = updatesBusy || workerRestartPending();
@@ -2887,8 +2896,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const meta = node('p', row.standalone ? 'Running' : `${row.state === 'running' ? 'Running' : 'Queued'} · Step ${row.index + 1}`, 'update-meta');
             if (row.fromRevision) {
                 meta.append(' · ', node('code', row.fromRevision.slice(0, 8)));
-                if (row.status !== 'current') meta.append(' → ', node('code', updatesData.revision.slice(0, 8)));
+                if (row.status !== 'current' && row.fromRevision !== updatesData.revision) meta.append(' → ', node('code', updatesData.revision.slice(0, 8)));
             }
+            if (row.placement) meta.append(' · ', adapterLabel(row.placement));
             item.append(heading, meta);
             if (row.reason) item.append(node('p', row.reason, 'update-reason'));
             if (row.status === 'review') {
@@ -2938,7 +2948,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (JSON.stringify(data) !== JSON.stringify(updatesData)) updatesData = data;
         const rows = updatesData?.rows ?? [];
         const affected = rows.filter(row => row.status !== 'current').length;
-        updatesButton.dataset.updateStatus = rows.some(row => row.status === 'review') ? 'review' : affected ? 'available' : '';
+        updatesButton.dataset.updateStatus = rows.some(row => row.status === 'review' || row.status === 'runtime') ? 'review' : affected ? 'available' : '';
         updatesButton.setAttribute('aria-label', affected ? `Updates (${affected})` : 'Updates');
         setText(updatesCount, affected ? String(affected) : '');
         setHidden(updatesCount, !affected);
@@ -3342,7 +3352,10 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (!bots.size) return;
         const summary = list => ['patch', 'full', 'pending'].map(mode =>
             (list.filter(item => (item ?? 'pending') === mode).length) + ' ' + mode).join(' · ');
-        setText(monitorField('streams'), 'Lite → Gateway  ' + summary(counts.client) + '    /    Gateway → SDK  ' + summary(counts.task));
+        const placed = [...bots.values()].filter(row => row.task?.placement);
+        const sharing = placed.filter(row => row.task.placement.mode === 'adapter').length;
+        const placementSummary = placed.length ? 'Adapter ' + sharing + '/' + placed.length + '    /    ' : '';
+        setText(monitorField('streams'), placementSummary + 'Lite → Gateway  ' + summary(counts.client) + '    /    Gateway → SDK  ' + summary(counts.task));
         const mode = worker => {
             const label = ({ patch: 'Patches', full: 'Full frames', pending: 'Pending' })[worker?.delivery] ?? '—';
             const local = Number.isSafeInteger(worker?.localFrames) ? ' · ' + worker.localFrames.toLocaleString() + ' local frames' : '';
@@ -3364,7 +3377,8 @@ import { createLocationResolver } from '../sdk/location-resolver';
         };
         const rows = [...bots].sort(([a], [b]) => a.localeCompare(b)).map(([name, { client, task }]) => {
             const heap = Number.isFinite(task?.heapBytes) ? (task.heapBytes / 1048576).toFixed(1) + ' MiB' : '—';
-            return '<tr><td>' + escape(name) + '</td><td>' + mode(client) + usage(client) +
+            const placement = adapterLabel(task?.placement);
+            return '<tr><td>' + escape(name) + '</td><td>' + (placement ? escape(placement) : '—') + '</td><td>' + mode(client) + usage(client) +
                 '</td><td>' + mode(task) + usage(task) + '</td><td>' + heap +
                 (task?.profile?.heapMode ? '<br><small>' + escape(task.profile.heapMode) + '</small>' : '') + '</td></tr>';
         }).join('');

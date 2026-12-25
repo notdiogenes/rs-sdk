@@ -1,6 +1,7 @@
 import { readFile, statfs } from 'node:fs/promises';
 
 export type MonitorWorker = {
+    placement?: import('./adapter-compatibility').AdapterPlacement;
     /** Present when a task shares its client process. */
     kind?: 'task';
     localFrames?: number;

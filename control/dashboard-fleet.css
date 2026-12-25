@@ -74,7 +74,7 @@ dialog{border:1px solid var(--line);border-radius:11px;padding:0;background:var(
 .update-status{width:fit-content;padding:2px 7px;border-radius:20px;font-size:11px;font-weight:750}
 .update-status[data-update-status=current]{background:#344632;color:#c7e9b7}
 .update-status[data-update-status=available]{background:#4a371d;color:#f5d58f}
-.update-status[data-update-status=review]{background:#59312c;color:#ffbdb4}
+.update-status[data-update-status=review],.update-status[data-update-status=runtime]{background:#59312c;color:#ffbdb4}
 .update-actions{justify-content:flex-end}
 .update-actions button{font-size:13px}
 .update-settings{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px}
