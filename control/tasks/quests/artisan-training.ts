@@ -1,4 +1,4 @@
-import { resolveSkillDialogProduct } from '../../../sdk/action-quantity';
+import { resolveSkillDialogMakeX, resolveSkillDialogProduct } from '../../../sdk/action-quantity';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { fleetBanks } from '../../bank-locations';
@@ -31,6 +31,8 @@ const wool = { id: 1737, name: 'Wool' };
 const flax = { id: 1779, name: 'Flax' };
 const unstrung = { id: 68, name: 'Yew shortbow (u)' };
 const shortbow = 857;
+// OpHeldU counts against the engine's five USER_EVENT inputs per tick.
+const stringsPerTick = 5;
 
 const trees = [
     { id: 1511, name: 'Logs', level: 1, short: 5, long: 10, locs: [1276, 1277, 1278, 1279, 1280], site: [2629, 3347], bank: ardougneBank },
@@ -248,6 +250,10 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         questPhase('fletching-batch', { item, explanation: { decision } }, title);
     }
 
+    // A bounded skill goal can finish on the next operation. Keep the final level exact.
+    const bowLimit = (target: number, stock: ReturnType<typeof artisanBankGoal>) =>
+        stock?.remaining() ?? (level('Fletching') + 1 >= target ? 1 : Infinity);
+
     // A grove can keep yielding logs during combat even though the next
     // production dialog is interrupted. Never bank the load just to move it.
     async function clearFletchingCombat() {
@@ -279,7 +285,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         auditEvent('milestone', 'fletching-combat-cleared', { tick: sdk.getState()?.tick });
     }
 
-    async function fletchLog(logId: number, product: string) {
+    async function fletchLog(logId: number, product: string, batch?: { item: number; limit: number }) {
         if (inCombat()) await clearFletchingCombat();
         await bot.dismissBlockingUI();
         requireSafeFletchingAction();
@@ -293,23 +299,80 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         await sdk.waitForCondition(() => !!option(), 4_000, { expectedTimeout: true }).catch(() => null);
         const chosen = option();
         if (!chosen || inCombat()) return false;
-        await sdk.sendClickDialog(chosen.index);
+        const logs = count(logId);
+        const quantity = Math.min(logs, batch?.limit ?? 1);
+        const makeX = quantity > 1 && resolveSkillDialogMakeX(sdk.getDialog()?.options ?? [], chosen);
+        if (batch && makeX) {
+            const initial = count(batch.item);
+            if (!(await sdk.sendClickDialog(makeX.index)).success) return false;
+            await sdk.waitForTicks(1);
+            if (inCombat() || count(logId) !== logs || !find(knife.id)) return false;
+            if (!(await sdk.sendCountDialog(quantity)).success) return false;
+            return observeBowCuts(logId, logs, batch.item, initial, quantity);
+        }
+        if (!(await sdk.sendClickDialog(chosen.index)).success) return false;
         await sdk.waitForCondition(() => xp('Fletching') > before, 6_000, { expectedTimeout: true }).catch(() => null);
         return xp('Fletching') > before;
     }
 
-    async function stringBow(unstrungId: number, bowId: number) {
+    async function observeBowCuts(logId: number, logs: number, item: number, initial: number, quantity: number) {
+        let last = logs;
+        let idle = 0;
+        while (logs - count(logId) < quantity && !inCombat()) {
+            const dialog = sdk.getDialog();
+            if (dialog?.isOpen && dialog.options.length <= 1) {
+                // Level-up dialogs can cancel the queue. Give it a full cut cycle to
+                // resume before the trainer replans from the remaining ingredients.
+                await bot.dismissBlockingUI();
+                await sdk.waitForTicks(4);
+                if (count(logId) === last) break;
+            } else {
+                await sdk.waitForTicks(1);
+            }
+            const left = count(logId);
+            idle = left === last ? idle + 1 : 0;
+            last = left;
+            if (idle >= 8) break;
+        }
+        fletchingPlayer();
+        const made = count(item) - initial;
+        if (made !== logs - count(logId) || made < 0 || made > quantity)
+            throw new Error('Fletching log consumption and bow output disagree.');
+        auditEvent('check', 'fletching-cut-batch', { item, quantity, made, remaining: count(logId) });
+        return made > 0;
+    }
+
+    async function stringBow(unstrungId: number, bowId: number, limit = 1) {
         if (inCombat()) await clearFletchingCombat();
         await bot.dismissBlockingUI();
         requireSafeFletchingAction();
-        const bow = find(unstrungId);
-        const bowString = find(string.id);
-        if (!bow || !bowString) throw new Error('Bow stringing requires a matching unstrung bow and a bow string.');
+        const slots = (id: number) => sdk.getInventory().filter(item => item.id === id).map(item => item.slot);
+        const bows = slots(unstrungId);
+        const strings = slots(string.id);
+        const quantity = Math.min(bows.length, strings.length, limit);
+        if (!quantity) throw new Error('Bow stringing requires a matching unstrung bow and a bow string.');
         const before = count(bowId);
-        const action = await sdk.sendUseItemOnItem(bowString.slot, bow.slot);
-        if (!action.success) return false;
-        await sdk.waitForCondition(() => count(bowId) > before, 6_000, { expectedTimeout: true }).catch(() => null);
-        return count(bowId) > before;
+        let sent = 0;
+        while (sent < quantity) {
+            if (sent) {
+                await sdk.waitForTicks(1);
+                if (inCombat() || sdk.getDialog()?.isOpen || options.checkpoint?.isRequested?.()) break;
+            }
+            // Never select a slot twice while a previous group's inventory update is in flight.
+            const group = bows.slice(sent, Math.min(sent + stringsPerTick, quantity));
+            const inventory = new Map(sdk.getInventory().map(i => [i.slot, i.id]));
+            if (group.some((slot, i) => inventory.get(slot) !== unstrungId || inventory.get(strings[sent + i]!) !== string.id)) break;
+            const actions = await Promise.all(group.map((slot, i) => sdk.sendUseItemOnItem(strings[sent + i]!, slot)));
+            sent += group.length;
+            if (actions.some(action => !action.success)) break;
+        }
+        await sdk.waitForCondition(() => count(bowId) - before >= sent, 6_000, { expectedTimeout: true }).catch(() => null);
+        fletchingPlayer();
+        const made = count(bowId) - before;
+        if (made < 0 || made > sent || bows.length - count(unstrungId) !== made || strings.length - count(string.id) !== made)
+            throw new Error('Bow stringing inputs and finished bow output disagree.');
+        auditEvent('check', 'fletching-string-batch', { bowId, quantity, sent, made });
+        return made > 0;
     }
 
     async function pickUpKnife() {
@@ -400,7 +463,8 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
                 const knifeSlot = Number(!count(knife.id));
                 for (const { log } of choices) {
                     checkedLogIds.add(log);
-                    await withdrawArtisanStock(ctx, log, free() - knifeSlot);
+                    const needed = stock ? stock.remaining() - count(log) : Infinity;
+                    await withdrawArtisanStock(ctx, log, Math.min(free() - knifeSlot, needed));
                 }
                 bankHasLogs = sdk.getBankItems().some(item => choices.some(({ log }) => item.id === log) && item.count > 0);
                 if (!choices.some(({ log }) => count(log)) && choices.some(({ tree }) => canGather(tree)) && !hasAxe()) {
@@ -438,7 +502,8 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             if (selected) {
                 await startBowBatch(selected.item, 'Make ' + cutProductName(selected.tree, selected.product),
                     `Fletching ${level('Fletching')} · ${woodcuttingTrees[selected.tree].label} logs carried at batch start × ${count(selected.log)}`);
-                if (await fletchLog(selected.log, selected.product)) {
+                const batch = selected.product === 'arrow shaft' ? undefined : { item: selected.item, limit: bowLimit(target, stock) };
+                if (await fletchLog(selected.log, selected.product, batch)) {
                     misses = 0;
                     await checkpoint();
                 } else if (++misses >= 3) throw new Error(`Could not confirm Fletching progress for ${selected.product}.`);
@@ -534,7 +599,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
 
                 const bank = sdk.getBankItems();
                 const available = (id: number) => count(id) + (bank.find(item => item.id === id)?.count ?? 0);
-                const strings = available(string.id);
+                const strings = Math.min(available(string.id), stock?.remaining() ?? Infinity);
                 if (!strings) throw new Error(`No bow strings left in the backpack or bank for ${product}.`);
                 const bows = available(unstrung);
                 const logs = available(log);
@@ -608,11 +673,13 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
             let progressed = false;
             await startBowBatch(item, 'String ' + cutProductName(tree, cut),
                 `At batch start · ${count(string.id)} bow strings · ${count(unstrung)} unstrung bows · ${count(log)} ${tree} logs`);
-            if (readyToString()) progressed = await stringBow(unstrung, item);
-            else if (readyToCut()) {
-                progressed = await fletchLog(log, cut);
-                if (progressed && readyToString()) progressed = await stringBow(unstrung, item);
-            } else throw new Error(`Could not load matching bow materials for ${product}.`);
+            if (!readyToString() && readyToCut()) {
+                const limit = Math.min(count(string.id), bowLimit(target, stock));
+                progressed = await fletchLog(log, cut, { item: unstrung, limit });
+            }
+            if (readyToString() && level('Fletching') < target)
+                progressed = await stringBow(unstrung, item, bowLimit(target, stock));
+            else if (!progressed && !readyToCut()) throw new Error(`Could not load matching bow materials for ${product}.`);
             if (progressed) {
                 misses = 0;
                 const produced = count(item) - before;

@@ -132,7 +132,7 @@ export async function alchYewLongbows({ sdk, bot }: ScriptContext, audit: Audit 
         const before = evidence();
         audit('intent', 'alch-cast', { ...before, slot: target.slot, itemId: BOW, spell: HIGH_ALCHEMY });
         const dispatched = await sdk.sendSpellOnItem(target.slot, HIGH_ALCHEMY);
-        // Native high-alchemy script delays the player 3 ticks after applying its effect.
+        // Check the effect after four ticks. The engine accepts the next input on tick five.
         await sdk.waitForTicks(4);
         const after = evidence();
         const player = sdk.getState()?.player;
@@ -144,10 +144,8 @@ export async function alchYewLongbows({ sdk, bot }: ScriptContext, audit: Audit 
             after.coins > before.coins && (after.magicXp ?? 0) > (before.magicXp ?? 0)) {
             casts++;
             audit('milestone', 'alch-cast-confirmed', { ...after, casts });
-            // The RuneScript applies p_delay(3) after the effect. The dispatch
-            // frame is not the effect frame: wait from observation before
-            // dispatching another spell or opening the bank.
-            await sdk.waitForTicks(3);
+            // This also gates the first bank action after the last bow.
+            await sdk.waitForTicks(1);
         } else if (after.bows === before.bows && after.nature === before.nature) {
             // A dispatch acknowledgement is not proof of the game effect. Reobserve and retry.
             audit('decision', 'alch-cast-retry', { before, after, dispatch: dispatched.message });

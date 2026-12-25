@@ -592,3 +592,101 @@ test('Fletching rejects a changed life between using the knife and choosing a re
         .rejects.toThrow('fresh state');
     expect(clicks).toBe(0);
 });
+
+const yewLongbows = { tree: 'yew', product: 'longbow', mode: 'bank' } as const;
+const strungYews = { ...yewLongbows, product: 'strung-longbow' } as const;
+const yewRecipe = { label: 'Yew Long Bow', item: 66, log: 1515 };
+
+function bowBatchFixture(bank: Record<number, number>, interruptAfter = Infinity) {
+    const run = trainingFixture('Fletching', 90, interruptAfter, [], bank, yewRecipe);
+    const { sdk, bot } = run.ctx;
+    const use = sdk.sendUseItemOnItem;
+    const cut = sdk.sendClickDialog;
+    const success = { success: true, message: 'ok' };
+    const queued: number[] = [];
+    const strung: number[] = [];
+    let tick = 0, pending = 0, made = 0, interrupted = false;
+    const choices = ['Make X', 'Make 10', 'Make 5', 'Yew Short Bow', 'Make X', 'Make 10', 'Make 5', 'Yew Long Bow'];
+    sdk.getDialog = () => ({
+        isOpen: interrupted,
+        isWaiting: false,
+        options: (interrupted ? ['Click here to continue'] : choices).map((text, i) => ({ index: i + 1, text })),
+    });
+    sdk.sendClickDialog = async index => {
+        expect(index).toBe(5);
+        expect(interrupted).toBe(false);
+        return success;
+    };
+    sdk.sendCountDialog = async amount => {
+        expect(pending).toBe(0);
+        queued.push(amount);
+        pending = amount;
+        return success;
+    };
+    bot.dismissBlockingUI = async () => { interrupted = false; };
+    sdk.sendUseItemOnItem = async (source, target) => {
+        if (run.inventory.find(i => i.slot === source)?.id === 1777) strung.push(tick);
+        return use(source, target);
+    };
+    sdk.waitForTicks = async (ticks = 1) => {
+        tick += ticks;
+        if (pending) {
+            const slot = (id: number) => run.inventory.find(i => i.id === id)!.slot;
+            await use(slot(946), slot(1515));
+            await cut(8);
+            pending--;
+            if (++made === interruptAfter) {
+                interrupted = true;
+                pending = 0;
+            }
+        }
+        return sdk.getState()!;
+    };
+    return { ...run, queued, strung };
+}
+
+test('Make X restarts only the unfinished cuts after a level-up and stops at the bank deficit', async () => {
+    const bank = { 946: 1, 1515: 40, 66: 23 };
+    const run = bowBatchFixture(bank, 21);
+    await createArtisanTrainer(run.ctx).trainFletching(Infinity, yewLongbows, 50);
+    expect(run.queued).toEqual([27, 6]);
+    expect(bank[1515]).toBe(13);
+    expect(bank[66]).toBe(50);
+});
+
+test('cuts a load before stringing in groups of five and preserves excess supply', async () => {
+    const bank = { 946: 1, 1515: 40, 1777: 40, 855: 5 };
+    const run = bowBatchFixture(bank);
+    await createArtisanTrainer(run.ctx).trainFletching(Infinity, strungYews, 18);
+    expect(run.queued).toEqual([13]);
+    expect(run.strung).toEqual([...Array(5).fill(14), ...Array(5).fill(15), ...Array(3).fill(16)]);
+    expect(bank).toEqual({ 946: 0, 1515: 27, 1777: 27, 855: 18 });
+});
+
+test('stringing replans moved slots after the first five pairs', async () => {
+    const bank = { 66: 14, 1777: 14, 855: 0 };
+    const run = bowBatchFixture(bank);
+    const { sdk } = run.ctx;
+    const wait = sdk.waitForTicks;
+    sdk.waitForTicks = async ticks => {
+        if (run.strung.length === 5) {
+            const bow = run.inventory.find(i => i.id === 66)!;
+            const string = run.inventory.find(i => i.id === 1777)!;
+            [string.slot, bow.slot] = [bow.slot, string.slot];
+        }
+        return wait(ticks);
+    };
+    await createArtisanTrainer(run.ctx).trainFletching(Infinity, strungYews, 14);
+    expect(run.strung).toEqual([...Array(5).fill(0), ...Array(5).fill(1), ...Array(4).fill(2)]);
+    expect(bank[855]).toBe(14);
+});
+
+test('a new life stops the next stringing group even when inventory slots still match', async () => {
+    const run = bowBatchFixture({ 66: 14, 1777: 14 });
+    run.ctx.sdk.waitForTicks = async () => {
+        run.player.lifeId++;
+        return run.ctx.sdk.getState()!;
+    };
+    await expect(createArtisanTrainer(run.ctx).trainFletching(Infinity, strungYews, 14)).rejects.toThrow('fresh state');
+    expect(run.strung).toHaveLength(5);
+});

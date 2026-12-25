@@ -31,6 +31,7 @@ export function artisanBankGoal({ sdk }: QuestContext, item: { id: number; name:
     };
     return {
         met,
+        remaining: () => Math.max(0, target - observed - held()),
         readyToBank: (reserved = 0) => held() - reserved >= target - observed,
         async check(deposit: () => Promise<void>) {
             observed = banked(sdk.getState());

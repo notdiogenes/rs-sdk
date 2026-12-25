@@ -7,6 +7,7 @@ import {
     nextShopStep,
     playerNameForms,
     resolveInterfaceOption,
+    resolveSkillDialogMakeX,
     resolveSkillDialogProduct,
     shortestNameMatch,
     skillDialogProductLabels,
@@ -93,6 +94,15 @@ const FLETCH_OAK_LOGS: DialogOption[] = [
     { index: 7, text: 'Make 5' },
     { index: 8, text: 'Oak Long Bow' },
 ];
+
+test('Make X follows the named recipe even when there are several identical quantity labels', () => {
+    for (const [options, index] of [[FLETCH_OAK_LOGS, 5], [FLETCH_REGULAR_LOGS, 9]] as const) {
+        const bow = resolveSkillDialogProduct(options, 'longbow')!;
+        expect(resolveSkillDialogMakeX(options, bow)?.index).toBe(index);
+        expect(resolveSkillDialogMakeX(options.filter(o => o.index !== index), bow)).toBeNull();
+        expect(resolveSkillDialogMakeX(options.map(o => o.index === index + 1 ? { ...o, text: 'Make 1' } : o), bow)).toBeNull();
+    }
+});
 
 describe('resolveSkillDialogProduct', () => {
     test('picks the product button, not the option at the product\'s ordinal', () => {

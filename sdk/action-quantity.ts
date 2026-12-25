@@ -154,6 +154,16 @@ export function resolveSkillDialogProduct(
     return named.find(option => squash(option.text).includes(squash(wanted))) ?? null;
 }
 
+/** Only use the quantity button from the same four-button group as the named recipe. */
+export function resolveSkillDialogMakeX(options: readonly DialogOption[], product: DialogOption): DialogOption | null {
+    const pos = options.findIndex(button => button.index === product.index && button.text === product.text);
+    if (pos < 3 || !isProductButton(product.text)) return null;
+    const group = options.slice(pos - 3, pos);
+    const labels = ['make x', 'make 10', 'make 5'];
+    return group.every((button, i) => button.index === product.index - 3 + i &&
+        button.text.trim().toLowerCase() === labels[i]) ? group[0]! : null;
+}
+
 /** The product labels a skill dialog is offering, for error messages. */
 export function skillDialogProductLabels(options: readonly DialogOption[]): string[] {
     return options
