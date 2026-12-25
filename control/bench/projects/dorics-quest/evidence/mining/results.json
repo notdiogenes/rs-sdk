@@ -1,0 +1,124 @@
+{
+  "revision": "525b8f4d988c93e3545acd417d3041e70f97d098",
+  "groups": {
+    "accept": {
+      "verified": 4,
+      "blocks": 1,
+      "lockstepMs": 100472,
+      "realTimeMs": 352041
+    },
+    "gather": {
+      "verified": 10,
+      "blocks": 0,
+      "lockstepMs": 203686,
+      "realTimeMs": 1113802
+    },
+    "deliver": {
+      "verified": 5,
+      "blocks": 0,
+      "lockstepMs": 99703,
+      "realTimeMs": 270255
+    },
+    "accept--gather": {
+      "verified": 2,
+      "blocks": 0,
+      "lockstepMs": 37720,
+      "realTimeMs": 93742
+    },
+    "gather--deliver": {
+      "verified": 3,
+      "blocks": 0,
+      "lockstepMs": 77819,
+      "realTimeMs": 614037
+    },
+    "end-to-end": {
+      "verified": 3,
+      "blocks": 0,
+      "lockstepMs": 95973,
+      "realTimeMs": 770796
+    }
+  },
+  "earlier": {
+    "sim-accept": {
+      "gate": "simulation",
+      "candidate": "aec2b4f5ca5729e52d284dfe7fa3d4a9abffbd7a",
+      "verified": 4,
+      "expectedBlocks": 1
+    },
+    "rt-accept": {
+      "gate": "pass",
+      "candidate": "aec2b4f5ca5729e52d284dfe7fa3d4a9abffbd7a",
+      "verified": 4,
+      "expectedBlocks": 1
+    },
+    "sim-gather": {
+      "gate": "simulation",
+      "candidate": "aec2b4f5ca5729e52d284dfe7fa3d4a9abffbd7a",
+      "verified": 10,
+      "expectedBlocks": 0
+    },
+    "rt-gather": {
+      "gate": "pass",
+      "candidate": "aec2b4f5ca5729e52d284dfe7fa3d4a9abffbd7a",
+      "verified": 10,
+      "expectedBlocks": 0
+    },
+    "sim-deliver": {
+      "gate": "simulation",
+      "candidate": "aec2b4f5ca5729e52d284dfe7fa3d4a9abffbd7a",
+      "verified": 5,
+      "expectedBlocks": 0
+    },
+    "sim-accept--gather": {
+      "gate": "simulation",
+      "candidate": "aec2b4f5ca5729e52d284dfe7fa3d4a9abffbd7a",
+      "verified": 2,
+      "expectedBlocks": 0
+    },
+    "sim-gather--deliver": {
+      "gate": "simulation",
+      "candidate": "aec2b4f5ca5729e52d284dfe7fa3d4a9abffbd7a",
+      "verified": 3,
+      "expectedBlocks": 0
+    },
+    "sim-end-to-end": {
+      "gate": "simulation",
+      "candidate": "aec2b4f5ca5729e52d284dfe7fa3d4a9abffbd7a",
+      "verified": 3,
+      "expectedBlocks": 0
+    },
+    "rt-end-to-end": {
+      "gate": "pass",
+      "candidate": "aec2b4f5ca5729e52d284dfe7fa3d4a9abffbd7a",
+      "verified": 3,
+      "expectedBlocks": 0
+    }
+  },
+  "focused": 316,
+  "progression": 50,
+  "benchPassed": 74,
+  "benchSkipped": 7,
+  "typecheck": true,
+  "repositoryCheck": {
+    "command": "bun run check",
+    "status": "failed",
+    "test": {
+      "pass": 1992,
+      "skip": 1,
+      "fail": 3
+    },
+    "isolated": {
+      "unixListeners": {
+        "toolkit.sock": "EPERM",
+        "worker.sock": "EPERM"
+      },
+      "tcpListenersPassed": 2,
+      "packetErrorsDefaultOrigin": "hook timeout",
+      "packetErrorsLocalArchives": {
+        "passed": 2,
+        "assertions": 9,
+        "archives": "live-accept clean"
+      }
+    }
+  }
+}

@@ -1,5 +1,57 @@
 # Clean controls · clean
 
+## [Mining recovery](https://github.com/notdiogenes/rs-sdk/commit/525b8f4d988c93e3545acd417d3041e70f97d098)
+
+### accept · clean
+
+Start with the legal journal state and the full kit. Verify the declared handoff without intervention.
+
+Pass. Real-time reload showed in-progress, 0 quest point(s), 16,999 Mining XP and tile [2951, 3451, 0]. Counts by ID were bag `{"434": 6, "436": 4, "440": 2}`, bank `{}` and worn `{}`.
+
+[Lockstep seed 57774204038965](../evidence/mining/lock-accept.json) took 14.290 s. [Real-time seed 238122154264219](../evidence/mining/live-accept.json) took 29.480 s. [Stage report](../stage-reports/accept.md)
+
+### gather · clean
+
+Start with the legal journal state and the full kit. Verify the declared handoff without intervention.
+
+Pass. Real-time reload showed in-progress, 0 quest point(s), 16,999 Mining XP and tile [2953, 3451, 0]. Counts by ID were bag `{"434": 6, "436": 4, "440": 2}`, bank `{}` and worn `{}`.
+
+[Lockstep seed 90963081770528](../evidence/mining/lock-gather.json) took 12.067 s. [Real-time seed 215531550187044](../evidence/mining/live-gather.json) took 13.919 s. [Stage report](../stage-reports/gather.md)
+
+### deliver · clean
+
+Start with the legal journal state and the full kit. Verify the declared handoff without intervention.
+
+Pass. Real-time reload showed complete, 1 quest point(s), 49,499 Mining XP and tile [2951, 3450, 0]. Counts by ID were bag `{"995": 180}`, bank `{}` and worn `{}`.
+
+[Lockstep seed 9091808066412](../evidence/mining/lock-deliver.json) took 18.366 s. [Real-time seed 81965891420578](../evidence/mining/live-deliver.json) took 29.355 s. [Stage report](../stage-reports/deliver.md)
+
+### accept--gather · clean
+
+Start with the legal journal state and the full kit. Verify the declared handoff without intervention.
+
+Pass. Real-time reload showed in-progress, 0 quest point(s), 16,999 Mining XP and tile [2953, 3451, 0]. Counts by ID were bag `{"434": 6, "436": 4, "440": 2}`, bank `{}` and worn `{}`.
+
+[Lockstep seed 278193727337643](../evidence/mining/lock-accept--gather.json) took 17.276 s. [Real-time seed 198727358984237](../evidence/mining/live-accept--gather.json) took 32.486 s. [Stage report](../stage-reports/accept--gather.md)
+
+### gather--deliver · clean
+
+Start with the legal journal state and the full kit. Verify the declared handoff without intervention.
+
+Pass. Real-time reload showed complete, 1 quest point(s), 49,499 Mining XP and tile [2952, 3451, 0]. Counts by ID were bag `{"995": 180}`, bank `{}` and worn `{}`.
+
+[Lockstep seed 206486978422709](../evidence/mining/lock-gather--deliver.json) took 17.142 s. [Real-time seed 221527191360843](../evidence/mining/live-gather--deliver.json) took 29.118 s. [Stage report](../stage-reports/gather--deliver.md)
+
+### end-to-end · clean
+
+Start with the legal journal state and the full kit. Verify the declared handoff without intervention.
+
+Pass. Real-time reload showed complete, 1 quest point(s), 49,499 Mining XP and tile [2953, 3451, 0]. Counts by ID were bag `{"995": 180}`, bank `{}` and worn `{}`.
+
+[Lockstep seed 88715509597557](../evidence/mining/lock-end-to-end.json) took 20.267 s. [Real-time seed 133833173886586](../evidence/mining/live-end-to-end.json) took 39.718 s. [Stage report](../stage-reports/end-to-end.md)
+
+## Previous qualification
+
 Candidate [fc7443f6](https://github.com/notdiogenes/rs-sdk/commit/fc7443f654abf152605997bf855be4074141d620). [Prior investigations](../development.md) · [Contract](../suite.json)
 
 ## accept · clean

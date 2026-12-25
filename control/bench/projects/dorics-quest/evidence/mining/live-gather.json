@@ -1,0 +1,3355 @@
+{
+  "cohort": "gather",
+  "candidate": "525b8f4d988c93e3545acd417d3041e70f97d098",
+  "engine": "525b8f4d988c93e3545acd417d3041e70f97d098",
+  "campaignSeed": 149539629729102,
+  "tickMs": 400,
+  "simulationTickMs": null,
+  "mode": "realtime",
+  "jobs": 2,
+  "bun": "1.3.14",
+  "python": "3.12.16",
+  "liteBackend": "bun",
+  "scope": {
+    "version": 1,
+    "cohort": "gather",
+    "environment": {
+      "serverTree": "63f56661fc1bc3d54cc737bd2109b082cee2920c",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "17a1c85e7059488614205360ed55991b17f4fdded3768978921181b1488bfd44",
+    "parents": {}
+  },
+  "gate": "pass",
+  "freshGatePasses": 10,
+  "status": "PASS",
+  "verified": 10,
+  "expectedBlocks": 0,
+  "failures": 0,
+  "incomplete": 0,
+  "resources": {
+    "ok": 10,
+    "partial": 0,
+    "unavailable": 0,
+    "maxGapMs": 1045,
+    "peakHostBusyPct": 50.82,
+    "peakFixtureCpuPct": 325.23,
+    "peakFixtureRssBytes": 2007547904,
+    "minHostAvailableBytes": 4031287296
+  },
+  "suiteChecksums": "5ec1da7a3fbbce5f4d572eb5f8aca44b488019b1410150d9d9fd8a4b72b3df69",
+  "candidateChecksums": "956b6de693eac81ebe8e32ca00fe6760931e26ba4b877353b2e01cb148adc505",
+  "cases": {
+    "bank-copper": {
+      "case": {
+        "id": "bank-copper",
+        "scenarios": [
+          "I01",
+          "I02"
+        ],
+        "outcome": "pass",
+        "checks": [
+          "observed",
+          "required-items",
+          "source-bank"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "fixture": {
+          "load": "clutter",
+          "free": 3
+        },
+        "supplyTarget": {
+          "id": 436,
+          "count": 4,
+          "source": "bank"
+        },
+        "values": {},
+        "seed": 218579028778396,
+        "steps": [
+          "gather"
+        ]
+      },
+      "caseDigest": "0e187acb9463fff9d0954a725e6ff95f227a6b26889a1ba9a8dca0269c0adfc3",
+      "outcome": "pass",
+      "startedAt": "2026-12-25T12:09:32.342286+00:00",
+      "finishedAt": "2026-12-25T12:09:55.179764+00:00",
+      "elapsedMs": 22837,
+      "exerciseMs": 9850,
+      "saveSha256": "94c95ca50d349798aa9e4b1bbb09c14580ebfae0ac4d8499dedc65fda9366fa2",
+      "checkpointSaveSha256": "544824f749a2da54b9db18765b9fb1fea362c86a0fb555e63e694d6e9a7ee180",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "bag": {
+            "434": 6,
+            "436": 4,
+            "440": 2
+          },
+          "worn": {},
+          "bank": {
+            "1511": 16,
+            "995": 17
+          },
+          "tile": [
+            2945,
+            3368,
+            0
+          ],
+          "quest": "in-progress",
+          "points": 0,
+          "xp": 16999
+        }
+      },
+      "sdkCalls": [
+        "sdk/actions.ts#BotActions._openBankOnce",
+        "sdk/actions.ts#BotActions.closeBank",
+        "sdk/actions.ts#BotActions.depositItem",
+        "sdk/actions.ts#BotActions.dismissBlockingUI",
+        "sdk/actions.ts#BotActions.findUsableBankBooth",
+        "sdk/actions.ts#BotActions.openBank",
+        "sdk/actions.ts#BotActions.withdrawItem",
+        "sdk/index.ts#BotSDK.connect",
+        "sdk/index.ts#BotSDK.disconnect",
+        "sdk/index.ts#BotSDK.dispatchAction",
+        "sdk/index.ts#BotSDK.findNearbyNpc",
+        "sdk/index.ts#BotSDK.getBankItems",
+        "sdk/index.ts#BotSDK.getDialog",
+        "sdk/index.ts#BotSDK.getEquipment",
+        "sdk/index.ts#BotSDK.getInventory",
+        "sdk/index.ts#BotSDK.getNearbyLocs",
+        "sdk/index.ts#BotSDK.getState",
+        "sdk/index.ts#BotSDK.getStateAge",
+        "sdk/index.ts#BotSDK.handleMessage",
+        "sdk/index.ts#BotSDK.isBankOpen",
+        "sdk/index.ts#BotSDK.isConnected",
+        "sdk/index.ts#BotSDK.onConnectionStateChange",
+        "sdk/index.ts#BotSDK.onStateUpdate",
+        "sdk/index.ts#BotSDK.send",
+        "sdk/index.ts#BotSDK.sendAction",
+        "sdk/index.ts#BotSDK.sendBankDeposit",
+        "sdk/index.ts#BotSDK.sendBankWithdraw",
+        "sdk/index.ts#BotSDK.sendCloseModal",
+        "sdk/index.ts#BotSDK.sendInteractLoc",
+        "sdk/index.ts#BotSDK.sendPacket",
+        "sdk/index.ts#BotSDK.setConnectionState",
+        "sdk/index.ts#BotSDK.updateDeliveryMode",
+        "sdk/index.ts#BotSDK.waitForCondition",
+        "sdk/index.ts#BotSDK.waitForObservation",
+        "sdk/index.ts#BotSDK.waitForReady",
+        "sdk/index.ts#BotSDK.waitForTicks"
+      ],
+      "initial": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            16999
+          ]
+        },
+        "inventory": {
+          "434": 4,
+          "436": 3,
+          "440": 1,
+          "1511": 16,
+          "995": 17
+        },
+        "equipment": {}
+      },
+      "final": {
+        "tick": 28,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            16999
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "equipment": {}
+      },
+      "reloaded": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            16999
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "equipment": {}
+      },
+      "exits": [
+        {
+          "script": "dorics-quest.ts",
+          "code": 0
+        },
+        {
+          "script": "logout.ts",
+          "code": 0
+        }
+      ],
+      "resources": {
+        "status": "ok",
+        "samples": 24,
+        "maxGapMs": 1021,
+        "host": {
+          "minAvailableBytes": 4712488960,
+          "peakBusyPct": 50.66,
+          "peakStealPct": 4.87,
+          "peakIoWaitPct": 0.11
+        },
+        "workers": {
+          "peakRssBytes": 1279660032,
+          "peakCpuPct": 258.84
+        }
+      },
+      "events": [
+        {
+          "name": "doric-checkpoint",
+          "step": "resume",
+          "tick": 10,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 16999,
+            "level": 41
+          }
+        },
+        {
+          "name": "requirement-stock-check",
+          "task": "mine-iron-bank",
+          "available": 2,
+          "target": 2
+        },
+        {
+          "name": "quest-bank-loadout",
+          "supplies": [
+            {
+              "id": 434,
+              "name": "Clay",
+              "count": 6,
+              "x": 2986,
+              "z": 3240,
+              "rocks": [
+                2108,
+                2109
+              ],
+              "before": 4,
+              "carried": 6
+            },
+            {
+              "id": 436,
+              "name": "Copper ore",
+              "count": 4,
+              "x": 2978,
+              "z": 3247,
+              "rocks": [
+                2090,
+                2091
+              ],
+              "before": 3,
+              "carried": 4
+            },
+            {
+              "id": 440,
+              "name": "Iron ore",
+              "count": 2,
+              "x": 2972,
+              "z": 3239,
+              "rocks": [
+                2092,
+                2093
+              ],
+              "before": 1,
+              "carried": 2
+            }
+          ]
+        },
+        {
+          "name": "doric-checkpoint",
+          "step": "gather",
+          "tick": 28,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 16999,
+            "level": 41
+          }
+        }
+      ],
+      "triggers": []
+    },
+    "mine-iron": {
+      "case": {
+        "id": "mine-iron",
+        "scenarios": [
+          "I02",
+          "T01",
+          "A01"
+        ],
+        "outcome": "pass",
+        "checks": [
+          "observed",
+          "required-items",
+          "source-doric-mine"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "fixture": {
+          "load": "iron",
+          "fault": "iron"
+        },
+        "supplyTarget": {
+          "id": 440,
+          "count": 2,
+          "source": "doric-mine"
+        },
+        "values": {},
+        "seed": 181590976285319,
+        "steps": [
+          "gather"
+        ]
+      },
+      "caseDigest": "8770b24c62dbbdd348c9852a8ff3b11b015a48373ee00e00fff07ababf4ec13e",
+      "outcome": "pass",
+      "startedAt": "2026-12-25T12:09:32.337149+00:00",
+      "finishedAt": "2026-12-25T12:10:46.205052+00:00",
+      "elapsedMs": 73868,
+      "exerciseMs": 61368,
+      "saveSha256": "f6df3fccf0979244de8117af834b8ae36c87ca359add63194b301192f48ea7e9",
+      "checkpointSaveSha256": "a02ddd0272c303d1c7482cfe89a0dd03045564b72f8cbbc2067eeca1477078ae",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "bag": {
+            "434": 6,
+            "436": 4,
+            "440": 2,
+            "1275": 1
+          },
+          "worn": {},
+          "bank": {},
+          "tile": [
+            2969,
+            3239,
+            0
+          ],
+          "quest": "in-progress",
+          "points": 0,
+          "xp": 17874
+        }
+      },
+      "sdkCalls": [
+        "sdk/actions.ts#BotActions._mineRockOnce",
+        "sdk/actions.ts#BotActions._openBankOnce",
+        "sdk/actions.ts#BotActions._walkToRoute",
+        "sdk/actions.ts#BotActions.closeBank",
+        "sdk/actions.ts#BotActions.dismissBlockingUI",
+        "sdk/actions.ts#BotActions.findUsableBankBooth",
+        "sdk/actions.ts#BotActions.mineRock",
+        "sdk/actions.ts#BotActions.openBank",
+        "sdk/actions.ts#BotActions.runTravel",
+        "sdk/actions.ts#BotActions.travelTo",
+        "sdk/index.ts#BotSDK.connect",
+        "sdk/index.ts#BotSDK.disconnect",
+        "sdk/index.ts#BotSDK.dispatchAction",
+        "sdk/index.ts#BotSDK.findLocalPath",
+        "sdk/index.ts#BotSDK.findLocalRoute",
+        "sdk/index.ts#BotSDK.findNearbyNpc",
+        "sdk/index.ts#BotSDK.getBankItems",
+        "sdk/index.ts#BotSDK.getDialog",
+        "sdk/index.ts#BotSDK.getEquipment",
+        "sdk/index.ts#BotSDK.getInventory",
+        "sdk/index.ts#BotSDK.getNearbyLocs",
+        "sdk/index.ts#BotSDK.getSkill",
+        "sdk/index.ts#BotSDK.getSkillXp",
+        "sdk/index.ts#BotSDK.getState",
+        "sdk/index.ts#BotSDK.getStateAge",
+        "sdk/index.ts#BotSDK.handleMessage",
+        "sdk/index.ts#BotSDK.isBankOpen",
+        "sdk/index.ts#BotSDK.isConnected",
+        "sdk/index.ts#BotSDK.onConnectionStateChange",
+        "sdk/index.ts#BotSDK.onStateUpdate",
+        "sdk/index.ts#BotSDK.routeResult",
+        "sdk/index.ts#BotSDK.scanNearbyLocs",
+        "sdk/index.ts#BotSDK.send",
+        "sdk/index.ts#BotSDK.sendAction",
+        "sdk/index.ts#BotSDK.sendCloseModal",
+        "sdk/index.ts#BotSDK.sendFindPath",
+        "sdk/index.ts#BotSDK.sendInteractLoc",
+        "sdk/index.ts#BotSDK.sendPacket",
+        "sdk/index.ts#BotSDK.sendWalk",
+        "sdk/index.ts#BotSDK.setConnectionState",
+        "sdk/index.ts#BotSDK.updateDeliveryMode",
+        "sdk/index.ts#BotSDK.waitForCondition",
+        "sdk/index.ts#BotSDK.waitForObservation",
+        "sdk/index.ts#BotSDK.waitForReady",
+        "sdk/index.ts#BotSDK.waitForTicks"
+      ],
+      "initial": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            16999
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 1,
+          "1275": 1
+        },
+        "equipment": {}
+      },
+      "final": {
+        "tick": 156,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            17874
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2,
+          "1275": 1
+        },
+        "equipment": {}
+      },
+      "reloaded": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            17874
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2,
+          "1275": 1
+        },
+        "equipment": {}
+      },
+      "exits": [
+        {
+          "script": "dorics-quest.ts",
+          "code": 0
+        },
+        {
+          "script": "logout.ts",
+          "code": 0
+        }
+      ],
+      "resources": {
+        "status": "ok",
+        "samples": 75,
+        "maxGapMs": 1024,
+        "host": {
+          "minAvailableBytes": 4240904192,
+          "peakBusyPct": 50.82,
+          "peakStealPct": 5.56,
+          "peakIoWaitPct": 0.11
+        },
+        "workers": {
+          "peakRssBytes": 1308823552,
+          "peakCpuPct": 251.82
+        }
+      },
+      "events": [
+        {
+          "name": "doric-checkpoint",
+          "step": "resume",
+          "tick": 9,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 16999,
+            "level": 41
+          }
+        },
+        {
+          "name": "requirement-stock-check",
+          "task": "mine-iron-bank",
+          "available": 1,
+          "target": 2
+        },
+        {
+          "name": "quest-bank-loadout",
+          "supplies": [
+            {
+              "id": 434,
+              "name": "Clay",
+              "count": 6,
+              "x": 2986,
+              "z": 3240,
+              "rocks": [
+                2108,
+                2109
+              ],
+              "before": 6,
+              "carried": 6
+            },
+            {
+              "id": 436,
+              "name": "Copper ore",
+              "count": 4,
+              "x": 2978,
+              "z": 3247,
+              "rocks": [
+                2090,
+                2091
+              ],
+              "before": 4,
+              "carried": 4
+            },
+            {
+              "id": 440,
+              "name": "Iron ore",
+              "count": 2,
+              "x": 2972,
+              "z": 3239,
+              "rocks": [
+                2092,
+                2093
+              ],
+              "before": 1,
+              "carried": 1
+            }
+          ]
+        },
+        {
+          "name": "doric-rock-retry",
+          "reason": "Mining timed out after 8500ms",
+          "rock": "2971,3237"
+        },
+        {
+          "name": "requirement-satisfied",
+          "source": "doric-mine",
+          "target": 2,
+          "goal": "Iron ore",
+          "itemId": 440,
+          "carried": 2,
+          "remaining": 0
+        },
+        {
+          "name": "doric-checkpoint",
+          "step": "gather",
+          "tick": 156,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 17874,
+            "level": 41
+          }
+        }
+      ],
+      "triggers": [
+        {
+          "fault": "iron",
+          "tick": 132,
+          "attempt": 1,
+          "stage": 10,
+          "coins": 0,
+          "tile": [
+            2971,
+            3238,
+            0
+          ],
+          "modal": -1,
+          "rock": [
+            2093,
+            2971,
+            3237
+          ]
+        }
+      ]
+    },
+    "train-iron": {
+      "case": {
+        "id": "train-iron",
+        "scenarios": [
+          "I02"
+        ],
+        "outcome": "pass",
+        "checks": [
+          "observed",
+          "required-items",
+          "source-train-then-mine"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "fixture": {
+          "load": "partial-iron"
+        },
+        "supplyTarget": {
+          "id": 440,
+          "count": 2,
+          "source": "train-then-mine"
+        },
+        "values": {},
+        "seed": 33962501399305,
+        "steps": [
+          "gather"
+        ]
+      },
+      "caseDigest": "779b39fe1f275c5f41bcb5a8fd063d2d92a583fd7701b797e0ac82c560bffa11",
+      "outcome": "pass",
+      "startedAt": "2026-12-25T12:09:55.212740+00:00",
+      "finishedAt": "2026-12-25T12:16:53.008472+00:00",
+      "elapsedMs": 417796,
+      "exerciseMs": 405624,
+      "saveSha256": "2e5b0ac3ee5e9b1823a5a2a32601152c6c199b0903f636f2a7c3e3e1504870f4",
+      "checkpointSaveSha256": "5cec6f37dc2c8dfd5246f4edeea400f86a6dc68c4d816ebe305c27960abe7a88",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "bag": {
+            "1265": 1,
+            "434": 6,
+            "436": 4,
+            "440": 2
+          },
+          "worn": {},
+          "bank": {
+            "436": 5
+          },
+          "tile": [
+            2971,
+            3238,
+            0
+          ],
+          "quest": "in-progress",
+          "points": 0,
+          "xp": 3062
+        }
+      },
+      "sdkCalls": [
+        "sdk/actions.ts#BotActions._mineRockOnce",
+        "sdk/actions.ts#BotActions._openBankOnce",
+        "sdk/actions.ts#BotActions._pickupItemOnce",
+        "sdk/actions.ts#BotActions._walkToRoute",
+        "sdk/actions.ts#BotActions.closeBank",
+        "sdk/actions.ts#BotActions.depositItem",
+        "sdk/actions.ts#BotActions.dismissBlockingUI",
+        "sdk/actions.ts#BotActions.findUsableBankBooth",
+        "sdk/actions.ts#BotActions.mineRock",
+        "sdk/actions.ts#BotActions.openBank",
+        "sdk/actions.ts#BotActions.pickupItem",
+        "sdk/actions.ts#BotActions.runTravel",
+        "sdk/actions.ts#BotActions.travelTo",
+        "sdk/actions.ts#BotActions.walkTo",
+        "sdk/actions.ts#BotActions.withdrawItem",
+        "sdk/index.ts#BotSDK.canRouteToTile",
+        "sdk/index.ts#BotSDK.clickDialogByText",
+        "sdk/index.ts#BotSDK.connect",
+        "sdk/index.ts#BotSDK.disconnect",
+        "sdk/index.ts#BotSDK.dispatchAction",
+        "sdk/index.ts#BotSDK.findLocalPath",
+        "sdk/index.ts#BotSDK.findLocalRoute",
+        "sdk/index.ts#BotSDK.findNearbyNpc",
+        "sdk/index.ts#BotSDK.getBankItems",
+        "sdk/index.ts#BotSDK.getDialog",
+        "sdk/index.ts#BotSDK.getEquipment",
+        "sdk/index.ts#BotSDK.getInventory",
+        "sdk/index.ts#BotSDK.getNearbyLocs",
+        "sdk/index.ts#BotSDK.getSkill",
+        "sdk/index.ts#BotSDK.getSkillXp",
+        "sdk/index.ts#BotSDK.getState",
+        "sdk/index.ts#BotSDK.getStateAge",
+        "sdk/index.ts#BotSDK.handleMessage",
+        "sdk/index.ts#BotSDK.isBankOpen",
+        "sdk/index.ts#BotSDK.isConnected",
+        "sdk/index.ts#BotSDK.isDoorTemporarilyBlocked",
+        "sdk/index.ts#BotSDK.onConnectionStateChange",
+        "sdk/index.ts#BotSDK.onStateUpdate",
+        "sdk/index.ts#BotSDK.routeResult",
+        "sdk/index.ts#BotSDK.scanGroundItems",
+        "sdk/index.ts#BotSDK.scanNearbyLocs",
+        "sdk/index.ts#BotSDK.send",
+        "sdk/index.ts#BotSDK.sendAction",
+        "sdk/index.ts#BotSDK.sendBankDeposit",
+        "sdk/index.ts#BotSDK.sendBankWithdraw",
+        "sdk/index.ts#BotSDK.sendClickDialog",
+        "sdk/index.ts#BotSDK.sendCloseModal",
+        "sdk/index.ts#BotSDK.sendFindPath",
+        "sdk/index.ts#BotSDK.sendInteractLoc",
+        "sdk/index.ts#BotSDK.sendPacket",
+        "sdk/index.ts#BotSDK.sendPickup",
+        "sdk/index.ts#BotSDK.sendWalk",
+        "sdk/index.ts#BotSDK.setConnectionState",
+        "sdk/index.ts#BotSDK.updateDeliveryMode",
+        "sdk/index.ts#BotSDK.waitForCondition",
+        "sdk/index.ts#BotSDK.waitForObservation",
+        "sdk/index.ts#BotSDK.waitForReady",
+        "sdk/index.ts#BotSDK.waitForStateChange",
+        "sdk/index.ts#BotSDK.waitForTicks"
+      ],
+      "initial": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            1,
+            0
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 1
+        },
+        "equipment": {}
+      },
+      "final": {
+        "tick": 1016,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            19,
+            3062
+          ]
+        },
+        "inventory": {
+          "1265": 1,
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "equipment": {}
+      },
+      "reloaded": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            19,
+            3062
+          ]
+        },
+        "inventory": {
+          "1265": 1,
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "equipment": {}
+      },
+      "exits": [
+        {
+          "script": "dorics-quest.ts",
+          "code": 0
+        },
+        {
+          "script": "logout.ts",
+          "code": 0
+        }
+      ],
+      "resources": {
+        "status": "ok",
+        "samples": 418,
+        "maxGapMs": 1024,
+        "host": {
+          "minAvailableBytes": 4031324160,
+          "peakBusyPct": 42.05,
+          "peakStealPct": 5.81,
+          "peakIoWaitPct": 0.22
+        },
+        "workers": {
+          "peakRssBytes": 2007547904,
+          "peakCpuPct": 280.59
+        }
+      },
+      "events": [
+        {
+          "name": "doric-checkpoint",
+          "step": "resume",
+          "tick": 7,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 0,
+            "level": 1
+          }
+        },
+        {
+          "name": "requirement-stock-check",
+          "task": "mine-iron-bank",
+          "available": 1,
+          "target": 2
+        },
+        {
+          "name": "requirement-satisfied",
+          "goal": "pickaxe"
+        },
+        {
+          "name": "production-prerequisite-confirmed",
+          "task": "mine-copper-bank",
+          "finish": {
+            "type": "level",
+            "skill": "Mining",
+            "level": 15
+          }
+        },
+        {
+          "name": "doric-checkpoint",
+          "step": "trained",
+          "tick": 902,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 2187,
+            "level": 16
+          }
+        },
+        {
+          "name": "requirement-stock-check",
+          "task": "mine-iron-bank",
+          "available": 1,
+          "target": 2
+        },
+        {
+          "name": "quest-bank-loadout",
+          "supplies": [
+            {
+              "id": 434,
+              "name": "Clay",
+              "count": 6,
+              "x": 2986,
+              "z": 3240,
+              "rocks": [
+                2108,
+                2109
+              ],
+              "before": 0,
+              "carried": 6
+            },
+            {
+              "id": 436,
+              "name": "Copper ore",
+              "count": 4,
+              "x": 2978,
+              "z": 3247,
+              "rocks": [
+                2090,
+                2091
+              ],
+              "before": 0,
+              "carried": 4
+            },
+            {
+              "id": 440,
+              "name": "Iron ore",
+              "count": 2,
+              "x": 2972,
+              "z": 3239,
+              "rocks": [
+                2092,
+                2093
+              ],
+              "before": 0,
+              "carried": 1
+            }
+          ]
+        },
+        {
+          "name": "requirement-satisfied",
+          "source": "doric-mine",
+          "target": 2,
+          "goal": "Iron ore",
+          "itemId": 440,
+          "carried": 2,
+          "remaining": 0
+        },
+        {
+          "name": "doric-checkpoint",
+          "step": "gather",
+          "tick": 1016,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 3062,
+            "level": 19
+          }
+        }
+      ],
+      "triggers": []
+    },
+    "bank-iron": {
+      "case": {
+        "id": "bank-iron",
+        "scenarios": [
+          "I01",
+          "I02"
+        ],
+        "outcome": "pass",
+        "checks": [
+          "observed",
+          "required-items",
+          "source-bank"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "fixture": {
+          "load": "clutter",
+          "free": 4
+        },
+        "supplyTarget": {
+          "id": 440,
+          "count": 2,
+          "source": "bank"
+        },
+        "values": {},
+        "seed": 63250097551341,
+        "steps": [
+          "gather"
+        ]
+      },
+      "caseDigest": "b58407461c3ccabebc038a958a2e9ac4715c47bd42048eb7f0bd4cb7d3a2289d",
+      "outcome": "pass",
+      "startedAt": "2026-12-25T12:10:46.236347+00:00",
+      "finishedAt": "2026-12-25T12:11:06.580436+00:00",
+      "elapsedMs": 20344,
+      "exerciseMs": 8722,
+      "saveSha256": "e6dec7d0a20ef6c19b32de8c80d3ef2d4db9bfed1513c93c1c93510807396a80",
+      "checkpointSaveSha256": "d142dca946747e98a0fa59ad17aa0b5359cd0fab76fffdfee6d5868b0cc068da",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "bag": {
+            "434": 6,
+            "436": 4,
+            "440": 2
+          },
+          "worn": {},
+          "bank": {
+            "1511": 15,
+            "995": 17
+          },
+          "tile": [
+            2945,
+            3368,
+            0
+          ],
+          "quest": "in-progress",
+          "points": 0,
+          "xp": 16999
+        }
+      },
+      "sdkCalls": [
+        "sdk/actions.ts#BotActions._openBankOnce",
+        "sdk/actions.ts#BotActions.closeBank",
+        "sdk/actions.ts#BotActions.depositItem",
+        "sdk/actions.ts#BotActions.dismissBlockingUI",
+        "sdk/actions.ts#BotActions.findUsableBankBooth",
+        "sdk/actions.ts#BotActions.openBank",
+        "sdk/actions.ts#BotActions.withdrawItem",
+        "sdk/index.ts#BotSDK.connect",
+        "sdk/index.ts#BotSDK.disconnect",
+        "sdk/index.ts#BotSDK.dispatchAction",
+        "sdk/index.ts#BotSDK.findNearbyNpc",
+        "sdk/index.ts#BotSDK.getBankItems",
+        "sdk/index.ts#BotSDK.getDialog",
+        "sdk/index.ts#BotSDK.getEquipment",
+        "sdk/index.ts#BotSDK.getInventory",
+        "sdk/index.ts#BotSDK.getNearbyLocs",
+        "sdk/index.ts#BotSDK.getState",
+        "sdk/index.ts#BotSDK.getStateAge",
+        "sdk/index.ts#BotSDK.handleMessage",
+        "sdk/index.ts#BotSDK.isBankOpen",
+        "sdk/index.ts#BotSDK.isConnected",
+        "sdk/index.ts#BotSDK.onConnectionStateChange",
+        "sdk/index.ts#BotSDK.onStateUpdate",
+        "sdk/index.ts#BotSDK.send",
+        "sdk/index.ts#BotSDK.sendAction",
+        "sdk/index.ts#BotSDK.sendBankDeposit",
+        "sdk/index.ts#BotSDK.sendBankWithdraw",
+        "sdk/index.ts#BotSDK.sendCloseModal",
+        "sdk/index.ts#BotSDK.sendInteractLoc",
+        "sdk/index.ts#BotSDK.sendPacket",
+        "sdk/index.ts#BotSDK.setConnectionState",
+        "sdk/index.ts#BotSDK.updateDeliveryMode",
+        "sdk/index.ts#BotSDK.waitForCondition",
+        "sdk/index.ts#BotSDK.waitForObservation",
+        "sdk/index.ts#BotSDK.waitForReady",
+        "sdk/index.ts#BotSDK.waitForTicks"
+      ],
+      "initial": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            16999
+          ]
+        },
+        "inventory": {
+          "434": 4,
+          "436": 3,
+          "440": 1,
+          "1511": 15,
+          "995": 17
+        },
+        "equipment": {}
+      },
+      "final": {
+        "tick": 25,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            16999
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "equipment": {}
+      },
+      "reloaded": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            16999
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "equipment": {}
+      },
+      "exits": [
+        {
+          "script": "dorics-quest.ts",
+          "code": 0
+        },
+        {
+          "script": "logout.ts",
+          "code": 0
+        }
+      ],
+      "resources": {
+        "status": "ok",
+        "samples": 21,
+        "maxGapMs": 1005,
+        "host": {
+          "minAvailableBytes": 4789678080,
+          "peakBusyPct": 39.93,
+          "peakStealPct": 5.79,
+          "peakIoWaitPct": 0.11
+        },
+        "workers": {
+          "peakRssBytes": 1246588928,
+          "peakCpuPct": 305.82
+        }
+      },
+      "events": [
+        {
+          "name": "doric-checkpoint",
+          "step": "resume",
+          "tick": 7,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 16999,
+            "level": 41
+          }
+        },
+        {
+          "name": "requirement-stock-check",
+          "task": "mine-iron-bank",
+          "available": 2,
+          "target": 2
+        },
+        {
+          "name": "quest-bank-loadout",
+          "supplies": [
+            {
+              "id": 434,
+              "name": "Clay",
+              "count": 6,
+              "x": 2986,
+              "z": 3240,
+              "rocks": [
+                2108,
+                2109
+              ],
+              "before": 4,
+              "carried": 6
+            },
+            {
+              "id": 436,
+              "name": "Copper ore",
+              "count": 4,
+              "x": 2978,
+              "z": 3247,
+              "rocks": [
+                2090,
+                2091
+              ],
+              "before": 3,
+              "carried": 4
+            },
+            {
+              "id": 440,
+              "name": "Iron ore",
+              "count": 2,
+              "x": 2972,
+              "z": 3239,
+              "rocks": [
+                2092,
+                2093
+              ],
+              "before": 1,
+              "carried": 2
+            }
+          ]
+        },
+        {
+          "name": "doric-checkpoint",
+          "step": "gather",
+          "tick": 25,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 16999,
+            "level": 41
+          }
+        }
+      ],
+      "triggers": []
+    },
+    "partial-bank": {
+      "case": {
+        "id": "partial-bank",
+        "scenarios": [
+          "I01",
+          "I02"
+        ],
+        "outcome": "pass",
+        "checks": [
+          "observed",
+          "required-items",
+          "source-bank"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "fixture": {
+          "load": "clutter",
+          "free": 0
+        },
+        "supplyTarget": {
+          "id": 434,
+          "count": 6,
+          "source": "bank"
+        },
+        "values": {},
+        "seed": 106844444667987,
+        "steps": [
+          "gather"
+        ]
+      },
+      "caseDigest": "092688a713e53b554c29358e535f655412162ed59de87d7ed1c7e6379f0f3d21",
+      "outcome": "pass",
+      "startedAt": "2026-12-25T12:11:06.617542+00:00",
+      "finishedAt": "2026-12-25T12:11:26.801089+00:00",
+      "elapsedMs": 20184,
+      "exerciseMs": 9235,
+      "saveSha256": "62fb36c00241f5b8a8bbad56e2642ece2400f5570a17975f78f12193e1c236e4",
+      "checkpointSaveSha256": "472233d1bcac8111c3ff538604eb7e10ba59f9410038714c0c505494cc0e6b20",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "bag": {
+            "434": 6,
+            "436": 4,
+            "440": 2
+          },
+          "worn": {},
+          "bank": {
+            "1511": 19,
+            "995": 17
+          },
+          "tile": [
+            2945,
+            3368,
+            0
+          ],
+          "quest": "in-progress",
+          "points": 0,
+          "xp": 16999
+        }
+      },
+      "sdkCalls": [
+        "sdk/actions.ts#BotActions._openBankOnce",
+        "sdk/actions.ts#BotActions.closeBank",
+        "sdk/actions.ts#BotActions.depositItem",
+        "sdk/actions.ts#BotActions.dismissBlockingUI",
+        "sdk/actions.ts#BotActions.findUsableBankBooth",
+        "sdk/actions.ts#BotActions.openBank",
+        "sdk/actions.ts#BotActions.withdrawItem",
+        "sdk/index.ts#BotSDK.connect",
+        "sdk/index.ts#BotSDK.disconnect",
+        "sdk/index.ts#BotSDK.dispatchAction",
+        "sdk/index.ts#BotSDK.findNearbyNpc",
+        "sdk/index.ts#BotSDK.getBankItems",
+        "sdk/index.ts#BotSDK.getDialog",
+        "sdk/index.ts#BotSDK.getEquipment",
+        "sdk/index.ts#BotSDK.getInventory",
+        "sdk/index.ts#BotSDK.getNearbyLocs",
+        "sdk/index.ts#BotSDK.getState",
+        "sdk/index.ts#BotSDK.getStateAge",
+        "sdk/index.ts#BotSDK.handleMessage",
+        "sdk/index.ts#BotSDK.isBankOpen",
+        "sdk/index.ts#BotSDK.isConnected",
+        "sdk/index.ts#BotSDK.onConnectionStateChange",
+        "sdk/index.ts#BotSDK.onStateUpdate",
+        "sdk/index.ts#BotSDK.send",
+        "sdk/index.ts#BotSDK.sendAction",
+        "sdk/index.ts#BotSDK.sendBankDeposit",
+        "sdk/index.ts#BotSDK.sendBankWithdraw",
+        "sdk/index.ts#BotSDK.sendCloseModal",
+        "sdk/index.ts#BotSDK.sendInteractLoc",
+        "sdk/index.ts#BotSDK.sendPacket",
+        "sdk/index.ts#BotSDK.setConnectionState",
+        "sdk/index.ts#BotSDK.updateDeliveryMode",
+        "sdk/index.ts#BotSDK.waitForCondition",
+        "sdk/index.ts#BotSDK.waitForObservation",
+        "sdk/index.ts#BotSDK.waitForReady",
+        "sdk/index.ts#BotSDK.waitForTicks"
+      ],
+      "initial": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            16999
+          ]
+        },
+        "inventory": {
+          "434": 4,
+          "436": 3,
+          "440": 1,
+          "1511": 19,
+          "995": 17
+        },
+        "equipment": {}
+      },
+      "final": {
+        "tick": 26,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            16999
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "equipment": {}
+      },
+      "reloaded": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            16999
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "equipment": {}
+      },
+      "exits": [
+        {
+          "script": "dorics-quest.ts",
+          "code": 0
+        },
+        {
+          "script": "logout.ts",
+          "code": 0
+        }
+      ],
+      "resources": {
+        "status": "ok",
+        "samples": 21,
+        "maxGapMs": 1005,
+        "host": {
+          "minAvailableBytes": 4741844992,
+          "peakBusyPct": 35.07,
+          "peakStealPct": 3.11,
+          "peakIoWaitPct": 0.11
+        },
+        "workers": {
+          "peakRssBytes": 1264594944,
+          "peakCpuPct": 287.83
+        }
+      },
+      "events": [
+        {
+          "name": "doric-checkpoint",
+          "step": "resume",
+          "tick": 8,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 16999,
+            "level": 41
+          }
+        },
+        {
+          "name": "requirement-stock-check",
+          "task": "mine-iron-bank",
+          "available": 2,
+          "target": 2
+        },
+        {
+          "name": "quest-bank-loadout",
+          "supplies": [
+            {
+              "id": 434,
+              "name": "Clay",
+              "count": 6,
+              "x": 2986,
+              "z": 3240,
+              "rocks": [
+                2108,
+                2109
+              ],
+              "before": 4,
+              "carried": 6
+            },
+            {
+              "id": 436,
+              "name": "Copper ore",
+              "count": 4,
+              "x": 2978,
+              "z": 3247,
+              "rocks": [
+                2090,
+                2091
+              ],
+              "before": 3,
+              "carried": 4
+            },
+            {
+              "id": 440,
+              "name": "Iron ore",
+              "count": 2,
+              "x": 2972,
+              "z": 3239,
+              "rocks": [
+                2092,
+                2093
+              ],
+              "before": 1,
+              "carried": 2
+            }
+          ]
+        },
+        {
+          "name": "doric-checkpoint",
+          "step": "gather",
+          "tick": 26,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 16999,
+            "level": 41
+          }
+        }
+      ],
+      "triggers": []
+    },
+    "bank-tool": {
+      "case": {
+        "id": "bank-tool",
+        "scenarios": [
+          "I01",
+          "I02"
+        ],
+        "outcome": "pass",
+        "checks": [
+          "observed",
+          "required-items",
+          "source-bank"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "fixture": {
+          "load": "clutter",
+          "free": 5
+        },
+        "supplyTarget": {
+          "id": 1275,
+          "count": 1,
+          "source": "bank"
+        },
+        "values": {},
+        "seed": 262271283558785,
+        "steps": [
+          "gather"
+        ]
+      },
+      "caseDigest": "91285235ddf15f36c5576f6d39d6f1e4181568ff3277387bb8221e330aba2e05",
+      "outcome": "pass",
+      "startedAt": "2026-12-25T12:11:26.829897+00:00",
+      "finishedAt": "2026-12-25T12:12:32.557992+00:00",
+      "elapsedMs": 65728,
+      "exerciseMs": 53707,
+      "saveSha256": "1d3f3fa1675eb9f7af73d82033dc910e68133e9c9ee8a80b3b4145196951289e",
+      "checkpointSaveSha256": "6f158f103938d64fa8a0ecd611887d8c847112d744621a80d08ee4ebe8b9fca9",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "bag": {
+            "434": 6,
+            "436": 4,
+            "440": 2,
+            "1275": 1
+          },
+          "worn": {},
+          "bank": {
+            "1511": 14,
+            "995": 17
+          },
+          "tile": [
+            2971,
+            3238,
+            0
+          ],
+          "quest": "in-progress",
+          "points": 0,
+          "xp": 17874
+        }
+      },
+      "sdkCalls": [
+        "sdk/actions.ts#BotActions._mineRockOnce",
+        "sdk/actions.ts#BotActions._openBankOnce",
+        "sdk/actions.ts#BotActions._walkToRoute",
+        "sdk/actions.ts#BotActions.closeBank",
+        "sdk/actions.ts#BotActions.depositItem",
+        "sdk/actions.ts#BotActions.dismissBlockingUI",
+        "sdk/actions.ts#BotActions.findUsableBankBooth",
+        "sdk/actions.ts#BotActions.mineRock",
+        "sdk/actions.ts#BotActions.openBank",
+        "sdk/actions.ts#BotActions.runTravel",
+        "sdk/actions.ts#BotActions.travelTo",
+        "sdk/actions.ts#BotActions.withdrawItem",
+        "sdk/index.ts#BotSDK.connect",
+        "sdk/index.ts#BotSDK.disconnect",
+        "sdk/index.ts#BotSDK.dispatchAction",
+        "sdk/index.ts#BotSDK.findLocalPath",
+        "sdk/index.ts#BotSDK.findLocalRoute",
+        "sdk/index.ts#BotSDK.findNearbyNpc",
+        "sdk/index.ts#BotSDK.getBankItems",
+        "sdk/index.ts#BotSDK.getDialog",
+        "sdk/index.ts#BotSDK.getEquipment",
+        "sdk/index.ts#BotSDK.getInventory",
+        "sdk/index.ts#BotSDK.getNearbyLocs",
+        "sdk/index.ts#BotSDK.getSkill",
+        "sdk/index.ts#BotSDK.getSkillXp",
+        "sdk/index.ts#BotSDK.getState",
+        "sdk/index.ts#BotSDK.getStateAge",
+        "sdk/index.ts#BotSDK.handleMessage",
+        "sdk/index.ts#BotSDK.isBankOpen",
+        "sdk/index.ts#BotSDK.isConnected",
+        "sdk/index.ts#BotSDK.onConnectionStateChange",
+        "sdk/index.ts#BotSDK.onStateUpdate",
+        "sdk/index.ts#BotSDK.routeResult",
+        "sdk/index.ts#BotSDK.scanNearbyLocs",
+        "sdk/index.ts#BotSDK.send",
+        "sdk/index.ts#BotSDK.sendAction",
+        "sdk/index.ts#BotSDK.sendBankDeposit",
+        "sdk/index.ts#BotSDK.sendBankWithdraw",
+        "sdk/index.ts#BotSDK.sendCloseModal",
+        "sdk/index.ts#BotSDK.sendFindPath",
+        "sdk/index.ts#BotSDK.sendInteractLoc",
+        "sdk/index.ts#BotSDK.sendPacket",
+        "sdk/index.ts#BotSDK.sendWalk",
+        "sdk/index.ts#BotSDK.setConnectionState",
+        "sdk/index.ts#BotSDK.updateDeliveryMode",
+        "sdk/index.ts#BotSDK.waitForCondition",
+        "sdk/index.ts#BotSDK.waitForObservation",
+        "sdk/index.ts#BotSDK.waitForReady",
+        "sdk/index.ts#BotSDK.waitForTicks"
+      ],
+      "initial": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            16999
+          ]
+        },
+        "inventory": {
+          "434": 4,
+          "436": 3,
+          "440": 1,
+          "1511": 14,
+          "995": 17
+        },
+        "equipment": {}
+      },
+      "final": {
+        "tick": 137,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            17874
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2,
+          "1275": 1
+        },
+        "equipment": {}
+      },
+      "reloaded": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            17874
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2,
+          "1275": 1
+        },
+        "equipment": {}
+      },
+      "exits": [
+        {
+          "script": "dorics-quest.ts",
+          "code": 0
+        },
+        {
+          "script": "logout.ts",
+          "code": 0
+        }
+      ],
+      "resources": {
+        "status": "ok",
+        "samples": 67,
+        "maxGapMs": 1045,
+        "host": {
+          "minAvailableBytes": 4638044160,
+          "peakBusyPct": 37.38,
+          "peakStealPct": 4.84,
+          "peakIoWaitPct": 0.11
+        },
+        "workers": {
+          "peakRssBytes": 1275285504,
+          "peakCpuPct": 325.23
+        }
+      },
+      "events": [
+        {
+          "name": "doric-checkpoint",
+          "step": "resume",
+          "tick": 8,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 16999,
+            "level": 41
+          }
+        },
+        {
+          "name": "requirement-stock-check",
+          "task": "mine-iron-bank",
+          "available": 1,
+          "target": 2
+        },
+        {
+          "name": "quest-bank-loadout",
+          "supplies": [
+            {
+              "id": 434,
+              "name": "Clay",
+              "count": 6,
+              "x": 2986,
+              "z": 3240,
+              "rocks": [
+                2108,
+                2109
+              ],
+              "before": 4,
+              "carried": 6
+            },
+            {
+              "id": 436,
+              "name": "Copper ore",
+              "count": 4,
+              "x": 2978,
+              "z": 3247,
+              "rocks": [
+                2090,
+                2091
+              ],
+              "before": 3,
+              "carried": 4
+            },
+            {
+              "id": 440,
+              "name": "Iron ore",
+              "count": 2,
+              "x": 2972,
+              "z": 3239,
+              "rocks": [
+                2092,
+                2093
+              ],
+              "before": 1,
+              "carried": 1
+            }
+          ]
+        },
+        {
+          "name": "doric-tool",
+          "id": 1275,
+          "source": "bank"
+        },
+        {
+          "name": "requirement-satisfied",
+          "source": "doric-mine",
+          "target": 2,
+          "goal": "Iron ore",
+          "itemId": 440,
+          "carried": 2,
+          "remaining": 0
+        },
+        {
+          "name": "doric-checkpoint",
+          "step": "gather",
+          "tick": 137,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 17874,
+            "level": 41
+          }
+        }
+      ],
+      "triggers": []
+    },
+    "mine-copper": {
+      "case": {
+        "id": "mine-copper",
+        "scenarios": [
+          "I02"
+        ],
+        "outcome": "pass",
+        "checks": [
+          "observed",
+          "required-items",
+          "source-doric-mine"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "fixture": {
+          "load": "copper"
+        },
+        "supplyTarget": {
+          "id": 436,
+          "count": 4,
+          "source": "doric-mine"
+        },
+        "values": {},
+        "seed": 170171453625520,
+        "steps": [
+          "gather"
+        ]
+      },
+      "caseDigest": "a08f8283ba83d1537fba7ba6a03f2408fb478b84746f52635af08c57529966be",
+      "outcome": "pass",
+      "startedAt": "2026-12-25T12:12:32.591238+00:00",
+      "finishedAt": "2026-12-25T12:13:32.205970+00:00",
+      "elapsedMs": 59615,
+      "exerciseMs": 48437,
+      "saveSha256": "1e1ff68538dc11427425386bfd0107d8ba7ddf241e9e3f70526f70b03b5ebe81",
+      "checkpointSaveSha256": "496632ca6e5ffc9fb437ae56b9667599120a786e13541b816907bc1abe1f40ea",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "bag": {
+            "434": 6,
+            "436": 4,
+            "440": 2,
+            "1275": 1
+          },
+          "worn": {},
+          "bank": {},
+          "tile": [
+            2979,
+            3247,
+            0
+          ],
+          "quest": "in-progress",
+          "points": 0,
+          "xp": 17436
+        }
+      },
+      "sdkCalls": [
+        "sdk/actions.ts#BotActions._mineRockOnce",
+        "sdk/actions.ts#BotActions._openBankOnce",
+        "sdk/actions.ts#BotActions._walkToRoute",
+        "sdk/actions.ts#BotActions.closeBank",
+        "sdk/actions.ts#BotActions.dismissBlockingUI",
+        "sdk/actions.ts#BotActions.findUsableBankBooth",
+        "sdk/actions.ts#BotActions.mineRock",
+        "sdk/actions.ts#BotActions.openBank",
+        "sdk/actions.ts#BotActions.runTravel",
+        "sdk/actions.ts#BotActions.travelTo",
+        "sdk/index.ts#BotSDK.connect",
+        "sdk/index.ts#BotSDK.disconnect",
+        "sdk/index.ts#BotSDK.dispatchAction",
+        "sdk/index.ts#BotSDK.findLocalPath",
+        "sdk/index.ts#BotSDK.findLocalRoute",
+        "sdk/index.ts#BotSDK.findNearbyNpc",
+        "sdk/index.ts#BotSDK.getBankItems",
+        "sdk/index.ts#BotSDK.getDialog",
+        "sdk/index.ts#BotSDK.getEquipment",
+        "sdk/index.ts#BotSDK.getInventory",
+        "sdk/index.ts#BotSDK.getNearbyLocs",
+        "sdk/index.ts#BotSDK.getSkill",
+        "sdk/index.ts#BotSDK.getSkillXp",
+        "sdk/index.ts#BotSDK.getState",
+        "sdk/index.ts#BotSDK.getStateAge",
+        "sdk/index.ts#BotSDK.handleMessage",
+        "sdk/index.ts#BotSDK.isBankOpen",
+        "sdk/index.ts#BotSDK.isConnected",
+        "sdk/index.ts#BotSDK.onConnectionStateChange",
+        "sdk/index.ts#BotSDK.onStateUpdate",
+        "sdk/index.ts#BotSDK.routeResult",
+        "sdk/index.ts#BotSDK.scanNearbyLocs",
+        "sdk/index.ts#BotSDK.send",
+        "sdk/index.ts#BotSDK.sendAction",
+        "sdk/index.ts#BotSDK.sendCloseModal",
+        "sdk/index.ts#BotSDK.sendFindPath",
+        "sdk/index.ts#BotSDK.sendInteractLoc",
+        "sdk/index.ts#BotSDK.sendPacket",
+        "sdk/index.ts#BotSDK.sendWalk",
+        "sdk/index.ts#BotSDK.setConnectionState",
+        "sdk/index.ts#BotSDK.updateDeliveryMode",
+        "sdk/index.ts#BotSDK.waitForCondition",
+        "sdk/index.ts#BotSDK.waitForObservation",
+        "sdk/index.ts#BotSDK.waitForReady",
+        "sdk/index.ts#BotSDK.waitForTicks"
+      ],
+      "initial": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            16999
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 3,
+          "440": 2,
+          "1275": 1
+        },
+        "equipment": {}
+      },
+      "final": {
+        "tick": 124,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            17436
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2,
+          "1275": 1
+        },
+        "equipment": {}
+      },
+      "reloaded": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            17436
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2,
+          "1275": 1
+        },
+        "equipment": {}
+      },
+      "exits": [
+        {
+          "script": "dorics-quest.ts",
+          "code": 0
+        },
+        {
+          "script": "logout.ts",
+          "code": 0
+        }
+      ],
+      "resources": {
+        "status": "ok",
+        "samples": 61,
+        "maxGapMs": 1020,
+        "host": {
+          "minAvailableBytes": 5072965632,
+          "peakBusyPct": 41.79,
+          "peakStealPct": 4.3,
+          "peakIoWaitPct": 0.11
+        },
+        "workers": {
+          "peakRssBytes": 1261969408,
+          "peakCpuPct": 306.78
+        }
+      },
+      "events": [
+        {
+          "name": "doric-checkpoint",
+          "step": "resume",
+          "tick": 9,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 16999,
+            "level": 41
+          }
+        },
+        {
+          "name": "requirement-stock-check",
+          "task": "mine-iron-bank",
+          "available": 2,
+          "target": 2
+        },
+        {
+          "name": "quest-bank-loadout",
+          "supplies": [
+            {
+              "id": 434,
+              "name": "Clay",
+              "count": 6,
+              "x": 2986,
+              "z": 3240,
+              "rocks": [
+                2108,
+                2109
+              ],
+              "before": 6,
+              "carried": 6
+            },
+            {
+              "id": 436,
+              "name": "Copper ore",
+              "count": 4,
+              "x": 2978,
+              "z": 3247,
+              "rocks": [
+                2090,
+                2091
+              ],
+              "before": 3,
+              "carried": 3
+            },
+            {
+              "id": 440,
+              "name": "Iron ore",
+              "count": 2,
+              "x": 2972,
+              "z": 3239,
+              "rocks": [
+                2092,
+                2093
+              ],
+              "before": 2,
+              "carried": 2
+            }
+          ]
+        },
+        {
+          "name": "requirement-satisfied",
+          "source": "doric-mine",
+          "target": 4,
+          "goal": "Copper ore",
+          "itemId": 436,
+          "carried": 4,
+          "remaining": 0
+        },
+        {
+          "name": "doric-checkpoint",
+          "step": "gather",
+          "tick": 124,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 17436,
+            "level": 41
+          }
+        }
+      ],
+      "triggers": []
+    },
+    "replace-tool": {
+      "case": {
+        "id": "replace-tool",
+        "scenarios": [
+          "C01",
+          "I02"
+        ],
+        "outcome": "pass",
+        "checks": [
+          "observed",
+          "required-items",
+          "source-pickaxe-spawn"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "fixture": {
+          "load": "lost",
+          "fault": "mine-death"
+        },
+        "supplyTarget": {
+          "id": 1265,
+          "count": 1,
+          "source": "pickaxe-spawn"
+        },
+        "values": {},
+        "seed": 230835361773711,
+        "steps": [
+          "gather"
+        ]
+      },
+      "caseDigest": "e07e73795c303698a946b838e65e08c8113403686fb12a96d920b952a7bd70be",
+      "outcome": "pass",
+      "startedAt": "2026-12-25T12:13:32.240307+00:00",
+      "finishedAt": "2026-12-25T12:19:30.582350+00:00",
+      "elapsedMs": 358342,
+      "exerciseMs": 346078,
+      "saveSha256": "60b640d579eda3a9c433d14e208c6652fda30671c9c498fcda71a185a5fdd1b9",
+      "checkpointSaveSha256": "1caea28cecb3e2dca0ffc696d3c9f68e50b4fc760752f72f583554f546f9eaa8",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "bag": {
+            "1265": 1,
+            "434": 6,
+            "436": 4,
+            "440": 2
+          },
+          "worn": {},
+          "bank": {},
+          "tile": [
+            2969,
+            3239,
+            0
+          ],
+          "quest": "in-progress",
+          "points": 0,
+          "xp": 21249
+        }
+      },
+      "sdkCalls": [
+        "sdk/actions.ts#BotActions._mineRockOnce",
+        "sdk/actions.ts#BotActions._openBankOnce",
+        "sdk/actions.ts#BotActions._pickupItemOnce",
+        "sdk/actions.ts#BotActions._walkToRoute",
+        "sdk/actions.ts#BotActions.closeBank",
+        "sdk/actions.ts#BotActions.dismissBlockingUI",
+        "sdk/actions.ts#BotActions.findUsableBankBooth",
+        "sdk/actions.ts#BotActions.mineRock",
+        "sdk/actions.ts#BotActions.openBank",
+        "sdk/actions.ts#BotActions.pickupItem",
+        "sdk/actions.ts#BotActions.runTravel",
+        "sdk/actions.ts#BotActions.travelTo",
+        "sdk/actions.ts#BotActions.walkTo",
+        "sdk/index.ts#BotSDK.canRouteToTile",
+        "sdk/index.ts#BotSDK.clickDialogByText",
+        "sdk/index.ts#BotSDK.connect",
+        "sdk/index.ts#BotSDK.disconnect",
+        "sdk/index.ts#BotSDK.dispatchAction",
+        "sdk/index.ts#BotSDK.findLocalPath",
+        "sdk/index.ts#BotSDK.findLocalRoute",
+        "sdk/index.ts#BotSDK.findNearbyNpc",
+        "sdk/index.ts#BotSDK.getBankItems",
+        "sdk/index.ts#BotSDK.getDialog",
+        "sdk/index.ts#BotSDK.getEquipment",
+        "sdk/index.ts#BotSDK.getInventory",
+        "sdk/index.ts#BotSDK.getNearbyLocs",
+        "sdk/index.ts#BotSDK.getSkill",
+        "sdk/index.ts#BotSDK.getSkillXp",
+        "sdk/index.ts#BotSDK.getState",
+        "sdk/index.ts#BotSDK.getStateAge",
+        "sdk/index.ts#BotSDK.handleMessage",
+        "sdk/index.ts#BotSDK.isBankOpen",
+        "sdk/index.ts#BotSDK.isConnected",
+        "sdk/index.ts#BotSDK.isDoorTemporarilyBlocked",
+        "sdk/index.ts#BotSDK.onConnectionStateChange",
+        "sdk/index.ts#BotSDK.onStateUpdate",
+        "sdk/index.ts#BotSDK.routeResult",
+        "sdk/index.ts#BotSDK.scanGroundItems",
+        "sdk/index.ts#BotSDK.scanNearbyLocs",
+        "sdk/index.ts#BotSDK.send",
+        "sdk/index.ts#BotSDK.sendAction",
+        "sdk/index.ts#BotSDK.sendClickDialog",
+        "sdk/index.ts#BotSDK.sendCloseModal",
+        "sdk/index.ts#BotSDK.sendFindPath",
+        "sdk/index.ts#BotSDK.sendInteractLoc",
+        "sdk/index.ts#BotSDK.sendPacket",
+        "sdk/index.ts#BotSDK.sendPickup",
+        "sdk/index.ts#BotSDK.sendWalk",
+        "sdk/index.ts#BotSDK.setConnectionState",
+        "sdk/index.ts#BotSDK.updateDeliveryMode",
+        "sdk/index.ts#BotSDK.waitForCondition",
+        "sdk/index.ts#BotSDK.waitForObservation",
+        "sdk/index.ts#BotSDK.waitForReady",
+        "sdk/index.ts#BotSDK.waitForStateChange",
+        "sdk/index.ts#BotSDK.waitForTicks"
+      ],
+      "initial": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            16999
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 1
+        },
+        "equipment": {
+          "1275": 1
+        }
+      },
+      "final": {
+        "tick": 867,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            44,
+            21249
+          ]
+        },
+        "inventory": {
+          "1265": 1,
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "equipment": {}
+      },
+      "reloaded": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            44,
+            21249
+          ]
+        },
+        "inventory": {
+          "1265": 1,
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "equipment": {}
+      },
+      "exits": [
+        {
+          "script": "dorics-quest.ts",
+          "code": 0
+        },
+        {
+          "script": "logout.ts",
+          "code": 0
+        }
+      ],
+      "resources": {
+        "status": "ok",
+        "samples": 359,
+        "maxGapMs": 1024,
+        "host": {
+          "minAvailableBytes": 4031287296,
+          "peakBusyPct": 48.94,
+          "peakStealPct": 13.35,
+          "peakIoWaitPct": 0.33
+        },
+        "workers": {
+          "peakRssBytes": 1966809088,
+          "peakCpuPct": 308.27
+        }
+      },
+      "events": [
+        {
+          "name": "doric-checkpoint",
+          "step": "resume",
+          "tick": 8,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 16999,
+            "level": 41
+          }
+        },
+        {
+          "name": "requirement-stock-check",
+          "task": "mine-iron-bank",
+          "available": 1,
+          "target": 2
+        },
+        {
+          "name": "quest-bank-loadout",
+          "supplies": [
+            {
+              "id": 434,
+              "name": "Clay",
+              "count": 6,
+              "x": 2986,
+              "z": 3240,
+              "rocks": [
+                2108,
+                2109
+              ],
+              "before": 6,
+              "carried": 6
+            },
+            {
+              "id": 436,
+              "name": "Copper ore",
+              "count": 4,
+              "x": 2978,
+              "z": 3247,
+              "rocks": [
+                2090,
+                2091
+              ],
+              "before": 4,
+              "carried": 4
+            },
+            {
+              "id": 440,
+              "name": "Iron ore",
+              "count": 2,
+              "x": 2972,
+              "z": 3239,
+              "rocks": [
+                2092,
+                2093
+              ],
+              "before": 1,
+              "carried": 1
+            }
+          ]
+        },
+        {
+          "name": "doric-rock-retry",
+          "reason": "Mining interrupted by combat",
+          "rock": "2971,3237"
+        },
+        {
+          "name": "quest-interrupted",
+          "reason": "death"
+        },
+        {
+          "name": "quest-resumed",
+          "reason": "death",
+          "mining": {
+            "name": "Mining",
+            "xp": 16999,
+            "level": 41
+          }
+        },
+        {
+          "name": "doric-checkpoint",
+          "step": "resume",
+          "tick": 155,
+          "life": 2,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 16999,
+            "level": 41
+          }
+        },
+        {
+          "name": "requirement-stock-check",
+          "task": "mine-iron-bank",
+          "available": 0,
+          "target": 2
+        },
+        {
+          "name": "quest-bank-loadout",
+          "supplies": [
+            {
+              "id": 434,
+              "name": "Clay",
+              "count": 6,
+              "x": 2986,
+              "z": 3240,
+              "rocks": [
+                2108,
+                2109
+              ],
+              "before": 0,
+              "carried": 0
+            },
+            {
+              "id": 436,
+              "name": "Copper ore",
+              "count": 4,
+              "x": 2978,
+              "z": 3247,
+              "rocks": [
+                2090,
+                2091
+              ],
+              "before": 0,
+              "carried": 0
+            },
+            {
+              "id": 440,
+              "name": "Iron ore",
+              "count": 2,
+              "x": 2972,
+              "z": 3239,
+              "rocks": [
+                2092,
+                2093
+              ],
+              "before": 0,
+              "carried": 0
+            }
+          ]
+        },
+        {
+          "name": "doric-tool",
+          "id": 1265,
+          "source": "pickaxe-spawn"
+        },
+        {
+          "name": "requirement-satisfied",
+          "goal": "pickaxe"
+        },
+        {
+          "name": "requirement-satisfied",
+          "source": "doric-mine",
+          "target": 6,
+          "goal": "Clay",
+          "itemId": 434,
+          "carried": 6,
+          "remaining": 0
+        },
+        {
+          "name": "requirement-satisfied",
+          "source": "doric-mine",
+          "target": 4,
+          "goal": "Copper ore",
+          "itemId": 436,
+          "carried": 4,
+          "remaining": 0
+        },
+        {
+          "name": "requirement-satisfied",
+          "source": "doric-mine",
+          "target": 2,
+          "goal": "Iron ore",
+          "itemId": 440,
+          "carried": 2,
+          "remaining": 0
+        },
+        {
+          "name": "doric-checkpoint",
+          "step": "gather",
+          "tick": 867,
+          "life": 2,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 21249,
+            "level": 44
+          }
+        }
+      ],
+      "triggers": [
+        {
+          "fault": "mine-death",
+          "tick": 155,
+          "attempt": 1,
+          "stage": 10,
+          "coins": 0,
+          "tile": [
+            2971,
+            3238,
+            0
+          ],
+          "modal": -1,
+          "rock": [
+            2093,
+            2971,
+            3237
+          ]
+        }
+      ]
+    },
+    "mine-clay": {
+      "case": {
+        "id": "mine-clay",
+        "scenarios": [
+          "I02"
+        ],
+        "outcome": "pass",
+        "checks": [
+          "observed",
+          "required-items",
+          "source-doric-mine"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "fixture": {
+          "load": "clay"
+        },
+        "supplyTarget": {
+          "id": 434,
+          "count": 6,
+          "source": "doric-mine"
+        },
+        "values": {},
+        "seed": 235099595054383,
+        "steps": [
+          "gather"
+        ]
+      },
+      "caseDigest": "b55caf7e652cd9eef4ecf20b0d5ef3a391f4ba4941733a9af7fe2ad23362a47d",
+      "outcome": "pass",
+      "startedAt": "2026-12-25T12:16:53.042882+00:00",
+      "finishedAt": "2026-12-25T12:17:54.211594+00:00",
+      "elapsedMs": 61169,
+      "exerciseMs": 48868,
+      "saveSha256": "620faea8b98f5114eb32621b9a1ad6aad545eeee338e801855ec110c41ab6a9c",
+      "checkpointSaveSha256": "8af62df3eb98800e98193f40e7dbc6657895e27bcc4f9b4df1aa868dd2a9b9f2",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "bag": {
+            "434": 6,
+            "436": 4,
+            "440": 2,
+            "1275": 1
+          },
+          "worn": {},
+          "bank": {},
+          "tile": [
+            2986,
+            3240,
+            0
+          ],
+          "quest": "in-progress",
+          "points": 0,
+          "xp": 17124
+        }
+      },
+      "sdkCalls": [
+        "sdk/actions.ts#BotActions._mineRockOnce",
+        "sdk/actions.ts#BotActions._openBankOnce",
+        "sdk/actions.ts#BotActions._walkToRoute",
+        "sdk/actions.ts#BotActions.closeBank",
+        "sdk/actions.ts#BotActions.dismissBlockingUI",
+        "sdk/actions.ts#BotActions.findUsableBankBooth",
+        "sdk/actions.ts#BotActions.mineRock",
+        "sdk/actions.ts#BotActions.openBank",
+        "sdk/actions.ts#BotActions.runTravel",
+        "sdk/actions.ts#BotActions.travelTo",
+        "sdk/index.ts#BotSDK.connect",
+        "sdk/index.ts#BotSDK.disconnect",
+        "sdk/index.ts#BotSDK.dispatchAction",
+        "sdk/index.ts#BotSDK.findLocalPath",
+        "sdk/index.ts#BotSDK.findLocalRoute",
+        "sdk/index.ts#BotSDK.findNearbyNpc",
+        "sdk/index.ts#BotSDK.getBankItems",
+        "sdk/index.ts#BotSDK.getDialog",
+        "sdk/index.ts#BotSDK.getEquipment",
+        "sdk/index.ts#BotSDK.getInventory",
+        "sdk/index.ts#BotSDK.getNearbyLocs",
+        "sdk/index.ts#BotSDK.getSkill",
+        "sdk/index.ts#BotSDK.getSkillXp",
+        "sdk/index.ts#BotSDK.getState",
+        "sdk/index.ts#BotSDK.getStateAge",
+        "sdk/index.ts#BotSDK.handleMessage",
+        "sdk/index.ts#BotSDK.isBankOpen",
+        "sdk/index.ts#BotSDK.isConnected",
+        "sdk/index.ts#BotSDK.onConnectionStateChange",
+        "sdk/index.ts#BotSDK.onStateUpdate",
+        "sdk/index.ts#BotSDK.routeResult",
+        "sdk/index.ts#BotSDK.scanNearbyLocs",
+        "sdk/index.ts#BotSDK.send",
+        "sdk/index.ts#BotSDK.sendAction",
+        "sdk/index.ts#BotSDK.sendCloseModal",
+        "sdk/index.ts#BotSDK.sendFindPath",
+        "sdk/index.ts#BotSDK.sendInteractLoc",
+        "sdk/index.ts#BotSDK.sendPacket",
+        "sdk/index.ts#BotSDK.sendWalk",
+        "sdk/index.ts#BotSDK.setConnectionState",
+        "sdk/index.ts#BotSDK.updateDeliveryMode",
+        "sdk/index.ts#BotSDK.waitForCondition",
+        "sdk/index.ts#BotSDK.waitForObservation",
+        "sdk/index.ts#BotSDK.waitForReady",
+        "sdk/index.ts#BotSDK.waitForTicks"
+      ],
+      "initial": {
+        "tick": 4,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            16999
+          ]
+        },
+        "inventory": {
+          "434": 5,
+          "436": 4,
+          "440": 2,
+          "1275": 1
+        },
+        "equipment": {}
+      },
+      "final": {
+        "tick": 126,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            17124
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2,
+          "1275": 1
+        },
+        "equipment": {}
+      },
+      "reloaded": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            17124
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2,
+          "1275": 1
+        },
+        "equipment": {}
+      },
+      "exits": [
+        {
+          "script": "dorics-quest.ts",
+          "code": 0
+        },
+        {
+          "script": "logout.ts",
+          "code": 0
+        }
+      ],
+      "resources": {
+        "status": "ok",
+        "samples": 62,
+        "maxGapMs": 1008,
+        "host": {
+          "minAvailableBytes": 4855398400,
+          "peakBusyPct": 38.66,
+          "peakStealPct": 13.13,
+          "peakIoWaitPct": 0.22
+        },
+        "workers": {
+          "peakRssBytes": 1264734208,
+          "peakCpuPct": 292.82
+        }
+      },
+      "events": [
+        {
+          "name": "doric-checkpoint",
+          "step": "resume",
+          "tick": 9,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 16999,
+            "level": 41
+          }
+        },
+        {
+          "name": "requirement-stock-check",
+          "task": "mine-iron-bank",
+          "available": 2,
+          "target": 2
+        },
+        {
+          "name": "quest-bank-loadout",
+          "supplies": [
+            {
+              "id": 434,
+              "name": "Clay",
+              "count": 6,
+              "x": 2986,
+              "z": 3240,
+              "rocks": [
+                2108,
+                2109
+              ],
+              "before": 5,
+              "carried": 5
+            },
+            {
+              "id": 436,
+              "name": "Copper ore",
+              "count": 4,
+              "x": 2978,
+              "z": 3247,
+              "rocks": [
+                2090,
+                2091
+              ],
+              "before": 4,
+              "carried": 4
+            },
+            {
+              "id": 440,
+              "name": "Iron ore",
+              "count": 2,
+              "x": 2972,
+              "z": 3239,
+              "rocks": [
+                2092,
+                2093
+              ],
+              "before": 2,
+              "carried": 2
+            }
+          ]
+        },
+        {
+          "name": "requirement-satisfied",
+          "source": "doric-mine",
+          "target": 6,
+          "goal": "Clay",
+          "itemId": 434,
+          "carried": 6,
+          "remaining": 0
+        },
+        {
+          "name": "doric-checkpoint",
+          "step": "gather",
+          "tick": 126,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 17124,
+            "level": 41
+          }
+        }
+      ],
+      "triggers": []
+    },
+    "clean": {
+      "case": {
+        "id": "clean",
+        "scenarios": [],
+        "outcome": "pass",
+        "checks": [
+          "observed"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "fixture": {},
+        "values": {},
+        "seed": 215531550187044,
+        "steps": [
+          "gather"
+        ]
+      },
+      "caseDigest": "87ff7ee51316a5423afa20160f1f867b99a47abac5b5e14e6f2ae4a2d5ccc7a3",
+      "outcome": "pass",
+      "startedAt": "2026-12-25T12:17:54.242277+00:00",
+      "finishedAt": "2026-12-25T12:18:08.161043+00:00",
+      "elapsedMs": 13919,
+      "exerciseMs": 2870,
+      "saveSha256": "9b34edff98f31764c1e20cf59aaa2c0aa50137e9a1399072a6415d1c542155e2",
+      "checkpointSaveSha256": "09bd3a9b7b5a52bd44871e5d50bc82fa0e3f4407cd6af1b8a8ab2373a457ecf1",
+      "reloadChecks": {
+        "saved-checkpoint": {
+          "bag": {
+            "434": 6,
+            "436": 4,
+            "440": 2
+          },
+          "worn": {},
+          "bank": {},
+          "tile": [
+            2953,
+            3451,
+            0
+          ],
+          "quest": "in-progress",
+          "points": 0,
+          "xp": 16999
+        }
+      },
+      "sdkCalls": [
+        "sdk/index.ts#BotSDK.connect",
+        "sdk/index.ts#BotSDK.disconnect",
+        "sdk/index.ts#BotSDK.getDialog",
+        "sdk/index.ts#BotSDK.getInventory",
+        "sdk/index.ts#BotSDK.getState",
+        "sdk/index.ts#BotSDK.handleMessage",
+        "sdk/index.ts#BotSDK.onConnectionStateChange",
+        "sdk/index.ts#BotSDK.onStateUpdate",
+        "sdk/index.ts#BotSDK.send",
+        "sdk/index.ts#BotSDK.setConnectionState",
+        "sdk/index.ts#BotSDK.updateDeliveryMode",
+        "sdk/index.ts#BotSDK.waitForCondition",
+        "sdk/index.ts#BotSDK.waitForObservation",
+        "sdk/index.ts#BotSDK.waitForReady",
+        "sdk/index.ts#BotSDK.waitForTicks"
+      ],
+      "initial": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            16999
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "equipment": {}
+      },
+      "final": {
+        "tick": 10,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            16999
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "equipment": {}
+      },
+      "reloaded": {
+        "tick": 3,
+        "questPoints": 0,
+        "modalInterface": -1,
+        "journal": "in-progress",
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            41,
+            16999
+          ]
+        },
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "equipment": {}
+      },
+      "exits": [
+        {
+          "script": "dorics-quest.ts",
+          "code": 0
+        },
+        {
+          "script": "logout.ts",
+          "code": 0
+        }
+      ],
+      "resources": {
+        "status": "ok",
+        "samples": 15,
+        "maxGapMs": 1007,
+        "host": {
+          "minAvailableBytes": 4840718336,
+          "peakBusyPct": 36.13,
+          "peakStealPct": 5.94,
+          "peakIoWaitPct": 0.11
+        },
+        "workers": {
+          "peakRssBytes": 1318670336,
+          "peakCpuPct": 316.76
+        }
+      },
+      "events": [
+        {
+          "name": "doric-checkpoint",
+          "step": "resume",
+          "tick": 8,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 16999,
+            "level": 41
+          }
+        },
+        {
+          "name": "doric-checkpoint",
+          "step": "gather",
+          "tick": 10,
+          "life": 1,
+          "journal": "in-progress",
+          "points": 0,
+          "mining": {
+            "name": "Mining",
+            "xp": 16999,
+            "level": 41
+          }
+        }
+      ],
+      "triggers": []
+    }
+  }
+}

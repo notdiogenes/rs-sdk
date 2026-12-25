@@ -1,0 +1,70 @@
+{
+  "accept": {
+    "version": 1,
+    "cohort": "accept",
+    "environment": {
+      "serverTree": "63f56661fc1bc3d54cc737bd2109b082cee2920c",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "6716e23c0acfc4caff8383138fdbfd38341e7782f4f6c5502cda32247e0c6ba5",
+    "parents": {}
+  },
+  "gather": {
+    "version": 1,
+    "cohort": "gather",
+    "environment": {
+      "serverTree": "63f56661fc1bc3d54cc737bd2109b082cee2920c",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "17a1c85e7059488614205360ed55991b17f4fdded3768978921181b1488bfd44",
+    "parents": {}
+  },
+  "deliver": {
+    "version": 1,
+    "cohort": "deliver",
+    "environment": {
+      "serverTree": "63f56661fc1bc3d54cc737bd2109b082cee2920c",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "77f55e69930187114022dc464c3fa117c6e9e4a5acb152dfd1a8f33a2925cced",
+    "parents": {}
+  },
+  "accept--gather": {
+    "version": 1,
+    "cohort": "accept--gather",
+    "environment": {
+      "serverTree": "63f56661fc1bc3d54cc737bd2109b082cee2920c",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "2b97989e2537b43edd70321a241b3fa0523788fcab68dde9a14fae9f54c1171e",
+    "parents": {
+      "accept": "6716e23c0acfc4caff8383138fdbfd38341e7782f4f6c5502cda32247e0c6ba5",
+      "gather": "17a1c85e7059488614205360ed55991b17f4fdded3768978921181b1488bfd44"
+    }
+  },
+  "gather--deliver": {
+    "version": 1,
+    "cohort": "gather--deliver",
+    "environment": {
+      "serverTree": "63f56661fc1bc3d54cc737bd2109b082cee2920c",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "2c71dbe7a5dd4f3b5449b1b4b0de81dbb31f1a8dc62ef43784c90c0f6c086888",
+    "parents": {
+      "gather": "17a1c85e7059488614205360ed55991b17f4fdded3768978921181b1488bfd44",
+      "deliver": "77f55e69930187114022dc464c3fa117c6e9e4a5acb152dfd1a8f33a2925cced"
+    }
+  },
+  "verified": [
+    "accept",
+    "accept--gather",
+    "deliver",
+    "gather",
+    "gather--deliver"
+  ]
+}

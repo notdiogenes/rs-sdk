@@ -1,5 +1,7 @@
 # Tests for Doric’s Quest
 
+[Current qualification](https://github.com/notdiogenes/rs-sdk/commit/525b8f4d988c93e3545acd417d3041e70f97d098) · [Mining 1 cases](I02.md) · [Full outcomes](../README.md). The previous qualification sections preserve the old behavior for comparison.
+
 Each report pairs lockstep development with a fresh 400 ms run. Times include setup, logout and reload. Individual fixture durations can overlap.
 
 - [A01 · Depleted rock](A01.md)
