@@ -275,7 +275,10 @@ test('the oldest observed yew limits the wait estimate and a tie favors staying'
 });
 
 test.each([0, 100])('the first yew stump controls whether to move once or wait (%i ticks older)', async lead => {
-    const run = fixture('yew', 'bank', { cuts: 3 });
+    // During a long first chop the other trees are visible only in snapshots.
+    // Their ages must start when they fall, not when we arrived.
+    const swingTicks = lead ? 1 : 105;
+    const run = fixture('yew', 'bank', { cuts: 3, swingTicks });
     run.setBackpack([1351]);
     const { bot, sdk } = run.ctx;
     const travel = bot.travelTo;
@@ -293,13 +296,16 @@ test.each([0, 100])('the first yew stump controls whether to move once or wait (
             run.standing[0]!.id = 1357;
             return wait(lead);
         }
-        for (const loc of run.standing) loc.id = ticks === 1 ? 1357 : 1309;
+        const gained = (sdk.getSkill('Woodcutting')?.experience ?? 0) === run.chopped.length;
+        if (ticks === 3 || gained) {
+            for (const loc of run.standing) loc.id = ticks === 3 ? 1309 : 1357;
+        }
         return state;
     };
     await trainWoodcuttingAtGroves(run.ctx, { tree: 'yew', mode: 'bank' }, 61, async () => {});
     const sites = lead ? [run.first] : [run.first, run.second];
     expect(run.walks).toEqual(sites.map(({ grove }) => [grove.x, grove.z, 0]));
-    expect(run.tick()).toBe(lead + 6);
+    expect(run.tick()).toBe(lead + swingTicks * 3 + 3);
 });
 
 test('Woodcutting retries a temporary failure on a standing tree before switching groves', async () => {

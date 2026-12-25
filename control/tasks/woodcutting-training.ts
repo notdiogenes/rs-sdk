@@ -209,13 +209,20 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
         return { ...state, player: state.player };
     }
 
-    function stumpAt(locs: NearbyLoc[], target: NearbyLoc, tick?: number) {
-        for (const loc of locs) {
-            if (loc.x !== target.x || loc.z !== target.z) continue;
-            if (stumpIds.includes(loc.id)) return true;
-            if (tree === 'yew' && tick !== undefined && loc.id === target.id) lastStanding.set(locKey(target), tick);
+    const stumpAt = (locs: NearbyLoc[], target: NearbyLoc) =>
+        locs.some(loc => stumpIds.includes(loc.id) && loc.x === target.x && loc.z === target.z);
+
+    function observeChop(state: ReturnType<typeof current>, target: NearbyLoc) {
+        // Keep the ages of neighboring yews current during long chops without
+        // requesting extra scans or counting trees outside this grove.
+        if (tree === 'yew') {
+            for (const loc of state.nearbyLocs) {
+                if (!treeIds.includes(loc.id)) continue;
+                const key = locKey(loc);
+                if (lastStanding.has(key)) lastStanding.set(key, state.tick);
+            }
         }
-        return false;
+        return stumpAt(state.nearbyLocs, target);
     }
 
     async function chopWithTickManipulation(tree: NearbyLoc): Promise<boolean> {
@@ -232,7 +239,7 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
         auditEvent('decision', 'woodcutting-tick-manipulation', { tree: { x: tree.x, z: tree.z }, log: prepared.logId });
         while (!done() && !shouldUnload()) {
             const state = current();
-            if (stumpAt(state.nearbyLocs, tree, state.tick)) return true;
+            if (observeChop(state, tree)) return true;
             if (treeDistance(tile(state.player), tree, settings.size) > 1) return false;
             const experience = xp();
             if (experience > previousXp) {
@@ -286,7 +293,7 @@ export async function workAtWoodcuttingGroves(ctx: QuestContext, tree: Woodcutti
             const state = current();
             if (xp() > before) break;
             const distance = treeDistance(tile(state.player), tree, settings.size);
-            if (stumpAt(state.nearbyLocs, tree, state.tick)) {
+            if (observeChop(state, tree)) {
                 return { message: 'The tree was felled before a log was gained.', felled: true };
             }
             // A queued travel step can carry us past the tree after the first click.
