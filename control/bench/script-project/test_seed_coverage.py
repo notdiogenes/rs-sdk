@@ -4,6 +4,7 @@ from itertools import combinations
 from random import Random
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -142,6 +143,17 @@ class ObservedMiningTest(unittest.TestCase):
 
 
 class SeedScreenTest(unittest.TestCase):
+    def test_recorded_doric_replays_lose_one_behavior_across_three_changed_seeds(self):
+        saved = load(Path(__file__).with_name("reports") / "doric-seeds.json")
+        original = {t["id"]: t["evidence"] for t in saved["trials"]}
+        replay = [dict(t, id=t["originalId"]) for t in saved["replays"]]
+        targets = {t["id"]: sorted(original[t["id"]]) for t in replay}
+        result = summarize(saved["registry"], replay, expected=targets)
+        self.assertEqual((result["correctness"], result["status"]), ("PASS", "COVERAGE GAP"))
+        self.assertEqual(result["coverageGaps"], ["multiple-retries"])
+        self.assertEqual(set(result["missedOnReplay"]), {"15472", "16065", "8014-compete"})
+        self.assertEqual(result["failures"], [])
+
     @unittest.skipUnless(shutil.which("bun"), "Bun required for offline roll screening")
     def test_ranking_uses_planner_and_actual_random_implementations(self):
         with TemporaryDirectory() as tmp:
@@ -154,6 +166,22 @@ class SeedScreenTest(unittest.TestCase):
             self.assertEqual(rows[100], dict(seed=101, world=574805134, fixture=238441900434126,
                                              gems=0, misses=1, losses=0))
             self.assertEqual(rows[101]["losses"], 0)
+
+    def test_failed_calibration_is_retained_and_cannot_start_screening(self):
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp) / "search"
+            runs = [dict(id="101", seed=101, gate="simulation", freshGatePasses=0,
+                         outcome="pass", evidence={"delivery": 123}),
+                    dict(id="102-compete", seed=102, outcome="fail")]
+            cmd = ["seeds", str(out), "--engine", ".", "--budget", "2"]
+            with patch.object(sys, "argv", cmd), patch("doric_seeds.subprocess.run") as start, \
+                    patch("doric_seeds.observe", side_effect=runs), patch("builtins.print"):
+                start.side_effect = [subprocess.CompletedProcess([], code) for code in (0, 1)]
+                self.assertEqual(main(), 1)
+            report = load(out / "seed-coverage.json")
+            self.assertEqual((report["status"], report["screened"], report["ran"]), ("FAIL", 0, 2))
+            self.assertEqual(report["failures"], ["102-compete"])
+            self.assertEqual(report["keep"], ["101", "102-compete"])
 
     def test_repeated_gap_is_nonfatal_but_a_failed_run_still_exits_one(self):
         with TemporaryDirectory() as tmp:

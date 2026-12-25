@@ -194,7 +194,7 @@ For the tutorial example, pass `env={"RS_BENCH_STOP": case["steps"][-1]}` to `ga
 
 ## Run and replay a campaign
 
-For development use [one wired case in lockstep](lockstep.md#run-one-case) while the rest of the cohort is under construction. The full plan and real-time run require every scenario decision. Use `coverage.json` to reconcile observed triggers and verified outcomes with the case plan.
+For development use [one wired case in lockstep](lockstep.md#run-one-case) while the rest of the cohort is under construction. The full plan and real-time run require every scenario decision. [Read correctness and coverage separately](lockstep.md#read-the-result). Use `coverage.json` to reconcile observed triggers and verified outcomes with the case plan.
 
 Use Python 3.9 or newer, the [Bun version pinned in CI](../../.github/workflows/ci.yml), and a prepared local engine checkout with dependencies and packed content. The [local fixture setup](quest-development.md#bring-up-a-playable-local-account) covers the engine build, game revision, and Lite client. Each case creates its own local world, account, profile, cache, and market database. For contention or mixed task switches, the adapter arranges the additional clients or plan execution in the disposable world. Keep raw saves, local credentials, and logs outside the repo. Publish sanitized evidence and durable fixture definitions.
 

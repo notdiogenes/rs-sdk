@@ -1,0 +1,693 @@
+{
+  "candidate": "82ebedab346441bdd95e4b87fc3049a5becbe50b",
+  "bun": "1.3.14",
+  "python": "3.12.16",
+  "checks": {
+    "benchOffline": 64,
+    "benchOptIn": 4,
+    "falador": 22,
+    "bun": 38,
+    "failedTests": 0
+  },
+  "baseline": {
+    "status": "PASS",
+    "correctness": "PASS",
+    "coverageTargets": [],
+    "coverageGaps": [],
+    "campaignSeed": 101,
+    "mode": "lockstep",
+    "tickMs": null,
+    "verified": 1,
+    "gate": "simulation",
+    "freshGatePasses": 0
+  },
+  "retainedReplay": {
+    "exit": 0,
+    "status": "COVERAGE GAP",
+    "correctness": "PASS",
+    "coverageTargets": [
+      "delivery",
+      "first-pass",
+      "multiple-retries",
+      "retry"
+    ],
+    "coverageGaps": [
+      "first-pass",
+      "multiple-retries"
+    ],
+    "screened": 0,
+    "ran": 3,
+    "failures": [],
+    "observed": [
+      "delivery",
+      "retry"
+    ],
+    "missedOnReplay": {
+      "15472": [
+        "multiple-retries"
+      ],
+      "16065": [
+        "first-pass"
+      ]
+    },
+    "keep": [
+      "101",
+      "15472",
+      "16065"
+    ]
+  },
+  "delayedDisconnect": {
+    "exit": 0,
+    "dropAt": 10000,
+    "status": "COVERAGE GAP",
+    "correctness": "PASS",
+    "coverageTargets": [
+      "drop"
+    ],
+    "coverageGaps": [
+      "drop"
+    ],
+    "campaignSeed": 101,
+    "mode": "lockstep",
+    "tickMs": null,
+    "verified": 1,
+    "gate": "simulation",
+    "freshGatePasses": 0
+  },
+  "probes": {
+    "retry": {
+      "exit": 0,
+      "status": "PASS",
+      "correctness": "PASS",
+      "coverageTargets": [
+        "multiple-retries"
+      ],
+      "coverageGaps": [],
+      "seed": 101,
+      "probeTriggered": true,
+      "evidence": {
+        "delivery": 438,
+        "retry": {
+          "rock": 2090,
+          "misses": [
+            257
+          ],
+          "success": 260
+        },
+        "multiple-retries": {
+          "rock": 2108,
+          "misses": [
+            175,
+            178
+          ],
+          "success": 181
+        }
+      }
+    },
+    "sapphire": {
+      "exit": 0,
+      "status": "PASS",
+      "correctness": "PASS",
+      "coverageTargets": [
+        "gem"
+      ],
+      "coverageGaps": [],
+      "seed": 101,
+      "probeTriggered": true,
+      "evidence": {
+        "delivery": 437,
+        "retry": {
+          "rock": 2090,
+          "misses": [
+            255
+          ],
+          "success": 258
+        },
+        "gem": {
+          "1623": 1
+        }
+      }
+    },
+    "competition": {
+      "exit": 0,
+      "status": "PASS",
+      "correctness": "PASS",
+      "coverageTargets": [
+        "reclaimed",
+        "reselected"
+      ],
+      "coverageGaps": [],
+      "seed": 101,
+      "probeTriggered": true,
+      "evidence": {
+        "delivery": 441,
+        "retry": {
+          "rock": 2108,
+          "misses": [
+            210
+          ],
+          "success": 213
+        },
+        "reclaimed": {
+          "lost": [
+            2986,
+            3239
+          ],
+          "mined": [
+            2986,
+            3239
+          ],
+          "tick": 170,
+          "success": 178
+        },
+        "reselected": {
+          "lost": [
+            2971,
+            3237
+          ],
+          "mined": [
+            2969,
+            3240
+          ],
+          "tick": 267,
+          "success": 276
+        }
+      }
+    }
+  },
+  "smokes": [
+    {
+      "status": "PASS",
+      "correctness": "PASS",
+      "coverageTargets": [],
+      "coverageGaps": [],
+      "campaignSeed": 255800285313310,
+      "mode": "lockstep",
+      "tickMs": null,
+      "verified": 1,
+      "gate": "simulation",
+      "freshGatePasses": 0
+    },
+    {
+      "status": "PASS",
+      "correctness": "PASS",
+      "coverageTargets": [],
+      "coverageGaps": [],
+      "campaignSeed": 175189041054429,
+      "mode": "realtime",
+      "tickMs": 400,
+      "verified": 1,
+      "gate": "pass",
+      "freshGatePasses": 1
+    },
+    {
+      "status": "PASS",
+      "correctness": "PASS",
+      "coverageTargets": [],
+      "coverageGaps": [],
+      "campaignSeed": 169999917490227,
+      "mode": "realtime",
+      "tickMs": 400,
+      "verified": 3,
+      "gate": "pass",
+      "freshGatePasses": 3
+    }
+  ],
+  "discovery": {
+    "exit": 1,
+    "status": "FAIL",
+    "correctness": "FAIL",
+    "coverageTargets": [
+      "delivery",
+      "first-pass",
+      "gem",
+      "multiple-retries",
+      "reclaimed",
+      "reselected",
+      "retry"
+    ],
+    "coverageGaps": [
+      "first-pass",
+      "gem",
+      "multiple-retries",
+      "reclaimed",
+      "reselected"
+    ],
+    "screened": 0,
+    "ran": 2,
+    "failures": [
+      "102-compete"
+    ],
+    "observed": [
+      "delivery",
+      "retry"
+    ],
+    "missedOnReplay": {},
+    "keep": [
+      "101",
+      "102-compete"
+    ]
+  },
+  "discoveryReplay": {
+    "exit": 1,
+    "status": "FAIL",
+    "correctness": "FAIL",
+    "coverageTargets": [
+      "delivery",
+      "retry"
+    ],
+    "coverageGaps": [
+      "retry"
+    ],
+    "screened": 0,
+    "ran": 2,
+    "failures": [
+      "102-compete"
+    ],
+    "observed": [
+      "delivery",
+      "first-pass"
+    ],
+    "missedOnReplay": {
+      "101": [
+        "retry"
+      ]
+    },
+    "keep": [
+      "101",
+      "102-compete"
+    ]
+  },
+  "competitionFailures": [
+    {
+      "mode": "lockstep",
+      "tickMs": null,
+      "seed": 102,
+      "fixture": 190357881916493,
+      "outcome": "fail",
+      "targetLoss": {
+        "tick": 262,
+        "rock": 2093,
+        "x": 2971,
+        "z": 3237,
+        "target": true,
+        "depleted": true
+      },
+      "ironDispatches": [
+        {
+          "tick": 258,
+          "x": 2971,
+          "z": 3237,
+          "locId": 2093,
+          "optionIndex": 1
+        }
+      ],
+      "observation": {
+        "timeoutMs": 8500,
+        "elapsedMs": 8496,
+        "before": 258,
+        "after": 477,
+        "ticks": 219
+      },
+      "lastKit": {
+        "tick": 251,
+        "held": {
+          "434": 6,
+          "436": 4,
+          "440": 0
+        },
+        "gems": {},
+        "miningXp": 19499,
+        "journal": "in-progress"
+      },
+      "scriptFinish": "failed",
+      "scriptExit": 1,
+      "initialSaveSha256": "d0b31c6774148d3c58d7a10253d9e0f0905ea4e366337f19aab6c0034c956acb",
+      "failure": "Could not mine the required Iron ore: Mining timed out after 8500ms",
+      "controllerFinishTick": 482
+    },
+    {
+      "mode": "lockstep",
+      "tickMs": null,
+      "seed": 102,
+      "fixture": 190357881916493,
+      "outcome": "fail",
+      "targetLoss": {
+        "tick": 262,
+        "rock": 2093,
+        "x": 2971,
+        "z": 3237,
+        "target": true,
+        "depleted": true
+      },
+      "ironDispatches": [
+        {
+          "tick": 258,
+          "x": 2971,
+          "z": 3237,
+          "locId": 2093,
+          "optionIndex": 1
+        }
+      ],
+      "observation": {
+        "timeoutMs": 8500,
+        "elapsedMs": 8497,
+        "before": 258,
+        "after": 459,
+        "ticks": 201
+      },
+      "lastKit": {
+        "tick": 251,
+        "held": {
+          "434": 6,
+          "436": 4,
+          "440": 0
+        },
+        "gems": {},
+        "miningXp": 19499,
+        "journal": "in-progress"
+      },
+      "scriptFinish": "failed",
+      "scriptExit": 1,
+      "initialSaveSha256": "a3ec8a8606e7f5247bda8e68ccf38b5284112aa60c18d12c357ecbb13bf38233",
+      "failure": "Could not mine the required Iron ore: Mining timed out after 8500ms",
+      "controllerFinishTick": 464
+    }
+  ],
+  "targetedIronLoss": {
+    "sameStartingSave": true,
+    "enginePreloadSha256": "60755cf4a44dbd061b023a3a2dff0bb0ae446f6704ddc2a152f5eab54accd65a",
+    "lockstep": {
+      "mode": "lockstep",
+      "tickMs": null,
+      "seed": 102,
+      "fixture": 190357881916493,
+      "outcome": "fail",
+      "targetLoss": {
+        "tick": 261,
+        "rock": 2093,
+        "x": 2971,
+        "z": 3237,
+        "target": true,
+        "depleted": true
+      },
+      "ironDispatches": [
+        {
+          "tick": 259,
+          "x": 2971,
+          "z": 3237,
+          "locId": 2093,
+          "optionIndex": 1
+        }
+      ],
+      "observation": {
+        "timeoutMs": 8500,
+        "elapsedMs": 8497,
+        "before": 259,
+        "after": 540,
+        "ticks": 281
+      },
+      "lastKit": {
+        "tick": 252,
+        "held": {
+          "434": 6,
+          "436": 4,
+          "440": 0
+        },
+        "gems": {},
+        "miningXp": 19499,
+        "journal": "in-progress"
+      },
+      "scriptFinish": "failed",
+      "scriptExit": 1,
+      "initialSaveSha256": "37e91f18adf93deaeee0a6da74344d2e56de7ec9ef25e6343f30c921bbe14052",
+      "failure": "Could not mine the required Iron ore: Mining timed out after 8500ms",
+      "controllerFinishTick": 545
+    },
+    "realTime": {
+      "mode": "realtime",
+      "tickMs": 400,
+      "seed": 102,
+      "fixture": 190357881916493,
+      "outcome": "pass",
+      "targetLoss": {
+        "tick": 263,
+        "rock": 2093,
+        "x": 2971,
+        "z": 3237,
+        "target": true,
+        "depleted": true
+      },
+      "ironDispatches": [
+        {
+          "tick": 253,
+          "x": 2971,
+          "z": 3237,
+          "locId": 2093,
+          "optionIndex": 1
+        },
+        {
+          "tick": 279,
+          "x": 2971,
+          "z": 3237,
+          "locId": 2093,
+          "optionIndex": 1
+        },
+        {
+          "tick": 287,
+          "x": 2969,
+          "z": 3240,
+          "locId": 2092,
+          "optionIndex": 1
+        }
+      ],
+      "observation": {
+        "timeoutMs": 8500,
+        "elapsedMs": 8484,
+        "before": 253,
+        "after": 274,
+        "ticks": 21
+      },
+      "lastKit": {
+        "tick": 292,
+        "held": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "gems": {},
+        "miningXp": 21249,
+        "journal": "in-progress"
+      },
+      "scriptFinish": "complete",
+      "scriptExit": 0,
+      "initialSaveSha256": "37e91f18adf93deaeee0a6da74344d2e56de7ec9ef25e6343f30c921bbe14052",
+      "reload": {
+        "checkpoint": {
+          "quest": "complete",
+          "questPoints": 1,
+          "bag": {
+            "1275": 1,
+            "995": 180
+          },
+          "miningXp": 53749,
+          "gems": {},
+          "oresRemaining": 0
+        },
+        "sha256": "cb0e75608dcbb1f8785fcab971719f54735216a6d6e20c142479013b7c150b07"
+      }
+    }
+  },
+  "verifiedMiningSaves": [
+    {
+      "group": "baseline",
+      "seed": 101,
+      "mode": "lockstep",
+      "checkpoint": {
+        "quest": "complete",
+        "questPoints": 1,
+        "bag": {
+          "1275": 1,
+          "995": 180
+        },
+        "miningXp": 53749,
+        "gems": {},
+        "oresRemaining": 0
+      },
+      "sha256": "87789f941a751fd648ab9f3438fc93b5480c0e69d4716bf937aaa1972a6e3d9c"
+    },
+    {
+      "group": "competition",
+      "seed": 101,
+      "mode": "lockstep",
+      "checkpoint": {
+        "quest": "complete",
+        "questPoints": 1,
+        "bag": {
+          "1275": 1,
+          "995": 180
+        },
+        "miningXp": 53749,
+        "gems": {},
+        "oresRemaining": 0
+      },
+      "sha256": "8873aa69d5ebab8bf17a1d159d525efc8dd70ffc226ca964e3e6b69422c71b55"
+    },
+    {
+      "group": "incident",
+      "seed": 101,
+      "mode": "lockstep",
+      "checkpoint": {
+        "quest": "complete",
+        "questPoints": 1,
+        "bag": {
+          "1275": 1,
+          "995": 180
+        },
+        "miningXp": 53749,
+        "gems": {},
+        "oresRemaining": 0
+      },
+      "sha256": "cb3ac1f6e546a0565ce0adc65ae74c67d8836de46755c2c78671847d7589708b"
+    },
+    {
+      "group": "late-drop",
+      "seed": 101,
+      "mode": "lockstep",
+      "checkpoint": {
+        "quest": "complete",
+        "questPoints": 1,
+        "bag": {
+          "1275": 1,
+          "995": 180
+        },
+        "miningXp": 53749,
+        "gems": {},
+        "oresRemaining": 0
+      },
+      "sha256": "0d276e640625dc93e45a7df99769af40698fe47322a4cfe4aa173ebda396eed9"
+    },
+    {
+      "group": "normal-iron",
+      "seed": 102,
+      "mode": "realtime",
+      "checkpoint": {
+        "quest": "complete",
+        "questPoints": 1,
+        "bag": {
+          "1275": 1,
+          "995": 180
+        },
+        "miningXp": 53749,
+        "gems": {},
+        "oresRemaining": 0
+      },
+      "sha256": "cb0e75608dcbb1f8785fcab971719f54735216a6d6e20c142479013b7c150b07"
+    },
+    {
+      "group": "replay",
+      "seed": 101,
+      "mode": "lockstep",
+      "checkpoint": {
+        "quest": "complete",
+        "questPoints": 1,
+        "bag": {
+          "1275": 1,
+          "995": 180
+        },
+        "miningXp": 53749,
+        "gems": {},
+        "oresRemaining": 0
+      },
+      "sha256": "0b97e2fb771bf459ee747e9d110efcfe9b61682c1aef9bb6dc8648a19a9e35b1"
+    },
+    {
+      "group": "replay",
+      "seed": 15472,
+      "mode": "lockstep",
+      "checkpoint": {
+        "quest": "complete",
+        "questPoints": 1,
+        "bag": {
+          "1275": 1,
+          "995": 180
+        },
+        "miningXp": 53749,
+        "gems": {},
+        "oresRemaining": 0
+      },
+      "sha256": "e8c294b413ce54cb3ec6b040c1b96cc4e5b150cb7a1e2248963d7946a01e5d14"
+    },
+    {
+      "group": "replay",
+      "seed": 16065,
+      "mode": "lockstep",
+      "checkpoint": {
+        "quest": "complete",
+        "questPoints": 1,
+        "bag": {
+          "1275": 1,
+          "995": 180
+        },
+        "miningXp": 53749,
+        "gems": {},
+        "oresRemaining": 0
+      },
+      "sha256": "237e0476ba00c1f23dc9673eb59a5b6e5078901e1d6572e1644d43de812fd074"
+    },
+    {
+      "group": "retry",
+      "seed": 101,
+      "mode": "lockstep",
+      "checkpoint": {
+        "quest": "complete",
+        "questPoints": 1,
+        "bag": {
+          "1275": 1,
+          "995": 180
+        },
+        "miningXp": 53749,
+        "gems": {},
+        "oresRemaining": 0
+      },
+      "sha256": "977d72a26304ad8321041bf20d35db61bf002d42b742794653e229e8e4a809ff"
+    },
+    {
+      "group": "sapphire",
+      "seed": 101,
+      "mode": "lockstep",
+      "checkpoint": {
+        "quest": "complete",
+        "questPoints": 1,
+        "bag": {
+          "1275": 1,
+          "1623": 1,
+          "995": 180
+        },
+        "miningXp": 53749,
+        "gems": {
+          "1623": 1
+        },
+        "oresRemaining": 0
+      },
+      "sha256": "f0f813ca6c2110103ccc151ff0a4c72311c08f8516679430f796d4ffe0da75fb"
+    },
+    {
+      "group": "search",
+      "seed": 101,
+      "mode": "lockstep",
+      "checkpoint": {
+        "quest": "complete",
+        "questPoints": 1,
+        "bag": {
+          "1275": 1,
+          "995": 180
+        },
+        "miningXp": 53749,
+        "gems": {},
+        "oresRemaining": 0
+      },
+      "sha256": "ae664df8f35be4c4babe5b559830fcee692150d3cd5ecfcf52043b784d1c3332"
+    }
+  ]
+}

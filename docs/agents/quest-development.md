@@ -40,7 +40,7 @@ Use the quest's own evidence to confirm an interaction. Capture the message base
 
 ## Exercise failure and recovery branches
 
-Use one [scenario plan](lockstep.md#which-test-takes-priority) for the stage across both clocks. For each stage, list the failure branches in RuneScript and in the SDK actions it uses. Choose a local fixture that reaches each applicable branch and record the result that proves recovery. Exercise expected failures and combinations at irreversible handoffs. For a chance-based action, keep a replay in which the failure actually occurs. The audit should show the failure, what the script changed or waited for, and the next observed handoff. [Shared quest regressions](../../control/tasks/quests/shared.test.ts)
+Use one [scenario plan](lockstep.md#which-test-takes-priority) for the stage across both clocks. Identify applicable failure branches in RuneScript and the SDK actions it uses. Exercise expected failures and combinations at irreversible handoffs. For chance-based actions, [separate quest correctness from coverage](lockstep.md#read-the-result). Keep evidence of each required setback, the controller's response and the next observed handoff. If a necessary setback never occurs, use a focused fixture. A different sequence of rolls alone requires no rerun. [Shared quest regressions](../../control/tasks/quests/shared.test.ts)
 
 | Exercise | Verify |
 | --- | --- |

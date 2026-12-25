@@ -1,6 +1,6 @@
 # Doric mining seed coverage
 
-24 December 2026 · [Sanitized results](doric-seeds.json) · [Reproduction instructions](../../../../docs/agents/lockstep.md#select-regression-seeds)
+24 December 2026 · [Sanitized results](doric-seeds.json) · [Reproduction instructions](../../../../docs/agents/lockstep.md#select-regression-seeds) · [Updated replay rules and retest](doric-verdicts.md)
 
 **Four runs covered the seven registered behaviors.** Two campaign seed values were enough when combined with specific test conditions. The ordinary seed search covered four behaviors and missed all three that required the gem and depletion probes in this experiment. These are exact minima over the recorded runs. [Coverage matrix and selections](doric-seeds.json#L557-L597)
 

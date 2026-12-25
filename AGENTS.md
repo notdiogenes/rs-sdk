@@ -74,7 +74,8 @@ and status table after each assignment and merge. Preserve earlier evidence.
   Use [representative I02 cases](docs/agents/script-project.md#specify-and-test-item-fallbacks).
 - Use the [stage scenarios](docs/agents/fleet-desk-bench-suite.md#mandatory-scenarios)
   to decide what to prove. Use local lockstep for iteration and targeted chaos
-  for discovery. Keep simulation and replay receipts out of qualification counts.
+  for discovery. [Report correctness and coverage separately](docs/agents/lockstep.md#read-the-result).
+  Use focused probes for required gaps. Keep simulation and replay receipts out of qualification counts.
 - [Reuse matching results](docs/agents/scoped-validation.md#decide-what-to-rerun).
   Qualify changed stages and their affected pairs with fresh 400 ms campaigns.
   Verify both parents before a pair. Honor the requested test scope.

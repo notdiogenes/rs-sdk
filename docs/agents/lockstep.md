@@ -6,9 +6,23 @@
 
 1. Read the [issue handoff](script-project.md#mandatory-agent-handoff). Confirm the revision, scope and last observed effect. [Compare existing evidence](scoped-validation.md#decide-what-to-rerun) before scheduling gameplay. Reuse matching results.
 2. Seed a disposable account at the closest legal entry. Verify the journal or task state, tile, inventory and [base levels](script-project.md#account-baseline) after login. Wire one clean case through the ordinary controller to its next observable effect and reload. Run it locally in lockstep. Use real time directly for wall-clock behavior, unsupported clients or a suspect simulator result.
-3. From observed gameplay, identify branch conditions and the smallest fixtures that can expose them. Record applicability once in the suite. Exercise an affected case, fix the first missed effect and replay the same seed. Use extra seeds for a named uncertainty. Stop exploration when the required paths have evidence.
+3. Identify the branches that matter and the smallest fixtures that can expose them. Record applicability once. Start with a baseline. [Check correctness and coverage separately](#read-the-result). Replay a defect from the original conditions. Use extra seeds or targeted chaos for a named uncertainty. Stop when the required paths have evidence.
 4. On stable inputs run the complete affected cohort fresh, at **400 ms**. Verify both current parents before an adjacent pair. Start at the first entry and observe both handoffs in one invocation. Stop at the handoff into verified work unless a longer run was requested. Follow the [recovery](script-project.md#test-death-and-catastrophic-loss), [full-cycle and release checks](fleet-desk-bench-suite.md#execution-and-release-evidence).
 5. Refresh the issue with the next assignment, revision, reproduction command, unresolved cases and evidence. Group exploratory runs in the stage notes. Keep the original failing seed and the minimized reproducer. Count only current qualifying evidence in the status table.
+
+## Read the result
+
+Judge each run by its declared checks. Judge exploratory coverage across successful runs in the same test set. Seeds repeat starting conditions. Timing, rolls and recovery choices can vary.
+
+| `status` | `correctness` | Exit | Next action |
+| --- | --- | --- | --- |
+| PASS | PASS | 0 | Keep the evidence. Move on when the required paths are covered. |
+| COVERAGE GAP | PASS | 0 | Check `coverageGaps`. For a required behavior use a focused probe or bounded search. Record optional gaps and stop. |
+| FAIL | FAIL | 1 | Keep the failing receipt. Investigate the first broken assertion, incomplete run or changed input. Replay the incident after the fix. |
+
+Read the JSON even on exit 0. Errors that prevent a report still exit nonzero. A missing declared scenario trigger, incorrect reward or failed reload fails the case. A missing exploratory event leaves a gap. If both occur, FAIL takes priority. Failed cases earn no coverage. Keep `gate` and `freshGatePasses` separate for release decisions.
+
+For a known defect, reproduce the specific trigger and verify the recovery and next handoff. If the trigger never occurs, keep the incident open and force it in a fixture. Investigate exact timing when it explains a defect. Routine quest work needs no repeat count for identical traces.
 
 ## When to stop looking for sources
 
@@ -65,7 +79,7 @@ Add `--chaos jitter,doors` to select a subset or `--chaos` to enable all five. T
 
 For short cases use `--chaos drop --drop-at 14` or `--chaos restart --drop-at 14`. The offset is measured in engine ticks from first login. A positive offset requires exactly one disconnect type. The simulator leaves recovery to the tested client and controller. Never relaunch a failed script to turn the original case green.
 
-Read `coverage.json` alongside the receipt. It separates applicability, planned cases, observed triggers, verified results and missing disturbances. Door counts describe world changes, and the resource events describe nearby depletion. Neither identifies the target a particular script needed. An adapter can inspect `game.simulation_events()` for the engine tick, then corroborate the effect with game state and return the relevant `faults` evidence. Preserve explicit real-time triggers for qualification. A requested switch with a zero count means the disturbance was unobserved.
+Read `summary.json` and `coverage.json` alongside the receipt. Here `coverageTargets` lists requested disturbances. A switch missing across all verified cases appears in `coverageGaps`. Each case lists its own `notObserved` switches. Door counts describe world changes and resource events describe nearby depletion. Neither identifies the target a particular script needed. Inspect `game.simulation_events()`, corroborate the effect with game state and return the relevant `faults` evidence. Preserve explicit real-time triggers for qualification.
 
 ## Compare the clocks
 
@@ -106,9 +120,13 @@ python3 "$bench" "$out/replay" --engine . --replay "$out/search/seed-coverage.js
 
 The [shared selector](../../control/bench/script-project/seed_coverage.py) screens singleton cases using the campaign planner. Give each provider a behavior registry, calibrated ranking function and evidence checks. Explore uncovered goals within the budget, skipping duplicate world seeds. A forecast earns no coverage. Keep a separate fixture for any required behavior that remains missing.
 
-The report lists the selected cases, uncovered behaviors, failed cases and retained baseline. Selection is exact with up to 16 observed behaviors or 16 distinct coverage sets. Larger searches label the result greedy. Replay returns a nonzero status if a retained behavior disappears even when the quest passes. Preserve the original receipt and compare the recorded events. [Replay examples](../../control/bench/script-project/reports/doric-seeds.json#L598-L782)
+Read `seed-coverage.json` using the [result table](#read-the-result). A search targets the full registry. A replay targets the union of behaviors originally demonstrated by the retained cases. The original expectations survive repeated replays.
 
-For a focused test, choose one of the following commands. Each uses campaign seed 101. These explicit fixtures run separately from the search and record their interventions. The [game](../../server/content/scripts/skill_mining/scripts/mining.rs2) handles mining, loot, XP and rock respawns. The [adapter](../../control/bench/script-project/doric_mining.py) verifies the same uncut gems before delivery and after reload.
+- `missedOnReplay` lists changes by seed. If a different passing case supplies the same behavior, the set still covers it.
+- `coverageGaps` lists targets missing from the entire passing set. `uncovered` lists all missing registry entries, including any outside this replay's scope.
+- `selected` covers the observed behaviors in this run. Selection is exact for up to 16 behaviors or 16 distinct coverage sets and greedy beyond that. `keep` also retains the baseline, failures and original replay cases.
+
+For a focused test, choose one command below. Check `probeTriggered` and the result in `probe.json`. Each fixture uses seed 101 and records its intervention separately. The [game](../../server/content/scripts/skill_mining/scripts/mining.rs2) handles mining, loot, XP and respawns. The [adapter](../../control/bench/script-project/doric_mining.py) verifies the same gems before delivery and after reload. See [all three outcomes on Doric’s Quest](../../control/bench/script-project/reports/doric-verdicts.md).
 
 ```sh
 python3 "$bench" "$out/sapphire" --engine . --probe sapphire
