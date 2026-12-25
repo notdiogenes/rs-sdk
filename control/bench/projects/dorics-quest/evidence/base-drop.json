@@ -1,0 +1,225 @@
+{
+  "candidate": "3d0358566b6739f9424d69b1c45a5e7df71fa8af",
+  "engine": "3d0358566b6739f9424d69b1c45a5e7df71fa8af",
+  "campaignSeed": 100,
+  "cohort": "end-to-end",
+  "tickMs": null,
+  "simulationTickMs": 400,
+  "mode": "lockstep",
+  "jobs": 1,
+  "onlyCase": null,
+  "faults": [
+    "drop"
+  ],
+  "dropAt": 14,
+  "gate": "fail",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "verified": 0,
+  "expectedBlocks": 0,
+  "incomplete": 0,
+  "failures": 1,
+  "unchanged": true,
+  "python": "3.12.16",
+  "bun": "1.3.14",
+  "liteBackend": "bun",
+  "cases": [
+    {
+      "outcome": "fail",
+      "startedAt": "2026-12-25T02:58:20.101727+00:00",
+      "finishedAt": "2026-12-25T02:58:48.478577+00:00",
+      "elapsedMs": 28377,
+      "case": {
+        "id": "clean",
+        "outcome": "pass",
+        "fixture": {
+          "bankIron": false
+        },
+        "scenarios": [],
+        "checks": [
+          "handoff-1"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {},
+        "seed": 129343565763732,
+        "steps": [
+          "completion"
+        ]
+      },
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "c2dadd2c6f9445d70f222b3d6c2ce898d2ca0842e15437a01b5bbf2b610701cf",
+      "error": "Doric controller failed, see task.log",
+      "exits": [
+        {
+          "name": "dorics-quest.ts",
+          "code": 1
+        }
+      ],
+      "initial": {
+        "tick": 4,
+        "tile": [
+          2953,
+          3451,
+          0
+        ],
+        "hp": 99,
+        "life": 1,
+        "dead": false,
+        "journal": "not-started",
+        "points": 0,
+        "modal": -1,
+        "dialogue": false,
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "equipment": {},
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            1,
+            0
+          ]
+        }
+      },
+      "resources": {
+        "status": "ok",
+        "samples": 29,
+        "maxGapMs": 1212,
+        "host": {
+          "minAvailableBytes": 6292271104,
+          "peakBusyPct": 38.48,
+          "peakStealPct": 2.64,
+          "peakIoWaitPct": 8.96
+        },
+        "workers": {
+          "peakRssBytes": 2014826496,
+          "peakCpuPct": 282.79
+        }
+      },
+      "events": [
+        {
+          "name": "quest-travel",
+          "destination": {
+            "x": 2952,
+            "z": 3451,
+            "level": 0,
+            "tolerance": 0
+          },
+          "outcome": "complete",
+          "before": {
+            "tick": 5,
+            "player": {
+              "x": 2953,
+              "z": 3451,
+              "plane": 0,
+              "hp": 99,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "questPoints": 0,
+            "inventory": {},
+            "equipment": {}
+          },
+          "after": {
+            "tick": 7,
+            "player": {
+              "x": 2952,
+              "z": 3451,
+              "plane": 0,
+              "hp": 99,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "questPoints": 0,
+            "inventory": {},
+            "equipment": {}
+          }
+        },
+        {
+          "name": "quest-travel",
+          "destination": {
+            "x": 2952,
+            "z": 3451,
+            "level": 0,
+            "tolerance": 4
+          },
+          "outcome": "complete",
+          "before": {
+            "tick": 7,
+            "player": {
+              "x": 2952,
+              "z": 3451,
+              "plane": 0,
+              "hp": 99,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "questPoints": 0,
+            "inventory": {},
+            "equipment": {}
+          },
+          "after": {
+            "tick": 7,
+            "player": {
+              "x": 2952,
+              "z": 3451,
+              "plane": 0,
+              "hp": 99,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "questPoints": 0,
+            "inventory": {},
+            "equipment": {}
+          }
+        }
+      ],
+      "actions": {
+        "walkTo dispatched": 2,
+        "talkToNpc dispatched": 1,
+        "clickDialogOption dispatched": 3
+      },
+      "triggers": [],
+      "simulation": [
+        {
+          "kind": "anchor",
+          "tick": 2
+        },
+        {
+          "kind": "drop",
+          "tick": 16,
+          "closed": 1
+        }
+      ]
+    }
+  ],
+  "controllerSha256": "704732a95a6efa8e49247077da70dcd70208c0e468635a5c725be182fe6c5b7e",
+  "suiteSha256": "c96ceec4662dc950494cccf038992ecad6744e685172b133dbeb51ed3b239842",
+  "inputSha256": "2a93c59fd05cf50d5ebbbbc8b0ad376d46dfa522948f693eefb781f178db0926",
+  "record": "The original session ended at the recorded drop. The controller saw no further state and did not reattach."
+}

@@ -1,0 +1,96 @@
+{
+  "revision": "2fd5a3a2be57e9b089e95541eca13dc8ef9408a8",
+  "scope": "Fresh local 400 ms qualification and lockstep diagnostics. User-started VPS verification pending.",
+  "groups": [
+    {
+      "key": "accept",
+      "verified": 4,
+      "blocks": 1,
+      "total": 5,
+      "lockstepMs": 101249,
+      "realtimeMs": 347837
+    },
+    {
+      "key": "gather",
+      "verified": 9,
+      "blocks": 1,
+      "total": 10,
+      "lockstepMs": 179463,
+      "realtimeMs": 731617
+    },
+    {
+      "key": "deliver",
+      "verified": 5,
+      "blocks": 0,
+      "total": 5,
+      "lockstepMs": 94665,
+      "realtimeMs": 285163
+    },
+    {
+      "key": "accept--gather",
+      "verified": 2,
+      "blocks": 0,
+      "total": 2,
+      "lockstepMs": 38356,
+      "realtimeMs": 92913
+    },
+    {
+      "key": "gather--deliver",
+      "verified": 2,
+      "blocks": 0,
+      "total": 2,
+      "lockstepMs": 43752,
+      "realtimeMs": 118050
+    },
+    {
+      "key": "end-to-end",
+      "verified": 2,
+      "blocks": 0,
+      "total": 2,
+      "lockstepMs": 53714,
+      "realtimeMs": 238305
+    }
+  ],
+  "tests": {
+    "revision": "c0ab686b3685706e2be634580fd8cc186aded9f3",
+    "questAndPlanPassed": 376,
+    "offlinePassed": 73,
+    "liveOptInSkipped": 7,
+    "progressionPassed": 47,
+    "rootTypecheck": true,
+    "webclientTypecheck": true,
+    "repositoryTests": {
+      "command": "bun run check",
+      "passed": 1963,
+      "skipped": 1,
+      "failed": 2,
+      "failures": [
+        "control/dashboard-revisions.test.ts — planner listen EPERM on toolkit.sock",
+        "control/dashboard-audit.test.ts — Fleet Desk listener EPERM on worker.sock"
+      ]
+    },
+    "merged": {
+      "revision": "2fd5a3a2be57e9b089e95541eca13dc8ef9408a8",
+      "questsLoadoutAndSupplyPassed": 318,
+      "progressionPassed": 47,
+      "apiCheck": true,
+      "isolatedSocketRerun": {
+        "passed": 2,
+        "failed": 2,
+        "filteredOut": 26,
+        "errors": [
+          "listen EPERM on toolkit.sock",
+          "listen EPERM on worker.sock"
+        ]
+      },
+      "seed100": [
+        "drop verified",
+        "restart verified"
+      ],
+      "seed102": [
+        "lockstep verified",
+        "realtime verified"
+      ]
+    }
+  }
+}

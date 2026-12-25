@@ -135,7 +135,7 @@ Read `summary.json` and `coverage.json` alongside the receipt. Here `coverageTar
 
 ## Compare the clocks
 
-Read the [Doric experiment and sanitized receipts](../../control/bench/script-project/reports/doric.md) for the measured time savings, replay variation and unresolved disconnect cases.
+The [original Doric experiment](../../control/bench/script-project/reports/doric.md) records time savings, replay variation and two disconnect failures. The [current suite](../../control/bench/projects/dorics-quest/README.md) exercises one supervised Lite replacement while the same quest process reconciles the journal. Run the [fixed drop and restart regressions](../../control/bench/script-project/test_doric_recovery.py) with `SCRIPT_BENCH_ENGINE="$PWD" PYTHONPATH=control/bench/script-project python3 -m unittest -v test_doric_recovery`. Hosted reconnection still needs separate evidence.
 
 ```sh
 out=$(mktemp -d)

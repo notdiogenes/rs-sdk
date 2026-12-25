@@ -4,6 +4,8 @@
 
 **Use local lockstep for the first working case and for rapid fault investigation. Keep the 400 ms campaign for qualification.** The median complete test saved 19.48 seconds with all ore carried and 56.60 seconds with one bank withdrawal. The same chaos seed shifted two input delays between runs. The forced disconnects exposed a recovery gap. [Stocked trials](doric-paired.json) · [Bank trials](doric-bank.json) · [Failure probes](doric-probes.json)
 
+**Follow-up.** The [modernized controller and local bench](../../projects/dorics-quest/README.md) exercised supervised Lite replacement and recovery after death. The [development record](../../projects/dorics-quest/development.md) preserves the earlier failures and retests. The results below describe the original revision.
+
 ## Measurements
 
 Times below are medians in seconds. The ratio divides the real-time median by the lockstep median for each route. Each row uses three matched pairs. The additional three stocked chaos runs are excluded from these ratios. [Stocked data](doric-paired.json) · [Bank data](doric-bank.json)

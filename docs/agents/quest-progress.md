@@ -14,7 +14,7 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Death Plateau | Existing script | — | — | Unverified | — |
 | Demon Slayer | Existing script | — | — | Unverified | — |
 | Digsite Quest | Untracked | — | — | — | — |
-| Doric's Quest | Existing script | — | — | Verified | — |
+| Doric's Quest | Ready for VPS test | [3 stages, 2 pairs and 2 full runs · 26/26 outcomes](../../control/bench/projects/dorics-quest/README.md) | Pending user run | Unverified | [#224](https://github.com/notdiogenes/rs-sdk/issues/224) |
 | Dragon Slayer | Existing script | — | — | Listed | — |
 | Druidic Ritual | Existing script | — | — | Verified | — |
 | Dwarf Cannon | Existing script | — | — | Unverified | — |

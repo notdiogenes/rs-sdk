@@ -1,0 +1,1707 @@
+[
+  {
+    "candidate": "2fd5a3a2be57e9b089e95541eca13dc8ef9408a8",
+    "engine": "2fd5a3a2be57e9b089e95541eca13dc8ef9408a8",
+    "campaignSeed": 102,
+    "cohort": "end-to-end",
+    "tickMs": null,
+    "simulationTickMs": 400,
+    "mode": "lockstep",
+    "jobs": 1,
+    "onlyCase": "mine-440",
+    "faults": [],
+    "dropAt": null,
+    "gate": "simulation",
+    "freshGatePasses": 0,
+    "status": "PASS",
+    "verified": 1,
+    "expectedBlocks": 0,
+    "incomplete": 0,
+    "failures": 0,
+    "unchanged": true,
+    "python": "3.12.16",
+    "bun": "1.3.14",
+    "liteBackend": "bun",
+    "resources": {
+      "ok": 1,
+      "partial": 0,
+      "unavailable": 0,
+      "maxGapMs": 1134,
+      "peakHostBusyPct": 62.67,
+      "peakFixtureCpuPct": 302.28,
+      "peakFixtureRssBytes": 1991913472,
+      "minHostAvailableBytes": 4296085504
+    },
+    "cases": [
+      {
+        "outcome": "pass",
+        "startedAt": "2026-12-25T03:36:06.460980+00:00",
+        "finishedAt": "2026-12-25T03:36:36.852475+00:00",
+        "elapsedMs": 30391,
+        "exerciseMs": 22057,
+        "case": {
+          "id": "mine-440",
+          "outcome": "pass",
+          "fixture": {
+            "noMaterials": true,
+            "probe": "iron-loss"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-doric-mine",
+            "required-items",
+            "all-mined",
+            "iron-loss"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "supplyTarget": {
+            "id": 440,
+            "count": 2,
+            "source": "doric-mine"
+          },
+          "values": {},
+          "seed": 190357881916493,
+          "steps": [
+            "completion"
+          ]
+        },
+        "gameVersion": {
+          "revision": 289
+        },
+        "saveSha256": "553bc1fb07821ac253bb1847abe5f47dd9a47320bb2bc150cff3c2ed7c0dc0c8",
+        "checkpointSaveSha256": "b112ddcac994022ea3335ce933d13d62d8576b654aeb07d0dd7516ea3cc2cf6f",
+        "reloadChecks": {
+          "saved-checkpoint": {
+            "quest": "complete",
+            "questPoints": 1,
+            "bag": {
+              "1275": 1,
+              "995": 180
+            },
+            "miningXp": 53749,
+            "gems": {},
+            "oresRemaining": 0
+          }
+        },
+        "exits": [
+          {
+            "name": "dorics-quest.ts",
+            "code": 0
+          },
+          {
+            "name": "logout.ts",
+            "code": 0
+          }
+        ],
+        "initial": {
+          "tick": 4,
+          "tile": [
+            2953,
+            3451,
+            0
+          ],
+          "hp": 99,
+          "life": 1,
+          "dead": false,
+          "journal": "not-started",
+          "points": 0,
+          "modal": -1,
+          "dialogue": false,
+          "inventory": {
+            "1275": 1
+          },
+          "equipment": {},
+          "skills": {
+            "Attack": [
+              99,
+              998458
+            ],
+            "Defence": [
+              99,
+              998458
+            ],
+            "Strength": [
+              99,
+              998458
+            ],
+            "Hitpoints": [
+              99,
+              998458
+            ],
+            "Mining": [
+              41,
+              16999
+            ]
+          }
+        },
+        "final": {
+          "tick": 490,
+          "tile": [
+            2952,
+            3450,
+            0
+          ],
+          "hp": 99,
+          "life": 1,
+          "dead": false,
+          "journal": "complete",
+          "points": 1,
+          "modal": -1,
+          "dialogue": false,
+          "inventory": {
+            "995": 180,
+            "1275": 1
+          },
+          "equipment": {},
+          "skills": {
+            "Attack": [
+              99,
+              998458
+            ],
+            "Defence": [
+              99,
+              998458
+            ],
+            "Strength": [
+              99,
+              998458
+            ],
+            "Hitpoints": [
+              99,
+              998458
+            ],
+            "Mining": [
+              57,
+              53749
+            ]
+          }
+        },
+        "reloaded": {
+          "tick": 9,
+          "tile": [
+            2952,
+            3450,
+            0
+          ],
+          "hp": 99,
+          "life": 1,
+          "dead": false,
+          "journal": "complete",
+          "points": 1,
+          "modal": -1,
+          "dialogue": false,
+          "inventory": {
+            "995": 180,
+            "1275": 1
+          },
+          "equipment": {},
+          "skills": {
+            "Attack": [
+              99,
+              998458
+            ],
+            "Defence": [
+              99,
+              998458
+            ],
+            "Strength": [
+              99,
+              998458
+            ],
+            "Hitpoints": [
+              99,
+              998458
+            ],
+            "Mining": [
+              57,
+              53749
+            ]
+          }
+        },
+        "resources": {
+          "status": "ok",
+          "samples": 31,
+          "maxGapMs": 1134,
+          "host": {
+            "minAvailableBytes": 4296085504,
+            "peakBusyPct": 62.67,
+            "peakStealPct": 3.91,
+            "peakIoWaitPct": 0.22
+          },
+          "workers": {
+            "peakRssBytes": 1991913472,
+            "peakCpuPct": 302.28
+          }
+        },
+        "events": [
+          {
+            "name": "doric-checkpoint",
+            "step": "resume",
+            "tick": 5,
+            "journal": "not-started",
+            "points": 0,
+            "state": {
+              "tick": 5,
+              "player": {
+                "x": 2953,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {
+                "1275": 1
+              },
+              "equipment": {}
+            }
+          },
+          {
+            "name": "quest-travel",
+            "destination": {
+              "x": 2952,
+              "z": 3451,
+              "level": 0,
+              "tolerance": 0
+            },
+            "outcome": "complete",
+            "before": {
+              "tick": 5,
+              "player": {
+                "x": 2953,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            },
+            "after": {
+              "tick": 7,
+              "player": {
+                "x": 2952,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            }
+          },
+          {
+            "name": "quest-travel",
+            "destination": {
+              "x": 2952,
+              "z": 3451,
+              "level": 0,
+              "tolerance": 4
+            },
+            "outcome": "complete",
+            "before": {
+              "tick": 7,
+              "player": {
+                "x": 2952,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            },
+            "after": {
+              "tick": 7,
+              "player": {
+                "x": 2952,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            }
+          },
+          {
+            "name": "doric-checkpoint",
+            "step": "accept",
+            "tick": 31,
+            "journal": "in-progress",
+            "points": 0,
+            "state": {
+              "tick": 31,
+              "player": {
+                "x": 2952,
+                "z": 3450,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {
+                "1275": 1
+              },
+              "equipment": {}
+            }
+          },
+          {
+            "name": "quest-travel",
+            "destination": {
+              "x": 3012,
+              "z": 3355,
+              "level": 0,
+              "tolerance": 3
+            },
+            "outcome": "complete",
+            "before": {
+              "tick": 31,
+              "player": {
+                "x": 2952,
+                "z": 3450,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            },
+            "after": {
+              "tick": 101,
+              "player": {
+                "x": 3012,
+                "z": 3357,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            }
+          },
+          {
+            "name": "quest-bank-loadout",
+            "outcome": "shortage",
+            "supplies": [
+              {
+                "id": 434,
+                "count": 6,
+                "before": 0,
+                "carried": 0
+              },
+              {
+                "id": 436,
+                "count": 4,
+                "before": 0,
+                "carried": 0
+              },
+              {
+                "id": 440,
+                "count": 2,
+                "before": 0,
+                "carried": 0
+              }
+            ]
+          },
+          {
+            "name": "quest-travel",
+            "destination": {
+              "x": 2986,
+              "z": 3240,
+              "level": 0,
+              "tolerance": 3
+            },
+            "outcome": "complete",
+            "before": {
+              "tick": 107,
+              "player": {
+                "x": 3011,
+                "z": 3355,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            },
+            "after": {
+              "tick": 187,
+              "player": {
+                "x": 2984,
+                "z": 3242,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            }
+          },
+          {
+            "name": "requirement-source-outcome",
+            "source": "doric-mine",
+            "itemId": 434,
+            "remaining": 0,
+            "goal": "Clay",
+            "target": 6,
+            "acquired": 6,
+            "outcome": "complete",
+            "before": 0,
+            "after": 6
+          },
+          {
+            "name": "requirement-satisfied",
+            "source": "doric-mine",
+            "itemId": 434,
+            "remaining": 0,
+            "goal": "Clay",
+            "target": 6,
+            "carried": 6
+          },
+          {
+            "name": "quest-travel",
+            "destination": {
+              "x": 2978,
+              "z": 3247,
+              "level": 0,
+              "tolerance": 3
+            },
+            "outcome": "complete",
+            "before": {
+              "tick": 232,
+              "player": {
+                "x": 2986,
+                "z": 3240,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            },
+            "after": {
+              "tick": 237,
+              "player": {
+                "x": 2979,
+                "z": 3246,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            }
+          },
+          {
+            "name": "requirement-source-outcome",
+            "source": "doric-mine",
+            "itemId": 436,
+            "remaining": 0,
+            "goal": "Copper ore",
+            "target": 4,
+            "acquired": 4,
+            "outcome": "complete",
+            "before": 0,
+            "after": 4
+          },
+          {
+            "name": "requirement-satisfied",
+            "source": "doric-mine",
+            "itemId": 436,
+            "remaining": 0,
+            "goal": "Copper ore",
+            "target": 4,
+            "carried": 4
+          },
+          {
+            "name": "quest-travel",
+            "destination": {
+              "x": 2972,
+              "z": 3239,
+              "level": 0,
+              "tolerance": 3
+            },
+            "outcome": "complete",
+            "before": {
+              "tick": 268,
+              "player": {
+                "x": 2978,
+                "z": 3247,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            },
+            "after": {
+              "tick": 275,
+              "player": {
+                "x": 2973,
+                "z": 3240,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            }
+          },
+          {
+            "name": "interactLoc",
+            "parameters": {
+              "x": 2971,
+              "z": 3237,
+              "locId": 2093,
+              "optionIndex": 1
+            },
+            "outcome": "dispatched",
+            "tick": 275
+          },
+          {
+            "name": "doric-rock-retry",
+            "reason": "Mining timed out after 8500ms",
+            "rock": "2971,3237",
+            "before": 0
+          },
+          {
+            "name": "interactLoc",
+            "parameters": {
+              "x": 2969,
+              "z": 3240,
+              "locId": 2092,
+              "optionIndex": 1
+            },
+            "outcome": "dispatched",
+            "tick": 302
+          },
+          {
+            "name": "interactLoc",
+            "parameters": {
+              "x": 2968,
+              "z": 3239,
+              "locId": 2092,
+              "optionIndex": 1
+            },
+            "outcome": "dispatched",
+            "tick": 311
+          },
+          {
+            "name": "requirement-source-outcome",
+            "source": "doric-mine",
+            "itemId": 440,
+            "remaining": 0,
+            "goal": "Iron ore",
+            "target": 2,
+            "acquired": 2,
+            "outcome": "complete",
+            "before": 0,
+            "after": 2
+          },
+          {
+            "name": "requirement-satisfied",
+            "source": "doric-mine",
+            "itemId": 440,
+            "remaining": 0,
+            "goal": "Iron ore",
+            "target": 2,
+            "carried": 2
+          },
+          {
+            "name": "doric-checkpoint",
+            "step": "gather",
+            "tick": 324,
+            "journal": "in-progress",
+            "points": 0,
+            "state": {
+              "tick": 324,
+              "player": {
+                "x": 2969,
+                "z": 3239,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {
+                "434": 6,
+                "436": 4,
+                "440": 2,
+                "1275": 1
+              },
+              "equipment": {}
+            }
+          },
+          {
+            "name": "quest-travel",
+            "destination": {
+              "x": 2952,
+              "z": 3451,
+              "level": 0,
+              "tolerance": 0
+            },
+            "outcome": "complete",
+            "before": {
+              "tick": 324,
+              "player": {
+                "x": 2969,
+                "z": 3239,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            },
+            "after": {
+              "tick": 463,
+              "player": {
+                "x": 2952,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            }
+          },
+          {
+            "name": "quest-travel",
+            "destination": {
+              "x": 2952,
+              "z": 3451,
+              "level": 0,
+              "tolerance": 4
+            },
+            "outcome": "complete",
+            "before": {
+              "tick": 463,
+              "player": {
+                "x": 2952,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            },
+            "after": {
+              "tick": 463,
+              "player": {
+                "x": 2952,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            }
+          },
+          {
+            "name": "doric-checkpoint",
+            "step": "deliver",
+            "tick": 489,
+            "journal": "complete",
+            "points": 1,
+            "gain": 1,
+            "state": {
+              "tick": 489,
+              "player": {
+                "x": 2952,
+                "z": 3450,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 1,
+              "inventory": {
+                "995": 180,
+                "1275": 1
+              },
+              "equipment": {}
+            }
+          }
+        ],
+        "actions": {
+          "walkTo dispatched": 105,
+          "talkToNpc dispatched": 2,
+          "clickDialogOption dispatched": 17,
+          "interactLoc dispatched": 15,
+          "closeModal dispatched": 2,
+          "clickDialogOption failed": 4
+        },
+        "triggers": [],
+        "simulation": [
+          {
+            "kind": "anchor",
+            "tick": 2
+          },
+          {
+            "kind": "checkpoint",
+            "tick": 491,
+            "acks": 490
+          }
+        ]
+      }
+    ],
+    "controllerSha256": "9062d21c414b764f06a3a4ba659de955dcff16b3c3b2caf016b67de567db3b7f",
+    "suiteChecksums": {
+      "suite.json": "a1040d3a15314fd97aaa660cd281e2588761d1a8ec22497ddf4225cadca815bd",
+      "adapter.py": "757f7ab75efed547ac7cc401439eec6669c96ab402f48811e5e34dd5a8e7548c",
+      "doric-iron-loss.ts": "60755cf4a44dbd061b023a3a2dff0bb0ae446f6704ddc2a152f5eab54accd65a",
+      "runner/main.py": "1a65b94d361bdcd9fa642ac64a979d9193eb9e52a2b06c1c799fd3388200ec52",
+      "runner/suite.py": "6caedc04b9c2015a19d76762733f0006a65fa1a5bba3588a28ee0bea86ab09e8",
+      "runner/local_game.py": "e7347dbdfb3ae292a7ebe0b365ac09bdbc5df1a44942b4f0235b507d9bbb7edc",
+      "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+      "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed",
+      "runner/bench_resources.py": "92303c3fd058a38e7bdc98551f2e92f37849686f84b99cdeced6fb421413b8ba",
+      "lockstep/planner": "4ca212376b87bb84bab05768a5e3d912593c373ebab913a7620c943aec4b3db1",
+      "lockstep/game-clock": "3f8c8332c009e3bbc1afbcdf7fd13bd9099fe96ab3711f830898e5f707b9123f",
+      "lockstep/world": "1df47e940281149d7809753e5904f01183d49f19ec2f1123ae64a6791c16a6e4",
+      "lockstep/client/lite.mjs": "16bd9bf8fb274cf6445d7c449c97da2b58b03a5f08916f6192c7bc4740419cbe",
+      "lockstep/client/controller.mjs": "980203ac96671db57f9dd0ae990a562455d34913af04162f77ed2d7d344fc5d2",
+      "lockstep/engine/mining.ts": "9187ba38220194cf1af09f43f7dd4a064adf3f0c24f3f0106406390436aac90b",
+      "lockstep/engine/faults.ts": "6a2f5dd02e0b12fee15c0c6b1c0470e3c28fd129ede1ba1170c90e899e50742a",
+      "lockstep/engine/LICENSE": "204828a6969820d1aa21e3c28f281c883aa12f01b77b1a36e696f32b32d347f2",
+      "lockstep/engine/engine.ts": "44cc3369f206f89dc5608cbc22990c779aa0cff8f3b8c404f554824e510e0d4a",
+      "lockstep/engine/doors.ts": "689ad459fab9d8d8d2908ca1667a78509d80dc735d93f065f8688a73cf2d0412",
+      "lockstep/engine/resources.ts": "2bf45b09df1e8c1268d19f48c9e91b8c6ce6ea711370dd1629ca5cf03baa1a09",
+      "lockstep/engine/clock.ts": "a1138fa7be49a46919c0caa71c69c00fc516bef56f11792bc5ac98ca37cdf108"
+    },
+    "candidateChecksums": {
+      "control/tasks/quests/dorics-quest.ts": "9062d21c414b764f06a3a4ba659de955dcff16b3c3b2caf016b67de567db3b7f",
+      "control/tasks/quests/shared.ts": "8d70c00e101ecaf8283cde5ec4002b73bffc655e6ca55b35e66d1fa9dfc515e6",
+      "sdk/runner.ts": "3e8cfb1ef2970f929c0ec63f1b03bcb072306ce009ba64445586f3f24dd4c4c1",
+      "control/bench/projects/falador-steel-cannonballs/support.py": "d63aa2ad0258413e4f51b063c4f2ec558d91ea2d2ed44ff6372c36fa89a813eb",
+      "control/tasks/supply-sources.ts": "c2bfd9dbd486230c59fd76c99221c9e41fc61eaa32b19261b1c5ffacc8f59936",
+      "control/tasks/supply-requirements.ts": "7e3e7b7d065b43e268ddc7210db38b8fa7c7c561745b38bb3d45688719a70027",
+      "sdk/requirements.ts": "b31003d0a68a488e66f6cbc72f22827609a62d45f9fe929b3736933804585618",
+      "sdk/mining-tools.ts": "728c7d8f2e65f98f92246590908c1c893f28026f3930c81f12a84b5317117df6",
+      "sdk/actions.ts": "9ac16ca56b6e400590b1c504b6aac5409bb4d34e97026c6750894aff8280c1c6",
+      "sdk/index.ts": "cf33d76cb41417b07741537a83023066bba462e0d86ad26c8bb0b847e708482f",
+      "sdk/execution-context.ts": "3f8c8332c009e3bbc1afbcdf7fd13bd9099fe96ab3711f830898e5f707b9123f",
+      "sdk/obstacle.ts": "53e8add29a6e31c9bee4e239c372e3da84a704c512cfce49250ffade9a296a58",
+      "sdk/navgrid/travel-executor.ts": "51bd1b64a009cc74d50930b91583619a3bd3a87cf8c9d788eefa134f4637316b"
+    },
+    "iron": {
+      "loss": {
+        "tick": 277,
+        "rock": 2093,
+        "x": 2971,
+        "z": 3237,
+        "target": true,
+        "depleted": true
+      },
+      "firstTick": 275,
+      "retryTick": 302,
+      "retryAfterTicks": 27,
+      "firstIronTick": 307,
+      "kitTick": 317
+    }
+  },
+  {
+    "candidate": "2fd5a3a2be57e9b089e95541eca13dc8ef9408a8",
+    "engine": "2fd5a3a2be57e9b089e95541eca13dc8ef9408a8",
+    "campaignSeed": 102,
+    "cohort": "end-to-end",
+    "tickMs": 400,
+    "simulationTickMs": null,
+    "mode": "realtime",
+    "jobs": 1,
+    "onlyCase": "mine-440",
+    "faults": [],
+    "dropAt": null,
+    "gate": "replay",
+    "freshGatePasses": 0,
+    "status": "PASS",
+    "verified": 1,
+    "expectedBlocks": 0,
+    "incomplete": 0,
+    "failures": 0,
+    "unchanged": true,
+    "python": "3.12.16",
+    "bun": "1.3.14",
+    "liteBackend": "bun",
+    "resources": {
+      "ok": 1,
+      "partial": 0,
+      "unavailable": 0,
+      "maxGapMs": 1516,
+      "peakHostBusyPct": 84.84,
+      "peakFixtureCpuPct": 334.56,
+      "peakFixtureRssBytes": 1946697728,
+      "minHostAvailableBytes": 2696728576
+    },
+    "cases": [
+      {
+        "outcome": "pass",
+        "startedAt": "2026-12-25T03:57:03.614317+00:00",
+        "finishedAt": "2026-12-25T04:00:25.283680+00:00",
+        "elapsedMs": 201669,
+        "exerciseMs": 188348,
+        "case": {
+          "id": "mine-440",
+          "outcome": "pass",
+          "fixture": {
+            "noMaterials": true,
+            "probe": "iron-loss"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-doric-mine",
+            "required-items",
+            "all-mined",
+            "iron-loss"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "supplyTarget": {
+            "id": 440,
+            "count": 2,
+            "source": "doric-mine"
+          },
+          "values": {},
+          "seed": 190357881916493,
+          "steps": [
+            "completion"
+          ]
+        },
+        "gameVersion": {
+          "revision": 289
+        },
+        "saveSha256": "db065bd8771970ab921427ead9f3a45d82a6638db69fa81c10dcc6c0a89ee8a4",
+        "checkpointSaveSha256": "3cba8d6ed3ce87f20194cffb9ce8199315d259787c3a91280c1c1b6d8f3316f7",
+        "reloadChecks": {
+          "saved-checkpoint": {
+            "quest": "complete",
+            "questPoints": 1,
+            "bag": {
+              "1275": 1,
+              "995": 180
+            },
+            "miningXp": 53749,
+            "gems": {},
+            "oresRemaining": 0
+          }
+        },
+        "exits": [
+          {
+            "name": "dorics-quest.ts",
+            "code": 0
+          },
+          {
+            "name": "logout.ts",
+            "code": 0
+          }
+        ],
+        "initial": {
+          "tick": 4,
+          "tile": [
+            2953,
+            3451,
+            0
+          ],
+          "hp": 99,
+          "life": 1,
+          "dead": false,
+          "journal": "not-started",
+          "points": 0,
+          "modal": -1,
+          "dialogue": false,
+          "inventory": {
+            "1275": 1
+          },
+          "equipment": {},
+          "skills": {
+            "Attack": [
+              99,
+              998458
+            ],
+            "Defence": [
+              99,
+              998458
+            ],
+            "Strength": [
+              99,
+              998458
+            ],
+            "Hitpoints": [
+              99,
+              998458
+            ],
+            "Mining": [
+              41,
+              16999
+            ]
+          }
+        },
+        "final": {
+          "tick": 474,
+          "tile": [
+            2953,
+            3451,
+            0
+          ],
+          "hp": 99,
+          "life": 1,
+          "dead": false,
+          "journal": "complete",
+          "points": 1,
+          "modal": -1,
+          "dialogue": false,
+          "inventory": {
+            "995": 180,
+            "1275": 1
+          },
+          "equipment": {},
+          "skills": {
+            "Attack": [
+              99,
+              998458
+            ],
+            "Defence": [
+              99,
+              998458
+            ],
+            "Strength": [
+              99,
+              998458
+            ],
+            "Hitpoints": [
+              99,
+              998458
+            ],
+            "Mining": [
+              57,
+              53749
+            ]
+          }
+        },
+        "reloaded": {
+          "tick": 3,
+          "tile": [
+            2953,
+            3451,
+            0
+          ],
+          "hp": 99,
+          "life": 1,
+          "dead": false,
+          "journal": "complete",
+          "points": 1,
+          "modal": -1,
+          "dialogue": false,
+          "inventory": {
+            "995": 180,
+            "1275": 1
+          },
+          "equipment": {},
+          "skills": {
+            "Attack": [
+              99,
+              998458
+            ],
+            "Defence": [
+              99,
+              998458
+            ],
+            "Strength": [
+              99,
+              998458
+            ],
+            "Hitpoints": [
+              99,
+              998458
+            ],
+            "Mining": [
+              57,
+              53749
+            ]
+          }
+        },
+        "resources": {
+          "status": "ok",
+          "samples": 201,
+          "maxGapMs": 1516,
+          "host": {
+            "minAvailableBytes": 2696728576,
+            "peakBusyPct": 84.84,
+            "peakStealPct": 14.26,
+            "peakIoWaitPct": 8.72
+          },
+          "workers": {
+            "peakRssBytes": 1946697728,
+            "peakCpuPct": 334.56
+          }
+        },
+        "events": [
+          {
+            "name": "doric-checkpoint",
+            "step": "resume",
+            "tick": 7,
+            "journal": "not-started",
+            "points": 0,
+            "state": {
+              "tick": 7,
+              "player": {
+                "x": 2953,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {
+                "1275": 1
+              },
+              "equipment": {}
+            }
+          },
+          {
+            "name": "quest-travel",
+            "destination": {
+              "x": 2952,
+              "z": 3451,
+              "level": 0,
+              "tolerance": 0
+            },
+            "outcome": "complete",
+            "before": {
+              "tick": 7,
+              "player": {
+                "x": 2953,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            },
+            "after": {
+              "tick": 9,
+              "player": {
+                "x": 2952,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            }
+          },
+          {
+            "name": "quest-travel",
+            "destination": {
+              "x": 2952,
+              "z": 3451,
+              "level": 0,
+              "tolerance": 4
+            },
+            "outcome": "complete",
+            "before": {
+              "tick": 9,
+              "player": {
+                "x": 2952,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            },
+            "after": {
+              "tick": 9,
+              "player": {
+                "x": 2952,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            }
+          },
+          {
+            "name": "doric-checkpoint",
+            "step": "accept",
+            "tick": 45,
+            "journal": "in-progress",
+            "points": 0,
+            "state": {
+              "tick": 45,
+              "player": {
+                "x": 2951,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {
+                "1275": 1
+              },
+              "equipment": {}
+            }
+          },
+          {
+            "name": "quest-travel",
+            "destination": {
+              "x": 3012,
+              "z": 3355,
+              "level": 0,
+              "tolerance": 3
+            },
+            "outcome": "complete",
+            "before": {
+              "tick": 45,
+              "player": {
+                "x": 2951,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            },
+            "after": {
+              "tick": 112,
+              "player": {
+                "x": 3012,
+                "z": 3357,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            }
+          },
+          {
+            "name": "quest-bank-loadout",
+            "outcome": "shortage",
+            "supplies": [
+              {
+                "id": 434,
+                "count": 6,
+                "before": 0,
+                "carried": 0
+              },
+              {
+                "id": 436,
+                "count": 4,
+                "before": 0,
+                "carried": 0
+              },
+              {
+                "id": 440,
+                "count": 2,
+                "before": 0,
+                "carried": 0
+              }
+            ]
+          },
+          {
+            "name": "quest-travel",
+            "destination": {
+              "x": 2986,
+              "z": 3240,
+              "level": 0,
+              "tolerance": 3
+            },
+            "outcome": "complete",
+            "before": {
+              "tick": 117,
+              "player": {
+                "x": 3011,
+                "z": 3355,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            },
+            "after": {
+              "tick": 192,
+              "player": {
+                "x": 2984,
+                "z": 3242,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            }
+          },
+          {
+            "name": "requirement-source-outcome",
+            "source": "doric-mine",
+            "itemId": 434,
+            "remaining": 0,
+            "goal": "Clay",
+            "target": 6,
+            "acquired": 6,
+            "outcome": "complete",
+            "before": 0,
+            "after": 6
+          },
+          {
+            "name": "requirement-satisfied",
+            "source": "doric-mine",
+            "itemId": 434,
+            "remaining": 0,
+            "goal": "Clay",
+            "target": 6,
+            "carried": 6
+          },
+          {
+            "name": "quest-travel",
+            "destination": {
+              "x": 2978,
+              "z": 3247,
+              "level": 0,
+              "tolerance": 3
+            },
+            "outcome": "complete",
+            "before": {
+              "tick": 237,
+              "player": {
+                "x": 2986,
+                "z": 3240,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            },
+            "after": {
+              "tick": 242,
+              "player": {
+                "x": 2979,
+                "z": 3246,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            }
+          },
+          {
+            "name": "requirement-source-outcome",
+            "source": "doric-mine",
+            "itemId": 436,
+            "remaining": 0,
+            "goal": "Copper ore",
+            "target": 4,
+            "acquired": 4,
+            "outcome": "complete",
+            "before": 0,
+            "after": 4
+          },
+          {
+            "name": "requirement-satisfied",
+            "source": "doric-mine",
+            "itemId": 436,
+            "remaining": 0,
+            "goal": "Copper ore",
+            "target": 4,
+            "carried": 4
+          },
+          {
+            "name": "quest-travel",
+            "destination": {
+              "x": 2972,
+              "z": 3239,
+              "level": 0,
+              "tolerance": 3
+            },
+            "outcome": "complete",
+            "before": {
+              "tick": 272,
+              "player": {
+                "x": 2978,
+                "z": 3247,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            },
+            "after": {
+              "tick": 277,
+              "player": {
+                "x": 2974,
+                "z": 3241,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            }
+          },
+          {
+            "name": "interactLoc",
+            "parameters": {
+              "x": 2971,
+              "z": 3237,
+              "locId": 2093,
+              "optionIndex": 1
+            },
+            "outcome": "dispatched",
+            "tick": 277
+          },
+          {
+            "name": "doric-rock-retry",
+            "reason": "Mining timed out after 8500ms",
+            "rock": "2971,3237",
+            "before": 0
+          },
+          {
+            "name": "interactLoc",
+            "parameters": {
+              "x": 2969,
+              "z": 3240,
+              "locId": 2092,
+              "optionIndex": 1
+            },
+            "outcome": "dispatched",
+            "tick": 303
+          },
+          {
+            "name": "interactLoc",
+            "parameters": {
+              "x": 2968,
+              "z": 3239,
+              "locId": 2092,
+              "optionIndex": 1
+            },
+            "outcome": "dispatched",
+            "tick": 312
+          },
+          {
+            "name": "requirement-source-outcome",
+            "source": "doric-mine",
+            "itemId": 440,
+            "remaining": 0,
+            "goal": "Iron ore",
+            "target": 2,
+            "acquired": 2,
+            "outcome": "complete",
+            "before": 0,
+            "after": 2
+          },
+          {
+            "name": "requirement-satisfied",
+            "source": "doric-mine",
+            "itemId": 440,
+            "remaining": 0,
+            "goal": "Iron ore",
+            "target": 2,
+            "carried": 2
+          },
+          {
+            "name": "doric-checkpoint",
+            "step": "gather",
+            "tick": 324,
+            "journal": "in-progress",
+            "points": 0,
+            "state": {
+              "tick": 324,
+              "player": {
+                "x": 2969,
+                "z": 3239,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {
+                "434": 6,
+                "436": 4,
+                "440": 2,
+                "1275": 1
+              },
+              "equipment": {}
+            }
+          },
+          {
+            "name": "quest-travel",
+            "destination": {
+              "x": 2952,
+              "z": 3451,
+              "level": 0,
+              "tolerance": 0
+            },
+            "outcome": "complete",
+            "before": {
+              "tick": 324,
+              "player": {
+                "x": 2969,
+                "z": 3239,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            },
+            "after": {
+              "tick": 448,
+              "player": {
+                "x": 2952,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            }
+          },
+          {
+            "name": "quest-travel",
+            "destination": {
+              "x": 2952,
+              "z": 3451,
+              "level": 0,
+              "tolerance": 4
+            },
+            "outcome": "complete",
+            "before": {
+              "tick": 448,
+              "player": {
+                "x": 2952,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            },
+            "after": {
+              "tick": 448,
+              "player": {
+                "x": 2952,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 0,
+              "inventory": {},
+              "equipment": {}
+            }
+          },
+          {
+            "name": "doric-checkpoint",
+            "step": "deliver",
+            "tick": 474,
+            "journal": "complete",
+            "points": 1,
+            "gain": 1,
+            "state": {
+              "tick": 474,
+              "player": {
+                "x": 2953,
+                "z": 3451,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": false
+              },
+              "modal": -1,
+              "dialog": false,
+              "questPoints": 1,
+              "inventory": {
+                "995": 180,
+                "1275": 1
+              },
+              "equipment": {}
+            }
+          }
+        ],
+        "actions": {
+          "walkTo dispatched": 106,
+          "talkToNpc dispatched": 2,
+          "clickDialogOption dispatched": 17,
+          "interactLoc dispatched": 15,
+          "closeModal dispatched": 2,
+          "clickDialogOption failed": 4
+        },
+        "triggers": []
+      }
+    ],
+    "controllerSha256": "9062d21c414b764f06a3a4ba659de955dcff16b3c3b2caf016b67de567db3b7f",
+    "suiteChecksums": {
+      "suite.json": "a1040d3a15314fd97aaa660cd281e2588761d1a8ec22497ddf4225cadca815bd",
+      "adapter.py": "757f7ab75efed547ac7cc401439eec6669c96ab402f48811e5e34dd5a8e7548c",
+      "doric-iron-loss.ts": "60755cf4a44dbd061b023a3a2dff0bb0ae446f6704ddc2a152f5eab54accd65a",
+      "runner/main.py": "1a65b94d361bdcd9fa642ac64a979d9193eb9e52a2b06c1c799fd3388200ec52",
+      "runner/suite.py": "6caedc04b9c2015a19d76762733f0006a65fa1a5bba3588a28ee0bea86ab09e8",
+      "runner/local_game.py": "e7347dbdfb3ae292a7ebe0b365ac09bdbc5df1a44942b4f0235b507d9bbb7edc",
+      "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+      "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed",
+      "runner/bench_resources.py": "92303c3fd058a38e7bdc98551f2e92f37849686f84b99cdeced6fb421413b8ba"
+    },
+    "candidateChecksums": {
+      "control/tasks/quests/dorics-quest.ts": "9062d21c414b764f06a3a4ba659de955dcff16b3c3b2caf016b67de567db3b7f",
+      "control/tasks/quests/shared.ts": "8d70c00e101ecaf8283cde5ec4002b73bffc655e6ca55b35e66d1fa9dfc515e6",
+      "sdk/runner.ts": "3e8cfb1ef2970f929c0ec63f1b03bcb072306ce009ba64445586f3f24dd4c4c1",
+      "control/bench/projects/falador-steel-cannonballs/support.py": "d63aa2ad0258413e4f51b063c4f2ec558d91ea2d2ed44ff6372c36fa89a813eb",
+      "control/tasks/supply-sources.ts": "c2bfd9dbd486230c59fd76c99221c9e41fc61eaa32b19261b1c5ffacc8f59936",
+      "control/tasks/supply-requirements.ts": "7e3e7b7d065b43e268ddc7210db38b8fa7c7c561745b38bb3d45688719a70027",
+      "sdk/requirements.ts": "b31003d0a68a488e66f6cbc72f22827609a62d45f9fe929b3736933804585618",
+      "sdk/mining-tools.ts": "728c7d8f2e65f98f92246590908c1c893f28026f3930c81f12a84b5317117df6",
+      "sdk/actions.ts": "9ac16ca56b6e400590b1c504b6aac5409bb4d34e97026c6750894aff8280c1c6",
+      "sdk/index.ts": "cf33d76cb41417b07741537a83023066bba462e0d86ad26c8bb0b847e708482f",
+      "sdk/execution-context.ts": "3f8c8332c009e3bbc1afbcdf7fd13bd9099fe96ab3711f830898e5f707b9123f",
+      "sdk/obstacle.ts": "53e8add29a6e31c9bee4e239c372e3da84a704c512cfce49250ffade9a296a58",
+      "sdk/navgrid/travel-executor.ts": "51bd1b64a009cc74d50930b91583619a3bd3a87cf8c9d788eefa134f4637316b"
+    },
+    "iron": {
+      "loss": {
+        "tick": 290,
+        "rock": 2093,
+        "x": 2971,
+        "z": 3237,
+        "target": true,
+        "depleted": true
+      },
+      "firstTick": 277,
+      "retryTick": 303,
+      "retryAfterTicks": 26,
+      "firstIronTick": 309,
+      "kitTick": 316
+    }
+  }
+]

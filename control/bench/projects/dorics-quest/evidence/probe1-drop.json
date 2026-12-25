@@ -1,0 +1,274 @@
+{
+  "candidate": "3d0358566b6739f9424d69b1c45a5e7df71fa8af",
+  "engine": "3d0358566b6739f9424d69b1c45a5e7df71fa8af",
+  "campaignSeed": 100,
+  "cohort": "end-to-end",
+  "tickMs": null,
+  "simulationTickMs": 400,
+  "mode": "lockstep",
+  "jobs": 1,
+  "onlyCase": null,
+  "faults": [
+    "drop"
+  ],
+  "dropAt": 14,
+  "gate": "fail",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "verified": 0,
+  "expectedBlocks": 0,
+  "incomplete": 0,
+  "failures": 1,
+  "unchanged": false,
+  "python": "3.12.16",
+  "bun": "1.3.14",
+  "liteBackend": "bun",
+  "cases": [
+    {
+      "outcome": "fail",
+      "startedAt": "2026-12-25T03:03:40.009573+00:00",
+      "finishedAt": "2026-12-25T03:05:22.041811+00:00",
+      "elapsedMs": 102032,
+      "case": {
+        "id": "clean",
+        "outcome": "pass",
+        "fixture": {
+          "bankIron": false
+        },
+        "scenarios": [],
+        "checks": [
+          "handoff-1"
+        ],
+        "reloadChecks": [
+          "saved-checkpoint"
+        ],
+        "values": {},
+        "seed": 129343565763732,
+        "steps": [
+          "completion"
+        ]
+      },
+      "gameVersion": {
+        "revision": 289
+      },
+      "saveSha256": "abd460f99e2bb2b2c56fd981a2c138566e0593dcf1b489653f23f200dde293d1",
+      "error": "Lite attachment did not produce advancing game ticks",
+      "exits": [
+        {
+          "name": "dorics-quest.ts",
+          "code": 1
+        }
+      ],
+      "initial": {
+        "tick": 4,
+        "tile": [
+          2953,
+          3451,
+          0
+        ],
+        "hp": 99,
+        "life": 1,
+        "dead": false,
+        "journal": "not-started",
+        "points": 0,
+        "modal": -1,
+        "dialogue": false,
+        "inventory": {
+          "434": 6,
+          "436": 4,
+          "440": 2
+        },
+        "equipment": {},
+        "skills": {
+          "Attack": [
+            99,
+            998458
+          ],
+          "Defence": [
+            99,
+            998458
+          ],
+          "Strength": [
+            99,
+            998458
+          ],
+          "Hitpoints": [
+            99,
+            998458
+          ],
+          "Mining": [
+            1,
+            0
+          ]
+        }
+      },
+      "resources": {
+        "status": "ok",
+        "samples": 102,
+        "maxGapMs": 1087,
+        "host": {
+          "minAvailableBytes": 3728310272,
+          "peakBusyPct": 73.01,
+          "peakStealPct": 4.34,
+          "peakIoWaitPct": 1.9
+        },
+        "workers": {
+          "peakRssBytes": 1895239680,
+          "peakCpuPct": 210.86
+        }
+      },
+      "events": [
+        {
+          "name": "doric-checkpoint",
+          "step": "resume",
+          "tick": 5,
+          "journal": "not-started",
+          "points": 0,
+          "state": {
+            "tick": 5,
+            "player": {
+              "x": 2953,
+              "z": 3451,
+              "plane": 0,
+              "hp": 99,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "questPoints": 0,
+            "inventory": {
+              "434": 6,
+              "436": 4,
+              "440": 2
+            },
+            "equipment": {}
+          }
+        },
+        {
+          "name": "quest-travel",
+          "destination": {
+            "x": 2952,
+            "z": 3451,
+            "level": 0,
+            "tolerance": 0
+          },
+          "outcome": "complete",
+          "before": {
+            "tick": 5,
+            "player": {
+              "x": 2953,
+              "z": 3451,
+              "plane": 0,
+              "hp": 99,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "questPoints": 0,
+            "inventory": {},
+            "equipment": {}
+          },
+          "after": {
+            "tick": 7,
+            "player": {
+              "x": 2952,
+              "z": 3451,
+              "plane": 0,
+              "hp": 99,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "questPoints": 0,
+            "inventory": {},
+            "equipment": {}
+          }
+        },
+        {
+          "name": "quest-travel",
+          "destination": {
+            "x": 2952,
+            "z": 3451,
+            "level": 0,
+            "tolerance": 4
+          },
+          "outcome": "complete",
+          "before": {
+            "tick": 7,
+            "player": {
+              "x": 2952,
+              "z": 3451,
+              "plane": 0,
+              "hp": 99,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "questPoints": 0,
+            "inventory": {},
+            "equipment": {}
+          },
+          "after": {
+            "tick": 7,
+            "player": {
+              "x": 2952,
+              "z": 3451,
+              "plane": 0,
+              "hp": 99,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": false,
+            "questPoints": 0,
+            "inventory": {},
+            "equipment": {}
+          }
+        },
+        {
+          "name": "doric-controller",
+          "reason": "waitForTicks(2) safety timeout - no state updates received",
+          "state": {
+            "tick": 15,
+            "player": {
+              "x": 2951,
+              "z": 3451,
+              "plane": 0,
+              "hp": 99,
+              "inCombat": false
+            },
+            "modal": -1,
+            "dialog": true,
+            "questPoints": 0,
+            "inventory": {
+              "434": 6,
+              "436": 4,
+              "440": 2
+            },
+            "equipment": {}
+          }
+        }
+      ],
+      "actions": {
+        "walkTo dispatched": 2,
+        "talkToNpc dispatched": 1,
+        "clickDialogOption dispatched": 3
+      },
+      "triggers": [],
+      "simulation": [
+        {
+          "kind": "anchor",
+          "tick": 2
+        },
+        {
+          "kind": "drop",
+          "tick": 16,
+          "closed": 1
+        }
+      ]
+    }
+  ],
+  "controllerSha256": "6c06c3def0ea5f5c6869a042fc868c512c9f0cb5be867368cc61791fa66624e9",
+  "suiteSha256": "5e9d7b4e8d49921b768158fea8f1d7550dddf8b586f6829075949b1e49ddf463",
+  "inputSha256": "b1f675e77a4422b1ba4bc7f5682abba270df65bd7607888e186b83996d2ad5c0",
+  "record": "The replacement Lite client logged in but its first frames waited for the old client acknowledgement. The controller exited and attachment failed."
+}

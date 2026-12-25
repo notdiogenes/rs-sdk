@@ -1,0 +1,78 @@
+{
+  "revision": "fc7443f654abf152605997bf855be4074141d620",
+  "scope": "Fresh local 400 ms qualification and lockstep diagnostics. User-started VPS verification pending.",
+  "groups": [
+    {
+      "key": "accept",
+      "verified": 4,
+      "blocks": 1,
+      "total": 5,
+      "lockstepMs": 113312,
+      "realtimeMs": 345371
+    },
+    {
+      "key": "gather",
+      "verified": 9,
+      "blocks": 1,
+      "total": 10,
+      "lockstepMs": 173298,
+      "realtimeMs": 729362
+    },
+    {
+      "key": "deliver",
+      "verified": 5,
+      "blocks": 0,
+      "total": 5,
+      "lockstepMs": 105901,
+      "realtimeMs": 275287
+    },
+    {
+      "key": "accept--gather",
+      "verified": 2,
+      "blocks": 0,
+      "total": 2,
+      "lockstepMs": 35438,
+      "realtimeMs": 89358
+    },
+    {
+      "key": "gather--deliver",
+      "verified": 2,
+      "blocks": 0,
+      "total": 2,
+      "lockstepMs": 37251,
+      "realtimeMs": 121841
+    },
+    {
+      "key": "end-to-end",
+      "verified": 2,
+      "blocks": 0,
+      "total": 2,
+      "lockstepMs": 53293,
+      "realtimeMs": 232599
+    }
+  ],
+  "tests": {
+    "revision": "fc7443f654abf152605997bf855be4074141d620",
+    "progressionPassed": 50,
+    "questsPassed": 302,
+    "rootTypecheck": true,
+    "offlinePassed": 73,
+    "liveOptInSkipped": 7,
+    "checksOnEarlierRevisions": "previous/results.json",
+    "planTestsPassed": 22,
+    "apiCheck": true,
+    "seed100": [
+      "drop verified",
+      "restart verified"
+    ],
+    "seed102": "iron-replay.json",
+    "selectedTransportChecks": {
+      "tcpPassed": 2,
+      "unixFailed": 2,
+      "errors": [
+        "listen EPERM on toolkit.sock",
+        "listen EPERM on worker.sock"
+      ]
+    }
+  }
+}
