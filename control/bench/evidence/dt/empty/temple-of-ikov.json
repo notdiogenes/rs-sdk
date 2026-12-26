@@ -1,0 +1,359 @@
+{
+  "quest": "temple-of-ikov",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2574,
+      "z": 3320,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 42,
+      "Ranged": 1
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {
+      "28": -1
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 7378,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 1,
+  "failure": "waitForCondition timed out",
+  "error": "Controller failed, see task.log",
+  "seconds": 292.706,
+  "inputs": {
+    "control/bench/dt-lockstep.py": "dd2e167d711c565b6dda728731794451630869dddea0c54ef90307882019f6eb",
+    "control/bench/dt-empty.py": "cbc269661c88469357196a7bcac9d93b8c379a60bf89d024c4c05e379c261176",
+    "control/tasks/quests/temple-of-ikov.ts": "3d1134186d8732b9d0e8ae1ad3d0099aee14c372cae6862b63c05107160e9881",
+    "sdk/item-requirements.ts": "5f162526f61c655e751a6adc0c4572e34499fe3449955fdbed149e7ecf903c51",
+    "sdk/actions.ts": "d65fb0d78d07e40647ffe3fe865b41d83439139ad4a080229bdef98e43b40236",
+    "control/tasks/item-providers.ts": "8a907ccc9812927f417b0923a8c10676202fcc2dfdce1c95b2929988a83dc019",
+    "control/tasks/bread.ts": "2f50d2ad86d4fc919dee8acec863d0cd62b035caf303a9e8abf4ea105cd1bcfb",
+    "control/tasks/rune-supply.ts": "7863689cc2869fe151c545e913a239f55f6971a992769b7d9a93df6b267d7a6f",
+    "control/tasks/shop-supply.ts": "e7bf665a5ca794d9a75cfd24017efdecf5a09fee1b8d8118a28741c28830d5dd",
+    "control/tasks/supply-requirements.ts": "ab255d13777875162f378a0611de3abfd511916a14d3344e0b2f4b4bac3d4fab"
+  },
+  "auditSha256": "a9214119cf03ac797305b3a9f17eb83ed4b285cea12b45b5a9a45b4f05222bdb",
+  "phases": [
+    "quest-journal-preflight",
+    "temple-of-ikov-preflight",
+    "temple-of-ikov-throwing-knives",
+    "quest-earn-coins",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training"
+  ],
+  "satisfied": [
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 15,
+      "carried": 15
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": null,
+      "source": "smith-training-knives",
+      "target": 8,
+      "carried": 100
+    }
+  ],
+  "lastObserved": {
+    "tick": 4282,
+    "revision": 5716,
+    "player": {
+      "x": 3229,
+      "z": 3298,
+      "plane": 0,
+      "hp": 99,
+      "inCombat": true
+    },
+    "modal": -1,
+    "dialog": false,
+    "rejected": 745,
+    "questPoints": 0,
+    "skills": [
+      {
+        "name": "Attack",
+        "xp": 998458,
+        "level": 99
+      },
+      {
+        "name": "Defence",
+        "xp": 998458,
+        "level": 99
+      },
+      {
+        "name": "Strength",
+        "xp": 998458,
+        "level": 99
+      },
+      {
+        "name": "Hitpoints",
+        "xp": 1003625,
+        "level": 99
+      },
+      {
+        "name": "Ranged",
+        "xp": 15900,
+        "level": 40
+      },
+      {
+        "name": "Prayer",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Magic",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Cooking",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Woodcutting",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Fletching",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Fishing",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Firemaking",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Crafting",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Smithing",
+        "xp": 9350,
+        "level": 33
+      },
+      {
+        "name": "Mining",
+        "xp": 17500,
+        "level": 41
+      },
+      {
+        "name": "Herblore",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Agility",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Thieving",
+        "xp": 19296,
+        "level": 42
+      },
+      {
+        "name": "Slayer",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Stat19",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Runecraft",
+        "xp": 0,
+        "level": 1
+      }
+    ],
+    "inventory": [
+      {
+        "id": 995,
+        "name": "Coins",
+        "count": 14
+      },
+      {
+        "id": 2347,
+        "name": "Hammer",
+        "count": 1
+      },
+      {
+        "id": 1265,
+        "name": "Bronze pickaxe",
+        "count": 1
+      },
+      {
+        "id": 864,
+        "name": "Bronze knife",
+        "count": 15
+      }
+    ],
+    "equipment": [
+      {
+        "id": 864,
+        "name": "Bronze knife"
+      }
+    ],
+    "journal": []
+  },
+  "training": [
+    {
+      "name": "throwing-knives-ready",
+      "knives": 100
+    },
+    {
+      "name": "ikov-ranged-training-batch",
+      "knives": 77,
+      "xpGained": 15900,
+      "recovered": 90
+    },
+    {
+      "name": "ikov-warrior-ranged-ready",
+      "ranged": 40,
+      "knives": 77
+    }
+  ],
+  "lastDefeat": {
+    "kind": "milestone",
+    "name": "combat-defeat-observed",
+    "targetType": "npc",
+    "targetIndex": 2929,
+    "targetId": 41,
+    "targetName": "Chicken",
+    "x": 3230,
+    "z": 3299,
+    "level": 0,
+    "hp": 0,
+    "tick": 4243,
+    "evidence": "zero_hitpoints"
+  },
+  "postTrainingWait": {
+    "kind": "check",
+    "name": "state-observation",
+    "outcome": "timeout",
+    "elapsedMs": 1555,
+    "timeoutMs": 12000,
+    "tickMs": 400,
+    "timeoutTicks": 30,
+    "message": "waitForCondition timed out",
+    "before": {
+      "tick": 4252,
+      "revision": 5686,
+      "player": {
+        "x": 3229,
+        "z": 3298,
+        "plane": 0,
+        "hp": 99,
+        "inCombat": true
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 745,
+      "questPoints": 0
+    },
+    "after": {
+      "tick": 4282,
+      "revision": 5716,
+      "player": {
+        "x": 3229,
+        "z": 3298,
+        "plane": 0,
+        "hp": 99,
+        "inCombat": true
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 745,
+      "questPoints": 0
+    },
+    "feedback": []
+  }
+}

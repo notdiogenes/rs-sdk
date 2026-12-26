@@ -11,9 +11,9 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Black Knight's Fortress | Existing script | — | — | Unverified | — |
 | Clock Tower | Untracked | — | — | — | — |
 | Cook's Assistant | Existing script | — | — | Unverified | — |
-| Death Plateau | Existing script | [Stocked simulation](../../control/bench/dt-lockstep.md) | — | Unverified | [#228](https://github.com/notdiogenes/rs-sdk/issues/228) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
+| Death Plateau | Existing script | [Stocked simulation](../../control/bench/dt-lockstep.md) · [Empty start failure](../../control/bench/evidence/dt/empty/death-plateau.json) | — | Unverified | [#228](https://github.com/notdiogenes/rs-sdk/issues/228) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
 | Demon Slayer | Existing script | — | — | Unverified | — |
-| Digsite Quest | Existing script | [Bank and partial rope replays](../../control/bench/dt-lockstep.md#banked-starts) | [A Pirate, 73 → 75 QP on e8da8f5](https://35-174-14-23.sslip.io/bots?audit=1&mode=runs&days=35&bot=A+Pirate&run=a2322077-d12f-4338-a3b9-5ead4254af1d&runPhase=&kind=key) | Unverified | [#234](https://github.com/notdiogenes/rs-sdk/issues/234) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
+| Digsite Quest | Existing script | [Bank and partial rope replays](../../control/bench/dt-lockstep.md#banked-starts) · [Empty start failure](../../control/bench/evidence/dt/empty/the-dig-site.json) | [A Pirate, 73 → 75 QP on e8da8f5](https://35-174-14-23.sslip.io/bots?audit=1&mode=runs&days=35&bot=A+Pirate&run=a2322077-d12f-4338-a3b9-5ead4254af1d&runPhase=&kind=key) | Unverified | [#234](https://github.com/notdiogenes/rs-sdk/issues/234) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
 | Doric's Quest | Ready for VPS test | [3 stages, 2 pairs and 3 full runs · 28/28 outcomes](../../control/bench/projects/dorics-quest/README.md) | [Two completions on 9c0c31c3](../../control/bench/projects/dorics-quest/development.md#hosted-outcomes). Untouched journal pending on the fix | Lockstep Verified | [#224](https://github.com/notdiogenes/rs-sdk/issues/224) |
 | Dragon Slayer | Existing script | — | — | Unverified | — |
 | Druidic Ritual | Existing script | — | — | Unverified | — |
@@ -44,7 +44,7 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Observatory Quest | Untracked | — | — | — | — |
 | Pirate's Treasure | Existing script | — | — | Unverified | — |
 | Plague City | Existing script | — | — | Unverified | — |
-| Priest in Peril | Existing script | [Bank and checkpoint replays](../../control/bench/dt-lockstep.md#banked-starts) | [A Pirate, 72 → 73 QP on 2c30d30](https://35-174-14-23.sslip.io/bots?audit=1&mode=runs&days=35&bot=A+Pirate&run=77627d17-f7cb-47ae-b941-ed6b8b84023e&runPhase=&kind=key) | Unverified | [#233](https://github.com/notdiogenes/rs-sdk/issues/233) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
+| Priest in Peril | Existing script | [Bank and checkpoint replays](../../control/bench/dt-lockstep.md#banked-starts) · [Empty start failure](../../control/bench/evidence/dt/empty/priest-in-peril.json) | [A Pirate, 72 → 73 QP on 2c30d30](https://35-174-14-23.sslip.io/bots?audit=1&mode=runs&days=35&bot=A+Pirate&run=77627d17-f7cb-47ae-b941-ed6b8b84023e&runPhase=&kind=key) | Unverified | [#233](https://github.com/notdiogenes/rs-sdk/issues/233) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
 | Prince Ali Rescue | Existing script | — | — | Unverified | — |
 | Regicide | Fleet Desk trial | 15/15 stages, 14/14 pairs, 5/5 prep stages | Skipped at user request | Unverified | [#180](https://github.com/notdiogenes/rs-sdk/issues/180) |
 | Romeo & Juliet | Existing script | — | — | Unverified | — |
@@ -57,12 +57,12 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Shield of Arrav | Existing script | — | — | Unverified | — |
 | Shilo Village | Untracked | — | — | — | — |
 | Tai Bwo Wannai Trio | Untracked | — | — | — | — |
-| Temple of Ikov | Existing script | [Stocked simulation](../../control/bench/dt-lockstep.md) | — | Unverified | [#231](https://github.com/notdiogenes/rs-sdk/issues/231) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
+| Temple of Ikov | Existing script | [Stocked simulation](../../control/bench/dt-lockstep.md) · [Empty start failure](../../control/bench/evidence/dt/empty/temple-of-ikov.json) | — | Unverified | [#231](https://github.com/notdiogenes/rs-sdk/issues/231) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
 | The Fremennik Trials | Untracked | — | — | — | — |
 | The Grand Tree | Untracked | — | — | — | — |
 | The Knight's Sword | Existing script | — | — | Unverified | — |
 | The Restless Ghost | Existing script | — | — | Unverified | — |
-| The Tourist Trap | Existing script | [Stocked simulation](../../control/bench/dt-lockstep.md) | — | Unverified | [#230](https://github.com/notdiogenes/rs-sdk/issues/230) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
+| The Tourist Trap | Existing script | [Stocked simulation](../../control/bench/dt-lockstep.md) · [Empty start pass](../../control/bench/evidence/dt/empty/tourist-trap.json) | — | Unverified | [#230](https://github.com/notdiogenes/rs-sdk/issues/230) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
 | Throne of Miscellania | Untracked | — | — | — | — |
 | Tree Gnome Village | Untracked | — | — | — | — |
 | Tribal Totem | Untracked | — | — | — | — |
@@ -71,6 +71,6 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Underground Pass | Existing script | — | — | Unverified | — |
 | Vampire Slayer | Existing script | — | — | Unverified | — |
 | Watch Tower | Untracked | — | — | — | — |
-| Waterfall Quest | Existing script | [Rope, runes and bank recovery](../../control/bench/dt-lockstep.md#waterfall-supply-recovery) | [A Pirate, 71 → 72 QP on 6671e8d](https://35-174-14-23.sslip.io/bots?audit=1&mode=runs&bot=A+Pirate&run=2741520a-3345-4d85-b8aa-0dc3decbffc9) | Unverified | [#232](https://github.com/notdiogenes/rs-sdk/issues/232) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
+| Waterfall Quest | Existing script | [Rope, runes and bank recovery](../../control/bench/dt-lockstep.md#waterfall-supply-recovery) · [Empty start pass](../../control/bench/evidence/dt/empty/waterfall-quest.json) | [A Pirate, 71 → 72 QP on 6671e8d](https://35-174-14-23.sslip.io/bots?audit=1&mode=runs&bot=A+Pirate&run=2741520a-3345-4d85-b8aa-0dc3decbffc9) · [A Nomad, 5 → 6 QP on 40dd77e](https://35-174-14-23.sslip.io/bots?audit=1&mode=runs&days=35&bot=A+Nomad&run=b1faa00f-6647-4422-a21f-e30ffc175f27&runPhase=&kind=key) | Unverified | [#232](https://github.com/notdiogenes/rs-sdk/issues/232) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
 | Witch's House | Existing script | — | — | Unverified | — |
 | Witch's Potion | Existing script | — | — | Unverified | — |

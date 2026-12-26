@@ -1,0 +1,198 @@
+{
+  "quest": "death-plateau",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2896,
+      "z": 3528,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {},
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 8438,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 1,
+  "failure": "Still need 96 quest coins. bank:Error: Could not travel to 2809, 3441 on floor 0: Stuck at (2864, 3567): no progress after 4 retries toward (2809, 3441)., citizens:No coins received, farmer:No coins received, warrior:No coins received, rogue:No eligible local target, guard:Requires Thieving 40, fremennik:Requires Thieving 45, knight:Requires Thieving 55, watchman:Requires Thieving 65, paladin:Requires Thieving 70, gnome:Requires Thieving 75, hero:Requires Thieving 80, ground-local:No coins received, ground-varrock-west:Error: Could not travel to 3237, 3459 on floor 0: Stuck at (2864, 3567): no progress after 4 retries toward (3237, 3459)., ground-varrock-east:Error: Could not travel to 3237, 3459 on floor 0: Stuck at (2864, 3567): no progress after 4 retries toward (3237, 3459)., ground-brimhaven-1:Requires travel by ship, ground-brimhaven-2:Requires travel by ship, ground-brimhaven-3:Requires travel by ship, ground-brimhaven-4:Requires travel by ship, ground-brimhaven-5:Requires travel by ship",
+  "error": "Controller failed, see task.log",
+  "seconds": 1386.867,
+  "inputs": {
+    "control/bench/dt-lockstep.py": "dd2e167d711c565b6dda728731794451630869dddea0c54ef90307882019f6eb",
+    "control/bench/dt-empty.py": "cbc269661c88469357196a7bcac9d93b8c379a60bf89d024c4c05e379c261176",
+    "control/tasks/quests/death-plateau.ts": "d2fd08a1d814a0b47a1aaddc89c9a3524a014626d97aa81097e5aa777964f66e",
+    "sdk/item-requirements.ts": "5f162526f61c655e751a6adc0c4572e34499fe3449955fdbed149e7ecf903c51",
+    "sdk/actions.ts": "d65fb0d78d07e40647ffe3fe865b41d83439139ad4a080229bdef98e43b40236",
+    "control/tasks/item-providers.ts": "8a907ccc9812927f417b0923a8c10676202fcc2dfdce1c95b2929988a83dc019"
+  },
+  "auditSha256": "042e89f7b429ea5975a848062184e2fa7713d106a97e39cd7a33bb5f73d4ccd4",
+  "phases": [
+    "quest-journal-preflight",
+    "death-plateau-supplies",
+    "fishing-bank-starting-items",
+    "fishing-travel-to-catherby",
+    "fishing-training",
+    "quest-earn-coins",
+    "fishing-training",
+    "death-plateau-iron",
+    "gather-ore",
+    "gather-ore",
+    "gather-ore",
+    "gather-ore",
+    "gather-ore",
+    "gather-ore",
+    "quest-earn-coins",
+    "death-plateau-fishing-tackle",
+    "death-plateau-gather-feathers",
+    "death-plateau-fish-trout",
+    "death-plateau-cook-trout",
+    "death-plateau-fish-trout",
+    "death-plateau-cook-trout",
+    "bread-acquisition",
+    "bread-acquisition",
+    "quest-earn-coins",
+    "bread-acquisition",
+    "quest-earn-coins",
+    "bread-acquisition",
+    "quest-earn-coins",
+    "bread-acquisition",
+    "quest-earn-coins",
+    "bread-acquisition",
+    "quest-earn-coins",
+    "bread-acquisition",
+    "quest-earn-coins",
+    "bread-acquisition",
+    "quest-earn-coins",
+    "bread-acquisition",
+    "quest-earn-coins",
+    "bread-acquisition",
+    "quest-earn-coins",
+    "death-plateau-secret-way",
+    "death-plateau-secret-way",
+    "death-plateau-secret-way",
+    "death-plateau-secret-way",
+    "death-plateau-secret-way",
+    "death-plateau-secret-way",
+    "quest-earn-coins",
+    "quest-earn-coins",
+    "quest-earn-coins",
+    "quest-earn-coins",
+    "quest-earn-coins",
+    "quest-earn-coins"
+  ],
+  "satisfied": [
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 5,
+      "carried": 6
+    },
+    {
+      "itemId": 303,
+      "source": "harrys-fishing-shop",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 20,
+      "carried": 22
+    },
+    {
+      "itemId": 333,
+      "source": "fish-and-cook",
+      "target": 10,
+      "carried": 10
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 15,
+      "carried": 17
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 15,
+      "carried": 17
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 15,
+      "carried": 17
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 15,
+      "carried": 17
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 15,
+      "carried": 17
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 15,
+      "carried": 17
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 15,
+      "carried": 17
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 15,
+      "carried": 17
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 15,
+      "carried": 17
+    },
+    {
+      "itemId": 2309,
+      "source": "baker",
+      "target": 10,
+      "carried": 10
+    }
+  ]
+}
