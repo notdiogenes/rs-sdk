@@ -47,4 +47,28 @@ describe('walkTo tolerance', () => {
         expect(r.success).toBe(true);
         expect(r.message).toBe('Already at destination');
     });
+
+    test('Ikov ladder: the final waypoint beside a blocked target consumes one tile of tolerance', async () => {
+        const { sdk, bot, steps, pos } = makeBot({ x: 2674, z: 9807 });
+        (bot as any).helpers.tryOpenBlockingDoor = async () => false;
+        (sdk as any).sendFindPath = async () => ({
+            success: true, reachedDestination: false, waypoints: [{ x: 2676, z: 9805, level: 0 }],
+        });
+        const result = await bot.walkTo(2677, 9805, 2);
+        expect(result.success).toBe(true);
+        expect(steps).toEqual([1]);
+        expect(pos()).toEqual({ x: 2675, z: 9806 });
+    });
+
+    test('a final waypoint at the edge of the requested tolerance must be reached exactly', async () => {
+        const { sdk, bot, steps, pos } = makeBot({ x: 3200, z: 3200 });
+        (bot as any).helpers.tryOpenBlockingDoor = async () => false;
+        (sdk as any).sendFindPath = async () => ({
+            success: true, reachedDestination: false, waypoints: [{ x: 3204, z: 3204, level: 0 }],
+        });
+        const result = await bot.walkTo(3206, 3206, 2);
+        expect(result.success).toBe(true);
+        expect(steps).toEqual([0]);
+        expect(pos()).toEqual({ x: 3204, z: 3204 });
+    });
 });

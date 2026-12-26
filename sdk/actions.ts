@@ -1654,13 +1654,11 @@ export class BotActions {
                     }
                 }
 
-                // Intermediate waypoints only need to be passed near (2 tiles);
-                // the final one must honor the caller's tolerance, or a
-                // tolerance of 0/1 can never be met: the stepper reported
-                // "arrived" up to 2 tiles short, the outer check kept failing,
-                // and walkTo ended in "Stuck at" on open ground.
+                // The path may end beside the target (e.g. a ladder). Reserve
+                // that offset from the caller's tolerance, so "arrived" at
+                // the final waypoint also reaches the requested target range.
                 const isFinalWp = wp === path.waypoints[path.waypoints.length - 1];
-                const wpTolerance = isFinalWp ? Math.min(2, tolerance) : 2;
+                const wpTolerance = isFinalWp ? Math.min(2, Math.max(0, tolerance - distTo(wp))) : 2;
                 const result = await this.helpers.walkStepToward(wp.x, wp.z, wpTolerance, pos);
                 const moved = pos.x !== result.pos.x || pos.z !== result.pos.z;
                 pos = result.pos;

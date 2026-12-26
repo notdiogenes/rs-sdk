@@ -1,0 +1,899 @@
+{
+  "quest": "temple-of-ikov",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2574,
+      "z": 3320,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 42,
+      "Ranged": 1
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {
+      "28": -1
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 7378,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 1,
+  "failure": "Could not walk to 2677, 9805: Stuck at (2674, 9807): the same route made no lasting progress.",
+  "error": "Controller failed, see task.log",
+  "seconds": 668.203,
+  "inputs": {
+    "control/bench/dt-lockstep.py": "dd2e167d711c565b6dda728731794451630869dddea0c54ef90307882019f6eb",
+    "control/bench/dt-empty.py": "cbc269661c88469357196a7bcac9d93b8c379a60bf89d024c4c05e379c261176",
+    "control/tasks/quests/temple-of-ikov.ts": "3d1134186d8732b9d0e8ae1ad3d0099aee14c372cae6862b63c05107160e9881",
+    "sdk/item-requirements.ts": "5f162526f61c655e751a6adc0c4572e34499fe3449955fdbed149e7ecf903c51",
+    "sdk/actions.ts": "d65fb0d78d07e40647ffe3fe865b41d83439139ad4a080229bdef98e43b40236",
+    "control/tasks/item-providers.ts": "8a907ccc9812927f417b0923a8c10676202fcc2dfdce1c95b2929988a83dc019",
+    "control/tasks/quests/artisan-training.ts": "550c572ddf37e63fdb9c36f8c7f4d5d992b9b938361fa031142c48b04c229997",
+    "control/tasks/quests/quest-combat.ts": "b0ae9aedea5f29d236d617701d33025c7d5b0a9b2697a7d0181d39c752564cec",
+    "control/tasks/quests/temple-of-ikov-supplies.ts": "06252544745131f024dfe6e131ee88fc137676892d2cf8ae38ebe4049af354f0",
+    "control/tasks/quests/temple-of-ikov-ranged.ts": "14ea73ae63fa8ae963caea2f1e3d917c44f9feeefe282f5dc82e17bf7526b1e9",
+    "control/tasks/rune-supply.ts": "7863689cc2869fe151c545e913a239f55f6971a992769b7d9a93df6b267d7a6f",
+    "control/tasks/shop-supply.ts": "007bc8c9ed74e6ac7e5b0a2a0726440f1bfe027465286f2092b4273109461356",
+    "control/tasks/supply-requirements.ts": "ab255d13777875162f378a0611de3abfd511916a14d3344e0b2f4b4bac3d4fab",
+    "control/tasks/bread.ts": "1a56e7228f361f4ad75593aa1bad3d3b5a93d3322136eb725b9a9e1cbea24436",
+    "sdk/actions-helpers.ts": "367f1459d95fef6d4ac226971ea20eccd0e89b3319b37fcfcb3844d230c1c7e8"
+  },
+  "auditSha256": "75deb81b9dc06db6f74f1644acba55fb32d7739d3cdc300d6e8bf50e5eadf7c6",
+  "phases": [
+    "quest-journal-preflight",
+    "temple-of-ikov-preflight",
+    "temple-of-ikov-throwing-knives",
+    "quest-earn-coins",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "temple-of-ikov-ranged-training",
+    "ikov-loadout-retreat",
+    "temple-of-ikov-supplies",
+    "temple-of-ikov-knife",
+    "temple-of-ikov-light",
+    "quest-earn-coins",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-food",
+    "quest-earn-coins",
+    "temple-of-ikov-lucien",
+    "temple-of-ikov-boots",
+    "temple-of-ikov-bridge",
+    "temple-of-ikov-lighten-pack",
+    "temple-of-ikov-ice-arrows",
+    "temple-of-ikov-warrior-food",
+    "quest-earn-coins",
+    "temple-of-ikov-food",
+    "quest-earn-coins",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-trap",
+    "temple-of-ikov-fire-warrior"
+  ],
+  "satisfied": [
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 15,
+      "source": "citizens",
+      "carried": 15
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 3
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "4 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "Ikov training knives",
+      "target": 8,
+      "source": "smith-training-knives",
+      "carried": 100,
+      "remaining": 0
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 16,
+      "source": "citizens",
+      "carried": 17
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 3
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "1 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "throwing knives",
+      "target": 200,
+      "source": "smith-knives",
+      "carried": 204,
+      "remaining": 0
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 96,
+      "source": "citizens",
+      "carried": 97
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 300,
+      "source": "citizens",
+      "carried": 301
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 336,
+      "source": "citizens",
+      "carried": 337
+    }
+  ],
+  "training": [
+    {
+      "kind": "milestone",
+      "name": "throwing-knives-ready",
+      "knives": 100
+    },
+    {
+      "kind": "check",
+      "name": "ikov-ranged-training-batch",
+      "xpGained": 15800,
+      "recovered": 97,
+      "knives": 79
+    },
+    {
+      "kind": "milestone",
+      "name": "ikov-warrior-ranged-ready",
+      "ranged": 40,
+      "knives": 79
+    },
+    {
+      "kind": "milestone",
+      "name": "throwing-knives-ready",
+      "knives": 204
+    }
+  ],
+  "retreat": [
+    {
+      "kind": "phase",
+      "name": "ikov-loadout-retreat",
+      "bank": "Varrock East Bank",
+      "explanation": {
+        "decision": "In combat at tick 4324. Retreat destination is Varrock East Bank."
+      }
+    },
+    {
+      "kind": "milestone",
+      "name": "ikov-loadout-combat-cleared",
+      "tick": 4455
+    }
+  ],
+  "travel": {
+    "kind": "check",
+    "name": "quest-travel",
+    "outcome": "complete",
+    "elapsedMs": 5498,
+    "destination": {
+      "x": 3253,
+      "z": 3420,
+      "level": 0,
+      "tolerance": 3
+    },
+    "before": {
+      "tick": 4324,
+      "revision": 5746,
+      "player": {
+        "x": 3231,
+        "z": 3300,
+        "plane": 0,
+        "hp": 99,
+        "inCombat": true
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 827,
+      "questPoints": 0
+    },
+    "after": {
+      "tick": 4437,
+      "revision": 5895,
+      "player": {
+        "x": 3253,
+        "z": 3422,
+        "plane": 0,
+        "hp": 99,
+        "inCombat": true
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 828,
+      "questPoints": 0
+    },
+    "message": "Arrived"
+  },
+  "loadout": {
+    "kind": "milestone",
+    "name": "activity-loadout-ready",
+    "freeSlots": 26,
+    "retained": [
+      {
+        "id": 995,
+        "count": 14
+      },
+      {
+        "id": 864,
+        "count": 20
+      }
+    ]
+  },
+  "supplies": [
+    {
+      "name": "ikov-shop-supply",
+      "id": 36,
+      "before": 0,
+      "after": 1,
+      "target": 1
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 590,
+      "before": 0,
+      "after": 1,
+      "target": 1
+    },
+    {
+      "name": "ikov-light-lit",
+      "itemId": 33
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 0,
+      "after": 4,
+      "target": 4
+    },
+    {
+      "name": "ikov-loadout",
+      "roots": 0,
+      "food": 4,
+      "free": 16,
+      "beforeWarrior": true
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 1891,
+      "before": 0,
+      "after": 3,
+      "target": 3
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 3,
+      "after": 13,
+      "target": 17
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 13,
+      "after": 14,
+      "target": 17
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 14,
+      "after": 15,
+      "target": 17
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 0,
+      "after": 2,
+      "target": 2
+    }
+  ],
+  "lastObserved": {
+    "tick": 12155,
+    "revision": 16223,
+    "player": {
+      "x": 2674,
+      "z": 9807,
+      "plane": 0,
+      "hp": 55,
+      "inCombat": true
+    },
+    "modal": -1,
+    "dialog": false,
+    "rejected": 1533,
+    "questPoints": 0,
+    "skills": [
+      {
+        "name": "Attack",
+        "xp": 998458,
+        "level": 99
+      },
+      {
+        "name": "Defence",
+        "xp": 998458,
+        "level": 99
+      },
+      {
+        "name": "Strength",
+        "xp": 998458,
+        "level": 99
+      },
+      {
+        "name": "Hitpoints",
+        "xp": 1004350,
+        "level": 99
+      },
+      {
+        "name": "Ranged",
+        "xp": 18100,
+        "level": 41
+      },
+      {
+        "name": "Prayer",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Magic",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Cooking",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Woodcutting",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Fletching",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Fishing",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Firemaking",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Crafting",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Smithing",
+        "xp": 21037,
+        "level": 43
+      },
+      {
+        "name": "Mining",
+        "xp": 39375,
+        "level": 52
+      },
+      {
+        "name": "Herblore",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Agility",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Thieving",
+        "xp": 54496,
+        "level": 57
+      },
+      {
+        "name": "Slayer",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Stat19",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Runecraft",
+        "xp": 0,
+        "level": 1
+      }
+    ],
+    "inventory": [
+      {
+        "id": 995,
+        "name": "Coins",
+        "count": 173
+      },
+      {
+        "id": 864,
+        "name": "Bronze knife",
+        "count": 163
+      },
+      {
+        "id": 2142,
+        "name": "Cooked meat",
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "name": "Cooked meat",
+        "count": 1
+      }
+    ],
+    "equipment": [
+      {
+        "id": 86,
+        "name": "Pendant of lucien"
+      },
+      {
+        "id": 864,
+        "name": "Bronze knife"
+      },
+      {
+        "id": 89,
+        "name": "Boots of lightness"
+      },
+      {
+        "id": 78,
+        "name": "Ice arrows"
+      }
+    ],
+    "journal": [
+      [
+        "7378",
+        "in-progress"
+      ]
+    ]
+  },
+  "warrior": [
+    {
+      "kind": "check",
+      "name": "ikov-warrior-loadout",
+      "style": "knives",
+      "knives": 203,
+      "arrows": 4
+    },
+    {
+      "kind": "check",
+      "name": "ikov-knife-fight-progress",
+      "tick": 11940,
+      "targetHp": null,
+      "hp": 83,
+      "ranged": 40,
+      "knives": 203,
+      "arrows": 4,
+      "meals": 20
+    },
+    {
+      "kind": "decision",
+      "name": "ikov-warrior-food-reserve",
+      "hp": 78,
+      "meals": 4,
+      "eatAt": 80
+    },
+    {
+      "kind": "setback",
+      "name": "ikov-knife-retreat",
+      "attempt": 1,
+      "action": {
+        "success": true,
+        "message": "Walking to (2648, 9858)",
+        "phase": "dispatch"
+      },
+      "arrived": false,
+      "after": {
+        "tick": 12079,
+        "revision": 16116,
+        "player": {
+          "x": 2645,
+          "z": 9868,
+          "plane": 0,
+          "hp": 78,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1521,
+        "questPoints": 0
+      }
+    },
+    {
+      "kind": "check",
+      "name": "ikov-knife-retreat",
+      "attempt": 2,
+      "action": {
+        "success": true,
+        "message": "Walking to (2648, 9858)",
+        "phase": "dispatch"
+      },
+      "arrived": true,
+      "after": {
+        "tick": 12087,
+        "revision": 16126,
+        "player": {
+          "x": 2648,
+          "z": 9858,
+          "plane": 0,
+          "hp": 78,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1522,
+        "questPoints": 0
+      }
+    }
+  ],
+  "lastGate": {
+    "kind": "check",
+    "name": "ikov-door",
+    "tile": [
+      2662,
+      9815
+    ],
+    "id": 94,
+    "destination": [
+      2662,
+      9814
+    ],
+    "attempt": 1,
+    "action": {
+      "success": true,
+      "message": "Interacting with loc 94",
+      "phase": "dispatch"
+    },
+    "arrived": true,
+    "after": {
+      "tick": 12146,
+      "revision": 16207,
+      "player": {
+        "x": 2662,
+        "z": 9814,
+        "plane": 0,
+        "hp": 55,
+        "inCombat": true
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 1533,
+      "questPoints": 0
+    }
+  },
+  "lastSteps": [
+    {
+      "parameters": {
+        "x": 2664,
+        "z": 9814,
+        "running": true
+      },
+      "before": {
+        "tick": 12146,
+        "revision": 16207,
+        "player": {
+          "x": 2662,
+          "z": 9814,
+          "plane": 0,
+          "hp": 55,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1533,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "message": "Walking to (2664, 9814)"
+    },
+    {
+      "parameters": {
+        "x": 2669,
+        "z": 9809,
+        "running": true
+      },
+      "before": {
+        "tick": 12146,
+        "revision": 16208,
+        "player": {
+          "x": 2662,
+          "z": 9814,
+          "plane": 0,
+          "hp": 55,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1533,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "message": "Walking to (2669, 9809)"
+    },
+    {
+      "parameters": {
+        "x": 2671,
+        "z": 9809,
+        "running": true
+      },
+      "before": {
+        "tick": 12151,
+        "revision": 16214,
+        "player": {
+          "x": 2667,
+          "z": 9811,
+          "plane": 0,
+          "hp": 55,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1533,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "message": "Walking to (2671, 9809)"
+    },
+    {
+      "parameters": {
+        "x": 2673,
+        "z": 9807,
+        "running": true
+      },
+      "before": {
+        "tick": 12151,
+        "revision": 16215,
+        "player": {
+          "x": 2669,
+          "z": 9809,
+          "plane": 0,
+          "hp": 55,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1533,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "message": "Walking to (2673, 9807)"
+    },
+    {
+      "parameters": {
+        "x": 2674,
+        "z": 9807,
+        "running": true
+      },
+      "before": {
+        "tick": 12153,
+        "revision": 16218,
+        "player": {
+          "x": 2671,
+          "z": 9809,
+          "plane": 0,
+          "hp": 55,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1533,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "message": "Walking to (2674, 9807)"
+    },
+    {
+      "parameters": {
+        "x": 2676,
+        "z": 9805,
+        "running": true
+      },
+      "before": {
+        "tick": 12155,
+        "revision": 16221,
+        "player": {
+          "x": 2673,
+          "z": 9807,
+          "plane": 0,
+          "hp": 55,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1533,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "message": "Walking to (2676, 9805)"
+    },
+    {
+      "parameters": {
+        "x": 2676,
+        "z": 9805,
+        "running": true
+      },
+      "before": {
+        "tick": 12155,
+        "revision": 16222,
+        "player": {
+          "x": 2674,
+          "z": 9807,
+          "plane": 0,
+          "hp": 55,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1533,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "message": "Walking to (2676, 9805)"
+    }
+  ],
+  "lastTravel": {
+    "kind": "check",
+    "name": "quest-travel",
+    "outcome": "failed",
+    "elapsedMs": 457,
+    "destination": {
+      "x": 2677,
+      "z": 9805,
+      "level": 0,
+      "tolerance": 2
+    },
+    "before": {
+      "tick": 12146,
+      "revision": 16207,
+      "player": {
+        "x": 2662,
+        "z": 9814,
+        "plane": 0,
+        "hp": 55,
+        "inCombat": true
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 1533,
+      "questPoints": 0
+    },
+    "after": {
+      "tick": 12155,
+      "revision": 16223,
+      "player": {
+        "x": 2674,
+        "z": 9807,
+        "plane": 0,
+        "hp": 55,
+        "inCombat": true
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 1533,
+      "questPoints": 0
+    },
+    "message": "Stuck at (2674, 9807): the same route made no lasting progress."
+  }
+}

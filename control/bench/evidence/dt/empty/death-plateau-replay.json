@@ -1,0 +1,285 @@
+{
+  "quest": "death-plateau",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2896,
+      "z": 3528,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {},
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 8438,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 16993,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 8,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 997.952,
+  "inputs": {
+    "control/bench/dt-lockstep.py": "dd2e167d711c565b6dda728731794451630869dddea0c54ef90307882019f6eb",
+    "control/bench/dt-empty.py": "cbc269661c88469357196a7bcac9d93b8c379a60bf89d024c4c05e379c261176",
+    "control/tasks/quests/death-plateau.ts": "d2fd08a1d814a0b47a1aaddc89c9a3524a014626d97aa81097e5aa777964f66e",
+    "sdk/item-requirements.ts": "5f162526f61c655e751a6adc0c4572e34499fe3449955fdbed149e7ecf903c51",
+    "sdk/actions.ts": "94a5158d9f75daf93dfb0220b04ee1f0a7c408f1bcecdb387368b02804f01678",
+    "control/tasks/item-providers.ts": "8a907ccc9812927f417b0923a8c10676202fcc2dfdce1c95b2929988a83dc019",
+    "control/tasks/bread.ts": "1a56e7228f361f4ad75593aa1bad3d3b5a93d3322136eb725b9a9e1cbea24436",
+    "control/tasks/shop-supply.ts": "007bc8c9ed74e6ac7e5b0a2a0726440f1bfe027465286f2092b4273109461356",
+    "control/tasks/supply-requirements.ts": "ab255d13777875162f378a0611de3abfd511916a14d3344e0b2f4b4bac3d4fab",
+    "sdk/actions-helpers.ts": "367f1459d95fef6d4ac226971ea20eccd0e89b3319b37fcfcb3844d230c1c7e8"
+  },
+  "auditSha256": "00c11dfabe2a8282115e8255422f56f199961869efd66d4ce70e330ba726947d",
+  "phases": [
+    "quest-journal-preflight",
+    "death-plateau-supplies",
+    "fishing-bank-starting-items",
+    "fishing-travel-to-catherby",
+    "fishing-training",
+    "quest-earn-coins",
+    "fishing-training",
+    "death-plateau-iron",
+    "gather-ore",
+    "gather-ore",
+    "gather-ore",
+    "gather-ore",
+    "gather-ore",
+    "gather-ore",
+    "quest-earn-coins",
+    "death-plateau-fishing-tackle",
+    "death-plateau-gather-feathers",
+    "death-plateau-fish-trout",
+    "death-plateau-cook-trout",
+    "death-plateau-fish-trout",
+    "death-plateau-cook-trout",
+    "bread-acquisition",
+    "quest-earn-coins",
+    "death-plateau-secret-way",
+    "death-plateau-secret-way",
+    "death-plateau-secret-way",
+    "death-plateau-secret-way",
+    "death-plateau-secret-way",
+    "death-plateau-secret-way",
+    "quest-earn-coins",
+    "death-plateau-equipment-room",
+    "death-plateau-equipment-room",
+    "death-plateau-equipment-room",
+    "death-plateau-equipment-room",
+    "death-plateau-equipment-room",
+    "death-plateau-gambling-coins",
+    "quest-earn-coins",
+    "death-plateau-premade-special",
+    "death-plateau-harold-special",
+    "death-plateau-harold-dice",
+    "death-plateau-equipment-room",
+    "death-plateau-equipment-room",
+    "death-plateau-report"
+  ],
+  "satisfied": [
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 5,
+      "carried": 6
+    },
+    {
+      "itemId": 303,
+      "source": "harrys-fishing-shop",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 20,
+      "carried": 22
+    },
+    {
+      "itemId": 333,
+      "source": "fish-and-cook",
+      "target": 10,
+      "carried": 10
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 126,
+      "carried": 128
+    },
+    {
+      "itemId": 2309,
+      "source": "baker",
+      "target": 10,
+      "carried": 10
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 101,
+      "carried": 101
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 1050,
+      "carried": 1050
+    }
+  ],
+  "bread": [
+    {
+      "tick": 8256,
+      "name": "bread-shop-stock",
+      "source": "baker",
+      "stock": 10,
+      "price": 12,
+      "coins": 17,
+      "target": 10
+    },
+    {
+      "tick": 9626,
+      "name": "bread-shop-stock",
+      "source": "baker",
+      "stock": 10,
+      "price": 12,
+      "coins": 128,
+      "target": 10
+    },
+    {
+      "tick": 9628,
+      "name": "supply-shop-purchase",
+      "source": "baker",
+      "requested": 10,
+      "acquired": 10,
+      "coinsSpent": 126
+    },
+    {
+      "tick": 9631,
+      "name": "requirement-satisfied",
+      "source": "baker",
+      "target": 10,
+      "carried": 10
+    }
+  ],
+  "handoff": {
+    "tick": 9887,
+    "trout": 10,
+    "bread": 10,
+    "coins": 2
+  },
+  "bankAfterSecretPath": {
+    "kind": "check",
+    "name": "quest-travel",
+    "outcome": "complete",
+    "elapsedMs": 14175,
+    "destination": {
+      "x": 2809,
+      "z": 3441,
+      "level": 0,
+      "tolerance": 4
+    },
+    "before": {
+      "tick": 10753,
+      "revision": 14322,
+      "player": {
+        "x": 2825,
+        "z": 3555,
+        "plane": 0,
+        "hp": 99,
+        "inCombat": false
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 1293,
+      "questPoints": 0
+    },
+    "after": {
+      "tick": 11030,
+      "revision": 14704,
+      "player": {
+        "x": 2809,
+        "z": 3439,
+        "plane": 0,
+        "hp": 99,
+        "inCombat": true
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 1298,
+      "questPoints": 0
+    },
+    "message": "Arrived"
+  },
+  "coins": [
+    {
+      "tick": 395,
+      "source": "citizens",
+      "target": 5,
+      "carried": 6
+    },
+    {
+      "tick": 4561,
+      "source": "citizens",
+      "target": 20,
+      "carried": 22
+    },
+    {
+      "tick": 9217,
+      "source": "citizens",
+      "target": 126,
+      "carried": 128
+    },
+    {
+      "tick": 11427,
+      "source": "citizens",
+      "target": 101,
+      "carried": 101
+    },
+    {
+      "tick": 15640,
+      "source": "citizens",
+      "target": 1050,
+      "carried": 1050
+    }
+  ]
+}
