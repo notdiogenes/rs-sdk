@@ -42,6 +42,16 @@ Waterfall Quest, The Dig Site and Priest in Peril are available by explicit sele
 
 Run `python3 control/bench/dt-lockstep.py priest-bank ../priest-bank --seed 216` for the [banked essence run](evidence/dt/priest-bank.json). It starts with surplus sharks and coins at Varrock East. The controller fetched a bucket and two batches of essence, returned to the surface at (3405, 3506) and retained Wolfbane and one point after reload.
 
+The [first hosted Priest run](https://35-174-14-23.sslip.io/bots?audit=1&mode=runs&days=35&bot=A+Pirate&run=bf18adca-0ebd-41c0-9a9f-49d8ce9bf6e5&runPhase=&kind=key) stopped with Drezel and A Pirate both on (3416, 3489) on floor 2. The planned interaction tile was the cell door. The [cell replay](evidence/dt/priest-cell.json) starts with that player position, the unlocked cell, water and 23 essence. It confirmed the return to the surface and reward on reload. NPC positions can vary. The overlapping tile is covered separately in [the controller tests](../tasks/quests/priest-in-peril.test.ts).
+
+The [Dig Site supply replay](evidence/dt/dig-supplies.json) started with no cut opal or charcoal. The first attempt hit a blocked training tile at (3354, 3398). The second stopped on a planner timeout at the examiner. The third dug from (3354, 3397), collected both missing items, returned the tablet and retained two points through reload. The shared dialogue retry for planner timeouts was tested separately.
+
+Use the same command with a fresh output directory and the case name `priest-cell` or `dig-supplies`. These are simulations outside the original 29 diagnostics.
+
+### Waterfall rope shortage
+
+[A Nomad’s run](https://35-174-14-23.sslip.io/bots?audit=1&mode=runs&days=35&bot=A+Nomad&run=eeeda227-92d2-4689-9369-81e898a6b2c0&runPhase=&kind=key) stopped at Hudon with one rope absent from both inventory and bank. Run `python3 control/bench/dt-lockstep.py waterfall-rope ../waterfall-rope --seed 216` to test an empty rope bank, banked coins, three carried sharks and banked runes at Ardougne South. The [replay](evidence/dt/waterfall-rope.json) bought one rope for 23 coins, kept all three sharks, finished for one point and reloaded on the riverbank with the rewards. This was a local reproduction. The shared item planner opts in only suppliers that preserve quest inventory. Rope is the first such item.
+
 ### Waterfall reward room
 
 [The hosted run](https://35-174-14-23.sslip.io/bots?audit=1&mode=runs&bot=A+Pirate&run=2741520a-3345-4d85-b8aa-0dc3decbffc9) completed on 6671e8d in 8 minutes 50 seconds, raising A Pirate from 71 to 72 quest points. The saved plan then [could not reach its bank](https://35-174-14-23.sslip.io/bots?audit=1&mode=runs&bot=A+Pirate&run=debed5f4-fee8-476a-ad01-240f438ddbda) from the raised room. The original seven-route table above predates exit cleanup.

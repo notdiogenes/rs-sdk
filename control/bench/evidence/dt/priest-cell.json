@@ -1,0 +1,172 @@
+{
+  "quest": "priest-cell",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3416,
+      "z": 3489,
+      "level": 2
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 2953,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 1436,
+        "count": 27
+      }
+    ],
+    "varps": {
+      "302": 6
+    }
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 8115,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 699,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1
+  },
+  "reload": {
+    "tick": 5,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1
+  },
+  "seconds": 110.687
+}

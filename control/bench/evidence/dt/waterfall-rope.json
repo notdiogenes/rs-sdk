@@ -1,0 +1,108 @@
+{
+  "quest": "waterfall-rope",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2655,
+      "z": 3283,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 995,
+        "count": 1000
+      },
+      {
+        "id": 556,
+        "count": 6
+      },
+      {
+        "id": 557,
+        "count": 6
+      },
+      {
+        "id": 555,
+        "count": 6
+      }
+    ],
+    "varps": {}
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7350,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 1690,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "reload": {
+    "tick": 4,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "seconds": 183.609,
+  "loadout": {
+    "purchase": {
+      "source": "ardougne",
+      "requested": 1,
+      "acquired": 1,
+      "coinsSpent": 23
+    },
+    "rope": 1,
+    "sharks": 3
+  }
+}

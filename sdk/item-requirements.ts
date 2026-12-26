@@ -32,6 +32,7 @@ export function combineClaims(claims: readonly StockClaim[]): ItemRequirement[] 
 
 export type SupplyGoal = StockClaim | { tool: 'pickaxe' };
 export const coins = 995;
+export const rope = 954;
 export function coinRequirement(target: number): ItemRequirement {
     return { itemId: coins, quantity: target, location: 'inventory' };
 }
@@ -51,7 +52,11 @@ export type ItemPrerequisite =
 
 export const ammoMould = 4;
 export type Ore = 'copper' | 'tin' | 'iron' | 'coal';
-type Source = { provider: 'mine'; ore: Ore } | { provider: 'ammo-mould' | 'coins' | 'bronze' | 'fish' | 'fishing-tackle' };
+type Source = ({ provider: 'mine'; ore: Ore } |
+    { provider: 'ammo-mould' | 'coins' | 'bronze' | 'rope' | 'fish' | 'fishing-tackle' }) & {
+    /** May leave a quest bank to acquire the deficit without repacking the caller's inventory. */
+    preservesQuestKit?: true;
+};
 const sources = new Map<number, Source>([
     [miningResources.copper.items[0], { provider: 'mine', ore: 'copper' }],
     [miningResources.tin.items[0], { provider: 'mine', ore: 'tin' }],
@@ -60,9 +65,14 @@ const sources = new Map<number, Source>([
     [miningResources.coal.items[0], { provider: 'mine', ore: 'coal' }],
     [ammoMould, { provider: 'ammo-mould' }],
     [coins, { provider: 'coins' }],
+    [rope, { provider: 'rope', preservesQuestKit: true }],
     ...Object.values(fishRecipes).flatMap((recipe): [number, Source][] => [[recipe.raw, { provider: 'fish' }], [recipe.cooked, { provider: 'fish' }]]),
     ...[301, 303, 305, 309, 311, 314].map((id): [number, Source] => [id, { provider: 'fishing-tackle' }]),
 ]);
+
+export function supportsQuestKit(itemId: number) {
+    return sources.get(itemId)?.preservesQuestKit === true;
+}
 
 export type ItemDeficit = {
     itemId: number;
@@ -75,7 +85,7 @@ export type ItemAcquisition = { prerequisites: ItemPrerequisite[] } & (
     | { provider: 'mine'; deficits: (ItemDeficit & { ore: Ore })[] }
     | { provider: 'ammo-mould'; deficits: [ItemDeficit] }
     | { provider: 'bronze'; deficits: [ItemDeficit] }
-    | { provider: 'coins'; deficits: [ItemDeficit] }
+    | { provider: 'coins' | 'rope'; deficits: [ItemDeficit] }
     | { provider: 'fish' | 'fishing-tackle'; deficits: [ItemDeficit] }
     | { provider: 'pickaxe'; deficits: [] }
 );
@@ -133,13 +143,13 @@ export function resolveItemRequirements(goals: readonly SupplyGoal[], state: Ite
         if (source.provider === 'bronze') {
             return { step: 'acquire', provider: 'bronze', deficits: [deficit], prerequisites: [] };
         }
-        if (source.provider === 'coins') {
-            // Spendable balance is an inventory target. Draw down partial bank
-            // stock before earning, then observe the new balance on the next pass.
+        if (source.provider === 'coins' || source.provider === 'rope') {
+            // Draw down partial inventory claims before earning or buying,
+            // then observe the new balance on the next pass.
             if (location === 'inventory' && banked > 0) {
                 return { step: 'transfer', itemId, to: 'inventory', quantity: banked };
             }
-            return { step: 'acquire', provider: 'coins', deficits: [deficit], prerequisites: [] };
+            return { step: 'acquire', provider: source.provider, deficits: [deficit], prerequisites: [] };
         }
         if (source.provider === 'fish' || source.provider === 'fishing-tackle') {
             return { step: 'acquire', provider: source.provider, deficits: [deficit], prerequisites: [] };

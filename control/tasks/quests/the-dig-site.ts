@@ -1,5 +1,5 @@
 // Quest route adapted from q-the-digsite.ts. See STUN-LICENSE.md.
-import { continueDialog, groundItem, prepareQuestStep, questPhase, readQuest, type QuestContext } from './shared';
+import { continueDialog, groundItem, prepareQuestStep, questPhase, readQuest, talk, type QuestContext } from './shared';
 import { defineToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { routeActions } from './route-actions';
 import { pocketCooldown } from '../pickpocket-timing';
@@ -66,6 +66,8 @@ export function digSiteWithdrawals(need: number[], bank: readonly {id:number;cou
     const items = supplies.filter(s => need.includes(s.id) && stocked(s.id));
     if (need.includes(1609) && !stocked(1609))
         items.push(...diggingGear.filter(g => !equipped.includes(g.id)));
+    // Top up on an existing supply visit, without requiring a special trip.
+    if (need.length && stocked(385)) items.push({id:385,name:'Shark',count:2});
     return items;
 }
 
@@ -98,9 +100,7 @@ async function digSite(ctx: QuestContext) {
     const cave = () => player().worldZ>9000;
     async function npc(id: number, tile: readonly [number,number], choices: RegExp[] = [], stopAt?: RegExp) {
         await arrive(...tile,3);
-        const result = await ctx.bot.talkTo(await nearestNpc(id));
-        if (!result.success) throw new Error(result.message);
-        await continueDialog(ctx,choices,80,stopAt);
+        await talk(ctx,{id,resolve:() => nearestNpc(id)},choices,80,stopAt);
     }
     async function mix(a: number,b: number,result: number) {
         const action = await sdk.sendUseItemOnItem(slot(a),slot(b));
@@ -195,6 +195,14 @@ async function digSite(ctx: QuestContext) {
                 const keep = count(670) ? [...examSupplies(), brush] : examSupplies();
                 await kit(keep,[385,671,672,673],4);
             }
+            if (player().hp <= 55) {
+                const food = sdk.getInventory().find(i=>i.id===385);
+                if (!food) throw new Error('Restock food before pickpocketing the workman.');
+                const eaten = await ctx.bot.eatFood(food);
+                if (!eaten.success) throw new Error(eaten.message);
+                await sdk.waitForTicks(1);
+                continue;
+            }
             await arrive(...workman,3);
             const target = await nearestNpc(613);
             const result = await ctx.bot.pickpocketNpc(target);
@@ -220,7 +228,7 @@ async function digSite(ctx: QuestContext) {
         const restock = () => kit([...examSupplies(),brush],[385,676],5);
         if (!count(973)) {
             questPhase('dig-site-charcoal','Dig for charcoal at the training site');
-            await digFor(973,'charcoal',3354,3398,restock);
+            await digFor(973,'charcoal',3354,3397,restock);
         }
         if (!progress.opalDelivered && !count(1609)) {
             questPhase('dig-site-opal','Dig for a cut opal at the level one site');

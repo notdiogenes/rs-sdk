@@ -24,6 +24,12 @@ def fixture(x, z, inventory, bank, skills=None, varps=None):
 
 
 CASES = {
+    'waterfall-rope': (7350, 1, fixture(2655,3283, items(385,385,385),
+        items((995,1000),(556,6),(557,6),(555,6)))),
+    'priest-cell': (8115, 1, dict(fixture(3416,3489, items(*([1436]*23),385,385,2953),
+        items((1436,27)),varps={302:6}), position=dict(x=3416,z=3489,level=2))),
+    'priest-delivery': (8115, 1, fixture(3440,9894, items(1925,385),
+        items((1436,27)),varps={302:33})),
     'priest-bank': (8115, 1, fixture(3253, 3420, items((995,1000), *([385] * 8)),
         items(1925, (1436, 50)))),
     'dig-supplies': (7354, 2, fixture(3253, 3420, items(385,385),
@@ -65,6 +71,24 @@ CASES = {
         # Varp 28 is a coordinate. Use Player's unset value so the server chooses a chest.
         dict(Thieving=53, Ranged=40, Prayer=43), {28: -1})),
 }
+
+
+def rope_receipt(log):
+    purchases = []
+    ready = None
+    for line in log.read_text(errors='replace').splitlines():
+        if line.startswith('[rs-activity-audit] {"kind":"milestone","name":"tool-shop-purchase"'):
+            event = json.loads(line.split(' ', 1)[1])
+            if event.get('itemId') == 954:
+                purchases.append({key: event[key] for key in ('source','requested','acquired','coinsSpent')})
+        if ready is None and line.startswith('[pickpocket-demo] {"stage":"quest-loadout-ready"'):
+            ready = json.loads(line.split(' ', 1)[1])['items']
+    def carried(name):
+        return sum(qty for item, qty in ready or [] if item == name)
+    if (len(purchases) != 1 or purchases[0]['acquired'] != 1 or purchases[0]['requested'] != 1
+            or carried('Rope') != 1 or carried('Shark') != 3):
+        raise RuntimeError('Expected one purchased rope and all three protected sharks')
+    return dict(purchase=purchases[0], rope=carried('Rope'), sharks=carried('Shark'))
 
 
 def run(args):
@@ -111,7 +135,7 @@ def run(args):
                         or observed['dialog'] or observed['modal']):
                     raise RuntimeError('Unexpected points or interface at ' + stage)
 
-            check(initial, 'initial', 'complete' if exit_only else 'in-progress' if tourist_checkpoint else 'not-started')
+            check(initial, 'initial', 'complete' if exit_only else 'in-progress' if tourist_checkpoint or args.quest in ('priest-delivery', 'priest-cell') else 'not-started')
             skills = {s['name']: s['baseLevel'] for s in initial['skills']}
             if any(skills.get(k) != v for k, v in config['skills'].items()):
                 raise RuntimeError('Skill seed mismatch')
@@ -121,11 +145,11 @@ def run(args):
                     item['id'] for item in initial['equipment']):
                 raise RuntimeError('Missing slave disguise')
             script = 'control/tasks/quests/' + args.quest + '.ts'
-            if args.quest == 'priest-bank':
+            if args.quest in ('priest-bank', 'priest-delivery', 'priest-cell'):
                 script = 'control/tasks/quests/priest-in-peril.ts'
             if args.quest == 'dig-supplies':
                 script = 'control/tasks/quests/the-dig-site.ts'
-            if exit_only:
+            if exit_only or args.quest == 'waterfall-rope':
                 script = 'control/tasks/quests/waterfall-quest.ts'
             if tourist_checkpoint:
                 script = 'control/tasks/quests/tourist-trap.ts'
@@ -141,6 +165,8 @@ def run(args):
             check(game.wait_for_state(lambda s: (any(i['id'] == 78 for i in s['inventory']) if chest
                 else s['questJournal'][str(journal)] == 'complete')), 'finish', 'complete')
             check(game.reload(), 'reload', 'complete')
+            if args.quest == 'waterfall-rope':
+                result['loadout'] = rope_receipt(out / 'task.log')
             result['status'] = 'PASS'
     except Exception as error:
         result['error'] = str(error)

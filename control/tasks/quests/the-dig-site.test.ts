@@ -110,3 +110,9 @@ test('journal distinguishes the permit letter, shaft access, compound and cleare
     expect(digSiteProgress(poured)).toMatchObject({poured:true,cleared:false});
     expect(digSiteProgress(poured+'|I should look for an interesting find in the secret room I found.').cleared).toBe(true);
 });
+
+test('an opal or charcoal stock check can also replenish banked food', () => {
+    const bank = [{id:385,count:20}];
+    expect(digSiteWithdrawals([973],bank,[])).toEqual([{id:385,name:'Shark',count:2}]);
+    expect(digSiteWithdrawals([],bank,[])).toEqual([]);
+});

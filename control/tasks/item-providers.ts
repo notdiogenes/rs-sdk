@@ -8,6 +8,7 @@ import type { Tile } from '../bank-locations';
 import { advanceBankedRequirement, resumeQuestRequirement } from './resolve-activity';
 import { openNearestQuestBank } from './quests/shared';
 import { ensureCoins } from './coin-supply';
+import { acquireRopeDeficit } from './rope-supply';
 // Bind before an activity starts: a deferred import here can wait on the
 // active controller through the fishing-tackle/supply/melee module cycle.
 import { fishSharks } from './fish-sharks';
@@ -21,12 +22,14 @@ type Options = {
     report?: SupplyReport;
     reserveIron?: number;
     reserveCoins?: number;
+    /** Acquisition and nested coin funding must leave the parent's food untouched. */
+    protectFood?: boolean;
     /** Only at a checkpoint where the whole pack may be deposited. */
     bankBulk?: boolean;
 };
 
 type Acquire = (ctx: ScriptContext, plan: ItemAcquisition, state: BotWorldState,
-    report: SupplyReport, checkpoint: TaskCheckpoint | undefined, funding: PurchaseFunding) => Promise<boolean>;
+    report: SupplyReport, checkpoint: TaskCheckpoint | undefined, funding: PurchaseFunding & Pick<Options, 'protectFood'>) => Promise<boolean>;
 
 const providers: Record<ItemAcquisition['provider'], Acquire> = {
     mine(ctx, plan, state, report, checkpoint, funding) {
@@ -48,7 +51,7 @@ const providers: Record<ItemAcquisition['provider'], Acquire> = {
         await readyMiningTool(ctx, state.bank.items, checkpoint, report, funding);
         return true;
     },
-    async coins(ctx, plan, state) {
+    async coins(ctx, plan, state, _report, _checkpoint, { protectFood }) {
         if (plan.provider !== 'coins') throw new Error('Expected a coin requirement.');
         const { carried, banked, missing } = plan.deficits[0];
         // Banked coins already credited to an ownership goal must stay there.
@@ -57,8 +60,19 @@ const providers: Record<ItemAcquisition['provider'], Acquire> = {
             const closed = await ctx.bot.closeBank();
             if (observe(ctx, state.player!.lifeId).state.bank.isOpen) throw new Error(closed.message);
         }
-        await ensureCoins(ctx, carried + missing, { bank: 'nearest', keep: /.*/ }, [],
-            banked ? { unavailable: new Map([['bank', 'Already credited to the requested balance']]) } : {});
+        await ensureCoins(ctx, carried + missing, { bank: 'nearest', keep: /.*/ }, [], {
+            protectFood,
+            unavailable: banked ? new Map([['bank', 'Already credited to the requested balance']]) : undefined,
+        });
+        return true;
+    },
+    async rope(ctx, plan, state, report, checkpoint, funding) {
+        if (plan.provider !== 'rope') throw new Error('Expected a rope requirement.');
+        const { itemId, carried, missing } = plan.deficits[0];
+        const capacity = 28 - state.inventory.length;
+        if (capacity < 1) throw new Error('No space to acquire rope.');
+        const result = await acquireRopeDeficit(ctx, carried + Math.min(capacity, missing), funding, checkpoint);
+        report(itemId, result.source ?? 'inventory', result.count);
         return true;
     },
     async fish(ctx, plan, _, report, checkpoint, funding) {
@@ -111,7 +125,7 @@ function observe(ctx: ScriptContext, life?: number) {
 /** Run one action. A gain, partial load or journal advance is a reason to
  * inspect stock again, never proof that the parent order has been delivered. */
 export async function advanceItemRequirements(ctx: ScriptContext, goals: readonly SupplyGoal[],
-    { returnTo, report = () => {}, checkpoint, reserveIron, reserveCoins, bankBulk }: Options = {}) {
+    { returnTo, report = () => {}, checkpoint, reserveIron, reserveCoins, bankBulk, protectFood }: Options = {}) {
     if (reserveCoins !== undefined && (!Number.isSafeInteger(reserveCoins) || reserveCoins < 0)) {
         throw new RangeError('Invalid shop coin reserve.');
     }
@@ -156,7 +170,7 @@ export async function advanceItemRequirements(ctx: ScriptContext, goals: readonl
     const status = state.questJournal?.[7356];
     auditEvent('decision', 'item-acquisition', { goals, plan });
     const acted = await providers[plan.provider](ctx, plan, state, report, checkpoint, {
-        fund: cost => fundPurchase(ctx, cost), reserveCoins,
+        fund: cost => fundPurchase(ctx, cost, protectFood), reserveCoins, protectFood,
     });
     const after = observe(ctx, life).state;
     if (plan.provider === 'pickaxe') {
@@ -174,12 +188,12 @@ export async function advanceItemRequirements(ctx: ScriptContext, goals: readonl
 }
 
 /** The shop supplies a verified total balance, including any parent reserve. */
-export async function fundPurchase(ctx: ScriptContext, target: number) {
+export async function fundPurchase(ctx: ScriptContext, target: number, protectFood?: boolean) {
     if (!Number.isSafeInteger(target) || target < 0) throw new RangeError('Invalid purchase funding target.');
     const goal = coinRequirement(target);
     const { life } = observe(ctx);
     while (itemCount(observe(ctx, life).state.inventory, coins) < target) {
-        const result = await advanceItemRequirements(ctx, [goal]);
+        const result = await advanceItemRequirements(ctx, [goal], { protectFood });
         if (result === 'inspect-bank') await openNearestQuestBank(ctx);
         else if (result !== 'recheck') throw new Error(`Cannot fund a purchase requiring ${target} coins.`);
     }

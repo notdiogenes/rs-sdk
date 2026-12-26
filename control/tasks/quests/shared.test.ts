@@ -745,3 +745,28 @@ test.each([true, false])('quest banking after Glarial’s tomb respects guild ac
     expect(open).toBe(true);
     expect(routes).toEqual(local ? [] : [[bankLocations.ardougne.x, bankLocations.ardougne.z]]);
 });
+
+test('quest dialogue retries planner timeouts by ID unless another dialogue has opened', async () => {
+    const message = 'The toolkit planner did not reply within its request window.';
+    for (const blocked of [true, false]) {
+        let lookups = 0;
+        let open = false;
+        const ctx = {
+            sdk: {
+                getState: () => null,
+                getDialog: () => ({isOpen:open, options:[{text:continuePage}]}),
+                clickDialogByText: async () => { open = false; return {success:true}; },
+                waitForTicks: async () => {},
+            },
+            bot: {talkTo: async () => {
+                open = blocked || lookups === 2;
+                return {success:lookups === 2, message};
+            }},
+        } as unknown as QuestContext;
+        const run = talk(ctx, {id:618, resolve:async () => ({id:618, index:++lookups} as import('../../../sdk/types').NearbyNpc)}, []);
+        if (blocked) await expect(run).rejects.toThrow(message);
+        else await run;
+        expect(lookups).toBe(blocked ? 1 : 2);
+        expect(open).toBe(blocked);
+    }
+});

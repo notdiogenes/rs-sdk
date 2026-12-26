@@ -1,4 +1,6 @@
 import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
+import { coins, supportsQuestKit } from '../../../sdk/item-requirements';
+import { advanceItemRequirements } from '../item-providers';
 import { defineFleetTask } from '../../fleet-task';
 import type { NearbyNpc } from '../../../sdk/types';
 import { continueDialog, itemNamed, journalText, prepareQuestStep, questLog, questPhase, readQuest, waitForQuestJournal, type QuestContext } from './shared';
@@ -60,7 +62,20 @@ export async function toolkitSupplies(ctx: QuestContext, supplies: readonly Supp
         .reduce((sum, item) => sum + item.count, 0));
     const slots = supplies.reduce((total, supply) => total + (supply.stackable
         ? Number(missing(supply) === supply.count) : missing(supply)), options.spareSlots ?? 0);
-    await prepareQuestStep(ctx, { ...options, slots, withdraw: supplies });
+    await prepareQuestStep(ctx, { ...options, slots, withdraw: supplies,
+        async resolveShortage(shortage) {
+            // Only dispatch registered, pack-preserving providers. The final
+            // inventory check below still covers every required quest item.
+            const goals = shortage.flatMap(s => s.id !== undefined && supportsQuestKit(s.id)
+                ? [{ itemId: s.id, quantity: s.count, location: 'inventory' as const }] : []);
+            if (!goals.length) return;
+            const reserveCoins = supplies.find(s => s.id === coins)?.count;
+            for (;;) {
+                const step = await advanceItemRequirements(ctx, goals, { reserveCoins, protectFood: true });
+                if (step !== 'recheck') break;
+            }
+        },
+    });
     const absent = supplies.flatMap(supply => missing(supply) ? [`${missing(supply)} × ${supply.name}`] : []);
     if (absent.length) throw new Error(`Missing quest supplies in the backpack and bank: ${absent.join(', ')}.`);
 }

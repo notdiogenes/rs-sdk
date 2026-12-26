@@ -2,7 +2,7 @@ import { explainSignal } from '../../activity-explanation-contract';
 import { journalEvidence } from '../../quest-progress';
 import { auditEnabled, auditEvent, auditFeedback, auditFrame } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
-import type { InventoryItem } from '../../../sdk/types';
+import type { InventoryItem, NearbyNpc } from '../../../sdk/types';
 import { eligibleFleetBanks } from '../../bank-locations';
 import { sameWalkingRegion } from '../../../sdk/travel-route';
 import type { ScriptContext } from '../../../sdk/runner';
@@ -115,28 +115,30 @@ export async function changeFloor(ctx: QuestContext, direction: 'up' | 'down', x
     throw new Error(`Could not climb ${direction} near ${x}, ${z} on plane ${before.level}`);
 }
 
-export async function talk(ctx: QuestContext, npc: RegExp, choices: RegExp[], maxPages = 24, stopAt?: RegExp,
+export async function talk(ctx: QuestContext, npc: RegExp | { id: number; resolve: () => Promise<NearbyNpc> }, choices: RegExp[], maxPages = 24, stopAt?: RegExp,
     report?: (message: string) => void) {
     const { bot, sdk } = ctx;
-    auditEvent('milestone', 'quest-dialogue', { npc: npc.source });
+    const label = npc instanceof RegExp ? npc.source : String(npc.id);
+    auditEvent('milestone', 'quest-dialogue', { npc: label });
     for (let attempt = 1; ; attempt++) {
-        const target = sdk.findNearbyNpc(npc);
+        const target = npc instanceof RegExp ? sdk.findNearbyNpc(npc) : await npc.resolve();
         if (auditEnabled) auditEvent('check', 'quest-dialogue-target', {
-            outcome: target ? 'complete' : 'failed', npc: npc.source, attempt,
+            outcome: target ? 'complete' : 'failed', npc: label, attempt,
             target: target && { id: target.id, index: target.index, x: target.x, z: target.z, reachable: target.reachable },
             before: auditFrame(sdk.getState()),
         });
-        if (!target) throw new Error(`Could not find ${npc}`);
+        if (!target) throw new Error(`Could not find ${label}`);
         const conversation = await bot.talkTo(target, report);
         // A door or other obstacle can open its own dialogue during a failed approach.
         // Only a successful talk may hand pages to this quest's choice list.
         if (conversation.success) break;
         if (sdk.getDialog()?.isOpen) throw new Error(conversation.message);
-        if (attempt === 3 || !/^(?:Dialog did not open|Timed out waiting for dialog)$/.test(conversation.message)) {
+        const retryable = /^(?:Dialog did not open|Timed out waiting for dialog|The (?:shared )?toolkit planner did not reply within its request window\.)$/.test(conversation.message);
+        if (attempt === 3 || !retryable) {
             throw new Error(conversation.message);
         }
         auditEvent('setback', 'quest-dialogue-open-retry', {
-            npc: npc.source, attempt, message: conversation.message, after: auditFrame(sdk.getState()),
+            npc: label, attempt, message: conversation.message, after: auditFrame(sdk.getState()),
         });
         await sdk.waitForTicks(5);
         if (sdk.getDialog()?.isOpen) throw new Error(conversation.message);
@@ -239,6 +241,9 @@ export type QuestStepSupplies = QuestBankVisit & {
     bank?: readonly [number, number] | 'nearest';
     beforeBank?: () => Promise<void>;
     withdrawAny?: boolean;
+    /** At an explicitly safe checkpoint the caller can resolve remaining
+     * deficits against the same open bank. The provider may close it to travel. */
+    resolveShortage?: (supplies: readonly QuestWithdrawal[]) => Promise<void>;
 };
 
 export async function openNearestQuestBank(ctx: QuestContext) {
@@ -305,7 +310,7 @@ export async function makeQuestBankSpace(ctx: QuestContext, slots: number,
 
 export async function prepareQuestStep(ctx: QuestContext, {
     slots = 0, keep, withdraw = [], bank = [3092, 3243], beforeBank, withdrawAny = false,
-    selectWithdrawals, observeBank, bankIfNeeded,
+    selectWithdrawals, observeBank, bankIfNeeded, resolveShortage,
 }: QuestStepSupplies) {
     const { bot, sdk } = ctx;
     const matches = (supply: (typeof withdraw)[number], item: { id: number; name: string }) =>
@@ -349,6 +354,10 @@ export async function prepareQuestStep(ctx: QuestContext, {
             }
         }
         observeBank?.(sdk.getBankItems());
+        if (resolveShortage && !withdrawAny) {
+            const shortage = supplies.filter(item => have(item) < item.count);
+            if (shortage.length) await resolveShortage(shortage);
+        }
     } finally {
         if (sdk.isBankOpen()) await bot.closeBank();
     }
