@@ -1,0 +1,91 @@
+{
+  "quest": "temple-of-ikov",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2574,
+      "z": 3320,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 53,
+      "Ranged": 40,
+      "Prayer": 43
+    },
+    "inventory": [
+      {
+        "id": 857,
+        "count": 1
+      },
+      {
+        "id": 33,
+        "count": 1
+      },
+      {
+        "id": 946,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 225,
+        "count": 20
+      },
+      {
+        "id": 385,
+        "count": 30
+      },
+      {
+        "id": 995,
+        "count": 2000
+      }
+    ],
+    "varps": {
+      "28": -1
+    }
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7378,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 3735,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 7,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 311.604
+}

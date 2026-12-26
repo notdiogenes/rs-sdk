@@ -16,11 +16,11 @@ The case definitions in [dt-lockstep.py](dt-lockstep.py) specify initial stock, 
 | --- | --- | --- |
 | Death Plateau | First attempt left the reward open. After cleanup the journal was complete at tick 1594 and reload tick 5 with 1 point and both interfaces closed. | [Pass](evidence/dt/death-plateau.json) |
 | Troll Stronghold | With Death Plateau seeded and a banked potion, Prayer reached 36. Protection confirmed. Journal complete and 1 → 2 points at tick 1600 and reload tick 6. This run at f1722bb predates the extra life check. | [Pass](evidence/dt/troll-stronghold.json) |
-| Tourist Trap | Reached the anvil on a fresh journal. The stage 13 replay made the dart and reached stage 17, then stalled before the cave. | Failed |
-| Temple of Ikov | Setting the chest coordinate to -1 allowed 13/65 arrows. The walk to 2729,9850 failed repeatedly. | Failed |
+| Tourist Trap | Reached the anvil on a fresh journal. Stage 13 replay reached 17. The [stage 17 replay](evidence/dt/tourist-rescue.json) gained 2 points at tick 561 and retained both on reload tick 6. | Partial |
+| Temple of Ikov | Fixed the unset chest coordinate and approach. Gathered 65 arrows, defeated the Fire Warrior and Lucien, gained 1 point at tick 3735 and reloaded at tick 7. | [Pass](evidence/dt/temple-of-ikov.json) |
 | Waterfall Quest | Stopped at tick 2788 at the Fishing Guild. After the bank filter change, used Ardougne North, placed 18 runes and earned 1 point at tick 1350. Reload confirmed at tick 7. | [Pass](evidence/dt/waterfall-quest.json) |
 | Priest in Peril | Rechecked the gates and both essence deliveries. Journal complete and 1 point at tick 1656 and reload tick 7. | [Pass](evidence/dt/priest-in-peril.json) |
-| Digsite Quest | Cleared the exam and panning. Banking after a workman stun was blocked by the combat check. Recheck the earlier surplus deposit. | Failed |
+| Digsite Quest | Cleared the three exams, talisman, permit and both winches. The cave movement outlasted the pending dialogue limit at tick 2959. Recheck the final landing. | Failed |
 
 ## Isolated replay
 

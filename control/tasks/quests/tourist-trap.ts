@@ -30,6 +30,32 @@ const barrel = { id: 1842, name: 'Ana in a barrel' };
 const feathers = 314;
 const emptyBarrel = 1841;
 
+// The guard checks the player's tile inside the platform, not proximity
+// to the winch. Route to the clear north side with a single client walk.
+export async function deliverTouristTrapBarrel(ctx: QuestContext) {
+    const { sdk, bot } = ctx;
+    const life = sdk.getState()?.player?.lifeId;
+    const held = () => sdk.getInventory().some(item => item.id === barrel.id);
+    const onPlatform = () => {
+        const p = sdk.getState()?.player;
+        if (!p || p.isDead || p.lifeId !== life) throw new Error('Player changed at the mining lift.');
+        return p.level === 0 && p.worldX >= 3290 && p.worldX <= 3293 && p.worldZ >= 9422 && p.worldZ <= 9424;
+    };
+    if (!held()) throw new Error('Ana is missing from the loading room.');
+    if (!onPlatform()) {
+        const walk = await sdk.sendWalk(3291, 9424, true);
+        if (!walk.success) throw new Error(walk.message);
+        await sdk.waitForCondition(onPlatform, 12_000);
+    }
+    const guard = sdk.getNearbyNpcs().find(n => n.id === 829 && n.x >= 3290 && n.x <= 3293 &&
+        n.z >= 9422 && n.z <= 9424 && n.reachable !== false);
+    if (!guard || !onPlatform()) throw new Error('Could not reach the guard on the lift platform.');
+    const result = await bot.talkTo(guard);
+    if (!result.success && !sdk.getDialog()?.isOpen) throw new Error(result.message);
+    await continueDialog(ctx, [/^Yes please/i, /very gregarious/i], 40);
+    await sdk.waitForCondition(() => onPlatform() && !held(), 8000);
+}
+
 async function touristTrap(ctx: QuestContext) {
     const { sdk, bot } = ctx;
     const player = () => sdk.getState()?.player;
@@ -687,8 +713,9 @@ async function touristTrap(ctx: QuestContext) {
         }
         if (!holding(barrel.id)) await getBarrel();
         if (!holding(barrel.id)) throw new Error('Could not recover Ana from the loading-room barrels.');
-        await useLoc(barrel.id, 3292, 9423, [2668], [/Yes please/i, /very gregarious/i]);
-        if (!await wait(() => !holding(barrel.id))) throw new Error('The guard did not put Ana on the lift.');
+        requireLife();
+        await deliverTouristTrapBarrel(ctx);
+        requireLife();
         await leaveMine();
     }
 
@@ -720,14 +747,16 @@ async function touristTrap(ctx: QuestContext) {
     }
 
     async function surfaceCart() {
+        // The cart is rotated. Approach its west edge instead of the diagonal
+        // near the driver, including when returning from the driver's dialogue.
+        await local(3286, 3023, 0);
         if (holding(barrel.id)) {
             await useLoc(barrel.id, 3287, 3023, [2682], [], 1);
             if (!await wait(() => !holding(barrel.id))) throw new Error('Ana was not loaded onto the surface cart.');
         }
-        await local(3287, 3023, 1);
-        const cart = await loc(3287, 3023, [2682], 1);
         const climb = async () => {
-            await bot.interactLoc(cart, 'Search');
+            await local(3286, 3023, 0);
+            await bot.interactLoc(await loc(3287, 3023, [2682], 1), 'Search');
             await dialog([/Yes, I'll get on/i]);
             return wait(() => !inside(), 4500);
         };

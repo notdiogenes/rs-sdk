@@ -174,7 +174,9 @@ async function digSite(ctx: QuestContext) {
     await groundItem(ctx,/^arcenia root$/i,3365,9829);
     await mix(708,706,707);
     await loc(2362,3379,9825,() => !count(707),{item:707,stand:[3379,9826]});
-    await loc(2362,3379,9825,() => player().worldZ<9792,{item:590,stand:[3379,9826]});
+    // Eight forced moves and a camera delay run between dialogue pages.
+    await loc(2362,3379,9825,() => player().worldX===3368 && player().worldZ===9767,
+        {item:590,stand:[3379,9826],pendingTicks:20});
     await groundItem(ctx,/^stone tablet$/i,3374,9747);
     await loc(2353,3370,9763,() => !cave());
     await give(699,619,expert,() => readQuest(ctx,journal)==='complete');

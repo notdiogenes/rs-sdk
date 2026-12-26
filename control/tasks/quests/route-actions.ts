@@ -27,17 +27,17 @@ export function routeActions(ctx: QuestContext) {
         if (Math.max(Math.abs(p.worldX - x), Math.abs(p.worldZ - z)) > tolerance)
             await travel(ctx, x, z, tolerance, p.level);
     }
-    async function confirm(label: string, done: Effect, ticks = 24, choices: RegExp[] = []) {
+    async function confirm(label: string, done: Effect, ticks = 24, choices: RegExp[] = [], pendingTicks?: number) {
         for (let i = 0; i < ticks; i++) {
             player();
-            if (sdk.getDialog()?.isOpen) await continueDialog(ctx, choices, 60);
+            if (sdk.getDialog()?.isOpen) await continueDialog(ctx, choices, 60, undefined, pendingTicks);
             if (done()) return;
             await sdk.waitForTicks(1);
         }
         throw new Error('No confirmed effect for ' + label);
     }
     async function loc(id: number | number[], x: number, z: number, done: Effect,
-        options: { item?: number; op?: number; stand?: Tile; choices?: RegExp[] } = {}) {
+        options: { item?: number; op?: number; stand?: Tile; choices?: RegExp[]; pendingTicks?: number } = {}) {
         if (done()) return;
         try {
             if (options.stand) await arrive(...options.stand, 0);
@@ -55,7 +55,7 @@ export function routeActions(ctx: QuestContext) {
         const result = options.item === undefined ? await sdk.sendInteractLoc(x, z, target.id, options.op ?? 1)
             : await sdk.sendUseItemOnLoc(slot(options.item), x, z, target.id);
         if (!result.success) throw new Error(result.message);
-        await confirm('object ' + id + ' at ' + x + ',' + z, done, 30, options.choices);
+        await confirm('object ' + id + ' at ' + x + ',' + z, done, 30, options.choices, options.pendingTicks);
     }
     async function speakThrough(id: number, x: number, z: number, choices: RegExp[], stand: Tile) {
         await arrive(...stand, 0);

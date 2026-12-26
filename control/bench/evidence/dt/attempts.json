@@ -540,6 +540,43 @@
     }
   },
   {
+    "attempt": "run7-temple-of-ikov",
+    "seed": 216,
+    "status": "PASS",
+    "auditSHA256": "ee9727b0c1f12657798a0f491c054ade253a6e0d92c9efa6dd870a1cb75955f3",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "finish": {
+      "tick": 3735,
+      "journal": "complete",
+      "points": 1,
+      "dialog": false,
+      "modal": false
+    },
+    "reload": {
+      "tick": 7,
+      "journal": "complete",
+      "points": 1,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 0,
+    "last": {
+      "tick": 3734,
+      "position": {
+        "x": 3176,
+        "z": 3476,
+        "plane": 0,
+        "hp": 80
+      }
+    }
+  },
+  {
     "attempt": "run7-the-dig-site",
     "seed": 216,
     "status": "FAIL",
@@ -627,6 +664,31 @@
     }
   },
   {
+    "attempt": "run8-the-dig-site",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "917fdca3a1020c2bcb87c271920a1b83b062c2414f7e4115ca1edcf8f946adb8",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 2959,
+      "position": {
+        "x": 3368,
+        "z": 9831,
+        "plane": 0,
+        "hp": 99
+      },
+      "error": "Quest dialogue did not advance after a pending continue"
+    }
+  },
+  {
     "attempt": "run8-tourist-anvil",
     "seed": 216,
     "status": "FAIL",
@@ -649,6 +711,68 @@
         "hp": 99
       },
       "error": "Stuck at (3279, 9415): the same route made no lasting progress."
+    }
+  },
+  {
+    "attempt": "run8-tourist-rescue",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "9d37a063cee83c9d8e2d88f67403eb145c3bf5e7618051d16aa44c9d0210c743",
+    "initial": {
+      "tick": 4,
+      "journal": "in-progress",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 169,
+      "position": {
+        "x": 3292,
+        "z": 9420,
+        "plane": 0,
+        "hp": 99
+      },
+      "error": "Stuck at (3292, 9420): the same route made no lasting progress."
+    }
+  },
+  {
+    "attempt": "run9-tourist-rescue",
+    "seed": 216,
+    "status": "PASS",
+    "auditSHA256": "b5b296d8dcfeb40f17b5d12390c1efa6bf14295152c46f95f33d9d2359580172",
+    "initial": {
+      "tick": 4,
+      "journal": "in-progress",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "finish": {
+      "tick": 561,
+      "journal": "complete",
+      "points": 2,
+      "dialog": false,
+      "modal": false
+    },
+    "reload": {
+      "tick": 6,
+      "journal": "complete",
+      "points": 2,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 0,
+    "last": {
+      "tick": 560,
+      "position": {
+        "x": 3306,
+        "z": 3112,
+        "plane": 0,
+        "hp": 99
+      }
     }
   }
 ]

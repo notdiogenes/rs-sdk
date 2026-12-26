@@ -144,7 +144,7 @@ export async function talk(ctx: QuestContext, npc: RegExp, choices: RegExp[], ma
     await continueDialog(ctx, choices, maxPages, stopAt);
 }
 
-export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = [], maxPages = 24, stopAt?: RegExp) {
+export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = [], maxPages = 24, stopAt?: RegExp, pendingTicks = 8) {
     // Observe the result of the last allowed click before reporting exhaustion.
     let retries = 0;
     const continueChoice = /^click here to continue$/i;
@@ -156,7 +156,7 @@ export async function continueDialog({ sdk }: QuestContext, choices: RegExp[] = 
             if (!dialog?.isOpen) return;
         }
         if (dialog.isWaiting) {
-            if (++retries > 8) throw new Error('Quest dialogue did not advance after a pending continue');
+            if (++retries > pendingTicks) throw new Error('Quest dialogue did not advance after a pending continue');
             await sdk.waitForTicks(1);
             continue;
         }

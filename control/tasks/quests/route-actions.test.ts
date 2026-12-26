@@ -51,3 +51,17 @@ test('an item handoff uses the closest reachable NPC of the requested type', asy
     await routeActions(ctx).give(673,617,[3358,3408],() => receiver !== 0);
     expect(receiver).toBe(4);
 });
+
+test('a scripted movement may keep dialogue pending beyond the normal click window', async () => {
+    const run = async (pendingTicks?: number) => {
+        let tick = 0;
+        const ctx = {sdk:{
+            getState: () => ({player:{lifeId:1,isDead:false}}),
+            getDialog: () => ({isOpen:tick < 12,isWaiting:true,options:[]}),
+            waitForTicks: async (n: number) => { tick += n; },
+        }} as unknown as QuestContext;
+        await routeActions(ctx).confirm('cave landing', () => tick >= 12,30,[],pendingTicks);
+    };
+    await expect(run()).rejects.toThrow('pending continue');
+    await expect(run(20)).resolves.toBeUndefined();
+});
