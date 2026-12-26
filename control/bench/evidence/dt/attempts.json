@@ -1,0 +1,353 @@
+[
+  {
+    "attempt": "run2-death-plateau",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "0b0d07da2c23c2bb2d8c8fc93610a34296846fc73e7817bbe22f66ee4ef56047",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "finish": {
+      "tick": 1605,
+      "journal": "complete",
+      "points": 1,
+      "dialog": false,
+      "modal": true
+    },
+    "exit": 0,
+    "error": "Unexpected points or interface at finish",
+    "last": {
+      "tick": 1604,
+      "position": {
+        "x": 2897,
+        "z": 3529,
+        "plane": 0,
+        "hp": 99
+      }
+    }
+  },
+  {
+    "attempt": "run2-temple-of-ikov",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "0dd699dad955869d60d7c513344d5c84724ae20a0c6d1621e0d0566adde8c242",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 825,
+      "position": {
+        "x": 2719,
+        "z": 9839,
+        "plane": 0,
+        "hp": 88
+      },
+      "error": "The ice cavern yielded 0 of 65 required arrows."
+    }
+  },
+  {
+    "attempt": "run2-tourist-trap",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "5468778c913ece2e606190c9f92e8c1352913a63334f3d496bb6dca3582cbee5",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 279,
+      "position": {
+        "x": 3257,
+        "z": 3030,
+        "plane": 0,
+        "hp": 94
+      },
+      "error": "Tourist Trap could not disengage from the camp guards."
+    }
+  },
+  {
+    "attempt": "run2-troll-stronghold",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "b141f248ed24352d83597a7550f94d35c77c57708724215a071d429cd797a63b",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 1,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 672,
+      "position": {
+        "x": 2877,
+        "z": 3622,
+        "plane": 0,
+        "hp": 49
+      },
+      "error": "Could not confirm crossing Troll country: climb the rocks (2878,3622), west -> east (agility 15)."
+    }
+  },
+  {
+    "attempt": "run3-death-plateau",
+    "seed": 216,
+    "status": "PASS",
+    "auditSHA256": "e3bea2123e1b978d0f89bd3e18ce3417b2d8a56ba5006227f92b023041040647",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "finish": {
+      "tick": 1594,
+      "journal": "complete",
+      "points": 1,
+      "dialog": false,
+      "modal": false
+    },
+    "reload": {
+      "tick": 5,
+      "journal": "complete",
+      "points": 1,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 0,
+    "last": {
+      "tick": 1593,
+      "position": {
+        "x": 2895,
+        "z": 3528,
+        "plane": 0,
+        "hp": 99
+      }
+    }
+  },
+  {
+    "attempt": "run3-tourist-trap",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "2740c5d5680ff210ce0f5c71f41500eb304aeba65ccd2465f73fd33ffdf269ba",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 302,
+      "position": {
+        "x": 3282,
+        "z": 3018,
+        "plane": 0,
+        "hp": 94
+      },
+      "error": "Tourist Trap could not disengage from the camp guards."
+    }
+  },
+  {
+    "attempt": "run3-troll-stronghold",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "fe15866142c63f154b973dbe62835e98989d15d7a5c0afec06cec0be6da46341",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 1,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 1122,
+      "position": {
+        "x": 2840,
+        "z": 3690,
+        "plane": 0,
+        "hp": 86
+      },
+      "error": "waitForCondition timed out"
+    }
+  },
+  {
+    "attempt": "run4-temple-of-ikov",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "6cd0f9dadef1fb9a1b204e48ff37c28ef9acb6676812cc8efffe767fbd84c41c",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 1092,
+      "position": {
+        "x": 2719,
+        "z": 9839,
+        "plane": 0,
+        "hp": 68
+      },
+      "error": "The ice cavern yielded 13 of 65 required arrows."
+    }
+  },
+  {
+    "attempt": "run4-waterfall-quest",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "08bde57e675808d9b90af4dd9479522a00b92efce8de3aa9e19855a7bbec8d6a",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 535,
+      "position": {
+        "x": 2515,
+        "z": 9575,
+        "plane": 0,
+        "hp": 99
+      },
+      "error": "No confirmed effect for object 1991 at 2515,9575"
+    }
+  },
+  {
+    "attempt": "run5-priest-in-peril",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "3836c7ccdc522dfd7ec8ebaa333b6b74bea296abcc49b4e5d4cc539417c09b22",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 239,
+      "position": {
+        "x": 3405,
+        "z": 9906,
+        "plane": 0,
+        "hp": 99
+      },
+      "error": "Missing opponent 1047"
+    }
+  },
+  {
+    "attempt": "run5-the-dig-site",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "ad6f34c7a590a67cc6a765e746a80335363375221df7fdff74b7de700e6a6b2f",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 323,
+      "position": {
+        "x": 3359,
+        "z": 3342,
+        "plane": 0,
+        "hp": 99
+      },
+      "error": "Unexpected quest choices: The study of gardening, planting and fruiting vegetation. | The study of planets and the history of the worlds. | The combination of archaeology and vegetarianism."
+    }
+  },
+  {
+    "attempt": "run5-troll-stronghold",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "d7d56c46cadf4f144978c350f10d451a205412a0621f382055c54041901a2ebe",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 1,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 1154,
+      "position": {
+        "x": 2840,
+        "z": 3690,
+        "plane": 0,
+        "hp": 87
+      },
+      "error": "waitForCondition timed out"
+    }
+  },
+  {
+    "attempt": "run6-ikov-chest",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "4e2eabed7c7d0a1da2d438d19bceaee85e342e6364705e4a615ae2149aaecaa9",
+    "initial": {
+      "tick": 4,
+      "journal": "in-progress",
+      "points": 0,
+      "dialog": false,
+      "modal": false,
+      "arrows": 0
+    },
+    "finish": {
+      "tick": 33,
+      "journal": "in-progress",
+      "points": 0,
+      "dialog": false,
+      "modal": false,
+      "arrows": 3
+    },
+    "exit": 0,
+    "error": "Logout timed out waiting for client exit after chest search",
+    "last": {
+      "tick": 33,
+      "position": {
+        "x": 2729,
+        "z": 9849,
+        "plane": 0,
+        "hp": 99
+      }
+    }
+  }
+]

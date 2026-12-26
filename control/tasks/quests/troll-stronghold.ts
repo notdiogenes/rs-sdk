@@ -352,7 +352,7 @@ export async function escapeGeneral(ctx: QuestContext) {
     auditEvent('check', 'troll-stronghold-general-exit', { outcome: 'complete', health: safe.player.hp, lifeId: safe.player.lifeId });
 }
 
-async function replenishGeneralPrayer(ctx: QuestContext) {
+async function replenishGeneralPrayer(ctx: QuestContext, beforeEntry = false) {
     // A banked potion is optional; use a dose when available after the throwers.
     for (let dose = 0; dose < 4 && prayerPoints(ctx) < 30; dose++) {
         const potion = ctx.sdk.findInventoryItem(prayerPotion);
@@ -360,7 +360,7 @@ async function replenishGeneralPrayer(ctx: QuestContext) {
         const before = prayerPoints(ctx);
         const eaten = await ctx.bot.eatFood(potion, { urgent: true });
         if (!eaten.success || prayerPoints(ctx) <= before) return;
-        if (prayerPoints(ctx) < 30) await ctx.sdk.waitForTicks(3);
+        if (beforeEntry || prayerPoints(ctx) < 30) await ctx.sdk.waitForTicks(3);
     }
 }
 
@@ -375,7 +375,7 @@ export async function getPrisonKey(ctx: QuestContext, entering = false) {
         // The surface walk from the pass to the portal is outside thrower
         // range. Do not spend the General's overhead budget on this walk.
         await travel(ctx, enterStronghold.from, 0);
-        await replenishGeneralPrayer(ctx);
+        await replenishGeneralPrayer(ctx, true);
     }
     await withQuestProtection(ctx, [meleeProtection], async () => {
         const life = position(ctx)?.lifeId;

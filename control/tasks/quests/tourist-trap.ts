@@ -4,7 +4,7 @@ import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questSk
 import { changeFloor, continueDialog, questLog, questPhase, readQuest, travel, type QuestContext } from './shared';
 import { defineToolkitQuest, toolkitJournal } from './toolkit-quest';
 import { travelToTouristTrapCamp } from './tourist-trap-camp-route';
-import { captainDefeatedSince, captainDuelActive, mercenaryCaptainId } from './tourist-trap-captain';
+import { campDialogueSafe, captainDefeatedSince, captainDuelActive, mercenaryCaptainId } from './tourist-trap-captain';
 import { crossTouristTrapMineDoor } from './tourist-trap-mine-door';
 import { touristTrapStage } from './tourist-trap-progress';
 import { captainFight, desertClothes, slaveClothes, touristSupplies } from './tourist-trap-supplies';
@@ -375,7 +375,9 @@ async function touristTrap(ctx: QuestContext) {
     async function disengage(tx: number, tz: number) {
         if (!player()?.combat.inCombat) return;
         await local(tx, tz, 2);
-        if (!await wait(() => !player()?.combat.inCombat, 16_000)) {
+        const arrived = sdk.getState()!.tick;
+        if (!await wait(() => !player()?.combat.inCombat || (inside() && holding(metal.id) &&
+            near(tx, tz, 2) && campDialogueSafe(sdk.getState(), arrived)), 16_000)) {
             throw new Error('Tourist Trap could not disengage from the camp guards.');
         }
     }

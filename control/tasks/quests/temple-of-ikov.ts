@@ -84,8 +84,8 @@ async function wait(ctx: QuestContext, predicate: () => boolean, timeout = 5_000
     return predicate();
 }
 
-async function atLoc(ctx: QuestContext, [x, z]: Tile, ids: readonly number[]) {
-    await walk(ctx, x, z, 2);
+async function atLoc(ctx: QuestContext, [x, z]: Tile, ids: readonly number[], radius = 2) {
+    await walk(ctx, x, z, radius);
     return (await ctx.sdk.scanNearbyLocs(12)).find(loc => loc.x === x && loc.z === z &&
         loc.level === player(ctx).level && ids.includes(loc.id));
 }
@@ -438,7 +438,9 @@ export async function gatherArrows(ctx: QuestContext, target: number, restock: (
             }
             let chest;
             try {
-                chest = await atLoc(ctx, tile, [103, 104]);
+                // Leave the final approach to the object interaction. The tile
+                // directly south of the north chest can stall a tile walk.
+                chest = await atLoc(ctx, tile, [103, 104], 4);
             } catch (error) {
                 throwIfExecutionAborted();
                 player(ctx);
@@ -446,7 +448,7 @@ export async function gatherArrows(ctx: QuestContext, target: number, restock: (
                 continue;
             }
             if (chest?.id === 103) {
-                await ctx.bot.interactLoc(chest, 1);
+                await ctx.sdk.sendInteractLoc(chest.x, chest.z, chest.id, 1);
                 await wait(ctx, () => ctx.sdk.getNearbyLocs().some(loc => loc.id === 104 && loc.x === tile[0] && loc.z === tile[1]));
                 chest = ctx.sdk.getNearbyLocs().find(loc => loc.id === 104 && loc.x === tile[0] && loc.z === tile[1]);
             }

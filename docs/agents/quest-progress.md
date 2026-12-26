@@ -11,9 +11,9 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Black Knight's Fortress | Existing script | — | — | Unverified | — |
 | Clock Tower | Untracked | — | — | — | — |
 | Cook's Assistant | Existing script | — | — | Unverified | — |
-| Death Plateau | Existing script | — | — | Unverified | — |
+| Death Plateau | Existing script | [Stocked simulation](../../control/bench/dt-lockstep.md) | — | Unverified | [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
 | Demon Slayer | Existing script | — | — | Unverified | — |
-| Digsite Quest | Untracked | — | — | — | — |
+| Digsite Quest | Bench script | [Stocked simulation](../../control/bench/dt-lockstep.md) | — | Unverified | [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
 | Doric's Quest | Ready for VPS test | [3 stages, 2 pairs and 3 full runs · 28/28 outcomes](../../control/bench/projects/dorics-quest/README.md) | [Two completions on 9c0c31c3](../../control/bench/projects/dorics-quest/development.md#hosted-outcomes). Untouched journal pending on the fix | Lockstep Verified | [#224](https://github.com/notdiogenes/rs-sdk/issues/224) |
 | Dragon Slayer | Existing script | — | — | Unverified | — |
 | Druidic Ritual | Existing script | — | — | Unverified | — |
@@ -44,7 +44,7 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Observatory Quest | Untracked | — | — | — | — |
 | Pirate's Treasure | Existing script | — | — | Unverified | — |
 | Plague City | Existing script | — | — | Unverified | — |
-| Priest in Peril | Untracked | — | — | — | — |
+| Priest in Peril | Bench script | [Stocked simulation](../../control/bench/dt-lockstep.md) | — | Unverified | [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
 | Prince Ali Rescue | Existing script | — | — | Unverified | — |
 | Regicide | Fleet Desk trial | 15/15 stages, 14/14 pairs, 5/5 prep stages | Skipped at user request | Unverified | [#180](https://github.com/notdiogenes/rs-sdk/issues/180) |
 | Romeo & Juliet | Existing script | — | — | Unverified | — |
@@ -57,20 +57,20 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Shield of Arrav | Existing script | — | — | Unverified | — |
 | Shilo Village | Untracked | — | — | — | — |
 | Tai Bwo Wannai Trio | Untracked | — | — | — | — |
-| Temple of Ikov | Existing script | — | — | Unverified | — |
+| Temple of Ikov | Existing script | [Stocked simulation](../../control/bench/dt-lockstep.md) | — | Unverified | [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
 | The Fremennik Trials | Untracked | — | — | — | — |
 | The Grand Tree | Untracked | — | — | — | — |
 | The Knight's Sword | Existing script | — | — | Unverified | — |
 | The Restless Ghost | Existing script | — | — | Unverified | — |
-| The Tourist Trap | Existing script | — | — | Unverified | — |
+| The Tourist Trap | Existing script | [Stocked simulation](../../control/bench/dt-lockstep.md) | — | Unverified | [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
 | Throne of Miscellania | Untracked | — | — | — | — |
 | Tree Gnome Village | Untracked | — | — | — | — |
 | Tribal Totem | Untracked | — | — | — | — |
 | Troll Romance | Untracked | — | — | — | — |
-| Troll Stronghold | Existing script | — | — | Unverified | — |
+| Troll Stronghold | Existing script | [Stocked simulation](../../control/bench/dt-lockstep.md) | — | Unverified | [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
 | Underground Pass | Existing script | — | — | Unverified | — |
 | Vampire Slayer | Existing script | — | — | Unverified | — |
 | Watch Tower | Untracked | — | — | — | — |
-| Waterfall Quest | Untracked | — | — | — | — |
+| Waterfall Quest | Bench script | [Stocked simulation](../../control/bench/dt-lockstep.md) | — | Unverified | [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
 | Witch's House | Existing script | — | — | Unverified | — |
 | Witch's Potion | Existing script | — | — | Unverified | — |

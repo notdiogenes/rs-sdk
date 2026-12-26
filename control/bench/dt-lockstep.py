@@ -24,10 +24,18 @@ def fixture(x, z, inventory, bank, skills=None, varps=None):
 
 
 CASES = {
+    'ikov-chest': (7378, 0, fixture(2710, 9849, items(385, 385), items(),
+        dict(Thieving=53, Ranged=40, Prayer=43), {26: 10, 27: 1, 28: (2729 << 14) | 9850})),
+    'the-dig-site': (7354, 2, fixture(3361, 3341, items(1978, 1609, 954, 954, 229, 973, 233, 590, 385, 385),
+        items(), dict(Thieving=25, Agility=10, Herblore=10))),
+    'priest-in-peril': (8115, 1, fixture(3221, 3474, items(1925, *([1436] * 23), 385, 385),
+        items((1436, 27)))),
+    'waterfall-quest': (7350, 1, fixture(2522, 3498, items(954, 385, 385, 385),
+        items((556, 6), (557, 6), (555, 6)))),
     'death-plateau': (8438, 1, fixture(2896, 3528,
         items((995, 4000), 2351, 2028, 1905, *([2309, 333] * 10)), items((995, 2000), (1905, 3), 2028))),
     'troll-stronghold': (191, 1, fixture(2896, 3528,
-        items((995, 200), 1333, *([385] * 16)), items((385, 30), 3105),
+        items((995, 200), 1333, *([385] * 16)), items((385, 30), 3105, 2434),
         dict(Agility=15, Prayer=43, Thieving=53), {314: 80})),
     'tourist-trap': (7379, 2, fixture(3303, 3119,
         items((995, 2000), 1854, 1833, 1835, 1837, 1333, 2349, 2349, 2349, (314, 50),
@@ -42,6 +50,7 @@ CASES = {
 
 def run(args):
     journal, points, config = CASES[args.quest]
+    chest = args.quest == 'ikov-chest'
     out = args.output.resolve()
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
     game = LocalGame(ROOT, ROOT, shutil.which('bun'), out, None, 'sp' + secrets.token_hex(5)[:9])
@@ -55,6 +64,13 @@ def run(args):
                 observed = dict(tick=state['tick'], journal=state['questJournal'][str(journal)],
                                 points=state['questPoints'], dialog=state['dialog']['isOpen'],
                                 modal=state['modalOpen'])
+                if chest:
+                    expected = 'in-progress'
+                    observed['arrows'] = sum(i['count'] for i in state['inventory'] if i['id'] == 78)
+                    if (stage == 'initial') != (observed['arrows'] == 0):
+                        raise RuntimeError('Unexpected arrow count at ' + stage)
+                    if stage == 'reload' and observed['arrows'] != result['finish']['arrows']:
+                        raise RuntimeError('Arrow count changed on reload')
                 result[stage] = observed
                 print(stage, observed, flush=True)
                 if observed['journal'] != expected or not state['inGame'] or state['player']['isDead']:
@@ -70,10 +86,17 @@ def run(args):
             if args.quest == 'troll-stronghold' and initial['questJournal']['8438'] != 'complete':
                 raise RuntimeError('Death Plateau missing')
             script = 'control/tasks/quests/' + args.quest + '.ts'
+            if chest:
+                script = 'control/bench/ikov-chest.ts'
             result['exit'] = game.start_script(script).wait(timeout=args.timeout)
             if result['exit']:
+                with (out / 'task.log').open(errors='replace') as log:
+                    for line in log:
+                        if line.startswith('[pickpocket-demo] {"stage":"quest-failed"'):
+                            result['failure'] = json.loads(line.split(' ', 1)[1]).get('error')
                 raise RuntimeError('Controller failed, see task.log')
-            check(game.wait_for_state(lambda s: s['questJournal'][str(journal)] == 'complete'), 'finish', 'complete')
+            check(game.wait_for_state(lambda s: (any(i['id'] == 78 for i in s['inventory']) if chest
+                else s['questJournal'][str(journal)] == 'complete')), 'finish', 'complete')
             check(game.reload(), 'reload', 'complete')
             result['status'] = 'PASS'
     except Exception as error:
@@ -89,5 +112,5 @@ if __name__ == '__main__':
     parser.add_argument('quest', choices=CASES)
     parser.add_argument('output', type=Path)
     parser.add_argument('--seed', type=int, default=216)
-    parser.add_argument('--timeout', type=int, default=480)
+    parser.add_argument('--timeout', type=int, help='Optional diagnostic timeout in seconds')
     run(parser.parse_args())
