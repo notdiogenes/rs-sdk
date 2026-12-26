@@ -46,7 +46,13 @@ The [first hosted Priest run](https://35-174-14-23.sslip.io/bots?audit=1&mode=ru
 
 The [Dig Site supply replay](evidence/dt/dig-supplies.json) started with no cut opal or charcoal. The first attempt hit a blocked training tile at (3354, 3398). The second stopped on a planner timeout at the examiner. The third dug from (3354, 3397), collected both missing items, returned the tablet and retained two points through reload. The shared dialogue retry for planner timeouts was tested separately.
 
-Use the same command with a fresh output directory and the case name `priest-cell` or `dig-supplies`. These are simulations outside the original 29 diagnostics.
+[Partial delivery](evidence/dt/priest-delivery.json) starts at Drezel after 23 essence with 27 banked. The end state retained Wolfbane and one point on the surface after reload. On the VPS, [A Pirate resumed](https://35-174-14-23.sslip.io/bots?audit=1&mode=runs&days=35&bot=A+Pirate&run=77627d17-f7cb-47ae-b941-ed6b8b84023e&runPhase=&kind=key) at the coffin on 2c30d30 and returned to (3405, 3506) holding Wolfbane. The account moved from 72 to 73 QP and 29 to 30 completions.
+
+[Partial rope stock](evidence/dt/dig-rope.json) starts with Wolfbane on the surface and one of two ropes in the bank. The resolver bought one rope from Arhein for 23 coins and verified both in inventory. The loadout receipt records the first kit before the separate leather gear and food visit. The route collected charcoal and opal and finished with two points after reload.
+
+[The Dig Site on A Pirate](https://35-174-14-23.sslip.io/bots?audit=1&mode=runs&days=35&bot=A+Pirate&run=a2322077-d12f-4338-a3b9-5ead4254af1d&runPhase=&kind=key) ran on e8da8f5 from 4:31:04 to 4:53:43 PM EST on December 26, 2026. A Pirate started with two banked ropes and no banked charcoal or opal. The route dug both items and returned the tablet. Fleet Desk showed 75 QP and 31 completed quests at (3355, 3334) on floor 0. After Agent control ended, the plan remained paused and both journals showed complete.
+
+Use the same command with a fresh output directory and the case name `priest-cell`, `priest-delivery`, `dig-supplies` or `dig-rope`. These are simulations outside the original 29 diagnostics.
 
 ### Waterfall rope shortage
 

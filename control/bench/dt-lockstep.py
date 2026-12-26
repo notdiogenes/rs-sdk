@@ -32,6 +32,8 @@ CASES = {
         items((1436,27)),varps={302:33})),
     'priest-bank': (8115, 1, fixture(3253, 3420, items((995,1000), *([385] * 8)),
         items(1925, (1436, 50)))),
+    'dig-rope': (7354, 2, fixture(3405,3506, items(2952),
+        items(1978,954,229,233,590,1059,1061,(385,5),(995,1000)), dict(Thieving=99,Agility=99,Herblore=76))),
     'dig-supplies': (7354, 2, fixture(3253, 3420, items(385,385),
         items(1978,(954,2),229,233,590,1059,1061), dict(Thieving=99,Agility=99,Herblore=76))),
     'waterfall-exit': (7350, 0, fixture(2603, 9912,
@@ -73,7 +75,7 @@ CASES = {
 }
 
 
-def rope_receipt(log):
+def rope_receipt(log, target=1):
     purchases = []
     ready = None
     for line in log.read_text(errors='replace').splitlines():
@@ -86,8 +88,8 @@ def rope_receipt(log):
     def carried(name):
         return sum(qty for item, qty in ready or [] if item == name)
     if (len(purchases) != 1 or purchases[0]['acquired'] != 1 or purchases[0]['requested'] != 1
-            or carried('Rope') != 1 or carried('Shark') != 3):
-        raise RuntimeError('Expected one purchased rope and all three protected sharks')
+            or carried('Rope') != target or (target == 1 and carried('Shark') != 3)):
+        raise RuntimeError('Expected one purchased rope and a reconciled quest kit')
     return dict(purchase=purchases[0], rope=carried('Rope'), sharks=carried('Shark'))
 
 
@@ -147,7 +149,7 @@ def run(args):
             script = 'control/tasks/quests/' + args.quest + '.ts'
             if args.quest in ('priest-bank', 'priest-delivery', 'priest-cell'):
                 script = 'control/tasks/quests/priest-in-peril.ts'
-            if args.quest == 'dig-supplies':
+            if args.quest in ('dig-supplies', 'dig-rope'):
                 script = 'control/tasks/quests/the-dig-site.ts'
             if exit_only or args.quest == 'waterfall-rope':
                 script = 'control/tasks/quests/waterfall-quest.ts'
@@ -167,6 +169,8 @@ def run(args):
             check(game.reload(), 'reload', 'complete')
             if args.quest == 'waterfall-rope':
                 result['loadout'] = rope_receipt(out / 'task.log')
+            if args.quest == 'dig-rope':
+                result['loadout'] = rope_receipt(out / 'task.log', 2)
             result['status'] = 'PASS'
     except Exception as error:
         result['error'] = str(error)

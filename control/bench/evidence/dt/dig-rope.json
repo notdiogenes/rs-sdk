@@ -1,0 +1,103 @@
+{
+  "quest": "dig-rope",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3405,
+      "z": 3506,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 99,
+      "Agility": 99,
+      "Herblore": 76
+    },
+    "inventory": [
+      {
+        "id": 2952,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 1978,
+        "count": 1
+      },
+      {
+        "id": 954,
+        "count": 1
+      },
+      {
+        "id": 229,
+        "count": 1
+      },
+      {
+        "id": 233,
+        "count": 1
+      },
+      {
+        "id": 590,
+        "count": 1
+      },
+      {
+        "id": 1059,
+        "count": 1
+      },
+      {
+        "id": 1061,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 5
+      },
+      {
+        "id": 995,
+        "count": 1000
+      }
+    ],
+    "varps": {}
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7354,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 3558,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 7,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "loadout": {
+    "purchase": {
+      "source": "arhein",
+      "requested": 1,
+      "acquired": 1,
+      "coinsSpent": 23
+    },
+    "rope": 2,
+    "sharks": 0
+  },
+  "seconds": 292.47
+}
