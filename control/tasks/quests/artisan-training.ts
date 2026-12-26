@@ -1,7 +1,6 @@
 import { resolveSkillDialogMakeX, resolveSkillDialogProduct } from '../../../sdk/action-quantity';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
-import { eligibleFleetBanks } from '../../bank-locations';
 import { nextRequirement, type RequirementSource } from '../../requirements';
 import { rankWoodcuttingGroves, woodcuttingTrees, type WoodcuttingSelection, type WoodcuttingTree } from '../../woodcutting-routes';
 import { craftingMethods, type CraftingMethod } from '../../crafting-selection';
@@ -16,7 +15,7 @@ import {
 } from '../woodcutting-training';
 import { findTickChopLog } from '../woodcutting-tick-chop';
 import type { TaskCheckpoint } from '../update-checkpoint';
-import { questSkill } from './quest-combat';
+import { createCombatRetreat, questSkill } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
 import {
     buyQuestSupply, changeFloor, openNearestQuestBank, prepareQuestStep, questLoc, questPhase, travel, walk,
@@ -228,18 +227,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         }
     }
 
-    let fletchingLife: number | undefined;
-    function fletchingPlayer() {
-        throwIfExecutionAborted();
-        const player = sdk.getState()?.player;
-        const age = sdk.getStateAge();
-        if (!player || player.isDead !== false || !Number.isInteger(player.lifeId) ||
-            (fletchingLife !== undefined && player.lifeId !== fletchingLife) ||
-            !Number.isFinite(age) || age > 10_000 || typeof player.combat?.inCombat !== 'boolean')
-            throw new Error('Fletching requires fresh state from the same living player.');
-        fletchingLife = player.lifeId;
-        return player;
-    }
+    const { player: fletchingPlayer, retreat } = createCombatRetreat(ctx, 'fletching', 'Fletching');
     const inCombat = () => fletchingPlayer().combat.inCombat;
 
     function requireSafeFletchingAction() {
@@ -272,32 +260,9 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
     // A grove can keep yielding logs during combat even though the next
     // production dialog is interrupted. Never bank the load just to move it.
     async function clearFletchingCombat() {
-        const start = fletchingPlayer();
-        if (!start.combat.inCombat) return;
+        if (!inCombat()) return;
         batchItem = undefined;
-        const distance = ({ x, z }: { x: number; z: number }) =>
-            Math.max(Math.abs(x - start.worldX), Math.abs(z - start.worldZ));
-        const nearby = eligibleFleetBanks(sdk.getState()).sort((a, b) => distance(a) - distance(b));
-        for (const bank of nearby.slice(0, 2)) {
-            if (!inCombat()) return;
-            questPhase('fletching-retreat', { bank: bank.name, explanation: {
-                decision: `In combat at tick ${sdk.getState()?.tick}. Retreat destination is ${bank.name}.`,
-            } }, `Leave combat near ${bank.name} before resuming Fletching`);
-            await bot.dismissBlockingUI();
-            if (!inCombat()) break;
-            try {
-                await travel(ctx, bank.x, bank.z, 3);
-            } catch (error) {
-                throwIfExecutionAborted();
-                auditEvent('setback', 'fletching-retreat-failed', { bank: bank.name, message: String(error) });
-                continue;
-            }
-            if (inCombat()) await sdk.waitForCondition(state => state.player?.combat?.inCombat === false,
-                8_000, { expectedTimeout: true }).catch(() => null);
-            if (!inCombat()) break;
-        }
-        if (inCombat()) throw new Error('Still in combat after attempting both Fletching retreats.');
-        auditEvent('milestone', 'fletching-combat-cleared', { tick: sdk.getState()?.tick });
+        await retreat();
     }
 
     async function fletchLog(logId: number, product: string, batch?: { item: number; limit: number }) {

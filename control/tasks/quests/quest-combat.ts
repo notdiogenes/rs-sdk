@@ -1,8 +1,68 @@
 import { auditEvent, auditOperation } from '../../../sdk/audit-trace';
 import { Spells } from '../../../sdk/spells';
 import { PRAYER_INDICES, PRAYER_LEVELS, type BotWorldState, type NearbyNpc, type PrayerName } from '../../../sdk/types';
-import { itemNamed, type QuestContext } from './shared';
+import { throwIfExecutionAborted } from '../../../sdk/execution-context';
+import { eligibleFleetBanks } from '../../bank-locations';
+import { itemNamed, questPhase, travel, type QuestContext } from './shared';
 import { meleeWeaponScore } from '../../melee-equipment';
+
+// Moving to an eligible bank is a retreat, not permission to open it.
+// Preserve the same life across every attempt and verify combat actually ended.
+export function createCombatRetreat(ctx: QuestContext, phase: string, activity: string) {
+    const { sdk, bot } = ctx;
+    let life: number | undefined;
+    function readPlayer() {
+        throwIfExecutionAborted();
+        const state = sdk.getState();
+        const player = state?.player;
+        const age = sdk.getStateAge();
+        if (state?.inGame === false || !player || player.isDead !== false || !Number.isInteger(player.lifeId) ||
+            (life !== undefined && player.lifeId !== life) ||
+            !Number.isFinite(age) || age > 10_000 || typeof player.combat?.inCombat !== 'boolean')
+            throw new Error(`${activity} requires fresh state from the same living player.`);
+        life = player.lifeId;
+        return player;
+    }
+    const inCombat = () => readPlayer().combat.inCombat;
+
+    async function retreat() {
+        const start = readPlayer();
+        if (!start.combat.inCombat) return;
+        const distance = ({ x, z }: { x: number; z: number }) =>
+            Math.max(Math.abs(x - start.worldX), Math.abs(z - start.worldZ));
+        const nearby = eligibleFleetBanks(sdk.getState()).sort((a, b) => distance(a) - distance(b));
+        for (const bank of nearby.slice(0, 2)) {
+            if (!inCombat()) break;
+            questPhase(`${phase}-retreat`, { bank: bank.name, explanation: {
+                decision: `In combat at tick ${sdk.getState()?.tick}. Retreat destination is ${bank.name}.`,
+            } }, `Leave combat near ${bank.name} before resuming ${activity}`);
+            await bot.dismissBlockingUI();
+            if (!inCombat()) break;
+            try {
+                await travel(ctx, bank.x, bank.z, 3);
+            } catch (error) {
+                throwIfExecutionAborted();
+                auditEvent('setback', `${phase}-retreat-failed`, { bank: bank.name, message: String(error) });
+                continue;
+            }
+            if (inCombat()) {
+                try {
+                    await sdk.waitForCondition(state => state.player?.combat?.inCombat !== true ||
+                        state.player.isDead || state.player.lifeId !== life, 8_000, { expectedTimeout: true });
+                } catch (error) {
+                    throwIfExecutionAborted();
+                    if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+                    auditEvent('setback', `${phase}-retreat-timeout`, { bank: bank.name, tick: sdk.getState()?.tick });
+                }
+            }
+            if (!inCombat()) break;
+        }
+        if (inCombat()) throw new Error(`Still in combat after attempting both ${activity} retreats.`);
+        auditEvent('milestone', `${phase}-combat-cleared`, { tick: sdk.getState()?.tick });
+    }
+
+    return { player: readPlayer, retreat };
+}
 
 export const questFood = /^(?:lobster|swordfish|shark|salmon|trout|cooked meat|cooked chicken|cake|2\/3 cake|slice of cake|tuna|bread)$/i;
 export const questFoodSupplies = ['Lobster', 'Swordfish', 'Shark', 'Salmon', 'Trout', 'Cake', 'Tuna', 'Cooked meat'].map(name => ({ name, count: 3 }));

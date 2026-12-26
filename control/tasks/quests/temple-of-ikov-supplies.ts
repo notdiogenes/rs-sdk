@@ -8,7 +8,7 @@ import { meleeWeaponScore } from '../../melee-equipment';
 import { nextRequirement, type RequirementSource } from '../../requirements';
 import { ensureThrowingKnives, throwingKnifeIds, throwingKnifeKeep, throwingKnivesHeld, withdrawOpenBankThrowingKnives,
     withdrawThrowingKnives, type ThrowingKnifeOptions } from '../throwing-knives';
-import { questFood, questSkill } from './quest-combat';
+import { createCombatRetreat, questFood, questSkill } from './quest-combat';
 import { ensureQuestCoins } from './quest-world-supplies';
 import { continueDialog, makeQuestBankSpace, openNearestQuestBank, prepareQuestStep, questPhase, travel, walk,
     type QuestContext } from './shared';
@@ -187,16 +187,15 @@ async function withdrawIkovSupply(ctx: QuestContext, ids: readonly number[], des
 export async function prepareIkovRangedLoadout(ctx: QuestContext, training = true, beforeBank?: () => Promise<void>) {
     const { sdk, bot } = ctx;
     await beforeBank?.();
-    const initial = sdk.getState();
-    if (!initial?.player) throw new Error('Ikov preparation requires live player state.');
-    if (initial.player.combat?.inCombat) {
-        // A Ranged batch can finish before the combat flag clears.
-        const life = initial.player.lifeId;
-        await sdk.waitForCondition(next => !!next.player && next.player.lifeId === life &&
-            !next.player.isDead && !next.player.combat?.inCombat, 12_000);
+    const recovery = createCombatRetreat(ctx, 'ikov-loadout', 'Ikov preparation');
+    const initial = recovery.player();
+    if (initial.combat.inCombat) {
+        if (initial.level !== 0 || initial.worldZ >= 6400)
+            throw new Error('Ikov preparation requires the mainland checkpoint.');
+        await recovery.retreat();
     }
     const state = sdk.getState();
-    if (!state?.player || state.player.lifeId !== initial.player.lifeId)
+    if (!state?.player || state.player.lifeId !== initial.lifeId)
         throw new Error('Ikov preparation changed player life.');
     const protectedIds = [ikovItems.lucienPendant, ikovItems.armadylPendant, ikovItems.boots,
         ikovItems.wornBoots, ikovItems.shinyKey, ikovItems.staff, 83];
