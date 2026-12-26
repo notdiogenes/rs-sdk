@@ -1,0 +1,158 @@
+{
+  "quest": "death-plateau",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2896,
+      "z": 3528,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 995,
+        "count": 4000
+      },
+      {
+        "id": 2351,
+        "count": 1
+      },
+      {
+        "id": 2028,
+        "count": 1
+      },
+      {
+        "id": 1905,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 995,
+        "count": 2000
+      },
+      {
+        "id": 1905,
+        "count": 3
+      },
+      {
+        "id": 2028,
+        "count": 1
+      }
+    ],
+    "varps": {}
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 8438,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 1594,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 5,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 123.238
+}

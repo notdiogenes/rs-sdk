@@ -1,8 +1,24 @@
 import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
 import { defineFleetTask } from '../../fleet-task';
 import type { NearbyNpc } from '../../../sdk/types';
-import { itemNamed, journalText, prepareQuestStep, questLog, questPhase, readQuest, waitForQuestJournal, type QuestContext } from './shared';
+import { continueDialog, itemNamed, journalText, prepareQuestStep, questLog, questPhase, readQuest, waitForQuestJournal, type QuestContext } from './shared';
 import { questFood } from './quest-combat';
+
+// A completed journal can arrive with the reward still open. A final
+// conversation may be queued behind it, so observe two quiet ticks.
+export async function settleQuestReward(ctx: QuestContext, journal: number) {
+    const { sdk, bot } = ctx;
+    const life = sdk.getState()?.player?.lifeId;
+    for (let attempt = 0; attempt < 8; attempt++) {
+        if (sdk.getDialog()?.isOpen) await continueDialog(ctx);
+        if (sdk.getState()?.modalOpen) await bot.closeInterface();
+        const state = await sdk.waitForTicks(2);
+        if (!state.inGame || !state.player || state.player.lifeId !== life || state.player.isDead ||
+            state.questJournal?.[journal] !== 'complete') throw new Error('Quest completion state changed during reward cleanup.');
+        if (!state.modalOpen && !state.dialog.isOpen && !state.dialog.isWaiting) return;
+    }
+    throw new Error('Quest reward or dialogue stayed open for journal ' + journal);
+}
 
 export async function executeToolkitQuest(ctx: QuestContext, quest: string, journal: number,
     body: (ctx: QuestContext) => Promise<void>, afterComplete?: (ctx: QuestContext) => Promise<void>) {
@@ -11,6 +27,7 @@ export async function executeToolkitQuest(ctx: QuestContext, quest: string, jour
     await waitForQuestJournal(ctx, journal, 'available', 12_000);
     if (readQuest(ctx, journal) === 'complete') {
         await afterComplete?.(ctx);
+        if (ctx.sdk.getState()?.modalInterface === 297) await settleQuestReward(ctx, journal);
         questLog('quest-already-complete', { quest });
         return;
     }
@@ -18,6 +35,7 @@ export async function executeToolkitQuest(ctx: QuestContext, quest: string, jour
     await body(ctx);
     await waitForQuestJournal(ctx, journal, 'complete', 12_000);
     await afterComplete?.(ctx);
+    await settleQuestReward(ctx, journal);
     questLog('quest-complete', { quest, evidence: 'journal' });
 }
 
@@ -35,7 +53,7 @@ export function toolkitJournal(ctx: QuestContext, journal: number, title: RegExp
 type Supply = { name: string; count: number; id?: number; stackable?: boolean };
 
 export async function toolkitSupplies(ctx: QuestContext, supplies: readonly Supply[], options: {
-    keep?: RegExp; bank?: readonly [number, number]; beforeBank?: () => Promise<void>; spareSlots?: number;
+    keep?: RegExp; bank?: readonly [number, number] | 'nearest'; beforeBank?: () => Promise<void>; spareSlots?: number;
 } = {}) {
     const missing = (supply: Supply) => Math.max(0, supply.count - ctx.sdk.getInventory()
         .filter(item => supply.id === undefined ? itemNamed(supply.name).test(item.name) : item.id === supply.id)

@@ -439,7 +439,9 @@ async function touristTrap(ctx: QuestContext) {
                 if (!await wait(() => holding(metal.id), 2000)) await supplies.restore(metal);
                 if (!holding(metal.id)) throw new Error('The Captain was defeated, but the metal key was missing from the backpack and bank.');
                 auditEvent('check', 'tourist-trap-metal-key', { outcome: 'complete', defeatConfirmed: defeated() });
-                if (inCampApproach()) await disengage(...captainRetreat);
+                // A confirmed duel and its key advance the journal. Retreating into
+                // the desert here can start a second fight before gate entry.
+                if (!defeated() && inCampApproach()) await disengage(...captainRetreat);
                 return;
             }
             auditEvent('setback', 'tourist-trap-captain-retry', {
