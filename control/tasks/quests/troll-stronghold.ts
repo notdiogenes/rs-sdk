@@ -367,6 +367,13 @@ async function replenishGeneralPrayer(ctx: QuestContext, beforeEntry = false) {
 export async function getPrisonKey(ctx: QuestContext, entering = false) {
     const { sdk } = ctx;
     questPhase('troll-stronghold-prison-key', 'Get the prison key from a Troll General');
+    const life = position(ctx)?.lifeId;
+    const checkLife = () => {
+        const player = position(ctx);
+        if (!player || player.isDead || player.lifeId !== life) throw new Error('Player changed during General encounter.');
+        return player;
+    };
+    checkLife();
     if (entering) {
         await crossThrowerTrolls(ctx);
         // The west side is outside the thrower attack range. Heal here, not
@@ -375,17 +382,17 @@ export async function getPrisonKey(ctx: QuestContext, entering = false) {
         // The surface walk from the pass to the portal is outside thrower
         // range. Do not spend the General's overhead budget on this walk.
         await travel(ctx, enterStronghold.from, 0);
+        checkLife();
         await replenishGeneralPrayer(ctx, true);
+        checkLife();
     }
     await withQuestProtection(ctx, [meleeProtection], async () => {
-        const life = position(ctx)?.lifeId;
         const retreat = async (reason: string): Promise<never> => {
-            if (position(ctx)?.isDead || position(ctx)?.lifeId !== life) throw new Error('Player changed during General encounter.');
+            checkLife();
             if (region(ctx) === 'stronghold' || (region(ctx) === 'mountain' && position(ctx)?.combat.inCombat)) await escapeGeneral(ctx);
             throw new QuestFightRetreated(reason);
         };
-        const player = position(ctx);
-        if (!player || player.isDead) throw new Error('No living player for the General encounter.');
+        const player = checkLife();
         if (!generalProtected(ctx) || prayerPoints(ctx) < generalPrayerEntry) {
             await retreat('Troll General needs confirmed Protect from Melee and at least ' + generalPrayerEntry + ' Prayer points.');
         }

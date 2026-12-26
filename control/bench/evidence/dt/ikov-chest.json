@@ -1,0 +1,67 @@
+{
+  "quest": "ikov-chest",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2710,
+      "z": 9849,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 53,
+      "Ranged": 40,
+      "Prayer": 43
+    },
+    "inventory": [
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      }
+    ],
+    "bank": [],
+    "varps": {
+      "26": 10,
+      "27": 1,
+      "28": 44721786
+    }
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7378,
+  "expectedPoints": 0,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false,
+    "arrows": 0
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 129,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false,
+    "arrows": 3
+  },
+  "reload": {
+    "tick": 8,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false,
+    "arrows": 3
+  },
+  "seconds": 26.631
+}

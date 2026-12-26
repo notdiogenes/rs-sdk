@@ -2,6 +2,7 @@
 import { continueDialog, groundItem, questPhase, readQuest, type QuestContext } from './shared';
 import { defineToolkitQuest } from './toolkit-quest';
 import { routeActions } from './route-actions';
+import { pocketCooldown } from '../pickpocket-timing';
 
 const journal = 7354;
 const examiner = [3361,3342] as const;
@@ -15,26 +16,34 @@ const answers = [
     /^Samples cleaned, and carried only in specimen jars/i, /^Brush carefully and slowly using short strokes/i,
     /^Handle bones very carefully/i,
 ];
+const brush = {id:670,name:'Specimen brush',count:1};
 const supplies = [
     {id:1978,name:'Cup of tea',count:1}, {id:1609,name:'Opal',count:1}, {id:954,name:'Rope',count:2},
     {id:229,name:'Vial',count:1}, {id:973,name:'Charcoal',count:1}, {id:233,name:'Pestle and mortar',count:1},
     {id:590,name:'Tinderbox',count:1},
 ];
 
+// The examiner consumes the letter and immediately presents an exam without
+// any correct choices. This is a chat dialogue, not an open main interface.
+export async function leaveInitialExam({sdk}: QuestContext) {
+    await sdk.waitForCondition(s => !s.inventory.some(i => i.id === 683), 5_000);
+    if (sdk.getDialog()?.isOpen) {
+        const closed = await sdk.sendCloseModal();
+        if (!closed.success) throw new Error(closed.message);
+        await sdk.waitForCondition(s => !s.dialog.isOpen, 5_000);
+    }
+}
+
 async function digSite(ctx: QuestContext) {
     const { sdk } = ctx;
-    const { player, count, slot, kit, loc, arrive, give, confirm } = routeActions(ctx);
+    const { player, count, slot, kit, loc, arrive, give, confirm, nearestNpc } = routeActions(ctx);
     if (readQuest(ctx,journal)!=='not-started') throw new Error('The Dig Site bench requires a new journal');
     const held = (id: number) => () => count(id)>0;
     const cave = () => player().worldZ>9000;
-    async function npc(id: number, tile: readonly [number,number], choices: RegExp[] = [], pick = false, stopAt?: RegExp) {
+    async function npc(id: number, tile: readonly [number,number], choices: RegExp[] = [], stopAt?: RegExp) {
         await arrive(...tile,3);
-        const target = sdk.getState()?.nearbyNpcs.find(n => n.id===id);
-        if (!target) throw new Error('Missing Dig Site NPC ' + id);
-        const result = pick ? await sdk.sendInteractNpc(target.index,3) : await sdk.sendTalkToNpc(target.index);
+        const result = await ctx.bot.talkTo(await nearestNpc(id));
         if (!result.success) throw new Error(result.message);
-        if (pick) await sdk.waitForTicks(6);
-        else await sdk.waitForCondition(s => s.dialog.isOpen,15_000);
         await continueDialog(ctx,choices,80,stopAt);
     }
     async function mix(a: number,b: number,result: number) {
@@ -49,9 +58,8 @@ async function digSite(ctx: QuestContext) {
     await confirm('exam letter',held(682));
     await give(682,646,[3256,3446],held(683));
     // The examiner immediately starts an exam with no correct answer.
-    await npc(618,examiner,[],false,/^The study of gardening/i);
-    await ctx.bot.closeInterface();
-    await confirm('stamped letter accepted',() => !count(683));
+    await npc(618,examiner,[],/^The study of gardening/i);
+    await leaveInitialExam(ctx);
 
     questPhase('dig-site-samples','Pan, search and pickpocket for the students');
     await loc(2358,3357,3372,held(673));
@@ -62,8 +70,9 @@ async function digSite(ctx: QuestContext) {
     const point = (await sdk.scanNearbyLocs(12)).filter(l => l.id===2363 && l.reachable!==false)
         .sort((a,b)=>a.distance-b.distance)[0];
     if (!point) throw new Error('No reachable panning point');
+    const examSupplies = supplies.filter(s => s.id !== 1978);
     for (let n=0; n<100 && !count(672); n++) {
-        if (sdk.getInventory().length>=27) await kit(supplies.slice(1),[385,673,677],4);
+        if (sdk.getInventory().length>=27) await kit(examSupplies,[385,673,677],4);
         await loc(2363,point.x,point.z,held(679));
         const result = await sdk.sendUseItem(slot(679),2);
         if (!result.success) throw new Error(result.message);
@@ -71,8 +80,16 @@ async function digSite(ctx: QuestContext) {
     }
     await confirm('panning sample',held(672));
     for (let n=0; n<80 && (!count(671) || !count(670)); n++) {
-        if (sdk.getInventory().length>=27) await kit(supplies.slice(1),[385,670,671,672,673],4);
-        await npc(613,workman,[],true);
+        if (sdk.getInventory().length>=27) {
+            const keep = count(670) ? [...examSupplies, brush] : examSupplies;
+            await kit(keep,[385,671,672,673],4);
+        }
+        await arrive(...workman,3);
+        const target = await nearestNpc(613);
+        const result = await ctx.bot.pickpocketNpc(target);
+        if (result.reason === 'dispatch_failed' || result.reason === 'no_pickpocket_option') throw new Error(result.message);
+        await sdk.waitForTicks(Math.max(1, pocketCooldown(result,target.name,sdk.getState()!.tick)));
+        await continueDialog(ctx);
     }
     await confirm('sample and brush',() => !!count(671) && !!count(670));
     for (const [sample,student] of [[673,617],[671,615],[672,616]] as const)
@@ -83,7 +100,10 @@ async function digSite(ctx: QuestContext) {
     await confirm('trowel',held(676));
     for (const cert of [692,693]) {
         for (const id of [615,616,617]) await npc(id,students);
-        if (cert===693 && count(1609)) await npc(617,students);
+        if (cert===693 && count(1609)) {
+            await npc(617,students);
+            await confirm('opal delivered',() => !count(1609));
+        }
         await npc(618,examiner,[/^I am ready for the (next|last) exam/i,...answers]);
         await confirm('certificate',held(cert));
     }
@@ -95,9 +115,13 @@ async function digSite(ctx: QuestContext) {
     await sdk.waitForCondition(s=>s.dialog.isOpen,8000);
     await continueDialog(ctx);
     await loc(2359,3364,3378,held(702),{item:229});
+    // Each level-three dig needs a free slot. Bank incidental loot while
+    // preserving the liquid, tools and both ropes for the shafts.
+    const digSupplies = [...supplies.filter(s => ![1978,1609,229].includes(s.id)), brush];
+    if (sdk.getInventory().length>=26) await kit(digSupplies,[385,676,702],4);
     await loc(2356,3359,3398,held(669));
-    for (let n=0; n<120 && !count(681); n++) {
-        if (sdk.getInventory().length>=27) await kit(supplies.slice(2).filter(s=>s.id!==229),[385,669,670,676,702],4);
+    for (let n=0; n<300 && !count(681); n++) {
+        if (sdk.getInventory().length>=27) await kit(digSupplies,[385,669,676,702],4);
         await arrive(3353,3408,0);
         const soil = (await sdk.scanNearbyLocs(3)).find(l => [2376,2377,2378].includes(l.id)
             && l.x===3353 && l.z===3408);

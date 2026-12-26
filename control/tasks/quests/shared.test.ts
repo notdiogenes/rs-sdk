@@ -722,3 +722,26 @@ test('a failed Tenzing approach cannot pass the door dialogue to the NPC choice 
     await expect(talk(ctx, /^tenzing$/i, [/ok, i.ll get those for you/i])).rejects.toThrow('No path');
     expect(clicks).toBe(0);
 });
+
+test.each([true, false])('quest banking after Glarial’s tomb respects guild access with local bank %s', async local => {
+    const player = { worldX: 2557, worldZ: 3444, level: 0, lifeId: 1, isDead: false };
+    let open = false;
+    const routes: number[][] = [];
+    const ctx = {
+        sdk: { getState: () => ({ player, skills: [{name: 'Fishing', level: 1}] }), isBankOpen: () => open },
+        bot: {
+            openBank: async () => {
+                open = local || player.worldX === bankLocations.ardougne.x && player.worldZ === bankLocations.ardougne.z;
+                return { success: open, message: open ? 'Bank opened' : 'No bank nearby' };
+            },
+            travelTo: async ({x,z}: {x: number; z: number}) => {
+                routes.push([x,z]);
+                Object.assign(player, {worldX: x, worldZ: z});
+                return {success: true, message: 'Arrived'};
+            },
+        },
+    } as unknown as QuestContext;
+    await openNearestQuestBank(ctx);
+    expect(open).toBe(true);
+    expect(routes).toEqual(local ? [] : [[bankLocations.ardougne.x, bankLocations.ardougne.z]]);
+});

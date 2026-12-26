@@ -39,8 +39,18 @@ export function routeActions(ctx: QuestContext) {
     async function loc(id: number | number[], x: number, z: number, done: Effect,
         options: { item?: number; op?: number; stand?: Tile; choices?: RegExp[] } = {}) {
         if (done()) return;
-        if (options.stand) await arrive(...options.stand, 0);
-        else await arrive(x, z, 2);
+        try {
+            if (options.stand) await arrive(...options.stand, 0);
+            else await arrive(x, z, 2);
+        } catch (error) {
+            // The walker may open a gate and land across it before reporting
+            // that its original approach tile is unreachable.
+            player();
+            if (done()) return;
+            throw error;
+        }
+        player();
+        if (done()) return;
         const target = await toolkitLoc(ctx, x, z, typeof id === 'number' ? [id] : id);
         const result = options.item === undefined ? await sdk.sendInteractLoc(x, z, target.id, options.op ?? 1)
             : await sdk.sendUseItemOnLoc(slot(options.item), x, z, target.id);
@@ -56,11 +66,18 @@ export function routeActions(ctx: QuestContext) {
         await continueDialog(ctx, choices, 60);
         player();
     }
+    async function nearestNpc(npc: number) {
+        const state = await sdk.waitForCondition(s => s.nearbyNpcs.some(n => n.id === npc && n.reachable !== false), 10_000);
+        player();
+        const target = state.nearbyNpcs.filter(n => n.id === npc && n.reachable !== false).sort((a, b) => a.distance - b.distance)[0];
+        if (!target) throw new Error('Missing quest NPC ' + npc);
+        return target;
+    }
     async function give(id: number, npc: number, tile: Tile, done: Effect, choices: RegExp[] = []) {
         if (done()) return;
         await arrive(...tile, 3);
-        const target = sdk.getState()?.nearbyNpcs.find(n => n.id === npc);
-        if (!target) throw new Error('Missing quest NPC ' + npc);
+        const target = await nearestNpc(npc);
+        if (done()) return;
         const result = await sdk.sendUseItemOnNpc(slot(id), target.index);
         if (!result.success) throw new Error(result.message);
         await confirm('item ' + id + ' on NPC ' + npc, done, 30, choices);
@@ -74,5 +91,5 @@ export function routeActions(ctx: QuestContext) {
         if (sdk.isBankOpen()) await bot.closeBank();
         await toolkitSupplies(ctx, supplies, { bank: 'nearest', spareSlots: freeSlots });
     }
-    return { player, count, slot, arrive, confirm, loc, speakThrough, give, kit };
+    return { player, count, slot, arrive, confirm, loc, speakThrough, nearestNpc, give, kit };
 }

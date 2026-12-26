@@ -15,12 +15,12 @@ The case definitions in [dt-lockstep.py](dt-lockstep.py) specify initial stock, 
 | Quest | Observation | Result |
 | --- | --- | --- |
 | Death Plateau | First attempt left the reward open. After cleanup the journal was complete at tick 1594 and reload tick 5 with 1 point and both interfaces closed. | [Pass](evidence/dt/death-plateau.json) |
-| Troll Stronghold | Rocks cleared on retry. Potion restored Prayer to 36, then Protect from Melee timed out. | Failed |
-| Tourist Trap | Camp entry confirmed. Combat state persisted before slave dialogue. | Failed |
+| Troll Stronghold | With Death Plateau seeded and a banked potion, Prayer reached 36. Protection confirmed. Journal complete and 1 → 2 points at tick 1600 and reload tick 6. This run at f1722bb predates the extra life check. | [Pass](evidence/dt/troll-stronghold.json) |
+| Tourist Trap | Cleared slave dialogue. An unsuccessful prototype dart roll consumed ten feathers and left the tip. | Failed |
 | Temple of Ikov | Setting the chest coordinate to -1 allowed 13/65 arrows. The walk to 2729,9850 failed repeatedly. | Failed |
-| Waterfall Quest | Reached Golrie’s door with the key. The walker opened the locked door before the key interaction. | Failed |
-| Priest in Peril | Reached the cellar. The guardian did not appear in the first arrival snapshot. | Failed |
-| Digsite Quest | Returned the stamped letter. The examiner immediately presented a question without a correct answer. | Failed |
+| Waterfall Quest | Cleared Golrie and the tomb. Stopped at tick 2788 after repeated attempts to enter the Fishing Guild below 68 Fishing. | Failed |
+| Priest in Peril | Defeated the guardian, recovered the golden key and reached Drezel. Automatic walking crossed gate 3444 twice. | Failed |
+| Digsite Quest | Returned the stamped letter. The automatic exam remained open. Recheck explicit dialogue dismissal. | Failed |
 
 ## Isolated replay
 
@@ -28,7 +28,7 @@ The case definitions in [dt-lockstep.py](dt-lockstep.py) specify initial stock, 
 python3 control/bench/dt-lockstep.py ikov-chest ../ikov-probe --seed 216
 ```
 
-The [probe](ikov-chest.ts) uses the production chest search with the second chest selected by the fixture. It requires an in-progress journal, 0 starting arrows, a positive gain, no point change and the same arrow count after reload. The first probe gained three arrows before logout timed out. The next probe includes the normal temple exit.
+The [probe](ikov-chest.ts) uses the production chest search with the second chest selected by the fixture. It requires an in-progress journal, 0 starting arrows, a positive gain, no point change and the same arrow count after reload. The first probe gained three arrows before logout timed out. The [replay with the normal temple exit](evidence/dt/ikov-chest.json) retained all three arrows at reload tick 8. Full quest completion is still open.
 
 ## Scope and provenance
 

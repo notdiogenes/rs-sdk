@@ -349,5 +349,157 @@
         "hp": 99
       }
     }
+  },
+  {
+    "attempt": "run6-priest-in-peril",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "49887451c01f4bfd42f7cc9c3d8d342dd3373173b3067ba8b435eae5002f3c21",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 853,
+      "position": {
+        "x": 3405,
+        "z": 9895,
+        "plane": 0,
+        "hp": 99
+      },
+      "error": "Could not find quest location 3444 at 3405, 9895."
+    }
+  },
+  {
+    "attempt": "run6-the-dig-site",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "e270b12898ffae28e7c215b17e6b56b2f573cafaf74dedc1e44ad22f25d4f477",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 323,
+      "position": {
+        "x": 3359,
+        "z": 3342,
+        "plane": 0,
+        "hp": 99
+      },
+      "error": "Unexpected quest choices: The study of gardening, planting and fruiting vegetation. | The study of planets and the history of the worlds. | The combination of archaeology and vegetarianism."
+    }
+  },
+  {
+    "attempt": "run6-tourist-trap",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "379c4c79658d6aea7472379482dd423ae2fbb55a4562e9636cdfb4e5e99409a1",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 1182,
+      "position": {
+        "x": 3171,
+        "z": 3047,
+        "plane": 0,
+        "hp": 99
+      },
+      "error": "The prototype dart was not fletched."
+    }
+  },
+  {
+    "attempt": "run6-troll-stronghold",
+    "seed": 216,
+    "status": "PASS",
+    "auditSHA256": "50dc5e965f0ad72897051139b47dd6bc58ef6121d94e3efd8f68320849bc7975",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 1,
+      "dialog": false,
+      "modal": false
+    },
+    "finish": {
+      "tick": 1600,
+      "journal": "complete",
+      "points": 2,
+      "dialog": false,
+      "modal": false
+    },
+    "reload": {
+      "tick": 6,
+      "journal": "complete",
+      "points": 2,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 0,
+    "last": {
+      "tick": 1598,
+      "position": {
+        "x": 2920,
+        "z": 3574,
+        "plane": 0,
+        "hp": 46
+      }
+    }
+  },
+  {
+    "attempt": "run7-ikov-chest",
+    "seed": 216,
+    "status": "PASS",
+    "auditSHA256": "af92a861838594ea9793efe99b704bb21c485de2ae08f3b663185794e4fea02d",
+    "initial": {
+      "tick": 4,
+      "journal": "in-progress",
+      "points": 0,
+      "dialog": false,
+      "modal": false,
+      "arrows": 0
+    },
+    "finish": {
+      "tick": 129,
+      "journal": "in-progress",
+      "points": 0,
+      "dialog": false,
+      "modal": false,
+      "arrows": 3
+    },
+    "reload": {
+      "tick": 8,
+      "journal": "in-progress",
+      "points": 0,
+      "dialog": false,
+      "modal": false,
+      "arrows": 3
+    },
+    "exit": 0,
+    "last": {
+      "tick": 128,
+      "position": {
+        "x": 2676,
+        "z": 3405,
+        "plane": 0,
+        "hp": 96
+      }
+    }
   }
 ]
