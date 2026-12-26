@@ -104,7 +104,7 @@ type Activity = ActivitySettingsContract & {
     provider?: PrerequisiteProvider;
     minimumFinishLevel?: number;
     journal?: number;
-    verification?: 'unverified' | 'verified';
+    verification?: 'unverified' | 'lockstep-verified' | 'verified';
     options?: readonly ActivityOption[];
 };
 
@@ -250,6 +250,7 @@ export const activityCatalog = {
     },
     'lost-city': {
         label: 'Lost City', category: 'Quests', usage: 'once', script: 'quests/lost-city.ts', journal: 7367,
+        verification: 'unverified',
     },
     'dragon-maze-recovery': {
         label: 'Check Melzar’s Maze for dropped items', category: 'Setup', usage: 'once',
@@ -269,28 +270,31 @@ export const activityCatalog = {
     },
     'dragon-slayer': {
         label: 'Dragon Slayer', category: 'Quests', usage: 'once', script: 'quests/dragon-slayer.ts', journal: 7383,
+        verification: 'unverified',
     },
     'sheep-shearer': {
         label: 'Sheep Shearer', category: 'Quests', usage: 'once', script: 'quests/sheep-shearer.ts', journal: 7344,
-        verification: 'verified',
+        verification: 'unverified',
     },
     'romeo-and-juliet': {
         label: 'Romeo & Juliet', category: 'Quests', usage: 'once', script: 'quests/romeo-and-juliet.ts', journal: 7343,
-        verification: 'verified',
+        verification: 'unverified',
     },
     'vampire-slayer': {
         label: 'Vampire Slayer', category: 'Quests', usage: 'once', script: 'quests/vampire-slayer.ts', journal: 7347,
+        verification: 'unverified',
     },
     'ernest-the-chicken': {
         label: 'Ernest the Chicken', category: 'Quests', usage: 'once', script: 'quests/ernest-the-chicken.ts', journal: 7339,
-        verification: 'verified',
+        verification: 'unverified',
     },
     'goblin-diplomacy': {
         label: 'Goblin Diplomacy', category: 'Quests', usage: 'once', script: 'quests/goblin-diplomacy.ts', journal: 7338,
+        verification: 'unverified',
     },
     'druidic-ritual': {
         label: 'Druidic Ritual', category: 'Quests', usage: 'once', script: 'quests/druidic-ritual.ts', provider: 'druidic-ritual', journal: 7355,
-        verification: 'verified',
+        verification: 'unverified',
     },
     'dwarf-cannon': {
         label: 'Dwarf Cannon', category: 'Quests', usage: 'once', script: 'quests/dwarf-cannon.ts', journal: 7356, provider: 'dwarf-cannon',
@@ -298,33 +302,35 @@ export const activityCatalog = {
     },
     'witchs-house': {
         label: 'Witch’s House', category: 'Quests', usage: 'once', script: 'quests/witchs-house.ts', journal: 7351,
+        verification: 'unverified',
     },
     'black-knights-fortress': {
         label: 'Black Knight’s Fortress', category: 'Quests', usage: 'once', script: 'quests/black-knights-fortress.ts', journal: 7332,
+        verification: 'unverified',
     },
     'dorics-quest': {
         label: 'Doric’s Quest', category: 'Quests', usage: 'once', script: 'quests/dorics-quest.ts', journal: 7336,
-        verification: 'unverified',
+        verification: 'lockstep-verified',
     },
     'cooks-assistant': {
         label: 'Cook’s Assistant', category: 'Quests', usage: 'once', script: 'quests/cooks-assistant.ts', journal: 7333,
-        verification: 'verified',
+        verification: 'unverified',
     },
     'restless-ghost': {
         label: 'The Restless Ghost', category: 'Quests', usage: 'once', script: 'quests/restless-ghost.ts', journal: 7337,
-        verification: 'verified',
+        verification: 'unverified',
     },
     'imp-catcher': {
         label: 'Imp Catcher', category: 'Quests', usage: 'once', script: 'quests/imp-catcher.ts', journal: 7340,
-        verification: 'verified',
+        verification: 'unverified',
     },
     'rune-mysteries': {
         label: 'Rune Mysteries', category: 'Quests', usage: 'once', script: 'quests/rune-mysteries.ts', provider: 'rune-mysteries', journal: 7335,
-        verification: 'verified',
+        verification: 'unverified',
     },
     'witchs-potion': {
         label: 'Witch’s Potion', category: 'Quests', usage: 'once', script: 'quests/witchs-potion.ts', journal: 7348,
-        verification: 'verified',
+        verification: 'unverified',
     },
     'demon-slayer': {
         label: 'Demon Slayer', category: 'Quests', usage: 'once', script: 'quests/demon-slayer.ts', journal: 7334,

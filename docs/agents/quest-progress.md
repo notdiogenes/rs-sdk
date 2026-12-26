@@ -1,6 +1,6 @@
 # Quest progress
 
-This tracker covers the quests in the [game journal](../../server/content/scripts/player/interfaces/questlist.if). Fleet Desk status comes from the [task catalog](../../control/dashboard-task-catalog.ts). **Listed** tracks an entry in the catalog. **Verified** and **Unverified** reflect explicit catalog tags.
+This tracker covers the quests in the [game journal](../../server/content/scripts/player/interfaces/questlist.if). Fleet Desk status comes from the [task catalog](../../control/dashboard-task-catalog.ts). **Unverified** is the starting status. **Lockstep Verified** records local simulation evidence. **Verified** requires owner confirmation of the hosted run. Changing a label does not invalidate historical results.
 
 For new quest work, follow [Quest Development](quest-development.md) and link the Issue with the fixtures, checksums, and pass and fail counts. Record **Ready for VPS test** after the local gates pass. Record **Go for production** after the user reports a successful end-to-end run on the same candidate.
 
@@ -8,34 +8,34 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | --- | --- | --- | --- | --- | --- |
 | Big Chompy Bird Hunting | Untracked | — | — | — | — |
 | Biohazard | Existing script | — | — | Unverified | — |
-| Black Knight's Fortress | Existing script | — | — | Listed | — |
+| Black Knight's Fortress | Existing script | — | — | Unverified | — |
 | Clock Tower | Untracked | — | — | — | — |
-| Cook's Assistant | Existing script | — | — | Verified | — |
+| Cook's Assistant | Existing script | — | — | Unverified | — |
 | Death Plateau | Existing script | — | — | Unverified | — |
 | Demon Slayer | Existing script | — | — | Unverified | — |
 | Digsite Quest | Untracked | — | — | — | — |
-| Doric's Quest | Ready for VPS test | [3 stages, 2 pairs and 3 full runs · 28/28 outcomes](../../control/bench/projects/dorics-quest/README.md) | [Two completions on 9c0c31c3](../../control/bench/projects/dorics-quest/development.md#hosted-outcomes). Untouched journal pending on the fix | Unverified | [#224](https://github.com/notdiogenes/rs-sdk/issues/224) |
-| Dragon Slayer | Existing script | — | — | Listed | — |
-| Druidic Ritual | Existing script | — | — | Verified | — |
+| Doric's Quest | Ready for VPS test | [3 stages, 2 pairs and 3 full runs · 28/28 outcomes](../../control/bench/projects/dorics-quest/README.md) | [Two completions on 9c0c31c3](../../control/bench/projects/dorics-quest/development.md#hosted-outcomes). Untouched journal pending on the fix | Lockstep Verified | [#224](https://github.com/notdiogenes/rs-sdk/issues/224) |
+| Dragon Slayer | Existing script | — | — | Unverified | — |
+| Druidic Ritual | Existing script | — | — | Unverified | — |
 | Dwarf Cannon | Existing script | — | — | Unverified | — |
 | Eadgar's Ruse | Untracked | — | — | — | — |
 | Elemental Workshop | Untracked | — | — | — | — |
-| Ernest the Chicken | Existing script | — | — | Verified | — |
+| Ernest the Chicken | Existing script | — | — | Unverified | — |
 | Family Crest | Untracked | — | — | — | — |
 | Fight Arena | Untracked | — | — | — | — |
 | Fishing Contest | Untracked | — | — | — | — |
 | Gertrude's Cat | Untracked | — | — | — | — |
-| Goblin Diplomacy | Existing script | — | — | Listed | — |
+| Goblin Diplomacy | Existing script | — | — | Unverified | — |
 | Haunted Mine | Untracked | — | — | — | — |
 | Hazeel Cult | Untracked | — | — | — | — |
 | Hero's Quest | [Resolver integration](../../control/bench/projects/heroes-quest/resolver/README.md) | 5 handoff probes | Pending | Unverified | [#201](https://github.com/notdiogenes/rs-sdk/issues/201) · [#216](https://github.com/notdiogenes/rs-sdk/issues/216) |
 | Holy Grail | Untracked | — | — | — | — |
 | Horror from the Deep | Untracked | — | — | — | — |
-| Imp Catcher | Existing script | — | — | Verified | — |
+| Imp Catcher | Existing script | — | — | Unverified | — |
 | In Search of the Myreque | Untracked | — | — | — | — |
 | Jungle Potion | Untracked | — | — | — | — |
 | Legends Quest | Untracked | — | — | — | — |
-| Lost City | Existing script | — | — | Listed | — |
+| Lost City | Existing script | — | — | Unverified | — |
 | Merlin's Crystal | [Supply checks in progress](../../control/bench/projects/merlins-crystal/test-reports/I02.md#remaining-supplies) | [29 meal sources and 25 other cases](../../control/bench/projects/merlins-crystal/test-reports/I02.md#meal-recovery) · [Four local gates](../../control/bench/projects/merlins-crystal/test-reports/README.md#food-verification) · [17 bread sources](../../control/bench/projects/merlins-crystal/test-reports/I02.md#bread-results) · [10 seeded recovery probes](../../control/bench/projects/merlins-crystal/stage-reports/death-recovery.md) | [Earlier Baker failure](../../control/bench/projects/merlins-crystal/test-reports/I02.md#incident-on-15ea529) · Retest pending | Unverified | [#184](https://github.com/notdiogenes/rs-sdk/issues/184) |
 | Monk's Friend | Untracked | — | — | — | — |
 | Monkey Madness | Untracked | — | — | — | — |
@@ -47,13 +47,13 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Priest in Peril | Untracked | — | — | — | — |
 | Prince Ali Rescue | Existing script | — | — | Unverified | — |
 | Regicide | Fleet Desk trial | 15/15 stages, 14/14 pairs, 5/5 prep stages | Skipped at user request | Unverified | [#180](https://github.com/notdiogenes/rs-sdk/issues/180) |
-| Romeo & Juliet | Existing script | — | — | Verified | — |
-| Rune Mysteries Quest | Existing script | — | — | Verified | — |
+| Romeo & Juliet | Existing script | — | — | Unverified | — |
+| Rune Mysteries Quest | Existing script | — | — | Unverified | — |
 | Scorpion Catcher | Untracked | — | — | — | — |
 | Sea Slug Quest | Untracked | — | — | — | — |
 | Shades of Mortton | Untracked | — | — | — | — |
 | Sheep Herder | Untracked | — | — | — | — |
-| Sheep Shearer | Existing script | — | — | Verified | — |
+| Sheep Shearer | Existing script | — | — | Unverified | — |
 | Shield of Arrav | Existing script | — | — | Unverified | — |
 | Shilo Village | Untracked | — | — | — | — |
 | Tai Bwo Wannai Trio | Untracked | — | — | — | — |
@@ -61,7 +61,7 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | The Fremennik Trials | Untracked | — | — | — | — |
 | The Grand Tree | Untracked | — | — | — | — |
 | The Knight's Sword | Existing script | — | — | Unverified | — |
-| The Restless Ghost | Existing script | — | — | Verified | — |
+| The Restless Ghost | Existing script | — | — | Unverified | — |
 | The Tourist Trap | Existing script | — | — | Unverified | — |
 | Throne of Miscellania | Untracked | — | — | — | — |
 | Tree Gnome Village | Untracked | — | — | — | — |
@@ -69,8 +69,8 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Troll Romance | Untracked | — | — | — | — |
 | Troll Stronghold | Existing script | — | — | Unverified | — |
 | Underground Pass | Existing script | — | — | Unverified | — |
-| Vampire Slayer | Existing script | — | — | Listed | — |
+| Vampire Slayer | Existing script | — | — | Unverified | — |
 | Watch Tower | Untracked | — | — | — | — |
 | Waterfall Quest | Untracked | — | — | — | — |
-| Witch's House | Existing script | — | — | Listed | — |
-| Witch's Potion | Existing script | — | — | Verified | — |
+| Witch's House | Existing script | — | — | Unverified | — |
+| Witch's Potion | Existing script | — | — | Unverified | — |

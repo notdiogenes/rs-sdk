@@ -2,7 +2,7 @@
 
 [Tracking issue](https://github.com/notdiogenes/rs-sdk/issues/224) · [Candidate](https://github.com/notdiogenes/rs-sdk/commit/525b8f4d988c93e3545acd417d3041e70f97d098) · [Controller](../../../tasks/quests/dorics-quest.ts) · [Game script](../../../../server/content/scripts/quests/quest_doric/scripts/quest_doric.rs2)
 
-**25 December 2026 · Local qualification complete.** All 28 outcomes matched on both clocks. The fresh 400 ms runs earned 27 passes. The unreachable start stopped as expected. [Both hosted runs](development.md#hosted-outcomes) completed on an earlier revision. Keep the new version unverified until the owner confirms a clean VPS run from an untouched journal.
+**25 December 2026 · Local qualification complete.** All 28 outcomes matched on both clocks. The fresh 400 ms runs earned 27 passes. The unreachable start stopped as expected. [Both hosted runs](development.md#hosted-outcomes) completed on an earlier revision. Fleet Desk shows **Lockstep Verified**. The owner will promote it to **Verified** after confirming a clean VPS run from an untouched journal.
 
 ## Starting at Mining 1
 

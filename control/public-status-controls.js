@@ -4097,6 +4097,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     }
     const metaFor = id => planCatalog.find(entry => entry.id === id);
     const displayActivityLabel = entry => entry.verification === 'verified' ? `${entry.label} · Verified`
+        : entry.verification === 'lockstep-verified' ? `${entry.label} · Lockstep Verified`
         : entry.verification === 'unverified' ? `${entry.label} · Unverified` : entry.label;
     const labelFor = id => {
         const entry = metaFor(id);

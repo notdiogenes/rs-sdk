@@ -258,11 +258,18 @@ test('rejects invalid plans and respects the game finish condition of one-time q
     expect(nextWork(parseSteps([cook])[0]!, world(1, 10, true))).toBeNull();
 });
 
+test('every quest publishes a verification level separately from journal completion', () => {
+    const quests = planCatalog.filter(entry => entry.category === 'Quests');
+    for (const entry of quests) {
+        expect(entry.verification).toBe(entry.id === 'dorics-quest' ? 'lockstep-verified' : 'unverified');
+    }
+});
+
 test.each([
-    ['cooks-assistant', 7333, 'verified'], ['romeo-and-juliet', 7343, 'verified'], ['restless-ghost', 7337, 'verified'],
-    ['sheep-shearer', 7344, 'verified'], ['dorics-quest', 7336, 'unverified'], ['druidic-ritual', 7355, 'verified'],
-    ['ernest-the-chicken', 7339, 'verified'],
-    ['imp-catcher', 7340, 'verified'], ['rune-mysteries', 7335, 'verified'], ['witchs-potion', 7348, 'verified'],
+    ['cooks-assistant', 7333, 'unverified'], ['romeo-and-juliet', 7343, 'unverified'], ['restless-ghost', 7337, 'unverified'],
+    ['sheep-shearer', 7344, 'unverified'], ['dorics-quest', 7336, 'lockstep-verified'], ['druidic-ritual', 7355, 'unverified'],
+    ['ernest-the-chicken', 7339, 'unverified'],
+    ['imp-catcher', 7340, 'unverified'], ['rune-mysteries', 7335, 'unverified'], ['witchs-potion', 7348, 'unverified'],
     ['dwarf-cannon', 7356, 'unverified'], ['demon-slayer', 7334, 'unverified'], ['knights-sword', 7346, 'unverified'],
     ['pirates-treasure', 7341, 'unverified'], ['prince-ali-rescue', 7342, 'unverified'], ['shield-of-arrav', 7345, 'unverified'],
     ['plague-city', 7372, 'unverified'], ['death-plateau', 8438, 'unverified'], ['troll-stronghold', 191, 'unverified'],
