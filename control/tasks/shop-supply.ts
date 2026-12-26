@@ -16,6 +16,9 @@ export type ShopSupply = {
     stackable?: boolean;
     /** Default shelf count from the merchant inventory, before any sales. */
     baseStock?: number;
+    /** NPC shop_delta when it differs from the client default. shop_haggle
+     * is not transmitted, unlike shop_sell and shop_buy. */
+    shopDelta?: number;
     tolerance?: number;
     /** Some merchants only open a stock row through quest-specific dialogue. */
     open?: (ctx: QuestContext) => Promise<void>;
@@ -136,12 +139,12 @@ export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit
             const base = shop.baseStock;
             const unitPrice = (index: number) => {
                 if (!row || !config || base === undefined) return row?.buyPrice ?? 0;
-                const delta = Math.min(1000, Math.max(-5000, (row.count - index - base) * config.haggle));
+                const delta = Math.min(1000, Math.max(-5000, (row.count - index - base) * (shop.shopDelta ?? config.haggle)));
                 return Math.max(1, Math.floor(row.baseCost * Math.max(100, config.sellMultiplier - delta) / 1000));
             };
             const price = unitPrice(0);
             auditEvent('check', auditPrefix + '-stock', { source, itemId, rowPresent: !!row, stock: row?.count,
-                price, displayed: row?.buyPrice, baseStock: base, requested, coins, state: auditFrame(current()) });
+                price, displayed: row?.buyPrice, baseStock: base, shopDelta: shop.shopDelta ?? config?.haggle, requested, coins, state: auditFrame(current()) });
             if (!requested) return noPurchase;
             if (!row) throw new ShopSupplyError('missing-row', 'Missing shop row for ' + itemId);
             if (row.count <= 0) throw new ShopSupplyError('zero-stock', 'Zero stock for ' + itemId);

@@ -1,0 +1,165 @@
+{
+  "quest": "death-plateau",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2896,
+      "z": 3528,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 995,
+        "count": 17
+      },
+      {
+        "id": 2351,
+        "count": 1
+      },
+      {
+        "id": 2028,
+        "count": 1
+      },
+      {
+        "id": 1905,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 995,
+        "count": 5983
+      },
+      {
+        "id": 1905,
+        "count": 3
+      },
+      {
+        "id": 2028,
+        "count": 1
+      }
+    ],
+    "varps": {}
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 8438,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 3485,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 7,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 253.638,
+  "inputs": {
+    "control/bench/death-bread.py": "e4e17cf8888acdaaa2f83273050c5b5715c0e1995b26e7a715bb14a37995bc72",
+    "control/bench/dt-lockstep.py": "dd2e167d711c565b6dda728731794451630869dddea0c54ef90307882019f6eb",
+    "control/tasks/quests/death-plateau.ts": "d2fd08a1d814a0b47a1aaddc89c9a3524a014626d97aa81097e5aa777964f66e",
+    "control/tasks/bread.ts": "1a56e7228f361f4ad75593aa1bad3d3b5a93d3322136eb725b9a9e1cbea24436",
+    "control/tasks/shop-supply.ts": "007bc8c9ed74e6ac7e5b0a2a0726440f1bfe027465286f2092b4273109461356",
+    "control/tasks/supply-requirements.ts": "ab255d13777875162f378a0611de3abfd511916a14d3344e0b2f4b4bac3d4fab",
+    "sdk/actions.ts": "d65fb0d78d07e40647ffe3fe865b41d83439139ad4a080229bdef98e43b40236",
+    "sdk/actions-helpers.ts": "367f1459d95fef6d4ac226971ea20eccd0e89b3319b37fcfcb3844d230c1c7e8"
+  },
+  "auditSha256": "308004b0b6756ca9c8ea7ff2165ea0af041b6ab102063afb1f66e82191f0d7ec",
+  "bread": {
+    "passed": true,
+    "initial": {
+      "tick": 5,
+      "bread": 0,
+      "trout": 10,
+      "coins": 17
+    },
+    "initialStock": {
+      "price": 12,
+      "stock": 10,
+      "coins": 17
+    },
+    "funding": [
+      {
+        "before": 17,
+        "requested": 109,
+        "after": 126,
+        "acquired": 109
+      }
+    ],
+    "purchases": [
+      {
+        "before": 0,
+        "requested": 10,
+        "acquired": 10,
+        "coinsSpent": 126
+      }
+    ],
+    "handoff": {
+      "tick": 742,
+      "bread": 10,
+      "trout": 10,
+      "coins": 0
+    }
+  }
+}

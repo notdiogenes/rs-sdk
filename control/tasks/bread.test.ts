@@ -277,7 +277,8 @@ test('Ardougne prices the full shelf at five 12 gp, four 13 gp and one 14 gp loa
     const read = ctx.sdk.getState.bind(ctx.sdk);
     Object.assign(ctx.sdk, { getState: () => {
         const state = read()!;
-        state.shop.shopConfig = { sellMultiplier: 1000, buyMultiplier: 800, haggle: 20 };
+        // The Lite client defaults the non-transmitted shop_haggle to 10.
+        state.shop.shopConfig = { sellMultiplier: 1000, buyMultiplier: 800, haggle: 10 };
         return state;
     } });
     const funded: number[] = [];

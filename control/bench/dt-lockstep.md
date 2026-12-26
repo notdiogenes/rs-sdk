@@ -106,3 +106,10 @@ Use one quest ID per invocation. Preserve failed results separately. Keep genera
 ## Depleted magic shop
 
 Run `python3 control/bench/waterfall-stock.py "$(mktemp -d)/depleted"` from the repository root. The [depleted shelf replay](evidence/dt/waterfall-stock.json) places the player at Betty with the seven observed stacks, including four earth runes and eight coins. The synthetic bank holds 1,000 coins only. The fixture holds the shelf at 383 before purchase with automatic restocking disabled. The [server pricing rule](../../server/content/scripts/shop/scripts/shop.rs2) charges 24 per unit despite the 4 gp client quote. The buyer returned with 48 coins, obtained two and finished at tick 1014. The shore exit, one point and all rewards persisted on reload tick 8.
+
+## Death Plateau bread and bank recovery
+
+Run `python3 control/bench/death-bread.py "$(mktemp -d)/bread"` from the repository root. This case removes all bread, moves spare coins to the bank and starts with 17 coins and ten trout. It is separate from the empty account.
+
+- The [first replay](evidence/dt/empty/death-bread-partial.json) required two orders for nine loaves then one. The quest completed, but the single-order assertion failed. Its audit also captures the shorter walk after the out-of-range rejection near Burthorpe. The [isolated bank trip](evidence/dt/empty/death-bank-trip.json) reached Catherby from the same tile in a freshly loaded region.
+- The [corrected replay](evidence/dt/empty/death-bread.json) used the [baker’s configured delta](../../server/content/scripts/areas/area_ardougne_east/configs/ardougne_east.npc). It withdrew 109 coins, bought ten loaves for 126 and retained ten trout. The journal and one point persisted after reload.

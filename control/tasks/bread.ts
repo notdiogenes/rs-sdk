@@ -84,7 +84,7 @@ export async function ensureBread(ctx: QuestContext, target = 1, options: BreadO
         // ardougne_east.inv starts the Baker with ten loaves. The shared
         // purchaser computes each successive price, closes the shop to obtain
         // the missing funds, then re-reads stock and the outstanding order.
-        const receipt = await buyShopSupply(ctx, { ...shop, open, itemId: bread, baseStock: baker ? 10 : undefined }, deficit, {
+        const receipt = await buyShopSupply(ctx, { ...shop, open, itemId: bread, ...(baker ? { baseStock: 10, shopDelta: 20 } : {}) }, deficit, {
             reserveCoins, maxUnitPrice: baker ? 25 : undefined,
             budget: options.budget === undefined ? undefined : Math.max(0, options.budget - coinsSpent),
             fundFullOrder: bulk,
