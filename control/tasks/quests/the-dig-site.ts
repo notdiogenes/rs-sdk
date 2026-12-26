@@ -34,6 +34,16 @@ export async function leaveInitialExam({sdk}: QuestContext) {
     }
 }
 
+export async function waitForWorkmanSafety({sdk}: QuestContext) {
+    const start = sdk.getState()?.player;
+    if (!start || start.isDead) throw new Error('Missing player after workman attempt');
+    if (!start.combat.inCombat) return;
+    const state = await sdk.waitForCondition(s => !s.player || s.player.isDead ||
+        s.player.lifeId !== start.lifeId || !s.player.combat.inCombat, 180_000);
+    if (!state.player || state.player.isDead || state.player.lifeId !== start.lifeId)
+        throw new Error('Player changed after workman attempt');
+}
+
 async function digSite(ctx: QuestContext) {
     const { sdk } = ctx;
     const { player, count, slot, kit, loc, arrive, give, confirm, nearestNpc } = routeActions(ctx);
@@ -79,8 +89,12 @@ async function digSite(ctx: QuestContext) {
         await confirm('tray searched',held(677));
     }
     await confirm('panning sample',held(672));
+    // Panning can fill the pack with gems. Make room before the first
+    // pickpocket, while the player is still safe to bank.
+    if (sdk.getInventory().length > 20) await kit(examSupplies,[385,672,673],8);
     for (let n=0; n<80 && (!count(671) || !count(670)); n++) {
         if (sdk.getInventory().length>=27) {
+            await waitForWorkmanSafety(ctx);
             const keep = count(670) ? [...examSupplies, brush] : examSupplies;
             await kit(keep,[385,671,672,673],4);
         }
