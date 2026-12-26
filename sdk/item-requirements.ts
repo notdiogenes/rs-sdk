@@ -33,6 +33,14 @@ export function combineClaims(claims: readonly StockClaim[]): ItemRequirement[] 
 export type SupplyGoal = StockClaim | { tool: 'pickaxe' };
 export const coins = 995;
 export const rope = 954;
+// The common stock of the Port Sarim and Varrock magic shops. Law runes
+// require a separate source and must not be sent through these merchants.
+export const shopRunes = new Map([
+    [554, { name: 'Fire rune', cost: 4 }], [555, { name: 'Water rune', cost: 4 }],
+    [556, { name: 'Air rune', cost: 4 }], [557, { name: 'Earth rune', cost: 4 }],
+    [558, { name: 'Mind rune', cost: 3 }], [559, { name: 'Body rune', cost: 3 }],
+    [560, { name: 'Death rune', cost: 30 }], [562, { name: 'Chaos rune', cost: 15 }],
+]);
 export function coinRequirement(target: number): ItemRequirement {
     return { itemId: coins, quantity: target, location: 'inventory' };
 }
@@ -53,7 +61,7 @@ export type ItemPrerequisite =
 export const ammoMould = 4;
 export type Ore = 'copper' | 'tin' | 'iron' | 'coal';
 type Source = ({ provider: 'mine'; ore: Ore } |
-    { provider: 'ammo-mould' | 'coins' | 'bronze' | 'rope' | 'fish' | 'fishing-tackle' }) & {
+    { provider: 'ammo-mould' | 'coins' | 'bronze' | 'rope' | 'rune' | 'fish' | 'fishing-tackle' }) & {
     /** May leave a quest bank to acquire the deficit without repacking the caller's inventory. */
     preservesQuestKit?: true;
 };
@@ -66,6 +74,7 @@ const sources = new Map<number, Source>([
     [ammoMould, { provider: 'ammo-mould' }],
     [coins, { provider: 'coins' }],
     [rope, { provider: 'rope', preservesQuestKit: true }],
+    ...[...shopRunes.keys()].map((id): [number, Source] => [id, { provider: 'rune', preservesQuestKit: true }]),
     ...Object.values(fishRecipes).flatMap((recipe): [number, Source][] => [[recipe.raw, { provider: 'fish' }], [recipe.cooked, { provider: 'fish' }]]),
     ...[301, 303, 305, 309, 311, 314].map((id): [number, Source] => [id, { provider: 'fishing-tackle' }]),
 ]);
@@ -84,6 +93,7 @@ export type ItemDeficit = {
 export type ItemAcquisition = { prerequisites: ItemPrerequisite[] } & (
     | { provider: 'mine'; deficits: (ItemDeficit & { ore: Ore })[] }
     | { provider: 'ammo-mould'; deficits: [ItemDeficit] }
+    | { provider: 'rune'; deficits: ItemDeficit[] }
     | { provider: 'bronze'; deficits: [ItemDeficit] }
     | { provider: 'coins' | 'rope'; deficits: [ItemDeficit] }
     | { provider: 'fish' | 'fishing-tackle'; deficits: [ItemDeficit] }
@@ -103,11 +113,13 @@ export function itemCount(items: readonly Stack[], itemId: number) {
 /** Resolve the next action from one snapshot. Coalesce missing ores into
  * one trip. After each action the caller must inspect the original goals again. */
 export function resolveItemRequirements(goals: readonly SupplyGoal[], state: ItemState): ItemPlan {
+    const runes: ItemDeficit[] = [];
     const ores: (ItemDeficit & { ore: Ore })[] = [];
     // Preserve tool priority and coalesce claims before making any transfer.
     const grouped = new Map(combineClaims(goals.filter((goal): goal is StockClaim => !('tool' in goal)))
         .map(claim => [claim.itemId, claim]));
     for (const goal of goals) {
+        if (runes.length && ('tool' in goal || !shopRunes.has(goal.itemId))) break;
         if ('tool' in goal) {
             if (!state.skills || !state.equipment) throw new Error('Waiting for skills and equipment before choosing a pickaxe.');
             const selection = selectMiningPickaxe({ ...state, skills: state.skills, equipment: state.equipment });
@@ -140,6 +152,13 @@ export function resolveItemRequirements(goals: readonly SupplyGoal[], state: Ite
             continue;
         }
         if (ores.length) break;
+        if (source.provider === 'rune') {
+            if (location === 'inventory' && banked > 0) {
+                return { step: 'transfer', itemId, to: 'inventory', quantity: banked };
+            }
+            runes.push(deficit);
+            continue;
+        }
         if (source.provider === 'bronze') {
             return { step: 'acquire', provider: 'bronze', deficits: [deficit], prerequisites: [] };
         }
@@ -161,6 +180,7 @@ export function resolveItemRequirements(goals: readonly SupplyGoal[], state: Ite
             ? [{ type: 'quest', task: 'dwarf-cannon' }] : [];
         return { step: 'acquire', provider: source.provider, deficits: [deficit], prerequisites };
     }
+    if (runes.length) return { step: 'acquire', provider: 'rune', deficits: runes, prerequisites: [] };
     if (!ores.length) return { step: 'satisfied' };
     const level = Math.max(...ores.map(({ ore }) => miningResources[ore].level));
     return { step: 'acquire', provider: 'mine', deficits: ores, prerequisites: [{ type: 'level', skill: 'Mining', level }] };

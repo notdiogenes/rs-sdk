@@ -3,7 +3,7 @@ import { coins, supportsQuestKit } from '../../../sdk/item-requirements';
 import { advanceItemRequirements } from '../item-providers';
 import { defineFleetTask } from '../../fleet-task';
 import type { NearbyNpc } from '../../../sdk/types';
-import { continueDialog, itemNamed, journalText, prepareQuestStep, questLog, questPhase, readQuest, waitForQuestJournal, type QuestContext } from './shared';
+import { continueDialog, itemNamed, journalText, openNearestQuestBank, prepareQuestStep, questLog, questPhase, readQuest, waitForQuestJournal, type QuestContext } from './shared';
 import { questFood } from './quest-combat';
 
 // A completed journal can arrive with the reward still open. A final
@@ -72,7 +72,10 @@ export async function toolkitSupplies(ctx: QuestContext, supplies: readonly Supp
             const reserveCoins = supplies.find(s => s.id === coins)?.count;
             for (;;) {
                 const step = await advanceItemRequirements(ctx, goals, { reserveCoins, protectFood: true });
-                if (step !== 'recheck') break;
+                // A successful shopping trip closes the bank. The next kind
+                // of supply still needs an observed balance before acquisition.
+                if (step === 'inspect-bank') await openNearestQuestBank(ctx);
+                else if (step !== 'recheck') break;
             }
         },
     });

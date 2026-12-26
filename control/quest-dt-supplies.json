@@ -1,0 +1,37 @@
+{
+  "waterfall-quest": {
+    "needs": ["1 rope", "6 each of air, earth and water runes", "Coins for any purchases", "Baxtorian book, maze key, pebble, amulet, full urn and waterfall key"],
+    "route": "The shared kit checks inventory and bank, funds purchases and buys missing rope and runes. Recover banked tomb items before replaying quest work. Books, keys, tomb objects and the puzzle stay with the quest. No outstanding basic supply gap identified on the tested route.",
+    "sources": ["control/tasks/quests/waterfall-quest.ts", "control/tasks/quests/route-actions.ts", "control/tasks/quests/toolkit-quest.ts", "control/tasks/item-providers.ts", "sdk/item-requirements.ts"]
+  },
+  "priest-in-peril": {
+    "needs": ["50 unnoted rune essence in deliveries of 23 then up to 27", "1 bucket", "2 sharks on initial preparation", "Golden key, iron key, murky water and blessed water"],
+    "route": "The kit withdraws essence, a bucket and sharks. None has a quest-preserving shortage handler here. Shared fishing and cooking are available outside this kit. Acquire keys, draw water and bless it in the quest.",
+    "sources": ["control/tasks/quests/priest-in-peril.ts", "control/tasks/quests/toolkit-quest.ts", "sdk/item-requirements.ts"]
+  },
+  "the-dig-site": {
+    "needs": ["2 ropes", "1 tea when the guide still needs it", "1 vial, 1 pestle and mortar, 1 tinderbox", "Cut opal and charcoal, 1 each", "Leather gloves and boots for the opal fallback", "Sharks for pickpocket recovery when needed", "Exam letters, student finds, brush, tray, trowel, certificates, digging tools, talisman, permission, key, explosive components and tablet"],
+    "route": "Rope uses the shared deficit provider. Tea, vial, pestle and mortar, tinderbox, leather gear and emergency food depend on existing stock. Charcoal and cut opal have local digging fallbacks. The quest handles exams, excavation, chemicals and hand-ins.",
+    "sources": ["control/tasks/quests/the-dig-site.ts", "control/tasks/quests/toolkit-quest.ts", "sdk/item-requirements.ts"]
+  },
+  "death-plateau": {
+    "needs": ["10 trout, 10 bread, 1 iron bar", "Fly fishing rod and feathers if fishing", "Coins for supplies and wagers", "Asgarnian ale and premade Blurberry Special as required", "Climbing boots, spiked boots, certificate, map, IOU and combination"],
+    "route": "Shared food, skill, iron, feather and coin helpers cover much of the route. The quest still owns purchasing the rod and both drinks, composing the fishing kit and handling the wager, boots and documents.",
+    "sources": ["control/tasks/quests/death-plateau.ts", "control/tasks/supply-requirements.ts"]
+  },
+  "troll-stronghold": {
+    "needs": ["Climbing boots or 12 coins to buy them", "20 departure meals with resupply", "Combat gear and conditional prayer potion", "Prison key and cell key"],
+    "route": "Uses shared food, coins and combat equipment selection. The Tenzing purchase is a local source passed to the shared chooser. Potion use depends on available stock, with altar recovery handled separately. Verify available gear before the General. The quest handles both keys.",
+    "sources": ["control/tasks/quests/troll-stronghold.ts", "control/tasks/supply-requirements.ts"]
+  },
+  "temple-of-ikov": {
+    "needs": ["20 unnoted limpwurt roots for Winelda", "Knife, light source and tinderbox if needed", "Yew or magic bow, or throwing knives on the supported alternative", "Food, coins and conditional production tools and materials", "Pendants, boots of lightness, ice arrows, shiny key, lever and staff according to route"],
+    "route": "Shared coin, bow and knife production helpers are used. Gathering roots and food, knife spawn, buying and lighting a candle or torch, and the equipment and weight decisions still use quest-specific logic. Dungeon objects stay local.",
+    "sources": ["control/tasks/quests/temple-of-ikov.ts", "control/tasks/quests/temple-of-ikov-supplies.ts", "control/tasks/quests/temple-of-ikov-ranged.ts"]
+  },
+  "tourist-trap": {
+    "needs": ["Shantay pass per entry, coins, desert shirt, robe and boots", "2 waterskins with refill options", "Hammer, bronze bar per attempt, 10 feathers per dart attempt and a pickaxe when required", "Food, melee weapon or combat runes for the captain", "Slave clothes, camp and Bedabin keys, technical plans, prototype tip and dart, Tenti pineapple, barrel, Ana and conditional punishment rocks"],
+    "route": "Uses shared item selection and rune shopping. The controller still defines funding, pass, clothing, water, metal, tools, feathers, food, weapon and alternative rune sources locally. The quest owns the plans, disguise, prototype, rescue and punishment steps.",
+    "sources": ["control/tasks/quests/tourist-trap.ts", "control/tasks/quests/tourist-trap-supplies.ts", "control/tasks/rune-supply.ts"]
+  }
+}

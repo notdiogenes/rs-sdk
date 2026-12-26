@@ -1,3 +1,5 @@
+import { shopRuneSupply } from '../rune-supply';
+import { toolkitSupplies } from './toolkit-quest';
 import { pocketCooldown } from '../pickpocket-timing';
 import { carriedMiningPickaxe, createSupplyResolver } from '../supply-requirements';
 import { resolveItemSupply, type ItemSupplySource } from '../supply-sources';
@@ -11,9 +13,6 @@ type Shop = { tile: Tile; npc: RegExp };
 const shantay: Shop = { tile: [3304, 3123], npc: /^Shantay$/i };
 const generalStores: Shop[] = [
     { tile: [3315, 3180], npc: /^Shop keeper$/i }, { tile: [3211, 3246], npc: /^Shop keeper$/i },
-];
-const runeShops: Shop[] = [
-    { tile: [3253, 3401], npc: /^Aubury$/i }, { tile: [3013, 3259], npc: /^Betty$/i },
 ];
 const farms: Tile[] = [[3230, 3298], [3188, 3278], [2650, 3441]];
 const item = (id: number, name: string): Item => ({ id, name });
@@ -31,9 +30,6 @@ export const slaveClothes = [item(1844, 'Slave shirt'), item(1845, 'Slave robe')
 export const captainFight = { name: 'Mercenary Captain', hitpoints: 80, incomingHit: 8, meleeLevel: 30, minimumFood: 5 };
 const weapons = /^(?:bronze|iron|steel|black|mithril|adamant|rune|dragon) (?:dagger|sword|longsword|scimitar|mace|battleaxe)(?:\(p\+*\))?$/i;
 const bankItems = /^(?:coins|shantay pass|shantay disclaimer|(?:desert|slave) (?:boots|shirt|robe)|waterskin\(\d\)|(?:bronze|iron|steel|mithril|adamant|rune) pickaxe|metal key|.*cell.*key|.*iron key|.*bedabin.*key|technical plans|prototype.*|.*pineapple|.*barrel.*|hammer|feather|bronze bar|copper ore|tin ore|.* rune|raw chicken)$/i;
-const runeItems = new Map([item(554, 'Fire rune'), item(556, 'Air rune'), item(558, 'Mind rune'),
-    item(560, 'Death rune'), item(562, 'Chaos rune')].map(entry => [entry.name, entry]));
-
 export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<void>) {
     const { sdk, bot } = ctx;
     const inventory = (id: number) => sdk.getInventory().find(entry => entry.id === id);
@@ -399,25 +395,28 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
 
     async function getRunes() {
         for (const loadout of questSpellLoadouts(ctx, captainFight.hitpoints).slice().reverse()) {
-            const runes = loadout.map(entry => ({ ...runeItems.get(entry.name)!, count: entry.count }));
-            await bank(runes);
+            const runes = loadout.map(shopRuneSupply);
+            const ready = () => runes.every(entry => count(entry.id) >= entry.count);
+            if (await attempt('combat runes', ready, () => toolkitSupplies(ctx, runes, {
+                bank: 'nearest', beforeBank: leaveDesert, keep: /.*/,
+            }))) return;
+            // These routes can still yield runes when the shared shops cannot.
+            await leaveDesert();
             for (const entry of runes) {
                 const spawns = runeSpawns.get(entry.id);
-                const sources = runeShops.map(shop => supplySource(`rune-shop-${shop.tile.join('-')}`,
-                    () => buy(shop, entry, entry.count)));
+                const sources: ItemSupplySource[] = [];
                 if (spawns) sources.push({ id: 'rune-spawns', acquire: async () => {
                     await leaveDesert();
                     await ground(entry, spawns, 4, entry.count);
                 } });
                 if ([554, 556, 558].includes(entry.id)) sources.push(supplySource('low-level-wizard-drops',
                     () => lootFromNpc(ctx, itemNamed(entry.name), /^(?:Wizard|Dark wizard)$/i, 3113, 3163, entry.count)));
-                sources.push(supplySource('funded-rune-shops', () => funded(entry, entry.count, 12, runeShops)));
                 const result = await resolveItemSupply(ctx, {
                     name: entry.name, itemId: entry.id, target: entry.count, count: () => count(entry.id), sources,
                 });
                 if (result.shortage) break;
             }
-            if (runes.every(entry => count(entry.id) >= entry.count)) return;
+            if (ready()) return;
         }
         throw new Error('Could not gather a complete rune loadout for Tourist Trap.');
     }

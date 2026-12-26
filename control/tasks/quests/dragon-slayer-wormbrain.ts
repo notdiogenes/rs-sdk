@@ -2,6 +2,8 @@ import { auditEvent, auditOperation } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { reportTaskActivity } from '../../dashboard-task-activity';
 import { nextRequirement, type RequirementSource } from '../../requirements';
+import { shopRuneSupply } from '../rune-supply';
+import { toolkitSupplies } from './toolkit-quest';
 import { planQuestFight, questSkill, questSpellLoadouts } from './quest-combat';
 import { continueDialog, prepareQuestStep, questPhase, walk, type QuestContext } from './shared';
 
@@ -12,9 +14,6 @@ const air = { id: 556, name: 'Air rune', count: 1 };
 const law = { id: 563, name: 'Law rune', count: 1 };
 const telegrab = 1168;
 const fight = { name: 'Wormbrain', hitpoints: 5, incomingHit: 0, meleeLevel: 1, minimumFood: 0 };
-const runeIds: Readonly<Record<string, number>> = {
-    'Air rune': air.id, 'Fire rune': 554, 'Mind rune': 558, 'Chaos rune': 562, 'Death rune': 560,
-};
 const held = ({ sdk }: QuestContext, id: number) => sdk.getInventory().reduce((total, item) =>
     total + (item.id === id ? item.count : 0), 0);
 const has = (ctx: QuestContext, id: number) => held(ctx, id) > 0;
@@ -46,58 +45,6 @@ export function nextWormbrainRequirement(state: Readiness, attempted: ReadonlySe
         key: goal => goal, met: goal => met[goal], sources: goal => sources[goal],
         unavailable: (goal, source) => attempted.has(source.work) || goal === 'map' && source.work === 'bank' && state.bankChecked,
     });
-}
-
-async function buyWormbrainRunes(ctx: QuestContext, supplies: readonly Supply[]) {
-    const { sdk, bot } = ctx;
-    const vendors = [
-        { name: 'Betty', npc: /^betty$/i, x: 3012, z: 3259 },
-        { name: 'Aubury', npc: /^aubury$/i, x: 3253, z: 3402 },
-    ];
-    const p = sdk.getState()?.player;
-    if (!p || p.isDead) throw new Error('Wormbrain supply recovery requires a living player.');
-    const distance = ({ x, z }: (typeof vendors)[number]) => Math.abs(x - p.worldX) + Math.abs(z - p.worldZ);
-    vendors.sort((a, b) => distance(a) - distance(b));
-    for (const vendor of vendors) {
-        const missing = supplies.map(supply => ({ ...supply, amount: supply.count - held(ctx, supply.id) }))
-            .filter(supply => supply.amount > 0);
-        if (!missing.length) return true;
-        await walk(ctx, vendor.x, vendor.z, 2);
-        const opened = await bot.openShop(vendor.npc);
-        if (!opened.success) {
-            auditEvent('check', 'dragon-slayer-rune-shop-stock', { outcome: 'unavailable', vendor: vendor.name, message: opened.message });
-            continue;
-        }
-        try {
-            const state = await sdk.waitForCondition(s => s.shop.isOpen &&
-                missing.every(supply => s.shop.shopItems.some(item => item.id === supply.id)), 7000).catch(() => sdk.getState());
-            const stock = state?.shop.shopItems ?? [];
-            const orders = missing.map(supply => ({ supply, item: stock.find(item => item.id === supply.id) }));
-            const available = orders.every(({ supply, item }) =>
-                item && item.count >= supply.amount && Number.isFinite(item.buyPrice) && item.buyPrice <= 8);
-            const cost = orders.reduce((sum, { supply, item }) => sum + supply.amount * (item?.buyPrice ?? 0), 0);
-            auditEvent('check', 'dragon-slayer-rune-shop-stock', {
-                outcome: available && cost <= held(ctx, 995) ? 'ready' : 'unavailable',
-                vendor: vendor.name, shop: state?.shop.title, coins: held(ctx, 995), quote: cost,
-                stock: stock.map(({ id, name, count, buyPrice }) => ({ id, name, count, buyPrice })),
-            });
-            if (!available || cost > held(ctx, 995)) {
-                if (held(ctx, 995) >= price) return false;
-                continue;
-            }
-            for (const { supply, item } of orders) {
-                if (!item) continue;
-                await auditOperation('dragon-slayer-buy-wormbrain-runes', 'Buy missing Fire Strike and Telekinetic Grab supplies from an NPC rune shop',
-                    { vendor: vendor.name, item: item.name, amount: supply.amount, unitPrice: item.buyPrice }, () => sdk.getState(),
-                    () => bot.buyFromShop(item, supply.amount),
-                    bought => ({ outcome: held(ctx, supply.id) >= supply.count ? 'complete' : 'partial', amount: bought.amountBought, message: bought.message }));
-            }
-            if (supplies.every(supply => held(ctx, supply.id) >= supply.count)) return true;
-        } finally {
-            await bot.closeShop();
-        }
-    }
-    return false;
 }
 
 async function buyWormbrainMap(ctx: QuestContext) {
@@ -135,7 +82,7 @@ export async function ensureWormbrainMap(ctx: QuestContext, bank: readonly [numb
     const castLevel = questSkill(ctx, 'Magic') >= 33;
     const enough = (supplies: readonly Supply[]) => supplies.every(supply => held(ctx, supply.id) >= supply.count);
     const kits = castLevel ? questSpellLoadouts(ctx, fight.hitpoints).map(loadout => [
-        ...loadout.map(({ name, count }) => ({ id: runeIds[name]!, name, count: count + Number(name === air.name) })), law,
+        ...loadout.map(({ name, count }) => shopRuneSupply({ name, count: count + Number(name === air.name) })), law,
     ]) : [];
     const strike = kits.at(-1);
     const nearJail = () => {
@@ -162,7 +109,7 @@ export async function ensureWormbrainMap(ctx: QuestContext, bank: readonly [numb
                 else if (kit) selected = kit;
                 else if (!attempted.has('pay') && canTake(coins)) selected = [coins];
                 else if (!attempted.has('kill') && !attempted.has('shop') && strike && canTake(law)) {
-                    selected = [...strike, { ...coins, count: 400 }];
+                    selected = [law];
                 }
                 return [];
             },
@@ -199,13 +146,13 @@ export async function ensureWormbrainMap(ctx: QuestContext, bank: readonly [numb
         if (plan.style !== 'magic') throw new Error('A combat spell is required to target Wormbrain through the bars');
         reportTaskActivity("Fighting Wormbrain for his map piece");
         await walk(ctx, 3014, 3188, 2);
+        const castCost = Object.entries(plan.spell.runes).map(([name, count]) =>
+            shopRuneSupply({ name, count: count + Number(name === air.name) }));
         for (let cast = 0; cast < 15; cast++) {
             if (await findDrop()) return;
             const npc = sdk.findNearbyNpc(/^wormbrain$/i);
             if (npc && npc.hp !== 0) {
-                const supplied = Object.entries(plan.spell.runes).every(([name, amount]) =>
-                    held(ctx, runeIds[name]!) >= amount + Number(name === air.name));
-                if (!supplied) throw new Error('Wormbrain combat rune budget is exhausted.');
+                if (!enough(castCost)) throw new Error('Wormbrain combat rune budget is exhausted.');
                 const hit = await bot.castSpell(npc, plan.spell.component);
                 if (!hit.success) throw new Error(hit.message);
             }
@@ -226,7 +173,7 @@ export async function ensureWormbrainMap(ctx: QuestContext, bank: readonly [numb
         const state = {
             map: false, bankChecked, drop: !!drop, canGrab: castLevel && enough([air, law]),
             canPay: enough([coins]), combatRunes: kits.some(enough), bankedPayment,
-            canShop: !!strike && has(ctx, law.id) && has(ctx, coins.id),
+            canShop: !!strike && has(ctx, law.id),
         };
         const step = nextWormbrainRequirement(state, attempted);
         if (!step) throw lastError ?? new Error('Wormbrain requires Magic 33 with Telekinetic Grab supplies or 10,000 coins.');
@@ -238,8 +185,10 @@ export async function ensureWormbrainMap(ctx: QuestContext, bank: readonly [numb
             if (work === 'pay') await pay();
             if (work === 'grab' && drop) await grab(drop);
             if (work === 'kill') await defeat();
-            if (work === 'shop' && strike && !await buyWormbrainRunes(ctx, strike)) {
-                throw new Error('Could not buy the remaining Fire Strike runes for Wormbrain.');
+            if (work === 'shop' && strike) {
+                // The Telekinetic Grab law rune is checked separately. Shops
+                // supply combat runes and the additional Air rune for the grab.
+                await toolkitSupplies(ctx, strike, { bank: 'nearest', keep: /.*/ });
             }
         } catch (error) {
             throwIfExecutionAborted();

@@ -1,5 +1,6 @@
-"""Run one stocked, fresh-journal quest in an isolated lockstep world. No release credit."""
+"""Run one stocked or deficit quest case in an isolated lockstep world. No release credit."""
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import secrets
@@ -23,7 +24,18 @@ def fixture(x, z, inventory, bank, skills=None, varps=None):
                 inventory=inventory, bank=bank, varps=varps or {})
 
 
+# First replay the rejected bank route from the tomb. Then resume after
+# fishing has deposited the relics and filled the backpack with unrelated items.
+NOMAD = dict(Fishing=99, Magic=99, Prayer=86, Agility=60, Runecraft=76)
+NOMAD_STOCK = [(995, 430975), (556, 1018), (557, 4), (555, 122), (385, 1703)]
 CASES = {
+    'waterfall-guild': (7350, 1, fixture(2557, 3444, items(954, 292, 295, 294, 296),
+        items(*NOMAD_STOCK), NOMAD, {65: 4})),
+    'waterfall-resume': (7350, 1, fixture(2586, 3418, items(946, 1511, 311, *([383] * 25)),
+        items(*NOMAD_STOCK, 292, 294, 295, 296, 954), NOMAD, {65: 4})),
+    'waterfall-empty': (7350, 1, fixture(2655, 3283, items(385, 385, 385),
+        items((995, 1000)), dict(Fishing=99))),
+
     'waterfall-rope': (7350, 1, fixture(2655,3283, items(385,385,385),
         items((995,1000),(556,6),(557,6),(555,6)))),
     'priest-cell': (8115, 1, dict(fixture(3416,3489, items(*([1436]*23),385,385,2953),
@@ -93,8 +105,38 @@ def rope_receipt(log, target=1):
     return dict(purchase=purchases[0], rope=carried('Rope'), sharks=carried('Shark'))
 
 
+def rune_receipt(path, case):
+    audit = [json.loads(line.split('] ', 1)[1]) for line in path.read_text().splitlines()
+             if line.startswith('[rs-activity-audit] {')]
+    purchases = [{k: e[k] for k in ('source', 'itemId', 'requested', 'acquired', 'coinsSpent')}
+                 for e in audit if e['name'] == 'supply-shop-purchase' and e.get('itemId') in (555, 556, 557)]
+    target = {555: 6, 556: 6, 557: 6} if case == 'waterfall-empty' else {557: 2}
+    for key in ('requested', 'acquired'):
+        if {i: sum(e[key] for e in purchases if e['itemId'] == i) for i in {e['itemId'] for e in purchases}} != target:
+            raise RuntimeError('Unexpected rune purchases: ' + str(purchases))
+    doors = [e for e in audit if e['name'] == 'interactLoc' and e.get('parameters', {}).get('locId') == 2025]
+    crossings = [e['direction'] for e in audit if e['name'] == 'fishing-guild-crossing' and e['outcome'] == 'complete']
+    ready = [json.loads(line.split('] ', 1)[1])['items'] for line in path.read_text().splitlines()
+             if line.startswith('[pickpocket-demo] {"stage":"quest-loadout-ready"')]
+    kit = dict(ready[-1])
+    expected = {'Rope': 1, "Glarial's amulet": 1, "Glarial's urn": 1, 'Air rune': 6, 'Water rune': 6, 'Earth rune': 6}
+    if any(kit.get(name) != qty for name, qty in expected.items()):
+        raise RuntimeError('Incomplete crossing kit')
+    if case == 'waterfall-empty':
+        rope_receipt(path)
+    if case == 'waterfall-guild' and (not doors or crossings[:2] != ['enter', 'leave']):
+        raise RuntimeError('The Fishing Guild entrance was not exercised')
+    if case == 'waterfall-resume' and any(e['name'] in ('waterfall-golrie', 'waterfall-tomb') for e in audit):
+        raise RuntimeError('Repeated banked quest work')
+    return dict(purchases=purchases, guildDoorInteractions=len(doors), crossings=crossings, crossingKit=expected,
+                waits=sum(e['name'] == 'travel-waypoint-waiting' for e in audit),
+                auditSha256=sha256(path.read_bytes()).hexdigest())
+
+
 def run(args):
     journal, points, config = CASES[args.quest]
+    nomad = args.quest in ('waterfall-guild', 'waterfall-resume')
+    deficit = nomad or args.quest == 'waterfall-empty'
     exit_only = args.quest == 'waterfall-exit'
     chest = args.quest == 'ikov-chest'
     tourist_checkpoint = args.quest in ('tourist-anvil', 'tourist-rescue')
@@ -137,7 +179,7 @@ def run(args):
                         or observed['dialog'] or observed['modal']):
                     raise RuntimeError('Unexpected points or interface at ' + stage)
 
-            check(initial, 'initial', 'complete' if exit_only else 'in-progress' if tourist_checkpoint or args.quest in ('priest-delivery', 'priest-cell') else 'not-started')
+            check(initial, 'initial', 'complete' if exit_only else 'in-progress' if nomad or tourist_checkpoint or args.quest in ('priest-delivery', 'priest-cell') else 'not-started')
             skills = {s['name']: s['baseLevel'] for s in initial['skills']}
             if any(skills.get(k) != v for k, v in config['skills'].items()):
                 raise RuntimeError('Skill seed mismatch')
@@ -151,7 +193,7 @@ def run(args):
                 script = 'control/tasks/quests/priest-in-peril.ts'
             if args.quest in ('dig-supplies', 'dig-rope'):
                 script = 'control/tasks/quests/the-dig-site.ts'
-            if exit_only or args.quest == 'waterfall-rope':
+            if deficit or exit_only or args.quest == 'waterfall-rope':
                 script = 'control/tasks/quests/waterfall-quest.ts'
             if tourist_checkpoint:
                 script = 'control/tasks/quests/tourist-trap.ts'
@@ -171,11 +213,18 @@ def run(args):
                 result['loadout'] = rope_receipt(out / 'task.log')
             if args.quest == 'dig-rope':
                 result['loadout'] = rope_receipt(out / 'task.log', 2)
+            if deficit:
+                result['supplies'] = rune_receipt(out / 'task.log', args.quest)
             result['status'] = 'PASS'
     except Exception as error:
         result['error'] = str(error)
         raise
     finally:
+        if deficit:
+            result['inputs'] = {name: sha256((ROOT / name).read_bytes()).hexdigest() for name in (
+                'control/tasks/quests/waterfall-quest.ts', 'control/tasks/quests/toolkit-quest.ts',
+                'control/tasks/item-providers.ts', 'control/tasks/rune-supply.ts', 'sdk/item-requirements.ts',
+                'sdk/actions.ts', 'sdk/fishing-guild.ts', 'control/bench/dt-lockstep.py')}
         result['seconds'] = round(time.monotonic() - start, 3)
         (out / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
 

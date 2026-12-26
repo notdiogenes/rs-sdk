@@ -79,3 +79,26 @@ python3 control/bench/dt-lockstep.py tourist-anvil ../tent-run --seed 216
 This case enters at stage 13 after showing the plans to Al Shabim. It uses the full Tourist Trap controller and requires completion, two points and reload. It does not cover the earlier camp route. The full replay exhausted six anvil interactions after spending four bars. The isolated replay observed one missed interaction, a failed Smithing roll, and then the completed dart and stage 16. The guard accepted the pineapple before the cave approach stalled at 3279,9415.
 
 Use `tourist-rescue` for the stage 17 replay. It starts at 3278,9416 with the mine disguise equipped and requires the same completion and reload checks. The [stage 17 replay](evidence/dt/tourist-rescue.json) gained 2 points at tick 561 and retained both on reload tick 6.
+
+## Waterfall supply recovery
+
+[Waterfall tracker](https://github.com/notdiogenes/rs-sdk/issues/232) · [Shared supply audit](../../docs/agents/quest-supplies.md)
+
+On 26 December 2026, two initial partial-stock runs, the funded fresh start and the two confirmation runs completed. All five returned to (2527, 3413), closed the reward and retained a point, two diamonds, two gold bars and 40 mithril seeds after reload. These are lockstep simulations only.
+
+| Case for dt-lockstep.py | Initial state | Observed result |
+| --- | --- | --- |
+| [waterfall-guild](evidence/dt/waterfall-guild.json) | Outside the tomb with relics and rope. Four earth runes banked. | Entered and left the Fishing Guild, bought two earth runes for eight coins, finished at tick 1318. |
+| [waterfall-resume](evidence/dt/waterfall-resume.json) | Full fishing backpack, banked relics, four earth runes. | Retrieved the amulet and urn, skipped Golrie and the tomb, bought two earth runes and finished at tick 1264. |
+| [waterfall-empty](evidence/dt/waterfall-empty.json) | Untouched journal, 1,000 coins and three sharks. No rope or runes. | Bought a rope in Ardougne and six of each rune in Port Sarim. Finished at tick 2545. |
+
+## Empty bank and backpack
+
+Use the separate [zero-stock driver](dt-empty.py) to remove food, funds, tools and gear as well. It supplies 99 melee and Hitpoints, the declared entry skills, a completed Death Plateau for Troll Stronghold, and the unset ice-arrow chest coordinate for Ikov. It reuses the quest start locations and production controllers. It does not train the seeded prerequisites or earn real-time credit.
+
+```sh
+out="$(mktemp -d)"
+python3 control/bench/dt-empty.py waterfall-quest "$out/waterfall" --seed 216
+```
+
+Use one quest ID per invocation. Preserve failed results separately. Keep generated credentials, raw logs and saves private.

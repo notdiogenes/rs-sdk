@@ -1,0 +1,554 @@
+{
+  "biohazard": {
+    "needs": [
+      "1 iron sword",
+      "1 priest top and 1 priest robe",
+      "8 cakes for the fight",
+      "210-coin funding target and 30-coin recovery target",
+      "1 birdfeed",
+      "1 full pigeon cage",
+      "1 rotten apple",
+      "1 doctor disguise",
+      "1 Mourner key",
+      "1 distillator",
+      "1 plague sample",
+      "1 each of sulphuric broline, liquid honey and ethenea",
+      "1 touch paper"
+    ],
+    "route": "The quest wraps its own bank, pickpocket, shop and bakery stall choices in resolveItemSupply. Feed, pigeons, poisoning, disguise, battle key and distillator are quest steps. The sample handoff uses the Chemist and couriers. General cash and food logic remains local to Biohazard.",
+    "sources": [
+      "control/tasks/quests/biohazard.ts",
+      "control/tasks/quests/biohazard-supplies.ts",
+      "control/tasks/supply-sources.ts"
+    ]
+  },
+  "black-knights-fortress": {
+    "needs": [
+      "1 iron chainbody",
+      "1 bronze med helm",
+      "1 ordinary cabbage",
+      "Shop price caps of 300 and 50 coins for the armour"
+    ],
+    "route": "resolveItemSupply checks banked gear and cabbage, then Wayne, Peksa and the cabbage patch. Funding uses banked or carried coins without a separate earning route.",
+    "sources": [
+      "control/tasks/quests/black-knights-fortress.ts",
+      "control/tasks/quests/shared.ts",
+      "control/tasks/supply-sources.ts"
+    ]
+  },
+  "cooks-assistant": {
+    "needs": [
+      "1 pot of flour",
+      "1 pot and grain if milling",
+      "1 egg",
+      "1 bucket of milk",
+      "1 bucket if milking",
+      "10 carried coins for the bucket shop option"
+    ],
+    "route": "The flour helper checks the bin and mill. ensureWaterContainer offers a shop or spawn. Egg collection and milking are scripted locally. prepareQuestStep makes space without withdrawing finished ingredients.",
+    "sources": [
+      "control/tasks/quests/cooks-assistant.ts",
+      "control/tasks/quests/flour.ts",
+      "control/tasks/quests/quest-world-supplies.ts",
+      "control/tasks/supply-requirements.ts"
+    ]
+  },
+  "demon-slayer": {
+    "needs": [
+      "1 coin",
+      "1 bucket of water or 1 refillable bucket",
+      "Up to 25 bones less prior deliveries",
+      "3 distinct keys",
+      "1 Silverlight"
+    ],
+    "route": "ensureQuestCoins and fillQuestWater support coin and water acquisition. Banked bones are supplemented by chicken drops. The drain, Rovin, Traiborn and Prysin supply the quest items with bank recovery. Bone collection is local.",
+    "sources": [
+      "control/tasks/quests/demon-slayer.ts",
+      "control/tasks/quests/quest-world-supplies.ts",
+      "control/tasks/quests/quest-coins.ts",
+      "control/tasks/quests/shared.ts"
+    ]
+  },
+  "dorics-quest": {
+    "needs": [
+      "6 clay",
+      "4 copper ore",
+      "2 iron ore",
+      "1 eligible pickaxe if mining"
+    ],
+    "route": "The script checks carried and banked ores, can train Mining and rechecks supplies. ensureMiningPickaxe supplies the tool. resolveItemSupply invokes a Doric-specific mining route for each ore shortage.",
+    "sources": [
+      "control/tasks/quests/dorics-quest.ts",
+      "control/tasks/supply-requirements.ts",
+      "sdk/mining-tools.ts"
+    ]
+  },
+  "dragon-slayer": {
+    "needs": [
+      "1 dragonfire shield",
+      "1 maze key and 6 maze room keys",
+      "3 map pieces for 1 Crandor map",
+      "1 Wizard’s mind bomb, 1 silk, 1 lobster pot and 1 unfired bowl",
+      "65-coin Oracle supply request",
+      "1 soft clay or clay and water with a pickaxe if mining",
+      "Wormbrain payment of 10,000 coins or combat and Telekinetic Grab with 1 extra air and 1 law rune",
+      "1 melee weapon or air, fire and mind, chaos or death runes for the selected combat spell",
+      "Zanaris escape via charged ring of dueling or amulet of glory, or 1 law, 3 air and 1 fire or earth rune",
+      "9 or 14 meals according to Defence, subject to space",
+      "2,000 coins for the ship",
+      "3 planks",
+      "1 hammer or up to 5 coins for the shop",
+      "12 nails or up to 6 steel bars using 1 iron ore and 2 coal per bar",
+      "Copper and tin for Smithing training as needed",
+      "30 coins for the return ferry if on Karamja, with 10 bananas for Luthas if short"
+    ],
+    "route": "Shared meal, mining, shop and supply helpers support the route. Wormbrain selects payment or combat locally and uses the shared rune shop provider. A Law rune is required for Telekinetic Grab. The Oracle route buys items locally and makes the bowl. Ship repairs use local plank pickup and a nail production planner. General combat runes and ship funds rely on bank or carried stock. Keys, map assembly and shield reissue are quest steps. The Zanaris exit can hunt for a law rune. Luthas can fund the return ferry.",
+    "sources": [
+      "control/tasks/quests/dragon-slayer.ts",
+      "control/tasks/quests/dragon-slayer-smithing.ts",
+      "control/tasks/quests/dragon-slayer-wormbrain.ts",
+      "control/tasks/rune-supply.ts",
+      "control/tasks/quests/quest-combat.ts",
+      "control/tasks/quest-meals.ts",
+      "control/tasks/supply-requirements.ts",
+      "control/tasks/quests/dragon-slayer-return.ts"
+    ]
+  },
+  "druidic-ritual": {
+    "needs": [
+      "1 raw bear meat",
+      "1 raw rat meat",
+      "1 raw chicken",
+      "1 raw beef",
+      "1 enchanted version of each meat",
+      "Food and sword if available"
+    ],
+    "route": "The script withdraws missing meats, then uses resolveItemSupply with local NPC drops. Enchantment in the Cauldron of Thunder is a quest step. The route uses carried food.",
+    "sources": [
+      "control/tasks/quests/druidic-ritual.ts",
+      "control/tasks/supply-sources.ts",
+      "control/tasks/quests/shared.ts"
+    ]
+  },
+  "dwarf-cannon": {
+    "needs": [
+      "6 railing repairs with replacements as needed",
+      "1 dwarf remains",
+      "1 tool kit",
+      "1 Nulodion’s notes",
+      "1 ammo mould",
+      "Mountain food reserve of 3 or 6, restocking up to 10 if room"
+    ],
+    "route": "Quest dialogue and pickups supply the repair parts, remains, notes and mould. Mountain food uses resolveItemSupply with bank sources only. The food check can return when the bank fails to open.",
+    "sources": [
+      "control/tasks/quests/dwarf-cannon.ts",
+      "control/tasks/supply-sources.ts"
+    ]
+  },
+  "ernest-the-chicken": {
+    "needs": [
+      "1 poison and 1 fish food or 1 poisoned fish food",
+      "1 spade",
+      "1 key",
+      "1 pressure gauge",
+      "1 rubber tube",
+      "1 oil can",
+      "Food if carried"
+    ],
+    "route": "The manor route gathers and mixes the fish food, searches the fountain and compost, unlocks the closet and solves the cellar. Banking makes space. Local pickups supply the tools and parts, with no separate food provider.",
+    "sources": [
+      "control/tasks/quests/ernest-the-chicken.ts",
+      "control/tasks/quests/shared.ts"
+    ]
+  },
+  "goblin-diplomacy": {
+    "needs": [
+      "1 orange, 1 blue and 1 ordinary goblin mail, using up to 3 plain mail",
+      "1 orange dye or 1 red and 1 yellow dye",
+      "1 blue dye",
+      "3 redberries, 2 onions and 2 woad leaves for making dyes",
+      "5 coins per dye at Aggie and 20 for the woad option",
+      "Sword if available for goblin drops"
+    ],
+    "route": "resolveItemSupply handles mail with bank and goblin drops. The quest collects ingredients, buys woad and mixes dyes itself. Its coin request uses the bank with no earning fallback.",
+    "sources": [
+      "control/tasks/quests/goblin-diplomacy.ts",
+      "control/tasks/supply-sources.ts",
+      "control/tasks/quests/shared.ts"
+    ]
+  },
+  "heroes-quest": {
+    "needs": [
+      "1 eligible pickaxe and 8 meals for the ice route",
+      "1 ice gloves and 1 fire feather",
+      "1 cooked lava eel from raw eel",
+      "1 oily fishing rod or a fishing rod and blamish oil",
+      "Fishing bait, at least 1 per fishing attempt",
+      "Blamish oil directly or 1 blamish snail slime and 1 harralander vial from harralander and a vial of water",
+      "Optional vial Telekinetic Grab uses air and law runes",
+      "1 dragonfire shield",
+      "1 dusty key with a jail key if obtaining it from the prisoner",
+      "30 coins per passage, 60 outbound reserve",
+      "Black Arm disguise of 1 black full helm, platebody and platelegs, with ID papers",
+      "Phoenix loadout of 55 air and 55 mind runes and 8 meals",
+      "Shop funding as needed",
+      "1 miscellaneous key, Grip’s keys and 2 candlesticks shared by the pair",
+      "1 master thief’s armband",
+      "Wolfbane for the Canifis oil route"
+    ],
+    "route": "Shared meals, pickaxe and coin providers cover parts of the kit. Eel helpers check banked progress, Canifis access with Wolfbane, Herblore, fishing shops, spawns and drops. The Duke can replace the shield. Phoenix registers its own rune shops and spawns. Black Arm has a local armour planner. Gang trades require the opposite partner. The Ice Queen, bird, eel and gang reward are quest steps.",
+    "sources": [
+      "control/tasks/quests/heroes-quest.ts",
+      "control/tasks/quests/heroes-quest/ice-kit.ts",
+      "control/tasks/quests/heroes-quest/fire-feather.ts",
+      "control/tasks/quests/heroes-quest/eel-kit.ts",
+      "control/tasks/quests/heroes-quest/eel-oil.ts",
+      "control/tasks/quests/heroes-quest/eel-rod.ts",
+      "control/tasks/quests/heroes-quest/eel-fish.ts",
+      "control/tasks/quests/heroes-quest/eel-cook.ts",
+      "control/tasks/quests/heroes-quest/eel-jail.ts",
+      "control/tasks/quests/heroes-quest/eel-key.ts",
+      "control/tasks/quests/heroes-quest/eel-shield.ts",
+      "control/tasks/quests/heroes-quest/black-arm-disguise.ts",
+      "control/tasks/quests/heroes-quest/black-arm.ts",
+      "control/tasks/quests/heroes-quest/black-arm-loot.ts",
+      "control/tasks/quests/heroes-quest/phoenix-supplies.ts",
+      "control/tasks/quests/heroes-quest/gang-partner-trade.ts",
+      "control/tasks/quests/heroes-quest/gang-travel.ts",
+      "control/tasks/quests/heroes-quest/reward.ts"
+    ]
+  },
+  "imp-catcher": {
+    "needs": [
+      "1 each of red, yellow, black and white beads",
+      "Bronze sword or bronze axe, or adamant longsword at 30 Attack",
+      "Up to 25 coins for the axe option"
+    ],
+    "route": "Bank withdrawal precedes a local multi-site imp hunt. Equipment uses resolveItemSupply and Bob’s shop with ensureCoins funding. The bead drop hunt stays in the quest.",
+    "sources": [
+      "control/tasks/quests/imp-catcher.ts",
+      "control/tasks/shop-supply.ts",
+      "control/tasks/coin-supply.ts",
+      "control/tasks/supply-sources.ts"
+    ]
+  },
+  "knights-sword": {
+    "needs": [
+      "1 redberry pie",
+      "2 iron bars",
+      "1 usable pickaxe if mining",
+      "1 blurite ore",
+      "1 portrait",
+      "1 blurite sword"
+    ],
+    "route": "The pie and bars are name-only toolkitSupplies requests with no acquisition beyond the bank. ensureMiningPickaxe covers the tool. The script mines blurite, searches the cupboard and delivers the materials to Thurgo. Recovery requests the sword from the bank.",
+    "sources": [
+      "control/tasks/quests/knights-sword.ts",
+      "control/tasks/quests/toolkit-quest.ts",
+      "control/tasks/supply-requirements.ts"
+    ]
+  },
+  "lost-city": {
+    "needs": [
+      "1 usable axe for Shamus and an axe recovered on Entrana",
+      "Shears and wool or flax for Crafting training as needed",
+      "1 knife",
+      "3 to 7 meals for the spirit according to Defence",
+      "Optional 1 prayer potion(3)",
+      "Optional teleport loadout of 1 law, 1 earth and 3 air runes",
+      "Magic alternative uses air and fire plus mind, chaos or death runes according to spell and fight budget",
+      "1 dramen branch",
+      "1 dramen staff"
+    ],
+    "route": "The artisan trainer handles the starting axe and training. resolveItemSupply covers a Lumbridge knife spawn and Entrana zombie axe drops. The Entrana loadout withdraws food, potion and runes from the bank without sourcing shortages. The portal is a teleport fallback. The branch and staff are local quest steps.",
+    "sources": [
+      "control/tasks/quests/lost-city.ts",
+      "control/tasks/quests/artisan-training.ts",
+      "control/tasks/quests/quest-combat.ts",
+      "control/tasks/supply-sources.ts",
+      "control/tasks/quests/shared.ts"
+    ]
+  },
+  "merlins-crystal": {
+    "needs": [
+      "1 iron, steel or adamant mace eligible for Attack",
+      "3 meals",
+      "1 bread for Excalibur, with replacement bread if needed",
+      "1 bucket",
+      "1 insect repellent",
+      "1 tinderbox",
+      "1 bat bones",
+      "Coins as needed by shop sources",
+      "Optional banked adamant platebody, platelegs, full helm and kiteshield",
+      "1 bucket of wax",
+      "1 black candle to light",
+      "1 Excalibur"
+    ],
+    "route": "The shared bread, food, Merlin gear, tool and bat-bone helpers follow combined bank checks. Armoured pieces are optional withdrawals. The quest obtains wax, trades and lights the candle, exchanges bread for Excalibur and handles ritual recovery. Gear and tool selection still depend on Merlin-specific providers.",
+    "sources": [
+      "control/tasks/quests/merlins-crystal.ts",
+      "control/tasks/quests/merlins-crystal-supplies.ts",
+      "control/tasks/supply-requirements.ts",
+      "control/tasks/merlin-gear.ts",
+      "control/tasks/merlin-tools.ts",
+      "control/tasks/merlin-bones.ts"
+    ]
+  },
+  "pirates-treasure": {
+    "needs": [
+      "60-coin departure budget",
+      "30-coin targets on Karamja for rum and return passage",
+      "1 Karamjan rum",
+      "Up to 10 bananas per crate",
+      "1 white apron or up to 10 coins for its shop source",
+      "1 chest key",
+      "1 pirate message",
+      "1 spade"
+    ],
+    "route": "ensureQuestCoins funds departure and the apron. resolveItemSupply covers the apron, key and spade, including two spade spawns. The island route earns money from Luthas, buys from Zambo and fills the crate locally. Frank and Hector’s chest provide the key and message.",
+    "sources": [
+      "control/tasks/quests/pirates-treasure.ts",
+      "control/tasks/quests/quest-world-supplies.ts",
+      "control/tasks/supply-sources.ts"
+    ]
+  },
+  "plague-city": {
+    "needs": [
+      "1 dwellberries",
+      "1 rope",
+      "1 spade",
+      "4 buckets of water or empty buckets to fill",
+      "1 hangover cure or 1 snape grass plus chocolaty milk made from 1 bucket of milk and 1 chocolate dust",
+      "100-coin shop withdrawal target",
+      "Optional Telekinetic Grab uses law and air runes or an air substitute",
+      "1 gas mask",
+      "1 picture",
+      "1 borrowed book",
+      "1 warrant",
+      "1 small key"
+    ],
+    "route": "The quest checks the bank and uses local Arhein and Hudo purchases, bucket filling and snape grass pickups. resolveItemSupply handles spade spawns. Rope buying duplicates a general supply path. Coins are bank-backed and the optional spell checks carried resources. Alrena, Jethick, Bravek and the cellar route supply quest objects.",
+    "sources": [
+      "control/tasks/quests/plague-city.ts",
+      "control/tasks/quests/shared.ts",
+      "control/tasks/supply-sources.ts"
+    ]
+  },
+  "prince-ali-rescue": {
+    "needs": [
+      "1 pink skirt or up to 10 coins for purchase",
+      "3 balls of wool for 1 wig, with shears and wool if needed",
+      "1 yellow dye or 2 onions and 5 coins",
+      "1 blond wig",
+      "1 paste from 1 redberries, 1 pot of flour, 1 ashes and 1 bucket or jug of water",
+      "Pot and grain if milling",
+      "Logs, axe and tinderbox if making ashes, with tool budgets of 25 and 5 coins",
+      "1 soft clay or clay and water",
+      "1 bronze bar or copper and tin ore, with pickaxe if mining",
+      "1 key print and 1 bronze key",
+      "1 rope or 4 more balls of wool or 15 coins",
+      "3 beers at 2 coins each or free spawns",
+      "8 jail meals including cabbage"
+    ],
+    "route": "Wool, flour, water, coins, bronze and pickaxe helpers cover reusable inputs. The quest registers its own skirt, beer, rope, clay and paste sources, including a local Ned exchange. Aggie, Ned, Keli and Osman handle quest transformations. Jail food uses a local cabbage patch.",
+    "sources": [
+      "control/tasks/quests/prince-ali-rescue.ts",
+      "control/tasks/quests/prince-ali-supplies.ts",
+      "control/tasks/quests/prince-ali-paste.ts",
+      "control/tasks/quests/prince-ali-ore.ts",
+      "control/tasks/quests/wool.ts",
+      "control/tasks/quests/flour.ts",
+      "control/tasks/quests/quest-world-supplies.ts",
+      "control/tasks/supply-requirements.ts"
+    ]
+  },
+  "regicide": {
+    "needs": [
+      "1 shortbow",
+      "15 bronze arrows",
+      "3 ropes targeted, 1 accepted after supplier attempts",
+      "1 tinderbox",
+      "1 spade",
+      "1 eligible melee weapon",
+      "8 meals",
+      "Coins for purchases",
+      "3 antipoison doses",
+      "4 balls of wool for 1 cloth",
+      "9 coal",
+      "1 pestle and mortar",
+      "1 pot",
+      "1 limestone for quicklime",
+      "Hand protection such as leather gloves",
+      "1 pickaxe if mining",
+      "1 crystal pendant",
+      "1 alchemy book",
+      "1 empty barrel for tar and naphtha",
+      "1 sulphur",
+      "Prepared lime and sulphur for 1 sealed then fused barrel",
+      "1 cooked rabbit from raw rabbit",
+      "1 message for Lathas"
+    ],
+    "route": "prepareJourney reuses Underground Pass supplies without the bucket. resolveItemSupply, funded shop purchases, spawns and gatherOre cover surface materials. The mining path checks Mining 10 for limestone and 30 for coal, with local tool pickup. Loom, distillation, bomb assembly, rabbit and messenger steps are local.",
+    "sources": [
+      "control/tasks/quests/regicide.ts",
+      "control/tasks/quests/regicide-supplies.ts",
+      "control/tasks/quests/underground-pass-supplies.ts",
+      "control/tasks/gather-ore.ts",
+      "control/tasks/shop-supply.ts"
+    ]
+  },
+  "restless-ghost": {
+    "needs": [
+      "1 ghostspeak amulet",
+      "1 skull"
+    ],
+    "route": "Father Urhney supplies or replaces the amulet. resolveItemSupply checks the bank at the return stage and a dungeon spawn for the skull. Both are quest objects.",
+    "sources": [
+      "control/tasks/quests/restless-ghost.ts",
+      "control/tasks/supply-sources.ts"
+    ]
+  },
+  "romeo-and-juliet": {
+    "needs": [
+      "1 message",
+      "1 cadava berries",
+      "1 cadava potion"
+    ],
+    "route": "Juliet supplies the message with bank recovery. The script collects berries at a fixed spawn and visits the apothecary for the potion. No alternate berry source is registered here.",
+    "sources": [
+      "control/tasks/quests/romeo-and-juliet.ts",
+      "control/tasks/quests/shared.ts"
+    ]
+  },
+  "rune-mysteries": {
+    "needs": [
+      "1 air talisman",
+      "1 research package",
+      "1 set of notes"
+    ],
+    "route": "Duke Horacio, Sedridor and Aubury supply the successive quest items. The controller uses journal state, bank checks and dialogue for recovery. No generic material is requested.",
+    "sources": [
+      "control/tasks/quests/rune-mysteries.ts",
+      "control/tasks/quests/shared.ts"
+    ]
+  },
+  "sheep-shearer": {
+    "needs": [
+      "20 balls of wool less prior deliveries",
+      "Raw wool for the unspun balance",
+      "1 pair of shears for shearing",
+      "6 carried coins for the shop option",
+      "30 coins for the return ferry if on Karamja, with 10 bananas for Luthas if short"
+    ],
+    "route": "ensureWoolBalls uses resolveItemSupply for banked balls, raw wool, shearing and spinning. Artisan shears have shop and ground sources. Insufficient cash skips the shop.",
+    "sources": [
+      "control/tasks/quests/sheep-shearer.ts",
+      "control/tasks/quests/wool.ts",
+      "control/tasks/artisan-tools.ts",
+      "control/tasks/supply-sources.ts",
+      "control/tasks/quests/dragon-slayer-return.ts"
+    ]
+  },
+  "shield-of-arrav": {
+    "needs": [
+      "20 coins for Baraek on the Phoenix route",
+      "1 Shield of Arrav book",
+      "1 intelligence report",
+      "1 weapon store key",
+      "2 Phoenix crossbows",
+      "1 broken shield half from each gang",
+      "1 certificate per player",
+      "Food if carried"
+    ],
+    "route": "Phoenix uses a name-only coin request through toolkitSupplies with no funded fallback. The book, Jonny’s drop, Straven’s key, the weapons store and both hideout searches are local quest steps. Named partner trades exchange crossbows, a half and a curator certificate.",
+    "sources": [
+      "control/tasks/quests/shield-of-arrav.ts",
+      "control/tasks/quests/toolkit-quest.ts",
+      "control/tasks/quests/shared.ts"
+    ]
+  },
+  "underground-pass": {
+    "needs": [
+      "1 shortbow",
+      "15 bronze arrows",
+      "3 ropes targeted, 1 accepted after trying suppliers",
+      "1 tinderbox",
+      "1 spade",
+      "1 bucket",
+      "1 eligible melee weapon",
+      "14 entry meals, with later camp targets of 8 or 11 meals",
+      "Coins for missing purchases",
+      "1 plank",
+      "Damp cloth and wrapped and lit arrows per attempt",
+      "4 orbs",
+      "1 railing and 1 unicorn horn",
+      "3 paladin crests",
+      "1 witch’s cat and 1 Iban doll",
+      "Klank’s gauntlets",
+      "Dwarf brew and Iban’s ashes",
+      "Kalrag’s blood on the doll",
+      "Iban’s dove",
+      "3 demon amulets and Iban’s shadow",
+      "1 Zamorak robe top and bottom"
+    ],
+    "route": "The entry kit uses nextRequirement and resolveItemSupply with bank, shop, ground, coin and bakery routes. Rope, food and weapon choices are configured in this quest helper and reused by Regicide. Koftik, trap crossings, pickups, fights, doll components and robes are quest interactions. Kamen supplies more meals in the dwarf camp.",
+    "sources": [
+      "control/tasks/quests/underground-pass.ts",
+      "control/tasks/quests/underground-pass-supplies.ts",
+      "control/tasks/quests/underground-pass-route.ts",
+      "control/tasks/supply-sources.ts"
+    ]
+  },
+  "vampire-slayer": {
+    "needs": [
+      "1 hammer",
+      "1 stake",
+      "1 beer for Dr Harlow if needed",
+      "Up to 8 coins for a hammer and 2 for beer",
+      "1 garlic",
+      "2, 4 or 6 food according to Defence",
+      "Sword if available",
+      "Magic alternative uses air, fire and mind, chaos or death runes according to combat spell"
+    ],
+    "route": "resolveItemSupply checks the bank then a shop for the hammer and Dr Harlow for the stake. ensureCoins funds purchases. Garlic comes from Morgan’s cupboard. Food uses bank withdrawals with no production fallback here. The magic option checks available casts.",
+    "sources": [
+      "control/tasks/quests/vampire-slayer.ts",
+      "control/tasks/quests/quest-combat.ts",
+      "control/tasks/coin-supply.ts",
+      "control/tasks/shop-supply.ts",
+      "control/tasks/supply-sources.ts"
+    ]
+  },
+  "witchs-house": {
+    "needs": [
+      "1 leather gloves",
+      "1 cheese",
+      "Up to 12 coins for gloves and 8 for cheese",
+      "1 door key",
+      "1 magnet",
+      "1 diary",
+      "1 shed key",
+      "1 ball",
+      "Sword if available"
+    ],
+    "route": "The script requests banked coins and buys gloves from Thessalia and cheese from Wydin. It obtains the keys, magnet, diary and ball locally with bank checks for magnet and ball. No funding fallback is requested.",
+    "sources": [
+      "control/tasks/quests/witchs-house.ts",
+      "control/tasks/quests/shared.ts"
+    ]
+  },
+  "witchs-potion": {
+    "needs": [
+      "1 onion",
+      "1 burnt meat",
+      "1 eye of newt",
+      "1 rat’s tail"
+    ],
+    "route": "toolkitSupplies requests the first three by name without item IDs, so shortages stop at the bank. The tail has explicit bank and rat-drop sources through resolveItemSupply.",
+    "sources": [
+      "control/tasks/quests/witchs-potion.ts",
+      "control/tasks/quests/toolkit-quest.ts",
+      "control/tasks/supply-sources.ts"
+    ]
+  }
+}

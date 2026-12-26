@@ -12,6 +12,7 @@ import type { GEActions } from './ge-actions';
 import type { GEOfferRequest, GEActionResult } from './ge-types';
 import { ActionHelpers, ALREADY_FIGHTING_REFUSALS, NO_RUNES_REFUSALS } from './actions-helpers';
 import { alKharidTollOnSegment, isAlKharidTollDialog, isAlKharidTollTile } from './al-kharid-toll';
+import { crossFishingGuild, fishingGuildCrossing } from './fishing-guild';
 import { exitEssenceMine, insideEssenceMine } from './essence-mine';
 import { checkToolkitTransport, requestToolkitRoute } from './navgrid/planner-client';
 import { PathfindingServiceError } from './pathfinding-transport';
@@ -1415,7 +1416,7 @@ export class BotActions {
     }
 
     private async _walkToRoute(x: number, z: number, tolerance: number, expectedLevel?: number,
-        reportProgress?: (message: string) => void): Promise<ActionResult> {
+        reportProgress?: (message: string) => void, guildApproach = false): Promise<ActionResult> {
         if (!Number.isFinite(x) || !Number.isFinite(z)) {
             // walkTo(undefined, undefined) used to be accepted and marched the
             // bot across the map (players expose coordinates as .x/.z).
@@ -1478,7 +1479,10 @@ export class BotActions {
         const attemptedRoutes = new Set<string>();
         const recoveredRoutes = new Set<string>();
         let lastPartialEnd: { x: number; z: number } | null = null;
-        let retryDelay = 4;
+        // A fresh path to the same blocked tile is not progress. Track
+        // stationary stalls across route changes, even with different waypoints.
+        const stalls = new Map<string, number>();
+        let crossedGuild = false;
 
         route: for (;;) {
             const stale = await ensureFreshState();
@@ -1507,6 +1511,23 @@ export class BotActions {
                 }
             }
 
+            if (walkingLevel === 0) {
+                for (const [index, waypoint] of path.waypoints.entries()) {
+                    const crossing = fishingGuildCrossing(path.waypoints[index - 1] ?? pos, waypoint);
+                    if (!crossing) continue;
+                    if (guildApproach || crossedGuild) return { success: false, reason: 'walk_stalled',
+                        message: 'The route repeated the Fishing Guild entrance without reaching its destination.' };
+                    const result = await crossFishingGuild(this.sdk, crossing, tile =>
+                        this._walkToRoute(tile.x, tile.z, 0, 0, reportProgress, true));
+                    auditEvent('check', 'fishing-guild-crossing', {
+                        direction: crossing, outcome: result.success ? 'complete' : 'failed', message: result.message,
+                    });
+                    if (!result.success) return result;
+                    crossedGuild = true;
+                    lastPartialEnd = null;
+                    continue route;
+                }
+            }
             const tollCrossings = new Map(path.waypoints.flatMap((waypoint, index, points) => {
                 if (waypoint.level !== 0) return [];
                 const gate = alKharidTollOnSegment(points[index - 1] ?? pos, waypoint);
@@ -1644,7 +1665,6 @@ export class BotActions {
                 const moved = pos.x !== result.pos.x || pos.z !== result.pos.z;
                 pos = result.pos;
                 if (moved) {
-                    if (result.status === 'arrived') retryDelay = 4;
                     reportProgress?.(`Travel reached (${pos.x}, ${pos.z}) on floor ${walkingLevel} at tick ${this.sdk.getState()?.tick}, heading to (${x}, ${z}).`);
                 }
                 const interruptedMidStep = walkingInterrupted();
@@ -1676,14 +1696,20 @@ export class BotActions {
                             const stopped = walkingInterrupted();
                             if (stopped) return stopped;
                             if (this.helpers.distance(approach.pos.x, approach.pos.z, wp.x, wp.z) < distance) {
-                                retryDelay = 4;
                                 const opened = await this.helpers.tryOpenBlockingDoor(wp);
                                 auditEvent('check', 'travel-waypoint-approach', { waypoint: wp, position: approach.pos, opened });
                                 continue route;
                             }
                         }
-                        const waitTicks = retryDelay;
-                        retryDelay = Math.min(retryDelay * 2, 128);
+                        const tile = pos.x + ',' + pos.z;
+                        const retries = stalls.get(tile) ?? 0;
+                        if (retries >= 4) {
+                            auditEvent('setback', 'travel-waypoint-exhausted', { waypoint: wp, position: pos, retries });
+                            return { success: false, reason: 'walk_stalled',
+                                message: `Stuck at (${pos.x}, ${pos.z}): no progress after ${retries} retries toward (${x}, ${z}).` };
+                        }
+                        stalls.set(tile, retries + 1);
+                        const waitTicks = 4 * (2 ** retries);
                         reportProgress?.(`Walk stalled at (${pos.x}, ${pos.z}). Watching for movement before retrying.`);
                         auditEvent('setback', 'travel-waypoint-waiting', { waypoint: wp, position: pos, waitTicks });
                         let lastTick = this.sdk.getState()?.tick ?? 0;

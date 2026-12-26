@@ -1,6 +1,6 @@
 import { fishRecipes } from '../../sdk/fish-recipes';
 import { auditEvent } from '../../sdk/audit-trace';
-import { coins, coinRequirement, itemCount, resolveItemRequirements, type ItemAcquisition, type SupplyGoal } from '../../sdk/item-requirements';
+import { coins, coinRequirement, itemCount, resolveItemRequirements, shopRunes, type ItemAcquisition, type SupplyGoal } from '../../sdk/item-requirements';
 import type { ScriptContext } from '../../sdk/runner';
 import type { BotWorldState } from '../../sdk/types';
 import { nextActivityRequirement } from '../activity-requirements';
@@ -9,6 +9,7 @@ import { advanceBankedRequirement, resumeQuestRequirement } from './resolve-acti
 import { openNearestQuestBank } from './quests/shared';
 import { ensureCoins } from './coin-supply';
 import { acquireRopeDeficit } from './rope-supply';
+import { acquireRuneDeficit } from './rune-supply';
 // Bind before an activity starts: a deferred import here can wait on the
 // active controller through the fishing-tackle/supply/melee module cycle.
 import { fishSharks } from './fish-sharks';
@@ -64,6 +65,23 @@ const providers: Record<ItemAcquisition['provider'], Acquire> = {
             protectFood,
             unavailable: banked ? new Map([['bank', 'Already credited to the requested balance']]) : undefined,
         });
+        return true;
+    },
+    async rune(ctx, plan, state, report, checkpoint, funding) {
+        if (plan.provider !== 'rune') throw new Error('Expected rune requirements.');
+        // Bring the normal basket price if already banked. Only the merchant's
+        // live quote can trigger earning coins or drawing a larger balance.
+        const normal = plan.deficits.reduce((sum, d) => sum + shopRunes.get(d.itemId)!.cost * d.missing,
+            funding.reserveCoins ?? 0);
+        const held = itemCount(state.inventory, coins);
+        const slots = plan.deficits.filter(d => !d.carried).length + Number(!held);
+        if (state.inventory.length + slots > 28) throw new Error('No room for rune stacks and purchase coins.');
+        if (held < normal && held + itemCount(state.bank.items, coins) >= normal) await funding.fund(normal);
+        for (const { itemId, carried, missing } of plan.deficits) {
+            const result = await acquireRuneDeficit(ctx, itemId, carried + missing, funding, checkpoint);
+            report(itemId, result.source ?? 'inventory', result.count);
+            await checkpoint?.();
+        }
         return true;
     },
     async rope(ctx, plan, state, report, checkpoint, funding) {

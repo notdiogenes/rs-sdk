@@ -2,6 +2,17 @@
 
 **Develop all quests in [local lockstep](lockstep.md#choose-the-clock) by default.** Use fresh 400 ms campaigns for final local qualification. Follow the [script lifetime and audit guidance](script-project.md#script-lifetime-and-audit-evidence) from the first checkpoint. Verify individual journal stages and overlapping pairs in an isolated world in the local workspace. The user starts the final end-to-end test on the VPS and reports the result. [Quest progress](quest-progress.md) · [Fleet Desk task catalog](../../control/dashboard-task-catalog.ts)
 
+## Resolve supplies first
+
+Start with the [quest supply audit](quest-supplies.md) and register each
+reusable source with the shared resolver. A successful stocked playthrough
+only proves the stocked route. Before promoting a quest, run the controller
+with partial stock and with no usable supply in either inventory or bank.
+Exercise each representative I02 provider, verify the actual change, proceed
+through the consuming step and reload. Record blocked cases separately.
+Keep the audit and [evidence checks](../../control/quest-supply-audit.test.ts)
+current and run `bun run test:progression`. Keep unique story steps in the quest.
+
 ## Open a quest development Issue
 
 Begin the issue body with the [mandatory agent handoff](script-project.md#mandatory-agent-handoff). When resuming an existing quest, read or restore **Agent handoff — start here** first. Include the next journal stage, pair or fallback case, its seed or entry state, exact game effects and required test gate. Refresh the handoff after each assignment and merge, preserving the stage tables and prior evidence.

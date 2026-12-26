@@ -1,0 +1,138 @@
+{
+  "quest": "waterfall-empty",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2655,
+      "z": 3283,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Fishing": 99
+    },
+    "inventory": [
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 995,
+        "count": 1000
+      }
+    ],
+    "varps": {}
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7350,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 2545,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "reload": {
+    "tick": 9,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "supplies": {
+    "purchases": [
+      {
+        "source": "betty",
+        "itemId": 556,
+        "requested": 6,
+        "acquired": 6,
+        "coinsSpent": 24
+      },
+      {
+        "source": "betty",
+        "itemId": 557,
+        "requested": 6,
+        "acquired": 6,
+        "coinsSpent": 24
+      },
+      {
+        "source": "betty",
+        "itemId": 555,
+        "requested": 6,
+        "acquired": 6,
+        "coinsSpent": 24
+      }
+    ],
+    "guildDoorInteractions": 2,
+    "crossings": [
+      "enter",
+      "leave"
+    ],
+    "crossingKit": {
+      "Rope": 1,
+      "Glarial's amulet": 1,
+      "Glarial's urn": 1,
+      "Air rune": 6,
+      "Water rune": 6,
+      "Earth rune": 6
+    },
+    "waits": 5,
+    "auditSha256": "4d5434e0e50669dc3e227437bed61660a5ae09d42b5498bae117a47232c49e7e",
+    "rope": {
+      "purchase": {
+        "source": "ardougne",
+        "requested": 1,
+        "acquired": 1,
+        "coinsSpent": 23
+      },
+      "rope": 1,
+      "sharks": 3
+    }
+  },
+  "seconds": 152.501,
+  "review": "Inventory and door assertions rechecked from retained logs after this run."
+}

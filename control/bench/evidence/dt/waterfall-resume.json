@@ -1,0 +1,264 @@
+{
+  "quest": "waterfall-resume",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2586,
+      "z": 3418,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Fishing": 99,
+      "Magic": 99,
+      "Prayer": 86,
+      "Agility": 60,
+      "Runecraft": 76
+    },
+    "inventory": [
+      {
+        "id": 946,
+        "count": 1
+      },
+      {
+        "id": 1511,
+        "count": 1
+      },
+      {
+        "id": 311,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      },
+      {
+        "id": 383,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 995,
+        "count": 430975
+      },
+      {
+        "id": 556,
+        "count": 1018
+      },
+      {
+        "id": 557,
+        "count": 4
+      },
+      {
+        "id": 555,
+        "count": 122
+      },
+      {
+        "id": 385,
+        "count": 1703
+      },
+      {
+        "id": 292,
+        "count": 1
+      },
+      {
+        "id": 294,
+        "count": 1
+      },
+      {
+        "id": 295,
+        "count": 1
+      },
+      {
+        "id": 296,
+        "count": 1
+      },
+      {
+        "id": 954,
+        "count": 1
+      }
+    ],
+    "varps": {
+      "65": 4
+    }
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7350,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 1264,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "reload": {
+    "tick": 9,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "supplies": {
+    "purchases": [
+      {
+        "source": "betty",
+        "itemId": 557,
+        "requested": 2,
+        "acquired": 2,
+        "coinsSpent": 8
+      }
+    ],
+    "guildDoorInteractions": 1,
+    "crossings": [
+      "leave"
+    ],
+    "crossingKit": {
+      "Rope": 1,
+      "Glarial's amulet": 1,
+      "Glarial's urn": 1,
+      "Air rune": 6,
+      "Water rune": 6,
+      "Earth rune": 6
+    },
+    "waits": 2,
+    "auditSha256": "405a2e96e7821361575767f797d46da94e874a01f48cd97bf150810d4c584258"
+  },
+  "inputs": {
+    "control/tasks/quests/waterfall-quest.ts": "503e930d29827d1b2493c301fefa203ed390ed5bb1c88796b14dd0dab158b447",
+    "control/tasks/quests/toolkit-quest.ts": "338581a9e20b570cfb9cebac2af88651ae3c49e0665341e65a86a228cab58fba",
+    "control/tasks/item-providers.ts": "8a907ccc9812927f417b0923a8c10676202fcc2dfdce1c95b2929988a83dc019",
+    "control/tasks/rune-supply.ts": "82a06898fdec663529b241270d657dc0a838e65f679e7faebd5ff933501c0eac",
+    "sdk/item-requirements.ts": "5f162526f61c655e751a6adc0c4572e34499fe3449955fdbed149e7ecf903c51",
+    "sdk/actions.ts": "d65fb0d78d07e40647ffe3fe865b41d83439139ad4a080229bdef98e43b40236",
+    "sdk/fishing-guild.ts": "6aaa994f0c6ab83d19aba98f6ebecc721e1dfd9f8e181dc71c727d0f8d8ac3ed",
+    "control/bench/dt-lockstep.py": "dd2e167d711c565b6dda728731794451630869dddea0c54ef90307882019f6eb"
+  },
+  "seconds": 84.331
+}

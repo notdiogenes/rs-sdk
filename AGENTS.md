@@ -13,8 +13,13 @@ See [script project fixtures](docs/agents/script-project.md#account-baseline).
 ## Shared resolver and script ownership
 
 Follow the [universal resolver roadmap](https://github.com/notdiogenes/rs-sdk/issues/216).
-Every reusable capability developed for one objective must be available to
-other objectives through the shared resolver.
+**Start every script with the shared resolver.** Before route work, list each
+required quantity, alternative, protected item and recovery checkpoint. Link
+the actual providers and missing paths in the [quest supply audit](docs/agents/quest-supplies.md).
+Assume no external supplies. Inspect equipment, inventory and bank, then
+resolve each shortage through shared providers. When a reusable source is
+absent, implement and wire it centrally before treating the route as ready.
+A local purchase loop or a missing-item exception does not close the gap.
 
 - Keep repeatable scripts thin. Declare the desired effect, quantity, options
   and stopping condition. Search the [activity catalog](control/dashboard-task-catalog.ts),
@@ -90,6 +95,11 @@ and status table after each assignment and merge. Preserve earlier evidence.
   gameplay. Keep them off the same machine during play, logout and reload.
   Start timing runs with one world. [Check CPU and memory](docs/agents/lockstep.md#check-cpu-and-memory)
   before increasing parallelism or diagnosing a timeout.
+- Before either quest verification label is granted, exercise insufficient
+  stock through the real controller and verify the acquisition or resulting
+  handoff after reload. Include a non-bank source with insufficient combined
+  stock. Stocked starts and expected safe blocks do not prove sourcing.
+  Keep reviewed I02 receipts in the [promotion checks](control/quest-supply-audit.test.ts).
 - Cover every required item and dependency. Check shared resolvers first. Stop
   source research when the supported behaviors and recovery paths are covered.
   Use [representative I02 cases](docs/agents/script-project.md#specify-and-test-item-fallbacks).

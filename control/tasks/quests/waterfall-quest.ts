@@ -1,12 +1,15 @@
 // Walking route adapted from rs-stun-toolkit q-waterfall.ts. See STUN-LICENSE.md.
-import { continueDialog, questPhase, readQuest, talkAt, type QuestContext } from './shared';
+import { continueDialog, prepareQuestStep, questPhase, readQuest, talkAt, type QuestContext } from './shared';
 import { defineToolkitQuest, settleQuestReward, toolkitJournal } from './toolkit-quest';
+import { journalEvidence } from '../../quest-progress';
 import { routeActions } from './route-actions';
 
 const journal = 7350;
 const rope = { name: 'Rope', id: 954, count: 1 };
 const pillars = [[2562,9910], [2562,9912], [2562,9914], [2569,9914], [2569,9912], [2569,9910]] as const;
 const runes = [556,557,555].map((id,i) => ({ name: ['Air','Earth','Water'][i] + ' rune', id, count: 6, stackable: true }));
+const pebble = { id: 294, name: "Glarial's pebble", count: 1 };
+const relics = [{ id: 295, name: "Glarial's amulet", count: 1 }, { id: 296, name: "Glarial's urn", count: 1 }];
 const protectedItems = [292,293,294,295,296,298,385];
 
 async function waterfall(ctx: QuestContext) {
@@ -20,6 +23,19 @@ async function waterfall(ctx: QuestContext) {
         await continueDialog(ctx);
     };
     const page = await toolkitJournal(ctx, journal, /^waterfall quest/i);
+    // A different activity can bank the tomb rewards. Check before repeating
+    // any dungeon work, but never try to bank from the raft or the ledge.
+    const stages = journalEvidence(journal, page);
+    const onRiver = Math.abs(x() - 2512) <= 4 && z() >= 3460 && z() <= 3482;
+    if (z() < 6400 && !onRiver && stages.includes('book') && (!count(295) || !count(296))) {
+        questPhase('waterfall-recover', 'Check the bank for Glarial’s quest items');
+        if (stages.includes('tomb')) {
+            await prepareQuestStep(ctx, { bank: 'nearest', withdraw: relics });
+        }
+        if ((!count(295) || !count(296)) && !count(pebble.id)) {
+            await prepareQuestStep(ctx, { bank: 'nearest', withdraw: [pebble] });
+        }
+    }
     if (!falls() && z() < 6400 && !count(292) && !count(294) && !count(295) && !count(296)
         && !/pebble|inside the tomb|chalice/i.test(page)) {
         questPhase('waterfall-hudon', 'Find Hudon and research Baxtorian');
@@ -133,5 +149,5 @@ async function leaveFalls(ctx: QuestContext) {
     await confirm('Waterfall riverbank', () => x() === 2527 && z() === 3413);
 }
 
-export const runFleetTask = defineToolkitQuest('Waterfall Quest', journal, waterfall, undefined, leaveFalls);
+export const runFleetTask = defineToolkitQuest('Waterfall Quest', journal, waterfall, null, leaveFalls);
 if (import.meta.main) await runFleetTask();

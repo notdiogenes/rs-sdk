@@ -104,7 +104,17 @@ test.each([
     expect(dock.listeners.size).toBe(0);
 });
 
-test('keeps a blocked waypoint recoverable with paced retries until the caller cancels', async () => {
+test('a stationary route gives the caller a bounded failure so it can choose another destination', async () => {
+    const dock = dockWalk(3044, 3236, 3041);
+    const pending = dock.bot.walkTo(3041, 3236, 2, dock.options);
+    await Bun.sleep(0);
+    for (let i = 0; i < 100; i++) await dock.advance(3044);
+    await expect(pending).resolves.toMatchObject({ success: false, reason: 'walk_stalled' });
+    expect(dock.dispatchTicks.slice(1).map((tick, index) => tick - dock.dispatchTicks[index]!)).toEqual([7, 11, 19, 35]);
+    expect(dock.listeners.size).toBe(0);
+});
+
+test('the caller can still cancel a blocked waypoint during recovery', async () => {
     const dock = dockWalk(3044, 3236, 3041);
     const controller = new AbortController();
     const pending = executionContext.run({ signal: controller.signal }, () =>
@@ -112,11 +122,8 @@ test('keeps a blocked waypoint recoverable with paced retries until the caller c
     const outcome = pending.catch((error: unknown) => error);
     try {
         await Bun.sleep(0);
-        for (let i = 0; i < 800; i++) await dock.advance(3044);
-        expect(dock.dispatchTicks.length).toBeGreaterThan(10);
-        const gaps = dock.dispatchTicks.slice(1).map((tick, index) => tick - dock.dispatchTicks[index]!);
-        expect(gaps.slice(0, 6)).toEqual([7, 11, 19, 35, 67, 131]);
-        expect(gaps.slice(6).every(gap => gap === 131)).toBe(true);
+        for (let i = 0; i < 25; i++) await dock.advance(3044);
+        expect(dock.dispatchTicks.length).toBe(3);
         expect(dock.listeners.size).toBe(1);
     } finally {
         controller.abort(new Error('Stop the plan'));

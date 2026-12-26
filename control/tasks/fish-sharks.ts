@@ -1,3 +1,4 @@
+import { crossFishingGuild, insideFishingGuild } from '../../sdk/fishing-guild';
 import { fishRecipes } from '../../sdk/fish-recipes';
 import { tackleForecast, type FishingForecastRow } from '../fishing-progression';
 import { rawFish, stages, guildStages, guildToolSpawns, eligibleFishingStage, fishingAreaName, bankedCookingRecipe, type FishingArea, type FishingStage as Stage } from '../fishing-methods';
@@ -27,9 +28,6 @@ const harrysShop = { name: 'Harry’s Fishing Shop', x: 2835, z: 3445 };
 const beach = { name: 'the Catherby fishing spots', x: 2845, z: 3433 };
 // Land tiles beside the four groups of NPC movement tiles on the beach.
 const shoreline = [{ x: 2837, z: 3432 }, beach, { x: 2853, z: 3425 }, { x: 2859, z: 3427 }];
-// Keep long-distance recovery out of the entrance door's 15-tile scan range.
-const guildApproach = { name: 'the Fishing Guild entrance', x: 2613, z: 3376 };
-const guildEntrance = { x: 2611, z: 3393 };
 const guildDocks = { name: 'the Fishing Guild docks', x: 2611, z: 3414 };
 const shorelineSearchTimeout = 240_000;
 const banks = [catherbyBank, { name: 'the bank', x: 2655, z: 3284 }, ...Object.values(bankLocations)];
@@ -245,43 +243,13 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity(),
             : bot.walkTo(target.x, target.z, tolerance));
     }
 
-    function insideGuild(state: BotWorldState) {
-        const player = state.player;
-        return !!player && player.level === 0 && player.worldX >= 2584 && player.worldX <= 2619
-            && player.worldZ >= 3394 && player.worldZ <= 3426;
-    }
-
     async function enterGuild() {
-        if (insideGuild(current())) return;
+        if (insideFishingGuild(current())) return;
         if (current().bank.isOpen) await requireAction('Close the bank', bot.closeBank());
         if (current().shop.isOpen) await requireAction('Close the shop', bot.closeShop());
-        const atEntrance = ({ player }: BotWorldState) => player?.level === 0 &&
-            player.worldX === guildEntrance.x && player.worldZ === guildEntrance.z;
-        const { player } = current();
-        const onApproach = player.level === 0 && player.worldZ >= guildApproach.z && player.worldZ <= guildEntrance.z &&
-            Math.abs(player.worldX - guildEntrance.x) <= 4;
-        if (!onApproach) await walk(guildApproach, 0, 'Reach the Fishing Guild entrance', true);
         reportTaskActivity('Entering the Fishing Guild');
-        for (let attempt = 0; attempt < 6; attempt++) {
-            if (insideGuild(current())) return;
-            const locs = await sdk.scanNearbyLocs(8);
-            const door = locs.find(loc => loc.id === 2025 && loc.level === 0 && loc.x === guildEntrance.x && loc.z === 3394);
-            const open = locs.some(loc => loc.id === 1535 && loc.level === 0 && loc.x === guildEntrance.x && loc.z === guildEntrance.z);
-            if (open) {
-                const crossed = await sdk.sendWalk(guildEntrance.x, 3395, false);
-                if (crossed.success) await observe(insideGuild, 4_000);
-            } else if (!atEntrance(current())) {
-                // Approach without the generic walker's door handling.
-                const step = await sdk.sendWalk(guildEntrance.x, guildEntrance.z, true);
-                if (step.success) await observe(state => atEntrance(state) || insideGuild(state), 4_000);
-            } else if (door) {
-                const action = await sdk.sendInteractLoc(door.x, door.z, door.id, 1);
-                if (action.success) await observe(insideGuild, 4_000);
-            }
-            if (insideGuild(current())) return;
-            await sdk.waitForTicks(1);
-        }
-        throw new Error('Crossing the Fishing Guild entrance was not confirmed.');
+        await requireAction('Reach the Fishing Guild', crossFishingGuild(sdk, 'enter', tile =>
+            bot.travelTo({ ...tile, level: 0 }, { tolerance: 0 })));
     }
 
     async function openBank(target: (typeof banks)[number], destination = false) {
@@ -411,7 +379,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity(),
         if (result.shortage) throw new Error(`A ${tool.name} is required: ${result.blocker}.`);
         // A fallback may have taken us to Port Sarim. Restore the fishing
         // checkpoint via destination travel, not a local walk.
-        if (area === 'guild' && !insideGuild(current())) await enterGuild();
+        if (area === 'guild' && !insideFishingGuild(current())) await enterGuild();
         if (area === 'catherby') {
             const {player} = current();
             if (Math.max(Math.abs(player.worldX - site.bank.x), Math.abs(player.worldZ - site.bank.z)) > 60)
@@ -688,7 +656,7 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity(),
         await leaveGnomeStronghold(ctx);
     }
     const { player } = current();
-    const nearbyBank = bankTarget !== undefined && insideGuild(current()) ? locations.guild.bank : banks.reduce((nearest, candidate) =>
+    const nearbyBank = bankTarget !== undefined && insideFishingGuild(current()) ? locations.guild.bank : banks.reduce((nearest, candidate) =>
         Math.max(Math.abs(candidate.x - player.worldX), Math.abs(candidate.z - player.worldZ)) <
         Math.max(Math.abs(nearest.x - player.worldX), Math.abs(nearest.z - player.worldZ)) ? candidate : nearest);
     if (bankTarget !== undefined) {
