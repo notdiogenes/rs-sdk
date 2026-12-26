@@ -739,6 +739,43 @@
     }
   },
   {
+    "attempt": "run9-the-dig-site",
+    "seed": 216,
+    "status": "PASS",
+    "auditSHA256": "96232ba658c875f0fa4f93947a5f61cc235809f7ffd135e57b45b8654fc028e5",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "finish": {
+      "tick": 3122,
+      "journal": "complete",
+      "points": 2,
+      "dialog": false,
+      "modal": false
+    },
+    "reload": {
+      "tick": 5,
+      "journal": "complete",
+      "points": 2,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 0,
+    "last": {
+      "tick": 3121,
+      "position": {
+        "x": 3355,
+        "z": 3334,
+        "plane": 0,
+        "hp": 99
+      }
+    }
+  },
+  {
     "attempt": "run9-tourist-rescue",
     "seed": 216,
     "status": "PASS",
@@ -767,6 +804,43 @@
     "exit": 0,
     "last": {
       "tick": 560,
+      "position": {
+        "x": 3306,
+        "z": 3112,
+        "plane": 0,
+        "hp": 99
+      }
+    }
+  },
+  {
+    "attempt": "run9-tourist-trap",
+    "seed": 216,
+    "status": "PASS",
+    "auditSHA256": "b393a8f7f879246d14d2a4d8e3df91ea371184bb8995adaf38d22c337f99136c",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "finish": {
+      "tick": 3327,
+      "journal": "complete",
+      "points": 2,
+      "dialog": false,
+      "modal": false
+    },
+    "reload": {
+      "tick": 7,
+      "journal": "complete",
+      "points": 2,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 0,
+    "last": {
+      "tick": 3325,
       "position": {
         "x": 3306,
         "z": 3112,

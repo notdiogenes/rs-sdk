@@ -12,15 +12,19 @@ The case definitions in [dt-lockstep.py](dt-lockstep.py) specify initial stock, 
 
 ## Seed 216
 
+All seven routes completed individually from a fresh quest journal and retained their reward after reload. Each row reports its observed run. These are separate, stocked accounts. The status labels remain Unverified for the seven routes. See [quest progress](../../docs/agents/quest-progress.md).
+
+The attempt log contains 29 completed diagnostics across revisions, including 20 failures and nine passes. Seven passes cover whole quests. Two cover isolated checkpoints. The stopped Waterfall attempt without a result file is documented below and excluded from these counts.
+
 | Quest | Observation | Result |
 | --- | --- | --- |
 | Death Plateau | First attempt left the reward open. After cleanup the journal was complete at tick 1594 and reload tick 5 with 1 point and both interfaces closed. | [Pass](evidence/dt/death-plateau.json) |
 | Troll Stronghold | With Death Plateau seeded and a banked potion, Prayer reached 36. Protection confirmed. Journal complete and 1 → 2 points at tick 1600 and reload tick 6. This run at f1722bb predates the extra life check. | [Pass](evidence/dt/troll-stronghold.json) |
-| Tourist Trap | Reached the anvil on a fresh journal. Stage 13 replay reached 17. The [stage 17 replay](evidence/dt/tourist-rescue.json) gained 2 points at tick 561 and retained both on reload tick 6. | Partial |
+| Tourist Trap | Resupplied bronze bars, retried failed Fletching rolls and rescued Ana. Full run gained 2 points at tick 3327 and reloaded at tick 7. | [Pass](evidence/dt/tourist-trap.json) |
 | Temple of Ikov | Fixed the unset chest coordinate and approach. Gathered 65 arrows, defeated the Fire Warrior and Lucien, gained 1 point at tick 3735 and reloaded at tick 7. | [Pass](evidence/dt/temple-of-ikov.json) |
 | Waterfall Quest | Stopped at tick 2788 at the Fishing Guild. After the bank filter change, used Ardougne North, placed 18 runes and earned 1 point at tick 1350. Reload confirmed at tick 7. | [Pass](evidence/dt/waterfall-quest.json) |
 | Priest in Peril | Rechecked the gates and both essence deliveries. Journal complete and 1 point at tick 1656 and reload tick 7. | [Pass](evidence/dt/priest-in-peril.json) |
-| Digsite Quest | Cleared the three exams, talisman, permit and both winches. The cave movement outlasted the pending dialogue limit at tick 2959. Recheck the final landing. | Failed |
+| Digsite Quest | Cleared the exams and waited through the scripted cave movement. Returned the tablet for 2 points at tick 3122 and reloaded at tick 5. | [Pass](evidence/dt/the-dig-site.json) |
 
 ## Isolated replay
 
@@ -28,7 +32,7 @@ The case definitions in [dt-lockstep.py](dt-lockstep.py) specify initial stock, 
 python3 control/bench/dt-lockstep.py ikov-chest ../ikov-probe --seed 216
 ```
 
-The [probe](ikov-chest.ts) uses the production chest search with the second chest selected by the fixture. It requires an in-progress journal, 0 starting arrows, a positive gain, no point change and the same arrow count after reload. The first probe gained three arrows before logout timed out. The [replay with the normal temple exit](evidence/dt/ikov-chest.json) retained all three arrows at reload tick 8. Full quest completion is still open.
+The [probe](ikov-chest.ts) uses the production chest search with the second chest selected by the fixture. It requires an in-progress journal, 0 starting arrows, a positive gain, no point change and the same arrow count after reload. The first probe gained three arrows before logout timed out. The [replay with the normal temple exit](evidence/dt/ikov-chest.json) retained all three arrows at reload tick 8.
 
 ## Scope and provenance
 
@@ -48,4 +52,4 @@ python3 control/bench/dt-lockstep.py tourist-anvil ../tent-run --seed 216
 
 This case enters at stage 13 after showing the plans to Al Shabim. It uses the full Tourist Trap controller and requires completion, two points and reload. It does not cover the earlier camp route. The full replay exhausted six anvil interactions after spending four bars. The isolated replay observed one missed interaction, a failed Smithing roll, and then the completed dart and stage 16. The guard accepted the pineapple before the cave approach stalled at 3279,9415.
 
-Use `tourist-rescue` for the stage 17 replay. It starts at 3278,9416 with the mine disguise equipped and requires the same completion and reload checks.
+Use `tourist-rescue` for the stage 17 replay. It starts at 3278,9416 with the mine disguise equipped and requires the same completion and reload checks. The [stage 17 replay](evidence/dt/tourist-rescue.json) gained 2 points at tick 561 and retained both on reload tick 6.

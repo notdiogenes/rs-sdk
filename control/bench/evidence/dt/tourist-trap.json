@@ -1,0 +1,149 @@
+{
+  "quest": "tourist-trap",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3303,
+      "z": 3119,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Smithing": 20,
+      "Fletching": 10,
+      "Thieving": 53
+    },
+    "inventory": [
+      {
+        "id": 995,
+        "count": 2000
+      },
+      {
+        "id": 1854,
+        "count": 1
+      },
+      {
+        "id": 1833,
+        "count": 1
+      },
+      {
+        "id": 1835,
+        "count": 1
+      },
+      {
+        "id": 1837,
+        "count": 1
+      },
+      {
+        "id": 1333,
+        "count": 1
+      },
+      {
+        "id": 2349,
+        "count": 1
+      },
+      {
+        "id": 2349,
+        "count": 1
+      },
+      {
+        "id": 2349,
+        "count": 1
+      },
+      {
+        "id": 314,
+        "count": 50
+      },
+      {
+        "id": 2347,
+        "count": 1
+      },
+      {
+        "id": 1823,
+        "count": 1
+      },
+      {
+        "id": 1823,
+        "count": 1
+      },
+      {
+        "id": 1265,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 2349,
+        "count": 15
+      },
+      {
+        "id": 314,
+        "count": 150
+      },
+      {
+        "id": 385,
+        "count": 20
+      },
+      {
+        "id": 995,
+        "count": 3000
+      }
+    ],
+    "varps": {}
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7379,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 3327,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 7,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 250.546
+}
