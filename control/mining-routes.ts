@@ -1,5 +1,5 @@
 import { miningResources, type MiningResource } from '../sdk/mining-resources';
-import { bankLocations as miningBanks, fishingGuildBank, place, type NamedTile, type Tile } from './bank-locations';
+import { canEnterFishingGuild, bankLocations as miningBanks, fishingGuildBank, place, type NamedTile, type Tile } from './bank-locations';
 
 export { fishingGuildBank, miningBanks, type Tile };
 
@@ -23,7 +23,7 @@ export const coalTrucks: MiningSite = {
 };
 
 export function miningSiteBanks(site: MiningSite, fishingLevel: number): [NamedTile, ...NamedTile[]] {
-    return site === coalTrucks && fishingLevel >= 68 ? [fishingGuildBank, site.bank] : [site.bank];
+    return site === coalTrucks && canEnterFishingGuild(fishingLevel) ? [fishingGuildBank, site.bank] : [site.bank];
 }
 
 // Rock counts and anchors come from the checked-in 289 map regions. Each
@@ -97,7 +97,7 @@ export function rankMiningSites(resource: MiningResource, mode: MiningMode, from
     return sites.filter(site => site.rocks[resource] && (!site.guild || level >= 60)).sort((a, b) => {
         // For banking coal, the dense Coal Trucks patch with Fishing Guild
         // access is the default destination unless we already have local ore.
-        if (resource === 'coal' && mode === 'bank' && fishingLevel >= 68) {
+        if (resource === 'coal' && mode === 'bank' && canEnterFishingGuild(fishingLevel)) {
             if (a === coalTrucks) return -1;
             if (b === coalTrucks) return 1;
         }

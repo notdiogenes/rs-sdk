@@ -3,7 +3,7 @@ import { journalEvidence } from '../../quest-progress';
 import { auditEnabled, auditEvent, auditFeedback, auditFrame } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import type { InventoryItem } from '../../../sdk/types';
-import { fleetBanks } from '../../bank-locations';
+import { eligibleFleetBanks } from '../../bank-locations';
 import { sameWalkingRegion } from '../../../sdk/travel-route';
 import type { ScriptContext } from '../../../sdk/runner';
 import { reportTaskActivity } from '../../dashboard-task-activity';
@@ -256,7 +256,7 @@ export async function openNearestQuestBank(ctx: QuestContext) {
 
     const distance = ({ x, z }: { x: number; z: number }) =>
         Math.max(Math.abs(x - start.worldX), Math.abs(z - start.worldZ));
-    const candidates = [...fleetBanks].sort((a, b) => distance(a) - distance(b));
+    const candidates = eligibleFleetBanks(sdk.getState()).sort((a, b) => distance(a) - distance(b));
     for (const bank of [undefined, ...candidates]) {
         throwIfExecutionAborted();
         try {

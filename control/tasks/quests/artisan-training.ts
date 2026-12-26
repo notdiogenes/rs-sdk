@@ -1,7 +1,7 @@
 import { resolveSkillDialogMakeX, resolveSkillDialogProduct } from '../../../sdk/action-quantity';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
-import { fleetBanks } from '../../bank-locations';
+import { eligibleFleetBanks } from '../../bank-locations';
 import { nextRequirement, type RequirementSource } from '../../requirements';
 import { rankWoodcuttingGroves, woodcuttingTrees, type WoodcuttingSelection, type WoodcuttingTree } from '../../woodcutting-routes';
 import { craftingMethods, type CraftingMethod } from '../../crafting-selection';
@@ -277,7 +277,7 @@ export function createArtisanTrainer(ctx: QuestContext, options: Options = {}) {
         batchItem = undefined;
         const distance = ({ x, z }: { x: number; z: number }) =>
             Math.max(Math.abs(x - start.worldX), Math.abs(z - start.worldZ));
-        const nearby = [...fleetBanks].sort((a, b) => distance(a) - distance(b));
+        const nearby = eligibleFleetBanks(sdk.getState()).sort((a, b) => distance(a) - distance(b));
         for (const bank of nearby.slice(0, 2)) {
             if (!inCombat()) return;
             questPhase('fletching-retreat', { bank: bank.name, explanation: {

@@ -21,6 +21,15 @@ export const bankLocations = {
 export const fleetBanks = [place('Catherby Bank', 2809, 3441), fishingGuildBank, ...Object.values(bankLocations)];
 export const travelBankPresets = [...fleetBanks, place('Zanaris Bank', 3152, 9578)];
 
+// The Fishing Guild checks the current (including boosted) level at its gate.
+// Try a visible bank before applying this filter to overland destinations.
+export const canEnterFishingGuild = (fishingLevel: number) => fishingLevel >= 68;
+
+export function eligibleFleetBanks(state: Pick<BotWorldState, 'skills'> | null | undefined) {
+    const fishing = state?.skills?.find(skill => skill.name === 'Fishing');
+    return fleetBanks.filter(bank => bank !== fishingGuildBank || canEnterFishingGuild(fishing?.level ?? 0));
+}
+
 export function nearbyCommandBank(state?: BotWorldState | null) {
     if (!state?.player) return;
     for (const loc of state.nearbyLocs ?? []) {

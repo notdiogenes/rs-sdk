@@ -1,3 +1,4 @@
+import { fletchPrototypeDart } from './tourist-trap-dart';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questSkill, withQuestProtection } from './quest-combat';
@@ -564,18 +565,25 @@ async function touristTrap(ctx: QuestContext) {
             }
             if (!holding(dartTip.id)) throw new Error('The experimental anvil did not produce a prototype dart tip.');
         }
-        if (!holding(dart.id)) {
-            if (count(feathers) < 10) {
+        await fletchPrototypeDart(
+            () => ({ feathers: count(feathers), tip: holding(dartTip.id), dart: holding(dart.id) }),
+            async () => {
                 await leaveTent();
                 await supplies.feathers(10);
-            }
-            const tip = inventory(dartTip.id);
-            const feather = inventory(feathers);
-            if (!tip || !feather) throw new Error('A dart tip and feathers are needed to make the prototype dart.');
-            await sdk.sendUseItemOnItem(feather.slot, tip.slot);
-            await dialog([/Yes/i]);
-            if (!await wait(() => holding(dart.id))) throw new Error('The prototype dart was not fletched.');
-        }
+            },
+            async () => {
+                requireLife();
+                const tip = inventory(dartTip.id);
+                const feather = inventory(feathers);
+                if (!tip || !feather) throw new Error('Missing dart components.');
+                const before = count(feathers);
+                const action = await sdk.sendUseItemOnItem(feather.slot, tip.slot);
+                if (!action.success) throw new Error(action.message);
+                await dialog([/Yes/i]);
+                await wait(() => holding(dart.id) || count(feathers) === before - 10 && holding(dartTip.id));
+                requireLife();
+            },
+        );
         await leaveTent();
         await talkShabim([], dart.id);
     }
