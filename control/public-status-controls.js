@@ -4592,7 +4592,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         search.autocomplete = 'off';
         const filter = planField('Search quests', search);
         filter.classList.add('plan-quest-filter');
-        const quests = questChoices();
+        const quests = questChoices().sort((a, b) => a.label.localeCompare(b.label));
         const select = planSelect([], '', task => { if (task) choose(metaFor(task)); });
         select.dataset.focusKey = 'quest';
         function refresh() {
