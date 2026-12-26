@@ -103,7 +103,7 @@ test.each([3278, 3279])('after the bribe, target the eastbound cave directly fro
         },
         bot: { walkTo: async () => { throw new Error('Would force the blocked 3280,9415 approach'); } },
     } as unknown as QuestContext;
-    expect(await approachTouristTrapCave(ctx, 'enter', () => false)).toEqual(caveLeaves[2]);
+    expect(await approachTouristTrapCave(ctx, 'enter', () => false)).toMatchObject({ id: 2699, x: 3281, z: 9415, level: 0 });
 });
 
 test('returning after the lift approaches the westbound wall without crossing toward the guard', async () => {
@@ -115,6 +115,6 @@ test('returning after the lift approaches the westbound wall without crossing to
         },
         bot: { walkTo: async (...route: number[]) => { routes.push(route); return success; } },
     } as unknown as QuestContext;
-    expect(await approachTouristTrapCave(ctx, 'return', () => false)).toEqual(caveLeaves[0]);
+    expect(await approachTouristTrapCave(ctx, 'return', () => false)).toMatchObject({ id: 2698, x: 3283, z: 9415, level: 0 });
     expect(routes).toEqual([[3285, 9415, 1]]);
 });
