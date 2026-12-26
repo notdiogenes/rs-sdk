@@ -34,6 +34,7 @@ const rewards = {
     'underground-pass': 5,
     'regicide': 3,
     'death-plateau': 1,
+    'waterfall-quest': 1,
     'tourist-trap': 2,
     'temple-of-ikov': 1,
     'troll-stronghold': 1,
@@ -71,8 +72,11 @@ export const questSources: QuestSource<ActivityId>[] = (Object.keys(rewards) as 
         ...(task === 'knights-sword' && { smithingXp: 12725 }) };
 });
 
+// Waterfall currently requires stocked ropes and runes. Keep it opt-in until it can source deficits.
+const automaticSources = questSources.filter(source => source.task !== 'waterfall-quest');
+
 export function questPointRoute(state: BotWorldState, target: number, policy: RoutePolicy<ActivityId> = {}) {
-    return planQuestPoints(questSources, state, target, policy);
+    return planQuestPoints(automaticSources, state, target, policy);
 }
 
 const training = new Set<string>(activityIds.flatMap(id => activity(id).trains ?? []));
@@ -85,7 +89,7 @@ export function inspectQuestGoal(task: keyof typeof questGates | 'regicide', sta
     const required = entry.requires;
     const result = evaluateObjective(required, state, facts);
     const blockers: string[] = [];
-    const available = questSources.reduce((sum, source) =>
+    const available = automaticSources.reduce((sum, source) =>
         sum + (state.questJournal?.[source.journal] === 'complete' ? 0 : source.points), state.questPoints ?? 0);
     for (const goal of result.unmet) {
         if (goal.type === 'points' && state.questPoints !== undefined && available < goal.points) {

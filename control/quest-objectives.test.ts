@@ -67,6 +67,12 @@ test('each registered quest has the points from its game reward and one journal'
     }
 });
 
+test('Waterfall Quest requires explicit selection while it relies on stocked supplies', () => {
+    const state = world();
+    for (const {journal} of questSources) if (journal !== 7350) state.questJournal![journal] = 'complete';
+    expect(() => questPointRoute(state, 1)).toThrow('Currently eligible total 0');
+});
+
 test('Fleet Desk earns 32 points once, excluding completed, inaccessible and partner quests', () => {
     const s = world();
     s.questJournal![7368] = 'complete';

@@ -385,6 +385,10 @@ export const activityCatalog = {
         label: 'Death Plateau', category: 'Quests', usage: 'once', script: 'quests/death-plateau.ts', provider: 'death-plateau', journal: 8438,
         verification: 'unverified',
     },
+    'waterfall-quest': {
+        label: 'Waterfall Quest', category: 'Quests', usage: 'once', script: 'quests/waterfall-quest.ts', journal: 7350,
+        verification: 'unverified',
+    },
     'tourist-trap': {
         label: 'Tourist Trap', category: 'Quests', usage: 'once', script: 'quests/tourist-trap.ts', journal: 7379,
         verification: 'unverified', requirements: [level('Fletching', 10), level('Smithing', 20)],

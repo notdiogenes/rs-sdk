@@ -272,6 +272,7 @@ test.each([
     ['imp-catcher', 7340, 'unverified'], ['rune-mysteries', 7335, 'unverified'], ['witchs-potion', 7348, 'unverified'],
     ['dwarf-cannon', 7356, 'unverified'], ['demon-slayer', 7334, 'unverified'], ['knights-sword', 7346, 'unverified'],
     ['pirates-treasure', 7341, 'unverified'], ['prince-ali-rescue', 7342, 'unverified'], ['shield-of-arrav', 7345, 'unverified'],
+    ['waterfall-quest', 7350, 'unverified'],
     ['plague-city', 7372, 'unverified'], ['death-plateau', 8438, 'unverified'], ['troll-stronghold', 191, 'unverified'],
     ['underground-pass', 9927, 'unverified'], ['regicide', 8576, 'unverified'],
 ] as const)(
