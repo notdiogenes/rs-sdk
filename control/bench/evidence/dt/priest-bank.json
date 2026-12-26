@@ -1,0 +1,106 @@
+{
+  "quest": "priest-bank",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3253,
+      "z": 3420,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 995,
+        "count": 1000
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 1925,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 50
+      }
+    ],
+    "varps": {}
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 8115,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 1746,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1
+  },
+  "reload": {
+    "tick": 8,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1
+  },
+  "seconds": 200.514
+}

@@ -385,6 +385,14 @@ export const activityCatalog = {
         label: 'Death Plateau', category: 'Quests', usage: 'once', script: 'quests/death-plateau.ts', provider: 'death-plateau', journal: 8438,
         verification: 'unverified',
     },
+    'priest-in-peril': {
+        label: 'Priest in Peril', category: 'Quests', usage: 'once', script: 'quests/priest-in-peril.ts', journal: 8115,
+        verification: 'unverified',
+    },
+    'the-dig-site': {
+        label: 'The Dig Site', category: 'Quests', usage: 'once', script: 'quests/the-dig-site.ts', journal: 7354,
+        verification: 'unverified', requirements: [level('Agility', 10), level('Herblore', 10), level('Thieving', 25)],
+    },
     'waterfall-quest': {
         label: 'Waterfall Quest', category: 'Quests', usage: 'once', script: 'quests/waterfall-quest.ts', journal: 7350,
         verification: 'unverified',

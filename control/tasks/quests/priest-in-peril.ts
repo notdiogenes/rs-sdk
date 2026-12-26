@@ -1,6 +1,6 @@
-// Fresh-journal bench route adapted from q-priest-in-peril.ts. See STUN-LICENSE.md.
+// Quest route adapted from q-priest-in-peril.ts. See STUN-LICENSE.md.
 import { groundItem, questPhase, readQuest, talk, talkAt, type QuestContext } from './shared';
-import { defineToolkitQuest, toolkitFight, toolkitLoc } from './toolkit-quest';
+import { defineToolkitQuest, settleQuestReward, toolkitFight, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { crossAt } from './burthorpe-quest';
 import { routeActions } from './route-actions';
 
@@ -22,6 +22,20 @@ export function crossMausoleumGate(ctx: QuestContext, direction: 'south' | 'nort
         case 'west':
             return crossAt(ctx, [3432, 9897], [3431, 9897], 3445, () => player().worldX <= 3431);
     }
+}
+
+export async function leaveMausoleum(ctx: QuestContext) {
+    const { player, loc } = routeActions(ctx);
+    const inside = () => {
+        const {worldX: x, worldZ: z, level} = player();
+        return level === 0 && x >= 3398 && x <= 3445 && z >= 9880 && z <= 9912;
+    };
+    if (!inside()) return;
+    if (readQuest(ctx, journal) === 'complete') await settleQuestReward(ctx, journal);
+    questPhase('priest-return', 'Leave the mausoleum through the temple ladder');
+    if (player().worldX >= 3432) await crossMausoleumGate(ctx, 'west');
+    if (player().worldX >= 3410 || player().worldZ < 9895) await crossMausoleumGate(ctx, 'north');
+    await loc(1755,3405,9907,() => player().worldZ < 6400,{stand:[3405,9906]});
 }
 
 async function priest(ctx: QuestContext) {
@@ -58,16 +72,29 @@ async function priest(ctx: QuestContext) {
     const cell = (enter: boolean) => crossAt(ctx, [enter ? 3414 : 3416, 3489], [3415, 3489], 3463,
         () => (x() >= 3416) === enter);
 
-    if (readQuest(ctx,journal) !== 'not-started') throw new Error('Priest in Peril bench requires a new journal');
+    const page = await toolkitJournal(ctx, journal, /^priest in peril/i);
+    if (page && !/I spoke to King Roald/i.test(page)) throw new Error('Unrecognized Priest in Peril journal');
+    if (/found the real Drezel|I used a key|followed Drezel downstairs/i.test(page))
+        throw new Error('Check Drezel and quest items before resuming this temple stage.');
+    if (underground()) await surface();
     questPhase('priest-guardian','Investigate the temple for King Roald');
-    await kit([essence(23),{id:1925,name:'Bucket',count:1}], [385], 2);
-    await talkAt(ctx,3221,3474,/^king roald$/i,[/^sure/i]);
-    await confirm('Roald',() => readQuest(ctx,journal)==='in-progress');
-    await speakThrough(3490,3408,3488,[/Roald sent me/i,/^sure/i],[3408,3488]);
-    await cellar();
-    await fight(1047,3405,9903);
-    await surface();
-    await talkAt(ctx,3221,3474,/^king roald$/i);
+    // Reserve two working slots and cap food even after a full thieving load.
+    if (!page) {
+        await kit([essence(23), {id:1925,name:'Bucket',count:1}, {id:385,name:'Shark',count:2}], [], 2);
+        await arrive(3221,3474,4);
+        await talkAt(ctx,3221,3474,/^king roald$/i,[/^sure/i]);
+        await confirm('Roald',() => readQuest(ctx,journal)==='in-progress');
+    }
+    if (!/When I told Roald/i.test(page)) {
+        if (!/which I did easily/i.test(page)) {
+            if (!/spoke through the locked door/i.test(page))
+                await speakThrough(3490,3408,3488,[/Roald sent me/i,/^sure/i],[3408,3488]);
+            await cellar();
+            await fight(1047,3405,9903);
+            await surface();
+        }
+        await talkAt(ctx,3221,3474,/^king roald$/i);
+    }
 
     questPhase('priest-key','Find the golden key and speak through the cell door');
     await crossAt(ctx, [3407, 3488], [3408, 3488], 3490, temple);
@@ -105,14 +132,10 @@ async function priest(ctx: QuestContext) {
         await crossMausoleumGate(ctx, 'east');
         if (batch === 23) await talkAt(ctx,3440,9894,/^drezel$/i);
         await give(1436,1049,[3440,9894],() => count(1436)===0);
-        if (batch === 23) {
-            await crossMausoleumGate(ctx, 'west');
-            await crossMausoleumGate(ctx, 'north');
-            await surface();
-        }
+        if (batch === 23) await leaveMausoleum(ctx);
     }
     await confirm('Drezel',() => readQuest(ctx,journal)==='complete');
 }
 
-export const runFleetTask = defineToolkitQuest('Priest in Peril', journal, priest);
+export const runFleetTask = defineToolkitQuest('Priest in Peril', journal, priest, null, leaveMausoleum);
 if (import.meta.main) await runFleetTask();

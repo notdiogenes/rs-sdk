@@ -272,6 +272,7 @@ test.each([
     ['imp-catcher', 7340, 'unverified'], ['rune-mysteries', 7335, 'unverified'], ['witchs-potion', 7348, 'unverified'],
     ['dwarf-cannon', 7356, 'unverified'], ['demon-slayer', 7334, 'unverified'], ['knights-sword', 7346, 'unverified'],
     ['pirates-treasure', 7341, 'unverified'], ['prince-ali-rescue', 7342, 'unverified'], ['shield-of-arrav', 7345, 'unverified'],
+    ['priest-in-peril', 8115, 'unverified'], ['the-dig-site', 7354, 'unverified'],
     ['waterfall-quest', 7350, 'unverified'],
     ['plague-city', 7372, 'unverified'], ['death-plateau', 8438, 'unverified'], ['troll-stronghold', 191, 'unverified'],
     ['underground-pass', 9927, 'unverified'], ['regicide', 8576, 'unverified'],
@@ -283,6 +284,12 @@ test.each([
         const [step] = parseSteps([{ task, finish: { type: 'complete' } }]);
         const state = world(1, 10);
         state.skills.push({ name: 'Mining', baseLevel: 10, level: 10, experience: 1154 });
+        if (task === 'the-dig-site') {
+            for (const name of ['Agility', 'Herblore', 'Thieving']) {
+                state.skills = state.skills.filter(skill => skill.name !== name);
+                state.skills.push({ name, baseLevel: 25, level: 25, experience: 7842 });
+            }
+        }
         if (task === 'troll-stronghold') {
             state.skills.push({ name: 'Agility', baseLevel: 15, level: 15, experience: 2411 });
             state.questJournal![8438] = 'complete';

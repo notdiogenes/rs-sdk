@@ -67,9 +67,9 @@ test('each registered quest has the points from its game reward and one journal'
     }
 });
 
-test('Waterfall Quest requires explicit selection while it relies on stocked supplies', () => {
+test.each([7350, 8115, 7354])('stocked quest journal %i requires explicit selection', selected => {
     const state = world();
-    for (const {journal} of questSources) if (journal !== 7350) state.questJournal![journal] = 'complete';
+    for (const {journal} of questSources) if (journal !== selected) state.questJournal![journal] = 'complete';
     expect(() => questPointRoute(state, 1)).toThrow('Currently eligible total 0');
 });
 

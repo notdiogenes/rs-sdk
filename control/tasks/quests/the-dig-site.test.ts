@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { leaveInitialExam, waitForWorkmanSafety } from './the-dig-site';
+import { digSiteExamSupplies, digSiteProgress, digSiteWithdrawals, leaveInitialExam, waitForWorkmanSafety } from './the-dig-site';
 import type { QuestContext } from './shared';
 
 function examinerFixture(closeSucceeds = true) {
@@ -59,4 +59,54 @@ test.each([false,true])('workman restock waits for safe banking, changed life %s
     }} as unknown as QuestContext;
     if (changed) await expect(waitForWorkmanSafety(ctx)).rejects.toThrow('Player changed');
     else await expect(waitForWorkmanSafety(ctx)).resolves.toBeUndefined();
+});
+
+test('exam loadout keeps two ropes, avoids resupplying tea, and banks only excess dig loot', () => {
+    const empty = digSiteExamSupplies(() => 0,true);
+    expect(empty.find(i=>i.id===954)?.count).toBe(2);
+    expect(empty.map(i=>i.id)).toEqual([1978,954,229,233,590]);
+    const afterTraining = digSiteExamSupplies(id=>id===973 ? 1 : 0);
+    expect(afterTraining.map(i=>i.id)).toEqual([954,229,973,233,590]);
+    const beforeTests = digSiteExamSupplies(() => 3);
+    expect(beforeTests.map(i=>[i.id,i.count])).toEqual([[1609,1],[954,2],[229,1],[973,1],[233,1],[590,1]]);
+});
+
+test('prefer banked charcoal and cut opal to digging, without requesting leather gear', () => {
+    const bank = [1609,973,1059,1061].map(id=>({id,count:5}));
+    expect(digSiteWithdrawals([1609,973],bank,[]).map(i=>[i.id,i.count])).toEqual([[1609,1],[973,1]]);
+    expect(digSiteWithdrawals([973],bank,[]).map(i=>i.id)).toEqual([973]);
+    expect(digSiteWithdrawals([],bank,[])).toEqual([]);
+});
+
+test('uncut opal cannot replace a cut opal, and worn digging gear is not withdrawn', () => {
+    const bank = [1625,1059,1061].map(id=>({id,count:1}));
+    expect(digSiteWithdrawals([1609,973],bank,[]).map(i=>i.id)).toEqual([1059,1061]);
+    expect(digSiteWithdrawals([1609],bank,[1059]).map(i=>i.id)).toEqual([1061]);
+    expect(digSiteWithdrawals([1609],bank,[1059,1061])).toEqual([]);
+    expect(digSiteWithdrawals([973],bank,[])).toEqual([]);
+});
+
+test('a partial first exam resumes only the remaining student errands', () => {
+    const progress = digSiteProgress('I need to study for my first exam. |' +
+        'I need to speak to the student in the green top about the|exams. |He gave me an answer to one of the questions on the first|exam. |' +
+        'I need to speak to the student in the purple shirt about|the exams.|She gave me an answer to one of the questions on the|first exam. |' +
+        'I need to speak to the student in the orange top about the exams.');
+    expect(progress).toMatchObject({letterAccepted:true,first:false,green:true,purple:true,orange:false});
+});
+
+test('third exam readiness does not require a second opal', () => {
+    const text = 'I have passed my first Earth Science exam.|I have passed my second Earth Science exam.|';
+    expect(digSiteProgress(text+'I need to bring her an opal.')).toMatchObject({second:true,opalDelivered:false});
+    expect(digSiteProgress(text+'I should talk to the Examiner to take my third exam.'))
+        .toMatchObject({first:true,second:true,third:false,opalDelivered:true});
+});
+
+test('journal distinguishes the permit letter, shaft access, compound and cleared cave', () => {
+    const exam = 'I have passed my third Earth Science exam.|I need to take the letter to a workman near a winch.';
+    expect(digSiteProgress(exam)).toMatchObject({third:true,permit:false});
+    const permit = exam+'|I need to investigate the dig shafts.';
+    expect(digSiteProgress(permit)).toMatchObject({permit:true,poured:false});
+    const poured = permit+'|I covered the rocks in the cave with an explosive compound.';
+    expect(digSiteProgress(poured)).toMatchObject({poured:true,cleared:false});
+    expect(digSiteProgress(poured+'|I should look for an interesting find in the secret room I found.').cleared).toBe(true);
 });

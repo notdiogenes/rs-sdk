@@ -24,6 +24,10 @@ def fixture(x, z, inventory, bank, skills=None, varps=None):
 
 
 CASES = {
+    'priest-bank': (8115, 1, fixture(3253, 3420, items((995,1000), *([385] * 8)),
+        items(1925, (1436, 50)))),
+    'dig-supplies': (7354, 2, fixture(3253, 3420, items(385,385),
+        items(1978,(954,2),229,233,590,1059,1061), dict(Thieving=99,Agility=99,Herblore=76))),
     'waterfall-exit': (7350, 0, fixture(2603, 9912,
         items(954, 292, 297, 294, 385, 385, 385, 385, 1601, 1601, 2357, 2357, 298, (299, 40)),
         [], varps={65: 10})),
@@ -88,6 +92,11 @@ def run(args):
                         raise RuntimeError('Unexpected arrow count at ' + stage)
                     if stage == 'reload' and observed['arrows'] != result['finish']['arrows']:
                         raise RuntimeError('Arrow count changed on reload')
+                if journal == 8115 and stage != 'initial':
+                    observed['landing'] = [state['player'][k] for k in ('worldX', 'worldZ', 'level')]
+                    observed['wolfbane'] = sum(i['count'] for i in state['inventory'] if i['id'] == 2952)
+                    if observed['landing'][1] > 6400 or observed['landing'][2] or observed['wolfbane'] != 1:
+                        raise RuntimeError('Priest exit or reward missing at ' + stage + ': ' + str(observed))
                 if journal == 7350 and stage != 'initial':
                     observed['landing'] = [state['player'][k] for k in ('worldX', 'worldZ', 'level')]
                     observed['rewards'] = {str(key): sum(i['count'] for i in state['inventory'] if i['id'] == key)
@@ -112,6 +121,10 @@ def run(args):
                     item['id'] for item in initial['equipment']):
                 raise RuntimeError('Missing slave disguise')
             script = 'control/tasks/quests/' + args.quest + '.ts'
+            if args.quest == 'priest-bank':
+                script = 'control/tasks/quests/priest-in-peril.ts'
+            if args.quest == 'dig-supplies':
+                script = 'control/tasks/quests/the-dig-site.ts'
             if exit_only:
                 script = 'control/tasks/quests/waterfall-quest.ts'
             if tourist_checkpoint:

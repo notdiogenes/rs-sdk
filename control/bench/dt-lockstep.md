@@ -36,7 +36,11 @@ The [probe](ikov-chest.ts) uses the production chest search with the second ches
 
 ## Scope and provenance
 
-Waterfall Quest is available by explicit selection. The Dig Site and Priest in Peril remain bench-only. Fresh-account sourcing, interrupted journal recovery and full real-time qualification remain open.
+Waterfall Quest, The Dig Site and Priest in Peril are available by explicit selection in Fleet Desk. Fresh-account sourcing, interrupted journal recovery and full real-time qualification remain open.
+
+### Banked starts
+
+Run `python3 control/bench/dt-lockstep.py priest-bank ../priest-bank --seed 216` for the [banked essence run](evidence/dt/priest-bank.json). It starts with surplus sharks and coins at Varrock East. The controller fetched a bucket and two batches of essence, returned to the surface at (3405, 3506) and retained Wolfbane and one point after reload.
 
 ### Waterfall reward room
 

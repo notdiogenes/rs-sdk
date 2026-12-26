@@ -1,8 +1,9 @@
-// Fresh-journal bench route adapted from q-the-digsite.ts. See STUN-LICENSE.md.
-import { continueDialog, groundItem, questPhase, readQuest, type QuestContext } from './shared';
-import { defineToolkitQuest } from './toolkit-quest';
+// Quest route adapted from q-the-digsite.ts. See STUN-LICENSE.md.
+import { continueDialog, groundItem, prepareQuestStep, questPhase, readQuest, type QuestContext } from './shared';
+import { defineToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { routeActions } from './route-actions';
 import { pocketCooldown } from '../pickpocket-timing';
+import { journalEvidence, normalizeJournal } from '../../quest-progress';
 
 const journal = 7354;
 const examiner = [3361,3342] as const;
@@ -22,6 +23,51 @@ const supplies = [
     {id:229,name:'Vial',count:1}, {id:973,name:'Charcoal',count:1}, {id:233,name:'Pestle and mortar',count:1},
     {id:590,name:'Tinderbox',count:1},
 ];
+
+// The kit is re-evaluated at every bank visit. Never ask for another cup
+// after panning or require dig loot before it has been found.
+export function digSiteExamSupplies(count: (id:number)=>number, needTea = false) {
+    return supplies.filter(s => {
+        if (s.id===1978) return needTea;
+        if (s.id===1609 || s.id===973) return count(s.id)>0;
+        return true;
+    });
+}
+
+const diggingGear = [
+    {id:1059,name:'Leather gloves',count:1}, {id:1061,name:'Leather boots',count:1},
+];
+
+export function digSiteProgress(journalText: string) {
+    const text = normalizeJournal(journalText);
+    const evidence = journalEvidence(journal,text);
+    const first = evidence.includes('first');
+    const second = evidence.includes('second');
+    const third = evidence.includes('third');
+    const ready = /take my first exam/i.test(text);
+    return {
+        first, second, third,
+        letterAccepted: first || /study for my first exam/i.test(text),
+        green: ready || /green top about the exams\. He gave me an answer/i.test(text),
+        purple: ready || /purple shirt about the exams\. She gave me an answer/i.test(text),
+        orange: ready || /orange top about the exams\. He gave me an answer/i.test(text),
+        opalDelivered: third || /take my third exam/i.test(text),
+        permit: evidence.includes('shafts'),
+        poured: evidence.includes('rocks'),
+        cleared: /interesting find in the secret room/i.test(text),
+    };
+}
+
+// Panning yields an uncut opal. Only the cut stone from level one soil
+// satisfies the student. Check bank stock before requiring digging gear.
+export function digSiteWithdrawals(need: number[], bank: readonly {id:number;count:number}[],
+    equipped: number[]) {
+    const stocked = (id: number) => bank.some(i => i.id===id && i.count>0);
+    const items = supplies.filter(s => need.includes(s.id) && stocked(s.id));
+    if (need.includes(1609) && !stocked(1609))
+        items.push(...diggingGear.filter(g => !equipped.includes(g.id)));
+    return items;
+}
 
 // The examiner consumes the letter and immediately presents an exam without
 // any correct choices. This is a chat dialogue, not an open main interface.
@@ -47,7 +93,7 @@ export async function waitForWorkmanSafety({sdk}: QuestContext) {
 async function digSite(ctx: QuestContext) {
     const { sdk } = ctx;
     const { player, count, slot, kit, loc, arrive, give, confirm, nearestNpc } = routeActions(ctx);
-    if (readQuest(ctx,journal)!=='not-started') throw new Error('The Dig Site bench requires a new journal');
+    const progress = digSiteProgress(await toolkitJournal(ctx,journal,/^the dig site/i));
     const held = (id: number) => () => count(id)>0;
     const cave = () => player().worldZ>9000;
     async function npc(id: number, tile: readonly [number,number], choices: RegExp[] = [], stopAt?: RegExp) {
@@ -62,125 +108,217 @@ async function digSite(ctx: QuestContext) {
         await confirm('mixture ' + result,held(result));
     }
 
-    questPhase('dig-site-letter','Get the curator’s recommendation');
-    await kit(supplies,[385],12);
-    await npc(618,examiner,[/^Can I take an exam/i]);
-    await confirm('exam letter',held(682));
-    await give(682,646,[3256,3446],held(683));
-    // The examiner immediately starts an exam with no correct answer.
-    await npc(618,examiner,[],/^The study of gardening/i);
-    await leaveInitialExam(ctx);
-
-    questPhase('dig-site-samples','Pan, search and pickpocket for the students');
-    await loc(2358,3357,3372,held(673));
-    await npc(620,[3375,3376]);
-    await confirm('tea accepted',() => !count(1978));
-    await groundItem(ctx,/^panning tray$/i,3369,3378);
-    await arrive(3376,3374,2);
-    const point = (await sdk.scanNearbyLocs(12)).filter(l => l.id===2363 && l.reachable!==false)
-        .sort((a,b)=>a.distance-b.distance)[0];
-    if (!point) throw new Error('No reachable panning point');
-    const examSupplies = supplies.filter(s => s.id !== 1978);
-    for (let n=0; n<100 && !count(672); n++) {
-        if (sdk.getInventory().length>=27) await kit(examSupplies,[385,673,677],4);
-        await loc(2363,point.x,point.z,held(679));
-        const result = await sdk.sendUseItem(slot(679),2);
-        if (!result.success) throw new Error(result.message);
-        await confirm('tray searched',held(677));
-    }
-    await confirm('panning sample',held(672));
-    // Panning can fill the pack with gems. Make room before the first
-    // pickpocket, while the player is still safe to bank.
-    if (sdk.getInventory().length > 20) await kit(examSupplies,[385,672,673],8);
-    for (let n=0; n<80 && (!count(671) || !count(670)); n++) {
-        if (sdk.getInventory().length>=27) {
-            await waitForWorkmanSafety(ctx);
-            const keep = count(670) ? [...examSupplies, brush] : examSupplies;
-            await kit(keep,[385,671,672,673],4);
+    async function digFor(id: number, label: string, x: number, z: number, restock: () => Promise<void>) {
+        for (let n=0; n<300 && !count(id); n++) {
+            if (sdk.getInventory().length>=27) await restock();
+            await arrive(x,z,0);
+            const soil = await toolkitLoc(ctx,x,z,[2376,2377,2378]);
+            const dig = await sdk.sendUseItemOnLoc(slot(676),x,z,soil.id);
+            if (!dig.success) throw new Error(dig.message);
+            await sdk.waitForTicks(7);
+            await continueDialog(ctx);
         }
-        await arrive(...workman,3);
-        const target = await nearestNpc(613);
-        const result = await ctx.bot.pickpocketNpc(target);
-        if (result.reason === 'dispatch_failed' || result.reason === 'no_pickpocket_option') throw new Error(result.message);
-        await sdk.waitForTicks(Math.max(1, pocketCooldown(result,target.name,sdk.getState()!.tick)));
-        await continueDialog(ctx);
+        await confirm(label,held(id));
     }
-    await confirm('sample and brush',() => !!count(671) && !!count(670));
-    for (const [sample,student] of [[673,617],[671,615],[672,616]] as const)
-        await give(sample,student,students,() => !count(sample));
 
-    questPhase('dig-site-exams','Pass all three Earth Sciences exams');
-    await npc(618,examiner,[/^Yes, I certainly am/i,...answers]);
-    await confirm('trowel',held(676));
-    for (const cert of [692,693]) {
-        for (const id of [615,616,617]) await npc(id,students);
-        if (cert===693 && count(1609)) {
-            await npc(617,students);
-            await confirm('opal delivered',() => !count(1609));
+    const needPan = !progress.first && !progress.orange && !count(672);
+    const needTea = needPan && (!!count(1978) || (!count(677) && !count(679)));
+    const examSupplies = () => digSiteExamSupplies(count);
+    if (!progress.third) {
+        questPhase('dig-site-supplies','Prepare exam supplies and check for cut opal and charcoal');
+        await waitForWorkmanSafety(ctx);
+        const required = digSiteExamSupplies(count,needTea);
+        required.push(...[brush,...diggingGear].filter(i=>count(i.id)));
+        if (count(385)) required.push({id:385,name:'Shark',count:Math.min(2,count(385))});
+        await kit(required,[671,672,673,676,677,679,682,683],8);
+        const need = [973,1609].filter(id => !count(id) && !(id===1609 && progress.opalDelivered));
+        const equipped = () => sdk.getEquipment().map(i=>i.id);
+        await prepareQuestStep(ctx,{
+            bank:'nearest', withdraw:supplies.filter(s=>need.includes(s.id)),
+            selectWithdrawals:bank=>digSiteWithdrawals(need,bank,equipped()),
+        });
+        if (!progress.opalDelivered && !count(1609)) {
+            for (const gear of diggingGear) {
+                if (equipped().includes(gear.id)) continue;
+                const item = sdk.getInventory().find(i=>i.id===gear.id);
+                if (!item) throw new Error('Need '+gear.name+' for level one opal digging');
+                const result = await ctx.bot.equipItem(item);
+                if (!result.success) throw new Error(result.message);
+                await confirm(gear.name,()=>equipped().includes(gear.id));
+            }
         }
-        await npc(618,examiner,[/^I am ready for the (next|last) exam/i,...answers]);
-        await confirm('certificate',held(cert));
     }
 
-    questPhase('dig-site-permit','Identify the talisman and obtain excavation access');
-    await arrive(3364,3378,2);
-    const open = await sdk.sendUseItemOnLoc(slot(676),3364,3378,2359);
-    if (!open.success) throw new Error(open.message);
-    await sdk.waitForCondition(s=>s.dialog.isOpen,8000);
-    await continueDialog(ctx);
-    await loc(2359,3364,3378,held(702),{item:229});
-    // Each level-three dig needs a free slot. Bank incidental loot while
-    // preserving the liquid, tools and both ropes for the shafts.
-    const digSupplies = [...supplies.filter(s => ![1978,1609,229].includes(s.id)), brush];
-    if (sdk.getInventory().length>=26) await kit(digSupplies,[385,676,702],4);
-    await loc(2356,3359,3398,held(669));
-    for (let n=0; n<300 && !count(681); n++) {
-        if (sdk.getInventory().length>=27) await kit(digSupplies,[385,669,676,702],4);
-        await arrive(3353,3408,0);
-        const soil = (await sdk.scanNearbyLocs(3)).find(l => [2376,2377,2378].includes(l.id)
-            && l.x===3353 && l.z===3408);
-        if (!soil) throw new Error('Missing level three soil');
-        const dig = await sdk.sendUseItemOnLoc(slot(676),soil.x,soil.z,soil.id);
-        if (!dig.success) throw new Error(dig.message);
-        await sdk.waitForTicks(7);
-        await continueDialog(ctx);
+    if (!progress.letterAccepted) {
+        questPhase('dig-site-letter','Get the curator’s recommendation');
+        if (!count(682) && !count(683)) {
+            await npc(618,examiner,[/^Can I take an exam/i,/^I have lost the letter/i]);
+            await confirm('exam letter',held(682));
+        }
+        await give(682,646,[3256,3446],held(683));
+        // The examiner immediately starts an exam with no correct answer.
+        await npc(618,examiner,[],/^The study of gardening/i);
+        await leaveInitialExam(ctx);
     }
-    await confirm('talisman',held(681));
-    await give(681,619,expert,held(696));
-    await give(702,619,expert,held(703));
-    await give(696,613,workman,() => !count(696));
+
+    if (!progress.first) {
+        questPhase('dig-site-samples','Pan, search and pickpocket for the students');
+        if (!progress.purple) await loc(2358,3357,3372,held(673));
+        if (needPan) {
+            // Take the tray first so a restart after giving the tea can
+            // resume panning without withdrawing another cup.
+            if (!count(677) && !count(679)) await groundItem(ctx,/^panning tray$/i,3369,3378);
+            if (needTea) {
+                await npc(620,[3375,3376],[/^Thank you!/i]);
+                await confirm('tea accepted',() => !count(1978));
+            }
+            await arrive(3376,3374,2);
+            const point = (await sdk.scanNearbyLocs(12)).filter(l => l.id===2363 && l.reachable!==false)
+                .sort((a,b)=>a.distance-b.distance)[0];
+            if (!point) throw new Error('No reachable panning point');
+            for (let n=0; n<100 && !count(672); n++) {
+                if (sdk.getInventory().length>=27) await kit(examSupplies(),[385,670,671,673,677,679],4);
+                await loc(2363,point.x,point.z,held(679));
+                const result = await sdk.sendUseItem(slot(679),2);
+                if (!result.success) throw new Error(result.message);
+                await confirm('tray searched',held(677));
+            }
+            await confirm('panning sample',held(672));
+        }
+        // Panning can fill the pack with gems. Make room before the first
+        // pickpocket, while the player is still safe to bank.
+        if (sdk.getInventory().length > 20) await kit(examSupplies(),[385,670,671,672,673],8);
+        const samplesReady = () => (progress.green || !!count(671)) && !!count(670);
+        for (let n=0; n<80 && !samplesReady(); n++) {
+            if (sdk.getInventory().length>=27) {
+                await waitForWorkmanSafety(ctx);
+                const keep = count(670) ? [...examSupplies(), brush] : examSupplies();
+                await kit(keep,[385,671,672,673],4);
+            }
+            await arrive(...workman,3);
+            const target = await nearestNpc(613);
+            const result = await ctx.bot.pickpocketNpc(target);
+            if (result.reason === 'dispatch_failed' || result.reason === 'no_pickpocket_option') throw new Error(result.message);
+            await sdk.waitForTicks(Math.max(1, pocketCooldown(result,target.name,sdk.getState()!.tick)));
+            await continueDialog(ctx);
+        }
+        await confirm('sample and brush',samplesReady);
+        for (const [sample,student] of [[673,617],[671,615],[672,616]] as const)
+            await give(sample,student,students,() => !count(sample));
+
+        questPhase('dig-site-exams','Pass the first Earth Sciences exam');
+        await npc(618,examiner,[/^Yes, I certainly am/i,...answers]);
+        await confirm('trowel',held(676));
+    }
+
+    if (!progress.permit && !count(676) && !count(681) && !count(696)) {
+        await npc(618,examiner,[/^I have lost my trowel/i]);
+        await confirm('replacement trowel',held(676));
+    }
+
+    if (!progress.third) {
+        const restock = () => kit([...examSupplies(),brush],[385,676],5);
+        if (!count(973)) {
+            questPhase('dig-site-charcoal','Dig for charcoal at the training site');
+            await digFor(973,'charcoal',3354,3398,restock);
+        }
+        if (!progress.opalDelivered && !count(1609)) {
+            questPhase('dig-site-opal','Dig for a cut opal at the level one site');
+            await digFor(1609,'cut opal',3361,3404,restock);
+        }
+        if (sdk.getInventory().length>24) await restock();
+        questPhase('dig-site-final-exams','Pass the remaining Earth Sciences exams');
+        for (const cert of progress.second ? [693] : [692,693]) {
+            for (const id of [615,616,617]) await npc(id,students);
+            if (cert===693 && !progress.opalDelivered && count(1609)) {
+                await npc(617,students);
+                await confirm('opal delivered',() => !count(1609));
+            }
+            await npc(618,examiner,[/^I am ready for the (next|last) exam/i,...answers]);
+            await confirm('certificate',held(cert));
+        }
+    }
+
+    if (!progress.permit) {
+        questPhase('dig-site-permit','Identify the talisman and obtain excavation access');
+        if (!count(702) && !count(703)) {
+            await arrive(3364,3378,2);
+            const open = await sdk.sendUseItemOnLoc(slot(676),3364,3378,2359);
+            if (!open.success) throw new Error(open.message);
+            await sdk.waitForCondition(s=>s.dialog.isOpen,8000);
+            await continueDialog(ctx);
+            await loc(2359,3364,3378,held(702),{item:229});
+        }
+        if (!count(696) && !count(681)) {
+            // Preserve both ropes and the liquid when banking incidental loot.
+            const digSupplies = [...supplies.filter(s => ![1978,1609,229].includes(s.id)), brush];
+            const restock = () => kit(digSupplies,[385,669,676,702,703],4);
+            if (sdk.getInventory().length>=26) await restock();
+            await loc(2356,3359,3398,held(669));
+            await digFor(681,'talisman',3353,3408,restock);
+        }
+        await give(681,619,expert,held(696));
+        await give(702,619,expert,held(703));
+        await give(696,613,workman,() => !count(696));
+    }
 
     async function descend(id: number,x: number,z: number) {
         const before = count(954);
-        await loc(id,x,z,() => count(954)<before || cave(),{item:954});
+        if (before) await loc(id,x,z,() => count(954)<before || cave(),{item:954});
         await loc(id,x,z,cave);
     }
-    questPhase('dig-site-key','Recover the chest key in the west cave');
-    await descend(2351,3370,3428);
-    await npc(614,[3352,9820],[/invited to research/i,/where to find a chest key/i,
-        /suppose I could use it/i,/^Please\?/i,/Aww.*go on/i,/^Pretty please!$/i,/sugar on top/i]);
-    await confirm('chest key',held(709));
-    await loc(2352,3353,9817,() => !cave());
-    await loc(2361,3374,3378,() => !count(709),{item:709});
-    await sdk.waitForTicks(2);
-    await loc(2360,3374,3378,held(700));
-    await give(700,619,expert,held(701));
-    await mix(703,701,705);
-    await mix(233,973,704);
-    await mix(704,705,706);
+
+    async function recoverPowder() {
+        if (count(700) || count(701)) return;
+        // The chest stays open for 300 ticks after consuming the key.
+        const open = (await sdk.scanNearbyLocs(12)).some(l=>l.id===2360 && l.x===3374 && l.z===3378);
+        if (!open) {
+            if (!count(709)) {
+                await descend(2351,3370,3428);
+                await npc(614,[3352,9820],[/invited to research/i,/where to find a chest key/i,
+                    /suppose I could use it/i,/^Please\?/i,/Aww.*go on/i,/^Pretty please!$/i,/sugar on top/i]);
+                await confirm('chest key',held(709));
+            }
+            await loc(2352,3353,9817,() => !cave());
+            await arrive(3374,3378,2);
+            const chest = await toolkitLoc(ctx,3374,3378,[2360,2361]);
+            if (chest.id===2361) {
+                await loc(2361,3374,3378,() => !count(709),{item:709});
+                await sdk.waitForTicks(2);
+            }
+        }
+        await loc(2360,3374,3378,held(700));
+    }
+
+    if (!progress.poured && !count(707) && !count(706)) {
+        questPhase('dig-site-key','Recover the chest key and mix the chemicals');
+        if (!count(705)) {
+            await recoverPowder();
+            await give(700,619,expert,held(701));
+            await mix(703,701,705);
+        }
+        if (!count(704)) await mix(233,973,704);
+        await mix(704,705,706);
+    }
 
     questPhase('dig-site-tablet','Recover the tablet and return to the expert');
-    await descend(2350,3352,3417);
-    await groundItem(ctx,/^arcenia root$/i,3365,9829);
-    await mix(708,706,707);
-    await loc(2362,3379,9825,() => !count(707),{item:707,stand:[3379,9826]});
-    // Eight forced moves and a camera delay run between dialogue pages.
-    await loc(2362,3379,9825,() => player().worldX===3368 && player().worldZ===9767,
-        {item:590,stand:[3379,9826],pendingTicks:20});
-    await groundItem(ctx,/^stone tablet$/i,3374,9747);
+    if (!count(699)) {
+        await descend(2350,3352,3417);
+        if (!progress.poured) {
+            if (!count(707)) {
+                await groundItem(ctx,/^arcenia root$/i,3365,9829);
+                await mix(708,706,707);
+            }
+            await loc(2362,3379,9825,() => !count(707),{item:707,stand:[3379,9826]});
+        }
+        // Eight forced moves and a camera delay run between dialogue pages.
+        if (!progress.cleared) await loc(2362,3379,9825,() => player().worldX===3368 && player().worldZ===9767,
+            {item:590,stand:[3379,9826],pendingTicks:20});
+        await groundItem(ctx,/^stone tablet$/i,3374,9747);
+    }
     await loc(2353,3370,9763,() => !cave());
     await give(699,619,expert,() => readQuest(ctx,journal)==='complete');
 }
 
-export const runFleetTask = defineToolkitQuest('The Dig Site', journal, digSite);
+export const runFleetTask = defineToolkitQuest('The Dig Site', journal, digSite, null);
 if (import.meta.main) await runFleetTask();

@@ -34,6 +34,8 @@ const rewards = {
     'underground-pass': 5,
     'regicide': 3,
     'death-plateau': 1,
+    'priest-in-peril': 1,
+    'the-dig-site': 2,
     'waterfall-quest': 1,
     'tourist-trap': 2,
     'temple-of-ikov': 1,
@@ -72,8 +74,9 @@ export const questSources: QuestSource<ActivityId>[] = (Object.keys(rewards) as 
         ...(task === 'knights-sword' && { smithingXp: 12725 }) };
 });
 
-// Waterfall currently requires stocked ropes and runes. Keep it opt-in until it can source deficits.
-const automaticSources = questSources.filter(source => source.task !== 'waterfall-quest');
+// Routes that depend on pre-stocked supplies require explicit selection.
+const explicitQuests = new Set<ActivityId>(['waterfall-quest', 'priest-in-peril', 'the-dig-site']);
+const automaticSources = questSources.filter(source => !explicitQuests.has(source.task));
 
 export function questPointRoute(state: BotWorldState, target: number, policy: RoutePolicy<ActivityId> = {}) {
     return planQuestPoints(automaticSources, state, target, policy);
