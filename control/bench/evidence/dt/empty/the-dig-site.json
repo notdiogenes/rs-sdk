@@ -1,0 +1,68 @@
+{
+  "quest": "the-dig-site",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3361,
+      "z": 3341,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 25,
+      "Agility": 10,
+      "Herblore": 10
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {},
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 7354,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 1,
+  "failure": "Missing quest supplies in the backpack and bank: 1 \u00d7 Cup of tea, 1 \u00d7 Vial, 1 \u00d7 Pestle and mortar, 1 \u00d7 Tinderbox.",
+  "error": "Controller failed, see task.log",
+  "seconds": 73.066,
+  "inputs": {
+    "control/bench/dt-lockstep.py": "dd2e167d711c565b6dda728731794451630869dddea0c54ef90307882019f6eb",
+    "control/bench/dt-empty.py": "cbc269661c88469357196a7bcac9d93b8c379a60bf89d024c4c05e379c261176",
+    "control/tasks/quests/the-dig-site.ts": "ffce8607a8f0a147be8dc58e6009abb92b4881f2f18e8fdde12bf8c2b3948529",
+    "sdk/item-requirements.ts": "5f162526f61c655e751a6adc0c4572e34499fe3449955fdbed149e7ecf903c51",
+    "sdk/actions.ts": "d65fb0d78d07e40647ffe3fe865b41d83439139ad4a080229bdef98e43b40236",
+    "control/tasks/item-providers.ts": "8a907ccc9812927f417b0923a8c10676202fcc2dfdce1c95b2929988a83dc019"
+  },
+  "auditSha256": "060eb7c03e9660dc36f393dd19bdaa2fba365abf895c172ea3b4e3835c384e7d",
+  "phases": [
+    "quest-journal-preflight",
+    "dig-site-supplies",
+    "quest-earn-coins"
+  ],
+  "satisfied": [
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 46,
+      "carried": 48
+    },
+    {
+      "itemId": 954,
+      "source": "arhein",
+      "target": 2,
+      "carried": 2
+    }
+  ]
+}

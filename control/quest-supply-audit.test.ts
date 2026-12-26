@@ -29,14 +29,34 @@ type Trial = {
     reloaded: { inventory: Record<number, number>; journal: string; dead: boolean };
     reloadChecks: Record<string, unknown>;
     checkpointSaveSha256: string;
+    events: {
+        name: string; id?: number; source?: string; itemId?: number; carried?: number; remaining?: number;
+        finish?: { type: string; skill: string; level: number };
+        supplies?: { id: number; before: number; carried: number }[];
+    }[];
 };
+
+// A scenario declares what should happen. Require an observed acquisition
+// as well, including when the item was consumed before the final save.
+function observedSource({ events }: Trial, item: Item, source: Source) {
+    const satisfied = (provider: string) => events.some(e => e.name === 'requirement-satisfied' &&
+        e.source === provider && e.itemId === item.itemId && (e.carried ?? 0) >= item.count && e.remaining === 0);
+    if (satisfied(source.id)) return true;
+    if (source.id === 'bank' && events.some(e => e.name === 'quest-bank-loadout' &&
+        e.supplies?.some(row => row.id === item.itemId && row.before < item.count && row.carried >= item.count))) return true;
+    // Doric's original reports predate the common receipt for tools and training.
+    if (source.id === 'train-then-mine') return satisfied('doric-mine') &&
+        events.some(e => e.name === 'production-prerequisite-confirmed' && e.finish?.type === 'level' &&
+            e.finish.skill === 'Mining' && e.finish.level >= 15);
+    return item.count === 1 && events.some(e => e.name === 'doric-tool' && e.id === item.itemId && e.source === source.id);
+}
 
 function provesShortage(trial: Trial, item: Item, source: Source) {
     const target = trial.case.supplyTarget;
     return trial.case.id === source.case && trial.case.scenarios.includes('I02') &&
         trial.outcome === 'pass' && target?.source === source.id && target.id === item.itemId &&
         target.count === item.count && item.count > 0 && (trial.initial.inventory[item.itemId] ?? 0) < item.count &&
-        !!trial.reloaded && !trial.reloaded.dead && Object.keys(trial.reloadChecks).length > 0 &&
+        observedSource(trial, item, source) && !!trial.reloaded && !trial.reloaded.dead && Object.keys(trial.reloadChecks).length > 0 &&
         /^[a-f0-9]{64}$/.test(trial.checkpointSaveSha256) &&
         ((trial.reloaded.inventory[item.itemId] ?? 0) >= item.count || trial.reloaded.journal === 'complete');
 }
@@ -48,10 +68,12 @@ test('stocked starts, blocks, unrelated providers and unconfirmed reloads cannot
         case: { id: source.case, scenarios: ['I02'], supplyTarget: { id: 557, count: 6, source: source.id } },
         outcome: 'pass', initial: { inventory: { 557: 4 } },
         reloaded: { inventory: { 557: 6 }, journal: 'in-progress', dead: false },
+        events: [{ name: 'requirement-satisfied', source: 'betty', itemId: 557, carried: 6, remaining: 0 }],
         checkpointSaveSha256: 'a'.repeat(64), reloadChecks: { inventory: true },
     };
     expect(provesShortage(trial, item, source)).toBe(true);
-    for (const change of [{ initial: { inventory: { 557: 6 } } }, { outcome: 'block' }, { reloadChecks: {} },
+    for (const change of [{ initial: { inventory: { 557: 6 } } }, { outcome: 'block' }, { events: [] },
+        { events: [{ ...trial.events[0]!, source: 'aubury' }] }, { events: [{ ...trial.events[0]!, carried: 5 }] }, { reloadChecks: {} },
         { reloaded: { ...trial.reloaded, inventory: {} } }, { case: { ...trial.case, scenarios: [] } }]) {
         expect(provesShortage({ ...trial, ...change }, item, source)).toBe(false);
     }
