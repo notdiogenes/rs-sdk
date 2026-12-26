@@ -71,6 +71,6 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Underground Pass | Existing script | — | — | Unverified | — |
 | Vampire Slayer | Existing script | — | — | Unverified | — |
 | Watch Tower | Untracked | — | — | — | — |
-| Waterfall Quest | Existing script | [Stocked simulation](../../control/bench/dt-lockstep.md) | — | Unverified | [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
+| Waterfall Quest | Existing script | [Stocked simulation and exit](../../control/bench/dt-lockstep.md#waterfall-reward-room) | [A Pirate, 71 → 72 QP on 6671e8d](https://35-174-14-23.sslip.io/bots?audit=1&mode=runs&bot=A+Pirate&run=2741520a-3345-4d85-b8aa-0dc3decbffc9) | Unverified | [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
 | Witch's House | Existing script | — | — | Unverified | — |
 | Witch's Potion | Existing script | — | — | Unverified | — |

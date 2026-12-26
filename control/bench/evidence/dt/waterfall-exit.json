@@ -1,0 +1,127 @@
+{
+  "quest": "waterfall-exit",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2603,
+      "z": 9912,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 954,
+        "count": 1
+      },
+      {
+        "id": 292,
+        "count": 1
+      },
+      {
+        "id": 297,
+        "count": 1
+      },
+      {
+        "id": 294,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 1601,
+        "count": 1
+      },
+      {
+        "id": 1601,
+        "count": 1
+      },
+      {
+        "id": 2357,
+        "count": 1
+      },
+      {
+        "id": 2357,
+        "count": 1
+      },
+      {
+        "id": 298,
+        "count": 1
+      },
+      {
+        "id": 299,
+        "count": 40
+      }
+    ],
+    "bank": [],
+    "varps": {
+      "65": 10
+    }
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7350,
+  "expectedPoints": 0,
+  "initial": {
+    "tick": 4,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 60,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "reload": {
+    "tick": 10,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "seconds": 21.051
+}

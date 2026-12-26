@@ -24,6 +24,9 @@ def fixture(x, z, inventory, bank, skills=None, varps=None):
 
 
 CASES = {
+    'waterfall-exit': (7350, 0, fixture(2603, 9912,
+        items(954, 292, 297, 294, 385, 385, 385, 385, 1601, 1601, 2357, 2357, 298, (299, 40)),
+        [], varps={65: 10})),
     # Captured at the mine guard after handing over the pineapple.
     'tourist-rescue': (7379, 2, dict(fixture(3278, 9416,
         items((995, 2000), 1848, 1839, (806, 6), 2349, (314, 40), 2347, 1825, 1823, 1265,
@@ -62,6 +65,7 @@ CASES = {
 
 def run(args):
     journal, points, config = CASES[args.quest]
+    exit_only = args.quest == 'waterfall-exit'
     chest = args.quest == 'ikov-chest'
     tourist_checkpoint = args.quest in ('tourist-anvil', 'tourist-rescue')
     out = args.output.resolve()
@@ -84,6 +88,12 @@ def run(args):
                         raise RuntimeError('Unexpected arrow count at ' + stage)
                     if stage == 'reload' and observed['arrows'] != result['finish']['arrows']:
                         raise RuntimeError('Arrow count changed on reload')
+                if journal == 7350 and stage != 'initial':
+                    observed['landing'] = [state['player'][k] for k in ('worldX', 'worldZ', 'level')]
+                    observed['rewards'] = {str(key): sum(i['count'] for i in state['inventory'] if i['id'] == key)
+                                           for key in (1601, 2357, 299)}
+                    if observed['landing'] != [2527, 3413, 0] or observed['rewards'] != {'1601': 2, '2357': 2, '299': 40}:
+                        raise RuntimeError('Unexpected Waterfall landing or reward at ' + stage + ': ' + str(observed))
                 result[stage] = observed
                 print(stage, observed, flush=True)
                 if observed['journal'] != expected or not state['inGame'] or state['player']['isDead']:
@@ -92,7 +102,7 @@ def run(args):
                         or observed['dialog'] or observed['modal']):
                     raise RuntimeError('Unexpected points or interface at ' + stage)
 
-            check(initial, 'initial', 'in-progress' if tourist_checkpoint else 'not-started')
+            check(initial, 'initial', 'complete' if exit_only else 'in-progress' if tourist_checkpoint else 'not-started')
             skills = {s['name']: s['baseLevel'] for s in initial['skills']}
             if any(skills.get(k) != v for k, v in config['skills'].items()):
                 raise RuntimeError('Skill seed mismatch')
@@ -102,6 +112,8 @@ def run(args):
                     item['id'] for item in initial['equipment']):
                 raise RuntimeError('Missing slave disguise')
             script = 'control/tasks/quests/' + args.quest + '.ts'
+            if exit_only:
+                script = 'control/tasks/quests/waterfall-quest.ts'
             if tourist_checkpoint:
                 script = 'control/tasks/quests/tourist-trap.ts'
             if chest:

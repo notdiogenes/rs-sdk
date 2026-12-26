@@ -1,6 +1,6 @@
 // Walking route adapted from rs-stun-toolkit q-waterfall.ts. See STUN-LICENSE.md.
 import { continueDialog, questPhase, readQuest, talkAt, type QuestContext } from './shared';
-import { defineToolkitQuest, toolkitJournal } from './toolkit-quest';
+import { defineToolkitQuest, settleQuestReward, toolkitJournal } from './toolkit-quest';
 import { routeActions } from './route-actions';
 
 const journal = 7350;
@@ -100,5 +100,38 @@ async function waterfall(ctx: QuestContext) {
     await loc(2014,2603,9910,() => readQuest(ctx,journal)==='complete',{item:296,stand:[2603,9912]});
 }
 
-export const runFleetTask = defineToolkitQuest('Waterfall Quest', journal, waterfall);
+// The raised room is a separate map. The south door still requires the key
+// on the return trip. Only resume an interrupted exit on this quest's tiles.
+async function leaveFalls(ctx: QuestContext) {
+    const { player, loc, count, confirm } = routeActions(ctx);
+    const x = () => player().worldX, z = () => player().worldZ;
+    const ledge = () => x() === 2511 && z() === 3463;
+    const raised = () => x() >= 2600 && x() <= 2608 && z() >= 9901 && z() <= 9918;
+    const dungeon = () => x() >= 2560 && x() <= 2592 && z() >= 9861 && z() <= 9901;
+    if (player().level !== 0 || !(raised() || dungeon() || ledge())) return;
+    await settleQuestReward(ctx, journal);
+    questPhase('waterfall-exit', 'Leave Baxtorian Falls and return to the riverbank');
+    // An automatic door interaction during travel can change rooms before
+    // the walk finishes. Walk locally and let the controller use the key.
+    async function keyedDoor(dx: number, dz: number, crossed: () => boolean) {
+        if (!count(298)) throw new Error('The exit requires the Baxtorian key.');
+        const walk = await ctx.sdk.sendWalk(dx, dz + 1);
+        if (!walk.success) throw new Error(walk.message);
+        await confirm('Baxtorian doorway', () => crossed() || (x() === dx && z() === dz + 1));
+        await loc(2002, dx, dz, crossed, {item: 298});
+    }
+    if (raised()) await keyedDoor(2604, 9900, dungeon);
+    if (dungeon()) {
+        if (z() >= 9894) await keyedDoor(2568, 9893, () => z() < 9894);
+        await loc(2000,2575,9861,ledge,{stand:[2575,9863]});
+    }
+    // The barrel is on a bridge tile above the ledge in m39_54.
+    if (!ledge()) throw new Error('Expected the Baxtorian Falls ledge.');
+    await ctx.sdk.waitForTicks(2);
+    const ride = await ctx.sdk.sendInteractLoc(2512, 3463, 2022, 1);
+    if (!ride.success) throw new Error(ride.message);
+    await confirm('Waterfall riverbank', () => x() === 2527 && z() === 3413);
+}
+
+export const runFleetTask = defineToolkitQuest('Waterfall Quest', journal, waterfall, undefined, leaveFalls);
 if (import.meta.main) await runFleetTask();

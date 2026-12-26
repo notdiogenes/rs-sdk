@@ -36,7 +36,13 @@ The [probe](ikov-chest.ts) uses the production chest search with the second ches
 
 ## Scope and provenance
 
-The three new routes are development scripts for stocked bench accounts. They are excluded from Fleet Desk scheduling pending further tests. Supply acquisition from a fresh account, the Death Plateau to Troll Stronghold handoff, interrupted journal recovery and real-time qualification remain open.
+Waterfall Quest is available by explicit selection. The Dig Site and Priest in Peril remain bench-only. Fresh-account sourcing, interrupted journal recovery and full real-time qualification remain open.
+
+### Waterfall reward room
+
+[The hosted run](https://35-174-14-23.sslip.io/bots?audit=1&mode=runs&bot=A+Pirate&run=2741520a-3345-4d85-b8aa-0dc3decbffc9) completed on 6671e8d in 8 minutes 50 seconds, raising A Pirate from 71 to 72 quest points. The saved plan then [could not reach its bank](https://35-174-14-23.sslip.io/bots?audit=1&mode=runs&bot=A+Pirate&run=debed5f4-fee8-476a-ad01-240f438ddbda) from the raised room. The original seven-route table above predates exit cleanup.
+
+Run `python3 control/bench/dt-lockstep.py waterfall-exit ../waterfall-exit --seed 216` to reproduce a completed journal with the key and rewards. The first exit attempt was stopped at the locked south door. The second reached the ledge but missed the barrel. The [successful replay](evidence/dt/waterfall-exit.json) used the key on both doors and the barrel from the ledge. It retained one point, two diamonds, two gold bars and 40 seeds on the riverbank at (2527, 3413) through reload. These recovery attempts are separate from the original 29 diagnostics.
 
 The following routes adapt the [MIT-licensed](../tasks/quests/STUN-LICENSE.md) Stun Toolkit scripts at d57e22568948e060e876147d913d0ba5f10c0074 using the SDK quest adapter and shared bank, travel and dialogue helpers.
 
