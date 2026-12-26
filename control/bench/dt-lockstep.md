@@ -19,7 +19,7 @@ The case definitions in [dt-lockstep.py](dt-lockstep.py) specify initial stock, 
 | Tourist Trap | Cleared slave dialogue. An unsuccessful prototype dart roll consumed ten feathers and left the tip. | Failed |
 | Temple of Ikov | Setting the chest coordinate to -1 allowed 13/65 arrows. The walk to 2729,9850 failed repeatedly. | Failed |
 | Waterfall Quest | Cleared Golrie and the tomb. Stopped at tick 2788 after repeated attempts to enter the Fishing Guild below 68 Fishing. | Failed |
-| Priest in Peril | Defeated the guardian, recovered the golden key and reached Drezel. Automatic walking crossed gate 3444 twice. | Failed |
+| Priest in Peril | Rechecked the gates and both essence deliveries. Journal complete and 1 point at tick 1656 and reload tick 7. | [Pass](evidence/dt/priest-in-peril.json) |
 | Digsite Quest | Returned the stamped letter. The automatic exam remained open. Recheck explicit dialogue dismissal. | Failed |
 
 ## Isolated replay
