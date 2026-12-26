@@ -418,7 +418,10 @@ export class ActionHelpers {
         const before = this.sdk.getState();
         const dispatch = await this.sdk.sendWalk(targetX, targetZ, true);
         if (!dispatch.success) return { status: 'stuck', pos: lastPos,
-            clientRejected: dispatch.phase === 'validation' && dispatch.reason === 'client_rejected' };
+            // A waypoint beyond the loaded map can be rejected before dispatch.
+            // Let the walker try its bounded shorter leg just as for a closed gate.
+            clientRejected: dispatch.phase === 'validation' &&
+                (dispatch.reason === 'client_rejected' || dispatch.reason === 'out_of_range') };
         let moveResult = await this.waitForMovementComplete(targetX, targetZ, tolerance, true);
         if (moveResult.stoppedMoving && !moveResult.arrived) {
             const retryTick = actionRetryTick(before, this.sdk.getState());

@@ -5,7 +5,7 @@ import type { BotWorldState } from '../types';
 
 // Two gates on the Falador farm route. From the southern gate the northern
 // gate is 17 tiles away, beyond the recovery helper's 15-tile search.
-function crossing({ start = 3283, gate = 3300, changeLife = false, refusedOnce = false } = {}) {
+function crossing({ start = 3283, gate = 3300, changeLife = false, refusedOnce = false, rejection = 'client_rejected' } = {}) {
     let z = start, tick = 1269, lifeId = 2, closed = true;
     let landing: number | undefined;
     const walks: number[] = [];
@@ -38,7 +38,7 @@ function crossing({ start = 3283, gate = 3300, changeLife = false, refusedOnce =
                 return { success: false, reason: 'timeout', phase: 'dispatch', message: 'Action timed out' };
             }
             if (closed && destZ >= gate) {
-                return { success: false, phase: 'validation', reason: 'client_rejected', message: 'Failed to walk' };
+                return { success: false, phase: 'validation', reason: rejection, message: 'Failed to walk' };
             }
             landing = destZ;
             return { success: true, message: 'Walking' };
@@ -74,8 +74,8 @@ function crossing({ start = 3283, gate = 3300, changeLife = false, refusedOnce =
     return { walk: () => bot.walkTo(3053, 3302, 0), walks, opened, z: () => z };
 }
 
-test('a rejected northern leg approaches the unseen gate and verifies the landing', async () => {
-    const trip = crossing();
+test.each(['client_rejected', 'out_of_range'])('%s on a distant leg tries a closer tile and verifies arrival', async rejection => {
+    const trip = crossing({ rejection });
     expect((await trip.walk()).success).toBe(true);
     expect(trip.walks.slice(0, 2)).toEqual([3302, 3292]);
     expect(trip.opened).toEqual([3300]);

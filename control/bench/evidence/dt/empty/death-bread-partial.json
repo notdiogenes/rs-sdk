@@ -1,0 +1,412 @@
+{
+  "quest": "death-plateau",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2896,
+      "z": 3528,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 995,
+        "count": 17
+      },
+      {
+        "id": 2351,
+        "count": 1
+      },
+      {
+        "id": 2028,
+        "count": 1
+      },
+      {
+        "id": 1905,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 995,
+        "count": 5983
+      },
+      {
+        "id": 1905,
+        "count": 3
+      },
+      {
+        "id": 2028,
+        "count": 1
+      }
+    ],
+    "varps": {}
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 8438,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 3569,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 6,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 253.928,
+  "inputs": {
+    "control/bench/death-bread.py": "d000ed95a4a869fbc32c790a060c1e95efe53034010a7f183b42aef078ec7686",
+    "control/bench/dt-lockstep.py": "dd2e167d711c565b6dda728731794451630869dddea0c54ef90307882019f6eb",
+    "control/tasks/quests/death-plateau.ts": "d2fd08a1d814a0b47a1aaddc89c9a3524a014626d97aa81097e5aa777964f66e",
+    "control/tasks/bread.ts": "8a626bacf5ecfe54c512e95fe979c8091cd33256791cf11a4b52d4cf5974b250",
+    "control/tasks/shop-supply.ts": "e7bf665a5ca794d9a75cfd24017efdecf5a09fee1b8d8118a28741c28830d5dd",
+    "control/tasks/supply-requirements.ts": "ab255d13777875162f378a0611de3abfd511916a14d3344e0b2f4b4bac3d4fab",
+    "sdk/actions.ts": "d65fb0d78d07e40647ffe3fe865b41d83439139ad4a080229bdef98e43b40236",
+    "sdk/actions-helpers.ts": "367f1459d95fef6d4ac226971ea20eccd0e89b3319b37fcfcb3844d230c1c7e8"
+  },
+  "auditSha256": "a7dede748deba78dcbcebac057955196cb6d4c8a895cc7b882603b83e8d1a31b",
+  "bread": {
+    "passed": false,
+    "initial": {
+      "tick": 5,
+      "bread": 0,
+      "trout": 10,
+      "coins": 17
+    },
+    "initialStock": {
+      "price": 12,
+      "stock": 10,
+      "coins": 17
+    },
+    "funding": [
+      {
+        "before": 17,
+        "requested": 104,
+        "after": 121,
+        "acquired": 104
+      },
+      {
+        "before": 9,
+        "requested": 4,
+        "after": 13,
+        "acquired": 4
+      }
+    ],
+    "purchases": [
+      {
+        "before": 0,
+        "requested": 10,
+        "acquired": 9,
+        "coinsSpent": 112
+      },
+      {
+        "before": 9,
+        "requested": 1,
+        "acquired": 1,
+        "coinsSpent": 13
+      }
+    ],
+    "handoff": {
+      "tick": 694,
+      "bread": 10,
+      "trout": 10,
+      "coins": 0
+    }
+  },
+  "error": "Missing funded bread purchase or protected trout",
+  "breadAuditReaderSha256": "e4e17cf8888acdaaa2f83273050c5b5715c0e1995b26e7a715bb14a37995bc72",
+  "travel": {
+    "kind": "check",
+    "name": "quest-travel",
+    "outcome": "complete",
+    "elapsedMs": 14754,
+    "destination": {
+      "x": 2809,
+      "z": 3441,
+      "level": 0,
+      "tolerance": 4
+    },
+    "before": {
+      "tick": 1744,
+      "revision": 2510,
+      "player": {
+        "x": 2825,
+        "z": 3555,
+        "plane": 0,
+        "hp": 99,
+        "inCombat": false
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 45,
+      "questPoints": 0
+    },
+    "after": {
+      "tick": 2012,
+      "revision": 2883,
+      "player": {
+        "x": 2809,
+        "z": 3439,
+        "plane": 0,
+        "hp": 99,
+        "inCombat": false
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 48,
+      "questPoints": 0
+    },
+    "message": "Arrived"
+  },
+  "note": "Bread regression failed. Original runtime driver checksum retained. Both purchase attempts extracted from audit with the updated reader.",
+  "shorterStep": [
+    {
+      "kind": "action",
+      "name": "walkTo",
+      "parameters": {
+        "x": 2900,
+        "z": 3531,
+        "running": true
+      },
+      "before": {
+        "tick": 1786,
+        "revision": 2573,
+        "player": {
+          "x": 2863,
+          "z": 3567,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 46,
+        "questPoints": 0
+      },
+      "elapsedMs": 22,
+      "after": {
+        "tick": 1786,
+        "revision": 2573,
+        "player": {
+          "x": 2863,
+          "z": 3567,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 46,
+        "questPoints": 0
+      },
+      "outcome": "failed",
+      "reason": "out_of_range",
+      "resultPhase": "validation",
+      "message": "(2900, 3531) is outside the current build area and no path leads toward its edge"
+    },
+    {
+      "kind": "action",
+      "name": "walkTo",
+      "parameters": {
+        "x": 2873,
+        "z": 3557,
+        "running": true
+      },
+      "before": {
+        "tick": 1786,
+        "revision": 2573,
+        "player": {
+          "x": 2863,
+          "z": 3567,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 46,
+        "questPoints": 0
+      },
+      "elapsedMs": 16,
+      "after": {
+        "tick": 1786,
+        "revision": 2574,
+        "player": {
+          "x": 2864,
+          "z": 3567,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 46,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Walking to (2873, 3557)"
+    },
+    {
+      "kind": "check",
+      "name": "travel-waypoint-approach",
+      "waypoint": {
+        "z": 3531,
+        "x": 2900,
+        "level": 0
+      },
+      "position": {
+        "x": 2873,
+        "z": 3557
+      },
+      "opened": false
+    },
+    {
+      "kind": "action",
+      "name": "walkTo",
+      "parameters": {
+        "x": 2874,
+        "z": 3557,
+        "running": true
+      },
+      "before": {
+        "tick": 1792,
+        "revision": 2581,
+        "player": {
+          "x": 2873,
+          "z": 3557,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 46,
+        "questPoints": 0
+      },
+      "elapsedMs": 17,
+      "after": {
+        "tick": 1792,
+        "revision": 2581,
+        "player": {
+          "x": 2873,
+          "z": 3557,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 46,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Walking to (2874, 3557)"
+    },
+    {
+      "kind": "action",
+      "name": "walkTo",
+      "parameters": {
+        "x": 2900,
+        "z": 3531,
+        "running": true
+      },
+      "before": {
+        "tick": 1793,
+        "revision": 2583,
+        "player": {
+          "x": 2873,
+          "z": 3557,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 47,
+        "questPoints": 0
+      },
+      "elapsedMs": 9,
+      "after": {
+        "tick": 1793,
+        "revision": 2583,
+        "player": {
+          "x": 2873,
+          "z": 3557,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 47,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Walking to (2900, 3531)"
+    }
+  ]
+}

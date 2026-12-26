@@ -1,0 +1,133 @@
+{
+  "fixture": {
+    "position": {
+      "x": 2864,
+      "z": 3567,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 995,
+        "count": 5
+      }
+    ],
+    "bank": [],
+    "varps": {}
+  },
+  "seed": 216,
+  "status": "PASS",
+  "gate": "simulation",
+  "inputs": {
+    "sdk/actions-helpers.ts": "367f1459d95fef6d4ac226971ea20eccd0e89b3319b37fcfcb3844d230c1c7e8",
+    "sdk/actions.ts": "d65fb0d78d07e40647ffe3fe865b41d83439139ad4a080229bdef98e43b40236",
+    "control/tasks/quests/shared.ts": "8a8506691bf67743cd1721725aabf9fa697b1ca5c1a426f2b3e15fe54f96255e"
+  },
+  "exit": 0,
+  "auditSha256": "bd0c17386ca68f9cacdcccc2a576995a7801e7a6857ff5edb79f4622cafc22bf",
+  "travel": {
+    "kind": "check",
+    "name": "quest-travel",
+    "outcome": "complete",
+    "elapsedMs": 12197,
+    "destination": {
+      "x": 2809,
+      "z": 3441,
+      "level": 0,
+      "tolerance": 4
+    },
+    "before": {
+      "tick": 5,
+      "revision": 4,
+      "player": {
+        "x": 2864,
+        "z": 3567,
+        "plane": 0,
+        "hp": 99,
+        "inCombat": false
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 0,
+      "questPoints": 0
+    },
+    "after": {
+      "tick": 232,
+      "revision": 312,
+      "player": {
+        "x": 2809,
+        "z": 3439,
+        "plane": 0,
+        "hp": 99,
+        "inCombat": false
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 2,
+      "questPoints": 0
+    },
+    "message": "Arrived"
+  },
+  "firstWalk": {
+    "kind": "action",
+    "name": "walkTo",
+    "parameters": {
+      "x": 2900,
+      "z": 3531,
+      "running": true
+    },
+    "before": {
+      "tick": 5,
+      "revision": 4,
+      "player": {
+        "x": 2864,
+        "z": 3567,
+        "plane": 0,
+        "hp": 99,
+        "inCombat": false
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 0,
+      "questPoints": 0
+    },
+    "elapsedMs": 19,
+    "after": {
+      "tick": 5,
+      "revision": 4,
+      "player": {
+        "x": 2864,
+        "z": 3567,
+        "plane": 0,
+        "hp": 99,
+        "inCombat": false
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 0,
+      "questPoints": 0
+    },
+    "outcome": "dispatched",
+    "resultPhase": "dispatch",
+    "message": "Walking to (2900, 3531)"
+  },
+  "walkAttempts": 81,
+  "walkFailures": [],
+  "script": "await travel(ctx, 2809, 3441)",
+  "note": "Fresh region at (2864, 3567). First walk to (2900, 3531) dispatched directly. This tests arrival from the failure tile, not the original region boundary.",
+  "replay": [
+    "From the repository root use runpy.run_path(\"control/bench/dt-lockstep.py\") for ROOT and LocalGame. Use a private output directory.",
+    "Create LocalGame(ROOT, ROOT, shutil.which(\"bun\"), output, None, \"sp\" + secrets.token_hex(5)[:9]). Call game.simulate(216, [], None), then enter game.started(fixture) with the fixture from this receipt.",
+    "Use game.start_script on a temporary Bun entrypoint with the following lines in control/bench and wait for exit 0.",
+    "import { runScript } from '../../sdk/runner';",
+    "import { travel } from '../tasks/quests/shared';",
+    "const result = await runScript(async ctx => { await ctx.sdk.waitForReady(); await travel(ctx, 2809, 3441); }, { printState: false });",
+    "process.exitCode = result.success ? 0 : 1;",
+    "Confirm quest-travel outcome complete within tolerance 4 of (2809, 3441) on level 0. For the approach from the original region use python3 control/bench/death-bread.py \"$(mktemp -d)/bread\"."
+  ]
+}
