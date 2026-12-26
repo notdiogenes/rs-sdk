@@ -1,4 +1,4 @@
-import { fletchPrototypeDart } from './tourist-trap-dart';
+import { fletchPrototypeDart, recordAnvilAttempt } from './tourist-trap-dart';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questSkill, withQuestProtection } from './quest-combat';
@@ -6,7 +6,7 @@ import { changeFloor, continueDialog, questLog, questPhase, readQuest, travel, t
 import { defineToolkitQuest, toolkitJournal } from './toolkit-quest';
 import { travelToTouristTrapCamp } from './tourist-trap-camp-route';
 import { campDialogueSafe, captainDefeatedSince, captainDuelActive, mercenaryCaptainId } from './tourist-trap-captain';
-import { crossTouristTrapMineDoor } from './tourist-trap-mine-door';
+import { crossTouristTrapMineDoor, approachTouristTrapCave } from './tourist-trap-mine-door';
 import { touristTrapStage } from './tourist-trap-progress';
 import { captainFight, desertClothes, slaveClothes, touristSupplies } from './tourist-trap-supplies';
 
@@ -541,7 +541,8 @@ async function touristTrap(ctx: QuestContext) {
         }
         if (!holding(dart.id) && !holding(dartTip.id)) {
             if (!holding(plans.id)) await getPlans(true);
-            for (let n = 0; n < 6 && !holding(dartTip.id); n++) {
+            let misses = 0;
+            for (let rolls = 0; rolls < 12 && !holding(dartTip.id);) {
                 if (!count(2349) || !count(2347) || count(feathers) < 10) {
                     await leaveTent();
                     await supplies.kit(false, true);
@@ -560,8 +561,13 @@ async function touristTrap(ctx: QuestContext) {
                     }
                     if (!await wait(inTent)) throw new Error('The Bedabin guard did not admit the player to the work tent.');
                 }
+                const bars = count(2349);
                 await useLoc(plans.id, 3171, 3048, [2672], [/Yes, I'd like to try/i]);
-                await wait(() => holding(dartTip.id), 12_000);
+                if (await wait(() => holding(dartTip.id), 12_000)) break;
+                requireLife();
+                misses = recordAnvilAttempt(bars, count(2349), misses);
+                if (!misses) rolls++;
+                auditEvent('setback', 'tourist-trap-anvil-retry', { rolls, misses, barsLeft: count(2349) });
             }
             if (!holding(dartTip.id)) throw new Error('The experimental anvil did not produce a prototype dart tip.');
         }
@@ -634,10 +640,11 @@ async function touristTrap(ctx: QuestContext) {
         const crossed = () => level() === 0 && underground() && (entering ? x() >= 3283 : x() < 3281);
         if (crossed()) return;
 
-        const gate = await loc(entering ? 3281 : 3283, 9415, [2698, 2699], 1);
+        const gate = await approachTouristTrapCave(ctx, direction, crossed);
         if (crossed()) return;
         requireLife();
 
+        if (!gate) throw new Error('Could not find the ' + direction + ' passage in the mining cave.');
         // Both cave leaves cross via oploc1 even when the client has no named Open option.
         const action = await sdk.sendInteractLoc(gate.x, gate.z, gate.id, 1);
         if (!action.success) throw new Error('Could not interact with the deeper Tourist Trap cave: ' + action.message);

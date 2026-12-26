@@ -501,5 +501,154 @@
         "hp": 96
       }
     }
+  },
+  {
+    "attempt": "run7-priest-in-peril",
+    "seed": 216,
+    "status": "PASS",
+    "auditSHA256": "166235ff7cc32aa4b8e1c27c94109d0cddda7b12b1a9644bd90dc13b30235210",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "finish": {
+      "tick": 1656,
+      "journal": "complete",
+      "points": 1,
+      "dialog": false,
+      "modal": false
+    },
+    "reload": {
+      "tick": 7,
+      "journal": "complete",
+      "points": 1,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 0,
+    "last": {
+      "tick": 1655,
+      "position": {
+        "x": 3440,
+        "z": 9897,
+        "plane": 0,
+        "hp": 99
+      }
+    }
+  },
+  {
+    "attempt": "run7-the-dig-site",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "c3cae0d4cdc952ae2f6481ab084518f0b2db6ee0eb76ab7ef7b709f62c74f69a",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 1252,
+      "position": {
+        "x": 3357,
+        "z": 3384,
+        "plane": 0,
+        "hp": 98
+      },
+      "error": "Loadout preparation requires a fresh, safe player in the same life."
+    }
+  },
+  {
+    "attempt": "run7-tourist-trap",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "1fb0bf12f3632b301b0fc5636a14da387892e3dce258ea50a63f142c045dd97e",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 2454,
+      "position": {
+        "x": 3171,
+        "z": 3047,
+        "plane": 0,
+        "hp": 99
+      },
+      "error": "The experimental anvil did not produce a prototype dart tip."
+    }
+  },
+  {
+    "attempt": "run7-waterfall-quest",
+    "seed": 216,
+    "status": "PASS",
+    "auditSHA256": "42e4a2933fb7c27414ba24a17300518b5f11b2f8165d777ca1216e955d715d14",
+    "initial": {
+      "tick": 4,
+      "journal": "not-started",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "finish": {
+      "tick": 1350,
+      "journal": "complete",
+      "points": 1,
+      "dialog": false,
+      "modal": false
+    },
+    "reload": {
+      "tick": 7,
+      "journal": "complete",
+      "points": 1,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 0,
+    "last": {
+      "tick": 1349,
+      "position": {
+        "x": 2603,
+        "z": 9912,
+        "plane": 0,
+        "hp": 92
+      }
+    }
+  },
+  {
+    "attempt": "run8-tourist-anvil",
+    "seed": 216,
+    "status": "FAIL",
+    "auditSHA256": "10736c4cca1fa0c786774750bf0aa2f983a3b838b14c863775c769d416aacd2e",
+    "initial": {
+      "tick": 4,
+      "journal": "in-progress",
+      "points": 0,
+      "dialog": false,
+      "modal": false
+    },
+    "exit": 1,
+    "error": "Controller failed, see task.log",
+    "last": {
+      "tick": 417,
+      "position": {
+        "x": 3279,
+        "z": 9415,
+        "plane": 0,
+        "hp": 99
+      },
+      "error": "Stuck at (3279, 9415): the same route made no lasting progress."
+    }
   }
 ]

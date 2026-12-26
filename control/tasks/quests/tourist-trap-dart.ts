@@ -17,3 +17,11 @@ export async function fletchPrototypeDart(
     }
     throw new Error('Twelve prototype dart rolls consumed feathers without producing a dart.');
 }
+
+// A missed dialogue does not spend a bar or count as a Smithing roll.
+export function recordAnvilAttempt(before: number, after: number, misses: number) {
+    if (before - after === 1) return 0;
+    if (before !== after) throw new Error('Unexpected bronze bar change at the experimental anvil.');
+    if (misses >= 2) throw new Error('Three consecutive anvil interactions did not consume a bar.');
+    return misses + 1;
+}

@@ -33,6 +33,6 @@ for (const {direction, gate, wall, from, stand, to} of passages) {
         } as unknown as QuestContext;
         await crossMausoleumGate(ctx, direction);
         await crossMausoleumGate(ctx, direction);
-        expect(actions).toEqual([stand, [...wall, gate]]);
+        expect(actions).toEqual([[...stand], [...wall, gate]]);
     });
 }

@@ -16,11 +16,11 @@ The case definitions in [dt-lockstep.py](dt-lockstep.py) specify initial stock, 
 | --- | --- | --- |
 | Death Plateau | First attempt left the reward open. After cleanup the journal was complete at tick 1594 and reload tick 5 with 1 point and both interfaces closed. | [Pass](evidence/dt/death-plateau.json) |
 | Troll Stronghold | With Death Plateau seeded and a banked potion, Prayer reached 36. Protection confirmed. Journal complete and 1 → 2 points at tick 1600 and reload tick 6. This run at f1722bb predates the extra life check. | [Pass](evidence/dt/troll-stronghold.json) |
-| Tourist Trap | Cleared slave dialogue. An unsuccessful prototype dart roll consumed ten feathers and left the tip. | Failed |
+| Tourist Trap | Reached the anvil on a fresh journal. The stage 13 replay made the dart and reached stage 17, then stalled before the cave. | Failed |
 | Temple of Ikov | Setting the chest coordinate to -1 allowed 13/65 arrows. The walk to 2729,9850 failed repeatedly. | Failed |
-| Waterfall Quest | Cleared Golrie and the tomb. Stopped at tick 2788 after repeated attempts to enter the Fishing Guild below 68 Fishing. | Failed |
+| Waterfall Quest | Stopped at tick 2788 at the Fishing Guild. After the bank filter change, used Ardougne North, placed 18 runes and earned 1 point at tick 1350. Reload confirmed at tick 7. | [Pass](evidence/dt/waterfall-quest.json) |
 | Priest in Peril | Rechecked the gates and both essence deliveries. Journal complete and 1 point at tick 1656 and reload tick 7. | [Pass](evidence/dt/priest-in-peril.json) |
-| Digsite Quest | Returned the stamped letter. The automatic exam remained open. Recheck explicit dialogue dismissal. | Failed |
+| Digsite Quest | Cleared the exam and panning. Banking after a workman stun was blocked by the combat check. Recheck the earlier surplus deposit. | Failed |
 
 ## Isolated replay
 
@@ -39,3 +39,13 @@ The following routes adapt the [MIT-licensed](../tasks/quests/STUN-LICENSE.md) S
 - [Waterfall Quest](https://github.com/TestingPurposes/rs-stun-toolkit/blob/d57e22568948e060e876147d913d0ba5f10c0074/overlay/server/webclient/headless/speedrun/legs/q-waterfall.ts)
 - [Priest in Peril](https://github.com/TestingPurposes/rs-stun-toolkit/blob/d57e22568948e060e876147d913d0ba5f10c0074/overlay/server/webclient/headless/speedrun/legs/qp/morytania/q-priest-in-peril.ts)
 - [Digsite Quest](https://github.com/TestingPurposes/rs-stun-toolkit/blob/d57e22568948e060e876147d913d0ba5f10c0074/overlay/server/webclient/headless/speedrun/legs/qp/south/q-the-digsite.ts)
+
+## Tourist Trap work tent
+
+```sh
+python3 control/bench/dt-lockstep.py tourist-anvil ../tent-run --seed 216
+```
+
+This case enters at stage 13 after showing the plans to Al Shabim. It uses the full Tourist Trap controller and requires completion, two points and reload. It does not cover the earlier camp route. The full replay exhausted six anvil interactions after spending four bars. The isolated replay observed one missed interaction, a failed Smithing roll, and then the completed dart and stage 16. The guard accepted the pineapple before the cave approach stalled at 3279,9415.
+
+Use `tourist-rescue` for the stage 17 replay. It starts at 3278,9416 with the mine disguise equipped and requires the same completion and reload checks.

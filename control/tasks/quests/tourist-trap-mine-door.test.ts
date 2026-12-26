@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { QuestContext } from './shared';
-import { crossTouristTrapMineDoor } from './tourist-trap-mine-door';
+import { approachTouristTrapCave, crossTouristTrapMineDoor } from './tourist-trap-mine-door';
 
 const success = { success: true, message: 'Dispatched' };
 const absent = { success: false, message: 'The original tile is no longer in the walking region.' };
@@ -87,4 +87,34 @@ test('the mine exit uses the north bend when the guard room cannot reach the app
 
     await crossTouristTrapMineDoor({ bot, sdk } as unknown as QuestContext, 'exit');
     expect(walked).toEqual([[3278, 9458, 0], [3278, 9428, 1]]);
+});
+
+const caveLeaves = [
+    { id: 2698, x: 3283, z: 9415, level: 0 },
+    { id: 2698, x: 3281, z: 9414, level: 0 },
+    { id: 2699, x: 3281, z: 9415, level: 0 },
+];
+
+test.each([3278, 3279])('after the bribe, target the eastbound cave directly from X %i', async worldX => {
+    const ctx = {
+        sdk: {
+            getState: () => ({ player: { worldX, worldZ: 9416, level: 0 } }),
+            scanNearbyLocs: async () => caveLeaves,
+        },
+        bot: { walkTo: async () => { throw new Error('Would force the blocked 3280,9415 approach'); } },
+    } as unknown as QuestContext;
+    expect(await approachTouristTrapCave(ctx, 'enter', () => false)).toEqual(caveLeaves[2]);
+});
+
+test('returning after the lift approaches the westbound wall without crossing toward the guard', async () => {
+    const routes: number[][] = [];
+    const ctx = {
+        sdk: {
+            getState: () => ({ player: { worldX: 3292, worldZ: 9423, level: 0 } }),
+            scanNearbyLocs: async () => caveLeaves,
+        },
+        bot: { walkTo: async (...route: number[]) => { routes.push(route); return success; } },
+    } as unknown as QuestContext;
+    expect(await approachTouristTrapCave(ctx, 'return', () => false)).toEqual(caveLeaves[0]);
+    expect(routes).toEqual([[3285, 9415, 1]]);
 });

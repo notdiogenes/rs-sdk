@@ -24,6 +24,18 @@ def fixture(x, z, inventory, bank, skills=None, varps=None):
 
 
 CASES = {
+    # Captured at the mine guard after handing over the pineapple.
+    'tourist-rescue': (7379, 2, dict(fixture(3278, 9416,
+        items((995, 2000), 1848, 1839, (806, 6), 2349, (314, 40), 2347, 1825, 1823, 1265,
+              *([385] * 6), 1333), items((2349, 15), (314, 150), (385, 20), (995, 3000)),
+        dict(Smithing=20, Fletching=10, Thieving=53), {197: 17}),
+        equipment=[dict(id=i, count=1, slot=s) for i, s in [(1844, 4), (1845, 7), (1846, 10)]])),
+    # Reproduce the handoff after showing the recovered plans to Al Shabim.
+    'tourist-anvil': (7379, 2, fixture(3173, 3026,
+        items((995, 2000), 1848, 1844, 1845, 1846, 1839, 2349, 2349, 2349, (314, 50), 2347,
+              1825, 1823, 1265, *([385] * 6), 1333, 1852, 1850),
+        items((2349, 15), (314, 150), (385, 20), (995, 3000)),
+        dict(Smithing=20, Fletching=10, Thieving=53), {197: 13})),
     'ikov-chest': (7378, 0, fixture(2710, 9849, items(385, 385), items(),
         dict(Thieving=53, Ranged=40, Prayer=43), {26: 10, 27: 1, 28: (2729 << 14) | 9850})),
     'the-dig-site': (7354, 2, fixture(3361, 3341, items(1978, 1609, 954, 954, 229, 973, 233, 590, 385, 385),
@@ -51,6 +63,7 @@ CASES = {
 def run(args):
     journal, points, config = CASES[args.quest]
     chest = args.quest == 'ikov-chest'
+    tourist_checkpoint = args.quest in ('tourist-anvil', 'tourist-rescue')
     out = args.output.resolve()
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
     game = LocalGame(ROOT, ROOT, shutil.which('bun'), out, None, 'sp' + secrets.token_hex(5)[:9])
@@ -79,13 +92,18 @@ def run(args):
                         or observed['dialog'] or observed['modal']):
                     raise RuntimeError('Unexpected points or interface at ' + stage)
 
-            check(initial, 'initial', 'not-started')
+            check(initial, 'initial', 'in-progress' if tourist_checkpoint else 'not-started')
             skills = {s['name']: s['baseLevel'] for s in initial['skills']}
             if any(skills.get(k) != v for k, v in config['skills'].items()):
                 raise RuntimeError('Skill seed mismatch')
             if args.quest == 'troll-stronghold' and initial['questJournal']['8438'] != 'complete':
                 raise RuntimeError('Death Plateau missing')
+            if args.quest == 'tourist-rescue' and not {1844, 1845, 1846}.issubset(
+                    item['id'] for item in initial['equipment']):
+                raise RuntimeError('Missing slave disguise')
             script = 'control/tasks/quests/' + args.quest + '.ts'
+            if tourist_checkpoint:
+                script = 'control/tasks/quests/tourist-trap.ts'
             if chest:
                 script = 'control/bench/ikov-chest.ts'
             result['exit'] = game.start_script(script).wait(timeout=args.timeout)

@@ -441,9 +441,12 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
     }
 
     async function kit(outfit: boolean, materials: boolean) {
+        // Withdraw spare bars on a resupply trip when stock and space allow.
+        // A prior withdrawal is no evidence that the bank is now empty.
+        if (materials && !count(bronze.id)) bankSeen.delete(bronze.id);
         const requested = [
             ...(outfit ? desertClothes.filter(entry => !worn(entry.id)).map(entry => ({ ...entry, count: 1 })) : []),
-            ...(materials ? [{ ...hammer, count: 1 }, { ...bronze, count: 1 }, { ...feather, count: 10 }] : []),
+            ...(materials ? [{ ...hammer, count: 1 }, { ...bronze, count: 3 }, { ...feather, count: 10 }] : []),
             { ...gold, count: 250 }, { ...skin, count: 2 }, { ...emptySkin, count: 2 }, { ...pickaxe, count: 1 },
         ];
         const ready = () => space() >= 4 && (!outfit || desertClothes.every(entry => holding(entry.id)))

@@ -80,3 +80,23 @@ export async function crossTouristTrapMineDoor({ bot, sdk }: QuestContext, direc
     const { worldX: x, worldZ: z, level } = player();
     auditEvent('check', 'tourist-trap-mine-crossing', { outcome: 'complete', direction, position: { x, z, level } });
 }
+
+// The client's Walk through operation routes to the cave wall itself. Forcing a
+// one-tile walk first can stall against the mercenaries after the pineapple.
+export async function approachTouristTrapCave({ bot, sdk }: QuestContext, direction: 'enter' | 'return', crossed: () => boolean) {
+    const entering = direction === 'enter';
+    const wallX = entering ? 3281 : 3283;
+    const standX = entering ? 3279 : 3285;
+    const player = sdk.getState()?.player;
+    if (!player || player.isDead || player.level !== 0) throw new Error('No living player at the mining cave.');
+    if (Math.max(Math.abs(player.worldX - wallX), Math.abs(player.worldZ - 9415)) > 4) {
+        const walk = await bot.walkTo(standX, 9415, 1);
+        if (crossed()) return;
+        if (!walk.success) throw new Error(walk.message);
+    }
+    throwIfExecutionAborted();
+    const locs = await sdk.scanNearbyLocs(6);
+    const leaf = (id: number, z: number) => locs.find(loc =>
+        loc.id === id && loc.x === wallX && loc.z === z && loc.level === 0);
+    return leaf(entering ? 2699 : 2698, 9415) ?? leaf(entering ? 2698 : 2699, 9414);
+}
