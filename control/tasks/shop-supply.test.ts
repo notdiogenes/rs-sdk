@@ -119,3 +119,28 @@ for (const first of ['coins', 'items']) {
         expect([purchases, waits]).toEqual([1, 1]);
     });
 }
+
+test('funds the marginal prices of successive units and protects the parent reserve', async () => {
+    const { ctx, data, rows } = fixture(2);
+    const read = ctx.sdk.getState.bind(ctx.sdk);
+    Object.assign(ctx.sdk, { getState: () => {
+        const state = read()!;
+        state.shop.shopConfig = { sellMultiplier: 1000, buyMultiplier: 600, haggle: 10 };
+        return state;
+    } });
+    Object.assign(rows[0]!, { count: 976, baseCost: 4, buyPrice: 4 });
+    data.coins = 11;
+    const targets: number[] = [];
+    Object.assign(ctx.bot, { buyFromShop: async (_row: unknown, n: number) => {
+        expect(n).toBe(2);
+        data.coins -= 4 + 5;
+        data.arrows += n;
+        return ok;
+    } });
+    const result = await buyShopSupply(ctx, { ...merchant, baseStock: 1000 }, () => 2, {
+        reserveCoins: 7, fundFullOrder: true, fund: async target => { targets.push(target); data.coins = target; },
+    });
+    expect(targets).toEqual([16]);
+    expect(result.coinsSpent).toBe(9);
+    expect(data.coins).toBe(7);
+});

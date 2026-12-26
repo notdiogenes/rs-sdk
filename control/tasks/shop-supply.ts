@@ -14,6 +14,8 @@ export type ShopSupply = {
     itemId: number;
     /** A stack needs one slot only if the player does not already carry it. */
     stackable?: boolean;
+    /** Default shelf count from the merchant inventory, before any sales. */
+    baseStock?: number;
     tolerance?: number;
     /** Some merchants only open a stock row through quest-specific dialogue. */
     open?: (ctx: QuestContext) => Promise<void>;
@@ -46,8 +48,10 @@ export type PurchaseFunding = {
 };
 
 type PurchaseOptions = Partial<PurchaseFunding> & {
-    /** Limit the order using the observed unit price. The receipt records the actual spend. */
     explanation?: ActivityExplanation;
+    /** Fund the affordable shelf up to the order and budget before sending a partial purchase. */
+    fundFullOrder?: boolean;
+    /** Limit the order using the observed unit price. The receipt records the actual spend. */
     budget?: number;
     maxUnitPrice?: number;
     auditFamily?: 'tool' | 'food';
@@ -59,7 +63,7 @@ const noPurchase: PurchaseReceipt = {
 };
 
 export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit: () => number,
-    { fund, budget, reserveCoins = 0, maxUnitPrice, auditFamily, onPurchase, explanation }: PurchaseOptions = {}): Promise<PurchaseReceipt> {
+    { fund, budget, fundFullOrder, reserveCoins = 0, maxUnitPrice, auditFamily, onPurchase, explanation }: PurchaseOptions = {}): Promise<PurchaseReceipt> {
     const { sdk, bot } = ctx;
     const { id: source, itemId } = shop;
     const life = sdk.getState()?.player?.lifeId;
@@ -126,12 +130,21 @@ export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit
             }
             const row = state.shop.shopItems.find(item => item.id === itemId);
             const requested = needed(), coins = count(995);
+            // Both game clients publish buyPrice at normal stock. The shop
+            // script prices each successive unit against the remaining shelf.
+            const config = state.shop.shopConfig;
+            const base = shop.baseStock;
+            const unitPrice = (index: number) => {
+                if (!row || !config || base === undefined) return row?.buyPrice ?? 0;
+                const delta = Math.min(1000, Math.max(-5000, (row.count - index - base) * config.haggle));
+                return Math.max(1, Math.floor(row.baseCost * Math.max(100, config.sellMultiplier - delta) / 1000));
+            };
+            const price = unitPrice(0);
             auditEvent('check', auditPrefix + '-stock', { source, itemId, rowPresent: !!row, stock: row?.count,
-                price: row?.buyPrice, requested, coins, state: auditFrame(current()) });
+                price, displayed: row?.buyPrice, baseStock: base, requested, coins, state: auditFrame(current()) });
             if (!requested) return noPurchase;
             if (!row) throw new ShopSupplyError('missing-row', 'Missing shop row for ' + itemId);
             if (row.count <= 0) throw new ShopSupplyError('zero-stock', 'Zero stock for ' + itemId);
-            const price = row.buyPrice;
             if (!Number.isSafeInteger(price) || price <= 0) {
                 throw new ShopSupplyError('invalid-price', 'Invalid price for ' + itemId);
             }
@@ -143,10 +156,15 @@ export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit
             const free = Math.max(0, 28 - inventory.length);
             const capacity = shop.stackable && (free > 0 || before > 0) ? MAX_SHOP_ACTION_QUANTITY : free;
             if (!capacity) throw new ShopSupplyError('no-space', 'No space for ' + itemId);
-            const available = Math.min(requested, row.count, capacity, Math.floor((budget ?? Infinity) / price));
-            if (available < 1) throw new ShopSupplyError('price-limit', 'Budget is insufficient to buy ' + itemId);
-            const quantity = Math.min(available, Math.floor((coins - reserveCoins) / price));
-            if (quantity > 0) {
+            let total = 0, quantity = 0;
+            for (let i = 0; i < Math.min(requested, row.count, capacity); i++) {
+                const unit = unitPrice(i);
+                if (unit > (maxUnitPrice ?? Infinity) || total + unit > (budget ?? Infinity)) break;
+                total += unit;
+                if (total <= coins - reserveCoins) quantity++;
+            }
+            if (!total) throw new ShopSupplyError('price-limit', 'Budget is insufficient to buy ' + itemId);
+            if (quantity > 0 && (!fundFullOrder || !fund || total <= coins - reserveCoins)) {
                 const stock = row.count;
                 const bought = await bot.buyFromShop(row, quantity);
                 // The shop and inventory can publish different halves of the
@@ -172,7 +190,7 @@ export async function buyShopSupply(ctx: QuestContext, shop: ShopSupply, deficit
                 onPurchase?.(receipt);
                 return receipt;
             }
-            cost = available * price + reserveCoins;
+            cost = total + reserveCoins;
         } finally {
             await close();
         }

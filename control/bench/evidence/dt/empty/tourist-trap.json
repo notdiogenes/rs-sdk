@@ -1,0 +1,662 @@
+{
+  "quest": "tourist-trap",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3303,
+      "z": 3119,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Smithing": 20,
+      "Fletching": 10
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {},
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7379,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 12209,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 7,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 959.702,
+  "inputs": {
+    "control/bench/dt-lockstep.py": "dd2e167d711c565b6dda728731794451630869dddea0c54ef90307882019f6eb",
+    "control/bench/dt-empty.py": "cbc269661c88469357196a7bcac9d93b8c379a60bf89d024c4c05e379c261176",
+    "control/tasks/quests/tourist-trap.ts": "bb692f23c0143946e3294c8786fb5bd192bfc29e9039e5ba83e47919b2e5a024",
+    "sdk/item-requirements.ts": "5f162526f61c655e751a6adc0c4572e34499fe3449955fdbed149e7ecf903c51",
+    "sdk/actions.ts": "d65fb0d78d07e40647ffe3fe865b41d83439139ad4a080229bdef98e43b40236",
+    "control/tasks/item-providers.ts": "8a907ccc9812927f417b0923a8c10676202fcc2dfdce1c95b2929988a83dc019"
+  },
+  "auditSha256": "610e93867e3ca3112cb2b396a906510bc232222925a5314aaa9dd88f50c1e214",
+  "phases": [
+    "quest-journal-preflight",
+    "tourist-trap-start",
+    "tourist-trap-bank",
+    "tourist-trap-coins",
+    "tourist-trap-shop",
+    "tourist-trap-shop",
+    "tourist-trap-coins",
+    "tourist-trap-shop",
+    "tourist-trap-shop",
+    "tourist-trap-shop",
+    "gather-ore",
+    "gather-ore",
+    "tourist-trap-shop",
+    "tourist-trap-coins",
+    "tourist-trap-shop",
+    "tourist-trap-shop",
+    "tourist-trap-bank",
+    "tourist-trap-shop",
+    "tourist-trap-captain",
+    "tourist-trap-bank",
+    "tourist-trap-shop",
+    "tourist-trap-shop",
+    "tourist-trap-coins",
+    "tourist-trap-shop",
+    "tourist-trap-camp-approach",
+    "tourist-trap-captain",
+    "tourist-trap-captain",
+    "tourist-trap-camp-entry",
+    "tourist-trap-slave-disguise",
+    "tourist-trap-mine-entrance",
+    "tourist-trap-pineapple-request",
+    "tourist-trap-bedabin-key",
+    "tourist-trap-mine-exit",
+    "tourist-trap-camp-exit",
+    "tourist-trap-plans",
+    "tourist-trap-camp-entry",
+    "tourist-trap-plans",
+    "tourist-trap-plans-distract",
+    "tourist-trap-prototype-permission",
+    "tourist-trap-camp-exit",
+    "tourist-trap-bank",
+    "tourist-trap-shop",
+    "tourist-trap-prototype-dart",
+    "tourist-trap-bank",
+    "gather-ore",
+    "gather-ore",
+    "tourist-trap-shop",
+    "tourist-trap-coins",
+    "tourist-trap-shop",
+    "tourist-trap-shop",
+    "tourist-trap-shop",
+    "tourist-trap-shop",
+    "tourist-trap-shop",
+    "tourist-trap-coins",
+    "tourist-trap-shop",
+    "tourist-trap-prototype-dart",
+    "tourist-trap-pineapple-bribe",
+    "tourist-trap-camp-entry",
+    "tourist-trap-mine-entrance",
+    "tourist-trap-rescue",
+    "tourist-trap-mine-exit",
+    "tourist-trap-rescue-lift",
+    "tourist-trap-reward"
+  ],
+  "satisfied": [
+    {
+      "itemId": 995,
+      "source": "pickpocket-3223-3218",
+      "target": 65,
+      "carried": 66
+    },
+    {
+      "itemId": 1833,
+      "source": "funded-shop-3304-3123",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 995,
+      "source": "pickpocket-3223-3218",
+      "target": 65,
+      "carried": 65
+    },
+    {
+      "itemId": 1835,
+      "source": "funded-shop-3304-3123",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 1837,
+      "source": "shop-3304-3123",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 2347,
+      "source": "hammer-shop-3304-3123",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": 314,
+      "source": "chicken-feathers-3230-3298",
+      "target": 10,
+      "carried": 17
+    },
+    {
+      "itemId": 995,
+      "source": "pickpocket-3223-3218",
+      "target": 55,
+      "carried": 57
+    },
+    {
+      "itemId": 1831,
+      "source": "funded-shop-3304-3123",
+      "target": 2,
+      "carried": 2
+    },
+    {
+      "itemId": 1823,
+      "source": "buy-and-refill-empty-waterskins",
+      "target": 2,
+      "carried": 2
+    },
+    {
+      "itemId": 1854,
+      "source": "shop-3304-3123",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 1854,
+      "source": "funded-shantay-pass",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 2138,
+      "source": "raw-chicken-3230-3298",
+      "target": 7,
+      "carried": 7
+    },
+    {
+      "itemId": null,
+      "source": "cook-chicken-3230-3196",
+      "target": 5,
+      "carried": 5
+    },
+    {
+      "itemId": null,
+      "source": "cook-chicken-meals",
+      "target": 5,
+      "carried": 5
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": 2347,
+      "source": null,
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": "smith-bronze-sword",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 1277,
+      "source": null,
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 995,
+      "source": "pickpocket-3223-3218",
+      "target": 20,
+      "carried": 22
+    },
+    {
+      "itemId": 1854,
+      "source": "funded-shop-3304-3123",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 1854,
+      "source": "funded-shantay-pass",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 2347,
+      "source": null,
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": 314,
+      "source": null,
+      "target": 10,
+      "carried": 17
+    },
+    {
+      "itemId": 1823,
+      "source": "refill-existing-waterskins",
+      "target": 2,
+      "carried": 2
+    },
+    {
+      "itemId": 1854,
+      "source": "shop-3304-3123",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 1854,
+      "source": "funded-shantay-pass",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 2347,
+      "source": null,
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": 314,
+      "source": null,
+      "target": 10,
+      "carried": 17
+    },
+    {
+      "itemId": 1823,
+      "source": "refill-existing-waterskins",
+      "target": 2,
+      "carried": 2
+    },
+    {
+      "itemId": 995,
+      "source": "pickpocket-3223-3218",
+      "target": 20,
+      "carried": 22
+    },
+    {
+      "itemId": 1854,
+      "source": "funded-shop-3304-3123",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 1854,
+      "source": "funded-shantay-pass",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 314,
+      "source": "shantay-feathers",
+      "target": 10,
+      "carried": 10
+    },
+    {
+      "itemId": 314,
+      "source": "chicken-feathers-3230-3298",
+      "target": 10,
+      "carried": 10
+    },
+    {
+      "itemId": 314,
+      "source": "chicken-feathers-3230-3298",
+      "target": 10,
+      "carried": 20
+    },
+    {
+      "itemId": 995,
+      "source": "pickpocket-3223-3218",
+      "target": 20,
+      "carried": 22
+    },
+    {
+      "itemId": 1854,
+      "source": "funded-shop-3304-3123",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 1854,
+      "source": "funded-shantay-pass",
+      "target": 1,
+      "carried": 1
+    }
+  ],
+  "lastObserved": {
+    "tick": 12189,
+    "player": {
+      "x": 3301,
+      "z": 3111,
+      "plane": 0,
+      "hp": 99,
+      "inCombat": false
+    },
+    "points": 2,
+    "inventory": [
+      {
+        "id": 995,
+        "count": 17
+      },
+      {
+        "id": 1843,
+        "count": 1
+      },
+      {
+        "id": 2347,
+        "count": 1
+      },
+      {
+        "id": 1265,
+        "count": 1
+      },
+      {
+        "id": 1839,
+        "count": 1
+      },
+      {
+        "id": 314,
+        "count": 10
+      },
+      {
+        "id": 1825,
+        "count": 1
+      },
+      {
+        "id": 1823,
+        "count": 1
+      },
+      {
+        "id": 1935,
+        "count": 1
+      },
+      {
+        "id": 1848,
+        "count": 1
+      },
+      {
+        "id": 2140,
+        "count": 1
+      },
+      {
+        "id": 2140,
+        "count": 1
+      },
+      {
+        "id": 2140,
+        "count": 1
+      },
+      {
+        "id": 2140,
+        "count": 1
+      },
+      {
+        "id": 2140,
+        "count": 1
+      },
+      {
+        "id": 1277,
+        "count": 1
+      },
+      {
+        "id": 806,
+        "count": 6
+      }
+    ],
+    "skills": [
+      {
+        "name": "Attack",
+        "level": 99
+      },
+      {
+        "name": "Defence",
+        "level": 99
+      },
+      {
+        "name": "Strength",
+        "level": 99
+      },
+      {
+        "name": "Hitpoints",
+        "level": 99
+      },
+      {
+        "name": "Cooking",
+        "level": 22
+      },
+      {
+        "name": "Fletching",
+        "level": 11
+      },
+      {
+        "name": "Smithing",
+        "level": 21
+      },
+      {
+        "name": "Mining",
+        "level": 14
+      },
+      {
+        "name": "Agility",
+        "level": 77
+      },
+      {
+        "name": "Thieving",
+        "level": 39
+      }
+    ]
+  },
+  "progress": [
+    0,
+    1,
+    4,
+    5,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    15,
+    16,
+    17
+  ],
+  "kits": [
+    [
+      {
+        "id": 1833,
+        "count": 1,
+        "worn": false
+      },
+      {
+        "id": 1835,
+        "count": 1,
+        "worn": false
+      },
+      {
+        "id": 1837,
+        "count": 1,
+        "worn": false
+      },
+      {
+        "id": 2347,
+        "count": 1,
+        "worn": false
+      },
+      {
+        "id": 2349,
+        "count": 1,
+        "worn": false
+      },
+      {
+        "id": 314,
+        "count": 17,
+        "worn": false
+      },
+      {
+        "id": 995,
+        "count": 26,
+        "worn": false
+      },
+      {
+        "id": 1823,
+        "count": 2,
+        "worn": false
+      },
+      {
+        "id": 1831,
+        "count": 0,
+        "worn": false
+      },
+      {
+        "id": 1265,
+        "count": 1,
+        "worn": false
+      }
+    ],
+    [
+      {
+        "id": 2347,
+        "count": 1,
+        "worn": false
+      },
+      {
+        "id": 2349,
+        "count": 1,
+        "worn": false
+      },
+      {
+        "id": 314,
+        "count": 17,
+        "worn": false
+      },
+      {
+        "id": 995,
+        "count": 9,
+        "worn": false
+      },
+      {
+        "id": 1823,
+        "count": 2,
+        "worn": false
+      },
+      {
+        "id": 1831,
+        "count": 0,
+        "worn": false
+      },
+      {
+        "id": 1265,
+        "count": 1,
+        "worn": false
+      }
+    ],
+    [
+      {
+        "id": 2347,
+        "count": 1,
+        "worn": false
+      },
+      {
+        "id": 2349,
+        "count": 1,
+        "worn": false
+      },
+      {
+        "id": 314,
+        "count": 17,
+        "worn": false
+      },
+      {
+        "id": 995,
+        "count": 4,
+        "worn": false
+      },
+      {
+        "id": 1823,
+        "count": 2,
+        "worn": false
+      },
+      {
+        "id": 1831,
+        "count": 0,
+        "worn": false
+      },
+      {
+        "id": 1265,
+        "count": 1,
+        "worn": false
+      }
+    ]
+  ],
+  "anvilRetries": [
+    {
+      "rolls": 0,
+      "misses": 1,
+      "barsLeft": 1
+    },
+    {
+      "rolls": 1,
+      "misses": 0,
+      "barsLeft": 0
+    },
+    {
+      "rolls": 1,
+      "misses": 1,
+      "barsLeft": 1
+    }
+  ]
+}

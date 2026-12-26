@@ -168,3 +168,24 @@ test('shop acknowledgement without an observed rune gain cannot satisfy the kit'
     await expect(f.prepare()).rejects.toThrow('No purchase effect');
     expect(f.visits).toEqual(['Betty']);
 });
+
+test('Betty at 383 earth runes needs 48 coins despite the displayed 4 gp quote', async () => {
+    const f = fixture();
+    const row = f.betty.find(i => i.id === earth)!;
+    Object.assign(row, { count: 383, baseCost: 4 });
+    Object.assign(f.ctx.sdk.getState()!.shop, { shopConfig: { sellMultiplier: 1000, haggle: 10 } });
+    const purchases: number[] = [];
+    Object.assign(f.ctx.bot, { buyFromShop: async (item: typeof row, n: number) => {
+        const coins = f.inventory.find(i => i.id === 995)!;
+        expect(coins.count).toBe(48);
+        purchases.push(n);
+        coins.count -= 24 * n;
+        f.add(item, n);
+        return { success: true };
+    } });
+    await f.prepare();
+    expect(f.withdrawals.filter(([id]) => id === 995)).toEqual([[995, 8], [995, 40]]);
+    expect(purchases).toEqual([2]);
+    expect(itemCount(f.inventory, earth)).toBe(6);
+    for (const id of reserve) expect(itemCount(f.inventory, id)).toBe(1);
+});

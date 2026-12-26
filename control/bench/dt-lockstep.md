@@ -102,3 +102,7 @@ python3 control/bench/dt-empty.py waterfall-quest "$out/waterfall" --seed 216
 ```
 
 Use one quest ID per invocation. Preserve failed results separately. Keep generated credentials, raw logs and saves private.
+
+## Depleted magic shop
+
+Run `python3 control/bench/waterfall-stock.py "$(mktemp -d)/depleted"` from the repository root. The [depleted shelf replay](evidence/dt/waterfall-stock.json) places the player at Betty with the seven observed stacks, including four earth runes and eight coins. The synthetic bank holds 1,000 coins only. The fixture holds the shelf at 383 before purchase with automatic restocking disabled. The [server pricing rule](../../server/content/scripts/shop/scripts/shop.rs2) charges 24 per unit despite the 4 gp client quote. The buyer returned with 48 coins, obtained two and finished at tick 1014. The shore exit, one point and all rewards persisted on reload tick 8.

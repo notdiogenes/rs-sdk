@@ -1,0 +1,182 @@
+{
+  "quest": "waterfall-resume",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3012,
+      "z": 3257,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Fishing": 99,
+      "Magic": 99,
+      "Prayer": 86,
+      "Agility": 60,
+      "Runecraft": 76
+    },
+    "inventory": [
+      {
+        "id": 954,
+        "count": 1
+      },
+      {
+        "id": 556,
+        "count": 6
+      },
+      {
+        "id": 557,
+        "count": 4
+      },
+      {
+        "id": 555,
+        "count": 6
+      },
+      {
+        "id": 995,
+        "count": 8
+      },
+      {
+        "id": 295,
+        "count": 1
+      },
+      {
+        "id": 296,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 995,
+        "count": 1000
+      }
+    ],
+    "varps": {
+      "65": 4
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7350,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 1014,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "reload": {
+    "tick": 8,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "supplies": {
+    "purchases": [
+      {
+        "source": "betty",
+        "itemId": 557,
+        "requested": 2,
+        "acquired": 2,
+        "coinsSpent": 48
+      }
+    ],
+    "guildDoorInteractions": 0,
+    "crossings": [],
+    "crossingKit": {
+      "Rope": 1,
+      "Glarial's amulet": 1,
+      "Glarial's urn": 1,
+      "Air rune": 6,
+      "Water rune": 6,
+      "Earth rune": 6
+    },
+    "waits": 1,
+    "auditSha256": "1c0ac9e53e6ed8c7e70f7ea2f9470be15f0a30e275d397d22e6d254ab5005df6"
+  },
+  "inputs": {
+    "control/tasks/quests/waterfall-quest.ts": "503e930d29827d1b2493c301fefa203ed390ed5bb1c88796b14dd0dab158b447",
+    "control/tasks/quests/toolkit-quest.ts": "338581a9e20b570cfb9cebac2af88651ae3c49e0665341e65a86a228cab58fba",
+    "control/tasks/item-providers.ts": "8a907ccc9812927f417b0923a8c10676202fcc2dfdce1c95b2929988a83dc019",
+    "control/tasks/rune-supply.ts": "7863689cc2869fe151c545e913a239f55f6971a992769b7d9a93df6b267d7a6f",
+    "sdk/item-requirements.ts": "5f162526f61c655e751a6adc0c4572e34499fe3449955fdbed149e7ecf903c51",
+    "sdk/actions.ts": "d65fb0d78d07e40647ffe3fe865b41d83439139ad4a080229bdef98e43b40236",
+    "sdk/fishing-guild.ts": "6aaa994f0c6ab83d19aba98f6ebecc721e1dfd9f8e181dc71c727d0f8d8ac3ed",
+    "control/bench/dt-lockstep.py": "dd2e167d711c565b6dda728731794451630869dddea0c54ef90307882019f6eb",
+    "control/bench/waterfall-stock.py": "125df743baaa561937444d6fab4908aae6253dd2bce0723f5e24d7745bc38444",
+    "control/tasks/shop-supply.ts": "e7bf665a5ca794d9a75cfd24017efdecf5a09fee1b8d8118a28741c28830d5dd"
+  },
+  "seconds": 101.504,
+  "stockFixture": {
+    "shop": "magicshop",
+    "itemId": 557,
+    "base": 1000,
+    "stock": 383,
+    "restock": false
+  },
+  "quotes": [
+    {
+      "source": "betty",
+      "itemId": 557,
+      "stock": 383,
+      "price": 24,
+      "displayed": 4,
+      "coins": 8,
+      "requested": 2
+    },
+    {
+      "source": "betty",
+      "itemId": 557,
+      "stock": 383,
+      "price": 24,
+      "displayed": 4,
+      "coins": 48,
+      "requested": 2
+    }
+  ],
+  "attempts": [
+    {
+      "source": "betty",
+      "itemId": 557,
+      "requested": 2,
+      "acquired": 2,
+      "coinsSpent": 48
+    }
+  ],
+  "auditSha256": "1c0ac9e53e6ed8c7e70f7ea2f9470be15f0a30e275d397d22e6d254ab5005df6"
+}

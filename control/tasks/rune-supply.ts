@@ -38,7 +38,10 @@ export async function acquireRuneDeficit(ctx: ScriptContext, itemId: number, tar
                 const closed = await bot.closeBank();
                 if (sdk.isBankOpen()) throw new Error(closed.message);
             }
-            await buyShopSupply(ctx, { ...shop, itemId, stackable: true }, () => Math.max(0, target - count()), funding);
+            // port_sarim.inv (magicshop) and varrock.inv (runeshop).
+            const baseStock = shop.id === 'aubury' && itemId >= 554 && itemId <= 557 ? 2000 : 1000;
+            await buyShopSupply(ctx, { ...shop, itemId, baseStock, stackable: true },
+                () => Math.max(0, target - count()), { ...funding, fundFullOrder: true });
         },
         recover: error => error instanceof ShopSupplyError &&
             ['unreachable', 'shop-unavailable', 'missing-row', 'zero-stock', 'invalid-price'].includes(error.reason),
