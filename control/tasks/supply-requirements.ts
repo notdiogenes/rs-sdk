@@ -295,7 +295,7 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
             const withdrawBread = withdraw ? (count: number, slots: number) =>
                 withdraw([{ id: 2309, name: 'Bread', count }], slots, false, { observeBank: track }) : undefined;
             return ensureBread(ctx, target, { withdrawBread, beforeTravel: options.beforeTravel, checkpoint: options.checkpoint,
-                ...supply, unavailable, observeBank: track });
+                funding: options.funding, ...supply, unavailable, observeBank: track });
         },
         ensureFood(target = 3, supply: FoodOptions = {}) {
             const unavailable = new Map(supply.unavailable);

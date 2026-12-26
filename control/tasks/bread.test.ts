@@ -15,7 +15,7 @@ function except(...available: string[]) {
 
 function fixture() {
     const data = { coins: 500, loaves: 0, age: 0, banked: 0, restocks: 0, open: false, life: 1, tick: 1, shop: '',
-        bakerWaits: 0, onBakerWait: () => {}, onBuy: (_quantity: number) => {}, onRestock: () => {}, interrupted: false, withdrawn: false };
+        chadwellPrice: 12, bakerWaits: 0, onBakerWait: () => {}, onBuy: (_quantity: number) => {}, onRestock: () => {}, interrupted: false, withdrawn: false };
     const baker = [row()];
     const attempts: string[] = [];
     const buys: number[] = [];
@@ -24,7 +24,7 @@ function fixture() {
     const state = () => ({
         inventory: inventory(), inGame: true, tick: data.tick, nearbyNpcs: [{ id: 971 }], questJournal: {},
         player: { worldX: 2464, worldZ: 3287, level: 0, lifeId: data.life, maxHp: 99, hp: 99, combat: { inCombat: false } },
-        shop: { isOpen: data.open, shopItems: data.shop === 'baker' ? baker : [row(10)] },
+        shop: { isOpen: data.open, shopItems: data.shop === 'baker' ? baker : [row(10, data.chadwellPrice)] },
     });
     const okay = { success: true };
     const ctx = {
@@ -181,4 +181,117 @@ test('a baker price increase during restock falls through without spending on th
     expect(await ensureBread(ctx, 10)).toEqual({ source: 'chadwell', coinsSpent: 108 });
     expect(buys).toEqual([9]);
     expect(data.bakerWaits).toBe(1);
+});
+
+test('Death Plateau funds ten loaves from 17 coins in one debit, with the shop closed for funding', async () => {
+    const { ctx, data, baker, buys } = fixture();
+    data.coins = 17;
+    baker[0] = row(10);
+    const targets: number[] = [];
+    const resolver = createSupplyResolver(ctx, { funding: { async fund(target) {
+        expect(data.open).toBe(false);
+        expect(data.loaves).toBe(0);
+        targets.push(target);
+        data.coins = target;
+    } } });
+    expect(await resolver.ensureBread(10, { reservedMeals: /^trout$/i })).toEqual({ source: 'baker', coinsSpent: 120 });
+    expect(targets).toEqual([120]);
+    expect(buys).toEqual([10]);
+    expect(data.loaves).toBe(10);
+});
+
+test('funding credits carried bread, protects parent coins and rechecks reduced stock before buying', async () => {
+    const { ctx, data, baker, buys } = fixture();
+    data.coins = 17;
+    data.loaves = 2;
+    baker[0] = row(10);
+    const targets: number[] = [];
+    const resolver = createSupplyResolver(ctx, { funding: { reserveCoins: 5, async fund(target) {
+        targets.push(target);
+        data.coins = target;
+        baker[0] = row(3);
+    } } });
+    expect(await resolver.ensureBread(10)).toEqual({ source: 'chadwell', coinsSpent: 96 });
+    expect(targets).toEqual([101]);
+    expect(buys).toEqual([3, 5]);
+    expect(data.loaves).toBe(10);
+    expect(data.coins).toBe(5);
+});
+
+test.each([36, 37])('a %i gp bread budget stops at the last affordable loaf when no fallback is eligible', async budget => {
+    const { ctx, data, baker, buys } = fixture();
+    data.coins = 17;
+    baker[0] = row(10);
+    const targets: number[] = [];
+    const resolver = createSupplyResolver(ctx, { funding: { reserveCoins: 5, async fund(target) {
+        targets.push(target);
+        data.coins = target;
+    } } });
+    await expect(resolver.ensureBread(10, { ...except('baker'), budget })).rejects.toThrow(
+        'No affordable bread source. Still need 7 × Bread with ' + (budget - 36) + ' coins left in the budget.');
+    expect(data.restocks).toBe(0);
+    expect(targets).toEqual([41]);
+    expect(buys).toEqual([3]);
+    expect(data.coins).toBe(5);
+    expect(data.open).toBe(false);
+});
+
+test('ordinary bread funding withdraws only the missing 103 coins before buying the ten loaves', async () => {
+    const { ctx, data, baker, buys } = fixture();
+    data.coins = 17;
+    baker[0] = row(10);
+    const withdrawn: number[] = [];
+    Object.assign(ctx.sdk, {
+        getBankItems: () => [{ id: 995, name: 'Coins', count: 1000 }],
+        getNearbyNpcs: () => [],
+    });
+    Object.assign(ctx.bot, {
+        async withdrawItem(item: { id: number }, amount: number) {
+            expect(item.id).toBe(995);
+            expect(data.open).toBe(false);
+            withdrawn.push(amount);
+            data.coins += amount;
+            return { success: true };
+        },
+    });
+    expect(await createSupplyResolver(ctx).ensureBread(10)).toEqual({ source: 'baker', coinsSpent: 120 });
+    expect(withdrawn).toEqual([103]);
+    expect(buys).toEqual([10]);
+    expect(data.loaves).toBe(10);
+});
+
+test('a cheaper eligible source may still fill the last loaf within the remaining budget', async () => {
+    const { ctx, data, baker, buys } = fixture();
+    data.chadwellPrice = 9;
+    baker[0] = row(10);
+    expect(await ensureBread(ctx, 4, { ...except('baker', 'chadwell'), budget: 45 })).toEqual(
+        { source: 'chadwell', coinsSpent: 45 });
+    expect(buys).toEqual([3, 1]);
+    expect(data.loaves).toBe(4);
+});
+
+test('Ardougne prices the full shelf at five 12 gp, four 13 gp and one 14 gp loaves', async () => {
+    const { ctx, data, baker } = fixture();
+    data.coins = 17;
+    Object.assign(baker[0]!, { count: 10, baseCost: 12 });
+    const read = ctx.sdk.getState.bind(ctx.sdk);
+    Object.assign(ctx.sdk, { getState: () => {
+        const state = read()!;
+        state.shop.shopConfig = { sellMultiplier: 1000, buyMultiplier: 800, haggle: 20 };
+        return state;
+    } });
+    const funded: number[] = [];
+    const resolver = createSupplyResolver(ctx, { funding: { async fund(target) {
+        funded.push(target - data.coins);
+        data.coins = target;
+    } } });
+    Object.assign(ctx.bot, { buyFromShop: async (_item: unknown, amount: number) => {
+        expect(amount).toBe(10);
+        data.loaves += amount;
+        data.coins -= 126;
+        return { success: true };
+    } });
+    expect(await resolver.ensureBread(10)).toEqual({ source: 'baker', coinsSpent: 126 });
+    expect(funded).toEqual([109]);
+    expect(data.coins).toBe(0);
 });

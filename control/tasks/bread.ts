@@ -6,9 +6,10 @@ import { bakeBread } from './bread-baking';
 import { BreadReturnError, breadDrops, canTakeGroundBread, takeGroundBread } from './bread-loot';
 import { breadMerchants, canUseKamen, getKamenBread } from './bread-merchants';
 import { collectBakeryBread, pickpocketBread, thievingBreadBlocker } from './bread-thieving';
+import { buyShopSupply, ShopSupplyError, type PurchaseFunding } from './shop-supply';
 import { TaskUpdateAccepted, type TaskCheckpoint } from './update-checkpoint';
 import { ensureQuestCoins } from './quests/quest-world-supplies';
-import { prepareQuestStep, questPhase, travel, type QuestContext, type QuestStepSupplies } from './quests/shared';
+import { prepareQuestStep, questPhase, type QuestContext, type QuestStepSupplies } from './quests/shared';
 
 const bread = 2309, coins = 995;
 type Source = RequirementSource<number, () => Promise<void>> & { blocked?: () => string | undefined };
@@ -18,6 +19,10 @@ export type BreadOptions = Pick<QuestStepSupplies, 'keep' | 'bank' | 'observeBan
     unavailable?: ReadonlyMap<string, string>;
     /** Edible quest turn-ins that must not be used to fight for drops. */
     reservedMeals?: RegExp;
+    /** Respect the parent activity's funding method and protected coin balance. */
+    funding?: PurchaseFunding;
+    /** Total spend for this order, including any partial purchases. */
+    budget?: number;
     withdrawBread?: (target: number, slots: number) => Promise<void>;
     beforeTravel?: () => Promise<void>;
     checkpoint?: TaskCheckpoint;
@@ -39,17 +44,23 @@ export async function ensureBread(ctx: QuestContext, target = 1, options: BreadO
     }
     const count = (id: number) => countItems(state().inventory, id);
     const deficit = () => Math.max(0, target - count(bread));
-    const keep = new RegExp([options.keep?.source, '^(?:Bread|Coins|Bucket of wax)$'].filter(Boolean).join('|'), 'i');
+    const keep = new RegExp([options.keep?.source, options.reservedMeals?.source, '^(?:Bread|Coins|Bucket of wax)$'].filter(Boolean).join('|'), 'i');
     const bank = { keep, bank: options.bank ?? 'nearest', observeBank: options.observeBank, beforeBank: options.beforeBank };
     const root = { itemId: bread, goal: target + ' × Bread', target };
     const failed = new Map<string, string>();
     const reported = new Set<string>();
     let source = 'inventory', coinsSpent = 0;
+    const reserveCoins = options.funding?.reserveCoins ?? 0;
+    let priceBlocked = false;
+    if (!Number.isSafeInteger(reserveCoins) || reserveCoins < 0 ||
+        (options.budget !== undefined && (!Number.isSafeInteger(options.budget) || options.budget < 0))) {
+        throw new Error('Invalid bread funding limits.');
+    }
+    const unpriced = reserveCoins > 0 || options.budget !== undefined ? 'Source cannot guarantee the order spending limit' : undefined;
     async function purchase(shop: Merchant) {
-        if (!count(coins)) throw new Error('No coins available for trade.');
-        await travel(ctx, ...shop.tile, 3);
-        state();
-        try {
+        const baker = shop.id === 'baker';
+        const bulk = baker && target > 1;
+        async function open() {
             if (shop.open) await shop.open(ctx);
             else {
                 let opened = await bot.openShop(shop.npc);
@@ -61,54 +72,46 @@ export async function ensureBread(ctx: QuestContext, target = 1, options: BreadO
             }
             const listing = () => state().shop.shopItems.find(item => item.id === bread);
             let stock = listing();
-            // Bulk orders can exhaust the Ardougne baker after one loaf.
-            // Wait once per shortage and re-read the offer before spending.
-            const bulkBaker = shop.id === 'baker' && target > 1;
-            if (bulkBaker && stock?.count === 0 && stock.buyPrice > 0 && stock.buyPrice <= Math.min(25, count(coins))) {
+            if (bulk && stock?.count === 0 && stock.buyPrice > 0 && stock.buyPrice <= 25) {
                 await sdk.waitForCondition(s => !s.shop.isOpen || s.shop.shopItems.some(i => i.id === bread && i.count > 0),
                     75_000, { expectedTimeout: true });
                 if (!state().shop.isOpen) throw new Error('Baker closed during restock.');
                 stock = listing();
             }
-            if (bulkBaker && stock && stock.buyPrice > 25) throw new Error('Baker price exceeds 25 coins.');
             auditEvent('check', 'bread-shop-stock', { ...root, source, rowPresent: !!stock, stock: stock?.count,
                 price: stock?.buyPrice, coins: count(coins), state: auditFrame(state()) });
-            if (!stock) throw new Error('Missing bread row.');
-            if (stock.count <= 0) throw new Error('Zero bread stock.');
-            if (!Number.isSafeInteger(stock.buyPrice) || stock.buyPrice <= 0) throw new Error('Invalid bread price.');
-            const balance = count(coins);
-            const quantity = Math.min(deficit(), stock.count, Math.floor(balance / stock.buyPrice), 28 - state().inventory.length);
-            if (!quantity) throw new Error('Insufficient coins or space for bread.');
-            const bought = await bot.buyFromShop(stock, quantity);
-            coinsSpent += Math.max(0, balance - count(coins));
-            if (!bought.success) throw new Error(bought.message);
-        } finally {
-            if (state().shop.isOpen) await bot.closeShop();
         }
+        // ardougne_east.inv starts the Baker with ten loaves. The shared
+        // purchaser computes each successive price, closes the shop to obtain
+        // the missing funds, then re-reads stock and the outstanding order.
+        const receipt = await buyShopSupply(ctx, { ...shop, open, itemId: bread, baseStock: baker ? 10 : undefined }, deficit, {
+            reserveCoins, maxUnitPrice: baker ? 25 : undefined,
+            budget: options.budget === undefined ? undefined : Math.max(0, options.budget - coinsSpent),
+            fundFullOrder: bulk,
+            fund: baker ? options.funding?.fund ?? (amount => ensureQuestCoins(ctx, amount,
+                { ...bank, slots: deficit() + Number(!count(coins)) }, options.coinSpots,
+                { reserveBread: true, protectFood: !!options.reservedMeals })) : undefined,
+        });
+        coinsSpent += receipt.coinsSpent;
     }
     const sources: Source[] = [
         { id: 'bank', work: () => options.withdrawBread ? options.withdrawBread(target, deficit()) : prepareQuestStep(ctx, { ...bank, slots: deficit(),
             withdraw: [{ id: bread, name: 'Bread', count: target }] }) },
-        { id: 'baker', work: async () => {
-            if (count(coins) < 15) {
-                await ensureQuestCoins(ctx, 15, { ...bank, slots: deficit() + Number(!count(coins)) }, options.coinSpots,
-                    { reserveBread: true });
-            }
-            await purchase({ id: 'baker', npc: /^Baker$/i, tile: [2654, 3311] });
-        } },
+        { id: 'baker', work: () => purchase({ id: 'baker', npc: /^Baker$/i, tile: [2654, 3311] }) },
         { id: 'bakery-stall', blocked: () => thievingBreadBlocker(ctx, 'bread-stall', target),
             work: () => collectBakeryBread(ctx, target) },
         { id: 'watchman', blocked: () => thievingBreadBlocker(ctx, 'bread-watchman', target),
             work: () => pickpocketBread(ctx, target) },
         ...breadMerchants.map(shop => ({ id: shop.id, blocked: () => !shop.eligible(ctx) ? 'Merchant access unavailable'
-            : !count(coins) ? 'No coins for trade' : undefined, work: () => purchase(shop) })),
+            : count(coins) <= reserveCoins ? 'No coins for trade' : undefined, work: () => purchase(shop) })),
         { id: 'ground', blocked: () => canTakeGroundBread(ctx) ? undefined : 'Ground route unavailable',
             work: () => takeGroundBread(ctx) },
-        { id: 'oven', blocked: () => (sdk.getSkill('Cooking')?.level ?? 0) >= 1 ? undefined : 'Requires Cooking 1',
+        { id: 'oven', blocked: () => unpriced ?? ((sdk.getSkill('Cooking')?.level ?? 0) >= 1 ? undefined : 'Requires Cooking 1'),
             work: () => bakeBread(ctx, keep) },
-        ...breadDrops.map(drop => ({ id: drop.id, blocked: () => drop.eligible(ctx, options.reservedMeals) ? undefined : 'Unsafe or inaccessible encounter',
+        ...breadDrops.map(drop => ({ id: drop.id, blocked: () => drop.id === 'imp' && unpriced ? unpriced :
+            drop.eligible(ctx, options.reservedMeals) ? undefined : 'Unsafe or inaccessible encounter',
             work: () => drop.work(ctx, keep, options.reservedMeals) })),
-        { id: 'kamen', blocked: () => canUseKamen(ctx) ? undefined : 'Requires local access, space and health or payment',
+        { id: 'kamen', blocked: () => unpriced ?? (canUseKamen(ctx) ? undefined : 'Requires local access, space and health or payment'),
             work: () => getKamenBread(ctx) },
     ];
     if (deficit() && state().inventory.length + deficit() > 28) {
@@ -131,6 +134,12 @@ export async function ensureBread(ctx: QuestContext, target = 1, options: BreadO
             },
         });
         if (!step) {
+            // A positive balance smaller than one loaf cannot be fixed by
+            // repeating an exhausted list of sources. Try cheaper alternatives first.
+            if (options.budget !== undefined && (coinsSpent >= options.budget || priceBlocked)) {
+                throw new Error('No affordable bread source. Still need ' + requested + ' × Bread with ' +
+                    (options.budget - coinsSpent) + ' coins left in the budget.');
+            }
             if (!failed.size) throw new Error('No eligible bread source. ' + [...reported].join(', '));
             questPhase('bread-waiting', { ...root, requested, failures: Object.fromEntries(failed) }, 'Waiting for bread supplies');
             await sdk.waitForTicks(10);
@@ -151,6 +160,7 @@ export async function ensureBread(ctx: QuestContext, target = 1, options: BreadO
         } catch (error) {
             state();
             if (error instanceof BreadReturnError || error instanceof TaskUpdateAccepted) throw error;
+            if (error instanceof ShopSupplyError && error.reason === 'price-limit') priceBlocked = true;
             reason = String(error);
         }
         await sdk.waitForTicks(1);
