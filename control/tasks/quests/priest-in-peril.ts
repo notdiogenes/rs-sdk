@@ -2,6 +2,7 @@
 import { groundItem, questPhase, readQuest, talk, talkAt, type QuestContext } from './shared';
 import { defineToolkitQuest, settleQuestReward, toolkitFight, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { crossAt } from './burthorpe-quest';
+import { journalEvidence, normalizeJournal } from '../../quest-progress';
 import { routeActions } from './route-actions';
 
 const journal = 8115;
@@ -38,9 +39,13 @@ export async function leaveMausoleum(ctx: QuestContext) {
     await loc(1755,3405,9907,() => player().worldZ < 6400,{stand:[3405,9906]});
 }
 
+export function drezelApproach(x: number, z: number) {
+    return x === 3416 ? [3417,z] as const : undefined;
+}
+
 async function priest(ctx: QuestContext) {
     const { sdk } = ctx;
-    const { player, count, loc, kit, arrive, give, speakThrough, confirm } = routeActions(ctx);
+    const { player, count, loc, kit, arrive, give, nearestNpc, speakThrough, confirm } = routeActions(ctx);
     const x = () => player().worldX, z = () => player().worldZ, level = () => player().level;
     const underground = () => z() > 9800;
     const temple = () => x() >= 3409 && x() <= 3420 && z() >= 3481 && z() <= 3496;
@@ -60,24 +65,43 @@ async function priest(ctx: QuestContext) {
     }
     const surface = () => loc(1755,3405,9907,() => !underground(),{stand:[3405,9906]});
     async function upstairs() {
+        if (level()===2 && temple()) return;
         await crossAt(ctx, [3407, 3488], [3408, 3488], 3490, temple);
         await loc(1738,3417,3484,() => level()===1,{stand:[3416,3485]});
         await loc(1747,3410,3485,() => level()===2,{stand:[3410,3486]});
     }
     async function outside() {
-        await loc(1746,3410,3485,() => level()===1,{stand:[3410,3486]});
-        await loc(1740,3417,3485,() => level()===0,{stand:[3416,3485]});
+        if (level() === 2) await loc(1746,3410,3485,() => level()===1,{stand:[3410,3486]});
+        if (level() === 1) await loc(1740,3417,3485,() => level()===0,{stand:[3416,3485]});
         await crossAt(ctx, [3409, 3488], [3408, 3488], 3490, () => !temple());
     }
     const cell = (enter: boolean) => crossAt(ctx, [enter ? 3414 : 3416, 3489], [3415, 3489], 3463,
         () => (x() >= 3416) === enter);
 
+    async function enterCell() {
+        await cell(true);
+        // Drezel can occupy the entry tile. Approaching him from the west
+        // would put the player back behind the locked side of the gate.
+        const npc = await nearestNpc(1048);
+        const stand = drezelApproach(npc.tileX ?? npc.x,npc.tileZ ?? npc.z);
+        if (stand) await arrive(...stand,0);
+    }
+
     const page = await toolkitJournal(ctx, journal, /^priest in peril/i);
-    if (page && !/I spoke to King Roald/i.test(page)) throw new Error('Unrecognized Priest in Peril journal');
-    if (/found the real Drezel|I used a key|followed Drezel downstairs/i.test(page))
-        throw new Error('Check Drezel and quest items before resuming this temple stage.');
-    if (underground()) await surface();
-    questPhase('priest-guardian','Investigate the temple for King Roald');
+    const done = new Set(journalEvidence(journal,page));
+    const text = normalizeJournal(page);
+    if (page && !text.includes('i spoke to king roald')) throw new Error('Unrecognized Priest in Peril journal');
+    const downstairs = done.has('salve') || text.includes('i should head downstairs to the monument');
+    // Resume from a known side of each obstacle. A stored journal does not
+    // indicate which gate the player last crossed.
+    if (underground()) await leaveMausoleum(ctx);
+    const resumeCell = level()===2 && done.has('free') && !downstairs &&
+        (done.has('coffin') || count(2953)>0 || count(2954)>0);
+    if (temple() && !resumeCell) {
+        if (level()===2 && done.has('free') && x()>=3416) await cell(false);
+        await outside();
+    }
+    if (!done.has('roald')) questPhase('priest-guardian','Investigate the temple for King Roald');
     // Reserve two working slots and cap food even after a full thieving load.
     if (!page) {
         await kit([essence(23), {id:1925,name:'Bucket',count:1}, {id:385,name:'Shark',count:2}], [], 2);
@@ -85,9 +109,9 @@ async function priest(ctx: QuestContext) {
         await talkAt(ctx,3221,3474,/^king roald$/i,[/^sure/i]);
         await confirm('Roald',() => readQuest(ctx,journal)==='in-progress');
     }
-    if (!/When I told Roald/i.test(page)) {
-        if (!/which I did easily/i.test(page)) {
-            if (!/spoke through the locked door/i.test(page))
+    if (!done.has('roald')) {
+        if (!done.has('guardian')) {
+            if (!done.has('temple'))
                 await speakThrough(3490,3408,3488,[/Roald sent me/i,/^sure/i],[3408,3488]);
             await cellar();
             await fight(1047,3405,9903);
@@ -96,43 +120,62 @@ async function priest(ctx: QuestContext) {
         await talkAt(ctx,3221,3474,/^king roald$/i);
     }
 
-    questPhase('priest-key','Find the golden key and speak through the cell door');
-    await crossAt(ctx, [3407, 3488], [3408, 3488], 3490, temple);
-    await fight(1046,3413,3488);
-    await groundItem(ctx,/^golden key$/i,3413,3488);
-    await upstairs();
-    await speakThrough(3463,3415,3489,[/tell me anyway/i,/^yes/i],[3415,3489]);
-    await outside();
-    await cellar();
-    await crossMausoleumGate(ctx, 'south');
-    // On a fresh save with no monument examined the key is on grave three.
-    await loc(3495,3428,9890,() => count(2945)>0,{item:2944,stand:[3427,9890]});
-    await loc(3485,3423,9890,() => count(2953)>0,{item:1925,stand:[3423,9891]});
-    await crossMausoleumGate(ctx, 'north');
-    await surface();
+    if (!downstairs) {
+        if (!done.has('free')) questPhase('priest-key','Find the golden key and speak through the cell door');
+        if (!done.has('free') && !count(2945) && !count(2944)) {
+            await crossAt(ctx, [3407, 3488], [3408, 3488], 3490, temple);
+            await fight(1046,3413,3488);
+            await groundItem(ctx,/^golden key$/i,3413,3488);
+        }
+        if (!done.has('cell')) {
+            await upstairs();
+            await speakThrough(3463,3415,3489,[/tell me anyway/i,/^yes/i],[3415,3489]);
+            await outside();
+        } else if (temple() && !resumeCell) await outside();
+        const needKey = !done.has('free') && !count(2945);
+        const needWater = !done.has('coffin') && !count(2953) && !count(2954);
+        if (needKey || needWater) {
+            await cellar();
+            await crossMausoleumGate(ctx, 'south');
+            // On a fresh save with no monument examined the key is on grave three.
+            if (needKey) await loc(3495,3428,9890,() => count(2945)>0,{item:2944,stand:[3427,9890]});
+            if (needWater) await loc(3485,3423,9890,() => count(2953)>0,{item:1925,stand:[3423,9891]});
+            await crossMausoleumGate(ctx, 'north');
+            await surface();
+        }
+        questPhase('priest-coffin','Free Drezel and bless the coffin');
+        await upstairs();
+        if (!done.has('free')) await loc(3463,3415,3489,() => !count(2945),{item:2945,stand:[3414,3489]});
+        if (!done.has('coffin')) {
+            if (!count(2954)) {
+                await enterCell();
+                await give(2953,1048,[3417,3489],() => count(2954)>0);
+                await cell(false);
+            }
+            await loc(3480,3413,3486,() => !count(2954),{item:2954,stand:[3414,3486]});
+        }
+        await enterCell();
+        await talk(ctx,/^drezel$/i,[]);
+        await cell(false);
+        await outside();
+    }
 
-    questPhase('priest-coffin','Free Drezel and bless the coffin');
-    await upstairs();
-    await loc(3463,3415,3489,() => !count(2945),{item:2945,stand:[3414,3489]});
-    await cell(true);
-    await give(2953,1048,[3417,3489],() => count(2954)>0);
-    await cell(false);
-    await loc(3480,3413,3486,() => !count(2954),{item:2954,stand:[3414,3486]});
-    await cell(true);
-    await talk(ctx,/^drezel$/i,[]);
-    await cell(false);
-    await outside();
-
-    questPhase('priest-essence','Bring Drezel fifty unnoted rune essence');
-    for (const batch of [23,27]) {
-        if (batch === 27) await kit([essence(27)],[],1);
-        if (count(1436) !== batch) throw new Error('Expected ' + batch + ' unnoted rune essence for Drezel.');
+    // The journal omits partial deliveries. Drezel only takes the amount
+    // still needed. Do not make another bank trip after a terminal hand-in.
+    let introduced = done.has('salve');
+    for (let delivered = 0; delivered < 50 && readQuest(ctx,journal)!=='complete';) {
+        questPhase('priest-essence','Bring Drezel fifty unnoted rune essence');
+        if (!count(1436)) await kit([essence(Math.min(27,50-delivered))],[],1);
+        const before = count(1436);
+        if (!before) throw new Error('No unnoted rune essence for Drezel.');
         await cellar();
         await crossMausoleumGate(ctx, 'south');
         await crossMausoleumGate(ctx, 'east');
-        if (batch === 23) await talkAt(ctx,3440,9894,/^drezel$/i);
-        await give(1436,1049,[3440,9894],() => count(1436)===0);
-        if (batch === 23) await leaveMausoleum(ctx);
+        if (!introduced) await talkAt(ctx,3440,9894,/^drezel$/i);
+        introduced = true;
+        await give(1436,1049,[3440,9894],() => count(1436)===0 || readQuest(ctx,journal)==='complete');
+        delivered += before - count(1436);
+        if (readQuest(ctx,journal)!=='complete' && delivered < 50) await leaveMausoleum(ctx);
     }
     await confirm('Drezel',() => readQuest(ctx,journal)==='complete');
 }

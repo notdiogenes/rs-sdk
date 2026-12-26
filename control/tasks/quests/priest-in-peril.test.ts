@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { crossMausoleumGate } from './priest-in-peril';
+import { crossMausoleumGate, drezelApproach, leaveMausoleum } from './priest-in-peril';
 import type { QuestContext } from './shared';
 
 const passages = [
@@ -36,3 +36,13 @@ for (const {direction, gate, wall, from, stand, to} of passages) {
         expect(actions).toEqual([[...stand], [...wall, gate]]);
     });
 }
+
+test('overlapping Drezel on the landing tile uses the cell interior, never the gate', () => {
+    expect(drezelApproach(3416,3489)).toEqual([3417,3489]);
+    expect(drezelApproach(3417,3489)).toBeUndefined();
+});
+
+test('a completed Priest route leaves a player on the surface alone', async () => {
+    const player = {worldX:3405,worldZ:3506,level:0,lifeId:1,isDead:false};
+    await leaveMausoleum({sdk:{getState:()=>({player})}} as unknown as QuestContext);
+});
