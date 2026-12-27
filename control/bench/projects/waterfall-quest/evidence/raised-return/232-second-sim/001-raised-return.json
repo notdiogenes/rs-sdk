@@ -1,0 +1,802 @@
+{
+  "case": {
+    "id": "raised-return",
+    "outcome": "pass",
+    "fixture": {
+      "profile": "raised-return"
+    },
+    "scenarios": [],
+    "checks": [
+      "entry",
+      "observed",
+      "clock",
+      "treasure",
+      "raised-return"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "values": {},
+    "seed": 34640118210943,
+    "steps": [
+      "treasure"
+    ]
+  },
+  "outcome": "pass",
+  "observation": {
+    "outcome": "pass",
+    "checks": {
+      "entry": {
+        "tick": 4,
+        "journal": "in-progress"
+      },
+      "observed": {
+        "tick": 86,
+        "journal": "complete",
+        "points": 1,
+        "landing": [
+          2527,
+          3413,
+          0
+        ],
+        "reward": {
+          "1601": 2,
+          "2357": 2,
+          "299": 40
+        }
+      },
+      "clock": {
+        "first": 2,
+        "tick": 3,
+        "elapsedMs": 184,
+        "tickMs": 400,
+        "simulation": true
+      },
+      "treasure": {
+        "dispatch": 21,
+        "observed": 26
+      },
+      "raised-return": {
+        "door": 9
+      }
+    },
+    "faults": {},
+    "handoffs": [
+      {
+        "step": "treasure",
+        "tick": 86,
+        "evidence": {
+          "tick": 86,
+          "journal": "complete",
+          "points": 1,
+          "landing": [
+            2527,
+            3413,
+            0
+          ],
+          "reward": {
+            "1601": 2,
+            "2357": 2,
+            "299": 40
+          }
+        }
+      }
+    ]
+  },
+  "reloadChecks": {
+    "saved-checkpoint": {
+      "quest": "complete",
+      "points": 1,
+      "tile": [
+        2527,
+        3413,
+        0
+      ],
+      "inventory": {
+        "295": 1,
+        "297": 1,
+        "298": 1,
+        "1601": 2,
+        "2357": 2,
+        "299": 40
+      },
+      "equipment": {}
+    }
+  },
+  "elapsedMs": 46661,
+  "exerciseMs": 18243,
+  "gameVersion": {
+    "revision": 289
+  },
+  "saveSha256": "2b63577cb0b99305d5b8a19ed82cb183e42e68fe0b4d9ae85127d0ac666b00a7",
+  "checkpointSaveSha256": "abd7a78c5e820863c97e3fdd5f2bdbb283e05eddf11e8541f479278c192baece",
+  "initial": {
+    "tick": 4,
+    "player": {
+      "worldX": 2566,
+      "worldZ": 9899,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "in-progress",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 0,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 295,
+        "name": "Glarial's amulet",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Wear",
+            "opIndex": 2
+          }
+        ]
+      },
+      {
+        "slot": 1,
+        "id": 296,
+        "name": "Glarial's urn",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 298,
+        "name": "A key",
+        "count": 1,
+        "optionsWithIndex": []
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "final": {
+    "tick": 86,
+    "player": {
+      "worldX": 2527,
+      "worldZ": 3413,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "complete",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 1,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 295,
+        "name": "Glarial's amulet",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Wear",
+            "opIndex": 2
+          }
+        ]
+      },
+      {
+        "slot": 1,
+        "id": 297,
+        "name": "Glarial's urn",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 298,
+        "name": "A key",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 3,
+        "id": 1601,
+        "name": "Diamond",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 4,
+        "id": 1601,
+        "name": "Diamond",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 5,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 6,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 7,
+        "id": 299,
+        "name": "Mithril seeds",
+        "count": 40,
+        "optionsWithIndex": [
+          {
+            "text": "Plant",
+            "opIndex": 1
+          }
+        ]
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 1342208
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 1342208
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "reloaded": {
+    "tick": 4,
+    "player": {
+      "worldX": 2527,
+      "worldZ": 3413,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "complete",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 1,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 295,
+        "name": "Glarial's amulet",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Wear",
+            "opIndex": 2
+          }
+        ]
+      },
+      {
+        "slot": 1,
+        "id": 297,
+        "name": "Glarial's urn",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 298,
+        "name": "A key",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 3,
+        "id": 1601,
+        "name": "Diamond",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 4,
+        "id": 1601,
+        "name": "Diamond",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 5,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 6,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 7,
+        "id": 299,
+        "name": "Mithril seeds",
+        "count": 40,
+        "optionsWithIndex": [
+          {
+            "text": "Plant",
+            "opIndex": 1
+          }
+        ]
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 1342208
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 1342208
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "originalReceiptSha256": "49d5cc74d14278f4a797afb9dc23456759c0b0f5e0941d2a054b9b0215870ada",
+  "scriptExits": [
+    {
+      "exit": 0
+    },
+    {
+      "exit": 0
+    }
+  ]
+}

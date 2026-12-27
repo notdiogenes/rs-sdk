@@ -1,0 +1,129 @@
+{
+  "evidence": "offline-screen",
+  "graph": "v3",
+  "maxMs": 8000,
+  "results": [
+    {
+      "cohort": "report",
+      "itemId": 3102,
+      "source": "bank",
+      "from": {
+        "x": 2896,
+        "z": 3528,
+        "level": 0
+      },
+      "to": {
+        "x": 2809,
+        "z": 3441,
+        "level": 0
+      },
+      "status": "route-found-offline",
+      "transitions": []
+    },
+    {
+      "cohort": "report",
+      "itemId": 3104,
+      "source": "bank",
+      "from": {
+        "x": 2896,
+        "z": 3528,
+        "level": 0
+      },
+      "to": {
+        "x": 2809,
+        "z": 3441,
+        "level": 0
+      },
+      "status": "route-found-offline",
+      "transitions": []
+    },
+    {
+      "cohort": "report",
+      "itemId": 3102,
+      "source": "harold",
+      "from": {
+        "x": 2809,
+        "z": 3441,
+        "level": 0
+      },
+      "to": {
+        "x": 2906,
+        "z": 3542,
+        "level": 1
+      },
+      "status": "route-found-offline",
+      "transitions": [
+        "0,2914,3539,1722,1>1,2914,3542"
+      ]
+    },
+    {
+      "cohort": "report",
+      "itemId": 3104,
+      "source": "tenzing",
+      "from": {
+        "x": 2809,
+        "z": 3441,
+        "level": 0
+      },
+      "to": {
+        "x": 2822,
+        "z": 3555,
+        "level": 0
+      },
+      "status": "route-found-offline",
+      "transitions": []
+    },
+    {
+      "cohort": "path--report",
+      "itemId": 3114,
+      "source": "denulth",
+      "from": {
+        "x": 2809,
+        "z": 3441,
+        "level": 0
+      },
+      "to": {
+        "x": 2896,
+        "z": 3528,
+        "level": 0
+      },
+      "status": "route-found-offline",
+      "transitions": []
+    },
+    {
+      "cohort": "path--report",
+      "itemId": 3105,
+      "source": "tenzing",
+      "from": {
+        "x": 2919,
+        "z": 3576,
+        "level": 0
+      },
+      "to": {
+        "x": 2822,
+        "z": 3555,
+        "level": 0
+      },
+      "status": "route-found-offline",
+      "transitions": []
+    },
+    {
+      "cohort": "path--report",
+      "itemId": 3107,
+      "source": "dunstan",
+      "from": {
+        "x": 2822,
+        "z": 3555,
+        "level": 0
+      },
+      "to": {
+        "x": 2919,
+        "z": 3576,
+        "level": 0
+      },
+      "status": "route-found-offline",
+      "transitions": []
+    }
+  ],
+  "candidate": "1bbd78f957a8492b24b9b134f59b9da4eb509bba"
+}

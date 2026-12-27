@@ -1,23 +1,41 @@
-# Completed Temple of Ikov login
+# Temple of Ikov · completed
 
-On a fresh dedicated client with journal 7378 complete and reward screens closed, the controller must exit once without a gameplay action or change to the character. The [entry contract](../suite.json) excludes an unsettled reward and inherited task ownership. Those transitions need their own checks.
+A fresh client at a safe bank reading a settled completed journal must exit once and leave both inventory and progress unchanged. The [revised adapter](../adapter.py) passed a new two-case fresh campaign. The most recent recorded candidate is `c52709c0`.
 
-**Fresh result** — [Both cases passed](../evidence/completed/40723887013852/summary.json) on [candidate 3f7ae82e](https://github.com/notdiogenes/rs-sdk/commit/3f7ae82e75bdd174489a0be69db547fdc574a262). The runner and private engine recorded 400 ms game ticks with simulation disabled. [Applicability and observed coverage](../evidence/completed/40723887013852/coverage.json) apply only to this login checkpoint. No adjacent pair or quest finish receives credit here.
+Exercise the [completed-journal branch](../../../../tasks/quests/toolkit-quest.ts) with a fresh synthetic character at Varrock bank, tile (3253, 3420, 0), and closed interfaces. Require exactly one completed marker, zero audited gameplay actions and unchanged tile, quest points, experience, equipment, inventory and bank after reload. [Checks and fixture code](../adapter.py).
 
-Campaign seed `40723887013852`. The [scoped validation digest](../evidence/completed/40723887013852/summary.json) is `6228779fec29c09ae6b2c29defe619627449466e7c0709d4f3a598467ea95685`. The [adapter](../adapter.py) launches the ordinary quest script. The [settled journal check](../../../dt_terminal.py) requires exactly one completed marker and no audited gameplay actions.
+## Fresh campaign · 3f7ae82e
 
-## Does an already completed character avoid repeating the reward with an empty backpack?
+[Fresh campaign](../evidence/completed/40723887013852/summary.json) on [candidate 3f7ae82e](https://github.com/notdiogenes/rs-sdk/commit/3f7ae82e75bdd174489a0be69db547fdc574a262), seed `40723887013852`, [coverage](../evidence/completed/40723887013852/coverage.json), 2 fresh passes. Scope digest `6228779fec29c09ae6b2c29defe619627449466e7c0709d4f3a598467ea95685`.
 
-[clean · fixture 119938985661393](../evidence/completed/40723887013852/clean.json) started at the Varrock bank tile (3253, 3420, 0) with an empty backpack, journal stage 80 and 1 quest point. This was a synthetic completed save. There was no gameplay fault after login.
+### clean · [clean](../test-reports/clean.md)
 
-The controller emitted `quest-already-complete`, dispatched zero actions and exited successfully. Live tick 12 and reload tick 3 retained the original tile, points, inventory, equipment and experience. The initial and reloaded bank contents matched. [Receipt and input hashes](../evidence/completed/40723887013852/clean.json).
+[clean · fixture 119938985661393](../evidence/completed/40723887013852/clean.json) started at (3253, 3420, 0) with 1 quest points and stage 80. The runner recorded 23,024 ms at a 400 ms game tick. With an empty backpack, the controller emitted one `quest-already-complete` marker and no audited gameplay actions. Bank and experience matched after reload. The completed journal and 1 quest point persisted at (3253, 3420, 0), live tick 12 and reload tick 3.
 
-[See the clean test report](../test-reports/clean.md).
+### staff-side · [Q01](../test-reports/Q01.md)
 
-## Does a full backpack cause unwanted banking or another attempt to collect the reward?
+[staff-side · fixture 51034259134375](../evidence/completed/40723887013852/staff-side.json) started at (3253, 3420, 0) with 1 quest points and stage 90. The runner recorded 28,652 ms at a 400 ms game tick. With a full backpack, the controller emitted one `quest-already-complete` marker and no audited gameplay actions. Bank and experience matched after reload. The completed journal and 1 quest point persisted at (3253, 3420, 0), live tick 21 and reload tick 3.
 
-[staff-side · fixture 51034259134375](../evidence/completed/40723887013852/staff-side.json) started at the Varrock bank tile (3253, 3420, 0) with 27 sharks and 376 coins, journal stage 90 and 1 quest point. This was a synthetic completed save. There was no gameplay fault after login.
+## Fresh campaign · 958fc473
 
-The controller emitted `quest-already-complete`, dispatched zero actions and exited successfully. Live tick 21 and reload tick 3 retained the original tile, points, inventory, equipment and experience. The initial and reloaded bank contents matched. [Receipt and input hashes](../evidence/completed/40723887013852/staff-side.json).
+[Fresh campaign](../evidence/completed/125051529449691/summary.json) on [candidate 958fc473](https://github.com/notdiogenes/rs-sdk/commit/958fc4735b29f16de82ebb20891ce03df437c140), seed `125051529449691`, [coverage](../evidence/completed/125051529449691/coverage.json), 2 fresh passes. Scope digest `6f193c5360e9e0ed00071cf63f4ef63172ac010c4ef6c20793667a950c755805`.
 
-[See the Q01 test report](../test-reports/Q01.md).
+### clean · [clean](../test-reports/clean.md)
+
+[clean · fixture 22142809013982](../evidence/completed/125051529449691/clean.json) started at (3253, 3420, 0) with 1 quest points and stage 80. The runner recorded 21,069 ms at a 400 ms game tick. With an empty backpack, the controller emitted one `quest-already-complete` marker and no audited gameplay actions. Bank and experience matched after reload. The completed journal and 1 quest point persisted at (3253, 3420, 0), live tick 10 and reload tick 3.
+
+### staff-side · [Q01](../test-reports/Q01.md)
+
+[staff-side · fixture 184265629571426](../evidence/completed/125051529449691/staff-side.json) started at (3253, 3420, 0) with 1 quest points and stage 90. The runner recorded 25,118 ms at a 400 ms game tick. With a full backpack, the controller emitted one `quest-already-complete` marker and no audited gameplay actions. Bank and experience matched after reload. The completed journal and 1 quest point persisted at (3253, 3420, 0), live tick 16 and reload tick 3.
+
+## Fresh campaign · c52709c0
+
+[Fresh campaign](../evidence/completed/46732765271716/summary.json) on [candidate c52709c0](https://github.com/notdiogenes/rs-sdk/commit/c52709c041cfa1648f74f51921128d9b0d5e4819), seed `46732765271716`, [coverage](../evidence/completed/46732765271716/coverage.json), 2 fresh passes. Scope digest `484bbc1fbd2f6cc17c64eff79b3b715b46f7cbf940df319e32b8edae46df23a3`.
+
+### clean · [clean](../test-reports/clean.md)
+
+[clean · fixture 263102555215814](../evidence/completed/46732765271716/clean.json) started at (3253, 3420, 0) with 1 quest points and stage 80. The runner recorded 31,239 ms at a 400 ms game tick. With an empty backpack, the controller emitted one `quest-already-complete` marker and no audited gameplay actions. Bank and experience matched after reload. The completed journal and 1 quest point persisted at (3253, 3420, 0), live tick 16 and reload tick 3.
+
+### staff-side · [Q01](../test-reports/Q01.md)
+
+[staff-side · fixture 236376018448047](../evidence/completed/46732765271716/staff-side.json) started at (3253, 3420, 0) with 1 quest points and stage 90. The runner recorded 34,242 ms at a 400 ms game tick. With a full backpack, the controller emitted one `quest-already-complete` marker and no audited gameplay actions. Bank and experience matched after reload. The completed journal and 1 quest point persisted at (3253, 3420, 0), live tick 18 and reload tick 3.

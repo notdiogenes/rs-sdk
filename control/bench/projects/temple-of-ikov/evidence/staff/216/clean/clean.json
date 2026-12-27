@@ -1,0 +1,172 @@
+{
+  "candidate": "3f7ae82e75bdd174489a0be69db547fdc574a262",
+  "engine": "3f7ae82e75bdd174489a0be69db547fdc574a262",
+  "cohort": "staff",
+  "case": {
+    "id": "clean",
+    "outcome": "pass",
+    "fixture": {
+      "mode": "staff"
+    },
+    "scenarios": [],
+    "checks": [
+      "entry",
+      "clock",
+      "observed"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "values": {},
+    "seed": 58462488193316,
+    "steps": [
+      "staff"
+    ]
+  },
+  "caseDigest": "e89c7514066c11acf847f769597b9e2ecd8dd7fedae924f7e0c2c32ae8e48657",
+  "gameVersion": {
+    "revision": 289
+  },
+  "saveSha256": "121a649652c32eb5d7d34f2e343b91cd97e8c9710bb85755ccc2b92517acff02",
+  "campaignSeed": 216,
+  "error": "Expected one staff delivery and no retained staff",
+  "outcome": "fail",
+  "scope": {
+    "version": 1,
+    "cohort": "staff",
+    "environment": {
+      "serverTree": "63f56661fc1bc3d54cc737bd2109b082cee2920c",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "bc862dc9c4a0cb257a70714b55356910e2219db7ac7cdd6067176198965fd9c1",
+    "parents": {}
+  },
+  "elapsedMs": 42536,
+  "tickMs": 400,
+  "mode": "realtime",
+  "startedAt": "2026-12-27T14:45:39.565959+00:00",
+  "finishedAt": "2026-12-27T14:46:22.101756+00:00",
+  "suiteChecksums": {
+    "suite.json": "222aa368c7ad279a6bde8e87290f0a908d8b9a4e4cdbee1e95b366fd879981f1",
+    "adapter.py": "5ba8653b6e0e0091bd3907652628c1f0abf19dbeee5d57565f5b3fa92e7d04aa",
+    "engine.mjs": "ae3e25f13fbe02b6882f06bd6d48388c812689d3e85ac33b057fbf802e6353d0",
+    "runner/main.py": "1a65b94d361bdcd9fa642ac64a979d9193eb9e52a2b06c1c799fd3388200ec52",
+    "runner/suite.py": "6caedc04b9c2015a19d76762733f0006a65fa1a5bba3588a28ee0bea86ab09e8",
+    "runner/local_game.py": "58fbfa434bd62e3855f842e12a67f591ec7bc957c89b4d881fd00ddbdf821a65",
+    "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+    "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed",
+    "runner/bench_resources.py": "92303c3fd058a38e7bdc98551f2e92f37849686f84b99cdeced6fb421413b8ba",
+    "runner/scopes.py": "4e59db47d55e61541ed3e298412bc5acc10dfda6f90dfd26756cffd800c7cfb7",
+    "runner/dependency-graph.mjs": "6c517fa0505ec10e37ec9ad8c9bb7a867dba159649cc016de5ac7b5d2e5a5386",
+    "runner/observe-sdk.mjs": "28e5e25d0af43414ac5165088e7fe259d352c691b575a7440e55ff7c395c314d"
+  },
+  "initial": {
+    "tick": 3,
+    "inGame": true,
+    "journal": {
+      "7378": "in-progress"
+    },
+    "points": 0,
+    "tile": [
+      3175,
+      3476,
+      0
+    ],
+    "hp": 99,
+    "life": 1,
+    "dead": false,
+    "inventory": [
+      [
+        84,
+        1
+      ]
+    ],
+    "equipment": [],
+    "xp": {
+      "Attack": 998458,
+      "Defence": 998458,
+      "Strength": 998458,
+      "Hitpoints": 998458,
+      "Ranged": 15789,
+      "Prayer": 19684,
+      "Magic": 0,
+      "Cooking": 0,
+      "Woodcutting": 0,
+      "Fletching": 0,
+      "Fishing": 0,
+      "Firemaking": 0,
+      "Crafting": 0,
+      "Smithing": 0,
+      "Mining": 0,
+      "Herblore": 0,
+      "Agility": 0,
+      "Thieving": 18296,
+      "Slayer": 0,
+      "Stat19": 0,
+      "Runecraft": 0
+    },
+    "levels": {
+      "Attack": 99,
+      "Defence": 99,
+      "Strength": 99,
+      "Hitpoints": 99,
+      "Ranged": 40,
+      "Prayer": 43,
+      "Magic": 1,
+      "Cooking": 1,
+      "Woodcutting": 1,
+      "Fletching": 1,
+      "Fishing": 1,
+      "Firemaking": 1,
+      "Crafting": 1,
+      "Smithing": 1,
+      "Mining": 1,
+      "Herblore": 1,
+      "Agility": 1,
+      "Thieving": 42,
+      "Slayer": 1,
+      "Stat19": 1,
+      "Runecraft": 1
+    },
+    "modal": -1,
+    "dialogue": false,
+    "waiting": false
+  },
+  "script": "control/tasks/quests/temple-of-ikov.ts",
+  "scriptSha256": "a6238bd11a9d8684732a90d8894b8e0a24661055942f7d30739c36ce2281ca2e",
+  "tree": "78400d6b6c1ffd3c6b92b872d13e31865b55314e",
+  "originalReceiptSha256": "c0114826970416b2555f01ffdb7206c0323490f71e20d2fb220530fb25d42b85",
+  "summarySha256": "f5aae8c3930becf471804935729262ea971cd90438d5bce0a633c29750b06930",
+  "controllerExits": [
+    0
+  ],
+  "auditSha256": "67eb9f477565f472dd1a8f04f79105e47602588727729d12a7976e52604e945e",
+  "dialogueAudit": [
+    {
+      "tick": 51,
+      "option": "Yes! Here it is.",
+      "outcome": "dispatched",
+      "resultPhase": "dispatch"
+    },
+    {
+      "tick": 53,
+      "option": "Yes! Here it is.",
+      "outcome": "failed",
+      "reason": "stale_dialog",
+      "resultPhase": "validation"
+    }
+  ],
+  "finishAudit": {
+    "tick": 81,
+    "questPoints": 1,
+    "player": {
+      "x": 3176,
+      "z": 3474,
+      "plane": 0,
+      "hp": 99,
+      "inCombat": false
+    },
+    "outcome": "complete"
+  }
+}

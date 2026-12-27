@@ -1,0 +1,550 @@
+{
+  "case": {
+    "id": "clean",
+    "outcome": "pass",
+    "fixture": {
+      "profile": "completed"
+    },
+    "scenarios": [],
+    "checks": [
+      "entry",
+      "observed",
+      "clock"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "values": {},
+    "seed": 32358289194009,
+    "steps": [
+      "completed"
+    ]
+  },
+  "outcome": "fail",
+  "observation": {
+    "outcome": "pass",
+    "checks": {
+      "entry": {
+        "tick": 3,
+        "points": 1,
+        "settled": true
+      },
+      "observed": {
+        "quest": "complete",
+        "points": 1,
+        "tile": [
+          2809,
+          3441,
+          0
+        ],
+        "inventory": {
+          "297": 1,
+          "1601": 2,
+          "2357": 2,
+          "299": 40
+        },
+        "equipment": {},
+        "marker": {
+          "stage": "quest-already-complete",
+          "quest": "Waterfall Quest"
+        },
+        "actions": 0,
+        "auditSha256": "8115b87942718d719eb182c22f42b09ad454c7c60f2d977959b0d74c32b4ad29"
+      },
+      "clock": {
+        "first": 7,
+        "tick": 8,
+        "elapsedMs": 404,
+        "tickMs": 400,
+        "simulation": false
+      }
+    },
+    "faults": {},
+    "handoffs": [
+      {
+        "step": "completed",
+        "tick": 17,
+        "evidence": {
+          "quest": "complete",
+          "points": 1,
+          "tile": [
+            2809,
+            3441,
+            0
+          ],
+          "inventory": {
+            "297": 1,
+            "1601": 2,
+            "2357": 2,
+            "299": 40
+          },
+          "equipment": {},
+          "marker": {
+            "stage": "quest-already-complete",
+            "quest": "Waterfall Quest"
+          },
+          "actions": 0,
+          "auditSha256": "8115b87942718d719eb182c22f42b09ad454c7c60f2d977959b0d74c32b4ad29"
+        }
+      }
+    ]
+  },
+  "error": "Command '['/workspace/scratch/29e50c6849b1/pin/node_modules/@oven/bun-linux-x64/bin/bun', '--env-file=/workspace/scratch/29e50c6849b1/rt-waterfall-done3/002-clean/bot.env', PosixPath('/workspace/scratch/29e50c6849b1/waterfall-pin5/control/bench/script-project/logout.ts'), PosixPath('/workspace/scratch/29e50c6849b1/waterfall-pin5')]' timed out after 30 seconds",
+  "elapsedMs": 50350,
+  "exerciseMs": 9408,
+  "gameVersion": {
+    "revision": 289
+  },
+  "saveSha256": "d18624899254757a77aead105f5ffbc1c29dd7a2ec0362daf06413535036aa25",
+  "initial": {
+    "tick": 3,
+    "player": {
+      "worldX": 2809,
+      "worldZ": 3441,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "complete",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 1,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 297,
+        "name": "Glarial's urn",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 1601,
+        "name": "Diamond",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 1601,
+        "name": "Diamond",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 3,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 4,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 5,
+        "id": 299,
+        "name": "Mithril seeds",
+        "count": 40,
+        "optionsWithIndex": [
+          {
+            "text": "Plant",
+            "opIndex": 1
+          }
+        ]
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "final": {
+    "tick": 18,
+    "player": {
+      "worldX": 2809,
+      "worldZ": 3441,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "complete",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 1,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 297,
+        "name": "Glarial's urn",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 1601,
+        "name": "Diamond",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 1601,
+        "name": "Diamond",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 3,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 4,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 5,
+        "id": 299,
+        "name": "Mithril seeds",
+        "count": 40,
+        "optionsWithIndex": [
+          {
+            "text": "Plant",
+            "opIndex": 1
+          }
+        ]
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "originalReceiptSha256": "3b95dc0acc7dbf3241f91974b042940ae9282b7c52fb5dca3d594f7ed3a0fd0f",
+  "scriptExits": [
+    {
+      "exit": 0
+    },
+    {
+      "exit": -15
+    }
+  ]
+}

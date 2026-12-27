@@ -1,6 +1,6 @@
 # The Tourist Trap test reports
 
-[Applicability and pending scenarios](../suite.json)
+[Applicability and unresolved cases](../suite.json)
 
-- [clean](./clean.md) — Does an already completed character avoid repeating the reward with an empty backpack?
-- [Q01](./Q01.md) — Does a full backpack cause unwanted banking or another attempt to collect the reward?
+- [clean](clean.md) · The ordinary controller must reach the stated journal and leave one settled save without additional interference.
+- [Q01](Q01.md) · Resume the recorded journal stage without repeating any prior reward or work.

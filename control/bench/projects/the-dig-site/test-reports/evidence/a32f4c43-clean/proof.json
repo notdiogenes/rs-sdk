@@ -1,0 +1,146 @@
+{
+  "candidate": "a32f4c438b7277add0d6e84f94baf35aa7e0593b",
+  "tree": "7b71b928ee841cdd1824bd68c525970a1b7abd5a",
+  "cohort": "dig-site-tablet",
+  "gate": "replay",
+  "script": "control/tasks/quests/the-dig-site.ts",
+  "journal": 7354,
+  "cases": [
+    {
+      "case": "clean",
+      "fixture": {
+        "start": "held"
+      },
+      "seed": 58462488193316,
+      "digest": "d0f61e4438642a872cbce6b00247b50f981d1e126d9cbdd0aded130b1c13da2b",
+      "started": "2026-12-27T14:51:27.233814+00:00",
+      "finished": "2026-12-27T14:52:25.924892+00:00",
+      "exits": [
+        0
+      ],
+      "before": {
+        "tick": 4,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3354,
+          3335,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 0,
+        "backpack": {
+          "699": 1
+        },
+        "equipment": [],
+        "xpSha256": "9fd1b849ac23d92deec06eac154f440b209a8d7321233b47a6262d170bb3af9b",
+        "dialog": false,
+        "modal": -1
+      },
+      "after": {
+        "tick": 89,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3355,
+          3334,
+          0
+        ],
+        "journal": "complete",
+        "points": 2,
+        "backpack": {
+          "2357": 2
+        },
+        "equipment": [],
+        "xpSha256": "107e11bc7f1a584a83e63c469cd2389a99ff283e5b99566c85f80a311d685beb",
+        "dialog": false,
+        "modal": -1
+      },
+      "reload": {
+        "tick": 3,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3355,
+          3334,
+          0
+        ],
+        "journal": "complete",
+        "points": 2,
+        "backpack": {
+          "2357": 2
+        },
+        "equipment": [],
+        "xpSha256": "107e11bc7f1a584a83e63c469cd2389a99ff283e5b99566c85f80a311d685beb",
+        "dialog": false,
+        "modal": -1
+      },
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "handoff": {
+            "tick": 20,
+            "given": 699,
+            "recipient": 619,
+            "bars": 2,
+            "points": 2,
+            "tile": [
+              3355,
+              3334,
+              0
+            ]
+          },
+          "clock": {
+            "first": 15,
+            "tick": 16,
+            "elapsedMs": 340,
+            "tickMs": 400,
+            "simulation": false
+          }
+        },
+        "faults": {},
+        "handoffs": [
+          {
+            "step": "dig-site-tablet",
+            "tick": 89,
+            "evidence": {
+              "tick": 20,
+              "given": 699,
+              "recipient": 619,
+              "bars": 2,
+              "points": 2,
+              "tile": [
+                3355,
+                3334,
+                0
+              ]
+            }
+          }
+        ]
+      },
+      "saved": {
+        "saved-checkpoint": {
+          "quest": "complete",
+          "points": 2,
+          "tile": [
+            3355,
+            3334,
+            0
+          ],
+          "inventory": {
+            "2357": 2
+          },
+          "equipment": {},
+          "bankEmpty": true
+        }
+      },
+      "initialSaveSha256": "ef045e858eae5fdc2901218e890267e59d2a9b95cc2ad010c6389b3c634e1f2e",
+      "checkpointSaveSha256": "a4e7c3237b6ba3ac858eaac6cb5934d05e3d1a3055791cb1a6993444a8de9c1f",
+      "auditSha256": "6458296a5a6977a97ebdec47f604624cc47f56828f62ec22eb4bc31b367d8be2",
+      "privateReceiptSha256": "49520787b8b3cae77b411324b69bf8a3a1782276acf58848bf22698ff5954663"
+    }
+  ]
+}

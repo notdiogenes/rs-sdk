@@ -48,8 +48,8 @@ def restored_tokens(game, rows, case, checks, faults):
         require(len(owned) == 1 and owned[0]['held'] == 1 and owned[0]['tick'] >= bank[0]['tick'],
                 'Expected one journal item after storage check')
         copies.append(dict(check=bank[0], npc=talks, held=owned[0]['held'], tick=owned[0]['tick']))
-    faults['I02'] = checks['source-' + source] = copies
-    checks['required-items'] = dict(id=token, counts=[e['held'] for e in copies])
+    faults['I02'] = checks['source-' + source] = dict(tick=copies[-1]['tick'], receipts=copies)
+    checks['required-items'] = dict(id=token, count=copies[-1]['held'], counts=[e['held'] for e in copies])
 
 
 def prepare_game(game, case):

@@ -1,0 +1,288 @@
+{
+  "version": 2,
+  "slug": "temple-of-ikov-supply",
+  "title": "Temple of Ikov \u00b7 supply diagnostics",
+  "kind": "quest",
+  "goal": "Verify ranked sources from a real eligible unstarted account through quest completion with reload.",
+  "script": "control/tasks/quests/temple-of-ikov.ts",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/231",
+    "docs/agents/script-project.md",
+    "docs/agents/fleet-desk-bench-suite.md",
+    "control/bench/evidence/dt/outage/README.md",
+    "server/content/scripts/quests/quest_ikov/scripts/"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/dt_terminal.mjs",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/quests/temple-of-ikov-ranged.ts",
+    "control/tasks/quests/temple-of-ikov-supplies.ts",
+    "control/tasks/quests/temple-of-ikov.ts"
+  ],
+  "adapterFiles": [
+    "engine.mjs"
+  ],
+  "checkpoints": [
+    {
+      "id": "supply-finish",
+      "kind": "finish",
+      "entry": "Unstarted quest, full combat skills and only the declared supply deficit.",
+      "effect": "Observe the named source before the receiving handoff and save the completed quest.",
+      "resume": "Use the journal and current supplies on every retry. Never seed again after login.",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "supply-finish",
+      "itemId": 590,
+      "count": 1,
+      "item": "Tinderbox",
+      "resolver": "ensureLitLightSource",
+      "limits": "A single tinderbox to light a candle.",
+      "handoff": "Lit candle before entering.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "requires": "One stored allocation.",
+          "fault": "Empty carried quantity.",
+          "case": "bank-tinderbox"
+        },
+        {
+          "id": "arhein",
+          "behavior": "preferred",
+          "requires": "No light and no tinderbox. Reach Arhein and fund purchase.",
+          "fault": "No lit light or tinderbox.",
+          "case": "arhein-box"
+        },
+        {
+          "id": "ardougne",
+          "behavior": "alternate",
+          "requires": "Alternate general store.",
+          "fault": "Arhein stock exhausted.",
+          "case": "ardougne-box"
+        }
+      ]
+    },
+    {
+      "cohort": "supply-finish",
+      "itemId": 225,
+      "count": 20,
+      "item": "Limpwurt root",
+      "resolver": "acquireLimpwurtRoots",
+      "limits": "One payment of twenty roots.",
+      "handoff": "Winelda landing.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "requires": "Two roots carried and eighteen in the bank.",
+          "fault": "Only some roots carried.",
+          "case": "bank-roots"
+        },
+        {
+          "id": "hobgoblins",
+          "behavior": "combat-drops",
+          "requires": "Food and reachable hobgoblins.",
+          "fault": "Empty root bank.",
+          "case": "hobgoblin-roots"
+        }
+      ]
+    }
+  ],
+  "cohorts": {
+    "supply-finish": {
+      "steps": [
+        "supply-finish"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": {},
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-tinderbox",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "id": 590,
+            "source": "bank"
+          },
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "arhein-box",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "id": 590,
+            "source": "arhein"
+          },
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-arhein",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ardougne-box",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "id": 590,
+            "source": "ardougne",
+            "shelf": [
+              590,
+              0
+            ]
+          },
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-ardougne",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-roots",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "id": 225,
+            "source": "bank"
+          },
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "hobgoblin-roots",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "id": 225,
+            "source": "hobgoblins"
+          },
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-hobgoblins",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": null,
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "candidate": "a32f4c438b7277add0d6e84f94baf35aa7e0593b",
+  "tree": "7b71b928ee841cdd1824bd68c525970a1b7abd5a",
+  "cohort": "priest-essence",
+  "gate": "replay",
+  "script": "control/tasks/quests/priest-in-peril.ts",
+  "journal": 8115,
+  "cases": [
+    {
+      "case": "clean",
+      "fixture": {
+        "start": "held"
+      },
+      "seed": 58462488193316,
+      "digest": "08db62a0413474ab4c52008127212dd7cd121420300e96088ad75115330ff6bd",
+      "started": "2026-12-27T14:52:48.521490+00:00",
+      "finished": "2026-12-27T14:54:59.996030+00:00",
+      "exits": [
+        0
+      ],
+      "before": {
+        "tick": 6,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3440,
+          9894,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 0,
+        "backpack": {
+          "1436": 1
+        },
+        "equipment": [],
+        "xpSha256": "132a831e6193edce54f8a2081b2b7f5454e2c16b8ba346c9f232b32a57448b19",
+        "dialog": false,
+        "modal": -1
+      },
+      "after": {
+        "tick": 278,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3405,
+          3506,
+          0
+        ],
+        "journal": "complete",
+        "points": 1,
+        "backpack": {
+          "2952": 1
+        },
+        "equipment": [],
+        "xpSha256": "3259df8970358a6c3d8966afe27b24da874bbbf26fc9baaca422b9bb4dd4e331",
+        "dialog": false,
+        "modal": -1
+      },
+      "reload": {
+        "tick": 3,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3405,
+          3506,
+          0
+        ],
+        "journal": "complete",
+        "points": 1,
+        "backpack": {
+          "2952": 1
+        },
+        "equipment": [],
+        "xpSha256": "3259df8970358a6c3d8966afe27b24da874bbbf26fc9baaca422b9bb4dd4e331",
+        "dialog": false,
+        "modal": -1
+      },
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "handoff": {
+            "tick": 155,
+            "given": 1436,
+            "recipient": 1049,
+            "wolfbane": 1,
+            "points": 1,
+            "tile": [
+              3405,
+              3506,
+              0
+            ]
+          },
+          "clock": {
+            "first": 10,
+            "tick": 11,
+            "elapsedMs": 252,
+            "tickMs": 400,
+            "simulation": false
+          }
+        },
+        "faults": {},
+        "handoffs": [
+          {
+            "step": "priest-essence",
+            "tick": 278,
+            "evidence": {
+              "tick": 155,
+              "given": 1436,
+              "recipient": 1049,
+              "wolfbane": 1,
+              "points": 1,
+              "tile": [
+                3405,
+                3506,
+                0
+              ]
+            }
+          }
+        ]
+      },
+      "saved": {
+        "saved-checkpoint": {
+          "quest": "complete",
+          "points": 1,
+          "tile": [
+            3405,
+            3506,
+            0
+          ],
+          "inventory": {
+            "2952": 1
+          },
+          "equipment": {},
+          "bankEmpty": true
+        }
+      },
+      "initialSaveSha256": "f8eec2767bb13b2b65c381417483f3d5c8a1519c7fab471b845bfefad37f93a1",
+      "checkpointSaveSha256": "320a14df70524a4fae5fa19ba5d71916579dab82c904b145a9a68e320186de16",
+      "auditSha256": "95f12a65787ce4b75f77c51dcaa4b2bceef781aa055e05fd43c32ac539e4924b",
+      "privateReceiptSha256": "5355694262065a211ea2e16b8292e52bb9b6bb60dd43225d09141641e5e3296d",
+      "routeReview": [
+        {
+          "action": "interactLoc",
+          "id": 1755,
+          "tick": 83,
+          "player": {
+            "x": 3405,
+            "z": 9906,
+            "plane": 0,
+            "hp": 99,
+            "inCombat": false
+          }
+        },
+        {
+          "action": "interactLoc",
+          "id": 1568,
+          "tick": 85,
+          "player": {
+            "x": 3405,
+            "z": 3506,
+            "plane": 0,
+            "hp": 99,
+            "inCombat": false
+          }
+        },
+        {
+          "action": "interactLoc",
+          "id": 1570,
+          "tick": 87,
+          "player": {
+            "x": 3405,
+            "z": 3506,
+            "plane": 0,
+            "hp": 99,
+            "inCombat": false
+          }
+        },
+        {
+          "action": "useItemOnNpc",
+          "id": 1049,
+          "tick": 155,
+          "player": {
+            "x": 3439,
+            "z": 9895,
+            "plane": 0,
+            "hp": 99,
+            "inCombat": false
+          }
+        },
+        {
+          "action": "interactLoc",
+          "id": 1755,
+          "tick": 273,
+          "player": {
+            "x": 3405,
+            "z": 9906,
+            "plane": 0,
+            "hp": 99,
+            "inCombat": false
+          }
+        }
+      ]
+    }
+  ]
+}

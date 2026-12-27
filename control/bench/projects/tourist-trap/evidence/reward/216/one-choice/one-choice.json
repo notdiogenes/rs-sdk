@@ -1,0 +1,409 @@
+{
+  "candidate": "3f7ae82e75bdd174489a0be69db547fdc574a262",
+  "engine": "3f7ae82e75bdd174489a0be69db547fdc574a262",
+  "cohort": "reward",
+  "case": {
+    "id": "one-choice",
+    "outcome": "pass",
+    "fixture": {
+      "mode": "irena",
+      "stage": 28
+    },
+    "scenarios": [
+      "Q01"
+    ],
+    "checks": [
+      "entry",
+      "clock",
+      "observed"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "values": {},
+    "seed": 58462488193316,
+    "steps": [
+      "reward"
+    ]
+  },
+  "caseDigest": "4b76e752f3d1362f984238ad20494cd6b8c5dbb3620d5aa953948ed3b5a81057",
+  "gameVersion": {
+    "revision": 289
+  },
+  "saveSha256": "5d7788c4df3d8203bc52efb08270b37d188cce55f8ab0cf43cad5d9cb53b1dbd",
+  "checkpointSaveSha256": "77dad7426b779d569eead915d7e2f639f8ef79041883bdcaee9c307868024548",
+  "campaignSeed": 216,
+  "observation": {
+    "outcome": "pass",
+    "checks": {
+      "entry": {
+        "stage": 28,
+        "tick": 3
+      },
+      "clock": {
+        "first": 10,
+        "tick": 11,
+        "elapsedMs": 122,
+        "tickMs": 400,
+        "simulation": false
+      },
+      "observed": {
+        "irena": [
+          13
+        ],
+        "choices": [
+          33
+        ],
+        "agilityXp": 116250,
+        "points": 2,
+        "tile": [
+          3304,
+          3114,
+          0
+        ]
+      }
+    },
+    "faults": {
+      "Q01": {
+        "irena": [
+          13
+        ],
+        "choices": [
+          33
+        ],
+        "agilityXp": 116250,
+        "points": 2,
+        "tile": [
+          3304,
+          3114,
+          0
+        ]
+      }
+    },
+    "handoffs": [
+      {
+        "step": "reward",
+        "tick": 53,
+        "evidence": {
+          "irena": [
+            13
+          ],
+          "choices": [
+            33
+          ],
+          "agilityXp": 116250,
+          "points": 2,
+          "tile": [
+            3304,
+            3114,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  "sdkCalls": [
+    "sdk/actions.ts#BotActions._walkToRoute",
+    "sdk/actions.ts#BotActions.closeInterface",
+    "sdk/actions.ts#BotActions.dismissBlockingUI",
+    "sdk/actions.ts#BotActions.runTravel",
+    "sdk/actions.ts#BotActions.talkTo",
+    "sdk/actions.ts#BotActions.travelTo",
+    "sdk/index.ts#BotSDK.clickDialogByText",
+    "sdk/index.ts#BotSDK.connect",
+    "sdk/index.ts#BotSDK.disconnect",
+    "sdk/index.ts#BotSDK.dispatchAction",
+    "sdk/index.ts#BotSDK.getDialog",
+    "sdk/index.ts#BotSDK.getNearbyNpcs",
+    "sdk/index.ts#BotSDK.getState",
+    "sdk/index.ts#BotSDK.getStateAge",
+    "sdk/index.ts#BotSDK.handleMessage",
+    "sdk/index.ts#BotSDK.isConnected",
+    "sdk/index.ts#BotSDK.onConnectionStateChange",
+    "sdk/index.ts#BotSDK.onStateUpdate",
+    "sdk/index.ts#BotSDK.send",
+    "sdk/index.ts#BotSDK.sendAction",
+    "sdk/index.ts#BotSDK.sendClickComponent",
+    "sdk/index.ts#BotSDK.sendCloseModal",
+    "sdk/index.ts#BotSDK.sendPacket",
+    "sdk/index.ts#BotSDK.sendTalkToNpc",
+    "sdk/index.ts#BotSDK.sendWalk",
+    "sdk/index.ts#BotSDK.setConnectionState",
+    "sdk/index.ts#BotSDK.updateDeliveryMode",
+    "sdk/index.ts#BotSDK.waitForCondition",
+    "sdk/index.ts#BotSDK.waitForObservation",
+    "sdk/index.ts#BotSDK.waitForReady",
+    "sdk/index.ts#BotSDK.waitForTicks"
+  ],
+  "reloadChecks": {
+    "saved-checkpoint": {
+      "quest": "complete",
+      "points": 2,
+      "tile": [
+        3304,
+        3114,
+        0
+      ],
+      "inventory": {
+        "1823": 1
+      },
+      "equipment": {}
+    }
+  },
+  "outcome": "pass",
+  "scope": {
+    "version": 1,
+    "cohort": "reward",
+    "environment": {
+      "serverTree": "63f56661fc1bc3d54cc737bd2109b082cee2920c",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "7c7cb13666e8a49c3b2d3b0c9c31cb3437dd60df5b0360bfd809505cb730b77d",
+    "parents": {}
+  },
+  "elapsedMs": 38867,
+  "tickMs": 400,
+  "mode": "realtime",
+  "startedAt": "2026-12-27T14:46:58.484105+00:00",
+  "finishedAt": "2026-12-27T14:47:37.351234+00:00",
+  "suiteChecksums": {
+    "suite.json": "ab355673309a5b4f6d2ffe19650be429b7d3b1a1efe382745aa88eee6588c849",
+    "adapter.py": "b912e5b2601edc5379bfb3e49779a4fe33f51706545e68f01b50cd4b02eab285",
+    "engine.mjs": "ae3e25f13fbe02b6882f06bd6d48388c812689d3e85ac33b057fbf802e6353d0",
+    "runner/main.py": "1a65b94d361bdcd9fa642ac64a979d9193eb9e52a2b06c1c799fd3388200ec52",
+    "runner/suite.py": "6caedc04b9c2015a19d76762733f0006a65fa1a5bba3588a28ee0bea86ab09e8",
+    "runner/local_game.py": "58fbfa434bd62e3855f842e12a67f591ec7bc957c89b4d881fd00ddbdf821a65",
+    "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+    "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed",
+    "runner/bench_resources.py": "92303c3fd058a38e7bdc98551f2e92f37849686f84b99cdeced6fb421413b8ba",
+    "runner/scopes.py": "4e59db47d55e61541ed3e298412bc5acc10dfda6f90dfd26756cffd800c7cfb7",
+    "runner/dependency-graph.mjs": "6c517fa0505ec10e37ec9ad8c9bb7a867dba159649cc016de5ac7b5d2e5a5386",
+    "runner/observe-sdk.mjs": "28e5e25d0af43414ac5165088e7fe259d352c691b575a7440e55ff7c395c314d"
+  },
+  "initial": {
+    "tick": 3,
+    "inGame": true,
+    "journal": {
+      "7379": "in-progress"
+    },
+    "points": 0,
+    "tile": [
+      3303,
+      3113,
+      0
+    ],
+    "hp": 99,
+    "life": 1,
+    "dead": false,
+    "inventory": [
+      [
+        1823,
+        1
+      ]
+    ],
+    "equipment": [],
+    "xp": {
+      "Attack": 998458,
+      "Defence": 998458,
+      "Strength": 998458,
+      "Hitpoints": 998458,
+      "Ranged": 0,
+      "Prayer": 0,
+      "Magic": 0,
+      "Cooking": 0,
+      "Woodcutting": 0,
+      "Fletching": 980,
+      "Fishing": 0,
+      "Firemaking": 0,
+      "Crafting": 0,
+      "Smithing": 3105,
+      "Mining": 0,
+      "Herblore": 0,
+      "Agility": 133230,
+      "Thieving": 0,
+      "Slayer": 0,
+      "Stat19": 0,
+      "Runecraft": 0
+    },
+    "levels": {
+      "Attack": 99,
+      "Defence": 99,
+      "Strength": 99,
+      "Hitpoints": 99,
+      "Ranged": 1,
+      "Prayer": 1,
+      "Magic": 1,
+      "Cooking": 1,
+      "Woodcutting": 1,
+      "Fletching": 10,
+      "Fishing": 1,
+      "Firemaking": 1,
+      "Crafting": 1,
+      "Smithing": 20,
+      "Mining": 1,
+      "Herblore": 1,
+      "Agility": 70,
+      "Thieving": 1,
+      "Slayer": 1,
+      "Stat19": 1,
+      "Runecraft": 1
+    },
+    "modal": -1,
+    "dialogue": false,
+    "waiting": false
+  },
+  "final": {
+    "tick": 53,
+    "inGame": true,
+    "journal": {
+      "7379": "complete"
+    },
+    "points": 2,
+    "tile": [
+      3304,
+      3114,
+      0
+    ],
+    "hp": 99,
+    "life": 1,
+    "dead": false,
+    "inventory": [
+      [
+        1823,
+        1
+      ]
+    ],
+    "equipment": [],
+    "xp": {
+      "Attack": 998458,
+      "Defence": 998458,
+      "Strength": 998458,
+      "Hitpoints": 998458,
+      "Ranged": 0,
+      "Prayer": 0,
+      "Magic": 0,
+      "Cooking": 0,
+      "Woodcutting": 0,
+      "Fletching": 980,
+      "Fishing": 0,
+      "Firemaking": 0,
+      "Crafting": 0,
+      "Smithing": 3105,
+      "Mining": 0,
+      "Herblore": 0,
+      "Agility": 249480,
+      "Thieving": 0,
+      "Slayer": 0,
+      "Stat19": 0,
+      "Runecraft": 0
+    },
+    "levels": {
+      "Attack": 99,
+      "Defence": 99,
+      "Strength": 99,
+      "Hitpoints": 99,
+      "Ranged": 1,
+      "Prayer": 1,
+      "Magic": 1,
+      "Cooking": 1,
+      "Woodcutting": 1,
+      "Fletching": 10,
+      "Fishing": 1,
+      "Firemaking": 1,
+      "Crafting": 1,
+      "Smithing": 20,
+      "Mining": 1,
+      "Herblore": 1,
+      "Agility": 79,
+      "Thieving": 1,
+      "Slayer": 1,
+      "Stat19": 1,
+      "Runecraft": 1
+    },
+    "modal": -1,
+    "dialogue": false,
+    "waiting": false
+  },
+  "reloaded": {
+    "tick": 3,
+    "inGame": true,
+    "journal": {
+      "7379": "complete"
+    },
+    "points": 2,
+    "tile": [
+      3304,
+      3114,
+      0
+    ],
+    "hp": 99,
+    "life": 1,
+    "dead": false,
+    "inventory": [
+      [
+        1823,
+        1
+      ]
+    ],
+    "equipment": [],
+    "xp": {
+      "Attack": 998458,
+      "Defence": 998458,
+      "Strength": 998458,
+      "Hitpoints": 998458,
+      "Ranged": 0,
+      "Prayer": 0,
+      "Magic": 0,
+      "Cooking": 0,
+      "Woodcutting": 0,
+      "Fletching": 980,
+      "Fishing": 0,
+      "Firemaking": 0,
+      "Crafting": 0,
+      "Smithing": 3105,
+      "Mining": 0,
+      "Herblore": 0,
+      "Agility": 249480,
+      "Thieving": 0,
+      "Slayer": 0,
+      "Stat19": 0,
+      "Runecraft": 0
+    },
+    "levels": {
+      "Attack": 99,
+      "Defence": 99,
+      "Strength": 99,
+      "Hitpoints": 99,
+      "Ranged": 1,
+      "Prayer": 1,
+      "Magic": 1,
+      "Cooking": 1,
+      "Woodcutting": 1,
+      "Fletching": 10,
+      "Fishing": 1,
+      "Firemaking": 1,
+      "Crafting": 1,
+      "Smithing": 20,
+      "Mining": 1,
+      "Herblore": 1,
+      "Agility": 79,
+      "Thieving": 1,
+      "Slayer": 1,
+      "Stat19": 1,
+      "Runecraft": 1
+    },
+    "modal": -1,
+    "dialogue": false,
+    "waiting": false
+  },
+  "script": "control/tasks/quests/tourist-trap.ts",
+  "scriptSha256": "7214a0e860591cb39d998514c84d6e209fb3939ef4a013bd370057f5826e174e",
+  "tree": "78400d6b6c1ffd3c6b92b872d13e31865b55314e",
+  "originalReceiptSha256": "3d9b4ddebbbbf0cb4bb437d528c51031bce745f5ddeaebc3e5cc8f9bc2500aa3",
+  "summarySha256": "fe8167965942063b93275010784ad1cc16b75872d63fb2af4c256e99d39205fd",
+  "controllerExits": [
+    0
+  ],
+  "auditSha256": "c75635305f1470cf57c193e4b2fb6a2897b81c34e8339b96a8f7157085028861"
+}

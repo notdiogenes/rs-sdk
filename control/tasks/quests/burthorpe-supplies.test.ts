@@ -493,3 +493,31 @@ test('a missing certificate must be recovered before committing boots or iron', 
     expect(talk).toHaveBeenCalledTimes(1);
     expect(inventory.map(i => i.id)).toEqual([3105, 2351]);
 });
+
+test('an unchanged certificate journal stops recovery before asking Tenzing for boots', async () => {
+    const { ctx, inventory } = fixture();
+    inventory.push({ name: 'Iron bar', id: 2351, count: 1 }, { name: 'Certificate', id: 3114, count: 1 });
+    spyOn(route, 'travel').mockResolvedValue(undefined);
+    const tenzing = spyOn(route, 'openTenzingHut').mockResolvedValue(undefined);
+    const denulth = spyOn(route, 'reachDenulth').mockResolvedValue(undefined);
+    spyOn(shared, 'talk').mockImplementation(async () => { inventory.pop(); });
+    spyOn(toolkit, 'toolkitJournal').mockResolvedValue('Denulth gave me a certificate');
+    await expect(obtainSpikedBoots(ctx, 4)).rejects.toThrow('Dunstan has not accepted');
+    expect(tenzing).not.toHaveBeenCalled();
+    expect(denulth).not.toHaveBeenCalled();
+    expect(inventory.map(item => item.id)).toEqual([2351]);
+});
+
+test('the smith exchange reuses worn spiked boots instead of repeating the handover', async () => {
+    const { ctx, inventory, equipment } = fixture();
+    equipment.push({ name: 'Spiked boots', id: 3107, count: 1, slot: 10 });
+    const talk = spyOn(shared, 'talk').mockResolvedValue(undefined);
+    Object.assign(ctx.bot, { unequipItem: async () => {
+        inventory.push(...equipment.splice(0));
+        return { success: true };
+    } });
+    await obtainSpikedBoots(ctx, 5);
+    expect(talk).not.toHaveBeenCalled();
+    expect(inventory.map(item => item.id)).toEqual([3107]);
+    expect(equipment).toHaveLength(0);
+});

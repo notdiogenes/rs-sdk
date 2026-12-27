@@ -1,0 +1,42 @@
+{
+  "evidence": "offline-screen",
+  "graph": "v3",
+  "maxMs": 8000,
+  "results": [
+    {
+      "cohort": "godric--dunstan",
+      "itemId": 3136,
+      "source": "twig-combat",
+      "from": {
+        "x": 2852,
+        "z": 10105,
+        "level": 0
+      },
+      "to": {
+        "x": 2834,
+        "z": 10079,
+        "level": 0
+      },
+      "status": "route-found-offline",
+      "transitions": []
+    },
+    {
+      "cohort": "godric--dunstan",
+      "itemId": 3136,
+      "source": "twig-drop",
+      "from": {
+        "x": 2834,
+        "z": 10079,
+        "level": 0
+      },
+      "to": {
+        "x": 2832,
+        "z": 10079,
+        "level": 0
+      },
+      "status": "route-found-offline",
+      "transitions": []
+    }
+  ],
+  "candidate": "1bbd78f957a8492b24b9b134f59b9da4eb509bba"
+}

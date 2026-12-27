@@ -1,0 +1,32 @@
+[
+  {
+    "cohort": "godric--dunstan",
+    "itemId": 3136,
+    "source": "twig-combat",
+    "from": {
+      "x": 2852,
+      "z": 10105,
+      "level": 0
+    },
+    "to": {
+      "x": 2834,
+      "z": 10079,
+      "level": 0
+    }
+  },
+  {
+    "cohort": "godric--dunstan",
+    "itemId": 3136,
+    "source": "twig-drop",
+    "from": {
+      "x": 2834,
+      "z": 10079,
+      "level": 0
+    },
+    "to": {
+      "x": 2832,
+      "z": 10079,
+      "level": 0
+    }
+  }
+]

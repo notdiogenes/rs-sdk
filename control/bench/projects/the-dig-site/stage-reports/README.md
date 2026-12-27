@@ -27,6 +27,6 @@ The [manifest](../suite.json) records the required effects, allowed successors a
 | dig-site-final-exams → dig-site-permit | 🟡 Pending | Pass the second exam, give the cut opal once and pass the final exam. Identify the talisman and deliver the permit to the workman. |
 | dig-site-permit → dig-site-key | 🟡 Pending | Identify the talisman and deliver the permit to the workman. Recover missing ingredients, use the private worker if needed and mix the compound. |
 | dig-site-key → blockage | 🟡 Pending | Recover missing ingredients, use the private worker if needed and mix the compound. Pour once, ignite the rocks and land inside the secret chamber. |
-| blockage → dig-site-tablet | 🟡 Pending · 1 wired | Pour once, ignite the rocks and land inside the secret chamber. Return stone tablet 699 once and retain two bars, two points and journal 7354. |
+| blockage → dig-site-tablet | 🟡 [Lockstep only](../test-reports/Q01.md#ignition-to-expert-in-one-invocation) | Pour once, ignite the rocks and land inside the secret chamber. Return stone tablet 699 once and retain two bars, two points and journal 7354. |
 | end-to-end | 🟡 Pending | Verify fresh entry through saved reward, including task replacement and interruption variants. |
 | completed | 🟡 [2 / 2 on the earlier pin](../test-reports/evidence/a32f4c43-completed/summary.json). Recheck after C01 registration. | Exit through the completed-journal guard without gameplay or further rewards. |

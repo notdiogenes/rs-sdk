@@ -2,7 +2,11 @@
 
 A fresh client at the Falador bank must read the settled journal once, exit without gameplay actions and reload with inventory, equipment, bank, experience, tile, journal and points unchanged. [Controller](../../../../tasks/quests/toolkit-quest.ts) · [Guard checks](../../../dt_terminal.py)
 
-The [fresh 400 ms campaign](../evidence/completed/53265918895289/summary.json) passed 2/2. The [detached candidate](../evidence/completed/53265918895289/revision.json) was `838c21c4d5e4d81bcd6b6f3c810000c2b5a228ae` and the completed scope digest was `bb3c03b47fdb9a6cf69c96604f08b43ede27178f3d6a876ff871a0831702fc8a`. The [coverage matrix](../evidence/completed/53265918895289/coverage.json) applies only to this completed-account entry.
+The [current 400 ms campaign](../evidence/completed/248408580070003/summary.json) passed 2/2 on [1bbd78f9](../evidence/completed/248408580070003/revision.json), scope `6972e7e7785cf49d2f7b896dd17d3d76bb6bd8b75af476971362d44cce01d214`. The [controller](../../../../tasks/quests/death-plateau.ts) and [adapter](../adapter.py) changed for the [lost certificate and boots case](path--report.md), so the prior guard was rerun. The completed login is a separate invocation with no dependent pair. [Clean result](../evidence/completed/248408580070003/002-clean.json) · [Full backpack](../evidence/completed/248408580070003/001-full-pack.json)
+
+## Earlier campaign
+
+The [earlier 400 ms campaign](../evidence/completed/53265918895289/summary.json) passed 2/2. The [detached candidate](../evidence/completed/53265918895289/revision.json) was `838c21c4d5e4d81bcd6b6f3c810000c2b5a228ae` and the completed scope digest was `bb3c03b47fdb9a6cf69c96604f08b43ede27178f3d6a876ff871a0831702fc8a`. The [coverage matrix](../evidence/completed/53265918895289/coverage.json) applies only to this completed-account entry.
 
 ## Clean control
 

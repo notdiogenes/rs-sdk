@@ -3,6 +3,7 @@
 | Test | Boundary | Result |
 | --- | --- | --- |
 | [Clean](clean.md) | Already complete, reward carried | Fresh 400 ms pass |
+| [Clean](clean.md#carried-final-item) | Final item already carried | Seeded 400 ms pass |
 | [Q01](Q01.md) | Already complete, full pack | Fresh 400 ms pass |
 | [I02](I02.md) | One essence due, none carried | Seeded 400 ms pass |
 

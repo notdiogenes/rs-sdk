@@ -31,7 +31,9 @@ def replacement_passes(game, rows, case, checks, faults):
         bought = [e for e in life if e['name'] == 'supply-shop-purchase' and e['itemId'] == 1854]
         if stored:
             require(withdrawn == [1] and not bought, 'Expected exactly one pass withdrawn on each life')
-            copies.append(dict(source=source, acquired=withdrawn[0]))
+            actions = [e for e in life if e['name'] == 'bankWithdraw' and e['outcome'] == 'dispatched']
+            require(len(actions) == 1 and actions[0]['parameters']['amount'] == 1, 'Unexpected withdrawal')
+            copies.append(dict(source=source, acquired=withdrawn[0], tick=actions[0]['before']['tick']))
         else:
             funding = [e['source'] for e in life if e['name'] == 'requirement-source-outcome'
                        and e.get('itemId') == 995 and e.get('acquired', 0) > 0 and e['source'] != 'bank']
@@ -39,9 +41,9 @@ def replacement_passes(game, rows, case, checks, faults):
                     and bought[0]['before'] == 0 and bought[0]['requested'] == bought[0]['acquired'] == 1
                     and bought[0]['coinsSpent'] > 0, 'Expected a newly funded, single pass purchase')
             copies.append(dict(source=source, acquired=bought[0]['acquired'], funding=funding,
-                               coinsSpent=bought[0]['coinsSpent']))
-    faults['I02'] = checks['source-' + source] = copies
-    checks['required-items'] = dict(id=1854, counts=[e['acquired'] for e in copies])
+                               coinsSpent=bought[0]['coinsSpent'], tick=bought[0]['state']['tick']))
+    faults['I02'] = checks['source-' + source] = dict(tick=copies[-1]['tick'], receipts=copies)
+    checks['required-items'] = dict(id=1854, count=copies[-1]['acquired'], counts=[e['acquired'] for e in copies])
 
 
 def prepare_game(game, case):

@@ -1,0 +1,128 @@
+{
+  "auditSha256": "03bd64a1f9992dc04162f26cd3367f66287bbb1b9ea3f3e5925018ce12d0fe56",
+  "attacks": [
+    {
+      "tick": 31,
+      "index": 6863,
+      "form": 1128,
+      "option": "Attack"
+    },
+    {
+      "tick": 34,
+      "index": 6863,
+      "form": 1126,
+      "option": "Attack"
+    }
+  ],
+  "hits": [
+    {
+      "kind": "check",
+      "name": "quest-combat-damage",
+      "outcome": "verified",
+      "target": "Twig",
+      "index": 6863,
+      "damage": 10,
+      "previousTargetHp": 78,
+      "targetHp": 68,
+      "tick": 38
+    },
+    {
+      "kind": "check",
+      "name": "quest-combat-damage",
+      "outcome": "verified",
+      "target": "Twig",
+      "index": 6863,
+      "damage": 16,
+      "previousTargetHp": 68,
+      "targetHp": 52,
+      "tick": 42
+    },
+    {
+      "kind": "check",
+      "name": "quest-combat-damage",
+      "outcome": "verified",
+      "target": "Twig",
+      "index": 6863,
+      "damage": 6,
+      "previousTargetHp": 52,
+      "targetHp": 46,
+      "tick": 46
+    },
+    {
+      "kind": "check",
+      "name": "quest-combat-damage",
+      "outcome": "verified",
+      "target": "Twig",
+      "index": 6863,
+      "previousTargetHp": 46,
+      "targetHp": 40,
+      "tick": 50
+    },
+    {
+      "kind": "check",
+      "name": "quest-combat-damage",
+      "outcome": "verified",
+      "target": "Twig",
+      "index": 6863,
+      "damage": 9,
+      "previousTargetHp": 40,
+      "targetHp": 31,
+      "tick": 54
+    },
+    {
+      "kind": "check",
+      "name": "quest-combat-damage",
+      "outcome": "verified",
+      "target": "Twig",
+      "index": 6863,
+      "previousTargetHp": 31,
+      "targetHp": 21,
+      "tick": 58
+    },
+    {
+      "kind": "check",
+      "name": "quest-combat-damage",
+      "outcome": "verified",
+      "target": "Twig",
+      "index": 6863,
+      "damage": 17,
+      "previousTargetHp": 21,
+      "targetHp": 4,
+      "tick": 62
+    }
+  ],
+  "defeat": {
+    "kind": "milestone",
+    "name": "combat-defeat-observed",
+    "targetType": "npc",
+    "targetIndex": 6863,
+    "targetId": 1126,
+    "targetName": "Twig",
+    "x": 2833,
+    "z": 10080,
+    "level": 0,
+    "hp": 0,
+    "tick": 66,
+    "evidence": "zero_hitpoints"
+  },
+  "pickup": {
+    "tick": 68,
+    "x": 2832,
+    "z": 10079,
+    "itemId": 3136
+  },
+  "held": {
+    "kind": "check",
+    "name": "troll-stronghold-cell-key",
+    "itemId": 3136,
+    "tick": 72,
+    "carried": 1
+  },
+  "unlock": {
+    "tick": 74,
+    "x": 2832,
+    "z": 10078,
+    "locId": 3767,
+    "optionIndex": 1
+  }
+}

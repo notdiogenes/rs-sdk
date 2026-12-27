@@ -1,0 +1,111 @@
+{
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "scenarios": {
+    "H01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "H02": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "N01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "N02": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "T01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "I01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "I02": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "D01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "A01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "R01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "R02": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "C01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "Q01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "S01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "V01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "clean",
+      "seed": 58462488193316,
+      "scenarios": [],
+      "observed": [],
+      "outcome": "pass",
+      "disturbances": {},
+      "notObserved": []
+    }
+  ],
+  "correctness": "PASS",
+  "status": "PASS",
+  "coverageTargets": [],
+  "coverageGaps": []
+}

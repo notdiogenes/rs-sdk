@@ -37,6 +37,50 @@ def prepare_game(game, case):
     return dt_terminal.prepare_game(game, Path(__file__).with_name('engine.mjs'))
 
 
+def tablet_deliveries(rows):
+    """Only a verified pre-dispatch route failure can precede one replan."""
+    sent, retries = [], []
+    failed = replanned = None
+    for row in rows:
+        if row['name'] == 'quest-handoff-replan':
+            require(failed is not None and replanned is None and row['itemId'] == 699 and row['npc'] == 619
+                    and row['tick'] >= failed, 'Unexpected tablet replan')
+            replanned = row['tick']
+        elif row['name'] == 'useItemOnNpc':
+            require(row['target']['id'] == 619 and row['item']['id'] == 699 and row['item']['count'] == 1,
+                    'Expected one stone tablet on the expert')
+            tick = row['before']['tick']
+            if row['outcome'] == 'dispatched' and row.get('resultPhase') == 'dispatch':
+                if failed is not None:
+                    require(replanned is not None and tick > replanned, 'Expected a fresh tick after routing failure')
+                    retries.append(dict(failed=failed, replanned=replanned, dispatched=tick))
+                sent.append(row)
+                failed = replanned = None
+            else:
+                require(failed is None and row['outcome'] == 'failed' and row.get('resultPhase') == 'routing'
+                        and row.get('reason') == 'route_search_unavailable', 'Ambiguous or repeated tablet failure')
+                failed = tick
+    require(failed is None, 'Unresolved tablet routing failure')
+    return sent, retries
+
+
+def interrupted_dialogues(give, observed, replacements):
+    # World ticks begin at engine startup. SDK ticks begin on attachment.
+    # Match the ordered deaths by position, item and dialogue, never by clock offset.
+    require(len(observed['deaths']) == len(observed['recovery']) == len(replacements) == len(give) - 1,
+            'Each interrupted delivery needs one respawn and one replacement')
+    previous = -1
+    for attempt, death, recovery, replacement in zip(give, observed['deaths'], observed['recovery'], replacements):
+        require(death['tick'] > previous, 'Out-of-order native deaths')
+        previous = death['tick']
+        before = recovery['before']
+        require(death['tile'] == [before['player'][k] for k in ('x', 'z', 'plane')]
+                and death['inventory'] == [[699, 1]] and dt.counts(before['inventory']) == {699: 1}
+                and death['modal'] > 0 and before['dialog'], 'Expected the interrupted tablet dialogue')
+        require(attempt['before']['tick'] <= before['tick'] < recovery['resumed']['tick'] < replacement['tick'],
+                'Expected a fresh life before each replacement pickup')
+
+
 def exercise(game, case, initial):
     config = seed_config(case)
     if case['steps'] == ['completed']:
@@ -48,15 +92,15 @@ def exercise(game, case, initial):
             'Tablet must be exchanged for two gold bars with any tinderbox retained')
     x, z, level = dt.tile(final)
     require(level == 0 and max(abs(x - 3355), abs(z - 3334)) <= 8, 'Expected the expert’s building')
-    give = [r for r in rows if r['name'] == 'useItemOnNpc']
+    give, retries = tablet_deliveries(rows)
     plan = case['fixture'].get('loss')
     losses = plan['deaths'] if plan else 0
-    require(len(give) == losses + 1 and all(r['target']['id'] == 619 and r['item']['id'] == 699
-                                           and r['item']['count'] == 1 for r in give),
-            'Expected one tablet attempt per life with the archaeological expert')
+    require(len(give) == losses + 1, 'Expected one tablet dispatch per life with the archaeological expert')
     sent = give[-1]['before']['tick']
     proof = dict(tick=sent, given=699, recipient=619, bars=2, points=final['questPoints'], tile=dt.tile(final))
     checks = dict(handoff=proof, clock=dt_terminal.clock(game))
+    if retries:
+        checks['routingRetries'] = retries
     faults = {}
     handoffs = []
     picked = [r for r in rows if r['name'] == 'quest-ground-item-picked' and r['id'] == 699]
@@ -90,9 +134,7 @@ def exercise(game, case, initial):
             faults = dict(I02=dict(carried=dt.counts(initial['inventory'])[699], bankEmpty=True), Q01=proof)
         if plan:
             observed = dt_realtime_loss.verify(game, rows, plan)
-            for attempt, death, recovery, replacement in zip(give, observed['deaths'], observed['recovery'], replacements):
-                require(attempt['before']['tick'] <= death['tick'] < recovery['resumed']['tick'] < replacement['tick'],
-                        'Expected dialogue loss followed by a new-life tablet pickup')
+            interrupted_dialogues(give, observed, replacements)
             faults['C01'] = observed
             faults['I02'].update(lost=losses, replacements=replacements)
             checks['deliveries'] = [attempt['before']['tick'] for attempt in give]

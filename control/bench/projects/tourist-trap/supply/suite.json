@@ -1,0 +1,448 @@
+{
+  "version": 2,
+  "slug": "tourist-trap-supply",
+  "title": "The Tourist Trap \u00b7 supply diagnostics",
+  "kind": "quest",
+  "goal": "Verify ranked sources from a real eligible unstarted account through quest completion with reload.",
+  "script": "control/tasks/quests/tourist-trap.ts",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/230",
+    "docs/agents/script-project.md",
+    "docs/agents/fleet-desk-bench-suite.md",
+    "control/bench/evidence/dt/outage/README.md",
+    "server/content/scripts/quests/quest_desertrescue/scripts/"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/dt_terminal.mjs",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/quests/tourist-trap-camp-route.ts",
+    "control/tasks/quests/tourist-trap-captain.ts",
+    "control/tasks/quests/tourist-trap-dart.ts",
+    "control/tasks/quests/tourist-trap-mine-door.ts",
+    "control/tasks/quests/tourist-trap-progress.ts",
+    "control/tasks/quests/tourist-trap-supplies.ts",
+    "control/tasks/quests/tourist-trap.ts"
+  ],
+  "adapterFiles": [
+    "engine.mjs"
+  ],
+  "checkpoints": [
+    {
+      "id": "supply-finish",
+      "kind": "finish",
+      "entry": "Unstarted quest, full combat skills and only the declared supply deficit.",
+      "effect": "Observe the named source before the receiving handoff and save the completed quest.",
+      "resume": "Use the journal and current supplies on every retry. Never seed again after login.",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "supply-finish",
+      "itemId": 1823,
+      "count": 2,
+      "item": "Waterskin(4)",
+      "resolver": "ensureWaterskins",
+      "limits": "Two full skins with the parent kit preserved.",
+      "handoff": "Before Irena.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "requires": "One stored allocation.",
+          "fault": "Empty carried quantity.",
+          "case": "bank-skins"
+        },
+        {
+          "id": "refill-existing-waterskins",
+          "behavior": "refill-owned",
+          "requires": "Fountain access and two empty skins.",
+          "fault": "No filled waterskin.",
+          "case": "refill-skins"
+        },
+        {
+          "id": "shantay-1823",
+          "behavior": "full-shop",
+          "requires": "Shantay access and coins.",
+          "fault": "No skins or water in storage.",
+          "case": "full-skin"
+        },
+        {
+          "id": "buy-and-refill-empty-waterskins",
+          "behavior": "refill",
+          "requires": "Jug, fountain and empty skins.",
+          "fault": "Keep full skins out of stock.",
+          "case": "empty-skins"
+        }
+      ]
+    },
+    {
+      "cohort": "supply-finish",
+      "itemId": 2349,
+      "count": 1,
+      "item": "Bronze bar",
+      "resolver": "ensureBronzeBar",
+      "limits": "One per verified roll.",
+      "handoff": "Observe the new tip.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "requires": "A stored bar.",
+          "fault": "Start without any bar in hand and store exactly one.",
+          "case": "bank-bar"
+        },
+        {
+          "id": "shantay",
+          "behavior": "purchase",
+          "requires": "Coins and shop stock.",
+          "fault": "No bars or ores.",
+          "case": "purchase-bar"
+        },
+        {
+          "id": "smelt",
+          "behavior": "production",
+          "requires": "One copper ore and one tin ore in the pack with furnace access.",
+          "fault": "No stored bars.",
+          "case": "make-bar"
+        }
+      ]
+    },
+    {
+      "cohort": "supply-finish",
+      "itemId": 314,
+      "count": 10,
+      "item": "Feather",
+      "resolver": "touristSupplies.feathers",
+      "limits": "Ten per roll.",
+      "handoff": "Tip consumed once on success.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "requires": "One stored allocation.",
+          "fault": "Empty carried quantity.",
+          "case": "bank-feathers"
+        },
+        {
+          "id": "shantay-314",
+          "behavior": "shop",
+          "requires": "Coins and feather stock.",
+          "fault": "No banked feathers.",
+          "case": "buy-feathers"
+        },
+        {
+          "id": "chicken-feathers",
+          "behavior": "drops",
+          "requires": "Reach chickens.",
+          "fault": "Only three feathers on the shelf. Collect the other seven.",
+          "case": "collect-feathers"
+        }
+      ]
+    }
+  ],
+  "cohorts": {
+    "supply-finish": {
+      "steps": [
+        "supply-finish"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": {},
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-skins",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "id": 1823,
+            "source": "bank"
+          },
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "refill-skins",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "id": 1823,
+            "source": "refill-existing-waterskins"
+          },
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-refill-existing-waterskins",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "full-skin",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "id": 1823,
+            "source": "shantay-1823"
+          },
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-shantay-1823",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "empty-skins",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "id": 1823,
+            "source": "buy-and-refill-empty-waterskins",
+            "shelf": [
+              1823,
+              0
+            ]
+          },
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-buy-and-refill-empty-waterskins",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-bar",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "id": 2349,
+            "source": "bank"
+          },
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "purchase-bar",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "id": 2349,
+            "source": "shantay"
+          },
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-shantay",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "make-bar",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "id": 2349,
+            "source": "smelt"
+          },
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-smelt",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-feathers",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "id": 314,
+            "source": "bank"
+          },
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "buy-feathers",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "id": 314,
+            "source": "shantay-314"
+          },
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-shantay-314",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "collect-feathers",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "id": 314,
+            "source": "chicken-feathers",
+            "shelf": [
+              314,
+              3
+            ]
+          },
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-chicken-feathers",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": null,
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    }
+  }
+}

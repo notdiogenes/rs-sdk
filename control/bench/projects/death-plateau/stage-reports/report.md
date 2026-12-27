@@ -7,3 +7,7 @@ Scouting complete and equipment room unlocked. The test carries one map (3104) a
 The two documents left the pack. One set of steel claws (3097) arrived and Attack experience rose by 75000 in the client snapshot. The controller finished on [2895, 3528, 0]. Targeted 400 ms replay with zero fresh passes, fixture `clean`, seed `58462488193316`, 47555 ms including setup and reload. Initial, final and reload ticks were 4 → 60 → 4. Quest points were 0 → 1 → 1. The reload retained the handoff and closed interfaces. [Receipt](../evidence/report/216/001-clean.json) · [Inputs](../evidence/report/216/summary.json) · [Candidate](../evidence/report/216/revision.json)
 
 The [case report](../test-reports/clean.md) records the observed handoff. Other scenarios and the preceding pair are pending. [Suite](../suite.json)
+
+## Banked map
+
+The [bank-only map probe](../evidence/report/216-bank-map/001-bank-map.json) started at Denulth with one combination and no map. After the missing-document conversation the controller withdrew one map from storage and returned to Denulth. The bank was empty at reload, the pack contained one set of claws, and the journal showed complete. [I02 report](../test-reports/I02.md) · [Diagnostic inputs](../evidence/report/216-bank-map/summary.json)

@@ -1,0 +1,60 @@
+{
+  "status": "FAIL",
+  "candidate": "fa4ba8051e2b20c96747fb7c8f51dd4a016db9ca",
+  "tree": "7dd71b6dbca2298fc5076140e6a917b060e00ff7",
+  "error": "Expected one tablet attempt per life with the archaeological expert",
+  "controllerExit": 0,
+  "reloadVerified": false,
+  "events": [
+    {
+      "name": "useItemOnNpc",
+      "tick": 132,
+      "npc": 619,
+      "item": 699,
+      "outcome": "failed",
+      "phase": "routing",
+      "reason": "route_search_unavailable"
+    },
+    {
+      "kind": "setback",
+      "name": "quest-handoff-replan",
+      "itemId": 699,
+      "npc": 619,
+      "tick": 133
+    },
+    {
+      "name": "useItemOnNpc",
+      "tick": 134,
+      "npc": 619,
+      "item": 699,
+      "outcome": "dispatched",
+      "phase": "dispatch",
+      "reason": null
+    },
+    {
+      "name": "script-finish",
+      "tick": 171,
+      "outcome": "complete",
+      "points": 2,
+      "pack": [
+        {
+          "id": 590,
+          "name": "Tinderbox",
+          "count": 1
+        },
+        {
+          "id": 2357,
+          "name": "Gold bar",
+          "count": 1
+        },
+        {
+          "id": 2357,
+          "name": "Gold bar",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "auditSha256": "a2df9cd59dcb31de93a5d89f34cd8d05856b5881b8f2284e4156e96cf403aa98",
+  "privateReceiptSha256": "1daf3ccb23a1ccb55ed560357d95aa1df9394818b3b5ba78c8db12065ccdd634"
+}
