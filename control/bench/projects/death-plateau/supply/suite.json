@@ -1,0 +1,341 @@
+{
+  "version": 2,
+  "slug": "death-plateau-supply",
+  "title": "Death Plateau isolated supply deficits",
+  "kind": "quest",
+  "goal": "Exercise distinct missing supply behaviors through the observed Tenzing kit checkpoint.",
+  "script": "control/tasks/quests/death-plateau.ts",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/228",
+    "https://github.com/notdiogenes/rs-sdk/issues/216",
+    "server/content/scripts/quests/quest_death/scripts/death_ig_commander.rs2",
+    "server/content/scripts/quests/quest_death/scripts/quest_death.rs2",
+    "control/quest-dt-supplies.json"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/fleet-task.ts",
+    "control/tasks/bread.ts",
+    "control/tasks/burthorpe-supplies.ts",
+    "control/tasks/coin-supply.ts",
+    "control/tasks/fishing-tackle.ts",
+    "control/tasks/item-providers.ts",
+    "control/tasks/loadout.ts",
+    "control/tasks/quests/burthorpe-quest.ts",
+    "control/tasks/quests/death-plateau-progress.ts",
+    "control/tasks/quests/quest-combat.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/tenzing-path.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/river-fishing.ts",
+    "control/tasks/shop-supply.ts",
+    "control/tasks/supply-requirements.ts",
+    "sdk/actions.ts",
+    "sdk/execution-context.ts",
+    "sdk/index.ts",
+    "sdk/item-requirements.ts",
+    "sdk/runner.ts",
+    "sdk/test/utils/save-generator.ts",
+    "control/bench/dt_terminal.mjs",
+    "control/bench/projects/death-plateau/boundary.mjs"
+  ],
+  "adapterFiles": [
+    "engine.mjs",
+    "boundary.mjs"
+  ],
+  "checkpoints": [
+    {
+      "id": "supplies",
+      "kind": "prep",
+      "entry": "Unstarted Death Plateau at Denulth",
+      "effect": "Open the journal and secure Tenzing and Harold supplies",
+      "resume": "Read equipment and scouting milestones before procurement",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "supplies",
+      "item": "Trout",
+      "itemId": 333,
+      "count": 10,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts",
+      "limits": "One isolated deficit; preserve the rest of the kit.",
+      "handoff": "Observe complete Tenzing kit without executing the next stage.",
+      "sources": [
+        {
+          "id": "raw-cook",
+          "behavior": "banked-ingredient",
+          "requires": "One banked raw trout",
+          "fault": "Missing carried and banked target",
+          "case": "raw-cook"
+        },
+        {
+          "id": "catch",
+          "behavior": "fish-and-cook",
+          "requires": "Rod and three feathers carried",
+          "fault": "Missing carried and banked target",
+          "case": "catch"
+        }
+      ]
+    },
+    {
+      "cohort": "supplies",
+      "item": "Iron bar",
+      "itemId": 2351,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts",
+      "limits": "One isolated deficit; preserve the rest of the kit.",
+      "handoff": "Observe complete Tenzing kit without executing the next stage.",
+      "sources": [
+        {
+          "id": "smelt",
+          "behavior": "banked-ore-smelt",
+          "requires": "Five banked iron ore",
+          "fault": "Missing carried and banked target",
+          "case": "smelt"
+        }
+      ]
+    },
+    {
+      "cohort": "supplies",
+      "item": "Bread",
+      "itemId": 2309,
+      "count": 10,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts",
+      "limits": "One isolated deficit; preserve the rest of the kit.",
+      "handoff": "Observe complete Tenzing kit without executing the next stage.",
+      "sources": [
+        {
+          "id": "baker",
+          "behavior": "shop",
+          "requires": "Coins and available Baker",
+          "fault": "Missing carried and banked target",
+          "case": "bread-shop"
+        }
+      ]
+    },
+    {
+      "cohort": "supplies",
+      "item": "Fly fishing rod",
+      "itemId": 309,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts",
+      "limits": "One isolated deficit; preserve the rest of the kit.",
+      "handoff": "Observe complete Tenzing kit without executing the next stage.",
+      "sources": [
+        {
+          "id": "rod-shop",
+          "behavior": "purchase-tool",
+          "requires": "Three carried feathers and coins",
+          "fault": "Missing carried and banked target",
+          "case": "rod-shop"
+        }
+      ]
+    },
+    {
+      "cohort": "supplies",
+      "item": "Feathers",
+      "itemId": 314,
+      "count": 3,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts",
+      "limits": "One isolated deficit; preserve the rest of the kit.",
+      "handoff": "Observe complete Tenzing kit without executing the next stage.",
+      "sources": [
+        {
+          "id": "feathers",
+          "behavior": "feather-source",
+          "requires": "Carried rod and coins",
+          "fault": "Missing carried and banked target",
+          "case": "feathers"
+        }
+      ]
+    }
+  ],
+  "cohorts": {
+    "supplies": {
+      "steps": [
+        "supplies"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "clean"
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "raw-cook",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "raw-cook"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "clock",
+            "source-raw-cook",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "catch",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "catch"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "clock",
+            "source-catch",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "smelt",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "smelt"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "clock",
+            "source-smelt",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bread-shop",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "bread-shop"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "clock",
+            "source-baker",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "rod-shop",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "rod-shop"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "clock",
+            "source-rod-shop",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "feathers",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "feathers"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "clock",
+            "source-feathers",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    }
+  }
+}

@@ -34,18 +34,22 @@ def export(source, dest, pin):
     summary.pop('accountTag',None)
     write(dest/'summary.json',summary)
     write(dest/'coverage.json',load(source/'coverage.json'))
+    if (source/'dependencies.json').exists():
+        write(dest/'dependencies.json',load(source/'dependencies.json'))
     plan = load(source/'plan.json')
     plan.pop('accountTag',None)
     write(dest/'plan.json',plan)
     for path in sorted(source.glob('*/receipt.json')):
         raw=load(path)
         report={key:raw[key] for key in ('case','outcome','observation','reloadChecks',
-                'error','elapsedMs','exerciseMs','gameVersion','saveSha256','checkpointSaveSha256','sdkCalls')
+                'error','elapsedMs','exerciseMs','gameVersion','saveSha256','checkpointSaveSha256','sdkCalls','caseDigest','simulation')
                 if key in raw}
         for key in ('initial','final','reloaded'):
             if key in raw:
                 report[key]=state(raw[key])
         report['originalReceiptSha256']=hashlib.sha256(path.read_bytes()).hexdigest()
+        audit=path.parent/'task.log'
+        if audit.exists(): report['auditLogSha256']=hashlib.sha256(audit.read_bytes()).hexdigest()
         report['scriptExits']=[dict(exit=s['exit']) for s in raw['scriptExits']]
         write(dest/(path.parent.name+'.json'),report)
     write(dest/'revision.json',dict(candidate=revision,gitTree=tree,engine=revision,serverTree=server_tree,
