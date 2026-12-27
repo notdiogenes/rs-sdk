@@ -2,6 +2,9 @@
 
 [Issue 235](https://github.com/notdiogenes/rs-sdk/issues/235) · [Frozen policies](league-model.json) · [Paired results](league-report.json)
 
+See the [follow-up safety-100 study](SAFETY.md) for the offline challenger.
+The browser arena retains the model evaluated below.
+
 ## Held-out results
 
 Local 2026-12-27. The selected candidate includes the random-gear fallback

@@ -4,7 +4,7 @@ export const EDGE = 3520;
 export const TWO_HAND = 1319;
 export const SCIMITAR = 1333;
 export const PRAYERS = [14, 10, 11, 9]; // melee protection, strength, reflexes, steel skin
-export type Tactic = {
+type Plan = {
     eat: number;
     finish: number;
     prayers: number[];
@@ -14,6 +14,7 @@ export type Tactic = {
     close?: number;
     ahead?: [number, number];
 };
+export type Tactic = Plan & { openingAgainst?: { weapon: number; plan: Plan } };
 export type Mobile = [Tactic, Tactic];
 export type Position = {
     x: number;
@@ -43,6 +44,19 @@ export function hasLead(v: View) {
     return v.foe.hp !== null && v.hp >= v.foe.hp;
 }
 export function tactics(plan: Tactic, side: number) {
+    const normal = controller(plan, side);
+    const response = plan.openingAgainst;
+    if (!response) return normal;
+    if (!Number.isSafeInteger(response.weapon) || response.weapon <= 0) throw Error('Invalid opening weapon');
+    const alternate = controller(response.plan, side);
+    // Commit on the first visible frame. A later switch must not reset combat state.
+    let decide: typeof normal | undefined;
+    return (tick: number, input: View): MobileAction => {
+        decide ??= input.foe.weapon === response.weapon ? alternate : normal;
+        return decide(tick, input);
+    };
+}
+function controller(plan: Plan, side: number) {
     if (
         !plan ||
         ![plan.eat, plan.finish, plan.flee, plan.close ?? 0, ...(plan.ahead ?? [])].every(

@@ -123,3 +123,18 @@ test('a two-handed switch restores the actual main weapon and displaced shield',
     expect(play(9, { ...v, shieldSlot: 1 })).toEqual({ equip: 1187, slot: 1 });
     expect(play(10, v)).toEqual({ attack: 2 });
 });
+
+test('first observed weapon selects one opening without resetting on later switches', () => {
+    const normal = { eat: 34, finish: 0, advance: false, prayers: [], flee: 24 };
+    const response = { weapon: 4151, plan: { ...normal, eat: 45, flee: 43 } };
+    const plan = { ...normal, openingAgainst: response };
+    const v = { ...low, hp: 40, x: 3091, z: 3525, points: 60, active: [], slot: 0, spare: 1311 };
+    const whip = { ...v, foe: { ...v.foe, weapon: 4151 } };
+    const covered = tactics(plan, 0);
+    expect(covered(0, whip)).toEqual({ eat: 4 });
+    expect(covered(1, { ...v, food: [] })).toEqual({ walk: [3091, 3519] });
+    const standard = tactics(plan, 1);
+    expect(standard(0, { ...v, foe: { ...v.foe, weapon: null } })).toEqual({ attack: 2 });
+    expect(standard(1, whip)).toBeNull();
+    expect(() => tactics({ ...normal, openingAgainst: { ...response, weapon: -1 } }, 0)).toThrow();
+});

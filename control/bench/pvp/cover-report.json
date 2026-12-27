@@ -1,0 +1,398 @@
+{
+  "bis": {
+    "incumbent": {
+      "fights": 512,
+      "wins": 0,
+      "survived": 512
+    },
+    "script": {
+      "fights": 512,
+      "wins": 0,
+      "survived": 512
+    },
+    "challenger": {
+      "fights": 512,
+      "wins": 0,
+      "survived": 512
+    },
+    "vs_incumbent": {
+      "wins": {
+        "delta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "survived": {
+        "delta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "vs_script": {
+      "wins": {
+        "delta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "survived": {
+        "delta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "mixed": {
+    "incumbent": {
+      "fights": 512,
+      "wins": 0,
+      "survived": 512
+    },
+    "script": {
+      "fights": 512,
+      "wins": 0,
+      "survived": 512
+    },
+    "challenger": {
+      "fights": 512,
+      "wins": 0,
+      "survived": 512
+    },
+    "vs_incumbent": {
+      "wins": {
+        "delta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "survived": {
+        "delta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "vs_script": {
+      "wins": {
+        "delta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "survived": {
+        "delta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "regression": {
+    "low": {
+      "incumbent": {
+        "fights": 384,
+        "wins": 0,
+        "survived": 383
+      },
+      "script": {
+        "fights": 384,
+        "wins": 0,
+        "survived": 384
+      },
+      "challenger": {
+        "fights": 384,
+        "wins": 0,
+        "survived": 384
+      },
+      "vs_incumbent": {
+        "wins": {
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "survived": {
+          "delta": 0.0026041666666666665,
+          "interval": [
+            0.0,
+            0.0078125
+          ]
+        }
+      },
+      "vs_script": {
+        "wins": {
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "survived": {
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "random": {
+      "incumbent": {
+        "fights": 384,
+        "wins": 3,
+        "survived": 384
+      },
+      "script": {
+        "fights": 384,
+        "wins": 8,
+        "survived": 383
+      },
+      "challenger": {
+        "fights": 384,
+        "wins": 10,
+        "survived": 384
+      },
+      "vs_incumbent": {
+        "wins": {
+          "delta": 0.018229166666666664,
+          "interval": [
+            0.0026041666666666665,
+            0.03645833333333333
+          ]
+        },
+        "survived": {
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "vs_script": {
+        "wins": {
+          "delta": 0.005208333333333333,
+          "interval": [
+            -0.013020833333333332,
+            0.0234375
+          ]
+        },
+        "survived": {
+          "delta": 0.0026041666666666665,
+          "interval": [
+            0.0,
+            0.0078125
+          ]
+        }
+      }
+    }
+  },
+  "final": {
+    "low": {
+      "incumbent": {
+        "fights": 960,
+        "wins": 145,
+        "survived": 960
+      },
+      "script": {
+        "fights": 960,
+        "wins": 220,
+        "survived": 960
+      },
+      "challenger": {
+        "fights": 960,
+        "wins": 280,
+        "survived": 960
+      },
+      "vs_incumbent": {
+        "wins": {
+          "delta": 0.140625,
+          "interval": [
+            0.11145833333333333,
+            0.1708333333333333
+          ]
+        },
+        "survived": {
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "vs_script": {
+        "wins": {
+          "delta": 0.0625,
+          "interval": [
+            0.021875000000000002,
+            0.10416666666666667
+          ]
+        },
+        "survived": {
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "bis": {
+      "incumbent": {
+        "fights": 960,
+        "wins": 222,
+        "survived": 960
+      },
+      "script": {
+        "fights": 960,
+        "wins": 264,
+        "survived": 959
+      },
+      "challenger": {
+        "fights": 960,
+        "wins": 222,
+        "survived": 960
+      },
+      "vs_incumbent": {
+        "wins": {
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "survived": {
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "vs_script": {
+        "wins": {
+          "delta": -0.043750000000000004,
+          "interval": [
+            -0.09270833333333334,
+            0.0072916666666666624
+          ]
+        },
+        "survived": {
+          "delta": 0.0010416666666666667,
+          "interval": [
+            0.0,
+            0.0031250000000000006
+          ]
+        }
+      }
+    },
+    "random": {
+      "incumbent": {
+        "fights": 960,
+        "wins": 172,
+        "survived": 960
+      },
+      "script": {
+        "fights": 960,
+        "wins": 246,
+        "survived": 959
+      },
+      "challenger": {
+        "fights": 960,
+        "wins": 260,
+        "survived": 960
+      },
+      "vs_incumbent": {
+        "wins": {
+          "delta": 0.09166666666666667,
+          "interval": [
+            0.06875,
+            0.11562499999999999
+          ]
+        },
+        "survived": {
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "vs_script": {
+        "wins": {
+          "delta": 0.014583333333333332,
+          "interval": [
+            -0.009375,
+            0.0375
+          ]
+        },
+        "survived": {
+          "delta": 0.0010416666666666667,
+          "interval": [
+            0.0,
+            0.0031250000000000006
+          ]
+        }
+      }
+    },
+    "all": {
+      "incumbent": {
+        "fights": 2880,
+        "wins": 539,
+        "survived": 2880
+      },
+      "script": {
+        "fights": 2880,
+        "wins": 730,
+        "survived": 2878
+      },
+      "challenger": {
+        "fights": 2880,
+        "wins": 762,
+        "survived": 2880
+      },
+      "vs_incumbent": {
+        "wins": {
+          "delta": 0.07743055555555556,
+          "interval": [
+            0.065625,
+            0.08993055555555556
+          ]
+        },
+        "survived": {
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "vs_script": {
+        "wins": {
+          "delta": 0.011111111111111112,
+          "interval": [
+            -0.017361111111111112,
+            0.03993055555555556
+          ]
+        },
+        "survived": {
+          "delta": 0.0006944444444444445,
+          "interval": [
+            0.0,
+            0.001736111111111111
+          ]
+        }
+      }
+    }
+  }
+}
