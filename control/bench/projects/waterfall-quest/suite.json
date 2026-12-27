@@ -1,0 +1,681 @@
+{
+  "version": 2,
+  "slug": "waterfall-quest",
+  "title": "Waterfall Quest",
+  "kind": "quest",
+  "goal": "Prepare supplies, recover from loss, place runes, receive the exact reward and return to shore.",
+  "script": "control/tasks/quests/waterfall-quest.ts",
+  "sources": [
+    "server/content/scripts/quests/quest_waterfall/scripts/quest_waterfall.rs2",
+    "server/content/scripts/quests/quest_waterfall/scripts/waterfall_pillars.rs2",
+    "docs/agents/fleet-desk-bench-suite.md"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/dt_terminal.mjs",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/quests/route-actions.ts",
+    "control/tasks/rope-supply.ts",
+    "control/tasks/rune-supply.ts",
+    "control/tasks/shop-supply.ts",
+    "control/tasks/supply-sources.ts",
+    "control/tasks/supply-requirements.ts",
+    "control/tasks/item-providers.ts",
+    "sdk/actions.ts",
+    "sdk/index.ts",
+    "sdk/item-requirements.ts",
+    "sdk/execution-context.ts"
+  ],
+  "adapterFiles": [
+    "engine.mjs"
+  ],
+  "checkpoints": [
+    {
+      "id": "research",
+      "kind": "journal",
+      "entry": "Almera's unstarted journal; source rope",
+      "effect": "Speak to Hudon, read the book",
+      "resume": "Reconcile book and journal",
+      "next": [
+        "pebble"
+      ]
+    },
+    {
+      "id": "pebble",
+      "kind": "scene",
+      "entry": "Book read and tomb not entered",
+      "effect": "Golrie's pebble acquired",
+      "resume": "Check bank and Golrie",
+      "next": [
+        "tomb"
+      ]
+    },
+    {
+      "id": "tomb",
+      "kind": "prep",
+      "entry": "Pebble and clear tomb-safe kit",
+      "effect": "Carry amulet and full urn",
+      "resume": "Reconcile banked relics",
+      "next": [
+        "crossing"
+      ]
+    },
+    {
+      "id": "crossing",
+      "kind": "scene",
+      "entry": "Relics available on surface",
+      "effect": "Carry exact rope and rune kit; enter falls",
+      "resume": "Reconcile pack and bank before raft",
+      "next": [
+        "pillars"
+      ]
+    },
+    {
+      "id": "pillars",
+      "kind": "work",
+      "entry": "Puzzle room; partial or complete rune load",
+      "effect": "All eighteen rune placements and raised floor",
+      "resume": "Use observed rune effects, check amulet",
+      "next": [
+        "treasure"
+      ]
+    },
+    {
+      "id": "treasure",
+      "kind": "finish",
+      "entry": "Raised room with urn and five reward slots",
+      "effect": "Pour ashes; complete journal and reward",
+      "resume": "Check journal before any hand-in",
+      "next": [
+        "exit"
+      ]
+    },
+    {
+      "id": "exit",
+      "kind": "scene",
+      "entry": "Completed journal in falls",
+      "effect": "Shore at (2527,3413)",
+      "resume": "Leave using remaining key; no second reward",
+      "next": []
+    },
+    {
+      "id": "completed",
+      "kind": "finish",
+      "entry": "Settled completed journal at safe bank",
+      "effect": "Exit unchanged",
+      "resume": "Read completed journal and leave possessions untouched",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "end-to-end",
+      "item": "Rope",
+      "itemId": 954,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/rope-supply.ts",
+      "limits": "Recount before buying; protect both relics and all runes.",
+      "handoff": "One rope before the ledge, completed shore return",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "requires": "One banked rope",
+          "fault": "Missing carried rope",
+          "case": "banked-rope"
+        },
+        {
+          "id": "ardougne",
+          "behavior": "shop",
+          "requires": "Available stock and coins",
+          "fault": "No rope in either store",
+          "case": "shop-rope"
+        },
+        {
+          "id": "khazard",
+          "requires": "Available alternate merchant",
+          "candidateReason": "Same shop behavior; explicit changing-stock scenario still pending"
+        },
+        {
+          "id": "arhein",
+          "requires": "Available alternate merchant",
+          "candidateReason": "Same shop behavior; explicit changing-stock scenario still pending"
+        }
+      ]
+    }
+  ],
+  "cohorts": {
+    "research": {
+      "steps": [
+        "research"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    },
+    "pebble": {
+      "steps": [
+        "pebble"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    },
+    "tomb": {
+      "steps": [
+        "tomb"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    },
+    "crossing": {
+      "steps": [
+        "crossing"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    },
+    "pillars": {
+      "steps": [
+        "pillars"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "pillar-partial"
+          },
+          "scenarios": [],
+          "checks": [
+            "entry",
+            "observed",
+            "clock",
+            "placements",
+            "treasure"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "treasure": {
+      "steps": [
+        "treasure"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "treasure"
+          },
+          "scenarios": [],
+          "checks": [
+            "entry",
+            "observed",
+            "clock",
+            "treasure"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "exit": {
+      "steps": [
+        "exit"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "exit"
+          },
+          "scenarios": [],
+          "checks": [
+            "entry",
+            "observed",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "completed": {
+      "steps": [
+        "completed"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "A new local client starts at a safe bank with no inherited menu or previous task. Fleet Desk switches are a separate launch boundary."
+        },
+        "H02": {
+          "inapplicable": "The dedicated client has no previous worker to stop or replace. Late prior-owner effects require the separate Fleet Desk handoff."
+        },
+        "N01": {
+          "inapplicable": "A settled journal requires no destination or traversal. The rerun must stay on the exact starting tile."
+        },
+        "N02": {
+          "inapplicable": "No navigation is allowed after the completed journal is read."
+        },
+        "T01": {
+          "inapplicable": "Already complete requires no target or resource claim."
+        },
+        "I01": {
+          "inapplicable": "There is no item operation or slot requirement. The loaded rerun still exercises a full backpack."
+        },
+        "I02": {
+          "inapplicable": "The completed path must leave all possessions untouched and has no prerequisite or supply request."
+        },
+        "D01": {
+          "inapplicable": "This checkpoint starts with both reward and dialogue already settled. Reward dialogue is verified at the finish checkpoint."
+        },
+        "A01": {
+          "inapplicable": "The only legal effect is the completed exit. Any gameplay dispatch fails verification."
+        },
+        "R01": {
+          "inapplicable": "There is no in-game transaction to delay or commit on the no-op branch."
+        },
+        "R02": {
+          "inapplicable": "This is the fresh-login check after the reward was saved. Mid-action stale observations and restarts belong to the unfinished checkpoints."
+        },
+        "C01": {
+          "inapplicable": "A safe bank start and immediate no-op exit have no outstanding gameplay action, hostile encounter or item at risk."
+        },
+        "S01": {
+          "inapplicable": "A completed quest has no work cycle or training finish mode."
+        },
+        "V01": {
+          "inapplicable": "The no-op journal read needs no quest-specific assets, routes or market data. Worker deployment is outside this account check."
+        },
+        "Q01": "apply"
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "completed"
+          },
+          "scenarios": [],
+          "checks": [
+            "entry",
+            "observed",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "full",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "completed-full"
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "entry",
+            "observed",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "research--pebble": {
+      "steps": [
+        "research",
+        "pebble"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    },
+    "pebble--tomb": {
+      "steps": [
+        "pebble",
+        "tomb"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    },
+    "tomb--crossing": {
+      "steps": [
+        "tomb",
+        "crossing"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    },
+    "crossing--pillars": {
+      "steps": [
+        "crossing",
+        "pillars"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    },
+    "pillars--treasure": {
+      "steps": [
+        "pillars",
+        "treasure"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    },
+    "treasure--exit": {
+      "steps": [
+        "treasure",
+        "exit"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "empty"
+          },
+          "scenarios": [],
+          "checks": [
+            "entry",
+            "observed",
+            "clock",
+            "treasure"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "banked-rope",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "crossing-bank"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "entry",
+            "observed",
+            "clock",
+            "source-bank",
+            "required-items",
+            "treasure"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "shop-rope",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "crossing-shop"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "entry",
+            "observed",
+            "clock",
+            "source-ardougne",
+            "required-items",
+            "treasure"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    }
+  }
+}
