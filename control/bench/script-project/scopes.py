@@ -203,12 +203,18 @@ class Scopes:
         return sorted(set(calls))
 
     def require_pass(self, key, summary, env):
-        require(summary.get('mode', 'realtime') == 'realtime' and not summary.get('faults')
-                and summary.get('cohort') == key and summary.get('gate') == 'pass'
+        live = (summary.get('mode', 'realtime') == 'realtime' and summary.get('gate') == 'pass'
+                and summary.get('tickMs') == 400)
+        lockstep = (self.spec['kind'] == 'quest' and summary.get('mode') == 'lockstep'
+                    and summary.get('gate') == 'lockstep-pass'
+                    and summary.get('qualificationPolicy') == 'quest-lockstep-v1'
+                    and summary.get('simulationTickMs') == 400 and summary.get('tickMs') is None
+                    and summary.get('onlyCase') is None)
+        require((live or lockstep) and not summary.get('faults') and not summary.get('coverageGaps')
+                and summary.get('cohort') == key
                 and summary.get('unchanged') is True and summary.get('interrupted') is False
                 and summary.get('failures') == summary.get('incomplete') == 0
                 and summary.get('freshGatePasses') == summary.get('verified')
-                and summary.get('tickMs') == 400
                 and summary.get('liteBackend') == 'bun', f'Missing complete fresh {key} pass')
         rows = plan(self.spec, key, summary['campaignSeed'])
         require(summary['verified'] == sum(c['outcome'] == 'pass' for c in rows)

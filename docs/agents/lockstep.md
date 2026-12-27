@@ -4,22 +4,22 @@
 
 ## Choose the clock
 
-**Develop every new or resumed quest in local lockstep by default.** This includes preparation, journal stages, puzzles, supply routes, combat, recovery, adjacent handoffs and full-route debugging. Use the same controller, fixtures, effects and reload assertions through final qualification.
+**Develop and qualify every new or resumed quest in local lockstep.** This includes preparation, journal stages, puzzles, supply routes, combat, recovery, adjacent handoffs and full-route debugging. Use the same controller, fixtures, effects and reload assertions through final qualification.
 
 | Purpose | [Shared runner](../../control/bench/script-project/main.py) flags for a quest | Evidence on success |
 | --- | --- | --- |
 | Develop or replay a case | No clock flag, or explicit `--lockstep`. Add `--case` or `--seed` as needed. | `gate: simulation`, zero fresh credit |
-| Investigate timing or a simulator discrepancy | `--realtime --seed N` with the same selection | `gate: replay`, zero fresh credit |
-| Qualify a stable checkpoint or pair | `--realtime` on the full reviewed cohort, with no case, seed or chaos flags | `gate: pass` at 400 ms with current inputs |
+| Answer a timing question | `--realtime --seed N --case ID` at 400 ms | `gate: replay`, timing evidence only |
+| Qualify a quest checkpoint or pair | `--lockstep --qualify-lockstep` on the full reviewed cohort, with no case, seed, fixture, legacy or chaos selection | `gate: lockstep-pass` on current inputs |
 
-The manifest's `kind` sets the default. Activities retain their real-time default. Pass `--lockstep` to develop an activity in simulation. Log the mode and reason when testing a quest in real time during development, including native client parity, shared-world coordination or behavior the simulator cannot exercise. Keep the [VPS sign-off](quest-development.md#close-out-verification) separate.
+The manifest's `kind` sets the default. Activities retain their real-time default and qualify with a complete fresh `--realtime` campaign at 400 ms and `gate: pass`. Pass `--lockstep` to develop an activity in simulation. Record why each quest requires native timing evidence or why the lockstep checks cover its risks. For a client race, shared-world contention or simulator discrepancy that depends on elapsed time, use the closest legal fixture at 400 ms. Record the timing hypothesis, observed trigger, action, effect and saved result. Resolve any required timing gap before handing the pinned candidate to the user. Keep the [VPS sign-off](quest-development.md#close-out-verification) separate.
 
 ## Development order
 
 1. Read the [issue handoff](script-project.md#mandatory-agent-handoff). Confirm the revision, scope and last observed effect. [Compare existing evidence](scoped-validation.md#decide-what-to-rerun) before scheduling gameplay. Reuse matching results.
 2. Seed a disposable account at the closest legal entry. Verify the journal or task state, tile, inventory and [base levels](script-project.md#account-baseline) after login. Wire one clean case through the ordinary controller to its next observable effect and reload. Run it locally in lockstep. Use the [clock rules](#choose-the-clock) for timing or client-specific diagnostics.
-3. Identify the branches that matter and the smallest fixtures that can expose them. Record applicability once. Start with a baseline. [Check correctness and coverage separately](#read-the-result). Replay a defect from the original conditions. Use extra seeds or targeted chaos for a named uncertainty. Stop when the required paths have evidence.
-4. For final qualification run the complete affected cohort fresh with `--realtime` at **400 ms**. Verify both current parents before qualifying an adjacent pair. Start at the first entry and observe both handoffs in one invocation. Stop at the handoff into verified work unless a longer run was requested. Follow the [recovery](script-project.md#test-death-and-catastrophic-loss), [full-cycle and release checks](fleet-desk-bench-suite.md#execution-and-release-evidence).
+3. Identify the branches that matter and the smallest fixtures that can expose them. Record applicability once. Start with a baseline. [Check correctness and coverage separately](#read-the-result). Replay a defect from the original conditions. Use extra seeds or targeted chaos for a named uncertainty. Cover every applicable case and variant, including repeated loss, interruption and recovery. Extra exploratory seeds cannot substitute for a complete qualifying campaign.
+4. For qualification run the complete affected cohort fresh with `--lockstep --qualify-lockstep` for a quest or `--realtime` for an activity. Verify both current parents before qualifying an adjacent pair. Start at the first entry and observe both handoffs in one invocation. Stop at the handoff into verified work unless a longer run was requested. Follow the [recovery](script-project.md#test-death-and-catastrophic-loss), [full-cycle and release checks](fleet-desk-bench-suite.md#execution-and-release-evidence).
 5. Refresh the issue with the next assignment, revision, reproduction command, unresolved cases and evidence. Group exploratory runs in the stage notes. Keep the original failing seed and the minimized reproducer. Count only current qualifying evidence in the status table.
 
 Keep compilation, type checking, cache builds and other heavy test suites separate from gameplay on the same machine. Finish them first or wait until the last world has closed. Use one world for timing comparisons. [Check resource use](#check-cpu-and-memory) before scaling up.
@@ -61,7 +61,7 @@ Use [behavior coverage](script-project.md#declare-the-source-cases) for new I02 
 | What if connectivity is lost? | Force `drop` or `restart` at a known boundary | Observe disconnection, restoration, state reread and safe continuation or the specified stop. |
 | What if items are lost, a reward repeats or the player dies? | Explicit I02, Q01 or C01 fixture | Verify exact state before and after, including same-invocation recovery after death, repeated death and catastrophic loss. |
 
-Keep [audit and lifetime rules](script-project.md#script-lifetime-and-audit-evidence) in force. Avoid scheduled gameplay timeouts. Preserve evidence of a stalled client or an incomplete campaign. Reproduce a simulation-only failure in real time with a targeted fixture before drawing conclusions about production.
+Keep [audit and lifetime rules](script-project.md#script-lifetime-and-audit-evidence) in force. Avoid scheduled gameplay timeouts. Preserve evidence of a stalled client or an incomplete campaign. Reproduce the failing condition in lockstep. If timing could explain a simulator discrepancy, compare the same case at 400 ms and document the observed difference.
 
 ## Run one case
 
@@ -83,10 +83,10 @@ out=$(mktemp -d)
 python3 "$bench" run "$suite" "$stage" "$out/clean" --engine . --case clean
 ```
 
-Once that quest checkpoint is ready, run its entire reviewed cohort for final qualification. Use a new output directory and omit case, seed and chaos options.
+Once the quest checkpoint is ready, run the entire reviewed cohort in a new output directory. Omit `--case`, `--seed`, `--fixture-seed`, `--legacy-plan`, `--chaos` and `--drop-at`. Keep every required fault inside the declared fixtures so the receipt proves it fired.
 
 ```sh
-python3 "$bench" run "$suite" "$stage" "$out/fresh" --engine . --realtime
+python3 "$bench" run "$suite" "$stage" "$out/fresh" --engine . --lockstep --qualify-lockstep
 ```
 
 For an **activity** such as cannonball production, request lockstep explicitly.
@@ -103,7 +103,11 @@ python3 "$bench" run "$suite" load "$out/clean" --engine . --lockstep --case cle
 
 For a targeted comparison switch to `--realtime`, keep the original `--case` selection and supply the same explicit `--seed`. Remove the simulator’s chaos options. Reproduce the fault through a declared fixture on both clocks and verify that it fired.
 
-For a scoped real-time pair, pass `--qualified LEFT RIGHT` with both current summaries. A lockstep quest pair may run before either parent qualifies. Supplied parent evidence is always checked. Check `summary.json` for `gate: pass`, stable inputs, matching coverage and fresh credit. A recorded real-time replay has `gate: replay`. A successful lockstep run has `gate: simulation` even without a supplied seed. Both earn zero fresh passes. See the [clock selection and reload results](../../control/bench/script-project/reports/quest-default.json).
+Declare scopes for both stages before qualifying a quest pair. For a qualifying scoped pair, supply `--qualified LEFT RIGHT` with both current qualifying parent runs. A diagnostic lockstep quest pair can run before either parent qualifies. Supplied evidence is always checked. Verify the expected gate in `summary.json`, stable inputs, matching coverage and fresh credit.
+
+For a fresh quest pass check `mode: lockstep`, `gate: lockstep-pass`, `qualificationPolicy: quest-lockstep-v1`, `simulationTickMs: 400` and a null `tickMs`. The simulated tick duration represents game time. A native check records `mode: realtime` and `tickMs: 400`. See [the scope verifier](../../control/bench/script-project/scopes.py).
+
+An ordinary lockstep run without the qualification flag keeps `gate: simulation` even when the runner generated its seed. A seeded real-time replay has `gate: replay`. Both earn zero fresh passes. Preserve older receipts for the exact cases and conditions they demonstrate. Never add those results together to manufacture a fresh cohort pass. See the [clock selection and reload results](../../control/bench/script-project/reports/quest-default.json).
 
 ## Check CPU and memory
 
@@ -131,7 +135,7 @@ Add `--chaos jitter,doors` to select a subset or `--chaos` to enable all five. T
 
 For short cases use `--chaos drop --drop-at 14` or `--chaos restart --drop-at 14`. The offset is measured in engine ticks from first login. A positive offset requires exactly one disconnect type. The simulator leaves recovery to the tested client and controller. Never relaunch a failed script to turn the original case green.
 
-Read `summary.json` and `coverage.json` alongside the receipt. Here `coverageTargets` lists requested disturbances. A switch missing across all verified cases appears in `coverageGaps`. Each case lists its own `notObserved` switches. Door counts describe world changes and resource events describe nearby depletion. Neither identifies the target a particular script needed. Inspect `game.simulation_events()`, corroborate the effect with game state and return the relevant `faults` evidence. Preserve explicit real-time triggers for qualification.
+Read `summary.json` and `coverage.json` alongside the receipt. Here `coverageTargets` lists requested disturbances. A switch missing across all verified cases appears in `coverageGaps`. Each case lists its own `notObserved` switches. Door counts describe world changes and resource events describe nearby depletion. Neither identifies the target a particular script needed. Inspect `game.simulation_events()`, corroborate the effect with game state and return the relevant `faults` evidence. Declare required triggers in the qualifying fixtures and verify each actual effect. Keep targeted 400 ms reproductions for timing-sensitive triggers.
 
 ## Compare the clocks
 
@@ -149,7 +153,7 @@ The [engine clock](../../server/engine/tools/lockstep/engine.ts) waits for fresh
 
 Use the [SDK gameplay clock](../../sdk/execution-context.ts) for action budgets and remaining time inside their loops. In lockstep an 8,500 ms deadline allows 22 observed client ticks at 400 ms per tick, rounded up. Check `timeoutTicks` and the before/after ticks in the observation audit. A 15-second wall-clock guard handles stalled ticks. Live SDK clients keep their wall-clock deadlines.
 
-Simulation seeds the world cycle and disturbances. Network scheduling, workers, independent controller timers and the 20 ms Lite action loop still use wall time. Check actual event traces and verify timing-sensitive findings at 400 ms. Use real time for native Lite parity, multi-client coordination and release decisions.
+Simulation seeds the world cycle and disturbances. Network scheduling, workers, independent controller timers and the 20 ms Lite action loop still use wall time. Check actual event traces and verify timing-sensitive findings at 400 ms. Use targeted real-time quest runs when native Lite timing or multi-client coordination affects the result. The user runs the final untouched-journal test on the VPS.
 
 ## Doric mining regression
 

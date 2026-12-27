@@ -8,13 +8,17 @@ The [full-route supply probes](supply/README.md) cover the stocked control and i
 
 ## Local replay
 
-Use a [prepared, pinned checkout](../../../../docs/agents/script-project.md#run-and-replay-a-campaign) and fresh output directories. The first command runs the entire completed-login cohort at 400 ms. The second selects one exploratory shortage case. Add `--realtime` to the second command for a seeded timing check with zero qualification credit.
+Use a [prepared, pinned checkout](../../../../docs/agents/script-project.md#run-and-replay-a-campaign) and fresh output directories. Run every stage, adjacent pair, shortage and recovery variant in lockstep. Reserve 400 ms runs for timing-sensitive behavior. The owner’s Fleet Desk test starts with an untouched quest journal after local checks.
+
+Compare the two starts beside Drezel with 49 essence already credited. The first has one essence banked and none carried. The second carries the last essence and should need no withdrawal. Check the [extra climb](test-reports/clean.md#carried-final-item) separately. The next fixture to implement is `last-mine`, with both stores empty and only one more essence due.
 
 ```sh
 bench=control/bench/script-project/main.py
-suite=control/bench/projects/priest-in-peril/suite.json
-python3 "$bench" run "$suite" completed "$(mktemp -d)/fresh" --engine . --realtime
-python3 "$bench" run "$suite" priest-essence "$(mktemp -d)/probe" --engine . --case last-bank --seed 216
+project=control/bench/projects/priest-in-peril
+python3 "$bench" "$project/suite.json" priest-essence "$(mktemp -d)/last-bank" --engine . --lockstep --case last-bank --seed 216
+python3 "$bench" "$project/suite.json" priest-essence "$(mktemp -d)/clean" --engine . --lockstep --case clean --seed 216
 ```
+
+To reproduce the earlier settled-login timing check, use `python3 "$bench" run "$project/suite.json" completed "$(mktemp -d)/guard" --engine . --realtime`. Keep the recorded checks separate from the full active quest.
 
 The completed guard begins on a new client at a safe bank with the journal and reward already settled. No prior worker, pending task, dialogue or travel is present. The two cases cover the ordinary reward pack and a full pack. The inactive guard has no successor within this invocation. Inherited menus, late work from a different task and client interruption during gameplay remain separate launch and active-route obligations. A null fixture or scenario in the manifest means pending work. No full quest or adjacent pair is qualified by these results.

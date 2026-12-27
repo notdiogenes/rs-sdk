@@ -3,10 +3,10 @@
 Each [fixture](suite.json) starts on a separate local account. The [adapter](adapter.py) runs the ordinary controller through reward and reload. The source checks cover actual item counts before use. The tests below require fresh runs. Earlier [simulation evidence](../../../evidence/dt/east/README.md) informed the selectors but gives these cases zero credit.
 
 ```sh
-python3 control/bench/script-project/main.py run control/bench/projects/the-dig-site/supply/suite.json supply-finish "$(mktemp -d)/supply" --engine . --seed 216 --case tea
+python3 control/bench/script-project/main.py run control/bench/projects/the-dig-site/supply/suite.json supply-finish "$(mktemp -d)/supply" --engine . --lockstep --seed 216 --case tea
 ```
 
-Select a case below. Add `--realtime` for a seeded 400 ms diagnostic. The unresolved scenario decisions prevent a full campaign. Use the [primary project](../README.md) for checkpoint and adjacent-pair qualification.
+Select a case below. Use `--realtime` in place of `--lockstep` only for a specific timing question. The unresolved scenario decisions prevent a full campaign. Use the [primary project](../README.md) for checkpoint and adjacent-pair qualification.
 
 | Case | Source | Required condition | Status |
 | --- | --- | --- | --- |

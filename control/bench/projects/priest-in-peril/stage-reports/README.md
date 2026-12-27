@@ -2,7 +2,7 @@
 
 The [manifest](../suite.json) records the required effects, allowed successors and resume checks. Rows with unresolved scenarios have no final case total. “Wired” means the adapter accepts a fixture. See [test reports](../test-reports/README.md) for observed results.
 
-| Checkpoint or pair | Fresh verification | Next effect or check |
+| Checkpoint or pair | Evidence on 27 Dec 2026 | Next effect or check |
 | --- | --- | --- |
 | priest-guardian | 🟡 Pending | Show 23 unnoted essence, one bucket and two meals before Roald accepts the investigation. |
 | temple | 🟡 Pending | Speak through the large temple door and reach guardian 1047. |

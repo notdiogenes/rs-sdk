@@ -28,6 +28,17 @@ class LockstepTest(unittest.TestCase):
         with patch("sys.stderr"), self.assertRaises(SystemExit):
             self.options("--lockstep", "--realtime", kind="quest")
 
+    def test_explicit_qualification_only_accepts_unfiltered_quest_lockstep(self):
+        self.assertEqual(self.options("--lockstep", "--qualify-lockstep", kind="quest"), [])
+        self.assertTrue(self.args.qualify_lockstep)
+        for args in [("--realtime",), ("--seed", "12"), ("--case", "clean"),
+                     ("--fixture-seed", "12"), ("--legacy-plan",), ("--chaos", "drop"),
+                     ("--drop-at", "12")]:
+            with self.subTest(args=args), self.assertRaisesRegex(ValueError, "--qualify-lockstep"):
+                self.options("--qualify-lockstep", *args, kind="quest")
+        with self.assertRaisesRegex(ValueError, "only for quest"):
+            self.options("--lockstep", "--qualify-lockstep")
+
     def test_activity_keeps_realtime_default_and_lockstep_opt_in(self):
         self.assertEqual(self.options(), [])
         self.assertFalse(self.args.lockstep)
@@ -51,6 +62,10 @@ class LockstepTest(unittest.TestCase):
             self.args.lockstep = lockstep
             with self.assertRaisesRegex(ValueError, "--qualified"):
                 verify_pair_parents(self.args, kind, scoped, {})
+        self.args.lockstep = True
+        self.args.qualify_lockstep = True
+        with self.assertRaisesRegex(ValueError, "--qualified"):
+            verify_pair_parents(self.args, "quest", scoped, {})
         self.args.qualified = [Path("a"), Path("b")]
         for mode in (True, False):
             self.args.lockstep = mode

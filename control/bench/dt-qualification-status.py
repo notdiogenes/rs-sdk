@@ -24,9 +24,12 @@ QUESTS = {
 
 
 def fresh(summary):
+    native = summary.get('gate') == 'pass' and summary.get('mode') == 'realtime' and summary.get('tickMs') == 400
+    deterministic = (summary.get('gate') == 'lockstep-pass' and summary.get('mode') == 'lockstep'
+                     and summary.get('simulationTickMs') == 400 and summary.get('tickMs') is None
+                     and summary.get('qualificationPolicy') == 'quest-lockstep-v1')
     return (
-        summary.get('gate') == 'pass' and summary.get('status') == 'PASS'
-        and summary.get('mode') == 'realtime' and summary.get('tickMs') == 400
+        (native or deterministic) and summary.get('status') == 'PASS'
         and summary.get('onlyCase') is None and not summary.get('faults')
         and not summary.get('coverageGaps') and summary.get('unchanged') is True
         and summary.get('interrupted') is False
@@ -58,7 +61,7 @@ def inspect(suite, bun, env, current):
             if summary['cohort'] != key:
                 continue
             evidence = dict(path=str(path.relative_to(ROOT)), seed=summary['campaignSeed'],
-                            passes=summary['freshGatePasses'])
+                            passes=summary['freshGatePasses'], gate=summary['gate'])
             result['recorded'].append(evidence)
             if not current:
                 continue
@@ -86,6 +89,13 @@ def inspect(suite, bun, env, current):
                     if suite.with_suffix('.sources.json').exists():
                         project[suite.with_suffix('.sources.json').name] = suite.with_suffix('.sources.json')
                     project.update({f'runner/{name}': p for name, p in scopes.checked_paths(scopes.TOOLS, scopes.RUNNER).items()})
+                    if summary.get('mode') == 'lockstep':
+                        project.update({'lockstep/planner': ROOT / 'sdk/navgrid/planner-client.ts',
+                                        'lockstep/game-clock': ROOT / 'sdk/execution-context.ts',
+                                        'lockstep/world': ROOT / 'server/engine/src/engine/World.ts'})
+                        for label, directory in (('client', scopes.TOOLS / 'lockstep'),
+                                                 ('engine', ROOT / 'server/engine/tools/lockstep')):
+                            project.update({f'lockstep/{label}/{p.name}': p for p in directory.iterdir() if p.is_file()})
                     assert scopes.hashes(project) == summary['suiteChecksums']
                     rows = plan(spec, key, summary['campaignSeed'])
                     assert summary['verified'] == sum(c['outcome'] == 'pass' for c in rows)

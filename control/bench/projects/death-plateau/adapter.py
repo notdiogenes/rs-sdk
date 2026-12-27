@@ -5,6 +5,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import dt_campaign as dt
 import dt_terminal
+import stages
 from suite import require
 
 SCRIPT = 'control/tasks/quests/death-plateau.ts'
@@ -18,6 +19,8 @@ def prepare_game(game, case):
 
 def seed_config(case):
     load = case['fixture']
+    if load.get('staged'):
+        return stages.seed(case)
     if case['steps'] == ['completed']:
         full = load.get('full')
         bag = dt.items(CLAWS, (995, 500), *([385] * 26)) if full else dt.items(CLAWS)
@@ -40,6 +43,8 @@ def seed_config(case):
 
 
 def exercise(game, case, initial):
+    if case['fixture'].get('staged'):
+        return stages.exercise(game, case, initial, SCRIPT)
     config = seed_config(case)
     if case['steps'] == ['completed']:
         return dt_terminal.exercise(game, case, initial, config, SCRIPT, JOURNAL, 1)
@@ -92,6 +97,8 @@ def exercise(game, case, initial):
 
 
 def verify_reload(game, case, live, reloaded):
+    if case['fixture'].get('staged'):
+        return stages.reload(game, case, live, reloaded)
     if case['steps'] == ['completed']:
         return dt_terminal.verify_reload(game, case, live, reloaded, JOURNAL)
     proof = dt.reload_check(live, reloaded, JOURNAL, {CLAWS: 1, MAP: 0, COMBINATION: 0})

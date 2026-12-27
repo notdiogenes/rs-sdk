@@ -399,8 +399,11 @@ def issue_body(spec, suite_path=None):
         "Acceptance criteria": (f"Entry: {first['entry']}\n\n"
                                 f"Effect: {first['effect']}\n\n"
                                 f"Resume: {first['resume']}\n\n"
-                                "For final qualification verify the clean control and all applicable planned cases "
-                                "on matching inputs in a fresh 400 ms campaign with `--realtime`."),
+                                "For final qualification verify the clean control and all applicable planned cases " +
+                                ("on matching inputs in a fresh complete quest campaign with "
+                                 "`--lockstep --qualify-lockstep`; verify real-time-sensitive behavior at 400 ms."
+                                 if spec["kind"] == "quest" else
+                                 "on matching inputs in a fresh 400 ms campaign with `--realtime`.")),
         "Local replay": (f"Use Python 3 from the repository root to inspect `{first['id']}`. "
                          "Record the runnable seed and gameplay command after its cases are wired."),
     }

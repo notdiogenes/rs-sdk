@@ -142,6 +142,17 @@ class ProjectScopesTest(unittest.TestCase):
                   failures=0, incomplete=0, unchanged=True, interrupted=False, tickMs=400,
                   expectedBlocks=0, liteBackend='bun', scope=self.scope.identity(key, env))
         self.scope.require_pass(key, ok, env)
+        deterministic = dict(ok, tickMs=None, mode='lockstep', gate='lockstep-pass',
+                             simulationTickMs=400, qualificationPolicy='quest-lockstep-v1', onlyCase=None)
+        self.scope.require_pass(key, deterministic, env)
+        for change in [dict(qualificationPolicy=None), dict(gate='simulation'), dict(onlyCase='clean'),
+                       dict(simulationTickMs=200), dict(faults=['drop']), dict(freshGatePasses=0),
+                       dict(coverageGaps=['compete']), dict(failures=1)]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.scope.require_pass(key, {**deterministic, **change}, env)
+        # Clock policy stays native-only for repeatable activity scopes.
+        with patch.dict(self.scope.spec, {'kind': 'activity'}), self.assertRaises(ValueError):
+            self.scope.require_pass(key, deterministic, env)
         for change in [dict(mode="lockstep"), dict(faults=["drop"]), dict(gate="simulation"),
                        dict(gate='replay'), dict(failures=1), dict(incomplete=1), dict(expectedBlocks=4),
                        dict(unchanged=False), dict(interrupted=True), dict(freshGatePasses=2),

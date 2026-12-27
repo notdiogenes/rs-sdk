@@ -20,7 +20,7 @@ test('every catalog quest has an item and acquisition audit with controller sour
     }
 });
 
-type Source = { id: string; case: string };
+type Source = { id: string; case?: string; candidateReason?: string };
 type Item = { itemId: number; count: number; cohort: string; sources: Source[] };
 type Trial = {
     case: { id: string; scenarios: string[]; supplyTarget?: { id: number; count: number; source: string } };
@@ -93,22 +93,46 @@ test('quest verification requires passing insufficient-supply runs for the decla
         expect(needs.length, id).toBeGreaterThan(0);
         expect(needs.some(item => item.sources.some(source => source.id !== 'bank')), id).toBe(true);
         for (const cohort of new Set(needs.map(i => i.cohort))) {
-            let candidate: string | undefined;
-            for (const prefix of ['lock', 'live']) {
-                const report = await Bun.file(join(project, directory!, prefix + '-' + cohort + '.json')).json();
-                expect(report).toMatchObject({ status: 'PASS', cohort, failures: 0, incomplete: 0,
-                    ...(prefix === 'lock' ? { mode: 'lockstep', simulationTickMs: 400, gate: 'simulation' }
-                        : { mode: 'realtime', tickMs: 400, gate: 'pass' }) });
-                expect(report.candidate).toMatch(/^[a-f0-9]{40}$/);
-                candidate ??= report.candidate;
-                expect(report.candidate).toBe(candidate);
-                const trials = Object.values<Trial>(report.cases);
-                for (const item of needs.filter(i => i.cohort === cohort)) {
-                    expect(item.sources.length).toBeGreaterThan(0);
-                    for (const source of item.sources) {
-                        expect(trials.some(trial => provesShortage(trial, item, source)),
-                            [id, prefix, cohort, source.case].join(' / ')).toBe(true);
-                    }
+            const lock = await Bun.file(join(project, directory!, 'lock-' + cohort + '.json')).json();
+            const modern = lock.gate === 'lockstep-pass';
+            expect(lock).toMatchObject({ status: 'PASS', cohort, failures: 0, incomplete: 0,
+                mode: 'lockstep', simulationTickMs: 400, gate: modern ? 'lockstep-pass' : 'simulation' });
+            expect(lock.candidate).toMatch(/^[a-f0-9]{40}$/);
+            if (modern) {
+                expect(lock.qualificationPolicy).toBe('quest-lockstep-v1');
+                expect(lock.freshGatePasses).toBeGreaterThan(0);
+                expect(lock.onlyCase ?? null).toBeNull();
+            }
+            const representatives = needs.filter(i => i.cohort === cohort).flatMap(item => {
+                expect(item.sources.length).toBeGreaterThan(0);
+                for (const source of item.sources.filter(s => !s.case)) {
+                    expect(source.candidateReason?.trim()).toBeTruthy();
+                }
+                const wired = item.sources.filter(s => !!s.case);
+                expect(wired.length).toBeGreaterThan(0);
+                return wired.map(source => ({ item, source }));
+            });
+            const trials = Object.values<Trial>(lock.cases);
+            const native: typeof representatives = [];
+            for (const { item, source } of representatives) {
+                expect(trials.some(trial => provesShortage(trial, item, source)),
+                    [id, 'lock', cohort, source.case].join(' / ')).toBe(true);
+                if (modern) {
+                    const timing = lock.timingReviews?.[source.case!];
+                    expect(typeof timing?.required).toBe('boolean');
+                    expect(typeof timing?.reason === 'string' && timing.reason.trim().length > 0).toBe(true);
+                    if (timing.required) native.push({ item, source });
+                } else native.push({ item, source });
+            }
+            if (native.length) {
+                const live = await Bun.file(join(project, directory!, 'live-' + cohort + '.json')).json();
+                expect(live).toMatchObject({ status: 'PASS', cohort, failures: 0, incomplete: 0,
+                    mode: 'realtime', tickMs: 400, candidate: lock.candidate });
+                expect(modern ? ['replay', 'pass'].includes(live.gate) : live.gate === 'pass').toBe(true);
+                const liveTrials = Object.values<Trial>(live.cases);
+                for (const { item, source } of native) {
+                    expect(liveTrials.some(trial => provesShortage(trial, item, source)),
+                        [id, 'live', cohort, source.case].join(' / ')).toBe(true);
                 }
             }
         }

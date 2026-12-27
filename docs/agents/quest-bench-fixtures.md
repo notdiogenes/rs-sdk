@@ -1,6 +1,6 @@
 # Quest Bench Fixtures
 
-Use the [shared lockstep bench](lockstep.md#run-one-case) for quest development. Reuse the fixture conditions below at the closest legal checkpoint. Historical commands reproduce their original environments. Fresh [400 ms qualification](lockstep.md#choose-the-clock) remains separate.
+Use the [shared lockstep bench](lockstep.md#run-one-case) for quest development. Reuse the fixture conditions below at the closest legal checkpoint. Historical commands reproduce their original environments. Qualify each complete quest cohort with [`--lockstep --qualify-lockstep`](lockstep.md#choose-the-clock). Historical receipts support the exact cases they demonstrate and retain their original gate. Log why a native timing check is needed or unnecessary. Reserve targeted 400 ms replays for timing-dependent behavior.
 
 ## Launch a local cohort
 

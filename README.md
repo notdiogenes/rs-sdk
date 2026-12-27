@@ -113,7 +113,7 @@ You don't need to run your own gateway or web client bundler in order to run aut
 
 ## Running the server locally
 
-For quest development use the [shared lockstep bench](docs/agents/lockstep.md#choose-the-clock). It starts disposable local services and selects lockstep automatically for quest manifests. Use `--realtime` for final 400 ms qualification.
+For quest development use the [shared lockstep bench](docs/agents/lockstep.md#choose-the-clock). It starts disposable local services and selects lockstep automatically for quest manifests. For a complete, fresh quest cohort, use `--lockstep --qualify-lockstep`. Reserve targeted 400 ms quest replays for timing evidence. Activities retain `--realtime` qualification. The user runs the [final quest check](docs/agents/quest-development.md#close-out-verification) on the VPS with an untouched journal.
 
 For other manual server experiments, set `NODE_TICKRATE` in `server/engine/.env` (default 400 ms) or use the in-game `::speed <ms>` command (minimum 20 ms, resets on restart). Changing the tick interval does not enable lockstep.
 

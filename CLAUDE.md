@@ -32,9 +32,9 @@ For hosted headless play on `rs-sdk.maxbittker.com`, start with the
 [agent quickstart](docs/agent-quickstart.md). It covers first login, Tutorial
 Island, waiting for a private message from A Pirate, and verified logout.
 
-**Use [lockstep by default](docs/agents/lockstep.md#choose-the-clock) for every new or resumed quest.**
-Use real time during development for timing, unsupported clients or coordination
-checks and record why. Follow the [script development loop](docs/agents/lockstep.md).
+**Develop and qualify every quest in [local lockstep](docs/agents/lockstep.md#choose-the-clock).**
+Reserve native 400 ms quest checks for specific timing risks. Record why each
+targeted replay is needed or why lockstep suffices. Follow the [script development loop](docs/agents/lockstep.md).
 Read or create the [issue handoff](docs/agents/script-project.md#mandatory-agent-handoff), verify
 the revision and resume at the nearest legal checkpoint. Refresh the handoff
 and status table after each assignment and merge. Preserve earlier evidence.
@@ -51,9 +51,13 @@ and status table after each assignment and merge. Preserve earlier evidence.
   for discovery. [Report correctness and coverage separately](docs/agents/lockstep.md#read-the-result).
   Use focused probes for required gaps. Keep simulation and replay receipts out of qualification counts.
 - [Reuse matching results](docs/agents/scoped-validation.md#decide-what-to-rerun).
-  For final qualification run the full affected cohorts with `--realtime` at
-  400 ms, without seed or case filters. Verify both current parents before
-  qualifying a pair. Honor the requested test scope.
+  Qualify full quest cohorts with `--lockstep --qualify-lockstep` and require
+  `gate: lockstep-pass`. Cover every applicable case, variant, handoff and
+  unassisted recovery. Declare scopes and verify both current parents before
+  qualifying a quest pair. Activities keep 400 ms `--realtime` qualification.
+  Use fresh campaigns without seed or case filters. After local checks pass,
+  the user starts the final VPS quest run with an untouched journal on the
+  pinned candidate. Honor the requested test scope.
 
 For quests, follow [Quest Development](docs/agents/quest-development.md).
 

@@ -42,7 +42,9 @@
     "control/bench/dt_terminal.mjs"
   ],
   "adapterFiles": [
-    "engine.mjs"
+    "engine.mjs",
+    "stages.py",
+    "boundary.mjs"
   ],
   "checkpoints": [
     {
@@ -193,6 +195,101 @@
           "fault": "Remove Climbing boots before the smith exchange"
         }
       ]
+    },
+    {
+      "cohort": "supplies",
+      "item": "bread",
+      "itemId": 2309,
+      "count": 10,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts#loadMapKit",
+      "limits": "One banked replacement, other ingredients present.",
+      "handoff": "Count ten bread and trout with iron or spiked boots before the first path conversation.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "case": "bank-bread",
+          "requires": "Exactly one stored item",
+          "fault": "Remove one carried bread"
+        }
+      ]
+    },
+    {
+      "cohort": "supplies",
+      "item": "trout",
+      "itemId": 333,
+      "count": 10,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts#loadMapKit",
+      "limits": "One banked replacement, other ingredients present.",
+      "handoff": "Count ten bread and trout with iron or spiked boots before the first path conversation.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "case": "bank-trout",
+          "requires": "Exactly one stored item",
+          "fault": "Remove one carried trout"
+        }
+      ]
+    },
+    {
+      "cohort": "supplies",
+      "item": "iron",
+      "itemId": 2351,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts#loadMapKit",
+      "limits": "One banked replacement, other ingredients present.",
+      "handoff": "Count ten bread and trout with iron or spiked boots before the first path conversation.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "case": "bank-iron",
+          "requires": "Exactly one stored item",
+          "fault": "Remove one carried iron"
+        }
+      ]
+    },
+    {
+      "cohort": "supplies--path",
+      "item": "bread",
+      "itemId": 2309,
+      "count": 10,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts#loadMapKit",
+      "limits": "One banked replacement, other ingredients present.",
+      "handoff": "Count ten bread and trout with iron or spiked boots before the first path conversation.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "case": "bank-bread",
+          "requires": "Exactly one stored item",
+          "fault": "Remove one carried bread"
+        }
+      ]
+    },
+    {
+      "cohort": "supplies--path",
+      "item": "trout",
+      "itemId": 333,
+      "count": 10,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts#loadMapKit",
+      "limits": "One banked replacement, other ingredients present.",
+      "handoff": "Count ten bread and trout with iron or spiked boots before the first path conversation.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "case": "bank-trout",
+          "requires": "Exactly one stored item",
+          "fault": "Remove one carried trout"
+        }
+      ]
     }
   ],
   "cohorts": {
@@ -211,7 +308,7 @@
         "N02": null,
         "T01": null,
         "I01": null,
-        "I02": null,
+        "I02": "apply",
         "D01": null,
         "A01": null,
         "R01": null,
@@ -225,7 +322,84 @@
           "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
         }
       },
-      "cases": []
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "bank": null
+          },
+          "checks": [
+            "observed",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-bread",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "bank": 2309
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "required-items",
+            "source-bank"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-trout",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "bank": 333
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "required-items",
+            "source-bank"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-iron",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "bank": 2351
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "required-items",
+            "source-bank"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
     },
     "path": {
       "steps": [
@@ -256,7 +430,24 @@
           "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
         }
       },
-      "cases": []
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "bank": null
+          },
+          "checks": [
+            "observed",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
     },
     "equipment": {
       "steps": [
@@ -287,7 +478,24 @@
           "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
         }
       },
-      "cases": []
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "bank": null
+          },
+          "checks": [
+            "observed",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
     },
     "report": {
       "steps": [
@@ -509,7 +717,7 @@
         "N02": null,
         "T01": null,
         "I01": null,
-        "I02": null,
+        "I02": "apply",
         "D01": null,
         "A01": null,
         "R01": null,
@@ -523,7 +731,64 @@
           "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
         }
       },
-      "cases": []
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "bank": null
+          },
+          "checks": [
+            "observed",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-bread",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "bank": 2309
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "required-items",
+            "source-bank"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-trout",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "bank": 333
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "required-items",
+            "source-bank"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
     },
     "path--equipment": {
       "steps": [
@@ -555,7 +820,24 @@
           "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
         }
       },
-      "cases": []
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "bank": null
+          },
+          "checks": [
+            "observed",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
     },
     "equipment--report": {
       "steps": [
@@ -587,7 +869,24 @@
           "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
         }
       },
-      "cases": []
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "bank": null
+          },
+          "checks": [
+            "observed",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
     },
     "end-to-end": {
       "steps": [

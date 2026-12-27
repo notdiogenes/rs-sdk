@@ -206,6 +206,11 @@ def coverage_matrix(coverage, fixtures, receipts, summary):
 def simulation_options(args, kind):
     if args.lockstep is None:
         args.lockstep = kind == "quest"
+    if args.qualify_lockstep:
+        require(kind == "quest" and args.lockstep, "--qualify-lockstep is only for quest lockstep cohorts")
+        require(args.seed is None and args.case is None and args.fixture_seed is None and not args.legacy_plan
+                and args.chaos is None and args.drop_at is None,
+                "--qualify-lockstep needs a fresh unfiltered plan without global diagnostic disturbances")
     require(args.lockstep or args.case is None or args.seed is not None,
             "A real-time --case needs an explicit --seed for diagnostic replay")
     require(args.lockstep or (args.chaos is None and args.drop_at is None),
@@ -223,7 +228,7 @@ def verify_pair_parents(args, kind, scoped, env):
     if "--" not in args.cohort:
         return
     # Only a quest simulation can develop a pair before its parents qualify.
-    if kind == "quest" and args.lockstep and not args.qualified:
+    if kind == "quest" and args.lockstep and not args.qualify_lockstep and not args.qualified:
         return
     require(args.qualified, "Pass both individual results with --qualified LEFT RIGHT")
     for step, path in zip(args.cohort.split("--"), args.qualified):
@@ -258,6 +263,9 @@ def campaign(args, spec):
         project_files[policy_path.name] = policy_path
     adapter = load_adapter(project_files["adapter.py"])
     scoped = None
+    if args.qualify_lockstep and "--" in args.cohort:
+        require(scopes.active(spec, args.cohort),
+                "Declare dependency scopes for both stages of a qualifying lockstep pair")
     if scopes.active(spec, args.cohort):
         scoped = scopes.Scopes(suite, args.candidate, bun, [args.cohort], spec=spec)
         env = scopes.environment(bun, args.engine)
@@ -289,6 +297,8 @@ def campaign(args, spec):
         "candidateChecksums": checksums, "suiteChecksums": project_inputs,
     }
     args.output.mkdir(mode=0o700)
+    if args.qualify_lockstep:
+        metadata["qualificationPolicy"] = "quest-lockstep-v1"
     if scoped:
         metadata['scope'] = scoped.identity(args.cohort, env)
         write(args.output / 'dependencies.json', scoped.inputs[args.cohort])
@@ -331,8 +341,10 @@ def campaign(args, spec):
         summary = dict(metadata, verified=passes, expectedBlocks=blocks, failures=failures,
                        resources=campaign_resources(receipts),
                        incomplete=len(fixtures)-len(receipts), unchanged=unchanged, interrupted=interrupted,
-                       gate=("simulation" if args.lockstep else "replay" if replay else "pass") if success else "fail",
-                       freshGatePasses=passes if success and not replay and not args.lockstep else 0)
+                       gate=("lockstep-pass" if args.qualify_lockstep else "simulation" if args.lockstep
+                             else "replay" if replay else "pass") if success else "fail",
+                       freshGatePasses=passes if success and not replay and
+                       (args.qualify_lockstep or not args.lockstep) else 0)
         matrix = coverage_matrix(spec["cohorts"][args.cohort]["coverage"], fixtures, receipts, summary)
         write(args.output / "coverage.json", matrix)
         summary.update({key: matrix[key] for key in ("status", "correctness", "coverageTargets", "coverageGaps")})
@@ -371,10 +383,12 @@ def parser():
             current.add_argument("--fixture-seed", type=int)
             current.add_argument("--case", help="one wired case for lockstep or a seeded real-time replay")
             clock = current.add_mutually_exclusive_group()
-            clock.add_argument("--lockstep", action="store_true", help="quest default, zero qualification credit")
+            clock.add_argument("--lockstep", action="store_true", help="quest default; diagnostic unless --qualify-lockstep")
             clock.add_argument("--realtime", dest="lockstep", action="store_false",
-                               help="400 ms world (activity default). Required for fresh quest qualification.")
+                               help="400 ms world; activity default and quest timing-sensitive verification.")
             current.set_defaults(lockstep=None)
+            current.add_argument("--qualify-lockstep", action="store_true",
+                                 help="fresh complete quest logic campaign; no seeded/filtered replay or global chaos")
             current.add_argument("--chaos", nargs="?", const="all", help="all or comma-separated " + ",".join(FAULTS))
             current.add_argument("--drop-at", type=int, help="single drop/restart tick after initial login")
     screen = commands.add_parser("screen-sources", help="screen item approaches with the offline navigation graph")

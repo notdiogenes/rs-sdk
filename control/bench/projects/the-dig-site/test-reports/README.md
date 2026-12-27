@@ -1,5 +1,7 @@
 # The Dig Site test reports
 
+The latest [fresh completed campaign](evidence/f2b9668c-completed/summary.json) passed both declared cases on candidate `f2b9668c9642befd8e582e2a558b9ebf09690cde` and tree `fe20e75da5a386537e3ebaabaaaaa1fec1ccf095`. This rechecks the changed adapter scope. The [new coverage matrix](evidence/f2b9668c-completed/coverage.json) and [case proofs](evidence/f2b9668c-completed/proof.json) supersede the earlier settled-login receipts for this scope. Active hand-ins and pairs remain unqualified.
+
 | Test | Boundary | Result |
 | --- | --- | --- |
 | [Clean](clean.md) | Already complete, reward carried | Fresh 400 ms pass |
@@ -7,6 +9,6 @@
 | [Q01](Q01.md) | Already complete, full pack | Fresh 400 ms pass |
 | [Pair](Q01.md#ignition-to-expert-in-one-invocation) | Ignition through expert | Lockstep pass after audit repair |
 | [I02](I02.md) | Cleared cave, missing tablet | Lockstep and seeded 400 ms passes |
-| [C01](C01.md) | Two interrupted tablet deliveries | Initial audit failed, rerun required |
+| [C01](C01.md) | Two interrupted tablet deliveries | Initial audit failed, corrected 400 ms replay passed |
 
-The [completed cohort](evidence/a32f4c43-completed/summary.json) used candidate `a32f4c438b7277add0d6e84f94baf35aa7e0593b` and tree `7b71b928ee841cdd1824bd68c525970a1b7abd5a`. The published summary omits the private account tag. The [coverage matrix](evidence/a32f4c43-completed/coverage.json) and [compact case receipts](evidence/a32f4c43-completed/proof.json) retain fixture seeds and the evidence used for the decision. The [remaining plan](../suite.json) includes pending checkpoints and pairs.
+The earlier [completed cohort](evidence/a32f4c43-completed/summary.json) used candidate `a32f4c438b7277add0d6e84f94baf35aa7e0593b` and tree `7b71b928ee841cdd1824bd68c525970a1b7abd5a`. The published summary omits the private account tag. The [coverage matrix](evidence/a32f4c43-completed/coverage.json) and [compact case receipts](evidence/a32f4c43-completed/proof.json) retain fixture seeds and the evidence used for the decision. The [remaining plan](../suite.json) includes pending checkpoints and pairs.

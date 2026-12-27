@@ -1,0 +1,354 @@
+{
+  "candidate": "f2b9668c9642befd8e582e2a558b9ebf09690cde",
+  "tree": "fe20e75da5a386537e3ebaabaaaaa1fec1ccf095",
+  "cohort": "completed",
+  "gate": "pass",
+  "script": "control/tasks/quests/the-dig-site.ts",
+  "journal": 7354,
+  "cases": [
+    {
+      "case": "clean",
+      "fixture": {
+        "start": "reward"
+      },
+      "seed": 267735192772232,
+      "digest": "65351cc4a0f04cb4fd9f00cfd26addda609ac348e46546b5b9d4527df65e33fa",
+      "started": "2026-12-27T15:11:14.750243+00:00",
+      "finished": "2026-12-27T15:11:37.406137+00:00",
+      "exits": [
+        0
+      ],
+      "before": {
+        "tick": 4,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "journal": "complete",
+        "points": 2,
+        "backpack": {
+          "2357": 2
+        },
+        "equipment": [],
+        "xpSha256": "3e486a8d73fd296bc05f6913208f74a3c03caa0816b2f227cd233635e875c041",
+        "dialog": false,
+        "modal": -1
+      },
+      "after": {
+        "tick": 14,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "journal": "complete",
+        "points": 2,
+        "backpack": {
+          "2357": 2
+        },
+        "equipment": [],
+        "xpSha256": "3e486a8d73fd296bc05f6913208f74a3c03caa0816b2f227cd233635e875c041",
+        "dialog": false,
+        "modal": -1
+      },
+      "reload": {
+        "tick": 3,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "journal": "complete",
+        "points": 2,
+        "backpack": {
+          "2357": 2
+        },
+        "equipment": [],
+        "xpSha256": "3e486a8d73fd296bc05f6913208f74a3c03caa0816b2f227cd233635e875c041",
+        "dialog": false,
+        "modal": -1
+      },
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "entry": {
+            "tick": 4,
+            "points": 2,
+            "settled": true
+          },
+          "observed": {
+            "quest": "complete",
+            "points": 2,
+            "tile": [
+              3253,
+              3420,
+              0
+            ],
+            "inventory": {
+              "2357": 2
+            },
+            "equipment": {},
+            "marker": {
+              "stage": "quest-already-complete",
+              "quest": "The Dig Site"
+            },
+            "actions": 0,
+            "auditSha256": "ff5f946a4b1e74eb261b9000ca76e7c2767e7bb1aa536479c9d57f509b109f00"
+          },
+          "clock": {
+            "first": 7,
+            "tick": 8,
+            "elapsedMs": 331,
+            "tickMs": 400,
+            "simulation": false
+          }
+        },
+        "faults": {},
+        "handoffs": [
+          {
+            "step": "completed",
+            "tick": 14,
+            "evidence": {
+              "quest": "complete",
+              "points": 2,
+              "tile": [
+                3253,
+                3420,
+                0
+              ],
+              "inventory": {
+                "2357": 2
+              },
+              "equipment": {},
+              "marker": {
+                "stage": "quest-already-complete",
+                "quest": "The Dig Site"
+              },
+              "actions": 0,
+              "auditSha256": "ff5f946a4b1e74eb261b9000ca76e7c2767e7bb1aa536479c9d57f509b109f00"
+            }
+          }
+        ]
+      },
+      "saved": {
+        "saved-checkpoint": {
+          "quest": "complete",
+          "points": 2,
+          "tile": [
+            3253,
+            3420,
+            0
+          ],
+          "inventory": {
+            "2357": 2
+          },
+          "equipment": {},
+          "bankUnchanged": true
+        }
+      },
+      "initialSaveSha256": "d2148ceed385105c5f6ed952364dfa7812b5f821d0a43a4a33fb052f0182c1e2",
+      "checkpointSaveSha256": "e924605253a25005859fe412b2556e5a661a13c6ed2e2ba7682285cf1084f396",
+      "auditSha256": "ff5f946a4b1e74eb261b9000ca76e7c2767e7bb1aa536479c9d57f509b109f00",
+      "privateReceiptSha256": "1b49bccc101b39bdeca3b2b262f2ee06c26c2070a03cf3611cdca2d613147cf7"
+    },
+    {
+      "case": "full",
+      "fixture": {
+        "start": "loaded"
+      },
+      "seed": 230868729000772,
+      "digest": "84af90a78b8baf60c18706836ed0e0cb9018c5e89ce4e975939b1833d5d69619",
+      "started": "2026-12-27T15:11:37.451403+00:00",
+      "finished": "2026-12-27T15:12:02.974612+00:00",
+      "exits": [
+        0
+      ],
+      "before": {
+        "tick": 6,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "journal": "complete",
+        "points": 2,
+        "backpack": {
+          "2357": 2,
+          "954": 25,
+          "995": 73
+        },
+        "equipment": [],
+        "xpSha256": "3e486a8d73fd296bc05f6913208f74a3c03caa0816b2f227cd233635e875c041",
+        "dialog": false,
+        "modal": -1
+      },
+      "after": {
+        "tick": 16,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "journal": "complete",
+        "points": 2,
+        "backpack": {
+          "2357": 2,
+          "954": 25,
+          "995": 73
+        },
+        "equipment": [],
+        "xpSha256": "3e486a8d73fd296bc05f6913208f74a3c03caa0816b2f227cd233635e875c041",
+        "dialog": false,
+        "modal": -1
+      },
+      "reload": {
+        "tick": 3,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "journal": "complete",
+        "points": 2,
+        "backpack": {
+          "2357": 2,
+          "954": 25,
+          "995": 73
+        },
+        "equipment": [],
+        "xpSha256": "3e486a8d73fd296bc05f6913208f74a3c03caa0816b2f227cd233635e875c041",
+        "dialog": false,
+        "modal": -1
+      },
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "entry": {
+            "tick": 6,
+            "points": 2,
+            "settled": true
+          },
+          "observed": {
+            "quest": "complete",
+            "points": 2,
+            "tile": [
+              3253,
+              3420,
+              0
+            ],
+            "inventory": {
+              "2357": 2,
+              "954": 25,
+              "995": 73
+            },
+            "equipment": {},
+            "marker": {
+              "stage": "quest-already-complete",
+              "quest": "The Dig Site"
+            },
+            "actions": 0,
+            "auditSha256": "cb206d74879ac7b2b9cc480858aa607ac0b24347d172915863b120cf8213d8ea"
+          },
+          "clock": {
+            "first": 13,
+            "tick": 14,
+            "elapsedMs": 120,
+            "tickMs": 400,
+            "simulation": false
+          }
+        },
+        "faults": {
+          "Q01": {
+            "quest": "complete",
+            "points": 2,
+            "tile": [
+              3253,
+              3420,
+              0
+            ],
+            "inventory": {
+              "2357": 2,
+              "954": 25,
+              "995": 73
+            },
+            "equipment": {},
+            "marker": {
+              "stage": "quest-already-complete",
+              "quest": "The Dig Site"
+            },
+            "actions": 0,
+            "auditSha256": "cb206d74879ac7b2b9cc480858aa607ac0b24347d172915863b120cf8213d8ea"
+          }
+        },
+        "handoffs": [
+          {
+            "step": "completed",
+            "tick": 16,
+            "evidence": {
+              "quest": "complete",
+              "points": 2,
+              "tile": [
+                3253,
+                3420,
+                0
+              ],
+              "inventory": {
+                "2357": 2,
+                "954": 25,
+                "995": 73
+              },
+              "equipment": {},
+              "marker": {
+                "stage": "quest-already-complete",
+                "quest": "The Dig Site"
+              },
+              "actions": 0,
+              "auditSha256": "cb206d74879ac7b2b9cc480858aa607ac0b24347d172915863b120cf8213d8ea"
+            }
+          }
+        ]
+      },
+      "saved": {
+        "saved-checkpoint": {
+          "quest": "complete",
+          "points": 2,
+          "tile": [
+            3253,
+            3420,
+            0
+          ],
+          "inventory": {
+            "2357": 2,
+            "954": 25,
+            "995": 73
+          },
+          "equipment": {},
+          "bankUnchanged": true
+        }
+      },
+      "initialSaveSha256": "b4ffc067928ec8db5b93279fafe23ebe7136ee9bd8e34d1512a45b654f1fb536",
+      "checkpointSaveSha256": "4d25737cea6a290e9b3d0d533567973d4b80c3b62aa768508f3d49d74215d0b8",
+      "auditSha256": "cb206d74879ac7b2b9cc480858aa607ac0b24347d172915863b120cf8213d8ea",
+      "privateReceiptSha256": "aac448255f31c51f06b38499e755235a011f9002aa28f9a702c9b2485ba221a9"
+    }
+  ]
+}

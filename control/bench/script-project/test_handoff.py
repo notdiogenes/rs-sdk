@@ -105,7 +105,7 @@ class HandoffTest(unittest.TestCase):
                 self.assertIn("docs/agents/scoped-validation.md", readme)
                 self.assertIn("docs/agents/lockstep.md", readme)
                 self.assertIn("--lockstep --case clean", draft)
-                self.assertIn("fresh 400 ms campaign", draft)
+                self.assertIn("--lockstep --qualify-lockstep" if kind == "quest" else "fresh 400 ms campaign", draft)
                 self.assertIn("Ready to finish", draft.split("## Stage and pair status")[0])
                 rendered = subprocess.check_output([sys.executable, cli, "issue", project / "suite.json"], text=True)
                 self.assertEqual(draft, rendered)

@@ -2,7 +2,7 @@
 
 The [manifest](../suite.json) records the required effects, allowed successors and resume checks. Rows with unresolved scenarios have no final case total. “Wired” means the adapter accepts a fixture. See [test reports](../test-reports/README.md) for observed results.
 
-| Checkpoint or pair | Fresh verification | Next effect or check |
+| Checkpoint or pair | Evidence on 27 Dec 2026 | Next effect or check |
 | --- | --- | --- |
 | dig-site-supplies | 🟡 Pending | Prepare tea, ropes, vial, pestle and mortar, tinderbox and any needed gear. |
 | dig-site-letter | 🟡 Pending | Take letter 682 to the curator, return 683 and leave the initial exam. |
@@ -29,4 +29,4 @@ The [manifest](../suite.json) records the required effects, allowed successors a
 | dig-site-key → blockage | 🟡 Pending | Recover missing ingredients, use the private worker if needed and mix the compound. Pour once, ignite the rocks and land inside the secret chamber. |
 | blockage → dig-site-tablet | 🟡 [Lockstep only](../test-reports/Q01.md#ignition-to-expert-in-one-invocation) | Pour once, ignite the rocks and land inside the secret chamber. Return stone tablet 699 once and retain two bars, two points and journal 7354. |
 | end-to-end | 🟡 Pending | Verify fresh entry through saved reward, including task replacement and interruption variants. |
-| completed | 🟡 [2 / 2 on the earlier pin](../test-reports/evidence/a32f4c43-completed/summary.json). Recheck after C01 registration. | Exit through the completed-journal guard without gameplay or further rewards. |
+| completed | 🟢 [2 / 2 on the new pin](../test-reports/evidence/f2b9668c-completed/summary.json) | Exit through the completed-journal guard without gameplay or further rewards. |

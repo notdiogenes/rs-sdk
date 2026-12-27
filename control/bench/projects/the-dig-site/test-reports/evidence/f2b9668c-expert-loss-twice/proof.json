@@ -1,0 +1,391 @@
+{
+  "candidate": "f2b9668c9642befd8e582e2a558b9ebf09690cde",
+  "tree": "fe20e75da5a386537e3ebaabaaaaa1fec1ccf095",
+  "cohort": "dig-site-tablet",
+  "gate": "replay",
+  "script": "control/tasks/quests/the-dig-site.ts",
+  "journal": 7354,
+  "cases": [
+    {
+      "case": "expert-loss-twice",
+      "fixture": {
+        "group": "loss",
+        "start": "held",
+        "loss": {
+          "varp": 131,
+          "value": 8,
+          "item": 699,
+          "dialogue": true,
+          "near": {
+            "x": 3355,
+            "z": 3334,
+            "level": 0,
+            "radius": 7
+          },
+          "deaths": 2
+        }
+      },
+      "seed": 58462488193316,
+      "digest": "1b7bbf58798a4062bb77fff255d4a05da894f88203d3d9e59bafcff90ca952c4",
+      "started": "2026-12-27T15:05:57.037560+00:00",
+      "finished": "2026-12-27T15:10:54.703240+00:00",
+      "exits": [
+        0
+      ],
+      "before": {
+        "tick": 3,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3354,
+          3335,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 0,
+        "backpack": {
+          "699": 1
+        },
+        "equipment": [],
+        "xpSha256": "9fd1b849ac23d92deec06eac154f440b209a8d7321233b47a6262d170bb3af9b",
+        "dialog": false,
+        "modal": -1
+      },
+      "after": {
+        "tick": 668,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3355,
+          3334,
+          0
+        ],
+        "journal": "complete",
+        "points": 2,
+        "backpack": {
+          "2357": 2
+        },
+        "equipment": [],
+        "xpSha256": "9a53b100ca8e7a0fa577f3f51da099d49b7bb265bd4a73ab6da96a6433754283",
+        "dialog": false,
+        "modal": -1
+      },
+      "reload": {
+        "tick": 3,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3355,
+          3334,
+          0
+        ],
+        "journal": "complete",
+        "points": 2,
+        "backpack": {
+          "2357": 2
+        },
+        "equipment": [],
+        "xpSha256": "9a53b100ca8e7a0fa577f3f51da099d49b7bb265bd4a73ab6da96a6433754283",
+        "dialog": false,
+        "modal": -1
+      },
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "handoff": {
+            "tick": 629,
+            "given": 699,
+            "recipient": 619,
+            "bars": 2,
+            "points": 2,
+            "tile": [
+              3355,
+              3334,
+              0
+            ]
+          },
+          "clock": {
+            "first": 7,
+            "tick": 8,
+            "elapsedMs": 357,
+            "tickMs": 400,
+            "simulation": false
+          },
+          "source-cleared-cave": {
+            "tick": 537,
+            "tile": [
+              3374,
+              9747
+            ],
+            "exitTick": 558,
+            "giveTick": 629
+          },
+          "required-items": {
+            "id": 699,
+            "count": 1
+          },
+          "deliveries": [
+            16,
+            322,
+            629
+          ]
+        },
+        "faults": {
+          "I02": {
+            "carried": 1,
+            "bankEmpty": true,
+            "lost": 2,
+            "replacements": [
+              {
+                "tick": 239,
+                "tile": [
+                  3374,
+                  9747
+                ],
+                "exitTick": 258,
+                "giveTick": 322
+              },
+              {
+                "tick": 537,
+                "tile": [
+                  3374,
+                  9747
+                ],
+                "exitTick": 558,
+                "giveTick": 629
+              }
+            ]
+          },
+          "Q01": {
+            "tick": 629,
+            "given": 699,
+            "recipient": 619,
+            "bars": 2,
+            "points": 2,
+            "tile": [
+              3355,
+              3334,
+              0
+            ]
+          },
+          "C01": {
+            "deaths": [
+              {
+                "tick": 42,
+                "attempt": 1,
+                "stage": 8,
+                "walking": false,
+                "tile": [
+                  3355,
+                  3334,
+                  0
+                ],
+                "modal": 968,
+                "inventory": [
+                  [
+                    699,
+                    1
+                  ]
+                ],
+                "equipment": []
+              },
+              {
+                "tick": 333,
+                "attempt": 2,
+                "stage": 8,
+                "walking": false,
+                "tile": [
+                  3355,
+                  3334,
+                  0
+                ],
+                "modal": 968,
+                "inventory": [
+                  [
+                    699,
+                    1
+                  ]
+                ],
+                "equipment": []
+              }
+            ],
+            "clock": {
+              "first": 7,
+              "tick": 8,
+              "elapsedMs": 357,
+              "tickMs": 400,
+              "simulation": false
+            },
+            "recovery": [
+              {
+                "before": {
+                  "tick": 37,
+                  "revision": 41,
+                  "player": {
+                    "x": 3355,
+                    "z": 3334,
+                    "plane": 0,
+                    "hp": 99,
+                    "inCombat": true
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 1,
+                  "questPoints": 0,
+                  "inventory": [
+                    {
+                      "id": 699,
+                      "name": "Stone tablet",
+                      "count": 1
+                    }
+                  ],
+                  "equipment": [],
+                  "journal": [
+                    [
+                      "7354",
+                      "in-progress"
+                    ]
+                  ],
+                  "life": 1,
+                  "hp": 99,
+                  "dead": false,
+                  "points": 0
+                },
+                "resumed": {
+                  "tick": 45,
+                  "revision": 50,
+                  "player": {
+                    "x": 3219,
+                    "z": 3218,
+                    "plane": 0,
+                    "hp": 99,
+                    "inCombat": true
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 2,
+                  "questPoints": 0,
+                  "inventory": [],
+                  "equipment": [],
+                  "journal": [
+                    [
+                      "7354",
+                      "in-progress"
+                    ]
+                  ],
+                  "life": 2,
+                  "hp": 99,
+                  "dead": false,
+                  "points": 0
+                }
+              },
+              {
+                "before": {
+                  "tick": 328,
+                  "revision": 439,
+                  "player": {
+                    "x": 3355,
+                    "z": 3334,
+                    "plane": 0,
+                    "hp": 99,
+                    "inCombat": true
+                  },
+                  "modal": -1,
+                  "dialog": true,
+                  "rejected": 8,
+                  "questPoints": 0,
+                  "inventory": [
+                    {
+                      "id": 699,
+                      "name": "Stone tablet",
+                      "count": 1
+                    }
+                  ],
+                  "equipment": [],
+                  "journal": [
+                    [
+                      "7354",
+                      "in-progress"
+                    ]
+                  ],
+                  "life": 2,
+                  "hp": 99,
+                  "dead": false,
+                  "points": 0
+                },
+                "resumed": {
+                  "tick": 336,
+                  "revision": 448,
+                  "player": {
+                    "x": 3222,
+                    "z": 3219,
+                    "plane": 0,
+                    "hp": 99,
+                    "inCombat": true
+                  },
+                  "modal": -1,
+                  "dialog": false,
+                  "rejected": 9,
+                  "questPoints": 0,
+                  "inventory": [],
+                  "equipment": [],
+                  "journal": [
+                    [
+                      "7354",
+                      "in-progress"
+                    ]
+                  ],
+                  "life": 3,
+                  "hp": 99,
+                  "dead": false,
+                  "points": 0
+                }
+              }
+            ]
+          }
+        },
+        "handoffs": [
+          {
+            "step": "dig-site-tablet",
+            "tick": 668,
+            "evidence": {
+              "tick": 629,
+              "given": 699,
+              "recipient": 619,
+              "bars": 2,
+              "points": 2,
+              "tile": [
+                3355,
+                3334,
+                0
+              ]
+            }
+          }
+        ]
+      },
+      "saved": {
+        "saved-checkpoint": {
+          "quest": "complete",
+          "points": 2,
+          "tile": [
+            3355,
+            3334,
+            0
+          ],
+          "inventory": {
+            "2357": 2
+          },
+          "equipment": {},
+          "bankEmpty": true
+        }
+      },
+      "initialSaveSha256": "b086723f0b4de2f681b1a1be420889bca22ebdf16f130159cbb1bbdb888020be",
+      "checkpointSaveSha256": "952c4ccdfc99bb08841836ae78df406fdab77ab1ec8686aab7a58341a59292ca",
+      "auditSha256": "06aa05aae85bf8d8172c917f8c1e0799cea26b3646b56bf9fc730560743cfee6",
+      "privateReceiptSha256": "9f6d30383aaf2870804ec52749fef1254870a2054fe5740f5d1dd3efb8aabb17"
+    }
+  ]
+}
