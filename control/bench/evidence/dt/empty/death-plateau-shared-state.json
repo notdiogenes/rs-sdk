@@ -1,0 +1,152 @@
+{
+  "quest": "death-plateau",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2896,
+      "z": 3528,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {},
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 8438,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 1,
+  "failure": "Item supply requires fresh state from the same living player.",
+  "error": "Controller failed, see task.log",
+  "seconds": 2169.56,
+  "inputs": {
+    "control/bench/dt-lockstep.py": "fa225362ce1de8f32e4b258d047078ebb75520fa558b70745c0c58b51f050244",
+    "control/bench/dt-empty.py": "825a69e96a4998ec9399edbc15e004d79d0d3c29ca79f0d6aa2b59f22038addc",
+    "control/tasks/quests/death-plateau.ts": "9f9b3bf6ce9bf6d98241aec24addfef22d49b80a50f1511bbf2c68c52dcbd5bf",
+    "sdk/item-requirements.ts": "9e761e6da514c16780a469710e3eef497edbeda5b3041af150c3f219110d248c",
+    "sdk/actions.ts": "94a5158d9f75daf93dfb0220b04ee1f0a7c408f1bcecdb387368b02804f01678",
+    "control/tasks/item-providers.ts": "ec3228899f763cad07514671e00e4a66d60a8380d5cf160031038e332066e1fe"
+  },
+  "auditSha256": "f5e1c84929a2988a947e0160b07ccef02cdf7898a947cab4114b55c248afc38c",
+  "phases": [
+    "quest-journal-preflight",
+    "death-plateau-supplies",
+    "fishing-bank-starting-items",
+    "fishing-travel-to-catherby",
+    "fishing-training",
+    "quest-earn-coins",
+    "fishing-training",
+    "death-plateau-iron",
+    "gather-ore",
+    "gather-ore",
+    "gather-ore",
+    "gather-ore",
+    "gather-ore",
+    "gather-ore",
+    "death-plateau-fishing-tackle",
+    "quest-earn-coins",
+    "death-plateau-gather-feathers",
+    "death-plateau-fish-trout",
+    "death-plateau-cook-trout",
+    "bread-acquisition",
+    "bread-acquisition",
+    "quest-earn-coins",
+    "death-plateau-secret-way",
+    "death-plateau-secret-way",
+    "death-plateau-secret-way",
+    "death-plateau-secret-way",
+    "death-plateau-secret-way",
+    "death-plateau-secret-way",
+    "quest-earn-coins",
+    "death-plateau-equipment-room",
+    "death-plateau-equipment-room",
+    "death-plateau-equipment-room",
+    "death-plateau-equipment-room",
+    "death-plateau-equipment-room",
+    "death-plateau-premade-special",
+    "quest-earn-coins"
+  ],
+  "satisfied": [
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 5,
+      "carried": 6
+    },
+    {
+      "itemId": 303,
+      "source": "harrys-fishing-shop",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 5,
+      "carried": 7
+    },
+    {
+      "itemId": 309,
+      "source": "gerrant-fishing-shop",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 333,
+      "source": "fish-and-cook",
+      "target": 10,
+      "carried": 10
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 126,
+      "carried": 128
+    },
+    {
+      "itemId": 2309,
+      "source": "baker",
+      "target": 10,
+      "carried": 10
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 101,
+      "carried": 101
+    },
+    {
+      "itemId": 1905,
+      "source": "tostig",
+      "target": 1,
+      "carried": 1
+    }
+  ]
+}
