@@ -282,6 +282,23 @@ test('General exit crosses the portal and verifies the same life out of combat',
     expect(player.lifeId).toBe(1);
 });
 
+test('General retreat needs the same life and a clear combat target despite the client cooldown', async () => {
+    const { ctx, player } = fixture();
+    Object.assign(player, { worldX: 2840, worldZ: 3690, level: 0 });
+    Object.assign(player.combat, { inCombat: true, targetType: 'npc', targetIndex: 42, lastDamageTick: 96 });
+    Object.assign(ctx.sdk, { waitForCondition: async (safe: (state: unknown) => boolean) => {
+        const state = ctx.sdk.getState()!;
+        expect(safe(state)).toBeFalse();
+        Object.assign(player.combat, { targetType: 'none', targetIndex: -1 });
+        expect(safe(state)).toBeFalse();
+        Object.assign(player.combat, { lastDamageTick: 91 });
+        expect(safe({ ...state, player: { ...player, lifeId: 2 } })).toBeFalse();
+        expect(safe(state)).toBeTrue();
+        return state;
+    } });
+    await escapeGeneral(ctx);
+});
+
 test('unavailable Protect from Melee prevents stronghold entry', async () => {
     const { ctx, player, levels, prayer } = fixture();
     Object.assign(player, { worldX: 2876, worldZ: 3693, level: 0 });
