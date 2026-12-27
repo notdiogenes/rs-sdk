@@ -1,3 +1,4 @@
+import { predictor, type Network, type Trial } from './forecast.js';
 import { EAT_INTERVAL, type View } from './duel.js';
 
 export const EDGE = 3520;
@@ -19,7 +20,13 @@ type Plan = {
 // Rows for hidden/high HP, 56–75, 41–55, 26–40 and 1–25.
 // Each cell selects a current-tick action preference, never a timed combo.
 type TickRow = [burst: number, eat: number, retreat: number, strength: number];
-export type Tactic = Plan & { tri?: TriPlan; tickRows?: TickRow[]; openingAgainst?: { weapon: number; plan: Plan } };
+export type Tactic = Plan & {
+    network?: Network;
+    trial?: Trial;
+    tri?: TriPlan;
+    tickRows?: TickRow[];
+    openingAgainst?: { weapon: number; plan: Plan };
+};
 export type Mobile = [Tactic, Tactic];
 export type Position = {
     pack?: number[][];
@@ -56,7 +63,7 @@ export function hasLead(v: View) {
     return v.foe.hp !== null && v.hp >= v.foe.hp;
 }
 export function tactics(plan: Tactic, side: number) {
-    if (plan.tri && plan.tickRows) return tribrid(plan.tri, plan.tickRows);
+    if (plan.tri && plan.tickRows) return tribrid(plan.tri, plan.tickRows, plan.network, plan.trial);
     const normal = controller(plan, side);
     if (plan.tickRows) return tickController(plan.tickRows);
     const response = plan.openingAgainst;
@@ -222,7 +229,9 @@ function controller(plan: Plan, side: number) {
 // 0 melee, 1 darts, 2 Flames of Zamorak. Style commitments last through
 // the switch so two reacting players cannot cancel each other's attacks.
 type TriPlan = { order: number[]; dwell: number; robes: number; finish: number; chase: number };
-function tribrid(plan: TriPlan, rows: TickRow[]) {
+function tribrid(plan: TriPlan, rows: TickRow[], network?: Network, trial?: Trial) {
+    const predict = network && predictor(network, trial);
+    let option = -1;
     tickController(rows); // validate the inherited food, burst and escape policy
     if (
         plan.order.slice().sort().join() !== '0,1,2' ||
@@ -256,6 +265,7 @@ function tribrid(plan: TriPlan, rows: TickRow[]) {
         if (v.dead || v.z < EDGE) return null;
         if (!v.pack || !v.worn || v.overhead === undefined || v.energy === undefined || v.armed === undefined)
             throw Error('Missing tribrid observation');
+        const forecast = predict?.(tick, v);
         // A lethal hit coinciding with a regen tick can show 1 HP until
         // the delayed death animation. Avoid issuing inputs while it resolves.
         if (v.hp === 1 && v.hits.some(h => h.type === 'damage_taken' && h.damage >= lastHp)) waitForDeath = tick + 3;
@@ -282,10 +292,10 @@ function tribrid(plan: TriPlan, rows: TickRow[]) {
         if (pendingAir && !enough(556, pendingAir)) {
             pendingAir = 0;
             nextCast = tick + 4;
-            hold = tick;
+            hold = forecast ? tick + 2 : tick;
         }
         const foe = v.foe.weapon;
-        const protect = foe === 2417 ? 12 : foe === 811 || foe === 861 ? 13 : 14;
+        const protect = forecast?.protect ?? (foe === 2417 ? 12 : foe === 811 || foe === 861 ? 13 : 14);
         if (v.points && !v.active.includes(protect) && tick >= lastPrayer + 3) {
             lastPrayer = tick;
             resume = true;
@@ -298,7 +308,15 @@ function tribrid(plan: TriPlan, rows: TickRow[]) {
         const usable = [true, v.weapon === 811 || enough(811, 1), enough(554, 4) && enough(565, 2) && enough(556, 1)];
         const blocked = (s: number) => !!(v.overhead! & (8 << s));
         const closing = hp <= plan.finish && v.foe.distance <= 1 && !blocked(0) && v.energy >= 25;
-        if (
+        if (forecast) {
+            if (style < 0 || !usable[style] || (until >= 0 && tick >= hold)) {
+                option = forecast.choose(usable);
+                style = option === 3 ? 0 : option;
+                pendingAir = 0;
+                until = -1;
+                resume = true;
+            }
+        } else if (
             style < 0 ||
             !usable[style] ||
             (until >= 0 && tick >= hold && (tick >= until || blocked(style) || (closing && style !== 0)))
@@ -311,7 +329,10 @@ function tribrid(plan: TriPlan, rows: TickRow[]) {
             until = -1;
             resume = true;
         }
-        const spec = !style && v.energy >= 25 && (closing || burst === 2 || (burst === 1 && v.hp >= hp));
+        const spec =
+            !style &&
+            v.energy >= 25 &&
+            (forecast ? option === 3 : closing || burst === 2 || (burst === 1 && v.hp >= hp));
         const weapon = style === 2 ? 2417 : style === 1 ? 811 : spec ? 1231 : 4151;
         for (const [slot, id] of [
             [4, style === 2 && plan.robes ? 4091 : 2503],
@@ -340,7 +361,7 @@ function tribrid(plan: TriPlan, rows: TickRow[]) {
             resume = false;
             if (until < 0) {
                 until = tick + plan.dwell;
-                hold = tick + (style === 1 ? 3 : 2);
+                hold = tick + (forecast ? (style === 1 ? 3 : 4) : style === 1 ? 3 : 2);
             }
             return { attack: v.foe.index };
         }

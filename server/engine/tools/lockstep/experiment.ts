@@ -8,6 +8,8 @@ export type Match = {
     side: 0 | 1;
     safety: number;
     opponent: number;
+    agents?: [string | null, string | null];
+    epsilon?: number;
     mobile?: Mobile;
     gear?: Pair;
     model?: MealPolicy;

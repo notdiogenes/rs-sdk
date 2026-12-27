@@ -1,3 +1,4 @@
+import type { Network, Trial } from './forecast.js';
 import { daggerKit, saveName, type Kit, type Pair } from './gear.js';
 // Local-only, melee benchmark. No listening socket, login or policy access to a World.
 import { readFileSync, writeFileSync, openSync, closeSync, writeSync } from 'node:fs';
@@ -123,6 +124,7 @@ export async function trainBench(spec: {
     seed: number;
     rounds: number;
     schedule?: string;
+    networks?: string;
     gear?: Pair;
     mobile?: Mobile;
     policy?: MealPolicy;
@@ -143,6 +145,7 @@ export async function trainBench(spec: {
         throw Error('Bad local fixture');
     const schedule: Match[] | undefined = spec.schedule ? JSON.parse(readFileSync(spec.schedule, 'utf8')) : undefined;
     if (schedule && (schedule.length !== rounds || spec.food !== 2)) throw Error('Bad experiment schedule');
+    const networks: Record<string, Network> = spec.networks ? JSON.parse(readFileSync(spec.networks, 'utf8')) : {};
     const saves = new Map<string, Buffer>();
     function loadSave(side: number, kit?: Kit) {
         const path = schedule && kit ? out + '/' + saveName(side, kit) : `data/players/${profile}/${names[side]}.sav`;
@@ -221,8 +224,18 @@ export async function trainBench(spec: {
         views = observers.map(read => read(0));
         if (views.some(v => v.food.length !== spec.food)) throw Error('Wrong food');
         const mobile = match?.mobile ?? spec.mobile;
+        const trial: Trial | undefined =
+            match?.epsilon === undefined
+                ? undefined
+                : { choices: [], history: [], seed: mix(seed, 871), epsilon: match.epsilon };
+        const health: number[][] = [];
         const decide = mobile
-            ? mobile.map(tactics)
+            ? mobile.map((plan, i) => {
+                  const name = match?.agents?.[i];
+                  if (!name) return tactics(plan, i);
+                  if (!networks[name] || !plan.tri) throw Error('Unknown tribrid agent');
+                  return tactics({ ...plan, network: networks[name], trial: i === match?.side ? trial : undefined }, i);
+              })
             : match
               ? players.map((_, i) => (i === match.side ? controller(match) : fighter(match.opponent)))
               : spec.safety.map((safety, i) => fighter(safety, i === 0 ? spec.policy : undefined));
@@ -241,6 +254,7 @@ export async function trainBench(spec: {
             if (mobile && players.some(p => p.level !== 0 || p.x < 3087 || p.x > 3096 || p.z < 3518 || p.z > 3528))
                 throw Error('Left verified mobile arena');
             const hp = players.map(p => p.levels[3]);
+            if (trial) health.push(hp);
             const outcome = result(views);
             const done = outcome !== null;
             const decisions: MobileAction[] = views.map((v, i) => (done ? null : decide[i](frame, v)));
@@ -254,6 +268,7 @@ export async function trainBench(spec: {
                     seed,
                     hp,
                     records,
+                    ...(trial ? { trial, health } : {}),
                     gear,
                     outcome: mobile ? outcome : undefined,
                     dead: views.map(v => v.dead),

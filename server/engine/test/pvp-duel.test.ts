@@ -1,3 +1,4 @@
+import { predictor } from '../tools/lockstep/forecast.js';
 import { recorder } from '../tools/lockstep/experiment.js';
 import { tactics, result, type MobileView } from '../tools/lockstep/tactics.js';
 import { expect, test } from 'bun:test';
@@ -222,4 +223,32 @@ test('tick policy reads visible HP, confirms the bar and waits for the second hi
     expect(play(6, { ...dagger, energy: 75 })).toEqual({ special: true });
     expect(play(7, { ...dagger, energy: 75, foe: v.foe })).toEqual({ equip: 4151, slot: 2 });
     expect(play(8, { ...v, hp: 25, food: [] })).toEqual({ walk: [3091, 3519] });
+});
+
+test('learned options use prayer history, visible HP and legal supplies', () => {
+    const v: MobileView = {
+        ...low,
+        hp: 80,
+        x: 3091,
+        z: 3525,
+        weapon: 4151,
+        spare: 1231,
+        slot: 2,
+        points: 60,
+        active: [14],
+        energy: 25,
+        armed: false,
+        overhead: 0
+    };
+    const q = [1, 2, 3, 0].map(value => [value, ...Array(28).fill(0)]);
+    q[3][16] = 4; // burst at visible HP <= 38
+    const read = predictor({ q, forecast: {}, anticipate: { 4860: 2 } });
+    const start = read(0, v);
+    expect(start.protect).toBe(12);
+    expect(start.choose([true, true, true])).toBe(2);
+    expect(start.choose([true, true, false])).toBe(1);
+    const hurt = { ...v, foe: { ...v.foe, hp: 38 } };
+    expect(read(1, hurt).choose([true, true, true])).toBe(3);
+    expect(read(2, { ...hurt, energy: 24 }).choose([true, false, false])).toBe(0);
+    expect(read(3, hurt).protect).toBe(14);
 });

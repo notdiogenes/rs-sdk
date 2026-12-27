@@ -1,0 +1,470 @@
+{
+  "0": {
+    "live": {
+      "fights": 768,
+      "wins": 174,
+      "survived": 571
+    },
+    "rl": {
+      "fights": 768,
+      "wins": 229,
+      "survived": 676
+    },
+    "intervalsPP": {
+      "win": [
+        4.688,
+        9.635
+      ],
+      "survival": [
+        10.417,
+        16.797
+      ]
+    },
+    "prediction": {
+      "overhead2": [
+        100048,
+        94148,
+        87967,
+        12081,
+        6619
+      ],
+      "weapon1": [
+        100048,
+        80493,
+        80493,
+        19555,
+        0
+      ]
+    },
+    "actions": {
+      "hidden": [
+        163,
+        0,
+        1511,
+        134
+      ],
+      "atMost38": [
+        4043,
+        61,
+        1222,
+        84
+      ],
+      "above38": [
+        8149,
+        305,
+        2599,
+        1905
+      ]
+    },
+    "opponents": {
+      "release50": {
+        "live": {
+          "fights": 96,
+          "wins": 1,
+          "survived": 73
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 79
+        }
+      },
+      "release100": {
+        "live": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 74
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 85
+        }
+      },
+      "melee100": {
+        "live": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 85
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 1,
+          "survived": 96
+        }
+      },
+      "melee0": {
+        "live": {
+          "fights": 96,
+          "wins": 65,
+          "survived": 67
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 89,
+          "survived": 92
+        }
+      },
+      "darts": {
+        "live": {
+          "fights": 96,
+          "wins": 48,
+          "survived": 49
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 72,
+          "survived": 73
+        }
+      },
+      "robes": {
+        "live": {
+          "fights": 96,
+          "wins": 3,
+          "survived": 78
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 1,
+          "survived": 89
+        }
+      },
+      "rush": {
+        "live": {
+          "fights": 96,
+          "wins": 57,
+          "survived": 61
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 66,
+          "survived": 69
+        }
+      },
+      "exit": {
+        "live": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 84
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 93
+        }
+      }
+    }
+  },
+  "50": {
+    "live": {
+      "fights": 768,
+      "wins": 120,
+      "survived": 757
+    },
+    "rl": {
+      "fights": 768,
+      "wins": 174,
+      "survived": 765
+    },
+    "intervalsPP": {
+      "win": [
+        4.294,
+        9.766
+      ],
+      "survival": [
+        0.0,
+        2.214
+      ]
+    },
+    "prediction": {
+      "overhead2": [
+        103865,
+        94710,
+        85143,
+        18722,
+        9996
+      ],
+      "weapon1": [
+        103865,
+        83881,
+        83881,
+        19984,
+        0
+      ]
+    },
+    "actions": {
+      "hidden": [
+        436,
+        0,
+        1146,
+        6
+      ],
+      "atMost38": [
+        2598,
+        322,
+        1279,
+        318
+      ],
+      "above38": [
+        7541,
+        1060,
+        3257,
+        1831
+      ]
+    },
+    "opponents": {
+      "release50": {
+        "live": {
+          "fights": 96,
+          "wins": 2,
+          "survived": 94
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 1,
+          "survived": 96
+        }
+      },
+      "release100": {
+        "live": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 94
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 95
+        }
+      },
+      "melee100": {
+        "live": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 96
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 1,
+          "survived": 96
+        }
+      },
+      "melee0": {
+        "live": {
+          "fights": 96,
+          "wins": 42,
+          "survived": 96
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 84,
+          "survived": 96
+        }
+      },
+      "darts": {
+        "live": {
+          "fights": 96,
+          "wins": 30,
+          "survived": 93
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 44,
+          "survived": 95
+        }
+      },
+      "robes": {
+        "live": {
+          "fights": 96,
+          "wins": 2,
+          "survived": 94
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 96
+        }
+      },
+      "rush": {
+        "live": {
+          "fights": 96,
+          "wins": 44,
+          "survived": 95
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 44,
+          "survived": 95
+        }
+      },
+      "exit": {
+        "live": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 95
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 96
+        }
+      }
+    }
+  },
+  "100": {
+    "live": {
+      "fights": 768,
+      "wins": 86,
+      "survived": 768
+    },
+    "rl": {
+      "fights": 768,
+      "wins": 146,
+      "survived": 767
+    },
+    "intervalsPP": {
+      "win": [
+        4.818,
+        10.677
+      ],
+      "survival": [
+        -0.391,
+        0.0
+      ]
+    },
+    "prediction": {
+      "overhead2": [
+        92030,
+        86263,
+        80204,
+        11826,
+        6475
+      ],
+      "weapon1": [
+        92030,
+        74176,
+        74176,
+        17854,
+        0
+      ]
+    },
+    "actions": {
+      "hidden": [
+        207,
+        0,
+        1602,
+        48
+      ],
+      "atMost38": [
+        2567,
+        5,
+        1418,
+        233
+      ],
+      "above38": [
+        7363,
+        65,
+        2509,
+        1671
+      ]
+    },
+    "opponents": {
+      "release50": {
+        "live": {
+          "fights": 96,
+          "wins": 2,
+          "survived": 96
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 96
+        }
+      },
+      "release100": {
+        "live": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 96
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 96
+        }
+      },
+      "melee100": {
+        "live": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 96
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 1,
+          "survived": 96
+        }
+      },
+      "melee0": {
+        "live": {
+          "fights": 96,
+          "wins": 31,
+          "survived": 96
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 77,
+          "survived": 96
+        }
+      },
+      "darts": {
+        "live": {
+          "fights": 96,
+          "wins": 23,
+          "survived": 96
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 29,
+          "survived": 96
+        }
+      },
+      "robes": {
+        "live": {
+          "fights": 96,
+          "wins": 6,
+          "survived": 96
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 96
+        }
+      },
+      "rush": {
+        "live": {
+          "fights": 96,
+          "wins": 24,
+          "survived": 96
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 39,
+          "survived": 95
+        }
+      },
+      "exit": {
+        "live": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 96
+        },
+        "rl": {
+          "fights": 96,
+          "wins": 0,
+          "survived": 96
+        }
+      }
+    }
+  }
+}

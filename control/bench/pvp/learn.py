@@ -19,13 +19,14 @@ def evaluation(seeds, model=None):
             for seed in seeds for safety in SAFETIES for side in (0, 1)]
 
 
-def simulate(out, matches, jobs):
+def simulate(out, matches, jobs, networks=None):
     out.mkdir(mode=0o700)
     start = time.monotonic()
     slices = [matches[i*len(matches)//jobs:(i+1)*len(matches)//jobs] for i in range(jobs)]
     with ThreadPoolExecutor(jobs) as pool:
         work = [pool.submit(run, out / str(i), "direct", batch[0]["seed"], len(batch),
-                            2, [50, 50], batch, mobile=batch[0].get("mobile"), gear=batch[0].get("gear")) for i, batch in enumerate(slices)]
+                            2, [50, 50], batch, networks=networks, mobile=batch[0].get("mobile"),
+                            gear=batch[0].get("gear")) for i, batch in enumerate(slices)]
         batches = [task.result() for task in work]
     seconds = time.monotonic() - start
     ticks = sum(batch['ticks'] for batch in batches)

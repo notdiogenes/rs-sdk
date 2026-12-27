@@ -2,6 +2,8 @@
 
 **[Play a private browser match against the frozen bot](ARENA.md)** · [Current arena selections](ARENA.md#promoted-policies) · [Training and safety results](LOADOUTS.md) · [Offline tick league and dagger timing](TICK.md)
 
+[Learned tribrid challenger](TRI-RL.md) · [Current tribrid release](TRIBRID.md)
+
 See [Mobile Wilderness melee](MOBILE.md) for movement, disengagement, weapon switches, prayers and self-play. The sections below cover the stationary fixture.
 
 Use this to measure the cost of a real engine fight and detect differences between

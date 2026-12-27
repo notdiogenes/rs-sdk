@@ -13,7 +13,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent / "script-project"))
 from local_game import LocalGame, read_json, stop, wait_for
 
-def run(out, mode, seed, rounds, food, safety, schedule=None, policy=None, mobile=None, gear=None):
+def run(out, mode, seed, rounds, food, safety, schedule=None, policy=None, mobile=None, gear=None, networks=None):
     out.mkdir(mode=0o700)
     names = ["sp" + secrets.token_hex(5)[:9] for _ in range(2)]
     game = LocalGame(ROOT, ROOT, shutil.which("bun"), out, None, names[0])
@@ -37,6 +37,9 @@ def run(out, mode, seed, rounds, food, safety, schedule=None, policy=None, mobil
         if schedule is not None:
             if mode != "direct" or len(schedule) != rounds:
                 raise ValueError("Expected one scheduled matchup per direct round")
+            if networks is not None:
+                spec['networks'] = str(out/'networks.json')
+                (out/'networks.json').write_text(json.dumps(networks))
             spec["schedule"] = str(out / "schedule.json")
             (out / "schedule.json").write_text(json.dumps(schedule))
         (out / "spec.json").write_text(json.dumps(spec))
