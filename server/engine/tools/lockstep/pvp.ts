@@ -343,17 +343,13 @@ export async function trainBench(spec: {
             const done = outcome !== null;
             const decisions: MobileAction[] = views.map((v, i) => (done ? null : decide[i](frame, v)));
             const actions = decisions.map(a => (a && 'attack' in a ? a.attack : null));
-            if (records)
-                records.forEach((r, i) =>
-                    r.check(
-                        frame,
-                        views[i],
-                        decisions[i],
-                        done,
-                        !!gear?.[i].field && Number(players[i].getVar(42)) >= World.currentTick - 1
-                    )
-                );
-            else trace += JSON.stringify({ seed, tick: frame, hp, actions, views, decisions }) + '\n';
+            // Referee evidence only. Keep freeze timers out of policy observations.
+            const frozen = (i: number) => !!gear?.[i].field && Number(players[i].getVar(42)) >= World.currentTick - 1;
+            if (records) records.forEach((r, i) => r.check(frame, views[i], decisions[i], done, frozen(i)));
+            else {
+                const rooted = gear?.[0].field ? players.map((_, i) => frozen(i)) : undefined;
+                trace += JSON.stringify({ seed, tick: frame, hp, actions, views, decisions, rooted }) + '\n';
+            }
             if (done) {
                 if (fd !== null) writeSync(fd, trace);
                 ticks += frame;

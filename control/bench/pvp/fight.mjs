@@ -14,6 +14,7 @@ const proto = LiteClient.prototype;
 const { flush, pumpPackets, notifyGameTick, tickCycle } = proto;
 const pending = new Set();
 const fighters = [];
+let solo = true;
 const decide =
     spec.mobile?.map((plan, side) => tactics(plan, side)) ?? spec.safety.map((safety, i) => fighter(safety, i === 0 ? spec.policy : undefined));
 const frames = [];
@@ -54,7 +55,14 @@ function observation(client, i) {
 proto.pumpPackets = async function () {
     await pumpPackets.call(this);
     if (!pending.has(this)) return;
-    if (fighters.length < 2) return reply(this);
+    // The engine admits the second fighter exactly one tick later. Its login
+    // promise can resolve after either client receives the first shared tick.
+    // Only the very first acknowledgement belongs to a solo barrier.
+    if (solo) {
+        solo = false;
+        return reply(this);
+    }
+    if (fighters.length < 2) return;
     if (!fighters.every(p => pending.has(p))) return;
     // Complete this barrier synchronously. The other packet loop must
     // never revisit the same tick during an asynchronous result write.

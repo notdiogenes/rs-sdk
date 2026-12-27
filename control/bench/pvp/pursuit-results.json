@@ -1,0 +1,828 @@
+{
+  "firstSeed": 79400000,
+  "seeds": 192,
+  "fights": 9216,
+  "panels": {
+    "0/1/0": {
+      "scores": {
+        "pursuit": {
+          "fights": 384,
+          "wins": 119,
+          "survived": 285,
+          "exits": 0,
+          "draws": 166,
+          "impacts": 28,
+          "converted": 17,
+          "winsWithin30": 11,
+          "drawsAfterImpact": 6
+        },
+        "selective": {
+          "fights": 384,
+          "wins": 117,
+          "survived": 284,
+          "exits": 0,
+          "draws": 167,
+          "impacts": 28,
+          "converted": 15,
+          "winsWithin30": 14,
+          "drawsAfterImpact": 7
+        },
+        "pressure": {
+          "fights": 384,
+          "wins": 119,
+          "survived": 288,
+          "exits": 0,
+          "draws": 169,
+          "impacts": 0,
+          "converted": 0,
+          "winsWithin30": 0,
+          "drawsAfterImpact": 0
+        },
+        "arena": {
+          "fights": 384,
+          "wins": 102,
+          "survived": 254,
+          "exits": 0,
+          "draws": 152,
+          "impacts": 0,
+          "converted": 0,
+          "winsWithin30": 0,
+          "drawsAfterImpact": 0
+        }
+      },
+      "impactDistance": {
+        "1": 22,
+        "4": 2,
+        "6": 3,
+        "7": 1
+      },
+      "choices": {
+        "darts": 7,
+        "flames": 8,
+        "base": 5,
+        "dagger": 8
+      },
+      "byArm": {
+        "darts": {
+          "wins": 4,
+          "baseWins": 4,
+          "survived": 7,
+          "baseSurvived": 6,
+          "attacks": 53
+        },
+        "flames": {
+          "wins": 7,
+          "baseWins": 5,
+          "survived": 7,
+          "baseSurvived": 7,
+          "attacks": 47
+        },
+        "base": {
+          "wins": 1,
+          "baseWins": 1,
+          "survived": 2,
+          "baseSurvived": 2,
+          "attacks": 53
+        },
+        "dagger": {
+          "wins": 5,
+          "baseWins": 5,
+          "survived": 7,
+          "baseSurvived": 7,
+          "attacks": 48
+        }
+      },
+      "pursuitMinus": {
+        "selective": {
+          "wins": {
+            "points": 0.52,
+            "interval": [
+              -0.52,
+              1.56
+            ]
+          },
+          "survived": {
+            "points": 0.26,
+            "interval": [
+              0.0,
+              0.78
+            ]
+          }
+        },
+        "pressure": {
+          "wins": {
+            "points": 0.0,
+            "interval": [
+              -2.86,
+              2.86
+            ]
+          },
+          "survived": {
+            "points": -0.78,
+            "interval": [
+              -3.12,
+              1.56
+            ]
+          }
+        },
+        "arena": {
+          "wins": {
+            "points": 4.43,
+            "interval": [
+              -0.26,
+              9.11
+            ]
+          },
+          "survived": {
+            "points": 8.07,
+            "interval": [
+              2.34,
+              13.8
+            ]
+          }
+        }
+      }
+    },
+    "50/1/0": {
+      "scores": {
+        "pursuit": {
+          "fights": 384,
+          "wins": 84,
+          "survived": 332,
+          "exits": 21,
+          "draws": 227,
+          "impacts": 56,
+          "converted": 13,
+          "winsWithin30": 4,
+          "drawsAfterImpact": 38
+        },
+        "selective": {
+          "fights": 384,
+          "wins": 84,
+          "survived": 329,
+          "exits": 22,
+          "draws": 223,
+          "impacts": 56,
+          "converted": 13,
+          "winsWithin30": 6,
+          "drawsAfterImpact": 34
+        },
+        "pressure": {
+          "fights": 384,
+          "wins": 80,
+          "survived": 331,
+          "exits": 24,
+          "draws": 227,
+          "impacts": 0,
+          "converted": 0,
+          "winsWithin30": 0,
+          "drawsAfterImpact": 0
+        },
+        "arena": {
+          "fights": 384,
+          "wins": 73,
+          "survived": 333,
+          "exits": 14,
+          "draws": 246,
+          "impacts": 0,
+          "converted": 0,
+          "winsWithin30": 0,
+          "drawsAfterImpact": 0
+        }
+      },
+      "impactDistance": {
+        "1": 54,
+        "6": 2
+      },
+      "choices": {
+        "dagger": 14,
+        "base": 27,
+        "darts": 12,
+        "flames": 3
+      },
+      "byArm": {
+        "dagger": {
+          "wins": 3,
+          "baseWins": 2,
+          "survived": 12,
+          "baseSurvived": 11,
+          "attacks": 132
+        },
+        "base": {
+          "wins": 6,
+          "baseWins": 6,
+          "survived": 26,
+          "baseSurvived": 26,
+          "attacks": 177
+        },
+        "darts": {
+          "wins": 4,
+          "baseWins": 3,
+          "survived": 11,
+          "baseSurvived": 9,
+          "attacks": 96
+        },
+        "flames": {
+          "wins": 0,
+          "baseWins": 2,
+          "survived": 3,
+          "baseSurvived": 3,
+          "attacks": 19
+        }
+      },
+      "pursuitMinus": {
+        "selective": {
+          "wins": {
+            "points": 0.0,
+            "interval": [
+              -1.04,
+              1.04
+            ]
+          },
+          "survived": {
+            "points": 0.78,
+            "interval": [
+              -0.26,
+              2.08
+            ]
+          }
+        },
+        "pressure": {
+          "wins": {
+            "points": 1.04,
+            "interval": [
+              -2.86,
+              4.95
+            ]
+          },
+          "survived": {
+            "points": 0.26,
+            "interval": [
+              -2.86,
+              3.39
+            ]
+          }
+        },
+        "arena": {
+          "wins": {
+            "points": 2.86,
+            "interval": [
+              -1.82,
+              7.55
+            ]
+          },
+          "survived": {
+            "points": -0.26,
+            "interval": [
+              -4.69,
+              4.17
+            ]
+          }
+        }
+      }
+    },
+    "100/1/0": {
+      "scores": {
+        "pursuit": {
+          "fights": 384,
+          "wins": 48,
+          "survived": 367,
+          "exits": 10,
+          "draws": 309,
+          "impacts": 19,
+          "converted": 11,
+          "winsWithin30": 7,
+          "drawsAfterImpact": 7
+        },
+        "selective": {
+          "fights": 384,
+          "wins": 51,
+          "survived": 368,
+          "exits": 10,
+          "draws": 307,
+          "impacts": 19,
+          "converted": 14,
+          "winsWithin30": 10,
+          "drawsAfterImpact": 5
+        },
+        "pressure": {
+          "fights": 384,
+          "wins": 54,
+          "survived": 370,
+          "exits": 10,
+          "draws": 306,
+          "impacts": 0,
+          "converted": 0,
+          "winsWithin30": 0,
+          "drawsAfterImpact": 0
+        },
+        "arena": {
+          "fights": 384,
+          "wins": 59,
+          "survived": 373,
+          "exits": 10,
+          "draws": 304,
+          "impacts": 0,
+          "converted": 0,
+          "winsWithin30": 0,
+          "drawsAfterImpact": 0
+        }
+      },
+      "impactDistance": {
+        "1": 15,
+        "4": 1,
+        "8": 1,
+        "6": 2
+      },
+      "choices": {
+        "darts": 8,
+        "dagger": 2,
+        "base": 6,
+        "flames": 3
+      },
+      "byArm": {
+        "darts": {
+          "wins": 2,
+          "baseWins": 5,
+          "survived": 7,
+          "baseSurvived": 8,
+          "attacks": 49
+        },
+        "dagger": {
+          "wins": 1,
+          "baseWins": 1,
+          "survived": 2,
+          "baseSurvived": 2,
+          "attacks": 14
+        },
+        "base": {
+          "wins": 5,
+          "baseWins": 5,
+          "survived": 6,
+          "baseSurvived": 6,
+          "attacks": 18
+        },
+        "flames": {
+          "wins": 3,
+          "baseWins": 3,
+          "survived": 3,
+          "baseSurvived": 3,
+          "attacks": 16
+        }
+      },
+      "pursuitMinus": {
+        "selective": {
+          "wins": {
+            "points": -0.78,
+            "interval": [
+              -1.82,
+              0.0
+            ]
+          },
+          "survived": {
+            "points": -0.26,
+            "interval": [
+              -0.78,
+              0.0
+            ]
+          }
+        },
+        "pressure": {
+          "wins": {
+            "points": -1.56,
+            "interval": [
+              -4.17,
+              1.04
+            ]
+          },
+          "survived": {
+            "points": -0.78,
+            "interval": [
+              -2.08,
+              0.26
+            ]
+          }
+        },
+        "arena": {
+          "wins": {
+            "points": -2.86,
+            "interval": [
+              -7.55,
+              2.08
+            ]
+          },
+          "survived": {
+            "points": -1.56,
+            "interval": [
+              -4.17,
+              1.04
+            ]
+          }
+        }
+      }
+    },
+    "0/1/1": {
+      "scores": {
+        "pursuit": {
+          "fights": 384,
+          "wins": 230,
+          "survived": 230,
+          "exits": 0,
+          "draws": 0,
+          "impacts": 33,
+          "converted": 27,
+          "winsWithin30": 16,
+          "drawsAfterImpact": 0
+        },
+        "selective": {
+          "fights": 384,
+          "wins": 228,
+          "survived": 228,
+          "exits": 0,
+          "draws": 0,
+          "impacts": 33,
+          "converted": 25,
+          "winsWithin30": 20,
+          "drawsAfterImpact": 0
+        },
+        "pressure": {
+          "fights": 384,
+          "wins": 237,
+          "survived": 237,
+          "exits": 0,
+          "draws": 0,
+          "impacts": 0,
+          "converted": 0,
+          "winsWithin30": 0,
+          "drawsAfterImpact": 0
+        },
+        "arena": {
+          "fights": 384,
+          "wins": 206,
+          "survived": 206,
+          "exits": 0,
+          "draws": 0,
+          "impacts": 0,
+          "converted": 0,
+          "winsWithin30": 0,
+          "drawsAfterImpact": 0
+        }
+      },
+      "impactDistance": {
+        "1": 33
+      },
+      "choices": {
+        "darts": 15,
+        "dagger": 8,
+        "base": 7,
+        "flames": 3
+      },
+      "byArm": {
+        "darts": {
+          "wins": 15,
+          "baseWins": 13,
+          "survived": 15,
+          "baseSurvived": 13,
+          "attacks": 116
+        },
+        "dagger": {
+          "wins": 4,
+          "baseWins": 4,
+          "survived": 4,
+          "baseSurvived": 4,
+          "attacks": 46
+        },
+        "base": {
+          "wins": 5,
+          "baseWins": 5,
+          "survived": 5,
+          "baseSurvived": 5,
+          "attacks": 68
+        },
+        "flames": {
+          "wins": 3,
+          "baseWins": 3,
+          "survived": 3,
+          "baseSurvived": 3,
+          "attacks": 14
+        }
+      },
+      "pursuitMinus": {
+        "selective": {
+          "wins": {
+            "points": 0.52,
+            "interval": [
+              0.0,
+              1.3
+            ]
+          },
+          "survived": {
+            "points": 0.52,
+            "interval": [
+              0.0,
+              1.3
+            ]
+          }
+        },
+        "pressure": {
+          "wins": {
+            "points": -1.82,
+            "interval": [
+              -4.17,
+              0.52
+            ]
+          },
+          "survived": {
+            "points": -1.82,
+            "interval": [
+              -4.17,
+              0.52
+            ]
+          }
+        },
+        "arena": {
+          "wins": {
+            "points": 6.25,
+            "interval": [
+              -0.52,
+              12.76
+            ]
+          },
+          "survived": {
+            "points": 6.25,
+            "interval": [
+              -0.52,
+              12.76
+            ]
+          }
+        }
+      }
+    },
+    "50/1/1": {
+      "scores": {
+        "pursuit": {
+          "fights": 384,
+          "wins": 215,
+          "survived": 215,
+          "exits": 0,
+          "draws": 0,
+          "impacts": 48,
+          "converted": 38,
+          "winsWithin30": 22,
+          "drawsAfterImpact": 0
+        },
+        "selective": {
+          "fights": 384,
+          "wins": 215,
+          "survived": 215,
+          "exits": 0,
+          "draws": 0,
+          "impacts": 48,
+          "converted": 38,
+          "winsWithin30": 22,
+          "drawsAfterImpact": 0
+        },
+        "pressure": {
+          "fights": 384,
+          "wins": 224,
+          "survived": 224,
+          "exits": 0,
+          "draws": 0,
+          "impacts": 0,
+          "converted": 0,
+          "winsWithin30": 0,
+          "drawsAfterImpact": 0
+        },
+        "arena": {
+          "fights": 384,
+          "wins": 202,
+          "survived": 202,
+          "exits": 0,
+          "draws": 0,
+          "impacts": 0,
+          "converted": 0,
+          "winsWithin30": 0,
+          "drawsAfterImpact": 0
+        }
+      },
+      "impactDistance": {
+        "1": 48
+      },
+      "choices": {
+        "base": 21,
+        "dagger": 16,
+        "darts": 11
+      },
+      "byArm": {
+        "base": {
+          "wins": 16,
+          "baseWins": 16,
+          "survived": 16,
+          "baseSurvived": 16,
+          "attacks": 114
+        },
+        "dagger": {
+          "wins": 11,
+          "baseWins": 12,
+          "survived": 11,
+          "baseSurvived": 12,
+          "attacks": 86
+        },
+        "darts": {
+          "wins": 11,
+          "baseWins": 10,
+          "survived": 11,
+          "baseSurvived": 10,
+          "attacks": 77
+        }
+      },
+      "pursuitMinus": {
+        "selective": {
+          "wins": {
+            "points": 0.0,
+            "interval": [
+              -0.78,
+              0.78
+            ]
+          },
+          "survived": {
+            "points": 0.0,
+            "interval": [
+              -0.78,
+              0.78
+            ]
+          }
+        },
+        "pressure": {
+          "wins": {
+            "points": -2.34,
+            "interval": [
+              -5.99,
+              1.3
+            ]
+          },
+          "survived": {
+            "points": -2.34,
+            "interval": [
+              -5.99,
+              1.3
+            ]
+          }
+        },
+        "arena": {
+          "wins": {
+            "points": 3.39,
+            "interval": [
+              -3.12,
+              9.9
+            ]
+          },
+          "survived": {
+            "points": 3.39,
+            "interval": [
+              -3.12,
+              9.9
+            ]
+          }
+        }
+      }
+    },
+    "100/1/1": {
+      "scores": {
+        "pursuit": {
+          "fights": 384,
+          "wins": 234,
+          "survived": 234,
+          "exits": 0,
+          "draws": 0,
+          "impacts": 41,
+          "converted": 29,
+          "winsWithin30": 20,
+          "drawsAfterImpact": 0
+        },
+        "selective": {
+          "fights": 384,
+          "wins": 235,
+          "survived": 235,
+          "exits": 0,
+          "draws": 0,
+          "impacts": 41,
+          "converted": 30,
+          "winsWithin30": 26,
+          "drawsAfterImpact": 0
+        },
+        "pressure": {
+          "fights": 384,
+          "wins": 244,
+          "survived": 244,
+          "exits": 0,
+          "draws": 0,
+          "impacts": 0,
+          "converted": 0,
+          "winsWithin30": 0,
+          "drawsAfterImpact": 0
+        },
+        "arena": {
+          "fights": 384,
+          "wins": 202,
+          "survived": 202,
+          "exits": 0,
+          "draws": 0,
+          "impacts": 0,
+          "converted": 0,
+          "winsWithin30": 0,
+          "drawsAfterImpact": 0
+        }
+      },
+      "impactDistance": {
+        "1": 41
+      },
+      "choices": {
+        "dagger": 12,
+        "base": 6,
+        "flames": 9,
+        "darts": 14
+      },
+      "byArm": {
+        "dagger": {
+          "wins": 8,
+          "baseWins": 8,
+          "survived": 8,
+          "baseSurvived": 8,
+          "attacks": 50
+        },
+        "base": {
+          "wins": 6,
+          "baseWins": 6,
+          "survived": 6,
+          "baseSurvived": 6,
+          "attacks": 12
+        },
+        "flames": {
+          "wins": 3,
+          "baseWins": 3,
+          "survived": 3,
+          "baseSurvived": 3,
+          "attacks": 31
+        },
+        "darts": {
+          "wins": 12,
+          "baseWins": 13,
+          "survived": 12,
+          "baseSurvived": 13,
+          "attacks": 106
+        }
+      },
+      "pursuitMinus": {
+        "selective": {
+          "wins": {
+            "points": -0.26,
+            "interval": [
+              -1.3,
+              0.78
+            ]
+          },
+          "survived": {
+            "points": -0.26,
+            "interval": [
+              -1.3,
+              0.78
+            ]
+          }
+        },
+        "pressure": {
+          "wins": {
+            "points": -2.6,
+            "interval": [
+              -5.73,
+              0.26
+            ]
+          },
+          "survived": {
+            "points": -2.6,
+            "interval": [
+              -5.73,
+              0.26
+            ]
+          }
+        },
+        "arena": {
+          "wins": {
+            "points": 8.33,
+            "interval": [
+              1.56,
+              15.11
+            ]
+          },
+          "survived": {
+            "points": 8.33,
+            "interval": [
+              1.56,
+              15.11
+            ]
+          }
+        }
+      }
+    }
+  }
+}

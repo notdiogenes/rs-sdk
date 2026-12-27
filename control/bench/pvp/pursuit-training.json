@@ -1,0 +1,89 @@
+{
+  "firstSeeds": {
+    "explore": 79100000,
+    "league": 79200000,
+    "validation": 79300000,
+    "test": 79400000
+  },
+  "sizes": {
+    "explore": 144,
+    "league": 192,
+    "validation": 96,
+    "test": 192
+  },
+  "stages": {
+    "explore": {
+      "controls": 1728,
+      "probes": 588,
+      "impacts": 196,
+      "actionable": 196,
+      "results": {
+        "base": {
+          "wins": 77,
+          "survived": 145
+        },
+        "dagger": {
+          "wins": 76,
+          "survived": 145
+        },
+        "darts": {
+          "wins": 73,
+          "survived": 142
+        },
+        "flames": {
+          "wins": 73,
+          "survived": 142
+        }
+      }
+    },
+    "league": {
+      "controls": 2304,
+      "probes": 696,
+      "impacts": 232,
+      "actionable": 231,
+      "results": {
+        "base": {
+          "wins": 139,
+          "survived": 188
+        },
+        "dagger": {
+          "wins": 138,
+          "survived": 185
+        },
+        "darts": {
+          "wins": 137,
+          "survived": 188
+        },
+        "flames": {
+          "wins": 131,
+          "survived": 180
+        }
+      }
+    }
+  },
+  "validation": {
+    "impacts": 107,
+    "scores": [
+      {
+        "margin": 0.0,
+        "changes": 63,
+        "gain": -1.55
+      },
+      {
+        "margin": 0.05,
+        "changes": 38,
+        "gain": -2.75
+      },
+      {
+        "margin": 0.1,
+        "changes": 18,
+        "gain": -1.75
+      },
+      {
+        "margin": 0.2,
+        "changes": 2,
+        "gain": -2.55
+      }
+    ]
+  }
+}

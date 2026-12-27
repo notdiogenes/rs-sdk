@@ -50,7 +50,7 @@ def dispatch(action):
     return {k: v for k, v in action.items() if k != 'result'}
 
 
-def check_effect(view, act, after, following=None, previous=None, third=None):
+def check_effect(view, act, after, following=None, previous=None, third=None, rooted=False):
     if 'charge' in act:
         def runes(v):
             return {i: n for _, i, n in v['pack'] if i in (554, 565, 556)}
@@ -78,7 +78,8 @@ def check_effect(view, act, after, following=None, previous=None, third=None):
         raise ValueError('Unconfirmed prayer')
     if 'walk' in act and (view['x'], view['z']) == (after['x'], after['z']):
         # Seed 2350038. Require both a lethal client hit and confirmed death.
-        if after.get('dead') or after.get('caught'):
+        # Replay referee only. A walk issued during an active bind cannot move.
+        if rooted or after.get('dead') or after.get('caught'):
             return
         if (previous and view['hp'] == after['hp'] == 1 and
                 any(h['type'] == 'damage_taken' and h['damage'] >= previous['hp'] for h in view['hits'])
@@ -150,7 +151,10 @@ def _compare(clients, direct):
                 following = rows[t+2]['views'][i] if t+2 < len(rows) else None
                 previous = rows[t-1]['views'][i] if t else None
                 third = rows[t+3]['views'][i] if t+3 < len(rows) else None
-                check_effect(views[i], act, rows[t+1]['views'][i], following, previous, third)
+                # The engine processes this packet on the next frame, just as
+                # recorder.check validates the preceding action in batch play.
+                rooted = rows[t+1].get('rooted', [False, False])[i]
+                check_effect(views[i], act, rows[t+1]['views'][i], following, previous, third, rooted)
     if final['dead'] != dead or final['hp'] != [v['hp'] for v in views]:
         raise ValueError('Incorrect final HP or death flag')
     return dict(seed=final['seed'], outcome=end, frames=len(rows), counts=dict(counts))

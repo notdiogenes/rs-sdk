@@ -1,4 +1,5 @@
 import { EDGE_Z, southStep } from './arena-map.js';
+import { pursuitController, type Pursuit } from './pursuit.js';
 import { freezeDecision, type Freeze, type FreezeLog } from './freeze.js';
 import { fieldController, type Field } from './field.js';
 import { predictor, type Network, type Trial } from './forecast.js';
@@ -28,6 +29,7 @@ export type Tactic = Plan & {
     trial?: Trial;
     field?: Field;
     freeze?: Freeze;
+    pursuit?: Pursuit & { safety: number };
     tri?: TriPlan;
     tickRows?: TickRow[];
     openingAgainst?: { weapon: number; plan: Plan };
@@ -80,6 +82,7 @@ export function hasLead(v: View) {
     return v.foe.hp !== null && v.hp >= v.foe.hp;
 }
 export function tactics(plan: Tactic, side: number, log?: FreezeLog) {
+    if (plan.pursuit && (!plan.freeze || !plan.network)) throw Error('Pursuit requires freeze and Q policies');
     if (plan.freeze && plan.field) throw Error('Conflicting freeze policies');
     if (plan.tri && plan.tickRows)
         return tribrid(
@@ -88,7 +91,8 @@ export function tactics(plan: Tactic, side: number, log?: FreezeLog) {
             plan.network,
             plan.trial,
             plan.field,
-            plan.freeze && freezeDecision(plan.freeze, log)
+            plan.freeze && freezeDecision(plan.freeze, log),
+            plan.pursuit && pursuitController(plan.pursuit, log)
         );
     const normal = controller(plan, side);
     if (plan.tickRows) return tickController(plan.tickRows);
@@ -261,7 +265,8 @@ function tribrid(
     network?: Network,
     trial?: Trial,
     field?: Field,
-    interrupt?: ReturnType<typeof freezeDecision>
+    interrupt?: ReturnType<typeof freezeDecision>,
+    pursuit?: ReturnType<typeof pursuitController>
 ) {
     const movement = field && fieldController(field);
     const predict = network && predictor(network, trial);
@@ -301,6 +306,11 @@ function tribrid(
             throw Error('Missing tribrid observation');
         const rooted = movement?.observe(tick, v);
         const forecast = predict?.(tick, v);
+        if (pursuit?.observe(tick, v)) {
+            style = -1;
+            resume = true;
+            pendingAir = 0;
+        }
         // A lethal hit coinciding with a regen tick can show 1 HP until
         // the delayed death animation. Avoid issuing inputs while it resolves.
         if (v.hp === 1 && v.hits.some(h => h.type === 'damage_taken' && h.damage >= lastHp)) waitForDeath = tick + 3;
@@ -359,7 +369,7 @@ function tribrid(
         const closing = hp <= plan.finish && v.foe.distance <= 1 && !blocked(0) && v.energy >= 25;
         if (forecast) {
             if (style < 0 || !usable[style] || (until >= 0 && tick >= hold)) {
-                option = forecast.choose(usable);
+                option = pursuit?.choose(tick, v, usable) ?? forecast.choose(usable);
                 style = option === 3 ? 0 : option;
                 pendingAir = 0;
                 until = -1;
@@ -404,6 +414,7 @@ function tribrid(
             nextCast = tick + 2;
             if (until < 0) hold = tick + 6;
             if (until < 0) until = tick + plan.dwell;
+            pursuit?.attack(tick);
             return { cast: v.foe.index, component: 1192 };
         }
         if (resume || (!style && v.foe.distance !== 1)) {
@@ -412,6 +423,7 @@ function tribrid(
                 until = tick + plan.dwell;
                 hold = tick + (forecast ? (style === 1 ? 3 : 4) : style === 1 ? 3 : 2);
             }
+            pursuit?.attack(tick);
             return { attack: v.foe.index };
         }
         if (!style && v.points && strength && !v.active.includes(10)) {

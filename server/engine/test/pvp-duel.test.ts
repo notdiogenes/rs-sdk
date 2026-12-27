@@ -1,4 +1,5 @@
 import { DEEP, EDGE_Z, mapSquares, southStep } from '../tools/lockstep/arena-map.js';
+import { pursuitController, pursuitState } from '../tools/lockstep/pursuit.js';
 import { freezeDecision, state } from '../tools/lockstep/freeze.js';
 import { fieldController } from '../tools/lockstep/field.js';
 import { predictor } from '../tools/lockstep/forecast.js';
@@ -371,4 +372,29 @@ test('the deep arena starts in level 30 with a continuous route to safety', () =
         }
         expect(z).toBe(EDGE_Z - 1);
     }
+});
+
+test('pursuit starts once on visible impact and returns to Q after estimated thaw and chase', () => {
+    const c = pursuitController({ probe: 'flames', safety: 50 });
+    const fv = { ...fieldView, overhead: 32, energy: 25 };
+    const ready = [true, true, true];
+    expect(c.observe(0, fv)).toBeFalse();
+    expect(c.choose(0, fv, ready)).toBeUndefined();
+    expect(c.observe(3, { ...fv, impact: true })).toBeTrue();
+    expect(c.choose(4, fv, ready)).toBe(2);
+    expect(c.choose(5, fv, [true, true, false])).toBeUndefined();
+    const far = { ...fv, foe: { ...fv.foe, distance: 6 } };
+    expect(c.choose(6, far, ready)).toBe(3);
+    expect(c.choose(7, { ...far, energy: 24 }, ready)).toBe(0);
+    expect(c.observe(20, { ...fv, impact: true })).toBeFalse();
+    expect(c.choose(21, fv, ready)).toBeUndefined();
+});
+
+test('pursuit keeps the Q policy at a tie and rejects wrong dimensions', () => {
+    const fv = { ...fieldView, impact: true };
+    const weights = [0, 1, 2].map(() => pursuitState(fv, 50).map(() => 0));
+    const c = pursuitController({ weights, margin: 0, safety: 50 });
+    expect(c.observe(10, fv)).toBeFalse();
+    expect(c.choose(11, fv, [true, true, true])).toBeUndefined();
+    expect(() => pursuitController({ weights: [], margin: 0, safety: 50 }).observe(10, fv)).toThrow();
 });

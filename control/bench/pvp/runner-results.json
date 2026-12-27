@@ -1,0 +1,180 @@
+{
+  "trainSeed": 79500000,
+  "testSeed": 79600000,
+  "controls": 1728,
+  "probes": 828,
+  "impacts": 276,
+  "actionable": 275,
+  "distant": 274,
+  "testFights": 3456,
+  "scores": {
+    "bySafety": {
+      "0": {
+        "all_base": {
+          "fights": 384,
+          "wins": 17,
+          "survived": 335,
+          "draws": 318,
+          "impacts": 56,
+          "quick": 11
+        },
+        "distant_base": {
+          "fights": 56,
+          "wins": 13,
+          "survived": 51,
+          "draws": 38,
+          "impacts": 56,
+          "quick": 11
+        },
+        "all_general": {
+          "fights": 384,
+          "wins": 26,
+          "survived": 336,
+          "draws": 310,
+          "impacts": 56,
+          "quick": 18
+        },
+        "distant_general": {
+          "fights": 56,
+          "wins": 22,
+          "survived": 52,
+          "draws": 30,
+          "impacts": 56,
+          "quick": 18
+        },
+        "all_specialist": {
+          "fights": 384,
+          "wins": 29,
+          "survived": 336,
+          "draws": 307,
+          "impacts": 56,
+          "quick": 20
+        },
+        "distant_specialist": {
+          "fights": 56,
+          "wins": 25,
+          "survived": 52,
+          "draws": 27,
+          "impacts": 56,
+          "quick": 20
+        }
+      },
+      "50": {
+        "all_base": {
+          "fights": 384,
+          "wins": 25,
+          "survived": 352,
+          "draws": 311,
+          "impacts": 61,
+          "quick": 17
+        },
+        "all_general": {
+          "fights": 384,
+          "wins": 23,
+          "survived": 351,
+          "draws": 313,
+          "impacts": 61,
+          "quick": 12
+        },
+        "all_specialist": {
+          "fights": 384,
+          "wins": 28,
+          "survived": 352,
+          "draws": 308,
+          "impacts": 61,
+          "quick": 18
+        },
+        "distant_base": {
+          "fights": 61,
+          "wins": 20,
+          "survived": 61,
+          "draws": 40,
+          "impacts": 61,
+          "quick": 17
+        },
+        "distant_general": {
+          "fights": 61,
+          "wins": 18,
+          "survived": 60,
+          "draws": 42,
+          "impacts": 61,
+          "quick": 12
+        },
+        "distant_specialist": {
+          "fights": 61,
+          "wins": 23,
+          "survived": 61,
+          "draws": 37,
+          "impacts": 61,
+          "quick": 18
+        }
+      },
+      "100": {
+        "all_base": {
+          "fights": 384,
+          "wins": 16,
+          "survived": 373,
+          "draws": 341,
+          "impacts": 40,
+          "quick": 10
+        },
+        "all_general": {
+          "fights": 384,
+          "wins": 14,
+          "survived": 373,
+          "draws": 341,
+          "impacts": 40,
+          "quick": 5
+        },
+        "all_specialist": {
+          "fights": 384,
+          "wins": 17,
+          "survived": 373,
+          "draws": 340,
+          "impacts": 40,
+          "quick": 9
+        },
+        "distant_base": {
+          "fights": 40,
+          "wins": 12,
+          "survived": 40,
+          "draws": 26,
+          "impacts": 40,
+          "quick": 10
+        },
+        "distant_general": {
+          "fights": 40,
+          "wins": 10,
+          "survived": 40,
+          "draws": 26,
+          "impacts": 40,
+          "quick": 5
+        },
+        "distant_specialist": {
+          "fights": 40,
+          "wins": 13,
+          "survived": 40,
+          "draws": 25,
+          "impacts": 40,
+          "quick": 9
+        }
+      }
+    },
+    "distantSpecialistMinusBase": {
+      "wins": {
+        "points": 10.19,
+        "interval": [
+          4.05,
+          16.44
+        ]
+      },
+      "quick": {
+        "points": 5.73,
+        "interval": [
+          0.0,
+          11.61
+        ]
+      }
+    }
+  }
+}

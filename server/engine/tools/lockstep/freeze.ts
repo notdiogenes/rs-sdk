@@ -1,3 +1,4 @@
+import type { PursuitLog } from './pursuit.js';
 import type { MobileAction, MobileView } from './tactics.js';
 
 // One optional interruption per fight. Training forks a pressure trajectory at
@@ -6,7 +7,7 @@ type Probe = { hp: number; skip: number };
 export type Freeze = { deathmatch: boolean } & (
     { probe: Probe } | { weights: number[]; margin: number; ceiling?: number; staff?: boolean }
 );
-export type FreezeLog = { offered: number; tick?: number; features?: number[] };
+export type FreezeLog = { offered: number; pursuit?: PursuitLog; tick?: number; features?: number[] };
 
 export function state(v: MobileView, deathmatch: boolean) {
     const hp = v.foe.hp!;
