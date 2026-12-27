@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import time
 
+from arena_model import selections
 from league import SETS, SAFETY, kits
 from run import HERE, ROOT, stop
 
@@ -22,17 +23,17 @@ def play(root, port, group, safety):
             ENGINE/'data/pack/server/script.dat').is_file():
         raise RuntimeError('Install Bun and build the engine and standard browser client first')
     host = f'127.0.0.1:{port}'
-    model = json.loads((HERE/'league-model.json').read_text())
+    model = selections()
     while True:
         profile = 'sp'+secrets.token_hex(8)
         names = ['sp'+secrets.token_hex(5)[:9] for _ in range(2)]
         out = root/profile
         out.mkdir(mode=0o700)
-        selection = model[group][str(safety)]["generation"]
+        opponent = model[group][safety]
         manifest = out/'spec.json'
         seed = secrets.randbits(32)
         spec = dict(out=str(out), profile=profile, round=profile, names=names, host=host, seed=seed,
-                    group=group, safety=safety, selection=selection, food=2, gear=kits(group, seed, 0), mobile=True)
+                    group=group, safety=safety, food=2, gear=kits(group, seed, 0), mobile=True, **opponent)
         manifest.write_text(json.dumps(spec))
         env = dict(os.environ, RS_PVP_SPEC=str(manifest), NODE_PROFILE=profile,
                    NODE_TICKRATE='400', NODE_MEMBERS='true', WEB_PORT=str(port),
@@ -56,7 +57,7 @@ def play(root, port, group, safety):
                     raise RuntimeError(f'Engine stopped, see {out}/engine.log')
                 if len(children) == 1 and (out/'listening').exists():
                     spawn(HERE/'arena-bot.mjs', ROOT, 'bot.log')
-                    print(f'http://{host}/  {group}  safety {safety}  {selection}', flush=True)
+                    print(f"http://{host}/  {group}  safety {safety}  {opponent['selection']}", flush=True)
                 if len(children) == 2 and children[1].poll() is not None and not (out/'stop').exists() and not (out/'bot-lost').exists():
                     (out/'bot-lost').touch()
                 time.sleep(0.1)

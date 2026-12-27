@@ -4,10 +4,9 @@ import { startSession } from '../../../server/webclient/src/lite/session.ts';
 import { tactics, result } from '../../../server/engine/tools/lockstep/tactics.ts';
 import { policyView, dispatch } from './lite-policy.mjs';
 
-const { out, host, names, gear, group, safety } = await Bun.file(process.env.RS_PVP_SPEC).json();
+const { out, host, names, gear, policy } = await Bun.file(process.env.RS_PVP_SPEC).json();
 if (!/^127\.0\.0\.1:\d+$/.test(host)) throw Error('Local arena only');
-const model = await Bun.file(import.meta.dir + '/league-model.json').json();
-const decide = tactics(model[group][safety].policy, 1);
+const decide = tactics(policy, 1);
 const session = await startSession({
     host,
     username: names[1],

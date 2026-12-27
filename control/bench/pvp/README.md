@@ -1,6 +1,6 @@
 # Local PvP melee benchmark
 
-**[Play a private browser match against the frozen bot](ARENA.md)** · [Training and safety results](LOADOUTS.md)
+**[Play a private browser match against the frozen bot](ARENA.md)** · [Current arena selections](ARENA.md#promoted-policies) · [Training and safety results](LOADOUTS.md)
 
 See [Mobile Wilderness melee](MOBILE.md) for movement, disengagement, weapon switches, prayers and self-play. The sections below cover the stationary fixture.
 

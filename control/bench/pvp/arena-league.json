@@ -1,0 +1,142 @@
+{
+  "incumbent": {
+    "fights": 1280,
+    "wins": 216,
+    "survived": 1203
+  },
+  "script": {
+    "fights": 1280,
+    "wins": 155,
+    "survived": 1132
+  },
+  "challenger": {
+    "fights": 1280,
+    "wins": 262,
+    "survived": 1220
+  },
+  "vs_incumbent": {
+    "wins": {
+      "delta": 0.035937500000000004,
+      "interval": [
+        0.009375000000000001,
+        0.06406250000000001
+      ]
+    },
+    "survived": {
+      "delta": 0.013281250000000001,
+      "interval": [
+        -0.00859375,
+        0.034375
+      ]
+    }
+  },
+  "vs_script": {
+    "wins": {
+      "delta": 0.08359375000000001,
+      "interval": [
+        0.05859375,
+        0.109375
+      ]
+    },
+    "survived": {
+      "delta": 0.06875,
+      "interval": [
+        0.0453125,
+        0.09296875
+      ]
+    }
+  },
+  "opponents": {
+    "former-0": {
+      "incumbent": {
+        "fights": 256,
+        "wins": 91,
+        "survived": 244
+      },
+      "script": {
+        "fights": 256,
+        "wins": 69,
+        "survived": 217
+      },
+      "challenger": {
+        "fights": 256,
+        "wins": 127,
+        "survived": 247
+      }
+    },
+    "former-50": {
+      "incumbent": {
+        "fights": 256,
+        "wins": 13,
+        "survived": 243
+      },
+      "script": {
+        "fights": 256,
+        "wins": 5,
+        "survived": 220
+      },
+      "challenger": {
+        "fights": 256,
+        "wins": 17,
+        "survived": 242
+      }
+    },
+    "former-100": {
+      "incumbent": {
+        "fights": 256,
+        "wins": 0,
+        "survived": 253
+      },
+      "script": {
+        "fights": 256,
+        "wins": 0,
+        "survived": 244
+      },
+      "challenger": {
+        "fights": 256,
+        "wins": 0,
+        "survived": 256
+      }
+    },
+    "promoted-0": {
+      "incumbent": {
+        "fights": 256,
+        "wins": 98,
+        "survived": 224
+      },
+      "script": {
+        "fights": 256,
+        "wins": 76,
+        "survived": 218
+      },
+      "challenger": {
+        "fights": 256,
+        "wins": 105,
+        "survived": 232
+      }
+    },
+    "promoted-50": {
+      "incumbent": {
+        "fights": 256,
+        "wins": 14,
+        "survived": 239
+      },
+      "script": {
+        "fights": 256,
+        "wins": 5,
+        "survived": 233
+      },
+      "challenger": {
+        "fights": 256,
+        "wins": 13,
+        "survived": 243
+      }
+    }
+  },
+  "challenger_vs_100": {
+    "opponent": 192,
+    "challenger": 64,
+    "both": 0,
+    "knockout": 0
+  }
+}

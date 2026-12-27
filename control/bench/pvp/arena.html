@@ -174,7 +174,7 @@
                 </div>
                 <aside>
                     <small>Current opponent</small>
-                    <div id="current">Frozen policy</div>
+                    <div id="current">Trained melee bot</div>
                     <button id="fight" disabled>Fight</button>
                     <hr />
                     <label for="group">Next loadout</label>
@@ -237,11 +237,7 @@
                         round = state.round;
                         group.value = state.group;
                         safety.value = String(state.safety);
-                        byId('current').textContent =
-                            labels[state.group] +
-                            ' · Safety ' +
-                            state.safety +
-                            (state.selection === 'guard' ? ' · Fallback' : '');
+                        byId('current').textContent = labels[state.group] + ' · Safety ' + state.safety + ' · RL';
                         byId('fighters').textContent = 'You · ' + state.name + '   /   Bot · ' + state.opponent;
                         if (state.phase === 'loading') {
                             const client = new Client(state.node, 0, true);

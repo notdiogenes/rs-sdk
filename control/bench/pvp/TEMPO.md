@@ -1,17 +1,17 @@
 # Melee training at safety 0 and 50
 
-[Issue 235](https://github.com/notdiogenes/rs-sdk/issues/235) · [Arena model](league-model.json) · [Challenger](tempo-model.json) · [Paired report](tempo-report.json) · [Direct duels](tempo-duels.json)
+[Issue 235](https://github.com/notdiogenes/rs-sdk/issues/235) · [Former arena model](league-model.json) · [Challenger](tempo-model.json) · [Paired report](tempo-report.json) · [Direct duels](tempo-duels.json)
 
-Both challengers are offline. The browser arena still uses the original
-policies. Neither study changed safety 100. For the next playtest I
-recommend the first challenger for BIS and steel, plus the second
-challenger for random gear at 50. The second study kept the arena BIS
-plan under its stricter opponent mix, as detailed below.
+The [arena release](ARENA.md#promoted-policies) uses the first challenger for
+steel and BIS at 0 and 50, plus random gear at 0. Random gear at 50 uses
+the second challenger. The arena comparisons below refer to the historical
+baseline. The second study retained that baseline for BIS at 50 in its
+stricter opponent mix. See the [additional RL comparison](ARENA.md#learned-opponents).
 
 ## Independent BIS confirmation
 
 The [additional test](tempo-bis.json) compared the frozen first challenger
-with the current arena model on 192 fresh seeds (1050001–1050192), ten
+with the former arena model on 192 fresh seeds (1050001–1050192), ten
 opponents and both seats. Each cell covers 3,840 fights. Rates are followed
 by the change in percentage points and the paired 95% interval.
 

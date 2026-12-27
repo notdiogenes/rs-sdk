@@ -1,13 +1,14 @@
 # Recovering wins at safety 100
 
-[Issue 235](https://github.com/notdiogenes/rs-sdk/issues/235) · [Offline challenger](cover-model.json) · [Paired results](cover-report.json) · [Arena model](league-model.json)
+[Issue 235](https://github.com/notdiogenes/rs-sdk/issues/235) · [Selected challenger](cover-model.json) · [Paired results](cover-report.json) · [Former arena model](league-model.json)
 
 ## Final evaluation
 
-The challenger won 223 more fights than the frozen arena policy on the
-same 2,880 matchups. Both survived every fight in this sample. No model
-was promoted. [Arena play](ARENA.md) still uses the original policies.
-BIS and every safety 0 and 50 policy are unchanged.
+The challenger won 223 more fights than the former arena policy on the
+same 2,880 matchups. Both survived every fight in this sample. The
+[arena release](ARENA.md#promoted-policies) uses these safety-100 selections.
+BIS at 100 was already identical. Arena comparisons below use the former
+model.
 
 | Kit | Fights per policy | Arena wins | Challenger wins | Script wins | Survivals, arena / challenger / script |
 | --- | ---: | ---: | ---: | ---: | ---: |

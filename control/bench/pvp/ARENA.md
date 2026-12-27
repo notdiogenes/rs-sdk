@@ -86,14 +86,73 @@ operate the match.
    fighting, Lite observations and actions. Keep those records local.
    A different folder is created on each launcher run.
 
-The settings are the [frozen selections](league-model.json). Choose
-`low` for steel, `bis` for the whip and granite maul preset, or `random`
-for independently sampled kits. Safety 0 takes the most risk, 50 is
-balanced and 100 prioritizes survival. The interface labels the fixed
-fallback for random gear at 100. See [evaluation and limitations](LOADOUTS.md).
-The bot uses the opponent name from this round and the shared
-[Lite policy inputs and actions](lite-policy.mjs). It does not train on
-your matches.
+## Promoted policies
+
+The [arena selector](arena_model.py) reads the approved policies once per
+launcher session. Restart the launcher after updating the checkout. The
+private round manifest stores the source, generation and exact policy.
+The [Lite bot](arena-bot.mjs) reads that copy on each fresh round.
+
+| Loadout | 0 · Aggressive | 50 · Balanced | 100 · Conservative |
+| --- | --- | --- | --- |
+| Steel | Tempo | Tempo | Cover |
+| BIS | Tempo | Tempo | Cover |
+| Random gear | Tempo | Balance | Cover |
+
+[Tempo](tempo-model.json) is the first [0 and 50 challenger](TEMPO.md).
+[Balance](balance-model.json) is the second safety-50 selection for random
+gear. [Cover](cover-model.json) supplies all [safety-100 selections](SAFETY.md).
+The BIS plan at 100 was unchanged. The former random-100 fallback has been
+replaced. The [former model](league-model.json) stays frozen for replay.
+
+The challengers use [Monte Carlo reinforcement learning](mobile.py) to
+select from a fixed set of tactics and learn retreat choices. A shared
+[controller](../../../server/engine/tools/lockstep/tactics.ts) turns those
+choices into game actions. The earlier studies used scripted opponents,
+prior learned policies, and a scripted baseline. The bot uses this round's
+opponent name and [visible Lite inputs](lite-policy.mjs). There is no
+training during a player match.
+
+## Learned opponents
+
+[Local BIS safety-50 comparison](arena_league.py), 2026-12-27. Each policy
+played the same five distinct learned opponents on seeds 1100001–1100128
+in both seats. The pool contains the former three safety settings and the
+promoted 0 and 50, including mirror matches. The unchanged 100 appears once.
+
+| BIS 50 policy | Wins / 1,280 | Survived / 1,280 |
+| --- | ---: | ---: |
+| Promoted RL | 262 | 1,220 |
+| Former RL | 216 | 1,203 |
+| Script | 155 | 1,132 |
+
+The [paired results](arena-league.json) give a +3.59 percentage point
+win change versus the former RL policy (95% seed bootstrap +0.94 to
++6.41). The survival change was +1.33 points (−0.86 to +3.44).
+Against safety 100, the opponent exited first in 192 fights and the
+promoted bot in 64. No knockouts occurred. These are simulator results.
+
+## Verify the release
+
+With the [local setup](README.md#reproduce), run from the repository root.
+Use a fresh output directory and add `--case bis-50` to replay one case.
+
+```sh
+set -e
+out=$(mktemp -d)
+b=control/bench/pvp
+export RS_BENCH_LITE_CACHE_DIR="$out/cache"
+python3 "$b/arena_model.py" "$out/replay"
+python3 "$b/arena_league.py" "$out/league"
+cmp "$b/arena-league.json" "$out/league/arena-league.json"
+python3 -m unittest discover -s "$b"
+```
+
+On 2026-12-27 both Lite worlds matched the direct simulator over 2,371
+frames. Seeds 841–849 covered all nine slots with the promoted bot in
+the browser opponent's seat. Seed 850 covered the steel response to a
+whip. The first BIS-50 session stalled during login. A fresh replay on the
+same seed completed all 234 frames.
 
 ## Browser check
 
@@ -113,6 +172,12 @@ vary. A real opponent can respond differently. This is a local integration
 test and supplies no win-rate estimate against humans.
 
 ### Local results on 2026-12-27
+
+The promoted release completed five local Chromium rounds. Random 100
+escaped at tick 2, steel 100 disconnected at tick 1, BIS 0 won by KO at
+tick 151, and the player escaped BIS 50 at tick 8 and random 50 at tick 4.
+The test checked each round's policy against the release and both fighter
+saves. The BIS-50 bot attacked on the first decision.
 
 The initial four-round Chromium run used four fresh pairs under one launcher. Both
 fighters passed the starting stats, inventory and equipment checks each
