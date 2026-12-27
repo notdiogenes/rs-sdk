@@ -1,0 +1,228 @@
+{
+  "quest": "priest-cell",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3414,
+      "z": 3489,
+      "level": 2
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 2953,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1436,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 1436,
+        "count": 27
+      }
+    ],
+    "varps": {
+      "302": 6
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 8115,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 712,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1
+  },
+  "reload": {
+    "tick": 7,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1
+  },
+  "seconds": 88.403,
+  "case": "priest-cell",
+  "inputs": {
+    "control/bench/dt-east.py": "d8bb6bf9b4a3ee9efb8757bc83884b614153b472381e4401eabba34343be9961",
+    "control/bench/dt-lockstep.py": "7f1f00fbb26848b5b00d3432f705d401a7bc8bd4e05300dd8ae0dd53977c313e",
+    "control/tasks/quests/priest-in-peril.ts": "cd6db623be68b8df82cc30b13b27b483223b5310e55d1a5117ce798f31fad4e7",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
+    "control/tasks/quests/recover-life.ts": "73c018dc7be6e01b198eb22a171c22d5d953b0f78e954d33bbe911a765d93aeb",
+    "control/tasks/quests/shared.ts": "8a8506691bf67743cd1721725aabf9fa697b1ca5c1a426f2b3e15fe54f96255e",
+    "control/tasks/item-providers.ts": "f9a726cb6abf882cd6fc1f421f5885eee9032235173bff02866ff5543721210e",
+    "control/tasks/quest-meals.ts": "472eb52920cec0a5cef1cdf268c679b64ed6f2ad00a8dd0c74d9849331599062",
+    "control/bench/priest-cell.mjs": "7d8b4269dc06b7f0ca2534048f08ec82ad4abf280938b499fd90d486b5b8fcdb"
+  },
+  "auditSha256": "b69e2f336c2adbf00a6494f34cdaf07541f2b6e50dd11abf8be87d19ce7c5105",
+  "proof": {
+    "phases": [
+      "quest-journal-preflight",
+      "priest-coffin",
+      "priest-essence",
+      "priest-return",
+      "priest-essence",
+      "priest-return"
+    ],
+    "loadouts": [
+      [
+        1436,
+        27
+      ]
+    ],
+    "approaches": [
+      {
+        "npc": [
+          3416,
+          3491
+        ],
+        "tile": [
+          3416,
+          3490,
+          2
+        ],
+        "tick": 14
+      },
+      {
+        "npc": [
+          3416,
+          3491
+        ],
+        "tile": [
+          3416,
+          3490,
+          2
+        ],
+        "tick": 64
+      }
+    ]
+  }
+}
