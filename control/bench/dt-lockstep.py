@@ -75,7 +75,7 @@ CASES = {
         items((995, 4000), 2351, 2028, 1905, *([2309, 333] * 10)), items((995, 2000), (1905, 3), 2028))),
     'troll-stronghold': (191, 1, fixture(2896, 3528,
         items((995, 200), 1333, *([385] * 16)), items((385, 30), 3105, 2434),
-        dict(Agility=15, Prayer=43, Thieving=53), {314: 80})),
+        dict(Agility=15, Prayer=43, Thieving=53), {314: 80, 315: 8})),
     'tourist-trap': (7379, 2, fixture(3303, 3119,
         items((995, 2000), 1854, 1833, 1835, 1837, 1333, 2349, 2349, 2349, (314, 50),
               2347, 1823, 1823, 1265, *([385] * 6)),
@@ -135,6 +135,12 @@ def rune_receipt(path, case):
 
 def run(args):
     journal, points, config = CASES[args.quest]
+    if args.quest == 'troll-stronghold':
+        # quest_death.rs2 checks the map bits at Tenzing's door separately
+        # from the equipment room journal. Validate before training Prayer.
+        varps = config.get('varps', {})
+        if varps.get(314) != 80 or (varps.get(315, 0) & 15) != 8:
+            raise ValueError("Troll Stronghold needs completed Death Plateau and a scouted path")
     nomad = args.quest in ('waterfall-guild', 'waterfall-resume')
     deficit = nomad or args.quest == 'waterfall-empty'
     exit_only = args.quest == 'waterfall-exit'

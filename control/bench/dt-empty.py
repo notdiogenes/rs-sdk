@@ -12,7 +12,9 @@ BENCH = runpy.run_path(str(HERE / 'dt-lockstep.py'))
 ENTRIES = {
     'waterfall-quest': ({}, {}),
     'death-plateau': ({}, {}),
-    'troll-stronghold': ({'Agility': 15}, {314: 80}),
+    # A completed Death Plateau also has the secret path scouted. The journal
+    # alone does not unlock the front door for Tenzing's boots.
+    'troll-stronghold': ({'Agility': 15}, {314: 80, 315: 8}),
     'priest-in-peril': ({}, {}),
     'the-dig-site': ({'Thieving': 25, 'Agility': 10, 'Herblore': 10}, {}),
     'tourist-trap': ({'Smithing': 20, 'Fletching': 10}, {}),

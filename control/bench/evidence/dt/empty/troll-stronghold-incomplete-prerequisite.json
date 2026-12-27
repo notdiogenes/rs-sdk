@@ -1,0 +1,642 @@
+{
+  "quest": "troll-stronghold",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2896,
+      "z": 3528,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Agility": 15
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {
+      "314": 80
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 191,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 1,
+  "failure": "Could not cross the scripted passage at 2822, 3555.",
+  "error": "Controller failed, see task.log",
+  "seconds": 3168.917,
+  "inputs": {
+    "control/bench/dt-lockstep.py": "dd2e167d711c565b6dda728731794451630869dddea0c54ef90307882019f6eb",
+    "control/bench/dt-empty.py": "cbc269661c88469357196a7bcac9d93b8c379a60bf89d024c4c05e379c261176",
+    "control/tasks/quests/troll-stronghold.ts": "551846f8733feca3b4a3a2c37c38302b70e1b16015028a1fb5ef3babcf2b6af4",
+    "sdk/item-requirements.ts": "5f162526f61c655e751a6adc0c4572e34499fe3449955fdbed149e7ecf903c51",
+    "sdk/actions.ts": "d65fb0d78d07e40647ffe3fe865b41d83439139ad4a080229bdef98e43b40236",
+    "control/tasks/item-providers.ts": "8a907ccc9812927f417b0923a8c10676202fcc2dfdce1c95b2929988a83dc019"
+  },
+  "auditSha256": "2bd4bd77afe6fa05a3361fe800a558f851c384cf3e7f0ab8e4705b42b2b37327",
+  "phases": [
+    "quest-journal-preflight",
+    "troll-stronghold-melee-protection",
+    "troll-stronghold-heal",
+    "troll-stronghold-supplies",
+    "food-acquisition",
+    "food-acquisition",
+    "quest-earn-coins",
+    "food-acquisition",
+    "food-acquisition"
+  ],
+  "satisfied": [
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 1100,
+      "carried": 1101
+    },
+    {
+      "itemId": null,
+      "source": "aemad",
+      "target": 20,
+      "carried": 20
+    }
+  ],
+  "classification": "Incomplete fixture. The prior Death Plateau journal was complete but the secret path map flag was omitted.",
+  "reached": {
+    "tick": 59060,
+    "player": {
+      "x": 2823,
+      "z": 3555,
+      "plane": 0,
+      "hp": 85,
+      "inCombat": false
+    },
+    "questPoints": 1,
+    "inventory": [
+      {
+        "id": 995,
+        "name": "Coins",
+        "count": 938
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "name": "Cooked meat",
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "name": "Cooked meat",
+        "count": 1
+      }
+    ],
+    "equipment": [],
+    "skills": [
+      {
+        "name": "Attack",
+        "xp": 1255758,
+        "level": 99
+      },
+      {
+        "name": "Defence",
+        "xp": 998458,
+        "level": 99
+      },
+      {
+        "name": "Strength",
+        "xp": 998458,
+        "level": 99
+      },
+      {
+        "name": "Hitpoints",
+        "xp": 1083280,
+        "level": 99
+      },
+      {
+        "name": "Ranged",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Prayer",
+        "xp": 19687,
+        "level": 43
+      },
+      {
+        "name": "Magic",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Cooking",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Woodcutting",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Fletching",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Fishing",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Firemaking",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Crafting",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Smithing",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Mining",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Herblore",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Agility",
+        "xp": 1860,
+        "level": 15
+      },
+      {
+        "name": "Thieving",
+        "xp": 82200,
+        "level": 63
+      },
+      {
+        "name": "Slayer",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Stat19",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Runecraft",
+        "xp": 0,
+        "level": 1
+      }
+    ],
+    "journal": [
+      [
+        "8438",
+        "complete"
+      ]
+    ]
+  },
+  "doorAttempts": [
+    {
+      "tick": 59028,
+      "x": 2822,
+      "z": 3555,
+      "locId": 3745,
+      "optionIndex": 1
+    },
+    {
+      "tick": 59036,
+      "x": 2822,
+      "z": 3555,
+      "locId": 3745,
+      "optionIndex": 1
+    },
+    {
+      "tick": 59044,
+      "x": 2822,
+      "z": 3555,
+      "locId": 3745,
+      "optionIndex": 1
+    },
+    {
+      "tick": 59052,
+      "x": 2822,
+      "z": 3555,
+      "locId": 3745,
+      "optionIndex": 1
+    }
+  ],
+  "boots": {
+    "kind": "failure",
+    "name": "requirement-source-outcome",
+    "goal": "Climbing boots",
+    "itemId": 3105,
+    "target": 1,
+    "path": [
+      {
+        "goal": "Climbing boots",
+        "source": "tenzing"
+      }
+    ],
+    "source": "tenzing",
+    "before": 0,
+    "requested": 1,
+    "outcome": "failed",
+    "reason": "Could not cross the scripted passage at 2822, 3555."
+  },
+  "upstreamCheck": {
+    "quest": "death-plateau",
+    "saveSha256": "724bc6cc5adfa6d35c8416f562fa9706c6a7840c56c0181f541c8c4d5b1410e5",
+    "varps": {
+      "314": 80,
+      "315": 8
+    }
+  },
+  "prerequisites": [
+    {
+      "requirements": [
+        {
+          "type": "level",
+          "skill": "Prayer",
+          "level": 43
+        }
+      ],
+      "work": {
+        "task": "train-prayer",
+        "finish": {
+          "type": "level",
+          "skill": "Prayer",
+          "level": 43
+        },
+        "reason": "Requires Prayer 43",
+        "inserted": true,
+        "options": {
+          "trainingLevel": 43
+        }
+      }
+    }
+  ],
+  "runtimeRevision": "3ae746db79696ed137c902b3b3084ab3f752a25d",
+  "meals": [
+    {
+      "tick": 49993,
+      "name": "requirement-source-outcome",
+      "source": "bank",
+      "target": 20,
+      "requested": 20,
+      "before": 0,
+      "after": 0,
+      "acquired": 0,
+      "remaining": 20,
+      "coinsSpent": 0,
+      "outcome": "failed"
+    },
+    {
+      "tick": 56233,
+      "name": "requirement-source-outcome",
+      "source": "baker",
+      "target": 20,
+      "requested": 20,
+      "before": 0,
+      "after": 3,
+      "acquired": 3,
+      "remaining": 17,
+      "coinsSpent": 153,
+      "outcome": "partial"
+    },
+    {
+      "tick": 58513,
+      "name": "requirement-source-outcome",
+      "source": "bakery-stall",
+      "target": 20,
+      "requested": 17,
+      "before": 3,
+      "after": 18,
+      "acquired": 15,
+      "remaining": 2,
+      "coinsSpent": 153,
+      "outcome": "partial"
+    },
+    {
+      "tick": 58565,
+      "name": "requirement-source-outcome",
+      "source": "aemad",
+      "target": 20,
+      "requested": 2,
+      "before": 18,
+      "after": 20,
+      "acquired": 2,
+      "remaining": 0,
+      "coinsSpent": 163,
+      "outcome": "complete"
+    },
+    {
+      "tick": 58565,
+      "name": "requirement-satisfied",
+      "source": "aemad",
+      "target": 20,
+      "carried": 20
+    }
+  ],
+  "stallRetreats": 45,
+  "prayerSamples": [
+    {
+      "tick": 5,
+      "xp": 0,
+      "level": 1
+    },
+    {
+      "tick": 945,
+      "xp": 112,
+      "level": 2
+    },
+    {
+      "tick": 1244,
+      "xp": 562,
+      "level": 6
+    },
+    {
+      "tick": 1999,
+      "xp": 675,
+      "level": 7
+    },
+    {
+      "tick": 2328,
+      "xp": 900,
+      "level": 9
+    },
+    {
+      "tick": 2686,
+      "xp": 1125,
+      "level": 10
+    },
+    {
+      "tick": 3545,
+      "xp": 1237,
+      "level": 11
+    },
+    {
+      "tick": 3846,
+      "xp": 1350,
+      "level": 12
+    },
+    {
+      "tick": 4972,
+      "xp": 1687,
+      "level": 14
+    },
+    {
+      "tick": 5494,
+      "xp": 2025,
+      "level": 15
+    },
+    {
+      "tick": 5796,
+      "xp": 2137,
+      "level": 16
+    },
+    {
+      "tick": 6030,
+      "xp": 2362,
+      "level": 17
+    },
+    {
+      "tick": 6562,
+      "xp": 2700,
+      "level": 18
+    },
+    {
+      "tick": 7283,
+      "xp": 3037,
+      "level": 19
+    },
+    {
+      "tick": 8609,
+      "xp": 3150,
+      "level": 20
+    },
+    {
+      "tick": 9403,
+      "xp": 3600,
+      "level": 21
+    },
+    {
+      "tick": 10224,
+      "xp": 3937,
+      "level": 22
+    },
+    {
+      "tick": 10600,
+      "xp": 4162,
+      "level": 23
+    },
+    {
+      "tick": 12236,
+      "xp": 4500,
+      "level": 24
+    },
+    {
+      "tick": 14382,
+      "xp": 4950,
+      "level": 25
+    },
+    {
+      "tick": 15983,
+      "xp": 5400,
+      "level": 26
+    },
+    {
+      "tick": 19078,
+      "xp": 5850,
+      "level": 27
+    },
+    {
+      "tick": 19843,
+      "xp": 6525,
+      "level": 28
+    },
+    {
+      "tick": 20552,
+      "xp": 6975,
+      "level": 29
+    },
+    {
+      "tick": 21484,
+      "xp": 7425,
+      "level": 30
+    },
+    {
+      "tick": 22168,
+      "xp": 7987,
+      "level": 31
+    },
+    {
+      "tick": 22823,
+      "xp": 8662,
+      "level": 32
+    },
+    {
+      "tick": 24404,
+      "xp": 9450,
+      "level": 33
+    },
+    {
+      "tick": 25619,
+      "xp": 10125,
+      "level": 34
+    },
+    {
+      "tick": 27112,
+      "xp": 10912,
+      "level": 35
+    },
+    {
+      "tick": 28657,
+      "xp": 11812,
+      "level": 36
+    },
+    {
+      "tick": 30480,
+      "xp": 12712,
+      "level": 37
+    },
+    {
+      "tick": 34514,
+      "xp": 13837,
+      "level": 38
+    },
+    {
+      "tick": 37070,
+      "xp": 14737,
+      "level": 39
+    },
+    {
+      "tick": 40742,
+      "xp": 16087,
+      "level": 40
+    },
+    {
+      "tick": 42861,
+      "xp": 17100,
+      "level": 41
+    },
+    {
+      "tick": 45071,
+      "xp": 18450,
+      "level": 42
+    },
+    {
+      "tick": 49855,
+      "xp": 19687,
+      "level": 43
+    }
+  ]
+}
