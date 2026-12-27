@@ -496,10 +496,39 @@ test('a connected external client handles idle commands without a mode switch or
             throw new Error('Stopped by request.');
         }, false)).rejects.toThrow('Stopped by request.');
         await worker.runIdleCommand(bot, signal, command, false);
+        expect(mock).toHaveBeenCalledTimes(3);
+
+        const events: string[] = [];
+        const runtime = {
+            assignment: () => ({ id: 'fixture' }),
+            browserAttached: () => events.push('attached'),
+            browserDetached: () => events.push('detached'),
+            pools: {
+                startLite(_: unknown, { receive }: { receive: (frame: unknown) => void }) {
+                    events.push('vps');
+                    const frame = (tick: number) => receive({ type: 'fleet-state', at: Date.now(),
+                        state: { inGame: true, player: {}, tick } });
+                    frame(1);
+                    setTimeout(() => frame(2), 20);
+                    let stop!: (code: number) => void;
+                    const exited = new Promise<number>(resolve => { stop = resolve; });
+                    return { pid: 42, exitCode: null, exited, kill() { events.push('stop'); stop(0); } };
+                },
+            },
+        } as unknown as Parameters<typeof dashboardDemo>[10];
+        const managed = dashboardDemo(directory, directory, directory, 'a'.repeat(64), () => {}, { name: bot, directory },
+            undefined, undefined, undefined, undefined, runtime);
+        await managed.runIdleCommand(bot, signal, async external => { expect(external).toBe(true); }, false);
         age = 20_000;
-        await expect(worker.runIdleCommand(bot, signal, command, false)).rejects.toThrow('without fresh game state');
-        expect(worker.status(bot).client).toBeNull();
-        expect(mock).toHaveBeenCalledTimes(4);
+        const local = async (external: boolean) => {
+            expect(external).toBe(false);
+            expect(managed.isBrowser()).toBe(false);
+            events.push('command');
+        };
+        await managed.runIdleCommand(bot, signal, local, false);
+        expect(managed.status(bot).client).toBeNull();
+        await managed.runIdleCommand(bot, signal, local, false);
+        expect(events).toEqual(['attached', 'detached', 'vps', 'command', 'stop', 'vps', 'command', 'stop']);
     } finally {
         mock.mockRestore();
         await rm(directory, { recursive: true, force: true });

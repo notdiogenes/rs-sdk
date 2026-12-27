@@ -10,9 +10,10 @@ import { PlanEditConflict } from './dashboard-plan-runner';
 type Worker = ReturnType<typeof dashboardDemo>;
 type Continuation = { plan?: string; task?: string };
 type BrowserWindow = {
+    reservation?: symbol;
     owner?: string; keyHash?: string; pending?: Continuation; deadline: number;
     requestedAt?: number; openingAt?: number; problem?: string;
-    returning?: boolean; missing?: number; checking?: boolean; ready?: boolean;
+    returning?: boolean; missing?: number; unavailable?: number; checking?: boolean; ready?: boolean;
 };
 export type BrowserRequest = { action: 'ticket' | 'claim' | 'refresh' | 'pulse' | 'return'; key?: string; ready?: boolean };
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -59,7 +60,10 @@ export function browserHandoffs(deps: {
     }
     const tickets = new Map<string, { bot: string; owner: string; expires: number }>();
     const { plans } = deps;
-    const switching = (bot: string) => !!windows.get(bot)?.pending || !!windows.get(bot)?.returning;
+    function switching(bot: string, reservation?: symbol) {
+        const entry = windows.get(bot);
+        return !!(entry?.pending || entry?.returning) && (!reservation || entry.reservation !== reservation);
+    }
     function attached(bot: string) {
         if (!windows.has(bot)) {
             const entry = { deadline: 0, ready: true };
@@ -85,15 +89,15 @@ export function browserHandoffs(deps: {
         });
     }
 
-    async function suspend(bot: string, worker: Worker) {
+    async function suspend(bot: string, worker: Worker, recoverStart = false) {
         const activity = worker.standaloneActivity();
         const state = worker.dashboardActivity(worker.status(bot));
-        if (state.starting || state.task?.stopping || state.task?.agentRun || activity?.waiting)
+        if ((state.starting && !recoverStart) || state.startingAgentRun || state.task?.stopping || state.task?.agentRun || activity?.waiting)
             return conflict('Wait for the activity transition to finish.');
         const paused = plans.active(bot) ? await plans.pause(bot) : undefined;
         if (paused && paused.status !== 'paused' && paused.status !== 'complete') return conflict('The plan could not pause.');
         const resume: Continuation = { plan: paused?.status === 'paused' ? paused.revision : undefined,
-            task: activity?.step.task ?? worker.interruptedBrowserTask() };
+            task: activity?.step.task ?? state.starting ?? worker.interruptedBrowserTask() };
         await worker.takeOffline();
         return resume;
     }
@@ -172,9 +176,11 @@ export function browserHandoffs(deps: {
         });
     }
 
-    async function poll(bot: string, entry: BrowserWindow) {
+    async function poll(bot: string, entry: BrowserWindow, forWork = false, reservation?: symbol) {
+        // Work requests already hold the per-bot lock.
+        const commit = (run: () => Promise<void>) => forWork ? run() : deps.sequence(bot, run);
         const profile = await deps.profile(bot);
-        if (!profile || windows.get(bot) !== entry || deps.blocked(bot)) return;
+        if (!profile || windows.get(bot) !== entry || entry.reservation || deps.blocked(bot)) return;
         const worker = deps.worker(profile);
         if (!entry.pending && !worker.isBrowser()) { forget(bot); return; }
         if (entry.pending && !worker.isBrowser() && worker.status(bot).client && !entry.returning) {
@@ -183,13 +189,17 @@ export function browserHandoffs(deps: {
             forget(bot);
             return;
         }
-        // Network errors and stale frames are not evidence of a closed game socket.
         const explicit = entry.requestedAt !== undefined;
         const replaceExternal = explicit && (!entry.keyHash || Date.now() - entry.requestedAt! >= 8_000);
-        const sample = replaceExternal ? null : await sampleState(bot, profile.directory, !!profile.created);
-        if (windows.get(bot) !== entry || deps.blocked(bot)) return;
+        const recovering = entry.returning && !explicit && !!entry.pending;
+        const sample = replaceExternal || recovering ? null : await sampleState(bot, profile.directory, !!profile.created).catch(() => undefined);
+        if (windows.get(bot) !== entry || entry.reservation || deps.blocked(bot)) return;
         const live = fleetAvailability(sample) === 'live';
-        const closed = !sample || sample.botStatus === 'dead';
+        const closed = sample === null || sample?.botStatus === 'dead';
+        const working = () => !!(entry.pending?.plan || entry.pending?.task || plans.active(bot) ||
+            worker.standaloneActivity() || worker.dashboardActivity(worker.status(bot)).starting || worker.interruptedBrowserTask());
+        if (live || !working()) entry.unavailable = undefined;
+        else entry.unavailable ??= Date.now();
         if (!closed) entry.missing = undefined;
         else entry.missing ??= Date.now();
         // A delayed popup pulse must not hide a game that is already publishing.
@@ -199,7 +209,7 @@ export function browserHandoffs(deps: {
             entry.ready = true;
         }
         if (!entry.returning && entry.pending && entry.ready && live) {
-            return deps.sequence(bot, async () => {
+            return commit(async () => {
                 if (windows.get(bot) !== entry || !entry.pending || entry.returning || deps.blocked(bot)) return;
                 if (!worker.isBrowser()) await worker.attachBrowser(bot);
                 await resume(bot, worker, entry.pending);
@@ -215,22 +225,43 @@ export function browserHandoffs(deps: {
             save(bot, entry);
         }
         const timedOut = !!entry.deadline && Date.now() >= entry.deadline;
-        entry.problem = !live && !closed && (!entry.deadline || timedOut) ? 'Stale game state' : undefined;
-        // A timeout alone never authorizes replacing a connected client.
+        entry.problem = sample === undefined ? 'Handoff failed' :
+            !live && !closed && (!entry.deadline || timedOut) ? 'Stale game state' : undefined;
+        // A socket without a usable player cannot run work. Allow brief outages
+        // and a longer login grace for a deliberately opened/refreshed window.
+        const fallback = !live && !explicit && (forWork || (entry.unavailable !== undefined &&
+            Date.now() - entry.unavailable >= 8_000 && (!entry.deadline || timedOut ||
+                Date.now() - (entry.openingAt ?? Date.now()) >= 15_000)));
         if (!entry.returning && timedOut && closed) entry.returning = true;
-        if (!replaceExternal && (!closed || !entry.returning && (entry.deadline || Date.now() - entry.missing! < 8_000))) return;
-        await deps.sequence(bot, async () => {
-            if (windows.get(bot) !== entry || deps.blocked(bot)) return;
-            if (!entry.returning && entry.deadline) return;
-            if (!entry.pending) entry.pending = await suspend(bot, worker);
+        if (!fallback && !replaceExternal && (!closed || !entry.returning && (entry.deadline || Date.now() - entry.missing! < 8_000))) return;
+        await commit(async () => {
+            if (windows.get(bot) !== entry || entry.reservation || deps.blocked(bot)) return;
+            if (!entry.returning && !fallback && entry.deadline) return;
+            if (fallback && !forWork && (entry.unavailable === undefined || !working())) return;
+            if (forWork && !working() && !entry.returning) {
+                // Let the requesting command or activity own login and readiness.
+                if (worker.isBrowser()) {
+                    worker.checkIdleCommand(bot);
+                    await worker.takeOffline();
+                }
+                forget(bot);
+                return;
+            }
+            if (!entry.pending) entry.pending = await suspend(bot, worker, fallback);
             else if (worker.isBrowser()) {
                 // A previous attach succeeded but resuming the activity failed.
-                const interrupted = await suspend(bot, worker);
+                const interrupted = await suspend(bot, worker, fallback);
                 entry.pending = { plan: interrupted.plan ?? entry.pending.plan, task: interrupted.task ?? entry.pending.task };
             }
             entry.returning = true;
             save(bot, entry);
-            if (!worker.status(bot).client) await worker.startVps(bot, replaceExternal);
+            if (reservation && fallback) {
+                // The command gets the idle client first. Polling resumes the
+                // saved work after the command releases its busy flag.
+                entry.reservation = reservation;
+                return;
+            }
+            if (!worker.status(bot).client) await worker.startVps(bot, replaceExternal || fallback);
             if (worker.isBrowser()) {
                 // A new browser connected between the last sample and the VPS start.
                 entry.returning = false;
@@ -243,6 +274,26 @@ export function browserHandoffs(deps: {
             await resume(bot, worker, entry.pending);
             forget(bot);
         });
+    }
+    async function prepareForWork(bot: string, locked = false, reservation?: symbol) {
+        const prepare = async () => {
+            const entry = windows.get(bot);
+            if (entry && !entry.returning) await poll(bot, entry, true, reservation);
+        };
+        if (windows.has(bot)) await (locked ? prepare() : deps.sequence(bot, prepare));
+    }
+    async function withCommand<T>(bots: string[], submit: (reservation: symbol) => T) {
+        const reservation = Symbol();
+        try {
+            const checks = await Promise.allSettled(bots.map(bot => prepareForWork(bot, false, reservation)));
+            for (const check of checks) if (check.status === 'rejected') throw check.reason;
+            return submit(reservation);
+        } finally {
+            for (const bot of bots) {
+                const entry = windows.get(bot);
+                if (entry?.reservation === reservation) entry.reservation = undefined;
+            }
+        }
     }
     async function check() {
         const requests: Promise<void>[] = [];
@@ -261,7 +312,7 @@ export function browserHandoffs(deps: {
     }
     const timer = setInterval(check, 1500);
     timer.unref();
-    return { request, attached, discover, switching, check,
+    return { request, attached, discover, switching, check, prepareForWork, withCommand,
         problem: (bot: string) => windows.get(bot)?.problem,
         location: (bot: string) => {
             const entry = windows.get(bot);

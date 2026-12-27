@@ -946,10 +946,17 @@ The script runs on the server. The game runs in the window. A plan keeps
 its step and credited time. A standalone script restarts from current game
 state. Paused plans stay paused.
 
-Choose **Return to VPS** on the card or in the window, or close the window.
-Automatic return waits for eight seconds of confirmed disconnection.
-Refreshing the game gives it up to 45 seconds to reconnect. A stale frame
-or failed gateway request alone does not trigger a second login.
+Starting or resuming a plan, launching an activity, or issuing a command
+checks for a fresh, in-game SDK player. If none is available, Fleet Desk
+runs the work on the VPS automatically. Queued idle commands check again
+when they acquire the bot and wait for the VPS login before acting.
+
+Running plans and standalone activities return to the VPS after eight
+seconds without usable browser state, including stale frames and gateway
+failures. A new or refreshed window gets at least 15 seconds to sign in
+during background recovery. An idle browser with stale data stays attached
+until work is requested or the socket disconnects. Closing the window
+normally returns the client after eight seconds of confirmed disconnection.
 
 Fleet Desk can also recognize a live SDK browser opened outside the dashboard.
 It checks fresh hosted state again before attaching a managed account with no

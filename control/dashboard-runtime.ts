@@ -86,6 +86,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     });
     const runtime: DashboardRuntimePlacement = {
         browserAttached: bot => browsers.attached(bot),
+        browserDetached: bot => browsers.cancel(bot),
         pools, assignment: groupStore.assignment, controlMode: controlModes.current,
         monitorSample: () => monitor.latest(),
         gameServer,
@@ -255,12 +256,13 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
             return { name, idle: true, hold: (signal: AbortSignal, run: () => Promise<void>, _force: AbortSignal) =>
                 worker.runIdleCommand(name, signal, external => {
                     if (external) browserBots.add(name);
+                    else browserBots.delete(name);
                     return run();
                 }, !!remote?.client) };
         };
-        const participant = (entry: ManagedProfile) => {
+        const participant = (entry: ManagedProfile, reservation: symbol) => {
             const { name } = entry;
-            if (browsers.switching(name) || manualControlEnabled(name) || takingOffline.has(name) || commands.busy(name) || botCommands.has(name.toLowerCase())) {
+            if (browsers.switching(name, reservation) || manualControlEnabled(name) || takingOffline.has(name) || commands.busy(name) || botCommands.has(name.toLowerCase())) {
                 throw new PlanEditConflict(name + ' is already under another command or control mode.');
             }
             try {
@@ -305,7 +307,9 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                 deliveryPreparation: { locate, reserve: command.transfer.reserve },
             });
         } : undefined;
-        return commands.submitSteps(steps, [participant(profile), ...Array.from(partners.values(), participant)], async (step, execution) => {
+        const participants = [profile, ...partners.values()];
+        return browsers.withCommand(participants.map(entry => entry.name), reservation => commands.submitSteps(steps,
+            [participant(profile, reservation), ...Array.from(partners.values(), entry => participant(entry, reservation))], async (step, execution) => {
             let command = step.command;
             const profiles: [ManagedProfile, ...ManagedProfile[]] = [profile];
             if (command.action === 'trade' && !command.manualRecipient) {
@@ -339,7 +343,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                 }
             }
             return result;
-        }, sequence, prepare, immediate);
+        }, sequence, prepare, immediate));
     }
 
     async function releaseIdlePrimary(profile: BotProfile, primary: ControllerStatus | null, signal: AbortSignal) {
@@ -392,6 +396,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
             const profile = await botProfile(name);
             if (!profile) return reply({ error: 'Bot profile not found.' }, 404);
             const body = request.method === 'POST' ? await request.clone().json().catch(() => null) : null;
+            if (body?.action === 'start') await browsers.prepareForWork(profile.name, true);
             if (request.method === 'POST' && browsers.switching(profile.name)) return reply({ error: 'Wait for the browser handoff.' }, 409);
             if (request.method === 'POST' && commands.busy(profile.name)) return reply({ error: 'A temporary command is active.' }, 409);
             if (controlModes.current(profile.name) === 'agent' && request.method === 'POST') {

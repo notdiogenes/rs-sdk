@@ -80,13 +80,17 @@ export function dashboardRuntimeOperations(runtime: Execution) {
         planRoutineLinks: plans.routineLinks,
         listActivityRoutines: plans.listRoutines,
         saveActivityRoutine: (routine: ActivityRoutine, expectedRevision?: string | null) => plans.saveRoutine(routine, expectedRevision),
-        startPlan: (bot: string, steps: Step[], repeat?: PlanRepeat, routine?: RoutineLink) => {
+        startPlan: async (bot: string, steps: Step[], repeat?: PlanRepeat, routine?: RoutineLink) => {
+            await runtime.browsers?.prepareForWork(bot);
             checkPlanControl(bot, true);
             return plans.start(bot, steps, repeat, routine);
         },
-        resumePlan: (bot: string) => {
+        resumePlan: async (bot: string) => {
+            const switching = runtime.browsers?.switching(bot);
+            await runtime.browsers?.prepareForWork(bot);
             checkPlanControl(bot, true);
-            return plans.resume(bot);
+            const resumed = switching && plans.active(bot) && plans.get(bot);
+            return resumed || plans.resume(bot);
         },
         pausePlan: (bot: string) => {
             checkPlanControl(bot);

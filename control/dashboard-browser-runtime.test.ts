@@ -7,7 +7,7 @@ import { handleBrowser } from './dashboard-browser-api';
 import { browserBundle } from './dashboard-browser-bundle';
 
 type Dependencies = Parameters<typeof browserHandoffs>[0];
-async function fixture(kind: 'task' | 'plan' | 'paused', run: (f: {
+async function fixture(kind: 'task' | 'plan' | 'paused' | 'starting', run: (f: {
     manager: ReturnType<typeof browserHandoffs>;
     events: string[];
     set: (status: string, advance?: number) => void;
@@ -20,13 +20,13 @@ async function fixture(kind: 'task' | 'plan' | 'paused', run: (f: {
     let now = Date.now(), client = 'vps', status = 'dead', active = kind === 'plan', task = kind === 'task';
     const clock = spyOn(Date, 'now').mockImplementation(() => now);
     const events: string[] = [];
-    let blocked = false;
+    let blocked = false, starting = kind === 'starting';
     let manager: ReturnType<typeof browserHandoffs>;
     const worker = {
         standaloneActivity: () => task ? { step: { task: 'pickpocket-men' } } : undefined,
-        dashboardActivity: () => ({}), status: () => ({ client }), isBrowser: () => client === 'browser',
+        dashboardActivity: () => ({ starting: starting ? 'pickpocket-men' : null }), status: () => ({ client }), isBrowser: () => client === 'browser',
         interruptedBrowserTask: () => undefined,
-        takeOffline: async () => { events.push('detach'); client = ''; task = false; },
+        takeOffline: async () => { events.push('detach'); client = ''; task = false; starting = false; },
         checkIdleCommand() {},
         attachBrowser: async () => { events.push('browser'); client = 'browser'; manager.attached('Scout'); },
         startVps: async () => { events.push('vps'); client = 'vps'; },
@@ -44,7 +44,7 @@ async function fixture(kind: 'task' | 'plan' | 'paused', run: (f: {
         launch: async (_: unknown, bot: string, id: string) => { task = true; events.push(bot + '/' + id); },
         sample: async () => {
             if (status === 'error') throw new Error('gateway offline');
-            return { botStatus: status, stateAge: 10, state: { inGame: true, player: {} } };
+            return { botStatus: status, stateAge: 10, state: { inGame: true, player: status === 'empty' ? null : {} } };
         },
     } as unknown as Dependencies);
     manager = create();
@@ -79,7 +79,7 @@ for (const kind of ['task', 'plan', 'paused'] as const) {
         await manager.check();
         expect(manager.location('Scout')).toBe('Browser');
         await send('pulse', next.key);
-        for (const status of ['active', 'error', 'stale', 'dead']) {
+        for (const status of ['active', 'error', 'active', 'stale', 'active', 'dead']) {
             set(status, 10000);
             await manager.check();
         }
@@ -169,3 +169,88 @@ test('a hung window permits explicit return after grace, never an automatic dupl
         expect(events).toEqual(['detach', 'vps']);
         expect(manager.location('Scout')).toBe('VPS');
     }));
+
+for (const kind of ['plan', 'task'] as const) {
+    for (const status of ['stale', 'error', 'empty']) {
+        test(`${kind} automatically continues on VPS after persistent ${status} browser state`, () =>
+            fixture(kind, async ({ manager, set, events }) => {
+                const ticket = await manager.request('Scout', 'owner', { action: 'ticket' }) as { key: string };
+                await manager.request('Scout', 'owner', { action: 'claim', key: ticket.key });
+                set('active', 5000);
+                await manager.check();
+                events.length = 0;
+                set(status);
+                await manager.check();
+                set(status, 7999);
+                await manager.check();
+                expect(events).toEqual([]);
+                set(status, 1);
+                await manager.check();
+                await manager.check();
+                expect(events).toEqual(kind === 'plan' ? ['pause', 'detach', 'vps', 'resume']
+                    : ['detach', 'vps', 'Scout/pickpocket-men']);
+                expect(manager.location('Scout')).toBe('VPS');
+            }));
+    }
+}
+
+test('requested work clears a stalled opening, respects control locks and keeps a live SDK', () =>
+    fixture('paused', async ({ manager, set, events, block }) => {
+        const ticket = await manager.request('Scout', 'owner', { action: 'ticket' }) as { key: string };
+        await manager.request('Scout', 'owner', { action: 'claim', key: ticket.key });
+        set('stale');
+        block(true);
+        await manager.prepareForWork('Scout');
+        expect(manager.switching('Scout')).toBe(true);
+        block(false);
+        await manager.prepareForWork('Scout');
+        expect(manager.switching('Scout')).toBe(false);
+        expect(manager.location('Scout')).toBe('VPS');
+        set('active');
+        await manager.discover('Scout');
+        await manager.prepareForWork('Scout');
+        expect(manager.location('Scout')).toBe('Browser');
+        set('dead');
+        await manager.prepareForWork('Scout');
+        expect(manager.location('Scout')).toBe('VPS');
+        expect(events).toEqual(['detach', 'browser', 'detach']);
+    }));
+
+test('an activity waiting for browser login restarts on the VPS', () =>
+    fixture('starting', async ({ manager, set, events, detached }) => {
+        detached();
+        set('active');
+        await manager.discover('Scout');
+        set('empty');
+        await manager.check();
+        set('empty', 8000);
+        await manager.check();
+        expect(events).toEqual(['browser', 'detach', 'vps', 'Scout/pickpocket-men']);
+    }));
+
+for (const rejected of [false, true]) {
+    test('interrupted plan returns once after a ' + (rejected ? 'rejected' : 'completed') + ' command', () =>
+        fixture('plan', async ({ manager, set, events, block }) => {
+            const ticket = await manager.request('Scout', 'owner', { action: 'ticket' }) as { key: string };
+            await manager.request('Scout', 'owner', { action: 'claim', key: ticket.key });
+            set('stale');
+            const command = manager.withCommand(['Scout'], reservation => {
+                expect(manager.switching('Scout', reservation)).toBe(false);
+                expect(manager.switching('Scout')).toBe(true);
+                if (rejected) throw new Error('Rejected');
+                block(true);
+                events.push('command');
+            });
+            if (rejected) await expect(command).rejects.toThrow('Rejected');
+            else {
+                await command;
+                await manager.check();
+                expect(events).toEqual(['pause', 'detach', 'command']);
+                block(false);
+            }
+            await manager.check();
+            await manager.check();
+            expect(events.slice(-2)).toEqual(['vps', 'resume']);
+            expect(events.filter(e => e === 'resume')).toHaveLength(1);
+        }));
+}

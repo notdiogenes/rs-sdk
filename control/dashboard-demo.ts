@@ -120,6 +120,7 @@ export type DashboardRuntimePlacement = {
     assignment(bot: string): RuntimeGroup | null;
     controlMode?(bot: string): ControlMode;
     browserAttached?(bot: string): void;
+    browserDetached?(bot: string): void;
     monitorSample?(): MonitorSample | undefined;
     gameServer?: DashboardGameServer;
 };
@@ -680,7 +681,10 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 const bot = await provisionBot();
                 if (!canLaunch(bot, agentRun)) return json({ error: 'This bot’s control mode does not allow this launch.' }, 409);
                 await botCredentials(bot, workingDir);
-                if ((roster || runtime?.browserAttached) && (await state(bot, roster?.created)).availability === 'live') {
+                const live = !agentRun && runtime?.browserAttached
+                    ? fleetAvailability(await hostedBotState(bot, workingDir, !!roster?.created).catch(() => undefined)) === 'live'
+                    : roster && (await state(bot, roster.created)).availability === 'live';
+                if (live) {
                     if (!agentRun && runtime?.browserAttached && !offlining && epoch === clientEpoch) {
                         await attachBrowser(bot);
                         return json({ bot, phase: 'browser' }, 202);
@@ -823,18 +827,21 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         const epoch = clientEpoch;
         let temporary: ManagedClient | undefined;
         try {
-            if (!client && !primaryClient) {
-                // A browser belongs to the player. Only borrow its SDK connection.
-                const sample = await abortable(hostedBotState(bot, workingDir, !!roster?.created), signal);
+            if ((!client || client.browser) && !primaryClient) {
+                // Queued commands may acquire the bot long after reservation.
+                const previous = client;
+                const sample = await abortable(hostedBotState(bot, workingDir, !!roster?.created)
+                    .catch(() => undefined), signal);
                 signal.throwIfAborted();
-                if (offlining || epoch !== clientEpoch) throw new Error(`${bot} is being taken offline.`);
-                if (sample && sample.botStatus !== 'dead') {
-                    if (fleetAvailability(sample) !== 'live') {
-                        throw new Error(`${bot} has a connected client without fresh game state. Wait for it to update and retry.`);
-                    }
-                    // Keep the client visible to Fleet Desk after a one-off command.
-                    if (runtime?.browserAttached) await attachBrowser(bot);
+                if (offlining || epoch !== clientEpoch || previous !== client) throw new Error(`${bot} changed clients.`);
+                if (fleetAvailability(sample) === 'live') {
+                    if (!client && runtime?.browserAttached) await attachBrowser(bot);
                     return await run(true);
+                }
+                if (client?.browser) {
+                    client = undefined;
+                    event('browser-detached', { bot });
+                    runtime?.browserDetached?.(bot);
                 }
                 await mkdir(writableDir, { recursive: true, mode: 0o700 });
                 signal.throwIfAborted();
