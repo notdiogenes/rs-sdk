@@ -1,0 +1,93 @@
+{
+  "quest": "troll-stronghold",
+  "journal": 191,
+  "status": "PASS",
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "seed": 216,
+  "sourceFinish": {
+    "tick": 765,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "sourceReload": {
+    "tick": 5,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "base": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 99,
+    "Hitpoints": 99
+  },
+  "inputs": {
+    "control/tasks/quests/troll-stronghold.ts": "01353902c55e3290236de2da0bf5691c50c7310adc1f8c0bc525d0d2ad5ba386",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
+    "control/tasks/quests/recover-life.ts": "73c018dc7be6e01b198eb22a171c22d5d953b0f78e954d33bbe911a765d93aeb",
+    "control/bench/dt-repeat.py": "9fe537320469ca1f671f65f7625585c284d1925d2a6bab9ba8dd0b79896cec9b",
+    "control/bench/script-project/local_game.py": "58fbfa434bd62e3855f842e12a67f591ec7bc957c89b4d881fd00ddbdf821a65"
+  },
+  "before": {
+    "journal": "complete",
+    "points": 2,
+    "inventory": [
+      [
+        1458,
+        1
+      ]
+    ],
+    "equipment": [],
+    "position": [
+      2920,
+      3574,
+      0
+    ],
+    "xp": {
+      "Attack": 998458,
+      "Defence": 998458,
+      "Strength": 998458,
+      "Hitpoints": 998458,
+      "Ranged": 0,
+      "Prayer": 19684,
+      "Magic": 0,
+      "Cooking": 0,
+      "Woodcutting": 0,
+      "Fletching": 0,
+      "Fishing": 0,
+      "Firemaking": 0,
+      "Crafting": 0,
+      "Smithing": 0,
+      "Mining": 0,
+      "Herblore": 0,
+      "Agility": 1860,
+      "Thieving": 0,
+      "Slayer": 0,
+      "Stat19": 0,
+      "Runecraft": 0
+    }
+  },
+  "exit": 0,
+  "auditSha256": "10a67d5c71db8a32ee173f2a549e0581ef8d7fd86a9d6fe5a9d2017cb1d67689",
+  "alreadyComplete": true,
+  "finish": {
+    "tick": 6,
+    "hp": 99,
+    "points": 2,
+    "journal": "complete",
+    "unchanged": true,
+    "closed": true
+  },
+  "reload": {
+    "tick": 6,
+    "hp": 99,
+    "points": 2,
+    "journal": "complete",
+    "unchanged": true,
+    "closed": true
+  }
+}

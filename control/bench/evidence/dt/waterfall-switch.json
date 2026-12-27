@@ -1,0 +1,143 @@
+{
+  "quest": "waterfall-rope",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2655,
+      "z": 3283,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 995,
+        "count": 1000
+      },
+      {
+        "id": 556,
+        "count": 6
+      },
+      {
+        "id": 557,
+        "count": 6
+      },
+      {
+        "id": 555,
+        "count": 6
+      }
+    ],
+    "varps": {},
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7350,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 2071,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "reload": {
+    "tick": 6,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "loadout": {
+    "purchase": {
+      "source": "arhein",
+      "requested": 1,
+      "acquired": 1,
+      "coinsSpent": 23
+    },
+    "rope": 1,
+    "sharks": 3
+  },
+  "seconds": 287.579,
+  "inputs": {
+    "control/bench/waterfall-switch.py": "dfdf96cb59d3223fbd577f4aac1fd594c72ddf313ff893264dbd8316bad62460",
+    "control/bench/waterfall-switch.mjs": "3a3c57c3d007e78596cd1b9f76a318aec008a6eb994f90e491495fb862fad43c",
+    "control/tasks/shop-supply.ts": "007bc8c9ed74e6ac7e5b0a2a0726440f1bfe027465286f2092b4273109461356",
+    "control/tasks/rope-supply.ts": "c02dc32507d9816ec82719eeb6343e518c38c7f39ce3d4b33dd5e9d28deacd2f",
+    "control/tasks/supply-sources.ts": "1351a28430003de35f328435758661122ff6b8928f50c3804d92bfa6d73978f0"
+  },
+  "auditSha256": "582681e664c0387faea346f15f54373b3ccb915c7dc3580cc691c6197e2188e7",
+  "ropeQuotes": [
+    {
+      "source": "ardougne",
+      "stock": 20,
+      "price": 23,
+      "coins": 0
+    },
+    {
+      "source": "ardougne",
+      "stock": 0,
+      "price": 23,
+      "coins": 23
+    },
+    {
+      "source": "khazard",
+      "stock": 0,
+      "price": 25,
+      "coins": 23
+    },
+    {
+      "source": "arhein",
+      "stock": 2,
+      "price": 23,
+      "coins": 23
+    }
+  ]
+}
