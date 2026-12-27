@@ -1,3 +1,5 @@
+import { desertSupplies } from '../../sdk/desert-supplies';
+import { ensureDesertSupply, ensureWaterskins } from './desert-supply';
 import { itemCount } from '../../sdk/item-requirements';
 import type { ScriptContext } from '../../sdk/runner';
 import { pickUpArtisanKnife } from './artisan-tools';
@@ -36,6 +38,9 @@ export async function acquireOrdinaryDeficit(ctx: ScriptContext, itemId: number,
             stock: () => stock?.isOpen ? new Map(stock.items.map(i => [i.id, i.count])) : undefined });
         return { count: count(), source: result.source };
     }
+    if (itemId === 1823) return ensureWaterskins(ctx, target, funding);
+    const desert = desertSupplies.get(itemId);
+    if (desert) return ensureDesertSupply(ctx, { id: itemId, name: desert.name }, target, funding);
     const shop = ordinaryShops.get(itemId);
     if (!shop && itemId !== 946) throw new Error('Missing source for item ' + itemId);
     const result = await resolveItemSupply(ctx, { itemId, target, count, checkpoint, name: shop?.[0] ?? 'Knife',

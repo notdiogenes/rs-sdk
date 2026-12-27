@@ -141,9 +141,7 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
             }
         }
         if (materials) {
-            await ensureDesertSupply(ctx, hammer, 1, { fund }, [
-                { id: 'hammer-ground-spawn', acquire: () => collectSpawn(ctx, hammer, [[2684, 3318]], 23) },
-            ]);
+            await ensureDesertSupply(ctx, hammer, 1, { fund });
             await resolver.ensureBronzeBar();
             await feathers(10, true);
         }

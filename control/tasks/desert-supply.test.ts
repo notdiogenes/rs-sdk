@@ -1,3 +1,4 @@
+import { acquireOrdinaryDeficit } from './ordinary-supply';
 import { expect, test } from 'bun:test';
 import { desertPass, ensureDesertSupply, ensureWaterskins } from './desert-supply';
 import type { QuestContext } from './quests/shared';
@@ -9,7 +10,7 @@ function setup(id = 314, held = 2, stock = 500) {
     const ok = { success: true, message: 'ok' };
     const inventory = () => [{ id, count: data.held }, { id: 995, count: data.coins }, { id: 1850, count: 1 }];
     const ctx = {
-        sdk: { getInventory: inventory, getStateAge: () => 0, getState: () => ({
+        sdk: { isBankOpen: () => false, getInventory: inventory, getStateAge: () => 0, getState: () => ({
             inGame: true, player: { lifeId: 1, worldX: 3304, worldZ: 3123 }, tick: 1,
             inventory: inventory(), shop: { isOpen: data.open, shopItems: [{ id, count: data.stock, buyPrice: 3 }] },
         }) },
@@ -66,5 +67,13 @@ test('one full waterskin calls for just one more', async () => {
     const f = setup(1823, 1, 100);
     await ensureWaterskins(f.ctx, 2, f.funding);
     expect(f.orders).toEqual([1]);
+    expect(f.data.coins).toBe(5);
+});
+
+test('the general item resolver dispatches a pass deficit to the same funded Shantay source', async () => {
+    const f = setup(desertPass.id, 0, 500);
+    const result = await acquireOrdinaryDeficit(f.ctx, desertPass.id, 1, f.funding);
+    expect(result).toMatchObject({ source: 'shantay-1854', count: 1 });
+    expect(f.targets).toEqual([8]);
     expect(f.data.coins).toBe(5);
 });

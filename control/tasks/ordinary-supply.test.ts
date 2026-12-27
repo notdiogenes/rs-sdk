@@ -11,7 +11,7 @@ const stack = (id: number, count = 1) => ({ id, count });
 const bank = (...items: ReturnType<typeof stack>[]) => ({ isOpen: true, items });
 
 test('ordinary supplies inspect stock first and only acquire the remaining deficit', () => {
-    for (const item of [36, 225, 229, 233, 590, 946, 1059, 1061, 1925, 1978]) {
+    for (const item of [36, 225, 229, 233, 590, 946, 1059, 1061, 1925, 1978, 1823, 1831, 1833, 1835, 1837, 1854, 1937, 2347]) {
         expect(supportsQuestKit(item)).toBe(true);
         const resolve = (held: number, stored: number) => resolveItemRequirements([goal(item, 3)], {
             inventory: [stack(item, held)], bank: bank(stack(item, stored)),

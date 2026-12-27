@@ -1,3 +1,4 @@
+import { desertSupplies } from './desert-supplies';
 import { fishRecipes } from './fish-recipes';
 import { bronzeBar } from './bronze';
 import { selectMiningPickaxe } from './mining-tools';
@@ -72,7 +73,7 @@ const sources = new Map<number, Source>([
     [miningResources.iron.items[0], { provider: 'mine', ore: 'iron' }],
     [miningResources.coal.items[0], { provider: 'mine', ore: 'coal' }],
     [1436, { provider: 'essence' }],
-    ...[36, 225, 229, 233, 590, 946, 1059, 1061, 1925, 1978].map((id): [number, Source] =>
+    ...[36, 225, 229, 233, 590, 946, 1059, 1061, 1925, 1978, ...desertSupplies.keys()].map((id): [number, Source] =>
         [id, { provider: 'ordinary', preservesQuestKit: true }]),
     [ammoMould, { provider: 'ammo-mould' }],
     [coins, { provider: 'coins' }],
