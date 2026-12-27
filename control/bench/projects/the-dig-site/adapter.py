@@ -22,6 +22,9 @@ def seed_config(case):
         return dt.fixture(3253, 3420, dt.items(2357, 2357, *extra), dt.items(590),
                           {**SKILLS, 'Mining': 86, 'Herblore': 57},
                           {101: 2, 131: 9, 133: CLEARED | (1 << 5)})
+    if case['steps'] == ['blockage', 'dig-site-tablet'] and start == 'poured':
+        # digsite_blockage_run_sequence requires this exact starting tile.
+        return dt.fixture(3379, 9826, dt.items(590), [], SKILLS, {131: 7, 133: CLEARED})
     require(case['steps'] == ['dig-site-tablet'] and start in ('held', 'missing'), 'Unwired Dig Site checkpoint')
     if start == 'held':
         return dt.fixture(3354, 3335, dt.items(699), [], SKILLS, {131: 8, 133: CLEARED | (1 << 5)})
@@ -40,7 +43,9 @@ def exercise(game, case, initial):
         return dt_terminal.exercise(game, case, initial, config, SCRIPT, JOURNAL, 2)
     dt.check_entry(game, config, initial, JOURNAL, 'in-progress', 0)
     final, rows = dt.finish(game, SCRIPT, initial, JOURNAL, 2, BARS)
-    require(dt.counts(final['inventory']) == BARS, 'Tablet must be exchanged for two gold bars')
+    paired = case['steps'] == ['blockage', 'dig-site-tablet']
+    require(dt.counts(final['inventory']) == ({590: 1, **BARS} if paired else BARS),
+            'Tablet must be exchanged for two gold bars with any tinderbox retained')
     x, z, level = dt.tile(final)
     require(level == 0 and max(abs(x - 3355), abs(z - 3334)) <= 8, 'Expected the expert’s building')
     give = [r for r in rows if r['name'] == 'useItemOnNpc']
@@ -53,8 +58,9 @@ def exercise(game, case, initial):
     proof = dict(tick=sent, given=699, recipient=619, bars=2, points=final['questPoints'], tile=dt.tile(final))
     checks = dict(handoff=proof, clock=dt_terminal.clock(game))
     faults = {}
+    handoffs = []
     picked = [r for r in rows if r['name'] == 'quest-ground-item-picked' and r['id'] == 699]
-    if 'I02' in case['scenarios']:
+    if 'I02' in case['scenarios'] or paired:
         attempts = [r for r in rows if r['name'] == 'pickupItem' and r['parameters']['itemId'] == 699]
         expected = losses or 1
         require(len(attempts) == expected and [(r['x'], r['z']) for r in picked] == [(3374, 9747)] * expected,
@@ -69,7 +75,19 @@ def exercise(game, case, initial):
             replacements.append(dict(tick=tick, tile=[3374, 9747], exitTick=exit_tick, giveTick=delivery))
         checks['source-cleared-cave'] = replacements[-1]
         checks['required-items'] = dict(id=699, count=give[-1]['item']['count'])
-        faults = dict(I02=dict(carried=dt.counts(initial['inventory'])[699], bankEmpty=True), Q01=proof)
+        if paired:
+            ignition = [r for r in rows if r['name'] == 'useItemOnLoc']
+            require(len(ignition) == 1 and ignition[0]['item']['id'] == 590 and
+                    ignition[0]['parameters']['locId'] == 2362, 'Expected one ignition without another pour')
+            lit = ignition[0]['before']['tick']
+            landings = [r['before']['tick'] for r in rows if r['kind'] == 'action' and
+                        (r.get('before') or {}).get('player') and lit < r['before']['tick'] < tick and
+                        [r['before']['player'][k] for k in ('x', 'z', 'plane')] == [3368, 9767, 0]]
+            require(landings, 'Missing forced chamber landing before tablet pickup')
+            checks['ignition'] = dict(ignited=lit, landed=landings[0], tile=[3368, 9767, 0], tinderbox=1)
+            handoffs.append(dict(step='blockage', tick=landings[0], evidence=checks['ignition']))
+        else:
+            faults = dict(I02=dict(carried=dt.counts(initial['inventory'])[699], bankEmpty=True), Q01=proof)
         if plan:
             observed = dt_realtime_loss.verify(game, rows, plan)
             for attempt, death, recovery, replacement in zip(give, observed['deaths'], observed['recovery'], replacements):
@@ -80,8 +98,8 @@ def exercise(game, case, initial):
             checks['deliveries'] = [attempt['before']['tick'] for attempt in give]
     else:
         require(not picked, 'Attempted to replace a carried tablet')
-    return dict(outcome='pass', checks=checks, faults=faults, handoffs=[
-        dict(step='dig-site-tablet', tick=final['tick'], evidence=proof)])
+    handoffs.append(dict(step='dig-site-tablet', tick=final['tick'], evidence=proof))
+    return dict(outcome='pass', checks=checks, faults=faults, handoffs=handoffs)
 
 
 def verify_reload(game, case, live, reloaded):

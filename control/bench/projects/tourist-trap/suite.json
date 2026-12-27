@@ -26,10 +26,14 @@
     "control/tasks/quests/tourist-trap-mine-door.ts",
     "control/tasks/quests/tourist-trap-progress.ts",
     "control/tasks/quests/tourist-trap-supplies.ts",
-    "control/tasks/quests/tourist-trap.ts"
+    "control/tasks/quests/tourist-trap.ts",
+    "control/bench/dt_realtime_loss.py",
+    "control/bench/dt_realtime_loss.mjs",
+    "control/bench/dt_loss.py"
   ],
   "adapterFiles": [
-    "engine.mjs"
+    "engine.mjs",
+    "engine-loss.mjs"
   ],
   "checkpoints": [
     {
@@ -682,7 +686,7 @@
         "A01": null,
         "R01": null,
         "R02": null,
-        "C01": null,
+        "C01": "apply",
         "Q01": "apply",
         "S01": null,
         "V01": null
@@ -727,14 +731,23 @@
         {
           "id": "banked-pass",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "mode": "pass",
+            "stage": 27,
+            "bank": true,
+            "loss": true
+          },
           "scenarios": [
-            "I02"
+            "I02",
+            "C01"
           ],
           "checks": [
+            "entry",
+            "clock",
             "observed",
             "source-bank",
-            "required-items"
+            "required-items",
+            "resumed"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -743,14 +756,23 @@
         {
           "id": "earn-pass",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "mode": "pass",
+            "stage": 27,
+            "bank": false,
+            "loss": true
+          },
           "scenarios": [
-            "I02"
+            "I02",
+            "C01"
           ],
           "checks": [
+            "entry",
+            "clock",
             "observed",
             "source-shantay",
-            "required-items"
+            "required-items",
+            "resumed"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -1246,7 +1268,8 @@
         "engine.mjs"
       ],
       "reward": [
-        "engine.mjs"
+        "engine.mjs",
+        "engine-loss.mjs"
       ]
     }
   }

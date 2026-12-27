@@ -62,7 +62,8 @@
       "effect": "Trade for spiked boots, obtain the map and scout the path",
       "resume": "Check scouting progress and worn, held and banked equipment",
       "next": [
-        "equipment"
+        "equipment",
+        "report"
       ]
     },
     {
@@ -142,6 +143,54 @@
           "case": "replace-combination",
           "requires": "Empty bank and earlier quest milestone complete",
           "fault": "Lose Combination after delivering the other document"
+        }
+      ]
+    },
+    {
+      "cohort": "path--report",
+      "item": "Certificate",
+      "itemId": 3114,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts#obtainSpikedBoots",
+      "limits": "Equipment room unlocked, outstanding path, no banked replacements",
+      "handoff": "Exchange one bar and boots, verify one map after scouting and one reward after reload.",
+      "sources": [
+        {
+          "id": "bank",
+          "candidateReason": "Banked variants pending an isolated map-kit handoff.",
+          "requires": "One stored copy"
+        },
+        {
+          "id": "denulth",
+          "behavior": "dialogue",
+          "requires": "Issued certificate absent from inventory and bank, not submitted yet",
+          "case": "certificate",
+          "fault": "Remove Certificate before the smith exchange"
+        }
+      ]
+    },
+    {
+      "cohort": "path--report",
+      "item": "Climbing boots",
+      "itemId": 3105,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts#obtainSpikedBoots",
+      "limits": "Equipment room unlocked, outstanding path, no banked replacements",
+      "handoff": "Exchange one bar and boots, verify one map after scouting and one reward after reload.",
+      "sources": [
+        {
+          "id": "bank",
+          "candidateReason": "Banked variants pending an isolated map-kit handoff.",
+          "requires": "One stored copy"
+        },
+        {
+          "id": "tenzing",
+          "behavior": "dialogue",
+          "requires": "No climbing or spiked boots after Dunstan receives the replacement certificate",
+          "case": "both-lost",
+          "fault": "Remove Climbing boots before the smith exchange"
         }
       ]
     }
@@ -570,6 +619,88 @@
         }
       },
       "cases": []
+    },
+    "path--report": {
+      "steps": [
+        "path",
+        "report"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "Each local account enters directly. Transferring ownership from another production task belongs to Fleet Desk handoff tests."
+        },
+        "H02": {
+          "inapplicable": "No earlier task or concurrent result producer on this isolated client."
+        },
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": {
+          "inapplicable": "One quest, with no production target or repeatable batch."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
+        }
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "fixture": {},
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        },
+        {
+          "id": "certificate",
+          "fixture": {
+            "lostCertificate": true
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "handoff",
+            "required-items",
+            "source-denulth"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "both-lost",
+          "fixture": {
+            "lostCertificate": true,
+            "lostBoots": true
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "handoff",
+            "required-items",
+            "source-tenzing"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
     }
   },
   "dependencyScopes": {

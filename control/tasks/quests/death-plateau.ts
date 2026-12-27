@@ -218,6 +218,7 @@ async function scoutPath(ctx: QuestContext) {
     await travel(ctx, [2866, 3609], 0);
     await continueDialog(ctx);
     if ((await stages(ctx)).secretWay < 8) throw new Error('The journal did not confirm scouting the secret path.');
+    auditEvent('check', 'death-plateau-scouted', { tick: ctx.sdk.getState()?.tick, map: count(ctx, items.map) });
     await surface(ctx);
 }
 
@@ -245,6 +246,42 @@ export async function meetTenzing(ctx: QuestContext) {
     }
 }
 
+// loadMapKit has already tried storage. Tenzing will only replace lost
+// boots after Dunstan has taken the certificate (secret-way stage 5).
+export async function obtainSpikedBoots(ctx: QuestContext, stage: 4 | 5) {
+    if (hasItem(ctx, items.spikedBoots)) return;
+    const worn = ctx.sdk.getEquipment().find(item => item.id === items.spikedBoots ||
+        (item.id === items.boots && !hasItem(ctx, items.boots)));
+    if (worn) {
+        const removed = await ctx.bot.unequipItem(worn);
+        if (!removed.success || !hasItem(ctx, worn.id)) throw new Error('Could not remove the boots for the exchange.');
+        if (worn.id === items.spikedBoots) return;
+    }
+    const confirm = (itemId: number, source: string) => {
+        const carried = count(ctx, itemId);
+        if (!carried) throw new Error(source + ' did not return Death Plateau item ' + itemId + '.');
+        auditEvent('check', 'death-plateau-exchange', { itemId, source, carried, tick: ctx.sdk.getState()?.tick });
+    };
+    const visitSmith = () => speak(ctx, [2919, 3576], dunstan, [/yes, but i still want them/i]);
+    if (stage === 4 && !hasItem(ctx, items.certificate)) {
+        await speak(ctx, [2896, 3528], denulth);
+        confirm(items.certificate, 'Denulth');
+    }
+    if (!hasItem(ctx, items.boots)) {
+        if (stage === 4) {
+            await visitSmith();
+            if (hasItem(ctx, items.certificate) || (await stages(ctx)).secretWay !== 5)
+                throw new Error('Dunstan has not accepted the certificate.');
+        }
+        await meetTenzing(ctx);
+        confirm(items.boots, 'Tenzing');
+        await leaveTenzingHut(ctx);
+    }
+    await visitSmith();
+    if (!hasItem(ctx, items.spikedBoots)) await visitSmith();
+    confirm(items.spikedBoots, 'Dunstan');
+}
+
 async function findSecretWay(ctx: QuestContext, start: number) {
     let stage = start;
     while (stage < 8) {
@@ -259,12 +296,8 @@ async function findSecretWay(ctx: QuestContext, start: number) {
                 await meetTenzing(ctx);
                 break;
             case 2:
+                // The agreement is available even when the boots were lost.
                 await surface(ctx);
-                if (!hasItem(ctx, items.boots)) {
-                    await openTenzingHut(ctx);
-                    await talk(ctx, tenzing, [/ok, i.ll get those for you/i, ...finishTalking]);
-                    await leaveTenzingHut(ctx);
-                }
                 await speak(ctx, [2919, 3576], dunstan, [/yes, but i still want them/i]);
                 break;
             case 3:
@@ -274,11 +307,7 @@ async function findSecretWay(ctx: QuestContext, start: number) {
             case 4:
             case 5:
                 await surface(ctx);
-                if (!hasItem(ctx, items.spikedBoots)) {
-                    await speak(ctx, [2919, 3576], dunstan, [/yes, but i still want them/i]);
-                    if (!hasItem(ctx, items.spikedBoots)) await speak(ctx, [2919, 3576], dunstan, [/yes, but i still want them/i]);
-                    if (!hasItem(ctx, items.spikedBoots)) throw new Error('Dunstan did not give the spiked boots. Check for climbing boots, the certificate and an iron bar.');
-                }
+                await obtainSpikedBoots(ctx, stage);
                 await openTenzingHut(ctx);
                 await talk(ctx, tenzing, finishTalking);
                 break;

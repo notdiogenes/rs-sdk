@@ -42,6 +42,9 @@
       ],
       "completed": [
         "engine.mjs"
+      ],
+      "blockage": [
+        "engine.mjs"
       ]
     },
     "groups": {
@@ -1676,10 +1679,16 @@
         {
           "id": "clean",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "start": "poured"
+          },
           "scenarios": [],
           "checks": [
-            "handoff"
+            "ignition",
+            "source-cleared-cave",
+            "required-items",
+            "handoff",
+            "clock"
           ],
           "reloadChecks": [
             "saved-checkpoint"

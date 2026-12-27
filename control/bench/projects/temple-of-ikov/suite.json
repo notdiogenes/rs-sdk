@@ -22,10 +22,14 @@
     "control/tasks/quests/recover-life.ts",
     "control/tasks/quests/temple-of-ikov-ranged.ts",
     "control/tasks/quests/temple-of-ikov-supplies.ts",
-    "control/tasks/quests/temple-of-ikov.ts"
+    "control/tasks/quests/temple-of-ikov.ts",
+    "control/bench/dt_realtime_loss.py",
+    "control/bench/dt_realtime_loss.mjs",
+    "control/bench/dt_loss.py"
   ],
   "adapterFiles": [
-    "engine.mjs"
+    "engine.mjs",
+    "engine-loss.mjs"
   ],
   "checkpoints": [
     {
@@ -102,7 +106,7 @@
     {
       "id": "armadyl",
       "kind": "finish",
-      "entry": "Stage 70 with the Guardian allegiance.",
+      "entry": "Stage 70 with Guardian allegiance, or stage 60 paid crossing without a staff and with Guardian allegiance still to secure.",
       "effect": "Wear pendant 87 and defeat Lucien for journal 7378 and one point.",
       "resume": "Check storage then recover required pendants, preserving prior payment.",
       "next": []
@@ -178,13 +182,13 @@
       ]
     },
     {
-      "cohort": "lucien",
+      "cohort": "armadyl",
       "itemId": 86,
       "count": 1,
       "item": "Pendant of Lucien",
       "resolver": "recoverIkovItem",
       "limits": "No duplicate NPC request.",
-      "handoff": "Cross the fear gate.",
+      "handoff": "Use the Lucien pendant to reach the Guardians after Winelda has been paid, then finish on the Armadyl side.",
       "sourceCoverage": "behavior",
       "sources": [
         {
@@ -365,7 +369,7 @@
         "N02": null,
         "T01": null,
         "I01": null,
-        "I02": "apply",
+        "I02": null,
         "D01": null,
         "A01": null,
         "R01": null,
@@ -383,38 +387,6 @@
           "scenarios": [],
           "checks": [
             "observed"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
-          "id": "bank-lucien",
-          "outcome": "pass",
-          "fixture": null,
-          "scenarios": [
-            "I02"
-          ],
-          "checks": [
-            "observed",
-            "source-bank",
-            "required-items"
-          ],
-          "reloadChecks": [
-            "saved-checkpoint"
-          ]
-        },
-        {
-          "id": "loss-lucien",
-          "outcome": "pass",
-          "fixture": null,
-          "scenarios": [
-            "I02"
-          ],
-          "checks": [
-            "observed",
-            "source-lucien",
-            "required-items"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -614,7 +586,7 @@
         "A01": null,
         "R01": null,
         "R02": null,
-        "C01": null,
+        "C01": "apply",
         "Q01": null,
         "S01": null,
         "V01": null
@@ -641,7 +613,8 @@
           "outcome": "pass",
           "fixture": {
             "mode": "armadyl",
-            "bank": true
+            "bank": true,
+            "loss": false
           },
           "scenarios": [
             "I02"
@@ -660,14 +633,68 @@
         {
           "id": "loss-armadyl",
           "outcome": "pass",
-          "fixture": null,
+          "fixture": {
+            "mode": "armadyl",
+            "bank": false,
+            "loss": true
+          },
+          "scenarios": [
+            "I02",
+            "C01"
+          ],
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-guardian",
+            "required-items",
+            "resumed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-lucien",
+          "outcome": "pass",
+          "fixture": {
+            "mode": "lucien",
+            "bank": true,
+            "loss": false
+          },
           "scenarios": [
             "I02"
           ],
           "checks": [
+            "entry",
+            "clock",
             "observed",
-            "source-guardian",
+            "source-bank",
             "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "loss-lucien",
+          "outcome": "pass",
+          "fixture": {
+            "mode": "lucien",
+            "bank": false,
+            "loss": true
+          },
+          "scenarios": [
+            "I02",
+            "C01"
+          ],
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-lucien",
+            "required-items",
+            "resumed"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -1190,7 +1217,8 @@
         "engine.mjs"
       ],
       "armadyl": [
-        "engine.mjs"
+        "engine.mjs",
+        "engine-loss.mjs"
       ]
     }
   }

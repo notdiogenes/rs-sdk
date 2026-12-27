@@ -8,7 +8,7 @@ import * as trollPass from './troll-stronghold-pass';
 import * as toolkit from './toolkit-quest';
 import { PRAYER_INDICES } from '../../../sdk/types';
 import * as combat from './quest-combat';
-import { meetTenzing, plateauPurse, prepareMapSupplies } from './death-plateau';
+import { meetTenzing, obtainSpikedBoots, plateauPurse, prepareMapSupplies } from './death-plateau';
 
 afterEach(() => mock.restore());
 
@@ -452,4 +452,44 @@ test('resume in the hut and finish a second knock before retrying Tenzing', asyn
     expect(talk).toHaveBeenCalledTimes(2);
     expect(knock).toHaveBeenCalledTimes(1);
     expect(leave).not.toHaveBeenCalled();
+});
+
+
+test('lost certificate and boots require a confirmed handover before Tenzing can replace the boots', async () => {
+    const { ctx, inventory } = fixture();
+    inventory.push({ name: 'Iron bar', id: 2351, count: 1 });
+    const visits: string[] = [];
+    spyOn(route, 'reachDenulth').mockResolvedValue(undefined);
+    spyOn(route, 'travel').mockResolvedValue(undefined);
+    spyOn(route, 'openTenzingHut').mockResolvedValue(undefined);
+    spyOn(route, 'leaveTenzingHut').mockResolvedValue(undefined);
+    spyOn(toolkit, 'toolkitJournal').mockImplementation(async () => {
+        visits.push('journal');
+        return 'I have given Dunstan the certificate';
+    });
+    spyOn(shared, 'talk').mockImplementation(async (_, npc) => {
+        const name = ['Denulth', 'Dunstan', 'Tenzing'].find(n => npc instanceof RegExp && npc.test(n))!;
+        visits.push(name);
+        if (name === 'Denulth') inventory.push({ name: 'Certificate', id: 3114, count: 1 });
+        else if (name === 'Tenzing') inventory.push({ name: 'Climbing boots', id: 3105, count: 1 });
+        else if (inventory.at(-1)?.id === 3114) inventory.pop();
+        else {
+            expect(inventory.map(i => i.id)).toEqual([2351, 3105]);
+            inventory.splice(0, 2, { name: 'Spiked boots', id: 3107, count: 1 });
+        }
+    });
+    await obtainSpikedBoots(ctx, 4);
+    await obtainSpikedBoots(ctx, 5);
+    expect(visits).toEqual(['Denulth', 'Dunstan', 'journal', 'Tenzing', 'Dunstan']);
+    expect(inventory.map(i => i.id)).toEqual([3107]);
+});
+
+test('a missing certificate must be recovered before committing boots or iron', async () => {
+    const { ctx, inventory } = fixture();
+    inventory.push({ name: 'Climbing boots', id: 3105, count: 1 }, { name: 'Iron bar', id: 2351, count: 1 });
+    spyOn(route, 'reachDenulth').mockResolvedValue(undefined);
+    const talk = spyOn(shared, 'talk').mockResolvedValue(undefined);
+    await expect(obtainSpikedBoots(ctx, 4)).rejects.toThrow('Denulth did not return');
+    expect(talk).toHaveBeenCalledTimes(1);
+    expect(inventory.map(i => i.id)).toEqual([3105, 2351]);
 });

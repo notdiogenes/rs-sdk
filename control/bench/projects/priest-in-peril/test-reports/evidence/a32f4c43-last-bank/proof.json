@@ -1,0 +1,170 @@
+{
+  "candidate": "a32f4c438b7277add0d6e84f94baf35aa7e0593b",
+  "tree": "7b71b928ee841cdd1824bd68c525970a1b7abd5a",
+  "cohort": "priest-essence",
+  "gate": "replay",
+  "script": "control/tasks/quests/priest-in-peril.ts",
+  "journal": 8115,
+  "cases": [
+    {
+      "case": "last-bank",
+      "fixture": {
+        "start": "missing"
+      },
+      "seed": 58462488193316,
+      "digest": "9b519771569c6d9f182d3ec9f0fb2f460c6e7ba6b90faedde306c0a7bc170708",
+      "started": "2026-12-27T14:47:23.646072+00:00",
+      "finished": "2026-12-27T14:51:02.559476+00:00",
+      "exits": [
+        0
+      ],
+      "before": {
+        "tick": 3,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3440,
+          9894,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 0,
+        "backpack": {},
+        "equipment": [],
+        "xpSha256": "132a831e6193edce54f8a2081b2b7f5454e2c16b8ba346c9f232b32a57448b19",
+        "dialog": false,
+        "modal": -1
+      },
+      "after": {
+        "tick": 508,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3405,
+          3506,
+          0
+        ],
+        "journal": "complete",
+        "points": 1,
+        "backpack": {
+          "2952": 1
+        },
+        "equipment": [],
+        "xpSha256": "3259df8970358a6c3d8966afe27b24da874bbbf26fc9baaca422b9bb4dd4e331",
+        "dialog": false,
+        "modal": -1
+      },
+      "reload": {
+        "tick": 3,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3405,
+          3506,
+          0
+        ],
+        "journal": "complete",
+        "points": 1,
+        "backpack": {
+          "2952": 1
+        },
+        "equipment": [],
+        "xpSha256": "3259df8970358a6c3d8966afe27b24da874bbbf26fc9baaca422b9bb4dd4e331",
+        "dialog": false,
+        "modal": -1
+      },
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "handoff": {
+            "tick": 412,
+            "given": 1436,
+            "recipient": 1049,
+            "wolfbane": 1,
+            "points": 1,
+            "tile": [
+              3405,
+              3506,
+              0
+            ]
+          },
+          "clock": {
+            "first": 6,
+            "tick": 7,
+            "elapsedMs": 286,
+            "tickMs": 400,
+            "simulation": false
+          },
+          "source-bank": {
+            "tick": 223,
+            "balance": 1,
+            "carried": 1
+          },
+          "required-items": {
+            "id": 1436,
+            "count": 1
+          }
+        },
+        "faults": {
+          "I02": {
+            "carried": 0,
+            "banked": 1
+          },
+          "Q01": {
+            "tick": 412,
+            "given": 1436,
+            "recipient": 1049,
+            "wolfbane": 1,
+            "points": 1,
+            "tile": [
+              3405,
+              3506,
+              0
+            ]
+          }
+        },
+        "handoffs": [
+          {
+            "step": "priest-essence",
+            "tick": 508,
+            "evidence": {
+              "tick": 412,
+              "given": 1436,
+              "recipient": 1049,
+              "wolfbane": 1,
+              "points": 1,
+              "tile": [
+                3405,
+                3506,
+                0
+              ]
+            }
+          }
+        ]
+      },
+      "saved": {
+        "saved-checkpoint": {
+          "quest": "complete",
+          "points": 1,
+          "tile": [
+            3405,
+            3506,
+            0
+          ],
+          "inventory": {
+            "2952": 1
+          },
+          "equipment": {},
+          "bankEmpty": true
+        }
+      },
+      "initialSaveSha256": "70429a0bd0a9f22ea1df1316f930c0e721fa885b6d5af5202f2b4486846255b9",
+      "checkpointSaveSha256": "7120a3add56514460fb4c9032a12233120206358a1df92cfb9eb9e1a1e6575af",
+      "auditSha256": "cb5305b8ade908a095bbce973f3934920f2960784bb409cfa7197d68e6b73e87",
+      "privateReceiptSha256": "8a9fbd6a3c5f38d17c74de7ed7be95be434e35b8cbc3c7f41cbf582f931371ab"
+    }
+  ]
+}

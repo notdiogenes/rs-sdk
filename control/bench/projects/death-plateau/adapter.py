@@ -23,6 +23,14 @@ def seed_config(case):
         bag = dt.items(CLAWS, (995, 500), *([385] * 26)) if full else dt.items(CLAWS)
         worn = [dict(id=1101, count=1, slot=4)] if full else []
         return dt.fixture(3012, 3355, bag, dt.items((2309, 10)), varps={314: 80, 315: 8}, equipment=worn)
+    if case['steps'] == ['path', 'report']:
+        # The equipment and path journals can progress independently.
+        bag = dt.items(COMBINATION, 2351, *([2309, 333] * 10))
+        if not load.get('lostBoots'):
+            bag += dt.items(3105)
+        if not load.get('lostCertificate'):
+            bag += dt.items(3114)
+        return dt.fixture(2809, 3441, bag, [], varps={314: 70, 315: 4})
     require(case['steps'] == ['report'], 'Unwired Death Plateau stage')
     missing = load.get('missing')
     bank = dt.items(missing) if load.get('bank') else []
@@ -47,7 +55,28 @@ def exercise(game, case, initial):
     checks = {'handoff': proof, 'clock': dt_terminal.clock(game)}
     faults = {}
     recovered = [e for e in rows if e['name'] == 'death-plateau-document']
-    if target := case.get('supplyTarget'):
+    handoffs = []
+    target = case.get('supplyTarget')
+    if case['steps'][0] == 'path':
+        lost = case['fixture']
+        expected = ([3114] if lost.get('lostCertificate') else []) + ([3105] if lost.get('lostBoots') else []) + [3107]
+        exchanges = [e for e in rows if e['name'] == 'death-plateau-exchange']
+        require([e['itemId'] for e in exchanges] == expected and all(e['carried'] == 1 for e in exchanges),
+                'Missing or repeated exchange')
+        scouted, = [e for e in rows if e['name'] == 'death-plateau-scouted']
+        require(not recovered and scouted['map'] == 1 and exchanges[-1]['tick'] <= scouted['tick'],
+                'Expected one map after trading the boots')
+        require(not any(dt.counts(final['inventory'])[item] for item in (3114, 3105, 3107, 2351, 2309, 333)),
+                'Expected the bar, certificate, meals and boots to be consumed')
+        handoffs.append(dict(step='path', tick=scouted['tick'], evidence=dict(exchanges=exchanges, scout=scouted)))
+        if target:
+            event, = [e for e in exchanges if e['itemId'] == target['id']]
+            require(target['source'] == event['source'].lower(), 'Unexpected exchange source')
+            require(not dt.counts(initial['inventory'])[target['id']], 'Missing item already carried')
+            faults['I02'] = dict(missing=expected[:-1], bankEmpty=not config['bank'])
+            checks['source-' + target['source']] = dict(tick=event['tick'], event=event)
+            checks['required-items'] = dict(id=event['itemId'], count=event['carried'])
+    elif target:
         event, = recovered
         require(event['itemId'] == target['id'] and event['source'].lower() == target['source']
                 and event['carried'] == 1 and event['outcome'] == 'recovered', 'Wrong replacement')
@@ -58,8 +87,8 @@ def exercise(game, case, initial):
         checks['required-items'] = dict(id=event['itemId'], count=event['carried'])
     else:
         require(not recovered, 'Unexpected document replacement')
-    return dict(outcome='pass', checks=checks, faults=faults,
-                handoffs=[dict(step='report', tick=final['tick'], evidence=proof)])
+    handoffs.append(dict(step='report', tick=final['tick'], evidence=proof))
+    return dict(outcome='pass', checks=checks, faults=faults, handoffs=handoffs)
 
 
 def verify_reload(game, case, live, reloaded):

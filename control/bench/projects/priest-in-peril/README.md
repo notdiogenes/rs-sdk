@@ -2,6 +2,8 @@
 
 [Issue #233](https://github.com/notdiogenes/rs-sdk/issues/233) tracks the [checkpoint and adjacent-pair plan](suite.json). The [adapter](adapter.py) checks the saved inventory, equipment, bank, journal, points and base levels against the fixture before launching the ordinary controller. [Reports](test-reports/README.md) distinguish the settled return from active hand-ins.
 
+The [stage and pair table](stage-reports/README.md) lists open handoffs. The [item index](items.md) links requirements to the source code and local probes.
+
 ## Local replay
 
 Use a [prepared, pinned checkout](../../../../docs/agents/script-project.md#run-and-replay-a-campaign) and fresh output directories. The first command runs the entire completed-login cohort at 400 ms. The second selects one exploratory shortage case. Add `--realtime` to the second command for a seeded timing check with zero qualification credit.
