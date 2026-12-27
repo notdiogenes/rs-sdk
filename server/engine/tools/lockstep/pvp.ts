@@ -2,7 +2,8 @@
 import { readFileSync, writeFileSync, openSync, closeSync, writeSync } from 'node:fs';
 import type Player from '#/engine/entity/Player.js';
 import { PlayerInfoProt } from '#/network/rsbuf/index.js';
-import { fighter, SHARK, HUMAN_DEATH, type View } from './duel.js';
+import { fighter, SHARK, HUMAN_DEATH, type View, type MealPolicy } from './duel.js';
+import { controller, recorder, type Match } from './experiment.js';
 import World from '#/engine/World.js';
 import { PlayerLoading } from '#/engine/entity/PlayerLoading.js';
 import ClientSocket from '#/server/ClientSocket.js';
@@ -77,6 +78,8 @@ export async function trainBench(spec: {
     out: string;
     seed: number;
     rounds: number;
+    schedule?: string;
+    policy?: MealPolicy;
     food: number;
     safety: [number, number];
 }) {
@@ -92,6 +95,8 @@ export async function trainBench(spec: {
         !Number.isSafeInteger(spec.seed + rounds)
     )
         throw Error('Bad local fixture');
+    const schedule: Match[] | undefined = spec.schedule ? JSON.parse(readFileSync(spec.schedule, 'utf8')) : undefined;
+    if (schedule && (schedule.length !== rounds || spec.food !== 2)) throw Error('Bad experiment schedule');
     const saves = names.map(name => readFileSync(`data/players/${profile}/${name}.sav`));
     let frame = -1;
     let stationary = false;
@@ -117,14 +122,17 @@ export async function trainBench(spec: {
     if (World.getTotalNpcs() || Environment.GE_ENABLED) throw Error('Expected a trimmed arena');
     // Only the local instance discards results at KO. Always reload fresh player objects.
     World.flushPlayer = () => {};
-    const fd = openSync(out + '/frames.jsonl', 'wx', 0o600);
+    const fd = schedule ? null : openSync(out + '/frames.jsonl', 'wx', 0o600);
     let ticks = 0;
     const cpu = process.cpuUsage();
     const start = performance.now();
     const results = [];
     const keepAlive = Buffer.from([ClientGameProt.NO_TIMEOUT.id]);
     for (let round = 0; round < rounds; round++) {
-        seed = spec.seed + round;
+        const match = schedule?.[round];
+        seed = match?.seed ?? spec.seed + round;
+        if (!Number.isSafeInteger(seed) || seed < 0 || (schedule && (!match || ![0, 1].includes(match.side))))
+            throw Error('Invalid match');
         frame = -1;
         stationary = false;
         const clients = names.map(() => new MemoryClient());
@@ -155,7 +163,10 @@ export async function trainBench(spec: {
         observers = players.map((p, i) => observe(p, players[1 - i]));
         views = observers.map(read => read(0));
         if (views.some(v => v.food.length !== spec.food)) throw Error('Wrong food');
-        const decide = spec.safety.map(fighter);
+        const decide = match
+            ? players.map((_, i) => (i === match.side ? controller(match) : fighter(match.opponent)))
+            : spec.safety.map((safety, i) => fighter(safety, i === 0 ? spec.policy : undefined));
+        const records = match ? players.map(() => recorder()) : undefined;
         const first = performance.now();
         let trace = '';
         for (frame = 0; ; frame++) {
@@ -165,11 +176,19 @@ export async function trainBench(spec: {
             const done = views.some(v => v.dead);
             const decisions = views.map((v, i) => (done ? null : decide[i](frame, v)));
             const actions = decisions.map(a => (a && 'attack' in a ? a.attack : null));
-            trace += JSON.stringify({ seed, tick: frame, hp, actions, views, decisions }) + '\n';
+            if (records) records.forEach((r, i) => r.check(frame, views[i], decisions[i], done));
+            else trace += JSON.stringify({ seed, tick: frame, hp, actions, views, decisions }) + '\n';
             if (done) {
-                writeSync(fd, trace);
+                if (fd !== null) writeSync(fd, trace);
                 ticks += frame;
-                results.push({ seed, hp, dead: views.map(v => v.dead), ticks: frame, ms: performance.now() - first });
+                results.push({
+                    seed,
+                    hp,
+                    records,
+                    dead: views.map(v => v.dead),
+                    ticks: frame,
+                    ms: performance.now() - first
+                });
                 break;
             }
             if (frame >= 600) {
@@ -191,7 +210,7 @@ export async function trainBench(spec: {
         for (const p of players) World.removePlayer(p);
         if (World.getTotalPlayers() || World.newPlayers.size) throw Error('Incomplete reset');
     }
-    closeSync(fd);
+    if (fd !== null) closeSync(fd);
     const ms = performance.now() - start;
     writeFileSync(
         out + '/result.json',
@@ -199,6 +218,7 @@ export async function trainBench(spec: {
             mode: 'direct',
             food: spec.food,
             safety: spec.safety,
+            policy: spec.policy,
             rounds,
             ticks,
             ms,

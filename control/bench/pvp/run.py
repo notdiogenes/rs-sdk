@@ -13,7 +13,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent / "script-project"))
 from local_game import LocalGame, read_json, stop, wait_for
 
-def run(out, mode, seed, rounds, food, safety):
+def run(out, mode, seed, rounds, food, safety, schedule=None, policy=None):
     out.mkdir(mode=0o700)
     names = ["sp" + secrets.token_hex(5)[:9] for _ in range(2)]
     game = LocalGame(ROOT, ROOT, shutil.which("bun"), out, None, names[0])
@@ -22,6 +22,15 @@ def run(out, mode, seed, rounds, food, safety):
     try:
         spec = dict(food=food, safety=safety, mode=mode, seed=seed, names=names, rounds=rounds, out=str(out),
                     host=f"127.0.0.1:{game.web_port}", profile=game.profile)
+        if policy is not None:
+            if food != 2 or schedule is not None:
+                raise ValueError('Learned replay requires two sharks per fighter')
+            spec['policy'] = policy
+        if schedule is not None:
+            if mode != "direct" or len(schedule) != rounds:
+                raise ValueError("Expected one scheduled matchup per direct round")
+            spec["schedule"] = str(out / "schedule.json")
+            (out / "schedule.json").write_text(json.dumps(schedule))
         (out / "spec.json").write_text(json.dumps(spec))
         env = dict(GE_ENABLED="false" if mode == "direct" else "true", NODE_PROFILE=game.profile, NODE_PORT=str(game.engine_port), WEB_PORT=str(game.web_port),
                    WEB_MANAGEMENT_PORT=str(game.management_port), HISCORES_WEB_PORT=str(game.hiscores_port),
@@ -63,7 +72,16 @@ if __name__ == "__main__":
     parser.add_argument("--jobs", type=int, choices=range(1,5), default=1)
     parser.add_argument("--food", type=int, default=0, help="Sharks per fighter (0..28)")
     parser.add_argument("--safety", type=int, nargs=2, default=[25, 75], metavar=("A", "B"))
+    parser.add_argument("--model", type=Path, help="Frozen eating policy for fighter A")
     args = parser.parse_args()
+    policy = None
+    if args.model:
+        model = json.loads(args.model.read_text())
+        if args.food != 2 or str(args.safety[0]) not in model:
+            parser.error("Use two sharks and a trained safety setting for A")
+        policy = model[str(args.safety[0])]['policy']
+        if len(policy) != 3 or any(type(x) is not int or not 1 <= x <= 99 for x in policy):
+            parser.error("Invalid thresholds")
     if not 0 <= args.food <= 28 or any(not 0 <= v <= 100 for v in args.safety):
         parser.error("Use 0..28 food and 0..100 for both safety settings")
     if not 1 <= args.jobs <= args.rounds or not 0 <= args.seed < 2**53-args.rounds:
@@ -73,12 +91,12 @@ if __name__ == "__main__":
     out = args.out.resolve()
     start = time.monotonic()
     if args.jobs == 1:
-        result = run(out, args.mode, args.seed, args.rounds, args.food, args.safety)
+        result = run(out, args.mode, args.seed, args.rounds, args.food, args.safety, policy=policy)
     else:
         out.mkdir(mode=0o700)
         boundaries = [i*args.rounds//args.jobs for i in range(args.jobs+1)]
         with ThreadPoolExecutor(args.jobs) as pool:
-            work = [pool.submit(run, out / str(i), args.mode, args.seed+a, b-a, args.food, args.safety)
+            work = [pool.submit(run, out / str(i), args.mode, args.seed+a, b-a, args.food, args.safety, policy=policy)
                     for i,(a,b) in enumerate(zip(boundaries, boundaries[1:]))]
             batches = [task.result() for task in work]
         result = dict(mode=args.mode, rounds=args.rounds, ticks=sum(r["ticks"] for r in batches))

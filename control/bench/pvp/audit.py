@@ -26,7 +26,7 @@ def audit(directory):
                     raise ValueError('Nonconsecutive seeds')
                 next_seed = fight['seed'] + 1
                 rows = list(map(json.loads, islice(stream, fight['ticks']+1)))
-                checked(rows, dict(fight, food=result['food'], safety=result['safety']))
+                checked(rows, dict(fight, food=result['food'], safety=result['safety'], policy=result.get('policy')))
                 ticks += fight['ticks']
                 rounds += 1
                 meals = [[r['tick'], i, a['eat']] for r in rows for i,a in enumerate(r['decisions'])

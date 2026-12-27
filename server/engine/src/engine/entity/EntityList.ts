@@ -33,8 +33,12 @@ abstract class EntityList<T extends Entity> extends Array<T | undefined> {
         throw new Error('[EntityList] no space for new entities');
     }
 
+    get empty(): boolean {
+        return this.free.size === this.ids.length;
+    }
+
     *[Symbol.iterator](): ArrayIterator<T> {
-        if (this.free.size === this.ids.length) return;
+        if (this.empty) return;
         for (const index of this.ids) {
             if (index === -1) {
                 continue;

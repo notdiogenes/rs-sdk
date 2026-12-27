@@ -16,15 +16,21 @@ export const HUMAN_DEATH = 836;
 export const SHARK = 385;
 export const EAT_INTERVAL = 3; // next permitted normal-food tick after a request
 
-export function fighter(safety: number) {
+export type MealPolicy = [number, number, number];
+
+export function fighter(safety: number, policy?: MealPolicy) {
     if (!Number.isInteger(safety) || safety < 0 || safety > 100) throw Error('Expected safety 0..100');
     let nextEat = 0;
     let resume = true;
     // Explicit scripted baseline for comparing policies, not a learned threshold.
-    const threshold = 18 + Math.round(0.56 * safety);
+    let threshold = policy?.[0] ?? 18 + Math.round(0.56 * safety);
     return (tick: number, view: View): Action => {
         if (view.dead || view.hp <= 0) return null;
         if (tick >= nextEat && view.food.length && view.hp <= threshold && view.hp < view.maxHp) {
+            if (policy && view.food.length === 2) {
+                // Commit the next option using only the last visible health at this decision.
+                threshold = policy[view.foe.hp !== null && view.foe.hp <= 45 ? 1 : 2];
+            }
             nextEat = tick + EAT_INTERVAL;
             resume = true;
             return { eat: view.food[0] };

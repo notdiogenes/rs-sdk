@@ -678,7 +678,7 @@ class World {
         }
 
         // - npc hunt players if not busy
-        if (this.getTotalPlayers() > 0) {
+        if (!this.npcs.empty && this.getTotalPlayers() > 0) {
             for (const npc of this.npcs) {
                 // Check if npc is alive
                 if (npc.isActive) {

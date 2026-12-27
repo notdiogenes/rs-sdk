@@ -1,0 +1,110 @@
+{
+  "0": {
+    "script": {
+      "fights": 512,
+      "wins": 261,
+      "survived": 261,
+      "seat_wins": [
+        134,
+        127
+      ],
+      "exposed_ticks": 8315
+    },
+    "learned": {
+      "fights": 512,
+      "wins": 250,
+      "survived": 250,
+      "seat_wins": [
+        126,
+        124
+      ],
+      "exposed_ticks": 1386
+    },
+    "wins": {
+      "delta": -0.021484375,
+      "interval": [
+        -0.060546875,
+        0.01953125
+      ]
+    },
+    "survived": {
+      "delta": -0.021484375,
+      "interval": [
+        -0.060546875,
+        0.01953125
+      ]
+    }
+  },
+  "50": {
+    "script": {
+      "fights": 512,
+      "wins": 256,
+      "survived": 256,
+      "seat_wins": [
+        129,
+        127
+      ],
+      "exposed_ticks": 15
+    },
+    "learned": {
+      "fights": 512,
+      "wins": 250,
+      "survived": 250,
+      "seat_wins": [
+        126,
+        124
+      ],
+      "exposed_ticks": 1386
+    },
+    "wins": {
+      "delta": -0.01171875,
+      "interval": [
+        -0.044921875,
+        0.01953125
+      ]
+    },
+    "survived": {
+      "delta": -0.01171875,
+      "interval": [
+        -0.044921875,
+        0.01953125
+      ]
+    }
+  },
+  "100": {
+    "script": {
+      "fights": 512,
+      "wins": 246,
+      "survived": 246,
+      "seat_wins": [
+        128,
+        118
+      ],
+      "exposed_ticks": 0
+    },
+    "learned": {
+      "fights": 512,
+      "wins": 254,
+      "survived": 254,
+      "seat_wins": [
+        131,
+        123
+      ],
+      "exposed_ticks": 410
+    },
+    "wins": {
+      "delta": 0.015625,
+      "interval": [
+        -0.03125,
+        0.0625
+      ]
+    },
+    "survived": {
+      "delta": 0.015625,
+      "interval": [
+        -0.03125,
+        0.0625
+      ]
+    }
+  }
+}

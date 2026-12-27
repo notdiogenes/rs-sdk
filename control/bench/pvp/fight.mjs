@@ -11,7 +11,7 @@ const proto = LiteClient.prototype;
 const { flush, pumpPackets, notifyGameTick, tickCycle } = proto;
 const pending = new Set();
 const fighters = [];
-const decide = spec.safety.map(fighter);
+const decide = spec.safety.map((safety, i) => fighter(safety, i === 0 ? spec.policy : undefined));
 const frames = [];
 let start,
     current = 0,
@@ -98,6 +98,7 @@ proto.pumpPackets = async function () {
                 seed,
                 food: spec.food,
                 safety: spec.safety,
+                policy: spec.policy,
                 hp,
                 dead: views.map(v => v.dead),
                 ticks: current,

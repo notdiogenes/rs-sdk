@@ -12,6 +12,8 @@ def read(directory):
 def checked(rows, result):
     if len(rows) != result['ticks'] + 1 or not rows or rows[0]['hp'] != [99,99]:
         raise ValueError('Bad start or frame count')
+    policy = result.get('policy')
+    learned_threshold = policy[0] if policy else None
     last_eat = [-3,-3]
     for tick, row in enumerate(rows):
         if row['tick'] != tick or row['seed'] != result['seed']:
@@ -45,6 +47,8 @@ def checked(rows, result):
             action = row['decisions'][i] or {}
             if 'safety' in result:
                 threshold = 18 + (56 * result['safety'][i] + 50) // 100
+                if policy and i == 0:
+                    threshold = learned_threshold
                 eligible = (not terminal and view['food'] and hp[i] <= threshold
                             and tick - last_eat[i] >= 3)
                 if eligible and action != {'eat': view['food'][0]}:
@@ -54,6 +58,9 @@ def checked(rows, result):
             if 'eat' in action:
                 if action['eat'] not in view['food'] or tick-last_eat[i] < 3:
                     raise ValueError(f'Invalid eat at {tick}')
+                if policy and i == 0 and last_eat[i] == -3:
+                    foe = view['foe']['hp']
+                    learned_threshold = policy[1 if foe is not None and foe <= 45 else 2]
                 last_eat[i] = tick
             attack = tick == 0 or last_eat[i] == tick - 1
             if row['actions'][i] != action.get('attack') or (terminal and action):
@@ -112,13 +119,13 @@ def compare(full, arena, direct):
     if (f['mode'],a['mode'],d['mode']) != ('full','arena','direct') or f['seed'] != a['seed']:
         raise ValueError('Expected matching full and arena runs plus a direct batch')
     seed = f['seed']
-    if any(f.get(k)!=a.get(k) or a.get(k)!=d.get(k) for k in ('food','safety')):
+    if any(f.get(k)!=a.get(k) or a.get(k)!=d.get(k) for k in ('food','safety','policy')):
         raise ValueError('Fixture mismatch')
     ref = lite(left, f)
     if ref != lite(right, a):
         raise ValueError('Full and arena HP/action traces differ')
     [result] = [r for r in d['results'] if r['seed'] == seed]
-    fast = checked([r for r in batch if r['seed'] == seed], dict(result, **{k:d[k] for k in ('food','safety') if k in d}))
+    fast = checked([r for r in batch if r['seed'] == seed], dict(result, **{k:d[k] for k in ('food','safety','policy') if k in d}))
     if len(ref) != len(fast):
         raise ValueError('Direct trace length differs')
     for i,(x,y) in enumerate(zip(ref,fast)):

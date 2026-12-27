@@ -25,8 +25,10 @@ both start with two sharks. A eats at 32 HP or below and B at 60 HP or below.
 The threshold is `18 + round(0.56 × safety)`, with 0 the riskiest and 100 the most
 conservative. Request the first available shark, resume attacking next tick and
 wait at least three ticks between meals. There is no supply cost. These thresholds
-are a baseline for later learning. Movement, gear switches, prayers, other foods
-and model inference are outside this test.
+are a baseline for later learning. Movement, gear switches, prayers and other foods are outside this test.
+Model inference is opt-in with a frozen policy.
+
+Latest results and replay commands for the [first learned eating policy](#first-learned-eating-policy).
 
 ## Reproduce
 
@@ -100,6 +102,97 @@ save bytes each round and verifies the starting slots, stats, positions and weap
 The world clock continues. Expanding the fixture to dropped items, projectiles
 or world events requires new reset checks. Never count these simulations as
 [real-time activity qualification](../../../docs/agents/lockstep.md#choose-the-clock).
+
+## First learned eating policy
+
+The [frozen model](model.json) stays offline. Keep the script as the default.
+[Paired results](report.json) cover two sharks per player, a fixed rune scimitar,
+no movement or escape and a scripted opponent at safety 50. Each candidate
+played seeds 90001–90256 in both seats, for 512 fights per setting.
+The scorer counts a win when the opponent dies and the candidate survives.
+It counts survival from the candidate's death flag independently. All 3,072
+evaluation fights produced one survivor, so these rates coincide.
+
+| Safety | Script wins and survivals | Learned wins and survivals | Learned minus script, percentage points | Paired 95% interval | Low HP ticks, script / learned |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 261 (50.98%) | 250 (48.83%) | −2.15 | −6.05 to +1.95 | 8,315 / 1,386 |
+| 50 | 256 (50.00%) | 250 (48.83%) | −1.17 | −4.49 to +1.95 | 15 / 1,386 |
+| 100 | 246 (48.05%) | 254 (49.61%) | +1.56 | −3.13 to +6.25 | 0 / 410 |
+
+The [trainer](learn.py) resamples whole seeds 5,000 times, keeping both seats and
+both policies together. Every interval includes zero. The higher point estimate
+at safety 100 came with more low-HP exposure than the script. Exposure counts
+nonterminal ticks at or below 30 HP with a shark available, including the eat
+request. It does not measure gear value or losses after food runs out.
+
+### How the model learned
+
+After the scripted evaluation, training used 128 separate seeds (10001–10128).
+Each seat tried every ordered pair of 18, 32, 46 and 74 HP thresholds against
+the same opponent. The 4,096 trajectories support two-stage tabular Monte Carlo
+control. The trainer estimates the return of each second option separately for
+each first threshold and visible opponent health bucket, then backs up the
+greedy continuation to select the first option. Fights ending before the first
+meal count once in that backup. No evaluation fight enters the fit.
+
+For safety fraction `s = safety / 100`, the episode return is
+`(win + s × survived) / (1 + s) − 0.20 × s × min(exposedTicks / 10, 1)`.
+The 30 HP cutoff, exposure cap and weight are design choices. There is no cost
+for supplies. This fixture cannot distinguish survival from winning or teach
+movement, gear switching or escape.
+
+The [controller](../../../server/engine/tools/lockstep/duel.ts) uses 32 HP for
+the first meal at every tested safety. When the opponent shows 45 HP or less
+at that decision, the second threshold is 18 at safety 0 and 50, and 74 at 100.
+Otherwise it is 46, including when opponent health is unknown. On seed 90005
+with safety 100 the learned fighter ate on ticks 64 and 67. The direct run
+matched both Lite modes for all 80 frames, including four meals in total.
+
+### Local rollout throughput on 2026-12-27
+
+The initial four-worker runs took 20.808 s for the baseline (127,105 ticks)
+and 29.267 s for the frozen policy (127,506 ticks). The table below uses the
+same 337,129 combat ticks from the 4,096-fight exploration schedule each time.
+The first row already used compact records. The remaining rows skipped a
+2,046-slot player scan for NPC hunting when the NPC list was empty.
+
+| Workers | Seconds | End-to-end ticks/s | Estimated active ticks/s |
+| --- | ---: | ---: | ---: |
+| 4, before scan change | 43.118 | 7,819 | 9,774 |
+| 4 | 40.507 | 8,323 | 10,672 |
+| 6 | 38.053 | 8,859 | 11,064 |
+| 8 | 50.001 | 6,742 | 8,209 |
+
+End-to-end counts startup, resets, policy decisions, compact writes and teardown
+across all workers. It excludes fitting and statistics. Active time is estimated
+from the earliest worker start (result file modification time minus its inner
+timer) to the last result write. This includes resets and uneven worker speeds.
+These are individual local measurements. Host load varies. Use six workers as
+a starting point on this host and remeasure before changing the fixture.
+
+### Reproduce the learned policy
+
+From the repository root after the setup above, use fresh output directories.
+`learn.py` runs the baseline, exploration, fit, freeze and paired evaluation
+in order. Each phase records per-worker schedules and compact results locally.
+A scheduled run verifies the next inventory and meal spacing without serializing
+every frame. Use `run.py` for a full trace. The model applies to fighter A.
+
+```sh
+set -e
+bench=control/bench/pvp
+out=$(mktemp -d)
+export RS_BENCH_LITE_CACHE_DIR="$out/cache"
+python3 "$bench/learn.py" "$out/experiment" --jobs 4
+cmp "$bench/model.json" "$out/experiment/model.json"
+cmp "$bench/report.json" "$out/experiment/report.json"
+for mode in direct arena full; do
+    python3 "$bench/run.py" "$out/$mode" --mode "$mode" --seed 90005 --food 2 \
+        --safety 100 50 --model "$bench/model.json"
+done
+python3 "$bench/compare.py" "$out/full" "$out/arena" "$out/direct"
+python3 "$bench/learn.py" "$out/speed" --jobs 6 --replay-training
+```
 
 ## Eating measurements on 2026-12-27
 

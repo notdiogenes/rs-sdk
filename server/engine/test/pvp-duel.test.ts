@@ -44,6 +44,20 @@ test('empty NPC iteration resumes after insert, removal and reset', () => {
     list.remove(10);
     expect([...list]).toEqual([]);
     list.reset();
+    expect(list.empty).toBe(true);
     list.set(8, npc);
+    expect(list.empty).toBe(false);
     expect([...list]).toEqual([npc]);
+});
+
+test('learned second threshold uses only visible foe HP at the first meal', () => {
+    for (const hp of [null, 45, 46]) {
+        const play = fighter(100, [32, 74, 46]);
+        expect(play(0, { ...low, hp: 99 })).toEqual({ attack: 2 });
+        expect(play(1, { ...low, hp: 32, foe: { ...low.foe, hp } })).toEqual({ eat: 4 });
+        const healed = { ...low, hp: 52, food: [5] };
+        expect(play(2, healed)).toEqual({ attack: 2 });
+        expect(play(3, healed)).toBeNull();
+        expect(play(4, healed)).toEqual(hp === 45 ? { eat: 5 } : null);
+    }
 });
