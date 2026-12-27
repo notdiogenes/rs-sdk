@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { leaveTemple } from './temple-of-ikov';
-import { stockWarriorFood } from './temple-of-ikov-supplies';
+import { stockWarriorFood, stockWarriorKit } from './temple-of-ikov-supplies';
 import type { QuestContext } from './shared';
 
 test.each([
@@ -97,4 +97,76 @@ test.each([
     expect(inventory.filter(item => item.id === 225)).toHaveLength(bootsReady ? 20 : 19);
     expect(visits).toBe(1);
     expect(open).toBe(false);
+});
+
+function warriorRestock(worn: number, carried: number, loseOnFood = false) {
+    const inventory = Array.from({ length: 19 }, () => ({ id: 2309, count: 1, name: 'Bread' }));
+    if (carried) inventory.push({ id: 864, count: carried, name: 'Bronze knife' });
+    const equipment = [{ id: 78, count: 3 }, { id: 89, count: 1 }];
+    if (worn) equipment.push({ id: 864, count: worn });
+    const transfers: number[][] = [];
+    const player = { lifeId: 1, isDead: false, combat: { inCombat: false }, hp: 99, maxHp: 99 };
+    let bank = false;
+    const ctx = {
+        sdk: {
+            getState: () => ({ inGame: true, player }), getStateAge: () => 0,
+            getInventory: () => inventory, getEquipment: () => equipment, isBankOpen: () => bank,
+            getBankItems: () => [{ id: 2309, count: 20 }, { id: 864, count: 200 }],
+        },
+        bot: {
+            openBank: async () => { bank = true; return { success: true }; },
+            closeBank: async () => { bank = false; return { success: true }; },
+            withdrawItem: async ({ id }: { id: number }, amount: number) => {
+                expect(bank).toBe(true);
+                transfers.push([id, amount]);
+                if (loseOnFood && id === 2309) equipment.splice(2);
+                if (id === 864) inventory.push({ id, count: amount, name: 'Bronze knife' });
+                else for (let i = 0; i < amount; i++) inventory.push({ id, count: 1, name: 'Bread' });
+                return { success: true };
+            },
+        },
+    } as unknown as QuestContext;
+    return { ctx, transfers, inventory, player, equipment, bank: () => bank };
+}
+
+test('Ikov replaces knives lost while obtaining food before returning to the Warrior', async () => {
+    const run = warriorRestock(16, 0, true);
+    await stockWarriorKit(run.ctx, true, 'knives');
+    expect(run.transfers).toEqual([[2309, 1], [864, 200]]);
+    expect(run.equipment.map(i => i.id)).toEqual([78, 89]);
+    expect(run.bank()).toBe(false);
+});
+
+test('Ikov counts both worn and carried knives and only withdraws the deficit', async () => {
+    const run = warriorRestock(9, 7);
+    await stockWarriorKit(run.ctx, true, 'knives');
+    expect(run.transfers).toEqual([[2309, 1], [864, 184]]);
+});
+
+test('Ikov keeps a sufficient equipped reserve and skips knives entirely on the bow route', async () => {
+    for (const style of ['knives', 'bow'] as const) {
+        const run = warriorRestock(style === 'bow' ? 0 : 20, 0);
+        await stockWarriorKit(run.ctx, true, style);
+        expect(run.transfers).toEqual([[2309, 1]]);
+    }
+});
+
+test('Ikov refuses a changed life before replenishing knives', async () => {
+    const run = warriorRestock(0, 0);
+    const close = run.ctx.bot.closeBank;
+    run.ctx.bot.closeBank = async () => { run.player.lifeId++; return close(); };
+    await expect(stockWarriorKit(run.ctx, true, 'knives')).rejects.toThrow('same living player');
+    expect(run.transfers).toEqual([[2309, 1]]);
+});
+
+test('Ikov stops after two incomplete resupply passes instead of cycling back into the Warrior', async () => {
+    const run = warriorRestock(0, 0);
+    // Repeatedly lose six meals during the weapon check after food resupply.
+    const equipment = run.ctx.sdk.getEquipment;
+    run.ctx.sdk.getEquipment = () => {
+        if (run.transfers.length >= 2 && run.inventory.length === 21) run.inventory.splice(0, 6);
+        return equipment();
+    };
+    await expect(stockWarriorKit(run.ctx, true, 'knives')).rejects.toThrow('two resupply passes');
+    expect(run.transfers).toEqual([[2309, 1], [864, 200], [2309, 6]]);
 });

@@ -5,7 +5,7 @@ import { availableQuestTarget, questSkill, withQuestProtection } from './quest-c
 import { continueDialog, questPhase, readQuest, travel, walk, type QuestContext } from './shared';
 import { defineToolkitQuest, toolkitJournal } from './toolkit-quest';
 import { count, equip, ensureIkovSupplies, foodItem, has, ikovBowIds, ikovItems, ikovBridgeWeight, lightenForBridge, putAwayWarriorWeapon,
-    stockWarriorFood, prepareIkovRangedLoadout, type Tile } from './temple-of-ikov-supplies';
+    stockWarriorKit, warriorKnifeReserve, prepareIkovRangedLoadout, type Tile } from './temple-of-ikov-supplies';
 import { ensureIkovWarriorRanged, ikovWarriorRangedLevel, recoverIkovProjectiles } from './temple-of-ikov-ranged';
 
 const journal = 7378;
@@ -574,23 +574,25 @@ async function retreatFromWarrior(ctx: QuestContext) {
     await leaveTemple(ctx);
 }
 
-async function approachWarrior(ctx: QuestContext, requiredArrows: number) {
+async function approachWarrior(ctx: QuestContext, requiredArrows: number, style: 'knives' | 'bow') {
     const extra = !protectedLoadout(ctx);
     async function restock() {
         await leaveTemple(ctx);
-        await stockWarriorFood(ctx, extra, true);
+        await stockWarriorKit(ctx, extra, style);
         await enter(ctx);
     }
+    const needsKnives = () => style === 'knives' && throwingKnivesHeld(ctx) < warriorKnifeReserve;
     const needsFood = () => player(ctx).hp < Math.ceil(player(ctx).maxHp * 0.9) ||
         ctx.sdk.getInventory().filter(foodItem).length < (extra ? 15 : 4);
-    if (needsFood() && (!inTemple(ctx) || player(ctx).hp < 40 || ammo(ctx) >= requiredArrows)) await restock();
+    if (needsKnives() || (needsFood() && (!inTemple(ctx) || player(ctx).hp < 40 || ammo(ctx) >= requiredArrows)))
+        await restock();
     else if (!inTemple(ctx)) await enter(ctx);
     if (ammo(ctx) < requiredArrows) {
         await leaveWarriorPassage(ctx);
         if (!inIceCavern(ctx) && player(ctx).worldZ < 9815) await getBoots(ctx);
         await gatherArrows(ctx, requiredArrows, restock);
     }
-    if (needsFood()) await restock();
+    if (needsFood() || needsKnives()) await restock();
     if (!pastTrapDoor(ctx)) {
         await openFear(ctx);
         await armTrap(ctx);
@@ -606,7 +608,7 @@ export async function defeatWarrior(ctx: QuestContext) {
     const bows = ikovBowIds(ctx);
     const style = bows.some(id => has(ctx, id)) ? 'bow' : 'knives';
     const requiredArrows = style === 'knives' ? 1 : arrowBudget(ctx);
-    await approachWarrior(ctx, requiredArrows);
+    await approachWarrior(ctx, requiredArrows, style);
     let stalledTrips = 0;
     for (let trip = 0; ; trip++) {
         phase('fire-warrior', style === 'knives' ? 'Defeat the Fire Warrior of Lesarkus with throwing knives'
@@ -658,11 +660,7 @@ export async function defeatWarrior(ctx: QuestContext) {
                 throw new Error(`Three Fire Warrior attempts showed no knife attacks.${reason}`, { cause: shortage });
             }
         }
-        if (style === 'knives' && throwingKnivesHeld(ctx) === 0) {
-            await ensureIkovSupplies(ctx, { beforeWarrior: true, needsRoots: false, leaveTemple: () => leaveTemple(ctx), useKnives: true });
-            await enter(ctx);
-        }
-        await approachWarrior(ctx, shortage?.supply === 'arrows' ? requiredArrows : Math.min(25, requiredArrows));
+        await approachWarrior(ctx, shortage?.supply === 'arrows' ? requiredArrows : Math.min(25, requiredArrows), style);
     }
 }
 

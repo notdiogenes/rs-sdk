@@ -42,6 +42,9 @@ const arhein = { tile: [2803, 3430] as Tile, npc: /^arhein$/i };
 const candleMaker = { tile: [2800, 3439] as Tile, npc: /^candle maker$/i };
 const rawLights = [{ id: 36, lit: 33 }, { id: 596, lit: 594 }, { id: 38, lit: 32 }];
 const knifeStock = 200;
+// The seed 216 Warrior trips consumed up to 16 knives. Keep a one-trip
+// reserve and refill to the existing production target only when low.
+export const warriorKnifeReserve = 20;
 const keepQuestGear = new RegExp(keepTemple.source + '|' + throwingKnifeKeep.source, 'i');
 const keepPreparation = new RegExp(keepGathering.source + '|' + throwingKnifeKeep.source, 'i');
 const rangedGear = [...ikovItems.bows.map(bow => bow.id), ...ikovItems.throwingKnives];
@@ -310,6 +313,27 @@ export async function stockWarriorFood(ctx: QuestContext, extra: boolean, useBan
     auditEvent('check', 'ikov-warrior-food-ready', { before, after: ctx.sdk.getState()?.player?.hp, meals: food(ctx) });
 }
 
+/** Food acquisition can consume equipped knives in encounters with guards.
+ * Conversely, smithing knives can bank meals to make room for bars. */
+export async function stockWarriorKit(ctx: QuestContext, extra: boolean, style: 'knives' | 'bow') {
+    const player = createCombatRetreat(ctx, 'ikov-warrior-kit', 'Ikov Warrior resupply').player;
+    player();
+    for (let pass = 1; pass <= 2; pass++) {
+        await stockWarriorFood(ctx, extra, true);
+        player();
+        if (style === 'bow') return;
+        const before = throwingKnivesHeld(ctx);
+        if (before < warriorKnifeReserve) await ensureIkovKnives(ctx);
+        const current = player();
+        const knives = throwingKnivesHeld(ctx), meals = food(ctx);
+        const ready = knives >= warriorKnifeReserve && meals >= (extra ? 15 : 4) &&
+            current.hp >= Math.ceil(current.maxHp * 0.9);
+        auditEvent('check', 'ikov-warrior-kit', { pass, before, knives, meals, hp: current.hp, ready });
+        if (ready) return;
+    }
+    throw new Error('Could not retain enough throwing knives and food for the Fire Warrior after two resupply passes.');
+}
+
 function betterRootWeapon<T extends { name: string }>(ctx: QuestContext, items: readonly T[]) {
     const worn = ctx.sdk.getEquipment().find(item => item.slot === 3);
     const attack = questSkill(ctx, 'Attack');
@@ -502,11 +526,11 @@ export async function lightenForBridge(ctx: QuestContext) {
     if (!verified.ready || free(ctx) < 1) throw new Error('Could not verify a negative-weight bridge loadout including the return lever.');
 }
 
-export async function ensureIkovSupplies(ctx: QuestContext, { beforeWarrior, needsRoots, leaveTemple, useKnives = false }: {
-    beforeWarrior: boolean; needsRoots: boolean; leaveTemple: () => Promise<void>; useKnives?: boolean;
+export async function ensureIkovSupplies(ctx: QuestContext, { beforeWarrior, needsRoots, leaveTemple }: {
+    beforeWarrior: boolean; needsRoots: boolean; leaveTemple: () => Promise<void>;
 }) {
     const { sdk, bot } = ctx;
-    const bows = useKnives ? [] : ikovBowIds(ctx);
+    const bows = ikovBowIds(ctx);
     const needsWeapon = () => beforeWarrior && !bows.some(id => has(ctx, id)) && throwingKnivesHeld(ctx) < knifeStock;
     const needsBow = () => needsWeapon() && bows.length > 0 && !throwingKnivesHeld(ctx);
     const needsBoots = () => beforeWarrior && ![ikovItems.boots, ikovItems.wornBoots].some(id => has(ctx, id));
