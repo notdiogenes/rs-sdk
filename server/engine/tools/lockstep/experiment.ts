@@ -1,10 +1,13 @@
-import { fighter, type View, type Action, type MealPolicy } from './duel.js';
+import { hasLead } from './tactics.js';
+import type { Mobile, MobileAction, MobileView } from './tactics.js';
+import { fighter, type View, type MealPolicy } from './duel.js';
 
 export type Match = {
     seed: number;
     side: 0 | 1;
     safety: number;
     opponent: number;
+    mobile?: Mobile;
     model?: MealPolicy;
 };
 
@@ -19,13 +22,44 @@ export function controller(match: Match) {
 export function recorder() {
     const meals: number[][] = [];
     let exposed = 0;
+    let branch: string | undefined;
+    let prior: { view: MobileView; action: MobileAction } | undefined;
+    const events: number[][] = [];
     let previous = [0, 1];
     return {
         meals,
+        get branch() {
+            return branch;
+        },
+        get events() {
+            return prior ? events : undefined;
+        },
         get exposed() {
             return exposed;
         },
-        check(tick: number, view: View, action: Action, done: boolean) {
+        check(tick: number, view: View, action: MobileAction, done: boolean) {
+            if ('z' in view) {
+                const now = view as MobileView;
+                if (!done && !view.food.length && !branch) branch = hasLead(view) ? 'ahead' : 'other';
+                const last = prior?.action;
+                if (prior && last && !now.dead) {
+                    if ('equip' in last && (now.weapon !== last.equip || now.spare !== prior.view.weapon))
+                        throw Error('Unconfirmed equipment change');
+                    if ('pray' in last && now.points && !now.active.includes(last.pray)) throw Error('Unconfirmed prayer');
+                    if ('walk' in last && now.x === prior.view.x && now.z === prior.view.z) throw Error('No movement');
+                }
+                if (done || action || prior?.view.z !== now.z)
+                    events.push([
+                        tick,
+                        now.x,
+                        now.z,
+                        now.hp,
+                        now.weapon ?? -1,
+                        now.points,
+                        now.active.reduce((m, p) => m | (1 << p), 0)
+                    ]);
+                prior = { view: now, action };
+            }
             if (previous.length !== view.food.length || previous.some((slot, i) => slot !== view.food[i]))
                 throw Error('Unconfirmed meal or inventory drift');
             if (!done && view.food.length && view.hp <= 30) exposed++;

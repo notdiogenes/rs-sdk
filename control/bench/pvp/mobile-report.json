@@ -1,0 +1,326 @@
+{
+  "0": {
+    "script": {
+      "fights": 768,
+      "wins": 288,
+      "survived": 483,
+      "win_rate": 0.375,
+      "survival_rate": 0.62890625,
+      "by_rival": {
+        "pressure": {
+          "fights": 256,
+          "wins": 234,
+          "survived": 234,
+          "win_rate": 0.9140625,
+          "survival_rate": 0.9140625
+        },
+        "guard": {
+          "fights": 256,
+          "wins": 10,
+          "survived": 160,
+          "win_rate": 0.0390625,
+          "survival_rate": 0.625
+        },
+        "finisher": {
+          "fights": 256,
+          "wins": 44,
+          "survived": 89,
+          "win_rate": 0.171875,
+          "survival_rate": 0.34765625
+        }
+      },
+      "by_side": [
+        {
+          "fights": 384,
+          "wins": 144,
+          "survived": 246,
+          "win_rate": 0.375,
+          "survival_rate": 0.640625
+        },
+        {
+          "fights": 384,
+          "wins": 144,
+          "survived": 237,
+          "win_rate": 0.375,
+          "survival_rate": 0.6171875
+        }
+      ]
+    },
+    "learned": {
+      "fights": 768,
+      "wins": 320,
+      "survived": 636,
+      "win_rate": 0.4166666666666667,
+      "survival_rate": 0.828125,
+      "by_rival": {
+        "pressure": {
+          "fights": 256,
+          "wins": 244,
+          "survived": 244,
+          "win_rate": 0.953125,
+          "survival_rate": 0.953125
+        },
+        "guard": {
+          "fights": 256,
+          "wins": 14,
+          "survived": 238,
+          "win_rate": 0.0546875,
+          "survival_rate": 0.9296875
+        },
+        "finisher": {
+          "fights": 256,
+          "wins": 62,
+          "survived": 154,
+          "win_rate": 0.2421875,
+          "survival_rate": 0.6015625
+        }
+      },
+      "by_side": [
+        {
+          "fights": 384,
+          "wins": 159,
+          "survived": 323,
+          "win_rate": 0.4140625,
+          "survival_rate": 0.8411458333333334
+        },
+        {
+          "fights": 384,
+          "wins": 161,
+          "survived": 313,
+          "win_rate": 0.4192708333333333,
+          "survival_rate": 0.8151041666666666
+        }
+      ]
+    },
+    "win": {
+      "delta": 0.041666666666666664,
+      "interval": [
+        0.013020833333333332,
+        0.07161458333333333
+      ]
+    },
+    "survival": {
+      "delta": 0.19921875,
+      "interval": [
+        0.15494791666666666,
+        0.2421875
+      ]
+    }
+  },
+  "50": {
+    "script": {
+      "fights": 768,
+      "wins": 271,
+      "survived": 727,
+      "win_rate": 0.3528645833333333,
+      "survival_rate": 0.9466145833333334,
+      "by_rival": {
+        "pressure": {
+          "fights": 256,
+          "wins": 239,
+          "survived": 253,
+          "win_rate": 0.93359375,
+          "survival_rate": 0.98828125
+        },
+        "guard": {
+          "fights": 256,
+          "wins": 4,
+          "survived": 246,
+          "win_rate": 0.015625,
+          "survival_rate": 0.9609375
+        },
+        "finisher": {
+          "fights": 256,
+          "wins": 28,
+          "survived": 228,
+          "win_rate": 0.109375,
+          "survival_rate": 0.890625
+        }
+      },
+      "by_side": [
+        {
+          "fights": 384,
+          "wins": 136,
+          "survived": 359,
+          "win_rate": 0.3541666666666667,
+          "survival_rate": 0.9348958333333334
+        },
+        {
+          "fights": 384,
+          "wins": 135,
+          "survived": 368,
+          "win_rate": 0.3515625,
+          "survival_rate": 0.9583333333333334
+        }
+      ]
+    },
+    "learned": {
+      "fights": 768,
+      "wins": 289,
+      "survived": 759,
+      "win_rate": 0.3763020833333333,
+      "survival_rate": 0.98828125,
+      "by_rival": {
+        "pressure": {
+          "fights": 256,
+          "wins": 239,
+          "survived": 253,
+          "win_rate": 0.93359375,
+          "survival_rate": 0.98828125
+        },
+        "guard": {
+          "fights": 256,
+          "wins": 10,
+          "survived": 256,
+          "win_rate": 0.0390625,
+          "survival_rate": 1.0
+        },
+        "finisher": {
+          "fights": 256,
+          "wins": 40,
+          "survived": 250,
+          "win_rate": 0.15625,
+          "survival_rate": 0.9765625
+        }
+      },
+      "by_side": [
+        {
+          "fights": 384,
+          "wins": 143,
+          "survived": 384,
+          "win_rate": 0.3723958333333333,
+          "survival_rate": 1.0
+        },
+        {
+          "fights": 384,
+          "wins": 146,
+          "survived": 375,
+          "win_rate": 0.3802083333333333,
+          "survival_rate": 0.9765625
+        }
+      ]
+    },
+    "win": {
+      "delta": 0.0234375,
+      "interval": [
+        0.0013020833333333333,
+        0.046875
+      ]
+    },
+    "survival": {
+      "delta": 0.041666666666666664,
+      "interval": [
+        0.024739583333333332,
+        0.05859375
+      ]
+    }
+  },
+  "100": {
+    "script": {
+      "fights": 768,
+      "wins": 208,
+      "survived": 768,
+      "win_rate": 0.2708333333333333,
+      "survival_rate": 1.0,
+      "by_rival": {
+        "pressure": {
+          "fights": 256,
+          "wins": 206,
+          "survived": 256,
+          "win_rate": 0.8046875,
+          "survival_rate": 1.0
+        },
+        "guard": {
+          "fights": 256,
+          "wins": 0,
+          "survived": 256,
+          "win_rate": 0.0,
+          "survival_rate": 1.0
+        },
+        "finisher": {
+          "fights": 256,
+          "wins": 2,
+          "survived": 256,
+          "win_rate": 0.0078125,
+          "survival_rate": 1.0
+        }
+      },
+      "by_side": [
+        {
+          "fights": 384,
+          "wins": 104,
+          "survived": 384,
+          "win_rate": 0.2708333333333333,
+          "survival_rate": 1.0
+        },
+        {
+          "fights": 384,
+          "wins": 104,
+          "survived": 384,
+          "win_rate": 0.2708333333333333,
+          "survival_rate": 1.0
+        }
+      ]
+    },
+    "learned": {
+      "fights": 768,
+      "wins": 289,
+      "survived": 759,
+      "win_rate": 0.3763020833333333,
+      "survival_rate": 0.98828125,
+      "by_rival": {
+        "pressure": {
+          "fights": 256,
+          "wins": 239,
+          "survived": 253,
+          "win_rate": 0.93359375,
+          "survival_rate": 0.98828125
+        },
+        "guard": {
+          "fights": 256,
+          "wins": 10,
+          "survived": 256,
+          "win_rate": 0.0390625,
+          "survival_rate": 1.0
+        },
+        "finisher": {
+          "fights": 256,
+          "wins": 40,
+          "survived": 250,
+          "win_rate": 0.15625,
+          "survival_rate": 0.9765625
+        }
+      },
+      "by_side": [
+        {
+          "fights": 384,
+          "wins": 143,
+          "survived": 384,
+          "win_rate": 0.3723958333333333,
+          "survival_rate": 1.0
+        },
+        {
+          "fights": 384,
+          "wins": 146,
+          "survived": 375,
+          "win_rate": 0.3802083333333333,
+          "survival_rate": 0.9765625
+        }
+      ]
+    },
+    "win": {
+      "delta": 0.10546875,
+      "interval": [
+        0.07942708333333333,
+        0.1328125
+      ]
+    },
+    "survival": {
+      "delta": -0.01171875,
+      "interval": [
+        -0.01953125,
+        -0.005208333333333333
+      ]
+    }
+  }
+}

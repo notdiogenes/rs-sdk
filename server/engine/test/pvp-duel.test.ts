@@ -1,3 +1,4 @@
+import { tactics, result, type MobileView } from '../tools/lockstep/tactics.js';
 import { expect, test } from 'bun:test';
 import { fighter, type View } from '../tools/lockstep/duel.js';
 import { NpcList } from '../src/engine/entity/EntityList.js';
@@ -60,4 +61,42 @@ test('learned second threshold uses only visible foe HP at the first meal', () =
         expect(play(3, healed)).toBeNull();
         expect(play(4, healed)).toEqual(hp === 45 ? { eat: 5 } : null);
     }
+});
+
+test('mobile retreat commits to the boundary and waits for a confirmed crossing', () => {
+    const play = tactics({ eat: 44, finish: 35, advance: false, prayers: [14], flee: 17, close: 6, ahead: [0, 0] }, 0);
+    const v = { ...low, x: 3091, z: 3525, food: [], points: 60, active: [14], slot: 0, spare: 1319 };
+    expect(play(60, v)).toEqual({ walk: [3091, 3519] });
+    expect(play(61, { ...v, z: 3523 })).toBeNull();
+    expect(result([v, { ...v, z: 3520 }])).toBeNull();
+    expect(result([v, { ...v, z: 3519 }])).toBe('exit');
+    expect(
+        result([
+            { ...v, dead: true },
+            { ...v, z: 3519 }
+        ])
+    ).toBe('ko');
+    const other = tactics({ eat: 44, finish: 0, advance: false, prayers: [], flee: 17, ahead: [0, 0] }, 0);
+    expect(other(60, { ...v, foe: { ...v.foe, hp: 10 } })).toEqual({ attack: 2 });
+    expect(other(61, v)).toBeNull();
+});
+
+test('mobile policy observes prayer depletion, switches and uses the moved inventory slot', () => {
+    const play = tactics({ eat: 32, finish: 40, prayers: [14], advance: true, flee: 0 }, 1);
+    const v: MobileView = {
+        ...low,
+        hp: 90,
+        x: 3093,
+        z: 3525,
+        slot: 2,
+        spare: 1319,
+        points: 70,
+        active: [],
+        foe: { ...low.foe, hp: 36 }
+    };
+    expect(play(0, v)).toEqual({ walk: [3092, 3525] });
+    expect(play(1, v)).toEqual({ pray: 14 });
+    expect(play(2, { ...v, active: [14] })).toEqual({ attack: 2 });
+    expect(play(3, { ...v, points: 0 })).toEqual({ equip: 1319, slot: 2 });
+    expect(play(10, { ...v, points: 0, weapon: 1319, spare: 1333, slot: 0 })).toEqual({ equip: 1333, slot: 0 });
 });

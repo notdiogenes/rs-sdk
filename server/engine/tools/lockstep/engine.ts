@@ -40,7 +40,7 @@ let waiting = 0;
 let processing = 0;
 let npcMs = 0;
 World.benchClock = {
-    arena: pvp?.mode === 'arena' ? { x: 3100, z: 3540 } : undefined,
+    arena: pvp?.mode === 'arena' ? { x: 3100, z: 3540, south: !!pvp.mobile } : undefined,
     // Synchronize the player phase separately during PvP replay. NPC
     // processing and variable login duration otherwise shift the combat rolls.
     beforePlayers: combat ? () => {

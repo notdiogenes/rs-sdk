@@ -1,0 +1,86 @@
+from collections import Counter
+
+from compare import read, project
+
+
+def mobile_view(obs, tick):
+    view = project(obs, tick)
+    spare, = [x for x in obs['inventory'] if x['id'] in (1319, 1333)]
+    prayers = obs['prayers']
+    view.update(x=obs['player']['worldX'], z=obs['player']['worldZ'],
+                slot=spare['slot'], spare=spare['id'], points=prayers['prayerPoints'],
+                active=[n for n in (14, 10, 11, 9) if prayers['activePrayers'][n]])
+    return view
+
+
+def dispatch(action):
+    if action is None:
+        return None
+    if not action['result']['success']:
+        raise ValueError('Lite rejected action')
+    if action.get('option') == 2:
+        return {'attack': action['target']}
+    if action.get('option') == 1:
+        return {'eat': action['slot']}
+    return {k: v for k, v in action.items() if k != 'result'}
+
+
+def check_effect(view, act, after):
+    if 'equip' in act and (after['weapon'], after['spare']) != (act['equip'], view['weapon']):
+        raise ValueError('Unconfirmed gear switch')
+    if 'pray' in act and act['pray'] not in after['active']:
+        raise ValueError('Unconfirmed prayer')
+    if 'walk' in act and (view['x'], view['z']) == (after['x'], after['z']):
+        raise ValueError('No movement')
+    if 'eat' in act and (act['eat'] not in view['food'] or act['eat'] in after['food']):
+        raise ValueError('Unconfirmed meal')
+
+
+def compare_mobile(full, arena, direct):
+    f, left = read(full)
+    a, right = read(arena)
+    d, rows = read(direct)
+    final, = d['results']
+    if [r['mode'] for r in (f, a, d)] != ['full', 'arena', 'direct']:
+        raise ValueError('Incorrect modes')
+    if not f['mobile'] or not f['mobile'] == a['mobile'] == d['mobile']:
+        raise ValueError('Mismatched policies')
+    for field in ('seed', 'hp', 'dead', 'ticks', 'outcome'):
+        if not f[field] == a[field] == final[field]:
+            raise ValueError('Mismatched ' + field)
+    if not len(left) == len(right) == len(rows) == f['ticks']+1:
+        raise ValueError('Mismatched frame count')
+    counts = Counter()
+    for t, (x, y, r) in enumerate(zip(left, right, rows)):
+        if not x['tick'] == y['tick'] == r['tick'] == t or r['seed'] != f['seed']:
+            raise ValueError('Mismatched seed or tick')
+        for frame in (x, y):
+            views = [mobile_view(obs, t) for obs in frame['obs']]
+            actions = list(map(dispatch, frame['actions']))
+            if not views == frame['views'] == r['views'] or not actions == frame['decisions'] == r['decisions']:
+                raise ValueError(f'Policy input or decision mismatch at tick {t}')
+            for obs in frame['obs']:
+                for k in ('player', 'foe'):
+                    obs[k].pop('name', None)
+        if x != y:
+            raise ValueError(f'Raw Lite mismatch at tick {t}')
+
+        dead = [v['dead'] for v in views]
+        end = 'ko' if any(dead) else 'exit' if any(v['z'] < 3520 for v in views) else None
+        if end != (f['outcome'] if t == f['ticks'] else None):
+            raise ValueError('Wrong terminal frame')
+        for i, act in enumerate(actions):
+            if act:
+                if end:
+                    raise ValueError('Action after terminal state')
+                counts[next(iter(act))] += 1
+                check_effect(views[i], act, rows[t+1]['views'][i])
+    if f['dead'] != dead or f['hp'] != [v['hp'] for v in views]:
+        raise ValueError('Incorrect final HP or death flag')
+    return dict(seed=f['seed'], outcome=end, frames=len(rows), counts=dict(counts))
+
+
+if __name__ == '__main__':
+    from pathlib import Path
+    import sys
+    print(compare_mobile(*map(Path, sys.argv[1:])))

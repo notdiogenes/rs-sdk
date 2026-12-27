@@ -13,7 +13,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent / "script-project"))
 from local_game import LocalGame, read_json, stop, wait_for
 
-def run(out, mode, seed, rounds, food, safety, schedule=None, policy=None):
+def run(out, mode, seed, rounds, food, safety, schedule=None, policy=None, mobile=None):
     out.mkdir(mode=0o700)
     names = ["sp" + secrets.token_hex(5)[:9] for _ in range(2)]
     game = LocalGame(ROOT, ROOT, shutil.which("bun"), out, None, names[0])
@@ -22,6 +22,10 @@ def run(out, mode, seed, rounds, food, safety, schedule=None, policy=None):
     try:
         spec = dict(food=food, safety=safety, mode=mode, seed=seed, names=names, rounds=rounds, out=str(out),
                     host=f"127.0.0.1:{game.web_port}", profile=game.profile)
+        if mobile is not None:
+            if food != 2 or policy is not None:
+                raise ValueError("Mobile fixture requires two sharks")
+            spec["mobile"] = mobile
         if policy is not None:
             if food != 2 or schedule is not None:
                 raise ValueError('Learned replay requires two sharks per fighter')

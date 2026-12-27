@@ -25,7 +25,7 @@ def simulate(out, matches, jobs):
     slices = [matches[i*len(matches)//jobs:(i+1)*len(matches)//jobs] for i in range(jobs)]
     with ThreadPoolExecutor(jobs) as pool:
         work = [pool.submit(run, out / str(i), "direct", batch[0]["seed"], len(batch),
-                            2, [50, 50], batch) for i, batch in enumerate(slices)]
+                            2, [50, 50], batch, mobile=batch[0].get("mobile")) for i, batch in enumerate(slices)]
         batches = [task.result() for task in work]
     seconds = time.monotonic() - start
     ticks = sum(batch['ticks'] for batch in batches)
@@ -47,7 +47,7 @@ def exploration(seeds):
             for seed in seeds for a in OPTIONS for b in OPTIONS for side in (0, 1)]
 
 
-def load(out, matches):
+def load(out, matches, mobile=False):
     rows = []
     for path in sorted(out.glob('*/result.json')):
         schedule = json.loads((path.parent / 'schedule.json').read_text())
@@ -59,7 +59,7 @@ def load(out, matches):
         if schedule != matches[len(rows):len(rows) + len(batch)]:
             raise ValueError('Unexpected schedule')
         for match, row in zip(schedule, batch):
-            if row['seed'] != match['seed'] or not any(row['dead']) or len(row['records']) != 2:
+            if row['seed'] != match['seed'] or (not mobile and not any(row["dead"])) or len(row['records']) != 2:
                 raise ValueError('Invalid result')
             rows.append(row)
     if len(rows) != len(matches):

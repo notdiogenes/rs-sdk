@@ -1,4 +1,5 @@
 import { fighter, SHARK, HUMAN_DEATH } from '../../../server/engine/tools/lockstep/duel.ts';
+import { PRAYERS, SCIMITAR, TWO_HAND, tactics, result } from '../../../server/engine/tools/lockstep/tactics.ts';
 import { startSession } from '../../../server/webclient/src/lite/session.ts';
 import { LiteClient } from '../../../server/webclient/src/lite/LiteClient.ts';
 import { ClientProt } from '../../../server/webclient/src/io/ClientProt.ts';
@@ -11,7 +12,8 @@ const proto = LiteClient.prototype;
 const { flush, pumpPackets, notifyGameTick, tickCycle } = proto;
 const pending = new Set();
 const fighters = [];
-const decide = spec.safety.map((safety, i) => fighter(safety, i === 0 ? spec.policy : undefined));
+const decide =
+    spec.mobile?.map(tactics) ?? spec.safety.map((safety, i) => fighter(safety, i === 0 ? spec.policy : undefined));
 const frames = [];
 let start,
     current = 0,
@@ -35,7 +37,20 @@ function observation(client, i) {
     const state = client.collectBotState(current);
     const foe = state.nearbyPlayers.find(p => p.name.toLowerCase() === names[1 - i]);
     const { player, combatEvents, equipment, skills, gameMessages } = state;
-    return { player, foe, inventory: state.inventory, combatEvents, equipment, skills: skills.slice(0, 4), gameMessages };
+    return {
+        ...(spec.mobile ? { prayers: state.prayers } : {}),
+        player,
+        foe,
+        inventory: state.inventory,
+        combatEvents,
+        equipment,
+        skills: skills.slice(0, 4),
+        gameMessages
+    };
+}
+function spareWeapon(inventory) {
+    const item = inventory.find(it => it.id === SCIMITAR || it.id === TWO_HAND);
+    return { slot: item?.slot ?? -1, spare: item?.id ?? -1 };
 }
 proto.pumpPackets = async function () {
     await pumpPackets.call(this);
@@ -50,13 +65,13 @@ proto.pumpPackets = async function () {
         for (const [i, o] of obs.entries()) {
             if (
                 o.player.hp !== 99 ||
-                o.player.worldX !== 3100 + i ||
-                o.player.worldZ !== 3540 ||
+                o.player.worldX !== (spec.mobile ? 3090 + 3 * i : 3100 + i) ||
+                o.player.worldZ !== (spec.mobile ? 3525 : 3540) ||
                 !['Attack', 'Defence', 'Strength', 'Hitpoints'].every(name =>
                     o.skills.some(s => s.name === name && s.baseLevel === 99)
                 ) ||
                 !o.equipment.some(e => e.slot === 3 && e.id === 1333) ||
-                o.foe.distance !== 1
+                o.foe.distance !== (spec.mobile ? 3 : 1)
             )
                 throw Error('Bad fixture');
         }
@@ -64,7 +79,16 @@ proto.pumpPackets = async function () {
         start = performance.now();
     }
     const hp = obs.map(o => o.player.hp);
-    const views = obs.map(({ player, foe, equipment, inventory, combatEvents }) => ({
+    const views = obs.map(({ player, foe, equipment, inventory, combatEvents, prayers }) => ({
+        ...(spec.mobile
+            ? {
+                  x: player.worldX,
+                  z: player.worldZ,
+                  ...spareWeapon(inventory),
+                  points: prayers.prayerPoints,
+                  active: PRAYERS.filter(n => prayers.activePrayers[n])
+              }
+            : {}),
         dead: player.isDead || player.animId === HUMAN_DEATH,
         hp: player.hp,
         maxHp: player.maxHp,
@@ -74,11 +98,20 @@ proto.pumpPackets = async function () {
         hits: combatEvents.filter(e => e.tick === current).map(({ type, damage }) => ({ type, damage }))
     }));
     if (!current && views.some(v => v.food.length !== spec.food)) throw Error('Wrong starting food');
-    const done = views.some(v => v.dead);
+    const outcome = result(views);
+    const done = outcome !== null;
     const decisions = views.map((v, i) => (done ? null : decide[i](current, v)));
     const actions = fighters.map((client, i) => {
         const a = decisions[i];
         if (!a) return null;
+        if ('walk' in a) return { walk: a.walk, result: { success: client.walkTo(...a.walk, true).moved } };
+        if ('pray' in a) return { pray: a.pray, result: { success: client.clickComponent(5609 + a.pray) } };
+        if ('equip' in a) {
+            const item = obs[i].inventory.find(it => it.slot === a.slot);
+            if (item?.id !== a.equip || !item.optionsWithIndex.some(op => op.opIndex === 2 && op.text === 'Wield'))
+                throw Error('Missing Wield');
+            return { ...a, result: { success: client.useInventoryItem(a.slot, 2) } };
+        }
         if ('attack' in a) return { target: a.attack, option: 2, result: client.interactPlayer(a.attack, 2, false) };
         const item = obs[i].inventory.find(item => item.slot === a.eat);
         if (!item?.optionsWithIndex.some(op => op.text === 'Eat' && op.opIndex === 1)) throw Error('Missing Eat');
@@ -95,9 +128,11 @@ proto.pumpPackets = async function () {
             out + '/result.json',
             JSON.stringify({
                 mode,
+                mobile: spec.mobile,
+                outcome: spec.mobile ? outcome : undefined,
                 seed,
                 food: spec.food,
-                safety: spec.safety,
+                safety: spec.mobile ? undefined : spec.safety,
                 policy: spec.policy,
                 hp,
                 dead: views.map(v => v.dead),

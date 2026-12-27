@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+See [Mobile Wilderness melee](MOBILE.md) for movement, disengagement, weapon switches, prayers and self-play. The sections below cover the stationary fixture.
+
 Use this to measure the cost of a real engine fight and detect differences between
 simulation modes. [Project and handoff](https://github.com/notdiogenes/rs-sdk/issues/235)
 

@@ -48,7 +48,7 @@ export default class GameMap {
         this.freemap = new Set();
     }
 
-    init(arena?: { x: number; z: number }): void {
+    init(arena?: { x: number; z: number; south?: boolean }): void {
         if (!fs.existsSync(`${Environment.build.srcDir}/maps`)) {
             return;
         }
@@ -66,12 +66,14 @@ export default class GameMap {
         // Only an isolated bench world supplies a square. Keep its static
         // collision and terrain, without any ground items or NPC spawns.
         const square = arena && `${arena.x >> 6}_${arena.z >> 6}`;
+        const squares = square ? [square] : [];
+        if (arena?.south) squares.push(`${arena.x >> 6}_${(arena.z >> 6) - 1}`);
         const zipPath = 'data/pack/.cache/maps-server.zip';
         if (fs.existsSync(zipPath)) {
             const mapEntries = unzipSync(fs.readFileSync(zipPath), square ? {
-                filter: entry => entry.name === 'm' + square || entry.name === 'l' + square
+                filter: entry => squares.some(id => entry.name === 'm' + id || entry.name === 'l' + id)
             } : {});
-            if (square && (!mapEntries['m' + square] || !mapEntries['l' + square])) throw Error('Missing arena terrain or locations');
+            if (squares.some(id => !mapEntries['m' + id] || !mapEntries['l' + id])) throw Error('Missing arena terrain or locations');
             const maps: string[] = Object.keys(mapEntries).filter(name => name[0] === 'm');
             for (let index: number = 0; index < maps.length; index++) {
                 const [mx, mz] = maps[index].substring(1).split('_').map(Number);
@@ -87,7 +89,7 @@ export default class GameMap {
             }
         } else {
             const path: string = 'data/pack/server/maps/';
-            const maps: string[] = square ? ['m' + square] : fs.readdirSync(path).filter(x => x[0] === 'm');
+            const maps: string[] = square ? squares.map(id => 'm' + id) : fs.readdirSync(path).filter(x => x[0] === 'm');
             for (let index: number = 0; index < maps.length; index++) {
                 const [mx, mz] = maps[index].substring(1).split('_').map(Number);
                 const mapsquareX: number = mx << 6;

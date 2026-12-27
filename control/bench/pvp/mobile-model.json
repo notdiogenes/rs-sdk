@@ -1,0 +1,68 @@
+{
+  "0": {
+    "generation": "self",
+    "validation": {
+      "varied": 0.4756944444444444,
+      "self": 0.47881944444444446
+    },
+    "policy": {
+      "eat": 44,
+      "finish": 35,
+      "prayers": [
+        14,
+        10
+      ],
+      "advance": true,
+      "flee": 17,
+      "close": 6,
+      "ahead": [
+        0,
+        0
+      ]
+    }
+  },
+  "50": {
+    "generation": "varied",
+    "validation": {
+      "varied": 1.198611111111111,
+      "self": 1.198611111111111
+    },
+    "policy": {
+      "eat": 44,
+      "finish": 35,
+      "prayers": [
+        14,
+        10
+      ],
+      "advance": true,
+      "flee": 17,
+      "close": 6,
+      "ahead": [
+        17,
+        6
+      ]
+    }
+  },
+  "100": {
+    "generation": "varied",
+    "validation": {
+      "varied": 1.938194444444444,
+      "self": 1.8996527777777779
+    },
+    "policy": {
+      "eat": 44,
+      "finish": 35,
+      "prayers": [
+        14,
+        10
+      ],
+      "advance": true,
+      "flee": 17,
+      "close": 6,
+      "ahead": [
+        17,
+        6
+      ]
+    }
+  }
+}

@@ -120,9 +120,9 @@ class World {
     // Installed only by tools/lockstep in a disposable world. Production has no
     // simulator imports, environment switch or additional network endpoints.
     benchClock?: {
-        arena?: { x: number; z: number };
+        arena?: { x: number; z: number; south?: boolean };
         beforePlayers?(): void;
-        stationaryFrame?(): boolean;
+        directFrame?(): boolean;
         begin(): void;
         schedule(next: () => void): void;
         holdInput(player: NetworkPlayer): boolean;
@@ -456,10 +456,10 @@ class World {
             // - compute shared buffer
             this.processZones();
 
-            // The stationary bench keeps the initial visibility set and reads
+            // The direct bench keeps the initial visibility set and reads
             // the damage masks directly. Networked worlds always publish.
-            const stationary = this.benchClock?.stationaryFrame?.() ?? false;
-            if (!stationary) {
+            const skipPublication = this.benchClock?.directFrame?.() ?? false;
+            if (!skipPublication) {
                 this.processInfo();
                 this.processClientsOut();
                 cycleWorldFeed();
@@ -470,7 +470,7 @@ class World {
             // - reset players
             // - reset npcs
             // - reset invs
-            this.processCleanup(stationary);
+            this.processCleanup(skipPublication);
 
             // ----
 
@@ -480,7 +480,7 @@ class World {
                 this.processShutdown();
             }
 
-            if (!this.benchClock?.stationaryFrame && tick % World.PLAYER_SAVERATE === 0 && tick > 0) {
+            if (!this.benchClock?.directFrame && tick % World.PLAYER_SAVERATE === 0 && tick > 0) {
                 // auto-save players every 15 mins
                 this.savePlayers();
             }
@@ -1408,7 +1408,7 @@ class World {
     // - reset players
     // - reset npcs
     // - reset invs
-    private processCleanup(stationary: boolean): void {
+    private processCleanup(skipPublication: boolean): void {
         const start: number = Date.now();
         const tick: number = this.currentTick;
 
@@ -1473,7 +1473,7 @@ class World {
             }
         }
 
-        if (!stationary) rsbuf.cleanup();
+        if (!skipPublication) rsbuf.cleanup();
 
         this.cycleStats[WorldStat.CLEANUP] = Date.now() - start;
     }
