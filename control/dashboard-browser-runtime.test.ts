@@ -11,39 +11,49 @@ async function fixture(kind: 'task' | 'plan' | 'paused', run: (f: {
     manager: ReturnType<typeof browserHandoffs>;
     events: string[];
     set: (status: string, advance?: number) => void;
+    restart: () => ReturnType<typeof browserHandoffs>;
+    detached: () => void;
+    block: (value: boolean) => void;
 }) => Promise<void>) {
     const directory = mkdtempSync(join(tmpdir(), 'fleet-window-'));
     writeFileSync(join(directory, 'bot.env'), 'BOT_USERNAME=Scout\nPASSWORD=fixture\nSERVER=rs-sdk.maxbittker.com\n');
     let now = Date.now(), client = 'vps', status = 'dead', active = kind === 'plan', task = kind === 'task';
     const clock = spyOn(Date, 'now').mockImplementation(() => now);
     const events: string[] = [];
+    let blocked = false;
+    let manager: ReturnType<typeof browserHandoffs>;
     const worker = {
         standaloneActivity: () => task ? { step: { task: 'pickpocket-men' } } : undefined,
         dashboardActivity: () => ({}), status: () => ({ client }), isBrowser: () => client === 'browser',
         interruptedBrowserTask: () => undefined,
         takeOffline: async () => { events.push('detach'); client = ''; task = false; },
-        attachBrowser: async () => { events.push('browser'); client = 'browser'; },
+        checkIdleCommand() {},
+        attachBrowser: async () => { events.push('browser'); client = 'browser'; manager.attached('Scout'); },
         startVps: async () => { events.push('vps'); client = 'vps'; },
     };
     const saved = { status: 'paused', revision: 'step-1' };
-    const manager = browserHandoffs({
+    const create = () => browserHandoffs({
+        databasePath: join(directory, 'handoffs.sqlite'),
         profile: async () => ({ name: 'Scout', directory }), worker: () => worker,
         plans: { active: () => active, get: () => saved,
             pause: async () => { events.push('pause'); active = false; return saved; },
             resume: () => { events.push('resume'); active = true; },
         },
         sequence: (_: string, fn: () => Promise<unknown>) => fn(),
-        primary: async () => {}, blocked: () => false, invalidate: () => {},
+        primary: async () => {}, blocked: () => blocked, invalidate: () => {},
         launch: async (_: unknown, bot: string, id: string) => { task = true; events.push(bot + '/' + id); },
         sample: async () => {
             if (status === 'error') throw new Error('gateway offline');
             return { botStatus: status, stateAge: 10, state: { inGame: true, player: {} } };
         },
     } as unknown as Dependencies);
-    manager.dispose();
+    manager = create();
     try {
-        await run({ manager, events, set(value, advance = 0) { status = value; now += advance; } });
-    } finally { clock.mockRestore(); rmSync(directory, { recursive: true }); }
+        await run({ manager, events, set(value, advance = 0) { status = value; now += advance; },
+            restart() { manager.dispose(); client = ''; return manager = create(); },
+            detached() { client = ''; }, block(value) { blocked = value; },
+        });
+    } finally { manager.dispose(); clock.mockRestore(); rmSync(directory, { recursive: true }); }
 }
 
 for (const kind of ['task', 'plan', 'paused'] as const) {
@@ -98,3 +108,64 @@ test('browser shell requires a session and serves the bundled game and worker', 
     expect(game).toContain('file=worker');
     expect((await service.module('worker')).length).toBeGreaterThan(1000);
 });
+
+test('fresh SDK state recovers an interrupted opening without a popup pulse', () =>
+    fixture('plan', async ({ manager, restart, events, set }) => {
+        const ticket = await manager.request('Scout', 'owner', { action: 'ticket' }) as { key: string };
+        const login = await manager.request('Scout', 'owner', { action: 'claim', key: ticket.key }) as { key: string };
+        manager = restart();
+        set('active', 5000);
+        await manager.check();
+        expect(manager.location('Scout')).toBe('Browser');
+        expect(events).toEqual(['pause', 'detach', 'browser', 'resume']);
+        const pulse = { action: 'pulse', key: login.key } as const;
+        expect(await manager.request('Scout', 'other', pulse)).toEqual({ close: true });
+        expect(await manager.request('Scout', 'owner', pulse)).toEqual({ close: false, pending: false });
+        manager = restart();
+        await manager.check();
+        expect(manager.location('Scout')).toBe('Browser');
+        expect(events.filter(e => e === 'resume')).toHaveLength(1);
+    }));
+
+test('a live external SDK is adopted once and never while blocked or on a VPS', () =>
+    fixture('paused', async ({ manager, events, detached, block, set }) => {
+        set('active');
+        await manager.discover('Scout');
+        detached();
+        block(true);
+        await manager.discover('Scout');
+        block(false);
+        set('stale');
+        await manager.discover('Scout');
+        expect(events).toEqual([]);
+        set('active');
+        await manager.discover('Scout');
+        await manager.discover('Scout');
+        expect(manager.location('Scout')).toBe('Browser');
+        expect(events).toEqual(['browser']);
+        await manager.request('Scout', 'owner', { action: 'return' });
+        await manager.check();
+        expect(events).toEqual(['browser', 'detach', 'vps']);
+        expect(manager.location('Scout')).toBe('VPS');
+    }));
+
+test('a hung window permits explicit return after grace, never an automatic duplicate login', () =>
+    fixture('paused', async ({ manager, events, set }) => {
+        const ticket = await manager.request('Scout', 'owner', { action: 'ticket' }) as { key: string };
+        await manager.request('Scout', 'owner', { action: 'claim', key: ticket.key });
+        set('stale', 80000);
+        await manager.check();
+        expect(manager.problem('Scout')).toBe('Stale game state');
+        set('error', 80000);
+        await manager.check();
+        expect(manager.problem('Scout')).toBe('Handoff failed');
+        expect(events).toEqual(['detach']);
+        await manager.request('Scout', 'owner', { action: 'return' });
+        set('active', 7999);
+        await manager.check();
+        expect(events).toEqual(['detach']);
+        set('error', 1);
+        await manager.check();
+        expect(events).toEqual(['detach', 'vps']);
+        expect(manager.location('Scout')).toBe('VPS');
+    }));

@@ -100,6 +100,24 @@ export function routeReadiness(plan: Leg[], caps: TransportCaps, reading: Travel
     return { needs: [...needs], checklist: { baseFare, fare, coins, skills } };
 }
 
+// Explain a failed command with the same requirements as the map preview.
+// A diagnostic route is never dispatched.
+export async function explainTravelFailure(state: BotWorldState, to: TravelTile) {
+    const player = state.player;
+    if (!state.inGame || !player || player.isDead) return [];
+    const from = { x: player.worldX, z: player.worldZ, level: player.level };
+    const caps = travelCapabilities(state, nonJewelleryTeleports);
+    const { plan } = await requestToolkitRoute(from, to, {
+        graph: 'v3', maxPortals: 12, maxMs: 3000, transports: diagnosticCaps(), teleports: caps.teleports,
+    }, executionContext.getStore()?.signal);
+    const end = plan?.at(-1)?.waypoints.at(-1);
+    if (!plan || end?.x !== to.x || end.z !== to.z) return [];
+    return outstanding(plan, caps.transports, {
+        from, journal: state.questJournal, pack: { availability: 'live', items: state.inventory },
+        worn: { availability: 'live', items: state.equipment },
+    });
+}
+
 function routeDetails(plan: Leg[], from: TravelTile) {
     let start = from;
     return plan.map(({ waypoints, portal, teleport }) => {

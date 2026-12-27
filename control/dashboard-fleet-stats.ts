@@ -93,7 +93,9 @@ export function dashboardFleetStats(directory: string) {
                 const score = nonnegativeInteger(state.questPoints)
                     ? { points: state.questPoints, checkedAt: at, source: 'game' as const }
                     : journal?.score;
-                journal = { at, progress: Object.fromEntries(observedProgress), score };
+                // A partial frame may omit completed quests. Explicit new entries always win.
+                const completed = Object.entries(journal?.progress ?? {}).filter(([, status]) => status === 'complete');
+                journal = { at, progress: Object.fromEntries([...completed, ...observedProgress]), score };
                 db.query('INSERT OR REPLACE INTO fleet_journal (bot, data) VALUES (?, ?)').run(bot, JSON.stringify(journal));
             }
             if (Object.keys(levels).length) {

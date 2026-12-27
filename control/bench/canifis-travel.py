@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / 'control/bench/script-project'))
 from local_game import LocalGame
 
 MELEE = dict.fromkeys(('Attack', 'Strength', 'Defence', 'Hitpoints'), 99)
-CASES = ('carried', 'banked', 'lost', 'direct', 'repeat', 'interrupted', 'incomplete', 'surface')
+CASES = ('carried', 'banked', 'lost', 'direct', 'repeat', 'interrupted', 'incomplete', 'surface', 'browser')
 
 
 def run(case, out):
@@ -19,6 +19,8 @@ def run(case, out):
     stage = {'direct': 61, 'incomplete': 10}.get(case, 60)
     dagger = [dict(id=2952, count=1)]
     x, z = (3405, 3506) if case == 'surface' else (3440, 9894)
+    if case == 'browser':
+        x, z = 3423, 3478
     config = dict(position=dict(x=x, z=z, level=0), skills=MELEE, varps={302: stage},
                   inventory=[] if case in ('lost', 'banked', 'incomplete') else dagger,
                   bank=dagger if case == 'banked' else [])
@@ -31,7 +33,8 @@ def run(case, out):
         for point in ('finish', 'reload'):
             s = game.wait_for_state(lambda s: s['inGame']) if point == 'finish' else game.reload()
             tile = [s['player'][k] for k in ('worldX', 'worldZ', 'level')]
-            assert tile == ([3440, 9894, 0] if stage < 60 else [3495, 3489, 0]), tile
+            expected = [3510, 3480, 0] if case == 'browser' else [3495, 3489, 0]
+            assert tile == ([3440, 9894, 0] if stage < 60 else expected), tile
             assert not s['dialog']['isOpen'] and not s['modalOpen'] and not s['player']['isDead']
             assert s['questJournal'] == initial['questJournal'] and s['questPoints'] == initial['questPoints']
             assert sum(i['count'] for i in s['inventory'] if i['id'] == 2952) == int(case not in ('banked', 'incomplete'))

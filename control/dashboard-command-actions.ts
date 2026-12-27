@@ -860,8 +860,16 @@ export async function runFleetTravel(session: Session | {
     throwIfExecutionAborted();
     report(`Travelling to ${destination}.`);
     const walked = await bot.travelTo(to, { report, allowedTeleports: nonJewelleryTeleports, fallbackWithoutTeleports: true });
-    if (!walked.success) throw new Error(walked.message);
     const state = sdk.getState();
+    if (!walked.success) {
+        if (walked.reason === 'no_path' && state) {
+            const { explainTravelFailure } = await import('./dashboard-travel-route');
+            const needs = await explainTravelFailure(state, to).catch(() => []);
+            throwIfExecutionAborted();
+            if (needs.length) throw new Error('Travel requirements for ' + destination + '. ' + needs.join(' '));
+        }
+        throw new Error(walked.message);
+    }
     const player = state?.player;
     if (!state?.inGame || !player || player.isDead || player.worldX !== x || player.worldZ !== y || player.level !== destinationLevel) {
         throw new Error(`Could not confirm arrival at ${destination} on floor ${destinationLevel}.`);
@@ -951,9 +959,9 @@ export async function prepareCollectionDonor(session: Session, items: CommandIte
 }
 
 export async function executeFleetCommand(command: FleetCommand, profiles: [Profile, ...Profile[]],
-    execution: CommandExecution, { pathfindingSocket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots, travelStock, recordBank, deliveryPreparation, expectedDelivery }: {
+    execution: CommandExecution, { pathfindingSocket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots, travelStock, travelJournal, recordBank, deliveryPreparation, expectedDelivery }: {
         pathfindingSocket?: string; toolkitPlannerSocket: string | null; bankOnly?: true; runtimeDir?: string;
-        browserBots?: ReadonlySet<string>; travelStock?: BankItem[];
+        browserBots?: ReadonlySet<string>; travelStock?: BankItem[]; travelJournal?: BotWorldState['questJournal'];
         deliveryPreparation?: { reserve: number; locate: DeliveryLocator }; expectedDelivery?: TradeTile;
         recordBank?: (name: string, items: BankItem[], at: number) => void;
     }): Promise<CommandOutcome> {
@@ -980,7 +988,10 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
                 connectTimeout: 10_000, readyTimeout: 10_000 });
             sessions.push({ name: profile.name, sdk, bot: new BotActions(sdk) });
         }
-        return await executionContext.run({ signal, toolkitPlannerSocket }, async () => {
+        const travelCompletions = command.action === 'travel' && travelJournal
+            ? new Set(Object.entries(travelJournal).filter(([, status]) => status === 'complete').map(([id]) => Number(id)))
+            : undefined;
+        return await executionContext.run({ signal, toolkitPlannerSocket, travelCompletions }, async () => {
             const recipientName = command.action === 'trade' && command.transfer?.destination === 'here'
                 ? profiles[command.transfer.reserve !== undefined ? 0 : 1]?.name : undefined;
             const connected = await Promise.allSettled(sessions.map(async ({ name, sdk }) => {
@@ -992,6 +1003,10 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
                 if (live.trade?.isOpen) throw new Error(`${name} already has an open trade.`);
                 const allowOpenBank = !!browserBots?.has(name) && command.action !== 'trade';
                 if (!immediate && name !== recipientName && !isSafeTaskUpdateState(live, sdk.getStateAge(), allowOpenBank)) throw new Error(`${name} is no longer at a safe point.`);
+                if (travelCompletions) {
+                    const missing = [...travelCompletions].filter(id => live.questJournal?.[id] === undefined);
+                    if (missing.length) log('Travel using saved quest completions missing from the live journal: ' + missing.join(', ') + '.', name);
+                }
                 log(`Game client ready at ${position(live.player)}.`, name);
             }));
             for (const result of connected) if (result.status === 'rejected') throw result.reason;
@@ -1051,4 +1066,3 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
         }));
     }
 }
-

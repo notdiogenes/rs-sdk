@@ -48,6 +48,7 @@ export type Bot = {
     manualControl?: true;
     controlMode?: ControlMode;
     clientLocation?: string;
+    browserProblem?: string;
     control?: ControlActivity;
     plan?: Pick<Plan, 'index' | 'status' | 'message'> & { length: number; label?: string; routineName?: string };
 };
@@ -195,6 +196,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     }
 
     const browsers = browserHandoffs({
+        databasePath: join(runtimeDir, 'browser-handoffs.sqlite'),
         plans, profile: botProfile, worker: profile => profile.worker ?? getWorker(profile),
         blocked: bot => manualControlEnabled(bot) || commands.busy(bot) || takingOffline.has(bot),
         primary: async profile => releaseIdlePrimary(profile, await primaryStatus(), AbortSignal.timeout(30_000)),
@@ -320,11 +322,12 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
             const toolkitPlannerSocket = await planner(execution, bankOnly);
             const arrival = command.action === 'travel' && command.coalPlanRevision;
             if (arrival) plans.checkCoalArrival(profile.name, arrival);
+            const travelStats = command.action === 'travel' ? recordStats(profile.name) : undefined;
             const result = await executeFleetCommand(command, profiles, execution, {
                 pathfindingSocket: pathfinding?.socket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots,
                 recordBank: recordStats.recordBank,
                 expectedDelivery: execution.preparedDelivery ? await target(execution.signal) : undefined,
-                travelStock: command.action === 'travel' ? recordStats(profile.name).bank?.items : undefined,
+                travelStock: travelStats?.bank?.items, travelJournal: travelStats?.journal?.progress,
             });
             if (arrival && result.status === 'succeeded') {
                 try {
@@ -726,6 +729,12 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
             const controller = primary && usesPrimary(profile.name, primary, worker) ? dashboardActivity(primary)
                 : workerStatus(profile.name, worker);
             const result = await readBotState({ ...profile, worker }, sampled).catch(() => undefined);
+            if (sampled && !controller?.client && !controller?.task && !controller?.starting &&
+                !worker?.fleetState() && fleetAvailability(result) === 'live') {
+                await browsers.discover(profile.name).catch(() => {
+                    console.error('Could not attach the external client for', profile.name);
+                });
+            }
             return { bot: botStatus(profile.name, result, controller && controlActivity(controller)), result };
         }));
         const primaryReading = readings.find(({ bot }) => bot.name === primary?.bot);
@@ -750,7 +759,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         const result = cached && Date.now() < expiresAt && Date.parse(cached.checkedAt) >= minimum ? cached : await refreshSnapshot();
         return { ...result, plannerStatus: [health.status(), pathfinding?.toolkit?.status?.()].filter(Boolean).join(' · '), supportsManualControl: true, supportsAgentControl: true, supportsTemporaryCommands: true, bots: result.bots.map((bot): Bot => {
             const controlMode = controlModes.current(bot.name);
-            return controlMode === 'managed' ? { ...bot, clientLocation: browsers.location(bot.name) } : {
+            return controlMode === 'managed' ? { ...bot, clientLocation: browsers.location(bot.name), browserProblem: browsers.problem(bot.name) } : {
                 ...bot, controlMode, manualControl: true, status: 'Offline', activity: '—',
                 location: undefined, heartbeat: undefined, inCombat: undefined, control: undefined,
             };
@@ -839,4 +848,3 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
 
     return { runtimeDir, execution: apiRuntime };
 }
-

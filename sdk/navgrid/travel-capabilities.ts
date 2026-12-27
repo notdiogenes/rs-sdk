@@ -1,3 +1,4 @@
+import { executionContext } from '../execution-context';
 import type { BotWorldState } from '../types';
 import type { TransportCaps } from './levels';
 import type { TeleportCaps } from './teleports';
@@ -20,9 +21,10 @@ export function travelCapabilities(state: BotWorldState, allowedTeleports?: read
     const stats = Object.fromEntries((state.skills ?? []).map(skill => [skill.name.toLowerCase(), skill.level]));
     const quests: string[] = [];
     const questsStarted: string[] = [];
+    const completed = executionContext.getStore()?.travelCompletions;
     for (const [key, component] of Object.entries(JOURNAL_COMPONENTS)) {
         const progress = state.questJournal?.[component];
-        if (progress === 'complete') quests.push(key);
+        if (progress === 'complete' || (progress === undefined && completed?.has(component))) quests.push(key);
         else if (progress === 'in-progress') questsStarted.push(key);
     }
     const hasAxe = [...backpack, ...equipment].some(item => /\baxe$/i.test(item.name) && !/pickaxe$/i.test(item.name));

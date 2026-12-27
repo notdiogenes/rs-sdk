@@ -17,6 +17,8 @@ export interface ExecutionContext {
     log?: (level: 'log' | 'warn' | 'error', args: unknown[]) => void;
     /** A null socket disables the local planner for this execution. */
     toolkitPlannerSocket?: string | null;
+    /** Verified completions for this single-account travel command, never a replacement game frame. */
+    travelCompletions?: ReadonlySet<number>;
 }
 
 export const executionContext = new AsyncLocalStorage<ExecutionContext>();

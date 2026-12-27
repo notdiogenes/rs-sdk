@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { executionContext } from '../../sdk/execution-context';
 import { runScript } from '../../sdk/runner';
 import { runFleetTravel } from '../dashboard-command-actions';
 
@@ -6,7 +7,19 @@ const scenario = process.argv[2];
 const result = await runScript(async ({ sdk, bot }) => {
     await sdk.waitForReady();
     const travel = (x: number, y: number) => runFleetTravel({ sdk, bot }, { action: 'travel', x, y, level: 0 }, console.log);
-    const enter = () => travel(3495, 3489);
+    const enter = () => {
+        if (scenario !== 'browser') return travel(3495, 3489);
+        // Keep the actual engine state, but model an external SDK omitting its journal after login.
+        const read = sdk.getState.bind(sdk);
+        assert.equal(read()?.questJournal?.[8115], 'complete');
+        sdk.getState = () => {
+            const state = read();
+            return state && { ...state, questJournal: undefined };
+        };
+        const parent = executionContext.getStore();
+        return executionContext.run({ ...parent, signal: parent?.signal ?? new AbortController().signal,
+            travelCompletions: new Set([8115]) }, () => travel(3510, 3480));
+    };
     let talks = 0;
     const talk = sdk.sendInteractNpc.bind(sdk);
     sdk.sendInteractNpc = async (...args) => {

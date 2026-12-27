@@ -1,3 +1,4 @@
+import { Database } from 'bun:sqlite';
 import { createHash, randomBytes } from 'node:crypto';
 import { botCredentials, hostedBotState } from './hosted-bot';
 import { fleetAvailability } from './dashboard-live-state';
@@ -9,10 +10,12 @@ import { PlanEditConflict } from './dashboard-plan-runner';
 type Worker = ReturnType<typeof dashboardDemo>;
 type Continuation = { plan?: string; task?: string };
 type BrowserWindow = {
-    owner?: string; key?: string; pending?: Continuation; deadline: number;
+    owner?: string; keyHash?: string; pending?: Continuation; deadline: number;
+    requestedAt?: number; openingAt?: number; problem?: string;
     returning?: boolean; missing?: number; checking?: boolean; ready?: boolean;
 };
 export type BrowserRequest = { action: 'ticket' | 'claim' | 'refresh' | 'pulse' | 'return'; key?: string; ready?: boolean };
+const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 const nonce = () => randomBytes(32).toString('hex');
 const conflict = (message: string): never => {
     const error = new PlanEditConflict(message);
@@ -29,16 +32,57 @@ export function browserHandoffs(deps: {
     sequence<T>(name: string, run: () => Promise<T>): Promise<T>;
     invalidate(): void;
     sample?: typeof hostedBotState;
+    databasePath?: string;
     launch(worker: Worker, bot: string, task: string): Promise<void>;
 }) {
     const sampleState = deps.sample ?? hostedBotState;
     const windows = new Map<string, BrowserWindow>();
+    // Save only window identity hashes and handoff state. Never store login credentials
+    // or reusable window keys. Re-establish the worker from a new gateway reading.
+    const db = deps.databasePath ? new Database(deps.databasePath) : undefined;
+    db?.exec('CREATE TABLE IF NOT EXISTS handoffs (bot TEXT PRIMARY KEY, data TEXT NOT NULL)');
+    for (const row of db?.query<{ bot: string; data: string }, []>('SELECT bot, data FROM handoffs').all() ?? []) {
+        const entry: BrowserWindow = JSON.parse(row.data);
+        entry.pending ??= {};
+        windows.set(row.bot, entry);
+    }
+    function save(bot: string, entry: BrowserWindow) {
+        if (windows.get(bot) !== entry) return;
+        const { owner, keyHash, pending, deadline, returning, requestedAt, openingAt, ready } = entry;
+        db?.query('INSERT OR REPLACE INTO handoffs VALUES (?, ?)').run(bot,
+            JSON.stringify({ owner, keyHash, pending, deadline, returning, requestedAt, openingAt, ready }));
+    }
+    function forget(bot: string) {
+        db?.query('DELETE FROM handoffs WHERE bot = ?').run(bot);
+        windows.delete(bot);
+        deps.invalidate();
+    }
     const tickets = new Map<string, { bot: string; owner: string; expires: number }>();
     const { plans } = deps;
     const switching = (bot: string) => !!windows.get(bot)?.pending || !!windows.get(bot)?.returning;
     function attached(bot: string) {
-        if (!windows.has(bot)) windows.set(bot, { deadline: 0, ready: true });
+        if (!windows.has(bot)) {
+            const entry = { deadline: 0, ready: true };
+            windows.set(bot, entry);
+            save(bot, entry);
+        }
         deps.invalidate();
+    }
+
+    // Discovery is only offered by the roster for a live, unmanaged gateway frame.
+    // Check again under the same per-account lock used by command and mode changes.
+    async function discover(bot: string) {
+        if (windows.has(bot) || deps.blocked(bot)) return;
+        await deps.sequence(bot, async () => {
+            const profile = await deps.profile(bot);
+            if (!profile || windows.has(bot) || deps.blocked(bot)) return;
+            const worker = deps.worker(profile);
+            if (worker.status(bot).client) return;
+            const sample = await sampleState(bot, profile.directory, !!profile.created);
+            if (windows.has(bot) || deps.blocked(bot) || fleetAvailability(sample) !== 'live') return;
+            worker.checkIdleCommand(bot);
+            if (!worker.status(bot).client) await worker.attachBrowser(bot);
+        });
     }
 
     async function suspend(bot: string, worker: Worker) {
@@ -63,55 +107,66 @@ export function browserHandoffs(deps: {
     }
 
     async function request(bot: string, session: string, body: BrowserRequest) {
-        const owner = createHash('sha256').update(session).digest('hex');
+        const owner = digest(session);
+        const keyHash = body.key && digest(body.key);
         const profile = await deps.profile(bot);
         if (!profile || profile.name !== bot) return conflict('Unknown bot.');
         const current = windows.get(bot);
         if (body.action === 'pulse') {
-            if (!current?.key || current.key !== body.key || current.owner !== owner) return { close: true };
-            if (body.ready) current.ready = true;
+            if (!current?.keyHash || current.keyHash !== keyHash || current.owner !== owner) return { close: true };
+            if (body.ready && !current.ready) {
+                current.ready = true;
+                save(bot, current);
+            }
             return { close: !!current.returning, pending: !!current.pending };
         }
         if (deps.blocked(bot)) return conflict('Finish the active command or release Manual or Agent control first.');
         if (body.action === 'return') {
-            if (body.key && body.key !== current?.key) return conflict('This game window is no longer active.');
+            if (body.key && (keyHash !== current?.keyHash || owner !== current?.owner)) return conflict('This game window is no longer active.');
             if (!current) return conflict('The browser session has ended.');
             current.returning = true;
+            current.requestedAt ??= Date.now();
+            save(bot, current);
             deps.invalidate();
             return { ok: true };
         }
         if (body.action === 'ticket') {
-            if (current?.key) return conflict('A game window is already open.');
+            if (current) return conflict('A game window is already open.');
             const key = nonce();
             tickets.set(key, { owner, bot, expires: Date.now() + 120_000 });
             return { key };
         }
         if (body.action === 'refresh') {
-            if (!current?.key || current.key !== body.key || current.owner !== owner || current.returning)
+            if (!current?.keyHash || current.keyHash !== keyHash || current.owner !== owner || current.returning)
                 return conflict('This window is no longer active.');
             current.deadline = Date.now() + 45_000;
             current.ready = false;
-            current.key = nonce();
-            return { ...await botCredentials(bot, profile.directory), key: current.key };
+            const key = nonce();
+            current.keyHash = digest(key);
+            current.openingAt = Date.now();
+            save(bot, current);
+            return { ...await botCredentials(bot, profile.directory), key };
         }
         const ticket = body.key && tickets.get(body.key);
         if (body.action !== 'claim' || !ticket || ticket.owner !== owner || ticket.bot !== bot || ticket.expires <= Date.now())
             return conflict('Open a new window from the bot card.');
         tickets.delete(body.key!);
         return deps.sequence(bot, async () => {
-            if (deps.blocked(bot) || windows.get(bot)?.key) return conflict('This bot is busy.');
+            if (deps.blocked(bot) || windows.has(bot)) return conflict('This bot is busy.');
             const credentials = await botCredentials(bot, profile.directory);
             const worker = deps.worker(profile);
             await deps.primary(profile);
-            const entry: BrowserWindow = { checking: true, key: nonce(), owner, deadline: Date.now() + 75_000, pending: {} };
+            const key = nonce();
+            const entry: BrowserWindow = { checking: true, keyHash: digest(key), owner, deadline: Date.now() + 75_000, pending: {} };
             windows.set(bot, entry);
             try {
                 entry.pending = await suspend(bot, worker);
+                entry.openingAt = Date.now();
+                save(bot, entry);
                 deps.invalidate();
-                return { ...credentials, key: entry.key };
+                return { ...credentials, key };
             } catch (error) {
-                if (current) windows.set(bot, current);
-                else windows.delete(bot);
+                windows.delete(bot);
                 throw error;
             } finally { entry.checking = false; }
         });
@@ -121,14 +176,28 @@ export function browserHandoffs(deps: {
         const profile = await deps.profile(bot);
         if (!profile || windows.get(bot) !== entry || deps.blocked(bot)) return;
         const worker = deps.worker(profile);
-        if (!entry.pending && !worker.isBrowser()) { windows.delete(bot); return; }
+        if (!entry.pending && !worker.isBrowser()) { forget(bot); return; }
+        if (entry.pending && !worker.isBrowser() && worker.status(bot).client && !entry.returning) {
+            // An independent managed launch already won the race with restart recovery.
+            await resume(bot, worker, entry.pending);
+            forget(bot);
+            return;
+        }
         // Network errors and stale frames are not evidence of a closed game socket.
-        const sample = await sampleState(bot, profile.directory, !!profile.created);
+        const explicit = entry.requestedAt !== undefined;
+        const replaceExternal = explicit && (!entry.keyHash || Date.now() - entry.requestedAt! >= 8_000);
+        const sample = replaceExternal ? null : await sampleState(bot, profile.directory, !!profile.created);
         if (windows.get(bot) !== entry || deps.blocked(bot)) return;
         const live = fleetAvailability(sample) === 'live';
         const closed = !sample || sample.botStatus === 'dead';
         if (!closed) entry.missing = undefined;
         else entry.missing ??= Date.now();
+        // A delayed popup pulse must not hide a game that is already publishing.
+        // Reject old frames from before the previous client was detached.
+        if (live && !entry.returning && !entry.ready && entry.openingAt !== undefined &&
+            Date.now() - entry.openingAt >= 4_000 && Date.now() - sample!.stateAge > entry.openingAt) {
+            entry.ready = true;
+        }
         if (!entry.returning && entry.pending && entry.ready && live) {
             return deps.sequence(bot, async () => {
                 if (windows.get(bot) !== entry || !entry.pending || entry.returning || deps.blocked(bot)) return;
@@ -136,28 +205,43 @@ export function browserHandoffs(deps: {
                 await resume(bot, worker, entry.pending);
                 entry.pending = undefined;
                 entry.deadline = 0;
+                entry.problem = undefined;
+                save(bot, entry);
+                deps.invalidate();
             });
         }
-        if (live && entry.ready) entry.deadline = 0;
-        if (!entry.returning && entry.deadline && Date.now() >= entry.deadline) entry.returning = true;
-        // A player-opened external client has no Fleet Desk page to receive a close request.
-        // Only an explicit Return action may replace that still-live session.
-        const replaceExternal = !!entry.returning && !entry.key;
+        if (live && entry.ready && entry.deadline) {
+            entry.deadline = 0;
+            save(bot, entry);
+        }
+        const timedOut = !!entry.deadline && Date.now() >= entry.deadline;
+        entry.problem = !live && !closed && (!entry.deadline || timedOut) ? 'Stale game state' : undefined;
+        // A timeout alone never authorizes replacing a connected client.
+        if (!entry.returning && timedOut && closed) entry.returning = true;
         if (!replaceExternal && (!closed || !entry.returning && (entry.deadline || Date.now() - entry.missing! < 8_000))) return;
         await deps.sequence(bot, async () => {
             if (windows.get(bot) !== entry || deps.blocked(bot)) return;
             if (!entry.returning && entry.deadline) return;
             if (!entry.pending) entry.pending = await suspend(bot, worker);
+            else if (worker.isBrowser()) {
+                // A previous attach succeeded but resuming the activity failed.
+                const interrupted = await suspend(bot, worker);
+                entry.pending = { plan: interrupted.plan ?? entry.pending.plan, task: interrupted.task ?? entry.pending.task };
+            }
             entry.returning = true;
+            save(bot, entry);
             if (!worker.status(bot).client) await worker.startVps(bot, replaceExternal);
             if (worker.isBrowser()) {
                 // A new browser connected between the last sample and the VPS start.
                 entry.returning = false;
+                entry.requestedAt = undefined;
                 entry.ready = true;
+                entry.deadline = 0;
+                save(bot, entry);
                 return;
             }
             await resume(bot, worker, entry.pending);
-            windows.delete(bot);
+            forget(bot);
         });
     }
     async function check() {
@@ -167,19 +251,23 @@ export function browserHandoffs(deps: {
             if (entry.checking) continue;
             entry.checking = true;
             requests.push(poll(bot, entry).catch(() => {
-                // Retry against the same owner. Never assume the client died on a failed request.
+                if (windows.get(bot) !== entry) return;
+                if (!entry.problem) console.error('Fleet Desk could not verify browser handoff for', bot);
+                entry.problem = 'Handoff failed';
+                deps.invalidate();
             }).finally(() => { entry.checking = false; }));
         }
         await Promise.all(requests);
     }
     const timer = setInterval(check, 1500);
     timer.unref();
-    return { request, attached, switching, check,
+    return { request, attached, discover, switching, check,
+        problem: (bot: string) => windows.get(bot)?.problem,
         location: (bot: string) => {
             const entry = windows.get(bot);
             return !entry ? 'VPS' : entry.returning ? 'Returning' : entry.pending ? 'Opening' : 'Browser';
         },
-        cancel(bot: string) { windows.delete(bot); },
-        dispose() { clearInterval(timer); },
+        cancel: forget,
+        dispose() { clearInterval(timer); db?.close(); },
     };
 }

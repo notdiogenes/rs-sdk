@@ -951,6 +951,25 @@ Automatic return waits for eight seconds of confirmed disconnection.
 Refreshing the game gives it up to 45 seconds to reconnect. A stale frame
 or failed gateway request alone does not trigger a second login.
 
+Fleet Desk can also recognize a live SDK browser opened outside the dashboard.
+It checks fresh hosted state again before attaching a managed account with no
+other client or task. Manual and Agent accounts are excluded. A one-off command
+can attach the same client without starting a second login. The runtime stores
+handoff state and window identity hashes in `browser-handoffs.sqlite` and
+rechecks game state after restart. If a popup pulse is delayed, a fresh reading
+published after the old client detached can confirm the handoff after four seconds.
+
+**Return to VPS** is available while the window is opening or the handoff
+is stalled. An explicit return gives a Fleet Desk window up to eight seconds
+to release the game before the VPS takes over. A separately opened browser
+has no dashboard close channel, so explicit return can replace it immediately.
+
+Travel commands use saved quest completions for this account only when the
+current game frame omits the corresponding journal entries. An explicit live
+entry wins. The command log lists completions used as fallback. A failed
+path search can display outstanding requirements from the map preview.
+That explanatory route never sends game actions.
+
 The window exchanges a short-lived, single-use ticket bound to the bot
 and signed-in dashboard session. The authenticated login response contains
 the game credentials. The game password stays out of the window URL and
@@ -1589,4 +1608,3 @@ service restart ends both processes and clears the event buffer. The demo's
 credentials stay on the host in the dashboard's private runtime directory
 so the same demo character can be started again. Each start returns `202`.
 Use the state and events responses to verify login and in-game effects.
-

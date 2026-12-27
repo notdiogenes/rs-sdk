@@ -129,6 +129,9 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
     reportedActivity: LastActivity | undefined, supportsManualControl: boolean, supportsAgentControl: boolean, supportsTemporaryCommands: boolean) {
     const name = escape(bot.name);
     const mode = bot.controlMode ?? (bot.manualControl ? 'manual' : 'managed');
+    const returnToVps = bot.clientLocation !== 'VPS';
+    const handoff = bot.browserProblem ?? (bot.clientLocation === 'Browser' ? undefined : bot.clientLocation);
+    const clientAction = returnToVps ? (handoff ? handoff + ' · ' : '') + 'Return to VPS' : 'Browser';
     const waiting = category === 'idle' && (managed?.waiting === reason || passivePickpocketActivity(reason));
     let currentActivity: string | undefined;
     if (waiting) {
@@ -229,7 +232,7 @@ function card(bot: Bot, category: Group, reason: string, managed: ControlActivit
           <button type="button" data-view-events>Fleet activity</button>
           ${supportsTemporaryCommands ? cardAction('Command history', 'audit', `data-history-bot="${name}" aria-haspopup="dialog"`) : ''}
           ${cardAction('Diagnostics and audit history', 'audit', `data-audit-bot="${name}" aria-haspopup="dialog" aria-controls="audit-dialog"`)}
-          <div data-client-switch>${mode === 'managed' && bot.clientLocation ? `<button type="button" data-open-game="${name}" data-return="${bot.clientLocation === 'Browser'}" ${['Opening', 'Returning'].includes(bot.clientLocation) ? 'disabled' : ''}>${bot.clientLocation === 'Browser' ? 'Return to VPS' : bot.clientLocation === 'VPS' ? 'Browser' : escape(bot.clientLocation) + '…'}</button>` : ''}</div>
+          <div data-client-switch>${mode === 'managed' && bot.clientLocation ? `<button type="button" data-open-game="${name}" data-return="${returnToVps}">${escape(clientAction)}</button>` : ''}</div>
           ${cardAction('Runtime group', 'runtime', `data-runtime-bot="${name}" aria-haspopup="dialog" aria-controls="runtime-dialog"`)}
           ${manualButton}
           ${agentButton}

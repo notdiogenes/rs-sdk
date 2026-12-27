@@ -832,6 +832,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                     if (fleetAvailability(sample) !== 'live') {
                         throw new Error(`${bot} has a connected client without fresh game state. Wait for it to update and retry.`);
                     }
+                    // Keep the client visible to Fleet Desk after a one-off command.
+                    if (runtime?.browserAttached) await attachBrowser(bot);
                     return await run(true);
                 }
                 await mkdir(writableDir, { recursive: true, mode: 0o700 });
