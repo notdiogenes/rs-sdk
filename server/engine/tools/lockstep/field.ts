@@ -1,3 +1,4 @@
+import { DEEP, EDGE_START } from './arena-map.js';
 import type { MobileAction, MobileView } from './tactics.js';
 
 export type Field = 'pressure' | 'under' | 'hug' | 'kite' | 'catch';
@@ -67,9 +68,9 @@ export function fieldController(mode: Field) {
                 return { cast: v.foe.index, component: 1592 };
             }
             if (t < root || !lastAir || !enough(554, 4) || !enough(565, 2)) return;
-            const deep = z === 3574 && x >= 3106 && x <= 3109;
-            if (!deep && !(z === 3525 && x >= 3090 && x <= 3093)) return;
-            const left = deep ? 3106 : 3090;
+            const deep = z === DEEP.z;
+            const left = deep ? DEEP.x : EDGE_START.x;
+            if ((!deep && z !== EDGE_START.z) || x < left || x > left + 3) return;
             const step = x <= left + 1 ? 1 : -1;
             // From either spawn the opposite north pocket blocks both rays.
             const hug = mode === 'hug' && deep && (x === left || x === left + 3);

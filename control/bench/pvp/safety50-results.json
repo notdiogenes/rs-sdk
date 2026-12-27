@@ -1,0 +1,438 @@
+{
+  "firstSeed": 78100000,
+  "seeds": 192,
+  "safety": 50,
+  "fights": 4608,
+  "panels": {
+    "escape": {
+      "both": {
+        "scores": {
+          "pressure": {
+            "fights": 768,
+            "wins": 161,
+            "survived": 717,
+            "ko": 212,
+            "exits": 331,
+            "draws": 225,
+            "requests": 0,
+            "casts": 0,
+            "impacts": 0
+          },
+          "adaptive": {
+            "fights": 768,
+            "wins": 155,
+            "survived": 720,
+            "ko": 203,
+            "exits": 333,
+            "draws": 232,
+            "requests": 645,
+            "casts": 417,
+            "impacts": 121
+          },
+          "release": {
+            "fights": 768,
+            "wins": 116,
+            "survived": 706,
+            "ko": 178,
+            "exits": 345,
+            "draws": 245,
+            "requests": 0,
+            "casts": 0,
+            "impacts": 0
+          }
+        },
+        "adaptiveMinus": {
+          "pressure": {
+            "wins": {
+              "points": -0.78,
+              "interval": [
+                -4.3,
+                2.47
+              ]
+            },
+            "survived": {
+              "points": 0.39,
+              "interval": [
+                -1.43,
+                2.21
+              ]
+            }
+          },
+          "release": {
+            "wins": {
+              "points": 5.08,
+              "interval": [
+                0.78,
+                9.24
+              ]
+            },
+            "survived": {
+              "points": 1.82,
+              "interval": [
+                -0.65,
+                4.43
+              ]
+            }
+          }
+        }
+      },
+      "1": {
+        "scores": {
+          "pressure": {
+            "fights": 384,
+            "wins": 69,
+            "survived": 382,
+            "ko": 71,
+            "exits": 313,
+            "draws": 0,
+            "requests": 0,
+            "casts": 0,
+            "impacts": 0
+          },
+          "adaptive": {
+            "fights": 384,
+            "wins": 67,
+            "survived": 380,
+            "ko": 71,
+            "exits": 313,
+            "draws": 0,
+            "requests": 352,
+            "casts": 222,
+            "impacts": 61
+          },
+          "release": {
+            "fights": 384,
+            "wins": 50,
+            "survived": 376,
+            "ko": 58,
+            "exits": 326,
+            "draws": 0,
+            "requests": 0,
+            "casts": 0,
+            "impacts": 0
+          }
+        },
+        "adaptiveMinus": {
+          "pressure": {
+            "wins": {
+              "points": -0.52,
+              "interval": [
+                -4.43,
+                3.12
+              ]
+            },
+            "survived": {
+              "points": -0.52,
+              "interval": [
+                -1.82,
+                0.78
+              ]
+            }
+          },
+          "release": {
+            "wins": {
+              "points": 4.43,
+              "interval": [
+                0.26,
+                8.85
+              ]
+            },
+            "survived": {
+              "points": 1.04,
+              "interval": [
+                -0.52,
+                2.6
+              ]
+            }
+          }
+        }
+      },
+      "30": {
+        "scores": {
+          "pressure": {
+            "fights": 384,
+            "wins": 92,
+            "survived": 335,
+            "ko": 141,
+            "exits": 18,
+            "draws": 225,
+            "requests": 0,
+            "casts": 0,
+            "impacts": 0
+          },
+          "adaptive": {
+            "fights": 384,
+            "wins": 88,
+            "survived": 340,
+            "ko": 132,
+            "exits": 20,
+            "draws": 232,
+            "requests": 293,
+            "casts": 195,
+            "impacts": 60
+          },
+          "release": {
+            "fights": 384,
+            "wins": 66,
+            "survived": 330,
+            "ko": 120,
+            "exits": 19,
+            "draws": 245,
+            "requests": 0,
+            "casts": 0,
+            "impacts": 0
+          }
+        },
+        "adaptiveMinus": {
+          "pressure": {
+            "wins": {
+              "points": -1.04,
+              "interval": [
+                -5.47,
+                3.12
+              ]
+            },
+            "survived": {
+              "points": 1.3,
+              "interval": [
+                -2.08,
+                4.69
+              ]
+            }
+          },
+          "release": {
+            "wins": {
+              "points": 5.73,
+              "interval": [
+                0.52,
+                10.94
+              ]
+            },
+            "survived": {
+              "points": 2.6,
+              "interval": [
+                -1.82,
+                7.03
+              ]
+            }
+          }
+        }
+      }
+    },
+    "deathmatch": {
+      "both": {
+        "scores": {
+          "pressure": {
+            "fights": 768,
+            "wins": 458,
+            "survived": 458,
+            "ko": 768,
+            "exits": 0,
+            "draws": 0,
+            "requests": 0,
+            "casts": 0,
+            "impacts": 0
+          },
+          "adaptive": {
+            "fights": 768,
+            "wins": 456,
+            "survived": 456,
+            "ko": 768,
+            "exits": 0,
+            "draws": 0,
+            "requests": 627,
+            "casts": 425,
+            "impacts": 130
+          },
+          "release": {
+            "fights": 768,
+            "wins": 418,
+            "survived": 418,
+            "ko": 768,
+            "exits": 0,
+            "draws": 0,
+            "requests": 0,
+            "casts": 0,
+            "impacts": 0
+          }
+        },
+        "adaptiveMinus": {
+          "pressure": {
+            "wins": {
+              "points": -0.26,
+              "interval": [
+                -3.78,
+                3.26
+              ]
+            },
+            "survived": {
+              "points": -0.26,
+              "interval": [
+                -3.78,
+                3.26
+              ]
+            }
+          },
+          "release": {
+            "wins": {
+              "points": 4.95,
+              "interval": [
+                -1.17,
+                10.94
+              ]
+            },
+            "survived": {
+              "points": 4.95,
+              "interval": [
+                -1.17,
+                10.94
+              ]
+            }
+          }
+        }
+      },
+      "1": {
+        "scores": {
+          "pressure": {
+            "fights": 384,
+            "wins": 225,
+            "survived": 225,
+            "ko": 384,
+            "exits": 0,
+            "draws": 0,
+            "requests": 0,
+            "casts": 0,
+            "impacts": 0
+          },
+          "adaptive": {
+            "fights": 384,
+            "wins": 228,
+            "survived": 228,
+            "ko": 384,
+            "exits": 0,
+            "draws": 0,
+            "requests": 340,
+            "casts": 229,
+            "impacts": 66
+          },
+          "release": {
+            "fights": 384,
+            "wins": 206,
+            "survived": 206,
+            "ko": 384,
+            "exits": 0,
+            "draws": 0,
+            "requests": 0,
+            "casts": 0,
+            "impacts": 0
+          }
+        },
+        "adaptiveMinus": {
+          "pressure": {
+            "wins": {
+              "points": 0.78,
+              "interval": [
+                -3.91,
+                5.47
+              ]
+            },
+            "survived": {
+              "points": 0.78,
+              "interval": [
+                -3.91,
+                5.47
+              ]
+            }
+          },
+          "release": {
+            "wins": {
+              "points": 5.73,
+              "interval": [
+                -0.78,
+                11.98
+              ]
+            },
+            "survived": {
+              "points": 5.73,
+              "interval": [
+                -0.78,
+                11.98
+              ]
+            }
+          }
+        }
+      },
+      "30": {
+        "scores": {
+          "pressure": {
+            "fights": 384,
+            "wins": 233,
+            "survived": 233,
+            "ko": 384,
+            "exits": 0,
+            "draws": 0,
+            "requests": 0,
+            "casts": 0,
+            "impacts": 0
+          },
+          "adaptive": {
+            "fights": 384,
+            "wins": 228,
+            "survived": 228,
+            "ko": 384,
+            "exits": 0,
+            "draws": 0,
+            "requests": 287,
+            "casts": 196,
+            "impacts": 64
+          },
+          "release": {
+            "fights": 384,
+            "wins": 212,
+            "survived": 212,
+            "ko": 384,
+            "exits": 0,
+            "draws": 0,
+            "requests": 0,
+            "casts": 0,
+            "impacts": 0
+          }
+        },
+        "adaptiveMinus": {
+          "pressure": {
+            "wins": {
+              "points": -1.3,
+              "interval": [
+                -4.95,
+                2.34
+              ]
+            },
+            "survived": {
+              "points": -1.3,
+              "interval": [
+                -4.95,
+                2.34
+              ]
+            }
+          },
+          "release": {
+            "wins": {
+              "points": 4.17,
+              "interval": [
+                -2.34,
+                10.68
+              ]
+            },
+            "survived": {
+              "points": 4.17,
+              "interval": [
+                -2.34,
+                10.68
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

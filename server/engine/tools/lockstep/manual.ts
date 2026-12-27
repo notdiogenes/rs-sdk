@@ -1,3 +1,4 @@
+import { arenaMap } from './arena-map.js';
 // Private manual bench. No TCP, management web, gateway or production routes.
 import { readFileSync, appendFileSync, existsSync, writeFileSync } from 'node:fs';
 import Environment from '#/util/Environment.js';
@@ -118,7 +119,7 @@ World.benchClock = {
         if (!spec.fleet || !guests.delete(name)) return undefined;
         return readFileSync('data/players/' + profile + '/' + name + '.sav');
     },
-    arena: { x: 3100, z: 3540, south: true },
+    arena: arenaMap(true, spec.deep),
     begin() {},
     refuseLogin: () => phase === 'done',
     holdInput: () => phase !== 'fighting',

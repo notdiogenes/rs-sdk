@@ -1,3 +1,4 @@
+import { DEEP, EDGE_Z, mapSquares, southStep } from '../tools/lockstep/arena-map.js';
 import { freezeDecision, state } from '../tools/lockstep/freeze.js';
 import { fieldController } from '../tools/lockstep/field.js';
 import { predictor } from '../tools/lockstep/forecast.js';
@@ -258,10 +259,10 @@ test('learned options use prayer history, visible HP and legal supplies', () => 
 const fieldView: MobileView = {
     ...low,
     hp: 99,
-    x: 3106,
-    z: 3574,
-    foeX: 3109,
-    foeZ: 3574,
+    x: 3107,
+    z: 3753,
+    foeX: 3110,
+    foeZ: 3753,
     foe: { ...low.foe, distance: 3 },
     weapon: 2417,
     overhead: 32,
@@ -289,7 +290,7 @@ test('Entangle waits for an impact before stepping under and releases on movemen
     c.observe(2, after);
     expect(c.act(2, after)).toBeUndefined();
     c.observe(3, { ...after, impact: true });
-    expect(c.act(3, after)).toEqual({ walk: [3109, 3574] });
+    expect(c.act(3, after)).toEqual({ walk: [3110, 3753] });
     c.observe(4, { ...after, foeX: 3108 });
     expect(c.act(4, after)).toBeUndefined();
 });
@@ -298,12 +299,12 @@ test('cover, peek, kite and simultaneous roots', () => {
     const cover = fieldController('hug');
     const hit = { ...fieldView, impact: true };
     cover.observe(10, hit);
-    expect(cover.act(10, hit)).toEqual({ walk: [3106, 3576] });
-    expect(cover.act(13, { ...fieldView, z: 3576 })).toEqual({ walk: [3106, 3574] });
+    expect(cover.act(10, hit)).toEqual({ walk: [3107, 3755] });
+    expect(cover.act(13, { ...fieldView, z: 3755 })).toEqual({ walk: [3107, 3753] });
     expect(cover.act(14, fieldView)).toEqual({ cast: 2, component: 1192 });
     const kite = fieldController('kite');
     kite.observe(10, hit);
-    expect(kite.act(10, fieldView)).toEqual({ walk: [3107, 3574] });
+    expect(kite.act(10, fieldView)).toEqual({ walk: [3108, 3753] });
     const both = fieldController('under');
     expect(both.observe(10, { ...hit, incoming: true })).toBeTrue();
     expect(both.act(10, hit)).toBeUndefined();
@@ -352,4 +353,22 @@ test('selective Entangle respects the HP ceiling and equipped weapon', () => {
     const hurt = { ...v, foe: { ...v.foe, hp: 55 } };
     expect(decide(2, { ...hurt, weapon: 4151 })).toBeUndefined();
     expect(decide(3, hurt)).toEqual({ cast: 2, component: 1592 });
+});
+
+test('the deep arena starts in level 30 with a continuous route to safety', () => {
+    expect(1 + Math.floor((DEEP.z - EDGE_Z) / 8)).toBe(30);
+    expect(mapSquares(false)).toEqual([54, 55].map(z => (48 << 8) | z));
+    expect(mapSquares(true)).toEqual([54, 55, 56, 57, 58].map(z => (48 << 8) | z));
+    for (let start = DEEP.x; start <= DEEP.x + 3; start++) {
+        let x = start,
+            z = DEEP.z;
+        for (let i = 0; z >= EDGE_Z && i < 500; i++) {
+            const [a, b] = southStep(x, z);
+            expect(Math.max(Math.abs(a - x), Math.abs(b - z))).toBeLessThanOrEqual(24);
+            expect(mapSquares(true)).toContain(((a >> 6) << 8) | (b >> 6));
+            x += Math.sign(a - x);
+            z += Math.sign(b - z);
+        }
+        expect(z).toBe(EDGE_Z - 1);
+    }
 });

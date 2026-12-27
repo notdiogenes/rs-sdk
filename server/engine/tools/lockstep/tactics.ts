@@ -1,9 +1,10 @@
+import { EDGE_Z, southStep } from './arena-map.js';
 import { freezeDecision, type Freeze, type FreezeLog } from './freeze.js';
 import { fieldController, type Field } from './field.js';
 import { predictor, type Network, type Trial } from './forecast.js';
 import { EAT_INTERVAL, type View } from './duel.js';
 
-export const EDGE = 3520;
+export const EDGE = EDGE_Z;
 export const TWO_HAND = 1319;
 export const SCIMITAR = 1333;
 export const PRAYERS = [14, 10, 11, 9]; // melee protection, strength, reflexes, steel skin
@@ -72,12 +73,7 @@ export function result(views: (View | MobileView)[]) {
 }
 // Match Lite's walk packets even on the long route around the lava.
 function exitStep(v: MobileView): MobileAction {
-    if (v.breakContact) {
-        if (v.z > 3561) return { walk: [v.x, 3561] };
-        if (v.z > 3543) return { walk: v.x !== 3099 ? [3099, v.z] : [3099, 3543] };
-        if (v.z > 3532) return { walk: v.x !== 3095 ? [3095, v.z] : [3095, 3532] };
-        if (v.x !== 3092) return { walk: [3092, v.z] };
-    }
+    if (v.breakContact) return { walk: southStep(v.x, v.z) };
     return { walk: [v.x, EDGE - 1] };
 }
 export function hasLead(v: View) {

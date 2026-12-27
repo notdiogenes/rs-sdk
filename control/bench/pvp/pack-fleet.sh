@@ -24,8 +24,9 @@ mkdir -p "$engine/data/pack/server/maps" "$stage/server/webclient/out/standard"
 from pathlib import Path
 import sys, zipfile
 with zipfile.ZipFile('data/pack/.cache/maps-server.zip') as z:
-    for name in ('m48_54', 'l48_54', 'm48_55', 'l48_55'):
-        (Path(sys.argv[1])/'data/pack/server/maps'/name).write_bytes(z.read(name))
+    for row in range(54, 59):
+        for name in (f'm48_{row}', f'l48_{row}'):
+            (Path(sys.argv[1])/'data/pack/server/maps'/name).write_bytes(z.read(name))
 PY
 )
 bun build control/bench/pvp/{arena-bot,seed}.mjs --target=bun --outdir "$stage/control/bench/pvp"

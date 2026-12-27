@@ -200,7 +200,7 @@
                     <label for="deep">Wilderness start</label>
                     <select id="deep">
                         <option value="0">Edge · Level 1</option>
-                        <option value="1">Deeper · Level 7</option>
+                        <option value="1">Deeper · Level 30</option>
                     </select>
                     <label for="deathmatch">Round rules</label>
                     <select id="deathmatch">
@@ -212,7 +212,7 @@
                         <select id="drill">
                             <option value="auto">Model choice</option>
                             <option value="under">Walk under</option>
-                            <option value="hug">Hug cover · Level 7</option>
+                            <option value="hug">Hug cover · Level 30</option>
                             <option value="kite">Keep distance</option>
                             <option value="catch">Catch low HP</option>
                         </select>
@@ -287,7 +287,7 @@
                         safety.value = String(state.safety);
                         byId('current').textContent = labels[state.group] +
                             (state.tactic ? ' · ' + drill.querySelector('[value="' + state.tactic + '"]').textContent.split(' · ')[0] : '') +
-                            (state.deep ? ' · Level 7' : ' · Level 1') + (state.deathmatch ? ' · Deathmatch' : '') + ' · Safety ' + state.safety + (['tri', 'field'].includes(state.group) ? ' · RL + rules' : ' · RL');
+                            (state.deep ? ' · Level 30' : ' · Level 1') + (state.deathmatch ? ' · Deathmatch' : '') + ' · Safety ' + state.safety + (['tri', 'field'].includes(state.group) ? ' · RL + rules' : ' · RL');
                         byId('fighters').textContent = 'You · ' + state.name + '   /   Bot · ' + state.opponent;
                         if (state.phase === 'loading') {
                             const client = new Client(state.node, 0, true);

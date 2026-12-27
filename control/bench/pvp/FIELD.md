@@ -1,5 +1,7 @@
 # Wilderness tactics
 
+These trials used the original level 7 site. Use the [original revision](https://github.com/notdiogenes/rs-sdk/tree/0f5bf71d8812a7775aae4b355a2d7fef6e3467bb) for replays. The [safety 50 replication](SAFETY50.md) uses level 30.
+
 **Keep the current opponent as default.** The opt-in challenger scored fewer
 wins and survived fewer fights at each safety in the [paired test](field-evaluation.json).
 Use [Tactical tribrid · Test](ARENA.md) for practice. Select a specific

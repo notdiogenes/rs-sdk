@@ -6,15 +6,15 @@ Open [Fleet Desk](https://35-174-14-23.sslip.io/bots) and select **Fleet control
 Wait for **Running**, then click **Play PvP**. Use one game tab. Once both fighters
 are verified, click **Fight** and right-click the opponent to attack.
 **New round** applies the opponent, safety, Wilderness start and round rules.
-Choose **Deeper · Level 7** for the site with cover or stay at **Edge · Level 1**.
+Choose **Deeper · Level 30** for the site with cover or stay at **Edge · Level 1**.
 **Deathmatch · KO only** prevents retreat. Leaving the fighting area returns
 the player to their start. With escapes allowed, crossing south ends the round.
-At level 7, separation of 12 tiles also ends an open round in a draw.
+At level 30, separation of 12 tiles also ends an open round in a draw.
 
 Choose **Tactical tribrid · Test** to give both players Entangle runes.
 Select **Model choice** or force a tactic for practice. **Hug cover** requires
-level 7. Select Entangle and click the bot to attempt a freeze.
-See the [results and replay instructions](FIELD.md).
+level 30. Select Entangle and click the bot to attempt a freeze.
+See the [level 30 checks and safety 50 results](SAFETY50.md) and [original tactics study](FIELD.md).
 **Stop arena** ends the match and removes temporary saves and traces.
 Closing the game tab ends the round but leaves the service running for rematches.
 
@@ -275,7 +275,9 @@ VPS measurement.
 | Arena Lite index | 2 | 6,650 | 609 MiB |
 
 Run `bun control/bench/pvp/check-map.mjs` after packing to compare terrain
-flags and four object layers for all 32,768 tile and level combinations.
+flags and four object layers for all 81,920 tile and level combinations.
+The level 30 route uses five squares (48,54 through 48,58) with 11,181 entries.
+The edge start still uses the two-square index measured above.
 The check covers a fresh index and a disk cache reload. Normal Lite sessions
 continue to use the full index. The arena requires both map metadata CSVs
 in addition to the packed maps.

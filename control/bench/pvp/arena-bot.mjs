@@ -1,3 +1,4 @@
+import { mapSquares as arenaSquares } from '../../../server/engine/tools/lockstep/arena-map.ts';
 import { randomBytes } from 'node:crypto';
 import { appendFileSync, existsSync, writeFileSync } from 'node:fs';
 import { startSession } from '../../../server/webclient/src/lite/session.ts';
@@ -13,7 +14,7 @@ const session = await startSession({
     password: randomBytes(9).toString('hex'),
     cacheDir: out + '/../cache',
     members: true,
-    mapSquares: [(48 << 8) | 55, (48 << 8) | 54],
+    mapSquares: arenaSquares(!!gear[1].deep),
     loginJitterMs: 0,
     socketWakeup: true
 });

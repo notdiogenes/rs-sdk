@@ -1,3 +1,5 @@
+import { DEEP, EDGE_START } from './arena-map.js';
+
 // Worn items indexed by equipment slot and one inventory switch.
 export type Kit = {
     worn: Record<number, number>;
@@ -41,7 +43,8 @@ export const triInventory = [
 ];
 
 export function spawn(kit: Kit | undefined, side: number) {
-    return { x: (kit?.deep ? 3106 : 3090) + 3 * side, z: kit?.deep ? 3574 : 3525 };
+    const start = kit?.deep ? DEEP : EDGE_START;
+    return { x: start.x + 3 * side, z: start.z };
 }
 
 export function supplies(kit: Kit) {

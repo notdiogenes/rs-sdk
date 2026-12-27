@@ -36,7 +36,7 @@ class FieldTests(unittest.TestCase):
 
     def test_distance_never_settles_deathmatch(self):
         row = dict(gear=[dict(deep=True)], ticks=4, hp=[50, 50], dead=[False, False], outcome='draw',
-                   records=[dict(events=[[4, x, 3574, 50]]) for x in (3106, 3118)])
+                   records=[dict(events=[[4, x, 3753, 50]]) for x in (3107, 3119)])
         check_row(row)
         row['gear'][0]['deathmatch'] = True
         with self.assertRaises(ValueError):

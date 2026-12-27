@@ -1,3 +1,4 @@
+import { arenaMap, DEEP, SOUTH_ROUTE } from './arena-map.js';
 import type { MobileView } from './tactics.js';
 import { isLineOfSight, isLineOfWalk } from '#/engine/GameMap.js';
 import type { Network, Trial } from './forecast.js';
@@ -169,8 +170,9 @@ export async function trainBench(spec: {
     let observers: ReturnType<typeof observe>[] = [];
     let views: View[] = [];
     let seed = spec.seed;
+    const deep = !!spec.gear?.[0]?.deep || !!schedule?.some(m => m.gear?.[0].deep);
     World.benchClock = {
-        arena: { x: 3100, z: 3540, south: !!spec.mobile },
+        arena: arenaMap(!!spec.mobile, deep),
         begin() {},
         directFrame() {
             if (frame >= 0) views = observers.map(read => read(frame + 1));
@@ -184,16 +186,26 @@ export async function trainBench(spec: {
         schedule() {} // driven synchronously below
     };
     await World.start(false, false);
-    if (spec.gear?.[0]?.deep || schedule?.some(m => m.gear?.[0].deep)) {
-        for (const x of [3106, 3109]) {
-            const other = 6215 - x;
+    if (deep) {
+        const { x: left, z } = DEEP;
+        for (const x of [left, left + 3]) {
+            const other = 2 * left + 3 - x;
             if (
-                !isLineOfWalk(0, x, 3574, x, 3576) ||
-                !isLineOfSight(0, x, 3574, other, 3574) ||
-                isLineOfSight(0, x, 3576, other, 3574) ||
-                isLineOfSight(0, other, 3574, x, 3576)
+                !isLineOfWalk(0, x, z, x, z + 2) ||
+                !isLineOfWalk(0, x, z, other, z) ||
+                !isLineOfSight(0, x, z, other, z) ||
+                isLineOfSight(0, x, z + 2, other, z) ||
+                isLineOfSight(0, other, z, x, z + 2)
             )
                 throw Error('Deep cover geometry changed');
+        }
+        let fromX = left,
+            fromZ = z;
+        for (const [x, turn] of SOUTH_ROUTE) {
+            if (!isLineOfWalk(0, fromX, fromZ, x, fromZ) || !isLineOfWalk(0, x, fromZ, x, turn))
+                throw Error(`Blocked retreat at ${x},${fromZ} to ${turn}`);
+            fromX = x;
+            fromZ = turn;
         }
     }
     // Like Lite, complete an empty cycle before the first login. GETTIMER
@@ -304,7 +316,7 @@ export async function trainBench(spec: {
                         p.level !== 0 ||
                         p.z < 3518 ||
                         (gear?.[0]?.deep
-                            ? p.x < 3073 || p.x > 3134 || p.z > 3582
+                            ? p.x < 3073 || p.x > 3134 || p.z > DEEP.z + 6
                             : p.x < 3084 || p.x > 3099 || p.z > 3531)
                 )
             )

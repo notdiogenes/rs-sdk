@@ -1,3 +1,4 @@
+import { mapSquares as arenaSquares } from '../../../server/engine/tools/lockstep/arena-map.ts';
 // Run after packing. Verify both cache population orders without starting gameplay.
 import { strict as assert } from 'node:assert';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -18,7 +19,7 @@ const server = Bun.serve({
 });
 try {
     const opts = { origin: server.url.origin, cacheDir, versionlistCrc: 1 };
-    const mapSquares = [(48 << 8) | 55, (48 << 8) | 54];
+    const mapSquares = arenaSquares(true);
     const restricted = await LocIndex.load({ ...opts, mapSquares });
     const world = await LocIndex.load(opts);
     assert(restricted.size > 0 && restricted.size < world.size);
@@ -27,7 +28,7 @@ try {
     let checked = 0;
     for (let level = 0; level < 4; level++)
         for (let x = 48 * 64; x < 49 * 64; x++)
-            for (let z = 54 * 64; z < 56 * 64; z++) {
+            for (let z = 54 * 64; z < 59 * 64; z++) {
                 for (const idx of [restricted, cached]) {
                     assert.equal(idx.mapFlags(level, x, z), world.mapFlags(level, x, z));
                     for (let layer = 0; layer < LAYER_COUNT; layer++)

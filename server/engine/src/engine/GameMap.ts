@@ -48,7 +48,7 @@ export default class GameMap {
         this.freemap = new Set();
     }
 
-    init(arena?: { x: number; z: number; south?: boolean }): void {
+    init(arena?: { x: number; z: number; south?: boolean; northZ?: number }): void {
         if (!fs.existsSync(`${Environment.build.srcDir}/maps`)) {
             return;
         }
@@ -68,6 +68,9 @@ export default class GameMap {
         const square = arena && `${arena.x >> 6}_${arena.z >> 6}`;
         const squares = square ? [square] : [];
         if (arena?.south) squares.push(`${arena.x >> 6}_${(arena.z >> 6) - 1}`);
+        if (arena?.northZ) {
+            for (let z = (arena.z >> 6) + 1; z <= arena.northZ >> 6; z++) squares.push(`${arena.x >> 6}_${z}`);
+        }
         const zipPath = 'data/pack/.cache/maps-server.zip';
         if (fs.existsSync(zipPath)) {
             const mapEntries = unzipSync(fs.readFileSync(zipPath), square ? {

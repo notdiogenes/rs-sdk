@@ -1,3 +1,4 @@
+import { arenaMap } from './arena-map.js';
 // Separate entry point. Only the local bench invokes this process.
 import type ClientSocket from '#/server/ClientSocket.js';
 import { appendFileSync, existsSync } from 'node:fs';
@@ -40,7 +41,7 @@ let waiting = 0;
 let processing = 0;
 let npcMs = 0;
 World.benchClock = {
-    arena: pvp?.mode === 'arena' ? { x: 3100, z: 3540, south: !!pvp.mobile } : undefined,
+    arena: pvp?.mode === 'arena' ? arenaMap(!!pvp.mobile, !!pvp.gear?.[0]?.deep) : undefined,
     // Synchronize the player phase separately during PvP replay. NPC
     // processing and variable login duration otherwise shift the combat rolls.
     beforePlayers: combat ? () => {

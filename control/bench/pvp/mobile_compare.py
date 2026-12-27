@@ -91,42 +91,56 @@ def check_effect(view, act, after, following=None, previous=None, third=None):
 
 
 def compare_mobile(full, arena, direct):
-    f, left = read(full)
-    a, right = read(arena)
+    return _compare([(full, 'full'), (arena, 'arena')], direct)
+
+
+def compare_arena(arena, direct):
+    """Check private duels where full-world NPC spawns change the encounter."""
+    return _compare([(arena, 'arena')], direct)
+
+
+def _compare(clients, direct):
     d, rows = read(direct)
     final, = d['results']
-    if [r['mode'] for r in (f, a, d)] != ['full', 'arena', 'direct']:
-        raise ValueError('Incorrect modes')
-    if not f['mobile'] or not f['mobile'] == a['mobile'] == d['mobile']:
-        raise ValueError('Mismatched policies')
-    if not f.get('gear') == a.get('gear') == d.get('gear') == final.get('gear'):
-        raise ValueError('Mismatched equipment')
-    kits = f.get('gear', [None, None])
-    for field in ('seed', 'hp', 'dead', 'ticks', 'outcome'):
-        if not f[field] == a[field] == final[field]:
-            raise ValueError('Mismatched ' + field)
-    if not len(left) == len(right) == len(rows) == f['ticks']+1:
-        raise ValueError('Mismatched frame count')
+    streams = []
+    for path, mode in clients:
+        f, frames = read(path)
+        if f['mode'] != mode or d['mode'] != 'direct':
+            raise ValueError('Incorrect modes')
+        if not f['mobile'] or f['mobile'] != d['mobile']:
+            raise ValueError('Mismatched policies')
+        if not f.get('gear') == d.get('gear') == final.get('gear'):
+            raise ValueError('Mismatched equipment')
+        for field in ('seed', 'hp', 'dead', 'ticks', 'outcome'):
+            if f[field] != final[field]:
+                raise ValueError('Mismatched ' + field)
+        if not len(frames) == len(rows) == final['ticks']+1:
+            raise ValueError('Mismatched frame count')
+        streams.append(frames)
+    kits = final.get('gear', [None, None])
     counts = Counter()
-    for t, (x, y, r) in enumerate(zip(left, right, rows)):
-        if not x['tick'] == y['tick'] == r['tick'] == t or r['seed'] != f['seed']:
+    for t, r in enumerate(rows):
+        if not r['tick'] == t or r['seed'] != final['seed']:
             raise ValueError('Mismatched seed or tick')
-        for frame in (x, y):
-            views = [mobile_view(obs, t, kits[i], left[t-1]['obs'][i] if t else None) for i, obs in enumerate(frame['obs'])]
+        for frames in streams:
+            frame = frames[t]
+            if frame['tick'] != t:
+                raise ValueError('Mismatched Lite tick')
+            views = [mobile_view(obs, t, kits[i], frames[t-1]['obs'][i] if t else None) for i, obs in enumerate(frame['obs'])]
             actions = list(map(dispatch, frame['actions']))
             if not views == frame['views'] == r['views'] or not actions == frame['decisions'] == r['decisions']:
                 raise ValueError(f'Policy input or decision mismatch at tick {t}')
             for obs in frame['obs']:
                 for k in ('player', 'foe'):
                     obs[k].pop('name', None)
-        if x != y:
+        if any(stream[t] != streams[0][t] for stream in streams[1:]):
             raise ValueError(f'Raw Lite mismatch at tick {t}')
 
         dead = [v['dead'] for v in views]
         end = 'ko' if any(dead) else 'exit' if any(v['z'] < 3520 for v in views) else None
         if not end and views[0].get('breakContact') and views[0]['foe']['distance'] >= 12:
             end = 'draw'
-        if end != (f['outcome'] if t == f['ticks'] else None):
+        if end != (final['outcome'] if t == final['ticks'] else None):
             raise ValueError('Wrong terminal frame')
         for i, act in enumerate(actions):
             if act:
@@ -137,9 +151,9 @@ def compare_mobile(full, arena, direct):
                 previous = rows[t-1]['views'][i] if t else None
                 third = rows[t+3]['views'][i] if t+3 < len(rows) else None
                 check_effect(views[i], act, rows[t+1]['views'][i], following, previous, third)
-    if f['dead'] != dead or f['hp'] != [v['hp'] for v in views]:
+    if final['dead'] != dead or final['hp'] != [v['hp'] for v in views]:
         raise ValueError('Incorrect final HP or death flag')
-    return dict(seed=f['seed'], outcome=end, frames=len(rows), counts=dict(counts))
+    return dict(seed=final['seed'], outcome=end, frames=len(rows), counts=dict(counts))
 
 
 if __name__ == '__main__':

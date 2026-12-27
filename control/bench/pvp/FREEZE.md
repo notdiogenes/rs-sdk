@@ -1,5 +1,7 @@
 # Learning when to use Entangle
 
+These trials used the original level 7 site. Use the [original revision](https://github.com/notdiogenes/rs-sdk/tree/0f5bf71d8812a7775aae4b355a2d7fef6e3467bb) for replays. The [safety 50 replication](SAFETY50.md) uses level 30.
+
 ## Question and controls
 
 Does a single Entangle attempt improve the chance of a KO or surviving
