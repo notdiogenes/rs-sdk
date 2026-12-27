@@ -263,6 +263,10 @@ async function defeatDad(ctx: QuestContext, accepted: boolean) {
     await equipQuestMeleeWeapon(ctx);
     await travel(ctx, [2908, 3614]);
     await withQuestProtection(ctx, ['protect_from_melee'], async () => {
+        if (!generalProtected(ctx)) {
+            await pass(ctx, leaveArenaWest);
+            throw new QuestFightRetreated('Dad requires confirmed Protect from Melee.');
+        }
         if (!accepted) {
             const beforeTalk = sdk.getState()?.tick ?? 0;
             const approached = await ctx.bot.talkTo(/^(dad|troll champion)$/i);
@@ -282,7 +286,10 @@ async function defeatDad(ctx: QuestContext, accepted: boolean) {
         const target = availableQuestTarget(state, dadId)!;
         // The journal flag is set when the surrender dialogue is queued.
         await fightQuestNpc(ctx, target, threat, plan, {
-            protectedFromDamage: stillProtected,
+            protectedFromDamage: () => stillProtected() && generalProtected(ctx),
+            // Dad interrupts the player's action and can knock them seven tiles away.
+            reengageDistance: 3,
+            extendOnDamage: true,
             retreat: () => pass(ctx, leaveArenaWest),
             won: () => sdk.getDialog()?.isOpen === true,
         });
@@ -427,6 +434,7 @@ export async function getPrisonKey(ctx: QuestContext, entering = false) {
                 await fightQuestNpc(ctx, target, threat, plan, {
                     retreat: () => escapeGeneral(ctx),
                     protectedFromDamage: maintainProtection,
+                    extendOnDamage: true,
                     urgentFood: true,
                     won: () => hasItem(ctx, prisonKey) || !!sdk.getState()?.groundItems.some(item => item.id === prisonKey),
                 });
@@ -472,7 +480,7 @@ async function freeGodric(ctx: QuestContext) {
 const departureItems = /climbing boots|coins|key|rune|weapon|dagger|sword|scimitar|battleaxe|mace|claws|halberd|spear|axe|lobster|shark|swordfish|tuna|trout|salmon|cake|bread|cooked meat|cooked chicken|prayer potion/i;
 
 function generalGearOptions(ctx: QuestContext) {
-    return { protectedSlots: [10], keep: departureItems,
+    return { protectedSlots: [10], keep: departureItems, preferPrayerBonus: true,
         potion: questSkill(ctx, 'Prayer') >= missilePrayerLevel ? prayerPotion : undefined };
 }
 
@@ -583,9 +591,16 @@ async function stagesForQuest(ctx: QuestContext) {
             break;
         }
         if (current === 'arena' && !stage.dadDefeated) {
-            await defeatDad(ctx, stage.accepted);
+            try {
+                await defeatDad(ctx, stage.accepted);
+            } catch (error) {
+                if (!(error instanceof QuestFightRetreated)) throw error;
+                await restockCombatKit();
+                stage = await journalState(ctx);
+                continue;
+            }
             stage = await journalState(ctx);
-            if (stage.dadDefeated && needsPostDadFood()) {
+            if (stage.dadDefeated && (needsPostDadFood() || needsGeneralPrayer())) {
                 await restockCombatKit();
                 continue;
             }

@@ -66,3 +66,36 @@ test('protection depletion during a successful eat retreats immediately', async 
     })).rejects.toBeInstanceOf(QuestFightRetreated);
     expect(f.calls).toEqual({ eats: 1, attacks: 0, retreats: 1 });
 });
+
+for (const mode of ['surrender', 'no damage', 'constant damage', 'lost protection'] as const) {
+    test('shared fight progress and hard bounds with ' + mode, async () => {
+        const f = fixture(99, true);
+        const state = f.ctx.sdk.getState()!;
+        let elapsed = 0;
+        Object.assign(f.ctx.bot, { attack: async () => {
+            f.calls.attacks++;
+            return { success: true, message: 'Re-engaged' };
+        } });
+        Object.assign(f.ctx.sdk, { waitForTicks: async () => {
+            elapsed++;
+            state.tick++;
+            if (mode !== 'no damage') f.target.hp = 140 - elapsed;
+            f.target.distance = elapsed === 4 ? 7 : 1;
+        } });
+        const fight = fightQuestNpc(f.ctx, f.target, general, { style: 'melee' }, {
+            maxAttempts: 4, extendOnDamage: true, reengageDistance: 3, retreat: f.retreat,
+            won: () => mode === 'surrender' && elapsed === 6,
+            protectedFromDamage: () => mode !== 'lost protection' || elapsed < 5,
+        });
+        if (mode === 'surrender') {
+            await fight;
+            expect(elapsed).toBe(6);
+            expect(f.calls.attacks).toBe(2);
+            expect(f.calls.retreats).toBe(0);
+        } else {
+            await expect(fight).rejects.toBeInstanceOf(QuestFightRetreated);
+            expect(elapsed).toBe(mode === 'no damage' ? 4 : mode === 'lost protection' ? 5 : 8);
+            expect(f.calls.retreats).toBe(1);
+        }
+    });
+}

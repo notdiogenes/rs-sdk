@@ -221,11 +221,15 @@ export class QuestFightRetreated extends Error {}
 
 export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight: Fight, plan: FightPlan, {
     retreat, won = () => false, protectedFromDamage = () => true, reposition, meals = questFood,
-    maxAttempts = 175, maxNoDamageChecks = 6, urgentFood = false,
+    maxAttempts = 175, maxNoDamageChecks = 6, urgentFood = false, extendOnDamage = false, reengageDistance,
 }: {
     retreat: () => Promise<void>; won?: () => boolean; protectedFromDamage?: () => boolean | Promise<boolean>;
     reposition?: (target: NearbyNpc, retry: number) => Promise<void>;
     meals?: RegExp; maxAttempts?: number; maxNoDamageChecks?: number; urgentFood?: boolean;
+    /** Allow another short window on verified damage, capped at twice the normal budget. */
+    extendOnDamage?: boolean;
+    /** A knockback can interrupt auto-attacking while the combat flag remains set. */
+    reengageDistance?: number;
 }) {
     const { sdk, bot } = ctx;
     const reserve = fight.incomingHit * 2 + 2;
@@ -245,7 +249,8 @@ export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight:
             { target: target.name, reason }, () => sdk.getState(), retreat, () => ({ outcome: 'complete' }));
         throw new QuestFightRetreated(`${target.name}: ${reason}`);
     };
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    let limit = maxAttempts;
+    for (let attempt = 0; attempt < limit; attempt++) {
         if (won()) return;
         const beforeProtection = sdk.getState()?.player;
         if (!beforeProtection || beforeProtection.isDead || beforeProtection.lifeId !== initialLife) throw new Error(`${target.name}: player died or changed sessions`);
@@ -260,6 +265,15 @@ export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight:
         const freshHit = state.combatEvents.findLast(event => event.type === 'damage_dealt' && event.damage > 0
             && event.targetType === 'npc' && event.targetIndex === target.index && event.tick > lastDamage);
         if (freshHit || (lastTargetHealth !== null && npc.hp !== null && npc.hp < lastTargetHealth)) {
+            if (extendOnDamage) {
+                const next = Math.min(2 * maxAttempts, attempt + 1 + Math.min(45, maxAttempts));
+                if (next > limit) {
+                    auditEvent('check', 'quest-combat-progress-extension', {
+                        target: npc.name, tick: state.tick, previous: limit, next, hp: npc.hp,
+                    });
+                    limit = next;
+                }
+            }
             lastDamage = freshHit?.tick ?? state.tick;
             stalled = 0;
             auditEvent('check', 'quest-combat-damage', { outcome: 'verified', target: npc.name, index: npc.index,
@@ -317,7 +331,9 @@ export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight:
             await reposition?.(npc, stalled);
             if (won()) return;
         }
-        if (activePlan.style === 'magic' || !attacked || !player.combat.inCombat || noDamage) {
+        const displaced = reengageDistance !== undefined && npc.distance > reengageDistance &&
+            state.tick - lastAttack >= 4 && npc.reachable !== false;
+        if (activePlan.style === 'magic' || !attacked || !player.combat.inCombat || noDamage || displaced) {
             lastAttack = state.tick;
             if (!attacked) lastReposition = state.tick;
             const attackPlan = activePlan;

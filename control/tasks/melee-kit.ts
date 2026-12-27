@@ -10,6 +10,8 @@ export type MeleeKitOptions = {
     keep?: RegExp;
     /** Leave all other equipment alone, including a required disguise. */
     weaponOnly?: boolean;
+    /** Prefer a higher prayer bonus for extended protected combat. */
+    preferPrayerBonus?: boolean;
     protectedSlots?: readonly number[];
     /** Optionally take the strongest available dose on the same bank visit. */
     potion?: RegExp;
@@ -20,6 +22,7 @@ export type MeleeKitOptions = {
 const weapon = 3, body = 4;
 const exceptWeapon = Array.from({ length: 14 }, (_, i) => i).filter(i => i !== weapon);
 const shops = [
+    { id: 'flynn-mithril', baseStock: 3, shopDelta: 10, npc: /^Flynn$/i, tile: [2951, 3386], itemId: 1428, slot: weapon, level: 20 },
     { id: 'flynn-steel', baseStock: 4, shopDelta: 10, npc: /^Flynn$/i, tile: [2951, 3386], itemId: 1424, slot: weapon, level: 5 },
     { id: 'flynn-iron', baseStock: 4, shopDelta: 10, npc: /^Flynn$/i, tile: [2951, 3386], itemId: 1420, slot: weapon, level: 1 },
     { id: 'wayne', baseStock: 2, shopDelta: 10, npc: /^Wayne$/i, tile: [2973, 3312], itemId: 1101, slot: body, level: 1 },
@@ -88,7 +91,7 @@ export async function ensureMeleeKit(ctx: QuestContext, options: MeleeKitOptions
         const goal = slot === weapon ? 'Melee weapon' : 'Body armour';
         const result = await resolveItemSupply(ctx, {
             name: goal, count: () => Number(equipped()),
-            sources: shops.filter(s => s.slot === slot).map(shop => ({
+            sources: shops.filter(s => s.slot === slot && (s.id !== 'flynn-mithril' || options.preferPrayerBonus)).map(shop => ({
                 id: shop.id,
                 unavailable: () => (sdk.getSkill(slot === weapon ? 'Attack' : 'Defence')?.baseLevel ?? 1) < shop.level
                     ? 'Insufficient combat level' : undefined,

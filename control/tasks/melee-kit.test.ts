@@ -94,3 +94,12 @@ test('a missing boot at a cliff never invokes a shop or bank', async () => {
     expect(f.requests).toEqual([]);
     expect(f.bought).toEqual([]);
 });
+
+test.each([5, 20])('a higher-prayer weapon still respects Attack %s and reserved coins', async attack => {
+    const f = fixture(attack);
+    f.stock.push({ id: 1428, name: 'Mithril mace', count: 3, buyPrice: 585 });
+    await f.resolver.ensureMeleeKit({ preferPrayerBonus: true });
+    expect(f.bought).toEqual([attack === 20 ? 1428 : 1424, 1101]);
+    expect(f.requests).toEqual([attack === 20 ? 597 : 237, 222]);
+    expect(f.coins.count).toBe(12);
+});
