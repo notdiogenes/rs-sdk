@@ -65,3 +65,37 @@ test('a scripted movement may keep dialogue pending beyond the normal click wind
     await expect(run()).rejects.toThrow('pending continue');
     await expect(run(20)).resolves.toBeUndefined();
 });
+
+test.each(['moved', 'complete', 'death', 'dispatched', 'missing', 'unavailable'])(
+    'an interrupted item route checks the new state before handing over the item (%s)', async mode => {
+        const state = { player: { worldX: 3353, worldZ: 3337, level: 0, lifeId: 1 },
+            nearbyNpcs: [{ id: 619, index: 10, distance: 4 }] };
+        let slot = 0, complete = false;
+        const sent: number[][] = [];
+        const ctx = { sdk: {
+            getState: () => state,
+            getDialog: () => undefined,
+            getInventory: () => slot && mode === 'missing' ? [] : [{ id: 699, slot, count: 1 }],
+            waitForCondition: async () => state,
+            waitForTicks: async () => {
+                slot = 5;
+                state.nearbyNpcs[0]!.index = 23;
+                if (mode === 'complete') complete = true;
+                if (mode === 'death') state.player.lifeId++;
+            },
+            sendUseItemOnNpc: async (item: number, npc: number) => {
+                sent.push([item, npc]);
+                if (sent.length === 2 && mode === 'moved') {
+                    complete = true;
+                    return { success: true };
+                }
+                return { success: false, phase: mode === 'dispatched' ? 'dispatch' : 'routing',
+                    reason: 'route_search_unavailable', message: 'route failed' };
+            },
+        } } as unknown as QuestContext;
+        const give = routeActions(ctx).give(699, 619, [3354, 3335], () => complete);
+        if (mode === 'complete' || mode === 'moved') await expect(give).resolves.toBeUndefined();
+        else await expect(give).rejects.toThrow(mode === 'death' ? 'changed life' :
+            mode === 'missing' ? 'Missing quest item' : 'route failed');
+        expect(sent).toEqual(mode === 'moved' || mode === 'unavailable' ? [[0, 10], [5, 23]] : [[0, 10]]);
+    });

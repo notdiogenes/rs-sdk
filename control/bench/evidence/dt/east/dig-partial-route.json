@@ -1,0 +1,150 @@
+{
+  "quest": "the-dig-site",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3361,
+      "z": 3341,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 25,
+      "Agility": 10,
+      "Herblore": 10
+    },
+    "inventory": [
+      {
+        "id": 705,
+        "count": 1
+      },
+      {
+        "id": 704,
+        "count": 1
+      },
+      {
+        "id": 590,
+        "count": 1
+      },
+      {
+        "id": 954,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 705,
+        "count": 1
+      },
+      {
+        "id": 704,
+        "count": 1
+      },
+      {
+        "id": 590,
+        "count": 1
+      },
+      {
+        "id": 954,
+        "count": 1
+      }
+    ],
+    "varps": {
+      "131": 6,
+      "133": 666
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 7354,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false,
+    "goldBars": 0
+  },
+  "exit": 1,
+  "failure": "The toolkit planner did not reply within its request window.",
+  "error": "Controller failed, see task.log",
+  "seconds": 173.831,
+  "plan": {
+    "varp": 131,
+    "value": 6,
+    "walking": true,
+    "deaths": 1,
+    "partial": true
+  },
+  "deaths": [
+    {
+      "tick": 12,
+      "attempt": 1,
+      "stage": 6,
+      "walking": true,
+      "tile": [
+        3358,
+        3344,
+        0
+      ],
+      "modal": -1,
+      "target": 1533,
+      "inventory": [
+        [
+          705,
+          1
+        ],
+        [
+          704,
+          1
+        ],
+        [
+          590,
+          1
+        ],
+        [
+          954,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ]
+      ],
+      "equipment": []
+    }
+  ],
+  "auditSha256": "9a2b835e8cbca15990a8a449bd7272004c885f391340fb068c096c6722e76bf1",
+  "phases": [
+    "quest-journal-preflight",
+    "quest-journal-preflight",
+    "dig-site-key",
+    "dig-site-tablet"
+  ]
+}

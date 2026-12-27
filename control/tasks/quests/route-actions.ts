@@ -1,3 +1,4 @@
+import { auditEvent } from '../../../sdk/audit-trace';
 import { countItems } from '../../../sdk/action-quantity';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { continueDialog, openNearestQuestBank, travel, type QuestContext } from './shared';
@@ -76,11 +77,22 @@ export function routeActions(ctx: QuestContext) {
     async function give(id: number, npc: number, tile: Tile, done: Effect, choices: RegExp[] = []) {
         if (done()) return;
         await arrive(...tile, 3);
-        const target = await nearestNpc(npc);
-        if (done()) return;
-        const result = await sdk.sendUseItemOnNpc(slot(id), target.index);
-        if (!result.success) throw new Error(result.message);
-        await confirm('item ' + id + ' on NPC ' + npc, done, 30, choices);
+        for (let retry = 0; ; retry++) {
+            const target = await nearestNpc(npc);
+            if (done()) return;
+            const result = await sdk.sendUseItemOnNpc(slot(id), target.index);
+            if (result.success) return confirm('item ' + id + ' on NPC ' + npc, done, 30, choices);
+            // NPC routing failed before any item packet. Never repeat an
+            // ambiguous dispatch or retain a slot or NPC index across ticks.
+            if (retry || result.phase !== 'routing' || result.reason !== 'route_search_unavailable')
+                throw new Error(result.message);
+            auditEvent('setback', 'quest-handoff-replan', { itemId: id, npc, tick: sdk.getState()?.tick });
+            await sdk.waitForTicks(1);
+            player();
+            if (done()) return;
+            if (sdk.getDialog()?.isOpen) return confirm('item ' + id + ' on NPC ' + npc, done, 30, choices);
+            slot(id);
+        }
     }
     async function kit(supplies: {id: number; name: string; count: number; stackable?: boolean}[],
         protectedIds: number[], freeSlots: number, clearEquipment = false) {
