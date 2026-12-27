@@ -181,7 +181,17 @@ def run(args):
                 print(stage, observed, flush=True)
                 if observed['journal'] != expected or not state['inGame'] or state['player']['isDead']:
                     raise RuntimeError('Unexpected character or journal at ' + stage)
-                if stage != 'initial' and (observed['points'] != initial['questPoints'] + points
+                expected_points = points
+                if args.quest == 'priest-in-peril':
+                    # Only credit the additional point for a newly earned and persistent
+                    # Rune Mysteries completion. Stocked essence never requires that quest.
+                    observed['runeMysteries'] = state['questJournal']['7335']
+                    if stage == 'reload' and observed['runeMysteries'] != result['finish']['runeMysteries']:
+                        raise RuntimeError('Rune Mysteries journal changed on reload')
+                    if initial['questJournal']['7335'] != 'complete' and observed['runeMysteries'] == 'complete':
+                        expected_points += 1
+                        result['expectedPoints'] = expected_points
+                if stage != 'initial' and (observed['points'] != initial['questPoints'] + expected_points
                         or observed['dialog'] or observed['modal']):
                     raise RuntimeError('Unexpected points or interface at ' + stage)
 

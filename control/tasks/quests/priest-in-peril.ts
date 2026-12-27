@@ -3,10 +3,41 @@ import { groundItem, questPhase, readQuest, talk, talkAt, type QuestContext } fr
 import { defineToolkitQuest, settleQuestReward, toolkitFight, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { crossAt } from './burthorpe-quest';
 import { journalEvidence, normalizeJournal } from '../../quest-progress';
+import { auditEvent } from '../../../sdk/audit-trace';
+import type { DialogEntry } from '../../../sdk/types';
+import { ensureAvailableStock } from '../item-providers';
+import { ensureQuestMeals } from '../quest-meals';
+import { mealItems } from '../food';
 import { routeActions } from './route-actions';
 
 const journal = 8115;
+const bucket = { id: 1925, name: 'Bucket', count: 1 };
+
+export function priestMeals(count: (id: number) => number) {
+    let needed = 2;
+    const supplies = [];
+    for (const item of mealItems) {
+        const take = Math.min(needed, count(item.id));
+        if (take) supplies.push({ ...item, count: take });
+        needed -= take;
+        if (!needed) return supplies;
+    }
+    throw new Error('Missing meals after preparation for the temple.');
+}
 const essence = (count: number) => ({ id: 1436, name: 'Rune essence', count });
+
+// The journal always says fifty. Empty-handed dialogue reports the saved
+// remainder, including deliveries made by another session.
+export function drezelRemaining(history: readonly DialogEntry[], startTick: number) {
+    for (const entry of [...history].reverse()) {
+        if (entry.tick <= startTick) continue;
+        const line = entry.text.join(' ').replace(/\s+/g, ' ');
+        if (/Bring me fifty Rune Essence/i.test(line)) return 50;
+        const match = /\bI need (\d+) more\b/i.exec(line);
+        if (match && Number(match[1]) > 0 && Number(match[1]) < 50) return Number(match[1]);
+    }
+    throw new Error('No current essence balance from Drezel.');
+}
 
 // Stand short of the gate's wall tile. Targeting the wall itself can make
 // the walker open the gate, cross it and reopen it to walk back.
@@ -63,6 +94,21 @@ async function priest(ctx: QuestContext) {
                 l.id === 1570 && l.x === 3405 && l.z === 3507));
         await loc(1570,3405,3507,underground);
     }
+    async function reachDrezel() {
+        if (!underground()) await cellar();
+        if (x() >= 3432) return;
+        if (x() <= 3410 && z() >= 9895) await crossMausoleumGate(ctx, 'south');
+        await crossMausoleumGate(ctx, 'east');
+    }
+    async function askDrezel() {
+        if (count(1436) || count(1437)) throw new Error('Ask Drezel without any rune essence or notes.');
+        await reachDrezel();
+        const tick = sdk.getState()!.tick;
+        await talkAt(ctx,3440,9894,/^drezel$/i);
+        const remaining = drezelRemaining(sdk.getState()!.recentDialogs, tick);
+        auditEvent('check', 'priest-essence-balance', { remaining, source: 'drezel' });
+        return remaining;
+    }
     const surface = () => loc(1755,3405,9907,() => !underground(),{stand:[3405,9906]});
     async function upstairs() {
         if (level()===2 && temple()) return;
@@ -94,6 +140,9 @@ async function priest(ctx: QuestContext) {
     const downstairs = done.has('salve') || text.includes('i should head downstairs to the monument');
     // Resume from a known side of each obstacle. A stored journal does not
     // indicate which gate the player last crossed.
+    let introduced = done.has('salve');
+    let remaining = introduced ? undefined : 50;
+    if (introduced && !count(1436) && !count(1437) && underground()) remaining = await askDrezel();
     if (underground()) await leaveMausoleum(ctx);
     const resumeCell = level()===2 && done.has('free') && !downstairs &&
         (done.has('coffin') || count(2953)>0 || count(2954)>0);
@@ -104,7 +153,11 @@ async function priest(ctx: QuestContext) {
     if (!done.has('roald')) questPhase('priest-guardian','Investigate the temple for King Roald');
     // Reserve two working slots and cap food even after a full thieving load.
     if (!page) {
-        await kit([essence(23), {id:1925,name:'Bucket',count:1}, {id:385,name:'Shark',count:2}], [], 2);
+        // Resolve bulk production before the kit. Mining can bank the whole pack.
+        await ensureAvailableStock(ctx, 1436, 50);
+        await kit([bucket], [], 4);
+        await ensureQuestMeals(ctx, 2, { protectIds: [bucket.id], freeSlots: 2 });
+        await kit([essence(23), bucket, ...priestMeals(count)], [], 2);
         await arrive(3221,3474,4);
         await talkAt(ctx,3221,3474,/^king roald$/i,[/^sure/i]);
         await confirm('Roald',() => readQuest(ctx,journal)==='in-progress');
@@ -135,6 +188,9 @@ async function priest(ctx: QuestContext) {
         const needKey = !done.has('free') && !count(2945);
         const needWater = !done.has('coffin') && !count(2953) && !count(2954);
         if (needKey || needWater) {
+            if (needWater && !count(bucket.id)) {
+                await kit([bucket], [1436, 2944, 2945, ...mealItems.map(i => i.id)], 1);
+            }
             await cellar();
             await crossMausoleumGate(ctx, 'south');
             // On a fresh save with no monument examined the key is on grave three.
@@ -160,22 +216,32 @@ async function priest(ctx: QuestContext) {
         await outside();
     }
 
-    // The journal omits partial deliveries. Drezel only takes the amount
-    // still needed. Do not make another bank trip after a terminal hand-in.
-    let introduced = done.has('salve');
-    for (let delivered = 0; delivered < 50 && readQuest(ctx,journal)!=='complete';) {
+    // Offer carried essence first on a resume. If that leaves a balance,
+    // ask before making another bank or mine trip.
+    while (readQuest(ctx,journal) !== 'complete') {
         questPhase('priest-essence','Bring Drezel fifty unnoted rune essence');
-        if (!count(1436)) await kit([essence(Math.min(27,50-delivered))],[],1);
+        if (!count(1436)) {
+            if (remaining === undefined) {
+                if (count(1437)) await kit([], [], 1);
+                remaining = await askDrezel();
+                await leaveMausoleum(ctx);
+            }
+            const batch = Math.min(27, remaining);
+            await ensureAvailableStock(ctx, 1436, batch);
+            await kit([essence(batch)], [], 1);
+        }
         const before = count(1436);
         if (!before) throw new Error('No unnoted rune essence for Drezel.');
-        await cellar();
-        await crossMausoleumGate(ctx, 'south');
-        await crossMausoleumGate(ctx, 'east');
+        await reachDrezel();
         if (!introduced) await talkAt(ctx,3440,9894,/^drezel$/i);
         introduced = true;
         await give(1436,1049,[3440,9894],() => count(1436)===0 || readQuest(ctx,journal)==='complete');
-        delivered += before - count(1436);
-        if (readQuest(ctx,journal)!=='complete' && delivered < 50) await leaveMausoleum(ctx);
+        if (readQuest(ctx,journal) === 'complete') break;
+        const given = before - count(1436);
+        if (given < 1) throw new Error('No rune essence accepted by Drezel.');
+        remaining = remaining === undefined ? await askDrezel() : remaining - given;
+        if (remaining <= 0) break;
+        await leaveMausoleum(ctx);
     }
     await confirm('Drezel',() => readQuest(ctx,journal)==='complete');
 }

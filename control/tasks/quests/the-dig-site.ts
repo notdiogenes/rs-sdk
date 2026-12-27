@@ -1,6 +1,10 @@
 // Quest route adapted from q-the-digsite.ts. See STUN-LICENSE.md.
 import { continueDialog, groundItem, prepareQuestStep, questPhase, readQuest, talk, type QuestContext } from './shared';
-import { defineToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
+import { ensureQuestMeals } from '../quest-meals';
+import { mealItems } from '../food';
+import { resolveItemSupply } from '../supply-sources';
+import { questFood } from './quest-combat';
+import { defineToolkitQuest, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
 import { routeActions } from './route-actions';
 import { pocketCooldown } from '../pickpocket-timing';
 import { journalEvidence, normalizeJournal } from '../../quest-progress';
@@ -37,6 +41,24 @@ export function digSiteExamSupplies(count: (id:number)=>number, needTea = false)
 const diggingGear = [
     {id:1059,name:'Leather gloves',count:1}, {id:1061,name:'Leather boots',count:1},
 ];
+
+const mealIds = mealItems.map(i => i.id);
+const sampleIds = [670, 671, 672, 673, 676, 677, 679, 682, 683];
+
+// The cut stone and charcoal are available on-site only once the trowel
+// is usable. Recheck carried stock after the first exam and each bank visit.
+export async function resolveDigFind(ctx: QuestContext, id: 1609 | 973, dig: () => Promise<void>) {
+    const item = supplies.find(i => i.id === id)!;
+    const result = await resolveItemSupply(ctx, {
+        name: item.name, itemId: id, target: 1,
+        count: () => ctx.sdk.getInventory().filter(i => i.id === id).reduce((n, i) => n + i.count, 0),
+        sources: [
+            { id: 'bank', acquire: () => prepareQuestStep(ctx, { bank: 'nearest', keep: /.*/, withdraw: [item] }) },
+            { id: id === 1609 ? 'level-one-soil' : 'training-soil', acquire: dig },
+        ],
+    });
+    if (result.shortage) throw new Error('Missing ' + item.name + ' after ' + result.blocker);
+}
 
 export function digSiteProgress(journalText: string) {
     const text = normalizeJournal(journalText);
@@ -138,6 +160,8 @@ async function digSite(ctx: QuestContext) {
             selectWithdrawals:bank=>digSiteWithdrawals(need,bank,equipped()),
         });
         if (!progress.opalDelivered && !count(1609)) {
+            await toolkitSupplies(ctx, diggingGear.filter(gear => !equipped().includes(gear.id)),
+                { bank: 'nearest', keep: /.*/ });
             for (const gear of diggingGear) {
                 if (equipped().includes(gear.id)) continue;
                 const item = sdk.getInventory().find(i=>i.id===gear.id);
@@ -177,7 +201,7 @@ async function digSite(ctx: QuestContext) {
                 .sort((a,b)=>a.distance-b.distance)[0];
             if (!point) throw new Error('No reachable panning point');
             for (let n=0; n<100 && !count(672); n++) {
-                if (sdk.getInventory().length>=27) await kit(examSupplies(),[385,670,671,673,677,679],4);
+                if (sdk.getInventory().length>=27) await kit(examSupplies(),[...mealIds,670,671,673,677,679],4);
                 await loc(2363,point.x,point.z,held(679));
                 const result = await sdk.sendUseItem(slot(679),2);
                 if (!result.success) throw new Error(result.message);
@@ -187,17 +211,24 @@ async function digSite(ctx: QuestContext) {
         }
         // Panning can fill the pack with gems. Make room before the first
         // pickpocket, while the player is still safe to bank.
-        if (sdk.getInventory().length > 20) await kit(examSupplies(),[385,670,671,672,673],8);
+        if (sdk.getInventory().length > 20) await kit(examSupplies(),[...mealIds,670,671,672,673],8);
         const samplesReady = () => (progress.green || !!count(671)) && !!count(670);
         for (let n=0; n<80 && !samplesReady(); n++) {
             if (sdk.getInventory().length>=27) {
                 await waitForWorkmanSafety(ctx);
                 const keep = count(670) ? [...examSupplies(), brush] : examSupplies();
-                await kit(keep,[385,671,672,673],4);
+                await kit(keep,[...mealIds,671,672,673],4);
             }
             if (player().hp <= 55) {
-                const food = sdk.getInventory().find(i=>i.id===385);
-                if (!food) throw new Error('Restock food before pickpocketing the workman.');
+                if (!sdk.findInventoryItem(questFood)) {
+                    await waitForWorkmanSafety(ctx);
+                    await ensureQuestMeals(ctx, 2, {
+                        protectIds: [...sampleIds, ...supplies.map(s => s.id), ...diggingGear.map(i => i.id)],
+                        freeSlots: 2, bank: 'nearest',
+                    });
+                }
+                const food = sdk.findInventoryItem(questFood);
+                if (!food) throw new Error('No edible meal after supply resolution.');
                 const eaten = await ctx.bot.eatFood(food);
                 if (!eaten.success) throw new Error(eaten.message);
                 await sdk.waitForTicks(1);
@@ -225,14 +256,14 @@ async function digSite(ctx: QuestContext) {
     }
 
     if (!progress.third) {
-        const restock = () => kit([...examSupplies(),brush],[385,676],5);
+        const restock = () => kit([...examSupplies(),brush],[...mealIds,676],5);
         if (!count(973)) {
             questPhase('dig-site-charcoal','Dig for charcoal at the training site');
-            await digFor(973,'charcoal',3354,3397,restock);
+            await resolveDigFind(ctx, 973, () => digFor(973,'charcoal',3354,3397,restock));
         }
         if (!progress.opalDelivered && !count(1609)) {
             questPhase('dig-site-opal','Dig for a cut opal at the level one site');
-            await digFor(1609,'cut opal',3361,3404,restock);
+            await resolveDigFind(ctx, 1609, () => digFor(1609,'cut opal',3361,3404,restock));
         }
         if (sdk.getInventory().length>24) await restock();
         questPhase('dig-site-final-exams','Pass the remaining Earth Sciences exams');
@@ -260,7 +291,7 @@ async function digSite(ctx: QuestContext) {
         if (!count(696) && !count(681)) {
             // Preserve both ropes and the liquid when banking incidental loot.
             const digSupplies = [...supplies.filter(s => ![1978,1609,229].includes(s.id)), brush];
-            const restock = () => kit(digSupplies,[385,669,676,702,703],4);
+            const restock = () => kit(digSupplies,[...mealIds,669,676,702,703],4);
             if (sdk.getInventory().length>=26) await restock();
             await loc(2356,3359,3398,held(669));
             await digFor(681,'talisman',3353,3408,restock);

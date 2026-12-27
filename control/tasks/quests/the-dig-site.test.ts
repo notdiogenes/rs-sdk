@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { digSiteExamSupplies, digSiteProgress, digSiteWithdrawals, leaveInitialExam, waitForWorkmanSafety } from './the-dig-site';
+import { digSiteExamSupplies, digSiteProgress, digSiteWithdrawals, resolveDigFind, leaveInitialExam, waitForWorkmanSafety } from './the-dig-site';
 import type { QuestContext } from './shared';
 
 function examinerFixture(closeSucceeds = true) {
@@ -116,3 +116,38 @@ test('an opal or charcoal stock check can also replenish banked food', () => {
     expect(digSiteWithdrawals([973],bank,[])).toEqual([{id:385,name:'Shark',count:2}]);
     expect(digSiteWithdrawals([],bank,[])).toEqual([]);
 });
+
+for (const id of [973, 1609] as const) {
+    test('dig find ' + id + ' checks exact bank stock before collecting at the site', async () => {
+        const inventory = [{ id: 1625, count: 1 }, { id: 676, count: 1 }];
+        let stock = [{ id, count: 4 }];
+        let digs = 0;
+        const ctx = {
+            sdk: {
+                getState: () => ({ player: { lifeId: 1, isDead: false }, inGame: true }),
+                isBankOpen: () => true,
+                getBankItems: () => stock,
+                getInventory: () => inventory,
+            },
+            bot: {
+                withdrawItem: async (item: { id: number }, quantity: number, options: { asNote: boolean }) => {
+                    expect([item.id, quantity, options.asNote]).toEqual([id, 1, false]);
+                    inventory.push({ id, count: 1 });
+                    return { success: true };
+                },
+                closeBank: async () => ({ success: true }),
+            },
+        } as unknown as QuestContext;
+        const dig = async () => { digs++; inventory.push({ id, count: 1 }); };
+        await resolveDigFind(ctx, id, dig);
+        expect(digs).toBe(0);
+        stock = [];
+        await resolveDigFind(ctx, id, dig);
+        expect(digs).toBe(0);
+        inventory.pop();
+        await resolveDigFind(ctx, id, dig);
+        expect(digs).toBe(1);
+        inventory.pop();
+        await expect(resolveDigFind(ctx, id, async () => {})).rejects.toThrow('Missing');
+    });
+}

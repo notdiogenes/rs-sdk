@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { crossMausoleumGate, drezelApproach, leaveMausoleum } from './priest-in-peril';
+import { crossMausoleumGate, drezelApproach, leaveMausoleum, priestMeals, drezelRemaining } from './priest-in-peril';
 import type { QuestContext } from './shared';
 
 const passages = [
@@ -45,4 +45,23 @@ test('overlapping Drezel on the landing tile uses the cell interior, never the g
 test('a completed Priest route leaves a player on the surface alone', async () => {
     const player = {worldX:3405,worldZ:3506,level:0,lifeId:1,isDead:false};
     await leaveMausoleum({sdk:{getState:()=>({player})}} as unknown as QuestContext);
+});
+
+test('the first delivery keeps two mixed meals and leaves space for keys', () => {
+    const count = (id: number) => id === 333 ? 1 : id === 2142 ? 9 : 0;
+    const meals = priestMeals(count);
+    expect(meals.map(m => [m.id, m.count])).toEqual([[333, 1], [2142, 1]]);
+    expect(23 + 1 + meals.reduce((n, i) => n + i.count, 0)).toBe(26);
+    expect(() => priestMeals(id => id === 385 ? 1 : 0)).toThrow('Missing meals');
+});
+
+test('only Drezel’s current dialogue sets the balance due after a partial delivery', () => {
+    const line = (tick: number, ...text: string[]) => ({ tick, text, interfaceId: 1 });
+    const prior = line(24, 'I need 27 more');
+    expect(drezelRemaining([prior, line(27, 'Drezel', 'I need 3', 'more')], 25)).toBe(3);
+    expect(drezelRemaining([line(26, 'Bring me fifty Rune Essence so that I can undo the damage')], 25)).toBe(50);
+    for (const count of [0, 50, 51]) {
+        expect(() => drezelRemaining([prior, line(26, 'I need ' + count + ' more')], 25)).toThrow('balance');
+    }
+    expect(() => drezelRemaining([prior], 25)).toThrow('balance');
 });
