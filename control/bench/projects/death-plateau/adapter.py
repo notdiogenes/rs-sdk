@@ -7,6 +7,8 @@ import dt_campaign as dt
 import dt_terminal
 import stages
 import recovery
+import capacity.adapter as supply_capacity
+import capacity.report.adapter as report_capacity
 from suite import require
 
 SCRIPT = 'control/tasks/quests/death-plateau.ts'
@@ -21,7 +23,18 @@ def prepare_game(game, case):
     return dt_terminal.prepare_game(game, Path(__file__).with_name('engine.mjs'))
 
 
+def capacity_adapter(case):
+    if not case['fixture'].get('capacity'):
+        return None
+    require(len(case['steps']) == 1 and case['steps'][0] in ('supplies', 'report')
+            and 'I01' in case['scenarios'] and 'supplyTarget' not in case,
+            'Unexpected Death Plateau capacity checkpoint')
+    return supply_capacity if case['steps'] == ['supplies'] else report_capacity
+
+
 def seed_config(case):
+    if adapter := capacity_adapter(case):
+        return adapter.seed_config(case)
     load = case['fixture']
     if load.get('staged'):
         return stages.seed(case)
@@ -47,6 +60,8 @@ def seed_config(case):
 
 
 def exercise(game, case, initial):
+    if adapter := capacity_adapter(case):
+        return adapter.exercise(game, case, initial)
     if case['fixture'].get('staged'):
         return stages.exercise(game, case, initial, SCRIPT)
     config = seed_config(case)
@@ -110,6 +125,8 @@ def exercise(game, case, initial):
 
 
 def verify_reload(game, case, live, reloaded):
+    if adapter := capacity_adapter(case):
+        return adapter.verify_reload(game, case, live, reloaded)
     if case['fixture'].get('staged'):
         return stages.reload(game, case, live, reloaded)
     if case['steps'] == ['completed']:

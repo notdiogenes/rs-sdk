@@ -1,0 +1,512 @@
+{
+  "case": {
+    "id": "stocked-start",
+    "scenarios": [],
+    "outcome": "pass",
+    "fixture": {
+      "staged": true,
+      "early": true
+    },
+    "checks": [
+      "observed",
+      "clock",
+      "chain"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "values": {},
+    "seed": 212652075522765,
+    "steps": [
+      "supplies"
+    ]
+  },
+  "outcome": "fail",
+  "error": "Expected Denulth to open the quest",
+  "elapsedMs": 52084,
+  "gameVersion": {
+    "revision": 289
+  },
+  "saveSha256": "510f8af83ca0bd02efead3e0519e3e89ee51a1ba700150059cbf1a27bc3b58af",
+  "simulation": {
+    "confirmed": true,
+    "lateTicks": [],
+    "events": [
+      {
+        "kind": "engine",
+        "tick": 0,
+        "seed": 212652075522765,
+        "faults": []
+      },
+      {
+        "kind": "anchor",
+        "tick": 2
+      },
+      {
+        "kind": "barrier",
+        "tick": 2,
+        "acks": 1,
+        "clients": 1
+      }
+    ]
+  },
+  "initial": {
+    "tick": 4,
+    "player": {
+      "worldX": 2896,
+      "worldZ": 3528,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 0,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 2351,
+        "name": "Iron bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 2,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 3,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 4,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 5,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 6,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 7,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 8,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 9,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 10,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 11,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 12,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 13,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 14,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 15,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 16,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 17,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 18,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 19,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 20,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 21,
+        "id": 995,
+        "name": "Coins",
+        "count": 3450,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 22,
+        "id": 1905,
+        "name": "Asgarnian ale",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Drink",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 23,
+        "id": 2028,
+        "name": "Blurberry special",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Drink",
+            "opIndex": 1
+          }
+        ]
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "originalReceiptSha256": "80cbd6579742f0096ea13841c55be6b1ac8975a3a047923e7e837530ef1856e9",
+  "auditLogSha256": "94d3d77cdf9cc313683a1c1dd1f1673bbd7c210b57affab5e20bd206acf6bcba",
+  "scriptExits": [
+    {
+      "exit": 86
+    }
+  ]
+}

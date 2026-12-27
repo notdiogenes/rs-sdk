@@ -47,7 +47,11 @@
     "boundary.mjs",
     "faults.mjs",
     "recovery.py",
-    "reward-stop.mjs"
+    "reward-stop.mjs",
+    "chain.py",
+    "capacity/adapter.py",
+    "capacity/boundary.mjs",
+    "capacity/report/adapter.py"
   ],
   "checkpoints": [
     {
@@ -310,7 +314,7 @@
         "N01": null,
         "N02": null,
         "T01": null,
-        "I01": null,
+        "I01": "apply",
         "I02": "apply",
         "D01": null,
         "A01": null,
@@ -401,6 +405,124 @@
           "reloadChecks": [
             "saved-checkpoint"
           ]
+        },
+        {
+          "id": "stocked-start",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "early": true
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "chain"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "capacity-full",
+          "outcome": "pass",
+          "fixture": {
+            "free": 0,
+            "protected": false,
+            "capacity": true
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "clock",
+            "capacity",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "capacity-one-short",
+          "outcome": "pass",
+          "fixture": {
+            "free": 3,
+            "protected": false,
+            "capacity": true
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "clock",
+            "capacity",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "capacity-exact",
+          "outcome": "pass",
+          "fixture": {
+            "free": 4,
+            "protected": false,
+            "capacity": true
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "clock",
+            "capacity",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "capacity-one-extra",
+          "outcome": "pass",
+          "fixture": {
+            "free": 5,
+            "protected": false,
+            "capacity": true
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "clock",
+            "capacity",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "capacity-protected",
+          "outcome": "block",
+          "fixture": {
+            "free": 0,
+            "protected": true,
+            "capacity": true
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "clock",
+            "capacity",
+            "block"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "reason": "Need 4 free inventory slots for this quest step; the carried quest items fill the backpack"
         }
       ]
     },
@@ -445,6 +567,23 @@
           "checks": [
             "observed",
             "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "stocked-start",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "early": true
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "chain"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -533,6 +672,23 @@
             "staged": true,
             "fault": "stone-rejected"
           }
+        },
+        {
+          "id": "stocked-start",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "early": true
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "chain"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
         }
       ]
     },
@@ -550,7 +706,7 @@
         "N01": null,
         "N02": null,
         "T01": null,
-        "I01": null,
+        "I01": "apply",
         "I02": "apply",
         "D01": "apply",
         "A01": null,
@@ -688,6 +844,27 @@
           "fixture": {
             "fault": "denulth-delay"
           }
+        },
+        {
+          "id": "capacity-full-report",
+          "outcome": "pass",
+          "fixture": {
+            "full": true,
+            "capacity": true
+          },
+          "scenarios": [
+            "I01",
+            "Q01"
+          ],
+          "checks": [
+            "reward",
+            "first-save",
+            "rerun",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
         }
       ]
     },
@@ -1079,6 +1256,35 @@
   "dependencyScopes": {
     "stopEnv": "RS_DT_STOP",
     "stages": {
+      "supplies": [
+        "engine.mjs",
+        "stages.py",
+        "boundary.mjs",
+        "chain.py",
+        "capacity/adapter.py",
+        "capacity/boundary.mjs"
+      ],
+      "path": [
+        "engine.mjs",
+        "stages.py",
+        "boundary.mjs",
+        "chain.py"
+      ],
+      "equipment": [
+        "engine.mjs",
+        "stages.py",
+        "boundary.mjs",
+        "chain.py",
+        "faults.mjs",
+        "recovery.py"
+      ],
+      "report": [
+        "engine.mjs",
+        "faults.mjs",
+        "recovery.py",
+        "reward-stop.mjs",
+        "capacity/report/adapter.py"
+      ],
       "completed": [
         "engine.mjs"
       ]

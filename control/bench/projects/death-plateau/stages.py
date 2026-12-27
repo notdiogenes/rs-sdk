@@ -4,6 +4,7 @@ from pathlib import Path
 import dt_campaign as dt
 import dt_terminal
 import recovery
+import chain
 from suite import require
 
 HERE = Path(__file__).resolve().parent
@@ -14,6 +15,8 @@ STONES = [(3110, 2894, 3562), (3111, 2895, 3562), (3109, 2894, 3563),
 
 def seed(case):
     start, load = case['steps'][0], case['fixture']
+    if load.get('early'):
+        return chain.seed(start)
     if start == 'supplies':
         # Nine bread or trout and exactly one banked item isolate each
         # withdrawal without requiring training, grinding or a gambling roll.
@@ -38,7 +41,9 @@ def seed(case):
 
 def exercise(game, case, initial, script):
     config = seed(case)
-    dt.check_entry(game, config, initial, JOURNAL, 'in-progress', 0)
+    early = case['fixture'].get('early')
+    opened = not early or case['steps'][0] != 'supplies'
+    dt.check_entry(game, config, initial, JOURNAL, 'in-progress' if opened else 'not-started', 0)
     steps = case['steps']
     final = steps[-1]
     task = game.start_script(script, env={'RS_DT_STOP': final}, preload=[HERE / 'boundary.mjs'])
@@ -88,6 +93,8 @@ def exercise(game, case, initial, script):
             require(bag[MAP] == bag[COMBINATION] == 1 and any('door' in e['checkpoints'] for e in rows
                     if e['name'] == 'quest-journal-read'), 'Door, map or combination not confirmed')
             checks['placements'] = placed
+        if early:
+            checks['chain'] = chain.verify(step, rows, bag)
         handoffs.append(dict(step=step, tick=mark['tick'], evidence=mark))
         if step == final:
             require(dt.tile(live) == mark['player'] and dt.counts(live['inventory']) == bag,

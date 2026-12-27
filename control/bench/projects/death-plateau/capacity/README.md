@@ -9,3 +9,13 @@ Replay one case per disposable world from the repository root. Choose `clean`, `
 ```sh
 python3 -B control/bench/script-project/main.py run control/bench/projects/death-plateau/capacity/suite.json supplies "$(mktemp -d)/run" --engine . --lockstep --seed 228 --case full
 ```
+
+## Denulth with a full backpack
+
+[Report and rerun](stage-reports/report.md) · [I01 and Q01 proof](report/evidence/full-report/receipt.json) · [Inputs and checksums](report/evidence/full-report/summary.json)
+
+The report fixture uses both outstanding documents and 26 other protected slots. It invokes the quest twice on the same account and verifies two actual saves. [Checks](report/adapter.py)
+
+```sh
+python3 -B control/bench/script-project/main.py run control/bench/projects/death-plateau/capacity/report/suite.json report "$(mktemp -d)/run" --engine . --lockstep --seed 228 --case full-report
+```

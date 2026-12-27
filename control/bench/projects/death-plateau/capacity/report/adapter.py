@@ -72,7 +72,8 @@ def exercise(game, case, initial):
     first = checkpoint(game, case, live, loaded)
     for name in ('checkpoint.sav', 'logout.log', 'reload-lite.log'):
         (game.directory / name).rename(game.directory / ('reward-' + name))
-    require(game.start_script(SCRIPT, log='repeat.log').wait() == 0, 'Saved-account rerun failed')
+    env = {game.scope['env']: game.scope['stop']} if game.scope else None
+    require(game.start_script(SCRIPT, env=env, log='repeat.log').wait() == 0, 'Saved-account rerun failed')
     rerun = dt.events(game, 'repeat.log')
     require([e['name'] for e in rerun if e['kind'] == 'phase'] == ['quest-journal-preflight']
             and not any(e['kind'] == 'action' for e in rerun), 'Gameplay during completed rerun')

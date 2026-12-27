@@ -5,8 +5,8 @@ The [manifest](../suite.json) records pending decisions for each active stage. O
 | Checkpoint or pair | Result | Remaining work |
 | --- | --- | --- |
 | [Supplies](supplies.md) | One banked bread restored | Initial Denulth acceptance, no stock and partial stock, training, funds and tackle |
-| [Path](path.md) | Final scouting transition | Early path, certificate and boots including stored and worn variants |
-| [Equipment](equipment.md) | Five placements and two retry variants | Eohric through Harold, wager and IOU losses, timing-sensitive retry |
+| [Path](path.md) | Full stocked route and final scouting transition | Lost or stored certificate and boots, worn boots |
+| [Equipment](equipment.md) | Full guard chain and two retry variants | Losing wagers, IOU losses and timing-sensitive retry |
 | [Report](report.md) | Two bank variants, delayed response and post-grant interruption | Each prior submission, repeated loss and delayed state |
 | [Completed](completed.md) | 2/2 fresh lockstep | Recheck when scoped inputs change |
 | [Supplies to path](supplies--path.md) | Trout withdrawal through scout | Early exchange and alternate deficits |

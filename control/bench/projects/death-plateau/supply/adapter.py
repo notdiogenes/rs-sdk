@@ -88,11 +88,22 @@ def exercise(game, case, initial):
             require(observed,'Rod never observed')
             source=dict(tick=observed[0]['tick'],event=purchases[0])
         elif p=='feathers':
-            acquired=[e for e in rows if e['name']=='requirement-satisfied' and e.get('itemId')==FEATHER
-                      and e.get('carried',0)>=target['count']]
-            observed=[e for e in snapshots if dt.counts(e['inventory'])[FEATHER]>=target['count']]
-            require(acquired and observed,'No observed feather source')
-            source=dict(tick=observed[0]['tick'],event=acquired[-1])
+            # Death Plateau gathers feathers through ensureFeathers inside the
+            # trout resolver, not through a separate item requirement event.
+            defeats=[e for e in rows if e['name']=='combat-defeat-observed' and e.get('targetId')==41]
+            pickups=[e for e in rows if e['name']=='pickupItem' and e.get('outcome')=='dispatched'
+                     and e['parameters'].get('itemId')==FEATHER]
+            lures=[e for e in rows if e['name']=='interactNpc' and e.get('option')=='Lure'
+                   and e.get('outcome')=='dispatched']
+            require(defeats and pickups and lures, 'No observed chicken defeat, feather pickup or fishing')
+            observed=[e for e in snapshots if pickups[0]['before']['tick'] < e['tick'] <= lures[0]['before']['tick']
+                      and dt.counts(e['inventory'])[FEATHER]>=target['count']]
+            require(observed, 'No observed sufficient feathers after pickup and before fishing')
+            received=dt.counts(observed[0]['inventory'])[FEATHER]
+            require(defeats[0]['tick'] < pickups[0]['before']['tick'] and bag[FEATHER]<received,
+                    'Missing defeat-to-pickup ordering or tackle consumption')
+            source=dict(tick=observed[0]['tick'],received=received,remaining=bag[FEATHER],
+                        defeat=defeats[0],pickup=pickups[0],lureTick=lures[0]['before']['tick'])
         else:
             raise ValueError('Unknown source')
         observed_count=max([bag[target['id']],*(dt.counts(e['inventory'])[target['id']] for e in snapshots)])

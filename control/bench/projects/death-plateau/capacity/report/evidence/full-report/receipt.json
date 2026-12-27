@@ -1,0 +1,479 @@
+{
+  "inputs": "summary.json",
+  "campaignSeed": 228,
+  "candidate": "9c18375f16280b67fd1e4ae5d7b43bb945ab011d",
+  "case": {
+    "id": "full-report",
+    "outcome": "pass",
+    "fixture": {
+      "full": true
+    },
+    "scenarios": [
+      "I01",
+      "Q01"
+    ],
+    "checks": [
+      "reward",
+      "first-save",
+      "rerun",
+      "clock"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "values": {},
+    "seed": 212652075522765,
+    "steps": [
+      "report"
+    ]
+  },
+  "startedAt": "2026-12-27T15:27:47.720314+00:00",
+  "finishedAt": "2026-12-27T15:29:00.619517+00:00",
+  "elapsedMs": 72899,
+  "outcome": "pass",
+  "scriptExits": [
+    0,
+    0
+  ],
+  "initial": {
+    "tick": 4,
+    "tile": [
+      2896,
+      3528,
+      0
+    ],
+    "hp": 99,
+    "life": 1,
+    "points": 0,
+    "journal": "in-progress",
+    "inventory": {
+      "3104": 1,
+      "3102": 1,
+      "333": 10,
+      "2309": 10,
+      "995": 3600,
+      "2351": 1,
+      "309": 1,
+      "314": 40,
+      "1905": 1,
+      "2028": 1
+    },
+    "equipment": {
+      "1101": 1
+    },
+    "free": 0,
+    "xpSha256": "132a831e6193edce54f8a2081b2b7f5454e2c16b8ba346c9f232b32a57448b19",
+    "bank": {
+      "385": 3,
+      "556": 7
+    },
+    "skills": {
+      "Attack": 99,
+      "Defence": 99,
+      "Strength": 99,
+      "Hitpoints": 99
+    },
+    "varps": {
+      "314": 70,
+      "315": 8,
+      "316": 0
+    }
+  },
+  "observation": {
+    "outcome": "pass",
+    "checks": {
+      "reward": {
+        "tick": 43,
+        "tile": [
+          2895,
+          3528,
+          0
+        ],
+        "points": 1,
+        "attackBefore": 998458,
+        "attackAfter": 1073458,
+        "inventory": {
+          "3097": 1,
+          "333": 10,
+          "2309": 10,
+          "995": 3600,
+          "2351": 1,
+          "309": 1,
+          "314": 40,
+          "1905": 1,
+          "2028": 1
+        },
+        "equipment": {
+          "1101": 1
+        }
+      },
+      "first-save": {
+        "quest": "complete",
+        "points": 1,
+        "tile": [
+          2895,
+          3528,
+          0
+        ],
+        "inventory": {
+          "3097": 1,
+          "333": 10,
+          "2309": 10,
+          "995": 3600,
+          "2351": 1,
+          "309": 1,
+          "314": 40,
+          "1905": 1,
+          "2028": 1
+        },
+        "equipment": {
+          "1101": 1
+        },
+        "bank": {
+          "385": 3,
+          "556": 7
+        },
+        "tick": 4,
+        "attack": 1073458,
+        "saveSha256": "b3da88fdca35a4ebfa73cdc32246ff524354a5875b753fc81d463b5fd6c9dd4d"
+      },
+      "rerun": {
+        "quest": "complete",
+        "points": 1,
+        "tile": [
+          2895,
+          3528,
+          0
+        ],
+        "inventory": {
+          "3097": 1,
+          "333": 10,
+          "2309": 10,
+          "995": 3600,
+          "2351": 1,
+          "309": 1,
+          "314": 40,
+          "1905": 1,
+          "2028": 1
+        },
+        "equipment": {
+          "1101": 1
+        },
+        "tick": 30,
+        "attack": 1073458,
+        "marker": {
+          "stage": "quest-already-complete",
+          "quest": "Death Plateau"
+        },
+        "actions": 0
+      },
+      "clock": {
+        "first": 2,
+        "tick": 3,
+        "elapsedMs": 180,
+        "tickMs": 400,
+        "simulation": true
+      }
+    },
+    "faults": {
+      "I01": {
+        "freeBefore": 0,
+        "freeAfter": 1
+      },
+      "Q01": {
+        "reloadsBeforeRerun": 1,
+        "rerunActions": 0
+      }
+    },
+    "handoffs": [
+      {
+        "step": "report",
+        "tick": 43,
+        "evidence": {
+          "tick": 43,
+          "tile": [
+            2895,
+            3528,
+            0
+          ],
+          "points": 1,
+          "attackBefore": 998458,
+          "attackAfter": 1073458,
+          "inventory": {
+            "3097": 1,
+            "333": 10,
+            "2309": 10,
+            "995": 3600,
+            "2351": 1,
+            "309": 1,
+            "314": 40,
+            "1905": 1,
+            "2028": 1
+          },
+          "equipment": {
+            "1101": 1
+          }
+        }
+      }
+    ]
+  },
+  "actionsByInvocation": [
+    [
+      {
+        "name": "clickComponent",
+        "tick": 5,
+        "outcome": "dispatched",
+        "parameters": {
+          "componentId": 8438
+        }
+      },
+      {
+        "name": "closeModal",
+        "tick": 7,
+        "outcome": "dispatched",
+        "parameters": {}
+      },
+      {
+        "name": "walkTo",
+        "tick": 9,
+        "outcome": "dispatched",
+        "parameters": {
+          "x": 2895,
+          "z": 3528,
+          "running": true
+        }
+      },
+      {
+        "name": "talkToNpc",
+        "tick": 9,
+        "outcome": "dispatched",
+        "parameters": {
+          "npcIndex": 5741
+        }
+      },
+      {
+        "name": "clickDialogOption",
+        "tick": 13,
+        "outcome": "dispatched",
+        "parameters": {
+          "optionIndex": 1
+        }
+      },
+      {
+        "name": "clickDialogOption",
+        "tick": 15,
+        "outcome": "dispatched",
+        "parameters": {
+          "optionIndex": 1
+        }
+      },
+      {
+        "name": "clickDialogOption",
+        "tick": 17,
+        "outcome": "dispatched",
+        "parameters": {
+          "optionIndex": 1
+        }
+      },
+      {
+        "name": "clickDialogOption",
+        "tick": 19,
+        "outcome": "dispatched",
+        "parameters": {
+          "optionIndex": 1
+        }
+      },
+      {
+        "name": "clickDialogOption",
+        "tick": 21,
+        "outcome": "dispatched",
+        "parameters": {
+          "optionIndex": 1
+        }
+      },
+      {
+        "name": "clickDialogOption",
+        "tick": 23,
+        "outcome": "dispatched",
+        "parameters": {
+          "optionIndex": 1
+        }
+      },
+      {
+        "name": "clickDialogOption",
+        "tick": 25,
+        "outcome": "dispatched",
+        "parameters": {
+          "optionIndex": 1
+        }
+      },
+      {
+        "name": "clickDialogOption",
+        "tick": 27,
+        "outcome": "dispatched",
+        "parameters": {
+          "optionIndex": 1
+        }
+      },
+      {
+        "name": "clickDialogOption",
+        "tick": 29,
+        "outcome": "dispatched",
+        "parameters": {
+          "optionIndex": 1
+        }
+      },
+      {
+        "name": "clickDialogOption",
+        "tick": 31,
+        "outcome": "dispatched",
+        "parameters": {
+          "optionIndex": 1
+        }
+      },
+      {
+        "name": "clickDialogOption",
+        "tick": 33,
+        "outcome": "dispatched",
+        "parameters": {
+          "optionIndex": 1
+        }
+      },
+      {
+        "name": "closeModal",
+        "tick": 37,
+        "outcome": "dispatched",
+        "parameters": {}
+      }
+    ],
+    []
+  ],
+  "final": {
+    "tick": 30,
+    "tile": [
+      2895,
+      3528,
+      0
+    ],
+    "hp": 99,
+    "life": 1,
+    "points": 1,
+    "journal": "complete",
+    "inventory": {
+      "3097": 1,
+      "333": 10,
+      "2309": 10,
+      "995": 3600,
+      "2351": 1,
+      "309": 1,
+      "314": 40,
+      "1905": 1,
+      "2028": 1
+    },
+    "equipment": {
+      "1101": 1
+    },
+    "free": 1,
+    "xpSha256": "00744f386c60be8c8566e36696bee31f2bd1a257f6856c57360dcafeeeea6763"
+  },
+  "reloaded": {
+    "tick": 5,
+    "tile": [
+      2895,
+      3528,
+      0
+    ],
+    "hp": 99,
+    "life": 1,
+    "points": 1,
+    "journal": "complete",
+    "inventory": {
+      "3097": 1,
+      "333": 10,
+      "2309": 10,
+      "995": 3600,
+      "2351": 1,
+      "309": 1,
+      "314": 40,
+      "1905": 1,
+      "2028": 1
+    },
+    "equipment": {
+      "1101": 1
+    },
+    "free": 1,
+    "xpSha256": "00744f386c60be8c8566e36696bee31f2bd1a257f6856c57360dcafeeeea6763"
+  },
+  "reloadChecks": {
+    "saved-checkpoint": {
+      "quest": "complete",
+      "points": 1,
+      "tile": [
+        2895,
+        3528,
+        0
+      ],
+      "inventory": {
+        "3097": 1,
+        "333": 10,
+        "2309": 10,
+        "995": 3600,
+        "2351": 1,
+        "309": 1,
+        "314": 40,
+        "1905": 1,
+        "2028": 1
+      },
+      "equipment": {
+        "1101": 1
+      },
+      "bank": {
+        "385": 3,
+        "556": 7
+      },
+      "tick": 5,
+      "attack": 1073458,
+      "saveSha256": "4f873f1419ecad63144f3da4bb68c1a2d6061084e0499a33ba2d81ddf6b709da"
+    }
+  },
+  "simulation": {
+    "confirmed": true,
+    "lateTicks": [],
+    "events": [
+      {
+        "kind": "engine",
+        "tick": 0,
+        "seed": 212652075522765,
+        "faults": []
+      },
+      {
+        "kind": "anchor",
+        "tick": 2
+      },
+      {
+        "kind": "barrier",
+        "tick": 2,
+        "acks": 1,
+        "clients": 1
+      },
+      {
+        "kind": "checkpoint",
+        "tick": 45,
+        "acks": 44
+      },
+      {
+        "kind": "barrier",
+        "tick": 102,
+        "acks": 100,
+        "clients": 1
+      }
+    ]
+  },
+  "saveSha256": "0fbaf5b83f73a4b1cfdfc650e2f1d77b04a483adcfb964541357524c3c7b32b3",
+  "checkpointSaveSha256": "4f873f1419ecad63144f3da4bb68c1a2d6061084e0499a33ba2d81ddf6b709da",
+  "auditSha256": [
+    "29f2b4f56f04b6830e5d6a67e3184e6a52a0fa39c7bfdfdb963a0bd55707369b",
+    "2312ee4f1fb74f640d19bb0625ab567ca02a7db39077569c1a5505dd4c70c03d"
+  ],
+  "receiptSha256": "55f1f9a78f9c2602065f41458ae062f272885e4fc72c5654f14a114afa74b006"
+}
