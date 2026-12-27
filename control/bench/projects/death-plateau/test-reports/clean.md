@@ -59,3 +59,7 @@ The updated case checks a deterministic purse, exchange and save. Suppressing th
 ## Fresh lockstep completed login on 7b2c4141
 
 The [unfiltered campaign](../evidence/completed/93650067511970/summary.json) used seed 93650067511970. Fixture [`clean`](../evidence/completed/93650067511970/002-clean.json) used seed 210957635049506 and passed in 24429 ms. At entry, exit and reload the client ticks were 4 → 6 → 5. The journal stayed complete with 1 quest point. The controller exited with zero gameplay actions. Position, inventory, equipment, experience and bank stock were unchanged through reload. [Run times](../evidence/completed/93650067511970/timing.json) · [Clock decision](../stage-reports/completed.md#fresh-lockstep-guard)
+
+## North door
+
+The [seed 228 control](../navigation/evidence/228-clean/summary.json) completed the closed north door, stile, map and scout route in 39126 ms including setup and reload. [Native observations](../navigation/evidence/228-clean/001-clean.json) recorded the accepted door interaction at tick 11, landing 14, an extra recross into the hut at 20 and re-exit 23, stile 33 and scout 80. The SDK observed the handoff at tick 89 and reload at tick 6. The [accepted miss](N02.md) independently reproduced the extra movement. Both targeted diagnostics earned zero fresh campaign passes.

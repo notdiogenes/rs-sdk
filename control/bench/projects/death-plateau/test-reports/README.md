@@ -19,3 +19,5 @@ The [completed matrix](../evidence/completed/93650067511970/coverage.json) recor
 
 - [Fishing and Cooking thresholds](../training/README.md)
 - [Recovered stale fishing interaction at 400 ms](../training/stale/README.md)
+- [N01 closed north door and ground-floor landing](N01.md)
+- [N02 accepted crossing without a landing](N02.md)

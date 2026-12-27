@@ -7,3 +7,5 @@ The [preceding trade](supplies--path.md), [equipment transition](path--equipment
 The [earliest stocked entry](../test-reports/clean.md#earliest-stocked-entries) begins at Denulth after acceptance and follows Saba through the full certificate, boot and food trade to the scout checkpoint.
 
 The standalone route omitted the stored wager purse. Use the [corrected pair](path--equipment.md#both-routes-from-acceptance) for the observed scout with that state, and retain the standalone run as a historical diagnostic.
+
+The [north-door control](../test-reports/clean.md#north-door) and [N01](../test-reports/N01.md) / [N02](../test-reports/N02.md) checks observed one extra recross in both scouting runs. See the [navigation diagnostic](../navigation/README.md) for the exact starting profile and engine observations.

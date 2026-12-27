@@ -23,3 +23,5 @@ do
     --lockstep --case "$case_id" --seed 228 || break
 done
 ```
+
+The two targeted lockstep runs completed through reload. Both the [clean route](../test-reports/clean.md#north-door) and the [missed interaction](../test-reports/N02.md) crossed back into the hut once before the stile. [N01 side and plane checks](../test-reports/N01.md)
