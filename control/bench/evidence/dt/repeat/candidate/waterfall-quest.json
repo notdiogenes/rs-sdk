@@ -1,0 +1,167 @@
+{
+  "quest": "waterfall-quest",
+  "journal": 7350,
+  "status": "PASS",
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "seed": 216,
+  "sourceFinish": {
+    "tick": 2071,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "sourceReload": {
+    "tick": 6,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "base": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 99,
+    "Hitpoints": 99
+  },
+  "sourceAuditSha256": "582681e664c0387faea346f15f54373b3ccb915c7dc3580cc691c6197e2188e7",
+  "inputs": {
+    "control/tasks/quests/waterfall-quest.ts": "33cbb2407805a009c8cff30cd6d7840885307e6790928938a04ba56c0346d495",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
+    "control/tasks/quests/recover-life.ts": "73c018dc7be6e01b198eb22a171c22d5d953b0f78e954d33bbe911a765d93aeb",
+    "control/tasks/quests/route-actions.ts": "0e6a591fcb7f8ad082dcd585550534d369a022507ce74b1aebde946d53252bbb",
+    "control/tasks/quests/shared.ts": "8a8506691bf67743cd1721725aabf9fa697b1ca5c1a426f2b3e15fe54f96255e",
+    "sdk/index.ts": "ab39fed0c662eb9a32a74b32f573415da639b6c7871cd05ea09a52a76d64c59d",
+    "sdk/actions.ts": "b5552a89fb14b57ec82835569a53a68601cb26fef4c6ab1fbdf19d556b8e6b46",
+    "sdk/execution-context.ts": "d058096bc8d374a8a91679ae11e23c3b353c316bba8ac56b3a83fedac41bb459",
+    "control/bench/dt-repeat.py": "99800275fcdb166c159326f561401e03d6cdc31eb2ade0bc93c2ac9f6126c83b",
+    "control/bench/script-project/local_game.py": "58fbfa434bd62e3855f842e12a67f591ec7bc957c89b4d881fd00ddbdf821a65"
+  },
+  "before": {
+    "journal": "complete",
+    "points": 1,
+    "inventory": [
+      [
+        292,
+        1
+      ],
+      [
+        294,
+        1
+      ],
+      [
+        297,
+        1
+      ],
+      [
+        298,
+        1
+      ],
+      [
+        299,
+        40
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        385,
+        1
+      ],
+      [
+        954,
+        1
+      ],
+      [
+        1601,
+        1
+      ],
+      [
+        1601,
+        1
+      ],
+      [
+        2357,
+        1
+      ],
+      [
+        2357,
+        1
+      ]
+    ],
+    "equipment": [],
+    "position": [
+      2527,
+      3413,
+      0
+    ],
+    "xp": {
+      "Attack": 1342208,
+      "Defence": 998458,
+      "Strength": 1342208,
+      "Hitpoints": 998458,
+      "Ranged": 0,
+      "Prayer": 0,
+      "Magic": 0,
+      "Cooking": 0,
+      "Woodcutting": 0,
+      "Fletching": 0,
+      "Fishing": 0,
+      "Firemaking": 0,
+      "Crafting": 0,
+      "Smithing": 0,
+      "Mining": 0,
+      "Herblore": 0,
+      "Agility": 0,
+      "Thieving": 0,
+      "Slayer": 0,
+      "Stat19": 0,
+      "Runecraft": 0
+    }
+  },
+  "exit": 0,
+  "auditSha256": "194d9e9e33053d5da339a842be7945d267354261b2cd2c20e8f40e0b5066e1ca",
+  "alreadyComplete": true,
+  "finish": {
+    "tick": 5,
+    "hp": 99,
+    "points": 1,
+    "journal": "complete",
+    "unchanged": true,
+    "closed": true
+  },
+  "reload": {
+    "tick": 7,
+    "hp": 99,
+    "points": 1,
+    "journal": "complete",
+    "unchanged": true,
+    "closed": true
+  }
+}

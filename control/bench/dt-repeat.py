@@ -13,6 +13,14 @@ BENCH = EMPTY['BENCH']
 ROOT = BENCH['ROOT']
 
 
+def inputs(quest):
+    paths = ('control/tasks/quests/' + quest + '.ts', 'control/tasks/quests/toolkit-quest.ts',
+             'control/tasks/quests/recover-life.ts', 'control/tasks/quests/route-actions.ts',
+             'control/tasks/quests/shared.ts', 'sdk/index.ts', 'sdk/actions.ts', 'sdk/execution-context.ts',
+             'control/bench/dt-repeat.py', 'control/bench/script-project/local_game.py')
+    return {p: sha256((ROOT / p).read_bytes()).hexdigest() for p in paths}
+
+
 def snapshot(state, journal):
     player = state['player']
     levels = {s['name']: s['baseLevel'] for s in state['skills']}
@@ -46,9 +54,7 @@ def main():
     script = 'control/tasks/quests/' + args.quest + '.ts'
     result = dict(quest=args.quest, journal=journal, status='FAIL', gate='simulation', freshGatePasses=0,
                   seed=216, sourceFinish=prior['finish'], sourceReload=prior['reload'], base=BENCH['MELEE'],
-                  inputs={p: sha256((ROOT / p).read_bytes()).hexdigest() for p in
-                          (script, 'control/tasks/quests/toolkit-quest.ts', 'control/tasks/quests/recover-life.ts',
-                           'control/bench/dt-repeat.py', 'control/bench/script-project/local_game.py')})
+                  sourceAuditSha256=prior.get('auditSha256'), inputs=inputs(args.quest))
     try:
         with game.started(None, checkpoint=args.source / 'checkpoint.sav') as initial:
             before = snapshot(initial, journal)

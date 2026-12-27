@@ -5,7 +5,8 @@ import runpy
 import unittest
 
 HERE = Path(__file__).resolve().parent
-VERIFY = runpy.run_path(str(HERE / 'dt-results.py'))['verify']
+CHECKS = runpy.run_path(str(HERE / 'dt-results.py'))
+VERIFY = CHECKS['verify']
 
 
 class EmptyResultTests(unittest.TestCase):
@@ -45,6 +46,34 @@ class EmptyResultTests(unittest.TestCase):
         receipt['reload']['runeMysteries'] = 'not-started'
         with self.assertRaises(ValueError):
             VERIFY(quest, receipt)
+
+
+class RepeatResultTests(unittest.TestCase):
+    def test_completed_repeat(self):
+        quest = 'waterfall-quest'
+        receipt = json.loads((HERE / 'evidence/dt/repeat/candidate/waterfall-quest.json').read_text())
+        # Test the validator independently of later SDK edits. The CLI
+        # compares the actual recorded hashes against the working tree.
+        receipt['inputs'] = CHECKS['REPEAT']['inputs'](quest)
+        verify = CHECKS['verify_repeat']
+        self.assertEqual(verify(quest, receipt)[1], 0)
+        for section, field, value in [
+            ('sourceReload', 'journal', 'in-progress'),
+            ('before', 'points', 0),
+            ('finish', 'hp', 0),
+            ('finish', 'closed', False),
+            ('reload', 'points', 2),
+            ('reload', 'unchanged', False),
+            ('inputs', 'control/tasks/quests/recover-life.ts', '0' * 64),
+            (None, 'freshGatePasses', 1),
+            (None, 'alreadyComplete', False),
+            (None, 'sourceAuditSha256', '0' * 64),
+        ]:
+            with self.subTest(section=section, field=field):
+                changed = copy.deepcopy(receipt)
+                (changed[section] if section else changed)[field] = value
+                with self.assertRaises(ValueError):
+                    verify(quest, changed)
 
 
 if __name__ == '__main__':

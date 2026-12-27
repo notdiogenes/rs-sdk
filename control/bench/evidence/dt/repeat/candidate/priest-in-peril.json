@@ -1,0 +1,113 @@
+{
+  "quest": "priest-in-peril",
+  "journal": 8115,
+  "status": "PASS",
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "seed": 216,
+  "sourceFinish": {
+    "tick": 6783,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1,
+    "runeMysteries": "complete"
+  },
+  "sourceReload": {
+    "tick": 8,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1,
+    "runeMysteries": "complete"
+  },
+  "base": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 99,
+    "Hitpoints": 99
+  },
+  "sourceAuditSha256": "bf2516688f6e3045679572f159a25ef7bff14117be35e06480b57f2f6b3effc2",
+  "inputs": {
+    "control/tasks/quests/priest-in-peril.ts": "cd6db623be68b8df82cc30b13b27b483223b5310e55d1a5117ce798f31fad4e7",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
+    "control/tasks/quests/recover-life.ts": "73c018dc7be6e01b198eb22a171c22d5d953b0f78e954d33bbe911a765d93aeb",
+    "control/tasks/quests/route-actions.ts": "0e6a591fcb7f8ad082dcd585550534d369a022507ce74b1aebde946d53252bbb",
+    "control/tasks/quests/shared.ts": "8a8506691bf67743cd1721725aabf9fa697b1ca5c1a426f2b3e15fe54f96255e",
+    "sdk/index.ts": "ab39fed0c662eb9a32a74b32f573415da639b6c7871cd05ea09a52a76d64c59d",
+    "sdk/actions.ts": "b5552a89fb14b57ec82835569a53a68601cb26fef4c6ab1fbdf19d556b8e6b46",
+    "sdk/execution-context.ts": "d058096bc8d374a8a91679ae11e23c3b353c316bba8ac56b3a83fedac41bb459",
+    "control/bench/dt-repeat.py": "99800275fcdb166c159326f561401e03d6cdc31eb2ade0bc93c2ac9f6126c83b",
+    "control/bench/script-project/local_game.py": "58fbfa434bd62e3855f842e12a67f591ec7bc957c89b4d881fd00ddbdf821a65"
+  },
+  "before": {
+    "journal": "complete",
+    "points": 2,
+    "inventory": [
+      [
+        2952,
+        1
+      ]
+    ],
+    "equipment": [],
+    "position": [
+      3405,
+      3506,
+      0
+    ],
+    "xp": {
+      "Attack": 1005458,
+      "Defence": 998458,
+      "Strength": 998458,
+      "Hitpoints": 1000770,
+      "Ranged": 0,
+      "Prayer": 35150,
+      "Magic": 0,
+      "Cooking": 0,
+      "Woodcutting": 0,
+      "Fletching": 0,
+      "Fishing": 0,
+      "Firemaking": 0,
+      "Crafting": 0,
+      "Smithing": 0,
+      "Mining": 6250,
+      "Herblore": 0,
+      "Agility": 0,
+      "Thieving": 6800,
+      "Slayer": 0,
+      "Stat19": 0,
+      "Runecraft": 0
+    }
+  },
+  "exit": 0,
+  "auditSha256": "883303c2b4e28af843aaf724bab4b90e73a36291469b5e8b382d61fc990bbb68",
+  "alreadyComplete": true,
+  "finish": {
+    "tick": 5,
+    "hp": 99,
+    "points": 2,
+    "journal": "complete",
+    "unchanged": true,
+    "closed": true
+  },
+  "reload": {
+    "tick": 8,
+    "hp": 99,
+    "points": 2,
+    "journal": "complete",
+    "unchanged": true,
+    "closed": true
+  }
+}

@@ -238,3 +238,17 @@ python3 control/bench/waterfall-loss.py partial "$out/partial"
 ## Repeated report interruption
 
 Run `python3 control/bench/death-report-loss.py empty "$(mktemp -d)/report" --twice`. The [first trigger](evidence/dt/death-twice-before.json) interrupted Harold before the second report attempt. After restricting both deaths to the report area, [Denulth](evidence/dt/death-twice.json) was interrupted at ticks 15 and 1071. Both lives replaced one map and one combination. Harold's door was knocked at ticks 1009 and 2070. The player finished with steel claws and 99 HP at 2165 and retained one point at reload 5. The [repeat](evidence/dt/repeat/death-plateau-current.json) earned no further reward.
+
+## Matched completed-account reruns
+
+Run `python3 control/bench/dt-results.py --repeat` to verify the [seven receipts](evidence/dt/repeat/candidate) on the candidate. The checker compares the recorded script, SDK, recovery and runner inputs with this checkout. It also requires the originating audit digest and both source observations. This checks the recorded files only. The empty route receipts were generated separately. Neither set qualifies a release.
+
+| Quest | Saved source | Repeat |
+| --- | --- | --- |
+| Death Plateau | [Both reports interrupted](evidence/dt/death-twice.json) | [Unchanged](evidence/dt/repeat/candidate/death-plateau.json) |
+| Troll Stronghold | [Partial loss before Dad](evidence/dt/troll-climb-partial.json) | [Unchanged](evidence/dt/repeat/candidate/troll-stronghold.json) |
+| The Tourist Trap | [Thirty prototype rolls](evidence/dt/outage/tourist-rolls.json) | [Unchanged](evidence/dt/repeat/candidate/tourist-trap.json) |
+| Temple of Ikov | [Repeated pendant loss](evidence/dt/outage/armadyl-loss.json) | [Unchanged](evidence/dt/repeat/candidate/temple-of-ikov.json) |
+| Waterfall Quest | [Rope outages](evidence/dt/waterfall-switch.json) | [Unchanged](evidence/dt/repeat/candidate/waterfall-quest.json) |
+| Priest in Peril | [Empty entry](evidence/dt/east/priest-pinned.json) | [Unchanged](evidence/dt/repeat/candidate/priest-in-peril.json) |
+| The Dig Site | [Partial kit loss](evidence/dt/east/dig-partial.json) | [Unchanged](evidence/dt/repeat/candidate/the-dig-site.json) |

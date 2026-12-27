@@ -8,6 +8,16 @@ import runpy
 HERE = Path(__file__).resolve().parent
 DRIVER = runpy.run_path(str(HERE / "dt-empty.py"))
 BENCH = DRIVER["BENCH"]
+REPEAT = runpy.run_path(str(HERE / "dt-repeat.py"))
+SOURCES = {
+    'death-plateau': 'death-twice.json',
+    'troll-stronghold': 'troll-climb-partial.json',
+    'tourist-trap': 'outage/tourist-rolls.json',
+    'temple-of-ikov': 'outage/armadyl-loss.json',
+    'waterfall-quest': 'waterfall-switch.json',
+    'priest-in-peril': 'east/priest-pinned.json',
+    'the-dig-site': 'east/dig-partial.json',
+}
 
 
 def verify(quest, receipt):
@@ -47,15 +57,49 @@ def verify(quest, receipt):
     return receipt["finish"]["tick"], points
 
 
+def verify_repeat(quest, receipt):
+    journal = BENCH['CASES'][quest][0]
+    if (receipt['quest'] != quest or receipt['journal'] != journal or receipt['base'] != BENCH['MELEE'] or
+            receipt['gate'] != 'simulation' or receipt['freshGatePasses'] != 0 or receipt['seed'] != 216 or
+            receipt['status'] != 'PASS' or receipt['exit'] != 0 or receipt['alreadyComplete'] is not True or
+            not re.fullmatch('[0-9a-f]{64}', receipt['auditSha256'])):
+        raise ValueError('Invalid completed-account replay')
+    before = receipt['before']
+    if before['journal'] != 'complete' or not before['xp']:
+        raise ValueError('Missing saved journal or experience')
+    for stage in ('sourceFinish', 'sourceReload', 'finish', 'reload'):
+        state = receipt[stage]
+        if state['journal'] != 'complete' or state['points'] != before['points']:
+            raise ValueError(stage + ' journal or points')
+        if stage.startswith('source'):
+            if state['dialog'] or state['modal']:
+                raise ValueError(stage + ' open interface')
+        elif state['hp'] <= 0 or state['unchanged'] is not True or state['closed'] is not True:
+            raise ValueError(stage + ' altered state, death or open interface')
+    prior = json.loads((HERE / 'evidence/dt' / SOURCES[quest]).read_text())
+    if (prior['status'] != 'PASS' or prior['journal'] != journal or prior['exit'] != 0 or
+            receipt['sourceAuditSha256'] != prior['auditSha256'] or receipt['sourceFinish'] != prior['finish'] or
+            receipt['sourceReload'] != prior['reload']):
+        raise ValueError('completed save does not match the recorded source')
+    for name, expected in REPEAT['inputs'](quest).items():
+        if receipt['inputs'][name] != expected:
+            raise ValueError('repeat input changed: ' + name)
+    return receipt['finish']['tick'], 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--directory", type=Path, default=HERE / "evidence/dt/empty")
+    parser.add_argument("--directory", type=Path)
+    parser.add_argument("--repeat", action="store_true", help="Check completed reruns and recorded input hashes")
     args = parser.parse_args()
+    mode = "repeat/candidate" if args.repeat else "empty"
+    directory = args.directory or HERE / "evidence/dt" / mode
+    check = verify_repeat if args.repeat else verify
     passed = 0
     for quest in DRIVER["ENTRIES"]:
-        path = args.directory / (quest + "-shared.json")
+        path = directory / (quest + (".json" if args.repeat else "-shared.json"))
         try:
-            tick, points = verify(quest, json.loads(path.read_text()))
+            tick, points = check(quest, json.loads(path.read_text()))
         except FileNotFoundError:
             print(quest, "pending", path.name)
         except (KeyError, TypeError, ValueError, IndexError, OSError) as error:
@@ -63,7 +107,7 @@ def main():
         else:
             print(quest, "completed and reloaded", "tick", tick, "points gained", points)
             passed += 1
-    print(f'{passed}/{len(DRIVER["ENTRIES"])} empty simulations. No qualification credit.')
+    print(f'{passed}/{len(DRIVER["ENTRIES"])} {mode} simulations. No qualification credit.')
     return int(passed != len(DRIVER["ENTRIES"]))
 
 
