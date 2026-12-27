@@ -16,6 +16,8 @@ PERMIT = {131: 6, 133: sum(1 << bit for bit in (1, 3, 4, 7, 9))}
 CASES = {
     'dig-mix': ('dig-permit', fixture(3361, 3341, [], items(705, 704, 590, 954), SKILLS, PERMIT)),
     'dig-tied': ('dig-permit', fixture(3253, 3420, items(954), items(703, 704, 590), SKILLS, PERMIT)),
+    'priest-cell': ('priest-cell', dict(fixture(3414, 3489, items(2953, *([1436] * 23), 1891, 1891),
+        items((1436, 27)), varps={302: 6}), position=dict(x=3414, z=3489, level=2))),
     'priest-bucket': ('priest-in-peril', fixture(3253, 3420, [], items((1436, 50), (385, 2)))),
     'priest-food': ('priest-in-peril', fixture(3253, 3420, [], items((1436, 50), 1925))),
     'priest-essence': ('priest-in-peril', fixture(3253, 3420, [], items(1925, (385, 2)))),
@@ -25,6 +27,9 @@ CASES = {
 class EastGame(BENCH['LocalGame']):
     @contextmanager
     def started(self, config):
+        if config['varps'].get(302) == 6:
+            helper = HERE / 'priest-cell.mjs'
+            self.prepare_engine(helper, {'RS_BENCH_CELL_ACTOR': self.account}, {helper.resolve()})
         with super().started(config) as initial:
             player = initial['player']
             position = config['position']
@@ -60,6 +65,13 @@ def verify_case(case, events):
         if tied and not any(e['parameters']['locId'] == 2351 for e in uses('interactLoc')):
             raise RuntimeError('Private shaft not operated')
         proof.update(itemAndLoc=tools, mixed=mixed)
+    elif case == 'priest-cell':
+        approaches = [{k: e[k] for k in ('npc', 'tile', 'tick')} for e in events if e['name'] == 'priest-cell-approach']
+        if len(approaches) != 2 or any(a['npc'] != [3416, 3491] or a['tile'] != [3416, 3490, 2] for a in approaches):
+            raise RuntimeError('Expected both cell entries beside the bed: ' + str(approaches))
+        if stock != [(1436, 27)]:
+            raise RuntimeError('Expected only the remaining essence: ' + str(stock))
+        proof['approaches'] = approaches
     else:
         meals = [e for e in events if e['name'] == 'quest-meal-loadout']
         if not meals or meals[-1]['carried'] != 2 or not any(
@@ -74,6 +86,15 @@ def verify_case(case, events):
         proof['mined'] = mined
         if (meals[-1]['source'] != 'bank') != (case == 'priest-food'):
             raise RuntimeError('Unexpected meal source')
+        if meals[-1]['source'] == 'baker':
+            fields = ('source', 'itemId', 'requested', 'acquired', 'coinsSpent')
+            purchases = [{k: e[k] for k in fields} for e in events if e['name'] == 'food-shop-purchase']
+            if (len(purchases) != 1 or purchases[0]['itemId'] != 1891 or purchases[0]['requested'] != 2
+                    or purchases[0]['acquired'] != 2 or purchases[0]['coinsSpent'] != meals[-1]['coinsSpent']):
+                raise RuntimeError('Expected a single paid two-cake order')
+            proof['purchase'] = purchases[0]
+            proof['funding'] = [{k: e[k] for k in ('source', 'target', 'carried')} for e in events
+                                if e['name'] == 'requirement-satisfied' and e.get('goal') == 'coins']
         acquired = [e for e in events if e['name'] == 'requirement-satisfied' and e.get('goal') == 1925]
         if len(acquired) != int(case == 'priest-bucket'):
             raise RuntimeError('Expected one non-bank bucket only on true deficit')
@@ -84,7 +105,9 @@ def verify_case(case, events):
         pack = Counter()
         for item in state['inventory']:
             pack[item['id']] += item['count']
-        if pack[1436] != 23 or pack[1437] or pack[1925] != 1:
+        if ((meals[-1]['source'] == 'baker' and pack[1891] != 2)
+                or (meals[-1]['source'] == 'bank' and pack[385] != 2)
+                or pack[1436] != 23 or pack[1437] or pack[1925] != 1):
             raise RuntimeError('Wrong briefing inventory: ' + str(pack))
         proof.update(meals=meals[-1]['carried'], mealSource=meals[-1]['source'], protected=meals[-1]['retained'],
                      bucketSource=acquired[0]['source'] if acquired else 'bank',
@@ -122,12 +145,14 @@ def main():
     config['equipment'] = []
     journal, points, _ = BENCH['CASES'][args.quest]
     BENCH['CASES'][args.quest] = journal, points, config
-    script = 'the-dig-site' if args.quest == 'dig-permit' else args.quest
+    script = 'the-dig-site' if args.quest == 'dig-permit' else 'priest-in-peril'
     root = BENCH['ROOT']
     inputs = {name: sha256((root / name).read_bytes()).hexdigest() for name in (
         'control/bench/dt-east.py', 'control/bench/dt-lockstep.py', 'control/tasks/quests/' + script + '.ts',
         'control/tasks/quests/toolkit-quest.ts', 'control/tasks/quests/recover-life.ts',
         'control/tasks/quests/shared.ts', 'control/tasks/item-providers.ts', 'control/tasks/quest-meals.ts')}
+    if args.case == 'priest-cell':
+        inputs['control/bench/priest-cell.mjs'] = sha256((HERE / 'priest-cell.mjs').read_bytes()).hexdigest()
     if args.output.exists():
         parser.error('Use a new private directory')
     try:

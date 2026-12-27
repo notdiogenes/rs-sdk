@@ -42,6 +42,13 @@ test('overlapping Drezel on the landing tile uses the cell interior, never the g
     expect(drezelApproach(3417,3489)).toBeUndefined();
 });
 
+test('Drezel beside the bed is approached along the entry column without walking onto furniture', () => {
+    expect(drezelApproach(3416,3491)).toEqual([3416,3490]);
+    expect(drezelApproach(3416,3492)).toEqual([3416,3491]);
+    expect(drezelApproach(3416,3488)).toEqual([3416,3489]);
+    expect(drezelApproach(3416,3490)).toEqual([3416,3489]);
+});
+
 test('a completed Priest route leaves a player on the surface alone', async () => {
     const player = {worldX:3405,worldZ:3506,level:0,lifeId:1,isDead:false};
     await leaveMausoleum({sdk:{getState:()=>({player})}} as unknown as QuestContext);

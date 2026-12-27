@@ -100,10 +100,18 @@ def handoff(quest, events):
                 (954, 1), (295, 1), (296, 1), (555, 6), (556, 6), (557, 6))):
             raise RuntimeError('Unexpected crossing kit ' + str(proof))
     else:
-        proof = pack_before('talkToNpc', 273)
-        if proof['itemCounts'].get(33) != 1 or not any(
-                e['name'] == 'light-source-lit' and e.get('itemId') == 33 for e in events):
-            raise RuntimeError('Missing freshly lit candle before Lucien')
+        # A periodic snapshot can predate both the purchase and ignition.
+        # Prove the exact light count at resolution before Lucien, then
+        # require independent observation of it before entering the temple.
+        lucien = next(i for i, e in enumerate(events) if e['name'] == 'talkToNpc' and e.get('target', {}).get('id') == 273)
+        lit = next(i for i, e in enumerate(events) if e['name'] == 'light-source-lit' and e.get('itemId') == 33)
+        proof = pack_before('interactLoc', 1754)
+        proof['lucienTick'] = events[lucien]['before']['tick']
+        if (proof['itemCounts'].get(33) != 1 or proof['itemCounts'].get(86) != 1 or
+                not proof['lucienTick'] <= proof['observedTick'] <= proof['actionTick'] or not any(
+                    e['name'] == 'requirement-satisfied' and e.get('goal') == 'Lit light source' and
+                    e.get('carried') == 1 and e.get('remaining') == 0 for e in events[lit + 1:lucien])):
+            raise RuntimeError('Missing freshly lit candle before Lucien or incomplete temple kit')
         payments = [(e['before'], e['after']) for e in events if e['name'] == 'ikov-winelda-landing']
         if payments != [(20, 0)]:
             raise RuntimeError('Expected exactly one payment of twenty roots')

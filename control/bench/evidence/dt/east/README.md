@@ -23,7 +23,7 @@ The first two receipts retain the original launch inputs from the base runner. T
 
 ## Priest in Peril · #233
 
-Use `priest-bucket`, `priest-food` or `priest-essence` with the same command. Each starts at Varrock East Bank without coins or equipment. The other two requirements are in the bank. The report checks the loadout immediately before speaking to King Roald, both essence loads, the journal and points, and Wolfbane on the surface through reload.
+Use `priest-bucket`, `priest-food` or `priest-essence` with the same command. Each starts at Varrock East Bank without coins or equipment. The other two requirements are in the bank. The report checks the last inventory snapshot before speaking to King Roald, both essence loads, the journal and points, and Wolfbane on the surface through reload.
 
 - [priest-bucket](priest-bucket.json) started on 8e4fbe47 with fifty banked rune essence and two sharks. The controller picked up a bucket at Catherby and retained it while withdrawing food. The tick 850 snapshot before speaking to Roald showed one bucket, two sharks and 23 unnoted essence. The second load was 27. The player returned to (3405, 3506) with one Wolfbane and one point, both retained at reload. The additional loadout checks and log digest were attached retrospectively to this receipt.
 
@@ -35,3 +35,9 @@ Run [the two loss fixtures](../../../dt-east-loss.py) in separate, private outpu
 python3 control/bench/dt-east-loss.py priest-in-peril "$(mktemp -d)/last-essence"
 python3 control/bench/dt-east-loss.py the-dig-site "$(mktemp -d)/tablet"
 ```
+
+### Drezel beside the bed
+
+[priest-food before correction](priest-food-before.json) began without meals or coins. The controller verified 102 coins against the 101-coin target, bought two cakes for 101, kept the bucket, and withdrew exactly 23 unnoted essence. The quest **failed** at tick 3363 when the approach to Drezel targeted (3417, 3491) on floor 2. [Map m53_54](../../../../../server/content/maps/m53_54.jm2) places [bed 423](../../../../../server/content/pack/loc.pack) there. A correct purchase does not establish quest completion.
+
+Use `priest-cell` in the command above to reproduce this position after the unlock. The [engine fixture](../../../priest-cell.mjs) holds Drezel at (3416, 3491) while the ordinary controller brings the murky water, blesses the coffin and returns to speak to him. The case requires both approaches on (3416, 3490), one 27-essence refill, Wolfbane and one point saved on the surface. The fresh `priest-food` case keeps natural NPC movement.

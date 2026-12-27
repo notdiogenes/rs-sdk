@@ -71,7 +71,11 @@ export async function leaveMausoleum(ctx: QuestContext) {
 }
 
 export function drezelApproach(x: number, z: number) {
-    return x === 3416 ? [3417,z] as const : undefined;
+    if (x !== 3416) return undefined;
+    // The bed starts at (3417,3491). Stay on Drezel’s side of the bars
+    // and approach along the entry column unless he occupies the landing.
+    if (z === 3489) return [3417,3489] as const;
+    return [3416,z + Math.sign(3489 - z)] as const;
 }
 
 async function priest(ctx: QuestContext) {
@@ -130,7 +134,12 @@ async function priest(ctx: QuestContext) {
         // would put the player back behind the locked side of the gate.
         const npc = await nearestNpc(1048);
         const stand = drezelApproach(npc.tileX ?? npc.x,npc.tileZ ?? npc.z);
-        if (stand) await arrive(...stand,0);
+        if (stand) {
+            await arrive(...stand,0);
+            auditEvent('check', 'priest-cell-approach', {
+                npc: [npc.tileX ?? npc.x, npc.tileZ ?? npc.z], tile: [x(),z(),level()], tick: sdk.getState()!.tick,
+            });
+        }
     }
 
     const page = await toolkitJournal(ctx, journal, /^priest in peril/i);

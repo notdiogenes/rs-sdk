@@ -1,0 +1,183 @@
+{
+  "quest": "death-plateau",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2896,
+      "z": 3528,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 3102,
+        "count": 1
+      }
+    ],
+    "bank": [],
+    "varps": {
+      "314": 70,
+      "315": 8,
+      "316": 67108864
+    }
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 8438,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 950,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 7,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 119.271,
+  "plan": {
+    "varp": 314,
+    "value": 70,
+    "item": 3102,
+    "deaths": 1,
+    "dialogue": true
+  },
+  "deaths": [
+    {
+      "tick": 14,
+      "attempt": 1,
+      "stage": 70,
+      "walking": false,
+      "tile": [
+        2898,
+        3529,
+        0
+      ],
+      "modal": 968,
+      "inventory": [
+        [
+          3102,
+          1
+        ]
+      ],
+      "equipment": []
+    }
+  ],
+  "auditSha256": "d3c0b241b1792cbaf1a8e757fa0849fa4d6b36f241982ebabc56060468680ea8",
+  "phases": [
+    "quest-journal-preflight",
+    "death-plateau-report",
+    "quest-journal-preflight",
+    "death-plateau-report"
+  ],
+  "recovery": [
+    {
+      "before": {
+        "tick": 14,
+        "revision": 20,
+        "player": {
+          "x": 2898,
+          "z": 3529,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": true,
+        "rejected": 1,
+        "questPoints": 0,
+        "inventory": [
+          {
+            "id": 3102,
+            "name": "Combination",
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "journal": [
+          [
+            "8438",
+            "in-progress"
+          ]
+        ],
+        "life": 1,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      },
+      "resumed": {
+        "tick": 22,
+        "revision": 29,
+        "player": {
+          "x": 3220,
+          "z": 3219,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 2,
+        "questPoints": 0,
+        "inventory": [],
+        "equipment": [],
+        "journal": [
+          [
+            "8438",
+            "in-progress"
+          ]
+        ],
+        "life": 2,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      }
+    }
+  ],
+  "inputs": {
+    "control/bench/death-report-loss.py": "b1a458eadb4f4cd4c84d7827e69fcb95a8d3ab9b28f2fd08a8063464e7e3f09d",
+    "control/bench/dt-loss.mjs": "3bf53651b681cf009263d32e6a81b35505d59fd1a251d627d0fb462852eaf1c3",
+    "control/bench/dt_loss.py": "52ec577e27ed4f3557750052cfc7d366ca387ec96db6ede701589f37c83487cf",
+    "control/bench/dt-lockstep.py": "7f1f00fbb26848b5b00d3432f705d401a7bc8bd4e05300dd8ae0dd53977c313e",
+    "control/tasks/quests/death-plateau.ts": "fc9019f3cfbd369a75200314ba0af25feed8553f82d84067403f229f360257d3",
+    "control/tasks/quests/death-plateau-progress.ts": "a41745f35af28f1ecde283328960537b0706fcbfcb687f91ed8bb96f17c89483",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
+    "control/tasks/quests/recover-life.ts": "73c018dc7be6e01b198eb22a171c22d5d953b0f78e954d33bbe911a765d93aeb"
+  },
+  "documentRecovery": [
+    [
+      {
+        "kind": "check",
+        "name": "death-plateau-document",
+        "outcome": "recovered",
+        "itemId": 3102,
+        "source": "Harold",
+        "carried": 1
+      }
+    ]
+  ],
+  "knocks": [
+    835,
+    855
+  ],
+  "error": "RuntimeError('Unexpected knocks at Harold\u2019s door: [835, 855]')"
+}
