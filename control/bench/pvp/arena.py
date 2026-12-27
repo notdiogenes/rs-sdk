@@ -82,6 +82,8 @@ def main():
     def terminate(*_):
         raise KeyboardInterrupt
     signal.signal(signal.SIGTERM, terminate)
+    if hasattr(signal, "SIGHUP"):
+        signal.signal(signal.SIGHUP, terminate)
     try:
         play(root, args.port, args.group, args.safety)
     except KeyboardInterrupt:

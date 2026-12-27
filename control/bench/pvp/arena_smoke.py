@@ -27,15 +27,24 @@ def check(browser, url, root):
         expect(page.locator('#phase')).to_have_text('In combat')
         return row
 
+    def escape(page):
+        # One minimap click may leave us inside the arena. Check the
+        # referee after each input and stop only on a terminal outcome.
+        canvas = page.locator('#canvas')
+        while state()['phase'] == 'fighting':
+            canvas.click(position={'x': 648, 'y': 120}, force=True)
+            for _ in range(5):
+                page.wait_for_timeout(400)
+                if state()['phase'] != 'fighting':
+                    break
+        assert state()['outcome'] == 'You escaped'
+
     page = browser.new_page(viewport={'width': 1280, 'height': 820})
     page.goto(url)
     first = begin(page)
     assert first['group'] == 'random' and first['selection'] == 'guard'
     expect(page.locator('#current')).to_contain_text('Fallback')
-    page.locator('#canvas').click(position={'x':648, 'y':120})
-    while state()['phase'] == 'fighting':
-        page.wait_for_timeout(400)
-    assert state()['outcome'] == 'You escaped'
+    escape(page)
     print('Escaped', state(), flush=True)
     page.select_option('#group', 'low')
     page.select_option('#safety', '100')
@@ -68,10 +77,7 @@ def check(browser, url, root):
     while state()['ticks'] < 5:
         assert state()['phase'] == 'fighting'
         page.wait_for_timeout(200)
-    page.locator('#canvas').click(position={'x': 648, 'y': 120})
-    while state()['phase'] == 'fighting':
-        page.wait_for_timeout(400)
-    assert state()['outcome'] == 'You escaped'
+    escape(page)
     print('Post-combat rematch', state(), flush=True)
     for row in (first, second, third, fourth):
         folder = root/row['round']

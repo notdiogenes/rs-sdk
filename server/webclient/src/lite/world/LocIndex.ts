@@ -115,9 +115,15 @@ export class LocIndex {
      * Build from the server's /ondemand.zip + versionlist archive, using a disk
      * cache keyed by the versionlist CRC (which changes whenever maps repack).
      */
-    static async load(opts: { origin: string; cacheDir: string; versionlistCrc: number; quiet?: boolean }): Promise<LocIndex> {
+    static async load(opts: { origin: string; cacheDir: string; versionlistCrc: number; quiet?: boolean; mapSquares?: readonly number[] }): Promise<LocIndex> {
         const log = opts.quiet ? () => {} : (m: string) => console.log(`[lite:locs] ${m}`);
-        const cachePath = `${opts.cacheDir}/locindex-${opts.versionlistCrc >>> 0}.bin`;
+        const wanted = opts.mapSquares && new Set(opts.mapSquares);
+        if (wanted && (!wanted.size || [...wanted].some(n => !Number.isInteger(n) || n < 0 || n > 65535))) {
+            throw new Error('Invalid map squares');
+        }
+        // A partial world must never populate or reuse a full-world cache.
+        const scope = wanted ? '-' + [...wanted].sort((a, b) => a - b).join('-') : '';
+        const cachePath = `${opts.cacheDir}/locindex-${opts.versionlistCrc >>> 0}${scope}.bin`;
 
         const cached = await LocIndex.readCache(cachePath);
         if (cached) {
@@ -134,22 +140,29 @@ export class LocIndex {
             throw new Error('lite: versionlist has no map_index');
         }
 
-        const zip = unzipSync(await httpGet(`${opts.origin}/ondemand.zip`));
-
         const buf = new Packet(mapIndexData);
-        const squares = mapIndexData.length / 7;
-
+        const maps = [];
+        const files = new Set<string>();
+        for (let i = 0; i < mapIndexData.length / 7; i++) {
+            const mapsquare = buf.g2();
+            const landFile = buf.g2();
+            const locFile = buf.g2();
+            buf.g1(); // members-only flag
+            if (wanted && !wanted.has(mapsquare)) continue;
+            maps.push({ mapsquare, landFile, locFile });
+            files.add(`4.${landFile}`);
+            files.add(`4.${locFile}`);
+        }
+        if (wanted && maps.length !== wanted.size) throw new Error('Missing requested map square');
+        const zip = unzipSync(await httpGet(`${opts.origin}/ondemand.zip`), {
+            filter: entry => files.has(entry.name)
+        });
         const keysBySection: number[][] = [[], [], [], [], []];
         const valuesBySection: number[][] = [[], [], [], [], []];
 
         let missingLoc = 0;
         let missingLand = 0;
-        for (let i = 0; i < squares; i++) {
-            const mapsquare = buf.g2();
-            const landFile = buf.g2();
-            const locFile = buf.g2();
-            buf.g1(); // members-only flag
-
+        for (const { mapsquare, landFile, locFile } of maps) {
             const baseX = (mapsquare >> 8) * 64;
             const baseZ = (mapsquare & 0xff) * 64;
 
@@ -169,6 +182,7 @@ export class LocIndex {
         }
 
         if (missingLoc > 0 || missingLand > 0) {
+            if (wanted) throw new Error('Incomplete restricted world map');
             log(`warning: ${missingLoc} loc / ${missingLand} land files absent from ondemand.zip`);
         }
 
@@ -178,7 +192,7 @@ export class LocIndex {
         }
 
         const index = new LocIndex(layers);
-        log(`built ${index.size} entries from ${squares} mapsquares in ${(performance.now() - t0).toFixed(0)}ms`);
+        log(`built ${index.size} entries from ${maps.length} mapsquares in ${(performance.now() - t0).toFixed(0)}ms`);
 
         await LocIndex.writeCache(cachePath, layers);
         return index;

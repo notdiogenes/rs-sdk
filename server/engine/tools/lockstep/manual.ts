@@ -94,6 +94,9 @@ World.benchClock = {
         return false;
     }
 };
+if (!existsSync(Environment.build.srcDir + '/maps/free2play.csv') || !existsSync(Environment.build.srcDir + '/maps/multiway.csv')) {
+    throw Error('Missing arena map metadata. Reinstall the arena snapshot.');
+}
 await World.start();
 event('world', { tickMs: World.tickRate, group, safety });
 const origin = 'http://' + host;

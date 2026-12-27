@@ -38,6 +38,8 @@ export interface SessionOptions {
     profanityFilter?: boolean;
     /** Reuse the immutable world index in a host that serializes startup. */
     shareLocIndex?: boolean;
+    /** Only for a world with a restricted map. IDs are (mapX << 8) | mapZ. */
+    mapSquares?: readonly number[];
     /** Keep static cache tables in place while another session is using them. */
     preserveCache?: boolean;
     /** Wake the Bun packet decoder when game socket data arrives. */
@@ -113,6 +115,9 @@ export async function startSession(opts: SessionOptions): Promise<LiteSession> {
     }
 
     const loadLocIndex = async (versionlistCrc: number) => {
+        if (opts.mapSquares) {
+            return LocIndex.load({ origin, cacheDir, versionlistCrc, quiet: opts.quiet, mapSquares: opts.mapSquares });
+        }
         const key = `${origin}/${versionlistCrc}`;
         if (opts.shareLocIndex && sharedLocIndex?.key === key) {
             const index = sharedLocIndex.value.deref();

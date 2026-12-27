@@ -14,6 +14,7 @@ const session = await startSession({
     password: randomBytes(9).toString('hex'),
     cacheDir: out + '/../cache',
     members: true,
+    mapSquares: [(48 << 8) | 55, (48 << 8) | 54],
     loginJitterMs: 0,
     socketWakeup: true
 });
