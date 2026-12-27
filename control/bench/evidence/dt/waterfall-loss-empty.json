@@ -252,5 +252,35 @@
     "556": 6,
     "557": 6,
     "555": 6
-  }
+  },
+  "purchases": [
+    {
+      "source": "khazard",
+      "itemId": 954,
+      "requested": 1,
+      "acquired": 1,
+      "coinsSpent": 25
+    },
+    {
+      "source": "betty",
+      "itemId": 556,
+      "requested": 6,
+      "acquired": 6,
+      "coinsSpent": 24
+    },
+    {
+      "source": "betty",
+      "itemId": 557,
+      "requested": 6,
+      "acquired": 6,
+      "coinsSpent": 24
+    },
+    {
+      "source": "betty",
+      "itemId": 555,
+      "requested": 6,
+      "acquired": 6,
+      "coinsSpent": 24
+    }
+  ]
 }

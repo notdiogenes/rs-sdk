@@ -12,6 +12,25 @@ items = BENCH['items']
 KIT = [954, 295, 296, (556, 6), (557, 6), (555, 6)]
 
 
+def check_purchases(result, actions):
+    # Account for each unit kept across death. Item IDs may occupy several slots.
+    kept = result['recovery'][-1]['resumed']['inventory']
+    bank = result['fixture']['bank']
+    needed = {i: max(0, total - sum(item['count'] for item in kept + bank if item['id'] == i))
+              for i, total in [(954, 1), (556, 6), (557, 6), (555, 6)]}
+    purchases = result['purchases'] = []
+    for event in actions:
+        if event['name'] not in ('tool-shop-purchase', 'supply-shop-purchase') or event.get('itemId') not in needed:
+            continue
+        purchases.append({k: event[k] for k in ('source', 'itemId', 'requested', 'acquired', 'coinsSpent')})
+        item = event['itemId']
+        if not 0 < event['acquired'] <= event['requested'] <= needed[item]:
+            raise RuntimeError('Unexpected crossing purchase: ' + str(purchases))
+        needed[item] -= event['acquired']
+    if any(needed.values()):
+        raise RuntimeError('Unresolved deficit: ' + str(needed))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('case', choices=['bank', 'empty', 'partial'])
@@ -35,6 +54,7 @@ def main():
             raise RuntimeError('Repeated banked work')
         actions = [json.loads(line.split('] ', 1)[1]) for line in (args.output / 'task.log').read_text().splitlines()
                    if line.startswith('[rs-activity-audit] {') and line.endswith('}')]
+        check_purchases(result, actions)
         proof = result['runesPlaced'] = {str(k): 0 for k in (556, 557, 555)}
         for e in actions:
             if e['name'] == 'useItemOnLoc' and e['parameters']['locId'] == 2004:

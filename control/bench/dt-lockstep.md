@@ -226,8 +226,10 @@ python3 control/bench/dt-outage.py waterfall-quest "$out/rope"
 python3 control/bench/dt-repeat.py waterfall-quest "$out/rope" "$out/repeat"
 python3 control/bench/waterfall-loss.py bank "$out/loss"
 python3 control/bench/waterfall-loss.py empty "$out/empty"
+python3 control/bench/waterfall-loss.py partial "$out/partial"
 ```
 
 - [Alternate merchant](evidence/dt/outage/waterfall-quest.json) started empty. Ardougne had zero ropes. Khazard sold one for 25 coins. The last pack observation before the second rope interaction included both relics and six of each rune. The player returned to shore at tick 4952 and retained the reward on reload. The [completed repeat](evidence/dt/repeat/waterfall-quest.json) left that state unchanged.
 - [Repeated loss](evidence/dt/waterfall-loss-bank.json) started after the tomb with two spare kits in the bank. Deaths at ticks 11 and 283 left the pack empty. The original controller resumed at 19 and 291. It did not repeat Golrie or the tomb. Six runes of each type were placed. The player returned to shore at tick 1494 and reloaded with one point, two gold bars, two diamonds and 40 mithril seeds.
 - [Empty bank](evidence/dt/waterfall-loss-empty.json) lost the rope, both relics and all 18 runes at tick 11. The controller resumed empty at tick 19, earned coins, revisited Golrie and the tomb and placed six runes of each kind. It reached shore at tick 5363. The same rewards, one point and shore tile persisted at reload tick 7.
+- [Partial loss](evidence/dt/waterfall-loss-partial.json) retained the rope and two air runes. Betty sold four air, six earth and six water runes for 64 coins total. The script placed all 18 runes and returned to shore at 3939. Reload at tick 9 retained the landing, one point and all rewards. The purchase check was applied to the recorded audits for all three recovery cases.
