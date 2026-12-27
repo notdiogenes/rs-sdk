@@ -1,0 +1,188 @@
+{
+  "clean": {
+    "onlyCase": "clean",
+    "verified": 1,
+    "expectedBlocks": 0,
+    "failures": 0,
+    "resources": {
+      "ok": 1,
+      "partial": 0,
+      "unavailable": 0,
+      "maxGapMs": 1739,
+      "peakHostBusyPct": 48.28,
+      "peakFixtureCpuPct": 364.6,
+      "peakFixtureRssBytes": 1204097024,
+      "minHostAvailableBytes": 4996558848
+    },
+    "incomplete": 0,
+    "unchanged": true,
+    "interrupted": false,
+    "gate": "simulation",
+    "freshGatePasses": 0,
+    "status": "PASS",
+    "correctness": "PASS",
+    "coverageTargets": [],
+    "coverageGaps": [],
+    "I01": {
+      "policy": "apply",
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    }
+  },
+  "full": {
+    "onlyCase": "full",
+    "verified": 1,
+    "expectedBlocks": 0,
+    "failures": 0,
+    "resources": {
+      "ok": 1,
+      "partial": 0,
+      "unavailable": 0,
+      "maxGapMs": 1100,
+      "peakHostBusyPct": 51.88,
+      "peakFixtureCpuPct": 258.05,
+      "peakFixtureRssBytes": 1266487296,
+      "minHostAvailableBytes": 5604900864
+    },
+    "incomplete": 0,
+    "unchanged": true,
+    "interrupted": false,
+    "gate": "simulation",
+    "freshGatePasses": 0,
+    "status": "PASS",
+    "correctness": "PASS",
+    "coverageTargets": [],
+    "coverageGaps": [],
+    "I01": {
+      "policy": "apply",
+      "planned": 1,
+      "triggered": 1,
+      "verified": 1
+    }
+  },
+  "one-short": {
+    "onlyCase": "one-short",
+    "verified": 1,
+    "expectedBlocks": 0,
+    "failures": 0,
+    "resources": {
+      "ok": 1,
+      "partial": 0,
+      "unavailable": 0,
+      "maxGapMs": 1821,
+      "peakHostBusyPct": 49.95,
+      "peakFixtureCpuPct": 300.77,
+      "peakFixtureRssBytes": 1254658048,
+      "minHostAvailableBytes": 4448923648
+    },
+    "incomplete": 0,
+    "unchanged": true,
+    "interrupted": false,
+    "gate": "simulation",
+    "freshGatePasses": 0,
+    "status": "PASS",
+    "correctness": "PASS",
+    "coverageTargets": [],
+    "coverageGaps": [],
+    "I01": {
+      "policy": "apply",
+      "planned": 1,
+      "triggered": 1,
+      "verified": 1
+    }
+  },
+  "exact": {
+    "onlyCase": "exact",
+    "verified": 1,
+    "expectedBlocks": 0,
+    "failures": 0,
+    "resources": {
+      "ok": 1,
+      "partial": 0,
+      "unavailable": 0,
+      "maxGapMs": 1427,
+      "peakHostBusyPct": 45.41,
+      "peakFixtureCpuPct": 295.9,
+      "peakFixtureRssBytes": 1240272896,
+      "minHostAvailableBytes": 5410975744
+    },
+    "incomplete": 0,
+    "unchanged": true,
+    "interrupted": false,
+    "gate": "simulation",
+    "freshGatePasses": 0,
+    "status": "PASS",
+    "correctness": "PASS",
+    "coverageTargets": [],
+    "coverageGaps": [],
+    "I01": {
+      "policy": "apply",
+      "planned": 1,
+      "triggered": 1,
+      "verified": 1
+    }
+  },
+  "one-extra": {
+    "onlyCase": "one-extra",
+    "verified": 1,
+    "expectedBlocks": 0,
+    "failures": 0,
+    "resources": {
+      "ok": 1,
+      "partial": 0,
+      "unavailable": 0,
+      "maxGapMs": 1382,
+      "peakHostBusyPct": 54.48,
+      "peakFixtureCpuPct": 267.04,
+      "peakFixtureRssBytes": 1229299712,
+      "minHostAvailableBytes": 5045641216
+    },
+    "incomplete": 0,
+    "unchanged": true,
+    "interrupted": false,
+    "gate": "simulation",
+    "freshGatePasses": 0,
+    "status": "PASS",
+    "correctness": "PASS",
+    "coverageTargets": [],
+    "coverageGaps": [],
+    "I01": {
+      "policy": "apply",
+      "planned": 1,
+      "triggered": 1,
+      "verified": 1
+    }
+  },
+  "protected": {
+    "onlyCase": "protected",
+    "verified": 0,
+    "expectedBlocks": 1,
+    "failures": 0,
+    "resources": {
+      "ok": 1,
+      "partial": 0,
+      "unavailable": 0,
+      "maxGapMs": 1658,
+      "peakHostBusyPct": 46.11,
+      "peakFixtureCpuPct": 433.86,
+      "peakFixtureRssBytes": 1264967680,
+      "minHostAvailableBytes": 6470512640
+    },
+    "incomplete": 0,
+    "unchanged": true,
+    "interrupted": false,
+    "gate": "simulation",
+    "freshGatePasses": 0,
+    "status": "PASS",
+    "correctness": "PASS",
+    "coverageTargets": [],
+    "coverageGaps": [],
+    "I01": {
+      "policy": "apply",
+      "planned": 1,
+      "triggered": 1,
+      "verified": 1
+    }
+  }
+}

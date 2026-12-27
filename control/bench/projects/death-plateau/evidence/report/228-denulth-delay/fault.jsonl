@@ -1,0 +1,2 @@
+{"fault":"denulth-delay","phase":"held","tick":16,"stage":70,"path":8,"bits":0,"tile":[2895,3528,0],"map":1,"combination":1,"stone":0,"modal":4887,"npc":1060,"choices":0}
+{"fault":"denulth-delay","phase":"released","tick":19,"stage":70,"path":8,"bits":0,"tile":[2895,3528,0],"map":1,"combination":1,"stone":0,"modal":4887,"npc":1060,"choices":0,"accepted":true}

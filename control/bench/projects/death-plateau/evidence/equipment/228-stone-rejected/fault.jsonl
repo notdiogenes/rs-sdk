@@ -1,0 +1,2 @@
+{"fault":"stone-rejected","phase":"injected","tick":59,"stage":60,"path":8,"bits":0,"tile":[2893,3562,0],"map":1,"combination":1,"stone":1,"modal":-1,"item":3110,"slot":2,"target":[2894,3562,3676],"accepted":false}
+{"fault":"stone-rejected","phase":"retry","tick":77,"stage":60,"path":8,"bits":0,"tile":[2893,3562,0],"map":1,"combination":1,"stone":1,"modal":-1,"item":3110,"slot":2,"target":[2894,3562,3676],"accepted":true}

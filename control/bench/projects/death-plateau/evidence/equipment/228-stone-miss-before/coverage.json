@@ -1,0 +1,121 @@
+{
+  "gate": "fail",
+  "freshGatePasses": 0,
+  "scenarios": {
+    "H01": {
+      "policy": {
+        "inapplicable": "Each local account enters directly. Transferring ownership from another production task belongs to Fleet Desk handoff tests."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "H02": {
+      "policy": {
+        "inapplicable": "No earlier task or concurrent result producer on this isolated client."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "N01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "N02": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "T01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "I01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "I02": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "D01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "A01": {
+      "policy": "apply",
+      "planned": 1,
+      "triggered": 0,
+      "verified": 0
+    },
+    "R01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "R02": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "C01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "Q01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "S01": {
+      "policy": {
+        "inapplicable": "One quest, with no production target or repeatable batch."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "V01": {
+      "policy": {
+        "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "stone-miss",
+      "seed": 212652075522765,
+      "scenarios": [
+        "A01"
+      ],
+      "observed": [],
+      "outcome": "fail",
+      "disturbances": {},
+      "notObserved": []
+    }
+  ],
+  "correctness": "FAIL",
+  "status": "FAIL",
+  "coverageTargets": [],
+  "coverageGaps": []
+}

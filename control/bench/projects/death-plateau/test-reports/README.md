@@ -4,4 +4,12 @@
 - [Q01 completed login with full pack](Q01.md)
 - [I02 certificate, boot and banked map recovery](I02.md)
 
-The [completed matrix](../evidence/completed/248408580070003/coverage.json) records scenario applicability for that guard. See the [manifest](../suite.json) for unresolved cases and pairs.
+The [completed matrix](../evidence/completed/236253420880634/coverage.json) records scenario applicability for that guard. See the [manifest](../suite.json) for unresolved cases and pairs.
+
+- [A01 native placement faults and repair](A01.md)
+- [D01 delayed Denulth reply](D01.md)
+- [R01 and Q01 interruption at reward](R01.md)
+- [Active controls](clean.md#checkpoint-controls)
+- [Other bank deficits](I02.md#other-stored-items)
+
+- [Remaining scenarios and checks](remaining.md)

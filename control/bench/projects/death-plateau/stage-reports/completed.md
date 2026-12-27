@@ -2,7 +2,11 @@
 
 A fresh client at the Falador bank must read the settled journal once, exit without gameplay actions and reload with inventory, equipment, bank, experience, tile, journal and points unchanged. [Controller](../../../../tasks/quests/toolkit-quest.ts) · [Guard checks](../../../dt_terminal.py)
 
-The [current 400 ms campaign](../evidence/completed/248408580070003/summary.json) passed 2/2 on [1bbd78f9](../evidence/completed/248408580070003/revision.json), scope `6972e7e7785cf49d2f7b896dd17d3d76bb6bd8b75af476971362d44cce01d214`. The [controller](../../../../tasks/quests/death-plateau.ts) and [adapter](../adapter.py) changed for the [lost certificate and boots case](path--report.md), so the prior guard was rerun. The completed login is a separate invocation with no dependent pair. [Clean result](../evidence/completed/248408580070003/002-clean.json) · [Full backpack](../evidence/completed/248408580070003/001-full-pack.json)
+The [fresh lockstep campaign](../evidence/completed/236253420880634/summary.json) verified 2/2 on [83e6d188](../evidence/completed/236253420880634/revision.json), digest `5de2394572a54913a538757b7abc1843fdf8d8c8d18d812cc0ab30906a6a8c07`. One settled login and one full pack produced no actions and preserved the reward through reload. This path has no movement or delayed transaction to time. [Scope](../evidence/completed/236253420880634/dependencies.json) · [Clean result](../test-reports/clean.md) · [Full pack](../test-reports/Q01.md)
+
+## Prior native campaigns
+
+The [prior 400 ms campaign](../evidence/completed/248408580070003/summary.json) passed 2/2 on [1bbd78f9](../evidence/completed/248408580070003/revision.json), scope `6972e7e7785cf49d2f7b896dd17d3d76bb6bd8b75af476971362d44cce01d214`. The [controller](../../../../tasks/quests/death-plateau.ts) and [adapter](../adapter.py) changed for the [lost certificate and boots case](path--report.md), so the prior guard was rerun. The completed login is a separate invocation with no dependent pair. [Clean result](../evidence/completed/248408580070003/002-clean.json) · [Full backpack](../evidence/completed/248408580070003/001-full-pack.json)
 
 ## Earlier campaign
 

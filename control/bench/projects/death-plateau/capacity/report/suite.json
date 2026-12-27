@@ -1,0 +1,146 @@
+{
+  "version": 2,
+  "slug": "death-plateau-reward-capacity",
+  "title": "Death Plateau full backpack at Denulth",
+  "kind": "quest",
+  "goal": "Verify a single reward after both document debits and a second invocation on the resulting save.",
+  "script": "control/tasks/quests/death-plateau.ts",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/228",
+    "https://github.com/notdiogenes/rs-sdk/issues/216",
+    "server/content/scripts/quests/quest_death/scripts/death_ig_commander.rs2",
+    "server/content/scripts/quests/quest_death/scripts/quest_death.rs2",
+    "control/quest-dt-supplies.json",
+    "server/engine/src/util/WorldConfig.ts",
+    "server/engine/src/engine/entity/Player.ts"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/fleet-task.ts",
+    "control/tasks/bread.ts",
+    "control/tasks/burthorpe-supplies.ts",
+    "control/tasks/coin-supply.ts",
+    "control/tasks/fishing-tackle.ts",
+    "control/tasks/item-providers.ts",
+    "control/tasks/loadout.ts",
+    "control/tasks/quests/burthorpe-quest.ts",
+    "control/tasks/quests/death-plateau-progress.ts",
+    "control/tasks/quests/quest-combat.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/tenzing-path.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/river-fishing.ts",
+    "control/tasks/shop-supply.ts",
+    "control/tasks/supply-requirements.ts",
+    "sdk/actions.ts",
+    "sdk/execution-context.ts",
+    "sdk/index.ts",
+    "sdk/item-requirements.ts",
+    "sdk/runner.ts",
+    "sdk/test/utils/save-generator.ts",
+    "control/bench/dt_terminal.mjs"
+  ],
+  "adapterFiles": [
+    "engine.mjs"
+  ],
+  "checkpoints": [
+    {
+      "id": "report",
+      "kind": "finish",
+      "entry": "Scouted and unlocked at Denulth with both outstanding documents",
+      "effect": "Consume both documents, receive steel claws, one quest point and the Attack reward, then preserve them across reload and rerun",
+      "resume": "Read the completed journal before any gameplay on the saved account",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [],
+  "cohorts": {
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    },
+    "report": {
+      "steps": [
+        "report"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": "apply",
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": "apply",
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "full": false
+          },
+          "scenarios": [],
+          "checks": [
+            "reward",
+            "first-save",
+            "rerun",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "full-report",
+          "outcome": "pass",
+          "fixture": {
+            "full": true
+          },
+          "scenarios": [
+            "I01",
+            "Q01"
+          ],
+          "checks": [
+            "reward",
+            "first-save",
+            "rerun",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    }
+  }
+}

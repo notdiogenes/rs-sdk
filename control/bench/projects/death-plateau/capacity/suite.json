@@ -1,0 +1,222 @@
+{
+  "version": 2,
+  "slug": "death-plateau-capacity",
+  "title": "Death Plateau backpack capacity",
+  "kind": "quest",
+  "goal": "Verify exact backpack retention, bank deposits and protected-item refusal at the Tenzing supply checkpoint.",
+  "script": "control/tasks/quests/death-plateau.ts",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/228",
+    "https://github.com/notdiogenes/rs-sdk/issues/216",
+    "server/content/scripts/quests/quest_death/scripts/death_ig_commander.rs2",
+    "server/content/scripts/quests/quest_death/scripts/quest_death.rs2",
+    "control/quest-dt-supplies.json"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/fleet-task.ts",
+    "control/tasks/bread.ts",
+    "control/tasks/burthorpe-supplies.ts",
+    "control/tasks/coin-supply.ts",
+    "control/tasks/fishing-tackle.ts",
+    "control/tasks/item-providers.ts",
+    "control/tasks/loadout.ts",
+    "control/tasks/quests/burthorpe-quest.ts",
+    "control/tasks/quests/death-plateau-progress.ts",
+    "control/tasks/quests/quest-combat.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/tenzing-path.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/river-fishing.ts",
+    "control/tasks/shop-supply.ts",
+    "control/tasks/supply-requirements.ts",
+    "sdk/actions.ts",
+    "sdk/execution-context.ts",
+    "sdk/index.ts",
+    "sdk/item-requirements.ts",
+    "sdk/runner.ts",
+    "sdk/test/utils/save-generator.ts",
+    "control/bench/dt_terminal.mjs",
+    "control/bench/projects/death-plateau/boundary.mjs"
+  ],
+  "adapterFiles": [
+    "engine.mjs",
+    "boundary.mjs"
+  ],
+  "checkpoints": [
+    {
+      "id": "supplies",
+      "kind": "prep",
+      "entry": "Catherby bank after Saba with 10 bread, 10 trout, an iron bar and coins",
+      "effect": "Confirm four free slots or stop safely if all carried items are protected",
+      "resume": "Read the journal and bank only removable items before starting the secret path",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [],
+  "cohorts": {
+    "supplies": {
+      "steps": [
+        "supplies"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": "apply",
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "free": 6,
+            "protected": false
+          },
+          "scenarios": [],
+          "checks": [
+            "clock",
+            "capacity",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "full",
+          "outcome": "pass",
+          "fixture": {
+            "free": 0,
+            "protected": false
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "clock",
+            "capacity",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "one-short",
+          "outcome": "pass",
+          "fixture": {
+            "free": 3,
+            "protected": false
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "clock",
+            "capacity",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "exact",
+          "outcome": "pass",
+          "fixture": {
+            "free": 4,
+            "protected": false
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "clock",
+            "capacity",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "one-extra",
+          "outcome": "pass",
+          "fixture": {
+            "free": 5,
+            "protected": false
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "clock",
+            "capacity",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "protected",
+          "outcome": "block",
+          "fixture": {
+            "free": 0,
+            "protected": true
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "checks": [
+            "clock",
+            "capacity",
+            "block"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "reason": "Need 4 free inventory slots for this quest step; the carried quest items fill the backpack"
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    }
+  }
+}

@@ -1,0 +1,283 @@
+{
+  "inputs": "revision.json",
+  "campaignSeed": 228,
+  "candidate": "ed96c95f2c756f9209033ba6ca79d8658c95ce98",
+  "case": {
+    "id": "protected",
+    "outcome": "block",
+    "fixture": {
+      "free": 0,
+      "protected": true
+    },
+    "scenarios": [
+      "I01"
+    ],
+    "checks": [
+      "clock",
+      "capacity",
+      "block"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "reason": "Need 4 free inventory slots for this quest step; the carried quest items fill the backpack",
+    "values": {},
+    "seed": 212652075522765,
+    "steps": [
+      "supplies"
+    ]
+  },
+  "startedAt": "2026-12-27T15:23:53.536312+00:00",
+  "finishedAt": "2026-12-27T15:24:28.021962+00:00",
+  "elapsedMs": 34486,
+  "outcome": "block",
+  "scriptExits": [
+    1
+  ],
+  "initial": {
+    "tick": 4,
+    "tile": [
+      2809,
+      3441,
+      0
+    ],
+    "hp": 99,
+    "life": 1,
+    "points": 0,
+    "journal": "in-progress",
+    "inventory": {
+      "333": 10,
+      "2309": 10,
+      "2351": 1,
+      "995": 3600,
+      "309": 1,
+      "314": 40,
+      "1905": 3,
+      "2028": 1
+    },
+    "equipment": {
+      "1101": 1
+    },
+    "free": 0,
+    "xpSha256": "132a831e6193edce54f8a2081b2b7f5454e2c16b8ba346c9f232b32a57448b19",
+    "bank": {
+      "385": 3,
+      "556": 7
+    },
+    "skills": {
+      "Attack": 99,
+      "Defence": 99,
+      "Strength": 99,
+      "Hitpoints": 99
+    },
+    "varps": {
+      "314": 10,
+      "315": 1
+    }
+  },
+  "observation": {
+    "outcome": "block",
+    "reason": "Need 4 free inventory slots for this quest step; the carried quest items fill the backpack",
+    "checks": {
+      "clock": {
+        "first": 2,
+        "tick": 3,
+        "elapsedMs": 185,
+        "tickMs": 400,
+        "simulation": true
+      },
+      "capacity": {
+        "required": 4,
+        "before": 0,
+        "after": 0,
+        "released": [],
+        "deposits": [],
+        "inventory": {
+          "333": 10,
+          "2309": 10,
+          "2351": 1,
+          "995": 3600,
+          "309": 1,
+          "314": 40,
+          "1905": 3,
+          "2028": 1
+        },
+        "equipment": {
+          "1101": 1
+        }
+      },
+      "block": {
+        "reason": "Need 4 free inventory slots for this quest step; the carried quest items fill the backpack",
+        "exit": 1,
+        "tick": 14
+      }
+    },
+    "faults": {
+      "I01": {
+        "free": 0,
+        "protected": true
+      }
+    }
+  },
+  "audit": {
+    "actions": [
+      {
+        "name": "clickComponent",
+        "tick": 5,
+        "outcome": "dispatched",
+        "parameters": {
+          "componentId": 8438
+        }
+      },
+      {
+        "name": "closeModal",
+        "tick": 7,
+        "outcome": "dispatched",
+        "parameters": {}
+      },
+      {
+        "name": "interactLoc",
+        "tick": 9,
+        "outcome": "dispatched",
+        "parameters": {
+          "x": 2809,
+          "z": 3442,
+          "locId": 2213,
+          "optionIndex": 2
+        }
+      },
+      {
+        "name": "closeModal",
+        "tick": 11,
+        "outcome": "dispatched",
+        "parameters": {}
+      }
+    ],
+    "failures": [
+      {
+        "name": "script-finish",
+        "outcome": "failed",
+        "message": "Need 4 free inventory slots for this quest step; the carried quest items fill the backpack"
+      }
+    ],
+    "loadouts": [
+      {
+        "requiredSlots": 4,
+        "outcome": "needed"
+      }
+    ]
+  },
+  "final": {
+    "tick": 14,
+    "tile": [
+      2809,
+      3441,
+      0
+    ],
+    "hp": 99,
+    "life": 1,
+    "points": 0,
+    "journal": "in-progress",
+    "inventory": {
+      "333": 10,
+      "2309": 10,
+      "2351": 1,
+      "995": 3600,
+      "309": 1,
+      "314": 40,
+      "1905": 3,
+      "2028": 1
+    },
+    "equipment": {
+      "1101": 1
+    },
+    "free": 0,
+    "xpSha256": "132a831e6193edce54f8a2081b2b7f5454e2c16b8ba346c9f232b32a57448b19"
+  },
+  "reloaded": {
+    "tick": 6,
+    "tile": [
+      2809,
+      3441,
+      0
+    ],
+    "hp": 99,
+    "life": 1,
+    "points": 0,
+    "journal": "in-progress",
+    "inventory": {
+      "333": 10,
+      "2309": 10,
+      "2351": 1,
+      "995": 3600,
+      "309": 1,
+      "314": 40,
+      "1905": 3,
+      "2028": 1
+    },
+    "equipment": {
+      "1101": 1
+    },
+    "free": 0,
+    "xpSha256": "132a831e6193edce54f8a2081b2b7f5454e2c16b8ba346c9f232b32a57448b19"
+  },
+  "reloadChecks": {
+    "saved-checkpoint": {
+      "tile": [
+        2809,
+        3441,
+        0
+      ],
+      "journal": "in-progress",
+      "points": 0,
+      "inventory": {
+        "333": 10,
+        "2309": 10,
+        "2351": 1,
+        "995": 3600,
+        "309": 1,
+        "314": 40,
+        "1905": 3,
+        "2028": 1
+      },
+      "equipment": {
+        "1101": 1
+      },
+      "bank": {
+        "385": 3,
+        "556": 7
+      }
+    }
+  },
+  "simulation": {
+    "confirmed": true,
+    "lateTicks": [],
+    "events": [
+      {
+        "kind": "engine",
+        "tick": 0,
+        "seed": 212652075522765,
+        "faults": []
+      },
+      {
+        "kind": "anchor",
+        "tick": 2
+      },
+      {
+        "kind": "barrier",
+        "tick": 2,
+        "acks": 1,
+        "clients": 1
+      },
+      {
+        "kind": "checkpoint",
+        "tick": 16,
+        "acks": 15
+      }
+    ]
+  },
+  "saveSha256": "e68e33c1305fc202103c09a1226d277ddfc02756d4cd2cbcc09a93b04af190f4",
+  "checkpointSaveSha256": "341cdb1c1ff596ec9047ca22bfcb2fd83d0e0380bf41049d7b32186c4d15be7d",
+  "auditSha256": "8a76ff087d406c96f0715fb5c31391538f10082d100c527e7e53251711986ea7",
+  "receiptSha256": "cd79cb7379ab3df90f56226826bd0c5fcd0a684f5572ad154012b434be89dd96"
+}

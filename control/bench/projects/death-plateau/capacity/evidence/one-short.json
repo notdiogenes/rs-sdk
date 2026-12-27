@@ -1,0 +1,325 @@
+{
+  "inputs": "revision.json",
+  "campaignSeed": 228,
+  "candidate": "ed96c95f2c756f9209033ba6ca79d8658c95ce98",
+  "case": {
+    "id": "one-short",
+    "outcome": "pass",
+    "fixture": {
+      "free": 3,
+      "protected": false
+    },
+    "scenarios": [
+      "I01"
+    ],
+    "checks": [
+      "clock",
+      "capacity",
+      "handoff"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "values": {},
+    "seed": 212652075522765,
+    "steps": [
+      "supplies"
+    ]
+  },
+  "startedAt": "2026-12-27T15:24:29.041290+00:00",
+  "finishedAt": "2026-12-27T15:25:05.714726+00:00",
+  "elapsedMs": 36668,
+  "outcome": "pass",
+  "scriptExits": [
+    86
+  ],
+  "initial": {
+    "tick": 4,
+    "tile": [
+      2809,
+      3441,
+      0
+    ],
+    "hp": 99,
+    "life": 1,
+    "points": 0,
+    "journal": "in-progress",
+    "inventory": {
+      "333": 10,
+      "2309": 10,
+      "2351": 1,
+      "995": 3600,
+      "436": 1,
+      "438": 1,
+      "556": 50
+    },
+    "equipment": {
+      "1101": 1
+    },
+    "free": 3,
+    "xpSha256": "132a831e6193edce54f8a2081b2b7f5454e2c16b8ba346c9f232b32a57448b19",
+    "bank": {
+      "385": 3,
+      "556": 7
+    },
+    "skills": {
+      "Attack": 99,
+      "Defence": 99,
+      "Strength": 99,
+      "Hitpoints": 99
+    },
+    "varps": {
+      "314": 10,
+      "315": 1
+    }
+  },
+  "observation": {
+    "outcome": "pass",
+    "checks": {
+      "clock": {
+        "first": 2,
+        "tick": 3,
+        "elapsedMs": 99,
+        "tickMs": 400,
+        "simulation": true
+      },
+      "capacity": {
+        "required": 4,
+        "before": 3,
+        "after": 4,
+        "released": [
+          {
+            "id": 556,
+            "count": 50
+          }
+        ],
+        "deposits": [
+          {
+            "slot": 24,
+            "amount": 50
+          }
+        ],
+        "inventory": {
+          "333": 10,
+          "2309": 10,
+          "2351": 1,
+          "995": 3600,
+          "436": 1,
+          "438": 1
+        },
+        "equipment": {
+          "1101": 1
+        }
+      },
+      "handoff": {
+        "tick": 16,
+        "tile": [
+          2809,
+          3441,
+          0
+        ],
+        "journal": "in-progress",
+        "free": 4
+      }
+    },
+    "faults": {
+      "I01": {
+        "free": 3,
+        "protected": false
+      }
+    },
+    "handoffs": [
+      {
+        "step": "supplies",
+        "tick": 16,
+        "evidence": {
+          "tick": 16,
+          "tile": [
+            2809,
+            3441,
+            0
+          ],
+          "journal": "in-progress",
+          "free": 4
+        }
+      }
+    ],
+    "plannedStops": {
+      "1": {
+        "step": "supplies",
+        "exit": 86,
+        "tick": 16
+      }
+    }
+  },
+  "audit": {
+    "actions": [
+      {
+        "name": "clickComponent",
+        "tick": 5,
+        "outcome": "dispatched",
+        "parameters": {
+          "componentId": 8438
+        }
+      },
+      {
+        "name": "closeModal",
+        "tick": 7,
+        "outcome": "dispatched",
+        "parameters": {}
+      },
+      {
+        "name": "interactLoc",
+        "tick": 9,
+        "outcome": "dispatched",
+        "parameters": {
+          "x": 2809,
+          "z": 3442,
+          "locId": 2213,
+          "optionIndex": 2
+        }
+      },
+      {
+        "name": "bankDeposit",
+        "tick": 11,
+        "outcome": "dispatched",
+        "parameters": {
+          "slot": 24,
+          "amount": 50
+        }
+      },
+      {
+        "name": "closeModal",
+        "tick": 14,
+        "outcome": "dispatched",
+        "parameters": {}
+      }
+    ],
+    "failures": [],
+    "loadouts": [
+      {
+        "requiredSlots": 4,
+        "outcome": "needed"
+      },
+      {
+        "requiredSlots": 4,
+        "outcome": "complete",
+        "freeSlots": 4
+      },
+      {
+        "requiredSlots": 2,
+        "outcome": "skipped",
+        "freeSlots": 4
+      }
+    ]
+  },
+  "final": {
+    "tick": 17,
+    "tile": [
+      2809,
+      3441,
+      0
+    ],
+    "hp": 99,
+    "life": 1,
+    "points": 0,
+    "journal": "in-progress",
+    "inventory": {
+      "333": 10,
+      "2309": 10,
+      "2351": 1,
+      "995": 3600,
+      "436": 1,
+      "438": 1
+    },
+    "equipment": {
+      "1101": 1
+    },
+    "free": 4,
+    "xpSha256": "132a831e6193edce54f8a2081b2b7f5454e2c16b8ba346c9f232b32a57448b19"
+  },
+  "reloaded": {
+    "tick": 5,
+    "tile": [
+      2809,
+      3441,
+      0
+    ],
+    "hp": 99,
+    "life": 1,
+    "points": 0,
+    "journal": "in-progress",
+    "inventory": {
+      "333": 10,
+      "2309": 10,
+      "2351": 1,
+      "995": 3600,
+      "436": 1,
+      "438": 1
+    },
+    "equipment": {
+      "1101": 1
+    },
+    "free": 4,
+    "xpSha256": "132a831e6193edce54f8a2081b2b7f5454e2c16b8ba346c9f232b32a57448b19"
+  },
+  "reloadChecks": {
+    "saved-checkpoint": {
+      "tile": [
+        2809,
+        3441,
+        0
+      ],
+      "journal": "in-progress",
+      "points": 0,
+      "inventory": {
+        "333": 10,
+        "2309": 10,
+        "2351": 1,
+        "995": 3600,
+        "436": 1,
+        "438": 1
+      },
+      "equipment": {
+        "1101": 1
+      },
+      "bank": {
+        "385": 3,
+        "556": 57
+      }
+    }
+  },
+  "simulation": {
+    "confirmed": true,
+    "lateTicks": [
+      11
+    ],
+    "events": [
+      {
+        "kind": "engine",
+        "tick": 0,
+        "seed": 212652075522765,
+        "faults": []
+      },
+      {
+        "kind": "anchor",
+        "tick": 2
+      },
+      {
+        "kind": "barrier",
+        "tick": 2,
+        "acks": 1,
+        "clients": 1
+      },
+      {
+        "kind": "checkpoint",
+        "tick": 19,
+        "acks": 18
+      }
+    ]
+  },
+  "saveSha256": "d07928bf40554f0db4d9570de5c13e6998a17b06ff23ccf945c91a2849287989",
+  "checkpointSaveSha256": "6e5311fdc5eff7b16f5d2985ce2042bead4c6aa520eb8702bff1b0e4cafdc23a",
+  "auditSha256": "accca65ab3b29cc42f4680ff55ba34f9b79af9298c4017b68365e7f187c22375",
+  "receiptSha256": "1508fb0686acffee6f08199a7e5a8ca167b2957062198454e19e5ca515077161"
+}
