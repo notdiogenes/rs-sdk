@@ -1,0 +1,256 @@
+{
+  "seed": 216,
+  "quest": "temple-of-ikov",
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "checkpoint": "warrior-food-to-knives",
+  "fixture": {
+    "position": {
+      "x": 3185,
+      "z": 3436,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 42,
+      "Ranged": 56,
+      "Smithing": 33
+    },
+    "inventory": [
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 2347,
+        "count": 1
+      },
+      {
+        "id": 2349,
+        "count": 40
+      }
+    ],
+    "varps": {
+      "26": 10,
+      "27": 1,
+      "28": -1
+    },
+    "equipment": [
+      {
+        "id": 86,
+        "count": 1,
+        "slot": 2
+      },
+      {
+        "id": 89,
+        "count": 1,
+        "slot": 10
+      },
+      {
+        "id": 78,
+        "count": 3,
+        "slot": 13
+      }
+    ]
+  },
+  "inputs": {
+    "control/bench/ikov-knives.py": "d585a813f4baff68ad2c598569b0de9b727f7b74dddf11bdb6351193ffeca07a",
+    "control/bench/ikov-knives.ts": "0cf3b8de1d6c5f273bd2660caf32206f545fab396403f2793b56f8d1ea5da5ec",
+    "control/bench/dt-lockstep.py": "9b58964cf116a423aac9e91df1cd08543fb951d1df26538c68eb0fce54f28b1d",
+    "control/tasks/quests/temple-of-ikov.ts": "04df87bbd1daab98c631214103549cbd4bf2fe93f8d49027389605395aa54e6e",
+    "control/tasks/quests/temple-of-ikov-supplies.ts": "f3fad60d2d986dbd4f48335778896bc740370323bff2ec586fd5408560159a67",
+    "control/tasks/throwing-knives.ts": "6be97b3bdef715e992b2681c61bd40ee6b05718183449ee1e93b49a110e23007",
+    "control/tasks/supply-sources.ts": "c2bfd9dbd486230c59fd76c99221c9e41fc61eaa32b19261b1c5ffacc8f59936"
+  },
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "worn": {
+      "86": 1,
+      "89": 1,
+      "78": 3
+    },
+    "meals": 19,
+    "points": 0,
+    "modal": false,
+    "dialog": false
+  },
+  "exit": 0,
+  "auditSha256": "2e3a527e7f22a653093654e3172596d938332621342f0b58bbc87d4ebd6409b9",
+  "events": [
+    {
+      "kind": "check",
+      "name": "ikov-warrior-food-ready",
+      "before": 99,
+      "after": 99,
+      "meals": 20
+    },
+    {
+      "kind": "setback",
+      "name": "requirement-source-outcome",
+      "goal": "throwing knives",
+      "target": 200,
+      "need": "bank-knives",
+      "path": [
+        {
+          "goal": "throwing knives",
+          "source": "bank-knives"
+        }
+      ],
+      "source": "bank-knives",
+      "before": 0,
+      "requested": 200,
+      "after": 0,
+      "acquired": 0,
+      "remaining": 200,
+      "outcome": "failed",
+      "reason": "No item gain observed"
+    },
+    {
+      "kind": "milestone",
+      "name": "throwing-knives-ready",
+      "knives": 200
+    },
+    {
+      "kind": "milestone",
+      "name": "requirement-source-outcome",
+      "goal": "throwing knives",
+      "target": 200,
+      "need": "smith-knives",
+      "path": [
+        {
+          "goal": "throwing knives",
+          "source": "smith-knives"
+        }
+      ],
+      "source": "smith-knives",
+      "before": 0,
+      "requested": 200,
+      "after": 200,
+      "acquired": 200,
+      "remaining": 0,
+      "outcome": "complete"
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-kit",
+      "pass": 1,
+      "before": 0,
+      "knives": 200,
+      "meals": 18,
+      "hp": 99,
+      "ready": true,
+      "missing": []
+    }
+  ],
+  "finish": {
+    "tick": 618,
+    "journal": "in-progress",
+    "worn": {
+      "86": 1,
+      "864": 200,
+      "89": 1,
+      "78": 3
+    },
+    "meals": 18,
+    "points": 0,
+    "modal": false,
+    "dialog": false
+  },
+  "reload": {
+    "tick": 7,
+    "journal": "in-progress",
+    "worn": {
+      "86": 1,
+      "864": 200,
+      "89": 1,
+      "78": 3
+    },
+    "meals": 18,
+    "points": 0,
+    "modal": false,
+    "dialog": false
+  }
+}

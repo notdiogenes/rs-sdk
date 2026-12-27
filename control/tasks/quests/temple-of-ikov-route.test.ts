@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { leaveTemple } from './temple-of-ikov';
-import { stockWarriorFood, stockWarriorKit } from './temple-of-ikov-supplies';
+import { finishWarriorKit, stockWarriorFood, stockWarriorKit } from './temple-of-ikov-supplies';
 import type { QuestContext } from './shared';
 
 test.each([
@@ -169,4 +169,40 @@ test('Ikov stops after two incomplete resupply passes instead of cycling back in
     };
     await expect(stockWarriorKit(run.ctx, true, 'knives')).rejects.toThrow('two resupply passes');
     expect(run.transfers).toEqual([[2309, 1], [864, 200], [2309, 6]]);
+});
+
+test('Ikov retreats before healing damage taken while collecting meals and rechecks ammunition', async () => {
+    const run = warriorRestock(96, 0);
+    run.inventory.push({ id: 2309, count: 1, name: 'Bread' });
+    Object.assign(run.player, { hp: 85, worldX: 2653, worldZ: 3308, level: 0 });
+    run.player.combat.inCombat = true;
+    const events: string[] = [];
+    Object.assign(run.ctx.bot, {
+        dismissBlockingUI: async () => {},
+        travelTo: async () => {
+            events.push('retreat');
+            run.player.combat.inCombat = false;
+            return { success: true };
+        },
+        eatFood: async () => {
+            events.push('eat');
+            run.inventory.pop();
+            run.player.hp += 5;
+            return { success: true };
+        },
+    });
+    Object.assign(run.ctx.sdk, { waitForTicks: async () => {} });
+    expect(await finishWarriorKit(run.ctx, true, 'knives')).toEqual({
+        ready: true, hp: 90, knives: 96, meals: 19, missing: [],
+    });
+    expect(events).toEqual(['retreat', 'eat']);
+});
+
+test('Ikov reports the HP deficit without eating the last departure meal', async () => {
+    const run = warriorRestock(96, 0);
+    run.inventory.length = 15;
+    run.player.hp = 85;
+    expect(await finishWarriorKit(run.ctx, true, 'knives')).toEqual({
+        ready: false, hp: 85, knives: 96, meals: 15, missing: ['HP 85/90'],
+    });
 });

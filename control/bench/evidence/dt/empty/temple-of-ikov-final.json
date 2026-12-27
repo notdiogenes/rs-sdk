@@ -1,0 +1,1465 @@
+{
+  "quest": "temple-of-ikov",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2574,
+      "z": 3320,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 42,
+      "Ranged": 1
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {
+      "28": -1
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 7378,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 1,
+  "failure": "Could not retain enough throwing knives and food for the Fire Warrior after two resupply passes.",
+  "error": "Controller failed, see task.log",
+  "seconds": 1542.792,
+  "inputs": {
+    "control/bench/dt-lockstep.py": "9b58964cf116a423aac9e91df1cd08543fb951d1df26538c68eb0fce54f28b1d",
+    "control/bench/dt-empty.py": "825a69e96a4998ec9399edbc15e004d79d0d3c29ca79f0d6aa2b59f22038addc",
+    "control/tasks/quests/temple-of-ikov.ts": "04df87bbd1daab98c631214103549cbd4bf2fe93f8d49027389605395aa54e6e",
+    "sdk/item-requirements.ts": "5f162526f61c655e751a6adc0c4572e34499fe3449955fdbed149e7ecf903c51",
+    "sdk/actions.ts": "94a5158d9f75daf93dfb0220b04ee1f0a7c408f1bcecdb387368b02804f01678",
+    "control/tasks/item-providers.ts": "8a907ccc9812927f417b0923a8c10676202fcc2dfdce1c95b2929988a83dc019",
+    "control/tasks/quests/artisan-training.ts": "550c572ddf37e63fdb9c36f8c7f4d5d992b9b938361fa031142c48b04c229997",
+    "control/tasks/quests/quest-combat.ts": "b0ae9aedea5f29d236d617701d33025c7d5b0a9b2697a7d0181d39c752564cec",
+    "control/tasks/quests/temple-of-ikov-supplies.ts": "4eccfa7745177594c6bd2850d6e8dcf940bc9d8805b99a6f1da1b091f7fa940f",
+    "control/tasks/quests/temple-of-ikov-ranged.ts": "14ea73ae63fa8ae963caea2f1e3d917c44f9feeefe282f5dc82e17bf7526b1e9",
+    "control/tasks/rune-supply.ts": "7863689cc2869fe151c545e913a239f55f6971a992769b7d9a93df6b267d7a6f",
+    "control/tasks/shop-supply.ts": "007bc8c9ed74e6ac7e5b0a2a0726440f1bfe027465286f2092b4273109461356",
+    "control/tasks/supply-requirements.ts": "ab255d13777875162f378a0611de3abfd511916a14d3344e0b2f4b4bac3d4fab",
+    "control/tasks/bread.ts": "1a56e7228f361f4ad75593aa1bad3d3b5a93d3322136eb725b9a9e1cbea24436",
+    "control/tasks/throwing-knives.ts": "6be97b3bdef715e992b2681c61bd40ee6b05718183449ee1e93b49a110e23007",
+    "control/tasks/supply-sources.ts": "c2bfd9dbd486230c59fd76c99221c9e41fc61eaa32b19261b1c5ffacc8f59936",
+    "sdk/actions-helpers.ts": "367f1459d95fef6d4ac226971ea20eccd0e89b3319b37fcfcb3844d230c1c7e8"
+  },
+  "auditSha256": "f52c11d193578bac7c72575bd672fbeb976ad0c81e01157663f1af6d1a283f88",
+  "phases": [
+    "quest-journal-preflight",
+    "temple-of-ikov-preflight",
+    "temple-of-ikov-throwing-knives",
+    "quest-earn-coins",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-ranged-training",
+    "ikov-loadout-retreat",
+    "temple-of-ikov-supplies",
+    "temple-of-ikov-knife",
+    "temple-of-ikov-light",
+    "quest-earn-coins",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-food",
+    "quest-earn-coins",
+    "temple-of-ikov-lucien",
+    "temple-of-ikov-boots",
+    "temple-of-ikov-bridge",
+    "temple-of-ikov-lighten-pack",
+    "temple-of-ikov-ice-arrows",
+    "temple-of-ikov-warrior-food",
+    "quest-earn-coins",
+    "temple-of-ikov-food",
+    "quest-earn-coins",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-warrior-food",
+    "temple-of-ikov-trap",
+    "temple-of-ikov-fire-warrior",
+    "temple-of-ikov-warrior-food",
+    "quest-earn-coins",
+    "temple-of-ikov-food",
+    "quest-earn-coins",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-food",
+    "temple-of-ikov-trap",
+    "temple-of-ikov-fire-warrior",
+    "temple-of-ikov-warrior-food",
+    "quest-earn-coins",
+    "temple-of-ikov-food",
+    "quest-earn-coins",
+    "temple-of-ikov-shop-restock",
+    "quest-earn-coins",
+    "temple-of-ikov-food",
+    "temple-of-ikov-trap",
+    "temple-of-ikov-fire-warrior",
+    "temple-of-ikov-warrior-food",
+    "quest-earn-coins",
+    "temple-of-ikov-food",
+    "quest-earn-coins",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-food",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-trap",
+    "temple-of-ikov-fire-warrior",
+    "temple-of-ikov-warrior-food",
+    "quest-earn-coins",
+    "temple-of-ikov-food",
+    "quest-earn-coins",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-food",
+    "temple-of-ikov-shop-restock",
+    "temple-of-ikov-warrior-food",
+    "temple-of-ikov-food",
+    "temple-of-ikov-shop-restock"
+  ],
+  "satisfied": [
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 15,
+      "source": "citizens",
+      "carried": 15
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 3
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "4 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "Ikov training knives",
+      "target": 8,
+      "source": "smith-training-knives",
+      "carried": 100,
+      "remaining": 0
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 16,
+      "source": "citizens",
+      "carried": 17
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 3
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "1 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "throwing knives",
+      "target": 200,
+      "source": "smith-knives",
+      "carried": 202,
+      "remaining": 0
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 96,
+      "source": "citizens",
+      "carried": 97
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 300,
+      "source": "citizens",
+      "carried": 301
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 312,
+      "source": "citizens",
+      "carried": 313
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 300,
+      "source": "citizens",
+      "carried": 300
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 432,
+      "source": "citizens",
+      "carried": 434
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 300,
+      "source": "citizens",
+      "carried": 302
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 456,
+      "source": "citizens",
+      "carried": 457
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 300,
+      "source": "citizens",
+      "carried": 301
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 300,
+      "source": "citizens",
+      "carried": 300
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 432,
+      "source": "citizens",
+      "carried": 434
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 300,
+      "source": "citizens",
+      "carried": 301
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 408,
+      "source": "citizens",
+      "carried": 409
+    }
+  ],
+  "training": [
+    {
+      "kind": "milestone",
+      "name": "throwing-knives-ready",
+      "knives": 100
+    },
+    {
+      "kind": "check",
+      "name": "ikov-ranged-training-batch",
+      "xpGained": 15900,
+      "recovered": 85,
+      "knives": 77
+    },
+    {
+      "kind": "milestone",
+      "name": "ikov-warrior-ranged-ready",
+      "ranged": 40,
+      "knives": 77
+    },
+    {
+      "kind": "milestone",
+      "name": "throwing-knives-ready",
+      "knives": 202
+    }
+  ],
+  "retreat": [
+    {
+      "kind": "phase",
+      "name": "ikov-loadout-retreat",
+      "bank": "Varrock East Bank",
+      "explanation": {
+        "decision": "In combat at tick 4242. Retreat destination is Varrock East Bank."
+      }
+    },
+    {
+      "kind": "milestone",
+      "name": "ikov-loadout-combat-cleared",
+      "tick": 4357
+    }
+  ],
+  "travel": {
+    "kind": "check",
+    "name": "quest-travel",
+    "outcome": "complete",
+    "elapsedMs": 5016,
+    "destination": {
+      "x": 3253,
+      "z": 3420,
+      "level": 0,
+      "tolerance": 3
+    },
+    "before": {
+      "tick": 4242,
+      "revision": 5669,
+      "player": {
+        "x": 3229,
+        "z": 3298,
+        "plane": 0,
+        "hp": 99,
+        "inCombat": true
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 808,
+      "questPoints": 0
+    },
+    "after": {
+      "tick": 4357,
+      "revision": 5820,
+      "player": {
+        "x": 3253,
+        "z": 3422,
+        "plane": 0,
+        "hp": 99,
+        "inCombat": false
+      },
+      "modal": -1,
+      "dialog": false,
+      "rejected": 809,
+      "questPoints": 0
+    },
+    "message": "Arrived"
+  },
+  "loadout": {
+    "kind": "milestone",
+    "name": "activity-loadout-ready",
+    "freeSlots": 26,
+    "retained": [
+      {
+        "id": 995,
+        "count": 14
+      },
+      {
+        "id": 864,
+        "count": 10
+      }
+    ]
+  },
+  "supplies": [
+    {
+      "name": "ikov-shop-supply",
+      "id": 36,
+      "before": 0,
+      "after": 1,
+      "target": 1
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 590,
+      "before": 0,
+      "after": 1,
+      "target": 1
+    },
+    {
+      "name": "ikov-light-lit",
+      "itemId": 33
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 0,
+      "after": 4,
+      "target": 4
+    },
+    {
+      "name": "ikov-loadout",
+      "roots": 0,
+      "food": 4,
+      "free": 17,
+      "beforeWarrior": true
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 1891,
+      "before": 0,
+      "after": 3,
+      "target": 3
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 4,
+      "after": 14,
+      "target": 17
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 14,
+      "after": 15,
+      "target": 17
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 15,
+      "after": 16,
+      "target": 17
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 0,
+      "after": 1,
+      "target": 1
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 1891,
+      "before": 1,
+      "after": 2,
+      "target": 2
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 1891,
+      "before": 0,
+      "after": 2,
+      "target": 3
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 0,
+      "after": 10,
+      "target": 18
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 10,
+      "after": 11,
+      "target": 18
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 11,
+      "after": 12,
+      "target": 18
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 0,
+      "after": 2,
+      "target": 6
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 2,
+      "after": 3,
+      "target": 6
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 3,
+      "after": 4,
+      "target": 6
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 4,
+      "after": 5,
+      "target": 6
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 5,
+      "after": 6,
+      "target": 6
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 1891,
+      "before": 0,
+      "after": 1,
+      "target": 2
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 12,
+      "after": 13,
+      "target": 13
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 1891,
+      "before": 0,
+      "after": 1,
+      "target": 3
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 0,
+      "after": 10,
+      "target": 19
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 10,
+      "after": 11,
+      "target": 19
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 11,
+      "after": 12,
+      "target": 19
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 12,
+      "after": 13,
+      "target": 19
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 0,
+      "after": 2,
+      "target": 6
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 2,
+      "after": 3,
+      "target": 6
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 3,
+      "after": 4,
+      "target": 6
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 4,
+      "after": 5,
+      "target": 6
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 5,
+      "after": 6,
+      "target": 6
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 1891,
+      "before": 0,
+      "after": 2,
+      "target": 3
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 7,
+      "after": 12,
+      "target": 12
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 1891,
+      "before": 0,
+      "after": 2,
+      "target": 3
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 0,
+      "after": 10,
+      "target": 18
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 10,
+      "after": 11,
+      "target": 18
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 11,
+      "after": 12,
+      "target": 18
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 0,
+      "after": 2,
+      "target": 5
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 2,
+      "after": 3,
+      "target": 5
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 3,
+      "after": 4,
+      "target": 5
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 4,
+      "after": 5,
+      "target": 5
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 5,
+      "after": 7,
+      "target": 15
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 7,
+      "after": 8,
+      "target": 15
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 8,
+      "after": 9,
+      "target": 15
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 9,
+      "after": 10,
+      "target": 15
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 10,
+      "after": 11,
+      "target": 15
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 11,
+      "after": 12,
+      "target": 15
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 12,
+      "after": 13,
+      "target": 15
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 13,
+      "after": 14,
+      "target": 15
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 14,
+      "after": 15,
+      "target": 15
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 1891,
+      "before": 0,
+      "after": 3,
+      "target": 3
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 0,
+      "after": 10,
+      "target": 17
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 10,
+      "after": 11,
+      "target": 17
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2309,
+      "before": 11,
+      "after": 12,
+      "target": 17
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 0,
+      "after": 2,
+      "target": 4
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 2,
+      "after": 3,
+      "target": 4
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 3,
+      "after": 4,
+      "target": 4
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 4,
+      "after": 5,
+      "target": 6
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 5,
+      "after": 6,
+      "target": 6
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 5,
+      "after": 6,
+      "target": 7
+    },
+    {
+      "name": "ikov-shop-supply",
+      "id": 2142,
+      "before": 6,
+      "after": 7,
+      "target": 7
+    }
+  ],
+  "lastObserved": {
+    "tick": 22509,
+    "revision": 29000,
+    "player": {
+      "x": 2616,
+      "z": 3296,
+      "plane": 0,
+      "hp": 85,
+      "inCombat": true
+    },
+    "modal": -1,
+    "dialog": false,
+    "rejected": 2036,
+    "questPoints": 0,
+    "skills": [
+      {
+        "name": "Attack",
+        "xp": 998458,
+        "level": 99
+      },
+      {
+        "name": "Defence",
+        "xp": 998458,
+        "level": 99
+      },
+      {
+        "name": "Strength",
+        "xp": 998458,
+        "level": 99
+      },
+      {
+        "name": "Hitpoints",
+        "xp": 1007835,
+        "level": 99
+      },
+      {
+        "name": "Ranged",
+        "xp": 28700,
+        "level": 48
+      },
+      {
+        "name": "Prayer",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Magic",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Cooking",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Woodcutting",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Fletching",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Fishing",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Firemaking",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Crafting",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Smithing",
+        "xp": 21037,
+        "level": 43
+      },
+      {
+        "name": "Mining",
+        "xp": 39375,
+        "level": 52
+      },
+      {
+        "name": "Herblore",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Agility",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Thieving",
+        "xp": 157696,
+        "level": 72
+      },
+      {
+        "name": "Slayer",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Stat19",
+        "xp": 0,
+        "level": 1
+      },
+      {
+        "name": "Runecraft",
+        "xp": 0,
+        "level": 1
+      }
+    ],
+    "inventory": [
+      {
+        "id": 864,
+        "name": "Bronze knife",
+        "count": 27
+      },
+      {
+        "id": 995,
+        "name": "Coins",
+        "count": 215
+      },
+      {
+        "id": 2142,
+        "name": "Cooked meat",
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "name": "Cooked meat",
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "name": "Cooked meat",
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "name": "Bread",
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "name": "Bread",
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "name": "Bread",
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "name": "Bread",
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "name": "Bread",
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "name": "Bread",
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "name": "Bread",
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "name": "Bread",
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "name": "Bread",
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "name": "Bread",
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "name": "Bread",
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "name": "Bread",
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "name": "Cake",
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "name": "Cooked meat",
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "name": "Cooked meat",
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "name": "Cooked meat",
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "name": "Cooked meat",
+        "count": 1
+      }
+    ],
+    "equipment": [
+      {
+        "id": 86,
+        "name": "Pendant of lucien"
+      },
+      {
+        "id": 864,
+        "name": "Bronze knife"
+      },
+      {
+        "id": 89,
+        "name": "Boots of lightness"
+      },
+      {
+        "id": 78,
+        "name": "Ice arrows"
+      }
+    ],
+    "journal": [
+      [
+        "7378",
+        "in-progress"
+      ]
+    ]
+  },
+  "warrior": [
+    {
+      "kind": "check",
+      "name": "ikov-warrior-food-ready",
+      "before": 99,
+      "after": 75,
+      "meals": 20
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-kit",
+      "pass": 1,
+      "before": 199,
+      "knives": 199,
+      "meals": 20,
+      "hp": 75,
+      "ready": false
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-food-ready",
+      "before": 75,
+      "after": 92,
+      "meals": 20
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-kit",
+      "pass": 2,
+      "before": 199,
+      "knives": 199,
+      "meals": 20,
+      "hp": 92,
+      "ready": true
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-loadout",
+      "style": "knives",
+      "knives": 199,
+      "arrows": 5
+    },
+    {
+      "kind": "check",
+      "name": "ikov-knife-fight-progress",
+      "tick": 12048,
+      "targetHp": null,
+      "hp": 94,
+      "ranged": 40,
+      "knives": 199,
+      "arrows": 5,
+      "meals": 20
+    },
+    {
+      "kind": "decision",
+      "name": "ikov-warrior-food-reserve",
+      "hp": 77,
+      "meals": 4,
+      "eatAt": 80
+    },
+    {
+      "kind": "setback",
+      "name": "ikov-fight-retreat",
+      "supply": "food",
+      "trip": 1,
+      "hp": 67,
+      "arrows": 5,
+      "knives": 184,
+      "knivesUsed": 15,
+      "rangedXpGained": 3000
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-food-ready",
+      "before": 68,
+      "after": 90,
+      "meals": 20
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-kit",
+      "pass": 1,
+      "before": 184,
+      "knives": 184,
+      "meals": 20,
+      "hp": 90,
+      "ready": true
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-loadout",
+      "style": "knives",
+      "knives": 184,
+      "arrows": 5
+    },
+    {
+      "kind": "check",
+      "name": "ikov-knife-fight-progress",
+      "tick": 14547,
+      "targetHp": null,
+      "hp": 93,
+      "ranged": 42,
+      "knives": 184,
+      "arrows": 5,
+      "meals": 20
+    },
+    {
+      "kind": "decision",
+      "name": "ikov-warrior-food-reserve",
+      "hp": 66,
+      "meals": 4,
+      "eatAt": 80
+    },
+    {
+      "kind": "setback",
+      "name": "ikov-fight-retreat",
+      "supply": "food",
+      "trip": 2,
+      "hp": 58,
+      "arrows": 5,
+      "knives": 176,
+      "knivesUsed": 8,
+      "rangedXpGained": 300
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-food-ready",
+      "before": 58,
+      "after": 93,
+      "meals": 20
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-kit",
+      "pass": 1,
+      "before": 176,
+      "knives": 176,
+      "meals": 20,
+      "hp": 93,
+      "ready": true
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-loadout",
+      "style": "knives",
+      "knives": 176,
+      "arrows": 5
+    },
+    {
+      "kind": "check",
+      "name": "ikov-knife-fight-progress",
+      "tick": 17020,
+      "targetHp": null,
+      "hp": 96,
+      "ranged": 42,
+      "knives": 176,
+      "arrows": 5,
+      "meals": 20
+    },
+    {
+      "kind": "decision",
+      "name": "ikov-warrior-food-reserve",
+      "hp": 74,
+      "meals": 4,
+      "eatAt": 80
+    },
+    {
+      "kind": "setback",
+      "name": "ikov-fight-retreat",
+      "supply": "food",
+      "trip": 3,
+      "hp": 51,
+      "arrows": 5,
+      "knives": 160,
+      "knivesUsed": 16,
+      "rangedXpGained": 1300
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-food-ready",
+      "before": 51,
+      "after": 94,
+      "meals": 20
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-kit",
+      "pass": 1,
+      "before": 148,
+      "knives": 148,
+      "meals": 20,
+      "hp": 94,
+      "ready": true
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-loadout",
+      "style": "knives",
+      "knives": 148,
+      "arrows": 5
+    },
+    {
+      "kind": "check",
+      "name": "ikov-knife-fight-progress",
+      "tick": 20363,
+      "targetHp": null,
+      "hp": 96,
+      "ranged": 44,
+      "knives": 148,
+      "arrows": 5,
+      "meals": 20
+    },
+    {
+      "kind": "decision",
+      "name": "ikov-warrior-food-reserve",
+      "hp": 77,
+      "meals": 4,
+      "eatAt": 80
+    },
+    {
+      "kind": "setback",
+      "name": "ikov-fight-retreat",
+      "supply": "food",
+      "trip": 4,
+      "hp": 63,
+      "arrows": 5,
+      "knives": 141,
+      "knivesUsed": 7,
+      "rangedXpGained": 2000
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-food-ready",
+      "before": 64,
+      "after": 79,
+      "meals": 20
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-kit",
+      "pass": 1,
+      "before": 116,
+      "knives": 116,
+      "meals": 20,
+      "hp": 79,
+      "ready": false
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-food-ready",
+      "before": 79,
+      "after": 85,
+      "meals": 20
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-kit",
+      "pass": 2,
+      "before": 96,
+      "knives": 96,
+      "meals": 20,
+      "hp": 85,
+      "ready": false
+    }
+  ],
+  "ladderReturns": [
+    {
+      "kind": "check",
+      "name": "ikov-transition",
+      "tile": [
+        2677,
+        9805
+      ],
+      "id": 1755,
+      "attempt": 1,
+      "arrived": true,
+      "dispatch": {
+        "success": true,
+        "message": "Crossing confirmed.",
+        "phase": "completion"
+      },
+      "after": {
+        "tick": 12263,
+        "revision": 16377,
+        "player": {
+          "x": 2676,
+          "z": 3405,
+          "plane": 0,
+          "hp": 67,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1496,
+        "questPoints": 0
+      }
+    },
+    {
+      "kind": "check",
+      "name": "ikov-transition",
+      "tile": [
+        2677,
+        9805
+      ],
+      "id": 1755,
+      "attempt": 1,
+      "arrived": true,
+      "dispatch": {
+        "success": true,
+        "message": "Crossing confirmed.",
+        "phase": "completion"
+      },
+      "after": {
+        "tick": 14735,
+        "revision": 19467,
+        "player": {
+          "x": 2676,
+          "z": 3405,
+          "plane": 0,
+          "hp": 58,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1600,
+        "questPoints": 0
+      }
+    },
+    {
+      "kind": "check",
+      "name": "ikov-transition",
+      "tile": [
+        2677,
+        9805
+      ],
+      "id": 1755,
+      "attempt": 1,
+      "arrived": true,
+      "dispatch": {
+        "success": true,
+        "message": "Crossing confirmed.",
+        "phase": "completion"
+      },
+      "after": {
+        "tick": 17235,
+        "revision": 22603,
+        "player": {
+          "x": 2676,
+          "z": 3405,
+          "plane": 0,
+          "hp": 51,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1744,
+        "questPoints": 0
+      }
+    },
+    {
+      "kind": "check",
+      "name": "ikov-transition",
+      "tile": [
+        2677,
+        9805
+      ],
+      "id": 1755,
+      "attempt": 1,
+      "arrived": true,
+      "dispatch": {
+        "success": true,
+        "message": "Crossing confirmed.",
+        "phase": "completion"
+      },
+      "after": {
+        "tick": 20538,
+        "revision": 26553,
+        "player": {
+          "x": 2676,
+          "z": 3405,
+          "plane": 0,
+          "hp": 63,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1916,
+        "questPoints": 0
+      }
+    }
+  ],
+  "callSites": [
+    "control/tasks/quests/temple-of-ikov-supplies.ts:334:15"
+  ]
+}

@@ -150,12 +150,13 @@ async function gatherFood(ctx: QuestContext, target: number) {
     if (food(ctx) < target) throw new Error(`Temple of Ikov needs ${target} food items and has ${food(ctx)}.`);
 }
 
-async function healTo(ctx: QuestContext, minimum: (max: number) => number, fill: () => Promise<void>) {
+async function healTo(ctx: QuestContext, minimum: (max: number) => number, fill: () => Promise<void>,
+    canEat?: () => boolean) {
     let failures = 0;
     while (true) {
         const p = ctx.sdk.getState()?.player;
         if (!p || p.isDead) throw new Error('Lost the character while resupplying for Temple of Ikov.');
-        if (p.hp >= minimum(p.maxHp)) return;
+        if (p.hp >= minimum(p.maxHp) || (canEat && !canEat())) return;
         if (!food(ctx)) await fill();
         const meal = ctx.sdk.getInventory().find(foodItem);
         if (!meal) throw new Error('No food is available to recover Hitpoints.');
@@ -316,22 +317,38 @@ export async function stockWarriorFood(ctx: QuestContext, extra: boolean, useBan
 /** Food acquisition can consume equipped knives in encounters with guards.
  * Conversely, smithing knives can bank meals to make room for bars. */
 export async function stockWarriorKit(ctx: QuestContext, extra: boolean, style: 'knives' | 'bow') {
-    const player = createCombatRetreat(ctx, 'ikov-warrior-kit', 'Ikov Warrior resupply').player;
-    player();
+    const recovery = createCombatRetreat(ctx, 'ikov-warrior-kit', 'Ikov Warrior resupply');
+    recovery.player();
     for (let pass = 1; pass <= 2; pass++) {
         await stockWarriorFood(ctx, extra, true);
-        player();
-        if (style === 'bow') return;
+        await recovery.retreat();
         const before = throwingKnivesHeld(ctx);
-        if (before < warriorKnifeReserve) await ensureIkovKnives(ctx);
-        const current = player();
-        const knives = throwingKnivesHeld(ctx), meals = food(ctx);
-        const ready = knives >= warriorKnifeReserve && meals >= (extra ? 15 : 4) &&
-            current.hp >= Math.ceil(current.maxHp * 0.9);
-        auditEvent('check', 'ikov-warrior-kit', { pass, before, knives, meals, hp: current.hp, ready });
-        if (ready) return;
+        if (style === 'knives' && before < warriorKnifeReserve) await ensureIkovKnives(ctx);
+        const kit = await finishWarriorKit(ctx, extra, style, recovery);
+        auditEvent('check', 'ikov-warrior-kit', { pass, before, ...kit });
+        if (kit.ready) return;
+        if (pass === 2) throw new Error('Fire Warrior kit incomplete after two resupply passes. ' +
+            kit.missing.join(', '));
     }
-    throw new Error('Could not retain enough throwing knives and food for the Fire Warrior after two resupply passes.');
+}
+
+// Collecting food can attract guards. Heal after leaving combat and preserve
+// the departure meals. If healing would spend that reserve, restock instead.
+export async function finishWarriorKit(ctx: QuestContext, extra: boolean, style: 'knives' | 'bow',
+    recovery = createCombatRetreat(ctx, 'ikov-warrior-kit', 'Ikov Warrior resupply')) {
+    await recovery.retreat();
+    const minimumMeals = extra ? 15 : 4;
+    const minimumHp = Math.ceil(recovery.player().maxHp * 0.9);
+    await healTo(ctx, () => minimumHp, async () => {}, () =>
+        !recovery.player().combat.inCombat && food(ctx) > minimumMeals);
+    const current = recovery.player();
+    const knives = throwingKnivesHeld(ctx), meals = food(ctx);
+    const missing: string[] = [];
+    if (style === 'knives' && knives < warriorKnifeReserve) missing.push(`knives ${knives}/${warriorKnifeReserve}`);
+    if (meals < minimumMeals) missing.push(`meals ${meals}/${minimumMeals}`);
+    if (current.hp < minimumHp) missing.push(`HP ${current.hp}/${minimumHp}`);
+    if (current.combat.inCombat) missing.push('still in combat');
+    return { knives, meals, hp: current.hp, ready: !missing.length, missing };
 }
 
 function betterRootWeapon<T extends { name: string }>(ctx: QuestContext, items: readonly T[]) {

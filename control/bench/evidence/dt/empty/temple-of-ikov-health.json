@@ -1,0 +1,243 @@
+{
+  "seed": 216,
+  "quest": "temple-of-ikov",
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "checkpoint": "warrior-post-food-health",
+  "fixture": {
+    "position": {
+      "x": 2616,
+      "z": 3296,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 42,
+      "Ranged": 48
+    },
+    "inventory": [
+      {
+        "id": 864,
+        "count": 27
+      },
+      {
+        "id": 995,
+        "count": 215
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      }
+    ],
+    "bank": [],
+    "varps": {
+      "26": 10,
+      "27": 1,
+      "28": -1
+    },
+    "equipment": [
+      {
+        "id": 86,
+        "count": 1,
+        "slot": 2
+      },
+      {
+        "id": 864,
+        "count": 69,
+        "slot": 3
+      },
+      {
+        "id": 89,
+        "count": 1,
+        "slot": 10
+      },
+      {
+        "id": 78,
+        "count": 5,
+        "slot": 13
+      }
+    ]
+  },
+  "damage": 14,
+  "inputs": {
+    "control/bench/ikov-health.py": "378cde40bd70548b271630acdedc54dd6486614c2dc9da640b8c49a6500b8cae",
+    "control/bench/ikov-health.ts": "8d5aff582e085726f7a15b7ea1fd2b8bbf1383940d2003aa306a3b287fabc270",
+    "control/bench/dt-lockstep.py": "9b58964cf116a423aac9e91df1cd08543fb951d1df26538c68eb0fce54f28b1d",
+    "control/tasks/quests/temple-of-ikov-supplies.ts": "f3fad60d2d986dbd4f48335778896bc740370323bff2ec586fd5408560159a67",
+    "control/tasks/quests/quest-combat.ts": "b0ae9aedea5f29d236d617701d33025c7d5b0a9b2697a7d0181d39c752564cec"
+  },
+  "initial": {
+    "tick": 4,
+    "hp": 85,
+    "maxHp": 99,
+    "inCombat": true,
+    "worn": {
+      "86": 1,
+      "864": 69,
+      "89": 1,
+      "78": 5
+    },
+    "knives": 27,
+    "meals": 20,
+    "journal": "in-progress",
+    "points": 0,
+    "modal": false,
+    "dialog": false
+  },
+  "exit": 0,
+  "auditSha256": "4e92883e2598a5ef4a2ed21c12531315dd46b94d0cd86d000e051475a8760aec",
+  "events": [
+    {
+      "kind": "phase",
+      "name": "ikov-warrior-kit-retreat",
+      "bank": "Ardougne North Bank",
+      "explanation": {
+        "decision": "In combat at tick 5. Retreat destination is Ardougne North Bank."
+      }
+    },
+    {
+      "kind": "setback",
+      "name": "ikov-warrior-kit-retreat-timeout",
+      "bank": "Ardougne North Bank",
+      "tick": 56
+    },
+    {
+      "kind": "phase",
+      "name": "ikov-warrior-kit-retreat",
+      "bank": "Catherby Bank",
+      "explanation": {
+        "decision": "In combat at tick 56. Retreat destination is Catherby Bank."
+      }
+    },
+    {
+      "kind": "milestone",
+      "name": "ikov-warrior-kit-combat-cleared",
+      "tick": 211
+    },
+    {
+      "kind": "check",
+      "name": "ikov-health-recovery",
+      "knives": 96,
+      "meals": 19,
+      "hp": 90,
+      "ready": true,
+      "missing": []
+    }
+  ],
+  "finish": {
+    "tick": 217,
+    "hp": 90,
+    "maxHp": 99,
+    "inCombat": false,
+    "worn": {
+      "86": 1,
+      "864": 69,
+      "89": 1,
+      "78": 5
+    },
+    "knives": 27,
+    "meals": 19,
+    "journal": "in-progress",
+    "points": 0,
+    "modal": false,
+    "dialog": false
+  },
+  "reload": {
+    "tick": 9,
+    "hp": 90,
+    "maxHp": 99,
+    "inCombat": false,
+    "worn": {
+      "86": 1,
+      "864": 69,
+      "89": 1,
+      "78": 5
+    },
+    "knives": 27,
+    "meals": 19,
+    "journal": "in-progress",
+    "points": 0,
+    "modal": false,
+    "dialog": false
+  }
+}
