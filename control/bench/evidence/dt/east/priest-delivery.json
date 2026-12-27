@@ -1,0 +1,92 @@
+{
+  "quest": "priest-delivery",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3440,
+      "z": 9894,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 1925,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 1436,
+        "count": 27
+      }
+    ],
+    "varps": {
+      "302": 33
+    }
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 8115,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "inputs": {
+    "control/bench/dt-lockstep.py": "7f1f00fbb26848b5b00d3432f705d401a7bc8bd4e05300dd8ae0dd53977c313e",
+    "control/tasks/quests/priest-in-peril.ts": "cd6db623be68b8df82cc30b13b27b483223b5310e55d1a5117ce798f31fad4e7",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
+    "sdk/item-requirements.ts": "9e761e6da514c16780a469710e3eef497edbeda5b3041af150c3f219110d248c",
+    "control/tasks/item-providers.ts": "f9a726cb6abf882cd6fc1f421f5885eee9032235173bff02866ff5543721210e",
+    "control/tasks/ordinary-supply.ts": "d473c3d5f936c6de8817c3181bc5916801f2f387a71640f830f081480ca3c83e"
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 494,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1
+  },
+  "reload": {
+    "tick": 7,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1
+  },
+  "auditSha256": "2bda9cd2bbe6c12c02580035479897bb051b260d85c2c3affca707688217d951",
+  "satisfied": [
+    {
+      "name": "priest-essence-balance",
+      "source": "drezel",
+      "remaining": 27
+    }
+  ],
+  "seconds": 84.277
+}

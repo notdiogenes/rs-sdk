@@ -37,6 +37,14 @@ Use `priest-cell` in the command above to reproduce this position after the unlo
 
 [priest-food after correction](priest-food.json) started with banked essence and bucket, no food and no coins. The player earned 102 coins, bought two cakes for 101 and brought both, the bucket and 23 unnoted essence to King Roald at tick 2305. After a second withdrawal of 27, journal 8115 completed at tick 4037. Wolfbane and one point persisted on the surface at reload tick 8. The receipt records the launch hashes. The controller SHA-256 begins `cd6db623be68b8`. The report driver at launch began `8525c1f6864a17`, before the parser refactor. Rechecking the same audit with the refactored driver produced the same proof.
 
+### Partial delivery
+
+[The partial delivery](priest-delivery.json) used the [pinned controller](https://github.com/notdiogenes/rs-sdk/blob/aae09b773b5eb557758154a9340953299305fba1/control/tasks/quests/priest-in-peril.ts). The input hashes matched the candidate. Drezel confirmed 27 remaining. The audit showed one request for 27, one load of 27 and one hand-in to Drezel, with no mining. Journal 8115, one point and Wolfbane persisted at (3405, 3506, 0) from tick 494 through reload tick 7.
+
+```sh
+python3 control/bench/dt-lockstep.py priest-delivery "$(mktemp -d)/partial" --seed 216
+```
+
 ## Repeated losses
 
 Run [the two loss fixtures](../../../dt-east-loss.py) in separate, private output directories. In Priest in Peril, one more essence is due and the character loses it twice during travel. On each recovery the script must hear a balance of one and withdraw exactly one banked replacement. The only hand-in should come on the third life. In The Dig Site, the expert dialogue is interrupted before the reward. Each new life must recover a tablet at (3374, 9747) in the cleared cave with no bank stock. The check requires three delivery attempts to the expert. The [common checks](../../../dt_loss.py) cover life changes and journal preflight. Both cases require the appropriate point gain and saved reward. These commands describe the test inputs. Only a linked receipt records an observed result.
