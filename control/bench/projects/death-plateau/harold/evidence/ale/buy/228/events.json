@@ -1,0 +1,230 @@
+{
+  "auditLogSha256": "9a37d910acd701f8f0b447cc2725db8b07b8a30bf6dc4bafc2d07d12eda1e5e5",
+  "events": [
+    {
+      "kind": "check",
+      "name": "quest-journal-available",
+      "outcome": "complete",
+      "component": 8438,
+      "expected": "available",
+      "status": "in-progress",
+      "after": {
+        "tick": 5,
+        "revision": 5,
+        "player": {
+          "x": 2809,
+          "z": 3441,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      }
+    },
+    {
+      "kind": "phase",
+      "name": "death-plateau-equipment-room",
+      "journalStage": 4
+    },
+    {
+      "kind": "decision",
+      "name": "quest-bank-withdrawals",
+      "bank": "nearest",
+      "supplies": [
+        {
+          "name": "Asgarnian ale",
+          "id": 1905,
+          "count": 1
+        }
+      ],
+      "title": "Prepare quest supplies",
+      "explanation": {
+        "quantity": "The next quest step calls for 1 \u00d7 Asgarnian ale."
+      }
+    },
+    {
+      "kind": "check",
+      "name": "supply-shop-stock",
+      "source": "tostig",
+      "itemId": 1905,
+      "rowPresent": true,
+      "stock": 12,
+      "price": 2,
+      "displayed": 2,
+      "baseStock": 12,
+      "shopDelta": 10,
+      "requested": 1,
+      "coins": 1050,
+      "state": {
+        "tick": 244,
+        "revision": 351,
+        "player": {
+          "x": 2906,
+          "z": 3537,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": 3824,
+        "dialog": false,
+        "rejected": 1,
+        "questPoints": 0
+      }
+    },
+    {
+      "kind": "milestone",
+      "name": "supply-shop-purchase",
+      "source": "tostig",
+      "itemId": 1905,
+      "before": 0,
+      "requested": 1,
+      "quantity": 1,
+      "acquired": 1,
+      "coinsSpent": 2,
+      "message": "Bought Asgarnian ale x1",
+      "state": {
+        "tick": 246,
+        "revision": 354,
+        "player": {
+          "x": 2906,
+          "z": 3537,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": 3824,
+        "dialog": false,
+        "rejected": 1,
+        "questPoints": 0
+      }
+    },
+    {
+      "kind": "milestone",
+      "name": "requirement-satisfied",
+      "goal": "Asgarnian ale",
+      "itemId": 1905,
+      "target": 1,
+      "source": "tostig",
+      "carried": 1,
+      "remaining": 0
+    },
+    {
+      "kind": "check",
+      "name": "plateau-before-harold",
+      "stage": "ale",
+      "tick": 269,
+      "tile": [
+        2906,
+        3540,
+        1
+      ],
+      "lifeId": 1,
+      "hp": 99,
+      "points": 0,
+      "journal": "in-progress",
+      "inventory": [
+        {
+          "id": 3104,
+          "count": 1
+        },
+        {
+          "id": 995,
+          "count": 1048
+        },
+        {
+          "id": 2028,
+          "count": 1
+        },
+        {
+          "id": 1905,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "kind": "action",
+      "name": "talkToNpc",
+      "parameters": {
+        "npcIndex": 5773
+      },
+      "target": {
+        "id": 1078,
+        "name": "Harold",
+        "x": 2905,
+        "z": 3539,
+        "reachable": true
+      },
+      "before": {
+        "tick": 269,
+        "revision": 388,
+        "player": {
+          "x": 2906,
+          "z": 3540,
+          "plane": 1,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 2,
+        "questPoints": 0
+      },
+      "elapsedMs": 544,
+      "after": {
+        "tick": 271,
+        "revision": 391,
+        "player": {
+          "x": 2905,
+          "z": 3540,
+          "plane": 1,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 2,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Talking to NPC #5773"
+    },
+    {
+      "kind": "phase",
+      "name": "death-plateau-equipment-room",
+      "journalStage": 5
+    },
+    {
+      "kind": "check",
+      "name": "plateau-after-harold",
+      "stage": "ale",
+      "tick": 298,
+      "tile": [
+        2905,
+        3540,
+        1
+      ],
+      "lifeId": 1,
+      "hp": 99,
+      "points": 0,
+      "journal": "in-progress",
+      "inventory": [
+        {
+          "id": 3104,
+          "count": 1
+        },
+        {
+          "id": 995,
+          "count": 1048
+        },
+        {
+          "id": 2028,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

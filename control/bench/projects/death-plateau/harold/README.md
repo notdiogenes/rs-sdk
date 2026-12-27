@@ -1,6 +1,6 @@
 # Harold’s drink and coin checkpoints
 
-**Pending game runs.** The [isolated plan](suite.json) uses the ordinary [Death Plateau entry](../../../../tasks/quests/death-plateau.ts). The [offline tests](test_harold.py) exercise the planner and the observer’s acceptance and rejection rules. No stage, pair or source result is claimed. The primary [equipment cohort](../suite.json), its adjacent pairs and the untouched-journal owner run remain separate.
+**Targeted lockstep diagnostics only.** The [isolated plan](suite.json) uses the ordinary [Death Plateau entry](../../../../tasks/quests/death-plateau.ts). The [offline tests](test_harold.py) exercise the planner and the observer’s acceptance and rejection rules. Only the cases in the results table below have game receipts. The primary [equipment cohort](../suite.json), its adjacent pairs and the untouched-journal owner run remain separate.
 
 ## Entry and handoff
 
@@ -36,3 +36,18 @@ Each [I02 binding](suite.json) checks item, count and actual source before the d
 The [empty recheck](../../../evidence/dt/empty/death-plateau-shared-recheck.json) started unstarted with no backpack, gear or bank stock. It records citizens at 101, Tostig supplying one ale, citizens at target 1,030 with 1,032 carried, one premade special from the Blurberry bar, and a completed journal with one point after reload. The [earlier shared run](../../../evidence/dt/empty/death-plateau-shared.json) also records those source milestones. Their controller hashes differ from the [tested training candidate](../training/evidence/fish/228/summary.json). They establish historical route use with zero fresh gate credit.
 
 Retain the [missing 96 coins](../../../evidence/dt/empty/death-plateau.json), [older replay](../../../evidence/dt/empty/death-plateau-replay.json) and [stale funding interruption](../../../evidence/dt/empty/death-plateau-shared-state.json) as regression references. The isolated one-short fixtures leave the drink in the pack. A separate shortfall at the [bar](../../../../tasks/burthorpe-supplies.ts) still needs an initial quote exceeding spendable coins, a confirmed exit and funding gain, a return quote, one purchase and the preserved wager reserve.
+
+## Selected diagnostics
+
+These [runner](../../../script-project/main.py) replays are filtered by case and seed. Each earns zero fresh gate passes. A source result applies only to the recorded stock and stage. The later wager, IOU, stones and quest reward are outside these observations.
+
+| Case and fixture | Candidate and elapsed time | Contact → handoff → reload ticks | Result |
+| --- | --- | --- | --- |
+| [ale / clean · 212652075522765](evidence/ale/clean/228/001-clean.json) | [`c9ecee7f`](evidence/ale/clean/228/summary.json) · 95,452 ms | 253 → 282 → 5 | [Passed](evidence/ale/clean/228/events.json) · Stocked control. Map and 1,050 coins retained, with the premade special intact. |
+| [special / clean · 212652075522765](evidence/special/clean/228/001-clean.json) | [`c9ecee7f`](evidence/special/clean/228/summary.json) · 80,889 ms | 253 → 288 → 4 | [Passed](evidence/special/clean/228/events.json) · Stocked control. Map and 1,050 coins retained, very-drunk flag set before any stake. |
+| [ale / buy · 212652075522765](evidence/ale/buy/228/001-buy.json) | [`c9ecee7f`](evidence/ale/buy/228/summary.json) · 81,091 ms | 269 → 298 → 7 | [Passed](evidence/ale/buy/228/events.json) · Tostig · 1 × 1905 for 2 coins at tick 246. Map and 1,048 coins retained, with the premade special intact. |
+| [special / buy · 212652075522765](evidence/special/buy/228/001-buy.json) | [`c9ecee7f`](evidence/special/buy/228/summary.json) · 173,697 ms | 935 → 969 → 4 | [Passed](evidence/special/buy/228/events.json) · Grand Tree bar · 1 × 2028 for 30 coins at tick 384. Map and 1,020 coins retained, very-drunk flag set before any stake. |
+
+Both purchases followed a bank check. [Tostig](evidence/ale/buy/228/events.json) quoted 2 coins at 244, charged 2 at 246 and supplied one ale. The [Grand Tree route](evidence/special/buy/228/events.json) exhausted its first search budget and successfully replanned in 639 ms. The bar quoted 30 coins at 382, charged 30 at 384 and supplied one premade special. The controller returned to Harold with it. The [saved player](evidence/special/buy/228/001-buy.json) retained the map and 1,020 coins with no stake placed.
+
+The two `drink-bank`, two `coin-bank` and two `earn` cases in the [plan](suite.json) remain unrun. So does the combined bar-funding case described above.

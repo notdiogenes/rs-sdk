@@ -1,0 +1,164 @@
+{
+  "version": 2,
+  "slug": "death-plateau-navigation",
+  "title": "Death Plateau north-door recovery",
+  "kind": "quest",
+  "goal": "Prove a blocked direct route, an accepted crossing with no landing, one retry and real scouting.",
+  "script": "control/tasks/quests/death-plateau.ts",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/228",
+    "https://github.com/notdiogenes/rs-sdk/issues/216",
+    "server/content/scripts/quests/quest_death/scripts/death_ig_commander.rs2",
+    "server/content/scripts/quests/quest_death/scripts/quest_death.rs2",
+    "control/quest-dt-supplies.json",
+    "docs/agents/script-project.md",
+    "control/tasks/quests/death-plateau.ts",
+    "control/fishing-methods.ts",
+    "sdk/fish-recipes.ts"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/fleet-task.ts",
+    "control/tasks/bread.ts",
+    "control/tasks/burthorpe-supplies.ts",
+    "control/tasks/coin-supply.ts",
+    "control/tasks/fishing-tackle.ts",
+    "control/tasks/item-providers.ts",
+    "control/tasks/loadout.ts",
+    "control/tasks/quests/burthorpe-quest.ts",
+    "control/tasks/quests/death-plateau-progress.ts",
+    "control/tasks/quests/quest-combat.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/tenzing-path.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/river-fishing.ts",
+    "control/tasks/shop-supply.ts",
+    "control/tasks/supply-requirements.ts",
+    "sdk/actions.ts",
+    "sdk/execution-context.ts",
+    "sdk/index.ts",
+    "sdk/item-requirements.ts",
+    "sdk/runner.ts",
+    "sdk/test/utils/save-generator.ts",
+    "control/bench/dt_terminal.mjs",
+    "control/activity-requirements.ts",
+    "control/dashboard-task-catalog.ts",
+    "control/fishing-methods.ts",
+    "control/tasks/activity-providers.ts",
+    "control/tasks/fish-sharks.ts",
+    "control/tasks/food-cooking.ts",
+    "control/tasks/resolve-activity.ts",
+    "control/tasks/skill-training.ts",
+    "sdk/fish-recipes.ts",
+    "control/bench/projects/death-plateau/boundary.mjs",
+    "control/bench/projects/death-plateau/chain.py",
+    "server/engine/src/network/game/client/handler/OpLocHandler.ts",
+    "server/engine/src/engine/GameMap.ts",
+    "server/engine/src/engine/entity/PathingEntity.ts",
+    "server/engine/src/engine/World.ts"
+  ],
+  "adapterFiles": [
+    "engine.mjs",
+    "boundary.mjs"
+  ],
+  "checkpoints": [
+    {
+      "id": "path",
+      "kind": "journal",
+      "entry": "Map in hand inside the hut before the north exit",
+      "effect": "Cross the north door, climb the stile and scout the trail",
+      "resume": "Read the persisted scouting journal, purse and map on reload",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [],
+  "cohorts": {
+    "path": {
+      "steps": [
+        "path"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": "apply",
+        "N02": "apply",
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "fixture": {
+            "mode": "clean"
+          },
+          "outcome": "pass",
+          "scenarios": [],
+          "checks": [
+            "clock",
+            "navigation",
+            "dispatches",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "north-miss",
+          "fixture": {
+            "mode": "north-miss"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "N01",
+            "N02"
+          ],
+          "checks": [
+            "clock",
+            "navigation",
+            "dispatches",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    }
+  }
+}

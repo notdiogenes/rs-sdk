@@ -1,0 +1,370 @@
+{
+  "auditLogSha256": "4186ab0ea6565232ac9e0a6065d45262550b286e46d1127d5b45a2e474428055",
+  "events": [
+    {
+      "kind": "check",
+      "name": "quest-journal-available",
+      "outcome": "complete",
+      "component": 8438,
+      "expected": "available",
+      "status": "in-progress",
+      "after": {
+        "tick": 5,
+        "revision": 4,
+        "player": {
+          "x": 2809,
+          "z": 3441,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      }
+    },
+    {
+      "kind": "phase",
+      "name": "death-plateau-equipment-room",
+      "journalStage": 5
+    },
+    {
+      "kind": "check",
+      "name": "quest-bank-loadout",
+      "outcome": "needed",
+      "bank": [
+        2809,
+        3441
+      ],
+      "requiredSlots": 3,
+      "missing": [
+        {
+          "name": "Coins",
+          "id": 995,
+          "count": 3500
+        },
+        {
+          "name": "Premade Blurberry Special",
+          "id": 2028,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "kind": "check",
+      "name": "travel-route-outcome",
+      "start": {
+        "x": 2809,
+        "z": 3441,
+        "level": 0
+      },
+      "destination": {
+        "x": 2809,
+        "z": 3441,
+        "level": 0
+      },
+      "outcome": "complete"
+    },
+    {
+      "kind": "decision",
+      "name": "quest-bank-withdrawals",
+      "bank": [
+        2809,
+        3441
+      ],
+      "supplies": [
+        {
+          "name": "Coins",
+          "id": 995,
+          "count": 3500
+        },
+        {
+          "name": "Premade Blurberry Special",
+          "id": 2028,
+          "count": 1
+        }
+      ],
+      "title": "Prepare quest supplies",
+      "explanation": {
+        "quantity": "The next quest step calls for 3500 \u00d7 Coins, 1 \u00d7 Premade Blurberry Special."
+      }
+    },
+    {
+      "kind": "check",
+      "name": "quest-bank-loadout",
+      "outcome": "shortage",
+      "requiredSlots": 3,
+      "freeSlots": 26,
+      "supplies": [
+        {
+          "name": "Coins",
+          "id": 995,
+          "count": 3500,
+          "carried": 1050
+        },
+        {
+          "name": "Premade Blurberry Special",
+          "id": 2028,
+          "count": 1,
+          "carried": 0
+        }
+      ]
+    },
+    {
+      "kind": "decision",
+      "name": "requirement-source-skipped",
+      "goal": "Premade Blurberry Special",
+      "itemId": 2028,
+      "target": 1,
+      "source": "bank",
+      "path": [
+        {
+          "goal": "Premade Blurberry Special",
+          "source": "bank"
+        }
+      ],
+      "reason": "Already checked at departure"
+    },
+    {
+      "kind": "setback",
+      "name": "travel-route-search-attempt",
+      "start": {
+        "x": 2809,
+        "z": 3441,
+        "level": 0
+      },
+      "destination": {
+        "x": 2461,
+        "z": 3382,
+        "level": 0
+      },
+      "outcome": "no_route",
+      "reason": "search_budget_exhausted",
+      "maxMs": 8000,
+      "elapsed": 10828,
+      "error": "Toolkit route search reached its time limit."
+    },
+    {
+      "kind": "check",
+      "name": "travel-route-search-attempt",
+      "start": {
+        "x": 2809,
+        "z": 3441,
+        "level": 0
+      },
+      "destination": {
+        "x": 2461,
+        "z": 3382,
+        "level": 0
+      },
+      "outcome": "planned",
+      "maxMs": 16000,
+      "elapsed": 639,
+      "transitions": 0
+    },
+    {
+      "kind": "check",
+      "name": "travel-route-outcome",
+      "start": {
+        "x": 2809,
+        "z": 3441,
+        "level": 0
+      },
+      "destination": {
+        "x": 2461,
+        "z": 3382,
+        "level": 0
+      },
+      "outcome": "complete"
+    },
+    {
+      "kind": "check",
+      "name": "travel-route-outcome",
+      "start": {
+        "x": 2466,
+        "z": 3494,
+        "level": 1
+      },
+      "destination": {
+        "x": 2482,
+        "z": 3488,
+        "level": 1
+      },
+      "outcome": "complete"
+    },
+    {
+      "kind": "check",
+      "name": "supply-shop-stock",
+      "source": "blurberry-bar",
+      "itemId": 2028,
+      "rowPresent": true,
+      "stock": 10,
+      "price": 30,
+      "displayed": 30,
+      "baseStock": 10,
+      "shopDelta": 10,
+      "requested": 1,
+      "coins": 1050,
+      "state": {
+        "tick": 382,
+        "revision": 507,
+        "player": {
+          "x": 2481,
+          "z": 3486,
+          "plane": 1,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": 3824,
+        "dialog": false,
+        "rejected": 9,
+        "questPoints": 0
+      }
+    },
+    {
+      "kind": "milestone",
+      "name": "supply-shop-purchase",
+      "source": "blurberry-bar",
+      "itemId": 2028,
+      "before": 0,
+      "requested": 1,
+      "quantity": 1,
+      "acquired": 1,
+      "coinsSpent": 30,
+      "message": "Bought Blurberry special x1",
+      "state": {
+        "tick": 384,
+        "revision": 510,
+        "player": {
+          "x": 2481,
+          "z": 3486,
+          "plane": 1,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": 3824,
+        "dialog": false,
+        "rejected": 9,
+        "questPoints": 0
+      }
+    },
+    {
+      "kind": "milestone",
+      "name": "requirement-satisfied",
+      "goal": "Premade Blurberry Special",
+      "itemId": 2028,
+      "target": 1,
+      "source": "blurberry-bar",
+      "carried": 1,
+      "remaining": 0
+    },
+    {
+      "kind": "check",
+      "name": "plateau-before-harold",
+      "stage": "special",
+      "tick": 935,
+      "tile": [
+        2906,
+        3540,
+        1
+      ],
+      "lifeId": 1,
+      "hp": 99,
+      "points": 0,
+      "journal": "in-progress",
+      "inventory": [
+        {
+          "id": 3104,
+          "count": 1
+        },
+        {
+          "id": 995,
+          "count": 1020
+        },
+        {
+          "id": 2028,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "kind": "action",
+      "name": "talkToNpc",
+      "parameters": {
+        "npcIndex": 5773
+      },
+      "target": {
+        "id": 1078,
+        "name": "Harold",
+        "x": 2906,
+        "z": 3539,
+        "reachable": true
+      },
+      "before": {
+        "tick": 935,
+        "revision": 1275,
+        "player": {
+          "x": 2906,
+          "z": 3540,
+          "plane": 1,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 15,
+        "questPoints": 0
+      },
+      "elapsedMs": 180,
+      "after": {
+        "tick": 935,
+        "revision": 1275,
+        "player": {
+          "x": 2906,
+          "z": 3540,
+          "plane": 1,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 15,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Talking to NPC #5773"
+    },
+    {
+      "kind": "milestone",
+      "name": "death-plateau-premade-served",
+      "item": 2028
+    },
+    {
+      "kind": "check",
+      "name": "plateau-after-harold",
+      "stage": "special",
+      "tick": 969,
+      "tile": [
+        2906,
+        3540,
+        1
+      ],
+      "lifeId": 1,
+      "hp": 99,
+      "points": 0,
+      "journal": "in-progress",
+      "inventory": [
+        {
+          "id": 3104,
+          "count": 1
+        },
+        {
+          "id": 995,
+          "count": 1020
+        }
+      ]
+    }
+  ]
+}

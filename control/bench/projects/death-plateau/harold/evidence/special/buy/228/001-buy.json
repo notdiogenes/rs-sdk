@@ -1,0 +1,1028 @@
+{
+  "case": {
+    "id": "buy",
+    "fixture": {
+      "profile": "buy"
+    },
+    "scenarios": [
+      "I02"
+    ],
+    "outcome": "pass",
+    "checks": [
+      "clock",
+      "delivery",
+      "source-blurberry-bar",
+      "required-items"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "supplyTarget": {
+      "id": 2028,
+      "count": 1,
+      "source": "blurberry-bar"
+    },
+    "values": {},
+    "seed": 212652075522765,
+    "steps": [
+      "special"
+    ]
+  },
+  "outcome": "pass",
+  "observation": {
+    "outcome": "pass",
+    "checks": {
+      "delivery": {
+        "before": {
+          "kind": "check",
+          "name": "plateau-before-harold",
+          "stage": "special",
+          "tick": 935,
+          "tile": [
+            2906,
+            3540,
+            1
+          ],
+          "lifeId": 1,
+          "hp": 99,
+          "points": 0,
+          "journal": "in-progress",
+          "inventory": [
+            {
+              "id": 3104,
+              "count": 1
+            },
+            {
+              "id": 995,
+              "count": 1020
+            },
+            {
+              "id": 2028,
+              "count": 1
+            }
+          ]
+        },
+        "after": {
+          "kind": "check",
+          "name": "plateau-after-harold",
+          "stage": "special",
+          "tick": 969,
+          "tile": [
+            2906,
+            3540,
+            1
+          ],
+          "lifeId": 1,
+          "hp": 99,
+          "points": 0,
+          "journal": "in-progress",
+          "inventory": [
+            {
+              "id": 3104,
+              "count": 1
+            },
+            {
+              "id": 995,
+              "count": 1020
+            }
+          ]
+        },
+        "stages": [
+          5
+        ]
+      },
+      "source-blurberry-bar": {
+        "tick": 384,
+        "quote": {
+          "kind": "check",
+          "name": "supply-shop-stock",
+          "source": "blurberry-bar",
+          "itemId": 2028,
+          "rowPresent": true,
+          "stock": 10,
+          "price": 30,
+          "displayed": 30,
+          "baseStock": 10,
+          "shopDelta": 10,
+          "requested": 1,
+          "coins": 1050,
+          "state": {
+            "tick": 382,
+            "revision": 507,
+            "player": {
+              "x": 2481,
+              "z": 3486,
+              "plane": 1,
+              "hp": 99,
+              "inCombat": false
+            },
+            "modal": 3824,
+            "dialog": false,
+            "rejected": 9,
+            "questPoints": 0
+          }
+        },
+        "purchase": {
+          "kind": "milestone",
+          "name": "supply-shop-purchase",
+          "source": "blurberry-bar",
+          "itemId": 2028,
+          "before": 0,
+          "requested": 1,
+          "quantity": 1,
+          "acquired": 1,
+          "coinsSpent": 30,
+          "message": "Bought Blurberry special x1",
+          "state": {
+            "tick": 384,
+            "revision": 510,
+            "player": {
+              "x": 2481,
+              "z": 3486,
+              "plane": 1,
+              "hp": 99,
+              "inCombat": false
+            },
+            "modal": 3824,
+            "dialog": false,
+            "rejected": 9,
+            "questPoints": 0
+          }
+        },
+        "satisfied": {
+          "kind": "milestone",
+          "name": "requirement-satisfied",
+          "goal": "Premade Blurberry Special",
+          "itemId": 2028,
+          "target": 1,
+          "source": "blurberry-bar",
+          "carried": 1,
+          "remaining": 0
+        },
+        "bankCheck": {
+          "kind": "decision",
+          "name": "quest-bank-withdrawals",
+          "bank": [
+            2809,
+            3441
+          ],
+          "supplies": [
+            {
+              "name": "Coins",
+              "id": 995,
+              "count": 3500
+            },
+            {
+              "name": "Premade Blurberry Special",
+              "id": 2028,
+              "count": 1
+            }
+          ],
+          "title": "Prepare quest supplies",
+          "explanation": {
+            "quantity": "The next quest step calls for 3500 × Coins, 1 × Premade Blurberry Special."
+          }
+        }
+      },
+      "required-items": {
+        "id": 2028,
+        "count": 1
+      },
+      "clock": {
+        "first": 2,
+        "tick": 3,
+        "elapsedMs": 1145,
+        "tickMs": 400,
+        "simulation": true
+      }
+    },
+    "faults": {
+      "I02": {
+        "tick": 384,
+        "quote": {
+          "kind": "check",
+          "name": "supply-shop-stock",
+          "source": "blurberry-bar",
+          "itemId": 2028,
+          "rowPresent": true,
+          "stock": 10,
+          "price": 30,
+          "displayed": 30,
+          "baseStock": 10,
+          "shopDelta": 10,
+          "requested": 1,
+          "coins": 1050,
+          "state": {
+            "tick": 382,
+            "revision": 507,
+            "player": {
+              "x": 2481,
+              "z": 3486,
+              "plane": 1,
+              "hp": 99,
+              "inCombat": false
+            },
+            "modal": 3824,
+            "dialog": false,
+            "rejected": 9,
+            "questPoints": 0
+          }
+        },
+        "purchase": {
+          "kind": "milestone",
+          "name": "supply-shop-purchase",
+          "source": "blurberry-bar",
+          "itemId": 2028,
+          "before": 0,
+          "requested": 1,
+          "quantity": 1,
+          "acquired": 1,
+          "coinsSpent": 30,
+          "message": "Bought Blurberry special x1",
+          "state": {
+            "tick": 384,
+            "revision": 510,
+            "player": {
+              "x": 2481,
+              "z": 3486,
+              "plane": 1,
+              "hp": 99,
+              "inCombat": false
+            },
+            "modal": 3824,
+            "dialog": false,
+            "rejected": 9,
+            "questPoints": 0
+          }
+        },
+        "satisfied": {
+          "kind": "milestone",
+          "name": "requirement-satisfied",
+          "goal": "Premade Blurberry Special",
+          "itemId": 2028,
+          "target": 1,
+          "source": "blurberry-bar",
+          "carried": 1,
+          "remaining": 0
+        },
+        "bankCheck": {
+          "kind": "decision",
+          "name": "quest-bank-withdrawals",
+          "bank": [
+            2809,
+            3441
+          ],
+          "supplies": [
+            {
+              "name": "Coins",
+              "id": 995,
+              "count": 3500
+            },
+            {
+              "name": "Premade Blurberry Special",
+              "id": 2028,
+              "count": 1
+            }
+          ],
+          "title": "Prepare quest supplies",
+          "explanation": {
+            "quantity": "The next quest step calls for 3500 × Coins, 1 × Premade Blurberry Special."
+          }
+        }
+      }
+    },
+    "handoffs": [
+      {
+        "step": "special",
+        "tick": 969,
+        "evidence": {
+          "kind": "check",
+          "name": "plateau-after-harold",
+          "stage": "special",
+          "tick": 969,
+          "tile": [
+            2906,
+            3540,
+            1
+          ],
+          "lifeId": 1,
+          "hp": 99,
+          "points": 0,
+          "journal": "in-progress",
+          "inventory": [
+            {
+              "id": 3104,
+              "count": 1
+            },
+            {
+              "id": 995,
+              "count": 1020
+            }
+          ]
+        }
+      }
+    ],
+    "plannedStops": {
+      "1": {
+        "step": "special",
+        "tick": 969,
+        "exit": 86
+      }
+    }
+  },
+  "reloadChecks": {
+    "saved-checkpoint": {
+      "initial": {
+        "314": 50,
+        "315": 8,
+        "316": 51200
+      },
+      "final": {
+        "314": 50,
+        "315": 8,
+        "316": 33605632
+      },
+      "tile": [
+        2906,
+        3540,
+        1
+      ],
+      "inventory": {
+        "3104": 1,
+        "995": 1020
+      }
+    }
+  },
+  "elapsedMs": 173697,
+  "exerciseMs": 140598,
+  "gameVersion": {
+    "revision": 289
+  },
+  "saveSha256": "2dc35325d265a1edc776df0023f55b51696b2c8ddc9de5376ee8d4755edeef03",
+  "checkpointSaveSha256": "686d093f7b21d1077b6450c4ac5ee6828b1cfb9b1d4165efa1dac08f1489a62e",
+  "simulation": {
+    "confirmed": true,
+    "lateTicks": [
+      111,
+      202,
+      399
+    ],
+    "events": [
+      {
+        "kind": "engine",
+        "tick": 0,
+        "seed": 212652075522765,
+        "faults": []
+      },
+      {
+        "kind": "anchor",
+        "tick": 2
+      },
+      {
+        "kind": "barrier",
+        "tick": 2,
+        "acks": 1,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 101,
+        "acks": 100,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 201,
+        "acks": 200,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 301,
+        "acks": 300,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 401,
+        "acks": 400,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 501,
+        "acks": 500,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 601,
+        "acks": 600,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 701,
+        "acks": 700,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 801,
+        "acks": 800,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 901,
+        "acks": 900,
+        "clients": 1
+      },
+      {
+        "kind": "checkpoint",
+        "tick": 972,
+        "acks": 971
+      },
+      {
+        "kind": "barrier",
+        "tick": 1002,
+        "acks": 1000,
+        "clients": 1
+      }
+    ]
+  },
+  "initial": {
+    "tick": 4,
+    "player": {
+      "worldX": 2809,
+      "worldZ": 3441,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "in-progress",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 0,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 3104,
+        "name": "Secret way map",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 995,
+        "name": "Coins",
+        "count": 1050,
+        "optionsWithIndex": []
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "final": {
+    "tick": 970,
+    "player": {
+      "worldX": 2906,
+      "worldZ": 3540,
+      "level": 1,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "in-progress",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 0,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 3104,
+        "name": "Secret way map",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 995,
+        "name": "Coins",
+        "count": 1020,
+        "optionsWithIndex": []
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "reloaded": {
+    "tick": 4,
+    "player": {
+      "worldX": 2906,
+      "worldZ": 3540,
+      "level": 1,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "in-progress",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 0,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 3104,
+        "name": "Secret way map",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 995,
+        "name": "Coins",
+        "count": 1020,
+        "optionsWithIndex": []
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "originalReceiptSha256": "2426836b2a2f44cfa4303f4d625e109e9e5b461d7472be0fb28e9960303ab65c",
+  "auditLogSha256": "4186ab0ea6565232ac9e0a6065d45262550b286e46d1127d5b45a2e474428055",
+  "scriptExits": [
+    {
+      "exit": 86
+    },
+    {
+      "exit": 0
+    }
+  ]
+}

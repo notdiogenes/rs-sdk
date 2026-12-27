@@ -1,0 +1,148 @@
+{
+  "auditLogSha256": "244ed629b76c74688fab9d793094a7746f1be455c9c474d3c90f6056ef9ca2f7",
+  "events": [
+    {
+      "kind": "check",
+      "name": "quest-journal-available",
+      "outcome": "complete",
+      "component": 8438,
+      "expected": "available",
+      "status": "in-progress",
+      "after": {
+        "tick": 5,
+        "revision": 4,
+        "player": {
+          "x": 2809,
+          "z": 3441,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      }
+    },
+    {
+      "kind": "phase",
+      "name": "death-plateau-equipment-room",
+      "journalStage": 4
+    },
+    {
+      "kind": "check",
+      "name": "plateau-before-harold",
+      "stage": "ale",
+      "tick": 253,
+      "tile": [
+        2906,
+        3540,
+        1
+      ],
+      "lifeId": 1,
+      "hp": 99,
+      "points": 0,
+      "journal": "in-progress",
+      "inventory": [
+        {
+          "id": 3104,
+          "count": 1
+        },
+        {
+          "id": 995,
+          "count": 1050
+        },
+        {
+          "id": 2028,
+          "count": 1
+        },
+        {
+          "id": 1905,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "kind": "action",
+      "name": "talkToNpc",
+      "parameters": {
+        "npcIndex": 5773
+      },
+      "target": {
+        "id": 1078,
+        "name": "Harold",
+        "x": 2905,
+        "z": 3538,
+        "reachable": true
+      },
+      "before": {
+        "tick": 253,
+        "revision": 364,
+        "player": {
+          "x": 2906,
+          "z": 3540,
+          "plane": 1,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1,
+        "questPoints": 0
+      },
+      "elapsedMs": 11580,
+      "after": {
+        "tick": 255,
+        "revision": 367,
+        "player": {
+          "x": 2905,
+          "z": 3539,
+          "plane": 1,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Talking to NPC #5773"
+    },
+    {
+      "kind": "phase",
+      "name": "death-plateau-equipment-room",
+      "journalStage": 5
+    },
+    {
+      "kind": "check",
+      "name": "plateau-after-harold",
+      "stage": "ale",
+      "tick": 282,
+      "tile": [
+        2906,
+        3539,
+        1
+      ],
+      "lifeId": 1,
+      "hp": 99,
+      "points": 0,
+      "journal": "in-progress",
+      "inventory": [
+        {
+          "id": 3104,
+          "count": 1
+        },
+        {
+          "id": 995,
+          "count": 1050
+        },
+        {
+          "id": 2028,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}
