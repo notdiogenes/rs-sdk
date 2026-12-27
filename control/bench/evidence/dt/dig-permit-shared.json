@@ -1,0 +1,150 @@
+{
+  "quest": "dig-permit",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3361,
+      "z": 3341,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 25,
+      "Agility": 10,
+      "Herblore": 10
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {
+      "131": 6,
+      "133": 642
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7354,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false,
+    "goldBars": 0
+  },
+  "inputs": {
+    "control/bench/dt-lockstep.py": "fa225362ce1de8f32e4b258d047078ebb75520fa558b70745c0c58b51f050244",
+    "control/tasks/quests/the-dig-site.ts": "53fc3ec9655c27aea4c5c96c0753c0d9bbd8f3ef00486228e907a0b19c9a9186",
+    "control/tasks/quests/toolkit-quest.ts": "338581a9e20b570cfb9cebac2af88651ae3c49e0665341e65a86a228cab58fba",
+    "sdk/item-requirements.ts": "9e761e6da514c16780a469710e3eef497edbeda5b3041af150c3f219110d248c",
+    "control/tasks/item-providers.ts": "ec3228899f763cad07514671e00e4a66d60a8380d5cf160031038e332066e1fe",
+    "control/tasks/ordinary-supply.ts": "d473c3d5f936c6de8817c3181bc5916801f2f387a71640f830f081480ca3c83e"
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 5090,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false,
+    "goldBars": 2
+  },
+  "reload": {
+    "tick": 5,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false,
+    "goldBars": 2
+  },
+  "auditSha256": "fa8f9a25d00e8e01c1f1f8f3c5e2acd81cb52fb008b5a8cf39c528ab3552ec0b",
+  "satisfied": [
+    {
+      "name": "requirement-satisfied",
+      "itemId": 995,
+      "source": "citizens",
+      "target": 2,
+      "carried": 3
+    },
+    {
+      "name": "requirement-satisfied",
+      "itemId": 229,
+      "source": "jatix",
+      "target": 1,
+      "carried": 1,
+      "remaining": 0
+    },
+    {
+      "name": "requirement-satisfied",
+      "itemId": 995,
+      "source": "citizens",
+      "target": 4,
+      "carried": 4
+    },
+    {
+      "name": "requirement-satisfied",
+      "itemId": 233,
+      "source": "jatix",
+      "target": 1,
+      "carried": 1,
+      "remaining": 0
+    },
+    {
+      "name": "requirement-satisfied",
+      "itemId": 995,
+      "source": "citizens",
+      "target": 1,
+      "carried": 3
+    },
+    {
+      "name": "requirement-satisfied",
+      "source": "arhein",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "name": "requirement-satisfied",
+      "itemId": 973,
+      "source": "training-soil",
+      "target": 1,
+      "carried": 1,
+      "remaining": 0
+    },
+    {
+      "name": "requirement-satisfied",
+      "itemId": 995,
+      "source": "citizens",
+      "target": 23,
+      "carried": 23
+    },
+    {
+      "name": "requirement-satisfied",
+      "itemId": 954,
+      "source": "arhein",
+      "target": 1,
+      "carried": 1,
+      "remaining": 0
+    },
+    {
+      "name": "requirement-satisfied",
+      "itemId": 995,
+      "source": "citizens",
+      "target": 23,
+      "carried": 24
+    },
+    {
+      "name": "requirement-satisfied",
+      "itemId": 954,
+      "source": "arhein",
+      "target": 1,
+      "carried": 1,
+      "remaining": 0
+    }
+  ],
+  "seconds": 725.629
+}
