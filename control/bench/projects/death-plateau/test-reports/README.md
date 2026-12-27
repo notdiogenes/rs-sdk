@@ -1,6 +1,8 @@
 # Death Plateau case reports
 
 - [Clean completed login and turn-in](clean.md)
+- [I01 backpack capacity and protected refusal](I01.md)
+- [Q01 repeat entry after a full exchange](Q01.md#same-player-rerun-after-a-full-backpack-exchange)
 - [Q01 completed login with full pack](Q01.md)
 - [I02 certificate, boot and banked map recovery](I02.md)
 

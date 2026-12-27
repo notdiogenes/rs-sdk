@@ -138,7 +138,7 @@ def rune_receipt(path, case):
                 auditSha256=sha256(path.read_bytes()).hexdigest())
 
 
-def run(args, *, engine=None, initial_journal=None):
+def run(args, *, engine=None, initial_journal=None, entry_check=None):
     journal, points, config = CASES[args.quest]
     if args.quest == 'troll-stronghold':
         # quest_death.rs2 checks the map bits at Tenzing's door separately
@@ -180,6 +180,11 @@ def run(args, *, engine=None, initial_journal=None):
                     observed['wolfbane'] = sum(i['count'] for i in state['inventory'] if i['id'] == 2952)
                     if observed['landing'][1] > 6400 or observed['landing'][2] or observed['wolfbane'] != 1:
                         raise RuntimeError('Priest exit or reward missing at ' + stage + ': ' + str(observed))
+                if journal == 8438 and stage != 'initial':
+                    observed['rewards'] = {str(key): sum(i['count'] for i in state['inventory'] if i['id'] == key)
+                                           for key in (3097, 3104, 3102)}
+                    if observed['rewards'] != {'3097': 1, '3104': 0, '3102': 0}:
+                        raise RuntimeError('Unexpected Death Plateau document or reward at ' + stage)
                 if journal == 7350 and stage != 'initial':
                     observed['landing'] = [state['player'][k] for k in ('worldX', 'worldZ', 'level')]
                     observed['rewards'] = {str(key): sum(i['count'] for i in state['inventory'] if i['id'] == key)
@@ -205,6 +210,8 @@ def run(args, *, engine=None, initial_journal=None):
                     raise RuntimeError('Unexpected points or interface at ' + stage)
 
             check(initial, 'initial', initial_journal or ('complete' if exit_only else 'in-progress' if nomad or tourist_checkpoint or args.quest in ('priest-delivery', 'priest-cell', 'dig-permit') else 'not-started'))
+            if entry_check is not None:
+                result['initial']['observedEntry'] = entry_check(game, config, initial, journal)
             skills = {s['name']: s['baseLevel'] for s in initial['skills']}
             if any(skills.get(k) != v for k, v in config['skills'].items()):
                 raise RuntimeError('Skill seed mismatch')

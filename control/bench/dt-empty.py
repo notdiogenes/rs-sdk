@@ -4,8 +4,11 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import runpy
+import sys
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import dt_campaign as dt
 BENCH = runpy.run_path(str(HERE / 'dt-lockstep.py'))
 
 # Only the entry skills and prerequisite journal are seeded beyond maxed melee.
@@ -21,6 +24,23 @@ ENTRIES = {
     # Unset ice-arrow chest coordinate. The server chooses the chest.
     'temple-of-ikov': ({'Thieving': 42, 'Ranged': 1}, {28: -1}),
 }
+
+
+def verify_empty_entry(game, config, initial, journal):
+    """Assert observed live inventory/gear and the validated initial save bank."""
+    dt.require(not any(config.get(key) for key in ('inventory', 'equipment', 'bank')),
+               'Empty replay cannot seed items')
+    dt.check_entry(game, config, initial, journal, 'not-started', initial['questPoints'])
+    levels = {s['name']: s['baseLevel'] for s in initial['skills']}
+    dt.require(all(level == config['skills'].get(name, 1) for name, level in levels.items()),
+               'Unexpected non-entry skill boost')
+    path = game.directory / 'initial.sav'
+    inventory, equipment, bank = dt.saved(path)
+    return dict(inventory=dict(inventory), equipment=dict(equipment), bank=dict(bank),
+                liveInventory=dict(dt.counts(initial['inventory'])),
+                liveEquipment=dict(dt.counts(initial['equipment'])),
+                hp=initial['player']['hp'], levels=levels, tile=dt.tile(initial),
+                initialSaveSha256=sha256(path.read_bytes()).hexdigest())
 
 
 def main():
@@ -39,11 +59,12 @@ def main():
     config['equipment'] = []
     BENCH['CASES'][args.quest] = (journal, points, config)
     paths = [HERE / 'dt-lockstep.py', Path(__file__).resolve(),
+             HERE / 'dt_campaign.py', HERE / 'projects/falador-steel-cannonballs/support.py',
              HERE.parent / 'tasks/quests' / (args.quest + '.ts'), HERE.parents[1] / 'sdk/item-requirements.ts',
              HERE.parents[1] / 'sdk/actions.ts', HERE.parent / 'tasks/item-providers.ts']
     checksums = {str(p.relative_to(HERE.parents[1])): sha256(p.read_bytes()).hexdigest() for p in paths}
     try:
-        BENCH['run'](args)
+        BENCH['run'](args, entry_check=verify_empty_entry)
     finally:
         result = args.output / 'result.json'
         log = args.output / 'task.log'

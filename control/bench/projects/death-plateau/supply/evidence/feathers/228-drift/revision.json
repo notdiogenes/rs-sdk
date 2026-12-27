@@ -1,0 +1,7 @@
+{
+  "candidate": "a5bebc2a2059a8c67cc17ee08a412997a1a3ae4c",
+  "gitTree": "84f68f72a766ec292bac269bcf3e3a7c4180b16d",
+  "engine": "a5bebc2a2059a8c67cc17ee08a412997a1a3ae4c",
+  "serverTree": "63f56661fc1bc3d54cc737bd2109b082cee2920c",
+  "note": "Mutable checkout accidentally selected through shell environment; listed revision and tree are the entry revision, also available in the detached pin. Contemporaneous primary-suite commits moved HEAD, so unchanged=false and the campaign is not valid qualification even though the single fixture and reload passed. A detached replay is required."
+}

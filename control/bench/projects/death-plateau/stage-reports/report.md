@@ -15,3 +15,7 @@ The [bank-only map probe](../evidence/report/216-bank-map/001-bank-map.json) sta
 ## Additional targeted simulations
 
 The [banked combination](../test-reports/I02.md#other-stored-items) was recovered before reporting. A [delayed response](../test-reports/D01.md) and an [interruption at the reward grant](../test-reports/R01.md) each retained one reward through reload. [Equipment to report](equipment--report.md) exercises the preceding puzzle in the same invocation.
+
+## Full backpack and completed rerun
+
+The [full report case](../test-reports/I01.md#report) consumed both documents from a 28-slot backpack. The [same account](../test-reports/Q01.md#same-player-rerun-after-a-full-backpack-exchange) received one reward, then reloaded twice around another invocation. This seeded diagnostic verifies the observed exchange. The [primary fixture](../suite.json) awaits fresh qualification.

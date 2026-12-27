@@ -39,6 +39,26 @@ class EmptyResultTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     VERIFY(self.quest, changed)
 
+    def test_observed_empty_entry_and_plateau_reward(self):
+        quest = 'death-plateau'
+        receipt = json.loads((HERE / 'evidence/dt/empty/death-plateau-shared-recheck.json').read_text())
+        receipt['initial']['observedEntry'] = dict(inventory={}, equipment={}, bank={}, liveInventory={},
+            liveEquipment={}, hp=99, levels={**receipt['fixture']['skills'], 'Fishing': 1},
+            tile=[2896, 3528, 0], initialSaveSha256='1' * 64)
+        for state in ('finish', 'reload'):
+            receipt[state]['rewards'] = {'3097': 1, '3104': 0, '3102': 0}
+        self.assertEqual(VERIFY(quest, receipt)[1], 1)
+        for field, value in [('bank', {'995': 1}), ('liveInventory', {'309': 1}),
+                             ('levels', {**receipt['fixture']['skills'], 'Fishing': 20}), ('hp', 98)]:
+            with self.subTest(field=field):
+                bad = copy.deepcopy(receipt)
+                bad['initial']['observedEntry'][field] = value
+                with self.assertRaises(ValueError):
+                    VERIFY(quest, bad)
+        receipt['reload']['rewards']['3097'] = 2
+        with self.assertRaises(ValueError):
+            VERIFY(quest, receipt)
+
     def test_prerequisite_reward_requires_a_saved_journal(self):
         quest = 'priest-in-peril'
         receipt = json.loads((HERE / 'evidence/dt/empty/priest-in-peril-shared.json').read_text())

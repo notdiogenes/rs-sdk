@@ -35,6 +35,18 @@ def verify(quest, receipt):
     require(receipt["status"] == "PASS" and receipt["exit"] == 0, "unsuccessful controller exit")
     initial = receipt["initial"]
     require(initial["journal"] == "not-started", "already started")
+    # Older retained simulations recorded the seed but not this observation.
+    # New empty replays record and independently check the actual save/live entry.
+    if "observedEntry" in initial:
+        entry = initial["observedEntry"]
+        for key in ("inventory", "equipment", "bank", "liveInventory", "liveEquipment"):
+            require(entry[key] == {}, "nonempty observed entry " + key)
+        require(entry["hp"] == 99 and entry["tile"] == [required["position"][k] for k in ("x", "z", "level")],
+                "unexpected observed entry health or tile")
+        require(all(entry["levels"].get(k) == v for k, v in required["skills"].items())
+                and all(v == required["skills"].get(k, 1) for k, v in entry["levels"].items()),
+                "unexpected observed entry stats")
+        require(re.fullmatch("[0-9a-f]{64}", entry["initialSaveSha256"]), "missing observed save hash")
     if quest == "priest-in-peril":
         require(initial["runeMysteries"] == "not-started", "essence mine pre-unlocked")
         points += 1
@@ -47,6 +59,8 @@ def verify(quest, receipt):
         if quest == "priest-in-peril":
             require(state["runeMysteries"] == "complete" and state["wolfbane"] == 1
                     and state["landing"][2] == 0 and state["landing"][1] < 6400, stage + " missing exit or reward")
+        if quest == "death-plateau" and "observedEntry" in initial:
+            require(state["rewards"] == {"3097": 1, "3104": 0, "3102": 0}, stage + " missing reward or documents")
         if quest == "waterfall-quest":
             require(state["landing"] == [2527, 3413, 0] and state["rewards"] == {"1601": 2, "2357": 2, "299": 40},
                     stage + " missing exit or rewards")
