@@ -21,7 +21,7 @@ const items = {
     coins: 995, bread: 2309, trout: 333, rawTrout: 335, rawSalmon: 331, burntFish: 343,
     flyRod: 309, feather: 314, iron: 2351, ale: 1905, certificate: 3114, boots: 3105,
     spikedBoots: 3107, premadeSpecial: 2028, map: 3104, iou: 3103, combination: 3102,
-};
+} as const;
 const questItems = /coins|bread|trout|iron bar|asgarnian ale|blurberry special|premade blurb|climbing boots|spiked boots|map|certificate|combination|iou|fly fishing rod|feather/i;
 const denulth = /^denulth$/i;
 const dunstan = /^dunstan$/i;

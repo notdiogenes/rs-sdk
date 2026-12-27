@@ -2,7 +2,8 @@ import { desertSupplies } from '../../sdk/desert-supplies';
 import { countItems } from '../../sdk/action-quantity';
 import { buyShopSupply, ShopSupplyError, type PurchaseFunding } from './shop-supply';
 import { resolveItemSupply, type ItemSupplySource } from './supply-sources';
-import { continueDialog, itemNamed, travel, type QuestContext } from './quests/shared';
+import { fillQuestWater } from './quests/quest-world-supplies';
+import { continueDialog, type QuestContext } from './quests/shared';
 import { collectSpawn } from './quest-gear';
 
 type Item = { id: number; name: string };
@@ -41,33 +42,59 @@ export async function ensureDesertSupply(ctx: QuestContext, supply: Item, target
     return result;
 }
 
+type Stock = readonly { id: number; count: number }[];
+
+/** Quest bank withdrawal counts describe the desired inventory, not a delta. */
+export function waterskinWithdrawals(inventory: Stock, bank: Stock, target: number) {
+    const plan: (Item & { count: number })[] = [];
+    const qty = (items: Stock, id: number) => items.reduce((n, i) => n + (i.id === id ? i.count : 0), 0);
+    let remaining = target;
+    let pours = 0;
+    for (const id of [1823, 1825, 1827, 1829, 1831]) {
+        if (remaining <= 0) break;
+        const held = Math.min(remaining, qty(inventory, id));
+        const take = Math.min(remaining - held, qty(bank, id));
+        const missingDoses = (id - skin.id) / 2;
+        if (take) plan.push({ id, name: 'Waterskin(' + (4 - missingDoses) + ')', count: held + take });
+        pours += (held + take) * missingDoses;
+        remaining -= held + take;
+    }
+    if (!pours || [1937, 1929, 1935, 1925].some(id => qty(inventory, id)) || qty(inventory, 1921) >= pours)
+        return plan;
+    const vessel = [
+        { id: 1937, name: 'Jug of water' }, { id: 1929, name: 'Bucket of water' },
+        ...(pours === 1 ? [{ id: 1921, name: 'Bowl of water' }] : []),
+        { id: 1935, name: 'Jug' }, { id: 1925, name: 'Bucket' },
+    ].find(v => qty(bank, v.id));
+    if (vessel) plan.push({ ...vessel, count: 1 });
+    return plan;
+}
+
 export async function ensureWaterskins(ctx: QuestContext, target: number, funding: PurchaseFunding) {
     const { sdk } = ctx;
     const inventory = (id: number) => sdk.getInventory().find(entry => entry.id === id);
     const count = (id: number) => countItems(sdk.getInventory(), id);
     async function refillSkins(target: number) {
-        const jug = { id: 1935, name: 'Jug' };
-        const ready = () => count(skin.id) >= target;
-        if (!sdk.getInventory().some(entry => [1831, 1829, 1827, 1825].includes(entry.id))) return;
-        if (!inventory(jug.id) && !inventory(1937)) {
-            await collectSpawn(ctx, jug, [[3212, 3212], [3272, 3409]], 4);
-            if (!inventory(jug.id)) await ensureDesertSupply(ctx, item(1937), 1, funding);
-        }
-        if (!inventory(jug.id) && !inventory(1937)) return;
-        await travel(ctx, 3221, 3226, 2);
-        for (let n = 0; n < target * 5 && !ready(); n++) {
-            const empty = sdk.getInventory().find(entry => [1831, 1829, 1827, 1825].includes(entry.id));
+        const carriedWater = () => inventory(1937) ?? inventory(1929) ?? inventory(1921);
+        // Each pour advances one stage. Spend the fewest pours first and
+        // leave the rest of the pack alone once the full-skin target is met.
+        for (let n = 0; n < target * 4 && count(skin.id) < target; n++) {
+            const empty = inventory(1825) ?? inventory(1827) ?? inventory(1829) ?? inventory(1831);
             if (!empty) return;
-            if (!inventory(1937)) {
-                const fountain = (await sdk.scanNearbyLocs(8)).find(entry => entry.id === 879 && entry.x === 3221 && entry.z === 3226);
-                if (!fountain) return;
-                await bot.useItemOnLoc(itemNamed(jug.name), fountain);
-                await sdk.waitForCondition(() => !!inventory(1937), 5000);
+            if (!carriedWater()) {
+                if (!inventory(1935) && !inventory(1925)) {
+                    const jug = { id: 1935, name: 'Jug' };
+                    await collectSpawn(ctx, jug, [[3212, 3212], [3272, 3409]], 4);
+                    if (!inventory(jug.id)) await ensureDesertSupply(ctx, item(1937), 1, funding);
+                }
+                if (!carriedWater()) await fillQuestWater(ctx);
             }
-            const water = inventory(1937);
+            const water = carriedWater();
             if (!water) return;
+            const current = inventory(empty.id);
+            if (!current) return;
             const before = count(empty.id);
-            await sdk.sendUseItemOnItem(empty.slot, water.slot);
+            await sdk.sendUseItemOnItem(current.slot, water.slot);
             await sdk.waitForCondition(() => count(empty.id) < before, 5000);
         }
     }

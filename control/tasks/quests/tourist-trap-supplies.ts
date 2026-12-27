@@ -1,6 +1,6 @@
 import { ensureCombatRunes } from '../combat-runes';
 import { collectSpawn } from '../quest-gear';
-import { desertClothes, desertPass, ensureDesertSupply, ensureWaterskins, openDesertChest } from '../desert-supply';
+import { desertClothes, desertPass, ensureDesertSupply, ensureWaterskins, openDesertChest, waterskinWithdrawals } from '../desert-supply';
 import { TaskUpdateAccepted } from '../update-checkpoint';
 export { desertClothes } from '../desert-supply';
 import { carriedMiningPickaxe, createSupplyResolver } from '../supply-requirements';
@@ -15,7 +15,6 @@ const hammer = item(2347, 'Hammer');
 const bronze = item(2349, 'Bronze bar');
 const feather = item(314, 'Feather');
 const skin = item(1823, 'Waterskin(4)');
-const emptySkin = item(1831, 'Waterskin(0)');
 const pickaxe = item(1265, 'Bronze pickaxe');
 export const slaveClothes = [item(1844, 'Slave shirt'), item(1845, 'Slave robe'), item(1846, 'Slave boots')];
 export const captainFight = { name: 'Mercenary Captain', hitpoints: 80, incomingHit: 8, meleeLevel: 30, minimumFood: 5 };
@@ -129,12 +128,17 @@ export function touristSupplies(ctx: QuestContext, leaveDesert: () => Promise<vo
         const requested = [
             ...(outfit ? desertClothes.filter(entry => !worn(entry.id)).map(entry => ({ ...entry, count: 1 })) : []),
             ...(materials ? [{ ...hammer, count: 1 }, { ...bronze, count: 3 }, { ...feather, count: 10 }] : []),
-            { ...skin, count: 2 }, { ...emptySkin, count: 2 }, { ...pickaxe, count: 1 },
+            { ...skin, count: 2 }, { ...pickaxe, count: 1 },
         ];
         const ready = () => space() >= 4 && (!outfit || desertClothes.every(entry => holding(entry.id)))
             && (!materials || count(hammer.id) > 0 && count(bronze.id) > 0 && count(feather.id) >= 10)
             && count(skin.id) >= 2;
-        if (!ready()) await bank(requested, outfit ? 12 : 8);
+        if (!ready()) await bank(requested, outfit ? 12 : 8, false, {
+            selectWithdrawals: stock => [
+                ...requested.filter(entry => entry.id !== skin.id),
+                ...waterskinWithdrawals(sdk.getInventory(), stock, 2),
+            ],
+        });
         if (outfit) {
             for (const supply of desertClothes) {
                 if (!worn(supply.id)) await ensureDesertSupply(ctx, supply, 1, { fund });

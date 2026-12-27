@@ -132,10 +132,10 @@ Use a separate output directory for each [empty run](dt-empty.py), for example `
 
 | Quest | Full run | Finish tick | Quest points before → after reload |
 | --- | --- | ---: | ---: |
-| [Death Plateau](https://github.com/notdiogenes/rs-sdk/issues/228) | Pending | — | — |
+| [Death Plateau](https://github.com/notdiogenes/rs-sdk/issues/228) | [Completed](evidence/dt/empty/death-plateau-shared.json) | 16624 | 0 → 1 |
 | [Troll Stronghold](https://github.com/notdiogenes/rs-sdk/issues/229) | Pending | — | — |
 | [The Tourist Trap](https://github.com/notdiogenes/rs-sdk/issues/230) | [Completed](evidence/dt/empty/tourist-trap-shared.json) | 14462 | 0 → 2 |
-| [Temple of Ikov](https://github.com/notdiogenes/rs-sdk/issues/231) | Pending | — | — |
+| [Temple of Ikov](https://github.com/notdiogenes/rs-sdk/issues/231) | [Completed](evidence/dt/empty/temple-of-ikov-shared.json) | 22419 | 0 → 1 |
 | [Waterfall Quest](https://github.com/notdiogenes/rs-sdk/issues/232) | [Completed](evidence/dt/empty/waterfall-quest-shared.json) | 4611 | 0 → 1 |
 | [Priest in Peril](https://github.com/notdiogenes/rs-sdk/issues/233) | [Completed](evidence/dt/empty/priest-in-peril-shared.json) | 6741 | 0 → 2 |
 | [Digsite Quest](https://github.com/notdiogenes/rs-sdk/issues/234) | [Completed](evidence/dt/empty/the-dig-site-shared.json) | 6993 | 0 → 2 |
