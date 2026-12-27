@@ -1,3 +1,4 @@
+import { combatStillActive } from '../active-combat';
 import { createSupplyResolver } from '../supply-requirements';
 import { leaveGnomeStronghold } from '../gnome-stronghold';
 import { auditEvent } from '../../../sdk/audit-trace';
@@ -331,7 +332,7 @@ export async function escapeGeneral(ctx: QuestContext) {
     if (region(ctx) === 'stronghold') await crossPassage(ctx, leaveStrongholdTop);
     const safe = await ctx.sdk.waitForCondition(state => {
         const p = state.player;
-        return !!p && !p.isDead && p.lifeId === initial.lifeId && region(ctx) === 'mountain' && !p.combat.inCombat;
+        return !!p && !p.isDead && p.lifeId === initial.lifeId && region(ctx) === 'mountain' && !combatStillActive(state);
     }, 8000, { expectedTimeout: true });
     if (!safe.player || safe.player.isDead) throw new Error('General retreat did not preserve the player.');
     auditEvent('check', 'troll-stronghold-general-exit', { outcome: 'complete', health: safe.player.hp, lifeId: safe.player.lifeId });

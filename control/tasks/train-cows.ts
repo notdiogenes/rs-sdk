@@ -1,3 +1,4 @@
+import { combatStillActive } from './active-combat';
 import { CombatTargetGuard } from '../../sdk/combat-target-guard';
 import { meleeFood } from '../melee-food';
 import { auditEnabled, auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
@@ -26,7 +27,7 @@ const fightObservationMs = 6_000;
  * Preserve the combat flag for other target types (including players). */
 export function cowCombatActive(state: BotWorldState | null | undefined): boolean {
     const player = state?.player;
-    if (!state || !player || player.isDead || !player.combat.inCombat) return false;
+    if (!state || !player || player.isDead || !combatStillActive(state)) return false;
     if (player.combat.targetType !== 'npc') return true;
     return state.nearbyNpcs.some(npc => npc.index === player.combat.targetIndex && npc.hp !== 0);
 }
@@ -408,7 +409,7 @@ async function trainWithTargets({ sdk, bot }: ScriptContext, targets: {
         if (observation.timedOut && observed?.inGame && observed.player && !observed.player.isDead && !lifeChanged &&
             cowCombatActive(observed)) {
             auditEvent('check', 'combat-round-observation', { outcome: 'still-fighting',
-                target: roundTarget && { id: roundTarget.id, index: roundTarget.index }, after: auditFrame(observed) });
+                combat: observed.player.combat, target: roundTarget && { id: roundTarget.id, index: roundTarget.index }, after: auditFrame(observed) });
             // If a living cow is still selected but no hit was observed in
             // this window, refresh that same target instead of waiting on a
             // stale selection forever (including on resume after its respawn).

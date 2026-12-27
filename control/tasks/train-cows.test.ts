@@ -217,3 +217,14 @@ test('one pinned module honors per-account goals, planned focus and food reserve
         }),
     ]);
 });
+
+test('cooldown without a target preserves recent damage but expires', () => {
+    const state = fixture('normal').state as unknown as BotWorldState;
+    Object.assign(state.player!.combat, { inCombat: true, targetType: 'none', targetIndex: -1, lastDamageTick: 5 });
+    state.tick = 13;
+    expect(cowCombatActive(state)).toBe(true);
+    state.tick++;
+    expect(cowCombatActive(state)).toBe(false);
+    state.player!.combat.lastDamageTick = -1;
+    expect(cowCombatActive(state)).toBe(false);
+});
