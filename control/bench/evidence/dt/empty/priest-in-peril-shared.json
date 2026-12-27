@@ -1,0 +1,135 @@
+{
+  "quest": "priest-in-peril",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3221,
+      "z": 3474,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {},
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 8115,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false,
+    "runeMysteries": "not-started"
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 6741,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1,
+    "runeMysteries": "complete"
+  },
+  "reload": {
+    "tick": 5,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1,
+    "runeMysteries": "complete"
+  },
+  "seconds": 569.537,
+  "inputs": {
+    "control/bench/dt-lockstep.py": "cb9677519d5e83e3cb93d211d8f9f543c2c9713a6f09f1cc476a7e1ab686a20e",
+    "control/bench/dt-empty.py": "825a69e96a4998ec9399edbc15e004d79d0d3c29ca79f0d6aa2b59f22038addc",
+    "control/tasks/quests/priest-in-peril.ts": "0d6a5b1d0df50091ac98157a000d83f4b9d39d6a9b553ac5ca969ae3daf20eff",
+    "sdk/item-requirements.ts": "20f38b82c1a1253171bc2ea9756979fc7c726f3d16580239201d9d237f87c66a",
+    "sdk/actions.ts": "94a5158d9f75daf93dfb0220b04ee1f0a7c408f1bcecdb387368b02804f01678",
+    "control/tasks/item-providers.ts": "ec3228899f763cad07514671e00e4a66d60a8380d5cf160031038e332066e1fe"
+  },
+  "auditSha256": "d4bec255f313c90421f7df48ccc2b2d49bbcd134f61459c1d7b88f547e5a2cf4",
+  "phases": [
+    "quest-journal-preflight",
+    "priest-guardian",
+    "quest-journal-preflight",
+    "rune-mysteries-duke",
+    "rune-mysteries-sedridor",
+    "rune-mysteries-package",
+    "rune-mysteries-notes",
+    "rune-mysteries-complete",
+    "rune-mysteries-leave-tower",
+    "mining-setup",
+    "mining-travel",
+    "mining-extract",
+    "mining-bank-trip",
+    "mining-essence-exit",
+    "mining-travel",
+    "mining-extract",
+    "mining-bank-trip",
+    "mining-essence-exit",
+    "tool-acquisition",
+    "food-acquisition",
+    "food-acquisition",
+    "quest-earn-coins",
+    "priest-key",
+    "priest-coffin",
+    "priest-essence",
+    "priest-return",
+    "priest-essence",
+    "priest-return"
+  ],
+  "satisfied": [
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": 1436,
+      "source": "mine-essence-bank",
+      "target": 50,
+      "carried": null
+    },
+    {
+      "itemId": null,
+      "source": "catherby",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 101,
+      "carried": 102
+    },
+    {
+      "itemId": null,
+      "source": "baker",
+      "target": 2,
+      "carried": 2
+    }
+  ]
+}

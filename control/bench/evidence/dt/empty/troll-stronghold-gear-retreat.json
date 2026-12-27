@@ -1,0 +1,245 @@
+{
+  "quest": "troll-stronghold",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2823,
+      "z": 3555,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Prayer": 43,
+      "Agility": 15,
+      "Thieving": 63
+    },
+    "inventory": [
+      {
+        "id": 995,
+        "count": 938
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      }
+    ],
+    "bank": [],
+    "varps": {
+      "314": 80,
+      "315": 8
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 191,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 1,
+  "failure": "waitForCondition timed out",
+  "error": "Controller failed, see task.log",
+  "seconds": 371.263,
+  "inputs": {
+    "control/bench/evidence/dt/empty/troll-stronghold-incomplete-prerequisite.json": "63bf20c6af69265acb6b3ccd7f307f0be7a86003010b22702711c6595d6bd646",
+    "control/bench/troll-continuation.py": "6c5121192b660bdf571ada0f0153ecc7a3a7aeac963d43b036e5bdab162e9c07",
+    "control/bench/dt-lockstep.py": "9b58964cf116a423aac9e91df1cd08543fb951d1df26538c68eb0fce54f28b1d",
+    "sdk/actions.ts": "94a5158d9f75daf93dfb0220b04ee1f0a7c408f1bcecdb387368b02804f01678",
+    "sdk/actions-helpers.ts": "367f1459d95fef6d4ac226971ea20eccd0e89b3319b37fcfcb3844d230c1c7e8",
+    "sdk/test/utils/save-generator.ts": "8781c233925685431ecb95e57cce8aaa9840de6c19d1bcacec557109e6156bc5",
+    "control/tasks/quests/troll-stronghold.ts": "35087689cbb841af7da171318d8fdefea69eec1c28367d0459c89787c8445fed",
+    "control/tasks/quests/burthorpe-quest.ts": "d8c9f721f15b31ca19e052b79da1e91c9a1fbfdb0bb8bf6aeccbb13edd109995"
+  },
+  "auditSha256": "5287bbdfd0eab29772f98aa20f3d59537213015403b3b06b6d9ed611b2f39cd1",
+  "checkpointTick": 59060,
+  "checkpointMatched": true,
+  "classification": "Targeted checkpoint with the missing Death Plateau scouting flag restored",
+  "satisfied": [
+    {
+      "itemId": 3105,
+      "source": "tenzing",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": "flynn-steel",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": "wayne",
+      "target": 1,
+      "carried": 1
+    }
+  ],
+  "scriptRevision": "4fdf61eaa5d023d9b01dbde91fa021838d64495b",
+  "launchHashes": {
+    "control/bench/dt-empty.py": "825a69e96a4998ec9399edbc15e004d79d0d3c29ca79f0d6aa2b59f22038addc",
+    "control/bench/dt-lockstep.py": "9b58964cf116a423aac9e91df1cd08543fb951d1df26538c68eb0fce54f28b1d",
+    "control/tasks/melee-kit.ts": "bda82dadf65313f8df64d002f1274b7bcdecafdba191358badcdf8f799a588a9",
+    "control/tasks/burthorpe-supplies.ts": "b3855daec69c998fa6e143de304467f02a4c506efaca46341813e619cf914fa3",
+    "control/tasks/supply-requirements.ts": "ff08ab1e855c9e98a24919c0e765a0865462570480d2f6efcf6c8de66bfa3acf",
+    "control/tasks/food.ts": "18c8779dd9eed35e3437920fa4f4ef5b2913c69bddcfc97b1c64061bf354db17",
+    "control/tasks/shop-supply.ts": "007bc8c9ed74e6ac7e5b0a2a0726440f1bfe027465286f2092b4273109461356",
+    "control/tasks/quests/troll-stronghold.ts": "35087689cbb841af7da171318d8fdefea69eec1c28367d0459c89787c8445fed",
+    "control/tasks/quests/troll-stronghold-pass.ts": "40adea7dc6ddc1e228c1efc06cb9e5e0ca60bc43df2222a4ccbcb881b05f6a17",
+    "control/tasks/quests/death-plateau.ts": "d2fd08a1d814a0b47a1aaddc89c9a3524a014626d97aa81097e5aa777964f66e",
+    "sdk/actions.ts": "94a5158d9f75daf93dfb0220b04ee1f0a7c408f1bcecdb387368b02804f01678"
+  },
+  "phaseCounts": {
+    "quest-journal-preflight": 1,
+    "troll-stronghold-heal": 2,
+    "troll-stronghold-supplies": 2,
+    "troll-stronghold-route": 17,
+    "troll-stronghold-dad": 1,
+    "troll-stronghold-resupply": 1,
+    "troll-stronghold-prayer": 1,
+    "troll-stronghold-prison-key": 1,
+    "troll-stronghold-throwers": 1
+  },
+  "checkpoints": [
+    {
+      "kind": "milestone",
+      "name": "supply-shop-purchase",
+      "source": "flynn-steel",
+      "itemId": 1424,
+      "requested": 1,
+      "acquired": 1,
+      "coinsSpent": 225,
+      "message": "Bought Steel mace x1",
+      "tick": 1278,
+      "x": 2950,
+      "z": 3388,
+      "plane": 0,
+      "hp": 99,
+      "inCombat": false
+    },
+    {
+      "kind": "milestone",
+      "name": "supply-shop-purchase",
+      "source": "wayne",
+      "itemId": 1101,
+      "requested": 1,
+      "acquired": 1,
+      "coinsSpent": 210,
+      "message": "Bought Iron chainbody x1",
+      "tick": 1348,
+      "x": 2975,
+      "z": 3314,
+      "plane": 0,
+      "hp": 99,
+      "inCombat": false
+    },
+    {
+      "kind": "intent",
+      "name": "quest-combat-retreat",
+      "outcome": "pending",
+      "tick": 3719,
+      "x": 2831,
+      "z": 10086,
+      "plane": 2,
+      "hp": 93,
+      "inCombat": true,
+      "reason": "required damage protection was lost"
+    },
+    {
+      "kind": "result",
+      "name": "quest-combat-retreat",
+      "outcome": "error",
+      "message": "waitForCondition timed out",
+      "tick": 3782,
+      "x": 2840,
+      "z": 3690,
+      "plane": 0,
+      "hp": 94,
+      "inCombat": true
+    }
+  ]
+}
