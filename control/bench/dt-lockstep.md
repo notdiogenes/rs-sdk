@@ -1,6 +1,6 @@
 # Desert Treasure prerequisite bench
 
-[Tracking issue #227](https://github.com/notdiogenes/rs-sdk/issues/227) · [Attempt summaries and raw audit SHA-256 checksums](evidence/dt/attempts.json)
+[Seven empty starts](#empty-accounts-after-reload) · [Tracking issue #227](https://github.com/notdiogenes/rs-sdk/issues/227) · [Attempt summaries and raw audit SHA-256 checksums](evidence/dt/attempts.json)
 
 Run one case at a time from the repository root after installing the SDK and local game dependencies and building the engine. Use a new private output directory outside the checkout for each attempt.
 
@@ -128,17 +128,26 @@ The receipts identify their actual launch inputs. Runs span revisions. Simulatio
 
 ### Empty accounts after reload
 
+Seven distinct seed 216 simulations completed through logout and reload. Each row below corresponds to one receipt checked by [dt-results.py](dt-results.py). A successful run does not prove every alternate source or interrupted state.
+
 Use a separate output directory for each [empty run](dt-empty.py), for example `python3 control/bench/dt-empty.py death-plateau ../dp-empty --seed 216`. The driver sets melee skills and Hitpoints to 99 and supplies the listed entry skills and quest state. Every account starts without equipment, inventory, bank items or coins. Priest in Peril includes Rune Mysteries in its point total.
 
 | Quest | Full run | Finish tick | Quest points before → after reload |
 | --- | --- | ---: | ---: |
 | [Death Plateau](https://github.com/notdiogenes/rs-sdk/issues/228) | [Completed](evidence/dt/empty/death-plateau-shared.json) | 16624 | 0 → 1 |
-| [Troll Stronghold](https://github.com/notdiogenes/rs-sdk/issues/229) | Pending | — | — |
+| [Troll Stronghold](https://github.com/notdiogenes/rs-sdk/issues/229) | [Completed](evidence/dt/empty/troll-stronghold-shared.json) | 19804 | 1 → 2 |
 | [The Tourist Trap](https://github.com/notdiogenes/rs-sdk/issues/230) | [Completed](evidence/dt/empty/tourist-trap-shared.json) | 14462 | 0 → 2 |
 | [Temple of Ikov](https://github.com/notdiogenes/rs-sdk/issues/231) | [Completed](evidence/dt/empty/temple-of-ikov-shared.json) | 22419 | 0 → 1 |
 | [Waterfall Quest](https://github.com/notdiogenes/rs-sdk/issues/232) | [Completed](evidence/dt/empty/waterfall-quest-shared.json) | 4611 | 0 → 1 |
 | [Priest in Peril](https://github.com/notdiogenes/rs-sdk/issues/233) | [Completed](evidence/dt/empty/priest-in-peril-shared.json) | 6741 | 0 → 2 |
 | [Digsite Quest](https://github.com/notdiogenes/rs-sdk/issues/234) | [Completed](evidence/dt/empty/the-dig-site-shared.json) | 6993 | 0 → 2 |
+
+### Additional checks
+
+- [Death Plateau after extracting Tenzing’s path](evidence/dt/empty/death-plateau-shared-recheck.json) completed at tick 17338 and retained one point.
+- [The Tourist Trap after the waterskin change](evidence/dt/empty/tourist-trap-shared-recheck.json) completed at tick 8495 and retained two points. Shantay supplied the two full skins. [Provider tests](../tasks/desert-supply.test.ts) cover partial skins, bank selection and refilling. The full run did not force a shop outage.
+- [Temple of Ikov details](evidence/dt/empty/temple-of-ikov-shared-details.json) record the Warrior retreat, Prayer recovery and 20 roots for Winelda.
+- [Troll Stronghold’s earlier recovery](evidence/dt/empty/troll-stronghold-shared-checkpoint.json) used an earned checkpoint with Death Plateau scouting restored. The [full empty start](evidence/dt/empty/troll-stronghold-shared.json) also survived a General retreat. A [second empty run](evidence/dt/empty/troll-stronghold-shared-recheck.json) completed at tick 23379 and retained two points at reload tick 7. This account started before the late dialogue fix. Both empty runs pickpocketed Twig. [Combat tests](../tasks/quests/quest-combat-safety.test.ts) cover the guard changing form.
 
 The [Priest delivery](evidence/dt/priest-delivery-shared.json) and [Dig Site permit](evidence/dt/dig-permit-shared.json) checks start from partial journals. Neither counts as an additional full run.
 

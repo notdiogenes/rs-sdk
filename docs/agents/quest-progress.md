@@ -67,7 +67,7 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Tree Gnome Village | Untracked | — | — | — | — |
 | Tribal Totem | Untracked | — | — | — | — |
 | Troll Romance | Untracked | — | — | — | — |
-| Troll Stronghold | Existing script | [Stocked simulation](../../control/bench/dt-lockstep.md) · [Empty start interrupted](../../control/bench/dt-lockstep.md#troll-stronghold-prerequisite-state) | — | Unverified | [#229](https://github.com/notdiogenes/rs-sdk/issues/229) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
+| Troll Stronghold | Existing script | [Shared empty replay](../../control/bench/evidence/dt/empty/troll-stronghold-shared.json) · [Stocked simulation](../../control/bench/dt-lockstep.md) · [Earlier empty start interrupted](../../control/bench/dt-lockstep.md#troll-stronghold-prerequisite-state) | — | Unverified | [#229](https://github.com/notdiogenes/rs-sdk/issues/229) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
 | Underground Pass | Existing script | — | — | Unverified | — |
 | Vampire Slayer | Existing script | — | — | Unverified | — |
 | Watch Tower | Untracked | — | — | — | — |
