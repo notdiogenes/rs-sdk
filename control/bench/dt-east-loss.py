@@ -38,23 +38,33 @@ def verify(quest, out, plan, inputs):
                     or not (lost['walking'] if plan.get('walking') else lost['modal'] > 0)
                     or recovery['resumed']['inventory'] or recovery['resumed']['equipment']):
                 raise RuntimeError('Expected complete loss of the delivery during the active action')
-        events = [json.loads(line.split('] ', 1)[1]) for line in (out / 'task.log').read_text(errors='replace').splitlines()
-                  if line.startswith('[rs-activity-audit] {') and line.endswith('}')]
+        events = EAST['read_events'](out / 'task.log')
         restored = [i for i, e in enumerate(events) if e['name'] == 'quest-resumed' and e['reason'] == 'death']
         if len(restored) != plan['deaths']:
             raise RuntimeError('Expected two recoveries in the original invocation')
+        priest = quest == 'priest-in-peril'
+        handoffs = [e['before']['tick'] for e in events if e['name'] == 'useItemOnNpc'
+                    and e['item']['id'] == plan['item'] and e['target']['id'] == (1049 if priest else 619)]
+        if len(handoffs) != (1 if priest else 1 + plan['deaths']):
+            raise RuntimeError(f'Unexpected delivery attempts {handoffs}')
+        data['deliveryTicks'] = handoffs
         for start, stop in zip(restored, restored[1:] + [len(events)]):
             segment = events[start:stop]
-            if quest == 'priest-in-peril':
-                balances = [e['remaining'] for e in segment if e['name'] == 'priest-essence-balance']
-                loads = [i['carried'] for e in segment if e['name'] == 'quest-bank-loadout' and e['outcome'] == 'complete'
-                         for i in e.get('supplies', []) if i['id'] == 1436]
-                if balances != [1] or loads != [1]:
-                    raise RuntimeError(f'Unexpected balance {balances} or replacement {loads}')
-                proof = dict(remaining=balances[0], withdrawn=loads[0])
+            if priest:
+                sequence = []
+                for event in segment:
+                    if event['name'] == 'priest-essence-balance':
+                        sequence.append((event['source'], event['remaining']))
+                    elif event['name'] == 'quest-bank-withdrawals':
+                        sequence.extend(('requested', i['count']) for i in event['supplies'] if i['id'] == 1436)
+                    elif event['name'] == 'quest-bank-loadout' and event['outcome'] == 'complete':
+                        sequence.extend(('carried', i['carried']) for i in event['supplies'] if i['id'] == 1436)
+                if sequence != [('drezel', 1), ('requested', 1), ('carried', 1)]:
+                    raise RuntimeError(f'Unexpected balance or replacement sequence {sequence}')
+                proof = dict(sequence)
             else:
                 taken = [e for e in segment if e['name'] == 'quest-ground-item-picked' and e['id'] == 699]
-                if len(taken) != 1:
+                if [(e['x'], e['z']) for e in taken] != [(3374, 9747)]:
                     raise RuntimeError('Expected one replacement stone tablet after each death')
                 proof = dict(item=699, x=taken[0]['x'], z=taken[0]['z'])
             data.setdefault('replacements', []).append(proof)
@@ -76,7 +86,7 @@ def main():
     if args.output.exists():
         parser.error('Use a new private output directory')
     inputs = {p: sha256((EAST['BENCH']['ROOT'] / p).read_bytes()).hexdigest() for p in (
-        'control/bench/dt_loss.py', 'control/bench/dt-east-loss.py', 'control/bench/dt-loss.mjs',
+        'control/bench/dt_loss.py', 'control/bench/dt-east.py', 'control/bench/dt-east-loss.py', 'control/bench/dt-loss.mjs',
         'control/bench/dt-lockstep.py', 'control/tasks/quests/' + args.quest + '.ts',
         'control/tasks/quests/recover-life.ts', 'control/tasks/quests/toolkit-quest.ts')}
     try:

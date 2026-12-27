@@ -82,7 +82,10 @@ def handoff(quest, events):
     # Use SDK observations immediately preceding the actual quest interaction.
     def pack_before(name, target):
         index = next(i for i, e in enumerate(events) if e['name'] == name and e.get('target', {}).get('id') == target)
-        state = next(e for e in reversed(events[:index]) if e['name'] == 'game-snapshot')
+        # Action records are emitted on return. A snapshot earlier in the
+        # log can still have been taken after the action was dispatched.
+        started = events[index]['before']['tick']
+        state = next(e for e in reversed(events[:index]) if e['name'] == 'game-snapshot' and e['tick'] <= started)
         stock = Counter()
         for entry in state['inventory'] + state['equipment']:
             stock[entry['id']] += entry.get('count', 1)
