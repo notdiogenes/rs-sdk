@@ -3,7 +3,9 @@ import { combineClaims } from '../../../sdk/item-requirements';
 import { troutSupplies } from '../../../sdk/supply-planning';
 import { createSupplyResolver } from '../supply-requirements';
 import { advanceBankedRequirement } from '../resolve-activity';
-import { enterGnomeStronghold, inGnomeStronghold, leaveGnomeStronghold } from '../gnome-stronghold';
+import { leaveGnomeStronghold } from '../gnome-stronghold';
+import { leaveGrandTree } from '../burthorpe-supplies';
+import { ensureFishingTackle } from '../fishing-tackle';
 import { resolveItemSupply } from '../supply-sources';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { crossAt, hasItem, inTenzingHut, leaveTenzingHut, openTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
@@ -70,28 +72,8 @@ async function castleDoor(ctx: QuestContext, entering: boolean) {
     if (inCastle(ctx) !== entering) throw new Error('Could not cross the Burthorpe castle entrance.');
 }
 
-function inGrandTreeTrunk(ctx: QuestContext) {
-    const p = position(ctx);
-    return !!p && p.level === 0 && p.worldX >= 2463 && p.worldX <= 2468 && p.worldZ >= 3493 && p.worldZ <= 3498;
-}
-
-function upstairsAtGrandTree(ctx: QuestContext) {
-    const p = position(ctx);
-    return !!p && p.level === 1 && p.worldX >= 2460 && p.worldX <= 2490 && p.worldZ >= 3477 && p.worldZ <= 3508;
-}
-
-async function leaveGrandTree(ctx: QuestContext) {
-    if (upstairsAtGrandTree(ctx)) {
-        await travel(ctx, [2466, 3495], 2);
-        await changeFloor(ctx, 'down', 2466, 3495, 0);
-    }
-    if (inGrandTreeTrunk(ctx)) {
-        await crossAt(ctx, [2465, 3493], [2464, 3492], [1967, 1969], () => !inGrandTreeTrunk(ctx));
-    }
-}
-
 async function surface(ctx: QuestContext) {
-    if (upstairsAtGrandTree(ctx) || inGrandTreeTrunk(ctx)) await leaveGrandTree(ctx);
+    await leaveGrandTree(ctx);
     const p = position(ctx);
     if (p?.level === 1) {
         if (inHaroldRoom(ctx)) {
@@ -119,48 +101,6 @@ async function surface(ctx: QuestContext) {
     await leaveTenzingHut(ctx);
 }
 
-type SupplyPurchase = { id: number; count: number; max: number };
-
-async function buy(ctx: QuestContext, at: Tile, merchant: RegExp, supplies: readonly SupplyPurchase[]) {
-    const { bot, sdk } = ctx;
-    const missing = supplies.filter(supply => count(ctx, supply.id) < supply.count);
-    if (!missing.length) return;
-    await travel(ctx, at);
-    const opened = await bot.openShop(merchant);
-    if (!opened.success) throw new Error(opened.message);
-    try {
-        for (const supply of missing) {
-            let needed = supply.count - count(ctx, supply.id);
-            let waitedForRestock = false;
-            while (needed > 0) {
-                const listing = sdk.getState()?.shop.shopItems.find(item => item.id === supply.id);
-                const stock = listing?.count ?? 0;
-                const price = listing?.buyPrice;
-                auditEvent('check', 'death-plateau-shop-stock', { merchant: merchant.source, item: supply.id, needed, stock, price });
-                if (!listing || stock <= 0 || !(listing.buyPrice <= supply.max)) {
-                    if (listing && stock === 0 && listing.buyPrice <= supply.max && !waitedForRestock) {
-                        waitedForRestock = true;
-                        await sdk.waitForCondition(state => state.shop.shopItems.some(item => item.id === supply.id && item.count > 0),
-                            75_000, { expectedTimeout: true }).catch(() => null);
-                        continue;
-                    }
-                    throw new Error('Shop cannot supply item ' + supply.id + ' (stock ' + stock + ', price ' + (price ?? 'unknown') + ').');
-                }
-                const amount = Math.min(stock, needed);
-                const purchased = await bot.buyFromShop(listing, amount);
-                const remaining = supply.count - count(ctx, supply.id);
-                if (remaining >= needed) {
-                    throw new Error(purchased.message);
-                }
-                waitedForRestock = false;
-                needed = remaining;
-            }
-        }
-    } finally {
-        await bot.closeShop();
-    }
-}
-
 const gerrantShop: Tile = [3013, 3225];
 const guildShop: Tile = [2596, 3400];
 const chickenFarm: Tile = [2650, 3441];
@@ -173,7 +113,10 @@ function nearTile(ctx: QuestContext, [x, z]: Tile) {
 async function prepareFishingTackle(ctx: QuestContext, minimum: number) {
     if (!hasItem(ctx, items.flyRod)) {
         questPhase('death-plateau-fishing-tackle', 'Buy a fly-fishing rod in Port Sarim');
-        await buy(ctx, gerrantShop, /^gerrant$/i, [{ id: items.flyRod, count: 1, max: 20 }]);
+        await ensureFishingTackle(ctx, items.flyRod, 1, {
+            fund: amount => createSupplyResolver(ctx).ensureCoins(amount, { bank: 'nearest', keep: questItems, slots: 1 },
+                undefined, { protectFood: true, reserveBread: true }),
+        });
     }
     if (count(ctx, items.feather) < minimum) {
         questPhase('death-plateau-gather-feathers', 'Collect feathers from the chickens near Hemenster');
@@ -259,9 +202,6 @@ export async function prepareMapSupplies(ctx: QuestContext, stage: number, equip
                 questPhase('death-plateau-iron', 'Obtain an iron bar for Dunstan');
                 await resolver.ensureIronBar();
                 continue;
-            }
-            if (!hasItem(ctx, items.flyRod) && cooked + count(ctx, items.rawTrout) < 10 && count(ctx, items.coins) < 20) {
-                await resolver.ensureCoins(20, { bank: 'nearest', keep: questItems });
             }
             return;
         }
@@ -396,34 +336,26 @@ async function visitHarold(ctx: QuestContext) {
 }
 
 async function prepareHaroldWager(ctx: QuestContext) {
-    if (count(ctx, items.coins) < (hasItem(ctx, items.premadeSpecial) ? 1000 : 1050)) {
-        questPhase('death-plateau-gambling-coins', 'Withdraw coins for Harold’s dice game');
+    const resolver = createSupplyResolver(ctx);
+    const needSpecial = !hasItem(ctx, items.premadeSpecial);
+    if (needSpecial || count(ctx, items.coins) < 1000) {
         await surface(ctx);
         await leaveGnomeStronghold(ctx);
         await prepareQuestStep(ctx, {
             bank: catherbyBank, slots: 3, keep: questItems,
             withdraw: [
-                { name: 'Coins', id: items.coins, count: plateauPurse(5, false, false, !hasItem(ctx, items.premadeSpecial)) },
-                { name: 'Premade blurb’ sp.', id: items.premadeSpecial, count: 1 },
+                { name: 'Coins', id: items.coins, count: plateauPurse(5, false, false, needSpecial) },
+                { name: 'Premade Blurberry Special', id: items.premadeSpecial, count: 1 },
             ],
         });
-        await createSupplyResolver(ctx).ensureCoins(hasItem(ctx, items.premadeSpecial) ? 1000 : 1050, { bank: 'nearest', keep: questItems });
     }
-    const existing = ctx.sdk.getInventory().find(item => item.id === items.premadeSpecial);
-    if (!existing) {
+    if (!hasItem(ctx, items.premadeSpecial)) {
         questPhase('death-plateau-premade-special', 'Buy a premade Blurberry Special at the Grand Tree');
-        if (!upstairsAtGrandTree(ctx)) {
-            await surface(ctx);
-            await enterGnomeStronghold(ctx);
-            await crossAt(ctx, [2465, 3491], [2464, 3492], [1967, 1969], () => inGrandTreeTrunk(ctx));
-            await travel(ctx, [2466, 3495], 2);
-            await changeFloor(ctx, 'up', 2466, 3495, 0);
-        }
-        await buy(ctx, [2482, 3488], /^barman$/i, [{ id: items.premadeSpecial, count: 1, max: 50 }]);
+        await resolver.ensureBurthorpeDrink(items.premadeSpecial, { keep: questItems, reserveCoins: 1000, bankChecked: true });
     }
-    if (inGnomeStronghold(ctx)) {
-        await leaveGrandTree(ctx);
-        await leaveGnomeStronghold(ctx);
+    if (count(ctx, items.coins) < 1000) {
+        questPhase('death-plateau-gambling-coins', 'Obtain coins for Harold’s dice game');
+        await resolver.ensureCoins(1000, { bank: 'nearest', keep: questItems });
     }
     questPhase('death-plateau-harold-special', 'Give Harold the premade Blurberry Special');
     await visitHarold(ctx);
@@ -549,7 +481,7 @@ async function findCombination(ctx: QuestContext, start: number, knownStartingPu
             case 4:
                 if (!hasItem(ctx, items.ale)) {
                     await surface(ctx);
-                    await buy(ctx, [2908, 3539], /^tostig$/i, [{ id: items.ale, count: 1, max: 10 }]);
+                    await createSupplyResolver(ctx).ensureBurthorpeDrink(items.ale, { keep: questItems });
                 }
                 await visitHarold(ctx);
                 await talk(ctx, harold, [/can i buy you a drink/i], 35, gambleChoice);

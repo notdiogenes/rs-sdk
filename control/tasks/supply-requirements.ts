@@ -20,6 +20,8 @@ import { nextRequirement, type RequirementPath, type RequirementSource } from '.
 import { ensureBread, type BreadOptions } from './bread';
 import { ensureFood, mealItems, type FoodOptions } from './food';
 import { ensureMerlinTool, type MerlinToolOptions } from './merlin-tools';
+import { ensureBurthorpeDrink, ensureClimbingBoots, type BootsOptions, type DrinkId, type DrinkOptions } from './burthorpe-supplies';
+import { ensureMeleeKit, type MeleeKitOptions } from './melee-kit';
 import { ensureMerlinGear, type MerlinGearOptions } from './merlin-gear';
 import { ensureBatBones, type BatBonesOptions } from './merlin-bones';
 import { adventure } from './adventure';
@@ -259,6 +261,15 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
         ensureMerlinTool(id: Parameters<typeof ensureMerlinTool>[1], supply: MerlinToolOptions = {}) {
             return ensureMerlinTool(ctx, id, { ...defaults, withdrawTool: options.withdraw || undefined,
                 ...supply, ...shared(supply) });
+        },
+        ensureBurthorpeDrink(itemId: DrinkId, supply: DrinkOptions = {}) {
+            return ensureBurthorpeDrink(ctx, itemId, { funding: options.funding, bankChecked: options.withdraw === false, ...supply });
+        },
+        ensureClimbingBoots(supply: BootsOptions = {}) {
+            return ensureClimbingBoots(ctx, supply);
+        },
+        ensureMeleeKit(supply: MeleeKitOptions = {}) {
+            return ensureMeleeKit(ctx, { funding: options.funding, skipBank: options.withdraw === false, ...supply });
         },
         ensureMerlinGear(supply: MerlinGearOptions = {}) {
             return ensureMerlinGear(ctx, { ...defaults, withdrawMace: options.withdraw || undefined,
@@ -544,7 +555,7 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
                 const purchase: Source = funding ? { id: 'shantay', work: async () => {
                     await options.beforeTravel?.();
                     await buyShopSupply(ctx, {
-                        id: 'shantay', npc: /^Shantay$/i, tile: [3304, 3124], itemId: bronze,
+                        id: 'shantay', npc: /^Shantay$/i, tile: [3304, 3124], itemId: bronze, baseStock: 10, shopDelta: 10,
                     }, () => remaining(need), { ...funding, reserveCoins: reserve + (funding.reserveCoins ?? 0) });
                 } } : {
                     id: 'shantay', requires: [item(coins, 16 + reserve)],

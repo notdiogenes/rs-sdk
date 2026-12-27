@@ -126,3 +126,15 @@ test('retreat with no food and insufficient Prayer stops on the western safe app
     await expect(crossThrowerTrolls(ctx, 'east')).rejects.toThrow('at least eight pieces of food');
     expect(actions).toEqual(['walk 2876,3693 unprotected']);
 });
+
+test('restores low health before a protected west crossing even at 43 Prayer', async () => {
+    const { ctx, actions } = crossingFixture({ level: 43, hp: 14 });
+    await crossThrowerTrolls(ctx);
+    expect(actions.slice(1, 4)).toEqual(['eat food', 'eat food', 'activate missiles']);
+});
+
+test('blocks a protected departure at 14 HP when no healing is available', async () => {
+    const { ctx, actions } = crossingFixture({ level: 43, hp: 14, food: 0 });
+    await expect(crossThrowerTrolls(ctx)).rejects.toThrow('Not enough health');
+    expect(actions).toEqual(['walk 2913,3688 unprotected']);
+});

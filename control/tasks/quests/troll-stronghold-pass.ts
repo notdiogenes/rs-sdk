@@ -69,9 +69,13 @@ async function eatBeforeThrowers(ctx: QuestContext, topUp = false) {
         const player = position(ctx);
         if (!player || player.isDead) throw new Error('The character is unavailable or has died.');
         if (player.hp > Math.max(volleyDamage, Math.ceil(player.maxHp * 0.7)) || player.hp >= player.maxHp) return;
+        const hp = player.hp;
         const food = ctx.sdk.findInventoryItem(questFood);
         if (!food || !(await ctx.bot.eatFood(food)).success || !topUp) return;
-        if ((position(ctx)?.hp ?? 0) <= volleyDamage) await ctx.sdk.waitForTicks(3);
+        const after = position(ctx);
+        if (!after || after.isDead || after.lifeId !== player.lifeId) throw new Error('Player changed while eating before the pass.');
+        if (after.hp <= hp) return;
+        if (after.hp <= Math.max(volleyDamage, Math.ceil(player.maxHp * 0.7))) await ctx.sdk.waitForTicks(3);
         else return;
     }
 }
@@ -101,6 +105,14 @@ export async function crossThrowerTrolls(ctx: QuestContext, direction: 'west' | 
     const foodBackedRetreat = eastward && points < crossingPrayerPoints;
     if (canPray && onEntrySide && points < crossingPrayerPoints && !foodBackedRetreat) {
         throw new Error(`Bring a Prayer potion or replenish Prayer before crossing Trollheim (need ${crossingPrayerPoints} points, have ${points}).`);
+    }
+    if (onEntrySide && canPray && !eastward) {
+        // Protection covers the rocks, not incoming melee on either side.
+        await eatBeforeThrowers(ctx, true);
+        const ready = position(ctx);
+        if (!ready || ready.isDead || ready.lifeId !== start.lifeId || ready.hp <= Math.min(volleyDamage, ready.maxHp - 1)) {
+            throw new Error('Not enough health to enter the protected Trollheim crossing.');
+        }
     }
     if (onEntrySide && (!canPray || foodBackedRetreat)) {
         await eatBeforeThrowers(ctx, true);

@@ -1,13 +1,12 @@
 import { createSupplyResolver } from '../supply-requirements';
-import { resolveItemSupply } from '../supply-sources';
 import { leaveGnomeStronghold } from '../gnome-stronghold';
 import { auditEvent } from '../../../sdk/audit-trace';
-import { PRAYER_INDICES, PRAYER_LEVELS, type BankItem } from '../../../sdk/types';
+import { PRAYER_INDICES, PRAYER_LEVELS } from '../../../sdk/types';
 import { withExecutionDeadline } from '../../../sdk/execution-context';
-import { meleeEquipmentUpgrades } from '../../melee-equipment';
+import { equipMeleeUpgrades } from '../melee-kit';
 import { advanceBankedRequirement } from '../resolve-activity';
 import { withVerifiedQuestCrossing } from '../../../sdk/obstacle';
-import { crossAt, hasItem, leaveTenzingHut, openTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
+import { crossAt, hasItem, leaveTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
 import { availableQuestTarget, equipQuestMeleeWeapon, fightQuestNpc, planQuestFight, QuestFightRetreated, questFood, questSkill, withQuestProtection } from './quest-combat';
 import { continueDialog, openNearestQuestBank, prepareQuestStep, questPhase, readQuest, talk, travel as travelToDestination, waitForQuestJournal, type QuestContext } from './shared';
 import { executeToolkitQuest, defineToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
@@ -122,6 +121,11 @@ async function heal(ctx: QuestContext) {
 
 async function pass(ctx: QuestContext, passage: Passage, dadDefeated?: boolean) {
     if (passage === enterStronghold) await crossThrowerTrolls(ctx);
+    // Return trips through the arena can take damage on the way to the gate.
+    if (passage === enterArena || passage === enterPass || passage === leavePass) {
+        const player = position(ctx);
+        if (player && player.hp < player.maxHp * 0.75) await restoreHitpoints(ctx);
+    }
     if (passage === enterPassNorth) await crossThrowerTrolls(ctx, 'east');
     if (passage === enterArenaNorth) {
         if (!(dadDefeated ?? (await journalState(ctx)).dadDefeated)) throw new Error('Dad has not surrendered; the arena exit is locked.');
@@ -145,26 +149,7 @@ export async function crossDadArenaExit(ctx: QuestContext, dadDefeated?: boolean
 }
 
 async function readyBoots(ctx: QuestContext, buy: boolean) {
-    const { sdk, bot } = ctx;
-    if (sdk.getEquipment().some(item => item.id === boots)) return;
-    if (buy) {
-        await resolveItemSupply(ctx, {
-            name: 'Climbing boots', itemId: boots, count: () => Number(hasItem(ctx, boots)),
-            sources: [{ id: 'tenzing', async acquire() {
-                await openTenzingHut(ctx);
-                const shopMenu = /^can i buy some climbing boots/i;
-                await talk(ctx, /^tenzing$/i, [], 35, shopMenu);
-                const selected = await sdk.clickDialogByText(shopMenu);
-                if (!selected.success) throw new Error(selected.message);
-                await continueDialog(ctx, [/ok, sounds good/i, ...doneTalking], 35);
-                await leaveTenzingHut(ctx);
-            } }],
-        });
-    }
-    const item = sdk.getInventory().find(entry => entry.id === boots);
-    if (!item) throw new Error('Troll Stronghold needs climbing boots from Tenzing.');
-    const result = await bot.equipItem(item);
-    if (!result.success || !sdk.getEquipment().some(entry => entry.id === boots)) throw new Error(result.message);
+    await createSupplyResolver(ctx).ensureClimbingBoots({ carriedOnly: !buy, bankChecked: buy, keep: departureItems });
 }
 
 async function journalState(ctx: QuestContext) {
@@ -376,8 +361,9 @@ export async function getPrisonKey(ctx: QuestContext, entering = false) {
     checkLife();
     if (entering) {
         await crossThrowerTrolls(ctx);
-        // The west side is outside the thrower attack range. Heal here, not
-        // after spending a minute exposed on the upper floor.
+        // Do not stop at the border to eat while a pursuer can drag us back
+        // into the bend. Walk clear before restoring HP for the General.
+        if (position(ctx)?.combat.inCombat) await travel(ctx, [2853, 3690], 3);
         await restoreHitpoints(ctx);
         // The surface walk from the pass to the portal is outside thrower
         // range. Do not spend the General's overhead budget on this walk.
@@ -483,42 +469,13 @@ async function freeGodric(ctx: QuestContext) {
 
 const departureItems = /climbing boots|coins|key|rune|weapon|dagger|sword|scimitar|battleaxe|mace|claws|halberd|spear|axe|lobster|shark|swordfish|tuna|trout|salmon|cake|bread|cooked meat|cooked chicken|prayer potion/i;
 
-/** Share the training gear ratings and keep the route's required boot slot. */
+function generalGearOptions(ctx: QuestContext) {
+    return { protectedSlots: [10], keep: departureItems,
+        potion: questSkill(ctx, 'Prayer') >= missilePrayerLevel ? prayerPotion : undefined };
+}
+
 export async function prepareGeneralGear(ctx: QuestContext) {
-    const { sdk, bot } = ctx;
-    const kit = meleeEquipmentUpgrades(ctx, false, [10]);
-    const report = (result: { equipped: boolean; slot: number; item: string; previous?: string; message: string }) =>
-        auditEvent('check', 'quest-combat-gear', { ...result, outcome: result.equipped ? 'complete' : 'unconfirmed' });
-    await kit.equipAvailable(report);
-    const attempted = new Set<number>();
-    for (let pass = 0; pass < 8; pass++) {
-        await openNearestQuestBank(ctx);
-        let candidates: BankItem[] = [];
-        try {
-            const bankItems = sdk.getBankItems();
-            if (questSkill(ctx, 'Prayer') >= missilePrayerLevel && !sdk.findInventoryItem(prayerPotion) && sdk.getInventory().length < 26) {
-                const potion = bankItems.filter(item => item.count > 0 && prayerPotion.test(item.name))
-                    .sort((a, b) => b.name.localeCompare(a.name))[0];
-                if (potion) {
-                    const taken = await bot.withdrawItem(potion, 1, { asNote: false });
-                    if (!taken.success) auditEvent('check', 'quest-prayer-potion-withdrawal', { outcome: 'failed', message: taken.message });
-                }
-            }
-            candidates = kit.bestBanked(bankItems.filter(item => !attempted.has(item.id)));
-            // Leave a spare slot for a shield or replaced weapon.
-            candidates = candidates.slice(0, Math.max(0, 27 - sdk.getInventory().length));
-            for (const item of candidates) {
-                attempted.add(item.id);
-                const result = await bot.withdrawItem(item, 1, { asNote: false });
-                if (!result.success) auditEvent('check', 'quest-combat-gear-withdrawal', { outcome: 'failed', item: item.name, message: result.message });
-            }
-        } finally {
-            const closed = await bot.closeBank();
-            if (!closed.success) throw new Error(closed.message);
-        }
-        if (!candidates?.length) break;
-        await kit.equipAvailable(report);
-    }
+    await equipMeleeUpgrades(ctx, generalGearOptions(ctx));
 }
 
 export async function prepareDeparture(ctx: QuestContext) {
@@ -555,7 +512,7 @@ export async function prepareDeparture(ctx: QuestContext) {
     if (sdk.countInventoryItems(questFood) < departureFood) throw new Error('Food lost while preparing climbing boots.');
     await prepareQuestStep(ctx, { ...bank, slots: 4 });
     await readyBoots(ctx, true);
-    await prepareGeneralGear(ctx);
+    await resolver.ensureMeleeKit(generalGearOptions(ctx));
     // A previous attempt may have reached the bank with low HP and no food.
     // Heal using the newly resolved kit and replenish what was consumed.
     await restoreHitpoints(ctx);

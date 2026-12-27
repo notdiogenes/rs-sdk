@@ -80,6 +80,7 @@ test('Troll Stronghold counts carried bread and restores boot money after food p
     const { ctx, inventory, equipment, resolver } = fixture();
     inventory.push({ name: 'Bread', id: 2309, count: 2 }, { name: 'Coins', id: 995, count: 12 });
     const order: string[] = [];
+    const melee = spyOn(resolver, 'ensureMeleeKit').mockResolvedValue(undefined);
     spyOn(resolver, 'ensureFood').mockImplementation(async target => {
         order.push('food ' + target);
         inventory.pop();
@@ -97,6 +98,7 @@ test('Troll Stronghold counts carried bread and restores boot money after food p
     await prepareDeparture(ctx);
     expect(order).toEqual(['food 18', 'coins 12', 'Tenzing']);
     expect(equipment[0]?.id).toBe(3105);
+    expect(melee).toHaveBeenCalledWith(expect.objectContaining({ protectedSlots: [10] }));
     await prepareDeparture(ctx);
     expect(order).toHaveLength(3);
 });
@@ -133,6 +135,7 @@ test('Death Plateau rejects a bread handoff that loses the trout', async () => {
 test.each(['carried', 'banked'] as const)('Troll Stronghold equips eligible %s steel claws before departure', async source => {
     const { ctx, inventory, equipment, bank } = fixture();
     equipment.push({ name: 'Climbing boots', id: 3105, count: 1, slot: 10 });
+    equipment.push({ name: 'Iron chainbody', id: 1101, count: 1, slot: 4 });
     inventory.push({ name: 'Trout', id: 333, count: 20 });
     (source === 'carried' ? inventory : bank).push({ name: 'Steel claws', id: 3097, count: 1,
         optionsWithIndex: [{ text: 'Wield', opIndex: 1 }] });
