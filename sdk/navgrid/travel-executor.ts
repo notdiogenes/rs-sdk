@@ -373,7 +373,7 @@ class ToolkitRouteExecution {
         return !!current && !matches(current, from) && matches(current, dest, radius);
     }
 
-    private async npcOp(action: Extract<PortalAction, { kind: 'npc' }>, dispatch: Dispatch): Promise<ActionResult> {
+    private async npcOp(action: Extract<PortalAction, { kind: 'npc' | 'admission' }>, dispatch: Dispatch): Promise<ActionResult> {
         const candidates = (state: BotWorldState) => state.nearbyNpcs
             .filter(n => n.id === action.npc && n.optionsWithIndex.some(o => o.opIndex === action.npcOp))
             .sort((a, b) => Number(a.reachable === false) - Number(b.reachable === false) || a.distance - b.distance);
@@ -420,7 +420,8 @@ class ToolkitRouteExecution {
     }
 
     private async cross(portal: Portal, from: Coord, landed: (s: BotWorldState) => boolean,
-        choices?: string[], item?: number, cleared?: (s: BotWorldState) => boolean): Promise<ActionResult> {
+        choices?: string[], item?: number, cleared?: (s: BotWorldState) => boolean,
+        refused?: (s: BotWorldState) => boolean): Promise<ActionResult> {
         const beforePage = dialogPageKey(this.sdk.getState());
         const result = await crossObstacle(this.sdk, {
             from, obstacle: portal, landed, report: this.report, handleDialogue: true,
@@ -437,8 +438,60 @@ class ToolkitRouteExecution {
             },
         });
         if (result.reason !== 'dialogue') return result;
-        return await this.drive(landed, { choices, beforePage }) ? done :
+        return await this.drive(s => landed(s) || !!refused?.(s), { choices, beforePage }) ? done :
             this.driveFailure ?? fail('Could not confirm landing after crossing dialogue.');
+    }
+
+    // A completed journal may precede permanent admission. Probe the object first.
+    // Only a new, specific refusal authorizes approaching the NPC. Never select
+    // a default menu option or infer an unlock from a dialogue dispatch.
+    private async admission(portal: Portal, action: Extract<PortalAction, { kind: 'admission' }>,
+        from: Coord, landed: (s: BotWorldState) => boolean): Promise<ActionResult> {
+        const uncertain = (why: string) => fail(why, 'transport_dialogue_unconfirmed');
+        let interrupted = false, replaced = false, warned = false;
+        for (;;) {
+            throwIfExecutionAborted();
+            const start = this.sdk.getState();
+            if (!this.active(start)) return fail('Player changed during admission.');
+            if (landed(start)) return done;
+            if (!matches(tile(start)!, from) || start.dialog.isOpen) return uncertain('Admission approach changed.');
+            const refused = (s: BotWorldState) => !s.dialog.isOpen && freshDialogue(start, s, [action.refusal]);
+            const crossing = await this.cross(portal, from, landed, undefined, undefined, undefined, refused);
+            if (!crossing.success) return crossing;
+            const before = this.sdk.getState();
+            if (!this.active(before)) return fail('Player changed after admission check.');
+            if (landed(before)) return done;
+            if (!refused(before) || warned) return uncertain('Passage still unconfirmed after admission check.');
+
+            this.report?.('Passage refused. Requesting admission from the travel NPC.');
+            const sent = await this.npcOp(action, this.transportDispatch(portal, from));
+            if (!sent.success) return sent;
+            const recovery = action.replacement;
+            const hasItem = (s: BotWorldState) => s.inventory.some(i => i.id === recovery?.item && i.count > 0);
+            const recovered = (s: BotWorldState) => !!recovery && !hasItem(before) && hasItem(s) &&
+                freshDialogue(before, s, [recovery.finish]);
+            const finished = (s: BotWorldState) => freshDialogue(before, s, [action.finish]);
+            const observed = await this.drive(s => landed(s) || (!s.dialog.isOpen && (finished(s) || recovered(s))),
+                { timeout: 30_000 });
+            const after = observed ?? this.sdk.getState();
+            if (!this.active(after)) return fail('Player changed during admission dialogue.');
+            if (landed(after)) return done;
+            if (this.driveFailure || after.dialog.isOpen) return this.driveFailure ?? uncertain('Admission dialogue still open.');
+            if (finished(after)) {
+                warned = true;
+                this.report?.('Admission dialogue finished. Checking passage.');
+            } else if (!replaced && recovered(after)) {
+                replaced = true;
+                this.report?.('Replacement item received. Checking passage again.');
+            } else if (!interrupted && freshDialogue(before, after, [action.warning])) {
+                interrupted = true;
+                this.report?.('Admission dialogue interrupted. Checking passage again.');
+            } else {
+                return uncertain('No new admission or replacement confirmed.');
+            }
+            const returned = await this.walk(from, 0);
+            if (!returned.success) return returned;
+        }
     }
 
     private async portal(portal: Portal, state: BotWorldState, from: Coord): Promise<ActionResult> {
@@ -461,6 +514,7 @@ class ToolkitRouteExecution {
             message.type === 0 && (message.observationId !== undefined && since.revision !== undefined
                 ? message.observationId > since.revision : message.tick >= since.tick && !since.gameMessages.includes(message)) &&
             fragments.some(fragment => message.text.toLowerCase().includes(fragment.toLowerCase())));
+        if (action?.kind === 'admission') return this.admission(portal, action, from, landed);
         if (action?.kind === 'chain') {
             for (const [index, step] of action.steps.entries()) {
                 const stand = { ...step.from, level: portal.level };

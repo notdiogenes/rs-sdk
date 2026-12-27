@@ -69,6 +69,8 @@ export interface Leg { waypoints: Array<{ x: number; z: number }>; portal?: Port
 //   Shantay pass); walkafter = OPLOC until a doneMsgs line, then walk to dest (a slashed web: OPLOCU `knife` if no slash
 //   weapon is worn).
 export type PortalAction = { kind: 'useitem'; obj: number }
+    | { kind: 'admission'; npc: number; npcOp: number; refusal: string; warning: string; finish: string;
+        replacement?: { item: number; finish: string } }
     | { kind: 'npc'; npc: number; npcOp: number; then: 'land' | 'oploc'; doneMsgs?: string[]; doneDialogs?: string[]; probeAdmission?: boolean; admissionRefusal?: string[]; choose?: string[]; doneItem?: number; ifModal?: number; ifButton?: number }
     | { kind: 'walkafter'; doneMsgs: string[]; knife?: number }
     | { kind: 'chain'; steps: ChainStep[]; choose?: string[] }

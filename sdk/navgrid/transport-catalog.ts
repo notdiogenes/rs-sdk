@@ -63,6 +63,9 @@ function transportAction(value: unknown) {
         case 'useitem': return fields(value, { ...kind, obj: integer });
         case 'oploc': return fields(value, { ...kind, choose: choices });
         case 'walkafter': return fields(value, { ...kind, doneMsgs: messages }, { knife: integer });
+        case 'admission': return fields(value, {
+            ...kind, npc: integer, npcOp: op, refusal: string, warning: string, finish: string,
+        }, { replacement: v => fields(v, { item: integer, finish: string }) });
         case 'npc': return Object.hasOwn(value, 'ifModal') === Object.hasOwn(value, 'ifButton') && fields(value, {
             ...kind, npc: integer, npcOp: op, then: then => matches(then, 'land', 'oploc'),
         }, { choose: choices, doneMsgs: messages, doneDialogs: messages, probeAdmission: boolean, admissionRefusal: messages, doneItem: integer, ifModal: integer, ifButton: integer });

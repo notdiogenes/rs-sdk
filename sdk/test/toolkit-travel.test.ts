@@ -550,3 +550,38 @@ test.each([
     await expect(executeToolkitRoute(sdk, state.player!, legs, portal.dest, 0, walk)).resolves.toMatchObject({ success: true });
     expect(clicks).toEqual(['greeting:1', 'journey:1']);
 });
+
+for (const mode of ['incomplete', 'direct', 'stale', 'menu'] as const) {
+    test('holy barrier admission guard: ' + mode, async () => {
+        const portal = allTransports().find(p => p.id === 'morytania-holy-barrier')!;
+        const from = { x: 3440, z: 9887, level: 0 };
+        const { sdk, state, move, walk } = travelFixture(from);
+        state.questJournal = { 8115: mode === 'incomplete' ? 'in-progress' : 'complete' };
+        state.revision = 20;
+        state.recentDialogs = [{ tick: 90, interfaceId: 1, observationId: 19, text: ['speak to me first'] }];
+        let probes = 0;
+        Object.assign(sdk, {
+            async scanNearbyLocs() {
+                return [{ ...portal, id: portal.locId, reachable: true, optionsWithIndex: [{ opIndex: 1, text: 'Pass-through' }] }];
+            },
+            async sendInteractLoc() {
+                probes++;
+                if (mode === 'direct') move(portal.dest);
+                else state.dialog = { isOpen: true, isWaiting: false, pageId: 'new',
+                    options: [{ index: 1, text: mode === 'menu' ? 'Start another quest' : 'Click here to continue' }] };
+                return { success: true, message: 'Sent' };
+            },
+            async sendClickDialog() {
+                expect(mode).toBe('stale');
+                state.dialog = { isOpen: false, isWaiting: false, options: [] };
+                return { success: true, message: 'Closed' };
+            },
+            async sendInteractNpc() { throw Error('Unconfirmed refusal must never trigger a conversation'); },
+        });
+        const result = await executeToolkitRoute(sdk, state.player!, [{ portal, waypoints: [from] }], portal.dest, 0, walk);
+        expect(probes).toBe(mode === 'incomplete' ? 0 : 1);
+        expect(result.success).toBe(mode === 'direct');
+        if (mode === 'menu') expect(result.reason).toBe('transport_dialogue_unconfirmed');
+        if (mode === 'stale') expect(result.reason).toBe('unconfirmed_transition');
+    });
+}

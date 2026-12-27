@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import { runScript } from '../../sdk/runner';
+import { runFleetTravel } from '../dashboard-command-actions';
+
+const scenario = process.argv[2];
+const result = await runScript(async ({ sdk, bot }) => {
+    await sdk.waitForReady();
+    const travel = (x: number, y: number) => runFleetTravel({ sdk, bot }, { action: 'travel', x, y, level: 0 }, console.log);
+    const enter = () => travel(3495, 3489);
+    let talks = 0;
+    const talk = sdk.sendInteractNpc.bind(sdk);
+    sdk.sendInteractNpc = async (...args) => {
+        if (sdk.getState()?.nearbyNpcs.find(n => n.index === args[0])?.id === 1049) talks++;
+        return talk(...args);
+    };
+    // Interrupt the first warning in the actual engine, without changing quest state.
+    let interrupted = false;
+    const click = sdk.sendClickDialog.bind(sdk);
+    sdk.sendClickDialog = async option => {
+        if (scenario === 'interrupted' && talks === 1 && !interrupted) {
+            interrupted = true;
+            return sdk.sendCloseModal();
+        }
+        return click(option);
+    };
+    if (scenario === 'incomplete') {
+        await assert.rejects(enter(), /Priest in Peril|No travel route/i);
+        assert.equal(talks, 0);
+        return;
+    }
+    assert.equal((await enter()).status, 'succeeded');
+    assert.equal(interrupted, scenario === 'interrupted');
+    assert.equal(talks, scenario === 'direct' ? 0 : scenario === 'lost' || interrupted ? 2 : 1);
+    if (scenario === 'repeat') {
+        assert.equal((await travel(3405, 3506)).status, 'succeeded');
+        assert.equal((await enter()).status, 'succeeded');
+        assert.equal(talks, 1);
+    }
+}, { printState: false });
+process.exitCode = result.success ? 0 : 1;
