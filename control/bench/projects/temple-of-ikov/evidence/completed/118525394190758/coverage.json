@@ -1,0 +1,152 @@
+{
+  "gate": "lockstep-pass",
+  "freshGatePasses": 2,
+  "scenarios": {
+    "H01": {
+      "policy": {
+        "inapplicable": "A new local client starts at a safe bank with no inherited menu or previous task. Fleet Desk switches are a separate launch boundary."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "H02": {
+      "policy": {
+        "inapplicable": "The dedicated client has no previous worker to stop or replace. Late prior-owner effects require the separate Fleet Desk handoff."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "N01": {
+      "policy": {
+        "inapplicable": "A settled journal requires no destination or traversal. The rerun must stay on the exact starting tile."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "N02": {
+      "policy": {
+        "inapplicable": "No navigation is allowed after the completed journal is read."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "T01": {
+      "policy": {
+        "inapplicable": "Already complete requires no target or resource claim."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "I01": {
+      "policy": {
+        "inapplicable": "There is no item operation or slot requirement. The loaded rerun still exercises a full backpack."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "I02": {
+      "policy": {
+        "inapplicable": "The completed path must leave all possessions untouched and has no prerequisite or supply request."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "D01": {
+      "policy": {
+        "inapplicable": "This checkpoint starts with both reward and dialogue already settled. Reward dialogue is verified at the finish checkpoint."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "A01": {
+      "policy": {
+        "inapplicable": "The only legal effect is the completed exit. Any gameplay dispatch fails verification."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "R01": {
+      "policy": {
+        "inapplicable": "There is no in-game transaction to delay or commit on the no-op branch."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "R02": {
+      "policy": {
+        "inapplicable": "This is the fresh-login check after the reward was saved. Mid-action stale observations and restarts belong to the unfinished checkpoints."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "C01": {
+      "policy": {
+        "inapplicable": "A safe bank start and immediate no-op exit have no outstanding gameplay action, hostile encounter or item at risk."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "S01": {
+      "policy": {
+        "inapplicable": "A completed quest has no work cycle or training finish mode."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "V01": {
+      "policy": {
+        "inapplicable": "The no-op journal read needs no quest-specific assets, routes or market data. Worker deployment is outside this account check."
+      },
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "Q01": {
+      "policy": "apply",
+      "planned": 1,
+      "triggered": 1,
+      "verified": 1
+    }
+  },
+  "cases": [
+    {
+      "id": "staff-side",
+      "seed": 23021496237540,
+      "scenarios": [
+        "Q01"
+      ],
+      "observed": [
+        "Q01"
+      ],
+      "outcome": "pass",
+      "disturbances": {},
+      "notObserved": []
+    },
+    {
+      "id": "clean",
+      "seed": 229616551858037,
+      "scenarios": [],
+      "observed": [],
+      "outcome": "pass",
+      "disturbances": {},
+      "notObserved": []
+    }
+  ],
+  "correctness": "PASS",
+  "status": "PASS",
+  "coverageTargets": [],
+  "coverageGaps": []
+}

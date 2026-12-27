@@ -1,0 +1,210 @@
+{
+  "version": 2,
+  "slug": "troll-stronghold-godric",
+  "title": "Troll Stronghold Godric rescue",
+  "kind": "quest",
+  "goal": "Stop at the observed rescue before returning to Dunstan, including the committed-key restart.",
+  "script": "control/tasks/quests/troll-stronghold.ts",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/229",
+    "https://github.com/notdiogenes/rs-sdk/issues/216",
+    "server/content/scripts/quests/quest_death/scripts/death_ig_commander.rs2",
+    "server/content/scripts/quests/quest_troll/scripts/quest_troll.rs2",
+    "control/quest-dt-supplies.json",
+    "server/content/scripts/quests/quest_troll/scripts/troll_journal.rs2",
+    "server/content/scripts/quests/quest_troll/configs/quest_troll.constant"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/fleet-task.ts",
+    "control/tasks/active-combat.ts",
+    "control/tasks/burthorpe-supplies.ts",
+    "control/tasks/food.ts",
+    "control/tasks/item-providers.ts",
+    "control/tasks/loadout.ts",
+    "control/tasks/melee-kit.ts",
+    "control/tasks/prayer-supply.ts",
+    "control/tasks/quests/burthorpe-quest.ts",
+    "control/tasks/quests/quest-combat.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/tenzing-path.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/quests/troll-stronghold-pass.ts",
+    "control/tasks/shop-supply.ts",
+    "control/tasks/supply-requirements.ts",
+    "control/tasks/train-cows.ts",
+    "sdk/actions.ts",
+    "sdk/execution-context.ts",
+    "sdk/index.ts",
+    "sdk/item-requirements.ts",
+    "sdk/runner.ts",
+    "sdk/test/utils/save-generator.ts",
+    "control/bench/dt_terminal.mjs",
+    "control/bench/projects/troll-stronghold/adapter.py"
+  ],
+  "adapterFiles": [
+    "engine.mjs",
+    "boundary.mjs"
+  ],
+  "checkpoints": [
+    {
+      "id": "godric",
+      "kind": "journal",
+      "entry": "In prison before rescuing Godric",
+      "effect": "Use one cell key, then confirm Godric is free",
+      "resume": "Check inventory then use eligible Thieving or Twig combat",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "godric",
+      "item": "Cell key",
+      "itemId": 3136,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/troll-stronghold.ts#freeGodric",
+      "limits": "Use held key before looting. Sleeping Twig can be pickpocketed at Thieving 30 or higher. Otherwise use combat.",
+      "handoff": "Observe exactly one cell key before one unlock and saved Godric rescue without the key or reward.",
+      "sources": [
+        {
+          "id": "twig-combat",
+          "behavior": "twig-combat",
+          "case": "fight-twig",
+          "requires": "Thieving 1, equipped melee kit and food",
+          "fault": "Enter the prison with no cell key, drop or stock and Thieving below 30"
+        }
+      ]
+    }
+  ],
+  "cohorts": {
+    "godric": {
+      "steps": [
+        "godric"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "Each local account enters directly. Transferring ownership from another production task belongs to Fleet Desk handoff tests."
+        },
+        "H02": {
+          "inapplicable": "No earlier task or concurrent result producer on this isolated client."
+        },
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": {
+          "inapplicable": "One quest, with no production target or repeatable batch."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
+        }
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "fixture": {
+            "key": true
+          },
+          "checks": [
+            "handoff",
+            "clock",
+            "debit"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        },
+        {
+          "id": "fight-twig",
+          "scenarios": [
+            "I02"
+          ],
+          "fixture": {},
+          "checks": [
+            "handoff",
+            "source-twig-combat",
+            "required-items",
+            "clock",
+            "debit"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        },
+        {
+          "id": "after-debit",
+          "outcome": "pass",
+          "diagnostic": true,
+          "fixture": {
+            "key": true,
+            "interrupt": true
+          },
+          "scenarios": [],
+          "checks": [
+            "clock",
+            "debit",
+            "handoff",
+            "restart"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "Each local account enters directly. Transferring ownership from another production task belongs to Fleet Desk handoff tests."
+        },
+        "H02": {
+          "inapplicable": "No earlier task or concurrent result producer on this isolated client."
+        },
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": {
+          "inapplicable": "One quest, with no production target or repeatable batch."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
+        }
+      },
+      "cases": []
+    }
+  },
+  "dependencyScopes": {
+    "stopEnv": "RS_DT_STOP",
+    "stages": {
+      "godric": [
+        "engine.mjs",
+        "boundary.mjs"
+      ]
+    }
+  }
+}

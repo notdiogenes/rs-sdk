@@ -6,13 +6,13 @@
 
 Use [the issue](https://github.com/notdiogenes/rs-sdk/issues/231) for current assignments. The [manifest](suite.json) declares the handoffs, successors, representative item sources and unfinished cases. Null applicability and null fixtures remain open. Fresh campaigns are limited to the [settled completed login](stage-reports/completed.md). This does not establish an unassisted quest run. See [earlier simulation and loss evidence](../../evidence/dt/outage/README.md).
 
-Run these commands from a clean, pinned checkout on `main` with the [local engine setup](../../../../docs/agents/script-project.md#run-and-replay-a-campaign). The [400 ms login run](stage-reports/completed.md) uses an isolated account and an automatically selected campaign seed.
+Run these commands from a clean, pinned checkout on `main` with the [local engine setup](../../../../docs/agents/script-project.md#run-and-replay-a-campaign). The [fresh lockstep login](stage-reports/completed.md) uses an isolated account and an automatically selected campaign seed.
 
 ```sh
 bench=control/bench/script-project/main.py
 suite=control/bench/projects/temple-of-ikov/suite.json
 python3 "$bench" list "$suite"
-python3 "$bench" run "$suite" completed "$(mktemp -d)/run" --candidate . --engine . --realtime
+python3 "$bench" run "$suite" completed "$(mktemp -d)/run" --candidate . --engine . --lockstep --qualify-lockstep
 ```
 
 ## Stage and pair status · 2026-12-27
@@ -53,7 +53,7 @@ The wired column counts runnable fixtures against current cases in [the manifest
 
 The [first fresh campaign](stage-reports/completed.md) passed both login cases on `3f7ae82e`. [Revision 958fc473](https://github.com/notdiogenes/rs-sdk/commit/958fc473) added native death fixtures and updated the adapter to distinguish dispatched dialogue options from rejected stale validations. [Revision c52709c0](https://github.com/notdiogenes/rs-sdk/commit/c52709c0) records a source tick and exact quantity for each replacement. Treat earlier results as historical. The changed adapter affects the project, including adjacent pairs. No earlier pair has fresh credit.
 
-The [test reports](test-reports/README.md) record seeded replays, their exact inputs and reloads when available. To replay one case, use its checkpoint and case ID from [the manifest](suite.json) with `--realtime --seed 216 --case` followed by that case ID. The [runner](../../script-project/main.py) records these separately from a fresh campaign.
+The [test reports](test-reports/README.md) record seeded replays, their exact inputs and reloads when available. To replay one case, use its checkpoint and case ID from [the manifest](suite.json) with `--lockstep --seed 216 --case` followed by that case ID. Reserve `--realtime` for a specific timing check. The [runner](../../script-project/main.py) records these separately from a fresh campaign.
 
 ## Next runs
 

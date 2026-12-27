@@ -43,3 +43,7 @@ The ordinary controller must reach the stated journal and leave one settled save
 [Fresh campaign](../evidence/completed/182978823603543/summary.json) on [candidate deb35ce1](https://github.com/notdiogenes/rs-sdk/commit/deb35ce1c7b5e5db772ec850a3d428109f429860), seed `182978823603543`, [coverage](../evidence/completed/182978823603543/coverage.json), 2 fresh passes. Scope digest `76f6ba74b7887c936dca9b7a1abc25ffe317467f26f17b1c9b36cf8e29808e64`.
 
 [clean · fixture 41630816735174](../evidence/completed/182978823603543/clean.json) started at (3253, 3420, 0) with 1 quest points and stage 80. The runner recorded 16,241 ms at a 400 ms game tick. With an empty backpack, the controller emitted one `quest-already-complete` marker and no audited gameplay actions. Bank and experience matched after reload. The completed journal and 1 quest point persisted at (3253, 3420, 0), live tick 9 and reload tick 3.
+
+## Fresh lockstep completed login on 7b2c4141
+
+The [unfiltered campaign](../evidence/completed/118525394190758/summary.json) used seed 118525394190758. Fixture [`clean`](../evidence/completed/118525394190758/002-clean.json) used seed 229616551858037 and passed in 31849 ms. At entry, exit and reload the client ticks were 4 → 6 → 6. The journal stayed complete with 1 quest point. The controller exited with zero gameplay actions. Position, inventory, equipment, experience and bank stock were unchanged through reload. [Run times](../evidence/completed/118525394190758/timing.json) · [Clock decision](../stage-reports/completed.md#fresh-lockstep-guard)

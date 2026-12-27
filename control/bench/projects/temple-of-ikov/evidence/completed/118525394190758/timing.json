@@ -1,0 +1,16 @@
+[
+  {
+    "case": "staff-side",
+    "startedAt": "2026-12-27T15:59:09.714998+00:00",
+    "finishedAt": "2026-12-27T15:59:44.725346+00:00",
+    "elapsedMs": 35010,
+    "receipt": "001-staff-side.json"
+  },
+  {
+    "case": "clean",
+    "startedAt": "2026-12-27T15:59:44.765692+00:00",
+    "finishedAt": "2026-12-27T16:00:16.615073+00:00",
+    "elapsedMs": 31849,
+    "receipt": "002-clean.json"
+  }
+]

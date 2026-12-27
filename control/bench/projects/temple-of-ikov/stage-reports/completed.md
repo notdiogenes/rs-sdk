@@ -1,6 +1,15 @@
 # Temple of Ikov · completed
 
-A fresh client at a safe bank reading a settled completed journal must exit once and leave both inventory and progress unchanged. The [revised adapter](../adapter.py) passed a new two-case fresh campaign. The most recent recorded candidate is `deb35ce1`.
+## Fresh lockstep guard
+
+The [unfiltered campaign](../evidence/completed/118525394190758/summary.json) passed 2/2 on [7b2c4141](../evidence/completed/118525394190758/revision.json) with seed 118525394190758 and gate `lockstep-pass`. [Dependency digest](../evidence/completed/118525394190758/dependencies.json) `5298775198bbfe0aaedff60a8a3989f820d41947756a1fdd9d4efb1dbf79d428`. [Plan](../evidence/completed/118525394190758/plan.json) · [Coverage](../evidence/completed/118525394190758/coverage.json) · [Start and finish times](../evidence/completed/118525394190758/timing.json)
+
+Both [clean](../test-reports/clean.md#fresh-lockstep-completed-login-on-7b2c4141) and [Q01](../test-reports/Q01.md#fresh-lockstep-completed-login-on-7b2c4141) verify a new login after settlement. The [guard](../../../dt_terminal.py) requires exactly one completed-journal exit, zero gameplay dispatches and unchanged possessions and experience after reload. This entry has no pending interaction or race to time. No additional 400 ms replay is needed for the settled login. Active stages, turn-in and pairs require separate evidence. [Quest gates](../../../../../docs/agents/quest-development.md#count-local-stage-and-pair-results)
+
+## Earlier evidence
+
+
+A fresh client at a safe bank reading a settled completed journal must exit once and leave both inventory and progress unchanged. The [revised adapter](../adapter.py) passed a new two-case fresh campaign. The last prior native candidate was `deb35ce1`.
 
 Exercise the [completed-journal branch](../../../../tasks/quests/toolkit-quest.ts) with a fresh synthetic character at Varrock bank, tile (3253, 3420, 0), and closed interfaces. Require exactly one completed marker, zero audited gameplay actions and unchanged tile, quest points, experience, equipment, inventory and bank after reload. [Checks and fixture code](../adapter.py).
 

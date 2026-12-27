@@ -1,0 +1,463 @@
+{
+  "version": 2,
+  "slug": "death-plateau-harold",
+  "title": "Death Plateau Harold supplies",
+  "kind": "quest",
+  "goal": "Observe the exact drink and funding source through service to Harold before the following transaction.",
+  "script": "control/tasks/quests/death-plateau.ts",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/228",
+    "https://github.com/notdiogenes/rs-sdk/issues/216",
+    "server/content/scripts/quests/quest_death/scripts/death_ig_commander.rs2",
+    "server/content/scripts/quests/quest_death/scripts/quest_death.rs2",
+    "control/quest-dt-supplies.json",
+    "server/content/scripts/quests/quest_death/scripts/death_guard_equiproom.rs2",
+    "server/content/scripts/quests/quest_death/configs/quest_death.constant",
+    "control/tasks/quests/death-plateau.ts",
+    "control/tasks/shop-supply.ts",
+    "control/tasks/coin-supply.ts"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/dt_terminal.mjs",
+    "control/bench/dt_terminal.py",
+    "control/bench/projects/death-plateau/boundary.mjs",
+    "control/bench/projects/death-plateau/chain.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/fleet-task.ts",
+    "control/tasks/bread.ts",
+    "control/tasks/burthorpe-supplies.ts",
+    "control/tasks/coin-supply.ts",
+    "control/tasks/fishing-tackle.ts",
+    "control/tasks/gnome-stronghold.ts",
+    "control/tasks/item-providers.ts",
+    "control/tasks/loadout.ts",
+    "control/tasks/quests/burthorpe-quest.ts",
+    "control/tasks/quests/death-plateau-progress.ts",
+    "control/tasks/quests/quest-combat.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/tenzing-path.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/river-fishing.ts",
+    "control/tasks/shop-supply.ts",
+    "control/tasks/supply-freshness.ts",
+    "control/tasks/supply-requirements.ts",
+    "control/tasks/supply-sources.ts",
+    "sdk/actions.ts",
+    "sdk/execution-context.ts",
+    "sdk/index.ts",
+    "sdk/item-requirements.ts",
+    "sdk/runner.ts",
+    "sdk/test/utils/save-generator.ts"
+  ],
+  "adapterFiles": [
+    "engine.mjs",
+    "boundary.mjs"
+  ],
+  "checkpoints": [
+    {
+      "id": "ale",
+      "kind": "journal",
+      "entry": "At Catherby bank after scouting, equipment 40, route 8, Harold holds 100 coins.",
+      "effect": "Serve one ale, retain the map and premade special, observe stage 5 before another request.",
+      "resume": "Check drink, purse, bank and journal before spending or earning.",
+      "next": [
+        "special"
+      ]
+    },
+    {
+      "id": "special",
+      "kind": "journal",
+      "entry": "At Catherby bank after scouting, equipment 50, route 8, Harold holds 100 coins.",
+      "effect": "Serve the premade special, preserve the map and 1,000-coin reserve, stop before placing a bet.",
+      "resume": "Check drink, purse, bank and journal before spending or earning.",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "ale",
+      "item": "Asgarnian ale",
+      "itemId": 1905,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/burthorpe-supplies.ts",
+      "limits": "One-unit deficit at this journal checkpoint. No subsequent wager.",
+      "handoff": "Serve one ale, retain the map and premade special, observe stage 5 before another request.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "case": "drink-bank",
+          "requires": "Exactly one drink banked.",
+          "fault": "One absent from inventory."
+        },
+        {
+          "id": "tostig",
+          "behavior": "purchase",
+          "case": "buy",
+          "requires": "One available drink at a quote no higher than 10 coins.",
+          "fault": "No target carried or in bank."
+        }
+      ]
+    },
+    {
+      "cohort": "ale",
+      "item": "Coins",
+      "itemId": 995,
+      "count": 101,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/coin-supply.ts",
+      "limits": "One-unit deficit at this journal checkpoint. No subsequent wager.",
+      "handoff": "Serve one ale, retain the map and premade special, observe stage 5 before another request.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "case": "coin-bank",
+          "requires": "One coin banked and drink in backpack.",
+          "fault": "One coin below threshold."
+        },
+        {
+          "id": "citizens",
+          "behavior": "pickpocket",
+          "case": "earn",
+          "requires": "Thieving 1 with both health and inventory space.",
+          "fault": "One coin below threshold and empty bank."
+        }
+      ]
+    },
+    {
+      "cohort": "special",
+      "item": "Premade Blurberry Special",
+      "itemId": 2028,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/burthorpe-supplies.ts",
+      "limits": "One-unit deficit at this journal checkpoint. No subsequent wager.",
+      "handoff": "Serve the premade special, preserve the map and 1,000-coin reserve, stop before placing a bet.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "case": "drink-bank",
+          "requires": "Exactly one drink banked.",
+          "fault": "One absent from inventory."
+        },
+        {
+          "id": "blurberry-bar",
+          "behavior": "purchase",
+          "case": "buy",
+          "requires": "One available drink at a quote no higher than 50 coins.",
+          "fault": "No target carried or in bank."
+        }
+      ]
+    },
+    {
+      "cohort": "special",
+      "item": "Coins",
+      "itemId": 995,
+      "count": 1000,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/coin-supply.ts",
+      "limits": "One-unit deficit at this journal checkpoint. No subsequent wager.",
+      "handoff": "Serve the premade special, preserve the map and 1,000-coin reserve, stop before placing a bet.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "case": "coin-bank",
+          "requires": "One coin banked and drink in backpack.",
+          "fault": "One coin below threshold."
+        },
+        {
+          "id": "citizens",
+          "behavior": "pickpocket",
+          "case": "earn",
+          "requires": "Thieving 1 with both health and inventory space.",
+          "fault": "One coin below threshold and empty bank."
+        }
+      ]
+    }
+  ],
+  "cohorts": {
+    "ale": {
+      "steps": [
+        "ale"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "fixture": {
+            "profile": "clean"
+          },
+          "scenarios": [],
+          "outcome": "pass",
+          "checks": [
+            "clock",
+            "delivery"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "drink-bank",
+          "fixture": {
+            "profile": "drink-bank"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "clock",
+            "delivery",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "buy",
+          "fixture": {
+            "profile": "buy"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "clock",
+            "delivery",
+            "source-tostig",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "coin-bank",
+          "fixture": {
+            "profile": "coin-bank"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "clock",
+            "delivery",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "earn",
+          "fixture": {
+            "profile": "earn"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "clock",
+            "delivery",
+            "source-citizens",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "special": {
+      "steps": [
+        "special"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "fixture": {
+            "profile": "clean"
+          },
+          "scenarios": [],
+          "outcome": "pass",
+          "checks": [
+            "clock",
+            "delivery"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "drink-bank",
+          "fixture": {
+            "profile": "drink-bank"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "clock",
+            "delivery",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "buy",
+          "fixture": {
+            "profile": "buy"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "clock",
+            "delivery",
+            "source-blurberry-bar",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "coin-bank",
+          "fixture": {
+            "profile": "coin-bank"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "clock",
+            "delivery",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "earn",
+          "fixture": {
+            "profile": "earn"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "clock",
+            "delivery",
+            "source-citizens",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "ale--special": {
+      "steps": [
+        "ale",
+        "special"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    }
+  }
+}
