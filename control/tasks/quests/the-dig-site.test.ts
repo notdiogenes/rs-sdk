@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { digSiteExamSupplies, digSiteProgress, digSiteWithdrawals, resolveDigFind, leaveInitialExam, waitForWorkmanSafety } from './the-dig-site';
+import { digSiteLateNeeds, winchRequiresRope, digSiteExamSupplies, digSiteProgress, digSiteWithdrawals, resolveDigFind, leaveInitialExam, waitForWorkmanSafety } from './the-dig-site';
 import type { QuestContext } from './shared';
 
 function examinerFixture(closeSucceeds = true) {
@@ -151,3 +151,26 @@ for (const id of [973, 1609] as const) {
         await expect(resolveDigFind(ctx, id, async () => {})).rejects.toThrow('Missing');
     });
 }
+
+test('post-exam recovery uses the unfinished mixture and existing permit before replacing tools', () => {
+    const plan = (ids: number[], permit=true, poured=false, cleared=false) => {
+        const need = digSiteLateNeeds({permit,poured,cleared},id => Number(ids.includes(id)));
+        return { ...need, tools: need.tools.map(s => s.id) };
+    };
+    expect(plan([],false)).toEqual({tools:[229,233,590],liquid:true,talisman:true,charcoal:true});
+    expect(plan([696,702,973],false)).toEqual({tools:[233,590],liquid:false,talisman:false,charcoal:false});
+    expect(plan([681,703,704],false)).toEqual({tools:[590],liquid:false,talisman:false,charcoal:false});
+    expect(plan([705])).toEqual({tools:[233,590],liquid:false,talisman:false,charcoal:true});
+    for (const id of [706,707])
+        expect(plan([id])).toEqual({tools:[590],liquid:false,talisman:false,charcoal:false});
+    expect(plan([],true,true).tools).toEqual([590]);
+    expect(plan([],true,true,true).tools).toEqual([]);
+    expect(plan([699]).tools).toEqual([]);
+});
+
+test('a prior shaft dialogue cannot require another rope on a tied winch', () => {
+    const entry = {tick:25,text:['Hey, I think I could fit down here. I need something to', 'help me get all the way down.']};
+    expect(winchRequiresRope([entry],24)).toBe(true);
+    expect(winchRequiresRope([entry],25)).toBe(false);
+    expect(winchRequiresRope([entry,{tick:28,text:['You lower yourself into the shaft.']}],27)).toBe(false);
+});

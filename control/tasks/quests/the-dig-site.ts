@@ -1,5 +1,5 @@
 // Quest route adapted from q-the-digsite.ts. See STUN-LICENSE.md.
-import { continueDialog, groundItem, prepareQuestStep, questPhase, readQuest, talk, type QuestContext } from './shared';
+import { continueDialog, groundItem, openNearestQuestBank, prepareQuestStep, questPhase, readQuest, talk, type QuestContext } from './shared';
 import { ensureQuestMeals } from '../quest-meals';
 import { mealItems } from '../food';
 import { resolveItemSupply } from '../supply-sources';
@@ -41,6 +41,28 @@ export function digSiteExamSupplies(count: (id:number)=>number, needTea = false)
 const diggingGear = [
     {id:1059,name:'Leather gloves',count:1}, {id:1061,name:'Leather boots',count:1},
 ];
+
+// These are quest outputs, so check banked progress before replacing inputs.
+const digOutputs = [669,670,676,681,696,699,700,701,702,703,704,705,706,707,708,709];
+const recoveryKeep = [...digOutputs, ...supplies.map(s => s.id)];
+
+// Winch attachment is independent of the journal and is checked at each shaft.
+// A mixture already in the bag replaces all of its consumed ingredients.
+export function digSiteLateNeeds(progress: { permit: boolean; poured: boolean; cleared: boolean },
+    count: (id: number) => number) {
+    const ignite = !progress.cleared && !count(699);
+    const mix = ignite && !progress.poured && !count(707) && !count(706);
+    const grind = mix && !count(704);
+    const liquid = mix && !count(705) && !count(703) && !count(702);
+    const talisman = !progress.permit && !count(696) && !count(681);
+    const tools = supplies.filter(s => (s.id===590 && ignite) || (s.id===233 && grind) || (s.id===229 && liquid));
+    return { tools, talisman, liquid, charcoal: grind && !count(973) };
+}
+
+export function winchRequiresRope(history: readonly {tick:number;text:readonly string[]}[], start: number) {
+    return history.some(d => d.tick>start &&
+        /I need something to help me get all the way down/i.test(d.text.join(' ').replace(/\s+/g,' ')));
+}
 
 const mealIds = mealItems.map(i => i.id);
 const sampleIds = [670, 671, 672, 673, 676, 677, 679, 682, 683];
@@ -143,6 +165,37 @@ async function digSite(ctx: QuestContext) {
         await confirm(label,held(id));
     }
 
+    async function pickpocketWorkman(samplesReady: () => boolean, restock: () => Promise<void>) {
+        for (let n=0; n<80 && !samplesReady(); n++) {
+            if (sdk.getInventory().length>=27) {
+                await waitForWorkmanSafety(ctx);
+                await restock();
+            }
+            if (player().hp <= 55) {
+                if (!sdk.findInventoryItem(questFood)) {
+                    await waitForWorkmanSafety(ctx);
+                    await ensureQuestMeals(ctx, 2, {
+                        protectIds: [...sampleIds, ...recoveryKeep, ...diggingGear.map(i => i.id)],
+                        freeSlots: 2, bank: 'nearest',
+                    });
+                }
+                const food = sdk.findInventoryItem(questFood);
+                if (!food) throw new Error('No edible meal after supply resolution.');
+                const eaten = await ctx.bot.eatFood(food);
+                if (!eaten.success) throw new Error(eaten.message);
+                await sdk.waitForTicks(1);
+                continue;
+            }
+            await arrive(...workman,3);
+            const target = await nearestNpc(613);
+            const result = await ctx.bot.pickpocketNpc(target);
+            if (result.reason === 'dispatch_failed' || result.reason === 'no_pickpocket_option') throw new Error(result.message);
+            await sdk.waitForTicks(Math.max(1, pocketCooldown(result,target.name,sdk.getState()!.tick)));
+            await continueDialog(ctx);
+        }
+        await confirm('sample and brush',samplesReady);
+    }
+
     const needPan = !progress.first && !progress.orange && !count(672);
     const needTea = needPan && (!!count(1978) || (!count(677) && !count(679)));
     const examSupplies = () => digSiteExamSupplies(count);
@@ -213,35 +266,8 @@ async function digSite(ctx: QuestContext) {
         // pickpocket, while the player is still safe to bank.
         if (sdk.getInventory().length > 20) await kit(examSupplies(),[...mealIds,670,671,672,673],8);
         const samplesReady = () => (progress.green || !!count(671)) && !!count(670);
-        for (let n=0; n<80 && !samplesReady(); n++) {
-            if (sdk.getInventory().length>=27) {
-                await waitForWorkmanSafety(ctx);
-                const keep = count(670) ? [...examSupplies(), brush] : examSupplies();
-                await kit(keep,[...mealIds,671,672,673],4);
-            }
-            if (player().hp <= 55) {
-                if (!sdk.findInventoryItem(questFood)) {
-                    await waitForWorkmanSafety(ctx);
-                    await ensureQuestMeals(ctx, 2, {
-                        protectIds: [...sampleIds, ...supplies.map(s => s.id), ...diggingGear.map(i => i.id)],
-                        freeSlots: 2, bank: 'nearest',
-                    });
-                }
-                const food = sdk.findInventoryItem(questFood);
-                if (!food) throw new Error('No edible meal after supply resolution.');
-                const eaten = await ctx.bot.eatFood(food);
-                if (!eaten.success) throw new Error(eaten.message);
-                await sdk.waitForTicks(1);
-                continue;
-            }
-            await arrive(...workman,3);
-            const target = await nearestNpc(613);
-            const result = await ctx.bot.pickpocketNpc(target);
-            if (result.reason === 'dispatch_failed' || result.reason === 'no_pickpocket_option') throw new Error(result.message);
-            await sdk.waitForTicks(Math.max(1, pocketCooldown(result,target.name,sdk.getState()!.tick)));
-            await continueDialog(ctx);
-        }
-        await confirm('sample and brush',samplesReady);
+        await pickpocketWorkman(samplesReady, () =>
+            kit(count(670) ? [...examSupplies(), brush] : examSupplies(),[...mealIds,671,672,673],4));
         for (const [sample,student] of [[673,617],[671,615],[672,616]] as const)
             await give(sample,student,students,() => !count(sample));
 
@@ -250,12 +276,54 @@ async function digSite(ctx: QuestContext) {
         await confirm('trowel',held(676));
     }
 
-    if (!progress.permit && !count(676) && !count(681) && !count(696)) {
+    async function trowel() {
+        if (count(676)) return;
         await npc(618,examiner,[/^I have lost my trowel/i]);
         await confirm('replacement trowel',held(676));
     }
 
+    // On a post-exam restart the player may have deposited unfinished
+    // chemicals or lost a tool. Recompute only after retrieving any progress.
+    const clearLoot = () => kit([],recoveryKeep,5);
+    if (progress.third && !progress.cleared && !count(699)) {
+        const readyForRocks = (progress.poured || count(707) || count(706)) && count(590);
+        if (!readyForRocks) {
+            if (cave()) {
+                const privateShaft = player().worldX < 3362;
+                if (privateShaft) await loc(2352,3353,9817,() => !cave());
+                else await loc(2353,3370,9827,() => !cave());
+            }
+            await waitForWorkmanSafety(ctx);
+            await clearLoot();
+            await openNearestQuestBank(ctx);
+            try {
+                const withdraw = sdk.getBankItems()
+                    .filter(i => digOutputs.includes(i.id) && !count(i.id) && i.count>0)
+                    .map(({id,name}) => ({id,name,count:1}));
+                await prepareQuestStep(ctx,{bank:'nearest',keep:/.*/,withdraw});
+            } finally {
+                if (sdk.isBankOpen()) await ctx.bot.closeBank();
+            }
+            // The expert only offers a replacement letter after seeing the talisman.
+            if (digSiteLateNeeds(progress,count).talisman)
+                await npc(619,expert,[/^I lost the letter you gave me/i,/^No thanks/i]);
+            const need = digSiteLateNeeds(progress,count);
+            await toolkitSupplies(ctx,need.tools,{bank:'nearest',keep:/.*/});
+            if (need.charcoal) await resolveDigFind(ctx,973,async () => {
+                await trowel();
+                await digFor(973,'charcoal',3354,3397,clearLoot);
+            });
+            if (need.liquid || need.talisman) await trowel();
+            if (need.talisman && !count(670)) await pickpocketWorkman(held(670),clearLoot);
+        }
+    }
+
     if (!progress.third) {
+        await trowel();
+        if (!count(670)) {
+            await prepareQuestStep(ctx,{bank:'nearest',keep:/.*/,withdraw:[brush]});
+            await pickpocketWorkman(held(670),clearLoot);
+        }
         const restock = () => kit([...examSupplies(),brush],[...mealIds,676],5);
         if (!count(973)) {
             questPhase('dig-site-charcoal','Dig for charcoal at the training site');
@@ -278,30 +346,38 @@ async function digSite(ctx: QuestContext) {
         }
     }
 
-    if (!progress.permit) {
-        questPhase('dig-site-permit','Identify the talisman and obtain excavation access');
-        if (!count(702) && !count(703)) {
-            await arrive(3364,3378,2);
-            const open = await sdk.sendUseItemOnLoc(slot(676),3364,3378,2359);
-            if (!open.success) throw new Error(open.message);
-            await sdk.waitForCondition(s=>s.dialog.isOpen,8000);
-            await continueDialog(ctx);
-            await loc(2359,3364,3378,held(702),{item:229});
-        }
-        if (!count(696) && !count(681)) {
-            // Preserve both ropes and the liquid when banking incidental loot.
-            const digSupplies = [...supplies.filter(s => ![1978,1609,229].includes(s.id)), brush];
-            const restock = () => kit(digSupplies,[...mealIds,669,676,702,703],4);
-            if (sdk.getInventory().length>=26) await restock();
-            await loc(2356,3359,3398,held(669));
-            await digFor(681,'talisman',3353,3408,restock);
-        }
-        await give(681,619,expert,held(696));
-        await give(702,619,expert,held(703));
-        await give(696,613,workman,() => !count(696));
+    if (!progress.permit) questPhase('dig-site-permit','Identify the talisman and obtain excavation access');
+    const required = digSiteLateNeeds(progress,count);
+    if (required.liquid) {
+        await arrive(3364,3378,2);
+        const open = await sdk.sendUseItemOnLoc(slot(676),3364,3378,2359);
+        if (!open.success) throw new Error(open.message);
+        await sdk.waitForCondition(s=>s.dialog.isOpen,8000);
+        await continueDialog(ctx);
+        await loc(2359,3364,3378,held(702),{item:229});
     }
+    if (required.talisman) {
+        const restock = progress.third ? clearLoot : () => kit([
+            ...supplies.filter(s => ![1978,1609,229].includes(s.id)), brush],
+            [...mealIds,669,676,702,703],4);
+        if (sdk.getInventory().length>=26) await restock();
+        await loc(2356,3359,3398,held(669));
+        await digFor(681,'talisman',3353,3408,restock);
+    }
+    if (!progress.permit) await give(681,619,expert,held(696));
+    if (count(702)) await give(702,619,expert,held(703));
+    if (!progress.permit) await give(696,613,workman,() => !count(696));
 
     async function descend(id: number,x: number,z: number) {
+        if (cave()) return;
+        if (!count(954)) {
+            // A tied rope persists. Only the current winch's short-rope
+            // dialogue establishes a deficit after a restart.
+            const start = sdk.getState()!.tick;
+            await loc(id,x,z,() => cave() || winchRequiresRope(sdk.getState()!.recentDialogs,start));
+            if (cave()) return;
+            await toolkitSupplies(ctx,[{id:954,name:'Rope',count:1}],{bank:'nearest',keep:/.*/});
+        }
         const before = count(954);
         if (before) await loc(id,x,z,() => count(954)<before || cave(),{item:954});
         await loc(id,x,z,cave);
@@ -309,6 +385,7 @@ async function digSite(ctx: QuestContext) {
 
     async function recoverPowder() {
         if (count(700) || count(701)) return;
+        if (progress.third && !cave()) await arrive(3374,3378,2);
         // The chest stays open for 300 ticks after consuming the key.
         const open = (await sdk.scanNearbyLocs(12)).some(l=>l.id===2360 && l.x===3374 && l.z===3378);
         if (!open) {
@@ -333,7 +410,7 @@ async function digSite(ctx: QuestContext) {
         questPhase('dig-site-key','Recover the chest key and mix the chemicals');
         if (!count(705)) {
             await recoverPowder();
-            await give(700,619,expert,held(701));
+            if (count(700)) await give(700,619,expert,held(701));
             await mix(703,701,705);
         }
         if (!count(704)) await mix(233,973,704);
