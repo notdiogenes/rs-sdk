@@ -1,0 +1,93 @@
+{
+  "quest": "temple-of-ikov",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3253,
+      "z": 3420,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Prayer": 43,
+      "Ranged": 40,
+      "Thieving": 42
+    },
+    "inventory": [],
+    "bank": [
+      {
+        "id": 87,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 4
+      }
+    ],
+    "varps": {
+      "26": 70,
+      "27": 1,
+      "28": -1
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7378,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 157,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 7,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 54.109,
+  "case": "armadyl-bank",
+  "inputs": {
+    "control/bench/dt_loss.py": "52ec577e27ed4f3557750052cfc7d366ca387ec96db6ede701589f37c83487cf",
+    "control/bench/ikov-recovery.py": "8a7b7c9179e25674bfc53242e872291bfaf51e7baaf8d502a506c4ea052bff9b",
+    "control/bench/dt-loss.mjs": "3bf53651b681cf009263d32e6a81b35505d59fd1a251d627d0fb462852eaf1c3",
+    "control/bench/dt-lockstep.py": "7f1f00fbb26848b5b00d3432f705d401a7bc8bd4e05300dd8ae0dd53977c313e",
+    "control/tasks/quests/temple-of-ikov.ts": "a6238bd11a9d8684732a90d8894b8e0a24661055942f7d30739c36ce2281ca2e",
+    "control/tasks/quests/temple-of-ikov-supplies.ts": "48b140de6e69545ead86b2bbe2034104c2ced05a040c8fc1f4eb6c0cca0acd35",
+    "control/tasks/quests/shared.ts": "8a8506691bf67743cd1721725aabf9fa697b1ca5c1a426f2b3e15fe54f96255e",
+    "control/tasks/quests/recover-life.ts": "73c018dc7be6e01b198eb22a171c22d5d953b0f78e954d33bbe911a765d93aeb",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68"
+  },
+  "auditSha256": "8d6c0286b05e049d27cb37b509a978c0b4afba8ce7e8e1418e8ae2dd15029879",
+  "phases": [
+    "quest-journal-preflight",
+    "temple-of-ikov-preflight",
+    "temple-of-ikov-finish"
+  ],
+  "tokens": [
+    {
+      "item": 87,
+      "banked": 1,
+      "sourceNpc": [],
+      "tick": 16
+    }
+  ],
+  "winelda": [],
+  "pendants": []
+}
