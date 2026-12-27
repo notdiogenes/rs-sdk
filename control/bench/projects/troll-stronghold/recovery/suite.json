@@ -1,0 +1,169 @@
+{
+  "version": 2,
+  "slug": "troll-stronghold-recovery",
+  "title": "Troll Stronghold interrupted reward",
+  "kind": "quest",
+  "goal": "Diagnostic overlay for two interruptions in one Dunstan visit sequence. No cohort credit.",
+  "script": "control/tasks/quests/troll-stronghold.ts",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/229",
+    "https://github.com/notdiogenes/rs-sdk/issues/216",
+    "server/content/scripts/quests/quest_death/scripts/death_ig_commander.rs2",
+    "server/content/scripts/quests/quest_troll/scripts/quest_troll.rs2",
+    "control/quest-dt-supplies.json"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/fleet-task.ts",
+    "control/tasks/active-combat.ts",
+    "control/tasks/burthorpe-supplies.ts",
+    "control/tasks/food.ts",
+    "control/tasks/item-providers.ts",
+    "control/tasks/loadout.ts",
+    "control/tasks/melee-kit.ts",
+    "control/tasks/prayer-supply.ts",
+    "control/tasks/quests/burthorpe-quest.ts",
+    "control/tasks/quests/quest-combat.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/tenzing-path.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/quests/troll-stronghold-pass.ts",
+    "control/tasks/shop-supply.ts",
+    "control/tasks/supply-requirements.ts",
+    "control/tasks/train-cows.ts",
+    "sdk/actions.ts",
+    "sdk/execution-context.ts",
+    "sdk/index.ts",
+    "sdk/item-requirements.ts",
+    "sdk/runner.ts",
+    "sdk/test/utils/save-generator.ts",
+    "control/bench/dt_terminal.mjs",
+    "control/bench/projects/troll-stronghold/adapter.py",
+    "control/bench/dt_realtime_loss.mjs",
+    "control/bench/dt_realtime_loss.py",
+    "control/bench/dt_loss.py"
+  ],
+  "adapterFiles": [
+    "engine.mjs"
+  ],
+  "checkpoints": [
+    {
+      "id": "dunstan",
+      "kind": "finish",
+      "entry": "Godric rescued, reward pending",
+      "effect": "Return to Dunstan and receive one law talisman and one point",
+      "resume": "Read the rescue journal before routing or preparing another kit",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [],
+  "cohorts": {
+    "dunstan": {
+      "steps": [
+        "dunstan"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "Each local account enters directly. Transferring ownership from another production task belongs to Fleet Desk handoff tests."
+        },
+        "H02": {
+          "inapplicable": "No earlier task or concurrent result producer on this isolated client."
+        },
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": "apply",
+        "Q01": null,
+        "S01": {
+          "inapplicable": "One quest, with no production target or repeatable batch."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
+        }
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "fixture": {},
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        },
+        {
+          "id": "twice",
+          "scenarios": [
+            "C01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "clock",
+            "handoff",
+            "visits"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "loss": {
+              "varp": 317,
+              "value": 40,
+              "dialogue": true,
+              "deaths": 2,
+              "near": {
+                "x": 2919,
+                "z": 3576,
+                "level": 0,
+                "radius": 8
+              }
+            }
+          }
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "Each local account enters directly. Transferring ownership from another production task belongs to Fleet Desk handoff tests."
+        },
+        "H02": {
+          "inapplicable": "No earlier task or concurrent result producer on this isolated client."
+        },
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": {
+          "inapplicable": "One quest, with no production target or repeatable batch."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
+        }
+      },
+      "cases": []
+    }
+  }
+}

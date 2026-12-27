@@ -25,10 +25,14 @@
     "sdk/actions.ts",
     "sdk/index.ts",
     "sdk/execution-context.ts",
-    "control/bench/dt_terminal.mjs"
+    "control/bench/dt_terminal.mjs",
+    "control/bench/dt_realtime_loss.py",
+    "control/bench/dt_realtime_loss.mjs",
+    "control/bench/dt_loss.py"
   ],
   "adapterFiles": [
-    "engine.mjs"
+    "engine.mjs",
+    "loss.mjs"
   ],
   "dependencyScopes": {
     "stopEnv": "RS_BENCH_STOP",
@@ -38,6 +42,11 @@
       ],
       "completed": [
         "engine.mjs"
+      ]
+    },
+    "groups": {
+      "loss": [
+        "loss.mjs"
       ]
     }
   },
@@ -1120,7 +1129,7 @@
         "A01": null,
         "R01": null,
         "R02": null,
-        "C01": null,
+        "C01": "apply",
         "Q01": "apply",
         "S01": null,
         "V01": null
@@ -1152,6 +1161,42 @@
           ],
           "checks": [
             "handoff",
+            "source-cleared-cave",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "expert-loss-twice",
+          "outcome": "pass",
+          "fixture": {
+            "group": "loss",
+            "start": "held",
+            "loss": {
+              "varp": 131,
+              "value": 8,
+              "item": 699,
+              "dialogue": true,
+              "near": {
+                "x": 3355,
+                "z": 3334,
+                "level": 0,
+                "radius": 7
+              },
+              "deaths": 2
+            }
+          },
+          "scenarios": [
+            "C01",
+            "I02",
+            "Q01"
+          ],
+          "checks": [
+            "handoff",
+            "clock",
+            "deliveries",
             "source-cleared-cave",
             "required-items"
           ],

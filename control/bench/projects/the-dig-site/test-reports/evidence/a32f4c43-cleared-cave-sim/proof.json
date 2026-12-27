@@ -1,0 +1,173 @@
+{
+  "candidate": "a32f4c438b7277add0d6e84f94baf35aa7e0593b",
+  "tree": "7b71b928ee841cdd1824bd68c525970a1b7abd5a",
+  "cohort": "dig-site-tablet",
+  "gate": "simulation",
+  "script": "control/tasks/quests/the-dig-site.ts",
+  "journal": 7354,
+  "cases": [
+    {
+      "case": "cleared-cave",
+      "fixture": {
+        "start": "missing"
+      },
+      "seed": 58462488193316,
+      "digest": "206145057faa0d036aeb19466407c3ae6bb0a984a07a15800724c3360e742a5b",
+      "started": "2026-12-27T14:42:01.288946+00:00",
+      "finished": "2026-12-27T14:43:01.380726+00:00",
+      "exits": [
+        0
+      ],
+      "before": {
+        "tick": 4,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3368,
+          9767,
+          0
+        ],
+        "journal": "in-progress",
+        "points": 0,
+        "backpack": {},
+        "equipment": [],
+        "xpSha256": "9fd1b849ac23d92deec06eac154f440b209a8d7321233b47a6262d170bb3af9b",
+        "dialog": false,
+        "modal": -1
+      },
+      "after": {
+        "tick": 147,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3355,
+          3334,
+          0
+        ],
+        "journal": "complete",
+        "points": 2,
+        "backpack": {
+          "2357": 2
+        },
+        "equipment": [],
+        "xpSha256": "107e11bc7f1a584a83e63c469cd2389a99ff283e5b99566c85f80a311d685beb",
+        "dialog": false,
+        "modal": -1
+      },
+      "reload": {
+        "tick": 5,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3355,
+          3334,
+          0
+        ],
+        "journal": "complete",
+        "points": 2,
+        "backpack": {
+          "2357": 2
+        },
+        "equipment": [],
+        "xpSha256": "107e11bc7f1a584a83e63c469cd2389a99ff283e5b99566c85f80a311d685beb",
+        "dialog": false,
+        "modal": -1
+      },
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "handoff": {
+            "tick": 108,
+            "given": 699,
+            "recipient": 619,
+            "bars": 2,
+            "points": 2,
+            "tile": [
+              3355,
+              3334,
+              0
+            ]
+          },
+          "clock": {
+            "first": 2,
+            "tick": 3,
+            "elapsedMs": 316,
+            "tickMs": 400,
+            "simulation": true
+          },
+          "source-cleared-cave": {
+            "tick": 26,
+            "tile": [
+              3374,
+              9747
+            ],
+            "exitTick": 43
+          },
+          "required-items": {
+            "id": 699,
+            "count": 1
+          }
+        },
+        "faults": {
+          "I02": {
+            "carried": 0,
+            "bankEmpty": true
+          },
+          "Q01": {
+            "tick": 108,
+            "given": 699,
+            "recipient": 619,
+            "bars": 2,
+            "points": 2,
+            "tile": [
+              3355,
+              3334,
+              0
+            ]
+          }
+        },
+        "handoffs": [
+          {
+            "step": "dig-site-tablet",
+            "tick": 147,
+            "evidence": {
+              "tick": 108,
+              "given": 699,
+              "recipient": 619,
+              "bars": 2,
+              "points": 2,
+              "tile": [
+                3355,
+                3334,
+                0
+              ]
+            }
+          }
+        ]
+      },
+      "saved": {
+        "saved-checkpoint": {
+          "quest": "complete",
+          "points": 2,
+          "tile": [
+            3355,
+            3334,
+            0
+          ],
+          "inventory": {
+            "2357": 2
+          },
+          "equipment": {},
+          "bankEmpty": true
+        }
+      },
+      "initialSaveSha256": "eea52e62c46bc3ba9452f8daad749038c3e8a84cb354dcdf070718d936a0c1da",
+      "checkpointSaveSha256": "d767547a68d8b5b5ea9e6b8cece38df8de586ba82751521617d4177608832b02",
+      "auditSha256": "7d0e29a213b46f56d6ead2ca12fcc0147c051c535dc3b54d28a2b36b8c6f9a74",
+      "privateReceiptSha256": "ddbed4ee98e9ccc4135764f780bbb7fa26d9249eec3f83b510a89125980f8e8c"
+    }
+  ]
+}

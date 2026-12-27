@@ -1,0 +1,354 @@
+{
+  "candidate": "a32f4c438b7277add0d6e84f94baf35aa7e0593b",
+  "tree": "7b71b928ee841cdd1824bd68c525970a1b7abd5a",
+  "cohort": "completed",
+  "gate": "pass",
+  "script": "control/tasks/quests/priest-in-peril.ts",
+  "journal": 8115,
+  "cases": [
+    {
+      "case": "full",
+      "fixture": {
+        "start": "loaded"
+      },
+      "seed": 196271270042208,
+      "digest": "c6b0b839dbf12bb67d51e4d1ae8d76fa471260e52fedd60e489df2d24bc4b35b",
+      "started": "2026-12-27T14:44:41.506079+00:00",
+      "finished": "2026-12-27T14:45:02.230335+00:00",
+      "exits": [
+        0
+      ],
+      "before": {
+        "tick": 3,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "journal": "complete",
+        "points": 1,
+        "backpack": {
+          "2952": 1,
+          "1925": 26,
+          "995": 9
+        },
+        "equipment": [],
+        "xpSha256": "abbc53955410e7a07d8663e5633a03b109c847d9b9ff8568d13cec85e63d2361",
+        "dialog": false,
+        "modal": -1
+      },
+      "after": {
+        "tick": 11,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "journal": "complete",
+        "points": 1,
+        "backpack": {
+          "2952": 1,
+          "1925": 26,
+          "995": 9
+        },
+        "equipment": [],
+        "xpSha256": "abbc53955410e7a07d8663e5633a03b109c847d9b9ff8568d13cec85e63d2361",
+        "dialog": false,
+        "modal": -1
+      },
+      "reload": {
+        "tick": 3,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "journal": "complete",
+        "points": 1,
+        "backpack": {
+          "2952": 1,
+          "1925": 26,
+          "995": 9
+        },
+        "equipment": [],
+        "xpSha256": "abbc53955410e7a07d8663e5633a03b109c847d9b9ff8568d13cec85e63d2361",
+        "dialog": false,
+        "modal": -1
+      },
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "entry": {
+            "tick": 3,
+            "points": 1,
+            "settled": true
+          },
+          "observed": {
+            "quest": "complete",
+            "points": 1,
+            "tile": [
+              3253,
+              3420,
+              0
+            ],
+            "inventory": {
+              "2952": 1,
+              "1925": 26,
+              "995": 9
+            },
+            "equipment": {},
+            "marker": {
+              "stage": "quest-already-complete",
+              "quest": "Priest in Peril"
+            },
+            "actions": 0,
+            "auditSha256": "428f3afc7177ab682c06ce337a61e592d0c5bdfec0767fe883cdb3394fa8ada2"
+          },
+          "clock": {
+            "first": 13,
+            "tick": 14,
+            "elapsedMs": 246,
+            "tickMs": 400,
+            "simulation": false
+          }
+        },
+        "faults": {
+          "Q01": {
+            "quest": "complete",
+            "points": 1,
+            "tile": [
+              3253,
+              3420,
+              0
+            ],
+            "inventory": {
+              "2952": 1,
+              "1925": 26,
+              "995": 9
+            },
+            "equipment": {},
+            "marker": {
+              "stage": "quest-already-complete",
+              "quest": "Priest in Peril"
+            },
+            "actions": 0,
+            "auditSha256": "428f3afc7177ab682c06ce337a61e592d0c5bdfec0767fe883cdb3394fa8ada2"
+          }
+        },
+        "handoffs": [
+          {
+            "step": "completed",
+            "tick": 11,
+            "evidence": {
+              "quest": "complete",
+              "points": 1,
+              "tile": [
+                3253,
+                3420,
+                0
+              ],
+              "inventory": {
+                "2952": 1,
+                "1925": 26,
+                "995": 9
+              },
+              "equipment": {},
+              "marker": {
+                "stage": "quest-already-complete",
+                "quest": "Priest in Peril"
+              },
+              "actions": 0,
+              "auditSha256": "428f3afc7177ab682c06ce337a61e592d0c5bdfec0767fe883cdb3394fa8ada2"
+            }
+          }
+        ]
+      },
+      "saved": {
+        "saved-checkpoint": {
+          "quest": "complete",
+          "points": 1,
+          "tile": [
+            3253,
+            3420,
+            0
+          ],
+          "inventory": {
+            "2952": 1,
+            "1925": 26,
+            "995": 9
+          },
+          "equipment": {},
+          "bankUnchanged": true
+        }
+      },
+      "initialSaveSha256": "ac1d242d6ada0ade19a3eef9093bec78fd907eddac234d074ea4c6929a99f81e",
+      "checkpointSaveSha256": "a6eeb1eec3821c1a66c5561dd2c5e9ce07ddc22a85127dda02f83e5e35c7c7c1",
+      "auditSha256": "428f3afc7177ab682c06ce337a61e592d0c5bdfec0767fe883cdb3394fa8ada2",
+      "privateReceiptSha256": "78e9034c88dd24aec9e1db97c10267858f31e898db7df79d0431b58162654c65"
+    },
+    {
+      "case": "clean",
+      "fixture": {
+        "start": "reward"
+      },
+      "seed": 120145042823458,
+      "digest": "5dc098d420c498966fa37685d2ee72415926f62edf44e16e56eb854638c0f307",
+      "started": "2026-12-27T14:45:02.265804+00:00",
+      "finished": "2026-12-27T14:45:22.911039+00:00",
+      "exits": [
+        0
+      ],
+      "before": {
+        "tick": 4,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "journal": "complete",
+        "points": 1,
+        "backpack": {
+          "2952": 1
+        },
+        "equipment": [],
+        "xpSha256": "abbc53955410e7a07d8663e5633a03b109c847d9b9ff8568d13cec85e63d2361",
+        "dialog": false,
+        "modal": -1
+      },
+      "after": {
+        "tick": 13,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "journal": "complete",
+        "points": 1,
+        "backpack": {
+          "2952": 1
+        },
+        "equipment": [],
+        "xpSha256": "abbc53955410e7a07d8663e5633a03b109c847d9b9ff8568d13cec85e63d2361",
+        "dialog": false,
+        "modal": -1
+      },
+      "reload": {
+        "tick": 3,
+        "hp": 99,
+        "inGame": true,
+        "dead": false,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "journal": "complete",
+        "points": 1,
+        "backpack": {
+          "2952": 1
+        },
+        "equipment": [],
+        "xpSha256": "abbc53955410e7a07d8663e5633a03b109c847d9b9ff8568d13cec85e63d2361",
+        "dialog": false,
+        "modal": -1
+      },
+      "observation": {
+        "outcome": "pass",
+        "checks": {
+          "entry": {
+            "tick": 4,
+            "points": 1,
+            "settled": true
+          },
+          "observed": {
+            "quest": "complete",
+            "points": 1,
+            "tile": [
+              3253,
+              3420,
+              0
+            ],
+            "inventory": {
+              "2952": 1
+            },
+            "equipment": {},
+            "marker": {
+              "stage": "quest-already-complete",
+              "quest": "Priest in Peril"
+            },
+            "actions": 0,
+            "auditSha256": "f33acfe44a08b2614f6e4db72739cf206965f942f88b054c27d49531d339fc73"
+          },
+          "clock": {
+            "first": 6,
+            "tick": 7,
+            "elapsedMs": 76,
+            "tickMs": 400,
+            "simulation": false
+          }
+        },
+        "faults": {},
+        "handoffs": [
+          {
+            "step": "completed",
+            "tick": 13,
+            "evidence": {
+              "quest": "complete",
+              "points": 1,
+              "tile": [
+                3253,
+                3420,
+                0
+              ],
+              "inventory": {
+                "2952": 1
+              },
+              "equipment": {},
+              "marker": {
+                "stage": "quest-already-complete",
+                "quest": "Priest in Peril"
+              },
+              "actions": 0,
+              "auditSha256": "f33acfe44a08b2614f6e4db72739cf206965f942f88b054c27d49531d339fc73"
+            }
+          }
+        ]
+      },
+      "saved": {
+        "saved-checkpoint": {
+          "quest": "complete",
+          "points": 1,
+          "tile": [
+            3253,
+            3420,
+            0
+          ],
+          "inventory": {
+            "2952": 1
+          },
+          "equipment": {},
+          "bankUnchanged": true
+        }
+      },
+      "initialSaveSha256": "497be36f6f54e31b596f3cc3b64d82d9309d0923ad62b1a33e4d5d9cd9a5b78b",
+      "checkpointSaveSha256": "fb1b1eee1e73ad9b5b976e67a228973204c574141a0dc32b9cd7cccc8845b6be",
+      "auditSha256": "f33acfe44a08b2614f6e4db72739cf206965f942f88b054c27d49531d339fc73",
+      "privateReceiptSha256": "9d1baaa16c88e15ea5c2e0ffa465b33dd1fd3890f99ba5f7ad1119870618b246"
+    }
+  ]
+}

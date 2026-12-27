@@ -4,6 +4,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import dt_campaign as dt
+import dt_realtime_loss
 import dt_terminal
 from suite import require
 
@@ -28,6 +29,8 @@ def seed_config(case):
 
 
 def prepare_game(game, case):
+    if 'C01' in case['scenarios']:
+        return dt_realtime_loss.prepare_game(game, Path(__file__).with_name('loss.mjs'), case['fixture']['loss'])
     return dt_terminal.prepare_game(game, Path(__file__).with_name('engine.mjs'))
 
 
@@ -41,23 +44,40 @@ def exercise(game, case, initial):
     x, z, level = dt.tile(final)
     require(level == 0 and max(abs(x - 3355), abs(z - 3334)) <= 8, 'Expected the expert’s building')
     give = [r for r in rows if r['name'] == 'useItemOnNpc']
-    require(len(give) == 1 and give[0]['target']['id'] == 619 and give[0]['item']['id'] == 699,
-            'Expected one delivery to the archaeological expert')
-    sent = give[0]['before']['tick']
+    plan = case['fixture'].get('loss')
+    losses = plan['deaths'] if plan else 0
+    require(len(give) == losses + 1 and all(r['target']['id'] == 619 and r['item']['id'] == 699
+                                           and r['item']['count'] == 1 for r in give),
+            'Expected one tablet attempt per life with the archaeological expert')
+    sent = give[-1]['before']['tick']
     proof = dict(tick=sent, given=699, recipient=619, bars=2, points=final['questPoints'], tile=dt.tile(final))
     checks = dict(handoff=proof, clock=dt_terminal.clock(game))
     faults = {}
     picked = [r for r in rows if r['name'] == 'quest-ground-item-picked' and r['id'] == 699]
     if 'I02' in case['scenarios']:
         attempts = [r for r in rows if r['name'] == 'pickupItem' and r['parameters']['itemId'] == 699]
-        require(len(attempts) == 1 and [(r['x'], r['z']) for r in picked] == [(3374, 9747)],
-                'Expected one pickup from the cleared chamber')
-        tick = attempts[0]['before']['tick']
+        expected = losses or 1
+        require(len(attempts) == expected and [(r['x'], r['z']) for r in picked] == [(3374, 9747)] * expected,
+                'Expected one pickup from the cleared chamber per shortage')
         exits = [r['before']['tick'] for r in rows if r['name'] == 'interactLoc' and r['parameters']['locId'] == 2353]
-        require(len(exits) == 1 and tick < exits[0] < sent, 'Expected cave exit between pickup and delivery')
-        checks['source-cleared-cave'] = dict(tick=tick, tile=[picked[0]['x'], picked[0]['z']], exitTick=exits[0])
-        checks['required-items'] = dict(id=699, count=give[0]['item']['count'])
+        require(len(exits) == expected, 'Expected one cave exit per replaced tablet')
+        replacements = []
+        for attempt, exit_tick, handoff in zip(attempts, exits, give[-expected:]):
+            tick = attempt['before']['tick']
+            delivery = handoff['before']['tick']
+            require(tick < exit_tick < delivery, 'Expected cave exit between pickup and delivery')
+            replacements.append(dict(tick=tick, tile=[3374, 9747], exitTick=exit_tick, giveTick=delivery))
+        checks['source-cleared-cave'] = replacements[-1]
+        checks['required-items'] = dict(id=699, count=give[-1]['item']['count'])
         faults = dict(I02=dict(carried=dt.counts(initial['inventory'])[699], bankEmpty=True), Q01=proof)
+        if plan:
+            observed = dt_realtime_loss.verify(game, rows, plan)
+            for attempt, death, recovery, replacement in zip(give, observed['deaths'], observed['recovery'], replacements):
+                require(attempt['before']['tick'] <= death['tick'] < recovery['resumed']['tick'] < replacement['tick'],
+                        'Expected dialogue loss followed by a new-life tablet pickup')
+            faults['C01'] = observed
+            faults['I02'].update(lost=losses, replacements=replacements)
+            checks['deliveries'] = [attempt['before']['tick'] for attempt in give]
     else:
         require(not picked, 'Attempted to replace a carried tablet')
     return dict(outcome='pass', checks=checks, faults=faults, handoffs=[
