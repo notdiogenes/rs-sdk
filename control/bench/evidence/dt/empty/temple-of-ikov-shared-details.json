@@ -1,0 +1,1365 @@
+{
+  "quest": "temple-of-ikov",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2574,
+      "z": 3320,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 42,
+      "Ranged": 1
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {
+      "28": -1
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7378,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 22419,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 8,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 2109.813,
+  "inputs": {
+    "control/bench/dt-lockstep.py": "fa225362ce1de8f32e4b258d047078ebb75520fa558b70745c0c58b51f050244",
+    "control/bench/dt-empty.py": "825a69e96a4998ec9399edbc15e004d79d0d3c29ca79f0d6aa2b59f22038addc",
+    "control/tasks/quests/temple-of-ikov.ts": "10c50f23d89bc78cb951074a2f9c926a692ad33ebe2443cabce0c1c6daff2cb2",
+    "sdk/item-requirements.ts": "9e761e6da514c16780a469710e3eef497edbeda5b3041af150c3f219110d248c",
+    "sdk/actions.ts": "94a5158d9f75daf93dfb0220b04ee1f0a7c408f1bcecdb387368b02804f01678",
+    "control/tasks/item-providers.ts": "ec3228899f763cad07514671e00e4a66d60a8380d5cf160031038e332066e1fe",
+    "control/tasks/quests/artisan-training.ts": "550c572ddf37e63fdb9c36f8c7f4d5d992b9b938361fa031142c48b04c229997",
+    "control/tasks/quests/quest-combat.ts": "9cb84b408312158e0bd9533e7a99889ca213055bd16941ff5e40dbe04d595e55",
+    "control/tasks/quests/temple-of-ikov-supplies.ts": "9d18ffda14da31b101406a68c07dbfe3eaf9c28ad45ed91de5fa4a6a360a5d7f",
+    "control/tasks/quests/temple-of-ikov-ranged.ts": "14ea73ae63fa8ae963caea2f1e3d917c44f9feeefe282f5dc82e17bf7526b1e9",
+    "control/tasks/quests/heroes-quest/ice-kit.ts": "5288ff3e4c7184b7fbebc8da6dcf234cbf7813388914f2d08fdc51c9cb99729c",
+    "control/tasks/prayer-supply.ts": "e6e9b4fd9641dc42c2c0ebe70b988de2e8d08ad7939c64bba9c7f7ad8533e0c2",
+    "control/tasks/light-source.ts": "b029ae522b1df94093f771bd8a038d1c926ba4e315d55f28db98b5225b9fed70",
+    "control/tasks/limpwurt-roots.ts": "ff89141eba398472f17c1dc98f773960c8d3c625d802b8f5dc65152804dc6f24",
+    "control/tasks/weight-loadout.ts": "31237facaa6aca39d18eb018630baf5180e4a1a1f912e8e76fffba48f0933e1f",
+    "control/tasks/quest-gear.ts": "9d85fa993330f38bc9b1c40ba1610759ded685d6efc5397f9ba19ef430d2c706",
+    "control/tasks/ordinary-supply.ts": "d473c3d5f936c6de8817c3181bc5916801f2f387a71640f830f081480ca3c83e",
+    "control/tasks/quest-meals.ts": "472eb52920cec0a5cef1cdf268c679b64ed6f2ad00a8dd0c74d9849331599062",
+    "control/tasks/food.ts": "18c8779dd9eed35e3437920fa4f4ef5b2913c69bddcfc97b1c64061bf354db17",
+    "control/tasks/food-shop.ts": "c7d8af6760b4d4e267d90c03994a59755257a22522e1363afcd513f817e67f5d",
+    "control/tasks/rune-supply.ts": "7863689cc2869fe151c545e913a239f55f6971a992769b7d9a93df6b267d7a6f",
+    "control/tasks/shop-supply.ts": "007bc8c9ed74e6ac7e5b0a2a0726440f1bfe027465286f2092b4273109461356",
+    "control/tasks/supply-requirements.ts": "dcf9fe6b0397b2cdd436126ec9c7605f4c681f784710d6cf1aa14bb22b5db600",
+    "control/tasks/bread.ts": "1a56e7228f361f4ad75593aa1bad3d3b5a93d3322136eb725b9a9e1cbea24436",
+    "control/tasks/throwing-knives.ts": "6be97b3bdef715e992b2681c61bd40ee6b05718183449ee1e93b49a110e23007",
+    "control/tasks/supply-sources.ts": "c2bfd9dbd486230c59fd76c99221c9e41fc61eaa32b19261b1c5ffacc8f59936",
+    "sdk/actions-helpers.ts": "367f1459d95fef6d4ac226971ea20eccd0e89b3319b37fcfcb3844d230c1c7e8"
+  },
+  "auditSha256": "b3c15821dc925a1d3004118316663594a4ccf89772650597c7b4efe853fb079a",
+  "phases": [
+    "quest-journal-preflight",
+    "temple-of-ikov-preflight",
+    "temple-of-ikov-protection",
+    "combat-requirements",
+    "combat-search",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-search",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-search",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-search",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-search",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-search",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-search",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-search",
+    "combat-loot",
+    "combat-search",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-search",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-search",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "combat-fight",
+    "combat-loot",
+    "ikov-loadout-retreat",
+    "temple-of-ikov-throwing-knives",
+    "quest-earn-coins",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-ranged-training",
+    "ikov-loadout-retreat",
+    "temple-of-ikov-supplies",
+    "temple-of-ikov-knife",
+    "temple-of-ikov-light",
+    "tool-acquisition",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-food",
+    "food-acquisition",
+    "quest-earn-coins",
+    "food-acquisition",
+    "temple-of-ikov-lucien",
+    "temple-of-ikov-boots",
+    "temple-of-ikov-bridge",
+    "temple-of-ikov-lighten-pack",
+    "temple-of-ikov-ice-arrows",
+    "temple-of-ikov-trap",
+    "temple-of-ikov-fire-warrior",
+    "temple-of-ikov-warrior-food",
+    "temple-of-ikov-food",
+    "food-acquisition",
+    "ikov-warrior-kit-retreat",
+    "ikov-warrior-prayer",
+    "temple-of-ikov-trap",
+    "temple-of-ikov-fire-warrior",
+    "temple-of-ikov-supplies",
+    "limpwurt-roots",
+    "temple-of-ikov-food",
+    "food-acquisition",
+    "temple-of-ikov-winelda",
+    "temple-of-ikov-shiny-key",
+    "temple-of-ikov-guardian",
+    "temple-of-ikov-finish"
+  ],
+  "satisfied": [
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 15,
+      "source": "citizens",
+      "carried": 15
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 3
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "4 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "Ikov training knives",
+      "target": 8,
+      "source": "smith-training-knives",
+      "carried": 100,
+      "remaining": 0
+    },
+    {
+      "goal": "Knife",
+      "itemId": 946,
+      "target": 1,
+      "source": "temple-knife",
+      "carried": 1,
+      "remaining": 0
+    },
+    {
+      "goal": "Candle",
+      "itemId": 36,
+      "target": 1,
+      "source": "candle-maker",
+      "carried": 1,
+      "remaining": 0
+    },
+    {
+      "goal": 590,
+      "itemId": 590,
+      "source": "arhein",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "goal": "Lit light source",
+      "target": 1,
+      "source": "light-candle-or-torch",
+      "carried": 1,
+      "remaining": 0
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 3
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "1 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "throwing knives",
+      "target": 200,
+      "source": "smith-knives",
+      "carried": 203,
+      "remaining": 0
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 153,
+      "source": "citizens",
+      "carried": 154
+    },
+    {
+      "goal": "food",
+      "target": 4,
+      "source": "bakery-stall",
+      "carried": 4
+    },
+    {
+      "goal": "Temple meals",
+      "target": 4,
+      "source": "mixed-meals",
+      "carried": 4,
+      "remaining": 0
+    },
+    {
+      "goal": "Quest gear",
+      "itemId": 88,
+      "target": 1,
+      "source": "ground-2654-9767",
+      "carried": 1,
+      "remaining": 0
+    },
+    {
+      "goal": "Quest gear",
+      "itemId": 83,
+      "target": 1,
+      "source": "ground-2637-9819",
+      "carried": 1,
+      "remaining": 0
+    },
+    {
+      "goal": "food",
+      "target": 6,
+      "source": "bakery-stall",
+      "carried": 6
+    },
+    {
+      "goal": "Temple meals",
+      "target": 6,
+      "source": "mixed-meals",
+      "carried": 6,
+      "remaining": 0
+    },
+    {
+      "goal": "Limpwurt root",
+      "itemId": 225,
+      "target": 20,
+      "source": "hobgoblins-2908-3291",
+      "carried": 20,
+      "remaining": 0
+    },
+    {
+      "goal": "food",
+      "target": 4,
+      "source": "baker",
+      "carried": 4
+    },
+    {
+      "goal": "Temple meals",
+      "target": 4,
+      "source": "mixed-meals",
+      "carried": 4,
+      "remaining": 0
+    },
+    {
+      "goal": "Quest gear",
+      "itemId": 85,
+      "target": 1,
+      "source": "ground-2628-9859",
+      "carried": 1,
+      "remaining": 0
+    }
+  ],
+  "warrior": [
+    {
+      "kind": "milestone",
+      "name": "production-prerequisite-confirmed",
+      "task": "train-prayer",
+      "finish": {
+        "type": "level",
+        "skill": "Prayer",
+        "level": 37
+      }
+    },
+    {
+      "kind": "check",
+      "name": "light-source-lit",
+      "itemId": 33,
+      "action": {
+        "success": true,
+        "message": "Using slot 4 on 2",
+        "phase": "dispatch"
+      }
+    },
+    {
+      "kind": "check",
+      "name": "quest-gear-held",
+      "itemId": 88,
+      "tile": [
+        2654,
+        9767
+      ],
+      "source": "ground-2654-9767"
+    },
+    {
+      "kind": "check",
+      "name": "quest-gear-held",
+      "itemId": 83,
+      "tile": [
+        2637,
+        9819
+      ],
+      "source": "ground-2637-9819"
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-loadout",
+      "style": "knives",
+      "knives": 200,
+      "arrows": 3
+    },
+    {
+      "kind": "check",
+      "name": "quest-combat-overhead",
+      "outcome": "complete",
+      "prayer": "protect_from_magic",
+      "prayerPoints": 37,
+      "message": "Activated protect_from_magic"
+    },
+    {
+      "kind": "check",
+      "name": "ikov-knife-fight-progress",
+      "tick": 13970,
+      "targetHp": null,
+      "hp": 99,
+      "ranged": 40,
+      "knives": 200,
+      "arrows": 3,
+      "meals": 4
+    },
+    {
+      "kind": "check",
+      "name": "ikov-knife-fight-progress",
+      "tick": 14098,
+      "targetHp": 32,
+      "hp": 99,
+      "ranged": 42,
+      "knives": 190,
+      "arrows": 3,
+      "meals": 4
+    },
+    {
+      "kind": "decision",
+      "name": "ikov-warrior-food-reserve",
+      "hp": 80,
+      "meals": 4,
+      "eatAt": 80
+    },
+    {
+      "kind": "setback",
+      "name": "ikov-fight-retreat",
+      "supply": "food",
+      "trip": 1,
+      "hp": 81,
+      "arrows": 3,
+      "knives": 184,
+      "knivesUsed": 16,
+      "rangedXpGained": 4900
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-food-ready",
+      "before": 81,
+      "after": 92,
+      "meals": 6
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-kit",
+      "pass": 1,
+      "before": 168,
+      "knives": 168,
+      "meals": 6,
+      "hp": 94,
+      "ready": true,
+      "missing": []
+    },
+    {
+      "kind": "phase",
+      "name": "ikov-warrior-prayer"
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-prayer",
+      "before": 0,
+      "after": 37,
+      "loc": 410,
+      "x": 2925,
+      "z": 3483,
+      "lifeId": 1,
+      "state": {
+        "tick": 15843,
+        "revision": 20994,
+        "player": {
+          "x": 2925,
+          "z": 3482,
+          "plane": 0,
+          "hp": 96,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 3851,
+        "questPoints": 0,
+        "skills": [
+          {
+            "name": "Attack",
+            "xp": 1105758,
+            "level": 99
+          },
+          {
+            "name": "Defence",
+            "xp": 998458,
+            "level": 99
+          },
+          {
+            "name": "Strength",
+            "xp": 998458,
+            "level": 99
+          },
+          {
+            "name": "Hitpoints",
+            "xp": 1041713,
+            "level": 99
+          },
+          {
+            "name": "Ranged",
+            "xp": 24200,
+            "level": 45
+          },
+          {
+            "name": "Prayer",
+            "xp": 12712,
+            "level": 37
+          },
+          {
+            "name": "Magic",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Cooking",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Woodcutting",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Fletching",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Fishing",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Firemaking",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Crafting",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Smithing",
+            "xp": 21037,
+            "level": 43
+          },
+          {
+            "name": "Mining",
+            "xp": 39375,
+            "level": 52
+          },
+          {
+            "name": "Herblore",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Agility",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Thieving",
+            "xp": 32096,
+            "level": 49
+          },
+          {
+            "name": "Slayer",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Stat19",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Runecraft",
+            "xp": 0,
+            "level": 1
+          }
+        ],
+        "inventory": [
+          {
+            "id": 864,
+            "name": "Bronze knife",
+            "count": 46
+          },
+          {
+            "id": 1893,
+            "name": "2/3 cake",
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "name": "Cake",
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "name": "Cake",
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "name": "Cake",
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "name": "Cake",
+            "count": 1
+          },
+          {
+            "id": 1891,
+            "name": "Cake",
+            "count": 1
+          }
+        ],
+        "equipment": [
+          {
+            "id": 86,
+            "name": "Pendant of lucien"
+          },
+          {
+            "id": 864,
+            "name": "Bronze knife"
+          },
+          {
+            "id": 89,
+            "name": "Boots of lightness"
+          },
+          {
+            "id": 78,
+            "name": "Ice arrows"
+          }
+        ],
+        "journal": [
+          [
+            "7378",
+            "in-progress"
+          ]
+        ]
+      },
+      "message": "Interacted with Altar of Guthix",
+      "tick": 15845
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-loadout",
+      "style": "knives",
+      "knives": 168,
+      "arrows": 3
+    },
+    {
+      "kind": "check",
+      "name": "quest-combat-overhead",
+      "outcome": "complete",
+      "prayer": "protect_from_magic",
+      "prayerPoints": 37,
+      "message": "Activated protect_from_magic"
+    },
+    {
+      "kind": "check",
+      "name": "ikov-knife-fight-progress",
+      "tick": 16271,
+      "targetHp": null,
+      "hp": 99,
+      "ranged": 45,
+      "knives": 168,
+      "arrows": 3,
+      "meals": 6
+    },
+    {
+      "kind": "check",
+      "name": "ikov-knife-fight-progress",
+      "tick": 16392,
+      "targetHp": 35,
+      "hp": 99,
+      "ranged": 47,
+      "knives": 156,
+      "arrows": 3,
+      "meals": 6
+    },
+    {
+      "kind": "check",
+      "name": "ikov-winelda-landing",
+      "before": 20,
+      "after": 0,
+      "afterState": {
+        "tick": 21705,
+        "revision": 28407,
+        "player": {
+          "x": 2664,
+          "z": 9876,
+          "plane": 0,
+          "hp": 54,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 9421,
+        "questPoints": 0
+      }
+    },
+    {
+      "kind": "check",
+      "name": "quest-combat-overhead",
+      "outcome": "unavailable",
+      "prayerPoints": 0
+    },
+    {
+      "kind": "check",
+      "name": "quest-gear-held",
+      "itemId": 85,
+      "tile": [
+        2628,
+        9859
+      ],
+      "source": "ground-2628-9859"
+    }
+  ],
+  "rootDrops": [
+    {
+      "tile": [
+        2904,
+        3295
+      ],
+      "before": 0,
+      "after": 1,
+      "target": 20
+    },
+    {
+      "tile": [
+        2910,
+        3292
+      ],
+      "before": 1,
+      "after": 2,
+      "target": 20
+    },
+    {
+      "tile": [
+        2906,
+        3287
+      ],
+      "before": 2,
+      "after": 3,
+      "target": 20
+    },
+    {
+      "tile": [
+        2909,
+        3294
+      ],
+      "before": 3,
+      "after": 4,
+      "target": 20
+    },
+    {
+      "tile": [
+        2904,
+        3294
+      ],
+      "before": 4,
+      "after": 5,
+      "target": 20
+    },
+    {
+      "tile": [
+        2912,
+        3280
+      ],
+      "before": 5,
+      "after": 6,
+      "target": 20
+    },
+    {
+      "tile": [
+        2904,
+        3290
+      ],
+      "before": 6,
+      "after": 7,
+      "target": 20
+    },
+    {
+      "tile": [
+        2906,
+        3295
+      ],
+      "before": 7,
+      "after": 8,
+      "target": 20
+    },
+    {
+      "tile": [
+        2907,
+        3287
+      ],
+      "before": 8,
+      "after": 9,
+      "target": 20
+    },
+    {
+      "tile": [
+        2910,
+        3293
+      ],
+      "before": 9,
+      "after": 10,
+      "target": 20
+    },
+    {
+      "tile": [
+        2905,
+        3295
+      ],
+      "before": 10,
+      "after": 11,
+      "target": 20
+    },
+    {
+      "tile": [
+        2908,
+        3282
+      ],
+      "before": 11,
+      "after": 12,
+      "target": 20
+    },
+    {
+      "tile": [
+        2907,
+        3287
+      ],
+      "before": 12,
+      "after": 13,
+      "target": 20
+    },
+    {
+      "tile": [
+        2907,
+        3293
+      ],
+      "before": 13,
+      "after": 14,
+      "target": 20
+    },
+    {
+      "tile": [
+        2904,
+        3290
+      ],
+      "before": 14,
+      "after": 15,
+      "target": 20
+    },
+    {
+      "tile": [
+        2917,
+        3267
+      ],
+      "before": 15,
+      "after": 16,
+      "target": 20
+    },
+    {
+      "tile": [
+        2913,
+        3278
+      ],
+      "before": 16,
+      "after": 17,
+      "target": 20
+    },
+    {
+      "tile": [
+        2916,
+        3272
+      ],
+      "before": 17,
+      "after": 18,
+      "target": 20
+    },
+    {
+      "tile": [
+        2910,
+        3287
+      ],
+      "before": 18,
+      "after": 19,
+      "target": 20
+    },
+    {
+      "tile": [
+        2910,
+        3286
+      ],
+      "before": 19,
+      "after": 20,
+      "target": 20
+    }
+  ],
+  "training": [
+    {
+      "kind": "milestone",
+      "name": "throwing-knives-ready",
+      "knives": 100
+    },
+    {
+      "kind": "check",
+      "name": "ikov-ranged-training-batch",
+      "xpGained": 15900,
+      "recovered": 105,
+      "knives": 78
+    },
+    {
+      "kind": "milestone",
+      "name": "ikov-warrior-ranged-ready",
+      "ranged": 40,
+      "knives": 78
+    },
+    {
+      "kind": "milestone",
+      "name": "throwing-knives-ready",
+      "knives": 203
+    }
+  ],
+  "callSites": []
+}
