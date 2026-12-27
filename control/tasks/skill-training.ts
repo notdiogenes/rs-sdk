@@ -15,6 +15,7 @@ import { createArtisanTrainer } from './quests/artisan-training';
 import { trainAgility } from './train-agility-gnome';
 import { trainCows } from './train-cows';
 import { trainHillGiants } from './train-hill-giants';
+import { requireFreshSupply } from './supply-freshness';
 import { trainAdditionalSkill } from './training-supplies';
 import type { TaskCheckpoint } from './update-checkpoint';
 
@@ -29,8 +30,9 @@ export async function trainSkill(ctx: ScriptContext, task: ActivityId, skill: Tr
     const life = sdk.getState()?.player?.lifeId;
     function current() {
         const s = sdk.getState();
-        if (!s?.inGame || !s.player || s.player.isDead || s.player.lifeId !== life || sdk.getStateAge() > 10_000)
+        if (!s?.inGame || !s.player || s.player.isDead || s.player.lifeId !== life)
             throw new Error(`${skill} training requires fresh state in the same life.`);
+        requireFreshSupply(sdk.getStateAge(), `${skill} training requires fresh state in the same life.`);
         return s;
     }
     if (skillLevel(current(), skill) >= level) return;

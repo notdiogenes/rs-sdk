@@ -1,0 +1,104 @@
+{
+  "auditLogSha256": "233db38f1ce7dcc94ef304a2513b167a7822fabc154c2ab9d7d0d810c4e72979",
+  "events": [
+    {
+      "kind": "task-event",
+      "name": "toolkit-planner-cold-started",
+      "plannerId": 1,
+      "route": {
+        "from": {
+          "x": 2843,
+          "z": 3435,
+          "level": 0
+        },
+        "to": {
+          "x": 2838,
+          "z": 3431,
+          "level": 0
+        }
+      },
+      "observedAt": 1798385607145,
+      "poolRssBeforeBytes": 461762560
+    },
+    {
+      "kind": "task-event",
+      "name": "toolkit-planner-cold-finished",
+      "plannerId": 1,
+      "route": {
+        "from": {
+          "x": 2843,
+          "z": 3435,
+          "level": 0
+        },
+        "to": {
+          "x": 2838,
+          "z": 3431,
+          "level": 0
+        }
+      },
+      "observedAt": 1798385619146,
+      "outcome": "timeout",
+      "elapsedMs": 12001,
+      "poolRssBeforeBytes": 461762560,
+      "poolRssAfterBytes": 1058099200
+    },
+    {
+      "kind": "action",
+      "name": "interactNpc",
+      "parameters": {
+        "npcIndex": 2190,
+        "optionIndex": 1
+      },
+      "target": {
+        "id": 322,
+        "name": "Fishing spot",
+        "x": 2838,
+        "z": 3431,
+        "reachable": true
+      },
+      "option": "Net",
+      "before": {
+        "tick": 66,
+        "revision": 93,
+        "player": {
+          "x": 2843,
+          "z": 3435,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "elapsedMs": 12009,
+      "after": {
+        "tick": 67,
+        "revision": 94,
+        "player": {
+          "x": 2843,
+          "z": 3435,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "outcome": "failed",
+      "reason": "route_search_unavailable",
+      "resultPhase": "routing",
+      "message": "The toolkit planner did not reply within its request window."
+    },
+    {
+      "kind": "failure",
+      "name": "script-finish",
+      "outcome": "failed",
+      "elapsedMs": 31052,
+      "message": "Fishing requires a fresh game state and a living player."
+    }
+  ]
+}

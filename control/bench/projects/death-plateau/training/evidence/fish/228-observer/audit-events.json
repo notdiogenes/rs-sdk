@@ -1,0 +1,443 @@
+{
+  "auditLogSha256": "315dd479d65ed4271bc0cc1a6330c818bf85d3e23e790b91ed82cada07f38cdb",
+  "events": [
+    {
+      "kind": "task-event",
+      "name": "toolkit-planner-cold-finished",
+      "plannerId": 1,
+      "route": {
+        "from": {
+          "x": 2844,
+          "z": 3434,
+          "level": 0
+        },
+        "to": {
+          "x": 2838,
+          "z": 3431,
+          "level": 0
+        }
+      },
+      "observedAt": 1798385909706,
+      "outcome": "replied",
+      "elapsedMs": 8125,
+      "poolRssBeforeBytes": 459264000,
+      "poolRssAfterBytes": 1215516672
+    },
+    {
+      "kind": "action",
+      "name": "interactNpc",
+      "parameters": {
+        "npcIndex": 2190,
+        "optionIndex": 1
+      },
+      "target": {
+        "id": 322,
+        "name": "Fishing spot",
+        "x": 2838,
+        "z": 3431,
+        "reachable": true
+      },
+      "option": "Net",
+      "before": {
+        "tick": 68,
+        "revision": 95,
+        "player": {
+          "x": 2844,
+          "z": 3434,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "elapsedMs": 9259,
+      "after": {
+        "tick": 74,
+        "revision": 105,
+        "player": {
+          "x": 2838,
+          "z": 3432,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Interacting with NPC #2190"
+    },
+    {
+      "kind": "result",
+      "name": "fishing-cast-dialog-opened",
+      "outcome": "cast-dialog-opened",
+      "area": "catherby",
+      "fish": "mackerel and cod",
+      "cast": 1,
+      "elapsedMs": 11174,
+      "consecutiveDryCasts": 0,
+      "catches": 1,
+      "xpGained": 500,
+      "spot": {
+        "id": 322,
+        "index": 2190,
+        "x": 2838,
+        "z": 3431
+      },
+      "option": "Net",
+      "before": {
+        "tick": 68,
+        "revision": 95,
+        "player": {
+          "x": 2844,
+          "z": 3434,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "after": {
+        "tick": 87,
+        "revision": 119,
+        "player": {
+          "x": 2838,
+          "z": 3432,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": true,
+        "rejected": 11,
+        "questPoints": 0
+      }
+    },
+    {
+      "kind": "milestone",
+      "name": "fishing-recast-closed-dialog",
+      "spot": 322,
+      "npcIndex": 2189
+    },
+    {
+      "kind": "check",
+      "name": "training-level",
+      "task": "fish-sharks",
+      "skill": "Fishing",
+      "level": 20,
+      "observed": 36
+    },
+    {
+      "kind": "milestone",
+      "name": "production-prerequisite-confirmed",
+      "task": "fish-sharks",
+      "finish": {
+        "type": "level",
+        "skill": "Fishing",
+        "level": 20
+      }
+    },
+    {
+      "kind": "check",
+      "name": "plateau-before-trout",
+      "action": "fish",
+      "target": {
+        "id": 315,
+        "option": "Lure"
+      },
+      "tick": 721,
+      "life": 1,
+      "alive": true,
+      "fishing": 36,
+      "cooking": 15,
+      "raw": 0,
+      "cooked": 9,
+      "rods": 1,
+      "feathers": 3
+    },
+    {
+      "kind": "check",
+      "name": "plateau-before-trout",
+      "action": "cook",
+      "target": {
+        "id": 2732,
+        "x": 2893,
+        "z": 3532,
+        "item": 335
+      },
+      "tick": 1030,
+      "life": 1,
+      "alive": true,
+      "fishing": 37,
+      "cooking": 15,
+      "raw": 1,
+      "cooked": 9,
+      "rods": 1,
+      "feathers": 2
+    },
+    {
+      "kind": "check",
+      "name": "plateau-before-trout",
+      "action": "fish",
+      "target": {
+        "id": 315,
+        "option": "Lure"
+      },
+      "tick": 1332,
+      "life": 1,
+      "alive": true,
+      "fishing": 37,
+      "cooking": 15,
+      "raw": 0,
+      "cooked": 9,
+      "rods": 1,
+      "feathers": 2
+    },
+    {
+      "kind": "check",
+      "name": "plateau-before-trout",
+      "action": "cook",
+      "target": {
+        "id": 2732,
+        "x": 2893,
+        "z": 3532,
+        "item": 335
+      },
+      "tick": 1641,
+      "life": 1,
+      "alive": true,
+      "fishing": 38,
+      "cooking": 15,
+      "raw": 1,
+      "cooked": 9,
+      "rods": 1,
+      "feathers": 1
+    },
+    {
+      "kind": "check",
+      "name": "plateau-before-trout",
+      "action": "fish",
+      "target": {
+        "id": 315,
+        "option": "Lure"
+      },
+      "tick": 1941,
+      "life": 1,
+      "alive": true,
+      "fishing": 38,
+      "cooking": 15,
+      "raw": 0,
+      "cooked": 9,
+      "rods": 1,
+      "feathers": 1
+    },
+    {
+      "kind": "milestone",
+      "name": "combat-defeat-observed",
+      "targetType": "npc",
+      "targetIndex": 3630,
+      "targetId": 41,
+      "targetName": "Chicken",
+      "x": 2656,
+      "z": 3438,
+      "level": 0,
+      "hp": 0,
+      "tick": 2055,
+      "evidence": "zero_hitpoints"
+    },
+    {
+      "kind": "milestone",
+      "name": "combat-defeat-observed",
+      "targetType": "npc",
+      "targetIndex": 3631,
+      "targetId": 41,
+      "targetName": "Chicken",
+      "x": 2651,
+      "z": 3444,
+      "level": 0,
+      "hp": 0,
+      "tick": 2069,
+      "evidence": "zero_hitpoints"
+    },
+    {
+      "kind": "check",
+      "name": "plateau-before-trout",
+      "action": "fish",
+      "target": {
+        "id": 315,
+        "option": "Lure"
+      },
+      "tick": 2168,
+      "life": 1,
+      "alive": true,
+      "fishing": 40,
+      "cooking": 15,
+      "raw": 0,
+      "cooked": 9,
+      "rods": 1,
+      "feathers": 5
+    },
+    {
+      "kind": "check",
+      "name": "plateau-before-trout",
+      "action": "fish",
+      "target": {
+        "id": 315,
+        "option": "Lure"
+      },
+      "tick": 2184,
+      "life": 1,
+      "alive": true,
+      "fishing": 41,
+      "cooking": 15,
+      "raw": 0,
+      "cooked": 9,
+      "rods": 1,
+      "feathers": 4
+    },
+    {
+      "kind": "check",
+      "name": "plateau-before-trout",
+      "action": "cook",
+      "target": {
+        "id": 2732,
+        "x": 2893,
+        "z": 3532,
+        "item": 335
+      },
+      "tick": 2497,
+      "life": 1,
+      "alive": true,
+      "fishing": 42,
+      "cooking": 15,
+      "raw": 1,
+      "cooked": 9,
+      "rods": 1,
+      "feathers": 3
+    },
+    {
+      "kind": "check",
+      "name": "plateau-handoff",
+      "step": "supplies",
+      "tick": 2501,
+      "player": [
+        2893,
+        3531,
+        0
+      ],
+      "hp": 99,
+      "lifeId": 1,
+      "points": 0,
+      "journal": "in-progress",
+      "inventory": [
+        {
+          "id": 995,
+          "count": 3530
+        },
+        {
+          "id": 2351,
+          "count": 1
+        },
+        {
+          "id": 333,
+          "count": 1
+        },
+        {
+          "id": 333,
+          "count": 1
+        },
+        {
+          "id": 333,
+          "count": 1
+        },
+        {
+          "id": 333,
+          "count": 1
+        },
+        {
+          "id": 333,
+          "count": 1
+        },
+        {
+          "id": 333,
+          "count": 1
+        },
+        {
+          "id": 333,
+          "count": 1
+        },
+        {
+          "id": 333,
+          "count": 1
+        },
+        {
+          "id": 333,
+          "count": 1
+        },
+        {
+          "id": 2309,
+          "count": 1
+        },
+        {
+          "id": 2309,
+          "count": 1
+        },
+        {
+          "id": 2309,
+          "count": 1
+        },
+        {
+          "id": 2309,
+          "count": 1
+        },
+        {
+          "id": 2309,
+          "count": 1
+        },
+        {
+          "id": 2309,
+          "count": 1
+        },
+        {
+          "id": 2309,
+          "count": 1
+        },
+        {
+          "id": 2309,
+          "count": 1
+        },
+        {
+          "id": 2309,
+          "count": 1
+        },
+        {
+          "id": 2309,
+          "count": 1
+        },
+        {
+          "id": 309,
+          "count": 1
+        },
+        {
+          "id": 314,
+          "count": 3
+        },
+        {
+          "id": 333,
+          "count": 1
+        }
+      ],
+      "modal": -1,
+      "dialog": true
+    }
+  ]
+}

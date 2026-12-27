@@ -46,6 +46,7 @@
     "control/tasks/river-fishing.ts",
     "control/tasks/shop-supply.ts",
     "control/tasks/skill-training.ts",
+    "control/tasks/supply-freshness.ts",
     "control/tasks/supply-requirements.ts",
     "sdk/actions.ts",
     "sdk/execution-context.ts",

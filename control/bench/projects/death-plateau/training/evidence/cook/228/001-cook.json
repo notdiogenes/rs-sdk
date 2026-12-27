@@ -1,0 +1,1818 @@
+{
+  "case": {
+    "id": "cook",
+    "fixture": {
+      "train": "Cooking"
+    },
+    "outcome": "pass",
+    "scenarios": [
+      "I02"
+    ],
+    "checks": [
+      "handoff",
+      "clock",
+      "training",
+      "source-raw-cook",
+      "required-items"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "supplyTarget": {
+      "id": 333,
+      "count": 10,
+      "source": "raw-cook"
+    },
+    "values": {},
+    "seed": 212652075522765,
+    "steps": [
+      "supplies"
+    ]
+  },
+  "outcome": "pass",
+  "observation": {
+    "outcome": "pass",
+    "checks": {
+      "handoff": {
+        "kind": "check",
+        "name": "plateau-handoff",
+        "step": "supplies",
+        "tick": 433,
+        "player": [
+          2893,
+          3531,
+          0
+        ],
+        "hp": 99,
+        "lifeId": 1,
+        "points": 0,
+        "journal": "in-progress",
+        "inventory": [
+          {
+            "id": 995,
+            "count": 3510
+          },
+          {
+            "id": 2351,
+            "count": 1
+          },
+          {
+            "id": 333,
+            "count": 1
+          },
+          {
+            "id": 333,
+            "count": 1
+          },
+          {
+            "id": 333,
+            "count": 1
+          },
+          {
+            "id": 333,
+            "count": 1
+          },
+          {
+            "id": 333,
+            "count": 1
+          },
+          {
+            "id": 333,
+            "count": 1
+          },
+          {
+            "id": 333,
+            "count": 1
+          },
+          {
+            "id": 333,
+            "count": 1
+          },
+          {
+            "id": 333,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 2309,
+            "count": 1
+          },
+          {
+            "id": 333,
+            "count": 1
+          }
+        ],
+        "modal": -1,
+        "dialog": true
+      },
+      "clock": {
+        "first": 2,
+        "tick": 3,
+        "elapsedMs": 1209,
+        "tickMs": 400,
+        "simulation": true
+      },
+      "training": {
+        "tick": 429,
+        "provider": {
+          "kind": "check",
+          "name": "training-level",
+          "task": "fish-sharks-cook",
+          "skill": "Cooking",
+          "level": 15,
+          "observed": 46
+        },
+        "before": {
+          "Cooking": [
+            14,
+            1659
+          ],
+          "Fishing": [
+            20,
+            3105
+          ]
+        },
+        "after": {
+          "Cooking": [
+            47,
+            27409
+          ],
+          "Fishing": [
+            20,
+            3105
+          ]
+        },
+        "casts": [],
+        "cooks": [
+          {
+            "kind": "check",
+            "name": "plateau-before-trout",
+            "action": "cook",
+            "target": {
+              "id": 2732,
+              "x": 2893,
+              "z": 3532,
+              "item": 335
+            },
+            "tick": 429,
+            "life": 1,
+            "alive": true,
+            "fishing": 20,
+            "cooking": 46,
+            "raw": 1,
+            "cooked": 9,
+            "rods": 0,
+            "feathers": 0
+          }
+        ]
+      },
+      "source-raw-cook": {
+        "tick": 429,
+        "provider": {
+          "kind": "check",
+          "name": "training-level",
+          "task": "fish-sharks-cook",
+          "skill": "Cooking",
+          "level": 15,
+          "observed": 46
+        },
+        "before": {
+          "Cooking": [
+            14,
+            1659
+          ],
+          "Fishing": [
+            20,
+            3105
+          ]
+        },
+        "after": {
+          "Cooking": [
+            47,
+            27409
+          ],
+          "Fishing": [
+            20,
+            3105
+          ]
+        },
+        "casts": [],
+        "cooks": [
+          {
+            "kind": "check",
+            "name": "plateau-before-trout",
+            "action": "cook",
+            "target": {
+              "id": 2732,
+              "x": 2893,
+              "z": 3532,
+              "item": 335
+            },
+            "tick": 429,
+            "life": 1,
+            "alive": true,
+            "fishing": 20,
+            "cooking": 46,
+            "raw": 1,
+            "cooked": 9,
+            "rods": 0,
+            "feathers": 0
+          }
+        ]
+      },
+      "required-items": {
+        "id": 333,
+        "count": 10
+      }
+    },
+    "faults": {
+      "I02": {
+        "tick": 429,
+        "provider": {
+          "kind": "check",
+          "name": "training-level",
+          "task": "fish-sharks-cook",
+          "skill": "Cooking",
+          "level": 15,
+          "observed": 46
+        },
+        "before": {
+          "Cooking": [
+            14,
+            1659
+          ],
+          "Fishing": [
+            20,
+            3105
+          ]
+        },
+        "after": {
+          "Cooking": [
+            47,
+            27409
+          ],
+          "Fishing": [
+            20,
+            3105
+          ]
+        },
+        "casts": [],
+        "cooks": [
+          {
+            "kind": "check",
+            "name": "plateau-before-trout",
+            "action": "cook",
+            "target": {
+              "id": 2732,
+              "x": 2893,
+              "z": 3532,
+              "item": 335
+            },
+            "tick": 429,
+            "life": 1,
+            "alive": true,
+            "fishing": 20,
+            "cooking": 46,
+            "raw": 1,
+            "cooked": 9,
+            "rods": 0,
+            "feathers": 0
+          }
+        ]
+      }
+    },
+    "handoffs": [
+      {
+        "step": "supplies",
+        "tick": 433,
+        "evidence": {
+          "kind": "check",
+          "name": "plateau-handoff",
+          "step": "supplies",
+          "tick": 433,
+          "player": [
+            2893,
+            3531,
+            0
+          ],
+          "hp": 99,
+          "lifeId": 1,
+          "points": 0,
+          "journal": "in-progress",
+          "inventory": [
+            {
+              "id": 995,
+              "count": 3510
+            },
+            {
+              "id": 2351,
+              "count": 1
+            },
+            {
+              "id": 333,
+              "count": 1
+            },
+            {
+              "id": 333,
+              "count": 1
+            },
+            {
+              "id": 333,
+              "count": 1
+            },
+            {
+              "id": 333,
+              "count": 1
+            },
+            {
+              "id": 333,
+              "count": 1
+            },
+            {
+              "id": 333,
+              "count": 1
+            },
+            {
+              "id": 333,
+              "count": 1
+            },
+            {
+              "id": 333,
+              "count": 1
+            },
+            {
+              "id": 333,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 2309,
+              "count": 1
+            },
+            {
+              "id": 333,
+              "count": 1
+            }
+          ],
+          "modal": -1,
+          "dialog": true
+        }
+      }
+    ],
+    "plannedStops": {
+      "1": {
+        "step": "supplies",
+        "exit": 86,
+        "tick": 433
+      }
+    }
+  },
+  "reloadChecks": {
+    "saved-checkpoint": {
+      "tile": [
+        2893,
+        3531,
+        0
+      ],
+      "inventory": {
+        "995": 3510,
+        "2351": 1,
+        "333": 10,
+        "2309": 10
+      },
+      "points": 0,
+      "skills": {
+        "Cooking": [
+          47,
+          27409
+        ],
+        "Fishing": [
+          20,
+          3105
+        ]
+      }
+    }
+  },
+  "elapsedMs": 177279,
+  "exerciseMs": 133958,
+  "gameVersion": {
+    "revision": 289
+  },
+  "saveSha256": "a43727f83c0ad7890abb7dec4b64b02d9cfee6474fd6e834fb96e35bf98d520d",
+  "checkpointSaveSha256": "11aa3c4d5c0ab4939df7de7190b5e3e0e07171405a59f1c50b90d51ea2142c2d",
+  "simulation": {
+    "confirmed": true,
+    "lateTicks": [
+      29,
+      35,
+      45,
+      49,
+      127,
+      151,
+      152,
+      190,
+      194,
+      199,
+      309
+    ],
+    "events": [
+      {
+        "kind": "engine",
+        "tick": 0,
+        "seed": 212652075522765,
+        "faults": []
+      },
+      {
+        "kind": "anchor",
+        "tick": 2
+      },
+      {
+        "kind": "barrier",
+        "tick": 2,
+        "acks": 1,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 101,
+        "acks": 100,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 201,
+        "acks": 200,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 301,
+        "acks": 300,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 401,
+        "acks": 400,
+        "clients": 1
+      },
+      {
+        "kind": "checkpoint",
+        "tick": 436,
+        "acks": 435
+      }
+    ]
+  },
+  "initial": {
+    "tick": 4,
+    "player": {
+      "worldX": 2809,
+      "worldZ": 3441,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "in-progress",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 0,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 1,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 2,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 3,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 4,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 5,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 6,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 7,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 8,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 9,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 10,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 11,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 12,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 13,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 14,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 15,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 16,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 17,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 18,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 19,
+        "id": 2351,
+        "name": "Iron bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 20,
+        "id": 995,
+        "name": "Coins",
+        "count": 3600,
+        "optionsWithIndex": []
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 14,
+        "xp": 1659
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 20,
+        "xp": 3105
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "final": {
+    "tick": 434,
+    "player": {
+      "worldX": 2893,
+      "worldZ": 3531,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "in-progress",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 0,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 995,
+        "name": "Coins",
+        "count": 3510,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 2351,
+        "name": "Iron bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 3,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 4,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 5,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 6,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 7,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 8,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 9,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 10,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 11,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 12,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 13,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 14,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 15,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 16,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 17,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 18,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 19,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 20,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 21,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 47,
+        "xp": 27409
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 20,
+        "xp": 3105
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": true,
+    "modal": -1
+  },
+  "reloaded": {
+    "tick": 6,
+    "player": {
+      "worldX": 2893,
+      "worldZ": 3531,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "in-progress",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 0,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 995,
+        "name": "Coins",
+        "count": 3510,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 2351,
+        "name": "Iron bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 3,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 4,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 5,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 6,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 7,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 8,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 9,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 10,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 11,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 12,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 13,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 14,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 15,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 16,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 17,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 18,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 19,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 20,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 21,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 47,
+        "xp": 27409
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 20,
+        "xp": 3105
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "originalReceiptSha256": "1c35bf1502b4772fc3a2942587f443659cf73379fb4d66f0e44989dcacb50c5c",
+  "auditLogSha256": "4874156a10bd32fdb39616c01516b77be82c9e82fafdaf2fabb62daedb8ffcc1",
+  "scriptExits": [
+    {
+      "exit": 86
+    },
+    {
+      "exit": 0
+    }
+  ]
+}

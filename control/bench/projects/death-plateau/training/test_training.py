@@ -18,6 +18,8 @@ class TrainingProof(unittest.TestCase):
         self.rows = [
             dict(name='production-prerequisite', requirements=[dict(type='level', skill='Fishing', level=20)],
                  work=dict(task=task)),
+            dict(name='interactNpc', target=dict(id=322), option='Net', outcome='dispatched'),
+            dict(name='fishing-cast-dialog-opened', spot=dict(id=322), xpGained=100),
             dict(name='training-level', skill='Fishing', level=20, observed=20, task=task),
             dict(name='production-prerequisite-confirmed', task=task),
             dict(**sample, tick=100, action='fish', target=dict(id=315, option='Lure'), raw=0, rods=1, feathers=3),
@@ -29,16 +31,30 @@ class TrainingProof(unittest.TestCase):
     def check(self):
         return verify(self.rows, 'Fishing', state(19, 1100), state(20, 1200))
 
+    def test_failed_net_is_not_a_cast(self):
+        self.rows[1]['outcome'] = 'failed'
+        with self.assertRaisesRegex(ValueError, 'No verified Net'):
+            self.check()
+
+    def test_no_xp_on_cast(self):
+        self.rows[2]['xpGained'] = 0
+        with self.assertRaisesRegex(ValueError, 'No Fishing XP'):
+            self.check()
+
+    def test_recast_note_carries_numeric_spot(self):
+        self.rows.insert(2, dict(name='fishing-recast-closed-dialog', spot=322))
+        self.assertEqual(self.check()['net']['firstGain']['xpGained'], 100)
+
     def test_lure_and_cook(self):
         self.assertEqual(self.check()['tick'], 100)
 
     def test_level_is_required_before_first_lure(self):
-        self.rows[3]['fishing'] = 19
+        self.rows[5]['fishing'] = 19
         with self.assertRaisesRegex(ValueError, 'Invalid trout lure'):
             self.check()
 
     def test_level_seen_after_action_is_too_late(self):
-        self.rows.append(self.rows.pop(2))
+        self.rows.append(self.rows.pop(4))
         with self.assertRaisesRegex(ValueError, 'preceded'):
             self.check()
 

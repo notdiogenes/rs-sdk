@@ -19,6 +19,7 @@ import { skillXpForLevel } from '../../sdk/production';
 import { reportBankStockTarget } from './bank-stock';
 import { bankLocations, type Tile } from '../bank-locations';
 import { inGnomeStronghold, leaveGnomeStronghold } from './gnome-stronghold';
+import { requireFreshSupply } from './supply-freshness';
 import { resolveItemSupply } from './supply-sources';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
@@ -122,9 +123,10 @@ export async function fishSharks(ctx: ScriptContext, cook = cookingActivity(),
     function current() {
         throwIfExecutionAborted();
         const state = sdk.getState();
-        if (!state?.inGame || !state.player || state.player.isDead || state.player.lifeId !== life || sdk.getStateAge() > 10_000) {
+        if (!state?.inGame || !state.player || state.player.isDead || state.player.lifeId !== life) {
             throw new Error('Fishing requires a fresh game state and a living player.');
         }
+        requireFreshSupply(sdk.getStateAge(), 'Fishing requires a fresh game state and a living player.');
         return { ...state, player: state.player };
     }
 

@@ -5,6 +5,7 @@ import { openNearestQuestBank } from './quests/shared';
 import { fishRecipes } from '../../sdk/fish-recipes';
 import { countItems } from '../../sdk/action-quantity';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
+import { auditEvent } from '../../sdk/audit-trace';
 import { cookingReceipt } from './food-cooking';
 import { questSkill } from './quests/quest-combat';
 import { questPhase, travel, type QuestContext } from './quests/shared';
@@ -83,6 +84,8 @@ export async function makeRiverFish(ctx: QuestContext, target: number, options: 
     }
     let batchesWithoutProgress = 0;
     while (count(ctx, recipe.cooked) < target) {
+        check();
+        let confirmedBurns = 0;
         const cooked = count(ctx, recipe.cooked);
         await fish(target - cooked);
         questPhase(options.questPhaseNames ? 'death-plateau-cook-trout' : 'river-cooking', 'Cook fish at the Burthorpe campfire');
@@ -107,8 +110,13 @@ export async function makeRiverFish(ctx: QuestContext, target: number, options: 
                 check();
                 receipt = cookingReceipt(snapshot, sdk.getInventory(), recipe);
             }
-            if (receipt.consumed !== receipt.acquired + receipt.burned || receipt.consumed < 1)
+            check();
+            if (receipt.consumed !== receipt.acquired + receipt.burned || receipt.consumed < 1 ||
+                receipt.acquired < 0 || receipt.burned < 0)
                 throw new Error('Unverified river fish cooking receipt.');
+            auditEvent('check', 'river-fish-cooking', { tick: sdk.getState()?.tick,
+                raw: recipe.raw, cooked: recipe.cooked, burnt: recipe.burnt, ...receipt });
+            confirmedBurns += receipt.burned;
             if (count(ctx, recipe.burnt) > burnt) {
                 const fish = sdk.getInventory().findLast(item => item.id === recipe.burnt)!;
                 const dropped = await bot.dropItem(fish, 1);
@@ -116,8 +124,10 @@ export async function makeRiverFish(ctx: QuestContext, target: number, options: 
             }
             await options.checkpoint?.();
         }
-        if (count(ctx, recipe.cooked) > cooked) batchesWithoutProgress = 0;
-        else if (++batchesWithoutProgress >= 4) throw new Error('Cooking has produced no usable trout after four batches.');
+        // A balanced burn spent real ingredients. Reacquire the remaining
+        // deficit while the source is viable, even after several unlucky rolls.
+        if (count(ctx, recipe.cooked) > cooked || confirmedBurns > 0) batchesWithoutProgress = 0;
+        else if (++batchesWithoutProgress >= 4) throw new Error('No verified river fish cooking progress after four batches.');
     }
 }
 

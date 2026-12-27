@@ -10,7 +10,11 @@
     "https://github.com/notdiogenes/rs-sdk/issues/216",
     "server/content/scripts/quests/quest_death/scripts/death_ig_commander.rs2",
     "server/content/scripts/quests/quest_death/scripts/quest_death.rs2",
-    "control/quest-dt-supplies.json"
+    "control/quest-dt-supplies.json",
+    "docs/agents/script-project.md",
+    "control/tasks/quests/death-plateau.ts",
+    "control/fishing-methods.ts",
+    "sdk/fish-recipes.ts"
   ],
   "checksumFiles": [
     "control/bench/dt_campaign.py",
@@ -32,6 +36,7 @@
     "control/tasks/quests/toolkit-quest.ts",
     "control/tasks/river-fishing.ts",
     "control/tasks/shop-supply.ts",
+    "control/tasks/supply-freshness.ts",
     "control/tasks/supply-requirements.ts",
     "sdk/actions.ts",
     "sdk/execution-context.ts",
@@ -39,7 +44,16 @@
     "sdk/item-requirements.ts",
     "sdk/runner.ts",
     "sdk/test/utils/save-generator.ts",
-    "control/bench/dt_terminal.mjs"
+    "control/bench/dt_terminal.mjs",
+    "control/activity-requirements.ts",
+    "control/dashboard-task-catalog.ts",
+    "control/fishing-methods.ts",
+    "control/tasks/activity-providers.ts",
+    "control/tasks/fish-sharks.ts",
+    "control/tasks/food-cooking.ts",
+    "control/tasks/resolve-activity.ts",
+    "control/tasks/skill-training.ts",
+    "sdk/fish-recipes.ts"
   ],
   "adapterFiles": [
     "engine.mjs",
@@ -51,7 +65,11 @@
     "chain.py",
     "capacity/adapter.py",
     "capacity/boundary.mjs",
-    "capacity/report/adapter.py"
+    "capacity/report/adapter.py",
+    "supply/adapter.py",
+    "supply/boundary.mjs",
+    "training/adapter.py",
+    "training/boundary.mjs"
   ],
   "checkpoints": [
     {
@@ -210,7 +228,7 @@
       "count": 10,
       "sourceCoverage": "behavior",
       "resolver": "control/tasks/quests/death-plateau.ts#loadMapKit",
-      "limits": "One banked replacement, other ingredients present.",
+      "limits": "One missing unit. Withdraw bank stock when available, otherwise obtain the deficit and preserve the kit.",
       "handoff": "Count ten bread and trout with iron or spiked boots before the first path conversation.",
       "sources": [
         {
@@ -219,6 +237,13 @@
           "case": "bank-bread",
           "requires": "Exactly one stored item",
           "fault": "Remove one carried bread"
+        },
+        {
+          "id": "baker",
+          "behavior": "shop",
+          "requires": "Coins and available Baker",
+          "fault": "Missing carried and banked target",
+          "case": "bread-shop"
         }
       ]
     },
@@ -229,7 +254,7 @@
       "count": 10,
       "sourceCoverage": "behavior",
       "resolver": "control/tasks/quests/death-plateau.ts#loadMapKit",
-      "limits": "One banked replacement, other ingredients present.",
+      "limits": "One missing unit. Withdraw bank stock when available, otherwise obtain the deficit and preserve the kit.",
       "handoff": "Count ten bread and trout with iron or spiked boots before the first path conversation.",
       "sources": [
         {
@@ -238,6 +263,20 @@
           "case": "bank-trout",
           "requires": "Exactly one stored item",
           "fault": "Remove one carried trout"
+        },
+        {
+          "id": "raw-cook",
+          "behavior": "banked-ingredient",
+          "requires": "One banked raw trout. Ready at Cooking 99 or train from 14 using banked raw mackerel.",
+          "fault": "Missing carried and banked target",
+          "case": "raw-cook"
+        },
+        {
+          "id": "catch",
+          "behavior": "fish-and-cook",
+          "requires": "No raw trout. Ready at Fishing 99 with tackle carried or train from 19 with nets, rod and feathers banked.",
+          "fault": "Missing carried and banked target",
+          "case": "catch"
         }
       ]
     },
@@ -248,7 +287,7 @@
       "count": 1,
       "sourceCoverage": "behavior",
       "resolver": "control/tasks/quests/death-plateau.ts#loadMapKit",
-      "limits": "One banked replacement, other ingredients present.",
+      "limits": "One missing unit. Withdraw bank stock when available, otherwise obtain the deficit and preserve the kit.",
       "handoff": "Count ten bread and trout with iron or spiked boots before the first path conversation.",
       "sources": [
         {
@@ -257,6 +296,13 @@
           "case": "bank-iron",
           "requires": "Exactly one stored item",
           "fault": "Remove one carried iron"
+        },
+        {
+          "id": "smelt",
+          "behavior": "banked-ore-smelt",
+          "requires": "Five banked iron ore",
+          "fault": "Missing carried and banked target",
+          "case": "smelt"
         }
       ]
     },
@@ -295,6 +341,44 @@
           "case": "bank-trout",
           "requires": "Exactly one stored item",
           "fault": "Remove one carried trout"
+        }
+      ]
+    },
+    {
+      "cohort": "supplies",
+      "item": "Fly fishing rod",
+      "itemId": 309,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts",
+      "limits": "One isolated deficit; preserve the rest of the kit.",
+      "handoff": "Observe complete Tenzing kit without executing the next stage.",
+      "sources": [
+        {
+          "id": "rod-shop",
+          "behavior": "purchase-tool",
+          "requires": "Three carried feathers and coins",
+          "fault": "Missing carried and banked target",
+          "case": "rod-shop"
+        }
+      ]
+    },
+    {
+      "cohort": "supplies",
+      "item": "Feathers",
+      "itemId": 314,
+      "count": 3,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts",
+      "limits": "One isolated deficit; preserve the rest of the kit.",
+      "handoff": "Observe complete Tenzing kit without executing the next stage.",
+      "sources": [
+        {
+          "id": "feathers",
+          "behavior": "feather-source",
+          "requires": "Carried rod and coins",
+          "fault": "Missing carried and banked target",
+          "case": "feathers"
         }
       ]
     }
@@ -523,6 +607,150 @@
             "saved-checkpoint"
           ],
           "reason": "Need 4 free inventory slots for this quest step; the carried quest items fill the backpack"
+        },
+        {
+          "id": "raw-cook",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "raw-cook"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "clock",
+            "source-raw-cook",
+            "required-items",
+            "training"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "training": [
+              "ready",
+              "train"
+            ]
+          }
+        },
+        {
+          "id": "catch",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "catch"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "clock",
+            "source-catch",
+            "required-items",
+            "training"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "dimensions": {
+            "training": [
+              "ready",
+              "train"
+            ]
+          }
+        },
+        {
+          "id": "smelt",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "smelt"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "clock",
+            "source-smelt",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bread-shop",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "bread-shop"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "clock",
+            "source-baker",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "rod-shop",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "rod-shop"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "clock",
+            "source-rod-shop",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "feathers",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "feathers"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "clock",
+            "source-feathers",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "training-stocked",
+          "fixture": {
+            "train": null
+          },
+          "outcome": "pass",
+          "scenarios": [],
+          "checks": [
+            "handoff",
+            "clock",
+            "training"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
         }
       ]
     },
@@ -1279,7 +1507,11 @@
         "boundary.mjs",
         "chain.py",
         "capacity/adapter.py",
-        "capacity/boundary.mjs"
+        "capacity/boundary.mjs",
+        "supply/adapter.py",
+        "supply/boundary.mjs",
+        "training/adapter.py",
+        "training/boundary.mjs"
       ],
       "path": [
         "engine.mjs",

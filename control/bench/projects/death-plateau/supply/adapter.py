@@ -29,7 +29,7 @@ def seed_config(case):
         bag += dt.items(ROD)
     if p in ('catch', 'rod-shop'):
         bag += dt.items((FEATHER,3))
-    return dt.fixture(2809,3441,bag,bank, dict(Cooking=99,Fishing=99,Smithing=99,Mining=15), {314:10,315:1})
+    return dt.fixture(2809,3441,bag,bank, dict(Cooking=99,Fishing=99,Smithing=99,Mining=15), {314:10,315:1,316:100 << 9})
 
 
 def prepare_game(game, case):

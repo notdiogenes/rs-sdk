@@ -23,7 +23,7 @@ def seed_config(case):
     if skill == 'Cooking':
         # Raw mackerel is usable at 14. The one stored raw trout first requires 15.
         bank += dt.items((353, 20), RAW)
-    return dt.fixture(2809, 3441, bag, bank, levels, {314: 10, 315: 1})
+    return dt.fixture(2809, 3441, bag, bank, levels, {314: 10, 315: 1, 316: 100 << 9})
 
 
 def prepare_game(game, case):
@@ -80,12 +80,25 @@ def verify_training(rows, skill, initial, live):
                     and event['raw'] > 0 and event['cooked'] == 9, 'Unexpected trout cook dispatch')
             cooks.append(event)
     require(cooks, 'No raw trout used on the Burthorpe campfire')
+    net = None
     if skill == 'Fishing':
+        # A request or failed route is not a cast. Prove that the Catherby
+        # trainer actually acquired Fishing XP before the fly-rod decision.
+        net_casts = [(i, e) for i, e in enumerate(rows[requested:checked], requested)
+                     if e['name'] == 'interactNpc' and e.get('option') == 'Net'
+                     and (e.get('target') or {}).get('id') == 322 and e.get('outcome') == 'dispatched']
+        require(net_casts, 'No verified Net dispatch during Fishing training')
+        first, dispatched = net_casts[0]
+        gains = [e for e in rows[first+1:checked] if e['name'].startswith('fishing-')
+                 and e.get('xpGained', 0) > 0 and isinstance(e.get('spot'), dict)
+                 and e['spot'].get('id') == 322]
+        require(gains, 'No Fishing XP observed from the training cast')
+        net = dict(dispatch=dispatched, firstGain=gains[0])
         require(casts and casts[0]['raw'] == 0 and casts[0]['tick'] < cooks[0]['tick'],
                 'Missing verified fishing before cooking')
     else:
         require(samples[0][1]['action'] == 'cook', 'Expected the banked raw trout before any fishing')
-    return dict(tick=samples[0][1]['tick'], provider=level, before=before, after=after, casts=casts, cooks=cooks)
+    return dict(tick=samples[0][1]['tick'], provider=level, before=before, after=after, casts=casts, cooks=cooks, net=net)
 
 
 def exercise(game, case, initial):

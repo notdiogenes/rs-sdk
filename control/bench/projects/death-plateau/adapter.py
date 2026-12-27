@@ -8,6 +8,8 @@ import dt_terminal
 import stages
 import chain
 import recovery
+import supply.adapter as supplies
+import training.adapter as training
 import capacity.adapter as supply_capacity
 import capacity.report.adapter as report_capacity
 from suite import require
@@ -33,7 +35,31 @@ def capacity_adapter(case):
     return supply_capacity if case['steps'] == ['supplies'] else report_capacity
 
 
+def supply_variant(case):
+    fixture = case['fixture']
+    if 'profile' not in fixture and 'train' not in fixture:
+        return None
+    require(case['steps'] == ['supplies'], 'Source probes must stop at the supplies boundary')
+    if 'train' in fixture:
+        require(fixture['train'] is None and not case['scenarios'] and 'supplyTarget' not in case,
+                'Expected stocked training control')
+        return training, case
+    require('I02' in case['scenarios'] and 'supplyTarget' in case, 'Missing shortage target')
+    profile = fixture['profile']
+    if profile in ('raw-cook', 'catch'):
+        mode = case['values'].get('training')
+        require(mode in ('ready', 'train') and case['supplyTarget']['source'] == profile,
+                'Unexpected trout source or training variant')
+        if mode == 'train':
+            skill = 'Cooking' if profile == 'raw-cook' else 'Fishing'
+            return training, dict(case, fixture=dict(train=skill))
+    return supplies, case
+
+
 def seed_config(case):
+    if selected := supply_variant(case):
+        provider, variant = selected
+        return provider.seed_config(variant)
     if adapter := capacity_adapter(case):
         return adapter.seed_config(case)
     load = case['fixture']
@@ -61,6 +87,16 @@ def seed_config(case):
 
 
 def exercise(game, case, initial):
+    if selected := supply_variant(case):
+        provider, variant = selected
+        result = provider.exercise(game, variant, initial)
+        if case['values'].get('training') == 'ready':
+            levels = training.skills(initial)
+            require(all(levels[skill][0] == 99 for skill in training.REQUIRED)
+                    and not any(e['name'] in ('production-prerequisite', 'training-level') for e in dt.events(game)),
+                    'Eligible trout supply unexpectedly required training')
+            result['checks']['training'] = dict(skipped=True, levels=levels)
+        return result
     if adapter := capacity_adapter(case):
         return adapter.exercise(game, case, initial)
     if case['fixture'].get('staged'):
@@ -126,6 +162,9 @@ def exercise(game, case, initial):
 
 
 def verify_reload(game, case, live, reloaded):
+    if selected := supply_variant(case):
+        provider, variant = selected
+        return provider.verify_reload(game, variant, live, reloaded)
     if adapter := capacity_adapter(case):
         return adapter.verify_reload(game, case, live, reloaded)
     if case['fixture'].get('staged'):
