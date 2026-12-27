@@ -1,0 +1,655 @@
+{
+  "case": {
+    "id": "clean",
+    "scenarios": [],
+    "fixture": {},
+    "checks": [
+      "handoff"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "outcome": "pass",
+    "values": {},
+    "seed": 58462488193316,
+    "steps": [
+      "report"
+    ]
+  },
+  "outcome": "pass",
+  "observation": {
+    "outcome": "pass",
+    "checks": {
+      "handoff": {
+        "tile": [
+          2895,
+          3528,
+          0
+        ],
+        "points": 1,
+        "claws": 1,
+        "attackXp": 75000
+      },
+      "clock": {
+        "first": 14,
+        "tick": 15,
+        "elapsedMs": 377,
+        "tickMs": 400,
+        "simulation": false
+      }
+    },
+    "faults": {},
+    "handoffs": [
+      {
+        "step": "report",
+        "tick": 60,
+        "evidence": {
+          "tile": [
+            2895,
+            3528,
+            0
+          ],
+          "points": 1,
+          "claws": 1,
+          "attackXp": 75000
+        }
+      }
+    ]
+  },
+  "reloadChecks": {
+    "saved-checkpoint": {
+      "quest": "complete",
+      "points": 1,
+      "tile": [
+        2895,
+        3528,
+        0
+      ],
+      "inventory": {
+        "3097": 1
+      },
+      "equipment": {}
+    }
+  },
+  "elapsedMs": 47555,
+  "exerciseMs": 22470,
+  "gameVersion": {
+    "revision": 289
+  },
+  "saveSha256": "5cf59f6025ed8b00d2a2320b11650f53468dafe9a9309bd43337c2f119116170",
+  "checkpointSaveSha256": "2ec038628c24b816a0cd62642e4d6e1dea17a78bf61a1b094033060e5ddac660",
+  "initial": {
+    "tick": 4,
+    "player": {
+      "worldX": 2896,
+      "worldZ": 3528,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "in-progress",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 0,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 3104,
+        "name": "Secret way map",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 3102,
+        "name": "Combination",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Read",
+            "opIndex": 1
+          }
+        ]
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "final": {
+    "tick": 60,
+    "player": {
+      "worldX": 2895,
+      "worldZ": 3528,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "complete",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 1,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 3097,
+        "name": "Steel claws",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Wear",
+            "opIndex": 2
+          }
+        ]
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 1073458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "reloaded": {
+    "tick": 4,
+    "player": {
+      "worldX": 2895,
+      "worldZ": 3528,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "complete",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 1,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 3097,
+        "name": "Steel claws",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Wear",
+            "opIndex": 2
+          }
+        ]
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 1073458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "originalReceiptSha256": "aad39b40720a5c9278c27d19fc0ced8339bfdf78f37607e0d9ff7b207aa7ce6f",
+  "scriptExits": [
+    {
+      "exit": 0
+    },
+    {
+      "exit": 0
+    }
+  ]
+}
