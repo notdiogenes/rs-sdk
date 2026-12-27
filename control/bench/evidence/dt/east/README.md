@@ -45,3 +45,5 @@ Run [the two loss fixtures](../../../dt-east-loss.py) in separate, private outpu
 python3 control/bench/dt-east-loss.py priest-in-peril "$(mktemp -d)/last-essence"
 python3 control/bench/dt-east-loss.py the-dig-site "$(mktemp -d)/tablet"
 ```
+
+[Dig Site tablet loss](dig-loss.json) interrupted the expert dialogue at ticks 13 and 313. Each time the character lost the sole tablet and resumed with an empty backpack and no equipment, at ticks 21 and 321. Each life recovered one tablet at (3374, 9747). The third hand-in began at tick 598. Journal 7354, two points and two gold bars persisted from tick 638 through reload tick 7.

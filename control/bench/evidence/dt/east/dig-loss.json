@@ -1,0 +1,272 @@
+{
+  "quest": "the-dig-site",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3354,
+      "z": 3335,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 25,
+      "Agility": 10,
+      "Herblore": 10
+    },
+    "inventory": [
+      {
+        "id": 699,
+        "count": 1
+      }
+    ],
+    "bank": [],
+    "varps": {
+      "131": 8,
+      "133": 670
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7354,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false,
+    "goldBars": 0
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 638,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false,
+    "goldBars": 2
+  },
+  "reload": {
+    "tick": 7,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false,
+    "goldBars": 2
+  },
+  "seconds": 87.339,
+  "plan": {
+    "varp": 131,
+    "value": 8,
+    "item": 699,
+    "dialogue": true,
+    "deaths": 2
+  },
+  "deaths": [
+    {
+      "tick": 13,
+      "attempt": 1,
+      "stage": 8,
+      "walking": false,
+      "tile": [
+        3355,
+        3334,
+        0
+      ],
+      "modal": 968,
+      "inventory": [
+        [
+          699,
+          1
+        ]
+      ],
+      "equipment": []
+    },
+    {
+      "tick": 313,
+      "attempt": 2,
+      "stage": 8,
+      "walking": false,
+      "tile": [
+        3355,
+        3334,
+        0
+      ],
+      "modal": 968,
+      "inventory": [
+        [
+          699,
+          1
+        ]
+      ],
+      "equipment": []
+    }
+  ],
+  "auditSha256": "96bf7530b6ed6ab00bcc225fa9b30ec68bf63930b459e81f2829be64940fd6ad",
+  "phases": [
+    "quest-journal-preflight",
+    "dig-site-tablet",
+    "quest-journal-preflight",
+    "dig-site-tablet",
+    "quest-journal-preflight",
+    "dig-site-tablet"
+  ],
+  "recovery": [
+    {
+      "before": {
+        "tick": 13,
+        "revision": 16,
+        "player": {
+          "x": 3355,
+          "z": 3334,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": true,
+        "rejected": 1,
+        "questPoints": 0,
+        "inventory": [
+          {
+            "id": 699,
+            "name": "Stone tablet",
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "journal": [
+          [
+            "7354",
+            "in-progress"
+          ]
+        ],
+        "life": 1,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      },
+      "resumed": {
+        "tick": 21,
+        "revision": 25,
+        "player": {
+          "x": 3220,
+          "z": 3218,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 2,
+        "questPoints": 0,
+        "inventory": [],
+        "equipment": [],
+        "journal": [
+          [
+            "7354",
+            "in-progress"
+          ]
+        ],
+        "life": 2,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      }
+    },
+    {
+      "before": {
+        "tick": 313,
+        "revision": 424,
+        "player": {
+          "x": 3355,
+          "z": 3334,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": true,
+        "rejected": 6,
+        "questPoints": 0,
+        "inventory": [
+          {
+            "id": 699,
+            "name": "Stone tablet",
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "journal": [
+          [
+            "7354",
+            "in-progress"
+          ]
+        ],
+        "life": 2,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      },
+      "resumed": {
+        "tick": 321,
+        "revision": 433,
+        "player": {
+          "x": 3219,
+          "z": 3219,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 7,
+        "questPoints": 0,
+        "inventory": [],
+        "equipment": [],
+        "journal": [
+          [
+            "7354",
+            "in-progress"
+          ]
+        ],
+        "life": 3,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      }
+    }
+  ],
+  "inputs": {
+    "control/bench/dt_loss.py": "52ec577e27ed4f3557750052cfc7d366ca387ec96db6ede701589f37c83487cf",
+    "control/bench/dt-east.py": "e081a7bb1444859d39012f49e1772d64d77f9aa9e90b518a21f854f5f2c25a46",
+    "control/bench/dt-east-loss.py": "a82b4fc9603f8f4aec08d957e13e6e2352e791fac5a54bc478d54189a730c6bd",
+    "control/bench/dt-loss.mjs": "3bf53651b681cf009263d32e6a81b35505d59fd1a251d627d0fb462852eaf1c3",
+    "control/bench/dt-lockstep.py": "7f1f00fbb26848b5b00d3432f705d401a7bc8bd4e05300dd8ae0dd53977c313e",
+    "control/tasks/quests/the-dig-site.ts": "b2582802e2e58a1876c678d9ec1ed3cdcb65ed0168fca5e63ece13b590fac1a6",
+    "control/tasks/quests/recover-life.ts": "73c018dc7be6e01b198eb22a171c22d5d953b0f78e954d33bbe911a765d93aeb",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68"
+  },
+  "deliveryTicks": [
+    9,
+    306,
+    598
+  ],
+  "replacements": [
+    {
+      "item": 699,
+      "x": 3374,
+      "z": 9747
+    },
+    {
+      "item": 699,
+      "x": 3374,
+      "z": 9747
+    }
+  ]
+}
