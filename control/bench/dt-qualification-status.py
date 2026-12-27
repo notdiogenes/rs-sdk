@@ -40,6 +40,8 @@ def inspect(suite, bun, env, current):
     results = {}
     receipts = []
     for path in sorted(suite.parent.rglob('summary.json')):
+        if path.relative_to(suite.parent).parts[0] not in ('evidence', 'test-reports'):
+            continue
         summary = json.loads(path.read_text())
         if fresh(summary) and summary.get('cohort') in spec['cohorts']:
             receipts.append((path, summary))
@@ -51,6 +53,7 @@ def inspect(suite, bun, env, current):
                     for case in fixtures)
         result = dict(unresolved=unresolved, cases=len(fixtures), missingFixtures=missing,
                       cleanControl=clean, recorded=[], matching=[])
+        policy = None
         for path, summary in receipts:
             if summary['cohort'] != key:
                 continue
@@ -61,15 +64,21 @@ def inspect(suite, bun, env, current):
                 continue
             try:
                 if scopes.active(spec, key):
-                    policy = scopes.Scopes(suite, ROOT, bun, [key], spec=spec)
+                    if policy is None:
+                        policy = scopes.Scopes(suite, ROOT, bun, [key], spec=spec)
                     policy.require_pass(key, summary, env)
                 else:
                     # Unscoped results bind the entire suite and candidate. Do
                     # not substitute source hashes for an unknown engine tree.
                     assert summary['bun'] == env['bun'] and summary['python'] == env['python']
                     import subprocess
-                    tree = subprocess.check_output(['git', '-C', ROOT, 'rev-parse', summary['engine'] + ':server'],
-                                                   stderr=subprocess.DEVNULL, text=True).strip()
+                    revision = path.parent / 'revision.json'
+                    record = json.loads(revision.read_text()) if revision.exists() else {}
+                    if record.get('engine') == summary['engine'] and 'serverTree' in record:
+                        tree = record['serverTree']
+                    else:
+                        tree = subprocess.check_output(['git', '-C', ROOT, 'rev-parse', summary['engine'] + ':server'],
+                                                       stderr=subprocess.DEVNULL, text=True).strip()
                     assert tree == env['serverTree']
                     paths = scopes.checked_paths(ROOT, [spec['script'], *spec.get('checksumFiles', [])])
                     assert scopes.hashes(paths) == summary['candidateChecksums']

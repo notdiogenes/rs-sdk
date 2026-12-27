@@ -27,6 +27,7 @@ def export(source, dest, pin):
     summary = load(source/'summary.json')
     tree = subprocess.check_output(['git','-C',pin,'rev-parse','HEAD^{tree}'],text=True).strip()
     revision = subprocess.check_output(['git','-C',pin,'rev-parse','HEAD'],text=True).strip()
+    server_tree = subprocess.check_output(['git','-C',pin,'rev-parse','HEAD:server'],text=True).strip()
     if summary['candidate'] != revision or summary['engine'] != revision:
         raise ValueError('Pin does not match the recorded candidate and engine')
     dest.mkdir(parents=True,exist_ok=False)
@@ -47,7 +48,7 @@ def export(source, dest, pin):
         report['originalReceiptSha256']=hashlib.sha256(path.read_bytes()).hexdigest()
         report['scriptExits']=[dict(exit=s['exit']) for s in raw['scriptExits']]
         write(dest/(path.parent.name+'.json'),report)
-    write(dest/'revision.json',dict(candidate=revision,gitTree=tree,engine=revision,
+    write(dest/'revision.json',dict(candidate=revision,gitTree=tree,engine=revision,serverTree=server_tree,
                 note='Detached local candidate, recorded tree and input hashes identify the exact checkout.'))
 
 

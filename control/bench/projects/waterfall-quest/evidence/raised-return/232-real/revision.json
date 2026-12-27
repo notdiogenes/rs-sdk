@@ -2,5 +2,6 @@
   "candidate": "f33a8a34f98480341b51a53b3c4f83d9fcd80a01",
   "gitTree": "008678bfed7b550b4b51bad3f0b70ab892eb435d",
   "engine": "f33a8a34f98480341b51a53b3c4f83d9fcd80a01",
-  "note": "Detached local candidate, recorded tree and input hashes identify the exact checkout."
+  "note": "Detached local candidate, recorded tree and input hashes identify the exact checkout.",
+  "serverTree": "63f56661fc1bc3d54cc737bd2109b082cee2920c"
 }

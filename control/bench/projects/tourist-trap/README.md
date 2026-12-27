@@ -60,3 +60,7 @@ The [test reports](test-reports/README.md) record seeded replays, their exact in
 ## Next runs
 
 Use the [source case queue](supply/README.md) for full-route supply diagnostics. Only the dedicated [primary manifest](suite.json) can earn its checkpoint and pair results. Replays in a different scope cannot fill its pending entries.
+
+1. Run `reward / earn-pass` from the empty bank, checking fresh funding after both interruptions. Recheck `reward / clean` and `reward / one-choice` under the same adapter. [Reward fixture and prior tests](stage-reports/reward.md).
+2. Run `end-to-end / empty` and `end-to-end / clean` on the revised [anvil and dart controller](../../../tasks/quests/tourist-trap.ts). Retain the terminal journal, both choices and reload. These are seeded diagnostics while the remaining scenarios are open.
+3. Wire the outstanding stage and adjacent-pair fixtures in the [manifest](suite.json). Resolve every remaining applicability decision, then run fresh campaigns without a case filter or fixed seed.

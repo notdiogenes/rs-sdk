@@ -1,0 +1,160 @@
+{
+  "status": "FAIL",
+  "candidate": "635f64de24717c5a8fb838350fbcddc1d1aecb76",
+  "tree": "7955fdc8b14f1338d885392d8e0bb76b0301d393",
+  "error": "Expected dialogue loss followed by a new-life tablet pickup",
+  "controllerExit": 0,
+  "reloadVerified": false,
+  "engineDeaths": [
+    {
+      "tick": 66,
+      "attempt": 1,
+      "stage": 8,
+      "walking": false,
+      "tile": [
+        3355,
+        3334,
+        0
+      ],
+      "modal": 968,
+      "inventory": [
+        [
+          699,
+          1
+        ]
+      ],
+      "equipment": []
+    },
+    {
+      "tick": 389,
+      "attempt": 2,
+      "stage": 8,
+      "walking": false,
+      "tile": [
+        3355,
+        3334,
+        0
+      ],
+      "modal": 968,
+      "inventory": [
+        [
+          699,
+          1
+        ]
+      ],
+      "equipment": []
+    }
+  ],
+  "sdkEvents": [
+    {
+      "name": "useItemOnNpc",
+      "tick": 28,
+      "outcome": "dispatched",
+      "phase": "dispatch"
+    },
+    {
+      "name": "quest-interrupted",
+      "tick": 55,
+      "life": 1,
+      "dialog": true,
+      "pack": [
+        {
+          "id": 699,
+          "name": "Stone tablet",
+          "count": 1
+        }
+      ],
+      "tile": [
+        3355,
+        3334,
+        0
+      ]
+    },
+    {
+      "name": "quest-resumed",
+      "tick": 63,
+      "life": 2,
+      "dialog": false,
+      "pack": [],
+      "tile": [
+        3223,
+        3218,
+        0
+      ]
+    },
+    {
+      "name": "pickupItem",
+      "tick": 278,
+      "outcome": "dispatched",
+      "phase": "dispatch"
+    },
+    {
+      "name": "useItemOnNpc",
+      "tick": 371,
+      "outcome": "dispatched",
+      "phase": "dispatch"
+    },
+    {
+      "name": "quest-interrupted",
+      "tick": 378,
+      "life": 2,
+      "dialog": true,
+      "pack": [
+        {
+          "id": 699,
+          "name": "Stone tablet",
+          "count": 1
+        }
+      ],
+      "tile": [
+        3355,
+        3334,
+        0
+      ]
+    },
+    {
+      "name": "quest-resumed",
+      "tick": 386,
+      "life": 3,
+      "dialog": false,
+      "pack": [],
+      "tile": [
+        3221,
+        3217,
+        0
+      ]
+    },
+    {
+      "name": "pickupItem",
+      "tick": 576,
+      "outcome": "dispatched",
+      "phase": "dispatch"
+    },
+    {
+      "name": "useItemOnNpc",
+      "tick": 665,
+      "outcome": "dispatched",
+      "phase": "dispatch"
+    },
+    {
+      "name": "script-finish",
+      "tick": 708,
+      "outcome": "complete",
+      "points": 2,
+      "pack": [
+        {
+          "id": 2357,
+          "name": "Gold bar",
+          "count": 1
+        },
+        {
+          "id": 2357,
+          "name": "Gold bar",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "auditSha256": "730cb642e0a7c8c6b4ca1f72b13381022ce0d9624f5e31ac1f1f00235100433e",
+  "privateReceiptSha256": "81c32bdadf2540521413958cd56e10e0dd782477e9847281e08d2d62c49544a7"
+}
