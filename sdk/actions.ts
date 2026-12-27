@@ -1021,6 +1021,11 @@ export class BotActions {
         if (!npcNow) {
             return { success: false, message: `${npc.name} no longer visible` };
         }
+        const dispatchedLife = this.sdk.getState()?.player?.lifeId;
+        const { index, id, name } = npcNow;
+        const interrupted = (s: BotWorldState) => !s.player || s.player.isDead || s.player.lifeId !== dispatchedLife ||
+            s.modalOpen || (s.modalInterface ?? -1) !== -1 || s.interface?.isOpen || s.shop?.isOpen ||
+            s.bank?.isOpen || s.trade?.isOpen || s.ge?.isOpen;
         const startTick = this.sdk.getState()?.tick || 0;
         const msgBaseline = this.helpers.getMessageTick();
         let lastMoveTick = startTick;
@@ -1066,17 +1071,32 @@ export class BotActions {
                 return { success: true, dialog: finalState.dialog, message: `Talking to ${npcNow.name}` };
             }
 
-            // The idle window can expire a tick before the server's dialog
-            // arrives (walk-up finished, NPC still turning). Give the dialog a
-            // short grace instead of reporting failure on a talk that worked.
-            try {
-                const lateState = await this.sdk.waitForCondition(s => s.dialog.isOpen, 2000);
-                return { success: true, dialog: lateState.dialog, message: `Talking to ${npcNow.name}` };
-            } catch {
-                return { success: false, message: 'Dialog did not open' };
+            // Keep observation attached to this successful dispatch while the NPC
+            // turns. A late opening must be a single-Continue chat page and the
+            // same NPC must still be within reach. Never adopt an unrelated menu.
+            const idleTick = finalState.tick;
+            const lateState = await this.sdk.waitForCondition(s => interrupted(s) || s.dialog.isOpen, 4800);
+            throwIfExecutionAborted();
+            if (interrupted(lateState)) return { success: false, message: 'NPC conversation interrupted' };
+            if (this.helpers.checkCantReachMessage(msgBaseline)) return { success: false, message: 'Cannot reach ' + name };
+            if (lateState.tick - idleTick > 5) {
+                const sameTarget = lateState.nearbyNpcs.some(n => n.index === index && n.id === id &&
+                    n.name === name && n.distance <= 2);
+                const page = lateState.dialog;
+                // chat1..4 and npcchat1..4 use com_1 as the speaker heading.
+                const speaker = page.allComponents?.some(c =>
+                    ([970, 975, 981, 988].includes(c.id) && c.text.trim().toLowerCase() === lateState.player?.name.toLowerCase()) ||
+                    ([4884, 4889, 4895, 4902].includes(c.id) && c.text.trim().toLowerCase() === name.toLowerCase()));
+                if (dispatchedLife === undefined || !sameTarget || !speaker || page.isWaiting ||
+                    page.options.length !== 1 || !/^click here to continue$/i.test(page.options[0]!.text)) {
+                    return { success: false, message: 'Unable to confirm late NPC conversation' };
+                }
             }
-        } catch {
-            return { success: false, message: 'Timed out waiting for dialog' };
+            return { success: true, dialog: lateState.dialog, message: 'Talking to ' + name };
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+            return { success: false, message: 'Dialog did not open' };
         }
     }
 
