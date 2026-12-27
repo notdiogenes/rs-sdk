@@ -304,7 +304,16 @@ async function visitHarold(ctx: QuestContext) {
         await travel(ctx, [2914, 3539], 2);
         await changeFloor(ctx, 'up', 2914, 3539, 0);
     }
-    await crossAt(ctx, [2906, 3543], [2906, 3543], [3747, 1535], () => inHaroldRoom(ctx));
+    // The door tile prompts a conversation. Stop beside it so crossAt
+    // owns the knock and the walker never retries while Harold is speaking.
+    const outside = (player: ReturnType<typeof position>) =>
+        player?.level === 1 && player.worldX === 2907 && player.worldZ === 3543;
+    if (!outside(position(ctx))) {
+        const approach = await ctx.sdk.sendWalk(2907, 3543);
+        if (!approach.success) throw new Error(approach.message);
+        await ctx.sdk.waitForCondition(state => outside(state.player), 12_000);
+    }
+    await crossAt(ctx, [2907, 3543], [2906, 3543], [3747, 1535], () => inHaroldRoom(ctx));
 }
 
 async function prepareHaroldWager(ctx: QuestContext) {

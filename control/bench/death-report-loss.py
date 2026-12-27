@@ -36,6 +36,11 @@ def verify(out, inputs, expected):
                     {e['itemId']: e['source'] for e in recovered} != expected):
                 raise RuntimeError('Unexpected document recovery: ' + str(recovered))
             checks.append(recovered)
+        knocks = result['knocks'] = [e['before']['tick'] for e in events if e['name'] == 'interactLoc'
+                  and e['parameters'].get('locId') == 3747 and not (
+                      2905 <= e['before']['player']['x'] <= 2907 and 3536 <= e['before']['player']['z'] <= 3542)]
+        if len(knocks) != (len(checks) if 'Harold' in expected.values() else 0):
+            raise RuntimeError('Unexpected knocks at Harold’s door: ' + str(knocks))
         finish, = [e['state'] for e in events if e['name'] == 'script-finish' and e['outcome'] == 'complete']
         claws = sum(i['count'] for i in finish['inventory'] if i['id'] == 3097)
         result.update(landing=finish['player'], steelClaws=claws)
