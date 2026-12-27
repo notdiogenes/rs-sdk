@@ -1,0 +1,552 @@
+{
+  "quest": "troll-stronghold",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2896,
+      "z": 3528,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Agility": 15,
+      "Prayer": 43
+    },
+    "inventory": [
+      {
+        "id": 995,
+        "count": 200
+      },
+      {
+        "id": 2434,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      }
+    ],
+    "bank": [],
+    "varps": {
+      "314": 80,
+      "315": 8,
+      "317": 10
+    },
+    "equipment": [
+      {
+        "id": 1333,
+        "count": 1,
+        "slot": 3
+      },
+      {
+        "id": 1101,
+        "count": 1,
+        "slot": 4
+      },
+      {
+        "id": 3105,
+        "count": 1,
+        "slot": 10
+      }
+    ]
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 191,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 13319,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 8,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 1622.849,
+  "plan": {
+    "varp": 317,
+    "value": 10,
+    "walking": true,
+    "deaths": 1,
+    "partial": false
+  },
+  "deaths": [
+    {
+      "tick": 13,
+      "attempt": 1,
+      "stage": 10,
+      "walking": true,
+      "tile": [
+        2898,
+        3531,
+        0
+      ],
+      "modal": -1,
+      "inventory": [
+        [
+          995,
+          200
+        ],
+        [
+          2434,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ]
+      ],
+      "equipment": [
+        [
+          1333,
+          1
+        ],
+        [
+          1101,
+          1
+        ],
+        [
+          3105,
+          1
+        ]
+      ]
+    }
+  ],
+  "auditSha256": "c618af693bd898deed189345a5ef8bdffde61b86fa9c585f391f3b6306c18890",
+  "phases": [
+    "quest-journal-preflight",
+    "troll-stronghold-heal",
+    "troll-stronghold-supplies",
+    "quest-journal-preflight",
+    "troll-stronghold-heal",
+    "troll-stronghold-supplies",
+    "food-acquisition",
+    "food-acquisition",
+    "quest-earn-coins",
+    "food-acquisition",
+    "quest-earn-coins",
+    "quest-earn-coins",
+    "quest-earn-coins",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-dad",
+    "troll-stronghold-resupply",
+    "troll-stronghold-prayer",
+    "troll-stronghold-prayer",
+    "troll-stronghold-heal",
+    "troll-stronghold-supplies",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-prison-key",
+    "troll-stronghold-throwers",
+    "troll-stronghold-resupply",
+    "troll-stronghold-throwers",
+    "troll-stronghold-prayer",
+    "troll-stronghold-prayer",
+    "troll-stronghold-heal",
+    "troll-stronghold-supplies",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-prison-key",
+    "troll-stronghold-throwers",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-godric",
+    "troll-stronghold-return"
+  ],
+  "recovery": [
+    {
+      "before": {
+        "tick": 13,
+        "revision": 20,
+        "player": {
+          "x": 2898,
+          "z": 3531,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1,
+        "questPoints": 1,
+        "inventory": [
+          {
+            "id": 995,
+            "name": "Coins",
+            "count": 200
+          },
+          {
+            "id": 2434,
+            "name": "Prayer potion(4)",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          }
+        ],
+        "equipment": [
+          {
+            "id": 1333,
+            "name": "Rune scimitar"
+          },
+          {
+            "id": 1101,
+            "name": "Iron chainbody"
+          },
+          {
+            "id": 3105,
+            "name": "Climbing boots"
+          }
+        ],
+        "journal": [
+          [
+            "191",
+            "in-progress"
+          ],
+          [
+            "8438",
+            "complete"
+          ]
+        ],
+        "life": 1,
+        "hp": 99,
+        "dead": false,
+        "points": 1
+      },
+      "resumed": {
+        "tick": 21,
+        "revision": 28,
+        "player": {
+          "x": 3220,
+          "z": 3218,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 2,
+        "questPoints": 1,
+        "inventory": [],
+        "equipment": [],
+        "journal": [
+          [
+            "191",
+            "in-progress"
+          ],
+          [
+            "8438",
+            "complete"
+          ]
+        ],
+        "life": 2,
+        "hp": 99,
+        "dead": false,
+        "points": 1
+      }
+    }
+  ],
+  "inputs": {
+    "control/bench/troll-climb-loss.py": "a4d57455c31388f3a6820ba6d354d251b2337f44d84564638f5381acf551cb50",
+    "control/bench/dt-loss.mjs": "3bf53651b681cf009263d32e6a81b35505d59fd1a251d627d0fb462852eaf1c3",
+    "control/bench/dt_loss.py": "52ec577e27ed4f3557750052cfc7d366ca387ec96db6ede701589f37c83487cf",
+    "control/bench/dt-lockstep.py": "7f1f00fbb26848b5b00d3432f705d401a7bc8bd4e05300dd8ae0dd53977c313e",
+    "control/tasks/quests/troll-stronghold.ts": "01353902c55e3290236de2da0bf5691c50c7310adc1f8c0bc525d0d2ad5ba386",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
+    "control/tasks/quests/recover-life.ts": "73c018dc7be6e01b198eb22a171c22d5d953b0f78e954d33bbe911a765d93aeb"
+  },
+  "landing": {
+    "x": 2920,
+    "z": 3574,
+    "plane": 0,
+    "hp": 96,
+    "inCombat": false
+  },
+  "lawTalismans": 1
+}

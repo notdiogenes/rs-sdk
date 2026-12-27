@@ -252,3 +252,10 @@ Run `python3 control/bench/dt-results.py --repeat` to verify the [seven receipts
 | Waterfall Quest | [Rope outages](evidence/dt/waterfall-switch.json) | [Unchanged](evidence/dt/repeat/candidate/waterfall-quest.json) |
 | Priest in Peril | [Empty entry](evidence/dt/east/priest-pinned.json) | [Unchanged](evidence/dt/repeat/candidate/priest-in-peril.json) |
 | The Dig Site | [Partial kit loss](evidence/dt/east/dig-partial.json) | [Unchanged](evidence/dt/repeat/candidate/the-dig-site.json) |
+
+## Before Dad's challenge
+
+Run `python3 control/bench/troll-climb-loss.py partial "$(mktemp -d)/partial"` and `python3 control/bench/troll-climb-loss.py empty "$(mktemp -d)/empty"`. Both began after accepting the rescue with 15 Agility, 43 Prayer and Death Plateau complete. The native death occurred on the walk at tick 13. The same controller resumed at 21. Each character returned from the rescue with one law talisman, and the completed journal and two total points survived reload.
+
+- [Partial loss](evidence/dt/troll-climb-partial.json) retained a rune scimitar and two sharks. The character had banked equipment and supplies and finished at tick 1915, reload 6.
+- [Full loss](evidence/dt/troll-climb-empty.json) left the character without inventory, equipment or bank stock. The baker sold three cakes and the stall supplied the remainder. The script recovered climbing boots, a mithril mace and an iron chainbody. The character finished at tick 13319 at (2920, 3574) with 96 HP, reload 8. This launch preceded the SDK cancellation guard and the report-area trigger restriction.
