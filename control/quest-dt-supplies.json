@@ -11,7 +11,7 @@
   },
   "the-dig-site": {
     "needs": ["2 ropes", "1 tea when the guide still needs it", "1 vial, 1 pestle and mortar, 1 tinderbox", "Cut opal and charcoal, 1 each", "Leather gloves and boots for the opal fallback", "2 mixed meals for pickpocket recovery when needed", "Exam letters, student finds, brush, tray, trowel, certificates, digging tools, talisman, permission, key, explosive components and tablet"],
-    "route": "The kit resolves missing ropes, tea, vial, pestle and mortar, tinderbox and leather gear using shared providers. Mixed meals cover pickpocket recovery. Opal and charcoal use the shared source selector with a bank check before the quest supplies its own soil and excavation steps. Exams, chemistry and hand-ins stay with the quest.",
+    "route": "The kit resolves missing ropes, tea, vial, pestle and mortar, tinderbox and leather gear using shared providers. Empty vials use Jatix, the local Karamja merchant when already on the island, or water-filled vials from Aemad/Kortan converted by the observed Empty action when other stock is unavailable. Mixed meals cover pickpocket recovery. Opal and charcoal use the shared source selector with a bank check before the quest supplies its own soil and excavation steps. Exams, chemistry and hand-ins stay with the quest.",
     "sources": ["control/tasks/quests/the-dig-site.ts", "control/tasks/quests/toolkit-quest.ts", "sdk/item-requirements.ts", "control/tasks/item-providers.ts", "control/tasks/ordinary-supply.ts", "control/tasks/merlin-tools.ts", "control/tasks/rope-supply.ts", "control/tasks/quest-meals.ts", "control/tasks/supply-sources.ts"]
   },
   "death-plateau": {
