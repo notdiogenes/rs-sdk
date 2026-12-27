@@ -1,0 +1,408 @@
+{
+  "quest": "tourist-trap",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3303,
+      "z": 3119,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Smithing": 20,
+      "Fletching": 10
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {},
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7379,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 14462,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 7,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 1224.06,
+  "inputs": {
+    "control/bench/dt-lockstep.py": "cb9677519d5e83e3cb93d211d8f9f543c2c9713a6f09f1cc476a7e1ab686a20e",
+    "control/bench/dt-empty.py": "825a69e96a4998ec9399edbc15e004d79d0d3c29ca79f0d6aa2b59f22038addc",
+    "control/tasks/quests/tourist-trap.ts": "bb692f23c0143946e3294c8786fb5bd192bfc29e9039e5ba83e47919b2e5a024",
+    "sdk/item-requirements.ts": "968970c8240c8aa30f265ca156abe6c00f3f4082f09fe5f6e7d46301f2c4e8a1",
+    "sdk/actions.ts": "94a5158d9f75daf93dfb0220b04ee1f0a7c408f1bcecdb387368b02804f01678",
+    "control/tasks/item-providers.ts": "ec3228899f763cad07514671e00e4a66d60a8380d5cf160031038e332066e1fe"
+  },
+  "auditSha256": "6fe4fd276dbb07a323f3dd6abe7fd322b39e0aa1e80d13f92da3f66ee2d3175f",
+  "phases": [
+    "quest-journal-preflight",
+    "tourist-trap-start",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "gather-ore",
+    "gather-ore",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "tourist-trap-captain",
+    "food-acquisition",
+    "quest-earn-coins",
+    "food-acquisition",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-camp-approach",
+    "tourist-trap-captain",
+    "tourist-trap-captain",
+    "tourist-trap-camp-entry",
+    "tourist-trap-slave-disguise",
+    "tourist-trap-mine-entrance",
+    "tourist-trap-pineapple-request",
+    "tourist-trap-bedabin-key",
+    "tourist-trap-mine-exit",
+    "tourist-trap-camp-exit",
+    "tourist-trap-plans",
+    "tourist-trap-camp-entry",
+    "tourist-trap-plans",
+    "tourist-trap-plans-distract",
+    "tourist-trap-prototype-permission",
+    "tourist-trap-camp-exit",
+    "tourist-trap-prototype-dart",
+    "tourist-trap-bank",
+    "gather-ore",
+    "gather-ore",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "gather-ore",
+    "gather-ore",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "gather-ore",
+    "gather-ore",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "gather-ore",
+    "gather-ore",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "gather-ore",
+    "gather-ore",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-prototype-dart",
+    "tourist-trap-pineapple-bribe",
+    "tourist-trap-camp-entry",
+    "tourist-trap-mine-entrance",
+    "tourist-trap-rescue",
+    "tourist-trap-mine-exit",
+    "tourist-trap-rescue-lift",
+    "tourist-trap-reward"
+  ],
+  "satisfied": [
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 40,
+      "carried": 42
+    },
+    {
+      "itemId": 1833,
+      "source": "shantay-1833",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 40,
+      "carried": 41
+    },
+    {
+      "itemId": 1835,
+      "source": "shantay-1835",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 20,
+      "carried": 22
+    },
+    {
+      "itemId": 1837,
+      "source": "shantay-1837",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 2347,
+      "source": "shantay-2347",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 20,
+      "carried": 22
+    },
+    {
+      "itemId": 314,
+      "source": "shantay-314",
+      "target": 10,
+      "carried": 10
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 65,
+      "carried": 65
+    },
+    {
+      "itemId": 1823,
+      "source": "shantay-1823",
+      "target": 2,
+      "carried": 2
+    },
+    {
+      "itemId": 1854,
+      "source": "shantay-1854",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 153,
+      "carried": 153
+    },
+    {
+      "itemId": null,
+      "source": "bakery-stall",
+      "target": 5,
+      "carried": 5
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 5,
+      "carried": 6
+    },
+    {
+      "itemId": 1854,
+      "source": "shantay-1854",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 2347,
+      "source": null,
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 6,
+      "carried": 7
+    },
+    {
+      "itemId": 1937,
+      "source": "shantay-1937",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 35,
+      "carried": 36
+    },
+    {
+      "itemId": 1823,
+      "source": "shantay-1823",
+      "target": 2,
+      "carried": 2
+    },
+    {
+      "itemId": 1854,
+      "source": "shantay-1854",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 2347,
+      "source": null,
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": 1823,
+      "source": null,
+      "target": 2,
+      "carried": 2
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 5,
+      "carried": 7
+    },
+    {
+      "itemId": 1854,
+      "source": "shantay-1854",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 2347,
+      "source": null,
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": 1823,
+      "source": null,
+      "target": 2,
+      "carried": 2
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 5,
+      "carried": 5
+    },
+    {
+      "itemId": 1854,
+      "source": "shantay-1854",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 2347,
+      "source": null,
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": 1823,
+      "source": null,
+      "target": 2,
+      "carried": 2
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 5,
+      "carried": 6
+    },
+    {
+      "itemId": 1854,
+      "source": "shantay-1854",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 2347,
+      "source": null,
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": null,
+      "target": null,
+      "carried": null
+    },
+    {
+      "itemId": 1823,
+      "source": null,
+      "target": 2,
+      "carried": 2
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 5,
+      "carried": 7
+    },
+    {
+      "itemId": 1854,
+      "source": "shantay-1854",
+      "target": 1,
+      "carried": 1
+    }
+  ]
+}
