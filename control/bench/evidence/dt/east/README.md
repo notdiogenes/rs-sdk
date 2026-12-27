@@ -57,3 +57,11 @@ python3 control/bench/dt-east-loss.py the-dig-site "$(mktemp -d)/tablet"
 [Dig Site tablet loss](dig-loss.json) interrupted the expert dialogue at ticks 13 and 313. Each time the character lost the sole tablet and resumed with an empty backpack and no equipment, at ticks 21 and 321. Each life recovered one tablet at (3374, 9747). The third hand-in began at tick 598. Journal 7354, two points and two gold bars persisted from tick 638 through reload tick 7.
 
 [Priest in Peril final essence loss](priest-loss.json) interrupted walks at ticks 11 and 532 with the last essence in the backpack. After respawning at ticks 19 and 540, the controller asked Drezel, heard one remaining, requested one from the bank and confirmed one carried each time. The only delivery began at tick 1249. Journal 8115, one point and Wolfbane persisted on the surface from tick 1338 through reload tick 4.
+
+### Matched Priest runs
+
+The [empty replay](priest-pinned.json) and [27 remaining](priest-delivery.json) used the [same controller and local engine inputs](https://github.com/notdiogenes/rs-sdk/tree/aae09b773b5eb557758154a9340953299305fba1). The launch and finish checks covered the SDK, task tree, server, script-project runner and both DT entry scripts. Both runs used seed 216 in simulation and earn zero qualification credit.
+
+The empty start unlocked Rune Mysteries and sourced 50 essence, a bucket and two cakes. The loadout observations recorded 23 essence with the bucket and two cakes, then 27 essence. At tick 6783 and reload 8 both journals were complete with two points, one Wolfbane and a surface landing at (3405, 3506). The partial case used the 27 banked essence and retained one point and Wolfbane at 494 and reload 7.
+
+Run the empty case with `python3 control/bench/dt-empty.py priest-in-peril "$(mktemp -d)/empty" --seed 216`.

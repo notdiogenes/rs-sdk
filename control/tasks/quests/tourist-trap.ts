@@ -1,4 +1,4 @@
-import { fletchPrototypeDart, recordAnvilAttempt } from './tourist-trap-dart';
+import { fletchPrototypeDart, forgePrototypeDartTip } from './tourist-trap-dart';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questSkill, withQuestProtection } from './quest-combat';
@@ -580,8 +580,11 @@ async function touristTrap(ctx: QuestContext) {
         }
         if (!holding(dart.id) && !holding(dartTip.id)) {
             if (!holding(plans.id)) await getPlans(true);
-            let misses = 0;
-            for (let rolls = 0; rolls < 12 && !holding(dartTip.id);) {
+            await forgePrototypeDartTip(() => {
+                throwIfExecutionAborted();
+                requireLife();
+                return { bars: count(2349), hammer: holding(2347), plans: holding(plans.id), tip: holding(dartTip.id) };
+            }, async () => {
                 if (!count(2349) || !count(2347) || count(feathers) < 10) {
                     await leaveTent();
                     await supplies.kit(false, true);
@@ -600,18 +603,21 @@ async function touristTrap(ctx: QuestContext) {
                     }
                     if (!await wait(inTent)) throw new Error('The Bedabin guard did not admit the player to the work tent.');
                 }
-                const bars = count(2349);
+            }, async () => {
+                const barsBefore = count(2349);
                 await useLoc(plans.id, 3171, 3048, [2672], [/Yes, I'd like to try/i]);
-                if (await wait(() => holding(dartTip.id), 12_000)) break;
-                requireLife();
-                misses = recordAnvilAttempt(bars, count(2349), misses);
-                if (!misses) rolls++;
-                auditEvent('setback', 'tourist-trap-anvil-retry', { rolls, misses, barsLeft: count(2349) });
-            }
-            if (!holding(dartTip.id)) throw new Error('The experimental anvil did not produce a prototype dart tip.');
+                if (await wait(() => holding(dartTip.id), 12_000)) {
+                    auditEvent('check', 'tourist-trap-forged', { tick: sdk.getState()?.tick,
+                        barsBefore, barsLeft: count(2349), tips: count(dartTip.id) });
+                }
+            }, state => auditEvent('setback', 'tourist-trap-anvil-retry', { tick: sdk.getState()?.tick, ...state }));
         }
         await fletchPrototypeDart(
-            () => ({ feathers: count(feathers), tip: holding(dartTip.id), dart: holding(dart.id) }),
+            () => {
+                throwIfExecutionAborted();
+                requireLife();
+                return { feathers: count(feathers), tip: holding(dartTip.id), dart: holding(dart.id) };
+            },
             async () => {
                 await leaveTent();
                 await supplies.feathers(10);
@@ -627,7 +633,13 @@ async function touristTrap(ctx: QuestContext) {
                 await dialog([/Yes/i]);
                 await wait(() => holding(dart.id) || count(feathers) === before - 10 && holding(dartTip.id));
                 requireLife();
+                if (holding(dart.id)) {
+                    auditEvent('check', 'tourist-trap-fletched', { tick: sdk.getState()?.tick,
+                        feathersBefore: before, feathersLeft: count(feathers), tips: count(dartTip.id), darts: count(dart.id) });
+                }
             },
+            (feathersLeft, feathersBefore) => auditEvent('setback', 'tourist-trap-feather-loss',
+                { tick: sdk.getState()?.tick, feathersBefore, feathersLeft, tips: count(dartTip.id) }),
         );
         await leaveTent();
         await talkShabim([], dart.id);
