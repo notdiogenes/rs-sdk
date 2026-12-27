@@ -715,10 +715,16 @@ async function guardian(ctx: QuestContext, stage: Progress) {
     auditEvent('check', 'ikov-pendant-received', { id: armadylPendant, held: count(ctx, armadylPendant), tick: ctx.sdk.getState()?.tick });
 }
 
+// m49_54 encloses local tiles 36..45 by 18..24. An interaction with
+// Lucien may move the player to either edge of this room before a restart.
+export function insideLucienHouse(x: number, z: number, level: number) {
+    return level === 0 && x >= 3172 && x <= 3181 && z >= 3474 && z <= 3480;
+}
+
 async function finish(ctx: QuestContext, lucienSide: boolean) {
     phase('finish', lucienSide ? 'Deliver the staff to Lucien' : 'Wear the Armadyl pendant and defeat Lucien');
     const p = player(ctx);
-    if (p.worldX < 3173 || p.worldX > 3180 || p.worldZ < 3473 || p.worldZ > 3480) {
+    if (!insideLucienHouse(p.worldX, p.worldZ, p.level)) {
         await travel(ctx, 3176, 3482, 2);
         await crossDoor(ctx, [3176, 3482], [3176, 3481], 102, [3176, 3480]);
     }

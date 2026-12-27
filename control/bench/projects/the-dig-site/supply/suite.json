@@ -1,0 +1,557 @@
+{
+  "slug": "the-dig-site-supply",
+  "version": 2,
+  "title": "The Dig Site supply diagnostics",
+  "kind": "quest",
+  "goal": "Observe the selected source and exact handoff, then verify the completed reward through reload.",
+  "script": "control/tasks/quests/the-dig-site.ts",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/234",
+    "server/content/scripts/quests/quest_itexam",
+    "server/content/scripts/general/configs/quest.constant",
+    "control/bench/evidence/dt/east/README.md"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/quest-progress.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/route-actions.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/item-providers.ts",
+    "control/tasks/quest-meals.ts",
+    "sdk/actions.ts",
+    "sdk/index.ts",
+    "sdk/execution-context.ts",
+    "control/bench/dt_terminal.mjs",
+    "control/bench/dt-east.py",
+    "control/bench/dt-lockstep.py",
+    "control/tasks/ordinary-supply.ts",
+    "control/tasks/supply-sources.ts",
+    "control/tasks/merlin-tools.ts",
+    "control/tasks/shop-supply.ts",
+    "control/tasks/rope-supply.ts",
+    "sdk/item-requirements.ts"
+  ],
+  "adapterFiles": [
+    "engine.mjs"
+  ],
+  "dependencyScopes": {
+    "stopEnv": "RS_BENCH_STOP",
+    "stages": {
+      "supply-finish": [
+        "engine.mjs"
+      ]
+    }
+  },
+  "checkpoints": [
+    {
+      "id": "supply-finish",
+      "kind": "finish",
+      "entry": "Unstarted exams or the saved shaft permit for the two banked-progress cases.",
+      "effect": "Return stone tablet 699 once and retain two bars, two points and journal 7354.",
+      "resume": "Read the journal before each procurement decision. Keep credited work.",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "supply-finish",
+      "itemId": 1978,
+      "count": 1,
+      "item": "Tea",
+      "resolver": "Reuse the quest controller and its ordinary tea-seller route.",
+      "limits": "No supplied inventory changes after login. Verify observed quantity and reward.",
+      "handoff": "Before the first examiner dialogue.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "tea-seller",
+          "behavior": "tea-seller",
+          "case": "tea",
+          "fault": "Omit the cup for the panning guide.",
+          "requires": "Before the first examiner dialogue."
+        }
+      ]
+    },
+    {
+      "cohort": "supply-finish",
+      "itemId": 954,
+      "count": 2,
+      "item": "Rope",
+      "resolver": "Reuse the quest controller and its ordinary rope-shops route.",
+      "limits": "No supplied inventory changes after login. Verify observed quantity and reward.",
+      "handoff": "Before the first examiner dialogue.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "rope-shops",
+          "behavior": "rope-shops",
+          "case": "ropes",
+          "fault": "Omit both ropes and purchase two through the shared rope provider.",
+          "requires": "Before the first examiner dialogue."
+        }
+      ]
+    },
+    {
+      "cohort": "supply-finish",
+      "itemId": 229,
+      "count": 1,
+      "item": "Vial",
+      "resolver": "Reuse the quest controller and its ordinary jatix route.",
+      "limits": "No supplied inventory changes after login. Verify observed quantity and reward.",
+      "handoff": "Before the first examiner dialogue.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "jatix",
+          "behavior": "jatix",
+          "case": "vial",
+          "fault": "Omit the empty vial for the barrel.",
+          "requires": "Before the first examiner dialogue."
+        }
+      ]
+    },
+    {
+      "cohort": "supply-finish",
+      "itemId": 233,
+      "count": 1,
+      "item": "Pestle and mortar",
+      "resolver": "Reuse the quest controller and its ordinary jatix route.",
+      "limits": "No supplied inventory changes after login. Verify observed quantity and reward.",
+      "handoff": "Before the first examiner dialogue.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "jatix",
+          "behavior": "jatix",
+          "case": "pestle",
+          "fault": "Omit the tool for grinding charcoal.",
+          "requires": "Before the first examiner dialogue."
+        }
+      ]
+    },
+    {
+      "cohort": "supply-finish",
+      "itemId": 590,
+      "count": 1,
+      "item": "Tinderbox",
+      "resolver": "Reuse the quest controller and its ordinary tool-stores route.",
+      "limits": "No supplied inventory changes after login. Verify observed quantity and reward.",
+      "handoff": "Before the first examiner dialogue.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "tool-stores",
+          "behavior": "tool-stores",
+          "case": "tinderbox",
+          "fault": "Omit the tinderbox. Require a paid shop transaction for the missing tool.",
+          "requires": "Before the first examiner dialogue."
+        }
+      ]
+    },
+    {
+      "cohort": "supply-finish",
+      "itemId": 1059,
+      "count": 1,
+      "item": "Leather gloves",
+      "resolver": "Reuse the quest controller and its ordinary thessalia route.",
+      "limits": "No supplied inventory changes after login. Verify observed quantity and reward.",
+      "handoff": "Before the first examiner dialogue.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "thessalia",
+          "behavior": "thessalia",
+          "case": "gloves",
+          "fault": "No cut opal and no gloves. Start with boots.",
+          "requires": "Before the first examiner dialogue."
+        }
+      ]
+    },
+    {
+      "cohort": "supply-finish",
+      "itemId": 1061,
+      "count": 1,
+      "item": "Leather boots",
+      "resolver": "Reuse the quest controller and its ordinary thessalia route.",
+      "limits": "No supplied inventory changes after login. Verify observed quantity and reward.",
+      "handoff": "Before the first examiner dialogue.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "thessalia",
+          "behavior": "thessalia",
+          "case": "boots",
+          "fault": "No cut opal and no boots. Start with gloves.",
+          "requires": "Before the first examiner dialogue."
+        }
+      ]
+    },
+    {
+      "cohort": "supply-finish",
+      "itemId": 1609,
+      "count": 1,
+      "item": "Cut opal",
+      "resolver": "Reuse the quest controller and its ordinary level-one-soil route.",
+      "limits": "No supplied inventory changes after login. Verify observed quantity and reward.",
+      "handoff": "After exam one and before use.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "level-one-soil",
+          "behavior": "level-one-soil",
+          "case": "opal",
+          "fault": "No cut opal. Begin with gloves and boots, then use the trowel after exam one.",
+          "requires": "After exam one and before use."
+        }
+      ]
+    },
+    {
+      "cohort": "supply-finish",
+      "itemId": 973,
+      "count": 1,
+      "item": "Charcoal",
+      "resolver": "Reuse the quest controller and its ordinary training-soil route.",
+      "limits": "No supplied inventory changes after login. Verify observed quantity and reward.",
+      "handoff": "After exam one and before use.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "training-soil",
+          "behavior": "training-soil",
+          "case": "charcoal",
+          "fault": "Omit charcoal to require training soil after the first exam.",
+          "requires": "After exam one and before use."
+        }
+      ]
+    },
+    {
+      "cohort": "supply-finish",
+      "itemId": 705,
+      "count": 1,
+      "item": "Unfinished mixture",
+      "resolver": "Reuse the quest controller and its ordinary bank route.",
+      "limits": "No supplied inventory changes after login. Verify observed quantity and reward.",
+      "handoff": "Before mixing chemicals.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "case": "dig-mix",
+          "fault": "Start with the permit, tied private winch, empty pack and banked mixture.",
+          "requires": "Before mixing chemicals."
+        }
+      ]
+    },
+    {
+      "cohort": "supply-finish",
+      "itemId": 703,
+      "count": 1,
+      "item": "Nitroglycerin",
+      "resolver": "Reuse the quest controller and its ordinary bank route.",
+      "limits": "No supplied inventory changes after login. Verify observed quantity and reward.",
+      "handoff": "Before mixing chemicals.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "case": "dig-tied",
+          "fault": "Start with the permit, banked liquid and one carried rope. Preserve it for the public shaft.",
+          "requires": "Before mixing chemicals."
+        }
+      ]
+    }
+  ],
+  "cohorts": {
+    "supply-finish": {
+      "steps": [
+        "supply-finish"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "fixture": {
+            "route": "exam"
+          },
+          "outcome": "pass",
+          "scenarios": [],
+          "checks": [
+            "route",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "tea",
+          "fixture": {
+            "route": "exam"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "route",
+            "clock",
+            "source-tea-seller",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ropes",
+          "fixture": {
+            "route": "exam"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "route",
+            "clock",
+            "source-rope-shops",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "vial",
+          "fixture": {
+            "route": "exam"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "route",
+            "clock",
+            "source-jatix",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "pestle",
+          "fixture": {
+            "route": "exam"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "route",
+            "clock",
+            "source-jatix",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "tinderbox",
+          "fixture": {
+            "route": "exam"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "route",
+            "clock",
+            "source-tool-stores",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "gloves",
+          "fixture": {
+            "route": "exam"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "route",
+            "clock",
+            "source-thessalia",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "boots",
+          "fixture": {
+            "route": "exam"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "route",
+            "clock",
+            "source-thessalia",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "opal",
+          "fixture": {
+            "route": "exam"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "route",
+            "clock",
+            "source-level-one-soil",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "charcoal",
+          "fixture": {
+            "route": "exam"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "route",
+            "clock",
+            "source-training-soil",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "dig-mix",
+          "fixture": {
+            "route": "dig-mix"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "route",
+            "clock",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "dig-tied",
+          "fixture": {
+            "route": "dig-tied"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "route",
+            "clock",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "fixture": null,
+          "outcome": "pass",
+          "scenarios": [],
+          "checks": [
+            "route",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    }
+  }
+}

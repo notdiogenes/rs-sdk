@@ -37,3 +37,9 @@ The ordinary controller must reach the stated journal and leave one settled save
 [Fresh campaign](../evidence/completed/46732765271716/summary.json) on [candidate c52709c0](https://github.com/notdiogenes/rs-sdk/commit/c52709c041cfa1648f74f51921128d9b0d5e4819), seed `46732765271716`, [coverage](../evidence/completed/46732765271716/coverage.json), 2 fresh passes. Scope digest `484bbc1fbd2f6cc17c64eff79b3b715b46f7cbf940df319e32b8edae46df23a3`.
 
 [clean · fixture 263102555215814](../evidence/completed/46732765271716/clean.json) started at (3253, 3420, 0) with 1 quest points and stage 80. The runner recorded 31,239 ms at a 400 ms game tick. With an empty backpack, the controller emitted one `quest-already-complete` marker and no audited gameplay actions. Bank and experience matched after reload. The completed journal and 1 quest point persisted at (3253, 3420, 0), live tick 16 and reload tick 3.
+
+## [completed](../stage-reports/completed.md) · clean
+
+[Fresh campaign](../evidence/completed/182978823603543/summary.json) on [candidate deb35ce1](https://github.com/notdiogenes/rs-sdk/commit/deb35ce1c7b5e5db772ec850a3d428109f429860), seed `182978823603543`, [coverage](../evidence/completed/182978823603543/coverage.json), 2 fresh passes. Scope digest `76f6ba74b7887c936dca9b7a1abc25ffe317467f26f17b1c9b36cf8e29808e64`.
+
+[clean · fixture 41630816735174](../evidence/completed/182978823603543/clean.json) started at (3253, 3420, 0) with 1 quest points and stage 80. The runner recorded 16,241 ms at a 400 ms game tick. With an empty backpack, the controller emitted one `quest-already-complete` marker and no audited gameplay actions. Bank and experience matched after reload. The completed journal and 1 quest point persisted at (3253, 3420, 0), live tick 9 and reload tick 3.

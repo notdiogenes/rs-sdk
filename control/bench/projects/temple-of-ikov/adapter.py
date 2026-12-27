@@ -94,7 +94,8 @@ def exercise(game, case, initial):
     if resume:
         require(xp == dict(Ranged=262500, Fletching=200000), 'Duplicate reward experience')
     x, z, level = dt.tile(final)
-    require(level == 0 and 3173 <= x <= 3180 and 3473 <= z <= 3480, 'Expected the Lucien house exit')
+    # Enclosed floor of m49_54, including the west edge reached during dialogue.
+    require(level == 0 and 3172 <= x <= 3181 and 3474 <= z <= 3480, 'Expected the Lucien house exit')
     side = 'staff' if mode == 'staff' else 'armadyl'
     if side == 'staff':
         attempts = [e for e in rows if e['name'] == 'clickDialogOption'

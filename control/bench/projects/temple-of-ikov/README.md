@@ -58,3 +58,9 @@ The [test reports](test-reports/README.md) record seeded replays, their exact in
 ## Next runs
 
 Use the [source case queue](supply/README.md) for full-route supply diagnostics. Only the dedicated [primary manifest](suite.json) can earn its checkpoint and pair results. Replays in a different scope cannot fill its pending entries.
+
+1. Recheck the [staff ending](stage-reports/staff.md) with `staff / bank-staff` and the [Guardian ending](stage-reports/armadyl.md) with `armadyl / bank-armadyl`. Run `armadyl / bank-lucien`, `armadyl / loss-lucien` and `armadyl / loss-armadyl`. Prove both recoveries and exactly one item on each resumed life.
+2. Run `end-to-end / empty` from Thieving 42 and Ranged 1, then `end-to-end / clean`. Verify the Ranged prerequisite, candle, twenty roots, Winelda exchange, Guardian ending and reload. These are seeded diagnostics while the remaining scenarios are open.
+3. Wire the unresolved stages and pairs for both endings in the [manifest](suite.json). Resolve every remaining applicability decision and then run fresh campaigns without a case filter or fixed seed.
+
+The [map correction](stage-reports/staff.md) changes the production entry and final tile check. Cases and pairs completed under earlier dependencies remain historical. The [completed-login recheck](stage-reports/completed.md) has its own scope digest.

@@ -4,6 +4,8 @@
 
 The [stage and pair table](stage-reports/README.md) lists open handoffs. The [item index](items.md) links requirements to the source code and local probes.
 
+The [full-route supply probes](supply/README.md) cover the stocked control and individual shortages through reward and reload. They remain separate from the settled guard.
+
 ## Local replay
 
 Use a [prepared, pinned checkout](../../../../docs/agents/script-project.md#run-and-replay-a-campaign) and fresh output directories. The first command runs the entire completed-login cohort at 400 ms. The second selects one exploratory shortage case. Add `--realtime` to the second command for a seeded timing check with zero qualification credit.

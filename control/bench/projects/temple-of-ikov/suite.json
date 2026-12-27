@@ -173,11 +173,11 @@
           "case": "bank-roots"
         },
         {
-          "id": "ground",
-          "behavior": "pickup",
-          "requires": "Reach the root spawn.",
+          "id": "hobgoblins",
+          "behavior": "combat-drops",
+          "requires": "Reach hobgoblins with food, collect and verify twenty drops.",
           "fault": "Empty root bank.",
-          "case": "ground-roots"
+          "case": "hobgoblin-roots"
         }
       ]
     },
@@ -517,7 +517,7 @@
           ]
         },
         {
-          "id": "ground-roots",
+          "id": "hobgoblin-roots",
           "outcome": "pass",
           "fixture": null,
           "scenarios": [
@@ -525,7 +525,7 @@
           ],
           "checks": [
             "observed",
-            "source-ground",
+            "source-hobgoblins",
             "required-items"
           ],
           "reloadChecks": [

@@ -1,7 +1,21 @@
 import { expect, test } from 'bun:test';
-import { leaveTemple } from './temple-of-ikov';
+import { insideLucienHouse, leaveTemple } from './temple-of-ikov';
 import { finishWarriorKit, stockWarriorFood, stockWarriorKit } from './temple-of-ikov-supplies';
 import type { QuestContext } from './shared';
+
+test('Ikov resumes on the whole Lucien floor and approaches from the exterior', async () => {
+    const map = await Bun.file(new URL('../../../server/content/maps/m49_54.jm2', import.meta.url)).text();
+    const floor = new Set(map.split('==== LOC ====')[0].split('\n')
+        .filter(row => row.split(' ').includes('f4')).map(row => row.split(':')[0]));
+    expect(insideLucienHouse(3172, 3478, 0)).toBe(true);
+    expect(insideLucienHouse(3176, 3473, 0)).toBe(false);
+    expect(insideLucienHouse(3176, 3476, 1)).toBe(false);
+    for (let x = 35; x <= 46; x++) {
+        for (let z = 17; z <= 25; z++) {
+            expect(insideLucienHouse(49 * 64 + x, 54 * 64 + z, 0)).toBe(floor.has(`0 ${x} ${z}`));
+        }
+    }
+});
 
 test.each([
     ['east of the bridge', 2651],

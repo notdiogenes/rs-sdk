@@ -124,5 +124,37 @@ class EastProjects(unittest.TestCase):
             check(resumed=270)
 
 
+    def test_full_route_shortages_are_isolated_and_pending(self):
+        for slug, count in [('priest-in-peril', 4), ('the-dig-site', 12)]:
+            spec, adapter = project(slug + '/supply')
+            with self.assertRaisesRegex(ValueError, 'unresolved applicability'):
+                suite.plan(spec, 'supply-finish', 216)
+            configs = []
+            for row in spec['cohorts']['supply-finish']['cases']:
+                [case] = suite.plan(spec, 'supply-finish', 216, only=row['id'])
+                config = adapter.seed_config(case)
+                self.assertNotIn(config, configs)
+                configs.append(config)
+                if case['id'] == 'clean':
+                    continue
+                item = case['supplyTarget']['id']
+                self.assertFalse(adapter.dt.counts(config['inventory'] + config['equipment'])[item])
+                self.assertEqual(adapter.dt.counts(config['bank'])[item], int(case['id'] in ('dig-mix', 'dig-tied')))
+            self.assertEqual(len(configs), count)
+
+    def test_shop_proof_requires_paid_delta_before_examiner(self):
+        _, adapter = project('the-dig-site/supply')
+        target = dict(id=1978, count=1, source='tea-seller')
+        purchase = dict(name='supply-purchase', itemId=1978, acquired=1, requested=1, source='tea-seller',
+                        coinsSpent=10, state=dict(tick=12))
+        satisfied = dict(name='requirement-satisfied', itemId=1978, carried=1)
+        exam = dict(name='talkToNpc', target=dict(id=618), before=dict(tick=18))
+        proof = adapter.exam_proof([purchase, satisfied, exam], target)
+        self.assertEqual((proof['tick'], proof['held']), (12, 1))
+        for change in (dict(acquired=0), dict(coinsSpent=0), dict(source='other'), dict(state=dict(tick=21))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                adapter.exam_proof([dict(purchase, **change), satisfied, exam], target)
+
+
 if __name__ == '__main__':
     unittest.main()

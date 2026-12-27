@@ -1,0 +1,253 @@
+{
+  "slug": "priest-in-peril-supply",
+  "version": 2,
+  "title": "Priest in Peril supply diagnostics",
+  "kind": "quest",
+  "goal": "Observe the selected source and exact handoff, then verify the completed reward through reload.",
+  "script": "control/tasks/quests/priest-in-peril.ts",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/233",
+    "server/content/scripts/quests/quest_priestperil",
+    "server/content/scripts/general/configs/quest.constant",
+    "control/bench/evidence/dt/east/README.md"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/quest-progress.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/route-actions.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/item-providers.ts",
+    "control/tasks/quest-meals.ts",
+    "sdk/actions.ts",
+    "sdk/index.ts",
+    "sdk/execution-context.ts",
+    "control/bench/dt_terminal.mjs",
+    "control/bench/dt-east.py",
+    "control/bench/dt-lockstep.py",
+    "control/tasks/ordinary-supply.ts",
+    "control/tasks/supply-sources.ts",
+    "control/tasks/merlin-tools.ts",
+    "control/tasks/shop-supply.ts",
+    "control/tasks/rope-supply.ts",
+    "sdk/item-requirements.ts"
+  ],
+  "adapterFiles": [
+    "engine.mjs"
+  ],
+  "dependencyScopes": {
+    "stopEnv": "RS_BENCH_STOP",
+    "stages": {
+      "supply-finish": [
+        "engine.mjs"
+      ]
+    }
+  },
+  "checkpoints": [
+    {
+      "id": "supply-finish",
+      "kind": "finish",
+      "entry": "No progress and the selected supply deficit.",
+      "effect": "Deliver the balance, confirm journal 8115 and Wolfbane, then exit on the surface.",
+      "resume": "Read the journal before each procurement decision. Keep credited work.",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "supply-finish",
+      "itemId": 1925,
+      "count": 1,
+      "item": "Bucket",
+      "resolver": "Reuse the quest controller and its ordinary catherby route.",
+      "limits": "No supplied inventory changes after login. Verify observed quantity and reward.",
+      "handoff": "At the royal briefing, before the conversation with King Roald.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "catherby",
+          "behavior": "catherby",
+          "case": "priest-bucket",
+          "fault": "Only essence and sharks are banked. Pick up the missing bucket at Catherby.",
+          "requires": "At the royal briefing, before the conversation with King Roald."
+        }
+      ]
+    },
+    {
+      "cohort": "supply-finish",
+      "itemId": 1891,
+      "count": 2,
+      "item": "Cake",
+      "resolver": "Reuse the quest controller and its ordinary baker route.",
+      "limits": "No supplied inventory changes after login. Verify observed quantity and reward.",
+      "handoff": "At the royal briefing, before the conversation with King Roald.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "baker",
+          "behavior": "baker",
+          "case": "priest-food",
+          "fault": "Protect the banked bucket. Earn coins and buy exactly two cakes.",
+          "requires": "At the royal briefing, before the conversation with King Roald."
+        }
+      ]
+    },
+    {
+      "cohort": "supply-finish",
+      "itemId": 1436,
+      "count": 23,
+      "item": "Unnoted rune essence",
+      "resolver": "Reuse the quest controller and its ordinary mine-essence-bank route.",
+      "limits": "No supplied inventory changes after login. Verify observed quantity and reward.",
+      "handoff": "At the royal briefing, before the conversation with King Roald.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "mine-essence-bank",
+          "behavior": "mine-essence-bank",
+          "case": "priest-essence",
+          "fault": "Start with no essence. Complete Rune Mysteries, bank fifty, then carry the first 23 to Roald.",
+          "requires": "At the royal briefing, before the conversation with King Roald."
+        }
+      ]
+    }
+  ],
+  "cohorts": {
+    "supply-finish": {
+      "steps": [
+        "supply-finish"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "fixture": {
+            "route": "priest-stocked"
+          },
+          "outcome": "pass",
+          "scenarios": [],
+          "checks": [
+            "kit",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "priest-bucket",
+          "fixture": {
+            "route": "priest-bucket"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "kit",
+            "clock",
+            "source-catherby",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "priest-food",
+          "fixture": {
+            "route": "priest-food"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "kit",
+            "clock",
+            "source-baker",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "priest-essence",
+          "fixture": {
+            "route": "priest-essence"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "kit",
+            "clock",
+            "source-mine-essence-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "fixture": null,
+          "outcome": "pass",
+          "scenarios": [],
+          "checks": [
+            "kit",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    }
+  }
+}

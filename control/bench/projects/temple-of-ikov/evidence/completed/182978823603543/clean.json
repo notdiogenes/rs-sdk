@@ -1,0 +1,362 @@
+{
+  "candidate": "deb35ce1c7b5e5db772ec850a3d428109f429860",
+  "engine": "deb35ce1c7b5e5db772ec850a3d428109f429860",
+  "cohort": "completed",
+  "case": {
+    "id": "clean",
+    "outcome": "pass",
+    "fixture": {
+      "mode": "complete",
+      "stage": 80
+    },
+    "scenarios": [],
+    "checks": [
+      "entry",
+      "clock",
+      "observed"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "values": {},
+    "seed": 41630816735174,
+    "steps": [
+      "completed"
+    ]
+  },
+  "caseDigest": "6591aad7ea8dd62f8c12d5788ed75cb4c6122936deb5a8f5c871eb414efa5dc6",
+  "gameVersion": {
+    "revision": 289
+  },
+  "saveSha256": "76171d442deeda9ec11e636eac3c0c5bdac4882a5e6db497f96ff473bb941e3f",
+  "checkpointSaveSha256": "8df446becf3e240276f8bdd76e531a72f81b1a4f7bef4bdebb62f5e1d889a06d",
+  "campaignSeed": 182978823603543,
+  "observation": {
+    "outcome": "pass",
+    "checks": {
+      "entry": {
+        "tick": 3,
+        "points": 1,
+        "settled": true
+      },
+      "observed": {
+        "quest": "complete",
+        "points": 1,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "inventory": {},
+        "equipment": {},
+        "marker": {
+          "stage": "quest-already-complete",
+          "quest": "Temple of Ikov"
+        },
+        "actions": 0,
+        "auditSha256": "4f66141f036c266c080c5590a16dd2f61d6bb229b34f7a6af75482254c443924"
+      },
+      "clock": {
+        "first": 7,
+        "tick": 8,
+        "elapsedMs": 380,
+        "tickMs": 400,
+        "simulation": false
+      }
+    },
+    "faults": {},
+    "handoffs": [
+      {
+        "step": "completed",
+        "tick": 9,
+        "evidence": {
+          "quest": "complete",
+          "points": 1,
+          "tile": [
+            3253,
+            3420,
+            0
+          ],
+          "inventory": {},
+          "equipment": {},
+          "marker": {
+            "stage": "quest-already-complete",
+            "quest": "Temple of Ikov"
+          },
+          "actions": 0,
+          "auditSha256": "4f66141f036c266c080c5590a16dd2f61d6bb229b34f7a6af75482254c443924"
+        }
+      }
+    ]
+  },
+  "sdkCalls": [
+    "sdk/index.ts#BotSDK.connect",
+    "sdk/index.ts#BotSDK.disconnect",
+    "sdk/index.ts#BotSDK.getState",
+    "sdk/index.ts#BotSDK.handleMessage",
+    "sdk/index.ts#BotSDK.onConnectionStateChange",
+    "sdk/index.ts#BotSDK.onStateUpdate",
+    "sdk/index.ts#BotSDK.send",
+    "sdk/index.ts#BotSDK.setConnectionState",
+    "sdk/index.ts#BotSDK.updateDeliveryMode",
+    "sdk/index.ts#BotSDK.waitForCondition",
+    "sdk/index.ts#BotSDK.waitForObservation",
+    "sdk/index.ts#BotSDK.waitForReady"
+  ],
+  "reloadChecks": {
+    "saved-checkpoint": {
+      "quest": "complete",
+      "points": 1,
+      "tile": [
+        3253,
+        3420,
+        0
+      ],
+      "inventory": {},
+      "equipment": {},
+      "bankUnchanged": true
+    }
+  },
+  "outcome": "pass",
+  "scope": {
+    "version": 1,
+    "cohort": "completed",
+    "environment": {
+      "serverTree": "63f56661fc1bc3d54cc737bd2109b082cee2920c",
+      "bun": "1.3.14",
+      "python": "3.12.16"
+    },
+    "digest": "76f6ba74b7887c936dca9b7a1abc25ffe317467f26f17b1c9b36cf8e29808e64",
+    "parents": {}
+  },
+  "elapsedMs": 16241,
+  "tickMs": 400,
+  "mode": "realtime",
+  "startedAt": "2026-12-27T15:08:07.025342+00:00",
+  "finishedAt": "2026-12-27T15:08:23.266277+00:00",
+  "suiteChecksums": {
+    "suite.json": "6c8f2362a13766b0f52f7a14bb3745db0928d8c5301107281ca3b176f416985b",
+    "adapter.py": "62a0d57fb2c95b8ea15fc4f8baaa825636cd3f906de01d5197973a52273e8cbc",
+    "engine.mjs": "ae3e25f13fbe02b6882f06bd6d48388c812689d3e85ac33b057fbf802e6353d0",
+    "engine-loss.mjs": "332e4051ae94c18c990ad523c1f0b10e251d7a5a408629be231a388b58994d40",
+    "runner/main.py": "1a65b94d361bdcd9fa642ac64a979d9193eb9e52a2b06c1c799fd3388200ec52",
+    "runner/suite.py": "6caedc04b9c2015a19d76762733f0006a65fa1a5bba3588a28ee0bea86ab09e8",
+    "runner/local_game.py": "58fbfa434bd62e3855f842e12a67f591ec7bc957c89b4d881fd00ddbdf821a65",
+    "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+    "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed",
+    "runner/bench_resources.py": "92303c3fd058a38e7bdc98551f2e92f37849686f84b99cdeced6fb421413b8ba",
+    "runner/scopes.py": "4e59db47d55e61541ed3e298412bc5acc10dfda6f90dfd26756cffd800c7cfb7",
+    "runner/dependency-graph.mjs": "6c517fa0505ec10e37ec9ad8c9bb7a867dba159649cc016de5ac7b5d2e5a5386",
+    "runner/observe-sdk.mjs": "28e5e25d0af43414ac5165088e7fe259d352c691b575a7440e55ff7c395c314d"
+  },
+  "initial": {
+    "tick": 3,
+    "inGame": true,
+    "journal": {
+      "7378": "complete"
+    },
+    "points": 1,
+    "tile": [
+      3253,
+      3420,
+      0
+    ],
+    "hp": 99,
+    "life": 1,
+    "dead": false,
+    "inventory": [],
+    "equipment": [],
+    "xp": {
+      "Attack": 998458,
+      "Defence": 998458,
+      "Strength": 998458,
+      "Hitpoints": 998458,
+      "Ranged": 267169,
+      "Prayer": 19684,
+      "Magic": 0,
+      "Cooking": 0,
+      "Woodcutting": 0,
+      "Fletching": 188722,
+      "Fishing": 0,
+      "Firemaking": 0,
+      "Crafting": 0,
+      "Smithing": 0,
+      "Mining": 0,
+      "Herblore": 0,
+      "Agility": 0,
+      "Thieving": 18296,
+      "Slayer": 0,
+      "Stat19": 0,
+      "Runecraft": 0
+    },
+    "levels": {
+      "Attack": 99,
+      "Defence": 99,
+      "Strength": 99,
+      "Hitpoints": 99,
+      "Ranged": 80,
+      "Prayer": 43,
+      "Magic": 1,
+      "Cooking": 1,
+      "Woodcutting": 1,
+      "Fletching": 75,
+      "Fishing": 1,
+      "Firemaking": 1,
+      "Crafting": 1,
+      "Smithing": 1,
+      "Mining": 1,
+      "Herblore": 1,
+      "Agility": 1,
+      "Thieving": 42,
+      "Slayer": 1,
+      "Stat19": 1,
+      "Runecraft": 1
+    },
+    "modal": -1,
+    "dialogue": false,
+    "waiting": false
+  },
+  "final": {
+    "tick": 9,
+    "inGame": true,
+    "journal": {
+      "7378": "complete"
+    },
+    "points": 1,
+    "tile": [
+      3253,
+      3420,
+      0
+    ],
+    "hp": 99,
+    "life": 1,
+    "dead": false,
+    "inventory": [],
+    "equipment": [],
+    "xp": {
+      "Attack": 998458,
+      "Defence": 998458,
+      "Strength": 998458,
+      "Hitpoints": 998458,
+      "Ranged": 267169,
+      "Prayer": 19684,
+      "Magic": 0,
+      "Cooking": 0,
+      "Woodcutting": 0,
+      "Fletching": 188722,
+      "Fishing": 0,
+      "Firemaking": 0,
+      "Crafting": 0,
+      "Smithing": 0,
+      "Mining": 0,
+      "Herblore": 0,
+      "Agility": 0,
+      "Thieving": 18296,
+      "Slayer": 0,
+      "Stat19": 0,
+      "Runecraft": 0
+    },
+    "levels": {
+      "Attack": 99,
+      "Defence": 99,
+      "Strength": 99,
+      "Hitpoints": 99,
+      "Ranged": 80,
+      "Prayer": 43,
+      "Magic": 1,
+      "Cooking": 1,
+      "Woodcutting": 1,
+      "Fletching": 75,
+      "Fishing": 1,
+      "Firemaking": 1,
+      "Crafting": 1,
+      "Smithing": 1,
+      "Mining": 1,
+      "Herblore": 1,
+      "Agility": 1,
+      "Thieving": 42,
+      "Slayer": 1,
+      "Stat19": 1,
+      "Runecraft": 1
+    },
+    "modal": -1,
+    "dialogue": false,
+    "waiting": false
+  },
+  "reloaded": {
+    "tick": 3,
+    "inGame": true,
+    "journal": {
+      "7378": "complete"
+    },
+    "points": 1,
+    "tile": [
+      3253,
+      3420,
+      0
+    ],
+    "hp": 99,
+    "life": 1,
+    "dead": false,
+    "inventory": [],
+    "equipment": [],
+    "xp": {
+      "Attack": 998458,
+      "Defence": 998458,
+      "Strength": 998458,
+      "Hitpoints": 998458,
+      "Ranged": 267169,
+      "Prayer": 19684,
+      "Magic": 0,
+      "Cooking": 0,
+      "Woodcutting": 0,
+      "Fletching": 188722,
+      "Fishing": 0,
+      "Firemaking": 0,
+      "Crafting": 0,
+      "Smithing": 0,
+      "Mining": 0,
+      "Herblore": 0,
+      "Agility": 0,
+      "Thieving": 18296,
+      "Slayer": 0,
+      "Stat19": 0,
+      "Runecraft": 0
+    },
+    "levels": {
+      "Attack": 99,
+      "Defence": 99,
+      "Strength": 99,
+      "Hitpoints": 99,
+      "Ranged": 80,
+      "Prayer": 43,
+      "Magic": 1,
+      "Cooking": 1,
+      "Woodcutting": 1,
+      "Fletching": 75,
+      "Fishing": 1,
+      "Firemaking": 1,
+      "Crafting": 1,
+      "Smithing": 1,
+      "Mining": 1,
+      "Herblore": 1,
+      "Agility": 1,
+      "Thieving": 42,
+      "Slayer": 1,
+      "Stat19": 1,
+      "Runecraft": 1
+    },
+    "modal": -1,
+    "dialogue": false,
+    "waiting": false
+  },
+  "script": "control/tasks/quests/temple-of-ikov.ts",
+  "scriptSha256": "ee7bc3ff2b13be22d6901593cce2165ad2743edd645ef66d0aa285faa1ddb966",
+  "tree": "0b705a7ac8942f81199a8994fbd42a7c49d46dab",
+  "originalReceiptSha256": "1480fc68d0a321e427a0a246977dddf646bbdc2ad36687025841b58bccd04e0b",
+  "summarySha256": "0e446131d2342b3a0f3b82bd94fe9c1308937c08ecb52ce3ac6fd9fe36e3263e",
+  "controllerExits": [
+    0
+  ],
+  "auditSha256": "4f66141f036c266c080c5590a16dd2f61d6bb229b34f7a6af75482254c443924"
+}
