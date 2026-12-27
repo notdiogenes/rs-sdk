@@ -1,3 +1,4 @@
+import { countItems } from '../../sdk/action-quantity';
 import { enterGnomeStronghold, leaveGnomeStronghold } from './gnome-stronghold';
 import { buyShopSupply, type PurchaseFunding, type ShopSupply } from './shop-supply';
 import { ensureCoins } from './coin-supply';
@@ -6,7 +7,16 @@ import { changeFloor, continueDialog, prepareQuestStep, talk, type QuestContext 
 import { resolveItemSupply } from './supply-sources';
 
 const boots = 3105;
+const tenzingPrice = 12;
+
+/** Batch these with the rest of the departure kit. The final funding
+ * decision belongs to the provider, after other purchases are complete. */
+export const climbingBootsWithdrawal = [
+    { name: 'Climbing boots', id: boots, count: 1 },
+    { name: 'Coins', id: 995, count: tenzingPrice },
+] as const;
 export type BootsOptions = {
+    funding?: PurchaseFunding;
     keep?: RegExp;
     /** Only consult the bank and Tenzing at a safe surface checkpoint. */
     carriedOnly?: boolean;
@@ -24,7 +34,13 @@ export async function ensureClimbingBoots(ctx: QuestContext, options: BootsOptio
             { id: 'bank', unavailable: () => options.bankChecked ? 'Already checked at departure' : undefined,
                 acquire: () => prepareQuestStep(ctx, { ...bank, withdraw: [{ id: boots, name: 'Climbing boots', count: 1 }] }) },
             { id: 'tenzing', async acquire() {
-                await ensureCoins(ctx, 12, bank, [], { protectFood: true, reserveBread: true });
+                const target = tenzingPrice + Math.max(0, options.funding?.reserveCoins ?? 0);
+                const balance = () => countItems(sdk.getInventory(), 995);
+                if (balance() < target) {
+                    if (options.funding) await options.funding.fund(target);
+                    else await ensureCoins(ctx, target, bank, [], { protectFood: true, reserveBread: true });
+                }
+                if (balance() < target) throw new Error('Climbing boots funding unconfirmed before visiting Tenzing.');
                 await openTenzingHut(ctx);
                 const shopMenu = /^can i buy some climbing boots/i;
                 await talk(ctx, /^tenzing$/i, [], 35, shopMenu);

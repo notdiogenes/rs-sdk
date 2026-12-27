@@ -1,3 +1,4 @@
+import { climbingBootsWithdrawal } from '../burthorpe-supplies';
 import { combatStillActive } from '../active-combat';
 import { createSupplyResolver } from '../supply-requirements';
 import { leaveGnomeStronghold } from '../gnome-stronghold';
@@ -150,7 +151,7 @@ export async function crossDadArenaExit(ctx: QuestContext, dadDefeated?: boolean
 }
 
 async function readyBoots(ctx: QuestContext, buy: boolean) {
-    await createSupplyResolver(ctx).ensureClimbingBoots({ carriedOnly: !buy, bankChecked: buy, keep: departureItems });
+    await createSupplyResolver(ctx).ensureClimbingBoots({ carriedOnly: !buy, keep: departureItems });
 }
 
 async function journalState(ctx: QuestContext) {
@@ -482,10 +483,10 @@ export async function prepareGeneralGear(ctx: QuestContext) {
 export async function prepareDeparture(ctx: QuestContext) {
     const { sdk } = ctx;
     questPhase('troll-stronghold-supplies', 'Prepare climbing boots and combat supplies');
-    const coins = sdk.getEquipment().some(item => item.id === boots) || hasItem(ctx, boots) ? 0 : 12;
+    const needBoots = !sdk.getEquipment().some(item => item.id === boots) && !hasItem(ctx, boots);
     const foodNeeded = Math.max(0, departureFood - sdk.countInventoryItems(questFood));
     const started = readQuest(ctx, journal) === 'in-progress';
-    const bankForPotion = (coins > 0 || foodNeeded > 0 || started) &&
+    const bankForPotion = (needBoots || foodNeeded > 0 || started) &&
         questSkill(ctx, 'Prayer') >= missilePrayerLevel && !sdk.findInventoryItem(prayerPotion);
     await leaveTenzingHut(ctx);
     await leaveGnomeStronghold(ctx);
@@ -493,8 +494,7 @@ export async function prepareDeparture(ctx: QuestContext) {
         bank: [2809, 3441], slots: 4 + foodNeeded + Number(bankForPotion),
         keep: departureItems,
         withdraw: [
-            { name: 'Coins', id: 995, count: coins },
-            { name: 'Climbing boots', id: boots, count: Number(coins > 0) },
+            ...(needBoots ? climbingBootsWithdrawal : []),
             { name: 'Prison key', id: prisonKey, count: Number(started) },
             { name: 'Cell key 1', id: cellKey, count: Number(started) },
             { name: 'Shark', count: foodNeeded ? sdk.countInventoryItems(/^shark$/i) + foodNeeded : 0 },
@@ -506,13 +506,9 @@ export async function prepareDeparture(ctx: QuestContext) {
     if (sdk.countInventoryItems(questFood) < departureFood) {
         await resolver.ensureFood(departureFood - sdk.countInventoryItems(/^bread$/i), bank);
     }
-    // Food purchases can spend the coins originally set aside for Tenzing.
-    if (!hasItem(ctx, boots) && !sdk.getEquipment().some(item => item.id === boots)) {
-        await resolver.ensureCoins(12, { ...bank, slots: 2 });
-    }
     if (sdk.countInventoryItems(questFood) < departureFood) throw new Error('Food lost while preparing climbing boots.');
     await prepareQuestStep(ctx, { ...bank, slots: 4 });
-    await readyBoots(ctx, true);
+    await resolver.ensureClimbingBoots({ bankChecked: true, keep: departureItems });
     await resolver.ensureMeleeKit(generalGearOptions(ctx));
     // A previous attempt may have reached the bank with low HP and no food.
     // Heal using the newly resolved kit and replenish what was consumed.

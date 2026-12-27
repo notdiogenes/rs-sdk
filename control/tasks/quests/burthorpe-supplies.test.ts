@@ -76,6 +76,25 @@ test('a change of life interrupts the quest before rebuilding the kit', async ()
     await expect(prepareMapSupplies(ctx, 0)).rejects.toThrow('Lost player');
 });
 
+test('Tenzing funding preserves the parent coin reserve and verifies it before travel', async () => {
+    const { resolver, inventory, equipment } = fixture();
+    const coins = { name: 'Coins', id: 995, count: 17 };
+    inventory.push(coins);
+    const visit = spyOn(route, 'openTenzingHut').mockResolvedValue(undefined);
+    spyOn(shared, 'talk').mockResolvedValue(undefined);
+    spyOn(shared, 'continueDialog').mockResolvedValue(undefined);
+    const requests: number[] = [];
+    const funding = { reserveCoins: 10, fund: async (target: number) => { requests.push(target); } };
+    await expect(resolver.ensureClimbingBoots({ funding, bankChecked: true })).rejects.toThrow('funding unconfirmed');
+    expect(requests).toEqual([22]);
+    expect(visit).not.toHaveBeenCalled();
+    coins.count = 22;
+    await resolver.ensureClimbingBoots({ funding, bankChecked: true });
+    expect(visit).toHaveBeenCalledTimes(1);
+    expect(requests).toEqual([22]);
+    expect(equipment[0]?.id).toBe(3105);
+});
+
 test('Troll Stronghold counts carried bread and restores boot money after food purchases', async () => {
     const { ctx, inventory, equipment, resolver } = fixture();
     inventory.push({ name: 'Bread', id: 2309, count: 2 }, { name: 'Coins', id: 995, count: 12 });

@@ -235,7 +235,7 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
         }
     }
     const defaults = { beforeTravel: options.beforeTravel, checkpoint: options.checkpoint, stock: bank.stock };
-    return {
+    const resolver = {
         observeBank,
         async ensureStrikeRunes(magicGoal?: number) {
             if (options.withdraw !== undefined) throw new Error('Strike runes need a bankable backpack.');
@@ -265,8 +265,13 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
         ensureBurthorpeDrink(itemId: DrinkId, supply: DrinkOptions = {}) {
             return ensureBurthorpeDrink(ctx, itemId, { funding: options.funding, bankChecked: options.withdraw === false, ...supply });
         },
-        ensureClimbingBoots(supply: BootsOptions = {}) {
-            return ensureClimbingBoots(ctx, supply);
+        ensureClimbingBoots(supply: BootsOptions = {}): Promise<void> {
+            return ensureClimbingBoots(ctx, {
+                bankChecked: options.withdraw === false,
+                funding: options.funding ?? { fund: target => resolver.ensureCoins(target,
+                    { bank: 'nearest', keep: supply.keep, slots: 2 }, [], { protectFood: true, reserveBread: true }) },
+                ...supply,
+            });
         },
         ensureMeleeKit(supply: MeleeKitOptions = {}) {
             return ensureMeleeKit(ctx, { funding: options.funding, skipBank: options.withdraw === false, ...supply });
@@ -346,6 +351,7 @@ export function createSupplyResolver(ctx: ScriptContext, options: Options = {}) 
             return ensureSupply(ctx, item(bronze, target), options, bank, undefined, mode);
         },
     };
+    return resolver;
 }
 
 export function ensureMiningPickaxe(ctx: ScriptContext, options?: Options) {
