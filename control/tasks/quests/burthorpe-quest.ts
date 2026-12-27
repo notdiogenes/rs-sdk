@@ -41,7 +41,7 @@ export async function crossAt(ctx: QuestContext, stand: Tile, tile: Tile, id: nu
         const action = await sdk.sendInteractLoc(loc.x, loc.z, loc.id, 1);
         // Troll climbing rocks can return the player to the approach tile
         // after a failed Agility roll. Recheck health before the next climb.
-        if (!action.success && action.reason === 'unconfirmed_transition' && (loc.id === 3790 || loc.id === 3791)) {
+        if (!action.success && action.reason === 'unconfirmed_transition' && (loc.id === 3748 || loc.id === 3790 || loc.id === 3791)) {
             const p = position(ctx);
             if (p && !p.isDead && life !== undefined && p.lifeId === life && p.level === level) {
                 if (landed()) return;

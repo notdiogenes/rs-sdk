@@ -134,9 +134,20 @@ async function pass(ctx: QuestContext, passage: Passage, dadDefeated?: boolean) 
     return crossPassage(ctx, passage);
 }
 
+export async function recoverTrollClimb(ctx: QuestContext) {
+    const before = position(ctx);
+    if (!before || before.isDead) throw new Error('No living player before the rock crossing.');
+    const { lifeId, maxHp } = before;
+    if (before.hp <= maxHp / 2) await restoreHitpoints(ctx, 0.55);
+    const player = position(ctx);
+    if (!player || player.isDead || player.lifeId !== lifeId) throw new Error('Player changed before the rock crossing.');
+    if (player.hp <= 6) throw new Error('The character needs food before attempting another obstacle.');
+}
+
 function crossPassage(ctx: QuestContext, passage: Passage) {
     return crossAt(ctx, passage.from, passage.loc, passage.id, () => region(ctx) === passage.to, {
-        attempts: passage.heal ? 8 : 4, recovery: passage.heal ? () => heal(ctx) : undefined, choices: doneTalking,
+        attempts: passage.heal ? 8 : 4,
+        recovery: passage.heal ? () => recoverTrollClimb(ctx) : undefined, choices: doneTalking,
     });
 }
 
@@ -180,12 +191,12 @@ function needsPrayerRefill(ctx: QuestContext) {
     return level >= missilePrayerLevel && prayerPoints(ctx) < (level >= meleeProtectionLevel ? level : 2 * crossingPrayerPoints);
 }
 
-async function restoreHitpoints(ctx: QuestContext) {
+async function restoreHitpoints(ctx: QuestContext, targetFraction = 0.9) {
     const { sdk, bot } = ctx;
     const player = position(ctx);
     if (!player || player.isDead) throw new Error('No living player to restore Hitpoints.');
-    if (player.hp >= player.maxHp * 0.9) return;
-    while ((position(ctx)?.hp ?? 0) < player.maxHp * 0.9) {
+    if (player.hp >= player.maxHp * targetFraction) return;
+    while ((position(ctx)?.hp ?? 0) < player.maxHp * targetFraction) {
         // Normal food can only be eaten once its two-tick cooldown has passed.
         await sdk.waitForTicks(3);
         const food = sdk.findInventoryItem(questFood);
