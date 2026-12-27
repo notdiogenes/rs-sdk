@@ -77,7 +77,7 @@ Keep full source eligibility and dependencies in the index. Mark shared helpers 
 | Deployment | 🟡 Planned | Link the deployed revision |
 | Live verification | 🟡 Planned | Link the observed live outcome |
 
-Track any required local full route or activity cycle separately. For quests, the user starts the final VPS test on the pinned candidate with an eligible account and untouched journal once local checks pass. Record the user-confirmed result before granting production approval. Before release sign-off, verify required stage and pair coverage, known failure replays, the item-source gates, same-run recovery, audit evidence, and safe completion and rerun. Record user-directed release work separately.
+For quests, use the exploratory row for the [exploratory bot-test candidate](../../docs/agents/quest-development.md#identify-an-exploratory-bot-test-candidate) milestone and notify the owner when the current local route, same-save rerun and representative checks meet that bar. List the remaining qualification gaps explicitly; no fresh cohort or deployment credit follows from that milestone. Track any required local full route or activity cycle separately. For quests, the user starts the final VPS test on the pinned candidate with an eligible account and untouched journal once local checks pass. Record the user-confirmed result before granting production approval. Before release sign-off, verify required stage and pair coverage, known failure replays, the item-source gates, same-run recovery, audit evidence, and safe completion and rerun. Record user-directed release work separately.
 
 ## Evidence and history
 

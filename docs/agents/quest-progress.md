@@ -2,7 +2,7 @@
 
 This tracker covers the quests in the [game journal](../../server/content/scripts/player/interfaces/questlist.if). Fleet Desk status comes from the [task catalog](../../control/dashboard-task-catalog.ts). **Unverified** is the starting status. **Lockstep Verified** records local simulation evidence. **Verified** requires owner confirmation of the hosted run. Changing a label does not invalidate historical results.
 
-For new quest work, follow [Quest Development](quest-development.md) and link the Issue with the fixtures, checksums, and pass and fail counts. Record **Ready for VPS test** after the local gates pass. Record **Go for production** after the user reports a successful end-to-end run on the same candidate.
+For new quest work, follow [Quest Development](quest-development.md) and link the Issue with the fixtures, checksums, and pass and fail counts. Record **Exploratory bot-test candidate** separately after the [exploratory checks](quest-development.md#identify-an-exploratory-bot-test-candidate) pass and notify the owner; keep full qualification open. Record **Ready for VPS test** after the local gates pass. Record **Go for production** after the user reports a successful end-to-end run on the same candidate.
 
 | Quest | Development stage | Local progress | VPS verification | Fleet Desk | Development Issue |
 | --- | --- | --- | --- | --- | --- |

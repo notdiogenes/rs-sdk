@@ -1,0 +1,163 @@
+{
+  "version": 2,
+  "slug": "death-plateau-bank-fault",
+  "title": "Death Plateau native one-short bread withdrawal recovery",
+  "kind": "quest",
+  "goal": "Verify a native refused or accepted-without-effect request and exactly one banked bread transfer before the supplies handoff.",
+  "script": "control/tasks/quests/death-plateau.ts",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/228",
+    "https://github.com/notdiogenes/rs-sdk/issues/216",
+    "server/content/scripts/quests/quest_death/scripts/death_ig_commander.rs2",
+    "server/content/scripts/quests/quest_death/scripts/quest_death.rs2",
+    "control/quest-dt-supplies.json",
+    "docs/agents/script-project.md",
+    "control/tasks/quests/death-plateau.ts",
+    "control/fishing-methods.ts",
+    "sdk/fish-recipes.ts"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/fleet-task.ts",
+    "control/tasks/bread.ts",
+    "control/tasks/burthorpe-supplies.ts",
+    "control/tasks/coin-supply.ts",
+    "control/tasks/fishing-tackle.ts",
+    "control/tasks/item-providers.ts",
+    "control/tasks/loadout.ts",
+    "control/tasks/quests/burthorpe-quest.ts",
+    "control/tasks/quests/death-plateau-progress.ts",
+    "control/tasks/quests/quest-combat.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/tenzing-path.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/river-fishing.ts",
+    "control/tasks/shop-supply.ts",
+    "control/tasks/supply-requirements.ts",
+    "sdk/actions.ts",
+    "sdk/execution-context.ts",
+    "sdk/index.ts",
+    "sdk/item-requirements.ts",
+    "sdk/runner.ts",
+    "sdk/test/utils/save-generator.ts",
+    "control/bench/dt_terminal.mjs",
+    "control/activity-requirements.ts",
+    "control/dashboard-task-catalog.ts",
+    "control/fishing-methods.ts",
+    "control/tasks/activity-providers.ts",
+    "control/tasks/fish-sharks.ts",
+    "control/tasks/food-cooking.ts",
+    "control/tasks/resolve-activity.ts",
+    "control/tasks/skill-training.ts",
+    "sdk/fish-recipes.ts",
+    "control/bench/projects/death-plateau/boundary.mjs",
+    "control/bench/projects/death-plateau/chain.py",
+    "server/engine/src/network/game/client/handler/OpLocHandler.ts",
+    "server/engine/src/engine/GameMap.ts",
+    "server/engine/src/engine/entity/PathingEntity.ts",
+    "server/engine/src/engine/World.ts",
+    "control/bench/projects/death-plateau/stages.py"
+  ],
+  "adapterFiles": [
+    "engine.mjs"
+  ],
+  "checkpoints": [
+    {
+      "id": "supplies",
+      "kind": "prep",
+      "entry": "Accepted, Saba heard, banked last bread",
+      "effect": "Ten trout, ten bread and one iron bar",
+      "resume": "Reconcile the exact bank and held quantities after a missed operation",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [],
+  "cohorts": {
+    "supplies": {
+      "steps": [
+        "supplies"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": "apply",
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "withdraw-miss",
+          "fixture": {
+            "bankFault": "withdraw-miss"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "clock",
+            "handoff",
+            "withdrawal"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "withdraw-rejected",
+          "fixture": {
+            "bankFault": "withdraw-rejected"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "clock",
+            "handoff",
+            "withdrawal"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    }
+  }
+}
