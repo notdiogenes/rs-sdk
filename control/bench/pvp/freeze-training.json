@@ -1,0 +1,20 @@
+[
+  {
+    "start": 76110000,
+    "pairs": 576,
+    "casts": 334,
+    "impacts": 95,
+    "requests": 537,
+    "wins": -30,
+    "survival": -14
+  },
+  {
+    "start": 76120000,
+    "pairs": 576,
+    "casts": 321,
+    "impacts": 65,
+    "requests": 542,
+    "wins": -4,
+    "survival": -16
+  }
+]

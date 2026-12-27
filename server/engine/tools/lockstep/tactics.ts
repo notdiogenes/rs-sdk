@@ -1,3 +1,4 @@
+import { freezeDecision, type Freeze, type FreezeLog } from './freeze.js';
 import { fieldController, type Field } from './field.js';
 import { predictor, type Network, type Trial } from './forecast.js';
 import { EAT_INTERVAL, type View } from './duel.js';
@@ -25,6 +26,7 @@ export type Tactic = Plan & {
     network?: Network;
     trial?: Trial;
     field?: Field;
+    freeze?: Freeze;
     tri?: TriPlan;
     tickRows?: TickRow[];
     openingAgainst?: { weapon: number; plan: Plan };
@@ -81,8 +83,17 @@ function exitStep(v: MobileView): MobileAction {
 export function hasLead(v: View) {
     return v.foe.hp !== null && v.hp >= v.foe.hp;
 }
-export function tactics(plan: Tactic, side: number) {
-    if (plan.tri && plan.tickRows) return tribrid(plan.tri, plan.tickRows, plan.network, plan.trial, plan.field);
+export function tactics(plan: Tactic, side: number, log?: FreezeLog) {
+    if (plan.freeze && plan.field) throw Error('Conflicting freeze policies');
+    if (plan.tri && plan.tickRows)
+        return tribrid(
+            plan.tri,
+            plan.tickRows,
+            plan.network,
+            plan.trial,
+            plan.field,
+            plan.freeze && freezeDecision(plan.freeze, log)
+        );
     const normal = controller(plan, side);
     if (plan.tickRows) return tickController(plan.tickRows);
     const response = plan.openingAgainst;
@@ -248,7 +259,14 @@ function controller(plan: Plan, side: number) {
 // 0 melee, 1 darts, 2 Flames of Zamorak. Style commitments last through
 // the switch so two reacting players cannot cancel each other's attacks.
 type TriPlan = { order: number[]; dwell: number; robes: number; finish: number; chase: number };
-function tribrid(plan: TriPlan, rows: TickRow[], network?: Network, trial?: Trial, field?: Field) {
+function tribrid(
+    plan: TriPlan,
+    rows: TickRow[],
+    network?: Network,
+    trial?: Trial,
+    field?: Field,
+    interrupt?: ReturnType<typeof freezeDecision>
+) {
     const movement = field && fieldController(field);
     const predict = network && predictor(network, trial);
     let option = -1;
@@ -332,6 +350,13 @@ function tribrid(plan: TriPlan, rows: TickRow[], network?: Network, trial?: Tria
         if (!charged && enough(554, 3) && enough(565, 3) && enough(556, 3)) {
             charged = true;
             return { charge: true };
+        }
+        const stop = interrupt?.(tick, v);
+        if (stop !== undefined) {
+            style = -1;
+            resume = true;
+            pendingAir = 0;
+            return stop;
         }
         const usable = [true, v.weapon === 811 || enough(811, 1), enough(554, 4) && enough(565, 2) && enough(556, 1)];
         const blocked = (s: number) => !!(v.overhead! & (8 << s));

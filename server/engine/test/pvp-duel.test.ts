@@ -1,3 +1,4 @@
+import { freezeDecision, state } from '../tools/lockstep/freeze.js';
 import { fieldController } from '../tools/lockstep/field.js';
 import { predictor } from '../tools/lockstep/forecast.js';
 import { recorder } from '../tools/lockstep/experiment.js';
@@ -313,4 +314,42 @@ test('contact draw only applies to open deep rounds and KO takes priority', () =
     expect(result([apart])).toBeNull();
     expect(result([{ ...apart, breakContact: true }])).toBe('draw');
     expect(result([{ ...apart, breakContact: true, dead: true }])).toBe('ko');
+});
+
+test('freeze gate can pass repeatedly, then commit on visible low HP and resume on rune spend', () => {
+    const hp = (n: number) => ({ ...fieldView, foe: { ...fieldView.foe, hp: n } });
+    const weights = state(hp(50), false).map((_, i) => Number(i === 3));
+    const log = { offered: 0 };
+    const decide = freezeDecision({ deathmatch: false, weights, margin: 0.5 }, log);
+    expect(decide(1, fieldView)).toBeUndefined();
+    expect(decide(2, hp(50))).toBeUndefined();
+    expect(decide(3, { ...hp(40), armed: true })).toBeUndefined();
+    expect(decide(4, { ...hp(40), pack: [] })).toBeUndefined();
+    expect(decide(5, hp(40))).toEqual({ cast: 2, component: 1592 });
+    expect(decide(6, hp(40))).toBeNull();
+    expect(decide(7, { ...hp(40), pack: [[0, 561, 196]] })).toBeUndefined();
+    expect(decide(40, hp(40))).toBeUndefined();
+    expect(log.offered).toBe(2);
+});
+
+test('a tied score maintains pressure and an unconfirmed cast times out', () => {
+    const v = { ...fieldView, foe: { ...fieldView.foe, hp: 42 } };
+    const weights = state(v, true).map(() => 0);
+    const pass = freezeDecision({ weights, margin: 0, deathmatch: true });
+    expect(pass(2, v)).toBeUndefined();
+    const sample = freezeDecision({ probe: { hp: 45, skip: 1 }, deathmatch: true });
+    expect(sample(4, v)).toBeUndefined();
+    expect(sample(5, v)).toEqual({ cast: 2, component: 1592 });
+    expect(sample(10, v)).toBeNull();
+    expect(sample(11, v)).toBeUndefined();
+});
+
+test('selective Entangle respects the HP ceiling and equipped weapon', () => {
+    const v = { ...fieldView, foe: { ...fieldView.foe, hp: 56 } };
+    const weights = state(v, false).map((_, i) => Number(i === 0));
+    const decide = freezeDecision({ weights, margin: 0.1, deathmatch: false, ceiling: 55, staff: true });
+    expect(decide(1, v)).toBeUndefined();
+    const hurt = { ...v, foe: { ...v.foe, hp: 55 } };
+    expect(decide(2, { ...hurt, weapon: 4151 })).toBeUndefined();
+    expect(decide(3, hurt)).toEqual({ cast: 2, component: 1592 });
 });

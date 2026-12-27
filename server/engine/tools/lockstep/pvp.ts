@@ -196,6 +196,10 @@ export async function trainBench(spec: {
                 throw Error('Deep cover geometry changed');
         }
     }
+    // Like Lite, complete an empty cycle before the first login. GETTIMER
+    // returns the start tick. A poison timer started at zero is treated as
+    // missing by set_poison_timer and gets reset on an early dagger hit.
+    if (World.currentTick === 0) World.cycle();
     World.invs.clear();
     if (World.getTotalNpcs() || Environment.GE_ENABLED) throw Error('Expected a trimmed arena');
     // Only the local instance discards results at the end of a fight. Always reload fresh player objects.
@@ -253,12 +257,18 @@ export async function trainBench(spec: {
                 ? undefined
                 : { choices: [], history: [], seed: mix(seed, 871), epsilon: match.epsilon };
         const health: number[][] = [];
+        const freezeLog = match && mobile?.[match.side].freeze ? { offered: 0 } : undefined;
         const decide = mobile
             ? mobile.map((plan, i) => {
                   const name = match?.agents?.[i];
-                  if (!name) return tactics(plan, i);
+                  const log = i === match?.side ? freezeLog : undefined;
+                  if (!name) return tactics(plan, i, log);
                   if (!networks[name] || !plan.tri) throw Error('Unknown tribrid agent');
-                  return tactics({ ...plan, network: networks[name], trial: i === match?.side ? trial : undefined }, i);
+                  return tactics(
+                      { ...plan, network: networks[name], trial: i === match?.side ? trial : undefined },
+                      i,
+                      log
+                  );
               })
             : match
               ? players.map((_, i) => (i === match.side ? controller(match) : fighter(match.opponent)))
@@ -340,6 +350,7 @@ export async function trainBench(spec: {
                     hp,
                     records,
                     stats,
+                    freezeLog,
                     ...(trial ? { trial, health } : {}),
                     gear,
                     outcome: mobile ? outcome : undefined,

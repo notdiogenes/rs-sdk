@@ -1,0 +1,14 @@
+{
+  "0": {
+    "challenger": "30",
+    "winner": "pressure"
+  },
+  "50": {
+    "challenger": "45",
+    "winner": "pressure"
+  },
+  "100": {
+    "challenger": "30",
+    "winner": "30"
+  }
+}

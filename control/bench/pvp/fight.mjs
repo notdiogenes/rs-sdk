@@ -15,7 +15,7 @@ const { flush, pumpPackets, notifyGameTick, tickCycle } = proto;
 const pending = new Set();
 const fighters = [];
 const decide =
-    spec.mobile?.map(tactics) ?? spec.safety.map((safety, i) => fighter(safety, i === 0 ? spec.policy : undefined));
+    spec.mobile?.map((plan, side) => tactics(plan, side)) ?? spec.safety.map((safety, i) => fighter(safety, i === 0 ? spec.policy : undefined));
 const frames = [];
 let start,
     current = 0,

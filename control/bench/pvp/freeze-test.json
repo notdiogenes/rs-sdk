@@ -1,0 +1,902 @@
+{
+  "start": 76310000,
+  "count": 24,
+  "scores": {
+    "0": {
+      "pressure": {
+        "fights": 192,
+        "wins": 96,
+        "survived": 141,
+        "draws": 11,
+        "casts": 0,
+        "impacts": 0
+      },
+      "adaptive": {
+        "fights": 192,
+        "wins": 69,
+        "survived": 117,
+        "draws": 11,
+        "casts": 133,
+        "impacts": 41,
+        "offered": 4067,
+        "requests": 188
+      },
+      "tactical": {
+        "fights": 192,
+        "wins": 80,
+        "survived": 124,
+        "draws": 10,
+        "casts": 521,
+        "impacts": 326
+      },
+      "release": {
+        "fights": 192,
+        "wins": 71,
+        "survived": 117,
+        "draws": 22,
+        "casts": 0,
+        "impacts": 0
+      }
+    },
+    "50": {
+      "pressure": {
+        "fights": 192,
+        "wins": 84,
+        "survived": 158,
+        "draws": 22,
+        "casts": 0,
+        "impacts": 0
+      },
+      "adaptive": {
+        "fights": 192,
+        "wins": 73,
+        "survived": 144,
+        "draws": 22,
+        "casts": 122,
+        "impacts": 39,
+        "offered": 11594,
+        "requests": 158
+      },
+      "tactical": {
+        "fights": 192,
+        "wins": 63,
+        "survived": 138,
+        "draws": 23,
+        "casts": 491,
+        "impacts": 275
+      },
+      "release": {
+        "fights": 192,
+        "wins": 74,
+        "survived": 145,
+        "draws": 27,
+        "casts": 0,
+        "impacts": 0
+      }
+    },
+    "100": {
+      "pressure": {
+        "fights": 192,
+        "wins": 78,
+        "survived": 159,
+        "draws": 24,
+        "casts": 0,
+        "impacts": 0
+      },
+      "adaptive": {
+        "fights": 192,
+        "wins": 75,
+        "survived": 155,
+        "draws": 29,
+        "casts": 125,
+        "impacts": 45,
+        "offered": 5905,
+        "requests": 185
+      },
+      "tactical": {
+        "fights": 192,
+        "wins": 50,
+        "survived": 134,
+        "draws": 30,
+        "casts": 490,
+        "impacts": 269
+      },
+      "release": {
+        "fights": 192,
+        "wins": 67,
+        "survived": 150,
+        "draws": 32,
+        "casts": 0,
+        "impacts": 0
+      }
+    }
+  },
+  "byContext": {
+    "0/0/0": {
+      "pressure": {
+        "fights": 48,
+        "wins": 15,
+        "survived": 37,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      },
+      "adaptive": {
+        "fights": 48,
+        "wins": 8,
+        "survived": 35,
+        "draws": 0,
+        "casts": 28,
+        "impacts": 12,
+        "offered": 257,
+        "requests": 48
+      },
+      "tactical": {
+        "fights": 48,
+        "wins": 10,
+        "survived": 35,
+        "draws": 0,
+        "casts": 132,
+        "impacts": 80
+      },
+      "release": {
+        "fights": 48,
+        "wins": 10,
+        "survived": 34,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      }
+    },
+    "0/0/1": {
+      "pressure": {
+        "fights": 48,
+        "wins": 31,
+        "survived": 31,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      },
+      "adaptive": {
+        "fights": 48,
+        "wins": 27,
+        "survived": 27,
+        "draws": 0,
+        "casts": 33,
+        "impacts": 7,
+        "offered": 1066,
+        "requests": 48
+      },
+      "tactical": {
+        "fights": 48,
+        "wins": 28,
+        "survived": 28,
+        "draws": 0,
+        "casts": 129,
+        "impacts": 80
+      },
+      "release": {
+        "fights": 48,
+        "wins": 24,
+        "survived": 24,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      }
+    },
+    "0/1/0": {
+      "pressure": {
+        "fights": 48,
+        "wins": 16,
+        "survived": 39,
+        "draws": 11,
+        "casts": 0,
+        "impacts": 0
+      },
+      "adaptive": {
+        "fights": 48,
+        "wins": 10,
+        "survived": 31,
+        "draws": 11,
+        "casts": 38,
+        "impacts": 14,
+        "offered": 643,
+        "requests": 48
+      },
+      "tactical": {
+        "fights": 48,
+        "wins": 16,
+        "survived": 35,
+        "draws": 10,
+        "casts": 130,
+        "impacts": 85
+      },
+      "release": {
+        "fights": 48,
+        "wins": 11,
+        "survived": 33,
+        "draws": 22,
+        "casts": 0,
+        "impacts": 0
+      }
+    },
+    "0/1/1": {
+      "pressure": {
+        "fights": 48,
+        "wins": 34,
+        "survived": 34,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      },
+      "adaptive": {
+        "fights": 48,
+        "wins": 24,
+        "survived": 24,
+        "draws": 0,
+        "casts": 34,
+        "impacts": 8,
+        "offered": 2101,
+        "requests": 44
+      },
+      "tactical": {
+        "fights": 48,
+        "wins": 26,
+        "survived": 26,
+        "draws": 0,
+        "casts": 130,
+        "impacts": 81
+      },
+      "release": {
+        "fights": 48,
+        "wins": 26,
+        "survived": 26,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      }
+    },
+    "50/0/0": {
+      "pressure": {
+        "fights": 48,
+        "wins": 10,
+        "survived": 47,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      },
+      "adaptive": {
+        "fights": 48,
+        "wins": 7,
+        "survived": 46,
+        "draws": 0,
+        "casts": 37,
+        "impacts": 13,
+        "offered": 806,
+        "requests": 47
+      },
+      "tactical": {
+        "fights": 48,
+        "wins": 7,
+        "survived": 48,
+        "draws": 0,
+        "casts": 133,
+        "impacts": 78
+      },
+      "release": {
+        "fights": 48,
+        "wins": 9,
+        "survived": 48,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      }
+    },
+    "50/0/1": {
+      "pressure": {
+        "fights": 48,
+        "wins": 33,
+        "survived": 33,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      },
+      "adaptive": {
+        "fights": 48,
+        "wins": 29,
+        "survived": 29,
+        "draws": 0,
+        "casts": 29,
+        "impacts": 11,
+        "offered": 3693,
+        "requests": 39
+      },
+      "tactical": {
+        "fights": 48,
+        "wins": 23,
+        "survived": 23,
+        "draws": 0,
+        "casts": 114,
+        "impacts": 57
+      },
+      "release": {
+        "fights": 48,
+        "wins": 27,
+        "survived": 27,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      }
+    },
+    "50/1/0": {
+      "pressure": {
+        "fights": 48,
+        "wins": 9,
+        "survived": 46,
+        "draws": 22,
+        "casts": 0,
+        "impacts": 0
+      },
+      "adaptive": {
+        "fights": 48,
+        "wins": 10,
+        "survived": 42,
+        "draws": 22,
+        "casts": 33,
+        "impacts": 9,
+        "offered": 2704,
+        "requests": 38
+      },
+      "tactical": {
+        "fights": 48,
+        "wins": 10,
+        "survived": 44,
+        "draws": 23,
+        "casts": 130,
+        "impacts": 81
+      },
+      "release": {
+        "fights": 48,
+        "wins": 10,
+        "survived": 42,
+        "draws": 27,
+        "casts": 0,
+        "impacts": 0
+      }
+    },
+    "50/1/1": {
+      "pressure": {
+        "fights": 48,
+        "wins": 32,
+        "survived": 32,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      },
+      "adaptive": {
+        "fights": 48,
+        "wins": 27,
+        "survived": 27,
+        "draws": 0,
+        "casts": 23,
+        "impacts": 6,
+        "offered": 4391,
+        "requests": 34
+      },
+      "tactical": {
+        "fights": 48,
+        "wins": 23,
+        "survived": 23,
+        "draws": 0,
+        "casts": 114,
+        "impacts": 59
+      },
+      "release": {
+        "fights": 48,
+        "wins": 28,
+        "survived": 28,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      }
+    },
+    "100/0/0": {
+      "pressure": {
+        "fights": 48,
+        "wins": 6,
+        "survived": 48,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      },
+      "adaptive": {
+        "fights": 48,
+        "wins": 6,
+        "survived": 48,
+        "draws": 0,
+        "casts": 26,
+        "impacts": 10,
+        "offered": 197,
+        "requests": 48
+      },
+      "tactical": {
+        "fights": 48,
+        "wins": 4,
+        "survived": 48,
+        "draws": 0,
+        "casts": 131,
+        "impacts": 72
+      },
+      "release": {
+        "fights": 48,
+        "wins": 5,
+        "survived": 48,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      }
+    },
+    "100/0/1": {
+      "pressure": {
+        "fights": 48,
+        "wins": 34,
+        "survived": 34,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      },
+      "adaptive": {
+        "fights": 48,
+        "wins": 32,
+        "survived": 32,
+        "draws": 0,
+        "casts": 37,
+        "impacts": 11,
+        "offered": 1688,
+        "requests": 48
+      },
+      "tactical": {
+        "fights": 48,
+        "wins": 19,
+        "survived": 19,
+        "draws": 0,
+        "casts": 129,
+        "impacts": 76
+      },
+      "release": {
+        "fights": 48,
+        "wins": 28,
+        "survived": 28,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      }
+    },
+    "100/1/0": {
+      "pressure": {
+        "fights": 48,
+        "wins": 7,
+        "survived": 46,
+        "draws": 24,
+        "casts": 0,
+        "impacts": 0
+      },
+      "adaptive": {
+        "fights": 48,
+        "wins": 8,
+        "survived": 46,
+        "draws": 29,
+        "casts": 34,
+        "impacts": 12,
+        "offered": 822,
+        "requests": 48
+      },
+      "tactical": {
+        "fights": 48,
+        "wins": 8,
+        "survived": 48,
+        "draws": 30,
+        "casts": 101,
+        "impacts": 45
+      },
+      "release": {
+        "fights": 48,
+        "wins": 7,
+        "survived": 47,
+        "draws": 32,
+        "casts": 0,
+        "impacts": 0
+      }
+    },
+    "100/1/1": {
+      "pressure": {
+        "fights": 48,
+        "wins": 31,
+        "survived": 31,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      },
+      "adaptive": {
+        "fights": 48,
+        "wins": 29,
+        "survived": 29,
+        "draws": 0,
+        "casts": 28,
+        "impacts": 12,
+        "offered": 3198,
+        "requests": 41
+      },
+      "tactical": {
+        "fights": 48,
+        "wins": 19,
+        "survived": 19,
+        "draws": 0,
+        "casts": 129,
+        "impacts": 76
+      },
+      "release": {
+        "fights": 48,
+        "wins": 27,
+        "survived": 27,
+        "draws": 0,
+        "casts": 0,
+        "impacts": 0
+      }
+    }
+  },
+  "pairedDeltas": {
+    "0": {
+      "76310000": {
+        "wins": -5,
+        "survival": -5
+      },
+      "76310001": {
+        "wins": -1,
+        "survival": -1
+      },
+      "76310002": {
+        "wins": -4,
+        "survival": -4
+      },
+      "76310003": {
+        "wins": -1,
+        "survival": -1
+      },
+      "76310004": {
+        "wins": -1,
+        "survival": -1
+      },
+      "76310005": {
+        "wins": -1,
+        "survival": 0
+      },
+      "76310006": {
+        "wins": 2,
+        "survival": 4
+      },
+      "76310007": {
+        "wins": 0,
+        "survival": -2
+      },
+      "76310008": {
+        "wins": 1,
+        "survival": 0
+      },
+      "76310009": {
+        "wins": 0,
+        "survival": 1
+      },
+      "76310010": {
+        "wins": -1,
+        "survival": -1
+      },
+      "76310011": {
+        "wins": -1,
+        "survival": 0
+      },
+      "76310012": {
+        "wins": -1,
+        "survival": -1
+      },
+      "76310013": {
+        "wins": 1,
+        "survival": 1
+      },
+      "76310014": {
+        "wins": 0,
+        "survival": 1
+      },
+      "76310015": {
+        "wins": 1,
+        "survival": 2
+      },
+      "76310016": {
+        "wins": -2,
+        "survival": -2
+      },
+      "76310017": {
+        "wins": 1,
+        "survival": 1
+      },
+      "76310018": {
+        "wins": -8,
+        "survival": -8
+      },
+      "76310019": {
+        "wins": -2,
+        "survival": -4
+      },
+      "76310020": {
+        "wins": -3,
+        "survival": 0
+      },
+      "76310021": {
+        "wins": -1,
+        "survival": -1
+      },
+      "76310022": {
+        "wins": -1,
+        "survival": -3
+      },
+      "76310023": {
+        "wins": 0,
+        "survival": 0
+      }
+    },
+    "50": {
+      "76310000": {
+        "wins": 2,
+        "survival": 3
+      },
+      "76310001": {
+        "wins": 0,
+        "survival": 0
+      },
+      "76310002": {
+        "wins": -1,
+        "survival": -1
+      },
+      "76310003": {
+        "wins": 0,
+        "survival": 0
+      },
+      "76310004": {
+        "wins": -1,
+        "survival": -1
+      },
+      "76310005": {
+        "wins": 0,
+        "survival": 0
+      },
+      "76310006": {
+        "wins": -1,
+        "survival": -2
+      },
+      "76310007": {
+        "wins": 0,
+        "survival": 0
+      },
+      "76310008": {
+        "wins": 0,
+        "survival": 0
+      },
+      "76310009": {
+        "wins": 0,
+        "survival": 0
+      },
+      "76310010": {
+        "wins": -4,
+        "survival": -1
+      },
+      "76310011": {
+        "wins": 0,
+        "survival": -1
+      },
+      "76310012": {
+        "wins": -1,
+        "survival": -5
+      },
+      "76310013": {
+        "wins": 0,
+        "survival": 0
+      },
+      "76310014": {
+        "wins": 0,
+        "survival": 0
+      },
+      "76310015": {
+        "wins": -1,
+        "survival": -1
+      },
+      "76310016": {
+        "wins": 2,
+        "survival": 1
+      },
+      "76310017": {
+        "wins": -3,
+        "survival": -1
+      },
+      "76310018": {
+        "wins": -3,
+        "survival": -2
+      },
+      "76310019": {
+        "wins": 0,
+        "survival": -2
+      },
+      "76310020": {
+        "wins": 1,
+        "survival": 0
+      },
+      "76310021": {
+        "wins": -1,
+        "survival": 0
+      },
+      "76310022": {
+        "wins": 0,
+        "survival": 0
+      },
+      "76310023": {
+        "wins": 0,
+        "survival": -1
+      }
+    },
+    "100": {
+      "76310000": {
+        "wins": -1,
+        "survival": -1
+      },
+      "76310001": {
+        "wins": -1,
+        "survival": -1
+      },
+      "76310002": {
+        "wins": -1,
+        "survival": -1
+      },
+      "76310003": {
+        "wins": 1,
+        "survival": 1
+      },
+      "76310004": {
+        "wins": -4,
+        "survival": 0
+      },
+      "76310005": {
+        "wins": 0,
+        "survival": 0
+      },
+      "76310006": {
+        "wins": -1,
+        "survival": -1
+      },
+      "76310007": {
+        "wins": 1,
+        "survival": 1
+      },
+      "76310008": {
+        "wins": -4,
+        "survival": -4
+      },
+      "76310009": {
+        "wins": 0,
+        "survival": 0
+      },
+      "76310010": {
+        "wins": 0,
+        "survival": 0
+      },
+      "76310011": {
+        "wins": 2,
+        "survival": 2
+      },
+      "76310012": {
+        "wins": 0,
+        "survival": 0
+      },
+      "76310013": {
+        "wins": 0,
+        "survival": 0
+      },
+      "76310014": {
+        "wins": 2,
+        "survival": 2
+      },
+      "76310015": {
+        "wins": 1,
+        "survival": 0
+      },
+      "76310016": {
+        "wins": 0,
+        "survival": 0
+      },
+      "76310017": {
+        "wins": -2,
+        "survival": -1
+      },
+      "76310018": {
+        "wins": 0,
+        "survival": -1
+      },
+      "76310019": {
+        "wins": 0,
+        "survival": 0
+      },
+      "76310020": {
+        "wins": 3,
+        "survival": 0
+      },
+      "76310021": {
+        "wins": -1,
+        "survival": -1
+      },
+      "76310022": {
+        "wins": 0,
+        "survival": 0
+      },
+      "76310023": {
+        "wins": 2,
+        "survival": 1
+      }
+    }
+  },
+  "examples": {
+    "cast": {
+      "context": "0/0/0",
+      "seed": 76310000,
+      "rival": "release",
+      "tick": 19,
+      "outcome": "ko"
+    },
+    "self-hit": {
+      "context": "0/0/0",
+      "seed": 76310001,
+      "rival": "self",
+      "tick": 45,
+      "outcome": "exit"
+    },
+    "queued": {
+      "context": "0/0/0",
+      "seed": 76310002,
+      "rival": "darts",
+      "tick": 25,
+      "outcome": "ko"
+    },
+    "hit": {
+      "context": "0/0/0",
+      "seed": 76310003,
+      "rival": "robes",
+      "tick": 11,
+      "outcome": "exit"
+    },
+    "self-cast": {
+      "context": "0/0/0",
+      "seed": 76310005,
+      "rival": "self",
+      "tick": 24,
+      "outcome": "exit"
+    },
+    "self-queued": {
+      "context": "0/0/1",
+      "seed": 76310013,
+      "rival": "self",
+      "tick": 31,
+      "outcome": "ko"
+    },
+    "pass": {
+      "context": "0/1/1",
+      "seed": 76310004,
+      "rival": "rush",
+      "tick": null,
+      "outcome": "ko"
+    },
+    "self-pass": {
+      "context": "50/1/0",
+      "seed": 76310009,
+      "rival": "self",
+      "tick": null,
+      "outcome": "draw"
+    }
+  }
+}

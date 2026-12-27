@@ -5,6 +5,8 @@ wins and survived fewer fights at each safety in the [paired test](field-evaluat
 Use [Tactical tribrid · Test](ARENA.md) for practice. Select a specific
 Entangle tactic or leave it on [Model choice](field-model.json).
 
+For the next experiment, see [learning when to use Entangle](FREEZE.md).
+
 ## What was tested
 
 * [Players describe](https://www.reddit.com/r/2007scape/comments/g47a1i)

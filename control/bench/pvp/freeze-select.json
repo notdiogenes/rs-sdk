@@ -1,0 +1,126 @@
+{
+  "start": 76410000,
+  "count": 24,
+  "scores": {
+    "0": {
+      "pressure": {
+        "fights": 192,
+        "wins": 99,
+        "survived": 144,
+        "draws": 12,
+        "casts": 0,
+        "impacts": 0
+      },
+      "45": {
+        "fights": 192,
+        "wins": 90,
+        "survived": 133,
+        "draws": 8,
+        "casts": 126,
+        "impacts": 23,
+        "offered": 11920,
+        "requests": 169
+      },
+      "30": {
+        "fights": 192,
+        "wins": 93,
+        "survived": 138,
+        "draws": 14,
+        "casts": 89,
+        "impacts": 12,
+        "offered": 17754,
+        "requests": 134
+      },
+      "staff": {
+        "fights": 192,
+        "wins": 89,
+        "survived": 134,
+        "draws": 9,
+        "casts": 99,
+        "impacts": 28,
+        "offered": 14471,
+        "requests": 123
+      }
+    },
+    "50": {
+      "pressure": {
+        "fights": 192,
+        "wins": 72,
+        "survived": 148,
+        "draws": 22,
+        "casts": 0,
+        "impacts": 0
+      },
+      "45": {
+        "fights": 192,
+        "wins": 69,
+        "survived": 150,
+        "draws": 28,
+        "casts": 101,
+        "impacts": 31,
+        "offered": 12989,
+        "requests": 169
+      },
+      "30": {
+        "fights": 192,
+        "wins": 67,
+        "survived": 148,
+        "draws": 27,
+        "casts": 66,
+        "impacts": 22,
+        "offered": 17838,
+        "requests": 129
+      },
+      "staff": {
+        "fights": 192,
+        "wins": 68,
+        "survived": 148,
+        "draws": 25,
+        "casts": 100,
+        "impacts": 41,
+        "offered": 16159,
+        "requests": 123
+      }
+    },
+    "100": {
+      "pressure": {
+        "fights": 192,
+        "wins": 62,
+        "survived": 146,
+        "draws": 28,
+        "casts": 0,
+        "impacts": 0
+      },
+      "45": {
+        "fights": 192,
+        "wins": 63,
+        "survived": 148,
+        "draws": 26,
+        "casts": 80,
+        "impacts": 20,
+        "offered": 12513,
+        "requests": 148
+      },
+      "30": {
+        "fights": 192,
+        "wins": 68,
+        "survived": 150,
+        "draws": 25,
+        "casts": 54,
+        "impacts": 15,
+        "offered": 16008,
+        "requests": 100
+      },
+      "staff": {
+        "fights": 192,
+        "wins": 58,
+        "survived": 143,
+        "draws": 30,
+        "casts": 71,
+        "impacts": 29,
+        "offered": 15068,
+        "requests": 87
+      }
+    }
+  }
+}

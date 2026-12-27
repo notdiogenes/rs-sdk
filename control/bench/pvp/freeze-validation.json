@@ -1,0 +1,156 @@
+{
+  "start": 76210000,
+  "count": 16,
+  "scores": {
+    "0": {
+      "pressure": {
+        "fights": 128,
+        "wins": 53,
+        "survived": 86,
+        "draws": 8,
+        "casts": 0,
+        "impacts": 0
+      },
+      "0.0": {
+        "fights": 128,
+        "wins": 57,
+        "survived": 91,
+        "draws": 9,
+        "casts": 90,
+        "impacts": 24,
+        "offered": 2922,
+        "requests": 126
+      },
+      "0.05": {
+        "fights": 128,
+        "wins": 54,
+        "survived": 83,
+        "draws": 7,
+        "casts": 81,
+        "impacts": 25,
+        "offered": 5982,
+        "requests": 115
+      },
+      "0.12": {
+        "fights": 128,
+        "wins": 55,
+        "survived": 90,
+        "draws": 9,
+        "casts": 42,
+        "impacts": 13,
+        "offered": 10401,
+        "requests": 80
+      },
+      "0.2": {
+        "fights": 128,
+        "wins": 52,
+        "survived": 85,
+        "draws": 9,
+        "casts": 13,
+        "impacts": 1,
+        "offered": 13177,
+        "requests": 28
+      }
+    },
+    "50": {
+      "pressure": {
+        "fights": 128,
+        "wins": 44,
+        "survived": 98,
+        "draws": 16,
+        "casts": 0,
+        "impacts": 0
+      },
+      "0.0": {
+        "fights": 128,
+        "wins": 48,
+        "survived": 94,
+        "draws": 14,
+        "casts": 90,
+        "impacts": 20,
+        "offered": 3310,
+        "requests": 126
+      },
+      "0.05": {
+        "fights": 128,
+        "wins": 46,
+        "survived": 96,
+        "draws": 12,
+        "casts": 93,
+        "impacts": 26,
+        "offered": 5309,
+        "requests": 119
+      },
+      "0.12": {
+        "fights": 128,
+        "wins": 46,
+        "survived": 104,
+        "draws": 17,
+        "casts": 78,
+        "impacts": 15,
+        "offered": 8842,
+        "requests": 102
+      },
+      "0.2": {
+        "fights": 128,
+        "wins": 45,
+        "survived": 99,
+        "draws": 16,
+        "casts": 42,
+        "impacts": 10,
+        "offered": 12430,
+        "requests": 58
+      }
+    },
+    "100": {
+      "pressure": {
+        "fights": 128,
+        "wins": 45,
+        "survived": 101,
+        "draws": 21,
+        "casts": 0,
+        "impacts": 0
+      },
+      "0.0": {
+        "fights": 128,
+        "wins": 45,
+        "survived": 99,
+        "draws": 17,
+        "casts": 78,
+        "impacts": 21,
+        "offered": 3509,
+        "requests": 126
+      },
+      "0.05": {
+        "fights": 128,
+        "wins": 47,
+        "survived": 100,
+        "draws": 21,
+        "casts": 77,
+        "impacts": 18,
+        "offered": 4856,
+        "requests": 121
+      },
+      "0.12": {
+        "fights": 128,
+        "wins": 37,
+        "survived": 96,
+        "draws": 23,
+        "casts": 76,
+        "impacts": 11,
+        "offered": 6609,
+        "requests": 114
+      },
+      "0.2": {
+        "fights": 128,
+        "wins": 39,
+        "survived": 97,
+        "draws": 23,
+        "casts": 67,
+        "impacts": 16,
+        "offered": 8882,
+        "requests": 95
+      }
+    }
+  }
+}

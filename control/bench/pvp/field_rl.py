@@ -47,11 +47,9 @@ def schedule(start, count, learned=None, test=False):
                                gear=[kit, kit], mobile=[round_policy(p, dm) for p in (plan, rival)][order])
 
 
-def collect(root, matches, jobs):
-    scores = defaultdict(lambda: defaultdict(Counter))
-    stats = defaultdict(Counter)
-    for chunk in range(0, len(matches), 480):
-        group = matches[chunk:chunk+480]
+def episodes(root, matches, jobs, size=480):
+    for chunk in range(0, len(matches), size):
+        group = matches[chunk:chunk+size]
         # Concurrent Bun startup can race recovery of the engine's shared WAL.
         # Retry the same seeds once, only for this startup error.
         before = set(root.glob('failed-*'))
@@ -62,12 +60,18 @@ def collect(root, matches, jobs):
             if not any('SQLITE_BUSY_RECOVERY' in f.read_text() for f in logs):
                 raise
             rows = batch(root, group, NETS, 1)
-        for m, r in zip(group, rows, strict=True):
-            i = m['side']
-            win, alive, _ = outcome(r, i)
-            name = m['candidate']
-            scores[m['context']][name].update(fights=1, wins=win, survived=alive, draws=int(r['outcome']=='draw'))
-            stats[name].update(r['stats'][i])
+        yield from zip(group, rows, strict=True)
+
+
+def collect(root, matches, jobs):
+    scores = defaultdict(lambda: defaultdict(Counter))
+    stats = defaultdict(Counter)
+    for m, r in episodes(root, matches, jobs):
+        i = m['side']
+        win, alive, _ = outcome(r, i)
+        name = m['candidate']
+        scores[m['context']][name].update(fights=1, wins=win, survived=alive, draws=int(r['outcome']=='draw'))
+        stats[name].update(r['stats'][i])
     return scores, stats
 
 
