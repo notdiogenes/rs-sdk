@@ -28,6 +28,9 @@ def verify(out, inputs, expected):
             return
         events = [json.loads(line.split('] ', 1)[1]) for line in (out / 'task.log').read_text().splitlines()
                   if line.startswith('[rs-activity-audit] {') and line.endswith('}')]
+        if any(plane or abs(x - 2898) > 6 or abs(z - 3529) > 6
+               for x, z, plane in (d['tile'] for d in result['deaths'])):
+            raise RuntimeError('Interrupted outside the report area')
         restored = [n for n, e in enumerate(events) if e['name'] == 'quest-resumed']
         checks = result['documentRecovery'] = []
         for start, end in zip(restored, restored[1:] + [len(events)]):
@@ -60,13 +63,19 @@ def main():
     parser.add_argument('case', choices=CASES)
     parser.add_argument('output', type=Path)
     parser.add_argument('--seed', type=int, default=216)
+    parser.add_argument('--twice', action='store_true', help='Interrupt both attempts before the hand-in')
     args = parser.parse_args()
+    if args.twice and args.case == 'bank-map':
+        parser.error('The bank-map fixture stocks only one map')
     if args.output.exists():
         parser.error('Use a new private directory')
     flags, carried, bank, expected = CASES[args.case]
     config = BENCH['fixture'](2896, 3528, BENCH['items'](*carried), BENCH['items'](*bank),
                               varps={314: 70, 315: 8, 316: flags})
-    plan = dict(varp=314, value=70, item=carried[-1], deaths=1, dialogue=True)
+    plan = dict(varp=314, value=70, item=carried[-1], deaths=2 if args.twice else 1, dialogue=True)
+    # Harold opens a dialogue when the combination is restored. Only
+    # interrupt the return to Denulth, after the recovery audit has closed.
+    plan['near'] = dict(x=2898, z=3529, level=0, radius=6)
     inputs = {name: sha256((BENCH['ROOT'] / name).read_bytes()).hexdigest() for name in (
         'control/bench/death-report-loss.py', 'control/bench/dt-loss.mjs', 'control/bench/dt_loss.py',
         'control/bench/dt-lockstep.py', 'control/tasks/quests/death-plateau.ts',

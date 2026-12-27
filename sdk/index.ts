@@ -1156,6 +1156,9 @@ export class BotSDK {
     // ============ Plumbing: Raw Actions ============
 
     private async sendAction(action: BotAction): Promise<ActionResult> {
+        // A cancelled movement may unwind into another fallback. Stop before
+        // entering the next action, including its audit and connection waits.
+        throwIfExecutionAborted();
         const context = auditAction(action, this.state);
         if (!context) return this.dispatchAction(action);
         const began = performance.now();

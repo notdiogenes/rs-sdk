@@ -1,0 +1,166 @@
+{
+  "quest": "the-dig-site",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3361,
+      "z": 3341,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 25,
+      "Agility": 10,
+      "Herblore": 10
+    },
+    "inventory": [
+      {
+        "id": 705,
+        "count": 1
+      },
+      {
+        "id": 704,
+        "count": 1
+      },
+      {
+        "id": 590,
+        "count": 1
+      },
+      {
+        "id": 954,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 705,
+        "count": 1
+      },
+      {
+        "id": 704,
+        "count": 1
+      },
+      {
+        "id": 590,
+        "count": 1
+      },
+      {
+        "id": 954,
+        "count": 1
+      }
+    ],
+    "varps": {
+      "131": 6,
+      "133": 666
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 7354,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false,
+    "goldBars": 0
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 1047,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false,
+    "goldBars": 2
+  },
+  "reload": {
+    "tick": 6,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false,
+    "goldBars": 2
+  },
+  "seconds": 166.823,
+  "plan": {
+    "varp": 131,
+    "value": 6,
+    "walking": true,
+    "deaths": 1,
+    "partial": true
+  },
+  "deaths": [
+    {
+      "tick": 12,
+      "attempt": 1,
+      "stage": 6,
+      "walking": true,
+      "tile": [
+        3359,
+        3343,
+        0
+      ],
+      "modal": -1,
+      "target": 1533,
+      "inventory": [
+        [
+          705,
+          1
+        ],
+        [
+          704,
+          1
+        ],
+        [
+          590,
+          1
+        ],
+        [
+          954,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ]
+      ],
+      "equipment": []
+    }
+  ],
+  "auditSha256": "e9b591f127cd2fc7e6b2fc8e3ce7295991bf4e28fd75cc4e30d739f8618c7ef6",
+  "phases": [
+    "quest-journal-preflight",
+    "quest-journal-preflight",
+    "dig-site-key",
+    "dig-site-tablet"
+  ],
+  "recovery": [],
+  "error": "Action during interruption: walkTo"
+}

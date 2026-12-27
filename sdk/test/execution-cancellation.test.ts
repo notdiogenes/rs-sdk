@@ -35,6 +35,19 @@ function harness() {
 }
 
 describe('execution cancellation', () => {
+    test('a cancelled life cannot start a fallback walk or connection wait', async () => {
+        const h = harness();
+        const controller = new AbortController();
+        controller.abort(new Error('death'));
+        h.internal.connectionState = 'reconnecting';
+        let waits = 0;
+        h.internal.waitForConnection = async () => { waits++; throw new Error('unexpected reconnect'); };
+        const walk = executionContext.run({ signal: controller.signal }, () => h.sdk.sendWalk(3357, 3343));
+        await expect(walk).rejects.toThrow('death');
+        expect(waits).toBe(0);
+        expect(h.packets).toHaveLength(0);
+    });
+
     test('cancels an internal walk wait, retains diagnostics, and allows the next execution', async () => {
         const h = harness();
         const result = await executeCode(h.manager, 'test', "console.log('walking started'); await bot.walkTo(3208, 3200);", 20);

@@ -26,6 +26,8 @@ World.cycle = function () {
     const p = World.getPlayerByUsername(actor);
     if (p && World.getTotalPlayers() === 1 && fired < plan.deaths && World.currentTick - last > 20 &&
         World.currentTick >= 10 && p.getVar(plan.varp) === plan.value &&
+        (!plan.near || (p.level === plan.near.level && Math.abs(p.x - plan.near.x) <= plan.near.radius &&
+            Math.abs(p.z - plan.near.z) <= plan.near.radius)) &&
         (!plan.item || p.invTotal(93, plan.item) > 0) &&
         (!plan.dialogue || (p.activeScript && p.modalChat > 0)) &&
         (!plan.walking || p.hasWaypoints()) && (!plan.target || p.target?.type === plan.target)) {
