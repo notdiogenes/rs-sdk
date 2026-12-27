@@ -1,0 +1,2986 @@
+{
+  "case": {
+    "id": "bank-kit-death-twice",
+    "fixture": {
+      "loss": {
+        "varp": 315,
+        "value": 1,
+        "item": 2351,
+        "deaths": 2,
+        "dialogue": true,
+        "near": {
+          "x": 2823,
+          "z": 3555,
+          "level": 0,
+          "radius": 6
+        }
+      }
+    },
+    "outcome": "pass",
+    "scenarios": [
+      "C01",
+      "I02"
+    ],
+    "checks": [
+      "clock",
+      "recovery",
+      "exchange",
+      "handoff",
+      "source-bank",
+      "required-items"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "supplyTarget": {
+      "id": 333,
+      "count": 10,
+      "source": "bank"
+    },
+    "values": {},
+    "seed": 212652075522765,
+    "steps": [
+      "path"
+    ]
+  },
+  "outcome": "pass",
+  "observation": {
+    "outcome": "pass",
+    "checks": {
+      "clock": {
+        "first": 2,
+        "tick": 3,
+        "elapsedMs": 205,
+        "tickMs": 400,
+        "simulation": true
+      },
+      "recovery": {
+        "deaths": [
+          {
+            "tick": 305,
+            "attempt": 1,
+            "stage": 1,
+            "walking": false,
+            "tile": [
+              2823,
+              3555,
+              0
+            ],
+            "modal": 356,
+            "inventory": [
+              [
+                995,
+                3510
+              ],
+              [
+                2351,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ]
+            ],
+            "equipment": []
+          },
+          {
+            "tick": 1041,
+            "attempt": 2,
+            "stage": 1,
+            "walking": false,
+            "tile": [
+              2823,
+              3555,
+              0
+            ],
+            "modal": 356,
+            "inventory": [
+              [
+                995,
+                3510
+              ],
+              [
+                2351,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ]
+            ],
+            "equipment": []
+          }
+        ],
+        "clock": {
+          "first": 2,
+          "tick": 3,
+          "elapsedMs": 205,
+          "tickMs": 400,
+          "simulation": true
+        },
+        "recovery": [
+          {
+            "before": {
+              "tick": 305,
+              "revision": 438,
+              "player": {
+                "x": 2823,
+                "z": 3555,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": true
+              },
+              "modal": -1,
+              "dialog": true,
+              "rejected": 7,
+              "questPoints": 0,
+              "inventory": [
+                {
+                  "id": 995,
+                  "name": "Coins",
+                  "count": 3510
+                },
+                {
+                  "id": 2351,
+                  "name": "Iron bar",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "8438",
+                  "in-progress"
+                ]
+              ],
+              "life": 1,
+              "hp": 99,
+              "dead": false,
+              "points": 0
+            },
+            "resumed": {
+              "tick": 313,
+              "revision": 447,
+              "player": {
+                "x": 3222,
+                "z": 3217,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": true
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 8,
+              "questPoints": 0,
+              "inventory": [],
+              "equipment": [],
+              "journal": [
+                [
+                  "8438",
+                  "in-progress"
+                ]
+              ],
+              "life": 2,
+              "hp": 99,
+              "dead": false,
+              "points": 0
+            }
+          },
+          {
+            "before": {
+              "tick": 1041,
+              "revision": 1470,
+              "player": {
+                "x": 2823,
+                "z": 3555,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": true
+              },
+              "modal": -1,
+              "dialog": true,
+              "rejected": 17,
+              "questPoints": 0,
+              "inventory": [
+                {
+                  "id": 995,
+                  "name": "Coins",
+                  "count": 3510
+                },
+                {
+                  "id": 2351,
+                  "name": "Iron bar",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "8438",
+                  "in-progress"
+                ]
+              ],
+              "life": 2,
+              "hp": 99,
+              "dead": false,
+              "points": 0
+            },
+            "resumed": {
+              "tick": 1049,
+              "revision": 1479,
+              "player": {
+                "x": 3221,
+                "z": 3216,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": true
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 18,
+              "questPoints": 0,
+              "inventory": [],
+              "equipment": [],
+              "journal": [
+                [
+                  "8438",
+                  "in-progress"
+                ]
+              ],
+              "life": 3,
+              "hp": 99,
+              "dead": false,
+              "points": 0
+            }
+          }
+        ]
+      },
+      "handoff": {
+        "kind": "check",
+        "name": "plateau-handoff",
+        "step": "path",
+        "tick": 2293,
+        "player": [
+          2866,
+          3609,
+          0
+        ],
+        "hp": 99,
+        "lifeId": 3,
+        "points": 0,
+        "journal": "in-progress",
+        "inventory": [
+          {
+            "id": 995,
+            "count": 3510
+          },
+          {
+            "id": 3104,
+            "count": 1
+          }
+        ],
+        "modal": -1,
+        "dialog": false
+      },
+      "exchange": {
+        "kind": "check",
+        "name": "death-plateau-exchange",
+        "itemId": 3107,
+        "source": "Dunstan",
+        "carried": 1,
+        "tick": 2087
+      },
+      "source-bank": {
+        "tick": 1477,
+        "bankBefore": {
+          "995": 7020,
+          "2351": 2,
+          "2309": 20,
+          "333": 20
+        },
+        "kits": [
+          {
+            "kind": "check",
+            "name": "plateau-path-kit",
+            "tick": 9,
+            "lifeId": 1,
+            "hp": 99,
+            "isDead": false,
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": [
+              {
+                "id": 995,
+                "count": 3510
+              },
+              {
+                "id": 2351,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              }
+            ],
+            "equipment": []
+          },
+          {
+            "kind": "check",
+            "name": "plateau-path-kit",
+            "tick": 744,
+            "lifeId": 2,
+            "hp": 99,
+            "isDead": false,
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": [
+              {
+                "id": 995,
+                "count": 3510
+              },
+              {
+                "id": 2351,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              }
+            ],
+            "equipment": []
+          },
+          {
+            "kind": "check",
+            "name": "plateau-path-kit",
+            "tick": 1477,
+            "lifeId": 3,
+            "hp": 99,
+            "isDead": false,
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": [
+              {
+                "id": 995,
+                "count": 3510
+              },
+              {
+                "id": 2351,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              }
+            ],
+            "equipment": []
+          }
+        ],
+        "withdrawals": [
+          [
+            {
+              "tick": 733,
+              "slot": 0,
+              "amount": 3510
+            },
+            {
+              "tick": 736,
+              "slot": 1,
+              "amount": 1
+            },
+            {
+              "tick": 738,
+              "slot": 3,
+              "amount": 10
+            },
+            {
+              "tick": 740,
+              "slot": 2,
+              "amount": 10
+            }
+          ],
+          [
+            {
+              "tick": 1466,
+              "slot": 0,
+              "amount": 3510
+            },
+            {
+              "tick": 1469,
+              "slot": 1,
+              "amount": 1
+            },
+            {
+              "tick": 1471,
+              "slot": 3,
+              "amount": 10
+            },
+            {
+              "tick": 1473,
+              "slot": 2,
+              "amount": 10
+            }
+          ]
+        ]
+      },
+      "required-items": {
+        "id": 333,
+        "count": 10
+      }
+    },
+    "faults": {
+      "C01": {
+        "deaths": [
+          {
+            "tick": 305,
+            "attempt": 1,
+            "stage": 1,
+            "walking": false,
+            "tile": [
+              2823,
+              3555,
+              0
+            ],
+            "modal": 356,
+            "inventory": [
+              [
+                995,
+                3510
+              ],
+              [
+                2351,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                333,
+                1
+              ]
+            ],
+            "equipment": []
+          },
+          {
+            "tick": 1041,
+            "attempt": 2,
+            "stage": 1,
+            "walking": false,
+            "tile": [
+              2823,
+              3555,
+              0
+            ],
+            "modal": 356,
+            "inventory": [
+              [
+                995,
+                3510
+              ],
+              [
+                2351,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                333,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ],
+              [
+                2309,
+                1
+              ]
+            ],
+            "equipment": []
+          }
+        ],
+        "clock": {
+          "first": 2,
+          "tick": 3,
+          "elapsedMs": 205,
+          "tickMs": 400,
+          "simulation": true
+        },
+        "recovery": [
+          {
+            "before": {
+              "tick": 305,
+              "revision": 438,
+              "player": {
+                "x": 2823,
+                "z": 3555,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": true
+              },
+              "modal": -1,
+              "dialog": true,
+              "rejected": 7,
+              "questPoints": 0,
+              "inventory": [
+                {
+                  "id": 995,
+                  "name": "Coins",
+                  "count": 3510
+                },
+                {
+                  "id": 2351,
+                  "name": "Iron bar",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "8438",
+                  "in-progress"
+                ]
+              ],
+              "life": 1,
+              "hp": 99,
+              "dead": false,
+              "points": 0
+            },
+            "resumed": {
+              "tick": 313,
+              "revision": 447,
+              "player": {
+                "x": 3222,
+                "z": 3217,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": true
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 8,
+              "questPoints": 0,
+              "inventory": [],
+              "equipment": [],
+              "journal": [
+                [
+                  "8438",
+                  "in-progress"
+                ]
+              ],
+              "life": 2,
+              "hp": 99,
+              "dead": false,
+              "points": 0
+            }
+          },
+          {
+            "before": {
+              "tick": 1041,
+              "revision": 1470,
+              "player": {
+                "x": 2823,
+                "z": 3555,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": true
+              },
+              "modal": -1,
+              "dialog": true,
+              "rejected": 17,
+              "questPoints": 0,
+              "inventory": [
+                {
+                  "id": 995,
+                  "name": "Coins",
+                  "count": 3510
+                },
+                {
+                  "id": 2351,
+                  "name": "Iron bar",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 333,
+                  "name": "Trout",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                },
+                {
+                  "id": 2309,
+                  "name": "Bread",
+                  "count": 1
+                }
+              ],
+              "equipment": [],
+              "journal": [
+                [
+                  "8438",
+                  "in-progress"
+                ]
+              ],
+              "life": 2,
+              "hp": 99,
+              "dead": false,
+              "points": 0
+            },
+            "resumed": {
+              "tick": 1049,
+              "revision": 1479,
+              "player": {
+                "x": 3221,
+                "z": 3216,
+                "plane": 0,
+                "hp": 99,
+                "inCombat": true
+              },
+              "modal": -1,
+              "dialog": false,
+              "rejected": 18,
+              "questPoints": 0,
+              "inventory": [],
+              "equipment": [],
+              "journal": [
+                [
+                  "8438",
+                  "in-progress"
+                ]
+              ],
+              "life": 3,
+              "hp": 99,
+              "dead": false,
+              "points": 0
+            }
+          }
+        ]
+      },
+      "I02": {
+        "tick": 1477,
+        "bankBefore": {
+          "995": 7020,
+          "2351": 2,
+          "2309": 20,
+          "333": 20
+        },
+        "kits": [
+          {
+            "kind": "check",
+            "name": "plateau-path-kit",
+            "tick": 9,
+            "lifeId": 1,
+            "hp": 99,
+            "isDead": false,
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": [
+              {
+                "id": 995,
+                "count": 3510
+              },
+              {
+                "id": 2351,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              }
+            ],
+            "equipment": []
+          },
+          {
+            "kind": "check",
+            "name": "plateau-path-kit",
+            "tick": 744,
+            "lifeId": 2,
+            "hp": 99,
+            "isDead": false,
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": [
+              {
+                "id": 995,
+                "count": 3510
+              },
+              {
+                "id": 2351,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              }
+            ],
+            "equipment": []
+          },
+          {
+            "kind": "check",
+            "name": "plateau-path-kit",
+            "tick": 1477,
+            "lifeId": 3,
+            "hp": 99,
+            "isDead": false,
+            "points": 0,
+            "journal": "in-progress",
+            "inventory": [
+              {
+                "id": 995,
+                "count": 3510
+              },
+              {
+                "id": 2351,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 333,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              },
+              {
+                "id": 2309,
+                "count": 1
+              }
+            ],
+            "equipment": []
+          }
+        ],
+        "withdrawals": [
+          [
+            {
+              "tick": 733,
+              "slot": 0,
+              "amount": 3510
+            },
+            {
+              "tick": 736,
+              "slot": 1,
+              "amount": 1
+            },
+            {
+              "tick": 738,
+              "slot": 3,
+              "amount": 10
+            },
+            {
+              "tick": 740,
+              "slot": 2,
+              "amount": 10
+            }
+          ],
+          [
+            {
+              "tick": 1466,
+              "slot": 0,
+              "amount": 3510
+            },
+            {
+              "tick": 1469,
+              "slot": 1,
+              "amount": 1
+            },
+            {
+              "tick": 1471,
+              "slot": 3,
+              "amount": 10
+            },
+            {
+              "tick": 1473,
+              "slot": 2,
+              "amount": 10
+            }
+          ]
+        ]
+      }
+    },
+    "handoffs": [
+      {
+        "step": "path",
+        "tick": 2293,
+        "evidence": {
+          "kind": "check",
+          "name": "plateau-handoff",
+          "step": "path",
+          "tick": 2293,
+          "player": [
+            2866,
+            3609,
+            0
+          ],
+          "hp": 99,
+          "lifeId": 3,
+          "points": 0,
+          "journal": "in-progress",
+          "inventory": [
+            {
+              "id": 995,
+              "count": 3510
+            },
+            {
+              "id": 3104,
+              "count": 1
+            }
+          ],
+          "modal": -1,
+          "dialog": false
+        }
+      }
+    ],
+    "plannedStops": {
+      "1": {
+        "step": "path",
+        "exit": 86,
+        "tick": 2293
+      }
+    }
+  },
+  "reloadChecks": {
+    "saved-checkpoint": {
+      "tile": [
+        2866,
+        3609,
+        0
+      ],
+      "inventory": {
+        "995": 3510,
+        "3104": 1
+      },
+      "points": 0,
+      "bankEmpty": true,
+      "progress": {
+        "314": 10,
+        "315": 8,
+        "316": 51200
+      }
+    }
+  },
+  "elapsedMs": 378021,
+  "exerciseMs": 350395,
+  "gameVersion": {
+    "revision": 289
+  },
+  "saveSha256": "061c0171ee3b49c7748e558a0f0dfbfc611c026f137c05286718eaebaaa31b38",
+  "checkpointSaveSha256": "93ae0a1dbb9fd02831a8e9e0f5635878925de017e0741f24bccbd9e97b1f955b",
+  "simulation": {
+    "confirmed": true,
+    "lateTicks": [
+      44,
+      259,
+      366,
+      446,
+      549,
+      733,
+      798,
+      843,
+      1093,
+      1428,
+      1466,
+      1786,
+      2146
+    ],
+    "events": [
+      {
+        "kind": "engine",
+        "tick": 0,
+        "seed": 212652075522765,
+        "faults": []
+      },
+      {
+        "kind": "anchor",
+        "tick": 2
+      },
+      {
+        "kind": "barrier",
+        "tick": 2,
+        "acks": 1,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 101,
+        "acks": 100,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 201,
+        "acks": 200,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 301,
+        "acks": 300,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 401,
+        "acks": 400,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 501,
+        "acks": 500,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 601,
+        "acks": 600,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 701,
+        "acks": 700,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 801,
+        "acks": 800,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 901,
+        "acks": 900,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 1001,
+        "acks": 1000,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 1101,
+        "acks": 1100,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 1201,
+        "acks": 1200,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 1301,
+        "acks": 1300,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 1401,
+        "acks": 1400,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 1501,
+        "acks": 1500,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 1601,
+        "acks": 1600,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 1701,
+        "acks": 1700,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 1801,
+        "acks": 1800,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 1901,
+        "acks": 1900,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 2001,
+        "acks": 2000,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 2101,
+        "acks": 2100,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 2201,
+        "acks": 2200,
+        "clients": 1
+      },
+      {
+        "kind": "checkpoint",
+        "tick": 2297,
+        "acks": 2296
+      },
+      {
+        "kind": "barrier",
+        "tick": 2301,
+        "acks": 2300,
+        "clients": 1
+      }
+    ]
+  },
+  "initial": {
+    "tick": 4,
+    "player": {
+      "worldX": 2809,
+      "worldZ": 3441,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "in-progress",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 0,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 995,
+        "name": "Coins",
+        "count": 3510,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 2351,
+        "name": "Iron bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 3,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 4,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 5,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 6,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 7,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 8,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 9,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 10,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 11,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 12,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 13,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 14,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 15,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 16,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 17,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 18,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 19,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 20,
+        "id": 2309,
+        "name": "Bread",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 21,
+        "id": 333,
+        "name": "Trout",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Eat",
+            "opIndex": 1
+          }
+        ]
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "final": {
+    "tick": 2295,
+    "player": {
+      "worldX": 2866,
+      "worldZ": 3609,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 3
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "in-progress",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 0,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 995,
+        "name": "Coins",
+        "count": 3510,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 3104,
+        "name": "Secret way map",
+        "count": 1,
+        "optionsWithIndex": []
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "reloaded": {
+    "tick": 6,
+    "player": {
+      "worldX": 2866,
+      "worldZ": 3609,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "in-progress",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 0,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 995,
+        "name": "Coins",
+        "count": 3510,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 3104,
+        "name": "Secret way map",
+        "count": 1,
+        "optionsWithIndex": []
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "originalReceiptSha256": "2d795ecf593cb760af27c24bae0b4a310aca13e32fe922396706ffc59ffd5b93",
+  "auditLogSha256": "abcaf8a060e8d03a8feb3edb74320fa8cb3f8683f371752c4a5ab1d3178f8941",
+  "scriptExits": [
+    {
+      "exit": 86
+    },
+    {
+      "exit": 0
+    }
+  ]
+}
