@@ -71,6 +71,29 @@ Ctrl+C in the terminal. Closing only the browser ends the round.
   based on the local samples below. It reserves no memory. If there
   is too little memory, use the local mode below.
 
+## Fleet arena memory
+
+The Monitor toggle checks for 288 MiB available at startup and stops this
+arena if Linux MemAvailable falls below 64 MiB during its two-second checks.
+These thresholds are operating margins. The separate SSH launcher retains its
+original threshold.
+
+The Fleet build uses the [Castle Wars guest optimizations](https://github.com/notdiogenes/rs-sdk/blob/84f53027e3a78f7c50ae3ed1fed8e10a2c52dd60/server/engine/castle/LOCAL-PERF.md).
+It loads scripts on demand, reads a frame delay table and serves the two
+one-use guest saves and asset queue in-process. Only the Fleet game and
+Lite opponent run with Bun's small heap mode and JIT disabled.
+
+One local 400 ms run on 2026-12-27 sampled Linux VmRSS at roughly 100 ms
+intervals for 20 seconds after five seconds at Ready (182 samples).
+The server averaged 142.97 MiB, the Lite opponent 67.66 MiB and the
+Python launcher 19.99 MiB. Castle Wars recorded 139.43 MiB for its server
+alone in a two-guest lobby. Both measurements exclude browser memory.
+These are separate runs with different clients. RSS can count shared pages
+more than once. Across launch, Ready and a nine-tick escape, sampled
+combined Pss_Anon peaked at about 172 MiB (each process rounded down to
+whole MiB before summing). A separate short escape run reached 177 MiB.
+These samples exclude Fleet Desk itself and do not bound sustained combat.
+
 ## Start entirely locally
 
 Use a dedicated checkout on the machine that will host the match. Select

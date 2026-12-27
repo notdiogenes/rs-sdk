@@ -96,6 +96,7 @@ import {
     trackPlayerCount,
     trackSessionEventsPublished
 } from '#/server/Metrics.js';
+import { arenaBuild } from '#/util/ArenaBuild.js';
 import Environment from '#/util/Environment.js';
 import { fromBase37, toBase37, toSafeName } from '#/util/JString.js';
 import LinkList from '#/datastruct/LinkList.js';
@@ -122,6 +123,7 @@ class World {
     // simulator imports, environment switch or additional network endpoints.
     benchClock?: {
         arena?: { x: number; z: number; south?: boolean };
+        guestSave?(name: string): Uint8Array | undefined;
         beforePlayers?(): void;
         directFrame?(): boolean;
         begin(): void;
@@ -130,9 +132,9 @@ class World {
         refuseLogin(): boolean;
     };
 
-    private loginThread = new Worker(new URL('../server/login/LoginThread.ts', import.meta.url));
-    private friendThread = new Worker(new URL('../server/friend/FriendThread.ts', import.meta.url));
-    private loggerThread = new Worker(new URL('../server/logger/LoggerThread.ts', import.meta.url));
+    private loginThread = arenaBuild ? null : new Worker(new URL('../server/login/LoginThread.ts', import.meta.url));
+    private friendThread = arenaBuild ? null : new Worker(new URL('../server/friend/FriendThread.ts', import.meta.url));
+    private loggerThread = arenaBuild ? null : new Worker(new URL('../server/logger/LoggerThread.ts', import.meta.url));
     private devThread: Worker | null = null;
 
     private static readonly PLAYERS: number = 2047;
@@ -226,7 +228,7 @@ class World {
     private outdatedDecodes: number = 0;
 
     constructor() {
-        this.loginThread.on('message', msg => {
+        this.loginThread?.on('message', msg => {
             try {
                 this.onLoginMessage(msg);
             } catch (err) {
@@ -234,7 +236,7 @@ class World {
             }
         });
 
-        this.friendThread.on('message', msg => {
+        this.friendThread?.on('message', msg => {
             try {
                 this.onFriendMessage(msg);
             } catch (err) {
@@ -245,12 +247,12 @@ class World {
         // a worker dying otherwise surfaces as an unhandled 'error' event on the Worker
         // handle (main-process uncaughtException) and then postMessage throwing mid-cycle,
         // with no indication of WHICH thread died
-        this.loginThread.on('error', err => printError(`login thread error: ${err.message ?? err}`));
-        this.friendThread.on('error', err => printError(`friend thread error: ${err.message ?? err}`));
-        this.loggerThread.on('error', err => printError(`logger thread error: ${err.message ?? err}`));
-        this.loginThread.on('exit', code => printError(`login thread exited with code ${code}`));
-        this.friendThread.on('exit', code => printError(`friend thread exited with code ${code}`));
-        this.loggerThread.on('exit', code => printError(`logger thread exited with code ${code}`));
+        this.loginThread?.on('error', err => printError(`login thread error: ${err.message ?? err}`));
+        this.friendThread?.on('error', err => printError(`friend thread error: ${err.message ?? err}`));
+        this.loggerThread?.on('error', err => printError(`logger thread error: ${err.message ?? err}`));
+        this.loginThread?.on('exit', code => printError(`login thread exited with code ${code}`));
+        this.friendThread?.on('exit', code => printError(`friend thread exited with code ${code}`));
+        this.loggerThread?.on('exit', code => printError(`logger thread exited with code ${code}`));
     }
 
     get shutdown() {
@@ -363,11 +365,11 @@ class World {
         }
 
         setTimeout(() => {
-            this.loginThread.postMessage({
+            this.loginThread?.postMessage({
                 type: 'world_startup'
             });
 
-            this.friendThread.postMessage({
+            this.friendThread?.postMessage({
                 type: 'connect'
             });
         }, 2000);
@@ -509,7 +511,7 @@ class World {
             }
 
             if (this.pendingTelemetry.length > 0 && tick % World.PLAYER_TELEMETRYRATE === 0) {
-                this.loggerThread.postMessage({
+                this.loggerThread?.postMessage({
                     type: 'player_telemetry',
                     events: this.pendingTelemetry
                 });
@@ -518,7 +520,7 @@ class World {
 
             // todo: move this into PLAYER_COORDLOGRATE if memory usage is sane?
             if (this.sessionLogs.length > 0) {
-                this.loggerThread.postMessage({
+                this.loggerThread?.postMessage({
                     type: 'session_log',
                     logs: this.sessionLogs
                 });
@@ -533,7 +535,7 @@ class World {
             }
 
             if (this.wealthTransactions.length > 0) {
-                this.loggerThread.postMessage({
+                this.loggerThread?.postMessage({
                     type: 'wealth_event',
                     events: this.wealthTransactions
                 });
@@ -901,7 +903,7 @@ class World {
         for (const [username, request] of this.logoutRequests) {
             if (request.lastAttempt < Date.now() - 15000) {
                 request.lastAttempt = Date.now();
-                this.loginThread.postMessage({
+                this.loginThread?.postMessage({
                     type: 'player_logout',
                     username,
                     save: request.save
@@ -998,7 +1000,7 @@ class World {
 
                     // Save current state on reconnect to prevent progress loss from browser crashes
                     // Without this, fast reconnects prevent timeout-triggered saves from ever firing
-                    this.loginThread.postMessage({
+                    this.loginThread?.postMessage({
                         type: 'player_autosave',
                         username: other.username,
                         save: other.save()
@@ -1022,7 +1024,7 @@ class World {
 
                     other.onReconnect();
 
-                    this.friendThread.postMessage({
+                    this.friendThread?.postMessage({
                         type: 'player_login',
                         username: other.username,
                         chatModePrivate: other.privateChat,
@@ -1057,7 +1059,7 @@ class World {
                 other.addSessionLog(LoggerEventType.ENGINE, 'Session taken over by a new login', player.client.uuid);
 
                 // same progress save the reconnect path makes
-                this.loginThread.postMessage({
+                this.loginThread?.postMessage({
                     type: 'player_autosave',
                     username: other.username,
                     save: other.save()
@@ -1103,7 +1105,7 @@ class World {
                 rsbuf.cleanupPlayerBuildArea(other.slot);
                 other.onTakeover();
 
-                this.friendThread.postMessage({
+                this.friendThread?.postMessage({
                     type: 'player_login',
                     username: other.username,
                     chatModePrivate: other.privateChat,
@@ -1215,7 +1217,7 @@ class World {
                 player.write(new UpdateRebootTimer(this.shutdownTick - this.currentTick));
             }
 
-            this.friendThread.postMessage({
+            this.friendThread?.postMessage({
                 type: 'player_login',
                 username: player.username,
                 chatModePrivate: player.privateChat,
@@ -1517,7 +1519,7 @@ class World {
 
         const saves = this.checkpointPlayers();
         for (const player of this.playerLoop.all()) {
-            this.loginThread.postMessage({
+            this.loginThread?.postMessage({
                 type: 'player_autosave',
                 username: player.username,
                 save: saves.get(player.username)!
@@ -1870,7 +1872,7 @@ class World {
 
     addFriend(player: Player, targetUsername37: bigint) {
         //printDebug(`[World] addFriend => player: ${player.username}, target: ${targetUsername37} (${fromBase37(targetUsername37)})`);
-        this.friendThread.postMessage({
+        this.friendThread?.postMessage({
             type: 'player_friendslist_add',
             username: player.username,
             target: targetUsername37
@@ -1879,7 +1881,7 @@ class World {
 
     removeFriend(player: Player, targetUsername37: bigint) {
         //printDebug(`[World] removeFriend => player: ${player.username}, target: ${targetUsername37} (${fromBase37(targetUsername37)})`);
-        this.friendThread.postMessage({
+        this.friendThread?.postMessage({
             type: 'player_friendslist_remove',
             username: player.username,
             target: targetUsername37
@@ -1888,7 +1890,7 @@ class World {
 
     addIgnore(player: Player, targetUsername37: bigint) {
         //printDebug(`[World] addIgnore => player: ${player.username}, target: ${targetUsername37} (${fromBase37(targetUsername37)})`);
-        this.friendThread.postMessage({
+        this.friendThread?.postMessage({
             type: 'player_ignorelist_add',
             username: player.username,
             target: targetUsername37
@@ -1897,7 +1899,7 @@ class World {
 
     removeIgnore(player: Player, targetUsername37: bigint) {
         //printDebug(`[World] removeIgnore => player: ${player.username}, target: ${targetUsername37} (${fromBase37(targetUsername37)})`);
-        this.friendThread.postMessage({
+        this.friendThread?.postMessage({
             type: 'player_ignorelist_remove',
             username: player.username,
             target: targetUsername37
@@ -1905,7 +1907,7 @@ class World {
     }
 
     sendPrivateChatModeToFriendsServer(player: Player): void {
-        this.friendThread.postMessage({
+        this.friendThread?.postMessage({
             type: 'player_chat_setmode',
             username: player.username,
             chatModePrivate: player.privateChat
@@ -1913,7 +1915,7 @@ class World {
     }
 
     logPublicChat(player: Player, chat: string) {
-        this.friendThread.postMessage({
+        this.friendThread?.postMessage({
             type: 'public_message',
             session_uuid: player.session,
             coord: player.coord,
@@ -1961,7 +1963,7 @@ class World {
             }
         }
 
-        this.friendThread.postMessage({
+        this.friendThread?.postMessage({
             type: 'player_logout',
             username: player.username
         });
@@ -1970,7 +1972,7 @@ class World {
     // let the login server know this player can log in elsewhere, do not update save file
     forceLogout(player: Player, response = -1) {
         console.warn(`[LOGOUT DEBUG] Server forceLogout() called for ${player.username} (response=${response})`);
-        this.loginThread.postMessage({
+        this.loginThread?.postMessage({
             type: 'player_force_logout',
             username: player.username
         });
@@ -1987,7 +1989,7 @@ class World {
     sendPrivateMessage(player: Player, targetUsername37: bigint, message: string): void {
         //printDebug(`[World] sendPrivateMessage => player: ${player.username}, target: ${targetUsername37} (${fromBase37(targetUsername37)}), message: '${message}'`);
 
-        this.friendThread.postMessage({
+        this.friendThread?.postMessage({
             type: 'private_message',
             username: player.username,
             staffLvl: player.staffModLevel,
@@ -2379,7 +2381,7 @@ class World {
                     if (player.members) {
                         client.send(Uint8Array.from([17]));
                         client.close();
-                        this.loginThread.postMessage({
+                        this.loginThread?.postMessage({
                             type: 'player_force_logout',
                             username: username
                         });
@@ -2400,7 +2402,7 @@ class World {
                 client.close();
 
                 // todo: maybe we can tell the login thread to swap for the last-good save?
-                this.loginThread.postMessage({
+                this.loginThread?.postMessage({
                     type: 'player_force_logout',
                     username: username
                 });
@@ -2706,9 +2708,24 @@ class World {
             }
 
             const safeName = toSafeName(username);
+            if (arenaBuild) {
+                const save = this.benchClock?.guestSave?.(safeName);
+                if (!save) {
+                    client.close();
+                    return;
+                }
+                this.loginRequests.set(client.uuid, client);
+                this.onLoginMessage({
+                    type: 'player_login', socket: client.uuid, username: safeName, reply: 0,
+                    lowMemory, reconnecting: false, staffmodlevel: 0, save, account_id: 1,
+                    members: Environment.node.members
+                });
+                client.opcode = -1;
+                return;
+            }
 
             this.loginRequests.set(client.uuid, client);
-            this.loginThread.postMessage({
+            this.loginThread?.postMessage({
                 type: 'player_login',
                 socket: client.uuid,
                 remoteAddress: client.remoteAddress,
@@ -2871,7 +2888,7 @@ class World {
             }
         }
 
-        this.loginThread.postMessage({
+        this.loginThread?.postMessage({
             type: 'player_ban',
             staff,
             username,
@@ -2885,7 +2902,7 @@ class World {
             other.muted_until = new Date(until);
         }
 
-        this.loginThread.postMessage({
+        this.loginThread?.postMessage({
             type: 'player_mute',
             staff,
             username,
@@ -2901,7 +2918,7 @@ class World {
                 offenderPlayer.input.active = true;
             }
         }
-        this.loggerThread.postMessage({
+        this.loggerThread?.postMessage({
             type: 'report',
             session_uuid: player.session,
             coord: player.coord,
@@ -2912,7 +2929,7 @@ class World {
 
     // rs-sdk: one row per runite ore mined from a leaderboard rock (hiscores /runite)
     notifyRuniteMined(player: Player) {
-        this.loggerThread.postMessage({
+        this.loggerThread?.postMessage({
             type: 'runite_mine',
             event: {
                 timestamp: Date.now(),
@@ -2923,7 +2940,7 @@ class World {
     }
 
     submitInputTracking(player: Player, buf: Uint8Array) {
-        this.loggerThread.postMessage({
+        this.loggerThread?.postMessage({
             type: 'input_track',
             session_uuid: player.session,
             timestamp: Date.now(),

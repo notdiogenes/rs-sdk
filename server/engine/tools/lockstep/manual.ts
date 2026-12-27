@@ -1,5 +1,5 @@
 // Private manual bench. No TCP, management web, gateway or production routes.
-import { appendFileSync, existsSync, writeFileSync } from 'node:fs';
+import { readFileSync, appendFileSync, existsSync, writeFileSync } from 'node:fs';
 import Environment from '#/util/Environment.js';
 import { HUMAN_DEATH, SHARK } from './duel.js';
 import { EDGE } from './tactics.js';
@@ -84,7 +84,12 @@ function referee() {
     if (dead.some(Boolean)) return finish(dead.every(Boolean) ? 'Double KO' : dead[0] ? 'Bot wins by KO' : 'You win by KO');
     if (human.z < EDGE || bot.z < EDGE) return finish(human.z < EDGE ? 'You escaped' : 'Bot escaped');
 }
+const guests = new Set<string>(names);
 World.benchClock = {
+    guestSave(name) {
+        if (!spec.fleet || !guests.delete(name)) return undefined;
+        return readFileSync('data/players/' + profile + '/' + name + '.sav');
+    },
     arena: { x: 3100, z: 3540, south: true },
     begin() {},
     refuseLogin: () => phase === 'done',

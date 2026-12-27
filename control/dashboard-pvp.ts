@@ -54,9 +54,13 @@ class GameChannel {
     }
 }
 
+function availableMiB() {
+    return Number(readFileSync('/proc/meminfo', 'utf8').match(/MemAvailable:\s+(\d+)/)?.[1]) / 1024;
+}
+
 function launch() {
-    const memory = Number(readFileSync('/proc/meminfo', 'utf8').match(/MemAvailable:\s+(\d+)/)?.[1]) / 1024;
-    if (!(memory >= 1024)) throw Error('Arena needs 1,024 MiB available. Currently ' + Math.floor(memory) + ' MiB.');
+    const memory = availableMiB();
+    if (!(memory >= 288)) throw Error('Arena needs 288 MiB available. Currently ' + Math.floor(memory) + ' MiB.');
     const dir = mkdtempSync(join(tmpdir(), 'fleet-pvp-'));
     try {
         const child = Bun.spawn(['python3', '-B', join(import.meta.dir, 'bench/pvp/fleet_launch.py'), dir], {
@@ -83,13 +87,20 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
         failure = '';
         const next = game = launch();
         const timer = setInterval(() => {
+            if (!next.stopping && availableMiB() < 64) {
+                failure = 'Arena stopped to protect fleet memory.';
+                next.stopping = true;
+                clear();
+                next.child.kill('SIGTERM');
+                return;
+            }
             for (const [id, channel] of channels) {
                 if (channel.expires < Date.now() || channel.socket.readyState === WebSocket.CLOSED) {
                     channel.close();
                     channels.delete(id);
                 }
             }
-        }, 5000);
+        }, 2000);
         void next.child.exited.then(() => {
             clearInterval(timer);
             clear();

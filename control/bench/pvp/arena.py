@@ -54,11 +54,13 @@ def play(root, port, group, safety, fleet=False):
                    GE_DATABASE=str(out/'market.sqlite'), NODE_RATELIMIT_DEVICE_LOGIN='20')
         saves = ENGINE/'data/players'/profile
         saves.mkdir(mode=0o700, parents=True)
+        if fleet:
+            env['BUN_JSC_useJIT'] = 'false'
         children = []
 
         def spawn(path, cwd, log):
             with (out/log).open('w') as stream:
-                children.append(subprocess.Popen([bun, path], cwd=cwd, env=env, stdout=stream,
+                children.append(subprocess.Popen([bun, *(['--smol'] if fleet else []), path], cwd=cwd, env=env, stdout=stream,
                                                  stderr=subprocess.STDOUT, start_new_session=True))
 
         try:

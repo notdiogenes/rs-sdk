@@ -1,3 +1,4 @@
+import { arenaBuild } from '#/util/ArenaBuild.js';
 import { TargetOp } from '#/engine/entity/PathingEntity.js';
 import ScriptFile from '#/engine/script/ScriptFile.js';
 import ServerTriggerType from '#/engine/script/ServerTriggerType.js';
@@ -15,11 +16,12 @@ export default class ScriptProvider {
      * Array of loaded scripts.
      */
     private static scripts: ScriptFile[] = [];
+    private static deferred: (Uint8Array | undefined)[] = [];
 
     /**
      * Mapping of unique trigger + type/category/global key to script.
      */
-    private static scriptLookup = new Map<number, ScriptFile>();
+    private static scriptLookup = new Map<number, number>();
 
     /**
      * Mapping of script names to its id.
@@ -52,8 +54,9 @@ export default class ScriptProvider {
         }
 
         const scripts = new Array<ScriptFile>(entries);
+        const deferred: (Uint8Array | undefined)[] = [];
         const scriptNames = new Map<string, number>();
-        const scriptLookup = new Map<number, ScriptFile>();
+        const scriptLookup = new Map<number, number>();
 
         let loaded = 0;
         for (let id = 0; id < entries; id++) {
@@ -63,17 +66,29 @@ export default class ScriptProvider {
             }
 
             try {
-                const data: Uint8Array = new Uint8Array(size);
-                dat.gdata(data, 0, data.length);
-                const script = ScriptFile.decode(id, new Packet(data));
-                scripts[id] = script;
-                scriptNames.set(script.name, id);
-
-                // add the script to lookup table if the value isn't -1
-                if (script.info.lookupKey !== 0xffffffff) {
-                    scriptLookup.set(script.info.lookupKey, script);
+                let name: string;
+                let key: number;
+                if (arenaBuild) {
+                    // The arena packer already decoded every retained script. Index
+                    // its header here and share one backing buffer until first use.
+                    const end = dat.pos + size;
+                    if (size < 16 || end > dat.length) throw Error('Truncated script');
+                    deferred[id] = dat.data.subarray(dat.pos, end);
+                    name = dat.gjstr(0);
+                    dat.gjstr(0); // source file
+                    key = dat.g4s();
+                    if (dat.pos > end) throw Error('Invalid script header');
+                    dat.pos = end;
+                } else {
+                    const data = new Uint8Array(size);
+                    dat.gdata(data, 0, data.length);
+                    const script = ScriptFile.decode(id, new Packet(data));
+                    scripts[id] = script;
+                    name = script.name;
+                    key = script.info.lookupKey;
                 }
-
+                scriptNames.set(name, id);
+                if (key !== 0xffffffff) scriptLookup.set(key, id);
                 loaded++;
             } catch (err) {
                 console.error(err);
@@ -83,6 +98,7 @@ export default class ScriptProvider {
         }
 
         ScriptProvider.scripts = scripts;
+        ScriptProvider.deferred = deferred;
         ScriptProvider.scriptNames = scriptNames;
         ScriptProvider.scriptLookup = scriptLookup;
         return loaded;
@@ -94,6 +110,11 @@ export default class ScriptProvider {
      * @returns The script.
      */
     static get(id: number): ScriptFile | undefined {
+        const data = this.deferred[id];
+        if (data) {
+            this.scripts[id] = ScriptFile.decode(id, new Packet(data));
+            this.deferred[id] = undefined;
+        }
         return this.scripts[id];
     }
 
@@ -107,7 +128,7 @@ export default class ScriptProvider {
         if (id === undefined) {
             return undefined;
         }
-        return ScriptProvider.scripts[id];
+        return ScriptProvider.get(id);
     }
 
     /**
@@ -122,15 +143,15 @@ export default class ScriptProvider {
      * @param category The script subject category id.
      */
     static getByTrigger(trigger: TargetOp, type: number = -1, category: number = -1): ScriptFile | undefined {
-        let script = ScriptProvider.scriptLookup.get(trigger | (0x2 << 8) | (type << 10));
+        let script = ScriptProvider.lookup(trigger | (0x2 << 8) | (type << 10));
         if (script) {
             return script;
         }
-        script = ScriptProvider.scriptLookup.get(trigger | (0x1 << 8) | (category << 10));
+        script = ScriptProvider.lookup(trigger | (0x1 << 8) | (category << 10));
         if (script) {
             return script;
         }
-        return ScriptProvider.scriptLookup.get(trigger);
+        return ScriptProvider.lookup(trigger);
     }
 
     /**
@@ -146,10 +167,15 @@ export default class ScriptProvider {
      */
     static getByTriggerSpecific(trigger: ServerTriggerType, type: number = -1, category: number = -1): ScriptFile | undefined {
         if (type !== -1) {
-            return ScriptProvider.scriptLookup.get(trigger | (0x2 << 8) | (type << 10));
+            return ScriptProvider.lookup(trigger | (0x2 << 8) | (type << 10));
         } else if (category !== -1) {
-            return ScriptProvider.scriptLookup.get(trigger | (0x1 << 8) | (category << 10));
+            return ScriptProvider.lookup(trigger | (0x1 << 8) | (category << 10));
         }
-        return ScriptProvider.scriptLookup.get(trigger);
+        return ScriptProvider.lookup(trigger);
+    }
+
+    private static lookup(key: number): ScriptFile | undefined {
+        const id = this.scriptLookup.get(key);
+        return id === undefined ? undefined : this.get(id);
     }
 }
