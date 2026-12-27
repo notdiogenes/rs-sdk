@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+See [Loadout training and safety](LOADOUTS.md) for the latest offline policies, gear checks and manual arena milestone.
+
 See [Mobile Wilderness melee](MOBILE.md) for movement, disengagement, weapon switches, prayers and self-play. The sections below cover the stationary fixture.
 
 Use this to measure the cost of a real engine fight and detect differences between

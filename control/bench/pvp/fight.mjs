@@ -48,8 +48,8 @@ function observation(client, i) {
         gameMessages
     };
 }
-function spareWeapon(inventory) {
-    const item = inventory.find(it => it.id === SCIMITAR || it.id === TWO_HAND);
+function spareWeapon(inventory, kit) {
+    const item = inventory.find(it => it.id === (kit?.worn[3] ?? SCIMITAR) || it.id === (kit?.spare ?? TWO_HAND));
     return { slot: item?.slot ?? -1, spare: item?.id ?? -1 };
 }
 proto.pumpPackets = async function () {
@@ -70,7 +70,11 @@ proto.pumpPackets = async function () {
                 !['Attack', 'Defence', 'Strength', 'Hitpoints'].every(name =>
                     o.skills.some(s => s.name === name && s.baseLevel === 99)
                 ) ||
-                !o.equipment.some(e => e.slot === 3 && e.id === 1333) ||
+                !o.equipment.some(e => e.slot === 3 && e.id === (spec.gear?.[i].worn[3] ?? 1333)) ||
+                (spec.gear &&
+                    Object.entries(spec.gear[i].worn).some(
+                        ([slot, id]) => !o.equipment.some(e => e.slot === Number(slot) && e.id === id)
+                    )) ||
                 o.foe.distance !== (spec.mobile ? 3 : 1)
             )
                 throw Error('Bad fixture');
@@ -79,12 +83,19 @@ proto.pumpPackets = async function () {
         start = performance.now();
     }
     const hp = obs.map(o => o.player.hp);
-    const views = obs.map(({ player, foe, equipment, inventory, combatEvents, prayers }) => ({
+    const views = obs.map(({ player, foe, equipment, inventory, combatEvents, prayers }, i) => ({
         ...(spec.mobile
             ? {
                   x: player.worldX,
                   z: player.worldZ,
-                  ...spareWeapon(inventory),
+                  ...spareWeapon(inventory, spec.gear?.[i]),
+                  ...(spec.gear
+                      ? {
+                            worn: Array.from({ length: 14 }, (_, slot) => equipment.find(it => it.slot === slot)?.id ?? -1),
+                            shield: spec.gear[i].worn[5] ?? 0,
+                            shieldSlot: inventory.find(it => it.id === spec.gear[i].worn[5])?.slot ?? -1
+                        }
+                      : {}),
                   points: prayers.prayerPoints,
                   active: PRAYERS.filter(n => prayers.activePrayers[n])
               }
@@ -108,8 +119,11 @@ proto.pumpPackets = async function () {
         if ('pray' in a) return { pray: a.pray, result: { success: client.clickComponent(5609 + a.pray) } };
         if ('equip' in a) {
             const item = obs[i].inventory.find(it => it.slot === a.slot);
-            if (item?.id !== a.equip || !item.optionsWithIndex.some(op => op.opIndex === 2 && op.text === 'Wield'))
-                throw Error('Missing Wield');
+            if (
+                item?.id !== a.equip ||
+                !item.optionsWithIndex.some(op => op.opIndex === 2 && ['Wield', 'Wear'].includes(op.text))
+            )
+                throw Error('Missing gear action');
             return { ...a, result: { success: client.useInventoryItem(a.slot, 2) } };
         }
         if ('attack' in a) return { target: a.attack, option: 2, result: client.interactPlayer(a.attack, 2, false) };
@@ -120,15 +134,16 @@ proto.pumpPackets = async function () {
     frames.push({ tick: current, obs, actions, views, decisions });
     if (actions.some(a => a && !a.result.success)) throw Error('Action rejected');
     if (current % 50 === 0) console.log(current, hp, obs[0].gameMessages.slice(-2));
-    if (done || current >= 600) {
+    if (done || current >= (spec.gear ? 3000 : 600)) {
         const ms = performance.now() - start;
         writeFileSync(out + '/frames.jsonl', frames.map(f => JSON.stringify(f) + '\n').join(''));
-        if (!done) throw Error('No knockout');
+        if (!done) throw Error('No terminal outcome');
         writeFileSync(
             out + '/result.json',
             JSON.stringify({
                 mode,
                 mobile: spec.mobile,
+                gear: spec.gear,
                 outcome: spec.mobile ? outcome : undefined,
                 seed,
                 food: spec.food,

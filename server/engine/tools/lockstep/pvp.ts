@@ -1,3 +1,4 @@
+import { saveName, type Kit, type Pair } from './gear.js';
 // Local-only, melee benchmark. No listening socket, login or policy access to a World.
 import { readFileSync, writeFileSync, openSync, closeSync, writeSync } from 'node:fs';
 import type Player from '#/engine/entity/Player.js';
@@ -33,8 +34,9 @@ export function seedPlayers(seed: number, frame: number) {
 
 // Snapshot the same damage masks used by PLAYER_INFO, before entity cleanup.
 // Never refresh an opponent's health from its private stat update after a meal.
-function observe(self: Player, other: Player, mobile: boolean) {
+function observe(self: Player, other: Player, mobile: boolean, kit?: Kit) {
     const inv = self.getInventory(93)!;
+    const weapons = kit ? [kit.worn[3], kit.spare] : [SCIMITAR, TWO_HAND];
     let visibleUntil = -1;
     let hp: number | null = null;
     let maxHp: number | null = null;
@@ -53,12 +55,19 @@ function observe(self: Player, other: Player, mobile: boolean) {
                 if (other.masks & PlayerInfoProt.DAMAGE2) hits.push({ type: 'damage_dealt', damage: other.hitmark2Damage });
             }
         }
-        const slot = mobile ? inv.items.findIndex(item => item?.id === SCIMITAR || item?.id === TWO_HAND) : -1;
+        const slot = mobile ? inv.items.findIndex(item => item && weapons.includes(item.id)) : -1;
         const food = [];
         for (let s = 0; s < inv.items.length; s++) if (inv.items[s]?.id === SHARK) food.push(s);
         return {
             ...(mobile
                 ? {
+                      ...(kit
+                          ? {
+                                worn: Array.from({ length: 14 }, (_, i) => self.invGetSlot(94, i)?.id ?? -1),
+                                shield: kit.worn[5] ?? 0,
+                                shieldSlot: inv.items.findIndex(item => item?.id === kit.worn[5] && !!item)
+                            }
+                          : {}),
                       x: self.x,
                       z: self.z,
                       slot,
@@ -91,6 +100,7 @@ export async function trainBench(spec: {
     seed: number;
     rounds: number;
     schedule?: string;
+    gear?: Pair;
     mobile?: Mobile;
     policy?: MealPolicy;
     food: number;
@@ -110,7 +120,12 @@ export async function trainBench(spec: {
         throw Error('Bad local fixture');
     const schedule: Match[] | undefined = spec.schedule ? JSON.parse(readFileSync(spec.schedule, 'utf8')) : undefined;
     if (schedule && (schedule.length !== rounds || spec.food !== 2)) throw Error('Bad experiment schedule');
-    const saves = names.map(name => readFileSync(`data/players/${profile}/${name}.sav`));
+    const saves = new Map<string, Buffer>();
+    function loadSave(side: number, kit?: Kit) {
+        const path = schedule && kit ? out + '/' + saveName(side, kit) : `data/players/${profile}/${names[side]}.sav`;
+        if (!saves.has(path)) saves.set(path, readFileSync(path));
+        return new Packet(saves.get(path)!.slice());
+    }
     let frame = -1;
     let skipPublication = false;
     let observers: ReturnType<typeof observe>[] = [];
@@ -143,6 +158,7 @@ export async function trainBench(spec: {
     const keepAlive = Buffer.from([ClientGameProt.NO_TIMEOUT.id]);
     for (let round = 0; round < rounds; round++) {
         const match = schedule?.[round];
+        const gear = match?.gear ?? spec.gear;
         seed = match?.seed ?? spec.seed + round;
         if (!Number.isSafeInteger(seed) || seed < 0 || (schedule && (!match || ![0, 1].includes(match.side))))
             throw Error('Invalid match');
@@ -150,7 +166,7 @@ export async function trainBench(spec: {
         skipPublication = false;
         const clients = names.map(() => new MemoryClient());
         const players = names.map((name, i) => {
-            const p = PlayerLoading.load(name, new Packet(saves[i].slice()), clients[i]);
+            const p = PlayerLoading.load(name, loadSave(i, gear?.[i]), clients[i]);
             p.members = true;
             clients[i].state = 1;
             World.newPlayers.add(p);
@@ -167,14 +183,18 @@ export async function trainBench(spec: {
                 p.slot !== i + 1 ||
                 p.x !== (spec.mobile ? 3090 + 3 * i : 3100 + i) ||
                 p.z !== (spec.mobile ? 3525 : 3540) ||
-                (spec.mobile && (p.levels[5] !== 70 || p.invGetSlot(93, 2)?.id !== 1319)) ||
+                (spec.mobile && (p.levels[5] !== 70 || p.invGetSlot(93, 2)?.id !== (gear?.[i].spare ?? 1319))) ||
                 p.levels[3] !== 99 ||
                 !p.baseLevels.slice(0, 4).every(n => n === 99) ||
-                p.invGetSlot(94, 3)?.id !== 1333
+                p.invGetSlot(94, 3)?.id !== (gear?.[i].worn[3] ?? 1333) ||
+                (gear &&
+                    Array.from({ length: 14 }, (_, slot) => slot).some(
+                        slot => p.invGetSlot(94, slot)?.id !== gear[i].worn[slot]
+                    ))
             )
                 throw Error('Bad reset');
         }
-        observers = players.map((p, i) => observe(p, players[1 - i], !!spec.mobile));
+        observers = players.map((p, i) => observe(p, players[1 - i], !!spec.mobile, gear?.[i]));
         views = observers.map(read => read(0));
         if (views.some(v => v.food.length !== spec.food)) throw Error('Wrong food');
         const mobile = match?.mobile ?? spec.mobile;
@@ -210,6 +230,7 @@ export async function trainBench(spec: {
                     seed,
                     hp,
                     records,
+                    gear,
                     outcome: mobile ? outcome : undefined,
                     dead: views.map(v => v.dead),
                     ticks: frame,
@@ -217,9 +238,11 @@ export async function trainBench(spec: {
                 });
                 break;
             }
-            if (frame >= 600) {
-                writeFileSync(out + '/failed.jsonl', trace, { flag: 'wx' });
-                throw Error(`No knockout for seed ${seed}`);
+            if (frame >= (gear ? 3000 : 600)) {
+                writeFileSync(out + '/failed.jsonl', trace || JSON.stringify({ match, frame, views, records }) + '\n', {
+                    flag: 'wx'
+                });
+                throw Error(`No terminal outcome for seed ${seed}`);
             }
             for (const [i, c] of clients.entries()) {
                 const a = decisions[i];
@@ -264,6 +287,7 @@ export async function trainBench(spec: {
             mode: 'direct',
             food: spec.food,
             safety: spec.mobile ? undefined : spec.safety,
+            gear: schedule ? undefined : spec.gear,
             mobile: spec.mobile,
             policy: spec.policy,
             rounds,

@@ -1,0 +1,485 @@
+{
+  "regression": {
+    "results": {
+      "previous": {
+        "fights": 768,
+        "wins": 289,
+        "survived": 759
+      },
+      "script": {
+        "fights": 768,
+        "wins": 208,
+        "survived": 768
+      },
+      "current": {
+        "fights": 768,
+        "wins": 110,
+        "survived": 768
+      }
+    },
+    "prior_deaths": [
+      [
+        510011,
+        "finisher",
+        1
+      ],
+      [
+        510050,
+        "finisher",
+        1
+      ],
+      [
+        510067,
+        "pressure",
+        1
+      ],
+      [
+        510076,
+        "finisher",
+        1
+      ],
+      [
+        510094,
+        "finisher",
+        1
+      ],
+      [
+        510100,
+        "finisher",
+        1
+      ],
+      [
+        510113,
+        "pressure",
+        1
+      ],
+      [
+        510122,
+        "finisher",
+        1
+      ],
+      [
+        510125,
+        "pressure",
+        1
+      ]
+    ],
+    "recovered": 9
+  },
+  "heldout": {
+    "0": {
+      "low": {
+        "script": {
+          "fights": 384,
+          "wins": 142,
+          "survived": 239
+        },
+        "learned": {
+          "fights": 384,
+          "wins": 139,
+          "survived": 253
+        }
+      },
+      "bis": {
+        "script": {
+          "fights": 384,
+          "wins": 146,
+          "survived": 246
+        },
+        "learned": {
+          "fights": 384,
+          "wins": 142,
+          "survived": 290
+        }
+      },
+      "random": {
+        "script": {
+          "fights": 384,
+          "wins": 131,
+          "survived": 238
+        },
+        "learned": {
+          "fights": 384,
+          "wins": 132,
+          "survived": 315
+        }
+      },
+      "all": {
+        "script": {
+          "fights": 1152,
+          "wins": 419,
+          "survived": 723
+        },
+        "learned": {
+          "fights": 1152,
+          "wins": 413,
+          "survived": 858
+        },
+        "win": {
+          "delta": -0.005208333333333334,
+          "interval": [
+            -0.036458333333333336,
+            0.02690972222222222
+          ]
+        },
+        "survival": {
+          "delta": 0.1171875,
+          "interval": [
+            0.0685763888888889,
+            0.1657986111111111
+          ]
+        }
+      },
+      "opponents": {
+        "pressure": {
+          "script": {
+            "fights": 192,
+            "wins": 127,
+            "survived": 127
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 144,
+            "survived": 155
+          }
+        },
+        "guard": {
+          "script": {
+            "fights": 192,
+            "wins": 6,
+            "survived": 121
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 3,
+            "survived": 148
+          }
+        },
+        "finisher": {
+          "script": {
+            "fights": 192,
+            "wins": 48,
+            "survived": 107
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 30,
+            "survived": 129
+          }
+        },
+        "rush": {
+          "script": {
+            "fights": 192,
+            "wins": 137,
+            "survived": 137
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 138,
+            "survived": 143
+          }
+        },
+        "tank": {
+          "script": {
+            "fights": 192,
+            "wins": 0,
+            "survived": 130
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 0,
+            "survived": 162
+          }
+        },
+        "duelist": {
+          "script": {
+            "fights": 192,
+            "wins": 101,
+            "survived": 101
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 98,
+            "survived": 121
+          }
+        }
+      }
+    },
+    "50": {
+      "low": {
+        "script": {
+          "fights": 384,
+          "wins": 119,
+          "survived": 370
+        },
+        "learned": {
+          "fights": 384,
+          "wins": 128,
+          "survived": 373
+        }
+      },
+      "bis": {
+        "script": {
+          "fights": 384,
+          "wins": 137,
+          "survived": 352
+        },
+        "learned": {
+          "fights": 384,
+          "wins": 156,
+          "survived": 375
+        }
+      },
+      "random": {
+        "script": {
+          "fights": 384,
+          "wins": 122,
+          "survived": 367
+        },
+        "learned": {
+          "fights": 384,
+          "wins": 113,
+          "survived": 384
+        }
+      },
+      "all": {
+        "script": {
+          "fights": 1152,
+          "wins": 378,
+          "survived": 1089
+        },
+        "learned": {
+          "fights": 1152,
+          "wins": 397,
+          "survived": 1132
+        },
+        "win": {
+          "delta": 0.016493055555555556,
+          "interval": [
+            -0.017361111111111112,
+            0.049479166666666664
+          ]
+        },
+        "survival": {
+          "delta": 0.03732638888888889,
+          "interval": [
+            0.019965277777777776,
+            0.056423611111111105
+          ]
+        }
+      },
+      "opponents": {
+        "pressure": {
+          "script": {
+            "fights": 192,
+            "wins": 125,
+            "survived": 183
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 134,
+            "survived": 187
+          }
+        },
+        "guard": {
+          "script": {
+            "fights": 192,
+            "wins": 0,
+            "survived": 184
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 0,
+            "survived": 192
+          }
+        },
+        "finisher": {
+          "script": {
+            "fights": 192,
+            "wins": 17,
+            "survived": 178
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 24,
+            "survived": 186
+          }
+        },
+        "rush": {
+          "script": {
+            "fights": 192,
+            "wins": 142,
+            "survived": 181
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 140,
+            "survived": 187
+          }
+        },
+        "tank": {
+          "script": {
+            "fights": 192,
+            "wins": 0,
+            "survived": 189
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 0,
+            "survived": 192
+          }
+        },
+        "duelist": {
+          "script": {
+            "fights": 192,
+            "wins": 94,
+            "survived": 174
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 99,
+            "survived": 188
+          }
+        }
+      }
+    },
+    "100": {
+      "low": {
+        "script": {
+          "fights": 384,
+          "wins": 91,
+          "survived": 384
+        },
+        "learned": {
+          "fights": 384,
+          "wins": 62,
+          "survived": 384
+        }
+      },
+      "bis": {
+        "script": {
+          "fights": 384,
+          "wins": 110,
+          "survived": 381
+        },
+        "learned": {
+          "fights": 384,
+          "wins": 110,
+          "survived": 384
+        }
+      },
+      "random": {
+        "script": {
+          "fights": 384,
+          "wins": 97,
+          "survived": 384
+        },
+        "learned": {
+          "fights": 384,
+          "wins": 80,
+          "survived": 384
+        }
+      },
+      "all": {
+        "script": {
+          "fights": 1152,
+          "wins": 298,
+          "survived": 1149
+        },
+        "learned": {
+          "fights": 1152,
+          "wins": 252,
+          "survived": 1152
+        },
+        "win": {
+          "delta": -0.03993055555555555,
+          "interval": [
+            -0.07118055555555555,
+            -0.009548611111111112
+          ]
+        },
+        "survival": {
+          "delta": 0.0026041666666666665,
+          "interval": [
+            0.0,
+            0.005208333333333333
+          ]
+        }
+      },
+      "opponents": {
+        "pressure": {
+          "script": {
+            "fights": 192,
+            "wins": 108,
+            "survived": 192
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 79,
+            "survived": 192
+          }
+        },
+        "guard": {
+          "script": {
+            "fights": 192,
+            "wins": 0,
+            "survived": 192
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 0,
+            "survived": 192
+          }
+        },
+        "finisher": {
+          "script": {
+            "fights": 192,
+            "wins": 7,
+            "survived": 192
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 11,
+            "survived": 192
+          }
+        },
+        "rush": {
+          "script": {
+            "fights": 192,
+            "wins": 119,
+            "survived": 190
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 103,
+            "survived": 192
+          }
+        },
+        "tank": {
+          "script": {
+            "fights": 192,
+            "wins": 0,
+            "survived": 192
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 0,
+            "survived": 192
+          }
+        },
+        "duelist": {
+          "script": {
+            "fights": 192,
+            "wins": 64,
+            "survived": 191
+          },
+          "learned": {
+            "fights": 192,
+            "wins": 59,
+            "survived": 192
+          }
+        }
+      }
+    }
+  }
+}

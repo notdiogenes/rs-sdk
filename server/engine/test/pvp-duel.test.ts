@@ -100,3 +100,26 @@ test('mobile policy observes prayer depletion, switches and uses the moved inven
     expect(play(3, { ...v, points: 0 })).toEqual({ equip: 1319, slot: 2 });
     expect(play(10, { ...v, points: 0, weapon: 1319, spare: 1333, slot: 0 })).toEqual({ equip: 1333, slot: 0 });
 });
+
+test('a two-handed switch restores the actual main weapon and displaced shield', () => {
+    const play = tactics({ eat: 32, finish: 40, prayers: [], advance: false, flee: 0 }, 0);
+    const v: MobileView = {
+        ...low,
+        hp: 90,
+        weapon: 4151,
+        x: 3091,
+        z: 3525,
+        slot: 2,
+        spare: 4153,
+        points: 70,
+        active: [],
+        shield: 1187,
+        shieldSlot: -1,
+        foe: { ...low.foe, hp: 35 }
+    };
+    expect(play(0, v)).toEqual({ attack: 2 });
+    expect(play(1, v)).toEqual({ equip: 4153, slot: 2 });
+    expect(play(8, { ...v, weapon: 4153, spare: 4151, slot: 0, shieldSlot: 1 })).toEqual({ equip: 4151, slot: 0 });
+    expect(play(9, { ...v, shieldSlot: 1 })).toEqual({ equip: 1187, slot: 1 });
+    expect(play(10, v)).toEqual({ attack: 2 });
+});

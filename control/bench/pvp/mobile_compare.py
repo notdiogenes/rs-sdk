@@ -3,9 +3,15 @@ from collections import Counter
 from compare import read, project
 
 
-def mobile_view(obs, tick):
+def mobile_view(obs, tick, kit=None):
     view = project(obs, tick)
-    spare, = [x for x in obs['inventory'] if x['id'] in (1319, 1333)]
+    weapons = (kit['worn']['3'], kit['spare']) if kit else (1319, 1333)
+    spare, = [x for x in obs['inventory'] if x['id'] in weapons]
+    if kit:
+        worn = {i['slot']: i['id'] for i in obs['equipment']}
+        shield = kit['worn'].get('5', 0)
+        view.update(worn=[worn.get(i, -1) for i in range(14)], shield=shield,
+                    shieldSlot=next((x['slot'] for x in obs['inventory'] if x['id'] == shield), -1))
     prayers = obs['prayers']
     view.update(x=obs['player']['worldX'], z=obs['player']['worldZ'],
                 slot=spare['slot'], spare=spare['id'], points=prayers['prayerPoints'],
@@ -26,6 +32,10 @@ def dispatch(action):
 
 
 def check_effect(view, act, after):
+    if 'equip' in act and act['equip'] == view.get('shield'):
+        if after['worn'][5] != act['equip'] or after['shieldSlot'] != -1:
+            raise ValueError('Unconfirmed shield')
+        return
     if 'equip' in act and (after['weapon'], after['spare']) != (act['equip'], view['weapon']):
         raise ValueError('Unconfirmed gear switch')
     if 'pray' in act and act['pray'] not in after['active']:
@@ -45,6 +55,9 @@ def compare_mobile(full, arena, direct):
         raise ValueError('Incorrect modes')
     if not f['mobile'] or not f['mobile'] == a['mobile'] == d['mobile']:
         raise ValueError('Mismatched policies')
+    if not f.get('gear') == a.get('gear') == d.get('gear') == final.get('gear'):
+        raise ValueError('Mismatched equipment')
+    kits = f.get('gear', [None, None])
     for field in ('seed', 'hp', 'dead', 'ticks', 'outcome'):
         if not f[field] == a[field] == final[field]:
             raise ValueError('Mismatched ' + field)
@@ -55,7 +68,7 @@ def compare_mobile(full, arena, direct):
         if not x['tick'] == y['tick'] == r['tick'] == t or r['seed'] != f['seed']:
             raise ValueError('Mismatched seed or tick')
         for frame in (x, y):
-            views = [mobile_view(obs, t) for obs in frame['obs']]
+            views = [mobile_view(obs, t, kits[i]) for i, obs in enumerate(frame['obs'])]
             actions = list(map(dispatch, frame['actions']))
             if not views == frame['views'] == r['views'] or not actions == frame['decisions'] == r['decisions']:
                 raise ValueError(f'Policy input or decision mismatch at tick {t}')

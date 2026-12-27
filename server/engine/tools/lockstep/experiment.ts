@@ -1,3 +1,4 @@
+import type { Pair } from './gear.js';
 import { hasLead } from './tactics.js';
 import type { Mobile, MobileAction, MobileView } from './tactics.js';
 import { fighter, type View, type MealPolicy } from './duel.js';
@@ -8,6 +9,7 @@ export type Match = {
     safety: number;
     opponent: number;
     mobile?: Mobile;
+    gear?: Pair;
     model?: MealPolicy;
 };
 
@@ -43,7 +45,12 @@ export function recorder() {
                 if (!done && !view.food.length && !branch) branch = hasLead(view) ? 'ahead' : 'other';
                 const last = prior?.action;
                 if (prior && last && !now.dead) {
-                    if ('equip' in last && (now.weapon !== last.equip || now.spare !== prior.view.weapon))
+                    if (
+                        'equip' in last &&
+                        (last.equip === prior.view.shield
+                            ? now.shieldSlot !== -1 || now.worn?.[5] !== last.equip
+                            : now.weapon !== last.equip || now.spare !== prior.view.weapon)
+                    )
                         throw Error('Unconfirmed equipment change');
                     if ('pray' in last && now.points && !now.active.includes(last.pray)) throw Error('Unconfirmed prayer');
                     if ('walk' in last && now.x === prior.view.x && now.z === prior.view.z) throw Error('No movement');

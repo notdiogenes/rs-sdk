@@ -92,12 +92,12 @@ def utility(item, safety):
     return win + (0.05 + 1.5*safety/100)*survive
 
 
-def fit(scores, safety):
+def fit(scores, safety, starts=OPENINGS, risks=RISK, reward=utility):
     """Back up the best retreat option per visible health state to each opening."""
     from statistics import fmean
     table = []
-    for i, start in enumerate(OPENINGS):
-        options = [scores[str(i*len(RISK)+j)] for j in range(len(RISK))]
+    for i, start in enumerate(starts):
+        options = [scores[str(i*len(risks)+j)] for j in range(len(risks))]
         if any(option.keys() != options[0].keys() for option in options):
             raise ValueError('Unequal action samples')
         groups = dict(ahead=[], other=[], terminal=[])
@@ -109,14 +109,14 @@ def fit(scores, safety):
         states = {}
         for branch, keys in groups.items():
             if branch == 'terminal':
-                returns.extend(utility(options[0][k], safety) for k in keys)
+                returns.extend(reward(options[0][k], safety) for k in keys)
                 continue
-            q = [fmean(utility(o[k], safety) for k in keys) for o in options] if keys else []
+            q = [fmean(reward(o[k], safety) for k in keys) for o in options] if keys else []
             best = max(range(len(q)), key=q.__getitem__) if q else 1
-            returns.extend(utility(options[best][k], safety) for k in keys)
+            returns.extend(reward(options[best][k], safety) for k in keys)
             states[branch] = dict(n=len(keys), q=q, choice=best)
-        plan = tactic(*start, *RISK[states['other']['choice']])
-        plan['ahead'] = list(RISK[states['ahead']['choice']])
+        plan = tactic(*start, *risks[states['other']['choice']])
+        plan['ahead'] = list(risks[states['ahead']['choice']])
         table.append(dict(q=fmean(returns), states=states, plan=plan))
     best = max(table, key=lambda entry: entry['q'])
     return dict(policy=best['plan'], table=table)

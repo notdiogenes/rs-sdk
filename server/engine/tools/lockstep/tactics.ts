@@ -20,6 +20,9 @@ export type Position = {
     z: number;
     spare: number;
     slot: number;
+    shield?: number;
+    worn?: number[];
+    shieldSlot?: number;
     points: number;
     active: number[];
 };
@@ -56,8 +59,10 @@ export function tactics(plan: Tactic, side: number) {
     let switched = -1;
     let started = false;
     let retry = 0;
+    let primary: number | null = null;
     return (tick: number, input: View): MobileAction => {
         const v = input as MobileView;
+        primary ??= v.weapon;
         if (v.dead || v.z < EDGE) return null;
         const near = v.foe.hp !== null && v.foe.hp <= 25;
         if (!v.food.length && ahead === undefined) ahead = hasLead(v);
@@ -79,14 +84,18 @@ export function tactics(plan: Tactic, side: number) {
             resume = true;
             return { pray: prayer };
         }
-        if (started && switched < 0 && v.foe.hp !== null && v.foe.hp <= plan.finish && v.spare === TWO_HAND) {
+        if (started && switched < 0 && v.foe.hp !== null && v.foe.hp <= plan.finish && v.spare > 0 && v.weapon === primary) {
             switched = tick;
             resume = true;
-            return { equip: TWO_HAND, slot: v.slot };
+            return { equip: v.spare, slot: v.slot };
         }
-        if (switched >= 0 && tick >= switched + 7 && v.weapon === TWO_HAND && v.spare === SCIMITAR) {
+        if (switched >= 0 && tick >= switched + 7 && v.weapon !== primary && v.spare === primary) {
             resume = true;
-            return { equip: SCIMITAR, slot: v.slot };
+            return { equip: v.spare, slot: v.slot };
+        }
+        if (v.weapon === primary && v.shield && v.shieldSlot !== undefined && v.shieldSlot >= 0) {
+            resume = true;
+            return { equip: v.shield, slot: v.shieldSlot };
         }
         if (resume || v.foe.distance > 1) {
             started = true;
