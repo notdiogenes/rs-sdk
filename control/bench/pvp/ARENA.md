@@ -1,5 +1,33 @@
 # Play against the frozen melee bot
 
+## Fleet Desk on the VPS
+
+Open [Fleet Desk](https://35-174-14-23.sslip.io/bots) and select **Fleet controls → Monitor → PvP arena → Start arena**.
+Wait for **Running**, then click **Play PvP**. Use one game tab. Once both fighters
+are verified, click **Fight** and right-click the opponent to attack.
+**New round** resets the guest and changes the opponent or safety.
+**Stop arena** ends the match and removes temporary saves and traces.
+Closing the game tab ends the round but leaves the service running for rematches.
+
+The guest always receives [mixed BIS](loadouts.py) with a whip, dragon dagger(p),
+Zamorak book, black dragonhide body, dragon platelegs and two sharks. The default
+opponent uses the [generation-four tick policy](TICK.md) on the same gear at
+safety 50. **Previous · BIS** selects the prior approved arena bot with its
+original gear. This choice is specific to the manual arena and leaves the
+existing default selection for local and SSH matches intact.
+
+The [web handler](../../dashboard-pvp.ts) requires the dashboard session.
+It starts a [private local process](fleet_launch.py) only on demand.
+A web service restart stops this temporary game. The dashboard sends
+game and map data over authenticated HTTP using the existing activity route.
+No new public port or separate systemd unit is needed. After changing engine,
+Lite or seeding code, rebuild the engine and standard client below and run
+`bash control/bench/pvp/pack-fleet.sh` with Bun 1.3.14 and GNU tar on Linux.
+Commit the resulting fleet-pack parts and checksum together. Runtime files
+are extracted in a private temporary directory after verification.
+
+## Local launcher
+
 Run one private match in the standard browser client. The [launcher](arena.py)
 starts a disposable [trimmed world](../../../server/engine/tools/lockstep/manual.ts)
 and a separate [Lite opponent](arena-bot.mjs). The engine runs at its

@@ -3855,6 +3855,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     }
 
     const refreshCastle = castleMonitor(monitorDialog);
+    const refreshArena = arenaMonitor(monitorDialog);
     monitorButton.addEventListener('click', async () => {
         await sessionReady;
         if (!signedIn) {
@@ -3866,6 +3867,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         monitorStatus('');
         monitorDialog.showModal();
         refreshCastle();
+        refreshArena();
         renderMonitor();
         void loadMonitor();
         renderAwsMonitor();
@@ -8668,3 +8670,54 @@ import { createLocationResolver } from '../sdk/location-resolver';
 
     installFleet();
 })();
+
+function arenaMonitor(dialog) {
+    const panel = document.createElement('section');
+    panel.className = 'monitor-panel';
+    panel.setAttribute('aria-label', 'PvP arena');
+    panel.innerHTML = `<div class="monitor-panel-header" style="align-items:center;flex-wrap:wrap;gap:10px">
+        <h3>PvP arena</h3><strong role="status">Checking…</strong>
+        <span style="margin-inline-end:auto">BIS guest · Tick RL · Safety 50</span>
+        <button type="button" data-start hidden>Start arena</button>
+        <button type="button" data-play hidden>Play PvP ↗</button>
+        <button type="button" data-stop hidden>Stop arena</button>
+    </div>`;
+    dialog.querySelector('.monitor-aws').before(panel);
+    const status = panel.querySelector('strong');
+    const start = panel.querySelector('[data-start]');
+    const play = panel.querySelector('[data-play]');
+    const stop = panel.querySelector('[data-stop]');
+    const endpoint = '/bots/activity?view=pvp';
+    let timer, busy = false;
+    async function refresh(action) {
+        if (busy || !dialog.open) return;
+        busy = true;
+        clearTimeout(timer);
+        start.disabled = stop.disabled = true;
+        let delay = 8000;
+        try {
+            const response = await fetch(endpoint + (action ? '&op=' + action : ''), {
+                cache: 'no-store', credentials: 'same-origin', redirect: 'error', signal: AbortSignal.timeout(10000),
+                ...(action && { method: 'POST', headers: { 'X-Fleet-Action': 'pvp' } }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw Error(data.error || 'Arena unavailable');
+            status.textContent = data.error || data.state;
+            start.hidden = data.state !== 'Stopped';
+            play.hidden = data.state !== 'Running';
+            stop.hidden = !['Running', 'Starting'].includes(data.state);
+            if (['Starting', 'Stopping'].includes(data.state)) delay = 1000;
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            busy = false;
+            start.disabled = stop.disabled = false;
+            if (dialog.open) timer = setTimeout(() => refresh(), delay);
+        }
+    }
+    start.onclick = () => refresh('start');
+    stop.onclick = () => refresh('stop');
+    play.onclick = () => window.open(endpoint + '&op=play', '_blank', 'noopener');
+    dialog.addEventListener('close', () => clearTimeout(timer));
+    return () => refresh();
+}

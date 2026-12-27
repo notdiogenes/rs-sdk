@@ -30,7 +30,7 @@ client.setAfterPacketDrainCallback(() => {
     const obs = client.collectBotState(tick);
     const foe = obs.nearbyPlayers.find(p => p.name.toLowerCase() === names[0]);
     if (!foe || !obs.player) return;
-    const view = policyView({ ...obs, foe }, tick, true, gear[1]);
+    const view = policyView({ ...obs, foe, energy: obs.specialEnergy, armed: obs.specialActive }, tick, true, gear[1]);
     if (!armed) {
         writeFileSync(out + '/armed', '');
         armed = true;

@@ -138,7 +138,7 @@ Bun.serve({
             if (path === '/reset' && !existsSync(out + '/reset')) {
                 const next = url.searchParams.get('group');
                 const risk = url.searchParams.get('safety');
-                if (next && ['low', 'bis', 'random'].includes(next) && risk && ['0', '50', '100'].includes(risk)) {
+                if (next && (spec.fleet ? ['mixed', 'bis'] : ['low', 'bis', 'random']).includes(next) && risk && ['0', '50', '100'].includes(risk)) {
                     finish('Round reset');
                     writeFileSync(out + '/reset', JSON.stringify({ group: next, safety: Number(risk) }), { flag: 'wx' });
                     return page();

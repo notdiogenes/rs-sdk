@@ -1,3 +1,4 @@
+import { pvpHandler } from './dashboard-pvp';
 import { castleHandler } from '../castle-wars/management';
 import { dirname, join } from 'node:path';
 import { Database } from 'bun:sqlite';
@@ -154,6 +155,7 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
     auditDatabase: () => Database, questCatalog: QuestColumn[], authenticate: Authenticate, readPlan: ReadPlan = () => null,
     restartWorker?: ReturnType<typeof dashboardWorkerRestart>, plannerDirectory = '/run/rs-sdk-fleet-runtime',
     bookmarks = mapBookmarks(':memory:')) {
+    const managePvp = pvpHandler(authenticate);
     const manageCastle = castleHandler(authenticate);
     const call = async (path: string, request?: Request) => worker(await supervisorRequest(path, request));
 
@@ -193,6 +195,7 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
         if (pathname === '/bots/activity') {
             try {
                 const view = searchParams.get('view');
+                if (view === 'pvp') return await managePvp(request);
                 if (view === 'castle-wars') return await manageCastle(request);
                 const dataView = !searchParams.has('demo') && !searchParams.get('session');
                 if (dataView && view === 'item-art') {
